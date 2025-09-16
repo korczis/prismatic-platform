@@ -24,18 +24,18 @@
 
       <!-- Action Buttons -->
       <div class="flex flex-col mb-8 space-y-4 sm:flex-row sm:justify-center sm:space-y-0 sm:space-x-4">
-        <a href="/dashboard" class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-base px-6 py-3 text-center inline-flex items-center">
+        <.link navigate={~p"/dashboard"} class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-base px-6 py-3 text-center inline-flex items-center">
           <svg class="w-4 h-4 me-2" fill="currentColor" viewBox="0 0 20 20">
             <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"></path>
           </svg>
           View Dashboard
-        </a>
-        <a href="/flowbite-ai" class="text-white bg-purple-700 hover:bg-purple-800 focus:ring-4 focus:outline-none focus:ring-purple-300 font-medium rounded-lg text-base px-6 py-3 text-center inline-flex items-center">
+        </.link>
+        <.link navigate={~p"/flowbite-ai"} class="text-white bg-purple-700 hover:bg-purple-800 focus:ring-4 focus:outline-none focus:ring-purple-300 font-medium rounded-lg text-base px-6 py-3 text-center inline-flex items-center">
           <svg class="w-4 h-4 me-2" fill="currentColor" viewBox="0 0 20 20">
             <path d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"></path>
           </svg>
           Try AI Assistant
-        </a>
+        </.link>
       </div>
     </div>
   </div>
@@ -66,12 +66,12 @@
           <p class="text-sm text-gray-500 mb-4">
             ETS for in-memory caching, PostgreSQL for structured data, Meilisearch for full-text search, KuzuDB for graph operations, and Redis for distributed caching.
           </p>
-          <a href="/adapters" class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center inline-flex items-center">
+          <.link navigate={~p"/adapters"} class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center inline-flex items-center">
             <svg class="w-3.5 h-3.5 me-2" fill="currentColor" viewBox="0 0 20 20">
               <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
             </svg>
             Explore adapters
-          </a>
+          </.link>
         </div>
 
         <!-- Feature 2: Seamless Data Migration -->
@@ -85,12 +85,12 @@
           <p class="text-sm text-gray-500 mb-4">
             Move data between storage systems with zero downtime. Stream processing with backpressure ensures consistent performance during migrations.
           </p>
-          <a href="/migrations" class="text-blue-700 border border-blue-700 hover:bg-blue-700 hover:text-white focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center inline-flex items-center">
+          <.link navigate={~p"/migrations"} class="text-blue-700 border border-blue-700 hover:bg-blue-700 hover:text-white focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center inline-flex items-center">
             <svg class="w-3.5 h-3.5 me-2" fill="currentColor" viewBox="0 0 20 20">
               <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
             </svg>
             View migrations
-          </a>
+          </.link>
         </div>
 
         <!-- Feature 3: AI-Powered UI Generation -->
@@ -104,12 +104,12 @@
           <p class="text-sm text-gray-500 mb-4">
             Generate beautiful, consistent UI components using AI. Leverage Flowbite patterns for rapid development with professional results.
           </p>
-          <a href="/flowbite-ai" class="text-white bg-purple-700 hover:bg-purple-800 focus:ring-4 focus:outline-none focus:ring-purple-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center inline-flex items-center">
+          <.link navigate={~p"/flowbite-ai"} class="text-white bg-purple-700 hover:bg-purple-800 focus:ring-4 focus:outline-none focus:ring-purple-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center inline-flex items-center">
             <svg class="w-3.5 h-3.5 me-2" fill="currentColor" viewBox="0 0 20 20">
               <path d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"></path>
             </svg>
             Try AI assistant
-          </a>
+          </.link>
         </div>
       </div>
     </div>
@@ -158,12 +158,12 @@
         Get the flexibility of multiple backends with the simplicity of a unified API.
       </p>
       <div class="flex items-center space-x-4">
-        <a href="/dashboard" class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center inline-flex items-center">
+        <.link navigate={~p"/dashboard"} class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center inline-flex items-center">
           <svg class="w-3.5 h-3.5 me-2" fill="currentColor" viewBox="0 0 20 20">
             <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"></path>
           </svg>
           Get started
-        </a>
+        </.link>
         <a href="https://github.com/prismatic/prismatic" class="text-blue-700 border border-blue-700 hover:bg-blue-700 hover:text-white focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center inline-flex items-center">
           <svg class="w-3.5 h-3.5 me-2" fill="currentColor" viewBox="0 0 20 20">
             <path fill-rule="evenodd" d="M3.75 2A1.75 1.75 0 002 3.75v.443c0 .572.24 1.118.664 1.506l5.336 4.896V16.5a.75.75 0 001.5 0v-5.895l5.336-4.896A2.25 2.25 0 0016 3.75V3.75A1.75 1.75 0 0014.25 2H3.75z"></path>
