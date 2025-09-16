@@ -1,0 +1,93 @@
+/* Tailwind CSS + Custom Components */
+@import 'tailwindcss/base';
+@import 'tailwindcss/components';
+@import 'tailwindcss/utilities';
+@import 'flowbite/dist/flowbite.min.css';
+
+/* Custom Flowbite theme */
+:root {
+  --primary-50: 240 249 255;
+  --primary-100: 224 242 254;
+  --primary-200: 186 230 253;
+  --primary-300: 125 211 252;
+  --primary-400: 56 189 248;
+  --primary-500: 14 165 233;
+  --primary-600: 2 132 199;
+  --primary-700: 3 105 161;
+  --primary-800: 7 89 133;
+  --primary-900: 12 74 110;
+  --primary-950: 8 47 73;
+}
+
+/* LiveView loading states and dark mode - handled natively in Tailwind v4 */
+
+/* Make LiveView wrapper divs transparent for layout */
+[data-phx-session], [data-phx-teleported-src] {
+  display: contents;
+}
+
+/* Dashboard components styling */
+.metric-card {
+  background: white;
+  overflow: hidden;
+  box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  border-radius: 0.5rem;
+  transition: all 0.3s;
+}
+
+.metric-card:hover {
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  transform: translateY(-0.25rem);
+}
+
+.adapter-status-healthy {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.125rem 0.625rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  background: rgb(220 252 231);
+  color: rgb(22 163 74);
+}
+
+.adapter-status-error {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.125rem 0.625rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  background: rgb(254 226 226);
+  color: rgb(220 38 38);
+}
+
+.adapter-status-degraded {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.125rem 0.625rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  background: rgb(254 249 195);
+  color: rgb(217 119 6);
+}
+
+/* Real-time update animations */
+@keyframes flash {
+  0% { opacity: 1; }
+  50% { opacity: 0.7; }
+  100% { opacity: 1; }
+}
+
+.flash-green {
+  background: rgb(220 252 231);
+  border: 1px solid rgb(187 247 208);
+  animation: flash 1s ease-in-out;
+}
+
+.flash-red {
+  background: rgb(254 226 226);
+  border: 1px solid rgb(252 165 165);
+  animation: flash 1s ease-in-out;
+}

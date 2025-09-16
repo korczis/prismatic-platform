@@ -1,0 +1,462 @@
+defmodule PrismaticWeb.AnalyticsLive do
+  use PrismaticWeb, :live_view
+  import PrismaticWeb.Components.Navigation
+
+  @impl true
+  def mount(_params, _session, socket) do
+    if connected?(socket) do
+      Process.send_after(self(), :update_analytics, 1000)
+    end
+
+    {:ok,
+     socket
+     |> assign(:current_page, :analytics)
+     |> assign(:analytics_type, "")
+     |> assign(:page_title, "Analytics")
+     |> assign(:breadcrumbs, [])
+     |> assign(:metrics, %{})
+     |> assign(:historical_data, [])
+     |> assign(:time_range, "24h")}
+  end
+
+  @impl true
+  def handle_params(%{"live_action" => action}, _uri, socket) do
+    {analytics_type, page_title, breadcrumbs} =
+      case action do
+        :operations ->
+          {"operations", "Operations Analytics", [
+            %{label: "Home", href: "/"},
+            %{label: "Dashboard", href: "/dashboard"},
+            %{label: "Analytics", href: nil},
+            %{label: "Operations", href: nil}
+          ]}
+        :latency ->
+          {"latency", "Latency Analytics", [
+            %{label: "Home", href: "/"},
+            %{label: "Dashboard", href: "/dashboard"},
+            %{label: "Analytics", href: nil},
+            %{label: "Latency", href: nil}
+          ]}
+        _ ->
+          {"general", "Analytics Dashboard", [
+            %{label: "Home", href: "/"},
+            %{label: "Analytics", href: nil}
+          ]}
+      end
+
+    {:noreply,
+     socket
+     |> assign(:analytics_type, analytics_type)
+     |> assign(:page_title, page_title)
+     |> assign(:breadcrumbs, breadcrumbs)
+     |> load_analytics_data()}
+  end
+
+  @impl true
+  def handle_info(:update_analytics, socket) do
+    Process.send_after(self(), :update_analytics, 2000)
+
+    # Generate realistic analytics data
+    current_data = generate_analytics_data(socket.assigns.analytics_type)
+
+    # Push data to JavaScript charts
+    push_event(socket, "update_analytics_chart", current_data)
+
+    {:noreply,
+     socket
+     |> assign(:metrics, current_data)
+     |> update_historical_analytics(current_data)}
+  end
+
+  @impl true
+  def handle_event("change_time_range", %{"time_range" => time_range}, socket) do
+    {:noreply,
+     socket
+     |> assign(:time_range, time_range)
+     |> load_analytics_data()
+     |> put_flash(:info, "Time range updated to #{time_range}")}
+  end
+
+  @impl true
+  def handle_event("refresh", _params, socket) do
+    {:noreply,
+     socket
+     |> load_analytics_data()
+     |> put_flash(:info, "Analytics data refreshed")}
+  end
+
+  defp load_analytics_data(socket) do
+    metrics = generate_analytics_data(socket.assigns.analytics_type)
+    assign(socket, :metrics, metrics)
+  end
+
+  defp generate_analytics_data("operations") do
+    current_ops = :rand.uniform(800) + 400  # 400-1200 ops/sec
+    peak_ops = current_ops + :rand.uniform(300) + 100
+    avg_ops = Float.round(current_ops * 0.7, 1)
+
+    %{
+      current_value: current_ops,
+      peak_value: peak_ops,
+      average_value: avg_ops,
+      total_today: :rand.uniform(500_000) + 1_000_000,  # 1M-1.5M total ops
+      success_rate: Float.round(98.5 + :rand.uniform() * 1.4, 2),  # 98.5-99.9%
+      error_rate: Float.round(0.1 + :rand.uniform() * 1.4, 2),     # 0.1-1.5%
+      top_adapters: [
+        %{name: "ETS Cache", operations: :rand.uniform(300) + 200, percentage: 35},
+        %{name: "PostgreSQL", operations: :rand.uniform(200) + 150, percentage: 28},
+        %{name: "Meilisearch", operations: :rand.uniform(150) + 100, percentage: 22},
+        %{name: "Redis", operations: :rand.uniform(100) + 80, percentage: 15}
+      ],
+      hourly_breakdown: generate_hourly_operations()
+    }
+  end
+
+  defp generate_analytics_data("latency") do
+    current_latency = :rand.uniform(50) + 15  # 15-65ms
+    best_latency = Float.round(current_latency * 0.6, 1)
+    avg_latency = Float.round(current_latency * 0.8, 1)
+
+    %{
+      current_value: current_latency,
+      best_value: best_latency,
+      average_value: avg_latency,
+      p95_latency: Float.round(current_latency * 1.5, 1),
+      p99_latency: Float.round(current_latency * 2.2, 1),
+      timeout_rate: Float.round(0.01 + :rand.uniform() * 0.04, 3),  # 0.01-0.05%
+      adapter_latencies: [
+        %{name: "ETS Cache", latency: :rand.uniform(5) + 1, status: "excellent"},
+        %{name: "Redis", latency: :rand.uniform(10) + 5, status: "good"},
+        %{name: "PostgreSQL", latency: :rand.uniform(30) + 20, status: "normal"},
+        %{name: "Meilisearch", latency: :rand.uniform(40) + 30, status: "normal"}
+      ],
+      hourly_trend: generate_hourly_latency()
+    }
+  end
+
+  defp generate_analytics_data(_) do
+    %{
+      status: "healthy",
+      total_requests: 0,
+      average_response_time: 0
+    }
+  end
+
+  defp generate_hourly_operations do
+    0..23
+    |> Enum.map(fn hour ->
+      %{
+        hour: hour,
+        operations: :rand.uniform(50_000) + 30_000  # 30k-80k ops per hour
+      }
+    end)
+  end
+
+  defp generate_hourly_latency do
+    0..23
+    |> Enum.map(fn hour ->
+      %{
+        hour: hour,
+        latency: :rand.uniform(30) + 15  # 15-45ms
+      }
+    end)
+  end
+
+  defp update_historical_analytics(socket, current_data) do
+    new_point = %{
+      timestamp: DateTime.utc_now() |> DateTime.to_unix(),
+      value: current_data.current_value
+    }
+
+    # Keep last 30 data points for analytics
+    historical = socket.assigns.historical_data
+    updated_historical = [new_point | historical] |> Enum.take(30)
+
+    assign(socket, :historical_data, updated_historical)
+  end
+
+  defp get_status_badge("excellent"), do: "bg-green-100 text-green-800"
+  defp get_status_badge("good"), do: "bg-blue-100 text-blue-800"
+  defp get_status_badge("normal"), do: "bg-yellow-100 text-yellow-800"
+  defp get_status_badge("slow"), do: "bg-orange-100 text-orange-800"
+  defp get_status_badge(_), do: "bg-gray-100 text-gray-800"
+
+  defp format_number(num) when num >= 1_000_000 do
+    "#{Float.round(num / 1_000_000, 1)}M"
+  end
+  defp format_number(num) when num >= 1_000 do
+    "#{Float.round(num / 1_000, 1)}K"
+  end
+  defp format_number(num), do: to_string(num)
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div class="min-h-screen bg-gray-50">
+      <!-- Header with consistent padding -->
+      <div class="bg-white border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <.breadcrumb items={@breadcrumbs} />
+
+          <div class="py-6">
+            <div class="flex justify-between items-center">
+              <div>
+                <h1 class="text-3xl font-bold text-gray-900">
+                  <%= @page_title %>
+                </h1>
+                <p class="mt-2 text-gray-600">
+                  Detailed analytics and performance insights for <%= String.replace(@analytics_type, "_", " ") %>
+                </p>
+              </div>
+
+              <div class="flex items-center space-x-4">
+                <select
+                  phx-change="change_time_range"
+                  name="time_range"
+                  class="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+                >
+                  <option value="1h" selected={@time_range == "1h"}>Last Hour</option>
+                  <option value="24h" selected={@time_range == "24h"}>Last 24 Hours</option>
+                  <option value="7d" selected={@time_range == "7d"}>Last 7 Days</option>
+                  <option value="30d" selected={@time_range == "30d"}>Last 30 Days</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main content with consistent container -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <!-- Quick actions -->
+        <div class="mb-6 flex justify-between items-center">
+          <div class="flex space-x-4">
+            <button
+              phx-click="refresh"
+              class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+            >
+              <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" />
+              Refresh
+            </button>
+          </div>
+
+          <div class="flex items-center space-x-2">
+            <div class="flex h-2 w-2 items-center">
+              <div class="animate-pulse h-2 w-2 rounded-full bg-blue-500"></div>
+            </div>
+            <span class="text-sm text-gray-600">Live updates every 2 seconds</span>
+          </div>
+        </div>
+
+        <!-- Key Metrics Overview -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          <%= if @analytics_type == "operations" do %>
+            <div class="bg-white rounded-lg shadow-md border border-gray-200 p-6">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-sm font-medium text-gray-600">Current Ops/sec</p>
+                  <p class="text-3xl font-bold text-indigo-600"><%= @metrics[:current_value] || 0 %></p>
+                </div>
+                <.icon name="hero-chart-bar" class="w-8 h-8 text-indigo-500" />
+              </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-md border border-gray-200 p-6">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-sm font-medium text-gray-600">Peak Today</p>
+                  <p class="text-2xl font-bold text-green-600"><%= @metrics[:peak_value] || 0 %></p>
+                </div>
+                <.icon name="hero-arrow-trending-up" class="w-8 h-8 text-green-500" />
+              </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-md border border-gray-200 p-6">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-sm font-medium text-gray-600">Success Rate</p>
+                  <p class="text-2xl font-bold text-emerald-600"><%= @metrics[:success_rate] || 0 %>%</p>
+                </div>
+                <.icon name="hero-check-circle" class="w-8 h-8 text-emerald-500" />
+              </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-md border border-gray-200 p-6">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-sm font-medium text-gray-600">Total Today</p>
+                  <p class="text-2xl font-bold text-gray-900"><%= format_number(@metrics[:total_today] || 0) %></p>
+                </div>
+                <.icon name="hero-calculator" class="w-8 h-8 text-gray-500" />
+              </div>
+            </div>
+          <% end %>
+
+          <%= if @analytics_type == "latency" do %>
+            <div class="bg-white rounded-lg shadow-md border border-gray-200 p-6">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-sm font-medium text-gray-600">Current Latency</p>
+                  <p class="text-3xl font-bold text-blue-600"><%= @metrics[:current_value] || 0 %>ms</p>
+                </div>
+                <.icon name="hero-clock" class="w-8 h-8 text-blue-500" />
+              </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-md border border-gray-200 p-6">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-sm font-medium text-gray-600">Best Today</p>
+                  <p class="text-2xl font-bold text-green-600"><%= @metrics[:best_value] || 0 %>ms</p>
+                </div>
+                <.icon name="hero-bolt" class="w-8 h-8 text-green-500" />
+              </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-md border border-gray-200 p-6">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-sm font-medium text-gray-600">P95 Latency</p>
+                  <p class="text-2xl font-bold text-yellow-600"><%= @metrics[:p95_latency] || 0 %>ms</p>
+                </div>
+                <.icon name="hero-chart-bar-square" class="w-8 h-8 text-yellow-500" />
+              </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-md border border-gray-200 p-6">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-sm font-medium text-gray-600">P99 Latency</p>
+                  <p class="text-2xl font-bold text-red-600"><%= @metrics[:p99_latency] || 0 %>ms</p>
+                </div>
+                <.icon name="hero-exclamation-triangle" class="w-8 h-8 text-red-500" />
+              </div>
+            </div>
+          <% end %>
+        </div>
+
+        <!-- Real-time Chart -->
+        <div class="bg-white rounded-lg shadow-md border border-gray-200 p-6 mb-8">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold text-gray-900">
+              <%= if @analytics_type == "operations", do: "Operations Trend", else: "Latency Trend" %>
+            </h3>
+            <div class="flex items-center space-x-2">
+              <div class="flex h-2 w-2 items-center">
+                <div class="animate-pulse h-2 w-2 rounded-full bg-blue-500"></div>
+              </div>
+              <span class="text-sm text-gray-600">Live data</span>
+            </div>
+          </div>
+
+          <div class="h-96">
+            <canvas id="analytics-chart" phx-hook="AnalyticsChart" class="w-full h-full"></canvas>
+          </div>
+        </div>
+
+        <!-- Detailed Analytics -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <%= if @analytics_type == "operations" do %>
+            <!-- Top Adapters -->
+            <div class="bg-white rounded-lg shadow-md border border-gray-200">
+              <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg font-semibold text-gray-900">Top Performing Adapters</h3>
+              </div>
+              <div class="p-6">
+                <div class="space-y-4">
+                  <%= for {adapter, index} <- Enum.with_index(@metrics[:top_adapters] || []) do %>
+                    <div class="flex items-center justify-between">
+                      <div class="flex items-center space-x-3">
+                        <div class={"flex items-center justify-center w-8 h-8 rounded-full text-sm font-medium #{if index == 0, do: "bg-yellow-100 text-yellow-800", else: "bg-gray-100 text-gray-800"}"}>
+                          <%= index + 1 %>
+                        </div>
+                        <div>
+                          <p class="text-sm font-medium text-gray-900"><%= adapter.name %></p>
+                          <p class="text-xs text-gray-500"><%= adapter.operations %> ops/sec</p>
+                        </div>
+                      </div>
+                      <div class="text-right">
+                        <p class="text-sm font-medium text-gray-900"><%= adapter.percentage %>%</p>
+                        <div class="w-20 bg-gray-200 rounded-full h-2 mt-1">
+                          <div class="bg-indigo-600 h-2 rounded-full" style={"width: #{adapter.percentage}%"}></div>
+                        </div>
+                      </div>
+                    </div>
+                  <% end %>
+                </div>
+              </div>
+            </div>
+          <% end %>
+
+          <%= if @analytics_type == "latency" do %>
+            <!-- Adapter Latencies -->
+            <div class="bg-white rounded-lg shadow-md border border-gray-200">
+              <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg font-semibold text-gray-900">Adapter Latencies</h3>
+              </div>
+              <div class="p-6">
+                <div class="space-y-4">
+                  <%= for adapter <- @metrics[:adapter_latencies] || [] do %>
+                    <div class="flex items-center justify-between py-3 border-b border-gray-100 last:border-0">
+                      <div>
+                        <p class="text-sm font-medium text-gray-900"><%= adapter.name %></p>
+                        <p class="text-xs text-gray-500">Current latency</p>
+                      </div>
+                      <div class="text-right flex items-center space-x-3">
+                        <span class="text-sm font-medium text-gray-900"><%= adapter.latency %>ms</span>
+                        <span class={"inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium #{get_status_badge(adapter.status)}"}>
+                          <%= String.capitalize(adapter.status) %>
+                        </span>
+                      </div>
+                    </div>
+                  <% end %>
+                </div>
+              </div>
+            </div>
+          <% end %>
+
+          <!-- Performance Summary -->
+          <div class="bg-white rounded-lg shadow-md border border-gray-200">
+            <div class="px-6 py-4 border-b border-gray-200">
+              <h3 class="text-lg font-semibold text-gray-900">Performance Summary</h3>
+            </div>
+            <div class="p-6">
+              <div class="space-y-4">
+                <%= if @analytics_type == "operations" do %>
+                  <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                    <span class="text-sm font-medium text-gray-600">Average Ops/sec</span>
+                    <span class="text-sm text-gray-900"><%= @metrics[:average_value] || 0 %></span>
+                  </div>
+                  <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                    <span class="text-sm font-medium text-gray-600">Error Rate</span>
+                    <span class="text-sm text-red-600"><%= @metrics[:error_rate] || 0 %>%</span>
+                  </div>
+                  <div class="flex justify-between items-center py-2">
+                    <span class="text-sm font-medium text-gray-600">Total Operations Today</span>
+                    <span class="text-sm text-gray-900"><%= format_number(@metrics[:total_today] || 0) %></span>
+                  </div>
+                <% end %>
+
+                <%= if @analytics_type == "latency" do %>
+                  <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                    <span class="text-sm font-medium text-gray-600">Average Latency</span>
+                    <span class="text-sm text-gray-900"><%= @metrics[:average_value] || 0 %>ms</span>
+                  </div>
+                  <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                    <span class="text-sm font-medium text-gray-600">Timeout Rate</span>
+                    <span class="text-sm text-red-600"><%= @metrics[:timeout_rate] || 0 %>%</span>
+                  </div>
+                  <div class="flex justify-between items-center py-2">
+                    <span class="text-sm font-medium text-gray-600">Best Latency Today</span>
+                    <span class="text-sm text-green-600"><%= @metrics[:best_value] || 0 %>ms</span>
+                  </div>
+                <% end %>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    """
+  end
+end
