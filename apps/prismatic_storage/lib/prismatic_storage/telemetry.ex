@@ -1,0 +1,324 @@
+defmodule PrismaticStorage.Telemetry do
+  @moduledoc """
+  Telemetry instrumentation for Prismatic Storage operations.
+
+  This module provides telemetry events for monitoring storage operations,
+  adapter performance, and system health metrics.
+
+  ## Events
+
+  The following telemetry events are emitted:
+
+  ### Storage Operations
+
+  - `[:prismatic_storage, :operation, :start]` - When a storage operation begins
+    - Measurements: `%{system_time: integer()}`
+    - Metadata: `%{adapter: atom(), operation: atom(), key: term()}`
+
+  - `[:prismatic_storage, :operation, :stop]` - When a storage operation completes successfully
+    - Measurements: `%{duration: integer()}`
+    - Metadata: `%{adapter: atom(), operation: atom(), key: term(), result: term()}`
+
+  - `[:prismatic_storage, :operation, :exception]` - When a storage operation fails
+    - Measurements: `%{duration: integer()}`
+    - Metadata: `%{adapter: atom(), operation: atom(), key: term(), kind: atom(), reason: term(), stacktrace: list()}`
+
+  ### Adapter Health
+
+  - `[:prismatic_storage, :adapter, :health_check]` - When an adapter health check completes
+    - Measurements: `%{duration: integer(), healthy: boolean()}`
+    - Metadata: `%{adapter: atom(), status: atom(), details: map()}`
+
+  ### Migration Operations
+
+  - `[:prismatic_storage, :migration, :start]` - When a migration begins
+    - Measurements: `%{system_time: integer()}`
+    - Metadata: `%{source: atom(), target: atom(), total_items: integer()}`
+
+  - `[:prismatic_storage, :migration, :progress]` - Migration progress updates
+    - Measurements: `%{items_processed: integer(), items_remaining: integer()}`
+    - Metadata: `%{source: atom(), target: atom(), percentage: float()}`
+
+  - `[:prismatic_storage, :migration, :stop]` - When a migration completes
+    - Measurements: `%{duration: integer(), items_migrated: integer()}`
+    - Metadata: `%{source: atom(), target: atom(), success: boolean()}`
+
+  ### Streaming Operations
+
+  - `[:prismatic_storage, :stream, :start]` - When streaming begins
+    - Measurements: `%{system_time: integer()}`
+    - Metadata: `%{adapter: atom(), query: term()}`
+
+  - `[:prismatic_storage, :stream, :item]` - For each item in the stream
+    - Measurements: `%{}`
+    - Metadata: `%{adapter: atom(), item_size: integer()}`
+
+  - `[:prismatic_storage, :stream, :stop]` - When streaming completes
+    - Measurements: `%{duration: integer(), items_streamed: integer()}`
+    - Metadata: `%{adapter: atom(), success: boolean()}`
+
+  ## Usage
+
+  To listen to these events:
+
+      :telemetry.attach_many(
+        "prismatic-storage-handler",
+        [
+          [:prismatic_storage, :operation, :start],
+          [:prismatic_storage, :operation, :stop],
+          [:prismatic_storage, :operation, :exception]
+        ],
+        &MyModule.handle_event/4,
+        nil
+      )
+  """
+
+  @doc """
+  Instruments a storage operation with telemetry events.
+
+  Emits start, stop, and exception events around the given function.
+  """
+  def instrument_operation(adapter, operation, key, fun) do
+    metadata = %{adapter: adapter, operation: operation, key: key}
+
+    :telemetry.span(
+      [:prismatic_storage, :operation],
+      metadata,
+      fun
+    )
+  end
+
+  @doc """
+  Emits a telemetry event for adapter health check.
+  """
+  def emit_health_check(adapter, status, details, duration_microseconds) do
+    :telemetry.execute(
+      [:prismatic_storage, :adapter, :health_check],
+      %{
+        duration: duration_microseconds,
+        healthy: status == :healthy
+      },
+      %{
+        adapter: adapter,
+        status: status,
+        details: details
+      }
+    )
+  end
+
+  @doc """
+  Emits a telemetry event for migration start.
+  """
+  def emit_migration_start(source, target, total_items) do
+    :telemetry.execute(
+      [:prismatic_storage, :migration, :start],
+      %{system_time: System.system_time()},
+      %{
+        source: source,
+        target: target,
+        total_items: total_items
+      }
+    )
+  end
+
+  @doc """
+  Emits a telemetry event for migration progress.
+  """
+  def emit_migration_progress(source, target, items_processed, items_remaining) do
+    total = items_processed + items_remaining
+    percentage = if total > 0, do: items_processed / total * 100, else: 0.0
+
+    :telemetry.execute(
+      [:prismatic_storage, :migration, :progress],
+      %{
+        items_processed: items_processed,
+        items_remaining: items_remaining
+      },
+      %{
+        source: source,
+        target: target,
+        percentage: percentage
+      }
+    )
+  end
+
+  @doc """
+  Emits a telemetry event for migration completion.
+  """
+  def emit_migration_stop(source, target, duration_microseconds, items_migrated, success) do
+    :telemetry.execute(
+      [:prismatic_storage, :migration, :stop],
+      %{
+        duration: duration_microseconds,
+        items_migrated: items_migrated
+      },
+      %{
+        source: source,
+        target: target,
+        success: success
+      }
+    )
+  end
+
+  @doc """
+  Instruments a streaming operation with telemetry events.
+  """
+  def instrument_stream(adapter, query, fun) do
+    metadata = %{adapter: adapter, query: query}
+
+    :telemetry.span(
+      [:prismatic_storage, :stream],
+      metadata,
+      fun
+    )
+  end
+
+  @doc """
+  Emits a telemetry event for each item in a stream.
+  """
+  def emit_stream_item(adapter, item_size) do
+    :telemetry.execute(
+      [:prismatic_storage, :stream, :item],
+      %{},
+      %{
+        adapter: adapter,
+        item_size: item_size
+      }
+    )
+  end
+
+  @doc """
+  Collects current system metrics for periodic reporting.
+  """
+  def collect_system_metrics do
+    # For now, use mock data for system metrics collection
+    # In a real implementation, this would query the adapter registry
+    adapter_metrics = %{
+      ets_cache: %{healthy: true, response_time: 0.2, operations: 1250, memory_usage: 45_000_000},
+      postgres_db: %{healthy: true, response_time: 15.3, operations: 890, memory_usage: 128_000_000},
+      meilisearch: %{healthy: true, response_time: 45.1, operations: 234, memory_usage: 67_000_000},
+      redis_cache: %{healthy: false, response_time: nil, operations: 0, memory_usage: 0}
+    }
+
+    # Emit system-wide metrics
+    :telemetry.execute(
+      [:prismatic_storage, :system, :metrics],
+      %{
+        total_adapters: map_size(adapter_metrics),
+        healthy_adapters: Enum.count(adapter_metrics, fn {_adapter, metrics} -> metrics.healthy end),
+        total_memory: Enum.sum(for {_adapter, metrics} <- adapter_metrics, do: metrics.memory_usage || 0),
+        total_operations: Enum.sum(for {_adapter, metrics} <- adapter_metrics, do: metrics.operations || 0)
+      },
+      %{
+        adapters: adapter_metrics,
+        timestamp: DateTime.utc_now()
+      }
+    )
+  end
+
+  @doc """
+  Attaches default telemetry handlers for logging and monitoring.
+  """
+  def attach_default_handlers do
+    # Attach console logger for operations
+    :telemetry.attach_many(
+      "prismatic-storage-console-logger",
+      [
+        [:prismatic_storage, :operation, :stop],
+        [:prismatic_storage, :operation, :exception]
+      ],
+      &__MODULE__.handle_operation_event/4,
+      :console
+    )
+
+    # Attach health check logger
+    :telemetry.attach(
+      "prismatic-storage-health-logger",
+      [:prismatic_storage, :adapter, :health_check],
+      &__MODULE__.handle_health_event/4,
+      :console
+    )
+
+    # Attach migration logger
+    :telemetry.attach_many(
+      "prismatic-storage-migration-logger",
+      [
+        [:prismatic_storage, :migration, :start],
+        [:prismatic_storage, :migration, :stop]
+      ],
+      &__MODULE__.handle_migration_event/4,
+      :console
+    )
+  end
+
+  @doc """
+  Detaches all default telemetry handlers.
+  """
+  def detach_default_handlers do
+    :telemetry.detach("prismatic-storage-console-logger")
+    :telemetry.detach("prismatic-storage-health-logger")
+    :telemetry.detach("prismatic-storage-migration-logger")
+  end
+
+  # Public handler functions for telemetry
+
+  def handle_operation_event([:prismatic_storage, :operation, :stop], measurements, metadata, :console) do
+    require Logger
+
+    Logger.info("Storage operation completed",
+      adapter: metadata.adapter,
+      operation: metadata.operation,
+      key: inspect(metadata.key),
+      duration_ms: System.convert_time_unit(measurements.duration, :native, :millisecond)
+    )
+  end
+
+  def handle_operation_event([:prismatic_storage, :operation, :exception], measurements, metadata, :console) do
+    require Logger
+
+    Logger.error("Storage operation failed",
+      adapter: metadata.adapter,
+      operation: metadata.operation,
+      key: inspect(metadata.key),
+      duration_ms: System.convert_time_unit(measurements.duration, :native, :millisecond),
+      error: inspect(metadata.reason)
+    )
+  end
+
+  def handle_health_event([:prismatic_storage, :adapter, :health_check], measurements, metadata, :console) do
+    require Logger
+
+    level = if measurements.healthy, do: :info, else: :warning
+
+    Logger.log(level, "Adapter health check completed",
+      adapter: metadata.adapter,
+      status: metadata.status,
+      healthy: measurements.healthy,
+      duration_ms: System.convert_time_unit(measurements.duration, :native, :millisecond)
+    )
+  end
+
+  def handle_migration_event([:prismatic_storage, :migration, :start], _measurements, metadata, :console) do
+    require Logger
+
+    Logger.info("Migration started",
+      source: metadata.source,
+      target: metadata.target,
+      total_items: metadata.total_items
+    )
+  end
+
+  def handle_migration_event([:prismatic_storage, :migration, :stop], measurements, metadata, :console) do
+    require Logger
+
+    level = if metadata.success, do: :info, else: :error
+
+    Logger.log(level, "Migration completed",
+      source: metadata.source,
+      target: metadata.target,
+      success: metadata.success,
+      items_migrated: measurements.items_migrated,
+      duration_ms: System.convert_time_unit(measurements.duration, :native, :millisecond)
+    )
+  end
+end

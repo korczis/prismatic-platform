@@ -1,0 +1,375 @@
+# ==============================================================================
+# DOCKER IGNORE FILE FOR ELIXIR/PHOENIX UMBRELLA PROJECT
+# ==============================================================================
+# This file optimizes Docker build context by excluding unnecessary files
+# and directories, reducing build time and image size
+
+# ------------------------------------------------------------------------------
+# GIT & VERSION CONTROL
+# ------------------------------------------------------------------------------
+
+.git/
+.gitignore
+.gitattributes
+.gitmodules
+.github/
+
+# VCS directories
+.svn/
+.hg/
+.bzr/
+
+# ------------------------------------------------------------------------------
+# BUILD ARTIFACTS & DEPENDENCIES
+# ------------------------------------------------------------------------------
+
+# Elixir/Erlang build artifacts
+_build/
+deps/
+*.beam
+erl_crash.dump
+*.ez
+*.tar
+
+# Mix artifacts
+.fetch
+.hex/
+
+# Dialyzer PLT files
+*.plt
+*.plt.hash
+priv/plts/
+
+# Coverage reports
+cover/
+coverage/
+lcov.info
+coverage.html
+
+# Documentation
+doc/
+docs/
+
+# ------------------------------------------------------------------------------
+# NODE.JS & FRONTEND ASSETS (Build-time only)
+# ------------------------------------------------------------------------------
+
+# Node modules (will be installed during build)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.npm/
+.yarn-integrity
+
+# Frontend build cache
+.cache/
+.parcel-cache/
+.next/
+.nuxt/
+dist/
+
+# Package lock files (keep for reproducible builds)
+# NOTE: Comment out if you want to include lock files
+# package-lock.json
+# yarn.lock
+
+# ------------------------------------------------------------------------------
+# DEVELOPMENT FILES
+# ------------------------------------------------------------------------------
+
+# Environment files (may contain secrets)
+.env*
+!.env.example
+
+# Development configuration
+config/dev.secret.exs
+config/test.secret.exs
+**/config/*.secret.exs
+
+# Editor and IDE files
+.vscode/
+.idea/
+*.iml
+*.swp
+*.swo
+*~
+
+# LSP cache
+.elixir_ls/
+
+# ------------------------------------------------------------------------------
+# LOGS & TEMPORARY FILES
+# ------------------------------------------------------------------------------
+
+# Log files
+*.log
+logs/
+phoenix.log
+
+# Temporary files
+tmp/
+.tmp/
+*.tmp
+*.temp
+
+# Test artifacts
+test/tmp/
+test_results/
+junit.xml
+
+# OS generated files
+.DS_Store
+Thumbs.db
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+
+# ------------------------------------------------------------------------------
+# DATABASE & STORAGE FILES
+# ------------------------------------------------------------------------------
+
+# Database files (should not be in container)
+*.db
+*.sqlite
+*.sqlite3
+*.sql
+*.dump
+
+# Storage data directories
+meili_data/
+kuzu_temp/
+*.kuzudb/
+prometheus_data/
+grafana_data/
+
+# ETS dumps
+*.tab
+
+# Redis dumps
+dump.rdb
+
+# ------------------------------------------------------------------------------
+# TESTING & CI/CD
+# ------------------------------------------------------------------------------
+
+# Test coverage
+cover_db/
+.formatter_output
+
+# CI/CD files
+.circleci/
+.travis.yml
+.github/workflows/
+azure-pipelines.yml
+.gitlab-ci.yml
+Jenkinsfile
+
+# Docker files (except the main ones needed for build)
+docker-compose*.yml
+Dockerfile.dev
+Dockerfile.test
+
+# Kubernetes manifests
+k8s/
+kubernetes/
+*.yaml
+*.yml
+!docker-compose.yml
+
+# ------------------------------------------------------------------------------
+# DEPLOYMENT & INFRASTRUCTURE
+# ------------------------------------------------------------------------------
+
+# Terraform
+*.tfstate
+*.tfstate.backup
+.terraform/
+terraform.tfvars
+
+# Deployment scripts
+deploy.sh
+deploy/
+deployment/
+
+# Infrastructure as code
+ansible/
+puppet/
+chef/
+
+# Cloud provider files
+.aws/
+.gcp/
+.azure/
+
+# ------------------------------------------------------------------------------
+# DOCUMENTATION & ASSETS
+# ------------------------------------------------------------------------------
+
+# Documentation
+README*.md
+CHANGELOG*.md
+CONTRIBUTING*.md
+LICENSE*
+*.md
+!mix.exs
+
+# Design assets
+design/
+assets/design/
+mockups/
+
+# Screenshots and images (unless needed for app)
+screenshots/
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.svg
+!apps/*/assets/**
+!apps/*/priv/static/**
+
+# ------------------------------------------------------------------------------
+# SECURITY & SECRETS
+# ------------------------------------------------------------------------------
+
+# SSL certificates and keys
+*.pem
+*.key
+*.crt
+*.csr
+*.p12
+*.pfx
+
+# SSH keys
+id_rsa*
+*.ssh
+
+# Secret files
+secrets/
+secrets.*
+vault/
+.vault_pass
+
+# API keys
+api_keys.*
+tokens.*
+
+# ------------------------------------------------------------------------------
+# DEVELOPMENT TOOLS & SCRIPTS
+# ------------------------------------------------------------------------------
+
+# Development scripts
+scripts/dev/
+local_scripts/
+dev_tools/
+
+# Benchmarks and profiling
+benchmarks/
+bench_results/
+profile_results/
+
+# Custom analysis files
+analyze_*.exs
+UI_IMPROVEMENTS_SUMMARY.md
+
+# Development notes
+notes/
+notes.*
+TODO*
+SCRATCH*
+
+# ------------------------------------------------------------------------------
+# BACKUP & ARCHIVE FILES
+# ------------------------------------------------------------------------------
+
+# Backup files
+*.bak
+*.backup
+*.old
+*.orig
+
+# Archive files
+*.zip
+*.tar.gz
+*.rar
+*.7z
+
+# ------------------------------------------------------------------------------
+# UMBRELLA-SPECIFIC EXCLUSIONS
+# ------------------------------------------------------------------------------
+
+# App-specific development files
+apps/*/assets/node_modules/
+apps/*/priv/static/assets/
+apps/*/priv/uploads/
+apps/*/_build/
+apps/*/cover/
+apps/*/deps/
+apps/*/tmp/
+
+# App-specific logs
+apps/*/*.log
+apps/*/logs/
+
+# App-specific cache
+apps/*/.cache/
+
+# ------------------------------------------------------------------------------
+# CUSTOM PROJECT EXCLUSIONS
+# ------------------------------------------------------------------------------
+
+# Sample data and fixtures
+sample_data/
+fixtures/
+dev_data/
+
+# Performance testing
+load_test/
+stress_test/
+
+# Mock services
+mocks/
+mock_data/
+
+# Third-party integrations test data
+integration_test_data/
+
+# ------------------------------------------------------------------------------
+# KEEP THESE FILES (Override exclusions)
+# ------------------------------------------------------------------------------
+
+# Essential config files
+!config/config.exs
+!config/prod.exs
+!config/runtime.exs
+
+# Essential application files
+!mix.exs
+!mix.lock
+!apps/*/mix.exs
+
+# Essential static assets
+!apps/*/priv/static/robots.txt
+!apps/*/priv/static/favicon.ico
+!apps/*/priv/static/images/
+
+# Essential build files
+!Dockerfile
+!.dockerignore
+
+# ------------------------------------------------------------------------------
+# PERFORMANCE OPTIMIZATION NOTES
+# ------------------------------------------------------------------------------
+
+# This .dockerignore file is optimized to:
+# 1. Reduce Docker build context size
+# 2. Exclude development-only files
+# 3. Prevent sensitive data from entering containers
+# 4. Speed up Docker builds by excluding unnecessary files
+# 5. Keep only production-essential files
+
+# ==============================================================================
+# END OF .DOCKERIGNORE
+# ==============================================================================
