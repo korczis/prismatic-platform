@@ -1,0 +1,29 @@
+# Environment Configuration Example for Prismatic Storage
+# Copy this file to .envrc and configure with your actual values
+# Run `direnv allow` after copying to activate the environment
+
+# Database Configuration
+export DATABASE_URL="ecto://USERNAME:PASSWORD@HOST/DATABASE_NAME"
+export DATABASE_USERNAME="postgres"
+export DATABASE_PASSWORD="your_secure_password"
+export DATABASE_HOSTNAME="localhost"
+export DATABASE_NAME="prismatic_dev"
+
+# Development Configuration
+export SECRET_KEY_BASE="generate_with_mix_phx_gen_secret"
+export PHX_HOST="localhost"
+export PORT="4000"
+
+# Error Tracker Configuration
+export ERROR_TRACKER_ENABLED="true"
+
+# Production Configuration (for deployment)
+# export POOL_SIZE="10"
+# export ECTO_IPV6="false"
+# export DNS_CLUSTER_QUERY="your_dns_query"
+
+# Instructions:
+# 1. Copy this file: cp .envrc.example .envrc
+# 2. Update all placeholder values with your actual configuration
+# 3. Generate secret key: mix phx.gen.secret
+# 4. Activate environment: direnv allow
