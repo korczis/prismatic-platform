@@ -1,0 +1,346 @@
+# ==============================================================================
+# ELIXIR/PHOENIX UMBRELLA PROJECT .GITIGNORE
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# ELIXIR/ERLANG BUILD ARTIFACTS
+# ------------------------------------------------------------------------------
+
+# The directory Mix will write compiled artifacts to
+/_build/
+
+# If you run "mix test --cover", coverage assets end up here
+/cover/
+
+# The directory Mix downloads your dependencies sources to
+/deps/
+
+# Where 3rd-party dependencies like ExDoc output generated docs
+/doc/
+
+# Ignore .fetch files in case you like to edit your project deps locally
+/.fetch
+
+# If the VM crashes, it generates a dump, let's ignore it too
+erl_crash.dump
+
+# Also ignore archive artifacts (built via "mix archive.build")
+*.ez
+
+# Ignore package tarball (built via "mix hex.build")
+*.tar
+
+# Temporary files, for example, from tests
+/tmp/
+
+# PLT files for dialyzer
+*.plt
+*.plt.hash
+
+# ------------------------------------------------------------------------------
+# PHOENIX FRAMEWORK SPECIFIC
+# ------------------------------------------------------------------------------
+
+# Phoenix static assets cache
+/apps/*/priv/static/
+
+# Phoenix LiveDashboard local data
+/apps/*/tmp/live_dashboard_*
+
+# Secret key files - these may contain sensitive data
+/apps/*/config/*.secret.exs
+
+# Static assets compiled by esbuild/tailwind
+/apps/*/priv/static/assets/
+/apps/*/priv/static/cache_manifest.json
+
+# Upload files
+/apps/*/priv/uploads/
+
+# ------------------------------------------------------------------------------
+# NODE.JS / NPM (for Phoenix assets)
+# ------------------------------------------------------------------------------
+
+# Dependencies
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Runtime data
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# Coverage directory used by tools like istanbul
+coverage/
+
+# Webpack bundle analyzer report
+bundle-report.html
+
+# Asset compilation cache
+.cache/
+
+# Parcel cache
+.parcel-cache/
+
+# ------------------------------------------------------------------------------
+# ENVIRONMENT & CONFIGURATION
+# ------------------------------------------------------------------------------
+
+# Environment files
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Private configuration files (may contain secrets)
+config/dev.secret.exs
+config/prod.secret.exs
+config/test.secret.exs
+**/config/*.secret.exs
+
+# Runtime configuration files that may contain secrets
+config/runtime.exs.backup
+
+# ------------------------------------------------------------------------------
+# DATABASE & STORAGE
+# ------------------------------------------------------------------------------
+
+# SQLite database files
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+
+# PostgreSQL dumps
+*.sql
+*.dump
+
+# Database backup files
+backup_*
+
+# ETS table dumps
+*.tab
+
+# KuzuDB files
+*.kuzudb/
+kuzu_temp/
+
+# Meilisearch data directory
+meili_data/
+
+# Redis dumps
+dump.rdb
+
+# ------------------------------------------------------------------------------
+# DEVELOPMENT TOOLS
+# ------------------------------------------------------------------------------
+
+# Editor and IDE files
+.vscode/
+.idea/
+*.iml
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# LSP (Language Server Protocol) cache
+.elixir_ls/
+
+# Dialyzer PLT files
+priv/plts/
+
+# ------------------------------------------------------------------------------
+# LOGS & DEBUGGING
+# ------------------------------------------------------------------------------
+
+# Log files
+*.log
+logs/
+/var/log/
+
+# Phoenix logs
+phoenix.log
+
+# Debug files
+debug.log
+error.log
+
+# Crashdump files
+crashdump_*
+
+# Core dumps
+core
+core.*
+
+# ------------------------------------------------------------------------------
+# TESTING & CI/CD
+# ------------------------------------------------------------------------------
+
+# Test coverage reports
+cover_db/
+coverage.html
+lcov.info
+
+# ExUnit formatter output
+.formatter_output
+
+# Test artifacts
+test/tmp/
+test_results/
+
+# JUnit test results (for CI)
+junit.xml
+test-results.xml
+
+# ------------------------------------------------------------------------------
+# DEPLOYMENT & PACKAGING
+# ------------------------------------------------------------------------------
+
+# Release artifacts
+_build/prod/rel/
+_build/dev/rel/
+_build/test/rel/
+
+# Docker build context files
+.dockerignore.bak
+
+# Deployment files
+deploy.log
+deployment/
+
+# Kubernetes manifests with secrets
+k8s-secrets.yaml
+secrets.yaml
+
+# Terraform state files
+*.tfstate
+*.tfstate.backup
+.terraform/
+
+# ------------------------------------------------------------------------------
+# MONITORING & TELEMETRY
+# ------------------------------------------------------------------------------
+
+# Prometheus data
+prometheus_data/
+
+# Grafana data
+grafana_data/
+
+# Application performance monitoring
+apm_data/
+
+# ------------------------------------------------------------------------------
+# SECURITY & SECRETS
+# ------------------------------------------------------------------------------
+
+# SSL certificates and keys
+*.pem
+*.key
+*.crt
+*.csr
+*.p12
+*.pfx
+
+# SSH keys
+id_rsa
+id_rsa.pub
+*.ssh
+
+# API keys and tokens
+.env.secret
+api_keys.txt
+tokens.txt
+
+# Vault files
+.vault_pass
+
+# ------------------------------------------------------------------------------
+# BACKUP & TEMPORARY FILES
+# ------------------------------------------------------------------------------
+
+# Backup files
+*.bak
+*.backup
+*.old
+*.orig
+
+# Temporary files
+*.tmp
+*.temp
+.tmp/
+tmp/
+
+# Archive files
+*.zip
+*.tar.gz
+*.rar
+*.7z
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# ------------------------------------------------------------------------------
+# CUSTOM PROJECT FILES
+# ------------------------------------------------------------------------------
+
+# Analysis and profiling outputs
+analyze_ui.exs
+/UI_IMPROVEMENTS_SUMMARY.md
+
+# Local scripts and notes
+local_scripts/
+notes.md
+TODO.md
+SCRATCH.md
+
+# Development data files
+dev_data/
+sample_data/
+
+# Performance benchmarks
+benchmarks/
+bench_results/
+
+# ------------------------------------------------------------------------------
+# UMBRELLA APP SPECIFIC EXCLUSIONS
+# ------------------------------------------------------------------------------
+
+# App-specific build artifacts
+/apps/*/ebin/
+/apps/*/_build/
+/apps/*/deps/
+
+# App-specific logs
+/apps/*/logs/
+/apps/*/*.log
+
+# App-specific temporary files
+/apps/*/tmp/
+/apps/*/.tmp/
+
+# ------------------------------------------------------------------------------
+# ELIXIR LS (Language Server)
+# ------------------------------------------------------------------------------
+
+# Elixir LS working directory
+.elixir_ls/
+
+# VS Code Elixir extension files
+.vscode/elixir_ls_cache/
+
+# ==============================================================================
+# END OF .GITIGNORE
+# ==============================================================================
