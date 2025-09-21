@@ -4,6 +4,8 @@ defmodule PrismaticWeb.Layouts do
   used by your application.
   """
   use PrismaticWeb, :html
+
+  # Import navigation components
   import PrismaticWeb.Components.Navigation
 
   # Embed all files in layouts/* within this module.

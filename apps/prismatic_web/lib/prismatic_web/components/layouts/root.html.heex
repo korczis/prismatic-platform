@@ -54,6 +54,15 @@
     </script>
   </head>
   <body class="bg-gray-50 dark:bg-gray-900 h-full antialiased">
-    {@inner_content}
+    <!-- Navigation Component -->
+    <.main_navbar current_page={assigns[:current_page]} />
+
+    <!-- Main Content Area -->
+    <main>
+      <!-- Flash Messages -->
+      <.flash_group flash={@flash} />
+
+      {@inner_content}
+    </main>
   </body>
 </html>

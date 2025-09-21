@@ -10,51 +10,35 @@ defmodule PrismaticWeb.SystemHealthLive do
 
     {:ok,
      socket
-     |> assign(:current_page, :system_health)
+     |> assign(:current_page, :system)
      |> assign(:system_type, "")
      |> assign(:page_title, "System Health")
-     |> assign(:breadcrumbs, [])
      |> assign(:metrics, %{})
      |> assign(:historical_data, [])}
   end
 
   @impl true
-  def handle_params(%{"live_action" => action}, _uri, socket) do
-    {system_type, page_title, breadcrumbs} =
-      case action do
-        :cpu ->
-          {"cpu", "CPU Usage Dashboard", [
-            %{label: "Home", href: "/"},
-            %{label: "Dashboard", href: "/dashboard"},
-            %{label: "System Health", href: nil},
-            %{label: "CPU Usage", href: nil}
-          ]}
-        :memory ->
-          {"memory", "Memory Usage Dashboard", [
-            %{label: "Home", href: "/"},
-            %{label: "Dashboard", href: "/dashboard"},
-            %{label: "System Health", href: nil},
-            %{label: "Memory Usage", href: nil}
-          ]}
-        :storage ->
-          {"storage", "Storage Usage Dashboard", [
-            %{label: "Home", href: "/"},
-            %{label: "Dashboard", href: "/dashboard"},
-            %{label: "System Health", href: nil},
-            %{label: "Storage Usage", href: nil}
-          ]}
-        _ ->
-          {"general", "System Health", [
-            %{label: "Home", href: "/"},
-            %{label: "System Health", href: nil}
-          ]}
+  def handle_params(params, _uri, socket) do
+    {system_type, page_title} =
+      case params do
+        %{} ->
+          # Check for live_action first (comes from router)
+          case Map.get(params, "live_action") do
+            :cpu ->
+              {"cpu", "CPU Usage Dashboard"}
+            :memory ->
+              {"memory", "Memory Usage Dashboard"}
+            :storage ->
+              {"storage", "Storage Usage Dashboard"}
+            _ ->
+              {"general", "System Health"}
+          end
       end
 
     {:noreply,
      socket
      |> assign(:system_type, system_type)
      |> assign(:page_title, page_title)
-     |> assign(:breadcrumbs, breadcrumbs)
      |> load_system_metrics()}
   end
 
@@ -176,7 +160,7 @@ defmodule PrismaticWeb.SystemHealthLive do
       <!-- Header with consistent padding -->
       <div class="bg-white border-b border-gray-200">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <.breadcrumb items={@breadcrumbs} />
+          <.auto_breadcrumb current_page={:system} current_path={"/system/#{@system_type}"} page_title={@page_title} />
 
           <div class="py-6">
             <h1 class="text-3xl font-bold text-gray-900">

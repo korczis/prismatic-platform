@@ -50,7 +50,8 @@ defmodule PrismaticWeb do
 
   def live_view do
     quote do
-      use Phoenix.LiveView
+      use Phoenix.LiveView,
+        layout: {PrismaticWeb.Layouts, :app}
 
       unquote(html_helpers())
     end
@@ -84,7 +85,8 @@ defmodule PrismaticWeb do
 
       # HTML escaping functionality
       import Phoenix.HTML
-      # Core UI components
+
+      # Core UI components and layouts
       import PrismaticWeb.CoreComponents
 
       # Common modules used in templates

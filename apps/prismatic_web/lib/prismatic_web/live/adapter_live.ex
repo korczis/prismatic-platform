@@ -8,7 +8,37 @@ defmodule PrismaticWeb.AdapterLive do
   end
 
   def mount(_params, _session, socket) do
-    mount_adapter_index(socket)
+    live_action = socket.assigns.live_action
+
+    case live_action do
+      :new -> mount_adapter_new(socket)
+      :status -> mount_adapter_status(socket)
+      :show -> mount_adapter_show(socket.assigns.adapter_id || hd(Map.keys(socket.assigns)), socket)
+      _ -> mount_adapter_index(socket)
+    end
+  end
+
+  defp mount_adapter_new(socket) do
+    {:ok,
+     socket
+     |> assign(:page_title, "New Adapter")
+     |> assign(:current_page, :adapters)
+     |> assign(:adapter_id, nil)
+     |> assign(:adapter, nil)
+     |> assign(:form_data, %{})
+     |> assign(:show_new_adapter, true)}
+  end
+
+  defp mount_adapter_status(socket) do
+    {:ok,
+     socket
+     |> assign(:page_title, "Adapter Status")
+     |> assign(:current_page, :adapters)
+     |> assign(:adapter_id, nil)
+     |> assign(:adapter, nil)
+     |> assign(:adapters, [])
+     |> assign(:show_status_overview, true)
+     |> load_all_adapters()}
   end
 
   defp mount_adapter_index(socket) do
@@ -106,31 +136,29 @@ defmodule PrismaticWeb.AdapterLive do
 
   @impl true
   def render(assigns) do
-    if assigns[:adapter_id] do
-      render_adapter_show(assigns)
-    else
-      render_adapter_index(assigns)
+    cond do
+      assigns[:show_new_adapter] -> render_adapter_new(assigns)
+      assigns[:show_status_overview] -> render_adapter_status(assigns)
+      assigns[:adapter_id] -> render_adapter_show(assigns)
+      true -> render_adapter_index(assigns)
     end
   end
 
   defp render_adapter_index(assigns) do
     ~H"""
     <!-- Page Header with Breadcrumb -->
-    <div class="bg-white shadow rounded-lg p-6 mb-8">
+    <div class="bg-white dark:bg-gray-900 shadow rounded-lg p-6 mb-8 border border-gray-200 dark:border-gray-700">
       <div class="flex items-center justify-between">
         <div>
-          <.breadcrumb items={[
-            %{label: "Home", href: "/"},
-            %{label: "Adapters", href: nil}
-          ]} />
-          <h1 class="text-3xl font-bold leading-tight tracking-tight text-gray-900">Storage Adapters</h1>
-          <p class="mt-2 text-sm text-gray-600">Manage and monitor all storage adapters in your system</p>
+          <.auto_breadcrumb current_page={:adapters} current_path="/adapters" page_title="Storage Adapters" />
+          <h1 class="text-3xl font-bold leading-tight tracking-tight text-gray-900 dark:text-white">Storage Adapters</h1>
+          <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">Manage and monitor all storage adapters in your system</p>
         </div>
         <div class="flex items-center space-x-4">
           <div class="flex items-center">
             <.link
               navigate="/adapters/status"
-              class="inline-flex items-center bg-green-100 text-green-800 text-xs font-medium px-3 py-1.5 rounded-full hover:bg-green-200 transition-colors duration-200"
+              class="inline-flex items-center bg-green-100 dark:bg-green-900/50 text-green-800 dark:text-green-400 text-xs font-medium px-3 py-1.5 rounded-full hover:bg-green-200 dark:hover:bg-green-900/70 transition-colors duration-200"
             >
               <span class="w-2 h-2 mr-2 bg-green-500 rounded-full animate-pulse"></span>
               <%= length(@adapters) %> Active
@@ -138,7 +166,7 @@ defmodule PrismaticWeb.AdapterLive do
           </div>
           <.link
             navigate="/adapters/new"
-            class="inline-flex items-center text-white bg-indigo-600 hover:bg-indigo-700 focus:ring-4 focus:ring-indigo-200 font-medium rounded-lg text-sm px-5 py-2.5 transition-all duration-200"
+            class="inline-flex items-center text-white bg-indigo-600 hover:bg-indigo-700 focus:ring-4 focus:ring-indigo-200 dark:focus:ring-indigo-800 font-medium rounded-lg text-sm px-5 py-2.5 transition-all duration-200"
           >
             <svg class="w-4 h-4 mr-2 -ml-1" fill="currentColor" viewBox="0 0 20 20">
               <path d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z"/>
@@ -151,16 +179,16 @@ defmodule PrismaticWeb.AdapterLive do
 
     <%= if Enum.empty?(@adapters) do %>
       <!-- Empty State -->
-      <div class="bg-white border border-gray-200 rounded-lg shadow-sm">
+      <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm">
         <div class="p-12 text-center">
-          <svg class="mx-auto h-16 w-16 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg class="mx-auto h-16 w-16 text-gray-400 dark:text-gray-500 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2 2m16-7V9a2 2 0 00-2-2H6a2 2 0 00-2 2v4"/>
           </svg>
-          <h3 class="text-lg font-medium text-gray-900 mb-2">No Storage Adapters</h3>
-          <p class="text-gray-500 mb-6">Get started by creating your first storage adapter to manage your data infrastructure.</p>
+          <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-2">No Storage Adapters</h3>
+          <p class="text-gray-500 dark:text-gray-400 mb-6">Get started by creating your first storage adapter to manage your data infrastructure.</p>
           <.link
-            navigate="/dashboard"
-            class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+            navigate="/adapters/new"
+            class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200"
           >
             <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
@@ -171,24 +199,24 @@ defmodule PrismaticWeb.AdapterLive do
       </div>
     <% else %>
       <!-- High Information Density Table -->
-      <div class="bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden">
+      <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
-          <table class="min-w-full divide-y divide-gray-200">
-            <thead class="bg-gray-50">
+          <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+            <thead class="bg-gray-50 dark:bg-gray-800">
               <tr>
-                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                   Adapter Details
                 </th>
-                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                   Status & Health
                 </th>
-                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                   Performance Metrics
                 </th>
-                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                   Configuration
                 </th>
-                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                   Last Activity
                 </th>
                 <th scope="col" class="relative px-6 py-3">
@@ -196,10 +224,10 @@ defmodule PrismaticWeb.AdapterLive do
                 </th>
               </tr>
             </thead>
-            <tbody class="bg-white divide-y divide-gray-200">
+            <tbody class="bg-white dark:bg-gray-900 divide-y divide-gray-200 dark:divide-gray-700">
               <%= for adapter <- @adapters do %>
                 <tr
-                  class="hover:bg-gray-50 cursor-pointer transition-colors duration-150"
+                  class="hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer transition-colors duration-150"
                   phx-click="navigate_to_adapter"
                   phx-value-adapter_id={adapter.id}
                 >
@@ -207,29 +235,29 @@ defmodule PrismaticWeb.AdapterLive do
                   <td class="px-6 py-4 whitespace-nowrap">
                     <.link
                       navigate={~p"/adapters/#{adapter.id}"}
-                      class="flex items-center hover:text-indigo-600 transition-colors duration-200"
+                      class="flex items-center hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200"
                     >
                       <div class="flex-shrink-0 h-12 w-12">
                         <div class={[
                           "h-12 w-12 rounded-lg flex items-center justify-center shadow-sm",
                           case adapter.type do
-                            "ets" -> "bg-blue-100 border border-blue-200"
-                            "ecto" -> "bg-purple-100 border border-purple-200"
-                            "meilisearch" -> "bg-yellow-100 border border-yellow-200"
-                            "kuzudb" -> "bg-green-100 border border-green-200"
-                            "redis" -> "bg-red-100 border border-red-200"
-                            _ -> "bg-gray-100 border border-gray-200"
+                            "ets" -> "bg-blue-100 dark:bg-blue-900/50 border border-blue-200 dark:border-blue-700"
+                            "ecto" -> "bg-purple-100 dark:bg-purple-900/50 border border-purple-200 dark:border-purple-700"
+                            "meilisearch" -> "bg-yellow-100 dark:bg-yellow-900/50 border border-yellow-200 dark:border-yellow-700"
+                            "kuzudb" -> "bg-green-100 dark:bg-green-900/50 border border-green-200 dark:border-green-700"
+                            "redis" -> "bg-red-100 dark:bg-red-900/50 border border-red-200 dark:border-red-700"
+                            _ -> "bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700"
                           end
                         ]}>
                           <svg class={[
                             "h-6 w-6",
                             case adapter.type do
-                              "ets" -> "text-blue-600"
-                              "ecto" -> "text-purple-600"
-                              "meilisearch" -> "text-yellow-600"
-                              "kuzudb" -> "text-green-600"
-                              "redis" -> "text-red-600"
-                              _ -> "text-gray-600"
+                              "ets" -> "text-blue-600 dark:text-blue-400"
+                              "ecto" -> "text-purple-600 dark:text-purple-400"
+                              "meilisearch" -> "text-yellow-600 dark:text-yellow-400"
+                              "kuzudb" -> "text-green-600 dark:text-green-400"
+                              "redis" -> "text-red-600 dark:text-red-400"
+                              _ -> "text-gray-600 dark:text-gray-400"
                             end
                           ]} fill="currentColor" viewBox="0 0 20 20">
                             <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"/>
@@ -237,14 +265,14 @@ defmodule PrismaticWeb.AdapterLive do
                         </div>
                       </div>
                       <div class="ml-4">
-                        <div class="text-sm font-medium text-gray-900 mb-1">
+                        <div class="text-sm font-medium text-gray-900 dark:text-white mb-1">
                           <%= adapter.name %>
                         </div>
-                        <div class="text-xs text-gray-500 mb-1">
+                        <div class="text-xs text-gray-500 dark:text-gray-400 mb-1">
                           <%= adapter.type_display %>
                         </div>
                         <%= if adapter.description do %>
-                          <div class="text-xs text-gray-400 max-w-xs truncate">
+                          <div class="text-xs text-gray-400 dark:text-gray-500 max-w-xs truncate">
                             <%= adapter.description %>
                           </div>
                         <% end %>
@@ -282,20 +310,20 @@ defmodule PrismaticWeb.AdapterLive do
                   <td class="px-6 py-4 whitespace-nowrap">
                     <div class="space-y-1">
                       <div class="flex items-center justify-between">
-                        <span class="text-xs text-gray-500">Ops/sec:</span>
-                        <span class="text-sm font-medium text-gray-900">
+                        <span class="text-xs text-gray-500 dark:text-gray-400">Ops/sec:</span>
+                        <span class="text-sm font-medium text-gray-900 dark:text-white">
                           <%= adapter.operations %>
                         </span>
                       </div>
                       <div class="flex items-center justify-between">
-                        <span class="text-xs text-gray-500">Latency:</span>
-                        <span class="text-sm font-medium text-gray-900">
+                        <span class="text-xs text-gray-500 dark:text-gray-400">Latency:</span>
+                        <span class="text-sm font-medium text-gray-900 dark:text-white">
                           <%= adapter.latency_ms %>ms
                         </span>
                       </div>
                       <div class="flex items-center justify-between">
-                        <span class="text-xs text-gray-500">Total Ops:</span>
-                        <span class="text-sm font-medium text-gray-700">
+                        <span class="text-xs text-gray-500 dark:text-gray-400">Total Ops:</span>
+                        <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
                           <%= format_number(adapter.operations_total) %>
                         </span>
                       </div>
@@ -304,29 +332,29 @@ defmodule PrismaticWeb.AdapterLive do
 
                   <!-- Configuration Summary -->
                   <td class="px-6 py-4 whitespace-nowrap">
-                    <div class="text-xs text-gray-600">
+                    <div class="text-xs text-gray-600 dark:text-gray-400">
                       <%= case adapter.configuration do %>
                         <% config when is_map(config) and map_size(config) > 0 -> %>
                           <div class="space-y-1">
                             <%= for {key, value} <- Enum.take(adapter.configuration, 3) do %>
                               <div class="flex items-center justify-between">
-                                <span class="text-gray-500"><%= String.slice(to_string(key), 0, 8) %>:</span>
-                                <span class="text-gray-700 max-w-16 truncate"><%= to_string(value) |> String.slice(0, 12) %></span>
+                                <span class="text-gray-500 dark:text-gray-400"><%= String.slice(to_string(key), 0, 8) %>:</span>
+                                <span class="text-gray-700 dark:text-gray-300 max-w-16 truncate"><%= to_string(value) |> String.slice(0, 12) %></span>
                               </div>
                             <% end %>
                             <%= if map_size(adapter.configuration) > 3 do %>
-                              <div class="text-gray-400">+<%= map_size(adapter.configuration) - 3 %> more</div>
+                              <div class="text-gray-400 dark:text-gray-500">+<%= map_size(adapter.configuration) - 3 %> more</div>
                             <% end %>
                           </div>
                         <% _ -> %>
-                          <span class="text-gray-400">No config</span>
+                          <span class="text-gray-400 dark:text-gray-500">No config</span>
                       <% end %>
                     </div>
                   </td>
 
                   <!-- Last Activity -->
                   <td class="px-6 py-4 whitespace-nowrap">
-                    <div class="text-xs text-gray-600">
+                    <div class="text-xs text-gray-600 dark:text-gray-400">
                       <%= if adapter.last_health_check do %>
                         <div class="flex items-center">
                           <svg class="w-3 h-3 mr-1 text-green-500" fill="currentColor" viewBox="0 0 20 20">
@@ -334,11 +362,11 @@ defmodule PrismaticWeb.AdapterLive do
                           </svg>
                           <%= Timex.from_now(adapter.last_health_check) %>
                         </div>
-                        <div class="text-gray-400 mt-1">
+                        <div class="text-gray-400 dark:text-gray-500 mt-1">
                           Created <%= Timex.from_now(adapter.inserted_at) %>
                         </div>
                       <% else %>
-                        <div class="flex items-center text-gray-400">
+                        <div class="flex items-center text-gray-400 dark:text-gray-500">
                           <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
                             <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
                           </svg>
@@ -353,7 +381,7 @@ defmodule PrismaticWeb.AdapterLive do
                     <div class="flex items-center space-x-2">
                       <.link
                         navigate={~p"/adapters/#{adapter.id}"}
-                        class="inline-flex items-center px-2.5 py-1.5 border border-gray-300 shadow-sm text-xs font-medium rounded text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                        class="inline-flex items-center px-2.5 py-1.5 border border-gray-300 dark:border-gray-600 shadow-sm text-xs font-medium rounded text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-indigo-400 transition-all duration-200"
                         onclick="event.stopPropagation()"
                       >
                         <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -364,7 +392,7 @@ defmodule PrismaticWeb.AdapterLive do
                       </.link>
                       <.link
                         navigate={~p"/dashboard"}
-                        class="inline-flex items-center px-2.5 py-1.5 border border-transparent text-xs font-medium rounded text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                        class="inline-flex items-center px-2.5 py-1.5 border border-transparent text-xs font-medium rounded text-indigo-700 dark:text-indigo-300 bg-indigo-100 dark:bg-indigo-900/50 hover:bg-indigo-200 dark:hover:bg-indigo-900/70 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-indigo-400 transition-all duration-200"
                         onclick="event.stopPropagation()"
                       >
                         <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -390,11 +418,7 @@ defmodule PrismaticWeb.AdapterLive do
     <div class="bg-white shadow rounded-lg p-6 mb-8">
       <div class="flex items-center justify-between">
         <div>
-          <.breadcrumb items={[
-            %{label: "Home", href: "/"},
-            %{label: "Adapters", href: "/adapters"},
-            %{label: String.capitalize(to_string(@adapter_id)), href: nil}
-          ]} />
+          <.auto_breadcrumb current_page={:adapters} current_path={"/adapters/#{@adapter_id}"} page_title={if @adapter, do: @adapter.name, else: String.capitalize(to_string(@adapter_id))} />
           <h1 class="text-3xl font-bold leading-tight tracking-tight text-gray-900">
             <%= if @adapter, do: @adapter.name, else: String.capitalize(to_string(@adapter_id)) %> Adapter
           </h1>
@@ -781,4 +805,142 @@ defmodule PrismaticWeb.AdapterLive do
     |> Enum.join(",")
   end
   defp format_number(num), do: to_string(num)
+
+  defp render_adapter_new(assigns) do
+    ~H"""
+    <!-- Page Header with Breadcrumb -->
+    <div class="bg-white dark:bg-gray-900 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700 p-6 mb-8">
+      <div class="flex items-center justify-between">
+        <div>
+          <.auto_breadcrumb current_page={:adapters} current_path="/adapters/new" page_title="Create New Adapter" />
+          <h1 class="text-3xl font-bold leading-tight tracking-tight text-gray-900 dark:text-white">Create New Adapter</h1>
+          <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">Add a new storage adapter to your system</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- New Adapter Form -->
+    <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm p-6">
+      <div class="text-center py-12">
+        <svg class="mx-auto h-16 w-16 text-gray-400 dark:text-gray-500 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+        </svg>
+        <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-2">Adapter Creation</h3>
+        <p class="text-gray-500 dark:text-gray-400 mb-6">This functionality is coming soon. For now, you can view and manage existing adapters.</p>
+        <.link
+          navigate="/adapters"
+          class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200"
+        >
+          <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+          </svg>
+          Back to Adapters
+        </.link>
+      </div>
+    </div>
+    """
+  end
+
+  defp render_adapter_status(assigns) do
+    ~H"""
+    <!-- Page Header with Breadcrumb -->
+    <div class="bg-white dark:bg-gray-900 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700 p-6 mb-8">
+      <div class="flex items-center justify-between">
+        <div>
+          <.auto_breadcrumb current_page={:adapters} current_path="/adapters/status" page_title="Adapter Status Overview" />
+          <h1 class="text-3xl font-bold leading-tight tracking-tight text-gray-900 dark:text-white">Adapter Status Overview</h1>
+          <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">Monitor the health and status of all adapters</p>
+        </div>
+        <div class="flex items-center">
+          <span class="inline-flex items-center bg-green-100 dark:bg-green-900/50 text-green-800 dark:text-green-400 text-sm font-medium px-3 py-1.5 rounded-full">
+            <span class="w-2 h-2 mr-2 bg-green-500 rounded-full animate-pulse"></span>
+            <%= length(@adapters) %> Active Adapters
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Status Grid -->
+    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 mb-8">
+      <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm p-6">
+        <div class="flex items-center">
+          <div class="flex-shrink-0">
+            <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-green-100 dark:bg-green-900/50">
+              <svg class="w-6 h-6 text-green-600 dark:text-green-400" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+              </svg>
+            </div>
+          </div>
+          <div class="ml-4">
+            <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Healthy</p>
+            <p class="text-2xl font-bold text-gray-900 dark:text-white"><%= Enum.count(@adapters, & &1.healthy) %></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm p-6">
+        <div class="flex items-center">
+          <div class="flex-shrink-0">
+            <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-red-100 dark:bg-red-900/50">
+              <svg class="w-6 h-6 text-red-600 dark:text-red-400" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+              </svg>
+            </div>
+          </div>
+          <div class="ml-4">
+            <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Unhealthy</p>
+            <p class="text-2xl font-bold text-gray-900 dark:text-white"><%= Enum.count(@adapters, & !&1.healthy) %></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm p-6">
+        <div class="flex items-center">
+          <div class="flex-shrink-0">
+            <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-blue-100 dark:bg-blue-900/50">
+              <svg class="w-6 h-6 text-blue-600 dark:text-blue-400" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM9 12a5 5 0 000 10h3.01A5.01 5.01 0 0015 12H9z"/>
+              </svg>
+            </div>
+          </div>
+          <div class="ml-4">
+            <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Total Operations</p>
+            <p class="text-2xl font-bold text-gray-900 dark:text-white"><%= @adapters |> Enum.map(& &1.operations || 0) |> Enum.sum() %></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm p-6">
+        <div class="flex items-center">
+          <div class="flex-shrink-0">
+            <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-amber-100 dark:bg-amber-900/50">
+              <svg class="w-6 h-6 text-amber-600 dark:text-amber-400" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M3 6a3 3 0 013-3h10a1 1 0 01.8 1.6L14.25 8l2.55 3.4A1 1 0 0116 13H6a1 1 0 00-1 1v3a1 1 0 11-2 0V6z" clip-rule="evenodd"/>
+              </svg>
+            </div>
+          </div>
+          <div class="ml-4">
+            <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Avg Latency</p>
+            <p class="text-2xl font-bold text-gray-900 dark:text-white">
+              <%= if Enum.empty?(@adapters), do: "0ms", else: "#{(@adapters |> Enum.map(& &1.latency_ms || 0) |> Enum.sum() |> div(length(@adapters)))}ms" %>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Back to Adapters -->
+    <div class="text-center">
+      <.link
+        navigate="/adapters"
+        class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200"
+      >
+        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+        </svg>
+        Back to Adapters List
+      </.link>
+    </div>
+    """
+  end
 end

@@ -1,5 +1,6 @@
 defmodule PrismaticWeb.MigrationLive do
   use PrismaticWeb, :live_view
+  import PrismaticWeb.Components.Navigation
 
   @impl true
   def mount(%{"id" => migration_id}, _session, socket) when migration_id != nil do
@@ -11,17 +12,10 @@ defmodule PrismaticWeb.MigrationLive do
 
     migration_details = get_migration_details(migration_id)
 
-    breadcrumb = [
-      %{label: "Home", path: ~p"/"},
-      %{label: "Migrations", path: ~p"/migrations"},
-      %{label: "Migration #{migration_id}", path: nil, current: true}
-    ]
-
     {:ok,
      socket
      |> assign(:page_title, "Migration Details - #{migration_id}")
      |> assign(:current_page, :migrations)
-     |> assign(:breadcrumb, breadcrumb)
      |> assign(:migration_id, migration_id)
      |> assign(:migration_details, migration_details)
      |> assign(:logs, [])
@@ -35,16 +29,10 @@ defmodule PrismaticWeb.MigrationLive do
       Process.send_after(self(), :update_migrations, 3000)
     end
 
-    breadcrumb = [
-      %{label: "Home", path: ~p"/"},
-      %{label: "Migrations", path: nil, current: true}
-    ]
-
     {:ok,
      socket
      |> assign(:page_title, "Data Migrations")
      |> assign(:current_page, :migrations)
-     |> assign(:breadcrumb, breadcrumb)
      |> assign(:active_migrations, [])
      |> assign(:migration_history, [])
      |> assign(:adapters, [])
@@ -149,41 +137,7 @@ defmodule PrismaticWeb.MigrationLive do
 
   defp render_index(assigns) do
     ~H"""
-    <!-- Breadcrumb -->
-    <nav class="flex mb-6" aria-label="Breadcrumb">
-      <ol class="inline-flex items-center space-x-1 md:space-x-2 rtl:space-x-reverse">
-        <%= for {item, index} <- Enum.with_index(@breadcrumb) do %>
-          <li class={if index == 0, do: "inline-flex items-center", else: ""}>
-            <%= if item.current do %>
-              <div class="flex items-center">
-                <%= if index > 0 do %>
-                  <svg class="rtl:rotate-180 w-3 h-3 text-gray-400 mx-1" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 6 10">
-                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 9 4-4-4-4"/>
-                  </svg>
-                <% end %>
-                <span class="ms-1 text-sm font-medium text-gray-500 md:ms-2" aria-current="page"><%= item.label %></span>
-              </div>
-            <% else %>
-              <%= if index > 0 do %>
-                <div class="flex items-center">
-                  <svg class="rtl:rotate-180 w-3 h-3 text-gray-400 mx-1" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 6 10">
-                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 9 4-4-4-4"/>
-                  </svg>
-                  <.link navigate={item.path} class="ms-1 text-sm font-medium text-gray-700 hover:text-blue-600 md:ms-2"><%= item.label %></.link>
-                </div>
-              <% else %>
-                <.link navigate={item.path} class="inline-flex items-center text-sm font-medium text-gray-700 hover:text-blue-600">
-                  <svg class="w-3 h-3 me-2.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
-                    <path d="m19.707 9.293-2-2-7-7a1 1 0 0 0-1.414 0l-7 7-2 2a1 1 0 0 0 1.414 1.414L2 10.414V18a2 2 0 0 0 2 2h3a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h3a2 2 0 0 0 2-2v-7.586l.293.293a1 1 0 0 0 1.414-1.414Z"/>
-                  </svg>
-                  <%= item.label %>
-                </.link>
-              <% end %>
-            <% end %>
-          </li>
-        <% end %>
-      </ol>
-    </nav>
+    <.auto_breadcrumb current_page={:migrations} current_path="/migrations" page_title="Data Migrations" />
 
     <!-- Page Header -->
     <div class="bg-white shadow rounded-lg p-6 mb-8">
@@ -452,41 +406,7 @@ defmodule PrismaticWeb.MigrationLive do
 
   defp render_show(assigns) do
     ~H"""
-    <!-- Breadcrumb -->
-    <nav class="flex mb-6" aria-label="Breadcrumb">
-      <ol class="inline-flex items-center space-x-1 md:space-x-2 rtl:space-x-reverse">
-        <%= for {item, index} <- Enum.with_index(@breadcrumb) do %>
-          <li class={if index == 0, do: "inline-flex items-center", else: ""}>
-            <%= if item.current do %>
-              <div class="flex items-center">
-                <%= if index > 0 do %>
-                  <svg class="rtl:rotate-180 w-3 h-3 text-gray-400 mx-1" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 6 10">
-                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 9 4-4-4-4"/>
-                  </svg>
-                <% end %>
-                <span class="ms-1 text-sm font-medium text-gray-500 md:ms-2" aria-current="page"><%= item.label %></span>
-              </div>
-            <% else %>
-              <%= if index > 0 do %>
-                <div class="flex items-center">
-                  <svg class="rtl:rotate-180 w-3 h-3 text-gray-400 mx-1" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 6 10">
-                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 9 4-4-4-4"/>
-                  </svg>
-                  <.link navigate={item.path} class="ms-1 text-sm font-medium text-gray-700 hover:text-blue-600 md:ms-2"><%= item.label %></.link>
-                </div>
-              <% else %>
-                <.link navigate={item.path} class="inline-flex items-center text-sm font-medium text-gray-700 hover:text-blue-600">
-                  <svg class="w-3 h-3 me-2.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
-                    <path d="m19.707 9.293-2-2-7-7a1 1 0 0 0-1.414 0l-7 7-2 2a1 1 0 0 0 1.414 1.414L2 10.414V18a2 2 0 0 0 2 2h3a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h3a2 2 0 0 0 2-2v-7.586l.293.293a1 1 0 0 0 1.414-1.414Z"/>
-                  </svg>
-                  <%= item.label %>
-                </.link>
-              <% end %>
-            <% end %>
-          </li>
-        <% end %>
-      </ol>
-    </nav>
+    <.auto_breadcrumb current_page={:migrations} current_path={"/migrations/#{@migration_id}"} page_title={"Migration #{@migration_id}"} />
 
     <!-- Page Header -->
     <div class="bg-white shadow rounded-lg p-6 mb-8">

@@ -93,6 +93,56 @@ window.addEventListener("phx:page-loading-stop", () => {
   initFlowbite()
 })
 
+// Ensure Flowbite components re-initialize after LiveView patches
+window.addEventListener("phx:update", () => {
+  // Small delay to ensure DOM updates are complete
+  setTimeout(() => {
+    initFlowbite()
+  }, 10)
+})
+
+// Handle theme toggle manually since we're using LiveView
+document.addEventListener('click', function(event) {
+  if (event.target.id === 'theme-toggle') {
+    const themeToggleDarkIcon = document.getElementById('theme-toggle-dark-icon')
+    const themeToggleLightIcon = document.getElementById('theme-toggle-light-icon')
+
+    // Toggle icons inside button
+    themeToggleDarkIcon.classList.toggle('hidden')
+    themeToggleLightIcon.classList.toggle('hidden')
+
+    // If set via local storage previously
+    if (localStorage.getItem('color-theme')) {
+      if (localStorage.getItem('color-theme') === 'light') {
+        document.documentElement.classList.add('dark')
+        localStorage.setItem('color-theme', 'dark')
+      } else {
+        document.documentElement.classList.remove('dark')
+        localStorage.setItem('color-theme', 'light')
+      }
+    } else {
+      if (document.documentElement.classList.contains('dark')) {
+        document.documentElement.classList.remove('dark')
+        localStorage.setItem('color-theme', 'light')
+      } else {
+        document.documentElement.classList.add('dark')
+        localStorage.setItem('color-theme', 'dark')
+      }
+    }
+  }
+})
+
+// Initialize theme on page load
+if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+  document.documentElement.classList.add('dark')
+  document.getElementById('theme-toggle-dark-icon')?.classList.remove('hidden')
+  document.getElementById('theme-toggle-light-icon')?.classList.add('hidden')
+} else {
+  document.documentElement.classList.remove('dark')
+  document.getElementById('theme-toggle-light-icon')?.classList.remove('hidden')
+  document.getElementById('theme-toggle-dark-icon')?.classList.add('hidden')
+}
+
 // expose liveSocket on window for web console debug logs and latency simulation:
 // >> liveSocket.enableDebug()
 // >> liveSocket.enableLatencySim(1000)  // enabled for duration of browser session

@@ -13,42 +13,31 @@ defmodule PrismaticWeb.AnalyticsLive do
      |> assign(:current_page, :analytics)
      |> assign(:analytics_type, "")
      |> assign(:page_title, "Analytics")
-     |> assign(:breadcrumbs, [])
      |> assign(:metrics, %{})
      |> assign(:historical_data, [])
      |> assign(:time_range, "24h")}
   end
 
   @impl true
-  def handle_params(%{"live_action" => action}, _uri, socket) do
-    {analytics_type, page_title, breadcrumbs} =
-      case action do
-        :operations ->
-          {"operations", "Operations Analytics", [
-            %{label: "Home", href: "/"},
-            %{label: "Dashboard", href: "/dashboard"},
-            %{label: "Analytics", href: nil},
-            %{label: "Operations", href: nil}
-          ]}
-        :latency ->
-          {"latency", "Latency Analytics", [
-            %{label: "Home", href: "/"},
-            %{label: "Dashboard", href: "/dashboard"},
-            %{label: "Analytics", href: nil},
-            %{label: "Latency", href: nil}
-          ]}
-        _ ->
-          {"general", "Analytics Dashboard", [
-            %{label: "Home", href: "/"},
-            %{label: "Analytics", href: nil}
-          ]}
+  def handle_params(params, _uri, socket) do
+    {analytics_type, page_title} =
+      case params do
+        %{} ->
+          # Check for live_action first (comes from router)
+          case Map.get(params, "live_action") do
+            :operations ->
+              {"operations", "Operations Analytics"}
+            :latency ->
+              {"latency", "Latency Analytics"}
+            _ ->
+              {"general", "Analytics Dashboard"}
+          end
       end
 
     {:noreply,
      socket
      |> assign(:analytics_type, analytics_type)
      |> assign(:page_title, page_title)
-     |> assign(:breadcrumbs, breadcrumbs)
      |> load_analytics_data()}
   end
 
@@ -196,7 +185,7 @@ defmodule PrismaticWeb.AnalyticsLive do
       <!-- Header with consistent padding -->
       <div class="bg-white border-b border-gray-200">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <.breadcrumb items={@breadcrumbs} />
+          <.auto_breadcrumb current_page={:analytics} current_path={"/analytics/#{@analytics_type}"} page_title={@page_title} />
 
           <div class="py-6">
             <div class="flex justify-between items-center">

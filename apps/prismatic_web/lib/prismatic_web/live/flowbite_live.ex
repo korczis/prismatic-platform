@@ -17,6 +17,7 @@ defmodule PrismaticWeb.FlowbiteLive do
     {:ok,
      socket
      |> assign(:page_title, "Flowbite AI Assistant")
+     |> assign(:current_page, :ai_assistant)
      |> assign(:current_tab, "generate")
      |> assign(:description, "")
      |> assign(:provider, :anthropic)
@@ -34,11 +35,17 @@ defmodule PrismaticWeb.FlowbiteLive do
   end
 
   def handle_event("update_description", %{"description" => description}, socket) do
-    {:noreply, assign(socket, :description, description)}
+    {:noreply, assign(socket, :description, String.trim(description || ""))}
   end
 
   def handle_event("update_provider", %{"provider" => provider}, socket) do
-    provider_atom = String.to_existing_atom(provider)
+    provider_atom =
+      case provider do
+        "anthropic" -> :anthropic
+        "openai" -> :openai
+        "gemini" -> :gemini
+        _ -> :anthropic  # default fallback
+      end
     {:noreply, assign(socket, :provider, provider_atom)}
   end
 
@@ -57,7 +64,7 @@ defmodule PrismaticWeb.FlowbiteLive do
   end
 
   def handle_event("update_existing_html", %{"html" => html}, socket) do
-    {:noreply, assign(socket, :existing_html, html)}
+    {:noreply, assign(socket, :existing_html, String.trim(html || ""))}
   end
 
   def handle_event("analyze_component", _params, socket) do
@@ -208,8 +215,7 @@ defmodule PrismaticWeb.FlowbiteLive do
                     class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                     placeholder="Describe the component you want to generate (e.g., 'responsive dashboard card with metrics')"
                     phx-change="update_description"
-                    phx-blur="update_description"
-                    phx-value-description={@description}
+                    value={@description}
                   >{@description}</textarea>
                 </div>
 
@@ -273,8 +279,7 @@ defmodule PrismaticWeb.FlowbiteLive do
                     class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm font-mono text-xs"
                     placeholder="Paste your HTML content here..."
                     phx-change="update_existing_html"
-                    phx-blur="update_existing_html"
-                    phx-value-html={@existing_html}
+                    value={@existing_html}
                   >{@existing_html}</textarea>
                 </div>
 

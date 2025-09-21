@@ -20,6 +20,8 @@ defmodule PrismaticWeb.Router do
     get "/", PageController, :home
     live "/dashboard", DashboardLive, :index
     live "/adapters", AdapterLive, :index
+    live "/adapters/new", AdapterLive, :new
+    live "/adapters/status", AdapterLive, :status
     live "/adapters/:id", AdapterLive, :show
     live "/migrations", MigrationLive, :index
     live "/migrations/:id", MigrationLive, :show

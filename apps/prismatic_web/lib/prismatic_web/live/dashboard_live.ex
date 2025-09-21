@@ -131,10 +131,7 @@ defmodule PrismaticWeb.DashboardLive do
     <div class="bg-white shadow rounded-lg p-6 mb-8">
       <div class="flex items-center justify-between">
         <div>
-          <.breadcrumb items={[
-            %{label: "Home", href: "/"},
-            %{label: "Dashboard", href: nil}
-          ]} />
+          <.auto_breadcrumb current_page={:dashboard} current_path="/dashboard" page_title="Dashboard" />
           <h1 class="text-3xl font-bold leading-tight tracking-tight text-gray-900">System Overview</h1>
           <p class="mt-2 text-sm text-gray-600">Real-time monitoring and performance metrics for Prismatic Storage</p>
         </div>
