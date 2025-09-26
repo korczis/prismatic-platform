@@ -17,12 +17,14 @@ defmodule PrismaticWeb.Router do
   scope "/", PrismaticWeb do
     pipe_through :browser
 
-    get "/", PageController, :home
+    live "/", LandingLive, :index
     live "/dashboard", DashboardLive, :index
     live "/adapters", AdapterLive, :index
-    live "/adapters/new", AdapterLive, :new
+    live "/adapters/new", AdapterCreationLive, :new
     live "/adapters/status", AdapterLive, :status
+    live "/adapters/health", AdapterLive, :health
     live "/adapters/:id", AdapterLive, :show
+    live "/adapters/:id/edit", AdapterLive, :edit
     live "/migrations", MigrationLive, :index
     live "/migrations/:id", MigrationLive, :show
     live "/flowbite-ai", FlowbiteLive, :index
@@ -41,6 +43,21 @@ defmodule PrismaticWeb.Router do
     get "/adapters", ApiController, :adapters
     get "/adapters/:id/health", ApiController, :adapter_health
     get "/metrics", ApiController, :metrics
+
+    # Chart data API endpoints
+    scope "/chart-data" do
+      get "/realtime", ChartDataController, :realtime
+      get "/system-health", ChartDataController, :system_health
+      get "/adapter-performance", ChartDataController, :adapter_performance
+      get "/operations-analytics", ChartDataController, :operations_analytics
+      get "/latency-analytics", ChartDataController, :latency_analytics
+      get "/historical", ChartDataController, :historical
+      get "/capacity-planning", ChartDataController, :capacity_planning
+      get "/migration-metrics", ChartDataController, :migration_metrics
+      get "/health-summary", ChartDataController, :health_summary
+      get "/adapter/:adapter_name", ChartDataController, :adapter_detail
+      post "/webhook", ChartDataController, :webhook
+    end
   end
 
   # Enable LiveDashboard and Swoosh mailbox preview in development
