@@ -4,6 +4,18 @@
 
 **Prismatic Storage** is a unified, trait-based storage abstraction layer for Elixir/Phoenix applications, inspired by Rust's trait system. It provides a consistent API across multiple storage backends while maintaining compile-time safety and performance optimization capabilities.
 
+## Analysis Context
+
+For comprehensive project context and findings, refer to:
+`~/dev/prismatic-platform/tmp/self/`
+
+This analysis repository contains:
+- System architecture insights and detailed technical analysis
+- Feature inventory and implementation status tracking
+- Development progress monitoring and quality metrics
+- Code patterns and development workflow documentation
+- Agent ecosystem integration and coordination frameworks
+
 ## Architecture Philosophy
 
 This project implements the architectural principles outlined in ["The Benefits of Streamlined Architecture"](https://korczis.medium.com/the-benefits-of-streamlined-architecture-why-its-crucial-for-long-term-growth-46f127b10301), specifically addressing:
@@ -405,6 +417,54 @@ mix test
 ## Contact
 
 [Contact information to be added]
+
+## MANDATORY TESTING RULE
+
+**CRITICAL: After completing each todo, MUST run full clean rebuild, full test suite, fix all tests before continuing.**
+
+This prevents accumulating errors, breaking existing functionality, running in circles. Essential for productivity and system stability.
+
+**Workflow after each todo completion:**
+1. `mix clean`
+2. `mix deps.get`
+3. `mix compile`
+4. `mix test`
+5. Fix any failures before proceeding
+6. `mix phx.server` - verify application starts without errors
+
+**CRITICAL TEST MANAGEMENT:**
+- After performing each batch of steps, tests MUST be passing
+- Any test failures MUST be tracked and converted to actionable TODOs
+- Bug fixes should be prioritized and systematically addressed
+- Test status should be continuously monitored and reported in step completion reports
+
+## MANDATORY REPORTING PROTOCOL
+
+**CRITICAL: After each step completion, MUST generate short progress report and update context tracking.**
+
+This ensures project continuity, semantic change tracking, and comprehensive context preservation.
+
+**Step Completion Reporting Workflow:**
+1. **Generate Step Report**: Create brief execution report in `tmp/self/reports/`
+2. **Update Context**: Record semantic, logic, or scope changes in `tmp/self/context/`
+3. **Track Dependencies**: Update affected components in `tmp/self/tracking/`
+4. **Document Knowledge**: Preserve new insights in `tmp/self/knowledge/`
+5. **Agent Justification**: When starting new agent, document reasoning and expected outcome
+6. **Impact Assessment**: Identify and update all affected clients, agents, and components
+
+**Report Requirements:**
+- Brief step summary and completion status
+- Agent selection justification (when applicable)
+- Semantic/logic/scope changes identification
+- Affected components and dependencies
+- Context preservation for session continuity
+
+**Important Instruction Reminders:**
+- Do what has been asked; nothing more, nothing less
+- NEVER create files unless absolutely necessary for achieving your goal
+- ALWAYS prefer editing an existing file to creating a new one
+- NEVER proactively create documentation files (*.md) or README files unless explicitly requested
+- ALWAYS update affected components when making semantic, logic, or scope changes
 
 ---
 
