@@ -1,0 +1,56 @@
+---
+description: Rapid multi-vector intelligence assault on high-value targets
+argument-hint: [target-list] [assault-type]
+model: claude-3-5-sonnet-20250114
+allowed-tools: Task, WebFetch, Bash, Grep
+---
+
+# 🚀 Operation Falcon Strike - Rapid Intelligence Assault
+
+**Classification**: SECRET
+**Operational Authority**: Intel OSINT Specialist + AI Coordination Expert
+**Mission Type**: Rapid Dominance Intelligence
+
+Execute rapid multi-vector intelligence assault with simultaneous target engagement.
+
+## Mission Parameters
+- **Target List**: $1
+- **Assault Type**: $2 (default: blitz-penetration)
+- **Strike Teams**: Multiple parallel vectors
+- **Resource Allocation**: UNLIMITED
+
+## Strike Formation Deployment
+
+Initiating Falcon Strike operation against targets: **$1** with assault type: **${2:-blitz-penetration}**
+
+### Strike Team Alpha: Registry Blitz
+- **Specialty**: Registry penetration and analysis
+- **Agents**: 3 specialists
+- **Target**: Czech business registries
+
+### Strike Team Bravo: Social Penetration
+- **Specialty**: Social engineering and influence detection
+- **Agents**: 2 specialists
+- **Target**: Public social profiles
+
+### Strike Team Charlie: Technical Assault
+- **Specialty**: Technical surveillance and reconnaissance
+- **Agents**: 2 specialists
+- **Target**: Digital footprint analysis
+
+### Strike Team Delta: Financial Intelligence
+- **Specialty**: Financial analysis and correlation
+- **Agents**: 2 specialists
+- **Target**: Economic intelligence
+
+## Lightning Assault Execution
+
+Deploying multi-agent coordination for simultaneous assault:
+
+1. **Multi-Vector Target Analysis**: $1
+2. **Parallel Strike Team Deployment**: ${2:-blitz-penetration}
+3. **Real-time Intelligence Fusion**
+4. **Rapid Analysis and Correlation**
+5. **Consolidated Intelligence Package**
+
+Engaging Intel OSINT Specialist with AI Coordination Expert for maximum assault effectiveness...

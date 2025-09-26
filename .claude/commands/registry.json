@@ -1,0 +1,306 @@
+{
+  "commands": {
+    "focus": {
+      "description": "Strategic focus workflow for complex architectural challenges",
+      "usage": "/focus [challenge-description]",
+      "agents": ["prismatic-guru", "consolidation-architect"],
+      "workflow": "strategic-analysis-workflow",
+      "examples": [
+        "/focus storage adapter architecture decision",
+        "/focus legacy system migration strategy",
+        "/focus performance optimization approach"
+      ]
+    },
+    "migrate": {
+      "description": "Legacy system migration operations and orchestration",
+      "usage": "/migrate [source-system] [target-system] [options]",
+      "agents": ["migration-orchestration-specialist", "legacy-integration-specialist"],
+      "workflow": "migration-orchestration-workflow",
+      "examples": [
+        "/migrate prismatic-old prismatic-platform --safe-mode",
+        "/migrate sig-registry prismatic-storage --data-only",
+        "/migrate legacy-cognitive-models modern-ai-system --gradual"
+      ]
+    },
+    "health": {
+      "description": "System health monitoring and diagnostic analysis",
+      "usage": "/health [system-component] [check-type]",
+      "agents": ["storage-architecture-expert", "backend-performance-engineer"],
+      "workflow": "health-monitoring-workflow",
+      "examples": [
+        "/health storage-adapters comprehensive",
+        "/health database-connections performance",
+        "/health liveview-dashboards realtime"
+      ]
+    },
+    "review": {
+      "description": "Comprehensive code review with multi-agent analysis",
+      "usage": "/review [scope] [focus-area]",
+      "agents": ["qa-review-specialist", "elixir-core-specialist", "qa-testing-specialist"],
+      "workflow": "comprehensive-review-workflow",
+      "examples": [
+        "/review storage-adapter security",
+        "/review phoenix-liveview performance",
+        "/review migration-code safety"
+      ]
+    },
+    "optimize": {
+      "description": "Performance analysis and optimization recommendations",
+      "usage": "/optimize [component] [optimization-type]",
+      "agents": ["backend-performance-engineer", "database-core-specialist"],
+      "workflow": "performance-optimization-workflow",
+      "examples": [
+        "/optimize database-queries latency",
+        "/optimize storage-operations throughput",
+        "/optimize liveview-updates memory"
+      ]
+    },
+    "analyze": {
+      "description": "Deep system analysis with repository archaeology",
+      "usage": "/analyze [repository-path] [analysis-type]",
+      "agents": ["repository-analysis-expert", "consolidation-architect"],
+      "workflow": "repository-analysis-workflow",
+      "examples": [
+        "/analyze ~/dev/prismatic-old architecture",
+        "/analyze ~/dev/sig dependencies",
+        "/analyze current-system technical-debt"
+      ]
+    },
+    "integrate": {
+      "description": "Integration planning and execution for legacy systems",
+      "usage": "/integrate [legacy-component] [integration-strategy]",
+      "agents": ["legacy-integration-specialist", "elixir-core-specialist"],
+      "workflow": "integration-planning-workflow",
+      "examples": [
+        "/integrate cognitive-models anti-corruption-layer",
+        "/integrate osint-registry strangler-fig",
+        "/integrate legacy-storage adapter-pattern"
+      ]
+    },
+    "architect": {
+      "description": "Strategic architecture decisions and design guidance",
+      "usage": "/architect [architectural-challenge] [scope]",
+      "agents": ["prismatic-guru", "storage-architecture-expert"],
+      "workflow": "architectural-decision-workflow",
+      "examples": [
+        "/architect multi-tenant-isolation enterprise",
+        "/architect storage-backend-selection performance",
+        "/architect system-scalability future-proofing"
+      ]
+    },
+    "validate": {
+      "description": "Validation and testing orchestration for complex changes",
+      "usage": "/validate [component] [validation-type]",
+      "agents": ["qa-testing-specialist", "migration-orchestration-specialist"],
+      "workflow": "validation-orchestration-workflow",
+      "examples": [
+        "/validate migration-results data-integrity",
+        "/validate adapter-implementation contract-compliance",
+        "/validate system-integration end-to-end"
+      ]
+    },
+    "emergency": {
+      "description": "Emergency response for critical system issues",
+      "usage": "/emergency [crisis-type] [system-component]",
+      "agents": ["prismatic-supreme-commander", "migration-orchestration-specialist"],
+      "workflow": "emergency-response-workflow",
+      "examples": [
+        "/emergency data-loss storage-system",
+        "/emergency performance-degradation database-layer",
+        "/emergency migration-failure rollback-required"
+      ]
+    }
+  },
+  "workflows": {
+    "strategic-analysis-workflow": {
+      "description": "Multi-agent strategic analysis for complex decisions",
+      "phases": [
+        "situation-assessment",
+        "strategic-options-analysis",
+        "risk-assessment",
+        "recommendation-synthesis",
+        "implementation-planning"
+      ],
+      "coordination": "prismatic-guru-led"
+    },
+    "migration-orchestration-workflow": {
+      "description": "Comprehensive migration planning and execution",
+      "phases": [
+        "legacy-system-analysis",
+        "migration-strategy-development",
+        "risk-assessment-and-mitigation",
+        "execution-planning",
+        "validation-and-rollback-preparation"
+      ],
+      "coordination": "migration-orchestration-specialist-led"
+    },
+    "health-monitoring-workflow": {
+      "description": "System health assessment and monitoring setup",
+      "phases": [
+        "current-health-assessment",
+        "monitoring-strategy-design",
+        "alert-threshold-configuration",
+        "dashboard-setup",
+        "continuous-monitoring-activation"
+      ],
+      "coordination": "multi-agent-collaborative"
+    },
+    "comprehensive-review-workflow": {
+      "description": "Multi-dimensional code and architecture review",
+      "phases": [
+        "code-quality-assessment",
+        "security-analysis",
+        "performance-evaluation",
+        "architectural-consistency-check",
+        "improvement-recommendations"
+      ],
+      "coordination": "qa-review-specialist-led"
+    },
+    "performance-optimization-workflow": {
+      "description": "Systematic performance analysis and optimization",
+      "phases": [
+        "performance-baseline-establishment",
+        "bottleneck-identification",
+        "optimization-strategy-development",
+        "implementation-guidance",
+        "performance-validation"
+      ],
+      "coordination": "backend-performance-engineer-led"
+    },
+    "repository-analysis-workflow": {
+      "description": "Deep repository analysis and archaeological investigation",
+      "phases": [
+        "codebase-structure-analysis",
+        "dependency-mapping",
+        "valuable-functionality-identification",
+        "technical-debt-assessment",
+        "integration-recommendations"
+      ],
+      "coordination": "repository-analysis-expert-led"
+    },
+    "integration-planning-workflow": {
+      "description": "Legacy system integration planning and execution",
+      "phases": [
+        "legacy-system-assessment",
+        "integration-pattern-selection",
+        "anti-corruption-layer-design",
+        "migration-strategy-development",
+        "validation-planning"
+      ],
+      "coordination": "legacy-integration-specialist-led"
+    },
+    "architectural-decision-workflow": {
+      "description": "Strategic architectural decision making process",
+      "phases": [
+        "requirements-analysis",
+        "architectural-options-evaluation",
+        "trade-off-analysis",
+        "decision-rationale-development",
+        "implementation-roadmap-creation"
+      ],
+      "coordination": "prismatic-guru-led"
+    },
+    "validation-orchestration-workflow": {
+      "description": "Comprehensive validation and testing coordination",
+      "phases": [
+        "validation-strategy-development",
+        "test-suite-design",
+        "automated-testing-setup",
+        "validation-execution",
+        "results-analysis-and-reporting"
+      ],
+      "coordination": "qa-testing-specialist-led"
+    },
+    "emergency-response-workflow": {
+      "description": "Crisis response and emergency resolution",
+      "phases": [
+        "immediate-impact-assessment",
+        "emergency-containment",
+        "root-cause-analysis",
+        "resolution-strategy-execution",
+        "post-crisis-analysis-and-prevention"
+      ],
+      "coordination": "prismatic-supreme-commander-led"
+    }
+  },
+  "agent_coordination": {
+    "meta_agents": {
+      "prismatic-guru": {
+        "authority": "strategic-intelligence",
+        "coordination_scope": "all-agents",
+        "escalation_authority": true
+      },
+      "prismatic-supreme-commander": {
+        "authority": "ultimate-command",
+        "coordination_scope": "unlimited",
+        "emergency_powers": true
+      },
+      "consolidation-architect": {
+        "authority": "enterprise-integration",
+        "coordination_scope": "architectural-decisions",
+        "specialization": "system-consolidation"
+      }
+    },
+    "domain_specialists": {
+      "elixir-core-specialist": {
+        "authority": "elixir-phoenix-technical",
+        "coordination_scope": "technical-implementation",
+        "specialization": "functional-programming-patterns"
+      },
+      "storage-architecture-expert": {
+        "authority": "storage-design",
+        "coordination_scope": "storage-decisions",
+        "specialization": "multi-backend-architecture"
+      },
+      "database-core-specialist": {
+        "authority": "database-optimization",
+        "coordination_scope": "data-layer",
+        "specialization": "query-performance"
+      }
+    },
+    "integration_specialists": {
+      "migration-orchestration-specialist": {
+        "authority": "migration-operations",
+        "coordination_scope": "legacy-integration",
+        "specialization": "complex-migrations"
+      },
+      "legacy-integration-specialist": {
+        "authority": "legacy-system-integration",
+        "coordination_scope": "legacy-modernization",
+        "specialization": "anti-corruption-patterns"
+      },
+      "repository-analysis-expert": {
+        "authority": "code-archaeology",
+        "coordination_scope": "multi-repository-analysis",
+        "specialization": "dependency-analysis"
+      }
+    }
+  },
+  "command_aliases": {
+    "fix": "emergency",
+    "check": "health",
+    "perf": "optimize",
+    "merge": "integrate",
+    "plan": "architect",
+    "test": "validate",
+    "study": "analyze"
+  },
+  "global_options": {
+    "safe_mode": {
+      "description": "Execute with maximum safety checks and rollback readiness",
+      "affects": ["migrate", "integrate", "optimize"]
+    },
+    "parallel": {
+      "description": "Execute multiple agents in parallel for faster analysis",
+      "affects": ["review", "analyze", "validate"]
+    },
+    "detailed": {
+      "description": "Provide detailed analysis with comprehensive evidence",
+      "affects": ["focus", "architect", "analyze"]
+    },
+    "emergency": {
+      "description": "Emergency mode with immediate response and supreme commander authority",
+      "affects": ["emergency", "migrate"]
+    }
+  }
+}
