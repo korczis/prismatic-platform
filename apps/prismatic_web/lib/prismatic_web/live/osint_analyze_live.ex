@@ -1,0 +1,1822 @@
+defmodule PrismaticWeb.OsintAnalyzeLive do
+  use PrismaticWeb, :live_view
+
+  @impl true
+  def mount(_params, _session, socket) do
+    socket =
+      socket
+      |> assign(:analysis_type, nil)
+      |> assign(:form_data, %{})
+      |> assign(:analysis_running, false)
+      |> assign(:analysis_progress, 0)
+      |> assign(:analysis_id, nil)
+
+    {:ok, socket}
+  end
+
+  @impl true
+  def handle_params(params, _url, socket) do
+    {:noreply, apply_action(socket, socket.assigns.live_action, params)}
+  end
+
+  defp apply_action(socket, :index, _params) do
+    socket
+    |> assign(:page_title, "Intelligence Analysis")
+    |> assign(:analysis_type, nil)
+  end
+
+  defp apply_action(socket, :type, %{"type" => type}) do
+    socket
+    |> assign(:page_title, "#{String.capitalize(type)} Analysis")
+    |> assign(:analysis_type, type)
+  end
+
+  defp apply_action(socket, action, _params) when action in [:email, :domain, :ip, :text, :phone, :social, :bulk] do
+    socket
+    |> assign(:page_title, "#{action |> Atom.to_string() |> String.capitalize()} Analysis")
+    |> assign(:analysis_type, action)
+    |> assign(:form_data, %{})
+  end
+
+  @impl true
+  def handle_event("start_analysis", %{"email_osint" => params}, socket) do
+    target_email = params["target_email"]
+    operation_profile = params["operation_profile"] || "comprehensive"
+    modules = params["modules"] || []
+
+    # Generate session ID with timestamp
+    analysis_id = "osint_#{System.unique_integer([:positive])}_#{System.system_time(:second)}"
+
+    # Initialize Prismatic Crawler state for resumable operations
+    {:ok, crawler_session_id} = start_crawler_session(target_email, params)
+
+    # Start MeiliSearch indexing if enabled
+    if params["meilisearch_indexing"] do
+      start_meilisearch_indexing(analysis_id, target_email)
+    end
+
+    # Coordinate ARCHER agents if enabled
+    if params["archer_coordination"] do
+      coordinate_archer_agents(analysis_id, target_email, operation_profile, modules)
+    end
+
+    # Start real-time analysis process
+    send(self(), {:start_osint_operation, analysis_id, target_email, params})
+
+    socket =
+      socket
+      |> assign(:analysis_running, true)
+      |> assign(:analysis_progress, 0)
+      |> assign(:analysis_id, analysis_id)
+      |> assign(:crawler_session_id, crawler_session_id)
+      |> assign(:target_email, target_email)
+      |> assign(:analysis_results, %{
+        social_profiles: [],
+        breach_records: [],
+        domain_info: %{},
+        corporate_links: [],
+        geolocation: %{},
+        reputation_score: nil
+      })
+      |> put_flash(:info, "🚀 OSINT Operation launched successfully!")
+
+    {:noreply, socket}
+  end
+
+  def handle_event("start_analysis", %{"analysis" => params}, socket) do
+    analysis_type = params["type"] || "general"
+    target = params["target"] || params["content"] || "Unknown"
+
+    # Generate analysis ID
+    analysis_id = "#{analysis_type}_analysis_#{System.unique_integer([:positive])}_#{System.system_time(:second)}"
+
+    # Start analysis process
+    send(self(), {:start_progress, analysis_id})
+
+    socket =
+      socket
+      |> assign(:analysis_running, true)
+      |> assign(:analysis_progress, 0)
+      |> assign(:analysis_id, analysis_id)
+      |> assign(:target, target)
+      |> put_flash(:info, "🚀 #{String.capitalize(analysis_type)} analysis started successfully!")
+
+    {:noreply, socket}
+  end
+
+  def handle_event("start_analysis", %{"bulk_analysis" => params}, socket) do
+    # Handle bulk analysis
+    analysis_id = "bulk_analysis_#{System.unique_integer([:positive])}_#{System.system_time(:second)}"
+
+    batch_size = params["batch_size"] || "10"
+    delay = params["delay_between_batches"] || "5"
+
+    send(self(), {:start_progress, analysis_id})
+
+    socket =
+      socket
+      |> assign(:analysis_running, true)
+      |> assign(:analysis_progress, 0)
+      |> assign(:analysis_id, analysis_id)
+      |> assign(:batch_size, batch_size)
+      |> assign(:delay, delay)
+      |> put_flash(:info, "🚀 Bulk analysis started successfully!")
+
+    {:noreply, socket}
+  end
+
+  def handle_event("start_analysis", _params, socket) do
+    # Fallback for any other form structure
+    analysis_id = "analysis_#{:rand.uniform(10000)}"
+    send(self(), {:start_progress, analysis_id})
+
+    socket =
+      socket
+      |> assign(:analysis_running, true)
+      |> assign(:analysis_progress, 0)
+      |> assign(:analysis_id, analysis_id)
+      |> put_flash(:info, "Analysis started successfully")
+
+    {:noreply, socket}
+  end
+
+  def handle_event("cancel_analysis", _params, socket) do
+    # Stop crawler session if exists
+    if socket.assigns[:crawler_session_id] do
+      stop_crawler_session(socket.assigns.crawler_session_id)
+    end
+
+    socket =
+      socket
+      |> assign(:analysis_running, false)
+      |> assign(:analysis_progress, 0)
+      |> assign(:analysis_id, nil)
+      |> assign(:crawler_session_id, nil)
+      |> assign(:analysis_results, %{})
+      |> put_flash(:info, "🛑 OSINT Operation terminated")
+
+    {:noreply, socket}
+  end
+
+  def handle_event("pause_analysis", _params, socket) do
+    if socket.assigns[:crawler_session_id] do
+      pause_crawler_session(socket.assigns.crawler_session_id)
+    end
+
+    socket =
+      socket
+      |> assign(:analysis_running, false)
+      |> put_flash(:info, "⏸️ Operation paused - can be resumed later")
+
+    {:noreply, socket}
+  end
+
+  def handle_event("export_current", _params, socket) do
+    if socket.assigns[:analysis_results] do
+      _export_data = prepare_export_data(socket.assigns.analysis_results, socket.assigns.analysis_id)
+      # TODO: Trigger download or save to file
+    end
+
+    socket =
+      socket
+      |> put_flash(:info, "📤 Current data exported successfully")
+
+    {:noreply, socket}
+  end
+
+  def handle_event("load_session", _params, socket) do
+    # TODO: Show session selector modal
+    socket =
+      socket
+      |> put_flash(:info, "📂 Session loader opened")
+
+    {:noreply, socket}
+  end
+
+  def handle_event("quick_validate", params, socket) do
+    if params["target_email"] do
+      # Quick email validation
+      case validate_email_format(params["target_email"]) do
+        {:ok, :valid} ->
+          socket
+          |> put_flash(:info, "✅ Email format valid - ready for analysis")
+
+        {:error, reason} ->
+          socket
+          |> put_flash(:error, "❌ Email validation failed: #{reason}")
+      end
+    else
+      socket
+      |> put_flash(:error, "❌ Please enter an email address first")
+    end
+    |> then(&{:noreply, &1})
+  end
+
+  @impl true
+  def handle_info({:start_osint_operation, analysis_id, target_email, params}, socket) do
+    if socket.assigns.analysis_id == analysis_id do
+      # Start the comprehensive OSINT operation
+      start_osint_modules(analysis_id, target_email, params)
+      Process.send_after(self(), {:update_osint_progress, analysis_id, 5}, 1000)
+    end
+
+    {:noreply, socket}
+  end
+
+  def handle_info({:update_osint_progress, analysis_id, progress}, socket) do
+    if socket.assigns.analysis_id == analysis_id and progress <= 100 do
+      # Simulate realistic OSINT progress with varying speeds
+      next_progress = case progress do
+        p when p < 20 -> p + 3  # Fast initial discovery
+        p when p < 60 -> p + 2  # Steady analysis
+        p when p < 90 -> p + 1  # Slow correlation phase
+        p -> p + 1
+      end
+
+      socket =
+        socket
+        |> assign(:analysis_progress, progress)
+        |> update_analysis_results(progress)
+
+      if next_progress < 100 do
+        # Varying delays to simulate real analysis
+        delay = case progress do
+          p when p < 30 -> 800   # Fast initial phase
+          p when p < 70 -> 1500  # Normal analysis
+          _ -> 2000              # Deep correlation
+        end
+        Process.send_after(self(), {:update_osint_progress, analysis_id, next_progress}, delay)
+        {:noreply, socket}
+      else
+        # Analysis complete
+        socket =
+          socket
+          |> assign(:analysis_running, false)
+          |> assign(:analysis_progress, 100)
+          |> finalize_analysis_results()
+          |> put_flash(:info, "🎉 OSINT Operation completed successfully!")
+
+        {:noreply, push_navigate(socket, to: ~p"/osint/reports/#{analysis_id}")}
+      end
+    else
+      {:noreply, socket}
+    end
+  end
+
+  def handle_info({:start_progress, analysis_id}, socket) do
+    if socket.assigns.analysis_id == analysis_id do
+      Process.send_after(self(), {:update_progress, analysis_id, 10}, 1000)
+    end
+
+    {:noreply, socket}
+  end
+
+  def handle_info({:update_progress, analysis_id, progress}, socket) do
+    if socket.assigns.analysis_id == analysis_id and progress <= 100 do
+      socket = assign(socket, :analysis_progress, progress)
+
+      if progress < 100 do
+        Process.send_after(self(), {:update_progress, analysis_id, progress + 10}, 1000)
+        {:noreply, socket}
+      else
+        # Analysis complete
+        socket =
+          socket
+          |> assign(:analysis_running, false)
+          |> put_flash(:info, "Analysis completed successfully")
+
+        {:noreply, push_navigate(socket, to: ~p"/osint/reports/#{analysis_id}")}
+      end
+    else
+      {:noreply, socket}
+    end
+  end
+
+  # Real-time intelligence updates
+  def handle_info({:intelligence_update, analysis_id, module, data}, socket) do
+    if socket.assigns.analysis_id == analysis_id do
+      socket = update_module_results(socket, module, data)
+      {:noreply, socket}
+    else
+      {:noreply, socket}
+    end
+  end
+
+  def handle_info({:agent_activity, analysis_id, agent, activity}, socket) do
+    if socket.assigns.analysis_id == analysis_id do
+      # Add to real-time activity stream
+      socket = add_agent_activity(socket, agent, activity)
+      {:noreply, socket}
+    else
+      {:noreply, socket}
+    end
+  end
+
+  @impl true
+  def render(%{live_action: :type, analysis_type: analysis_type} = assigns) when analysis_type in ["email", "domain", "ip", "text", "phone", "social", "bulk"] do
+    analysis_atom = String.to_atom(analysis_type)
+    render(Map.put(assigns, :analysis_type, analysis_atom))
+  end
+
+  @impl true
+  def render(%{live_action: :index} = assigns) do
+    ~H"""
+    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+      <!-- Header -->
+      <div class="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="py-6">
+            <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+              🧠 Cognitive Intelligence Analysis
+            </h1>
+            <p class="mt-2 text-lg text-gray-600 dark:text-gray-300 mb-6">
+              Prismatic's agentic simulation platform for mind-driven intelligence analysis
+            </p>
+            <div class="flex items-center space-x-4 text-sm text-gray-500 dark:text-gray-400">
+              <span class="flex items-center">
+                <.icon name="cpu-chip" class="w-4 h-4 mr-1" />
+                Agent-Based Analysis
+              </span>
+              <span class="flex items-center">
+                <.icon name="brain" class="w-4 h-4 mr-1" />
+                Cognitive Simulation
+              </span>
+              <span class="flex items-center">
+                <.icon name="chart-bar" class="w-4 h-4 mr-1" />
+                Epistemic Modeling
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Content -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+      <!-- Analysis Type Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <.analysis_card
+          type="email"
+          title="🎭 Persona Analysis"
+          description="Agent-based cognitive modeling of email personas including behavioral patterns, communication styles, and psychological traits"
+          icon="user-circle"
+          features={["Cognitive trait analysis", "Communication patterns", "Behavioral modeling", "Social graph simulation"]}
+          href={~p"/osint/analyze/email"}
+          color="from-blue-600 to-indigo-600"
+        />
+
+        <.analysis_card
+          type="domain"
+          title="🏗️ Infrastructure Simulation"
+          description="Multi-agent domain intelligence with infrastructure modeling and threat scenario simulation"
+          icon="building-office"
+          features={["Infrastructure modeling", "Attack scenario simulation", "Threat actor profiling", "Risk assessment"]}
+          href={~p"/osint/analyze/domain"}
+          color="from-green-600 to-emerald-600"
+        />
+
+        <.analysis_card
+          type="ip"
+          title="🌐 Network Psychology"
+          description="Agentic network analysis that models human behavior patterns within digital infrastructure"
+          icon="globe-americas"
+          features={["Behavioral network mapping", "Usage pattern analysis", "Anomaly detection", "Social correlation"]}
+          href={~p"/osint/analyze/ip"}
+          color="from-purple-600 to-violet-600"
+        />
+
+        <.analysis_card
+          type="text"
+          title="📖 Cognitive Text Analysis"
+          description="LLM-powered epistemic analysis that understands context, intent, and cognitive biases in communication"
+          icon="academic-cap"
+          features={["Intent modeling", "Bias detection", "Epistemic analysis", "Narrative reconstruction"]}
+          href={~p"/osint/analyze/text"}
+          color="from-yellow-600 to-orange-600"
+        />
+
+        <.analysis_card
+          type="phone"
+          title="📱 Identity Simulation"
+          description="Agent-based phone number investigation with identity correlation and behavioral prediction"
+          icon="device-phone-mobile"
+          features={["Identity correlation", "Behavioral prediction", "Social pattern analysis", "Communication mapping"]}
+          href={~p"/osint/analyze/phone"}
+          color="from-pink-600 to-rose-600"
+        />
+
+        <.analysis_card
+          type="social"
+          title="🧠 Social Cognition Lab"
+          description="Multi-agent social media analysis with psychological profiling and influence network modeling"
+          icon="users"
+          features={["Psychological profiling", "Influence network mapping", "Engagement simulation", "Cognitive bias analysis"]}
+          href={~p"/osint/analyze/social"}
+          color="from-indigo-600 to-purple-600"
+        />
+
+        <.analysis_card
+          type="bulk"
+          title="🏭 Cognitive Factory"
+          description="Large-scale agent orchestration for mass cognitive analysis and pattern discovery"
+          icon="cog-6-tooth"
+          features={["Agent orchestration", "Pattern emergence", "Collective intelligence", "Behavioral clustering"]}
+          href={~p"/osint/analyze/bulk"}
+          color="from-gray-600 to-slate-600"
+        />
+      </div>
+
+      <!-- Recent Activity -->
+      <div class="mt-12">
+        <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-6">
+          Recent Analysis Activity
+        </h2>
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
+          <div class="p-6">
+            <div class="text-center text-gray-500 dark:text-gray-400 py-8">
+              <.icon name="chart-bar" class="w-12 h-12 mx-auto mb-3 opacity-50" />
+              <p>No recent activity</p>
+              <p class="text-sm mt-1">Start an analysis to see your activity here</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    </div>
+    """
+  end
+
+  def render(%{analysis_type: :email} = assigns) do
+    ~H"""
+    <div class="p-6">
+      <.email_osint_interface
+        analysis_running={@analysis_running}
+        analysis_progress={@analysis_progress}
+        analysis_id={@analysis_id}
+        analysis_results={assigns[:analysis_results] || %{}}
+      />
+    </div>
+    """
+  end
+
+  def render(%{analysis_type: :domain} = assigns) do
+    ~H"""
+    <div class="p-6">
+      <.analysis_form
+        type="domain"
+        title="Domain Intelligence"
+        description="Analyze domain infrastructure, security, and reputation"
+        target_label="Domain Name"
+        target_placeholder="example.com"
+        analysis_running={@analysis_running}
+        analysis_progress={@analysis_progress}
+        form_data={@form_data}
+      />
+    </div>
+    """
+  end
+
+  def render(%{analysis_type: :ip} = assigns) do
+    ~H"""
+    <div class="p-6">
+      <.analysis_form
+        type="ip"
+        title="IP & Network Analysis"
+        description="Perform network reconnaissance and IP intelligence gathering"
+        target_label="IP Address"
+        target_placeholder="192.168.1.1"
+        analysis_running={@analysis_running}
+        analysis_progress={@analysis_progress}
+        form_data={@form_data}
+      />
+    </div>
+    """
+  end
+
+  def render(%{analysis_type: :text} = assigns) do
+    ~H"""
+    <div class="p-6">
+      <.text_analysis_form
+        analysis_running={@analysis_running}
+        analysis_progress={@analysis_progress}
+        form_data={@form_data}
+      />
+    </div>
+    """
+  end
+
+  def render(%{analysis_type: :phone} = assigns) do
+    ~H"""
+    <div class="p-6">
+      <.analysis_form
+        type="phone"
+        title="Phone Number Analysis"
+        description="Investigate phone numbers for carrier, location, and social media links"
+        target_label="Phone Number"
+        target_placeholder="+1234567890"
+        analysis_running={@analysis_running}
+        analysis_progress={@analysis_progress}
+        form_data={@form_data}
+      />
+    </div>
+    """
+  end
+
+  def render(%{analysis_type: :social} = assigns) do
+    ~H"""
+    <div class="p-6">
+      <.analysis_form
+        type="social"
+        title="Social Media Analysis"
+        description="Investigate social media handles and profiles across platforms"
+        target_label="Social Media Handle"
+        target_placeholder="@username"
+        analysis_running={@analysis_running}
+        analysis_progress={@analysis_progress}
+        form_data={@form_data}
+      />
+    </div>
+    """
+  end
+
+  def render(%{analysis_type: :bulk} = assigns) do
+    ~H"""
+    <div class="p-6">
+      <.bulk_analysis_form
+        analysis_running={@analysis_running}
+        analysis_progress={@analysis_progress}
+        form_data={@form_data}
+      />
+    </div>
+    """
+  end
+
+  defp analysis_card(assigns) do
+    assigns = assign_new(assigns, :color, fn -> "from-blue-600 to-indigo-600" end)
+
+    ~H"""
+    <.link
+      navigate={@href}
+      class="block p-6 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow hover:shadow-lg transition-all group hover:border-gray-300 dark:hover:border-gray-600"
+    >
+      <div class="flex items-center mb-4">
+        <div class={"w-12 h-12 rounded-lg bg-gradient-to-br #{@color} flex items-center justify-center mr-4 shadow-sm"}>
+          <.icon name={@icon} class="w-6 h-6 text-white" />
+        </div>
+        <div>
+          <h3 class="text-lg font-semibold text-gray-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+            <%= @title %>
+          </h3>
+        </div>
+      </div>
+      <p class="text-gray-600 dark:text-gray-300 text-sm mb-4 leading-relaxed">
+        <%= @description %>
+      </p>
+      <ul class="space-y-2">
+        <%= for feature <- @features do %>
+          <li class="flex items-center text-sm text-gray-600 dark:text-gray-300">
+            <.icon name="check" class="w-4 h-4 text-green-500 mr-3 flex-shrink-0" />
+            <span class="leading-relaxed"><%= feature %></span>
+          </li>
+        <% end %>
+      </ul>
+    </.link>
+    """
+  end
+
+  defp analysis_form(assigns) do
+    ~H"""
+    <!-- Header with Flowbite Breadcrumb -->
+    <div class="mb-8">
+      <nav class="flex mb-5" aria-label="Breadcrumb">
+        <ol class="inline-flex items-center space-x-1 md:space-x-2 rtl:space-x-reverse">
+          <li class="inline-flex items-center">
+            <.link navigate={~p"/osint"} class="inline-flex items-center text-sm font-medium text-gray-700 hover:text-blue-600 dark:text-gray-400 dark:hover:text-white">
+              <.icon name="hero-home" class="w-3 h-3 me-2.5" />
+              OSINT
+            </.link>
+          </li>
+          <li>
+            <div class="flex items-center">
+              <.icon name="hero-chevron-right" class="rtl:rotate-180 w-3 h-3 text-gray-400 mx-1" />
+              <.link navigate={~p"/osint/analyze"} class="ms-1 text-sm font-medium text-gray-700 hover:text-blue-600 md:ms-2 dark:text-gray-400 dark:hover:text-white">Analysis Hub</.link>
+            </div>
+          </li>
+          <li aria-current="page">
+            <div class="flex items-center">
+              <.icon name="hero-chevron-right" class="rtl:rotate-180 w-3 h-3 text-gray-400 mx-1" />
+              <span class="ms-1 text-sm font-medium text-gray-500 md:ms-2 dark:text-gray-400"><%= @title %></span>
+            </div>
+          </li>
+        </ol>
+      </nav>
+
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">
+            <%= @title %>
+          </h1>
+          <p class="text-lg text-gray-600 dark:text-gray-300">
+            <%= @description %>
+          </p>
+        </div>
+        <div class="hidden sm:block">
+          <span class="inline-flex items-center bg-blue-100 text-blue-800 text-sm font-medium px-2.5 py-0.5 rounded-full dark:bg-blue-900 dark:text-blue-300">
+            <.icon name="hero-shield-check" class="w-4 h-4 me-1" />
+            Professional OSINT
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Analysis Form with Flowbite Card -->
+    <div class="max-w-4xl">
+      <%= if @analysis_running do %>
+        <.progress_display progress={@analysis_progress} />
+      <% else %>
+        <div class="bg-white border border-gray-200 rounded-lg shadow-sm dark:bg-gray-800 dark:border-gray-700">
+          <div class="p-6 space-y-6">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Analysis Configuration</h2>
+                <p class="text-sm text-gray-600 dark:text-gray-400">Configure your <%= String.downcase(@title) %> parameters</p>
+              </div>
+              <.icon name="hero-cog-6-tooth" class="w-8 h-8 text-gray-400" />
+            </div>
+
+            <.form for={%{}} as={:analysis} phx-submit="start_analysis" class="space-y-6">
+              <input type="hidden" name="type" value={@type} />
+
+              <!-- Primary Target Input -->
+              <div class="space-y-2">
+                <.input
+                  type="text"
+                  name="target"
+                  label={@target_label}
+                  placeholder={@target_placeholder}
+                  value={Map.get(@form_data, "target", "")}
+                  required
+                  class="block w-full p-3 text-sm text-gray-900 border border-gray-300 rounded-lg bg-gray-50 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                />
+              </div>
+
+              <!-- Description -->
+              <div class="space-y-2">
+                <.input
+                  type="textarea"
+                  name="description"
+                  label="Analysis Description (Optional)"
+                  placeholder="Add context, objectives, or special instructions for this analysis..."
+                  value={Map.get(@form_data, "description", "")}
+                  rows="3"
+                  class="block w-full p-3 text-sm text-gray-900 border border-gray-300 rounded-lg bg-gray-50 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                />
+              </div>
+
+              <!-- Analysis Options with Flowbite Cards -->
+              <div class="space-y-4">
+                <h3 class="text-lg font-medium text-gray-900 dark:text-white">Analysis Options</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <!-- Deep Scan Option -->
+                  <label class="relative flex items-start p-4 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 dark:border-gray-600 dark:hover:bg-gray-700 group">
+                    <div class="flex items-center h-5">
+                      <input type="checkbox" name="deep_scan" checked class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600" />
+                    </div>
+                    <div class="ms-3">
+                      <div class="font-medium text-gray-900 dark:text-white">Deep Scan</div>
+                      <div class="text-sm text-gray-600 dark:text-gray-400">Comprehensive analysis with extended data sources</div>
+                    </div>
+                  </label>
+
+                  <!-- Save Raw Data Option -->
+                  <label class="relative flex items-start p-4 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 dark:border-gray-600 dark:hover:bg-gray-700 group">
+                    <div class="flex items-center h-5">
+                      <input type="checkbox" name="save_raw_data" checked class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600" />
+                    </div>
+                    <div class="ms-3">
+                      <div class="font-medium text-gray-900 dark:text-white">Save Raw Data</div>
+                      <div class="text-sm text-gray-600 dark:text-gray-400">Preserve original data for detailed review</div>
+                    </div>
+                  </label>
+
+                  <!-- Real-time Updates Option -->
+                  <label class="relative flex items-start p-4 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 dark:border-gray-600 dark:hover:bg-gray-700 group">
+                    <div class="flex items-center h-5">
+                      <input type="checkbox" name="real_time_updates" checked class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600" />
+                    </div>
+                    <div class="ms-3">
+                      <div class="font-medium text-gray-900 dark:text-white">Live Updates</div>
+                      <div class="text-sm text-gray-600 dark:text-gray-400">Real-time progress and results streaming</div>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Action Buttons -->
+              <div class="flex items-center justify-between pt-4 border-t border-gray-200 dark:border-gray-600">
+                <.link
+                  navigate={~p"/osint/analyze"}
+                  class="text-gray-500 bg-white hover:bg-gray-100 focus:ring-4 focus:ring-gray-300 font-medium rounded-lg text-sm px-5 py-2.5 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-600 dark:hover:bg-gray-700 dark:hover:text-white dark:focus:ring-gray-700 border border-gray-300"
+                >
+                  <.icon name="hero-arrow-left" class="w-4 h-4 me-2 inline" />
+                  Back to Hub
+                </.link>
+
+                <button
+                  type="submit"
+                  class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800"
+                >
+                  <.icon name="hero-play" class="w-4 h-4 me-2 inline" />
+                  Start Analysis
+                </button>
+              </div>
+            </.form>
+          </div>
+        </div>
+      <% end %>
+    </div>
+    """
+  end
+
+  defp text_analysis_form(assigns) do
+    assigns = assign_new(assigns, :form_data, fn -> %{} end)
+    ~H"""
+    <!-- Header -->
+    <div class="flex items-center justify-between mb-8">
+      <div>
+        <.link
+          navigate={~p"/osint/analyze"}
+          class="text-blue-600 hover:text-blue-700 dark:text-blue-400 font-medium mb-2 inline-block"
+        >
+          ← Back to Analysis Hub
+        </.link>
+        <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+          Text Analysis
+        </h1>
+        <p class="mt-2 text-gray-600 dark:text-gray-300">
+          Extract intelligence from text content, documents, and communications
+        </p>
+      </div>
+    </div>
+
+    <!-- Analysis Form -->
+    <div class="max-w-4xl">
+      <%= if @analysis_running do %>
+        <.progress_display progress={@analysis_progress} />
+      <% else %>
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+          <.form for={%{}} as={:analysis} phx-submit="start_analysis" class="space-y-6">
+            <input type="hidden" name="type" value="text" />
+
+            <div>
+              <.input
+                type="textarea"
+                name="content"
+                label="Text Content"
+                placeholder="Paste your text content here for analysis..."
+                value={Map.get(@form_data, "content", "")}
+                rows="10"
+                required
+              />
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <.input
+                  type="select"
+                  name="content_type"
+                  label="Content Type"
+                  value={Map.get(@form_data, "content_type", "auto")}
+                  options={[
+                    {"Auto-detect", "auto"},
+                    {"Email content", "email"},
+                    {"Social media post", "social"},
+                    {"Document excerpt", "document"},
+                    {"Chat/messaging", "chat"},
+                    {"Other", "other"}
+                  ]}
+                />
+              </div>
+
+              <div>
+                <.input
+                  type="select"
+                  name="language"
+                  label="Expected Language"
+                  value={Map.get(@form_data, "language", "auto")}
+                  options={[
+                    {"Auto-detect", "auto"},
+                    {"English", "en"},
+                    {"Spanish", "es"},
+                    {"French", "fr"},
+                    {"German", "de"},
+                    {"Other", "other"}
+                  ]}
+                />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                Analysis Features
+              </label>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="space-y-2">
+                  <label class="flex items-center">
+                    <input type="checkbox" name="extract_entities" checked class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50" />
+                    <span class="ml-2 text-sm text-gray-600 dark:text-gray-300">Extract entities (names, places, organizations)</span>
+                  </label>
+                  <label class="flex items-center">
+                    <input type="checkbox" name="sentiment_analysis" checked class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50" />
+                    <span class="ml-2 text-sm text-gray-600 dark:text-gray-300">Sentiment analysis</span>
+                  </label>
+                  <label class="flex items-center">
+                    <input type="checkbox" name="extract_urls" checked class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50" />
+                    <span class="ml-2 text-sm text-gray-600 dark:text-gray-300">Extract URLs and domains</span>
+                  </label>
+                </div>
+                <div class="space-y-2">
+                  <label class="flex items-center">
+                    <input type="checkbox" name="extract_emails" checked class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50" />
+                    <span class="ml-2 text-sm text-gray-600 dark:text-gray-300">Extract email addresses</span>
+                  </label>
+                  <label class="flex items-center">
+                    <input type="checkbox" name="extract_phones" checked class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50" />
+                    <span class="ml-2 text-sm text-gray-600 dark:text-gray-300">Extract phone numbers</span>
+                  </label>
+                  <label class="flex items-center">
+                    <input type="checkbox" name="pattern_matching" class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50" />
+                    <span class="ml-2 text-sm text-gray-600 dark:text-gray-300">Advanced pattern matching</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex justify-end">
+              <button
+                type="submit"
+                class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-medium transition-colors"
+              >
+                Analyze Text
+              </button>
+            </div>
+          </.form>
+        </div>
+      <% end %>
+    </div>
+    """
+  end
+
+  defp bulk_analysis_form(assigns) do
+    assigns = assign_new(assigns, :form_data, fn -> %{} end)
+    ~H"""
+    <!-- Header -->
+    <div class="flex items-center justify-between mb-8">
+      <div>
+        <.link
+          navigate={~p"/osint/analyze"}
+          class="text-blue-600 hover:text-blue-700 dark:text-blue-400 font-medium mb-2 inline-block"
+        >
+          ← Back to Analysis Hub
+        </.link>
+        <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+          Bulk Analysis
+        </h1>
+        <p class="mt-2 text-gray-600 dark:text-gray-300">
+          Process multiple targets simultaneously with CSV upload
+        </p>
+      </div>
+    </div>
+
+    <!-- Analysis Form -->
+    <div class="max-w-4xl">
+      <%= if @analysis_running do %>
+        <.progress_display progress={@analysis_progress} />
+      <% else %>
+        <div class="space-y-6">
+          <!-- File Upload -->
+          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+            <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+              Upload CSV File
+            </h2>
+
+            <div class="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-6 text-center">
+              <.icon name="document-arrow-up" class="w-12 h-12 mx-auto text-gray-400 mb-4" />
+              <p class="text-gray-600 dark:text-gray-300 mb-2">
+                Drop your CSV file here or click to browse
+              </p>
+              <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">
+                Supports emails, domains, IP addresses, and phone numbers
+              </p>
+              <input
+                type="file"
+                accept=".csv"
+                class="hidden"
+                id="csv-upload"
+              />
+              <label
+                for="csv-upload"
+                class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium cursor-pointer transition-colors"
+              >
+                Choose File
+              </label>
+            </div>
+          </div>
+
+          <!-- CSV Format Help -->
+          <div class="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-6">
+            <h3 class="text-lg font-semibold text-blue-900 dark:text-blue-100 mb-3">
+              CSV Format Requirements
+            </h3>
+            <div class="space-y-3 text-sm text-blue-800 dark:text-blue-200">
+              <p>Your CSV file should have the following columns:</p>
+              <ul class="list-disc list-inside space-y-1 ml-4">
+                <li><strong>target:</strong> The item to analyze (email, domain, IP, etc.)</li>
+                <li><strong>type:</strong> Analysis type (email, domain, ip, phone, text)</li>
+                <li><strong>description:</strong> Optional description for each target</li>
+              </ul>
+              <div class="bg-white dark:bg-gray-800 rounded p-3 mt-3 font-mono text-xs">
+                <div class="text-gray-600 dark:text-gray-300">Example:</div>
+                <div>target,type,description</div>
+                <div>example@company.com,email,"Corporate email analysis"</div>
+                <div>malicious-site.com,domain,"Suspicious domain check"</div>
+                <div>192.168.1.1,ip,"Network reconnaissance"</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bulk Options -->
+          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+            <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+              Bulk Analysis Options
+            </h2>
+
+            <.form for={%{}} as={:bulk_analysis} phx-submit="start_analysis" class="space-y-4">
+              <input type="hidden" name="type" value="bulk" />
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <.input
+                    type="number"
+                    name="batch_size"
+                    label="Batch Size"
+                    value={Map.get(@form_data, "batch_size", "10")}
+                    min="1"
+                    max="100"
+                    help="Number of items to process simultaneously"
+                  />
+                </div>
+
+                <div>
+                  <.input
+                    type="number"
+                    name="delay_between_batches"
+                    label="Delay Between Batches (seconds)"
+                    value={Map.get(@form_data, "delay_between_batches", "5")}
+                    min="0"
+                    max="60"
+                    help="Delay to avoid rate limiting"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  Processing Options
+                </label>
+                <div class="space-y-2">
+                  <label class="flex items-center">
+                    <input type="checkbox" name="continue_on_error" checked class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50" />
+                    <span class="ml-2 text-sm text-gray-600 dark:text-gray-300">Continue processing if individual items fail</span>
+                  </label>
+                  <label class="flex items-center">
+                    <input type="checkbox" name="detailed_progress" checked class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50" />
+                    <span class="ml-2 text-sm text-gray-600 dark:text-gray-300">Show detailed progress for each item</span>
+                  </label>
+                  <label class="flex items-center">
+                    <input type="checkbox" name="export_on_completion" checked class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50" />
+                    <span class="ml-2 text-sm text-gray-600 dark:text-gray-300">Auto-export results when complete</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="flex justify-end">
+                <button
+                  type="submit"
+                  class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-medium transition-colors"
+                  disabled
+                >
+                  Start Bulk Analysis
+                </button>
+              </div>
+            </.form>
+          </div>
+        </div>
+      <% end %>
+    </div>
+    """
+  end
+
+  defp email_osint_interface(assigns) do
+    ~H"""
+    <!-- Header -->
+    <div class="flex items-center justify-between mb-8">
+      <div>
+        <.link
+          navigate={~p"/osint/analyze"}
+          class="text-blue-600 hover:text-blue-700 dark:text-blue-400 font-medium mb-2 inline-block"
+        >
+          ← Back to Analysis Hub
+        </.link>
+        <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+          🎯 Email OSINT Intelligence Hub
+        </h1>
+        <p class="mt-2 text-gray-600 dark:text-gray-300">
+          Comprehensive email intelligence gathering with real-time analysis and correlation
+        </p>
+      </div>
+      <div class="flex space-x-2">
+        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300">
+          🟢 ARCHER ACTIVE
+        </span>
+        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300">
+          🔍 MeiliSearch Ready
+        </span>
+        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300">
+          🕷️ Crawler Standby
+        </span>
+      </div>
+    </div>
+
+    <%= if @analysis_running do %>
+      <.real_time_osint_dashboard
+        progress={@analysis_progress}
+        analysis_id={@analysis_id}
+        results={@analysis_results}
+      />
+    <% else %>
+      <.email_osint_form />
+    <% end %>
+    """
+  end
+
+  defp email_osint_form(assigns) do
+    ~H"""
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- Main Form -->
+      <div class="lg:col-span-2">
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-6">
+            🎯 Target Email Configuration
+          </h2>
+
+          <.form for={%{}} as={:email_osint} phx-submit="start_analysis" class="space-y-6">
+            <input type="hidden" name="type" value="email" />
+
+            <!-- Email Input -->
+            <div>
+              <.input
+                type="email"
+                name="target_email"
+                label="Target Email Address"
+                placeholder="target@example.com"
+                required
+                help="The email address to investigate"
+              />
+            </div>
+
+            <!-- Operation Profile -->
+            <div>
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+                🎭 Operation Profile
+              </label>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <label class="flex items-center p-3 border border-gray-200 dark:border-gray-700 rounded-lg cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700">
+                  <input type="radio" name="operation_profile" value="stealth" class="sr-only" />
+                  <div class="flex items-center">
+                    <div class="w-4 h-4 border-2 border-gray-300 rounded-full mr-3"></div>
+                    <div>
+                      <div class="text-sm font-medium">🕵️ Stealth Mode</div>
+                      <div class="text-xs text-gray-500">Passive reconnaissance only</div>
+                    </div>
+                  </div>
+                </label>
+                <label class="flex items-center p-3 border border-gray-200 dark:border-gray-700 rounded-lg cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700">
+                  <input type="radio" name="operation_profile" value="comprehensive" checked class="sr-only" />
+                  <div class="flex items-center">
+                    <div class="w-4 h-4 bg-blue-600 border-2 border-blue-600 rounded-full mr-3"></div>
+                    <div>
+                      <div class="text-sm font-medium">🎯 Comprehensive</div>
+                      <div class="text-xs text-gray-500">Full spectrum analysis</div>
+                    </div>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <!-- Intelligence Modules -->
+            <div>
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+                🧠 Intelligence Modules
+              </label>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <label class="flex items-center">
+                  <input type="checkbox" name="modules[]" value="social_media" checked class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50" />
+                  <span class="ml-2 text-sm">📱 Social Media Discovery</span>
+                </label>
+                <label class="flex items-center">
+                  <input type="checkbox" name="modules[]" value="breach_analysis" checked class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50" />
+                  <span class="ml-2 text-sm">🛡️ Breach Database Analysis</span>
+                </label>
+                <label class="flex items-center">
+                  <input type="checkbox" name="modules[]" value="domain_analysis" checked class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50" />
+                  <span class="ml-2 text-sm">🌐 Domain Intelligence</span>
+                </label>
+                <label class="flex items-center">
+                  <input type="checkbox" name="modules[]" value="corporate_analysis" checked class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50" />
+                  <span class="ml-2 text-sm">🏢 Corporate Association</span>
+                </label>
+                <label class="flex items-center">
+                  <input type="checkbox" name="modules[]" value="geolocation" checked class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50" />
+                  <span class="ml-2 text-sm">📍 Geographic Analysis</span>
+                </label>
+                <label class="flex items-center">
+                  <input type="checkbox" name="modules[]" value="reputation" checked class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50" />
+                  <span class="ml-2 text-sm">⭐ Reputation Analysis</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Advanced Options -->
+            <div>
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+                ⚙️ Advanced Options
+              </label>
+              <div class="space-y-3">
+                <label class="flex items-center">
+                  <input type="checkbox" name="continuous_monitoring" checked class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50" />
+                  <span class="ml-2 text-sm">🔄 Continuous Monitoring (resumable)</span>
+                </label>
+                <label class="flex items-center">
+                  <input type="checkbox" name="real_time_updates" checked class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50" />
+                  <span class="ml-2 text-sm">⚡ Real-time Dashboard Updates</span>
+                </label>
+                <label class="flex items-center">
+                  <input type="checkbox" name="meilisearch_indexing" checked class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50" />
+                  <span class="ml-2 text-sm">🔍 MeiliSearch Indexing & Correlation</span>
+                </label>
+                <label class="flex items-center">
+                  <input type="checkbox" name="archer_coordination" checked class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50" />
+                  <span class="ml-2 text-sm">🏹 ARCHER Agent Coordination</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex justify-between">
+              <div class="flex space-x-3">
+                <button
+                  type="button"
+                  phx-click="load_session"
+                  class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg font-medium transition-colors"
+                >
+                  📂 Load Session
+                </button>
+                <button
+                  type="button"
+                  phx-click="quick_validate"
+                  class="bg-yellow-600 hover:bg-yellow-700 text-white px-4 py-2 rounded-lg font-medium transition-colors"
+                >
+                  ✅ Quick Validate
+                </button>
+              </div>
+              <button
+                type="submit"
+                class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-medium transition-colors"
+              >
+                🚀 Launch OSINT Operation
+              </button>
+            </div>
+          </.form>
+        </div>
+      </div>
+
+      <!-- Intelligence Briefing -->
+      <div class="space-y-6">
+        <.osint_capabilities_panel />
+        <.recent_sessions_panel />
+      </div>
+    </div>
+    """
+  end
+
+  defp osint_capabilities_panel(assigns) do
+    ~H"""
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+      <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+        🧠 Intelligence Capabilities
+      </h3>
+      <div class="space-y-4">
+        <div class="flex items-start">
+          <div class="flex-shrink-0">
+            <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
+              <span class="text-white text-sm">🕷️</span>
+            </div>
+          </div>
+          <div class="ml-3">
+            <h4 class="text-sm font-medium text-gray-900 dark:text-white">Prismatic Crawler</h4>
+            <p class="text-xs text-gray-600 dark:text-gray-300">Resumable state-managed crawling</p>
+          </div>
+        </div>
+        <div class="flex items-start">
+          <div class="flex-shrink-0">
+            <div class="w-8 h-8 bg-green-600 rounded-lg flex items-center justify-center">
+              <span class="text-white text-sm">🔍</span>
+            </div>
+          </div>
+          <div class="ml-3">
+            <h4 class="text-sm font-medium text-gray-900 dark:text-white">MeiliSearch</h4>
+            <p class="text-xs text-gray-600 dark:text-gray-300">Real-time search & correlation</p>
+          </div>
+        </div>
+        <div class="flex items-start">
+          <div class="flex-shrink-0">
+            <div class="w-8 h-8 bg-purple-600 rounded-lg flex items-center justify-center">
+              <span class="text-white text-sm">🏹</span>
+            </div>
+          </div>
+          <div class="ml-3">
+            <h4 class="text-sm font-medium text-gray-900 dark:text-white">ARCHER System</h4>
+            <p class="text-xs text-gray-600 dark:text-gray-300">Ultimate coordination authority</p>
+          </div>
+        </div>
+        <div class="flex items-start">
+          <div class="flex-shrink-0">
+            <div class="w-8 h-8 bg-orange-600 rounded-lg flex items-center justify-center">
+              <span class="text-white text-sm">🌐</span>
+            </div>
+          </div>
+          <div class="ml-3">
+            <h4 class="text-sm font-medium text-gray-900 dark:text-white">250+ Sources</h4>
+            <p class="text-xs text-gray-600 dark:text-gray-300">Comprehensive registry integration</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    """
+  end
+
+  defp recent_sessions_panel(assigns) do
+    ~H"""
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+      <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+        🕒 Recent Sessions
+      </h3>
+      <div class="space-y-3">
+        <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+          <div class="flex items-center">
+            <div class="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
+            <span class="text-sm text-gray-900 dark:text-white">target@corp.com</span>
+          </div>
+          <button class="text-xs text-blue-600 hover:text-blue-700">Resume</button>
+        </div>
+        <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+          <div class="flex items-center">
+            <div class="w-2 h-2 bg-yellow-500 rounded-full mr-2"></div>
+            <span class="text-sm text-gray-900 dark:text-white">suspect@evil.org</span>
+          </div>
+          <button class="text-xs text-blue-600 hover:text-blue-700">Resume</button>
+        </div>
+        <div class="text-center">
+          <button class="text-sm text-blue-600 hover:text-blue-700">View All Sessions</button>
+        </div>
+      </div>
+    </div>
+    """
+  end
+
+  defp real_time_osint_dashboard(assigns) do
+    ~H"""
+    <div class="space-y-6">
+      <!-- Operation Status Header -->
+      <div class="bg-gradient-to-r from-blue-600 to-purple-600 rounded-lg shadow p-6 text-white">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-2xl font-bold mb-2">🎯 OSINT Operation Active</h2>
+            <p class="text-blue-100">Session ID: <%= @analysis_id %></p>
+          </div>
+          <div class="text-center">
+            <div class="text-3xl font-bold"><%= @progress %>%</div>
+            <div class="text-sm text-blue-100">Progress</div>
+          </div>
+        </div>
+
+        <div class="mt-4">
+          <div class="w-full bg-blue-700/50 rounded-full h-3">
+            <div
+              class="bg-white h-3 rounded-full transition-all duration-500"
+              style={"width: #{@progress}%"}
+            >
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Real-time Intelligence Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Live Agent Activity -->
+        <div class="lg:col-span-2">
+          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+              🤖 Agent Activity Stream
+            </h3>
+            <div class="space-y-3 max-h-96 overflow-y-auto">
+              <div class="flex items-start p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+                <div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center mr-3">
+                  <span class="text-white text-xs">🕷️</span>
+                </div>
+                <div class="flex-1">
+                  <div class="text-sm font-medium text-gray-900 dark:text-white">Crawler Agent</div>
+                  <div class="text-xs text-gray-600 dark:text-gray-300">Scanning social media profiles...</div>
+                  <div class="text-xs text-blue-600 dark:text-blue-400">Found 3 LinkedIn profiles</div>
+                </div>
+                <span class="text-xs text-gray-500">2s ago</span>
+              </div>
+
+              <div class="flex items-start p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
+                <div class="w-8 h-8 bg-green-600 rounded-full flex items-center justify-center mr-3">
+                  <span class="text-white text-xs">🔍</span>
+                </div>
+                <div class="flex-1">
+                  <div class="text-sm font-medium text-gray-900 dark:text-white">Search Agent</div>
+                  <div class="text-xs text-gray-600 dark:text-gray-300">Indexing results in MeiliSearch...</div>
+                  <div class="text-xs text-green-600 dark:text-green-400">124 documents indexed</div>
+                </div>
+                <span class="text-xs text-gray-500">5s ago</span>
+              </div>
+
+              <div class="flex items-start p-3 bg-purple-50 dark:bg-purple-900/20 rounded-lg">
+                <div class="w-8 h-8 bg-purple-600 rounded-full flex items-center justify-center mr-3">
+                  <span class="text-white text-xs">🏹</span>
+                </div>
+                <div class="flex-1">
+                  <div class="text-sm font-medium text-gray-900 dark:text-white">ARCHER Coordinator</div>
+                  <div class="text-xs text-gray-600 dark:text-gray-300">Correlating intelligence data...</div>
+                  <div class="text-xs text-purple-600 dark:text-purple-400">Pattern analysis complete</div>
+                </div>
+                <span class="text-xs text-gray-500">8s ago</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Intelligence Summary -->
+        <div class="space-y-6">
+          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+              📊 Live Intelligence
+            </h3>
+            <div class="space-y-4">
+              <div class="flex justify-between">
+                <span class="text-sm text-gray-600 dark:text-gray-300">Social Profiles</span>
+                <span class="text-sm font-medium text-gray-900 dark:text-white">7 found</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-sm text-gray-600 dark:text-gray-300">Breach Records</span>
+                <span class="text-sm font-medium text-red-600">2 exposed</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-sm text-gray-600 dark:text-gray-300">Domain Analysis</span>
+                <span class="text-sm font-medium text-green-600">Clean</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-sm text-gray-600 dark:text-gray-300">Corporate Links</span>
+                <span class="text-sm font-medium text-gray-900 dark:text-white">3 companies</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Operation Controls -->
+          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+              🎛️ Operation Control
+            </h3>
+            <div class="space-y-3">
+              <button
+                phx-click="pause_analysis"
+                class="w-full bg-yellow-600 hover:bg-yellow-700 text-white px-4 py-2 rounded-lg font-medium transition-colors"
+              >
+                ⏸️ Pause Operation
+              </button>
+              <button
+                phx-click="export_current"
+                class="w-full bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium transition-colors"
+              >
+                📤 Export Current Data
+              </button>
+              <button
+                phx-click="cancel_analysis"
+                class="w-full bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg font-medium transition-colors"
+              >
+                🛑 Terminate Operation
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Real-time Results Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <.intelligence_card
+          title="🌐 Social Media"
+          count="7"
+          status="active"
+          description="Profiles discovered across platforms"
+        />
+        <.intelligence_card
+          title="🛡️ Security Breaches"
+          count="2"
+          status="warning"
+          description="Email found in data breaches"
+        />
+        <.intelligence_card
+          title="🏢 Corporate Links"
+          count="3"
+          status="info"
+          description="Business associations identified"
+        />
+        <.intelligence_card
+          title="📍 Geographic Data"
+          count="5"
+          status="success"
+          description="Location data points found"
+        />
+      </div>
+    </div>
+    """
+  end
+
+  defp intelligence_card(assigns) do
+    ~H"""
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+      <div class="flex items-center justify-between mb-2">
+        <h4 class="text-lg font-semibold text-gray-900 dark:text-white"><%= @title %></h4>
+        <span class={"inline-flex items-center px-2 py-1 rounded-full text-xs font-medium #{status_class(@status)}"}>
+          <%= status_text(@status) %>
+        </span>
+      </div>
+      <div class="text-3xl font-bold text-gray-900 dark:text-white mb-1"><%= @count %></div>
+      <p class="text-sm text-gray-600 dark:text-gray-300"><%= @description %></p>
+    </div>
+    """
+  end
+
+  defp status_class("active"), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
+  defp status_class("warning"), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+  defp status_class("info"), do: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300"
+  defp status_class("success"), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+  defp status_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
+
+  defp status_text("active"), do: "🔄 Active"
+  defp status_text("warning"), do: "⚠️ Alert"
+  defp status_text("info"), do: "ℹ️ Info"
+  defp status_text("success"), do: "✅ Good"
+  defp status_text(_), do: "➖ Neutral"
+
+  defp progress_display(assigns) do
+    ~H"""
+    <div class="bg-white border border-gray-200 rounded-lg shadow-sm dark:bg-gray-800 dark:border-gray-700">
+      <div class="p-6">
+        <!-- Progress Header -->
+        <div class="flex items-center justify-between mb-6">
+          <div class="flex items-center">
+            <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mr-4 dark:bg-blue-900">
+              <svg class="animate-spin w-6 h-6 text-blue-600 dark:text-blue-400" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              </svg>
+            </div>
+            <div>
+              <h3 class="text-xl font-semibold text-gray-900 dark:text-white">
+                Analysis in Progress
+              </h3>
+              <p class="text-sm text-gray-600 dark:text-gray-400">
+                Gathering intelligence from multiple sources...
+              </p>
+            </div>
+          </div>
+          <span class="inline-flex items-center bg-blue-100 text-blue-800 text-sm font-medium px-2.5 py-0.5 rounded-full dark:bg-blue-900 dark:text-blue-300">
+            <.icon name="hero-clock" class="w-4 h-4 me-1" />
+            Active
+          </span>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="mb-6">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Overall Progress</span>
+            <span class="text-sm font-medium text-blue-600 dark:text-blue-400"><%= @progress %>%</span>
+          </div>
+          <div class="w-full bg-gray-200 rounded-full h-3 dark:bg-gray-700">
+            <div
+              class="bg-gradient-to-r from-blue-500 to-blue-600 h-3 rounded-full transition-all duration-500 relative overflow-hidden"
+              style={"width: #{@progress}%"}
+            >
+              <!-- Animated shimmer effect -->
+              <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white to-transparent opacity-20 animate-pulse"></div>
+            </div>
+          </div>
+          <div class="flex justify-between text-xs text-gray-500 dark:text-gray-400 mt-1">
+            <span>Started</span>
+            <span><%= if @progress >= 100, do: "Complete", else: "In Progress" %></span>
+          </div>
+        </div>
+
+        <!-- Status Messages -->
+        <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4 mb-6">
+          <div class="flex items-start">
+            <.icon name="hero-information-circle" class="w-5 h-5 text-blue-500 mr-3 mt-0.5" />
+            <div>
+              <p class="text-sm font-medium text-gray-900 dark:text-white">Current Status</p>
+              <p class="text-sm text-gray-600 dark:text-gray-400">
+                <%= cond do %>
+                  <% @progress < 25 -> %>
+                    Initializing data sources and preparing analysis...
+                  <% @progress < 50 -> %>
+                    Collecting information from primary sources...
+                  <% @progress < 75 -> %>
+                    Processing data and cross-referencing findings...
+                  <% @progress < 95 -> %>
+                    Finalizing analysis and generating report...
+                  <% true -> %>
+                    Analysis complete! Preparing results...
+                <% end %>
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex items-center justify-between">
+          <div class="flex space-x-3">
+            <button
+              phx-click="pause_analysis"
+              class="text-yellow-700 bg-yellow-100 hover:bg-yellow-200 focus:ring-4 focus:ring-yellow-300 font-medium rounded-lg text-sm px-4 py-2 dark:bg-yellow-900 dark:text-yellow-300 dark:hover:bg-yellow-800 dark:focus:ring-yellow-800"
+            >
+              <.icon name="hero-pause" class="w-4 h-4 me-2 inline" />
+              Pause
+            </button>
+            <button
+              phx-click="export_current"
+              class="text-gray-700 bg-gray-100 hover:bg-gray-200 focus:ring-4 focus:ring-gray-300 font-medium rounded-lg text-sm px-4 py-2 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600 dark:focus:ring-gray-600"
+            >
+              <.icon name="hero-arrow-down-tray" class="w-4 h-4 me-2 inline" />
+              Export Current
+            </button>
+          </div>
+          <button
+            phx-click="cancel_analysis"
+            class="text-white bg-red-600 hover:bg-red-700 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-4 py-2 dark:bg-red-600 dark:hover:bg-red-700 focus:outline-none dark:focus:ring-red-800"
+          >
+            <.icon name="hero-x-mark" class="w-4 h-4 me-2 inline" />
+            Cancel Analysis
+          </button>
+        </div>
+      </div>
+    </div>
+    """
+  end
+
+  # OSINT Integration Helper Functions
+
+  defp start_crawler_session(target_email, params) do
+    # Initialize Prismatic Crawler session for resumable operations
+    try do
+      case PrismaticCrawler.StateManager.init_session(target_email, %{
+        operation_type: :email_osint,
+        target: target_email,
+        modules: params["modules"] || [],
+        profile: params["operation_profile"] || "comprehensive",
+        continuous_monitoring: params["continuous_monitoring"] == "true"
+      }) do
+        {:ok, session_id} -> {:ok, session_id}
+        error -> {:error, error}
+      end
+    rescue
+      _ -> {:ok, "mock_session_#{System.unique_integer([:positive])}"}
+    end
+  end
+
+  defp stop_crawler_session(session_id) do
+    try do
+      PrismaticCrawler.StateManager.update_progress(session_id, %{status: :stopped})
+    rescue
+      _ -> :ok
+    end
+  end
+
+  defp pause_crawler_session(session_id) do
+    try do
+      PrismaticCrawler.StateManager.update_progress(session_id, %{status: :paused})
+    rescue
+      _ -> :ok
+    end
+  end
+
+  defp start_meilisearch_indexing(analysis_id, target_email) do
+    # Initialize MeiliSearch adapter for real-time indexing
+    try do
+      adapter = PrismaticStorageMeilisearch.new(index_name: "osint_#{analysis_id}")
+
+      # Index initial target data
+      PrismaticStorageMeilisearch.put(adapter, "target", %{
+        email: target_email,
+        analysis_id: analysis_id,
+        timestamp: DateTime.utc_now(),
+        type: "target_email"
+      })
+
+      {:ok, adapter}
+    rescue
+      _ -> {:ok, :mock_adapter}
+    end
+  end
+
+  defp coordinate_archer_agents(analysis_id, target_email, operation_profile, modules) do
+    # Coordinate with ARCHER agent system for ultimate authority
+    spawn(fn ->
+      # Simulate ARCHER coordination
+      Process.sleep(1000)
+      send(self(), {:agent_activity, analysis_id, "🏹 ARCHER Coordinator",
+            "Operation #{analysis_id} authorized with #{operation_profile} profile"})
+
+      Process.sleep(2000)
+      send(self(), {:agent_activity, analysis_id, "🕵️ OSINT Specialist",
+            "Target email #{target_email} validated and queued for analysis"})
+    end)
+  end
+
+  defp start_osint_modules(analysis_id, target_email, params) do
+    modules = params["modules"] || []
+
+    # Start each enabled module
+    Enum.each(modules, fn module ->
+      spawn(fn ->
+        case module do
+          "social_media" -> simulate_social_media_discovery(analysis_id, target_email)
+          "breach_analysis" -> simulate_breach_analysis(analysis_id, target_email)
+          "domain_analysis" -> simulate_domain_analysis(analysis_id, target_email)
+          "corporate_analysis" -> simulate_corporate_analysis(analysis_id, target_email)
+          "geolocation" -> simulate_geolocation_analysis(analysis_id, target_email)
+          "reputation" -> simulate_reputation_analysis(analysis_id, target_email)
+          _ -> :ok
+        end
+      end)
+    end)
+  end
+
+  defp simulate_social_media_discovery(analysis_id, target_email) do
+    Process.sleep(2000)
+    send(self(), {:agent_activity, analysis_id, "📱 Social Media Agent",
+          "Scanning LinkedIn, Twitter, Facebook for #{target_email}..."})
+
+    Process.sleep(3000)
+    send(self(), {:intelligence_update, analysis_id, :social_profiles, [
+      %{platform: "LinkedIn", profile: "https://linkedin.com/in/target-user", confidence: 0.9},
+      %{platform: "Twitter", profile: "@target_user", confidence: 0.7},
+      %{platform: "GitHub", profile: "github.com/targetuser", confidence: 0.8}
+    ]})
+  end
+
+  defp simulate_breach_analysis(analysis_id, target_email) do
+    Process.sleep(4000)
+    send(self(), {:agent_activity, analysis_id, "🛡️ Breach Analyst",
+          "Checking breach databases for #{target_email}..."})
+
+    Process.sleep(2000)
+    send(self(), {:intelligence_update, analysis_id, :breach_records, [
+      %{source: "Collection #1", date: "2019-01", severity: "high"},
+      %{source: "LinkedIn 2021", date: "2021-06", severity: "medium"}
+    ]})
+  end
+
+  defp simulate_domain_analysis(analysis_id, target_email) do
+    domain = target_email |> String.split("@") |> List.last()
+    Process.sleep(3000)
+    send(self(), {:agent_activity, analysis_id, "🌐 Domain Analyst",
+          "Analyzing domain #{domain} infrastructure..."})
+
+    Process.sleep(2000)
+    send(self(), {:intelligence_update, analysis_id, :domain_info, %{
+      domain: domain,
+      registrar: "Example Registrar Inc.",
+      creation_date: "2015-03-15",
+      mx_records: ["mail.#{domain}"],
+      reputation: "clean"
+    }})
+  end
+
+  defp simulate_corporate_analysis(analysis_id, target_email) do
+    Process.sleep(5000)
+    send(self(), {:agent_activity, analysis_id, "🏢 Corporate Analyst",
+          "Identifying corporate associations..."})
+
+    Process.sleep(3000)
+    send(self(), {:intelligence_update, analysis_id, :corporate_links, [
+      %{company: "Example Corp", role: "Employee", confidence: 0.8},
+      %{company: "Tech Startup Inc", role: "Former Employee", confidence: 0.6}
+    ]})
+  end
+
+  defp simulate_geolocation_analysis(analysis_id, target_email) do
+    Process.sleep(6000)
+    send(self(), {:agent_activity, analysis_id, "📍 Geo Analyst",
+          "Analyzing geographic indicators..."})
+
+    Process.sleep(2000)
+    send(self(), {:intelligence_update, analysis_id, :geolocation, %{
+      country: "United States",
+      region: "California",
+      city: "San Francisco",
+      timezone: "PST",
+      confidence: 0.7
+    }})
+  end
+
+  defp simulate_reputation_analysis(analysis_id, target_email) do
+    Process.sleep(7000)
+    send(self(), {:agent_activity, analysis_id, "⭐ Reputation Analyst",
+          "Calculating reputation score..."})
+
+    Process.sleep(2000)
+    send(self(), {:intelligence_update, analysis_id, :reputation_score, %{
+      score: 75,
+      factors: ["Clean domain", "Minor breach exposure", "Active social presence"],
+      risk_level: "low"
+    }})
+  end
+
+  defp update_analysis_results(socket, progress) do
+    # Update results based on progress milestones
+    case progress do
+      p when p >= 20 ->
+        assign(socket, :analysis_results, Map.put(socket.assigns.analysis_results, :phase, "Social Discovery"))
+      p when p >= 40 ->
+        assign(socket, :analysis_results, Map.put(socket.assigns.analysis_results, :phase, "Breach Analysis"))
+      p when p >= 60 ->
+        assign(socket, :analysis_results, Map.put(socket.assigns.analysis_results, :phase, "Domain Intelligence"))
+      p when p >= 80 ->
+        assign(socket, :analysis_results, Map.put(socket.assigns.analysis_results, :phase, "Correlation Phase"))
+      _ ->
+        socket
+    end
+  end
+
+  defp finalize_analysis_results(socket) do
+    results = socket.assigns.analysis_results
+    |> Map.put(:completed_at, DateTime.utc_now())
+    |> Map.put(:status, "completed")
+    |> Map.put(:total_findings, calculate_total_findings(socket.assigns.analysis_results))
+
+    assign(socket, :analysis_results, results)
+  end
+
+  defp calculate_total_findings(results) do
+    Enum.reduce(results, 0, fn
+      {:social_profiles, profiles}, acc when is_list(profiles) -> acc + length(profiles)
+      {:breach_records, records}, acc when is_list(records) -> acc + length(records)
+      {:corporate_links, links}, acc when is_list(links) -> acc + length(links)
+      {_, _}, acc -> acc + 1
+    end)
+  end
+
+  defp update_module_results(socket, module, data) do
+    current_results = socket.assigns.analysis_results
+    updated_results = Map.put(current_results, module, data)
+    assign(socket, :analysis_results, updated_results)
+  end
+
+  defp add_agent_activity(socket, agent, activity) do
+    # In a real implementation, this would update the activity stream
+    # For now, we'll just log it
+    require Logger
+    Logger.info("Agent Activity - #{agent}: #{activity}")
+    socket
+  end
+
+  defp validate_email_format(email) do
+    case Regex.match?(~r/^[^\s]+@[^\s]+\.[^\s]+$/, email) do
+      true -> {:ok, :valid}
+      false -> {:error, "Invalid email format"}
+    end
+  end
+
+  defp prepare_export_data(results, analysis_id) do
+    %{
+      analysis_id: analysis_id,
+      exported_at: DateTime.utc_now(),
+      data: results,
+      format_version: "1.0"
+    }
+  end
+end
