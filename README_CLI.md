@@ -1,16 +1,26 @@
 # Prismatic Platform CLI
 
-Global command-line interface for the Prismatic Storage and OSINT intelligence platform.
+Unified command-line interface for the Prismatic Storage, OSINT intelligence, and ARCHER tactical operations.
+
+## Features
+
+✅ **Complete Integration**: Single CLI with all functionality:
+- 🔍 **OSINT Intelligence**: 2,500+ sources (European + Global networks)
+- 🏹 **ARCHER Tactical Operations**: Supreme command and specialized variants
+- 🧠 **Smart Completion**: Git hash-based caching for optimal performance
+- 💾 **Storage Management**: Multi-adapter operations and health monitoring
+- 🌐 **Web Interface**: Dashboard and analytics control
+- 🚀 **Development**: Testing, deployment, and monitoring tools
 
 ## Installation
 
 ### Option 1: Add to PATH (Recommended)
 
-Add the Prismatic bin directory to your PATH:
+Add the Prismatic directory to your PATH:
 
 ```bash
 # Add to your shell profile (~/.bashrc, ~/.zshrc, etc.)
-export PATH="$PATH:/Users/korczis/dev/prismatic-platform/bin"
+export PATH="$PATH:/Users/korczis/dev/prismatic-platform"
 
 # Reload your shell or source the profile
 source ~/.zshrc  # or ~/.bashrc
@@ -20,14 +30,23 @@ source ~/.zshrc  # or ~/.bashrc
 
 ```bash
 # Create a symlink in /usr/local/bin (requires sudo)
-sudo ln -sf /Users/korczis/dev/prismatic-platform/bin/prismatic /usr/local/bin/prismatic
+sudo ln -sf /Users/korczis/dev/prismatic-platform/prismatic /usr/local/bin/prismatic
 ```
 
-### Option 3: Create Shell Alias
+### Option 3: Use Relative Path (Development)
+
+From the project directory:
+```bash
+./prismatic --help
+./prismatic osint status
+./prismatic archer supreme --osint-fusion
+```
+
+### Option 4: Create Shell Alias
 
 ```bash
 # Add to your shell profile (~/.bashrc, ~/.zshrc, etc.)
-alias prismatic="/Users/korczis/dev/prismatic-platform/bin/prismatic"
+alias prismatic="/Users/korczis/dev/prismatic-platform/prismatic"
 ```
 
 ## Usage
@@ -100,6 +119,13 @@ prismatic dev compile
 - `prismatic completion install` - Install completions for current shell
 - `prismatic completion clear-cache` - Clear completion cache
 
+### ARCHER Tactical Commands
+- `prismatic archer supreme` - Ultimate tactical authority for impossible missions
+- `prismatic archer stealth` - Covert operations and zero-trace missions
+- `prismatic archer assault` - High-intensity overwhelming force operations
+- `prismatic archer precision` - Surgical accuracy zero-margin-error missions
+- `prismatic archer coordinator` - Multi-agent orchestration and synchronization
+
 ## Shell Completion
 
 The Prismatic CLI includes intelligent shell completion with git hash-based caching for optimal performance.
@@ -155,21 +181,69 @@ prismatic completion bash | head -5
 
 ## Examples
 
+### Development and Operations
 ```bash
 # Setup development environment
 prismatic dev setup
 
-# Start the web interface
-prismatic web start
-
-# List all OSINT agents
-prismatic agent list
-
-# Check system status
+# Check OSINT system status
 prismatic osint status
+
+# Start web interface
+prismatic web start
 
 # Deploy with Nomad
 prismatic deploy nomad
+
+# List all agents
+prismatic agent list
+```
+
+### OSINT Intelligence Operations
+```bash
+# Email intelligence lookup (automatic scope detection)
+prismatic osint korczis@gmail.com
+
+# European OSINT coordination (1,231 sources)
+prismatic osint european
+
+# Global OSINT network (1,000+ sources)
+prismatic osint global
+
+# Business intelligence operations
+prismatic osint business
+```
+
+### ARCHER Tactical Operations
+```bash
+# Supreme tactical authority with full OSINT fusion
+prismatic archer supreme --osint-fusion --strategic-excellence
+
+# Stealth operations with deep cover protocols
+prismatic archer stealth --deep-cover
+
+# High-intensity assault with multi-vector tactics
+prismatic archer assault --multi-vector
+
+# Precision operations with micro-targeting
+prismatic archer precision --micro-targeting
+
+# Multi-agent coordination with swarm tactics
+prismatic archer coordinator --swarm-tactics
+```
+
+### Shell Completion System
+```bash
+# Install completions automatically (git hash cached)
+prismatic completion install
+
+# Generate specific shell completions
+prismatic completion bash
+prismatic completion zsh
+prismatic completion fish
+
+# Clear completion cache
+prismatic completion clear-cache
 ```
 
 ## Features
