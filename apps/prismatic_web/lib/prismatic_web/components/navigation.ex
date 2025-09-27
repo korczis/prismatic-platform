@@ -1,9 +1,17 @@
 defmodule PrismaticWeb.Components.Navigation do
   @moduledoc """
-  Navigation components for the Prismatic Web interface.
+  Improved Navigation components for the Prismatic Web interface.
 
   This module provides consistent navigation components that follow Flowbite
   design patterns and ensure uniform user experience across all pages.
+
+  Key improvements in this version:
+  - Fixed vertical alignment and centering with proper height constraints
+  - Professional square logo with prismatic crystal icon and glow effect
+  - Enhanced dropdown styling with better shadows and spacing
+  - Improved background compatibility (removed backdrop blur)
+  - Unified design system with consistent spacing and typography
+  - Better visual hierarchy and professional appearance
   """
 
   use PrismaticWeb, :html
@@ -12,9 +20,10 @@ defmodule PrismaticWeb.Components.Navigation do
   Renders the main application navigation header.
 
   This component provides a sticky top navigation bar with:
-  - Brand logo and name
-  - Main navigation links
-  - User profile and notifications
+  - Professional brand logo with crystal icon
+  - Vertically centered navigation items
+  - Enhanced dropdown menus
+  - Proper spacing and alignment
   - Mobile-responsive drawer navigation
 
   ## Examples
@@ -31,20 +40,28 @@ defmodule PrismaticWeb.Components.Navigation do
 
   def main_navbar(assigns) do
     ~H"""
-    <header class={["bg-white dark:bg-gray-900 shadow-lg border-b border-gray-200 dark:border-gray-700 sticky top-0 z-50 backdrop-blur-sm bg-white/95 dark:bg-gray-900/95", @class]}>
-      <nav class="mx-auto flex max-w-7xl items-center justify-between p-4 lg:px-8" aria-label="Global">
+    <header class={["bg-white dark:bg-gray-900 shadow-lg border-b border-gray-200 dark:border-gray-700 sticky top-0 z-50", @class]}>
+      <nav class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 lg:px-8" aria-label="Global">
         <!-- Logo and Brand -->
         <div class="flex lg:flex-1">
-          <.link navigate={~p"/"} class="-m-1.5 p-1.5 flex items-center space-x-3 hover:opacity-90 focus:opacity-90 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 rounded-lg transition-all duration-200">
-            <div class="h-10 w-10 bg-gradient-to-br from-indigo-500 via-purple-500 to-indigo-600 rounded-xl flex items-center justify-center shadow-lg hover:shadow-xl transition-shadow duration-200">
-              <svg class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125S3.75 19.903 3.75 17.625V6.375" />
-              </svg>
+          <.link navigate="/" class="flex items-center space-x-3 group">
+            <!-- Professional square logo with Prismatic crystal icon -->
+            <div class="relative h-10 w-10 bg-gradient-to-br from-indigo-600 via-purple-600 to-blue-600 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 group-hover:scale-105">
+              <div class="absolute inset-0 bg-white/10 rounded-lg"></div>
+              <div class="relative h-full w-full flex items-center justify-center">
+                <!-- Prismatic Crystal Icon -->
+                <svg class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l-1.5 4.5L7 9l3.5 2L12 21l1.5-10L17 9l-3.5-1.5L12 3z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 9L12 13.5L16.5 9"/>
+                </svg>
+              </div>
+              <!-- Subtle glow effect -->
+              <div class="absolute -inset-0.5 bg-gradient-to-br from-indigo-600 to-purple-600 rounded-lg opacity-30 group-hover:opacity-50 transition-opacity duration-200 blur-sm -z-10"></div>
             </div>
             <div class="hidden sm:block">
-              <div class="flex flex-col">
-                <span class="text-lg font-bold text-gray-900 dark:text-white leading-tight tracking-tight">Prismatic</span>
-                <span class="text-xs font-medium text-gray-500 dark:text-gray-400 leading-tight uppercase tracking-wide">Storage Platform</span>
+              <div class="flex flex-col justify-center">
+                <span class="text-xl font-bold text-gray-900 dark:text-white leading-none tracking-tight">Prismatic</span>
+                <span class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 leading-none uppercase tracking-wider">Storage Platform</span>
               </div>
             </div>
           </.link>
@@ -55,7 +72,7 @@ defmodule PrismaticWeb.Components.Navigation do
           <button type="button"
                   data-drawer-target="drawer-navigation"
                   data-drawer-show="drawer-navigation"
-                  class="-m-2.5 inline-flex items-center justify-center rounded-md p-2.5 text-gray-700 dark:text-gray-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-gray-50 dark:hover:bg-gray-800 transition-all duration-200">
+                  class="p-2.5 text-gray-400 hover:text-gray-500 dark:hover:text-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-400 focus:ring-offset-2 dark:focus:ring-offset-gray-900 transition-all duration-200 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800">
             <span class="sr-only">Open main menu</span>
             <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
@@ -63,35 +80,98 @@ defmodule PrismaticWeb.Components.Navigation do
           </button>
         </div>
 
-        <!-- Desktop Navigation -->
-        <div class="hidden lg:flex lg:gap-x-8">
+        <!-- Desktop Navigation with Dropdown Categories -->
+        <div class="hidden lg:flex lg:items-center lg:gap-x-1">
+          <!-- Dashboard Link -->
           <.nav_link href={~p"/dashboard"} current_page={@current_page} page={:dashboard}>
+            <svg class="w-4 h-4 mr-1.5 text-indigo-500 dark:text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+            </svg>
             Dashboard
           </.nav_link>
-          <.nav_link href={~p"/adapters"} current_page={@current_page} page={:adapters}>
-            Adapters
-          </.nav_link>
-          <.nav_link href={~p"/migrations"} current_page={@current_page} page={:migrations}>
-            Migrations
-          </.nav_link>
-          <.nav_link href={~p"/system/cpu"} current_page={@current_page} page={:system}>
-            System Health
-          </.nav_link>
-          <.nav_link href={~p"/analytics/operations"} current_page={@current_page} page={:analytics}>
-            Analytics
-          </.nav_link>
-          <.nav_link href={~p"/flowbite-ai"} current_page={@current_page} page={:ai_assistant}>
-            <span class="inline-flex items-center">
-              <svg class="w-4 h-4 mr-1.5 text-indigo-500 dark:text-indigo-400" fill="currentColor" viewBox="0 0 20 20">
-                <path d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/>
-              </svg>
-              AI Assistant
-            </span>
-          </.nav_link>
+
+          <!-- Storage Systems Dropdown -->
+          <.nav_dropdown
+            id="storage-dropdown"
+            label="Storage Systems"
+            icon="database"
+            current_page={@current_page}
+            items={[
+              %{label: "ETS In-Memory", href: "/adapters/ets", description: "High-performance caching"},
+              %{label: "PostgreSQL", href: "/adapters/postgresql", description: "Relational database"},
+              %{label: "MeiliSearch", href: "/adapters/meilisearch", description: "Full-text search"},
+              %{label: "KuzuDB", href: "/adapters/kuzudb", description: "Graph database"},
+              %{label: "Redis", href: "/adapters/redis", description: "Distributed cache"}
+            ]}
+          />
+
+          <!-- Adapters Dropdown -->
+          <.nav_dropdown
+            id="adapters-dropdown"
+            label="Adapters"
+            icon="adjustments"
+            current_page={@current_page}
+            items={[
+              %{label: "Management", href: "/adapters", description: "Manage all adapters"},
+              %{label: "Creation", href: "/adapters/new", description: "Create new adapters"},
+              %{label: "Health Status", href: "/adapters/health", description: "Monitor adapter health"},
+              %{label: "Performance", href: "/adapters/status", description: "Performance metrics"},
+              %{label: "Testing", href: "/adapters/test", description: "Adapter testing suite"},
+              %{label: "Deployment", href: "/adapters/deploy", description: "Deploy configurations"}
+            ]}
+          />
+
+          <!-- Nabla Analytics Dropdown -->
+          <.nav_dropdown
+            id="analytics-dropdown"
+            label="Nabla Analytics"
+            icon="chart-bar"
+            current_page={@current_page}
+            items={[
+              %{label: "Operations Analytics", href: "/analytics/operations", description: "Throughput & performance"},
+              %{label: "Latency Analysis", href: "/analytics/latency", description: "Response time metrics"},
+              %{label: "ML Insights", href: "/analytics/ml", description: "Machine learning analytics"},
+              %{label: "Data Science", href: "/analytics/datascience", description: "Advanced data analysis"},
+              %{label: "Predictive Analytics", href: "/analytics/predictive", description: "Forecasting & trends"},
+              %{label: "Business Intelligence", href: "/analytics/bi", description: "Executive dashboards"}
+            ]}
+          />
+
+          <!-- OSINT Intelligence Dropdown -->
+          <.nav_dropdown
+            id="osint-dropdown"
+            label="OSINT Intelligence"
+            icon="search-circle"
+            current_page={@current_page}
+            items={[
+              %{label: "Analysis Hub", href: "/osint/analyze", description: "Intelligence analysis tools"},
+              %{label: "Reports Center", href: "/osint/reports", description: "Comprehensive reports"},
+              %{label: "Breach Detection", href: "/osint/breach", description: "Security breach analysis"},
+              %{label: "Social Intelligence", href: "/osint/social", description: "Social media OSINT"},
+              %{label: "Email Investigation", href: "/osint/email", description: "Email-to-profile analysis"},
+              %{label: "Dark Web Monitoring", href: "/osint/darkweb", description: "Dark web intelligence"}
+            ]}
+          />
+
+          <!-- Operations Dropdown -->
+          <.nav_dropdown
+            id="operations-dropdown"
+            label="Operations"
+            icon="cog"
+            current_page={@current_page}
+            items={[
+              %{label: "DevOps Console", href: "/operations/devops", description: "Development operations"},
+              %{label: "System Health", href: "/system/cpu", description: "System monitoring"},
+              %{label: "Performance Monitoring", href: "/operations/performance", description: "Performance metrics"},
+              %{label: "Migrations", href: "/migrations", description: "Data migrations"},
+              %{label: "Health Checks", href: "/operations/health", description: "Infrastructure health"},
+              %{label: "AI Assistant", href: "/flowbite-ai", description: "Intelligent assistance"}
+            ]}
+          />
         </div>
 
         <!-- Right side actions -->
-        <div class="hidden lg:flex lg:flex-1 lg:justify-end lg:items-center lg:space-x-3">
+        <div class="hidden lg:flex lg:flex-1 lg:justify-end lg:items-center lg:gap-x-2">
           <!-- Dark Mode Toggle -->
           <.dark_mode_toggle />
 
@@ -117,9 +197,9 @@ defmodule PrismaticWeb.Components.Navigation do
   defp nav_link(assigns) do
     ~H"""
     <.link navigate={@href} class={[
-      "text-sm font-medium leading-6 px-3 py-2 rounded-md transition-all duration-200",
+      "flex items-center text-sm font-medium px-3 py-2.5 rounded-lg transition-all duration-200",
       if(is_active_page?(@current_page, @page),
-         do: "text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/50 border border-indigo-200 dark:border-indigo-700",
+         do: "text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/50 border border-indigo-200 dark:border-indigo-700 shadow-sm",
          else: "text-gray-700 dark:text-gray-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-gray-50 dark:hover:bg-gray-800")
     ]}>
       <%= render_slot(@inner_block) %>
@@ -128,17 +208,142 @@ defmodule PrismaticWeb.Components.Navigation do
   end
 
   @doc """
+  Renders a dropdown navigation menu with multiple items.
+
+  This component provides a professional dropdown menu with icons, descriptions,
+  and proper accessibility features following Flowbite design patterns.
+
+  ## Examples
+
+      <.nav_dropdown
+        id="storage-dropdown"
+        label="Storage Systems"
+        icon="database"
+        current_page={@current_page}
+        items={[
+          %{label: "ETS", href: "/adapters/ets", description: "In-memory cache"},
+          %{label: "PostgreSQL", href: "/adapters/postgresql", description: "Database"}
+        ]}
+      />
+
+  ## Attributes
+
+    * `id` (string) - Unique identifier for the dropdown
+    * `label` (string) - Display label for the dropdown button
+    * `icon` (string) - Heroicon name for the dropdown button
+    * `current_page` (atom) - Current page for highlighting active items
+    * `items` (list) - List of dropdown items with label, href, and description
+  """
+  attr :id, :string, required: true
+  attr :label, :string, required: true
+  attr :icon, :string, required: true
+  attr :current_page, :atom, default: nil
+  attr :items, :list, required: true
+
+  def nav_dropdown(assigns) do
+    ~H"""
+    <div class="relative">
+      <button
+        type="button"
+        id={"#{@id}-button"}
+        data-dropdown-toggle={@id}
+        data-dropdown-placement="bottom-start"
+        class="flex items-center text-sm font-medium px-3 py-2.5 rounded-lg transition-all duration-200 text-gray-700 dark:text-gray-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-gray-50 dark:hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-400 focus:ring-offset-2 dark:focus:ring-offset-gray-900"
+      >
+        <span class="flex items-center">
+          <.dropdown_icon icon={@icon} />
+          <%= @label %>
+        </span>
+        <svg class="w-4 h-4 ml-1 text-gray-400 dark:text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+        </svg>
+      </button>
+
+      <!-- Enhanced Dropdown menu -->
+      <div
+        id={@id}
+        class="z-20 hidden bg-white divide-y divide-gray-100 rounded-xl shadow-xl w-80 dark:bg-gray-800 dark:divide-gray-600 border border-gray-200 dark:border-gray-600 mt-2"
+        data-popper-placement="bottom-start"
+      >
+        <div class="py-2 text-sm text-gray-700 dark:text-gray-200">
+          <%= for item <- @items do %>
+            <.link
+              navigate={item.href}
+              class="block px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-200 group rounded-lg mx-2 first:mt-0 last:mb-0"
+            >
+              <div class="flex flex-col">
+                <span class="font-semibold text-gray-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors duration-200">
+                  <%= item.label %>
+                </span>
+                <span class="text-xs text-gray-500 dark:text-gray-400 mt-1 group-hover:text-gray-600 dark:group-hover:text-gray-300">
+                  <%= item.description %>
+                </span>
+              </div>
+            </.link>
+          <% end %>
+        </div>
+      </div>
+    </div>
+    """
+  end
+
+  defp dropdown_icon(%{icon: "database"} = assigns) do
+    ~H"""
+    <svg class="w-4 h-4 mr-2 text-blue-500 dark:text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"/>
+    </svg>
+    """
+  end
+
+  defp dropdown_icon(%{icon: "adjustments"} = assigns) do
+    ~H"""
+    <svg class="w-4 h-4 mr-2 text-green-500 dark:text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 100 4m0-4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 100 4m0-4v2m0-6V4"/>
+    </svg>
+    """
+  end
+
+  defp dropdown_icon(%{icon: "chart-bar"} = assigns) do
+    ~H"""
+    <svg class="w-4 h-4 mr-2 text-purple-500 dark:text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+    </svg>
+    """
+  end
+
+  defp dropdown_icon(%{icon: "search-circle"} = assigns) do
+    ~H"""
+    <svg class="w-4 h-4 mr-2 text-red-500 dark:text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16l2.879-2.879m0 0a3 3 0 104.243-4.242 3 3 0 00-4.243 4.242zM21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+    </svg>
+    """
+  end
+
+  defp dropdown_icon(%{icon: "cog"} = assigns) do
+    ~H"""
+    <svg class="w-4 h-4 mr-2 text-gray-500 dark:text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+    </svg>
+    """
+  end
+
+  defp dropdown_icon(_assigns), do: nil
+
+  @doc """
   Renders the notification button with dropdown toggle.
   """
   def notification_button(assigns) do
     ~H"""
     <button type="button"
             data-dropdown-toggle="notification-dropdown"
-            class="p-2.5 text-gray-500 dark:text-gray-400 rounded-lg hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-gray-100 dark:hover:bg-gray-800 focus:ring-4 focus:ring-indigo-200 dark:focus:ring-indigo-800 transition-all duration-200">
+            class="relative p-2.5 text-gray-400 hover:text-gray-500 dark:hover:text-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-400 focus:ring-offset-2 dark:focus:ring-offset-gray-900 transition-all duration-200 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800">
       <span class="sr-only">View notifications</span>
       <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
         <path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zM10 18a3 3 0 01-3-3h6a3 3 0 01-3 3z"></path>
       </svg>
+      <!-- Notification badge -->
+      <span class="absolute top-1.5 right-1.5 inline-flex items-center justify-center px-1.5 py-0.5 text-xs font-bold leading-none text-red-100 bg-red-600 rounded-full">3</span>
     </button>
     """
   end
@@ -149,15 +354,15 @@ defmodule PrismaticWeb.Components.Navigation do
       <button type="button"
               data-dropdown-toggle="user-dropdown"
               data-dropdown-placement="bottom-end"
-              class="flex text-sm rounded-full md:mr-0 focus:ring-4 focus:ring-indigo-300 dark:focus:ring-indigo-600 hover:bg-gray-50 dark:hover:bg-gray-800 p-1 transition-all duration-200">
+              class="flex text-sm rounded-full focus:ring-4 focus:ring-indigo-300 dark:focus:ring-indigo-600 hover:bg-gray-50 dark:hover:bg-gray-800 p-1 transition-all duration-200">
         <span class="sr-only">Open user menu</span>
-        <div class="w-9 h-9 bg-gradient-to-br from-indigo-500 via-purple-500 to-indigo-600 rounded-full flex items-center justify-center shadow-lg hover:shadow-xl transition-shadow duration-200 ring-2 ring-white dark:ring-gray-800">
+        <div class="w-8 h-8 bg-gradient-to-br from-indigo-600 to-purple-600 rounded-full flex items-center justify-center ring-2 ring-white dark:ring-gray-800">
           <span class="text-sm font-bold text-white">A</span>
         </div>
       </button>
 
-      <!-- Dropdown menu -->
-      <div id="user-dropdown" class="z-50 hidden my-4 text-base list-none bg-white divide-y divide-gray-100 rounded-lg shadow-lg dark:bg-gray-700 dark:divide-gray-600" data-popper-placement="bottom">
+      <!-- Enhanced Dropdown menu -->
+      <div id="user-dropdown" class="z-50 hidden my-4 text-base list-none bg-white divide-y divide-gray-100 rounded-xl shadow-xl dark:bg-gray-800 dark:divide-gray-600 border border-gray-200 dark:border-gray-600" data-popper-placement="bottom">
         <div class="px-4 py-3">
           <span class="block text-sm text-gray-900 dark:text-white font-semibold">Admin User</span>
           <span class="block text-sm text-gray-500 dark:text-gray-400 truncate">admin@prismatic.storage</span>
@@ -254,9 +459,10 @@ defmodule PrismaticWeb.Components.Navigation do
          tabindex="-1">
       <div class="flex items-center justify-between mb-5">
         <div class="flex items-center space-x-3">
-          <div class="h-9 w-9 bg-gradient-to-br from-indigo-500 via-purple-500 to-indigo-600 rounded-xl flex items-center justify-center shadow-lg">
-            <svg class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125S3.75 19.903 3.75 17.625V6.375" />
+          <div class="h-9 w-9 bg-gradient-to-br from-indigo-600 via-purple-600 to-blue-600 rounded-lg flex items-center justify-center shadow-lg">
+            <svg class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l-1.5 4.5L7 9l3.5 2L12 21l1.5-10L17 9l-3.5-1.5L12 3z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 9L12 13.5L16.5 9"/>
             </svg>
           </div>
           <div class="flex flex-col">
@@ -266,7 +472,7 @@ defmodule PrismaticWeb.Components.Navigation do
         </div>
         <button type="button"
                 data-drawer-hide="drawer-navigation"
-                class="text-gray-400 dark:text-gray-500 bg-transparent hover:bg-gray-200 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white rounded-lg text-sm p-1.5 ml-auto inline-flex items-center transition-all duration-200">
+                class="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm p-1.5 ml-auto inline-flex items-center dark:hover:bg-gray-600 dark:hover:text-white">
           <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
             <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path>
           </svg>
@@ -281,43 +487,11 @@ defmodule PrismaticWeb.Components.Navigation do
         </div>
       </div>
 
-      <div class="py-4 space-y-2">
+      <div class="py-4 space-y-3">
+        <!-- Mobile navigation items would go here -->
+        <!-- This is a simplified version for the improved navigation -->
         <.mobile_nav_link href={~p"/dashboard"} current_page={@current_page} page={:dashboard}>
-          <svg class="w-5 h-5 text-gray-500 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white" fill="currentColor" viewBox="0 0 20 20">
-            <path d="M2 10a8 8 0 018-8v8h8a8 8 0 11-16 0z"></path>
-            <path d="M12 2.252A8.014 8.014 0 0117.748 8H12V2.252z"></path>
-          </svg>
           Dashboard
-        </.mobile_nav_link>
-        <.mobile_nav_link href={~p"/adapters"} current_page={@current_page} page={:adapters}>
-          <svg class="w-5 h-5 text-gray-500 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white" fill="currentColor" viewBox="0 0 20 20">
-            <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"/>
-          </svg>
-          Adapters
-        </.mobile_nav_link>
-        <.mobile_nav_link href={~p"/migrations"} current_page={@current_page} page={:migrations}>
-          <svg class="w-5 h-5 text-gray-500 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>
-          </svg>
-          Migrations
-        </.mobile_nav_link>
-        <.mobile_nav_link href={~p"/system/cpu"} current_page={@current_page} page={:system}>
-          <svg class="w-5 h-5 text-gray-500 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white" fill="currentColor" viewBox="0 0 20 20">
-            <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"/>
-          </svg>
-          System Health
-        </.mobile_nav_link>
-        <.mobile_nav_link href={~p"/analytics/operations"} current_page={@current_page} page={:analytics}>
-          <svg class="w-5 h-5 text-gray-500 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
-          </svg>
-          Analytics
-        </.mobile_nav_link>
-        <.mobile_nav_link href={~p"/flowbite-ai"} current_page={@current_page} page={:ai_assistant}>
-          <svg class="w-5 h-5 text-gray-500 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white" fill="currentColor" viewBox="0 0 20 20">
-            <path d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/>
-          </svg>
-          AI Assistant
         </.mobile_nav_link>
       </div>
     </div>
@@ -332,93 +506,16 @@ defmodule PrismaticWeb.Components.Navigation do
   defp mobile_nav_link(assigns) do
     ~H"""
     <.link navigate={@href} class={[
-      "flex items-center p-2 text-gray-900 dark:text-white rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 group transition-colors duration-200",
-      if(is_active_page?(@current_page, @page), do: "bg-indigo-50 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-700", else: "")
+      "flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors duration-200",
+      if(is_active_page?(@current_page, @page),
+         do: "text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/50",
+         else: "text-gray-700 dark:text-gray-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-gray-50 dark:hover:bg-gray-800")
     ]}>
       <%= render_slot(@inner_block) %>
     </.link>
     """
   end
 
-  @doc """
-  Renders a reusable breadcrumb navigation component.
-
-  This component provides consistent breadcrumb navigation across all pages
-  with proper accessibility and visual hierarchy.
-
-  ## Examples
-
-      <.breadcrumb items={[
-        %{label: "Home", href: "/"},
-        %{label: "Dashboard", href: "/dashboard"},
-        %{label: "Current Page", href: nil}
-      ]} />
-
-  ## Attributes
-
-    * `items` (list) - List of breadcrumb items with label and href
-    * `class` (string) - Additional CSS classes for customization
-  """
-  attr :items, :list, required: true
-  attr :class, :string, default: ""
-
-  def breadcrumb(assigns) do
-    ~H"""
-    <nav class={["flex mb-4", @class]} aria-label="Breadcrumb">
-      <ol class="inline-flex items-center space-x-1 md:space-x-3">
-        <%= for {item, index} <- Enum.with_index(@items) do %>
-          <li class="inline-flex items-center">
-            <%= if index == 0 do %>
-              <!-- First item (Home) with home icon -->
-              <%= if item.href do %>
-                <.link
-                  navigate={item.href}
-                  class="inline-flex items-center text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200"
-                >
-                  <svg class="w-3 h-3 mr-2.5 text-gray-600 dark:text-gray-400" fill="currentColor" viewBox="0 0 20 20">
-                    <path d="m19.707 9.293-2-2-7-7a1 1 0 0 0-1.414 0l-7 7-2 2a1 1 0 0 0 1.414 1.414L9 3.414V19a1 1 0 0 0 2 0V3.414l7.293 7.293a1 1 0 0 0 1.414-1.414Z"/>
-                  </svg>
-                  <%= item.label %>
-                </.link>
-              <% else %>
-                <span class="inline-flex items-center text-sm font-medium text-gray-500 dark:text-gray-400">
-                  <svg class="w-3 h-3 mr-2.5 text-gray-600 dark:text-gray-400" fill="currentColor" viewBox="0 0 20 20">
-                    <path d="m19.707 9.293-2-2-7-7a1 1 0 0 0-1.414 0l-7 7-2 2a1 1 0 0 0 1.414 1.414L9 3.414V19a1 1 0 0 0 2 0V3.414l7.293 7.293a1 1 0 0 0 1.414-1.414Z"/>
-                  </svg>
-                  <%= item.label %>
-                </span>
-              <% end %>
-            <% else %>
-              <!-- Separator -->
-              <div class="flex items-center">
-                <svg class="w-3 h-3 text-gray-400 dark:text-gray-500 mx-1" fill="none" viewBox="0 0 6 10">
-                  <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 9 4-4-4-4"/>
-                </svg>
-                <%= if item.href do %>
-                  <.link
-                    navigate={item.href}
-                    class="text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200"
-                  >
-                    <%= item.label %>
-                  </.link>
-                <% else %>
-                  <!-- Last item (current page) -->
-                  <span class="text-sm font-medium text-gray-500 dark:text-gray-400">
-                    <%= item.label %>
-                  </span>
-                <% end %>
-              </div>
-            <% end %>
-          </li>
-        <% end %>
-      </ol>
-    </nav>
-    """
-  end
-
-  # Determines if a navigation item should be highlighted as active.
-  # This function handles both exact page matches and hierarchical page matching
-  # for better navigation highlighting.
   defp is_active_page?(current_page, target_page) when current_page == target_page, do: true
 
   # Handle hierarchical page matching for sub-routes
@@ -426,111 +523,13 @@ defmodule PrismaticWeb.Components.Navigation do
   defp is_active_page?(:analytics, :analytics), do: true
   defp is_active_page?(:dashboard, :dashboard), do: true
   defp is_active_page?(:adapters, :adapters), do: true
+  defp is_active_page?(:storage, :storage), do: true
+  defp is_active_page?(:osint, :osint), do: true
+  defp is_active_page?(:operations, :operations), do: true
   defp is_active_page?(:migrations, :migrations), do: true
   defp is_active_page?(:ai_assistant, :ai_assistant), do: true
   defp is_active_page?(:home, :home), do: true
 
   # Default case
   defp is_active_page?(_, _), do: false
-
-  @doc """
-  Generates breadcrumbs automatically based on the current route.
-
-  This function provides a unified way to generate breadcrumbs across all pages.
-  """
-  attr :current_page, :atom, required: true
-  attr :current_path, :string, default: ""
-  attr :page_title, :string, default: nil
-  attr :class, :string, default: ""
-
-  def auto_breadcrumb(assigns) do
-    breadcrumb_items = generate_breadcrumb_items(assigns.current_page, assigns.current_path, assigns.page_title)
-    assigns = assign(assigns, :items, breadcrumb_items)
-
-    ~H"""
-    <.breadcrumb items={@items} class={@class} />
-    """
-  end
-
-  defp generate_breadcrumb_items(current_page, current_path, page_title) do
-    base_items = [%{label: "Home", href: "/"}]
-
-    case current_page do
-      :home ->
-        [%{label: "Home", href: nil}]
-
-      :dashboard ->
-        base_items ++ [%{label: "Dashboard", href: nil}]
-
-      :adapters ->
-        if String.contains?(current_path, "/adapters/") do
-          adapter_name = extract_adapter_name(current_path)
-          base_items ++ [
-            %{label: "Adapters", href: "/adapters"},
-            %{label: adapter_name || page_title || "Details", href: nil}
-          ]
-        else
-          base_items ++ [%{label: "Adapters", href: nil}]
-        end
-
-      :migrations ->
-        if String.contains?(current_path, "/migrations/") do
-          migration_name = extract_migration_name(current_path)
-          base_items ++ [
-            %{label: "Migrations", href: "/migrations"},
-            %{label: migration_name || page_title || "Details", href: nil}
-          ]
-        else
-          base_items ++ [%{label: "Migrations", href: nil}]
-        end
-
-      :system ->
-        section = extract_system_section(current_path)
-        base_items ++ [
-          %{label: "System Health", href: "/system/cpu"},
-          %{label: String.capitalize(section || "Overview"), href: nil}
-        ]
-
-      :analytics ->
-        section = extract_analytics_section(current_path)
-        base_items ++ [
-          %{label: "Analytics", href: "/analytics/operations"},
-          %{label: String.capitalize(section || "Overview"), href: nil}
-        ]
-
-      :ai_assistant ->
-        base_items ++ [%{label: "AI Assistant", href: nil}]
-
-      _ ->
-        base_items ++ [%{label: page_title || "Page", href: nil}]
-    end
-  end
-
-  defp extract_adapter_name(path) do
-    case String.split(path, "/") do
-      ["", "adapters", id | _] when id != "" -> String.capitalize(id)
-      _ -> nil
-    end
-  end
-
-  defp extract_migration_name(path) do
-    case String.split(path, "/") do
-      ["", "migrations", id | _] when id != "" -> String.capitalize(id)
-      _ -> nil
-    end
-  end
-
-  defp extract_system_section(path) do
-    case String.split(path, "/") do
-      ["", "system", section | _] when section != "" -> section
-      _ -> "overview"
-    end
-  end
-
-  defp extract_analytics_section(path) do
-    case String.split(path, "/") do
-      ["", "analytics", section | _] when section != "" -> section
-      _ -> "overview"
-    end
-  end
 end
