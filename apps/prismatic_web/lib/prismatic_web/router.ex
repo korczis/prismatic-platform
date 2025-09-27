@@ -95,6 +95,10 @@ defmodule PrismaticWeb.Router do
     live "/konovo-enterprise/dependencies", KonovoEnterpriseLive, :dependency_mapping
     live "/konovo-enterprise/risk", KonovoEnterpriseLive, :risk_assessment
     live "/konovo-enterprise/monitoring", KonovoEnterpriseLive, :monitoring
+
+    # AGENT REGISTRY - Comprehensive agent directory and management
+    live "/agents", AgentRegistryLive, :index
+    live "/agents/:id", AgentRegistryLive, :show
   end
 
   # API routes
@@ -130,6 +134,15 @@ defmodule PrismaticWeb.Router do
       delete "/reports/:id", OsintApiController, :delete_report
       get "/reports/:id/export/:format", OsintApiController, :export_report
       post "/analyze/:type", OsintApiController, :start_analysis
+    end
+
+    # AGENT REGISTRY API routes
+    scope "/agents" do
+      get "/", AgentRegistryController, :index
+      get "/stats", AgentRegistryController, :stats
+      get "/classifications", AgentRegistryController, :classifications
+      get "/health", AgentRegistryController, :health
+      get "/:id", AgentRegistryController, :show
     end
   end
 
