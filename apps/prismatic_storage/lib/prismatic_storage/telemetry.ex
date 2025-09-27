@@ -188,17 +188,83 @@ defmodule PrismaticStorage.Telemetry do
   end
 
   @doc """
+  Gets current VM statistics including memory and process information.
+  """
+  def get_vm_stats do
+    memory = :erlang.memory()
+    process_count = :erlang.system_info(:process_count)
+    run_queue = :erlang.statistics(:run_queue)
+
+    %{
+      memory: %{
+        total: memory[:total],
+        atom: memory[:atom],
+        binary: memory[:binary],
+        code: memory[:code],
+        ets: memory[:ets],
+        processes: memory[:processes],
+        system: memory[:system]
+      },
+      # Additional flat fields for backward compatibility
+      memory_total: memory[:total],
+      memory_used: memory[:total], # In Erlang memory, total represents used memory
+      memory_processes: memory[:processes],
+      memory_binary: memory[:binary],
+      memory_ets: memory[:ets],
+      process_count: process_count,
+      run_queue: run_queue,
+      uptime: :erlang.statistics(:wall_clock) |> elem(0),
+      # Mock additional fields expected by chart_data
+      cpu_utilization: 0.0,
+      scheduler_count: :erlang.system_info(:schedulers),
+      scheduler_utilization: 0.0,
+      reductions: 0
+    }
+  end
+
+  @doc """
+  Collects adapter-specific metrics from all registered adapters.
+  """
+  def collect_adapter_metrics do
+    # For now, use mock data for adapter metrics collection
+    # In a real implementation, this would query the adapter registry
+    %{
+      ets_cache: %{
+        healthy: true,
+        response_time: 0.2,
+        operations: 1250,
+        memory_usage: 45_000_000,
+        last_health_check: DateTime.utc_now()
+      },
+      postgres_db: %{
+        healthy: true,
+        response_time: 15.3,
+        operations: 890,
+        memory_usage: 128_000_000,
+        last_health_check: DateTime.utc_now()
+      },
+      meilisearch: %{
+        healthy: true,
+        response_time: 45.1,
+        operations: 234,
+        memory_usage: 67_000_000,
+        last_health_check: DateTime.utc_now()
+      },
+      redis_cache: %{
+        healthy: false,
+        response_time: nil,
+        operations: 0,
+        memory_usage: 0,
+        last_health_check: DateTime.utc_now()
+      }
+    }
+  end
+
+  @doc """
   Collects current system metrics for periodic reporting.
   """
   def collect_system_metrics do
-    # For now, use mock data for system metrics collection
-    # In a real implementation, this would query the adapter registry
-    adapter_metrics = %{
-      ets_cache: %{healthy: true, response_time: 0.2, operations: 1250, memory_usage: 45_000_000},
-      postgres_db: %{healthy: true, response_time: 15.3, operations: 890, memory_usage: 128_000_000},
-      meilisearch: %{healthy: true, response_time: 45.1, operations: 234, memory_usage: 67_000_000},
-      redis_cache: %{healthy: false, response_time: nil, operations: 0, memory_usage: 0}
-    }
+    adapter_metrics = collect_adapter_metrics()
 
     # Emit system-wide metrics
     :telemetry.execute(

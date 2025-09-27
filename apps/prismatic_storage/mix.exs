@@ -18,7 +18,7 @@ defmodule PrismaticStorage.MixProject do
   # Run "mix help compile.app" to learn about applications.
   def application do
     [
-      extra_applications: [:logger],
+      extra_applications: [:logger, :os_mon],
       mod: {PrismaticStorage.Application, []}
     ]
   end
@@ -34,6 +34,15 @@ defmodule PrismaticStorage.MixProject do
 
       # Telemetry for metrics and monitoring
       {:telemetry, "~> 1.2"},
+
+      # Phoenix PubSub for event broadcasting
+      {:phoenix_pubsub, "~> 2.1"},
+
+      # Ecto for SQL adapter monitoring
+      {:ecto_sql, "~> 3.13"},
+
+      # GenStage for streaming operations
+      {:gen_stage, "~> 1.2"},
 
       # Development and testing
       {:ex_doc, "~> 0.31", only: :dev, runtime: false}
