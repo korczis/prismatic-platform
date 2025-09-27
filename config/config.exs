@@ -13,6 +13,16 @@ import Config
 config :prismatic,
   ecto_repos: [Prismatic.Repo]
 
+# Configure Prismatic Storage adapters
+config :prismatic_storage,
+  adapters: [
+    ets_cache: {PrismaticStorageEts, [table_name: :osint_data, options: [:named_table, :public]]},
+    database: {PrismaticStorageEcto, []},
+    search: {PrismaticStorageMeilisearch, []},
+    graph: {PrismaticStorageKuzudb, []}
+  ],
+  default_adapter: :ets_cache
+
 # Configures the mailer
 #
 # By default it uses the "Local" adapter which stores the emails

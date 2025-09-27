@@ -6,8 +6,13 @@ import Config
 # which you should run after static files are built and
 # before starting your production server.
 config :prismatic_web, PrismaticWeb.Endpoint,
-  url: [host: "example.com", port: 80],
-  cache_static_manifest: "priv/static/cache_manifest.json"
+  url: [host: "prismatic-osint-platform.fly.dev", port: 443, scheme: "https"],
+  cache_static_manifest: "priv/static/cache_manifest.json",
+  force_ssl: [hsts: true],
+  check_origin: [
+    "https://prismatic-osint-platform.fly.dev",
+    "//prismatic-osint-platform.fly.dev"
+  ]
 
 # Configures Swoosh API Client
 config :swoosh, :api_client, Swoosh.ApiClient.Req

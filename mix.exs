@@ -8,7 +8,8 @@ defmodule Prismatic.Umbrella.MixProject do
       start_permanent: Mix.env() == :prod,
       deps: deps(),
       aliases: aliases(),
-      listeners: [Phoenix.CodeReloader]
+      listeners: [Phoenix.CodeReloader],
+      releases: releases()
     ]
   end
 
@@ -61,5 +62,28 @@ defmodule Prismatic.Umbrella.MixProject do
       quality: ["format", "credo --strict", "dialyzer"],
       "docs.serve": ["docs", "cmd --app prismatic_web mix phx.server"]
     ]
+  end
+
+  # Release configuration for production deployment
+  defp releases do
+    [
+      prismatic: [
+        include_executables_for: [:unix],
+        applications: [
+          prismatic: :permanent,
+          prismatic_web: :permanent,
+          prismatic_crawler: :permanent
+        ],
+        version: "0.1.0",
+        steps: [:assemble, &copy_bin_files/1]
+      ]
+    ]
+  end
+
+  # Copy custom scripts to release bin directory
+  defp copy_bin_files(release) do
+    File.cp!("rel/migrate.sh", Path.join([release.path, "bin", "migrate"]))
+    File.chmod!(Path.join([release.path, "bin", "migrate"]), 0o755)
+    release
   end
 end
