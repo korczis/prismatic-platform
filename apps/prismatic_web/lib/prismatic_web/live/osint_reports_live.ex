@@ -1,5 +1,6 @@
 defmodule PrismaticWeb.OsintReportsLive do
   use PrismaticWeb, :live_view
+  alias PrismaticWeb.Contexts.Osint
 
   @impl true
   def mount(_params, _session, socket) do
@@ -74,14 +75,20 @@ defmodule PrismaticWeb.OsintReportsLive do
     {:noreply, socket}
   end
 
-  def handle_event("delete_report", %{"id" => _id}, socket) do
-    # TODO: Implement actual deletion
-    socket =
-      socket
-      |> put_flash(:info, "Report deleted successfully")
-      |> load_reports()
+  def handle_event("delete_report", %{"id" => id}, socket) do
+    case Osint.delete_report(id) do
+      {:ok, _report} ->
+        socket =
+          socket
+          |> put_flash(:info, "Report deleted successfully")
+          |> load_reports()
 
-    {:noreply, socket}
+        {:noreply, socket}
+
+      {:error, reason} ->
+        socket = put_flash(socket, :error, "Failed to delete report: #{reason}")
+        {:noreply, socket}
+    end
   end
 
   def handle_event("export_report", %{"id" => _id, "format" => format}, socket) do
@@ -560,13 +567,161 @@ defmodule PrismaticWeb.OsintReportsLive do
   defp severity_color(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
 
   defp load_reports(socket) do
-    # TODO: Replace with actual data loading based on filters
-    reports = get_mock_reports()
+    filters = %{
+      type: socket.assigns.filter_type,
+      status: socket.assigns.filter_status
+    }
+
+    reports = Osint.search_reports(socket.assigns.search_query, filters)
+    |> Enum.map(&format_report_for_display/1)
+
     assign(socket, :reports, reports)
   end
 
   defp get_report(id) do
-    # TODO: Replace with actual data fetching
+    case Osint.get_report(id) do
+      nil ->
+        # Return default mock report for development
+        get_mock_report(id)
+      report ->
+        format_report_for_detail_view(report)
+    end
+  end
+
+  defp format_report_for_display(report) do
+    %{
+      id: report.id,
+      target: report.target,
+      type: report.report_type,
+      status: report.status,
+      progress: report.progress,
+      created_at: format_relative_time(report.created_at),
+      duration: format_duration(report),
+      description: report.description || "OSINT investigation"
+    }
+  end
+
+  defp format_report_for_detail_view(report) do
+    %{
+      id: report.id,
+      target: report.target,
+      type: report.report_type,
+      status: report.status,
+      progress: report.progress,
+      created_at: format_relative_time(report.created_at),
+      duration: format_duration(report),
+      description: report.description || "OSINT investigation",
+      summary: report.summary || generate_summary(report),
+      findings: format_findings(report),
+      sources: format_sources(report),
+      raw_data: format_raw_data(report),
+      notes: report.notes || ""
+    }
+  end
+
+  defp format_relative_time(datetime) do
+    now = DateTime.utc_now()
+    diff_seconds = DateTime.diff(now, datetime)
+
+    cond do
+      diff_seconds < 60 -> "#{diff_seconds} seconds ago"
+      diff_seconds < 3600 -> "#{div(diff_seconds, 60)} minutes ago"
+      diff_seconds < 86400 -> "#{div(diff_seconds, 3600)} hours ago"
+      true -> "#{div(diff_seconds, 86400)} days ago"
+    end
+  end
+
+  defp format_duration(report) do
+    case report.duration_seconds do
+      nil -> "-"
+      seconds when seconds < 60 -> "#{seconds}s"
+      seconds when seconds < 3600 -> "#{div(seconds, 60)}m #{rem(seconds, 60)}s"
+      seconds -> "#{div(seconds, 3600)}h #{div(rem(seconds, 3600), 60)}m"
+    end
+  end
+
+  defp generate_summary(report) do
+    findings_count = count_findings(report)
+    breach_count = length(Map.get(report.breach_records || %{}, :breaches, []))
+    social_count = length(Map.get(report.social_profiles || %{}, :profiles, []))
+
+    "OSINT investigation completed for #{report.target}. Found #{findings_count} key findings, " <>
+    "#{breach_count} data breach exposures, and #{social_count} social media profiles."
+  end
+
+  defp format_findings(report) do
+    findings = []
+
+    # Add breach findings
+    if report.breach_records && length(Map.get(report.breach_records, :breaches, [])) > 0 do
+      breach_count = length(report.breach_records.breaches)
+      findings = [%{
+        title: "Data Breach Exposure",
+        description: "Email found in #{breach_count} data breach(es)",
+        severity: if(breach_count > 2, do: "high", else: "medium")
+      } | findings]
+    end
+
+    # Add social media findings
+    if report.social_profiles && length(Map.get(report.social_profiles, :profiles, [])) > 0 do
+      social_count = length(report.social_profiles.profiles)
+      findings = [%{
+        title: "Social Media Presence",
+        description: "Found #{social_count} social media profile(s)",
+        severity: "low"
+      } | findings]
+    end
+
+    # Add domain findings
+    if report.domain_info && map_size(report.domain_info) > 0 do
+      findings = [%{
+        title: "Domain Intelligence",
+        description: "Comprehensive domain analysis completed",
+        severity: "low"
+      } | findings]
+    end
+
+    if findings == [] do
+      [%{
+        title: "Investigation Complete",
+        description: "OSINT investigation completed successfully",
+        severity: "low"
+      }]
+    else
+      findings
+    end
+  end
+
+  defp format_sources(_report) do
+    [
+      %{name: "Google Search"},
+      %{name: "Social Media APIs"},
+      %{name: "Breach Databases"},
+      %{name: "Domain Intelligence"}
+    ]
+  end
+
+  defp format_raw_data(report) do
+    %{
+      social_profiles: report.social_profiles,
+      breach_records: report.breach_records,
+      domain_info: report.domain_info,
+      corporate_links: report.corporate_links,
+      geolocation: report.geolocation,
+      reputation_score: report.reputation_score
+    }
+    |> Jason.encode!(pretty: true)
+  end
+
+  defp count_findings(report) do
+    breach_findings = if report.breach_records && length(Map.get(report.breach_records, :breaches, [])) > 0, do: 1, else: 0
+    social_findings = if report.social_profiles && length(Map.get(report.social_profiles, :profiles, [])) > 0, do: 1, else: 0
+    domain_findings = if report.domain_info && map_size(report.domain_info) > 0, do: 1, else: 0
+
+    breach_findings + social_findings + domain_findings
+  end
+
+  defp get_mock_report(id) do
     %{
       id: id,
       target: "example@company.com",
@@ -603,40 +758,5 @@ defmodule PrismaticWeb.OsintReportsLive do
       raw_data: "{\"email\": \"example@company.com\", \"domain\": \"company.com\", \"mx_records\": [...]}",
       notes: ""
     }
-  end
-
-  defp get_mock_reports do
-    [
-      %{
-        id: "1",
-        target: "example@company.com",
-        type: "email",
-        status: "completed",
-        progress: 100,
-        created_at: "2 hours ago",
-        duration: "1m 30s",
-        description: "Corporate email analysis"
-      },
-      %{
-        id: "2",
-        target: "malicious-domain.com",
-        type: "domain",
-        status: "running",
-        progress: 65,
-        created_at: "1 day ago",
-        duration: "15m 42s",
-        description: "Suspicious domain investigation"
-      },
-      %{
-        id: "3",
-        target: "192.168.1.100",
-        type: "ip",
-        status: "failed",
-        progress: 0,
-        created_at: "3 days ago",
-        duration: "30s",
-        description: "Network reconnaissance"
-      }
-    ]
   end
 end
