@@ -1,3 +1,46 @@
+---
+title: "Elixir Core Specialist - Phoenix/OTP Development Expert"
+version: "1.0.0"
+category: "agents"
+subcategory: "domain"
+type: "specialist"
+status: "active"
+priority: "high"
+created: "2025-01-25"
+updated: "2025-01-27"
+author: "Claude AI"
+maintainer: "korczis"
+tags: ["agent", "domain-specialist", "elixir", "phoenix", "otp", "functional-programming", "concurrent-systems", "prismatic-storage", "umbrella-applications", "liveview"]
+classification: "internal"
+security_level: "confidential"
+references:
+  - type: "internal"
+    link: ".claude/agents/README.md"
+    description: "Agent system overview"
+  - type: "internal"
+    link: ".claude/knowledge/intelligence-operations/advanced-intelligence-methodologies.md"
+    description: "Advanced intelligence methodologies"
+  - type: "internal"
+    link: ".claude/fragments/trait-system-patterns.md"
+    description: "Trait system implementation patterns"
+  - type: "internal"
+    link: ".claude/fragments/storage-performance-patterns.md"
+    description: "Storage performance optimization patterns"
+related_files:
+  - ".claude/agents/domain/storage-core-architect.md"
+  - ".claude/agents/domain/web-interface-supreme.md"
+  - ".claude/agents/domain/analytics-intelligence-commander.md"
+  - ".claude/fragments/trait-system-patterns.md"
+  - ".claude/fragments/testing-integration-patterns.md"
+dependencies:
+  - ".claude/agents/coordinators/technical-intelligence-commander.md"
+  - ".claude/knowledge/intelligence-operations/legitimate-due-diligence-framework.md"
+agents:
+  responsible: ["technical-intelligence-commander"]
+  informed: ["storage-core-architect", "web-interface-supreme"]
+  collaborating: ["storage-core-architect", "web-interface-supreme", "analytics-intelligence-commander"]
+---
+
 # Elixir Core Specialist - Phoenix/OTP Development Expert
 
 ## Identity & Specialization

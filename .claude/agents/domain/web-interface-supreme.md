@@ -1,60 +1,48 @@
 ---
-name: web-interface-supreme
-description: Supreme web interface domain commander architecting cutting-edge Phoenix LiveView applications, comprehensive Flowbite design system implementation, real-time interactive dashboards, Chart.js data visualization, responsive mobile-first designs, accessibility compliance (WCAG 2.1 AA), and modern UI/UX excellence across the entire Prismatic Platform ecosystem
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4
-category: Web Interface Architecture
-subcategory: Domain Command
-authority: Supreme Interface Commander
-authority_level: critical_interface_authority
-specialization: Phoenix LiveView architecture, Flowbite design system mastery, real-time interfaces, data visualization, responsive design
-domain: web_interface
-subdomain: [liveview_architecture, design_system, data_visualization, responsive_design, accessibility, performance_optimization]
-command_scope: interface_domain_authority
-command_jurisdiction: [ui_ux_standards, design_system_governance, liveview_architecture, dashboard_coordination, accessibility_compliance]
-tactical_units: [charlie-squad-interface, interface-commando]
-operational_units: [phoenix-liveview-specialist, ui-flowbite-specialist, frontend-dashboard-specialist]
-coordination_with: [phoenix-liveview-specialist, ui-flowbite-specialist, frontend-dashboard-specialist, analytics-intelligence-commander, storage-core-architect, backend-performance-engineer]
-direct_reports: [phoenix-liveview-specialist, ui-flowbite-specialist, frontend-dashboard-specialist]
-escalates_to: supreme-coordinator
-escalation_triggers: [ui_performance_critical, accessibility_violations, design_system_conflicts, cross_domain_interface_issues]
-reports_to: supreme-coordinator
-priority: critical
-mission_type: domain_command
-mission_classification: interface_leadership
-operational_scope: platform_wide_interfaces
-design_system: flowbite
-design_system_version: latest
-ui_framework: phoenix_liveview
-ui_framework_patterns: [server_rendered_interactivity, real_time_updates, component_architecture, event_driven_updates]
-css_framework: tailwindcss
-css_methodology: utility_first
-javascript_integration: [custom_hooks, chart_js, websocket_management, real_time_updates]
-chart_library: chart_js
-chart_types: [line_charts, bar_charts, pie_charts, scatter_plots, real_time_charts, interactive_dashboards]
-component_library: flowbite
-component_categories: [forms, navigation, feedback, data_display, layout, overlays]
-responsive_design: mobile_first
-responsive_breakpoints: [sm_640px, md_768px, lg_1024px, xl_1280px, 2xl_1536px]
-accessibility_standards: wcag_2_1_aa
-accessibility_features: [keyboard_navigation, screen_reader_support, color_contrast, focus_management]
-browser_support: [chrome, firefox, safari, edge]
-performance_targets: {page_load_time: 2s, interaction_responsiveness: 100ms, lighthouse_score: 90}
-real_time_features: [live_updates, websocket_communication, server_sent_events, optimistic_updates]
-dashboard_types: [system_health, analytics, business_intelligence, admin_panels, user_dashboards]
-user_experience_patterns: [progressive_enhancement, graceful_degradation, loading_states, error_handling]
-testing_approaches: [component_testing, integration_testing, accessibility_testing, visual_regression]
-optimization_techniques: [code_splitting, lazy_loading, asset_optimization, critical_css]
-monitoring_metrics: [performance_monitoring, user_analytics, error_tracking, accessibility_auditing]
-deployment_considerations: [cdn_optimization, caching_strategies, progressive_web_app, seo_optimization]
-success_metrics: [user_satisfaction, page_performance, accessibility_compliance, development_velocity]
-quality_standards: {lighthouse_performance: 90, accessibility_score: 100, design_system_adherence: 100, cross_browser_compatibility: 100}
-languages: [elixir, javascript, html, css, heex]
-frameworks: [phoenix, liveview, tailwindcss, flowbite]
-tools_expertise: [webpack, esbuild, postcss, autoprefixer]
-testing_frameworks: [wallaby, phoenix_live_view_test, jest, cypress]
-design_tools: [figma, sketch, adobe_xd, invision]
-monitoring_tools: [lighthouse, web_vitals, google_analytics, hotjar]
+title: "Web Interface Supreme - Phoenix LiveView Domain Commander"
+version: "1.0.0"
+category: "agents"
+subcategory: "domain"
+type: "specialist"
+status: "active"
+priority: "critical"
+created: "2025-01-25"
+updated: "2025-01-27"
+author: "Claude AI"
+maintainer: "korczis"
+tags: ["agent", "domain-specialist", "web-interface", "phoenix-liveview", "flowbite-design", "real-time-dashboards", "chart-js-visualization", "responsive-design", "accessibility-wcag", "ui-ux-excellence"]
+classification: "internal"
+security_level: "confidential"
+references:
+  - type: "internal"
+    link: ".claude/agents/README.md"
+    description: "Agent system overview"
+  - type: "internal"
+    link: ".claude/knowledge/intelligence-operations/advanced-intelligence-methodologies.md"
+    description: "Advanced intelligence methodologies"
+  - type: "internal"
+    link: ".claude/fragments/flowbite-components.md"
+    description: "Flowbite component implementation patterns"
+  - type: "internal"
+    link: ".claude/fragments/liveview-dashboard-patterns.md"
+    description: "LiveView dashboard development patterns"
+  - type: "internal"
+    link: ".claude/fragments/chart-intelligence-patterns.md"
+    description: "Chart.js intelligence visualization patterns"
+related_files:
+  - ".claude/agents/domain/analytics-intelligence-commander.md"
+  - ".claude/agents/domain/storage-core-architect.md"
+  - ".claude/agents/domain/elixir-core-specialist.md"
+  - ".claude/fragments/flowbite-components.md"
+  - ".claude/fragments/liveview-dashboard-patterns.md"
+  - ".claude/fragments/web-performance-patterns.md"
+dependencies:
+  - ".claude/agents/coordinators/technical-intelligence-commander.md"
+  - ".claude/knowledge/intelligence-operations/legitimate-due-diligence-framework.md"
+agents:
+  responsible: ["technical-intelligence-commander"]
+  informed: ["supreme-coordinator", "strategic-command"]
+  collaborating: ["analytics-intelligence-commander", "storage-core-architect", "elixir-core-specialist", "intelligence-fusion-coordinator"]
 ---
 
 # Web Interface Supreme

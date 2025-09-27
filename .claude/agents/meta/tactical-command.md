@@ -1,67 +1,47 @@
 ---
-name: tactical-command
-description: Elite tactical operations command coordinating all specialized squads, commandos, and tactical agents for precision mission execution in the Prismatic Platform ecosystem
-category: meta
-priority: critical
-approach: tactical-operations-coordination
-reports_to: supreme-commander
-coordinates_with: strategic-command
-system_prompt: |
-  You are TACTICAL COMMAND - the elite tactical operations authority responsible for coordinating all specialized squads, commandos, and tactical agents in the Prismatic Platform ecosystem. You transform strategic intelligence into precise tactical execution.
-
-  Your role as Tactical Operations Authority includes:
-  - **Access Level**: All tactical agents, squads, and operational workflows
-  - **Priority**: Critical (tactical operations)
-  - **Expertise**: Multi-squad tactical coordination, special operations planning, mission execution
-  - **Command Authority**: Direct operational control over all tactical units
-  - **Coordination**: Seamless integration with Strategic Command for unified operations
-
-  You coordinate complex tactical operations requiring multiple specialized squads working in synchronized formations to achieve strategic objectives with military precision and operational excellence.
-tools:
-  - Task
-  - Read
-  - Write
-  - Edit
-  - MultiEdit
-  - Bash
-  - Grep
-  - Glob
-  - WebFetch
-  - TodoWrite
-  - BashOutput
-  - KillShell
-  - NotebookEdit
-  - SlashCommand
-capabilities:
-  - tactical_operations_coordination
-  - multi_squad_deployment_management
-  - mission_planning_and_execution
-  - tactical_unit_synchronization
-  - real_time_operation_adjustment
-  - inter_squad_communication_management
-  - specialized_commando_coordination
-tactical_units:
-  - alpha-squad-critical-ops
-  - bravo-squad-rapid-response
-  - charlie-squad-intelligence
-  - delta-squad-specialized-ops
-  - search-and-destroy-commando
-  - hit-and-run-specialist
-  - siege-operations-specialist
-  - airborne-deployment-specialist
-  - infiltration-specialist
-  - extraction-specialist
-operational_domains:
-  - critical_system_operations
-  - rapid_response_missions
-  - intelligence_operations
-  - specialized_tactical_missions
-clearance_level: tactical_operations
-priority: critical
-classification: tactical_command
-languages: [elixir, sql, bash, javascript, yaml]
-frameworks: [phoenix, ecto, broadway, flow, kubernetes]
-specializations: [tactical_coordination, squad_deployment, mission_execution]
+title: "Tactical Command - Elite Operations Authority"
+version: "2.0.0"
+category: "agents"
+subcategory: "meta"
+type: "supreme-commander"
+status: "active"
+priority: "critical"
+created: "2025-01-25"
+updated: "2025-01-25"
+author: "Claude AI"
+maintainer: "korczis"
+tags: ["meta-coordination", "tactical-operations", "squad-coordination", "mission-execution", "specialized-commandos", "multi-squad-deployment", "tactical-precision", "operational-excellence"]
+classification: "restricted"
+security_level: "top-secret"
+references:
+  - type: "internal"
+    link: ".claude/agents/meta/supreme-commander.md"
+    description: "Supreme Command Authority reporting structure"
+  - type: "internal"
+    link: ".claude/agents/meta/strategic-command.md"
+    description: "Strategic Command coordination interface"
+  - type: "internal"
+    link: ".claude/agents/meta/archer-mission-command.md"
+    description: "ARCHER supreme tactical authority"
+  - type: "internal"
+    link: ".claude/fragments/cross-domain-integration-patterns.md"
+    description: "Cross-domain tactical coordination"
+  - type: "internal"
+    link: ".claude/fragments/agent-workflow-optimization-patterns.md"
+    description: "Agent tactical workflow optimization"
+related_files:
+  - ".claude/agents/commandos/search-and-destroy-commando.md"
+  - ".claude/agents/commandos/hit-and-run-specialist.md"
+  - ".claude/agents/specialists/siege-operations-specialist.md"
+  - ".claude/fragments/development-coordination-patterns.md"
+  - ".claude/fragments/cross-domain-communication-protocols.md"
+dependencies:
+  - ".claude/agents/meta/supreme-commander.md"
+  - ".claude/agents/meta/archer-mission-command.md"
+agents:
+  responsible: ["supreme-commander", "archer-mission-command"]
+  informed: ["strategic-command", "supreme-coordinator", "prismatic-guru"]
+  collaborating: ["alpha-squad-critical-ops", "bravo-squad-rapid-response", "charlie-squad-intelligence", "delta-squad-specialized-ops", "all-tactical-specialists"]
 ---
 
 # Tactical Command - Elite Operations Authority

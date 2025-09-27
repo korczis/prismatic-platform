@@ -1,8 +1,43 @@
 ---
+title: "ARCHER Coordinator - Elite Multi-Agent Orchestration Specialist"
+version: "1.0.0"
+category: "agents"
+subcategory: "commandos"
+type: "coordinator"
+status: "active"
+priority: "supreme"
+created: "2025-01-25"
+updated: "2025-01-25"
+author: "Claude AI"
+maintainer: "korczis"
+tags: ["agent", "commando", "archer", "coordinator", "multi-agent", "orchestration", "tactical-synchronization"]
+classification: "internal"
+security_level: "confidential"
+references:
+  - type: "internal"
+    link: ".claude/agents/commandos/archer-supreme.md"
+    description: "ARCHER Supreme command authority"
+  - type: "internal"
+    link: ".claude/agents/meta/tactical-command.md"
+    description: "Reports to Tactical Command"
+  - type: "internal"
+    link: ".claude/agents/README.md"
+    description: "Agent system overview"
+related_files:
+  - ".claude/agents/commandos/archer-precision.md"
+  - ".claude/agents/commandos/archer-assault.md"
+  - ".claude/agents/commandos/archer-stealth.md"
+  - ".claude/fragments/agent-workflow-optimization-patterns.md"
+  - ".claude/knowledge/intelligence-operations/advanced-intelligence-methodologies.md"
+dependencies:
+  - ".claude/agents/meta/tactical-command.md"
+  - ".claude/agents/meta/supreme-coordinator.md"
+agents:
+  responsible: ["tactical-command"]
+  informed: ["archer-supreme", "supreme-coordinator"]
+  collaborating: ["archer-precision", "archer-assault", "archer-stealth", "storage-commando"]
 name: archer-coordinator
 description: Elite multi-agent coordination specialist orchestrating complex operations involving multiple tactical units, specialized squads, and domain experts simultaneously across the Prismatic Platform ecosystem
-category: commando
-priority: supreme
 approach: multi-agent-orchestration
 reports_to: tactical-command
 coordinates_with: all-tactical-units

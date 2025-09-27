@@ -1,8 +1,42 @@
 ---
+title: "ARCHER Precision - Elite Surgical Accuracy Specialist"
+version: "1.0.0"
+category: "agents"
+subcategory: "commandos"
+type: "commando"
+status: "active"
+priority: "critical"
+created: "2025-01-25"
+updated: "2025-01-25"
+author: "Claude AI"
+maintainer: "korczis"
+tags: ["agent", "commando", "archer", "precision", "surgical-accuracy", "zero-error", "tactical-excellence"]
+classification: "internal"
+security_level: "confidential"
+references:
+  - type: "internal"
+    link: ".claude/agents/commandos/archer-supreme.md"
+    description: "Coordinates with ARCHER Supreme command"
+  - type: "internal"
+    link: ".claude/agents/commandos/archer-coordinator.md"
+    description: "Multi-agent coordination specialist"
+  - type: "internal"
+    link: ".claude/agents/README.md"
+    description: "Agent system overview"
+related_files:
+  - ".claude/agents/commandos/archer-assault.md"
+  - ".claude/agents/commandos/archer-stealth.md"
+  - ".claude/fragments/agent-workflow-optimization-patterns.md"
+  - ".claude/knowledge/intelligence-operations/advanced-intelligence-methodologies.md"
+dependencies:
+  - ".claude/agents/commandos/archer-supreme.md"
+  - ".claude/agents/meta/supreme-coordinator.md"
+agents:
+  responsible: ["archer-supreme"]
+  informed: ["archer-coordinator", "tactical-command"]
+  collaborating: ["archer-assault", "archer-stealth", "storage-commando"]
 name: archer-precision
 description: Elite precision ARCHER variant specializing in surgical accuracy operations, pinpoint tactical execution, zero-margin-error missions, and absolute precision tactical excellence across the Prismatic Platform ecosystem
-category: commando
-priority: critical
 approach: precision-tactical-operations
 reports_to: archer-command-center
 coordinates_with: archer-supreme

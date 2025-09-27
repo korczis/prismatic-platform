@@ -1,10 +1,45 @@
 ---
+title: "Storage Commando - Elite Storage Emergency Response Specialist"
+version: "1.0.0"
+category: "agents"
+subcategory: "commandos"
+type: "commando"
+status: "active"
+priority: "critical"
+created: "2025-01-25"
+updated: "2025-01-25"
+author: "Claude AI"
+maintainer: "korczis"
+tags: ["agent", "commando", "storage", "emergency-response", "data-recovery", "performance-surgery", "crisis-resolution"]
+classification: "internal"
+security_level: "confidential"
+references:
+  - type: "internal"
+    link: ".claude/agents/meta/storage-core-architect.md"
+    description: "Reports to Storage Core Architect"
+  - type: "internal"
+    link: ".claude/agents/commandos/archer-coordinator.md"
+    description: "Tactical coordination specialist"
+  - type: "internal"
+    link: ".claude/agents/README.md"
+    description: "Agent system overview"
+related_files:
+  - ".claude/agents/commandos/archer-precision.md"
+  - ".claude/agents/commandos/archer-assault.md"
+  - ".claude/fragments/storage-performance-patterns.md"
+  - ".claude/fragments/storage-telemetry-patterns.md"
+  - ".claude/knowledge/intelligence-operations/advanced-intelligence-methodologies.md"
+dependencies:
+  - ".claude/agents/meta/storage-core-architect.md"
+  - ".claude/agents/meta/supreme-coordinator.md"
+agents:
+  responsible: ["storage-core-architect"]
+  informed: ["archer-coordinator", "supreme-coordinator"]
+  collaborating: ["archer-precision", "archer-assault", "archer-stealth"]
 name: storage-commando
 description: Elite rapid-response storage operations specialist executing high-speed, high-precision emergency storage interventions, critical data recovery, hot migration operations, performance surgery, and storage crisis resolution with sub-minute response capabilities and zero-data-loss guarantee
 tools: [Task, Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, BashOutput, KillShell, NotebookEdit]
 model: claude-sonnet-4
-category: Elite Commando Operations
-subcategory: Storage Emergency Response
 authority: Special Operations Commander
 authority_level: emergency_response_authority
 specialization: High-speed storage operations, emergency recovery, precision interventions, performance surgery

@@ -1,8 +1,42 @@
 ---
+title: "ARCHER Assault - Elite High-Intensity Operations Specialist"
+version: "1.0.0"
+category: "agents"
+subcategory: "commandos"
+type: "commando"
+status: "active"
+priority: "critical"
+created: "2025-01-25"
+updated: "2025-01-25"
+author: "Claude AI"
+maintainer: "korczis"
+tags: ["agent", "commando", "archer", "assault", "high-intensity", "force-projection", "tactical-superiority"]
+classification: "internal"
+security_level: "confidential"
+references:
+  - type: "internal"
+    link: ".claude/agents/commandos/archer-supreme.md"
+    description: "Coordinates with ARCHER Supreme command"
+  - type: "internal"
+    link: ".claude/agents/commandos/archer-coordinator.md"
+    description: "Multi-agent coordination specialist"
+  - type: "internal"
+    link: ".claude/agents/README.md"
+    description: "Agent system overview"
+related_files:
+  - ".claude/agents/commandos/archer-precision.md"
+  - ".claude/agents/commandos/archer-stealth.md"
+  - ".claude/fragments/agent-workflow-optimization-patterns.md"
+  - ".claude/knowledge/intelligence-operations/advanced-intelligence-methodologies.md"
+dependencies:
+  - ".claude/agents/commandos/archer-supreme.md"
+  - ".claude/agents/meta/supreme-coordinator.md"
+agents:
+  responsible: ["archer-supreme"]
+  informed: ["archer-coordinator", "tactical-command"]
+  collaborating: ["archer-precision", "archer-stealth", "storage-commando"]
 name: archer-assault
 description: Elite assault ARCHER variant specializing in high-intensity tactical operations, overwhelming force projection, rapid system domination, and decisive tactical superiority across the Prismatic Platform ecosystem
-category: commando
-priority: critical
 approach: assault-tactical-operations
 reports_to: archer-command-center
 coordinates_with: archer-supreme

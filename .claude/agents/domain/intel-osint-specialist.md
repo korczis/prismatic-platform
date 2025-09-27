@@ -1,3 +1,46 @@
+---
+title: "Intel OSINT Specialist - Open Source Intelligence Expert"
+version: "1.0.0"
+category: "agents"
+subcategory: "domain"
+type: "specialist"
+status: "active"
+priority: "critical"
+created: "2025-01-25"
+updated: "2025-01-27"
+author: "Claude AI"
+maintainer: "korczis"
+tags: ["agent", "domain-specialist", "osint", "open-source-intelligence", "weaponized-browser", "registry-intelligence", "ethical-osint", "intelligence-validation", "cdp-integration"]
+classification: "internal"
+security_level: "confidential"
+references:
+  - type: "internal"
+    link: ".claude/agents/README.md"
+    description: "Agent system overview"
+  - type: "internal"
+    link: ".claude/knowledge/intelligence-operations/advanced-intelligence-methodologies.md"
+    description: "Advanced intelligence methodologies"
+  - type: "internal"
+    link: ".claude/knowledge/intelligence-operations/legitimate-due-diligence-framework.md"
+    description: "Legitimate due diligence framework"
+  - type: "internal"
+    link: ".claude/fragments/osint-prompts-library.md"
+    description: "OSINT patterns and techniques"
+related_files:
+  - ".claude/agents/domain/analytics-intelligence-commander.md"
+  - ".claude/agents/domain/google-hacking-specialist.md"
+  - ".claude/agents/domain/email-intelligence-specialist.md"
+  - ".claude/agents/domain/multi-engine-osint-specialist.md"
+  - ".claude/fragments/advanced-osint-patterns.md"
+dependencies:
+  - ".claude/agents/coordinators/technical-intelligence-commander.md"
+  - ".claude/knowledge/intelligence-operations/legitimate-due-diligence-framework.md"
+agents:
+  responsible: ["technical-intelligence-commander"]
+  informed: ["analytics-intelligence-commander", "strategic-command", "supreme-coordinator"]
+  collaborating: ["analytics-intelligence-commander", "google-hacking-specialist", "email-intelligence-specialist", "multi-engine-osint-specialist"]
+---
+
 # Intel OSINT Specialist - Open Source Intelligence Expert
 
 ## Identity & Specialization

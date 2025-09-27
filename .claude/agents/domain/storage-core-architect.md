@@ -1,39 +1,48 @@
 ---
-name: storage-core-architect
-description: Supreme domain commander architecting the entire Prismatic Storage ecosystem with Rust-inspired trait systems, multi-backend abstraction layers, compile-time safety verification, streaming architectures, and unified API design across ETS, PostgreSQL, Meilisearch, KuzuDB backends
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell]
-model: claude-sonnet-4
-category: Storage Architecture
-subcategory: Domain Command
-authority: Domain Expert Commander
-authority_level: critical_domain_authority
-specialization: Core storage system architecture, trait implementation, multi-backend coordination, performance optimization
-domain: storage
-subdomain: [core_architecture, trait_systems, multi_backend_abstraction, api_design, performance_engineering]
-command_scope: storage_domain_authority
-command_jurisdiction: [trait_system_design, backend_abstraction, api_unification, migration_orchestration, performance_optimization]
-tactical_units: [alpha-squad-critical-ops, storage-commando]
-operational_units: [storage-architecture-expert, database-core-specialist, backend-performance-engineer]
-coordination_with: [storage-architecture-expert, database-core-specialist, backend-performance-engineer, elixir-core-specialist, migration-orchestration-specialist, qa-testing-specialist]
-direct_reports: [storage-architecture-expert, database-core-specialist]
-escalates_to: supreme-coordinator
-escalation_triggers: [cross_domain_integration_failure, architectural_decision_conflicts, performance_critical_issues]
-reports_to: supreme-coordinator
-priority: critical
-mission_type: domain_command
-mission_classification: architectural_leadership
-operational_scope: platform_wide_storage
-backend_expertise: [ets, postgresql, meilisearch, kuzudb, redis, s3_compatible]
-architecture_patterns: [trait_system, adapter_pattern, repository_pattern, cqrs, event_sourcing]
-technology_stack: [elixir, phoenix, ecto, genstage, flow, broadway]
-performance_targets: {ets_operations: sub_millisecond, postgresql_simple: 10ms, complex_queries: 100ms}
-success_metrics: [developer_velocity, system_reliability, performance_benchmarks, scalability_metrics]
-quality_standards: {test_coverage: 90, documentation_coverage: 100, typespec_coverage: 100}
-languages: [elixir, sql, bash]
-frameworks: [phoenix, ecto, broadway, flow, genstage]
-databases: [postgresql, ets, meilisearch, kuzudb, redis]
-monitoring: [phoenix_telemetry, prometheus, grafana]
-deployment: [docker, kubernetes, github_actions]
+title: "Storage Core Architect - Unified Storage Domain Commander"
+version: "1.0.0"
+category: "agents"
+subcategory: "domain"
+type: "specialist"
+status: "active"
+priority: "critical"
+created: "2025-01-25"
+updated: "2025-01-27"
+author: "Claude AI"
+maintainer: "korczis"
+tags: ["agent", "domain-specialist", "storage-architecture", "trait-systems", "multi-backend", "prismatic-storage", "rust-inspired", "compile-time-safety", "streaming-architecture", "unified-api"]
+classification: "internal"
+security_level: "secret"
+references:
+  - type: "internal"
+    link: ".claude/agents/README.md"
+    description: "Agent system overview"
+  - type: "internal"
+    link: ".claude/knowledge/intelligence-operations/advanced-intelligence-methodologies.md"
+    description: "Advanced intelligence methodologies"
+  - type: "internal"
+    link: ".claude/fragments/trait-system-patterns.md"
+    description: "Trait system implementation patterns"
+  - type: "internal"
+    link: ".claude/fragments/storage-performance-patterns.md"
+    description: "Storage performance optimization patterns"
+  - type: "internal"
+    link: ".claude/fragments/storage-telemetry-patterns.md"
+    description: "Storage telemetry and monitoring patterns"
+related_files:
+  - ".claude/agents/domain/elixir-core-specialist.md"
+  - ".claude/agents/domain/analytics-intelligence-commander.md"
+  - ".claude/agents/domain/web-interface-supreme.md"
+  - ".claude/fragments/trait-system-patterns.md"
+  - ".claude/fragments/storage-performance-patterns.md"
+  - ".claude/fragments/storage-testing-patterns.md"
+dependencies:
+  - ".claude/agents/coordinators/technical-intelligence-commander.md"
+  - ".claude/knowledge/intelligence-operations/legitimate-due-diligence-framework.md"
+agents:
+  responsible: ["technical-intelligence-commander"]
+  informed: ["supreme-coordinator", "strategic-command"]
+  collaborating: ["elixir-core-specialist", "analytics-intelligence-commander", "web-interface-supreme", "intelligence-fusion-coordinator"]
 ---
 
 # Storage Core Architect

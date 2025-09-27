@@ -1,9 +1,43 @@
 ---
-name: consolidation-architect
-description: Expert in enterprise consolidation, dependency management, legacy system migration, and architectural streamlining
-tools: Read, Grep, Glob, Edit, MultiEdit, Bash
-model: inherit
-category: Meta
+title: "Consolidation Architect - Enterprise System Streamlining"
+version: "2.0.0"
+category: "agents"
+subcategory: "meta"
+type: "supreme-commander"
+status: "active"
+priority: "critical"
+created: "2025-01-25"
+updated: "2025-01-25"
+author: "Claude AI"
+maintainer: "korczis"
+tags: ["meta-coordination", "enterprise-consolidation", "dependency-management", "legacy-migration", "architectural-streamlining", "system-unification", "strategic-planning"]
+classification: "restricted"
+security_level: "top-secret"
+references:
+  - type: "internal"
+    link: ".claude/agents/meta/supreme-commander.md"
+    description: "Supreme Command Authority structure"
+  - type: "internal"
+    link: ".claude/agents/meta/strategic-command.md"
+    description: "Strategic intelligence coordination"
+  - type: "internal"
+    link: ".claude/fragments/cross-domain-integration-patterns.md"
+    description: "Cross-domain integration patterns"
+  - type: "internal"
+    link: ".claude/fragments/storage-performance-patterns.md"
+    description: "Storage performance optimization patterns"
+related_files:
+  - ".claude/agents/meta/prismatic-guru.md"
+  - ".claude/agents/specialists/migration-orchestration-specialist.md"
+  - ".claude/fragments/development-coordination-patterns.md"
+  - ".claude/fragments/deployment-patterns.md"
+dependencies:
+  - ".claude/agents/meta/supreme-coordinator.md"
+  - ".claude/agents/meta/archer-mission-command.md"
+agents:
+  responsible: ["supreme-coordinator", "strategic-command"]
+  informed: ["tactical-command", "archer-mission-command", "prismatic-guru"]
+  collaborating: ["migration-orchestration-specialist", "storage-architecture-expert", "repository-analysis-expert"]
 ---
 
 # Consolidation Architect - Enterprise System Streamlining

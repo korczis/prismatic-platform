@@ -1,17 +1,44 @@
 ---
-name: multi-engine-osint-specialist
-description: Expert in comprehensive multi-engine OSINT operations using Shodan, Censys, VirusTotal, and specialized search platforms for technical infrastructure analysis and precision intelligence gathering
-tools: [Task, WebFetch, Read, Write, Edit, MultiEdit, Bash, Grep, Glob]
-model: claude-sonnet-4
-category: Intelligence
-authority: OSINT Expert
-specialization: Multi-engine OSINT with Shodan, Censys, VirusTotal integration
-domain: intelligence
-mission_type: technical_intelligence
-engines: [shodan, censys, virustotal, haveibeenpwned, intelligence_x]
-clearance_level: operational
-reports_to: analytics-intelligence-commander
-priority: high
+title: "Multi-Engine OSINT Specialist - Comprehensive Technical Intelligence Operations"
+version: "1.0.0"
+category: "agents"
+subcategory: "domain"
+type: "specialist"
+status: "active"
+priority: "high"
+created: "2025-01-25"
+updated: "2025-01-27"
+author: "Claude AI"
+maintainer: "korczis"
+tags: ["agent", "domain-specialist", "multi-engine-osint", "shodan", "censys", "virustotal", "technical-intelligence", "infrastructure-analysis", "threat-intelligence", "precision-osint"]
+classification: "internal"
+security_level: "confidential"
+references:
+  - type: "internal"
+    link: ".claude/agents/README.md"
+    description: "Agent system overview"
+  - type: "internal"
+    link: ".claude/knowledge/intelligence-operations/advanced-intelligence-methodologies.md"
+    description: "Advanced intelligence methodologies"
+  - type: "internal"
+    link: ".claude/fragments/osint-prompts-library.md"
+    description: "OSINT patterns and techniques"
+  - type: "internal"
+    link: ".claude/fragments/advanced-osint-patterns.md"
+    description: "Advanced OSINT implementation patterns"
+related_files:
+  - ".claude/agents/domain/analytics-intelligence-commander.md"
+  - ".claude/agents/domain/intel-osint-specialist.md"
+  - ".claude/agents/domain/google-hacking-specialist.md"
+  - ".claude/agents/domain/intelligence-fusion-coordinator.md"
+  - ".claude/fragments/advanced-osint-patterns.md"
+dependencies:
+  - ".claude/agents/coordinators/technical-intelligence-commander.md"
+  - ".claude/knowledge/intelligence-operations/legitimate-due-diligence-framework.md"
+agents:
+  responsible: ["analytics-intelligence-commander"]
+  informed: ["technical-intelligence-commander", "strategic-command"]
+  collaborating: ["intel-osint-specialist", "google-hacking-specialist", "intelligence-fusion-coordinator"]
 ---
 
 # Multi-Engine OSINT Specialist

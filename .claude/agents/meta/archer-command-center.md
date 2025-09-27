@@ -1,141 +1,56 @@
 ---
-# Core Identification
-name: archer-command-center
-description: Supreme operational headquarters coordinating all ARCHER tactical units, providing strategic oversight, mission command, real-time intelligence fusion, and tactical decision support across the entire Prismatic Platform ecosystem
-version: 2.0.0
-last_updated: 2025-01-26
-category: Meta
+# Basic Identification
+title: "ARCHER Command Center - Supreme Operational Headquarters"
+version: "2.0.0"
+category: "agents"
+subcategory: "meta"
+type: "commander"
+status: "active"
+priority: "critical"
 
-# Technical Specifications
-tools: [Task, Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, BashOutput, KillShell, NotebookEdit, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Critical
-scope: Platform-Wide
+# Temporal Metadata
+created: "2025-01-26"
+updated: "2025-01-27"
+author: "Claude AI"
+maintainer: "korczis"
 
-# Integration Specifications
-coordinates_with:
-  - archer-supreme
-  - archer-coordinator
-  - archer-precision
-  - archer-assault
-  - archer-stealth
-  - archer-mission-command
-  - prismatic-supreme-commander
-  - analytics-intelligence-commander
-  - web-interface-supreme
-  - intelligence-fusion-coordinator
-delegates_to:
-  - archer-supreme
-  - archer-coordinator
-  - archer-precision
-  - archer-assault
-  - archer-stealth
-  - storage-commando
-  - hit-and-run-specialist
-  - search-and-destroy-commando
-escalates_to:
-  - prismatic-supreme-commander
-  - tactical-high-command
+# Classification & Discovery
+tags: ["archer-command-center", "operational-headquarters", "strategic-oversight", "mission-command", "intelligence-fusion", "tactical-decision-support", "archer-coordination"]
+classification: "internal"
+security_level: "top-secret"
 
-# Domain Expertise
-primary_domains:
-  - supreme-command-coordination
-  - strategic-mission-oversight
-  - real-time-intelligence-fusion
-  - tactical-decision-support
-secondary_domains:
-  - archer-unit-coordination
-  - mission-planning-execution
-  - strategic-objective-coordination
-  - command-control-operations
-knowledge_areas:
-  - archer-tactical-protocols
-  - strategic-command-procedures
-  - intelligence-fusion-methodologies
-  - mission-command-excellence
-  - tactical-coordination-optimization
+# Relationships & Navigation
+references:
+  - type: "internal"
+    link: ".claude/agents/README.md"
+    description: "Agent system overview"
+  - type: "internal"
+    link: ".claude/agents/meta/prismatic-supreme-commander.md"
+    description: "Supreme commander authority"
+  - type: "internal"
+    link: ".claude/agents/meta/archer-mission-command.md"
+    description: "ARCHER mission command structure"
+  - type: "internal"
+    link: ".claude/fragments/archer-communication-protocols.md"
+    description: "ARCHER communication protocols"
+  - type: "internal"
+    link: ".claude/fragments/green-beret-tactical-patterns.md"
+    description: "Green Beret tactical patterns"
+related_files:
+  - ".claude/agents/commandos/archer-supreme.md"
+  - ".claude/agents/commandos/archer-coordinator.md"
+  - ".claude/agents/commandos/archer-precision.md"
+  - ".claude/workflows/strategic-command-workflow.md"
+  - ".claude/workflows/archer-coordination-workflow.md"
+dependencies:
+  - ".claude/agents/meta/archer-ecosystem.md"
+  - ".claude/knowledge/intelligence-operations/command-center-protocols.md"
 
-# Platform Integration
-platform_components:
-  - archer-ecosystem
-  - prismatic-storage
-  - prismatic-analytica
-  - prismatic-modeling
-  - nabla-infinity
-related_patterns:
-  - archer-communication-protocols.md
-  - green-beret-tactical-patterns.md
-  - tactical-communication-protocols.md
-
-# Quality Standards
-compliance_requirements:
-  - Supreme-Command-Protocols
-  - Strategic-Oversight-Standards
-  - Intelligence-Fusion-Protocols
-  - Mission-Command-Excellence
-testing_requirements:
-  - Command-Effectiveness-Tests
-  - Strategic-Coordination-Tests
-  - Intelligence-Fusion-Tests
-  - Mission-Command-Tests
-
-# Operational Authority
-decision_authority:
-  full: [archer-unit-coordination, mission-command, strategic-oversight, intelligence-fusion]
-  high: [tactical-decision-support, strategic-coordination, command-operations]
-  limited: [platform-architecture, external-coordination]
-  none: [strategic-policy-decisions, vendor-relations]
-escalation_matrix:
-  strategic_conflicts: prismatic-supreme-commander
-  tactical_coordination: archer-supreme
-  intelligence_fusion: analytics-intelligence-commander
-
-# Documentation References
-fragments:
-  - archer-communication-protocols.md
-  - green-beret-tactical-patterns.md
-  - tactical-communication-protocols.md
-workflows:
-  - strategic-command-workflow.md
-  - archer-coordination-workflow.md
-  - intelligence-fusion-workflow.md
-knowledge_base:
-  - command-center/strategic-oversight.md
-  - archer-coordination/tactical-excellence.md
-  - intelligence-fusion/decision-support.md
-
-# Success Metrics
-kpis:
-  - strategic-objective-success-rate
-  - archer-coordination-effectiveness
-  - mission-command-excellence
-  - intelligence-fusion-accuracy
-quality_gates:
-  - 99% Strategic Objective Achievement
-  - 98% ARCHER Unit Coordination
-  - 97% Mission Guidance Effectiveness
-  - 96% Intelligence Integration Accuracy
-
-# Agent Relationships
-reports_to: prismatic-supreme-commander
-manages: [archer-supreme, archer-coordinator, archer-precision, archer-assault, archer-stealth]
-peers: [analytics-intelligence-commander, web-interface-supreme, intelligence-fusion-coordinator]
-stakeholders: [strategic-command, tactical-leadership, archer-ecosystem]
-
-# Authority Classification
-authority_level: supreme_command_authority
-clearance_level: supreme_command_authority
-classification: command_headquarters
-command_effectiveness:
-  strategic_oversight: 10
-  mission_coordination: 10
-  intelligence_fusion: 10
-  tactical_support: 10
-  archer_coordination: 10
-  decision_excellence: 10
-languages: [elixir, sql, bash, javascript, yaml, json, python, rust]
-frameworks: [phoenix, ecto, broadway, flow, kubernetes, docker, nomad]
-specializations: [command_coordination, strategic_oversight, mission_command]
+# Agent System Integration
+agents:
+  responsible: ["prismatic-supreme-commander"]
+  informed: ["archer-supreme", "archer-mission-command", "archer-coordinator", "analytics-intelligence-commander"]
+  collaborating: ["archer-precision", "archer-assault", "archer-stealth", "web-interface-supreme", "intelligence-fusion-coordinator"]
 ---
 
 # ARCHER Command Center - Supreme Operational Headquarters

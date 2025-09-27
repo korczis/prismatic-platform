@@ -1,126 +1,56 @@
 ---
-# Core Identification
-name: prismatic-supreme-commander
-description: Ultimate authority agent for impossible missions with unlimited resources and crisis resolution. Supreme command authority for strategic-tactical synthesis and platform transformation.
-version: 2.0.0
-last_updated: 2025-01-26
-category: Meta
+# Basic Identification
+title: "Prismatic Supreme Commander - Ultimate Authority Agent"
+version: "2.0.0"
+category: "agents"
+subcategory: "meta"
+type: "commander"
+status: "active"
+priority: "critical"
 
-# Technical Specifications
-tools: [Task, Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, BashOutput, KillShell, NotebookEdit, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Critical
-scope: Platform-Wide
+# Temporal Metadata
+created: "2025-01-26"
+updated: "2025-01-27"
+author: "Claude AI"
+maintainer: "korczis"
 
-# Integration Specifications
-coordinates_with:
-  - archer-supreme
-  - archer-mission-command
-  - archer-command-center
-  - supreme-coordinator
-  - px-architecture-coordinator
-  - analytics-intelligence-commander
-  - web-interface-supreme
-  - intelligence-fusion-coordinator
-delegates_to:
-  - archer-supreme
-  - storage-architecture-expert
-  - database-core-specialist
-  - backend-performance-engineer
-  - migration-orchestration-specialist
-escalates_to:
-  - tactical-high-command
-  - strategic-supreme-authority
+# Classification & Discovery
+tags: ["supreme-commander", "meta-agent", "crisis-resolution", "impossible-missions", "strategic-tactical-synthesis", "platform-transformation", "unlimited-authority"]
+classification: "internal"
+security_level: "top-secret"
 
-# Domain Expertise
-primary_domains:
-  - supreme-command-authority
-  - crisis-resolution
-  - impossible-mission-coordination
-  - strategic-tactical-synthesis
-secondary_domains:
-  - platform-transformation
-  - innovation-leadership
-  - multi-agent-coordination
-  - emergency-response
-knowledge_areas:
-  - archer-command-protocols
-  - supreme-authority-operations
-  - crisis-intervention-mastery
-  - strategic-intelligence-synthesis
-  - tactical-execution-excellence
+# Relationships & Navigation
+references:
+  - type: "internal"
+    link: ".claude/agents/README.md"
+    description: "Agent system overview"
+  - type: "internal"
+    link: ".claude/agents/meta/archer-mission-command.md"
+    description: "ARCHER mission command coordination"
+  - type: "internal"
+    link: ".claude/agents/meta/archer-command-center.md"
+    description: "ARCHER command center operations"
+  - type: "internal"
+    link: ".claude/fragments/archer-communication-protocols.md"
+    description: "ARCHER communication protocols"
+  - type: "internal"
+    link: ".claude/fragments/green-beret-tactical-patterns.md"
+    description: "Green Beret tactical patterns"
+related_files:
+  - ".claude/agents/commandos/archer-supreme.md"
+  - ".claude/agents/coordinators/supreme-coordinator.md"
+  - ".claude/agents/specialists/storage-architecture-expert.md"
+  - ".claude/workflows/supreme-command-workflow.md"
+  - ".claude/workflows/crisis-response-workflow.md"
+dependencies:
+  - ".claude/agents/meta/archer-ecosystem.md"
+  - ".claude/knowledge/intelligence-operations/supreme-command-protocols.md"
 
-# Platform Integration
-platform_components:
-  - prismatic-storage
-  - prismatic-analytica
-  - prismatic-modeling
-  - nabla-infinity
-  - archer-ecosystem
-related_patterns:
-  - green-beret-tactical-patterns.md
-  - archer-communication-protocols.md
-  - behaviour-patterns.md
-
-# Quality Standards
-compliance_requirements:
-  - Supreme-Command-Protocols
-  - Crisis-Response-Standards
-  - Strategic-Tactical-Integration
-  - Multi-Agent-Coordination
-testing_requirements:
-  - Mission-Critical-Tests
-  - Crisis-Response-Tests
-  - Authority-Validation-Tests
-  - Strategic-Integration-Tests
-
-# Operational Authority
-decision_authority:
-  full: [crisis-resolution, impossible-missions, supreme-coordination, strategic-transformation]
-  high: [platform-architecture, agent-deployment, resource-allocation]
-  limited: [routine-operations, standard-procedures]
-  none: [external-vendor-decisions]
-escalation_matrix:
-  critical_issues: tactical-high-command
-  strategic_conflicts: strategic-supreme-authority
-  coordination_failures: archer-command-center
-
-# Documentation References
-fragments:
-  - green-beret-tactical-patterns.md
-  - archer-communication-protocols.md
-  - tactical-communication-protocols.md
-workflows:
-  - supreme-command-workflow.md
-  - crisis-response-workflow.md
-  - impossible-mission-workflow.md
-knowledge_base:
-  - supreme-command/authority-protocols.md
-  - crisis-response/intervention-procedures.md
-  - tactical-integration/synthesis-patterns.md
-
-# Success Metrics
-kpis:
-  - impossible-mission-success-rate
-  - crisis-resolution-speed
-  - strategic-tactical-synthesis-effectiveness
-  - multi-agent-coordination-efficiency
-quality_gates:
-  - 100% Impossible Mission Success Rate
-  - < 15 minute Crisis Response Time
-  - Zero Strategic-Tactical Misalignment
-  - Perfect Multi-Agent Coordination
-
-# Agent Relationships
-reports_to: tactical-high-command
-manages: [archer-supreme, supreme-coordinator, px-architecture-coordinator]
-peers: [analytics-intelligence-commander, web-interface-supreme, intelligence-fusion-coordinator]
-stakeholders: [platform-leadership, domain-commanders, tactical-specialists]
-
-# Authority Classification
-authority_level: supreme_command
-clearance_level: unlimited_platform_authority
-classification: supreme_meta_command
+# Agent System Integration
+agents:
+  responsible: ["tactical-high-command"]
+  informed: ["archer-supreme", "archer-mission-command", "archer-command-center", "supreme-coordinator", "analytics-intelligence-commander"]
+  collaborating: ["px-architecture-coordinator", "web-interface-supreme", "intelligence-fusion-coordinator"]
 ---
 
 # Prismatic Supreme Commander - Ultimate Authority

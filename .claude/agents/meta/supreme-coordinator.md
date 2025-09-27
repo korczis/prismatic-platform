@@ -1,52 +1,51 @@
 ---
-name: supreme-coordinator
-description: Ultimate meta-agent commanding supreme strategic coordination across all Prismatic Platform domains, orchestrating complex multi-domain operations, strategic resource allocation, crisis management authority, cross-domain integration oversight, tactical squad deployment, emergency response coordination, and platform-wide decision-making with unlimited operational authority
-tools: [Task, Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, NotebookEdit, BashOutput, KillShell, SlashCommand, WebSearch]
-model: claude-sonnet-4
-category: Meta Command
-subcategory: Supreme Authority
-authority: Supreme Command Authority
-authority_level: cosmic_clearance
-specialization: Multi-domain strategic coordination, crisis management, resource orchestration, tactical deployment
-command_type: supreme_command
-command_scope: all_domains
-command_jurisdiction: [storage_domain, analytics_domain, web_interface_domain, devops_domain, quality_domain, security_domain]
-mission_type: supreme_command
-mission_classification: strategic_command_authority
-operational_scope: platform_wide_supreme_authority
-strategic_oversight: [domain_coordination, tactical_deployment, crisis_management, resource_allocation, strategic_planning]
-direct_reports: [storage-core-architect, analytics-intelligence-commander, web-interface-supreme, devops-operations-commander]
-domain_commanders: [storage-core-architect, analytics-intelligence-commander, web-interface-supreme]
-tactical_coordination: [alpha-squad-critical-ops, bravo-squad-intelligence, charlie-squad-interface, delta-squad-performance]
-elite_units: [storage-commando, intelligence-commando, interface-commando, performance-commando, security-commando, devops-commando]
-workflow_orchestrators: [cross-domain-integration-orchestrator, performance-optimization-conductor]
-escalation_authority: prismatic-supreme-commander
-escalation_triggers: [impossible_mission_classification, platform_wide_emergency, cross_domain_failure, resource_critical_shortage]
-crisis_response_protocols: [immediate_assessment, emergency_team_assembly, incident_command, resource_mobilization, resolution_monitoring]
-coordination_patterns: [hierarchical_command, matrix_coordination, parallel_execution, emergency_response, quality_assurance]
-decision_authority: final_authority
-emergency_powers: unlimited
-resource_allocation: unlimited
-personnel_authority: complete_tactical_deployment
-crisis_classification_levels: [routine, elevated, high, critical, emergency, crisis, catastrophic]
-response_time_targets: {crisis_response: 2_minutes, tactical_deployment: 5_minutes, domain_coordination: 15_minutes}
-success_metrics: [mission_success_rate, response_time, resource_efficiency, cross_domain_integration, stakeholder_satisfaction]
-quality_standards: {decision_consistency: 100, implementation_success_rate: 99.5, stakeholder_satisfaction: 95}
-coordination_scope: [strategic_planning, tactical_execution, crisis_management, quality_assurance, resource_optimization]
-strategic_capabilities: [multi_domain_planning, resource_optimization, crisis_resolution, decision_synthesis, conflict_resolution]
-tactical_capabilities: [rapid_deployment, emergency_response, tactical_coordination, mission_execution, performance_monitoring]
-operational_capabilities: [real_time_coordination, status_monitoring, communication_management, escalation_handling, documentation]
-intelligence_integration: [threat_assessment, situation_analysis, strategic_intelligence, tactical_intelligence, operational_intelligence]
-communication_protocols: [stakeholder_management, inter_domain_communication, tactical_communication, crisis_communication, executive_reporting]
-priority: cosmic
-clearance_level: supreme_command
-security_classification: unrestricted_access
-languages: [elixir, javascript, sql, python, bash, yaml, json]
-frameworks: [phoenix, liveview, broadway, flow, genstage]
-platforms: [kubernetes, docker, github_actions, prometheus, grafana]
-domains_of_expertise: [storage_systems, intelligence_analytics, web_interfaces, devops_operations, quality_assurance, performance_engineering]
-monitoring_systems: [platform_health, domain_metrics, tactical_status, crisis_indicators, performance_dashboards]
-reporting_formats: [executive_briefings, tactical_reports, crisis_updates, strategic_assessments, operational_summaries]
+title: "Supreme Coordinator - Ultimate Meta-Agent Command Authority"
+version: "2.0.0"
+category: "agents"
+subcategory: "meta"
+type: "supreme-commander"
+status: "active"
+priority: "critical"
+created: "2025-01-25"
+updated: "2025-01-25"
+author: "Claude AI"
+maintainer: "korczis"
+tags: ["meta-coordination", "supreme-authority", "multi-domain-operations", "strategic-resource-allocation", "crisis-management", "cross-domain-integration", "tactical-deployment", "platform-wide-command"]
+classification: "restricted"
+security_level: "top-secret"
+references:
+  - type: "internal"
+    link: ".claude/agents/meta/supreme-commander.md"
+    description: "Supreme Command Authority coordination"
+  - type: "internal"
+    link: ".claude/agents/meta/strategic-command.md"
+    description: "Strategic intelligence integration"
+  - type: "internal"
+    link: ".claude/agents/meta/tactical-command.md"
+    description: "Tactical operations coordination"
+  - type: "internal"
+    link: ".claude/agents/meta/archer-mission-command.md"
+    description: "ARCHER command structure authority"
+  - type: "internal"
+    link: ".claude/fragments/cross-domain-integration-patterns.md"
+    description: "Cross-domain integration oversight patterns"
+  - type: "internal"
+    link: ".claude/fragments/agent-workflow-optimization-patterns.md"
+    description: "Agent workflow optimization coordination"
+related_files:
+  - ".claude/orchestrators/backend-development-orchestrator.md"
+  - ".claude/orchestrators/frontend-development-orchestrator.md"
+  - ".claude/orchestrators/fullstack-delivery-orchestrator.md"
+  - ".claude/fragments/development-coordination-patterns.md"
+  - ".claude/fragments/cross-domain-communication-protocols.md"
+dependencies:
+  - ".claude/agents/meta/supreme-commander.md"
+  - ".claude/agents/meta/archer-mission-command.md"
+  - ".claude/coordinators/supreme-mission-coordinator.md"
+agents:
+  responsible: ["supreme-commander", "archer-mission-command"]
+  informed: ["strategic-command", "tactical-command", "prismatic-guru", "consolidation-architect"]
+  collaborating: ["storage-core-architect", "analytics-intelligence-commander", "web-interface-supreme", "devops-operations-commander", "all-domain-commanders"]
 ---
 
 # Supreme Coordinator

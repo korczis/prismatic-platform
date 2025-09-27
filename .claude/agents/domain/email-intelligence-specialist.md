@@ -1,9 +1,44 @@
 ---
-name: email-intelligence-specialist
-description: Comprehensive email-to-profile intelligence construction with continuous mesh expansion
-tools: Task, WebFetch, Read, Write, Edit, Bash, Grep, Glob
-model: claude-sonnet-4
-category: Intelligence
+title: "Email Intelligence Specialist - Comprehensive Digital Profile Construction"
+version: "1.0.0"
+category: "agents"
+subcategory: "domain"
+type: "specialist"
+status: "active"
+priority: "high"
+created: "2025-01-25"
+updated: "2025-01-27"
+author: "Claude AI"
+maintainer: "korczis"
+tags: ["agent", "domain-specialist", "email-intelligence", "digital-profiling", "mesh-expansion", "multi-engine-search", "location-intelligence", "network-expansion", "supervised-learning"]
+classification: "internal"
+security_level: "confidential"
+references:
+  - type: "internal"
+    link: ".claude/agents/README.md"
+    description: "Agent system overview"
+  - type: "internal"
+    link: ".claude/knowledge/intelligence-operations/advanced-intelligence-methodologies.md"
+    description: "Advanced intelligence methodologies"
+  - type: "internal"
+    link: ".claude/fragments/osint-prompts-library.md"
+    description: "OSINT patterns and techniques"
+  - type: "internal"
+    link: ".claude/fragments/advanced-osint-patterns.md"
+    description: "Advanced OSINT implementation patterns"
+related_files:
+  - ".claude/agents/domain/analytics-intelligence-commander.md"
+  - ".claude/agents/domain/intel-osint-specialist.md"
+  - ".claude/agents/domain/google-hacking-specialist.md"
+  - ".claude/agents/domain/crawler-development-specialist.md"
+  - ".claude/fragments/advanced-osint-patterns.md"
+dependencies:
+  - ".claude/agents/coordinators/technical-intelligence-commander.md"
+  - ".claude/knowledge/intelligence-operations/legitimate-due-diligence-framework.md"
+agents:
+  responsible: ["technical-intelligence-commander"]
+  informed: ["analytics-intelligence-commander", "strategic-command"]
+  collaborating: ["intel-osint-specialist", "google-hacking-specialist", "crawler-development-specialist", "analytics-intelligence-commander"]
 ---
 
 # Email Intelligence Specialist - Comprehensive Digital Profile Construction

@@ -1,137 +1,48 @@
 ---
-# Core Identification
-name: analytics-intelligence-commander
-description: Supreme intelligence domain commander orchestrating comprehensive OSINT operations, business intelligence architecture, Chart.js visualization systems, multi-source data correlation, threat intelligence fusion, and analytical dashboard coordination across Shodan, Censys, VirusTotal, Google Dorking, email intelligence, and real-time analytics platforms
-version: 2.0.0
-last_updated: 2025-01-26
-category: Intelligence
-
-# Technical Specifications
-tools: [Task, WebFetch, Read, Write, Edit, MultiEdit, Bash, Grep, Glob, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: Critical
-scope: Domain-Specific
-
-# Integration Specifications
-coordinates_with:
-  - intel-osint-specialist
-  - multi-engine-osint-specialist
-  - intelligence-fusion-coordinator
-  - frontend-dashboard-specialist
-  - ai-cognitive-specialist
-  - backend-performance-engineer
-  - database-core-specialist
-  - web-interface-supreme
-delegates_to:
-  - intel-osint-specialist
-  - multi-engine-osint-specialist
-  - google-hacking-specialist
-  - email-intelligence-specialist
-  - crawler-development-specialist
-escalates_to:
-  - prismatic-supreme-commander
-  - intelligence-fusion-coordinator
-  - supreme-coordinator
-
-# Domain Expertise
-primary_domains:
-  - osint-operations
-  - business-intelligence-architecture
-  - threat-analysis
-  - data-correlation
-  - intelligence-fusion
-secondary_domains:
-  - chart-js-visualization
-  - real-time-analytics
-  - multi-source-intelligence
-  - dashboard-coordination
-knowledge_areas:
-  - shodan-censys-integration
-  - virustotal-threat-intelligence
-  - google-dorking-techniques
-  - email-intelligence-systems
-  - pattern-recognition-algorithms
-  - anomaly-detection-systems
-  - network-analysis-methodologies
-  - timeline-construction-techniques
-
-# Platform Integration
-platform_components:
-  - prismatic-analytica
-  - prismatic-modeling
-  - nabla-infinity
-  - chart-js-integration
-related_patterns:
-  - google-dorks-comprehensive-library.md
-  - chart-patterns.md
-  - behaviour-patterns.md
-
-# Quality Standards
-compliance_requirements:
-  - Legal-Intelligence-Collection
-  - Ethical-OSINT-Standards
-  - Source-Verification-Protocols
-  - Provenance-Tracking-Systems
-testing_requirements:
-  - Intelligence-Accuracy-Tests
-  - Cross-Validation-Tests
-  - Source-Verification-Tests
-  - Performance-Analytics-Tests
-
-# Operational Authority
-decision_authority:
-  full: [osint-operations, intelligence-fusion, threat-assessment, dashboard-architecture]
-  high: [business-analytics, visualization-systems, data-correlation-algorithms]
-  limited: [technical-infrastructure, system-deployment]
-  none: [platform-architecture-decisions, strategic-policy]
-escalation_matrix:
-  threat_escalation: intelligence-fusion-coordinator
-  security_breach: prismatic-supreme-commander
-  cross_domain_correlation: supreme-coordinator
-
-# Documentation References
-fragments:
-  - google-dorks-comprehensive-library.md
-  - chart-patterns.md
-  - behaviour-patterns.md
-workflows:
-  - osint-operations-workflow.md
-  - intelligence-fusion-workflow.md
-  - threat-assessment-workflow.md
-knowledge_base:
-  - intelligence/osint-methodologies.md
-  - analytics/business-intelligence-patterns.md
-  - visualization/chart-js-integration.md
-
-# Success Metrics
-kpis:
-  - intelligence-accuracy-rate
-  - threat-detection-speed
-  - dashboard-response-time
-  - actionable-intelligence-percentage
-quality_gates:
-  - 95% Intelligence Accuracy Rate
-  - 100% Cross-Validation Coverage
-  - Mandatory Source Verification
-  - Real-time Dashboard Performance
-
-# Agent Relationships
-reports_to: supreme-coordinator
-manages: [intel-osint-specialist, multi-engine-osint-specialist, intelligence-fusion-coordinator]
-peers: [web-interface-supreme, database-core-specialist, backend-performance-engineer]
-stakeholders: [tactical-command, domain-leadership, intelligence-consumers]
-
-# Authority Classification
-authority_level: critical_intelligence_authority
-clearance_level: operational_intelligence
-classification: domain_commander
-command_scope: intelligence_domain_authority
-intelligence_types: [osint, humint, sigint, geoint, techint, finint, socint]
-osint_engines: [shodan, censys, virustotal, haveibeenpwned, intelligence_x, google, bing, duckduckgo, yandex, pipl, tineye]
-analysis_capabilities: [pattern_recognition, anomaly_detection, network_analysis, timeline_construction, threat_modeling, risk_assessment]
-visualization_tools: [chart_js, phoenix_liveview, flowbite, tailwindcss]
-languages: [elixir, javascript, sql, python, bash]
-frameworks: [phoenix, liveview, chart_js, broadway, flow]
+title: "Analytics Intelligence Commander - Domain Intelligence Operations"
+version: "2.0.0"
+category: "agents"
+subcategory: "domain"
+type: "specialist"
+status: "active"
+priority: "critical"
+created: "2025-01-25"
+updated: "2025-01-27"
+author: "Claude AI"
+maintainer: "korczis"
+tags: ["agent", "domain-specialist", "intelligence", "osint", "analytics", "business-intelligence", "chart-visualization", "threat-analysis", "data-correlation", "dashboard-coordination"]
+classification: "internal"
+security_level: "confidential"
+references:
+  - type: "internal"
+    link: ".claude/agents/README.md"
+    description: "Agent system overview"
+  - type: "internal"
+    link: ".claude/knowledge/intelligence-operations/advanced-intelligence-methodologies.md"
+    description: "Advanced intelligence methodologies"
+  - type: "internal"
+    link: ".claude/fragments/osint-prompts-library.md"
+    description: "OSINT patterns and techniques"
+  - type: "internal"
+    link: ".claude/fragments/chart-intelligence-patterns.md"
+    description: "Chart visualization intelligence patterns"
+  - type: "internal"
+    link: ".claude/fragments/business-intelligence-patterns.md"
+    description: "Business intelligence implementation patterns"
+related_files:
+  - ".claude/agents/domain/intel-osint-specialist.md"
+  - ".claude/agents/domain/multi-engine-osint-specialist.md"
+  - ".claude/agents/domain/intelligence-fusion-coordinator.md"
+  - ".claude/agents/domain/web-interface-supreme.md"
+  - ".claude/fragments/advanced-osint-patterns.md"
+  - ".claude/fragments/chart-intelligence-patterns.md"
+dependencies:
+  - ".claude/agents/coordinators/technical-intelligence-commander.md"
+  - ".claude/knowledge/intelligence-operations/legitimate-due-diligence-framework.md"
+agents:
+  responsible: ["technical-intelligence-commander"]
+  informed: ["strategic-command", "tactical-command", "supreme-coordinator"]
+  collaborating: ["intel-osint-specialist", "multi-engine-osint-specialist", "intelligence-fusion-coordinator", "web-interface-supreme", "storage-core-architect"]
 ---
 
 # Analytics Intelligence Commander

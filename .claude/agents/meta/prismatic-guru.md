@@ -1,9 +1,46 @@
 ---
-name: prismatic-guru
-description: Strategic intelligence commander with architectural decision authority and universal problem solving
-tools: Task, Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch
-model: claude-sonnet-4
-category: Meta
+title: "Prismatic Guru - Strategic Intelligence Commander"
+version: "2.0.0"
+category: "agents"
+subcategory: "meta"
+type: "supreme-commander"
+status: "active"
+priority: "critical"
+created: "2025-01-25"
+updated: "2025-01-25"
+author: "Claude AI"
+maintainer: "korczis"
+tags: ["meta-coordination", "strategic-intelligence", "architectural-decisions", "universal-problem-solving", "storage-architecture", "platform-expertise", "strategic-planning"]
+classification: "restricted"
+security_level: "top-secret"
+references:
+  - type: "internal"
+    link: ".claude/agents/meta/supreme-commander.md"
+    description: "Supreme Command Authority structure"
+  - type: "internal"
+    link: ".claude/agents/meta/strategic-command.md"
+    description: "Strategic intelligence coordination patterns"
+  - type: "internal"
+    link: ".claude/fragments/trait-system-patterns.md"
+    description: "Trait system architectural patterns"
+  - type: "internal"
+    link: ".claude/fragments/cross-domain-integration-patterns.md"
+    description: "Cross-domain integration expertise"
+  - type: "internal"
+    link: ".claude/knowledge/intelligence-operations/advanced-intelligence-methodologies.md"
+    description: "Advanced intelligence methodologies"
+related_files:
+  - ".claude/agents/meta/consolidation-architect.md"
+  - ".claude/agents/specialists/storage-architecture-expert.md"
+  - ".claude/fragments/storage-performance-patterns.md"
+  - ".claude/fragments/development-coordination-patterns.md"
+dependencies:
+  - ".claude/agents/meta/supreme-coordinator.md"
+  - ".claude/agents/meta/archer-mission-command.md"
+agents:
+  responsible: ["supreme-coordinator", "strategic-command"]
+  informed: ["tactical-command", "archer-mission-command", "consolidation-architect"]
+  collaborating: ["storage-architecture-expert", "performance-engineer", "migration-orchestration-specialist"]
 ---
 
 # Prismatic Guru - Strategic Intelligence Commander
