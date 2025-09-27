@@ -1,0 +1,64 @@
+# fly.toml app configuration file for Prismatic OSINT Platform
+# ARCHER Command Center Strategic Deployment Configuration
+
+app = 'prismatic-osint-platform'
+primary_region = 'fra'
+
+[build]
+  dockerfile = 'Dockerfile.prod'
+
+[deploy]
+  release_command = '/app/bin/migrate'
+  strategy = 'rolling'
+
+[env]
+  MIX_ENV = 'prod'
+  PHX_HOST = 'prismatic-osint-platform.fly.dev'
+  PORT = '8080'
+  ECTO_IPV6 = 'false'
+  POOL_SIZE = '10'
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = 'stop'
+  auto_start_machines = true
+  min_machines_running = 1
+  processes = ['app']
+
+  [http_service.concurrency]
+    type = 'connections'
+    hard_limit = 1000
+    soft_limit = 100
+
+  [[http_service.checks]]
+    grace_period = "20s"
+    interval = "30s"
+    method = "GET"
+    timeout = "10s"
+    path = "/health"
+
+[[vm]]
+  memory = '1gb'
+  cpu_kind = 'shared'
+  cpus = 1
+
+# Volume mounts for persistent storage
+[[mounts]]
+  source = 'prismatic_data'
+  destination = '/app/data'
+  initial_size = '1gb'
+
+# Live dashboard access (development only)
+[[services]]
+  protocol = "tcp"
+  internal_port = 8080
+
+  [[services.ports]]
+    port = 80
+    handlers = ["http"]
+    force_https = true
+
+  [[services.ports]]
+    port = 443
+    handlers = ["tls", "http"]

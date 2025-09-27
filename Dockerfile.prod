@@ -1,0 +1,82 @@
+# Dockerfile for Prismatic OSINT Platform Production Deployment
+# Multi-stage build for optimized production image
+
+# Build stage
+FROM elixir:1.18-alpine AS builder
+
+# Install build dependencies
+RUN apk add --no-cache \
+    build-base \
+    git \
+    nodejs \
+    npm \
+    curl
+
+# Set environment for production build
+ENV MIX_ENV=prod
+
+# Install hex and rebar
+RUN mix local.hex --force && \
+    mix local.rebar --force
+
+# Create build directory
+WORKDIR /app
+
+# Copy dependency specification files
+COPY mix.exs mix.lock ./
+COPY config/config.exs config/prod.exs config/
+COPY apps/*/mix.exs apps/*/
+COPY apps/*/config/ apps/*/config/
+
+# Install and compile dependencies
+RUN mix deps.get --only prod && \
+    mix deps.compile
+
+# Copy source code
+COPY . .
+
+# Build assets for prismatic_web
+RUN cd apps/prismatic_web && \
+    mix assets.setup && \
+    mix assets.deploy
+
+# Compile application and create release
+RUN mix do compile, release
+
+# Runtime stage - minimal Alpine image
+FROM alpine:3.19 AS runtime
+
+# Install runtime dependencies
+RUN apk add --no-cache \
+    bash \
+    openssl \
+    libstdc++ \
+    ncurses-libs
+
+# Create app user for security
+RUN addgroup -g 1000 -S app && \
+    adduser -u 1000 -S app -G app
+
+# Create app directory
+WORKDIR /app
+
+# Copy the release from builder stage
+COPY --from=builder --chown=app:app /app/_build/prod/rel/prismatic ./
+
+# Create a migration script
+COPY --from=builder --chown=app:app /app/rel/migrate.sh ./bin/migrate
+RUN chmod +x ./bin/migrate
+
+# Switch to app user
+USER app
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+  CMD curl -f http://localhost:8080/health || exit 1
+
+# Expose port
+EXPOSE 8080
+
+# Set entrypoint
+ENTRYPOINT ["./bin/prismatic"]
+CMD ["start"]

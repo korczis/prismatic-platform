@@ -1,0 +1,69 @@
+#!/bin/bash
+
+# Pre-commit hook to validate commit messages
+# Prevents ASCII art, emojis, and enforces clean commit message standards
+
+commit_regex='^[A-Z][a-zA-Z0-9 \-\.,:\(\)\/]*$'
+error_msg="Commit message validation failed!
+
+Rules:
+- Use plain text only (no emojis, ASCII art, special characters)
+- Start with capital letter
+- Use imperative mood (Add, Fix, Update, etc.)
+- Keep title under 50 characters
+- No period at end of title
+
+Examples:
+✓ Add user authentication feature
+✓ Fix memory leak in data processor
+✓ Update API documentation
+✗ add new feature (lowercase start)
+✗ 🎉 Add new feature (emoji)
+✗ --- Fix bug --- (ASCII art)"
+
+# Read the commit message
+commit_message=$(cat "$1")
+
+# Get the first line (title)
+title=$(echo "$commit_message" | head -n 1)
+
+# Check if title is empty
+if [ -z "$title" ]; then
+    echo "Error: Commit message cannot be empty"
+    echo "$error_msg"
+    exit 1
+fi
+
+# Check title length
+if [ ${#title} -gt 50 ]; then
+    echo "Error: Commit title too long (${#title} chars, max 50)"
+    echo "$error_msg"
+    exit 1
+fi
+
+# Check for ASCII art patterns
+if echo "$title" | grep -q '[^a-zA-Z0-9 \-\.,:\(\)\/]'; then
+    echo "Error: Commit title contains invalid characters"
+    echo "Found: $title"
+    echo "$error_msg"
+    exit 1
+fi
+
+# Check if starts with capital letter
+if ! echo "$title" | grep -q '^[A-Z]'; then
+    echo "Error: Commit title must start with capital letter"
+    echo "Found: $title"
+    echo "$error_msg"
+    exit 1
+fi
+
+# Check if ends with period
+if echo "$title" | grep -q '\.$'; then
+    echo "Error: Commit title should not end with period"
+    echo "Found: $title"
+    echo "$error_msg"
+    exit 1
+fi
+
+echo "✓ Commit message validation passed"
+exit 0
