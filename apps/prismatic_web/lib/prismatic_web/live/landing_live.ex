@@ -12,7 +12,6 @@ defmodule PrismaticWeb.LandingLive do
   """
   use PrismaticWeb, :live_view
 
-  import PrismaticWeb.Components.Navigation
 
   @impl true
   def mount(_params, _session, socket) do
@@ -164,7 +163,7 @@ defmodule PrismaticWeb.LandingLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gradient-to-br from-gray-50 via-white to-indigo-50 dark:from-gray-900 dark:via-gray-800 dark:to-indigo-900">
+    <div class="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 dark:from-gray-900 dark:via-slate-800 dark:to-indigo-900">
       <!-- Hero Carousel Section -->
       <section class="relative">
         <.hero_carousel
@@ -175,108 +174,120 @@ defmodule PrismaticWeb.LandingLive do
       </section>
 
       <!-- Live Metrics Preview Section -->
-      <section class="py-16 bg-white/50 dark:bg-gray-800/50 backdrop-blur-sm">
+      <section class="py-16 bg-white dark:bg-gray-900">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div class="text-center mb-12">
-            <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-4">
-              Real-Time Platform Monitoring
-            </h2>
-            <p class="text-lg text-gray-600 dark:text-gray-300">
-              Live performance metrics from our production-ready storage abstraction layer
-            </p>
-          </div>
+          <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-8 mb-8">
+            <div class="text-center mb-12">
+              <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-4">
+                Real-Time Platform Monitoring
+              </h2>
+              <p class="text-lg text-gray-600 dark:text-gray-300">
+                Live performance metrics from our production-ready storage abstraction layer
+              </p>
+            </div>
 
-          <.live_metrics_preview metrics={@system_metrics} />
+            <.live_metrics_preview metrics={@system_metrics} />
+          </div>
         </div>
       </section>
 
       <!-- Interactive Features Matrix -->
-      <section class="py-20 bg-white dark:bg-gray-900">
+      <section class="py-16 bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 dark:from-gray-900 dark:via-slate-800 dark:to-indigo-900">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div class="text-center mb-16">
-            <h2 class="text-4xl font-bold text-gray-900 dark:text-white mb-6">
-              Complete Storage Ecosystem
-            </h2>
-            <p class="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
-              Explore our comprehensive platform featuring unified APIs, real-time analytics,
-              and intelligent automation for modern data management.
-            </p>
-          </div>
+          <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-8 mb-8">
+            <div class="text-center mb-16">
+              <h2 class="text-4xl font-bold text-gray-900 dark:text-white mb-6">
+                Complete Storage Ecosystem
+              </h2>
+              <p class="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto mb-6">
+                Explore our comprehensive platform featuring unified APIs, real-time analytics,
+                and intelligent automation for modern data management.
+              </p>
+            </div>
 
-          <.interactive_features_grid features={@feature_demos} />
+            <.interactive_features_grid features={@feature_demos} />
+          </div>
         </div>
       </section>
 
       <!-- Adapter Status Showcase -->
-      <section class="py-16 bg-gradient-to-r from-indigo-50 to-purple-50 dark:from-gray-800 dark:to-indigo-900">
+      <section class="py-16 bg-white dark:bg-gray-900">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div class="text-center mb-12">
-            <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-4">
-              Multi-Backend Storage Adapters
-            </h2>
-            <p class="text-lg text-gray-600 dark:text-gray-300">
-              Real-time status monitoring across all storage backends
-            </p>
-          </div>
+          <div class="bg-gradient-to-r from-indigo-50 to-purple-50 dark:from-gray-800 dark:to-indigo-900 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-8 mb-8">
+            <div class="text-center mb-12">
+              <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-4">
+                Multi-Backend Storage Adapters
+              </h2>
+              <p class="text-lg text-gray-600 dark:text-gray-300">
+                Real-time status monitoring across all storage backends
+              </p>
+            </div>
 
-          <.adapter_status_grid adapters={@adapter_status} />
+            <.adapter_status_grid adapters={@adapter_status} />
+          </div>
         </div>
       </section>
 
       <!-- Performance Statistics -->
-      <section class="py-20 bg-white dark:bg-gray-900">
+      <section class="py-16 bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 dark:from-gray-900 dark:via-slate-800 dark:to-indigo-900">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div class="text-center mb-16">
-            <h2 class="text-4xl font-bold text-gray-900 dark:text-white mb-6">
-              Enterprise Performance
-            </h2>
-            <p class="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
-              Proven at scale with enterprise-grade performance, reliability, and developer experience.
-            </p>
-          </div>
+          <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-8 mb-8">
+            <div class="text-center mb-16">
+              <h2 class="text-4xl font-bold text-gray-900 dark:text-white mb-6">
+                Enterprise Performance
+              </h2>
+              <p class="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto mb-6">
+                Proven at scale with enterprise-grade performance, reliability, and developer experience.
+              </p>
+            </div>
 
-          <.performance_stats_grid stats={@performance_stats} />
+            <.performance_stats_grid stats={@performance_stats} />
+          </div>
         </div>
       </section>
 
       <!-- Architecture Overview -->
-      <section class="py-20 bg-gradient-to-br from-gray-50 to-indigo-50 dark:from-gray-800 dark:to-indigo-900">
+      <section class="py-16 bg-white dark:bg-gray-900">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <.architecture_overview />
+          <div class="bg-gradient-to-br from-gray-50 to-indigo-50 dark:from-gray-800 dark:to-indigo-900 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-8 mb-8">
+            <.architecture_overview />
+          </div>
         </div>
       </section>
 
       <!-- Call to Action -->
-      <section class="py-20 bg-indigo-600 dark:bg-indigo-800">
+      <section class="py-16 bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 dark:from-gray-900 dark:via-slate-800 dark:to-indigo-900">
         <div class="max-w-4xl mx-auto text-center px-4 sm:px-6 lg:px-8">
-          <h2 class="text-4xl font-bold text-white mb-6">
-            Ready to Transform Your Data Layer?
-          </h2>
-          <p class="text-xl text-indigo-100 mb-8 max-w-2xl mx-auto">
-            Join the next generation of developers building resilient, scalable applications
-            with Prismatic Storage Platform.
-          </p>
+          <div class="bg-indigo-600 dark:bg-indigo-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-8 mb-8">
+            <h2 class="text-4xl font-bold text-white mb-6">
+              Ready to Transform Your Data Layer?
+            </h2>
+            <p class="text-xl text-indigo-100 mb-8 max-w-2xl mx-auto">
+              Join the next generation of developers building resilient, scalable applications
+              with Prismatic Storage Platform.
+            </p>
 
-          <div class="flex flex-col sm:flex-row gap-4 justify-center">
-            <.link
-              navigate={~p"/dashboard"}
-              class="inline-flex items-center px-8 py-4 border border-transparent text-lg font-medium rounded-lg text-indigo-600 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200"
-            >
-              <svg class="w-5 h-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-              </svg>
-              Explore Dashboard
-            </.link>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+              <.link
+                navigate={~p"/dashboard"}
+                class="inline-flex items-center px-8 py-4 border border-transparent text-lg font-medium rounded-lg text-indigo-600 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200"
+              >
+                <svg class="w-5 h-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                </svg>
+                Explore Dashboard
+              </.link>
 
-            <.link
-              navigate={~p"/flowbite-ai"}
-              class="inline-flex items-center px-8 py-4 border-2 border-white text-lg font-medium rounded-lg text-white hover:bg-white hover:text-indigo-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-white transition-all duration-200"
-            >
-              <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                <path d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/>
-              </svg>
-              Try AI Assistant
-            </.link>
+              <.link
+                navigate={~p"/flowbite-ai"}
+                class="inline-flex items-center px-8 py-4 border-2 border-white text-lg font-medium rounded-lg text-white hover:bg-white hover:text-indigo-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-white transition-all duration-200"
+              >
+                <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/>
+                </svg>
+                Try AI Assistant
+              </.link>
+            </div>
           </div>
         </div>
       </section>
@@ -291,7 +302,7 @@ defmodule PrismaticWeb.LandingLive do
 
   defp hero_carousel(assigns) do
     ~H"""
-    <div class="relative h-screen overflow-hidden" phx-hook="HeroCarousel" id="hero-carousel">
+    <div class="relative h-screen overflow-hidden shadow-2xl" phx-hook="HeroCarousel" id="hero-carousel">
       <!-- Carousel Items -->
       <div class="relative h-full">
         <%= for {item, index} <- Enum.with_index(@items) do %>
@@ -304,12 +315,14 @@ defmodule PrismaticWeb.LandingLive do
               item.background_class
             ]}>
               <!-- Background Elements -->
-              <div class="absolute inset-0 bg-black/20 dark:bg-black/40"></div>
+              <div class="absolute inset-0 bg-black/30 dark:bg-black/50"></div>
+              <!-- Gradient Overlay for Better Text Contrast -->
+              <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/30"></div>
 
               <!-- Content -->
               <div class="relative z-10 max-w-4xl mx-auto text-center px-4 sm:px-6 lg:px-8">
                 <!-- Icon -->
-                <div class="inline-flex items-center justify-center w-20 h-20 mb-8 rounded-full bg-white/10 backdrop-blur-sm border border-white/20">
+                <div class="inline-flex items-center justify-center w-24 h-24 mb-8 rounded-full bg-white/20 backdrop-blur-md border-2 border-white/30 shadow-lg hover:scale-110 transition-transform duration-300">
                   <%= Phoenix.HTML.raw(item.icon) %>
                 </div>
 
@@ -347,7 +360,7 @@ defmodule PrismaticWeb.LandingLive do
       <!-- Navigation Controls -->
       <button
         phx-click="carousel_prev"
-        class="absolute left-4 top-1/2 transform -translate-y-1/2 z-20 p-3 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 text-white hover:bg-white/20 transition-all duration-200 group"
+        class="absolute left-6 top-1/2 transform -translate-y-1/2 z-20 p-4 rounded-full bg-white/20 backdrop-blur-md border-2 border-white/30 text-white hover:bg-white/30 hover:scale-110 transition-all duration-300 group shadow-lg focus:outline-none focus:ring-4 focus:ring-white/20"
       >
         <svg class="w-6 h-6 transform group-hover:-translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
@@ -356,7 +369,7 @@ defmodule PrismaticWeb.LandingLive do
 
       <button
         phx-click="carousel_next"
-        class="absolute right-4 top-1/2 transform -translate-y-1/2 z-20 p-3 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 text-white hover:bg-white/20 transition-all duration-200 group"
+        class="absolute right-6 top-1/2 transform -translate-y-1/2 z-20 p-4 rounded-full bg-white/20 backdrop-blur-md border-2 border-white/30 text-white hover:bg-white/30 hover:scale-110 transition-all duration-300 group shadow-lg focus:outline-none focus:ring-4 focus:ring-white/20"
       >
         <svg class="w-6 h-6 transform group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
@@ -364,16 +377,16 @@ defmodule PrismaticWeb.LandingLive do
       </button>
 
       <!-- Carousel Indicators -->
-      <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 z-20 flex space-x-2">
+      <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 z-20 flex space-x-3 p-2 rounded-full bg-black/20 backdrop-blur-md border border-white/20">
         <%= for index <- 0..(length(@items) - 1) do %>
           <button
             phx-click="carousel_goto"
             phx-value-index={index}
             class={[
-              "w-3 h-3 rounded-full transition-all duration-200",
+              "w-4 h-4 rounded-full transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-white/50",
               if(index == @current_index,
-                do: "bg-white scale-125",
-                else: "bg-white/50 hover:bg-white/75")
+                do: "bg-white scale-125 shadow-lg",
+                else: "bg-white/50 hover:bg-white/75 hover:scale-110")
             ]}
           />
         <% end %>
@@ -382,7 +395,7 @@ defmodule PrismaticWeb.LandingLive do
       <!-- Auto-advance toggle -->
       <button
         phx-click="toggle_carousel_auto"
-        class="absolute bottom-8 right-8 z-20 p-2 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 text-white hover:bg-white/20 transition-all duration-200"
+        class="absolute bottom-8 right-8 z-20 p-3 rounded-full bg-white/20 backdrop-blur-md border-2 border-white/30 text-white hover:bg-white/30 hover:scale-110 transition-all duration-300 shadow-lg focus:outline-none focus:ring-4 focus:ring-white/20"
         title={if @auto_advance, do: "Pause auto-advance", else: "Resume auto-advance"}
       >
         <%= if @auto_advance do %>
@@ -649,9 +662,13 @@ defmodule PrismaticWeb.LandingLive do
               <div
                 class={[
                   "h-2 rounded-full transition-all duration-500",
-                  if adapter.performance_score >= 90, do: "bg-green-500",
-                  else: if adapter.performance_score >= 70, do: "bg-yellow-500",
-                  else: "bg-red-500"
+                  if(adapter.performance_score >= 90,
+                    do: "bg-green-500",
+                    else: if(adapter.performance_score >= 70,
+                      do: "bg-yellow-500",
+                      else: "bg-red-500"
+                    )
+                  )
                 ]}
                 style={"width: #{adapter.performance_score}%"}
               ></div>
@@ -759,7 +776,7 @@ defmodule PrismaticWeb.LandingLive do
       <h2 class="text-4xl font-bold text-gray-900 dark:text-white mb-6">
         Rust-Inspired Architecture
       </h2>
-      <p class="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
+      <p class="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto mb-6">
         Built with Elixir's fault tolerance and inspired by Rust's trait system for type-safe,
         performant storage abstractions.
       </p>
@@ -1115,7 +1132,7 @@ defmodule PrismaticWeb.LandingLive do
   defp get_live_adapter_status do
     # Use time-based variance for realistic changing data
     base_time = System.system_time(:second)
-    variance_seed = rem(base_time, 100)
+    _variance_seed = rem(base_time, 100)
 
     get_adapter_status()
     |> Enum.with_index()
