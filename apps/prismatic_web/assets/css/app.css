@@ -4,6 +4,9 @@
 @import 'tailwindcss/utilities';
 @import 'flowbite/dist/flowbite.min.css';
 
+/* Google Fonts - Inter for consistent typography */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
 /* Custom Flowbite theme */
 :root {
   --primary-50: 240 249 255;

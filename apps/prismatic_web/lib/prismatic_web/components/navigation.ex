@@ -60,8 +60,7 @@ defmodule PrismaticWeb.Components.Navigation do
             </div>
             <div class="hidden sm:block">
               <div class="flex flex-col justify-center">
-                <span class="text-xl font-bold text-gray-900 dark:text-white leading-none tracking-tight">Prismatic</span>
-                <span class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 leading-none uppercase tracking-wider">Storage Platform</span>
+                <span class="text-xl font-bold text-gray-900 dark:text-white leading-none tracking-tight">PRISMATIC</span>
               </div>
             </div>
           </.link>
@@ -153,6 +152,35 @@ defmodule PrismaticWeb.Components.Navigation do
             ]}
           />
 
+          <!-- Enterprise Consolidation Dropdown -->
+          <.nav_dropdown
+            id="enterprise-dropdown"
+            label="Enterprise Consolidation"
+            icon="puzzle-piece"
+            current_page={@current_page}
+            items={[
+              %{label: "Consolidation Dashboard", href: "/enterprise/consolidation", description: "Enterprise system streamlining"},
+              %{label: "KONOVO Enterprise Intelligence", href: "/konovo-enterprise", description: "Multi-domain Czech business intelligence"},
+              %{label: "Vít Kalvoda Intelligence", href: "/enterprise/vit-kalvoda", description: "Multi-domain intelligence consolidation"},
+              %{label: "Czech Legal OSINT", href: "/osint/czech-legal", description: "ARCHER Supreme intelligence"},
+              %{label: "Dependency Mapping", href: "/enterprise/dependencies", description: "Cross-system dependency analysis"}
+            ]}
+          />
+
+          <!-- Financial Intelligence Dropdown -->
+          <.nav_dropdown
+            id="financial-dropdown"
+            label="Financial Intelligence"
+            icon="chart-bar"
+            current_page={@current_page}
+            items={[
+              %{label: "KONOVO s.r.o. Analytics", href: "/konovo-financial", description: "Comprehensive business intelligence"},
+              %{label: "Revenue Analysis", href: "/konovo-financial/revenue", description: "Pivnice U Tygra revenue modeling"},
+              %{label: "Risk Assessment", href: "/konovo-financial/risk", description: "Multi-dimensional risk analysis"},
+              %{label: "Market Position", href: "/konovo-financial/market", description: "Competitive market analysis"}
+            ]}
+          />
+
           <!-- Operations Dropdown -->
           <.nav_dropdown
             id="operations-dropdown"
@@ -173,13 +201,13 @@ defmodule PrismaticWeb.Components.Navigation do
         <!-- Right side actions -->
         <div class="hidden lg:flex lg:flex-1 lg:justify-end lg:items-center lg:gap-x-2">
           <!-- Dark Mode Toggle -->
-          <.dark_mode_toggle />
+          <.dark_mode_toggle id_prefix="main-nav" />
 
           <!-- Notifications -->
-          <.notification_button />
+          <.notification_button id_prefix="main-nav" />
 
           <!-- Profile Dropdown -->
-          <.profile_dropdown />
+          <.profile_dropdown id_prefix="main-nav" />
         </div>
       </nav>
 
@@ -328,15 +356,25 @@ defmodule PrismaticWeb.Components.Navigation do
     """
   end
 
-  defp dropdown_icon(_assigns), do: nil
+  defp dropdown_icon(assigns) do
+    ~H"""
+    <svg class="w-4 h-4 mr-2 text-gray-500 dark:text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+    </svg>
+    """
+  end
 
   @doc """
   Renders the notification button with dropdown toggle.
   """
+  attr :id_prefix, :string, default: ""
+
   def notification_button(assigns) do
+    assigns = assign(assigns, :unique_id, generate_unique_id(assigns[:id_prefix] || "notification-dropdown"))
+
     ~H"""
     <button type="button"
-            data-dropdown-toggle="notification-dropdown"
+            data-dropdown-toggle={@unique_id}
             class="relative p-2.5 text-gray-400 hover:text-gray-500 dark:hover:text-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-400 focus:ring-offset-2 dark:focus:ring-offset-gray-900 transition-all duration-200 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800">
       <span class="sr-only">View notifications</span>
       <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
@@ -348,11 +386,15 @@ defmodule PrismaticWeb.Components.Navigation do
     """
   end
 
+  attr :id_prefix, :string, default: ""
+
   def profile_dropdown(assigns) do
+    assigns = assign(assigns, :unique_id, generate_unique_id(assigns[:id_prefix] || "user-dropdown"))
+
     ~H"""
     <div class="relative">
       <button type="button"
-              data-dropdown-toggle="user-dropdown"
+              data-dropdown-toggle={@unique_id}
               data-dropdown-placement="bottom-end"
               class="flex text-sm rounded-full focus:ring-4 focus:ring-indigo-300 dark:focus:ring-indigo-600 hover:bg-gray-50 dark:hover:bg-gray-800 p-1 transition-all duration-200">
         <span class="sr-only">Open user menu</span>
@@ -362,7 +404,7 @@ defmodule PrismaticWeb.Components.Navigation do
       </button>
 
       <!-- Enhanced Dropdown menu -->
-      <div id="user-dropdown" class="z-50 hidden my-4 text-base list-none bg-white divide-y divide-gray-100 rounded-xl shadow-xl dark:bg-gray-800 dark:divide-gray-600 border border-gray-200 dark:border-gray-600" data-popper-placement="bottom">
+      <div id={@unique_id} class="z-50 hidden my-4 text-base list-none bg-white divide-y divide-gray-100 rounded-xl shadow-xl dark:bg-gray-800 dark:divide-gray-600 border border-gray-200 dark:border-gray-600" data-popper-placement="bottom">
         <div class="px-4 py-3">
           <span class="block text-sm text-gray-900 dark:text-white font-semibold">Admin User</span>
           <span class="block text-sm text-gray-500 dark:text-gray-400 truncate">admin@prismatic.storage</span>
@@ -417,15 +459,19 @@ defmodule PrismaticWeb.Components.Navigation do
   @doc """
   Renders the dark mode toggle button with proper Flowbite styling.
   """
+  attr :id_prefix, :string, default: ""
+
   def dark_mode_toggle(assigns) do
+    assigns = assign(assigns, :unique_id, generate_unique_id(assigns[:id_prefix] || "theme-toggle"))
+
     ~H"""
     <button
-      id="theme-toggle"
+      id={@unique_id}
       type="button"
       class="text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:focus:ring-gray-700 rounded-lg text-sm p-2.5 transition-all duration-200"
     >
       <svg
-        id="theme-toggle-dark-icon"
+        id={"#{@unique_id}-dark-icon"}
         class="hidden w-5 h-5"
         fill="currentColor"
         viewBox="0 0 20 20"
@@ -434,7 +480,7 @@ defmodule PrismaticWeb.Components.Navigation do
         <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
       </svg>
       <svg
-        id="theme-toggle-light-icon"
+        id={"#{@unique_id}-light-icon"}
         class="hidden w-5 h-5"
         fill="currentColor"
         viewBox="0 0 20 20"
@@ -483,7 +529,7 @@ defmodule PrismaticWeb.Components.Navigation do
       <div class="mb-4 p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
         <div class="flex items-center justify-between">
           <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Theme</span>
-          <.dark_mode_toggle />
+          <.dark_mode_toggle id_prefix="mobile-nav" />
         </div>
       </div>
 
@@ -532,6 +578,12 @@ defmodule PrismaticWeb.Components.Navigation do
 
   # Default case
   defp is_active_page?(_, _), do: false
+
+  # Generate unique IDs to prevent duplicate ID warnings
+  defp generate_unique_id(base_id) do
+    timestamp = System.system_time(:microsecond)
+    "#{base_id}-#{timestamp}"
+  end
 
   @doc """
   Renders an automatic breadcrumb navigation component.

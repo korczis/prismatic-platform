@@ -162,6 +162,7 @@ defmodule PrismaticWeb.CoreComponents do
   attr :multiple, :boolean, default: false, doc: "the multiple flag for select inputs"
   attr :class, :string, default: nil, doc: "the input class to use over defaults"
   attr :error_class, :string, default: nil, doc: "the input error class to use over defaults"
+  attr :help, :string, default: nil, doc: "the help text to display below the input"
 
   attr :rest, :global,
     include: ~w(accept autocomplete capture cols disabled form list max maxlength min minlength
@@ -201,6 +202,7 @@ defmodule PrismaticWeb.CoreComponents do
         </span>
       </label>
       <.error :for={msg <- @errors}>{msg}</.error>
+      <p :if={@help} class="mt-1.5 text-sm text-base-content/70">{@help}</p>
     </div>
     """
   end
@@ -222,6 +224,7 @@ defmodule PrismaticWeb.CoreComponents do
         </select>
       </label>
       <.error :for={msg <- @errors}>{msg}</.error>
+      <p :if={@help} class="mt-1.5 text-sm text-base-content/70">{@help}</p>
     </div>
     """
   end
@@ -242,6 +245,7 @@ defmodule PrismaticWeb.CoreComponents do
         >{Phoenix.HTML.Form.normalize_value("textarea", @value)}</textarea>
       </label>
       <.error :for={msg <- @errors}>{msg}</.error>
+      <p :if={@help} class="mt-1.5 text-sm text-base-content/70">{@help}</p>
     </div>
     """
   end
@@ -265,6 +269,7 @@ defmodule PrismaticWeb.CoreComponents do
         />
       </label>
       <.error :for={msg <- @errors}>{msg}</.error>
+      <p :if={@help} class="mt-1.5 text-sm text-base-content/70">{@help}</p>
     </div>
     """
   end
@@ -416,6 +421,12 @@ defmodule PrismaticWeb.CoreComponents do
   def icon(%{name: "hero-" <> _} = assigns) do
     ~H"""
     <span class={[@name, @class]} />
+    """
+  end
+
+  def icon(assigns) do
+    ~H"""
+    <span class={["hero-#{@name}", @class]} />
     """
   end
 
