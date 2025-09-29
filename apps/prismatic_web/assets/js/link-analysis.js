@@ -60,9 +60,9 @@ export default class LinkAnalysisEngine {
             'border-color': '#000',
             'border-width': 1,
             'border-opacity': 0.2,
-            'width': (node) => this.getNodeSize(node),
-            'height': (node) => this.getNodeSize(node),
-            'label': (node) => this.showLabels ? node.data('label') : '',
+            width: (node) => this.getNodeSize(node),
+            height: (node) => this.getNodeSize(node),
+            label: (node) => (this.showLabels ? node.data('label') : ''),
             'text-valign': 'center',
             'text-halign': 'center',
             'text-max-width': '80px',
@@ -70,11 +70,11 @@ export default class LinkAnalysisEngine {
             'text-overflow-wrap': 'anywhere',
             'font-size': '10px',
             'font-family': 'Inter, system-ui, sans-serif',
-            'color': '#374151',
+            color: '#374151',
             'text-outline-color': '#fff',
             'text-outline-width': 1,
-            'overlay-opacity': 0
-          }
+            'overlay-opacity': 0,
+          },
         },
 
         // Selected node styles
@@ -83,8 +83,8 @@ export default class LinkAnalysisEngine {
           style: {
             'border-color': '#3B82F6',
             'border-width': 3,
-            'border-opacity': 1
-          }
+            'border-opacity': 1,
+          },
         },
 
         // Hovered node styles
@@ -92,28 +92,28 @@ export default class LinkAnalysisEngine {
           selector: 'node:active',
           style: {
             'overlay-color': '#3B82F6',
-            'overlay-opacity': 0.1
-          }
+            'overlay-opacity': 0.1,
+          },
         },
 
         // Edge styles
         {
           selector: 'edge',
           style: {
-            'width': 2,
+            width: 2,
             'line-color': '#9CA3AF',
             'target-arrow-color': '#9CA3AF',
             'target-arrow-shape': 'triangle',
             'curve-style': 'bezier',
             'arrow-scale': 1,
-            'label': (edge) => this.showEdgeLabels ? edge.data('kind') : '',
+            label: (edge) => (this.showEdgeLabels ? edge.data('kind') : ''),
             'font-size': '8px',
             'font-family': 'Inter, system-ui, sans-serif',
             'text-rotation': 'autorotate',
-            'color': '#6B7280',
+            color: '#6B7280',
             'text-outline-color': '#fff',
-            'text-outline-width': 1
-          }
+            'text-outline-width': 1,
+          },
         },
 
         // Selected edge styles
@@ -122,66 +122,66 @@ export default class LinkAnalysisEngine {
           style: {
             'line-color': '#3B82F6',
             'target-arrow-color': '#3B82F6',
-            'width': 3
-          }
+            width: 3,
+          },
         },
 
         // Entity type specific styles
         {
           selector: 'node[type="email"]',
           style: {
-            'shape': 'round-rectangle',
-            'background-color': '#EF4444'
-          }
+            shape: 'round-rectangle',
+            'background-color': '#EF4444',
+          },
         },
         {
           selector: 'node[type="domain"]',
           style: {
-            'shape': 'hexagon',
-            'background-color': '#10B981'
-          }
+            shape: 'hexagon',
+            'background-color': '#10B981',
+          },
         },
         {
           selector: 'node[type="ip"]',
           style: {
-            'shape': 'diamond',
-            'background-color': '#F59E0B'
-          }
+            shape: 'diamond',
+            'background-color': '#F59E0B',
+          },
         },
         {
           selector: 'node[type="person"]',
           style: {
-            'shape': 'ellipse',
-            'background-color': '#8B5CF6'
-          }
+            shape: 'ellipse',
+            'background-color': '#8B5CF6',
+          },
         },
         {
           selector: 'node[type="phone"]',
           style: {
-            'shape': 'round-tag',
-            'background-color': '#06B6D4'
-          }
+            shape: 'round-tag',
+            'background-color': '#06B6D4',
+          },
         },
         {
           selector: 'node[type="account"]',
           style: {
-            'shape': 'cut-rectangle',
-            'background-color': '#84CC16'
-          }
+            shape: 'cut-rectangle',
+            'background-color': '#84CC16',
+          },
         },
         {
           selector: 'node[type="asset"]',
           style: {
-            'shape': 'barrel',
-            'background-color': '#F97316'
-          }
+            shape: 'barrel',
+            'background-color': '#F97316',
+          },
         },
         {
           selector: 'node[type="doc"]',
           style: {
-            'shape': 'round-rectangle',
-            'background-color': '#6366F1'
-          }
+            shape: 'round-rectangle',
+            'background-color': '#6366F1',
+          },
         },
 
         // Loading and disabled states
@@ -189,15 +189,15 @@ export default class LinkAnalysisEngine {
           selector: 'node.loading',
           style: {
             'background-opacity': 0.5,
-            'border-style': 'dashed'
-          }
+            'border-style': 'dashed',
+          },
         },
         {
           selector: 'node.disabled',
           style: {
-            'opacity': 0.3
-          }
-        }
+            opacity: 0.3,
+          },
+        },
       ],
 
       layout: {
@@ -206,7 +206,7 @@ export default class LinkAnalysisEngine {
         animationDuration: 1000,
         randomize: false,
         fit: true,
-        padding: 50
+        padding: 50,
       },
 
       // Interaction options
@@ -214,7 +214,7 @@ export default class LinkAnalysisEngine {
       maxZoom: 3,
       wheelSensitivity: 0.2,
       boxSelectionEnabled: true,
-      selectionType: 'additive'
+      selectionType: 'additive',
     });
   }
 
@@ -239,7 +239,7 @@ export default class LinkAnalysisEngine {
         id: edge.id(),
         source: edge.source().id(),
         target: edge.target().id(),
-        kind: edge.data('kind')
+        kind: edge.data('kind'),
       });
     });
 
@@ -257,9 +257,12 @@ export default class LinkAnalysisEngine {
     });
 
     // Viewport events for performance
-    this.cy.on('zoom pan', this.debounce(() => {
-      this.updateVisibility();
-    }, 100));
+    this.cy.on(
+      'zoom pan',
+      this.debounce(() => {
+        this.updateVisibility();
+      }, 100)
+    );
   }
 
   setupContextMenu() {
@@ -297,14 +300,15 @@ export default class LinkAnalysisEngine {
       { label: 'Bookmark', action: 'bookmark', icon: '⭐' },
       { separator: true },
       { label: 'Hide Node', action: 'hide', icon: '👁️' },
-      { label: 'Remove Node', action: 'remove', icon: '🗑️' }
+      { label: 'Remove Node', action: 'remove', icon: '🗑️' },
     ];
 
-    menu.innerHTML = menuItems.map(item => {
-      if (item.separator) {
-        return '<div style="height: 1px; background: #e5e7eb; margin: 4px 0;"></div>';
-      }
-      return `
+    menu.innerHTML = menuItems
+      .map((item) => {
+        if (item.separator) {
+          return '<div style="height: 1px; background: #e5e7eb; margin: 4px 0;"></div>';
+        }
+        return `
         <div class="menu-item" data-action="${item.action}" style="
           padding: 8px 16px;
           cursor: pointer;
@@ -318,7 +322,8 @@ export default class LinkAnalysisEngine {
           ${item.label}
         </div>
       `;
-    }).join('');
+      })
+      .join('');
 
     // Position menu
     menu.style.left = `${position.x}px`;
@@ -326,7 +331,7 @@ export default class LinkAnalysisEngine {
     menu.style.display = 'block';
 
     // Add event listeners
-    menu.querySelectorAll('.menu-item').forEach(item => {
+    menu.querySelectorAll('.menu-item').forEach((item) => {
       item.addEventListener('mouseenter', () => {
         item.style.backgroundColor = '#f3f4f6';
       });
@@ -431,8 +436,8 @@ export default class LinkAnalysisEngine {
         confidence: nodeData.metrics?.confidence || 0.5,
         sources: nodeData.metrics?.sources || 1,
         recency: nodeData.metrics?.recency || 0.5,
-        attrs: nodeData.attrs || {}
-      }
+        attrs: nodeData.attrs || {},
+      },
     };
 
     this.cy.add(node);
@@ -449,8 +454,8 @@ export default class LinkAnalysisEngine {
         kind: edgeData.kind,
         weight: edgeData.weight || 1,
         confidence: edgeData.confidence || 0.5,
-        observed_at: edgeData.observed_at
-      }
+        observed_at: edgeData.observed_at,
+      },
     };
 
     this.cy.add(edge);
@@ -461,14 +466,14 @@ export default class LinkAnalysisEngine {
     this.setLoading(true);
 
     // Add new nodes
-    graphData.nodes?.forEach(nodeData => {
+    graphData.nodes?.forEach((nodeData) => {
       if (!this.cy.getElementById(nodeData.id).length) {
         this.addNode(nodeData);
       }
     });
 
     // Add new edges
-    graphData.edges?.forEach(edgeData => {
+    graphData.edges?.forEach((edgeData) => {
       if (!this.cy.getElementById(edgeData.id).length) {
         this.addEdge(edgeData);
       }
@@ -476,10 +481,10 @@ export default class LinkAnalysisEngine {
 
     // Remove specified nodes and edges
     if (graphData.remove) {
-      graphData.remove.nodes?.forEach(nodeId => {
+      graphData.remove.nodes?.forEach((nodeId) => {
         this.cy.getElementById(nodeId).remove();
       });
-      graphData.remove.edges?.forEach(edgeId => {
+      graphData.remove.edges?.forEach((edgeId) => {
         this.cy.getElementById(edgeId).remove();
       });
     }
@@ -558,7 +563,7 @@ export default class LinkAnalysisEngine {
         numIter: 2500,
         tile: true,
         tilingPaddingVertical: 10,
-        tilingPaddingHorizontal: 10
+        tilingPaddingHorizontal: 10,
       },
       dagre: {
         name: 'dagre',
@@ -569,7 +574,7 @@ export default class LinkAnalysisEngine {
         nodeSep: 50,
         edgeSep: 10,
         rankSep: 50,
-        rankDir: 'TB'
+        rankDir: 'TB',
       },
       cola: {
         name: 'cola',
@@ -580,7 +585,7 @@ export default class LinkAnalysisEngine {
         padding: 50,
         nodeSpacing: 50,
         edgeLength: 100,
-        convergenceThreshold: 0.01
+        convergenceThreshold: 0.01,
       },
       spread: {
         name: 'spread',
@@ -588,7 +593,7 @@ export default class LinkAnalysisEngine {
         animationDuration: 1000,
         fit: true,
         padding: 50,
-        minDist: 50
+        minDist: 50,
       },
       circle: {
         name: 'circle',
@@ -596,8 +601,8 @@ export default class LinkAnalysisEngine {
         animationDuration: 1000,
         fit: true,
         padding: 50,
-        radius: Math.min(this.container.clientWidth, this.container.clientHeight) / 3
-      }
+        radius: Math.min(this.container.clientWidth, this.container.clientHeight) / 3,
+      },
     };
 
     const layout = this.cy.layout(layoutConfigs[layoutName] || layoutConfigs.fcose);
@@ -611,7 +616,7 @@ export default class LinkAnalysisEngine {
   }
 
   selectAllNodes() {
-    this.cy.nodes().forEach(node => {
+    this.cy.nodes().forEach((node) => {
       this.selectNode(node);
     });
   }
@@ -622,7 +627,7 @@ export default class LinkAnalysisEngine {
   }
 
   removeSelectedNodes() {
-    this.selectedNodes.forEach(nodeId => {
+    this.selectedNodes.forEach((nodeId) => {
       this.removeNode(nodeId);
     });
     this.clearSelection();
@@ -681,7 +686,7 @@ export default class LinkAnalysisEngine {
           phone: '#06B6D4',
           account: '#84CC16',
           asset: '#F97316',
-          doc: '#6366F1'
+          doc: '#6366F1',
         };
         return typeColors[data.type] || '#6B7280';
     }
@@ -694,11 +699,11 @@ export default class LinkAnalysisEngine {
     switch (this.nodeSize) {
       case 'confidence':
         const confidence = data.confidence || 0.5;
-        return baseSize + (confidence * 20);
+        return baseSize + confidence * 20;
 
       case 'degree':
         const degree = node.degree();
-        return baseSize + (Math.min(degree, 10) * 3);
+        return baseSize + Math.min(degree, 10) * 3;
 
       case 'fixed':
       default:
@@ -710,12 +715,10 @@ export default class LinkAnalysisEngine {
     // Hide labels on high zoom levels for performance
     const zoom = this.cy.zoom();
     if (zoom < 0.5) {
-      this.cy.style()
-        .selector('node')
-        .style('label', '')
-        .update();
+      this.cy.style().selector('node').style('label', '').update();
     } else if (this.showLabels) {
-      this.cy.style()
+      this.cy
+        .style()
         .selector('node')
         .style('label', (node) => node.data('label'))
         .update();
@@ -783,7 +786,7 @@ export default class LinkAnalysisEngine {
           output: 'blob',
           bg: 'white',
           full: true,
-          scale: 2
+          scale: 2,
         });
       case 'svg':
         return this.cy.svg({ full: true });

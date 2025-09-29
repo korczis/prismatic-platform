@@ -48,9 +48,8 @@ export const IdeInspector = {
           const end = textarea.selectionEnd;
 
           // Insert tab character
-          textarea.value = textarea.value.substring(0, start) +
-                          '  ' +
-                          textarea.value.substring(end);
+          textarea.value =
+            textarea.value.substring(0, start) + '  ' + textarea.value.substring(end);
 
           // Move cursor
           textarea.selectionStart = textarea.selectionEnd = start + 2;
@@ -72,15 +71,19 @@ export const IdeInspector = {
       scrollTop: 0,
 
       update: () => {
-        const startIndex = Math.floor(this.memoryVirtualizer.scrollTop / this.memoryVirtualizer.itemHeight);
+        const startIndex = Math.floor(
+          this.memoryVirtualizer.scrollTop / this.memoryVirtualizer.itemHeight
+        );
         const endIndex = Math.min(
-          startIndex + Math.ceil(this.memoryVirtualizer.containerHeight / this.memoryVirtualizer.itemHeight) + 1,
+          startIndex +
+            Math.ceil(this.memoryVirtualizer.containerHeight / this.memoryVirtualizer.itemHeight) +
+            1,
           this.memoryVirtualizer.visibleItems
         );
 
         // Update visible memory items (would be integrated with LiveView)
         this.updateVisibleMemoryItems(startIndex, endIndex);
-      }
+      },
     };
 
     memoryContainer.addEventListener('scroll', (event: Event) => {
@@ -117,7 +120,7 @@ export const IdeInspector = {
 
       destroy: () => {
         // Cleanup graph instance
-      }
+      },
     };
 
     this.relationsGraph.init();
@@ -147,8 +150,12 @@ export const IdeInspector = {
   },
 
   savePromptVersion(this: any): void {
-    const contentTextarea = this.el.querySelector('textarea[placeholder*="prompt content"]') as HTMLTextAreaElement;
-    const frontMatterTextarea = this.el.querySelector('textarea[placeholder*="title:"]') as HTMLTextAreaElement;
+    const contentTextarea = this.el.querySelector(
+      'textarea[placeholder*="prompt content"]'
+    ) as HTMLTextAreaElement;
+    const frontMatterTextarea = this.el.querySelector(
+      'textarea[placeholder*="title:"]'
+    ) as HTMLTextAreaElement;
 
     if (!contentTextarea) return;
 
@@ -157,7 +164,7 @@ export const IdeInspector = {
 
     this.pushEvent('prompt:save', {
       content: content,
-      front_matter: frontMatter
+      front_matter: frontMatter,
     });
   },
 
@@ -182,5 +189,5 @@ export const IdeInspector = {
         setTimeout(() => this.setupRelationsGraph(), 100);
         break;
     }
-  }
+  },
 } as InspectorHook;

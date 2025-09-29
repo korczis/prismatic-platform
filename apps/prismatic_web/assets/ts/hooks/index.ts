@@ -2,20 +2,14 @@
 // This file imports all individual hook modules and re-exports them
 // for easy consumption by the main application
 
-import { ChartHook } from './chart'
-import { MetricsHook } from './metrics'
-import { AdapterCreationFormHook } from './adapter-creation-form'
-import { DashboardHook } from './dashboard'
-import { ThemeToggleHook } from './theme-toggle'
+import { ChartHook } from './chart';
+import { MetricsHook } from './metrics';
+import { AdapterCreationFormHook } from './adapter-creation-form';
+import { DashboardHook } from './dashboard';
+import { ThemeToggleHook } from './theme-toggle';
 
 // Re-export all hooks
-export {
-  ChartHook,
-  MetricsHook,
-  AdapterCreationFormHook,
-  DashboardHook,
-  ThemeToggleHook
-}
+export { ChartHook, MetricsHook, AdapterCreationFormHook, DashboardHook, ThemeToggleHook };
 
 // Create a composed hooks object for Phoenix LiveView
 export const Hooks = {
@@ -23,8 +17,8 @@ export const Hooks = {
   Metrics: MetricsHook,
   AdapterCreationForm: AdapterCreationFormHook,
   Dashboard: DashboardHook,
-  ThemeToggle: ThemeToggleHook
-}
+  ThemeToggle: ThemeToggleHook,
+};
 
 // Re-export types for external use
 export type {
@@ -37,8 +31,8 @@ export type {
   MetricsUpdatePayload,
   ChartUpdatePayload,
   ValidationRule,
-  FieldValidation
-} from '../types'
+  FieldValidation,
+} from '../types';
 
 // Default export for easier importing
-export default Hooks
+export default Hooks;

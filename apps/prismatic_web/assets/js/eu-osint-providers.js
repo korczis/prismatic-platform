@@ -17,7 +17,7 @@ Chart.defaults.elements.line.tension = 0.2;
 
 // Chart color schemes for dark/light mode
 const getChartColors = () => {
-  const isDark = document.documentElement.classList.contains('dark');
+  const isDark = document.documentElement?.classList.contains('dark');
   return {
     primary: isDark ? 'rgba(59, 130, 246, 0.8)' : 'rgba(59, 130, 246, 1)',
     primaryBg: isDark ? 'rgba(59, 130, 246, 0.1)' : 'rgba(59, 130, 246, 0.2)',
@@ -28,7 +28,7 @@ const getChartColors = () => {
     danger: isDark ? 'rgba(239, 68, 68, 0.8)' : 'rgba(239, 68, 68, 1)',
     dangerBg: isDark ? 'rgba(239, 68, 68, 0.1)' : 'rgba(239, 68, 68, 0.2)',
     text: isDark ? 'rgba(229, 231, 235, 0.8)' : 'rgba(75, 85, 99, 0.8)',
-    grid: isDark ? 'rgba(75, 85, 99, 0.2)' : 'rgba(156, 163, 175, 0.2)'
+    grid: isDark ? 'rgba(75, 85, 99, 0.2)' : 'rgba(156, 163, 175, 0.2)',
   };
 };
 
@@ -41,11 +41,11 @@ const getBaseChartOptions = () => {
     maintainAspectRatio: false,
     interaction: {
       intersect: false,
-      mode: 'index'
+      mode: 'index',
     },
     plugins: {
       legend: {
-        display: false
+        display: false,
       },
       tooltip: {
         backgroundColor: colors.text,
@@ -54,37 +54,37 @@ const getBaseChartOptions = () => {
         borderColor: colors.primary,
         borderWidth: 1,
         cornerRadius: 6,
-        displayColors: false
-      }
+        displayColors: false,
+      },
     },
     scales: {
       x: {
         display: false,
         grid: {
-          display: false
-        }
+          display: false,
+        },
       },
       y: {
         display: false,
         grid: {
-          display: false
-        }
-      }
+          display: false,
+        },
+      },
     },
     elements: {
       point: {
         radius: 0,
-        hoverRadius: 4
+        hoverRadius: 4,
       },
       line: {
         borderWidth: 2,
-        tension: 0.3
-      }
+        tension: 0.3,
+      },
     },
     animation: {
       duration: 750,
-      easing: 'easeInOutQuart'
-    }
+      easing: 'easeInOutQuart',
+    },
   };
 };
 
@@ -113,22 +113,20 @@ export const MetricsChart = {
     const healthData = [
       metrics.healthy_count || 0,
       metrics.degraded_count || 0,
-      metrics.unhealthy_count || 0
+      metrics.unhealthy_count || 0,
     ];
 
     this.chart = new Chart(canvas, {
       type: 'doughnut',
       data: {
         labels: ['Healthy', 'Degraded', 'Unhealthy'],
-        datasets: [{
-          data: healthData,
-          backgroundColor: [
-            colors.success,
-            colors.warning,
-            colors.danger
-          ],
-          borderWidth: 0
-        }]
+        datasets: [
+          {
+            data: healthData,
+            backgroundColor: [colors.success, colors.warning, colors.danger],
+            borderWidth: 0,
+          },
+        ],
       },
       options: {
         ...getBaseChartOptions(),
@@ -138,31 +136,33 @@ export const MetricsChart = {
           tooltip: {
             ...getBaseChartOptions().plugins.tooltip,
             callbacks: {
-              label: function(context) {
+              label: function (context) {
                 const total = context.dataset.data.reduce((a, b) => a + b, 0);
                 const percentage = ((context.parsed / total) * 100).toFixed(1);
                 return `${context.label}: ${context.parsed} (${percentage}%)`;
-              }
-            }
-          }
-        }
-      }
+              },
+            },
+          },
+        },
+      },
     });
   },
 
   updateChart() {
-    if (!this.chart) return;
+    if (!this.chart) {
+      return;
+    }
 
     const metrics = JSON.parse(this.el.dataset.metrics);
     const healthData = [
       metrics.healthy_count || 0,
       metrics.degraded_count || 0,
-      metrics.unhealthy_count || 0
+      metrics.unhealthy_count || 0,
     ];
 
     this.chart.data.datasets[0].data = healthData;
     this.chart.update('none');
-  }
+  },
 };
 
 // Provider Chart Hook - Individual provider performance charts
@@ -188,7 +188,10 @@ export const ProviderChart = {
     const colors = getChartColors();
 
     // Apply color scheme to datasets
-    chartData.datasets.forEach(dataset => {
+    chartData.datasets.forEach((dataset) => {
+      if (!dataset) {
+        return;
+      }
       if (!dataset.borderColor) {
         dataset.borderColor = colors.primary;
       }
@@ -207,7 +210,7 @@ export const ProviderChart = {
           tooltip: {
             ...getBaseChartOptions().plugins.tooltip,
             callbacks: {
-              label: function(context) {
+              label: function (context) {
                 const value = context.parsed.y;
                 const label = context.dataset.label;
 
@@ -220,40 +223,42 @@ export const ProviderChart = {
                   return `${label}: ${value}`;
                 }
               },
-              title: function(tooltipItems) {
+              title: function (tooltipItems) {
                 const timestamp = tooltipItems[0].label;
                 return new Date(timestamp).toLocaleDateString('en-US', {
                   month: 'short',
                   day: 'numeric',
                   hour: '2-digit',
-                  minute: '2-digit'
+                  minute: '2-digit',
                 });
-              }
-            }
-          }
-        }
-      }
+              },
+            },
+          },
+        },
+      },
     });
   },
 
   updateChart() {
-    if (!this.chart) return;
+    if (!this.chart) {
+      return;
+    }
 
     const chartData = JSON.parse(this.el.dataset.chartData);
 
     this.chart.data = chartData;
     this.chart.update('active');
-  }
+  },
 };
 
 // Real-time Updates Hook - Handles provider status updates
 export const ProviderUpdates = {
   mounted() {
-    this.handleEvent("provider_update", (payload) => {
+    this.handleEvent('provider_update', (payload) => {
       this.updateProviderStatus(payload);
     });
 
-    this.handleEvent("metrics_update", (payload) => {
+    this.handleEvent('metrics_update', (payload) => {
       this.updateMetrics(payload);
     });
   },
@@ -263,7 +268,9 @@ export const ProviderUpdates = {
 
     // Find provider card
     const providerCard = document.querySelector(`[phx-value-id="${provider_id}"]`);
-    if (!providerCard) return;
+    if (!providerCard) {
+      return;
+    }
 
     // Update health indicator
     const healthIndicator = providerCard.querySelector('.health-indicator');
@@ -282,7 +289,10 @@ export const ProviderUpdates = {
   updateMetrics(payload) {
     // Update dashboard metrics
     const metricsCards = document.querySelectorAll('[data-metric]');
-    metricsCards.forEach(card => {
+    metricsCards.forEach((card) => {
+      if (!card) {
+        return;
+      }
       const metric = card.dataset.metric;
       if (payload[metric] !== undefined) {
         const valueElement = card.querySelector('.metric-value');
@@ -295,14 +305,19 @@ export const ProviderUpdates = {
 
   showTestRunning(providerId) {
     const providerCard = document.querySelector(`[phx-value-id="${providerId}"]`);
-    if (!providerCard) return;
+    if (!providerCard) {
+      return;
+    }
 
     // Add test running indicator
     const existingIndicator = providerCard.querySelector('.test-running-indicator');
-    if (existingIndicator) return;
+    if (existingIndicator) {
+      return;
+    }
 
     const indicator = document.createElement('div');
-    indicator.className = 'test-running-indicator absolute top-2 right-2 flex items-center space-x-2 bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs';
+    indicator.className =
+      'test-running-indicator absolute top-2 right-2 flex items-center space-x-2 bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs';
     indicator.innerHTML = `
       <div class="animate-spin rounded-full h-3 w-3 border-b-2 border-blue-600"></div>
       <span>Testing</span>
@@ -314,7 +329,9 @@ export const ProviderUpdates = {
 
   hideTestRunning(providerId) {
     const providerCard = document.querySelector(`[phx-value-id="${providerId}"]`);
-    if (!providerCard) return;
+    if (!providerCard) {
+      return;
+    }
 
     const indicator = providerCard.querySelector('.test-running-indicator');
     if (indicator) {
@@ -342,7 +359,7 @@ export const ProviderUpdates = {
       return (num / 1000).toFixed(1) + 'K';
     }
     return num.toString();
-  }
+  },
 };
 
 // Keyboard Navigation Hook
@@ -358,7 +375,7 @@ export const KeyboardNavigation = {
 
     this.observer.observe(document.querySelector('.providers-grid') || document.body, {
       childList: true,
-      subtree: true
+      subtree: true,
     });
 
     this.updateProvidersList();
@@ -380,8 +397,12 @@ export const KeyboardNavigation = {
 
   handleKeydown(event) {
     // Only handle navigation in provider list view
-    if (!window.location.pathname.includes('/osint/eu/providers')) return;
-    if (document.activeElement.tagName === 'INPUT') return;
+    if (!window.location.pathname.includes('/osint/eu/providers')) {
+      return;
+    }
+    if (document.activeElement.tagName === 'INPUT') {
+      return;
+    }
 
     switch (event.key) {
       case '/':
@@ -416,7 +437,9 @@ export const KeyboardNavigation = {
   },
 
   moveSelection(direction) {
-    if (this.providers.length === 0) return;
+    if (this.providers.length === 0) {
+      return;
+    }
 
     // Clear previous selection
     this.clearSelection();
@@ -436,13 +459,13 @@ export const KeyboardNavigation = {
       selectedProvider.classList.add('ring-2', 'ring-blue-500', 'border-blue-500');
       selectedProvider.scrollIntoView({
         behavior: 'smooth',
-        block: 'nearest'
+        block: 'nearest',
       });
     }
   },
 
   clearSelection() {
-    this.providers.forEach(provider => {
+    this.providers.forEach((provider) => {
       provider.classList.remove('ring-2', 'ring-blue-500', 'border-blue-500');
     });
     this.selectedIndex = -1;
@@ -452,7 +475,7 @@ export const KeyboardNavigation = {
     if (this.selectedIndex >= 0 && this.providers[this.selectedIndex]) {
       this.providers[this.selectedIndex].click();
     }
-  }
+  },
 };
 
 // Search Enhancement Hook
@@ -475,8 +498,10 @@ export const SearchEnhancement = {
 
   createSuggestionsList() {
     this.suggestions = document.createElement('div');
-    this.suggestions.className = 'absolute z-10 w-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-md shadow-lg mt-1 hidden';
-    this.suggestions.innerHTML = '<div class="p-2 text-sm text-gray-500 dark:text-gray-400">Start typing to search...</div>';
+    this.suggestions.className =
+      'absolute z-10 w-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-md shadow-lg mt-1 hidden';
+    this.suggestions.innerHTML =
+      '<div class="p-2 text-sm text-gray-500 dark:text-gray-400">Start typing to search...</div>';
 
     // Insert after search input
     this.searchInput.parentNode.style.position = 'relative';
@@ -516,28 +541,32 @@ export const SearchEnhancement = {
   },
 
   updateSuggestions(currentValue = '') {
-    const filteredHistory = this.searchHistory.filter(term =>
+    const filteredHistory = this.searchHistory.filter((term) =>
       term.toLowerCase().includes(currentValue.toLowerCase())
     );
 
     if (filteredHistory.length === 0) {
-      this.suggestions.innerHTML = '<div class="p-2 text-sm text-gray-500 dark:text-gray-400">No recent searches</div>';
+      this.suggestions.innerHTML =
+        '<div class="p-2 text-sm text-gray-500 dark:text-gray-400">No recent searches</div>';
       return;
     }
 
-    const suggestionsHTML = filteredHistory.map(term =>
-      `<div class="suggestion-item p-2 text-sm cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-900 dark:text-white" data-value="${term}">
+    const suggestionsHTML = filteredHistory
+      .map(
+        (term) =>
+          `<div class="suggestion-item p-2 text-sm cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-900 dark:text-white" data-value="${term}">
         <svg class="inline w-4 h-4 mr-2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
         </svg>
         ${term}
       </div>`
-    ).join('');
+      )
+      .join('');
 
     this.suggestions.innerHTML = suggestionsHTML;
 
     // Add click handlers
-    this.suggestions.querySelectorAll('.suggestion-item').forEach(item => {
+    this.suggestions.querySelectorAll('.suggestion-item').forEach((item) => {
       item.addEventListener('click', () => {
         this.searchInput.value = item.dataset.value;
         this.searchInput.dispatchEvent(new Event('input', { bubbles: true }));
@@ -552,19 +581,19 @@ export const SearchEnhancement = {
       event.preventDefault();
       // Implementation for suggestion navigation
     }
-  }
+  },
 };
 
 // Focus Search Hook - Triggered by "/" keyboard shortcut
 export const FocusSearch = {
   mounted() {
-    this.handleEvent("focus_search", () => {
+    this.handleEvent('focus_search', () => {
       const searchInput = document.querySelector('#provider-search');
       if (searchInput) {
         searchInput.focus();
       }
     });
-  }
+  },
 };
 
 // Theme Observer Hook - Updates charts when theme changes
@@ -575,7 +604,7 @@ export const ThemeObserver = {
         if (mutation.attributeName === 'class') {
           // Theme changed, update all charts
           const charts = Chart.getChart ? Chart.instances : [];
-          Object.values(charts).forEach(chart => {
+          Object.values(charts).forEach((chart) => {
             if (chart && chart.update) {
               chart.update('none');
             }
@@ -586,7 +615,7 @@ export const ThemeObserver = {
 
     this.observer.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ['class']
+      attributeFilter: ['class'],
     });
   },
 
@@ -594,7 +623,7 @@ export const ThemeObserver = {
     if (this.observer) {
       this.observer.disconnect();
     }
-  }
+  },
 };
 
 // Export all hooks for use in hooks.js
@@ -605,5 +634,5 @@ export const EuOsintProviderHooks = {
   KeyboardNavigation,
   SearchEnhancement,
   FocusSearch,
-  ThemeObserver
+  ThemeObserver,
 };

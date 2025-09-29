@@ -49,7 +49,7 @@ export const IdeBrowser = {
         this.pushEvent('node:select', {
           node_id: nodeId,
           node_type: nodeType,
-          alt_key: 'true'
+          alt_key: 'true',
         });
         return;
       }
@@ -127,7 +127,7 @@ export const IdeBrowser = {
     this.pushEvent('node:select', {
       node_id: nodeId,
       node_type: nodeType,
-      alt_key: 'false'
+      alt_key: 'false',
     });
   },
 
@@ -144,7 +144,7 @@ export const IdeBrowser = {
       // Scroll into view
       nodeElement.scrollIntoView({
         behavior: 'smooth',
-        block: 'nearest'
+        block: 'nearest',
       });
     }
   },
@@ -170,5 +170,5 @@ export const IdeBrowser = {
     if (collapseButton) {
       collapseButton.click();
     }
-  }
+  },
 } as BrowserHook;

@@ -1,6 +1,6 @@
 /**
  * Landing Page Regression Test Suite
- * 
+ *
  * Tests client-side functionality of the Prismatic Platform landing page
  * including animations, hover effects, and user interactions.
  */
@@ -51,11 +51,11 @@ describe('Landing Page Client-Side Tests', () => {
       const dashboardBtn = document.querySelector('a[href="/dashboard"]');
       const osintBtn = document.querySelector('a[href="/osint"]');
       const enterpriseBtn = document.querySelector('a[href="/enterprise"]');
-      
+
       expect(dashboardBtn).toBeTruthy();
       expect(osintBtn).toBeTruthy();
       expect(enterpriseBtn).toBeTruthy();
-      
+
       expect(dashboardBtn.textContent).toContain('Explore Dashboard');
       expect(osintBtn.textContent).toContain('Start Investigation');
       expect(enterpriseBtn.textContent).toContain('Enterprise Suite');
@@ -65,15 +65,15 @@ describe('Landing Page Client-Side Tests', () => {
       const storageCard = document.querySelector('[data-feature="storage"]');
       const osintCard = document.querySelector('[data-feature="osint"]');
       const enterpriseCard = document.querySelector('[data-feature="enterprise"]');
-      
+
       expect(storageCard).toBeTruthy();
       expect(osintCard).toBeTruthy();
       expect(enterpriseCard).toBeTruthy();
-      
+
       const storageLink = storageCard.querySelector('[data-path="/adapters"]');
       const osintLink = osintCard.querySelector('[data-path="/osint"]');
       const enterpriseLink = enterpriseCard.querySelector('[data-path="/enterprise"]');
-      
+
       expect(storageLink).toBeTruthy();
       expect(osintLink).toBeTruthy();
       expect(enterpriseLink).toBeTruthy();
@@ -81,11 +81,11 @@ describe('Landing Page Client-Side Tests', () => {
 
     test('all navigation elements are keyboard accessible', () => {
       const links = document.querySelectorAll('a, button');
-      
-      links.forEach(link => {
+
+      links.forEach((link) => {
         // Should be focusable
         expect(link.tabIndex).not.toBe(-1);
-        
+
         // Should have descriptive text or aria-label
         const hasText = link.textContent.trim().length > 0;
         const hasAriaLabel = link.getAttribute('aria-label');
@@ -99,7 +99,7 @@ describe('Landing Page Client-Side Tests', () => {
       const heroSection = document.querySelector('.hero-section');
       const title = heroSection.querySelector('h1');
       const ctaButtons = heroSection.querySelector('.cta-buttons');
-      
+
       expect(heroSection).toBeTruthy();
       expect(title).toBeTruthy();
       expect(ctaButtons).toBeTruthy();
@@ -108,13 +108,13 @@ describe('Landing Page Client-Side Tests', () => {
 
     test('feature cards have required content', () => {
       const featureCards = document.querySelectorAll('.feature-card');
-      
+
       expect(featureCards.length).toBeGreaterThanOrEqual(3);
-      
-      featureCards.forEach(card => {
+
+      featureCards.forEach((card) => {
         const title = card.querySelector('h3');
         const button = card.querySelector('button');
-        
+
         expect(title).toBeTruthy();
         expect(button).toBeTruthy();
         expect(title.textContent.trim().length).toBeGreaterThan(0);
@@ -124,13 +124,13 @@ describe('Landing Page Client-Side Tests', () => {
 
     test('statistics section displays correct data', () => {
       const statItems = document.querySelectorAll('.stat-item');
-      
+
       expect(statItems.length).toBeGreaterThanOrEqual(3);
-      
+
       const storageStats = document.querySelector('[data-stat="storage"]');
       const osintStats = document.querySelector('[data-stat="osint"]');
       const agentStats = document.querySelector('[data-stat="agents"]');
-      
+
       expect(storageStats.textContent).toContain('6+');
       expect(osintStats.textContent).toContain('27k+');
       expect(agentStats.textContent).toContain('15+');
@@ -143,33 +143,33 @@ describe('Landing Page Client-Side Tests', () => {
       Object.defineProperty(window, 'innerWidth', {
         writable: true,
         configurable: true,
-        value: 375
+        value: 375,
       });
-      
+
       // Trigger resize event
       window.dispatchEvent(new Event('resize'));
-      
+
       // Check that responsive elements exist
       const heroSection = document.querySelector('.hero-section');
       expect(heroSection).toBeTruthy();
-      
+
       // Reset to desktop
       Object.defineProperty(window, 'innerWidth', {
         writable: true,
         configurable: true,
-        value: 1024
+        value: 1024,
       });
-      
+
       window.dispatchEvent(new Event('resize'));
     });
 
     test('touch targets are appropriately sized', () => {
       const buttons = document.querySelectorAll('button, a');
-      
-      buttons.forEach(button => {
+
+      buttons.forEach((button) => {
         const computedStyle = window.getComputedStyle(button);
         const minSize = 44; // Minimum touch target size
-        
+
         // Note: In actual implementation, these would be set via CSS
         // This test validates the concept
         expect(button).toBeTruthy();
@@ -181,22 +181,22 @@ describe('Landing Page Client-Side Tests', () => {
     test('no memory leaks in DOM manipulation', () => {
       // Test that repeated operations don't cause memory leaks
       const initialNodeCount = document.querySelectorAll('*').length;
-      
+
       // Simulate some DOM operations
       for (let i = 0; i < 10; i++) {
         const tempDiv = document.createElement('div');
         document.body.appendChild(tempDiv);
         document.body.removeChild(tempDiv);
       }
-      
+
       const finalNodeCount = document.querySelectorAll('*').length;
       expect(finalNodeCount).toBe(initialNodeCount);
     });
 
     test('event listeners are properly attached', () => {
       const buttons = document.querySelectorAll('button[data-path]');
-      
-      buttons.forEach(button => {
+
+      buttons.forEach((button) => {
         // Simulate Phoenix LiveView hook attachment
         button.addEventListener('click', (e) => {
           e.preventDefault();
@@ -205,7 +205,7 @@ describe('Landing Page Client-Side Tests', () => {
           expect(path.startsWith('/')).toBeTruthy();
         });
       });
-      
+
       // Verify buttons can be clicked
       const firstButton = buttons[0];
       if (firstButton) {
@@ -219,10 +219,10 @@ describe('Landing Page Client-Side Tests', () => {
     test('proper heading hierarchy', () => {
       const h1 = document.querySelector('h1');
       const h3s = document.querySelectorAll('h3');
-      
+
       expect(h1).toBeTruthy();
       expect(h3s.length).toBeGreaterThan(0);
-      
+
       // H1 should come before H3s in DOM order
       const allHeadings = document.querySelectorAll('h1, h2, h3, h4, h5, h6');
       if (allHeadings.length > 1) {
@@ -234,13 +234,13 @@ describe('Landing Page Client-Side Tests', () => {
     test('interactive elements have appropriate roles', () => {
       const links = document.querySelectorAll('a');
       const buttons = document.querySelectorAll('button');
-      
-      links.forEach(link => {
+
+      links.forEach((link) => {
         expect(link.tagName).toBe('A');
         expect(link.getAttribute('href')).toBeTruthy();
       });
-      
-      buttons.forEach(button => {
+
+      buttons.forEach((button) => {
         expect(button.tagName).toBe('BUTTON');
       });
     });
@@ -249,10 +249,10 @@ describe('Landing Page Client-Side Tests', () => {
       // Check for common accessibility issues
       const elementsWithOnclick = document.querySelectorAll('[onclick]');
       expect(elementsWithOnclick.length).toBe(0);
-      
+
       // Check that links don't use javascript: protocol
       const links = document.querySelectorAll('a');
-      links.forEach(link => {
+      links.forEach((link) => {
         const href = link.getAttribute('href');
         if (href) {
           expect(href.startsWith('javascript:')).toBeFalsy();
@@ -265,8 +265,8 @@ describe('Landing Page Client-Side Tests', () => {
     test('graceful degradation when JavaScript is disabled', () => {
       // All primary navigation should work without JavaScript
       const primaryLinks = document.querySelectorAll('a[href^="/"]');
-      
-      primaryLinks.forEach(link => {
+
+      primaryLinks.forEach((link) => {
         const href = link.getAttribute('href');
         expect(href).toBeTruthy();
         expect(href.startsWith('/')).toBeTruthy();
@@ -279,7 +279,7 @@ describe('Landing Page Client-Side Tests', () => {
       const featureCard = document.querySelector('.feature-card');
       if (featureCard) {
         featureCard.remove();
-        
+
         // Should not cause errors when querying
         expect(() => {
           document.querySelectorAll('.feature-card');
@@ -293,15 +293,15 @@ describe('Landing Page Client-Side Tests', () => {
 describe('Phoenix LiveView Integration', () => {
   test('navigation events are properly formatted', () => {
     const buttons = document.querySelectorAll('[data-path]');
-    
-    buttons.forEach(button => {
+
+    buttons.forEach((button) => {
       const path = button.getAttribute('data-path');
-      
+
       // Validate path format
       expect(path).toBeTruthy();
       expect(path.startsWith('/')).toBeTruthy();
       expect(path.length).toBeGreaterThan(1);
-      
+
       // Check for valid route patterns
       const validPatterns = [
         /^\/dashboard$/,
@@ -312,10 +312,10 @@ describe('Phoenix LiveView Integration', () => {
         /^\/legal(\/.+)?$/,
         /^\/llm(\/.+)?$/,
         /^\/agents(\/.+)?$/,
-        /^\/system\/.+$/
+        /^\/system\/.+$/,
       ];
-      
-      const isValidRoute = validPatterns.some(pattern => pattern.test(path));
+
+      const isValidRoute = validPatterns.some((pattern) => pattern.test(path));
       expect(isValidRoute).toBeTruthy(`Invalid route pattern: ${path}`);
     });
   });
@@ -323,8 +323,8 @@ describe('Phoenix LiveView Integration', () => {
   test('phx-click attributes are properly set', () => {
     // Simulate Phoenix LiveView button structure
     const phxButtons = document.querySelectorAll('[data-path]');
-    
-    phxButtons.forEach(button => {
+
+    phxButtons.forEach((button) => {
       // In actual implementation, these would have phx-click="navigate_to"
       // This test validates the data structure needed
       const path = button.getAttribute('data-path');

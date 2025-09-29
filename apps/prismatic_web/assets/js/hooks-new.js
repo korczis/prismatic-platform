@@ -1,6 +1,6 @@
 // LiveView hooks for real-time charts and components
-import { OSINTCharts } from './osint-charts.js'
-import { HeroCarousel } from './carousel.js'
+import { OSINTCharts } from './osint-charts.js';
+import { HeroCarousel } from './carousel.js';
 
 const Hooks = {
   // Operations per second chart using Chart.js
@@ -12,7 +12,7 @@ const Hooks = {
       this.initChart();
 
       // Listen for real-time updates
-      this.handleEvent("update_operations", (data) => {
+      this.handleEvent('update_operations', (data) => {
         this.updateChart(data.operations);
       });
     },
@@ -32,60 +32,62 @@ const Hooks = {
       for (let i = this.maxDataPoints - 1; i >= 0; i--) {
         this.dataPoints.push({
           x: new Date(now.getTime() - i * 2000),
-          y: Math.floor(Math.random() * 1000) + 1500
+          y: Math.floor(Math.random() * 1000) + 1500,
         });
       }
 
       this.chart = new Chart(ctx, {
         type: 'line',
         data: {
-          datasets: [{
-            label: 'Operations/sec',
-            data: this.dataPoints,
-            borderColor: 'rgb(99, 102, 241)',
-            backgroundColor: 'rgba(99, 102, 241, 0.1)',
-            borderWidth: 2,
-            fill: true,
-            tension: 0.4,
-            pointRadius: 0,
-            pointHoverRadius: 4
-          }]
+          datasets: [
+            {
+              label: 'Operations/sec',
+              data: this.dataPoints,
+              borderColor: 'rgb(99, 102, 241)',
+              backgroundColor: 'rgba(99, 102, 241, 0.1)',
+              borderWidth: 2,
+              fill: true,
+              tension: 0.4,
+              pointRadius: 0,
+              pointHoverRadius: 4,
+            },
+          ],
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
           interaction: {
             intersect: false,
-            mode: 'index'
+            mode: 'index',
           },
           scales: {
             x: {
               type: 'time',
               time: {
                 displayFormats: {
-                  second: 'HH:mm:ss'
-                }
+                  second: 'HH:mm:ss',
+                },
               },
               grid: {
-                display: false
-              }
+                display: false,
+              },
             },
             y: {
               beginAtZero: true,
               grid: {
-                color: 'rgba(0, 0, 0, 0.05)'
-              }
-            }
+                color: 'rgba(0, 0, 0, 0.05)',
+              },
+            },
           },
           plugins: {
             legend: {
-              display: false
-            }
+              display: false,
+            },
           },
           animation: {
-            duration: 750
-          }
-        }
+            duration: 750,
+          },
+        },
       });
 
       // Start real-time simulation
@@ -93,11 +95,13 @@ const Hooks = {
     },
 
     updateChart(operations) {
-      if (!this.chart) return;
+      if (!this.chart) {
+        return;
+      }
 
       const newDataPoint = {
         x: new Date(),
-        y: operations || Math.floor(Math.random() * 1000) + 1500
+        y: operations || Math.floor(Math.random() * 1000) + 1500,
       };
 
       this.dataPoints.push(newDataPoint);
@@ -124,108 +128,111 @@ const Hooks = {
       if (this.chart) {
         this.chart.destroy();
       }
-    }
+    },
   },
 
   // Theme toggle hook for robust dark mode switching with Flowbite integration
   ThemeToggle: {
     mounted() {
-      this.idPrefix = this.el.dataset.idPrefix || ''
-      this.initializeTheme()
-      this.bindThemeToggle()
+      this.idPrefix = this.el.dataset.idPrefix || '';
+      this.initializeTheme();
+      this.bindThemeToggle();
     },
 
     initializeTheme() {
       // Set initial theme based on localStorage or system preference
-      const savedTheme = localStorage.getItem('color-theme')
-      const systemDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches
+      const savedTheme = localStorage.getItem('color-theme');
+      const systemDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;
 
       if (savedTheme === 'dark' || (!savedTheme && systemDarkMode)) {
-        document.documentElement.classList.add('dark')
+        document.documentElement?.classList.add('dark');
       } else {
-        document.documentElement.classList.remove('dark')
+        document.documentElement?.classList.remove('dark');
       }
 
       // Update all theme icons after setting the theme
-      this.updateAllThemeIcons()
+      this.updateAllThemeIcons();
     },
 
     bindThemeToggle() {
       this.el.addEventListener('click', (e) => {
-        e.preventDefault()
-        this.toggleTheme()
-      })
+        e.preventDefault();
+        this.toggleTheme();
+      });
     },
 
     toggleTheme() {
-      const isDarkMode = document.documentElement.classList.contains('dark')
+      const isDarkMode = document.documentElement?.classList.contains('dark');
 
       if (isDarkMode) {
-        document.documentElement.classList.remove('dark')
-        localStorage.setItem('color-theme', 'light')
+        document.documentElement?.classList.remove('dark');
+        localStorage.setItem('color-theme', 'light');
       } else {
-        document.documentElement.classList.add('dark')
-        localStorage.setItem('color-theme', 'dark')
+        document.documentElement?.classList.add('dark');
+        localStorage.setItem('color-theme', 'dark');
       }
 
       // Update all theme toggle icons across the page
-      this.updateAllThemeIcons()
+      this.updateAllThemeIcons();
     },
 
     updateAllThemeIcons() {
-      const isDarkMode = document.documentElement.classList.contains('dark')
-      const prefixes = ['desktop', 'mobile']
+      const isDarkMode = document.documentElement?.classList.contains('dark');
+      const prefixes = ['desktop', 'mobile'];
 
-      prefixes.forEach(prefix => {
-        const darkIcon = document.getElementById(`${prefix}-theme-toggle-dark-icon`)
-        const lightIcon = document.getElementById(`${prefix}-theme-toggle-light-icon`)
+      prefixes.forEach((prefix) => {
+        const darkIcon = document.getElementById(`${prefix}-theme-toggle-dark-icon`);
+        const lightIcon = document.getElementById(`${prefix}-theme-toggle-light-icon`);
 
         if (darkIcon && lightIcon) {
           if (isDarkMode) {
             // In dark mode, show sun icon (to switch back to light)
-            darkIcon.classList.add('hidden')
-            lightIcon.classList.remove('hidden')
+            darkIcon.classList.add('hidden');
+            lightIcon.classList.remove('hidden');
           } else {
             // In light mode, show moon icon (to switch to dark)
-            darkIcon.classList.remove('hidden')
-            lightIcon.classList.add('hidden')
+            darkIcon.classList.remove('hidden');
+            lightIcon.classList.add('hidden');
           }
         }
-      })
+      });
     },
 
     updated() {
       // Re-apply theme state after LiveView updates
-      this.idPrefix = this.el.dataset.idPrefix || ''
-      this.updateAllThemeIcons()
-    }
+      this.idPrefix = this.el.dataset.idPrefix || '';
+      this.updateAllThemeIcons();
+    },
   },
 
   // Copy to clipboard functionality
   CopyToClipboard: {
     mounted() {
-      this.el.addEventListener("click", () => {
+      this.el.addEventListener('click', () => {
         const text = this.el.dataset.clipboard || this.el.textContent;
 
-        navigator.clipboard.writeText(text).then(() => {
-          // Show success feedback
-          const originalText = this.el.textContent;
-          this.el.textContent = "Copied!";
+        navigator.clipboard
+          .writeText(text)
+          .then(() => {
+            // Show success feedback
+            const originalText = this.el.textContent;
+            this.el.textContent = 'Copied!';
 
-          setTimeout(() => {
-            this.el.textContent = originalText;
-          }, 1000);
-        }).catch(() => {
-          // Fallback for older browsers
-          const textArea = document.createElement("textarea");
-          textArea.value = text;
-          document.body.appendChild(textArea);
-          textArea.select();
-          document.execCommand("copy");
-          document.body.removeChild(textArea);
-        });
+            setTimeout(() => {
+              this.el.textContent = originalText;
+            }, 1000);
+          })
+          .catch(() => {
+            // Fallback for older browsers
+            const textArea = document.createElement('textarea');
+            textArea.value = text;
+            document.body.appendChild(textArea);
+            textArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textArea);
+          });
       });
-    }
+    },
   },
 
   // Auto-refresh component for real-time updates
@@ -234,7 +241,7 @@ const Hooks = {
       const interval = this.el.dataset.interval || 5000;
 
       this.timer = setInterval(() => {
-        this.pushEvent("refresh", {});
+        this.pushEvent('refresh', {});
       }, parseInt(interval));
     },
 
@@ -242,25 +249,25 @@ const Hooks = {
       if (this.timer) {
         clearInterval(this.timer);
       }
-    }
+    },
   },
 
   // Flash message auto-dismiss
   FlashMessage: {
     mounted() {
       const autoDismiss = this.el.dataset.autoDismiss;
-      if (autoDismiss !== "false") {
+      if (autoDismiss !== 'false') {
         setTimeout(() => {
-          this.el.style.transition = "opacity 0.3s ease-out";
-          this.el.style.opacity = "0";
+          this.el.style.transition = 'opacity 0.3s ease-out';
+          this.el.style.opacity = '0';
 
           setTimeout(() => {
             this.el.remove();
           }, 300);
         }, 5000);
       }
-    }
-  }
+    },
+  },
 };
 
 // Add OSINT chart hooks and carousel

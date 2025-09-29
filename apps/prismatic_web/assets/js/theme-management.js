@@ -16,12 +16,12 @@ class ThemeManager {
     this.systemTheme = this.getSystemTheme();
     this.customColors = {
       primary: 'indigo',
-      accent: 'purple'
+      accent: 'purple',
     };
     this.accessibility = {
       reduceMotion: false,
       highContrast: false,
-      largeText: false
+      largeText: false,
     };
 
     this.init();
@@ -109,7 +109,7 @@ class ThemeManager {
         theme: this.currentTheme,
         colors: this.customColors,
         accessibility: this.accessibility,
-        timestamp: Date.now()
+        timestamp: Date.now(),
       };
       localStorage.setItem('prismatic-theme-preferences', JSON.stringify(preferences));
     } catch (error) {
@@ -137,9 +137,9 @@ class ThemeManager {
 
     // Apply theme class
     if (effectiveTheme === 'dark') {
-      document.documentElement.classList.add('dark');
+      document.documentElement?.classList.add('dark');
     } else {
-      document.documentElement.classList.remove('dark');
+      document.documentElement?.classList.remove('dark');
     }
 
     // Apply custom colors
@@ -160,6 +160,9 @@ class ThemeManager {
    */
   applyCustomColors() {
     const root = document.documentElement;
+    if (!root) {
+      return;
+    }
 
     // Define color mappings
     const colorMappings = {
@@ -167,38 +170,38 @@ class ThemeManager {
         50: '#eef2ff',
         500: '#6366f1',
         600: '#4f46e5',
-        700: '#4338ca'
+        700: '#4338ca',
       },
       blue: {
         50: '#eff6ff',
         500: '#3b82f6',
         600: '#2563eb',
-        700: '#1d4ed8'
+        700: '#1d4ed8',
       },
       purple: {
         50: '#faf5ff',
         500: '#a855f7',
         600: '#9333ea',
-        700: '#7c3aed'
+        700: '#7c3aed',
       },
       emerald: {
         50: '#ecfdf5',
         500: '#10b981',
         600: '#059669',
-        700: '#047857'
+        700: '#047857',
       },
       orange: {
         50: '#fff7ed',
         500: '#f97316',
         600: '#ea580c',
-        700: '#c2410c'
+        700: '#c2410c',
       },
       red: {
         50: '#fef2f2',
         500: '#ef4444',
         600: '#dc2626',
-        700: '#b91c1c'
-      }
+        700: '#b91c1c',
+      },
     };
 
     const primaryColors = colorMappings[this.customColors.primary];
@@ -214,6 +217,9 @@ class ThemeManager {
    */
   applyAccessibilitySettings() {
     const root = document.documentElement;
+    if (!root) {
+      return;
+    }
 
     // Reduced motion
     if (this.accessibility.reduceMotion) {
@@ -262,7 +268,10 @@ class ThemeManager {
     const effectiveTheme = this.currentTheme === 'system' ? this.systemTheme : this.currentTheme;
 
     // Update all theme toggle buttons
-    document.querySelectorAll('[data-theme-toggle]').forEach(button => {
+    document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
+      if (!button) {
+        return;
+      }
       const lightIcon = button.querySelector('[id$="-light-icon"]');
       const darkIcon = button.querySelector('[id$="-dark-icon"]');
       const systemIcon = button.querySelector('[id$="-system-icon"]');
@@ -277,18 +286,22 @@ class ThemeManager {
           // Show sun icon (for switching to light)
           lightIcon.classList.add('hidden');
           darkIcon.classList.remove('hidden');
-          if (systemIcon) systemIcon.classList.add('hidden');
+          if (systemIcon) {
+            systemIcon.classList.add('hidden');
+          }
         } else {
           // Show moon icon (for switching to dark)
           lightIcon.classList.remove('hidden');
           darkIcon.classList.add('hidden');
-          if (systemIcon) systemIcon.classList.add('hidden');
+          if (systemIcon) {
+            systemIcon.classList.add('hidden');
+          }
         }
       }
     });
 
     // Update dropdown selections
-    document.querySelectorAll('[data-theme]').forEach(item => {
+    document.querySelectorAll('[data-theme]').forEach((item) => {
       const theme = item.dataset.theme;
       if (theme === this.currentTheme) {
         item.classList.add('selected');
@@ -310,8 +323,8 @@ class ThemeManager {
         currentSelection: this.currentTheme,
         systemTheme: this.systemTheme,
         customColors: this.customColors,
-        accessibility: this.accessibility
-      }
+        accessibility: this.accessibility,
+      },
     });
     document.dispatchEvent(event);
   }
@@ -320,8 +333,10 @@ class ThemeManager {
    * Set custom color scheme
    */
   setCustomColor(type, color) {
-    if (['primary', 'accent'].includes(type) &&
-        ['indigo', 'blue', 'purple', 'emerald', 'orange', 'red'].includes(color)) {
+    if (
+      ['primary', 'accent'].includes(type) &&
+      ['indigo', 'blue', 'purple', 'emerald', 'orange', 'red'].includes(color)
+    ) {
       this.customColors[type] = color;
       this.applyCustomColors();
       this.saveThemePreferences();
@@ -346,12 +361,12 @@ class ThemeManager {
     this.currentTheme = 'system';
     this.customColors = {
       primary: 'indigo',
-      accent: 'purple'
+      accent: 'purple',
     };
     this.accessibility = {
       reduceMotion: false,
       highContrast: false,
-      largeText: false
+      largeText: false,
     };
 
     this.applyTheme();
@@ -367,7 +382,7 @@ class ThemeManager {
       colors: this.customColors,
       accessibility: this.accessibility,
       version: '1.0',
-      exported: new Date().toISOString()
+      exported: new Date().toISOString(),
     };
   }
 
@@ -434,7 +449,7 @@ export const ThemeManagementHooks = {
 
       // Initial button state update
       themeManager.updateThemeButtons();
-    }
+    },
   },
 
   /**
@@ -444,7 +459,7 @@ export const ThemeManagementHooks = {
   ThemeSettingsPanel: {
     mounted() {
       // Handle theme mode radio buttons
-      this.el.querySelectorAll('input[name="theme-mode"]').forEach(radio => {
+      this.el.querySelectorAll('input[name="theme-mode"]').forEach((radio) => {
         radio.addEventListener('change', (e) => {
           if (e.target.checked) {
             themeManager.setTheme(e.target.value);
@@ -453,25 +468,25 @@ export const ThemeManagementHooks = {
       });
 
       // Handle color swatch selection
-      this.el.querySelectorAll('[data-color]').forEach(swatch => {
+      this.el.querySelectorAll('[data-color]').forEach((swatch) => {
         swatch.addEventListener('click', () => {
           const color = swatch.dataset.color;
           themeManager.setCustomColor('primary', color);
 
           // Update UI selection state
-          this.el.querySelectorAll('[data-color]').forEach(s => s.classList.remove('selected'));
+          this.el.querySelectorAll('[data-color]').forEach((s) => s.classList.remove('selected'));
           swatch.classList.add('selected');
         });
       });
 
       // Handle accessibility checkboxes
-      this.el.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+      this.el.querySelectorAll('input[type="checkbox"]').forEach((checkbox) => {
         checkbox.addEventListener('change', (e) => {
           const feature = e.target.id.replace(/^[^-]*-/, '').replace(/-/g, '');
           const featureMap = {
-            'reducemotion': 'reduceMotion',
-            'highcontrast': 'highContrast',
-            'largetext': 'largeText'
+            reducemotion: 'reduceMotion',
+            highcontrast: 'highContrast',
+            largetext: 'largeText',
           };
 
           const mappedFeature = featureMap[feature.toLowerCase()];
@@ -498,7 +513,7 @@ export const ThemeManagementHooks = {
         exportBtn.addEventListener('click', () => {
           const config = themeManager.exportConfiguration();
           const blob = new Blob([JSON.stringify(config, null, 2)], {
-            type: 'application/json'
+            type: 'application/json',
           });
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
@@ -521,7 +536,7 @@ export const ThemeManagementHooks = {
       }
 
       // Update color selection
-      this.el.querySelectorAll('[data-color]').forEach(swatch => {
+      this.el.querySelectorAll('[data-color]').forEach((swatch) => {
         if (swatch.dataset.color === themeManager.customColors.primary) {
           swatch.classList.add('selected');
         } else {
@@ -536,7 +551,7 @@ export const ThemeManagementHooks = {
           checkbox.checked = enabled;
         }
       });
-    }
+    },
   },
 
   /**
@@ -546,7 +561,7 @@ export const ThemeManagementHooks = {
   ThemeDropdown: {
     mounted() {
       // Handle dropdown item clicks
-      this.el.querySelectorAll('[data-theme]').forEach(item => {
+      this.el.querySelectorAll('[data-theme]').forEach((item) => {
         item.addEventListener('click', () => {
           const theme = item.dataset.theme;
           themeManager.setTheme(theme);
@@ -563,7 +578,7 @@ export const ThemeManagementHooks = {
       document.addEventListener('themechange', () => {
         themeManager.updateThemeButtons();
       });
-    }
+    },
   },
 
   /**
@@ -585,8 +600,8 @@ export const ThemeManagementHooks = {
           }, 1000);
         }
       });
-    }
-  }
+    },
+  },
 };
 
 // Export for use in main hooks file

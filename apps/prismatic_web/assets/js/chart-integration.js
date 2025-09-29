@@ -12,8 +12,10 @@ class ChartIntegration {
 
   // Initialize real-time chart updates
   startRealTimeUpdates() {
-    if (this.isPolling) return;
-    
+    if (this.isPolling) {
+      return;
+    }
+
     this.isPolling = true;
     this.pollRealTimeData();
   }
@@ -31,12 +33,14 @@ class ChartIntegration {
 
   // Main polling function for real-time data
   async pollRealTimeData() {
-    if (!this.isPolling) return;
+    if (!this.isPolling) {
+      return;
+    }
 
     try {
       const response = await fetch(`${this.apiBase}/realtime`);
       const result = await response.json();
-      
+
       if (result.status === 'ok') {
         this.broadcastUpdate('realtime', result.data);
         this.updateSpecificCharts(result.data);
@@ -60,7 +64,7 @@ class ChartIntegration {
       average_value: data.operations_analytics.successful_ops_per_second,
       total_today: data.operations_analytics.total_operations_today,
       success_rate: data.operations_analytics.success_rate,
-      adapter_breakdown: data.operations_analytics.adapter_breakdown
+      adapter_breakdown: data.operations_analytics.adapter_breakdown,
     });
 
     // Update latency charts
@@ -69,7 +73,7 @@ class ChartIntegration {
       best_value: data.latency_analytics.best_latency_today,
       p95_latency: data.latency_analytics.p95_latency,
       p99_latency: data.latency_analytics.p99_latency,
-      adapter_breakdown: data.latency_analytics.adapter_breakdown
+      adapter_breakdown: data.latency_analytics.adapter_breakdown,
     });
 
     // Update system health charts
@@ -77,20 +81,20 @@ class ChartIntegration {
       cpu_usage: data.system_health.cpu.utilization,
       memory_usage: data.system_health.memory.utilization,
       disk_usage: data.capacity_planning.storage.current_utilization,
-      health_status: data.system_health.health_status
+      health_status: data.system_health.health_status,
     });
 
     // Update adapter performance charts
     this.broadcastUpdate('adapter_performance', {
       adapters: data.adapter_performance.adapters,
-      summary: data.adapter_performance.summary
+      summary: data.adapter_performance.summary,
     });
 
     // Update error rate charts
     this.broadcastUpdate('error_rate', {
       current_error_rate: data.error_tracking.total_error_rate,
       critical_adapters: data.error_tracking.critical_adapters,
-      error_types: data.error_tracking.error_types
+      error_types: data.error_tracking.error_types,
     });
   }
 
@@ -110,7 +114,9 @@ class ChartIntegration {
   // Fetch historical data for trends
   async getHistoricalData(metric, timeRange = 'last_hour') {
     try {
-      const response = await fetch(`${this.apiBase}/historical?metric=${metric}&range=${timeRange}`);
+      const response = await fetch(
+        `${this.apiBase}/historical?metric=${metric}&range=${timeRange}`
+      );
       const result = await response.json();
       return result.status === 'ok' ? result.data : [];
     } catch (error) {
@@ -182,7 +188,9 @@ class ChartIntegration {
 
   // Generic chart data update
   updateChartData(chart, data) {
-    if (!chart || !data) return;
+    if (!chart || !data) {
+      return;
+    }
 
     try {
       // Handle different chart types
@@ -203,20 +211,20 @@ class ChartIntegration {
   // Update line chart with time-series data
   updateLineChart(chart, data) {
     if (data.timeseries) {
-      chart.data.datasets[0].data = data.timeseries.map(point => ({
+      chart.data.datasets[0].data = data.timeseries.map((point) => ({
         x: new Date(point.timestamp),
-        y: point.value
+        y: point.value,
       }));
     } else if (data.current_value !== undefined) {
       // Add new point to existing data
       const dataset = chart.data.datasets[0];
       const newPoint = {
         x: new Date(),
-        y: data.current_value
+        y: data.current_value,
       };
-      
+
       dataset.data.push(newPoint);
-      
+
       // Keep only last N points
       if (dataset.data.length > 30) {
         dataset.data.shift();
@@ -227,8 +235,8 @@ class ChartIntegration {
   // Update bar chart with categorical data
   updateBarChart(chart, data) {
     if (data.adapters) {
-      chart.data.labels = data.adapters.map(a => a.name);
-      chart.data.datasets[0].data = data.adapters.map(a => a.operations || a.latency || a.value);
+      chart.data.labels = data.adapters.map((a) => a.name);
+      chart.data.datasets[0].data = data.adapters.map((a) => a.operations || a.latency || a.value);
     }
   }
 
@@ -244,15 +252,15 @@ class ChartIntegration {
   // Performance monitoring for charts
   getChartPerformance() {
     const performance = {};
-    
+
     this.charts.forEach((info, id) => {
       performance[id] = {
         type: info.type,
         lastUpdate: info.lastUpdate,
-        timeSinceUpdate: Date.now() - info.lastUpdate
+        timeSinceUpdate: Date.now() - info.lastUpdate,
       };
     });
-    
+
     return performance;
   }
 
@@ -290,19 +298,21 @@ const EnhancedHooks = {
       this.el.appendChild(canvas);
 
       const ctx = canvas.getContext('2d');
-      
+
       this.chart = new Chart(ctx, {
         type: 'line',
         data: {
-          datasets: [{
-            label: 'Operations/sec',
-            data: [],
-            borderColor: 'rgb(99, 102, 241)',
-            backgroundColor: 'rgba(99, 102, 241, 0.1)',
-            borderWidth: 2,
-            fill: true,
-            tension: 0.4
-          }]
+          datasets: [
+            {
+              label: 'Operations/sec',
+              data: [],
+              borderColor: 'rgb(99, 102, 241)',
+              backgroundColor: 'rgba(99, 102, 241, 0.1)',
+              borderWidth: 2,
+              fill: true,
+              tension: 0.4,
+            },
+          ],
         },
         options: {
           responsive: true,
@@ -312,26 +322,26 @@ const EnhancedHooks = {
               type: 'time',
               time: {
                 displayFormats: {
-                  second: 'HH:mm:ss'
-                }
-              }
+                  second: 'HH:mm:ss',
+                },
+              },
             },
             y: {
               beginAtZero: true,
               title: {
                 display: true,
-                text: 'Operations per Second'
-              }
-            }
+                text: 'Operations per Second',
+              },
+            },
           },
           plugins: {
             legend: { display: true },
             tooltip: {
               mode: 'index',
-              intersect: false
-            }
-          }
-        }
+              intersect: false,
+            },
+          },
+        },
       });
 
       window.ChartIntegration.registerChart(this.chartId, this.chart, 'operations');
@@ -353,7 +363,7 @@ const EnhancedHooks = {
         this.unsubscribe();
       }
       window.ChartIntegration.unregisterChart(this.chartId);
-    }
+    },
   },
 
   // System Health Multi-metric Chart
@@ -372,7 +382,7 @@ const EnhancedHooks = {
       this.el.appendChild(canvas);
 
       const ctx = canvas.getContext('2d');
-      
+
       this.chart = new Chart(ctx, {
         type: 'line',
         data: {
@@ -382,23 +392,23 @@ const EnhancedHooks = {
               data: [],
               borderColor: 'rgb(239, 68, 68)',
               backgroundColor: 'rgba(239, 68, 68, 0.1)',
-              borderWidth: 2
+              borderWidth: 2,
             },
             {
               label: 'Memory Usage',
               data: [],
               borderColor: 'rgb(245, 158, 11)',
               backgroundColor: 'rgba(245, 158, 11, 0.1)',
-              borderWidth: 2
+              borderWidth: 2,
             },
             {
               label: 'Storage Usage',
               data: [],
               borderColor: 'rgb(34, 197, 94)',
               backgroundColor: 'rgba(34, 197, 94, 0.1)',
-              borderWidth: 2
-            }
-          ]
+              borderWidth: 2,
+            },
+          ],
         },
         options: {
           responsive: true,
@@ -408,27 +418,27 @@ const EnhancedHooks = {
               type: 'time',
               time: {
                 displayFormats: {
-                  second: 'HH:mm:ss'
-                }
-              }
+                  second: 'HH:mm:ss',
+                },
+              },
             },
             y: {
               beginAtZero: true,
               max: 100,
               title: {
                 display: true,
-                text: 'Usage (%)'
-              }
-            }
+                text: 'Usage (%)',
+              },
+            },
           },
           plugins: {
             legend: { display: true },
             tooltip: {
               mode: 'index',
-              intersect: false
-            }
-          }
-        }
+              intersect: false,
+            },
+          },
+        },
       });
 
       window.ChartIntegration.registerChart(this.chartId, this.chart, 'system_health');
@@ -438,38 +448,38 @@ const EnhancedHooks = {
       this.unsubscribe = window.ChartIntegration.subscribe('system_health', (type, data) => {
         if (this.chart && data) {
           const timestamp = new Date();
-          
+
           // Update CPU data
           if (data.cpu_usage !== undefined) {
             this.chart.data.datasets[0].data.push({
               x: timestamp,
-              y: data.cpu_usage
+              y: data.cpu_usage,
             });
           }
-          
+
           // Update Memory data
           if (data.memory_usage !== undefined) {
             this.chart.data.datasets[1].data.push({
               x: timestamp,
-              y: data.memory_usage
+              y: data.memory_usage,
             });
           }
-          
+
           // Update Storage data
           if (data.disk_usage !== undefined) {
             this.chart.data.datasets[2].data.push({
               x: timestamp,
-              y: data.disk_usage
+              y: data.disk_usage,
             });
           }
-          
+
           // Keep only last 20 data points for each dataset
-          this.chart.data.datasets.forEach(dataset => {
+          this.chart.data.datasets.forEach((dataset) => {
             if (dataset.data.length > 20) {
               dataset.data.shift();
             }
           });
-          
+
           this.chart.update('none');
         }
       });
@@ -482,7 +492,7 @@ const EnhancedHooks = {
         this.unsubscribe();
       }
       window.ChartIntegration.unregisterChart(this.chartId);
-    }
+    },
   },
 
   // Adapter Performance Comparison Chart
@@ -501,22 +511,24 @@ const EnhancedHooks = {
       this.el.appendChild(canvas);
 
       const ctx = canvas.getContext('2d');
-      
+
       this.chart = new Chart(ctx, {
         type: 'bar',
         data: {
           labels: [],
-          datasets: [{
-            label: 'Operations/sec',
-            data: [],
-            backgroundColor: [
-              'rgba(59, 130, 246, 0.8)',
-              'rgba(139, 69, 19, 0.8)',
-              'rgba(245, 158, 11, 0.8)',
-              'rgba(239, 68, 68, 0.8)',
-              'rgba(16, 185, 129, 0.8)'
-            ]
-          }]
+          datasets: [
+            {
+              label: 'Operations/sec',
+              data: [],
+              backgroundColor: [
+                'rgba(59, 130, 246, 0.8)',
+                'rgba(139, 69, 19, 0.8)',
+                'rgba(245, 158, 11, 0.8)',
+                'rgba(239, 68, 68, 0.8)',
+                'rgba(16, 185, 129, 0.8)',
+              ],
+            },
+          ],
         },
         options: {
           responsive: true,
@@ -525,22 +537,22 @@ const EnhancedHooks = {
             legend: { display: false },
             tooltip: {
               callbacks: {
-                label: function(context) {
+                label: function (context) {
                   return `${context.dataset.label}: ${context.parsed.y} ops/sec`;
-                }
-              }
-            }
+                },
+              },
+            },
           },
           scales: {
             y: {
               beginAtZero: true,
               title: {
                 display: true,
-                text: 'Operations per Second'
-              }
-            }
-          }
-        }
+                text: 'Operations per Second',
+              },
+            },
+          },
+        },
       });
 
       window.ChartIntegration.registerChart(this.chartId, this.chart, 'adapter_performance');
@@ -549,8 +561,8 @@ const EnhancedHooks = {
     subscribeToUpdates() {
       this.unsubscribe = window.ChartIntegration.subscribe('adapter_performance', (type, data) => {
         if (this.chart && data.adapters) {
-          this.chart.data.labels = data.adapters.map(a => a.name);
-          this.chart.data.datasets[0].data = data.adapters.map(a => a.operations_per_second);
+          this.chart.data.labels = data.adapters.map((a) => a.name);
+          this.chart.data.datasets[0].data = data.adapters.map((a) => a.operations_per_second);
           this.chart.update('none');
         }
       });
@@ -563,7 +575,7 @@ const EnhancedHooks = {
         this.unsubscribe();
       }
       window.ChartIntegration.unregisterChart(this.chartId);
-    }
+    },
   },
 
   // Enhanced Analytics Chart with Real Data
@@ -579,13 +591,13 @@ const EnhancedHooks = {
       // Determine metric type from URL
       const isLatency = window.location.pathname.includes('latency');
       const metric = isLatency ? 'latency' : 'operations';
-      
+
       const historicalData = await window.ChartIntegration.getHistoricalData(metric);
-      
+
       if (historicalData.length > 0 && this.chart) {
-        this.chart.data.datasets[0].data = historicalData.map(point => ({
+        this.chart.data.datasets[0].data = historicalData.map((point) => ({
           x: new Date(point.timestamp),
-          y: point.value
+          y: point.value,
         }));
         this.chart.update();
       }
@@ -600,19 +612,21 @@ const EnhancedHooks = {
 
       const ctx = canvas.getContext('2d');
       const isLatency = window.location.pathname.includes('latency');
-      
+
       this.chart = new Chart(ctx, {
         type: 'line',
         data: {
-          datasets: [{
-            label: isLatency ? 'Latency (ms)' : 'Operations/sec',
-            data: [],
-            borderColor: isLatency ? 'rgb(34, 197, 94)' : 'rgb(79, 70, 229)',
-            backgroundColor: isLatency ? 'rgba(34, 197, 94, 0.1)' : 'rgba(79, 70, 229, 0.1)',
-            borderWidth: 3,
-            fill: true,
-            tension: 0.3
-          }]
+          datasets: [
+            {
+              label: isLatency ? 'Latency (ms)' : 'Operations/sec',
+              data: [],
+              borderColor: isLatency ? 'rgb(34, 197, 94)' : 'rgb(79, 70, 229)',
+              backgroundColor: isLatency ? 'rgba(34, 197, 94, 0.1)' : 'rgba(79, 70, 229, 0.1)',
+              borderWidth: 3,
+              fill: true,
+              tension: 0.3,
+            },
+          ],
         },
         options: {
           responsive: true,
@@ -622,31 +636,31 @@ const EnhancedHooks = {
               type: 'time',
               time: {
                 displayFormats: {
-                  second: 'HH:mm:ss'
-                }
+                  second: 'HH:mm:ss',
+                },
               },
               title: {
                 display: true,
-                text: 'Time'
-              }
+                text: 'Time',
+              },
             },
             y: {
               beginAtZero: true,
               title: {
                 display: true,
-                text: isLatency ? 'Latency (ms)' : 'Operations per Second'
-              }
-            }
+                text: isLatency ? 'Latency (ms)' : 'Operations per Second',
+              },
+            },
           },
           plugins: {
             legend: { display: true },
             tooltip: {
               backgroundColor: 'rgba(0, 0, 0, 0.8)',
               titleColor: '#fff',
-              bodyColor: '#fff'
-            }
-          }
-        }
+              bodyColor: '#fff',
+            },
+          },
+        },
       });
 
       window.ChartIntegration.registerChart(this.chartId, this.chart, 'analytics');
@@ -654,7 +668,7 @@ const EnhancedHooks = {
 
     subscribeToUpdates() {
       const updateType = window.location.pathname.includes('latency') ? 'latency' : 'operations';
-      
+
       this.unsubscribe = window.ChartIntegration.subscribe(updateType, (type, data) => {
         if (this.chart && data.current_value !== undefined) {
           window.ChartIntegration.updateChartData(this.chart, data);
@@ -669,8 +683,8 @@ const EnhancedHooks = {
         this.unsubscribe();
       }
       window.ChartIntegration.unregisterChart(this.chartId);
-    }
-  }
+    },
+  },
 };
 
 // Merge enhanced hooks with existing hooks

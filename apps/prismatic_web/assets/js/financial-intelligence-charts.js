@@ -9,11 +9,11 @@ export const FinancialIntelligenceCharts = {
       this.initTimelineChart();
 
       // Listen for real-time financial data updates
-      this.handleEvent("update_financial_charts", (data) => {
+      this.handleEvent('update_financial_charts', (data) => {
         this.updateTimelineChart(data.chart_data.financial_flow);
       });
 
-      this.handleEvent("refresh_all_charts", (data) => {
+      this.handleEvent('refresh_all_charts', (data) => {
         this.refreshTimelineChart(data.chart_data.financial_flow);
       });
     },
@@ -33,74 +33,88 @@ export const FinancialIntelligenceCharts = {
         { x: '2018-09-15', y: 50000, category: 'Income Growth', event: 'OVB Promotion' },
         { x: '2020-06-30', y: 0, category: 'Employment Change', event: 'OVB End' },
         { x: '2021-02-15', y: -50000, category: 'Investment', event: 'Planning Costs' },
-        { x: '2021-08-01', y: -3000000, category: 'Major Investment', event: 'Ponava Cafe Investment' },
-        { x: '2022-01-10', y: 850000, category: 'Revenue', event: 'Restaurant Operations' }
+        {
+          x: '2021-08-01',
+          y: -3000000,
+          category: 'Major Investment',
+          event: 'Ponava Cafe Investment',
+        },
+        { x: '2022-01-10', y: 850000, category: 'Revenue', event: 'Restaurant Operations' },
       ];
 
       this.chart = new Chart(ctx, {
         type: 'line',
         data: {
-          datasets: [{
-            label: 'Financial Timeline',
-            data: timelineData,
-            borderColor: 'rgb(59, 130, 246)',
-            backgroundColor: 'rgba(59, 130, 246, 0.1)',
-            borderWidth: 3,
-            fill: false,
-            tension: 0.2,
-            pointRadius: 8,
-            pointHoverRadius: 12,
-            pointBackgroundColor: function(context) {
-              const category = context.raw.category;
-              switch(category) {
-                case 'Employment': return 'rgb(34, 197, 94)';
-                case 'Income Growth': return 'rgb(16, 185, 129)';
-                case 'Employment Change': return 'rgb(239, 68, 68)';
-                case 'Investment': return 'rgb(245, 158, 11)';
-                case 'Major Investment': return 'rgb(168, 85, 247)';
-                case 'Revenue': return 'rgb(59, 130, 246)';
-                default: return 'rgb(107, 114, 128)';
-              }
+          datasets: [
+            {
+              label: 'Financial Timeline',
+              data: timelineData,
+              borderColor: 'rgb(59, 130, 246)',
+              backgroundColor: 'rgba(59, 130, 246, 0.1)',
+              borderWidth: 3,
+              fill: false,
+              tension: 0.2,
+              pointRadius: 8,
+              pointHoverRadius: 12,
+              pointBackgroundColor: function (context) {
+                const category = context.raw.category;
+                switch (category) {
+                  case 'Employment':
+                    return 'rgb(34, 197, 94)';
+                  case 'Income Growth':
+                    return 'rgb(16, 185, 129)';
+                  case 'Employment Change':
+                    return 'rgb(239, 68, 68)';
+                  case 'Investment':
+                    return 'rgb(245, 158, 11)';
+                  case 'Major Investment':
+                    return 'rgb(168, 85, 247)';
+                  case 'Revenue':
+                    return 'rgb(59, 130, 246)';
+                  default:
+                    return 'rgb(107, 114, 128)';
+                }
+              },
+              pointBorderColor: '#ffffff',
+              pointBorderWidth: 2,
             },
-            pointBorderColor: '#ffffff',
-            pointBorderWidth: 2
-          }]
+          ],
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
           interaction: {
             intersect: false,
-            mode: 'point'
+            mode: 'point',
           },
           plugins: {
             legend: {
-              display: false
+              display: false,
             },
             tooltip: {
               callbacks: {
-                title: function(context) {
+                title: function (context) {
                   return context[0].raw.event;
                 },
-                label: function(context) {
+                label: function (context) {
                   const amount = context.raw.y;
                   const formattedAmount = new Intl.NumberFormat('cs-CZ', {
                     style: 'currency',
                     currency: 'CZK',
-                    minimumFractionDigits: 0
+                    minimumFractionDigits: 0,
                   }).format(amount);
                   return `Amount: ${formattedAmount}`;
                 },
-                afterLabel: function(context) {
+                afterLabel: function (context) {
                   return `Category: ${context.raw.category}`;
-                }
+                },
               },
               backgroundColor: 'rgba(17, 24, 39, 0.95)',
               titleColor: '#ffffff',
               bodyColor: '#ffffff',
               borderColor: 'rgba(59, 130, 246, 0.5)',
-              borderWidth: 1
-            }
+              borderWidth: 1,
+            },
           },
           scales: {
             x: {
@@ -108,44 +122,46 @@ export const FinancialIntelligenceCharts = {
               time: {
                 parser: 'YYYY-MM-DD',
                 displayFormats: {
-                  month: 'MMM YYYY'
-                }
+                  month: 'MMM YYYY',
+                },
               },
               title: {
                 display: true,
                 text: 'Timeline',
-                font: { weight: 'bold' }
-              }
+                font: { weight: 'bold' },
+              },
             },
             y: {
               title: {
                 display: true,
                 text: 'Amount (CZK)',
-                font: { weight: 'bold' }
+                font: { weight: 'bold' },
               },
               ticks: {
-                callback: function(value) {
+                callback: function (value) {
                   return new Intl.NumberFormat('cs-CZ', {
                     style: 'currency',
                     currency: 'CZK',
-                    minimumFractionDigits: 0
+                    minimumFractionDigits: 0,
                   }).format(value);
-                }
-              }
-            }
-          }
-        }
+                },
+              },
+            },
+          },
+        },
       });
     },
 
     updateTimelineChart(financialFlowData) {
-      if (!this.chart || !financialFlowData) return;
+      if (!this.chart || !financialFlowData) {
+        return;
+      }
 
-      const chartData = financialFlowData.map(item => ({
+      const chartData = financialFlowData.map((item) => ({
         x: item.date,
         y: item.amount,
         category: item.category,
-        event: item.description
+        event: item.description,
       }));
 
       this.chart.data.datasets[0].data = chartData;
@@ -166,7 +182,7 @@ export const FinancialIntelligenceCharts = {
       if (this.chart) {
         this.chart.destroy();
       }
-    }
+    },
   },
 
   // Investment Flow Chart - Capital sources and deployment analysis
@@ -175,11 +191,11 @@ export const FinancialIntelligenceCharts = {
       this.chart = null;
       this.initInvestmentChart();
 
-      this.handleEvent("update_financial_charts", (data) => {
+      this.handleEvent('update_financial_charts', (data) => {
         this.updateInvestmentChart(data.chart_data.investment_timeline);
       });
 
-      this.handleEvent("refresh_all_charts", (data) => {
+      this.handleEvent('refresh_all_charts', (data) => {
         this.refreshInvestmentChart(data.chart_data.investment_timeline);
       });
     },
@@ -196,24 +212,26 @@ export const FinancialIntelligenceCharts = {
       // Investment flow data
       const investmentData = {
         labels: ['OVB Savings', 'Family/Loans', 'Business Financing', 'Operating Capital'],
-        datasets: [{
-          label: 'Investment Sources',
-          data: [2700000, 750000, 500000, 200000],
-          backgroundColor: [
-            'rgba(34, 197, 94, 0.8)',   // OVB Savings - Green
-            'rgba(59, 130, 246, 0.8)',  // Family/Loans - Blue
-            'rgba(168, 85, 247, 0.8)',  // Business Financing - Purple
-            'rgba(245, 158, 11, 0.8)'   // Operating Capital - Yellow
-          ],
-          borderColor: [
-            'rgb(34, 197, 94)',
-            'rgb(59, 130, 246)',
-            'rgb(168, 85, 247)',
-            'rgb(245, 158, 11)'
-          ],
-          borderWidth: 2,
-          hoverOffset: 4
-        }]
+        datasets: [
+          {
+            label: 'Investment Sources',
+            data: [2700000, 750000, 500000, 200000],
+            backgroundColor: [
+              'rgba(34, 197, 94, 0.8)', // OVB Savings - Green
+              'rgba(59, 130, 246, 0.8)', // Family/Loans - Blue
+              'rgba(168, 85, 247, 0.8)', // Business Financing - Purple
+              'rgba(245, 158, 11, 0.8)', // Operating Capital - Yellow
+            ],
+            borderColor: [
+              'rgb(34, 197, 94)',
+              'rgb(59, 130, 246)',
+              'rgb(168, 85, 247)',
+              'rgb(245, 158, 11)',
+            ],
+            borderWidth: 2,
+            hoverOffset: 4,
+          },
+        ],
       };
 
       this.chart = new Chart(ctx, {
@@ -228,38 +246,40 @@ export const FinancialIntelligenceCharts = {
               labels: {
                 padding: 20,
                 usePointStyle: true,
-                font: { size: 12 }
-              }
+                font: { size: 12 },
+              },
             },
             tooltip: {
               callbacks: {
-                label: function(context) {
+                label: function (context) {
                   const value = context.parsed;
                   const total = context.dataset.data.reduce((a, b) => a + b, 0);
                   const percentage = ((value / total) * 100).toFixed(1);
                   const formattedValue = new Intl.NumberFormat('cs-CZ', {
                     style: 'currency',
                     currency: 'CZK',
-                    minimumFractionDigits: 0
+                    minimumFractionDigits: 0,
                   }).format(value);
                   return `${context.label}: ${formattedValue} (${percentage}%)`;
-                }
+                },
               },
               backgroundColor: 'rgba(17, 24, 39, 0.95)',
               titleColor: '#ffffff',
-              bodyColor: '#ffffff'
-            }
-          }
-        }
+              bodyColor: '#ffffff',
+            },
+          },
+        },
       });
     },
 
     updateInvestmentChart(investmentTimelineData) {
-      if (!this.chart || !investmentTimelineData) return;
+      if (!this.chart || !investmentTimelineData) {
+        return;
+      }
 
       // Update chart with new investment data
-      const amounts = investmentTimelineData.map(item => item.amount);
-      const sources = investmentTimelineData.map(item => item.source);
+      const amounts = investmentTimelineData.map((item) => item.amount);
+      const sources = investmentTimelineData.map((item) => item.source);
 
       this.chart.data.labels = sources;
       this.chart.data.datasets[0].data = amounts;
@@ -280,7 +300,7 @@ export const FinancialIntelligenceCharts = {
       if (this.chart) {
         this.chart.destroy();
       }
-    }
+    },
   },
 
   // Risk Assessment Radar Chart - Multi-dimensional risk analysis
@@ -289,11 +309,11 @@ export const FinancialIntelligenceCharts = {
       this.chart = null;
       this.initRiskChart();
 
-      this.handleEvent("update_financial_charts", (data) => {
+      this.handleEvent('update_financial_charts', (data) => {
         this.updateRiskChart(data.chart_data.risk_metrics);
       });
 
-      this.handleEvent("refresh_all_charts", (data) => {
+      this.handleEvent('refresh_all_charts', (data) => {
         this.refreshRiskChart(data.chart_data.risk_metrics);
       });
     },
@@ -309,28 +329,38 @@ export const FinancialIntelligenceCharts = {
 
       // Risk assessment radar data
       const riskData = {
-        labels: ['Financial Risk', 'Operational Risk', 'Market Risk', 'Compliance Risk', 'Industry Risk', 'Location Risk'],
-        datasets: [{
-          label: 'Current Risk Profile',
-          data: [40, 50, 35, 25, 45, 30],
-          backgroundColor: 'rgba(239, 68, 68, 0.2)',
-          borderColor: 'rgb(239, 68, 68)',
-          borderWidth: 2,
-          pointBackgroundColor: 'rgb(239, 68, 68)',
-          pointBorderColor: '#ffffff',
-          pointBorderWidth: 2,
-          pointRadius: 5
-        }, {
-          label: 'Industry Benchmark',
-          data: [35, 40, 45, 30, 50, 35],
-          backgroundColor: 'rgba(107, 114, 128, 0.1)',
-          borderColor: 'rgb(107, 114, 128)',
-          borderWidth: 1,
-          pointBackgroundColor: 'rgb(107, 114, 128)',
-          pointBorderColor: '#ffffff',
-          pointBorderWidth: 1,
-          pointRadius: 3
-        }]
+        labels: [
+          'Financial Risk',
+          'Operational Risk',
+          'Market Risk',
+          'Compliance Risk',
+          'Industry Risk',
+          'Location Risk',
+        ],
+        datasets: [
+          {
+            label: 'Current Risk Profile',
+            data: [40, 50, 35, 25, 45, 30],
+            backgroundColor: 'rgba(239, 68, 68, 0.2)',
+            borderColor: 'rgb(239, 68, 68)',
+            borderWidth: 2,
+            pointBackgroundColor: 'rgb(239, 68, 68)',
+            pointBorderColor: '#ffffff',
+            pointBorderWidth: 2,
+            pointRadius: 5,
+          },
+          {
+            label: 'Industry Benchmark',
+            data: [35, 40, 45, 30, 50, 35],
+            backgroundColor: 'rgba(107, 114, 128, 0.1)',
+            borderColor: 'rgb(107, 114, 128)',
+            borderWidth: 1,
+            pointBackgroundColor: 'rgb(107, 114, 128)',
+            pointBorderColor: '#ffffff',
+            pointBorderWidth: 1,
+            pointRadius: 3,
+          },
+        ],
       };
 
       this.chart = new Chart(ctx, {
@@ -341,27 +371,27 @@ export const FinancialIntelligenceCharts = {
           maintainAspectRatio: false,
           elements: {
             line: {
-              borderWidth: 3
-            }
+              borderWidth: 3,
+            },
           },
           plugins: {
             legend: {
               position: 'bottom',
               labels: {
                 padding: 15,
-                usePointStyle: true
-              }
+                usePointStyle: true,
+              },
             },
             tooltip: {
               callbacks: {
-                label: function(context) {
+                label: function (context) {
                   return `${context.dataset.label}: ${context.parsed.r}% risk`;
-                }
+                },
               },
               backgroundColor: 'rgba(17, 24, 39, 0.95)',
               titleColor: '#ffffff',
-              bodyColor: '#ffffff'
-            }
+              bodyColor: '#ffffff',
+            },
           },
           scales: {
             r: {
@@ -369,33 +399,35 @@ export const FinancialIntelligenceCharts = {
               max: 100,
               ticks: {
                 stepSize: 20,
-                callback: function(value) {
+                callback: function (value) {
                   return value + '%';
-                }
+                },
               },
               grid: {
-                color: 'rgba(107, 114, 128, 0.3)'
+                color: 'rgba(107, 114, 128, 0.3)',
               },
               angleLines: {
-                color: 'rgba(107, 114, 128, 0.3)'
+                color: 'rgba(107, 114, 128, 0.3)',
               },
               pointLabels: {
                 font: {
                   size: 11,
-                  weight: 'bold'
-                }
-              }
-            }
-          }
-        }
+                  weight: 'bold',
+                },
+              },
+            },
+          },
+        },
       });
     },
 
     updateRiskChart(riskMetricsData) {
-      if (!this.chart || !riskMetricsData) return;
+      if (!this.chart || !riskMetricsData) {
+        return;
+      }
 
-      const riskScores = riskMetricsData.map(item => item.score);
-      const categories = riskMetricsData.map(item => item.category);
+      const riskScores = riskMetricsData.map((item) => item.score);
+      const categories = riskMetricsData.map((item) => item.category);
 
       this.chart.data.labels = categories;
       this.chart.data.datasets[0].data = riskScores;
@@ -416,7 +448,7 @@ export const FinancialIntelligenceCharts = {
       if (this.chart) {
         this.chart.destroy();
       }
-    }
+    },
   },
 
   // Performance Projection Chart - Revenue forecasting and business analytics
@@ -425,11 +457,11 @@ export const FinancialIntelligenceCharts = {
       this.chart = null;
       this.initProjectionChart();
 
-      this.handleEvent("update_financial_charts", (data) => {
+      this.handleEvent('update_financial_charts', (data) => {
         this.updateProjectionChart(data.chart_data.revenue_projections);
       });
 
-      this.handleEvent("refresh_all_charts", (data) => {
+      this.handleEvent('refresh_all_charts', (data) => {
         this.refreshProjectionChart(data.chart_data.revenue_projections);
       });
     },
@@ -449,77 +481,81 @@ export const FinancialIntelligenceCharts = {
       this.chart = new Chart(ctx, {
         type: 'line',
         data: {
-          datasets: [{
-            label: 'Revenue Projection',
-            data: projectionData.revenue,
-            borderColor: 'rgb(34, 197, 94)',
-            backgroundColor: 'rgba(34, 197, 94, 0.1)',
-            borderWidth: 3,
-            fill: true,
-            tension: 0.4,
-            pointRadius: 4,
-            pointHoverRadius: 8
-          }, {
-            label: 'Conservative Estimate',
-            data: projectionData.conservative,
-            borderColor: 'rgb(107, 114, 128)',
-            backgroundColor: 'rgba(107, 114, 128, 0.05)',
-            borderWidth: 2,
-            borderDash: [5, 5],
-            fill: false,
-            tension: 0.4,
-            pointRadius: 2,
-            pointHoverRadius: 6
-          }, {
-            label: 'Optimistic Estimate',
-            data: projectionData.optimistic,
-            borderColor: 'rgb(59, 130, 246)',
-            backgroundColor: 'rgba(59, 130, 246, 0.05)',
-            borderWidth: 2,
-            borderDash: [10, 5],
-            fill: false,
-            tension: 0.4,
-            pointRadius: 2,
-            pointHoverRadius: 6
-          }]
+          datasets: [
+            {
+              label: 'Revenue Projection',
+              data: projectionData.revenue,
+              borderColor: 'rgb(34, 197, 94)',
+              backgroundColor: 'rgba(34, 197, 94, 0.1)',
+              borderWidth: 3,
+              fill: true,
+              tension: 0.4,
+              pointRadius: 4,
+              pointHoverRadius: 8,
+            },
+            {
+              label: 'Conservative Estimate',
+              data: projectionData.conservative,
+              borderColor: 'rgb(107, 114, 128)',
+              backgroundColor: 'rgba(107, 114, 128, 0.05)',
+              borderWidth: 2,
+              borderDash: [5, 5],
+              fill: false,
+              tension: 0.4,
+              pointRadius: 2,
+              pointHoverRadius: 6,
+            },
+            {
+              label: 'Optimistic Estimate',
+              data: projectionData.optimistic,
+              borderColor: 'rgb(59, 130, 246)',
+              backgroundColor: 'rgba(59, 130, 246, 0.05)',
+              borderWidth: 2,
+              borderDash: [10, 5],
+              fill: false,
+              tension: 0.4,
+              pointRadius: 2,
+              pointHoverRadius: 6,
+            },
+          ],
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
           interaction: {
             intersect: false,
-            mode: 'index'
+            mode: 'index',
           },
           plugins: {
             legend: {
               position: 'bottom',
               labels: {
                 padding: 15,
-                usePointStyle: true
-              }
+                usePointStyle: true,
+              },
             },
             tooltip: {
               callbacks: {
-                title: function(context) {
+                title: function (context) {
                   return new Date(context[0].parsed.x).toLocaleDateString('cs-CZ', {
                     month: 'long',
-                    year: 'numeric'
+                    year: 'numeric',
                   });
                 },
-                label: function(context) {
+                label: function (context) {
                   const value = context.parsed.y;
                   const formattedValue = new Intl.NumberFormat('cs-CZ', {
                     style: 'currency',
                     currency: 'CZK',
-                    minimumFractionDigits: 0
+                    minimumFractionDigits: 0,
                   }).format(value);
                   return `${context.dataset.label}: ${formattedValue}`;
-                }
+                },
               },
               backgroundColor: 'rgba(17, 24, 39, 0.95)',
               titleColor: '#ffffff',
-              bodyColor: '#ffffff'
-            }
+              bodyColor: '#ffffff',
+            },
           },
           scales: {
             x: {
@@ -527,34 +563,34 @@ export const FinancialIntelligenceCharts = {
               time: {
                 unit: 'month',
                 displayFormats: {
-                  month: 'MMM YY'
-                }
+                  month: 'MMM YY',
+                },
               },
               title: {
                 display: true,
                 text: 'Timeline',
-                font: { weight: 'bold' }
-              }
+                font: { weight: 'bold' },
+              },
             },
             y: {
               title: {
                 display: true,
                 text: 'Revenue (CZK)',
-                font: { weight: 'bold' }
+                font: { weight: 'bold' },
               },
               ticks: {
-                callback: function(value) {
+                callback: function (value) {
                   return new Intl.NumberFormat('cs-CZ', {
                     style: 'currency',
                     currency: 'CZK',
                     minimumFractionDigits: 0,
-                    notation: 'compact'
+                    notation: 'compact',
                   }).format(value);
-                }
-              }
-            }
-          }
-        }
+                },
+              },
+            },
+          },
+        },
       });
     },
 
@@ -588,28 +624,30 @@ export const FinancialIntelligenceCharts = {
     getSeasonalFactor(month) {
       // Seasonal factors for restaurant business
       const factors = {
-        0: 0.8,  // January
-        1: 0.8,  // February
-        2: 0.9,  // March
-        3: 1.0,  // April
-        4: 1.2,  // May
-        5: 1.3,  // June
-        6: 1.3,  // July
-        7: 1.2,  // August
-        8: 1.1,  // September
-        9: 1.0,  // October
+        0: 0.8, // January
+        1: 0.8, // February
+        2: 0.9, // March
+        3: 1.0, // April
+        4: 1.2, // May
+        5: 1.3, // June
+        6: 1.3, // July
+        7: 1.2, // August
+        8: 1.1, // September
+        9: 1.0, // October
         10: 0.9, // November
-        11: 1.1  // December
+        11: 1.1, // December
       };
       return factors[month] || 1.0;
     },
 
     updateProjectionChart(revenueProjectionData) {
-      if (!this.chart || !revenueProjectionData) return;
+      if (!this.chart || !revenueProjectionData) {
+        return;
+      }
 
-      const chartData = revenueProjectionData.map(item => ({
+      const chartData = revenueProjectionData.map((item) => ({
         x: new Date(item.date),
-        y: item.revenue
+        y: item.revenue,
       }));
 
       this.chart.data.datasets[0].data = chartData;
@@ -630,7 +668,7 @@ export const FinancialIntelligenceCharts = {
       if (this.chart) {
         this.chart.destroy();
       }
-    }
+    },
   },
 
   // Financial Progress Indicator - Real-time operation progress
@@ -639,7 +677,7 @@ export const FinancialIntelligenceCharts = {
       this.chart = null;
       this.initProgressChart();
 
-      this.handleEvent("update_financial_progress", (data) => {
+      this.handleEvent('update_financial_progress', (data) => {
         this.updateProgress(data.progress);
       });
     },
@@ -656,26 +694,30 @@ export const FinancialIntelligenceCharts = {
       this.chart = new Chart(ctx, {
         type: 'doughnut',
         data: {
-          datasets: [{
-            data: [0, 100],
-            backgroundColor: ['rgb(59, 130, 246)', 'rgba(229, 231, 235, 0.5)'],
-            borderWidth: 0,
-            cutout: '75%'
-          }]
+          datasets: [
+            {
+              data: [0, 100],
+              backgroundColor: ['rgb(59, 130, 246)', 'rgba(229, 231, 235, 0.5)'],
+              borderWidth: 0,
+              cutout: '75%',
+            },
+          ],
         },
         options: {
           responsive: true,
           maintainAspectRatio: true,
           plugins: {
             legend: { display: false },
-            tooltip: { enabled: false }
-          }
-        }
+            tooltip: { enabled: false },
+          },
+        },
       });
     },
 
     updateProgress(progress) {
-      if (!this.chart) return;
+      if (!this.chart) {
+        return;
+      }
 
       this.chart.data.datasets[0].data = [progress, 100 - progress];
       this.chart.update('none');
@@ -691,6 +733,6 @@ export const FinancialIntelligenceCharts = {
       if (this.chart) {
         this.chart.destroy();
       }
-    }
-  }
+    },
+  },
 };

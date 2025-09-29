@@ -36,7 +36,8 @@ const ChatInterface = {
 
     // Track user scrolling
     container.addEventListener('scroll', () => {
-      const isAtBottom = container.scrollTop + container.clientHeight >= container.scrollHeight - 50;
+      const isAtBottom =
+        container.scrollTop + container.clientHeight >= container.scrollHeight - 50;
       this.isUserScrolling = !isAtBottom;
       this.updateScrollIndicator();
     });
@@ -50,7 +51,7 @@ const ChatInterface = {
 
     this.observer.observe(container, {
       childList: true,
-      subtree: true
+      subtree: true,
     });
   },
 
@@ -58,7 +59,7 @@ const ChatInterface = {
     const container = this.el;
     container.scrollTo({
       top: container.scrollHeight,
-      behavior: smooth ? 'smooth' : 'auto'
+      behavior: smooth ? 'smooth' : 'auto',
     });
     this.isUserScrolling = false;
   },
@@ -70,7 +71,8 @@ const ChatInterface = {
   updateScrollIndicator() {
     if (this.scrollIndicator) {
       const container = this.el;
-      const isAtBottom = container.scrollTop + container.clientHeight >= container.scrollHeight - 50;
+      const isAtBottom =
+        container.scrollTop + container.clientHeight >= container.scrollHeight - 50;
 
       if (isAtBottom || this.isUserScrolling === false) {
         this.scrollIndicator.classList.add('hidden');
@@ -113,13 +115,14 @@ const ChatInterface = {
 
   initializeTheme() {
     // Initialize Flowbite dark mode
-    const isDark = document.documentElement.classList.contains('dark') ||
-                  (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    const isDark =
+      document.documentElement?.classList.contains('dark') ||
+      (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
 
     if (isDark) {
-      document.documentElement.classList.add('dark');
+      document.documentElement?.classList.add('dark');
     } else {
-      document.documentElement.classList.remove('dark');
+      document.documentElement?.classList.remove('dark');
     }
   },
 
@@ -127,7 +130,7 @@ const ChatInterface = {
     if (this.observer) {
       this.observer.disconnect();
     }
-  }
+  },
 };
 
 // 🎨 Auto-expanding Textarea Hook
@@ -186,7 +189,10 @@ const AutoExpandTextarea = {
     if (counter) {
       this.el.addEventListener('input', () => {
         const length = this.el.value.length;
-        const words = this.el.value.trim().split(/\s+/).filter(word => word.length > 0).length;
+        const words = this.el.value
+          .trim()
+          .split(/\s+/)
+          .filter((word) => word.length > 0).length;
 
         counter.innerHTML = `${length} chars • ${words} words`;
 
@@ -214,7 +220,7 @@ const AutoExpandTextarea = {
     this.el.addEventListener('blur', () => {
       this.el.parentElement.classList.remove('ring-2', 'ring-indigo-500');
     });
-  }
+  },
 };
 
 // 🔍 Enhanced Search Filter Hook
@@ -274,7 +280,7 @@ const SearchFilter = {
     const items = container.querySelectorAll('[data-agent-name], [data-conversation-title]');
     let visibleCount = 0;
 
-    items.forEach(item => {
+    items.forEach((item) => {
       const name = item.dataset.agentName || item.dataset.conversationTitle || '';
       const category = item.dataset.agentCategory || '';
       const searchText = `${name} ${category}`.toLowerCase();
@@ -301,7 +307,7 @@ const SearchFilter = {
 
   highlightText(item, query) {
     const textElements = item.querySelectorAll('h4, p');
-    textElements.forEach(el => {
+    textElements.forEach((el) => {
       const originalText = el.dataset.originalText || el.textContent;
       if (!el.dataset.originalText) {
         el.dataset.originalText = originalText;
@@ -317,7 +323,7 @@ const SearchFilter = {
 
   removeHighlight(item) {
     const textElements = item.querySelectorAll('h4, p');
-    textElements.forEach(el => {
+    textElements.forEach((el) => {
       if (el.dataset.originalText) {
         el.textContent = el.dataset.originalText;
       }
@@ -327,8 +333,12 @@ const SearchFilter = {
   updateSearchStats(container, query) {
     const badge = container.parentElement.querySelector('.search-stats');
     if (badge) {
-      const visibleCount = container.querySelectorAll('[style*="display: block"], [style=""]').length;
-      const totalCount = container.querySelectorAll('[data-agent-name], [data-conversation-title]').length;
+      const visibleCount = container.querySelectorAll(
+        '[style*="display: block"], [style=""]'
+      ).length;
+      const totalCount = container.querySelectorAll(
+        '[data-agent-name], [data-conversation-title]'
+      ).length;
 
       if (query) {
         badge.textContent = `${visibleCount} of ${totalCount}`;
@@ -337,7 +347,7 @@ const SearchFilter = {
         badge.classList.add('hidden');
       }
     }
-  }
+  },
 };
 
 // 🎯 Syntax Highlighter Hook
@@ -355,7 +365,7 @@ const SyntaxHighlighter = {
   highlightCode() {
     const codeBlocks = this.el.querySelectorAll('pre code, code');
 
-    codeBlocks.forEach(block => {
+    codeBlocks.forEach((block) => {
       // Add language detection
       const text = block.textContent;
       const language = this.detectLanguage(text);
@@ -376,13 +386,27 @@ const SyntaxHighlighter = {
 
   detectLanguage(text) {
     // Simple language detection
-    if (text.includes('def ') || text.includes('import ')) return 'python';
-    if (text.includes('function ') || text.includes('const ')) return 'javascript';
-    if (text.includes('<?php')) return 'php';
-    if (text.includes('def ') && text.includes('end')) return 'ruby';
-    if (text.includes('#include') || text.includes('int main')) return 'c';
-    if (text.includes('pub fn') || text.includes('fn main')) return 'rust';
-    if (text.includes('SELECT') || text.includes('FROM')) return 'sql';
+    if (text.includes('def ') || text.includes('import ')) {
+      return 'python';
+    }
+    if (text.includes('function ') || text.includes('const ')) {
+      return 'javascript';
+    }
+    if (text.includes('<?php')) {
+      return 'php';
+    }
+    if (text.includes('def ') && text.includes('end')) {
+      return 'ruby';
+    }
+    if (text.includes('#include') || text.includes('int main')) {
+      return 'c';
+    }
+    if (text.includes('pub fn') || text.includes('fn main')) {
+      return 'rust';
+    }
+    if (text.includes('SELECT') || text.includes('FROM')) {
+      return 'sql';
+    }
     return null;
   },
 
@@ -390,15 +414,37 @@ const SyntaxHighlighter = {
     let html = block.innerHTML;
 
     // Basic keyword highlighting
-    const keywords = ['function', 'const', 'let', 'var', 'if', 'else', 'for', 'while', 'return', 'class', 'def', 'import'];
-    keywords.forEach(keyword => {
+    const keywords = [
+      'function',
+      'const',
+      'let',
+      'var',
+      'if',
+      'else',
+      'for',
+      'while',
+      'return',
+      'class',
+      'def',
+      'import',
+    ];
+    keywords.forEach((keyword) => {
       const regex = new RegExp(`\\b${keyword}\\b`, 'g');
-      html = html.replace(regex, `<span class="text-purple-600 dark:text-purple-400 font-semibold">${keyword}</span>`);
+      html = html.replace(
+        regex,
+        `<span class="text-purple-600 dark:text-purple-400 font-semibold">${keyword}</span>`
+      );
     });
 
     // String highlighting
-    html = html.replace(/"([^"]*)"/g, '<span class="text-emerald-600 dark:text-emerald-400">"$1"</span>');
-    html = html.replace(/'([^']*)'/g, '<span class="text-emerald-600 dark:text-emerald-400">\'$1\'</span>');
+    html = html.replace(
+      /"([^"]*)"/g,
+      '<span class="text-emerald-600 dark:text-emerald-400">"$1"</span>'
+    );
+    html = html.replace(
+      /'([^']*)'/g,
+      '<span class="text-emerald-600 dark:text-emerald-400">\'$1\'</span>'
+    );
 
     block.innerHTML = html;
   },
@@ -406,11 +452,14 @@ const SyntaxHighlighter = {
   setupCopyButtons() {
     const codeBlocks = this.el.querySelectorAll('pre');
 
-    codeBlocks.forEach(block => {
-      if (block.querySelector('.copy-button')) return; // Already has button
+    codeBlocks.forEach((block) => {
+      if (block.querySelector('.copy-button')) {
+        return;
+      } // Already has button
 
       const button = document.createElement('button');
-      button.className = 'copy-button absolute top-2 right-2 p-2 bg-gray-700 hover:bg-gray-600 text-white rounded-md opacity-0 group-hover:opacity-100 transition-opacity';
+      button.className =
+        'copy-button absolute top-2 right-2 p-2 bg-gray-700 hover:bg-gray-600 text-white rounded-md opacity-0 group-hover:opacity-100 transition-opacity';
       button.innerHTML = `
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
@@ -439,7 +488,7 @@ const SyntaxHighlighter = {
       block.classList.add('group');
       block.appendChild(button);
     });
-  }
+  },
 };
 
 // 📊 Streaming Content Hook
@@ -472,7 +521,8 @@ const StreamingContent = {
 
   setupStreamingCursor() {
     this.cursor = document.createElement('span');
-    this.cursor.className = 'streaming-cursor inline-block w-2 h-5 bg-indigo-500 ml-1 animate-pulse';
+    this.cursor.className =
+      'streaming-cursor inline-block w-2 h-5 bg-indigo-500 ml-1 animate-pulse';
     this.el.appendChild(this.cursor);
   },
 
@@ -506,7 +556,7 @@ const StreamingContent = {
     errorMsg.className = 'text-red-500 italic';
     errorMsg.textContent = ' [Error occurred during streaming]';
     this.el.appendChild(errorMsg);
-  }
+  },
 };
 
 // 🎛️ LLM Hub Interface Hook
@@ -552,7 +602,7 @@ const LLMHubInterface = {
   },
 
   setupDropdowns() {
-    document.querySelectorAll('[data-dropdown-toggle]').forEach(trigger => {
+    document.querySelectorAll('[data-dropdown-toggle]').forEach((trigger) => {
       const targetId = trigger.getAttribute('data-dropdown-toggle');
       const target = document.getElementById(targetId);
 
@@ -561,7 +611,7 @@ const LLMHubInterface = {
           e.stopPropagation();
 
           // Close other dropdowns
-          document.querySelectorAll('[id$="-dropdown"]').forEach(dropdown => {
+          document.querySelectorAll('[id$="-dropdown"]').forEach((dropdown) => {
             if (dropdown !== target) {
               dropdown.classList.add('hidden');
             }
@@ -592,7 +642,7 @@ const LLMHubInterface = {
     });
 
     this.handleEvent('modal:close_all', () => {
-      document.querySelectorAll('[data-modal]').forEach(modal => {
+      document.querySelectorAll('[data-modal]').forEach((modal) => {
         this.hideModal(modal.id);
       });
     });
@@ -621,7 +671,7 @@ const LLMHubInterface = {
 
   setupTooltips() {
     // Simple tooltip implementation
-    document.querySelectorAll('[title]').forEach(element => {
+    document.querySelectorAll('[title]').forEach((element) => {
       element.addEventListener('mouseenter', this.showTooltip);
       element.addEventListener('mouseleave', this.hideTooltip);
     });
@@ -629,17 +679,20 @@ const LLMHubInterface = {
 
   showTooltip(e) {
     const title = e.target.getAttribute('title');
-    if (!title) return;
+    if (!title) {
+      return;
+    }
 
     const tooltip = document.createElement('div');
-    tooltip.className = 'absolute z-50 px-2 py-1 text-xs text-white bg-gray-900 rounded shadow-lg pointer-events-none';
+    tooltip.className =
+      'absolute z-50 px-2 py-1 text-xs text-white bg-gray-900 rounded shadow-lg pointer-events-none';
     tooltip.textContent = title;
     tooltip.id = 'active-tooltip';
 
     document.body.appendChild(tooltip);
 
     const rect = e.target.getBoundingClientRect();
-    tooltip.style.left = rect.left + (rect.width / 2) - (tooltip.offsetWidth / 2) + 'px';
+    tooltip.style.left = rect.left + rect.width / 2 - tooltip.offsetWidth / 2 + 'px';
     tooltip.style.top = rect.top - tooltip.offsetHeight - 5 + 'px';
 
     // Remove title to prevent browser tooltip
@@ -677,7 +730,7 @@ const LLMHubInterface = {
         text: 'text-emerald-800 dark:text-emerald-300',
         icon: `<svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
-        </svg>`
+        </svg>`,
       },
       error: {
         bg: 'bg-red-50 dark:bg-red-900/20',
@@ -685,7 +738,7 @@ const LLMHubInterface = {
         text: 'text-red-800 dark:text-red-300',
         icon: `<svg class="w-5 h-5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-        </svg>`
+        </svg>`,
       },
       warning: {
         bg: 'bg-amber-50 dark:bg-amber-900/20',
@@ -693,7 +746,7 @@ const LLMHubInterface = {
         text: 'text-amber-800 dark:text-amber-300',
         icon: `<svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"/>
-        </svg>`
+        </svg>`,
       },
       info: {
         bg: 'bg-blue-50 dark:bg-blue-900/20',
@@ -701,8 +754,8 @@ const LLMHubInterface = {
         text: 'text-blue-800 dark:text-blue-300',
         icon: `<svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-        </svg>`
-      }
+        </svg>`,
+      },
     };
 
     const config = typeConfig[type] || typeConfig.info;
@@ -807,7 +860,7 @@ const LLMHubInterface = {
       }
     `;
     document.head.appendChild(style);
-  }
+  },
 };
 
 // Export individual hooks for selective importing
@@ -825,5 +878,5 @@ export const LLMHooks = {
   SearchFilter,
   SyntaxHighlighter,
   StreamingContent,
-  LLMHubInterface
+  LLMHubInterface,
 };

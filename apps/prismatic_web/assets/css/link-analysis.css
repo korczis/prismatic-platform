@@ -30,7 +30,7 @@
 /* Loading states */
 .link-analysis-container.loading .link-analysis-canvas::after {
   @apply absolute inset-0 bg-white/80 dark:bg-gray-900/80 backdrop-blur-sm flex items-center justify-center z-10;
-  content: "Loading graph...";
+  content: 'Loading graph...';
 }
 
 .graph-spinner {
@@ -62,7 +62,7 @@
   @apply flex items-center space-x-2;
 }
 
-.filter-checkbox input[type="checkbox"] {
+.filter-checkbox input[type='checkbox'] {
   @apply h-4 w-4 text-blue-600 border-gray-300 dark:border-gray-600 rounded
          focus:ring-blue-500 dark:focus:ring-blue-400;
 }
@@ -309,12 +309,12 @@
 
 .timeline-item::before {
   @apply absolute left-0 top-2 w-2 h-2 bg-blue-500 rounded-full;
-  content: "";
+  content: '';
 }
 
 .timeline-item:not(:last-child)::after {
   @apply absolute left-0.5 top-4 w-0.5 h-full bg-gray-200 dark:bg-gray-700 -ml-px;
-  content: "";
+  content: '';
 }
 
 .timeline-timestamp {
@@ -345,17 +345,29 @@
 
 /* Loading animations */
 @keyframes pulse-dot {
-  0%, 80%, 100% { opacity: 0.3; }
-  40% { opacity: 1; }
+  0%,
+  80%,
+  100% {
+    opacity: 0.3;
+  }
+  40% {
+    opacity: 1;
+  }
 }
 
 .loading-dots span {
   animation: pulse-dot 1.4s ease-in-out infinite;
 }
 
-.loading-dots span:nth-child(1) { animation-delay: 0s; }
-.loading-dots span:nth-child(2) { animation-delay: 0.16s; }
-.loading-dots span:nth-child(3) { animation-delay: 0.32s; }
+.loading-dots span:nth-child(1) {
+  animation-delay: 0s;
+}
+.loading-dots span:nth-child(2) {
+  animation-delay: 0.16s;
+}
+.loading-dots span:nth-child(3) {
+  animation-delay: 0.32s;
+}
 
 /* Accessibility improvements */
 .sr-only {
@@ -428,8 +440,12 @@
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .slide-in {
@@ -437,6 +453,10 @@
 }
 
 @keyframes slideIn {
-  from { transform: translateX(-100%); }
-  to { transform: translateX(0); }
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
 }

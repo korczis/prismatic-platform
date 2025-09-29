@@ -41,7 +41,7 @@ export const IdePalette = {
         description: 'Open new browser pane',
         category: 'Navigation',
         keywords: ['browser', 'pane', 'open', 'new'],
-        action: 'open_browser'
+        action: 'open_browser',
       },
       {
         id: 'search_prompt',
@@ -49,7 +49,7 @@ export const IdePalette = {
         description: 'Find prompts by name or content',
         category: 'Search',
         keywords: ['prompt', 'search', 'find'],
-        action: 'search_prompt'
+        action: 'search_prompt',
       },
       {
         id: 'create_agent',
@@ -57,7 +57,7 @@ export const IdePalette = {
         description: 'Create new LLM agent',
         category: 'Create',
         keywords: ['agent', 'create', 'new', 'llm'],
-        action: 'create_agent'
+        action: 'create_agent',
       },
       {
         id: 'create_conversation',
@@ -65,7 +65,7 @@ export const IdePalette = {
         description: 'Start new conversation',
         category: 'Create',
         keywords: ['conversation', 'chat', 'create', 'new'],
-        action: 'create_conversation'
+        action: 'create_conversation',
       },
       {
         id: 'replay_turn',
@@ -73,7 +73,7 @@ export const IdePalette = {
         description: 'Replay selected turn',
         category: 'Debug',
         keywords: ['replay', 'turn', 'debug', 'repeat'],
-        action: 'replay_turn'
+        action: 'replay_turn',
       },
       {
         id: 'toggle_theme',
@@ -81,7 +81,7 @@ export const IdePalette = {
         description: 'Switch between light and dark theme',
         category: 'Settings',
         keywords: ['theme', 'dark', 'light', 'toggle'],
-        action: 'toggle_theme'
+        action: 'toggle_theme',
       },
       {
         id: 'export_transcript',
@@ -89,8 +89,8 @@ export const IdePalette = {
         description: 'Export transcript to file',
         category: 'Export',
         keywords: ['export', 'transcript', 'save', 'download'],
-        action: 'export_transcript'
-      }
+        action: 'export_transcript',
+      },
     ] as Command[];
 
     this.filteredCommands = [...this.commands];
@@ -113,8 +113,10 @@ export const IdePalette = {
             command.name,
             command.description,
             command.category,
-            ...command.keywords
-          ].join(' ').toLowerCase();
+            ...command.keywords,
+          ]
+            .join(' ')
+            .toLowerCase();
 
           return this.fuzzyMatch(searchText, query);
         });
@@ -206,7 +208,7 @@ export const IdePalette = {
 
       this.pushEvent('command:execute', {
         action: selectedCommand.action,
-        command_id: selectedCommand.id
+        command_id: selectedCommand.id,
       });
     }
   },
@@ -217,5 +219,5 @@ export const IdePalette = {
     this.filteredCommands = [...commands];
     this.selectedIndex = 0;
     this.updateCommandList();
-  }
+  },
 } as PaletteHook;

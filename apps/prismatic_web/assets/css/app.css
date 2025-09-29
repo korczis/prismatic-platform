@@ -4,6 +4,7 @@
 @import 'tailwindcss/utilities';
 @import 'flowbite/dist/flowbite.min.css';
 @import './link-analysis.css';
+@import './landing-animations.css';
 
 /* 🎨 Professional Typography - Inter for world-class readability */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
@@ -90,7 +91,8 @@
 /* ✨ PERFECT FLOWBITE BASE CONFIGURATION */
 
 /* LiveView loading states and dark mode - handled natively */
-[data-phx-session], [data-phx-teleported-src] {
+[data-phx-session],
+[data-phx-teleported-src] {
   display: contents;
 }
 
@@ -129,9 +131,15 @@
 
 /* 🎭 PERFECT ANIMATION KEYFRAMES */
 @keyframes flash {
-  0% { opacity: 1; }
-  50% { opacity: 0.7; }
-  100% { opacity: 1; }
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 1;
+  }
 }
 
 @keyframes slideInUp {
@@ -146,25 +154,53 @@
 }
 
 @keyframes blink {
-  0%, 50% { opacity: 1; }
-  51%, 100% { opacity: 0; }
+  0%,
+  50% {
+    opacity: 1;
+  }
+  51%,
+  100% {
+    opacity: 0;
+  }
 }
 
 @keyframes gradientShift {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
 }
 
 @keyframes shimmer {
-  0% { background-position: -468px 0; }
-  100% { background-position: 468px 0; }
+  0% {
+    background-position: -468px 0;
+  }
+  100% {
+    background-position: 468px 0;
+  }
 }
 
 @keyframes statusPulse {
-  0% { box-shadow: 0 0 0 2px rgb(16 185 129), 0 0 0 4px rgb(16 185 129 / 0.2); }
-  50% { box-shadow: 0 0 0 2px rgb(16 185 129), 0 0 0 6px rgb(16 185 129 / 0.1); }
-  100% { box-shadow: 0 0 0 2px rgb(16 185 129), 0 0 0 4px rgb(16 185 129 / 0.2); }
+  0% {
+    box-shadow:
+      0 0 0 2px rgb(16 185 129),
+      0 0 0 4px rgb(16 185 129 / 0.2);
+  }
+  50% {
+    box-shadow:
+      0 0 0 2px rgb(16 185 129),
+      0 0 0 6px rgb(16 185 129 / 0.1);
+  }
+  100% {
+    box-shadow:
+      0 0 0 2px rgb(16 185 129),
+      0 0 0 4px rgb(16 185 129 / 0.2);
+  }
 }
 
 /* 🚀 ENHANCED BUTTON SYSTEM */
@@ -289,8 +325,12 @@
 }
 
 @keyframes searchSweep {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
 }
 
 /* 🎯 PERFECT FOCUS STATES */
@@ -309,7 +349,12 @@
 }
 
 .loading-shimmer {
-  background: linear-gradient(90deg, rgb(240 240 240) 25%, rgb(224 224 224) 50%, rgb(240 240 240) 75%);
+  background: linear-gradient(
+    90deg,
+    rgb(240 240 240) 25%,
+    rgb(224 224 224) 50%,
+    rgb(240 240 240) 75%
+  );
   background-size: 200% 100%;
   animation: shimmer 1.5s infinite;
 }
@@ -332,7 +377,9 @@
 
 /* 🟢 AGENT STATUS SYSTEM */
 .agent-status-online {
-  box-shadow: 0 0 0 2px rgb(16 185 129), 0 0 0 4px rgb(16 185 129 / 0.2);
+  box-shadow:
+    0 0 0 2px rgb(16 185 129),
+    0 0 0 4px rgb(16 185 129 / 0.2);
   animation: statusPulse 2s ease-in-out infinite;
 }
 
@@ -518,7 +565,8 @@
 }
 
 @keyframes floatRight {
-  0%, 100% {
+  0%,
+  100% {
     transform: translateY(-50%) translateX(0);
   }
   50% {
@@ -587,7 +635,7 @@ html {
   .flowbite-card {
     @apply border-2 border-gray-900 dark:border-white;
   }
-  
+
   .btn-primary {
     @apply border-2 border-indigo-800;
   }
@@ -605,7 +653,9 @@ html {
 /* 🎨 ADVANCED THEME MANAGEMENT SYSTEM */
 /* Enhanced theme transition animations for smooth switching */
 html {
-  transition: background-color 300ms ease-in-out, color 300ms ease-in-out;
+  transition:
+    background-color 300ms ease-in-out,
+    color 300ms ease-in-out;
 }
 
 html.dark {
@@ -624,7 +674,8 @@ html:not(.dark) {
 
   /* Theme toggle specific styles */
   --theme-toggle-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-  --theme-toggle-shadow-hover: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --theme-toggle-shadow-hover:
+    0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
 }
 
 /* Accessibility: High contrast mode support */

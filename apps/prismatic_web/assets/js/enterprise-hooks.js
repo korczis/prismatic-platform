@@ -17,15 +17,15 @@ export const EnterpriseHooks = {
 
     setupEventHandlers() {
       // Optimized event handling with throttling
-      this.handleEvent("update_chart", (data) => {
+      this.handleEvent('update_chart', (data) => {
         this.queueUpdate(data);
       });
 
-      this.handleEvent("batch_chart_update", (data) => {
+      this.handleEvent('batch_chart_update', (data) => {
         this.processBatchUpdate(data);
       });
 
-      this.handleEvent("theme_changed", (data) => {
+      this.handleEvent('theme_changed', (data) => {
         this.updateTheme(data.theme);
       });
     },
@@ -33,8 +33,10 @@ export const EnterpriseHooks = {
     initChart() {
       const { canvas, ctx } = ChartUtils.setupCanvas(this.el);
       const chartType = this.el.dataset.chartType || 'line';
-      const chartData = JSON.parse(this.el.dataset.chartData || JSON.stringify(this.getDefaultData()));
-      const isDark = document.documentElement.classList.contains('dark');
+      const chartData = JSON.parse(
+        this.el.dataset.chartData || JSON.stringify(this.getDefaultData())
+      );
+      const isDark = document.documentElement?.classList.contains('dark');
 
       // Start optimized update loop
       this.startUpdateLoop();
@@ -44,11 +46,11 @@ export const EnterpriseHooks = {
         type: chartType,
         data: chartData,
         options: {
-          responsive: false,  // Manual responsiveness for better performance
+          responsive: false, // Manual responsiveness for better performance
           maintainAspectRatio: false,
           interaction: {
             intersect: false,
-            mode: 'index'
+            mode: 'index',
           },
           plugins: {
             legend: {
@@ -59,12 +61,12 @@ export const EnterpriseHooks = {
                 font: {
                   family: 'Inter, system-ui, sans-serif',
                   size: 12,
-                  weight: '500'
+                  weight: '500',
                 },
                 padding: 20,
                 usePointStyle: true,
-                pointStyle: 'circle'
-              }
+                pointStyle: 'circle',
+              },
             },
             tooltip: {
               backgroundColor: isDark ? '#1F2937' : '#FFFFFF',
@@ -78,14 +80,14 @@ export const EnterpriseHooks = {
               titleFont: {
                 family: 'Inter, system-ui, sans-serif',
                 size: 14,
-                weight: '600'
+                weight: '600',
               },
               bodyFont: {
                 family: 'Inter, system-ui, sans-serif',
                 size: 13,
-                weight: '400'
-              }
-            }
+                weight: '400',
+              },
+            },
           },
           scales: {
             x: {
@@ -93,62 +95,64 @@ export const EnterpriseHooks = {
               grid: {
                 display: true,
                 color: isDark ? '#374151' : '#F3F4F6',
-                drawBorder: false
+                drawBorder: false,
               },
               ticks: {
                 color: isDark ? '#9CA3AF' : '#6B7280',
                 font: {
                   family: 'Inter, system-ui, sans-serif',
                   size: 11,
-                  weight: '400'
-                }
-              }
+                  weight: '400',
+                },
+              },
             },
             y: {
               display: true,
               grid: {
                 display: true,
                 color: isDark ? '#374151' : '#F3F4F6',
-                drawBorder: false
+                drawBorder: false,
               },
               ticks: {
                 color: isDark ? '#9CA3AF' : '#6B7280',
                 font: {
                   family: 'Inter, system-ui, sans-serif',
                   size: 11,
-                  weight: '400'
-                }
-              }
-            }
+                  weight: '400',
+                },
+              },
+            },
           },
           animation: {
-            duration: 0  // Disable animations for real-time performance
+            duration: 0, // Disable animations for real-time performance
           },
           elements: {
             point: {
-              radius: 0,     // Hide points for better performance
+              radius: 0, // Hide points for better performance
               hoverRadius: 4,
-              borderWidth: 2
+              borderWidth: 2,
             },
             line: {
-              borderWidth: 2,  // Thinner lines for better performance
-              tension: 0.1     // Reduced tension for smoother rendering
-            }
-          }
-        }
+              borderWidth: 2, // Thinner lines for better performance
+              tension: 0.1, // Reduced tension for smoother rendering
+            },
+          },
+        },
       });
     },
 
     getDefaultData() {
       return {
         labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
-        datasets: [{
-          label: 'Performance',
-          data: [12, 19, 3, 5, 2, 3],
-          borderColor: '#6366F1', // Indigo-500
-          backgroundColor: 'rgba(99, 102, 241, 0.1)',
-          fill: true
-        }]
+        datasets: [
+          {
+            label: 'Performance',
+            data: [12, 19, 3, 5, 2, 3],
+            borderColor: '#6366F1', // Indigo-500
+            backgroundColor: 'rgba(99, 102, 241, 0.1)',
+            fill: true,
+          },
+        ],
       };
     },
 
@@ -157,9 +161,14 @@ export const EnterpriseHooks = {
     },
 
     processBatchUpdate(data) {
-      if (!this.chart || !data.updates) return;
+      if (!this.chart || !data.updates) {
+        return;
+      }
 
-      data.updates.forEach(update => {
+      data.updates.forEach((update) => {
+        if (!update) {
+          return;
+        }
         ChartUtils.updateChartData(this.chart, update.data);
       });
     },
@@ -187,14 +196,20 @@ export const EnterpriseHooks = {
 
     updateChart(data) {
       if (this.chart && data) {
-        if (data.labels) this.chart.data.labels = data.labels;
-        if (data.datasets) this.chart.data.datasets = data.datasets;
-        this.chart.update('none');  // Use 'none' for better performance
+        if (data.labels) {
+          this.chart.data.labels = data.labels;
+        }
+        if (data.datasets) {
+          this.chart.data.datasets = data.datasets;
+        }
+        this.chart.update('none'); // Use 'none' for better performance
       }
     },
 
     updateTheme(theme) {
-      if (!this.chart) return;
+      if (!this.chart) {
+        return;
+      }
 
       const isDark = theme === 'dark';
       const options = this.chart.options;
@@ -223,7 +238,7 @@ export const EnterpriseHooks = {
         this.chart = null;
       }
       this.updateQueue = [];
-    }
+    },
   },
 
   // Enterprise Dashboard KPI Component
@@ -231,14 +246,16 @@ export const EnterpriseHooks = {
     mounted() {
       this.animateValue();
 
-      this.handleEvent("update_kpi", (data) => {
+      this.handleEvent('update_kpi', (data) => {
         this.updateKPI(data);
       });
     },
 
     animateValue() {
       const valueElement = this.el.querySelector('[data-kpi-value]');
-      if (!valueElement) return;
+      if (!valueElement) {
+        return;
+      }
 
       const targetValue = parseFloat(valueElement.dataset.kpiValue);
       const duration = 1500;
@@ -247,18 +264,18 @@ export const EnterpriseHooks = {
       const animate = () => {
         const elapsed = Date.now() - startTime;
         const progress = Math.min(elapsed / duration, 1);
-        
+
         // Easing function for smooth animation
         const easeOutQuart = 1 - Math.pow(1 - progress, 4);
         const currentValue = targetValue * easeOutQuart;
-        
+
         valueElement.textContent = this.formatValue(currentValue, valueElement.dataset.format);
-        
+
         if (progress < 1) {
           requestAnimationFrame(animate);
         }
       };
-      
+
       requestAnimationFrame(animate);
     },
 
@@ -266,16 +283,16 @@ export const EnterpriseHooks = {
       const valueElement = this.el.querySelector('[data-kpi-value]');
       const changeElement = this.el.querySelector('[data-kpi-change]');
       const trendElement = this.el.querySelector('[data-kpi-trend]');
-      
+
       if (valueElement && data.value !== undefined) {
         valueElement.dataset.kpiValue = data.value;
         this.animateValue();
       }
-      
+
       if (changeElement && data.change !== undefined) {
         changeElement.textContent = data.change;
       }
-      
+
       if (trendElement && data.trend !== undefined) {
         // Update trend indicator
         trendElement.className = this.getTrendClass(data.trend);
@@ -289,7 +306,7 @@ export const EnterpriseHooks = {
             style: 'currency',
             currency: 'USD',
             minimumFractionDigits: 0,
-            maximumFractionDigits: 0
+            maximumFractionDigits: 0,
           }).format(value);
         case 'percentage':
           return Math.round(value) + '%';
@@ -312,7 +329,7 @@ export const EnterpriseHooks = {
         default:
           return `${baseClasses} text-gray-600 dark:text-gray-400`;
       }
-    }
+    },
   },
 
   // Enterprise Data Table Component
@@ -322,21 +339,24 @@ export const EnterpriseHooks = {
       this.initFiltering();
       this.initPagination();
 
-      this.handleEvent("update_table", (data) => {
+      this.handleEvent('update_table', (data) => {
         this.updateTable(data);
       });
     },
 
     initSorting() {
       const sortButtons = this.el.querySelectorAll('[data-sort]');
-      sortButtons.forEach(button => {
+      sortButtons.forEach((button) => {
+        if (!button) {
+          return;
+        }
         button.addEventListener('click', (e) => {
           const column = e.target.dataset.sort;
           const direction = e.target.dataset.direction === 'asc' ? 'desc' : 'asc';
-          
+
           this.pushEvent('sort_table', {
             column: column,
-            direction: direction
+            direction: direction,
           });
         });
       });
@@ -344,14 +364,17 @@ export const EnterpriseHooks = {
 
     initFiltering() {
       const filterInputs = this.el.querySelectorAll('[data-filter]');
-      filterInputs.forEach(input => {
+      filterInputs.forEach((input) => {
+        if (!input) {
+          return;
+        }
         let timeoutId;
         input.addEventListener('input', (e) => {
           clearTimeout(timeoutId);
           timeoutId = setTimeout(() => {
             this.pushEvent('filter_table', {
               column: e.target.dataset.filter,
-              value: e.target.value
+              value: e.target.value,
             });
           }, 300);
         });
@@ -360,7 +383,10 @@ export const EnterpriseHooks = {
 
     initPagination() {
       const paginationButtons = this.el.querySelectorAll('[data-page]');
-      paginationButtons.forEach(button => {
+      paginationButtons.forEach((button) => {
+        if (!button) {
+          return;
+        }
         button.addEventListener('click', (e) => {
           const page = parseInt(e.target.dataset.page);
           this.pushEvent('change_page', { page: page });
@@ -375,7 +401,7 @@ export const EnterpriseHooks = {
         this.initFiltering();
         this.initPagination();
       }, 100);
-    }
+    },
   },
 
   // Enterprise Form Validation
@@ -387,25 +413,25 @@ export const EnterpriseHooks = {
     initValidation() {
       const form = this.el;
       const inputs = form.querySelectorAll('input, select, textarea');
-      
-      inputs.forEach(input => {
+
+      inputs.forEach((input) => {
         input.addEventListener('blur', () => {
           this.validateField(input);
         });
-        
+
         input.addEventListener('input', () => {
           this.clearFieldError(input);
         });
       });
-      
+
       form.addEventListener('submit', (e) => {
         let isValid = true;
-        inputs.forEach(input => {
+        inputs.forEach((input) => {
           if (!this.validateField(input)) {
             isValid = false;
           }
         });
-        
+
         if (!isValid) {
           e.preventDefault();
         }
@@ -416,10 +442,10 @@ export const EnterpriseHooks = {
       const value = input.value.trim();
       const required = input.hasAttribute('required');
       const type = input.type;
-      
+
       let isValid = true;
       let errorMessage = '';
-      
+
       if (required && !value) {
         isValid = false;
         errorMessage = 'This field is required';
@@ -442,14 +468,14 @@ export const EnterpriseHooks = {
             break;
         }
       }
-      
+
       this.showFieldValidation(input, isValid, errorMessage);
       return isValid;
     },
 
     showFieldValidation(input, isValid, errorMessage) {
       const errorElement = input.parentElement.querySelector('.field-error');
-      
+
       if (isValid) {
         input.classList.remove('border-red-500', 'focus:border-red-500');
         input.classList.add('border-green-500', 'focus:border-green-500');
@@ -459,7 +485,7 @@ export const EnterpriseHooks = {
       } else {
         input.classList.remove('border-green-500', 'focus:border-green-500');
         input.classList.add('border-red-500', 'focus:border-red-500');
-        
+
         if (!errorElement) {
           const error = document.createElement('p');
           error.className = 'field-error mt-2 text-sm text-red-600 dark:text-red-400';
@@ -472,13 +498,18 @@ export const EnterpriseHooks = {
     },
 
     clearFieldError(input) {
-      input.classList.remove('border-red-500', 'focus:border-red-500', 'border-green-500', 'focus:border-green-500');
+      input.classList.remove(
+        'border-red-500',
+        'focus:border-red-500',
+        'border-green-500',
+        'focus:border-green-500'
+      );
       const errorElement = input.parentElement.querySelector('.field-error');
       if (errorElement) {
         errorElement.remove();
       }
-    }
-  }
+    },
+  },
 };
 
 // High-performance chart utilities for enterprise scale
@@ -509,14 +540,14 @@ export const ChartUtils = {
       type: type,
       data: data,
       options: {
-        responsive: false,  // Manual responsiveness for better control
+        responsive: false, // Manual responsiveness for better control
         maintainAspectRatio: false,
         animation: {
-          duration: 0  // Disable animations for real-time performance
+          duration: 0, // Disable animations for real-time performance
         },
         interaction: {
           intersect: false,
-          mode: 'nearest'
+          mode: 'nearest',
         },
         plugins: {
           legend: {
@@ -525,8 +556,8 @@ export const ChartUtils = {
             labels: {
               usePointStyle: true,
               padding: 12,
-              boxWidth: 10
-            }
+              boxWidth: 10,
+            },
           },
           tooltip: {
             enabled: true,
@@ -538,20 +569,20 @@ export const ChartUtils = {
             borderColor: 'rgb(75, 85, 99)',
             borderWidth: 1,
             cornerRadius: 6,
-            displayColors: false
-          }
+            displayColors: false,
+          },
         },
         scales: this.getScalesConfig(type),
         elements: {
           point: {
             radius: 0,
-            hoverRadius: 4
+            hoverRadius: 4,
           },
           line: {
-            tension: 0.1
-          }
-        }
-      }
+            tension: 0.1,
+          },
+        },
+      },
     };
   },
 
@@ -566,28 +597,30 @@ export const ChartUtils = {
         grid: {
           display: true,
           color: 'rgba(0, 0, 0, 0.05)',
-          lineWidth: 1
+          lineWidth: 1,
         },
         ticks: {
-          maxTicksLimit: 8
-        }
+          maxTicksLimit: 8,
+        },
       },
       y: {
         beginAtZero: true,
         grid: {
           color: 'rgba(0, 0, 0, 0.05)',
-          lineWidth: 1
+          lineWidth: 1,
         },
         ticks: {
-          maxTicksLimit: 6
-        }
-      }
+          maxTicksLimit: 6,
+        },
+      },
     };
   },
 
   // Efficient data update with minimal redraws
   updateChartData(chart, newData) {
-    if (!chart || !newData) return;
+    if (!chart || !newData) {
+      return;
+    }
 
     // Update data without triggering expensive recalculations
     Object.assign(chart.data, newData);
@@ -599,14 +632,16 @@ export const ChartUtils = {
     let lastUpdate = 0;
     let timeoutId = null;
 
-    return function(...args) {
+    return function (...args) {
       const now = performance.now();
 
       if (now - lastUpdate >= delay) {
         updateFn.apply(this, args);
         lastUpdate = now;
       } else {
-        if (timeoutId) clearTimeout(timeoutId);
+        if (timeoutId) {
+          clearTimeout(timeoutId);
+        }
         timeoutId = setTimeout(() => {
           updateFn.apply(this, args);
           lastUpdate = performance.now();
@@ -614,6 +649,5 @@ export const ChartUtils = {
         }, delay);
       }
     };
-  }
+  },
 };
-

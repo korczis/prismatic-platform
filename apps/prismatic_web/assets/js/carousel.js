@@ -50,23 +50,32 @@ export const HeroCarousel = {
     this.el.addEventListener('mouseleave', () => this.resumeAutoAdvance());
 
     // Listen for LiveView events
-    this.handleEvent("carousel_advance", ({ index }) => {
+    this.handleEvent('carousel_advance', ({ index }) => {
       this.showSlide(index);
     });
   },
 
   showSlide(index) {
-    if (this.isTransitioning || !this.carouselItems.length) return;
+    if (this.isTransitioning || !this.carouselItems.length) {
+      return;
+    }
 
     this.isTransitioning = true;
     const totalSlides = this.carouselItems.length;
 
     // Normalize index
-    if (index >= totalSlides) index = 0;
-    if (index < 0) index = totalSlides - 1;
+    if (index >= totalSlides) {
+      index = 0;
+    }
+    if (index < 0) {
+      index = totalSlides - 1;
+    }
 
     // Update all slides visibility and animations
     this.carouselItems.forEach((slide, i) => {
+      if (!slide) {
+        return;
+      }
       if (i === index) {
         // Show current slide
         slide.classList.remove('opacity-0', 'translate-x-full');
@@ -91,6 +100,9 @@ export const HeroCarousel = {
 
   updateIndicators(activeIndex) {
     this.indicators.forEach((indicator, index) => {
+      if (!indicator) {
+        return;
+      }
       if (index === activeIndex) {
         indicator.classList.add('bg-white', 'scale-125');
         indicator.classList.remove('bg-white/50');
@@ -155,5 +167,5 @@ export const HeroCarousel = {
 
   destroyed() {
     this.pauseAutoAdvance();
-  }
+  },
 };

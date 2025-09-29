@@ -62,7 +62,9 @@ export const IdeTranscript = {
       // F key to focus search
       if (event.key === 'f' && !this.isInputFocused()) {
         event.preventDefault();
-        const searchInput = this.el.querySelector('input[placeholder*="Search"]') as HTMLInputElement;
+        const searchInput = this.el.querySelector(
+          'input[placeholder*="Search"]'
+        ) as HTMLInputElement;
         if (searchInput) {
           searchInput.focus();
           searchInput.select();
@@ -93,16 +95,17 @@ export const IdeTranscript = {
 
     this.observer.observe(this.eventsContainer, {
       childList: true,
-      subtree: true
+      subtree: true,
     });
   },
 
   isInputFocused(this: any): boolean {
     const activeElement = document.activeElement;
-    return activeElement && (
-      activeElement.tagName === 'INPUT' ||
-      activeElement.tagName === 'TEXTAREA' ||
-      activeElement.hasAttribute('contenteditable')
+    return (
+      activeElement &&
+      (activeElement.tagName === 'INPUT' ||
+        activeElement.tagName === 'TEXTAREA' ||
+        activeElement.hasAttribute('contenteditable'))
     );
   },
 
@@ -120,5 +123,5 @@ export const IdeTranscript = {
     if (this.autoScrollEnabled) {
       setTimeout(() => this.scrollToBottom(), 10);
     }
-  }
+  },
 } as TranscriptHook;

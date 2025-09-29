@@ -1,17 +1,17 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: [
-    "./js/**/*.js",
-    "../lib/prismatic_web/**/*.ex",
-    "../lib/prismatic_web/**/*.heex",
-    "../priv/static/**/*.html",
-    "./node_modules/flowbite/**/*.js"
+    './js/**/*.js',
+    '../lib/prismatic_web/**/*.ex',
+    '../lib/prismatic_web/**/*.heex',
+    '../priv/static/**/*.html',
+    './node_modules/flowbite/**/*.js',
   ],
   darkMode: 'class',
   theme: {
     extend: {
       fontFamily: {
-        'sans': [
+        sans: [
           'Inter',
           'ui-sans-serif',
           'system-ui',
@@ -26,9 +26,9 @@ module.exports = {
           '"Apple Color Emoji"',
           '"Segoe UI Emoji"',
           '"Segoe UI Symbol"',
-          '"Noto Color Emoji"'
+          '"Noto Color Emoji"',
         ],
-        'mono': [
+        mono: [
           '"JetBrains Mono"',
           '"Fira Code"',
           '"Source Code Pro"',
@@ -38,8 +38,8 @@ module.exports = {
           'Consolas',
           '"Liberation Mono"',
           'Menlo',
-          'monospace'
-        ]
+          'monospace',
+        ],
       },
       colors: {
         primary: {
@@ -53,32 +53,32 @@ module.exports = {
           700: '#0369a1',
           800: '#075985',
           900: '#0c4a6e',
-          950: '#082f49'
-        }
+          950: '#082f49',
+        },
       },
       animation: {
         'fade-in': 'fadeIn 0.5s ease-in-out',
         'slide-in': 'slideIn 0.3s ease-out',
-        'pulse-slow': 'pulse 3s infinite'
+        'pulse-slow': 'pulse 3s infinite',
       },
       keyframes: {
         fadeIn: {
           '0%': { opacity: '0' },
-          '100%': { opacity: '1' }
+          '100%': { opacity: '1' },
         },
         slideIn: {
           '0%': { transform: 'translateX(-100%)' },
-          '100%': { transform: 'translateX(0)' }
-        }
-      }
-    }
+          '100%': { transform: 'translateX(0)' },
+        },
+      },
+    },
   },
   plugins: [
     require('flowbite/plugin')({
       charts: true,
       forms: true,
       tooltips: true,
-      datatables: true
-    })
-  ]
-}
+      datatables: true,
+    }),
+  ],
+};

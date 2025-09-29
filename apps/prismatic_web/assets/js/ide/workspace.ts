@@ -46,7 +46,9 @@ export const IdeWorkspace = {
       // / - Focus search
       if (event.key === '/' && !this.isInputFocused()) {
         event.preventDefault();
-        const searchInput = document.querySelector('input[placeholder*="Search"]') as HTMLInputElement;
+        const searchInput = document.querySelector(
+          'input[placeholder*="Search"]'
+        ) as HTMLInputElement;
         if (searchInput) {
           searchInput.focus();
         }
@@ -75,10 +77,11 @@ export const IdeWorkspace = {
 
   isInputFocused(this: any): boolean {
     const activeElement = document.activeElement;
-    return activeElement && (
-      activeElement.tagName === 'INPUT' ||
-      activeElement.tagName === 'TEXTAREA' ||
-      activeElement.hasAttribute('contenteditable')
+    return (
+      activeElement &&
+      (activeElement.tagName === 'INPUT' ||
+        activeElement.tagName === 'TEXTAREA' ||
+        activeElement.hasAttribute('contenteditable'))
     );
-  }
+  },
 } as WorkspaceHook;

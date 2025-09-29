@@ -1,11 +1,11 @@
-import { LiveViewHook } from '../types'
+import { LiveViewHook } from '../types';
 
 export interface ThemeToggleHook extends LiveViewHook {
-  idPrefix: string
-  initializeTheme(): void
-  bindThemeToggle(): void
-  toggleTheme(): void
-  updateAllThemeIcons(): void
+  idPrefix: string;
+  initializeTheme(): void;
+  bindThemeToggle(): void;
+  toggleTheme(): void;
+  updateAllThemeIcons(): void;
 }
 
 export const ThemeToggleHook: ThemeToggleHook = {
@@ -18,73 +18,73 @@ export const ThemeToggleHook: ThemeToggleHook = {
   uploadTo: null as any,
 
   mounted() {
-    this.idPrefix = this.el.dataset.idPrefix || ''
-    this.initializeTheme()
-    this.bindThemeToggle()
+    this.idPrefix = this.el.dataset.idPrefix || '';
+    this.initializeTheme();
+    this.bindThemeToggle();
   },
 
   initializeTheme() {
     // Set initial theme based on localStorage or system preference
-    const savedTheme = localStorage.getItem('color-theme')
-    const systemDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches
+    const savedTheme = localStorage.getItem('color-theme');
+    const systemDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;
 
     if (savedTheme === 'dark' || (!savedTheme && systemDarkMode)) {
-      document.documentElement.classList.add('dark')
+      document.documentElement.classList.add('dark');
     } else {
-      document.documentElement.classList.remove('dark')
+      document.documentElement.classList.remove('dark');
     }
 
     // Update all theme icons after setting the theme
-    this.updateAllThemeIcons()
+    this.updateAllThemeIcons();
   },
 
   bindThemeToggle() {
     this.el.addEventListener('click', (e) => {
-      e.preventDefault()
-      this.toggleTheme()
-    })
+      e.preventDefault();
+      this.toggleTheme();
+    });
   },
 
   toggleTheme() {
-    const isDarkMode = document.documentElement.classList.contains('dark')
+    const isDarkMode = document.documentElement.classList.contains('dark');
 
     if (isDarkMode) {
-      document.documentElement.classList.remove('dark')
-      localStorage.setItem('color-theme', 'light')
+      document.documentElement.classList.remove('dark');
+      localStorage.setItem('color-theme', 'light');
     } else {
-      document.documentElement.classList.add('dark')
-      localStorage.setItem('color-theme', 'dark')
+      document.documentElement.classList.add('dark');
+      localStorage.setItem('color-theme', 'dark');
     }
 
     // Update all theme toggle icons across the page
-    this.updateAllThemeIcons()
+    this.updateAllThemeIcons();
   },
 
   updateAllThemeIcons() {
-    const isDarkMode = document.documentElement.classList.contains('dark')
-    const prefixes = ['desktop', 'mobile']
+    const isDarkMode = document.documentElement.classList.contains('dark');
+    const prefixes = ['desktop', 'mobile'];
 
-    prefixes.forEach(prefix => {
-      const darkIcon = document.getElementById(`${prefix}-theme-toggle-dark-icon`)
-      const lightIcon = document.getElementById(`${prefix}-theme-toggle-light-icon`)
+    prefixes.forEach((prefix) => {
+      const darkIcon = document.getElementById(`${prefix}-theme-toggle-dark-icon`);
+      const lightIcon = document.getElementById(`${prefix}-theme-toggle-light-icon`);
 
       if (darkIcon && lightIcon) {
         if (isDarkMode) {
           // In dark mode, show sun icon (to switch back to light)
-          darkIcon.classList.add('hidden')
-          lightIcon.classList.remove('hidden')
+          darkIcon.classList.add('hidden');
+          lightIcon.classList.remove('hidden');
         } else {
           // In light mode, show moon icon (to switch to dark)
-          darkIcon.classList.remove('hidden')
-          lightIcon.classList.add('hidden')
+          darkIcon.classList.remove('hidden');
+          lightIcon.classList.add('hidden');
         }
       }
-    })
+    });
   },
 
   updated() {
     // Re-apply theme state after LiveView updates
-    this.idPrefix = this.el.dataset.idPrefix || ''
-    this.updateAllThemeIcons()
-  }
-}
+    this.idPrefix = this.el.dataset.idPrefix || '';
+    this.updateAllThemeIcons();
+  },
+};

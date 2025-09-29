@@ -1,15 +1,15 @@
-import { Chart, ChartConfiguration, registerables } from 'chart.js'
-import 'chartjs-adapter-date-fns'
-import { LiveViewHook, ChartData, ChartOptions } from '../types'
+import { Chart, ChartConfiguration, registerables } from 'chart.js';
+import 'chartjs-adapter-date-fns';
+import { LiveViewHook, ChartData, ChartOptions } from '../types';
 
 // Register Chart.js components
-Chart.register(...registerables)
+Chart.register(...registerables);
 
 export interface ChartHook extends LiveViewHook {
-  chart: Chart | null
-  initializeChart(): void
-  updateChart(data: ChartData, options?: Partial<ChartOptions>): void
-  destroyChart(): void
+  chart: Chart | null;
+  initializeChart(): void;
+  updateChart(data: ChartData, options?: Partial<ChartOptions>): void;
+  destroyChart(): void;
 }
 
 export const ChartHook: ChartHook = {
@@ -22,54 +22,58 @@ export const ChartHook: ChartHook = {
   uploadTo: null as any,
 
   mounted() {
-    this.initializeChart()
+    this.initializeChart();
 
     // Listen for chart updates from LiveView
     this.handleEvent('chart_update', (payload) => {
-      this.updateChart(payload.data, payload.options)
-    })
+      this.updateChart(payload.data, payload.options);
+    });
   },
 
   updated() {
     // Reinitialize chart if canvas was replaced
     if (!this.chart || this.chart.canvas !== this.el.querySelector('canvas')) {
-      this.destroyChart()
-      this.initializeChart()
+      this.destroyChart();
+      this.initializeChart();
     }
   },
 
   destroyed() {
-    this.destroyChart()
+    this.destroyChart();
   },
 
   disconnected() {
-    this.destroyChart()
+    this.destroyChart();
   },
 
   reconnected() {
-    this.initializeChart()
+    this.initializeChart();
   },
 
   initializeChart() {
-    const canvas = this.el.querySelector('canvas') as HTMLCanvasElement
+    const canvas = this.el.querySelector('canvas') as HTMLCanvasElement;
     if (!canvas) {
-      console.error('Chart canvas not found')
-      return
+      console.error('Chart canvas not found');
+      return;
     }
 
-    const ctx = canvas.getContext('2d')
+    const ctx = canvas.getContext('2d');
     if (!ctx) {
-      console.error('Could not get canvas context')
-      return
+      console.error('Could not get canvas context');
+      return;
     }
 
     // Get configuration from data attributes
-    const chartType = this.el.dataset.chartType || 'line'
-    const initialData = this.el.dataset.chartData ? JSON.parse(this.el.dataset.chartData) : {
-      labels: [],
-      datasets: []
-    }
-    const initialOptions = this.el.dataset.chartOptions ? JSON.parse(this.el.dataset.chartOptions) : {}
+    const chartType = this.el.dataset.chartType || 'line';
+    const initialData = this.el.dataset.chartData
+      ? JSON.parse(this.el.dataset.chartData)
+      : {
+          labels: [],
+          datasets: [],
+        };
+    const initialOptions = this.el.dataset.chartOptions
+      ? JSON.parse(this.el.dataset.chartOptions)
+      : {};
 
     // Default options with proper typing
     const defaultOptions: ChartOptions = {
@@ -78,77 +82,77 @@ export const ChartHook: ChartHook = {
       plugins: {
         legend: {
           display: true,
-          position: 'top'
-        }
+          position: 'top',
+        },
       },
       scales: {
         x: {
           display: true,
           grid: {
-            display: true
-          }
+            display: true,
+          },
         },
         y: {
           display: true,
           beginAtZero: true,
           grid: {
-            display: true
-          }
-        }
+            display: true,
+          },
+        },
       },
       animation: {
-        duration: 750
-      }
-    }
+        duration: 750,
+      },
+    };
 
     // Merge options
-    const options = { ...defaultOptions, ...initialOptions }
+    const options = { ...defaultOptions, ...initialOptions };
 
     const config: ChartConfiguration = {
       type: chartType as any,
       data: initialData,
-      options: options as any
-    }
+      options: options as any,
+    };
 
     try {
-      this.chart = new Chart(ctx, config)
+      this.chart = new Chart(ctx, config);
     } catch (error) {
-      console.error('Failed to create chart:', error)
+      console.error('Failed to create chart:', error);
     }
   },
 
   updateChart(data: ChartData, options?: Partial<ChartOptions>) {
     if (!this.chart) {
-      console.warn('Chart not initialized, attempting to initialize...')
-      this.initializeChart()
-      return
+      console.warn('Chart not initialized, attempting to initialize...');
+      this.initializeChart();
+      return;
     }
 
     try {
       // Update data
-      this.chart.data = data
+      this.chart.data = data;
 
       // Update options if provided
       if (options && this.chart.options) {
-        Object.assign(this.chart.options, options)
+        Object.assign(this.chart.options, options);
       }
 
       // Animate the update
-      this.chart.update('active')
+      this.chart.update('active');
     } catch (error) {
-      console.error('Failed to update chart:', error)
+      console.error('Failed to update chart:', error);
     }
   },
 
   destroyChart() {
     if (this.chart) {
       try {
-        this.chart.destroy()
+        this.chart.destroy();
       } catch (error) {
-        console.error('Failed to destroy chart:', error)
+        console.error('Failed to destroy chart:', error);
       } finally {
-        this.chart = null
+        this.chart = null;
       }
     }
-  }
-}
+  },
+};

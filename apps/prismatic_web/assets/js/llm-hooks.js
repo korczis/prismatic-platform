@@ -39,7 +39,7 @@ const ScrollToBottom = {
     requestAnimationFrame(() => {
       this.el.scrollTop = this.el.scrollHeight;
     });
-  }
+  },
 };
 
 // Auto-resize textarea based on content
@@ -69,7 +69,7 @@ const AutoResize = {
 
     // Show/hide scrollbar based on content
     element.style.overflowY = newHeight >= maxHeight ? 'auto' : 'hidden';
-  }
+  },
 };
 
 // File drag and drop support
@@ -82,15 +82,15 @@ const FileDropZone = {
     const dropZone = this.el;
     const container = dropZone.closest('.relative');
 
-    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach((eventName) => {
       container.addEventListener(eventName, this.preventDefaults, false);
     });
 
-    ['dragenter', 'dragover'].forEach(eventName => {
+    ['dragenter', 'dragover'].forEach((eventName) => {
       container.addEventListener(eventName, () => this.highlight(dropZone), false);
     });
 
-    ['dragleave', 'drop'].forEach(eventName => {
+    ['dragleave', 'drop'].forEach((eventName) => {
       container.addEventListener(eventName, () => this.unhighlight(dropZone), false);
     });
 
@@ -118,12 +118,12 @@ const FileDropZone = {
     if (files.length > 0) {
       // Convert FileList to Array and process files
       const fileArray = Array.from(files);
-      const fileData = fileArray.map(file => ({
+      const fileData = fileArray.map((file) => ({
         id: this.generateFileId(),
         name: file.name,
         size: file.size,
         type: file.type,
-        lastModified: file.lastModified
+        lastModified: file.lastModified,
       }));
 
       // Send file data to LiveView
@@ -133,7 +133,7 @@ const FileDropZone = {
 
   generateFileId() {
     return Date.now().toString(36) + Math.random().toString(36).substr(2);
-  }
+  },
 };
 
 // Real-time typing indicator
@@ -162,7 +162,7 @@ const TypingIndicator = {
     if (this.interval) {
       clearInterval(this.interval);
     }
-  }
+  },
 };
 
 // Memory usage visualization
@@ -178,7 +178,10 @@ const MemoryVisualization = {
   updateMemoryBars() {
     const memoryBars = this.el.querySelectorAll('.memory-bar');
 
-    memoryBars.forEach(bar => {
+    memoryBars.forEach((bar) => {
+      if (!bar) {
+        return;
+      }
       const percentage = parseFloat(bar.dataset.percentage) || 0;
       const fill = bar.querySelector('.memory-fill');
 
@@ -198,7 +201,7 @@ const MemoryVisualization = {
         }
       }
     });
-  }
+  },
 };
 
 // Search result highlighting
@@ -213,11 +216,16 @@ const SearchHighlight = {
 
   highlightSearchTerms() {
     const searchQuery = this.el.dataset.searchQuery;
-    if (!searchQuery) return;
+    if (!searchQuery) {
+      return;
+    }
 
     const results = this.el.querySelectorAll('.search-result-content');
 
-    results.forEach(result => {
+    results.forEach((result) => {
+      if (!result) {
+        return;
+      }
       const originalText = result.textContent;
       const highlightedText = this.highlightText(originalText, searchQuery);
       result.innerHTML = highlightedText;
@@ -225,7 +233,9 @@ const SearchHighlight = {
   },
 
   highlightText(text, query) {
-    if (!query || !text) return text;
+    if (!query || !text) {
+      return text;
+    }
 
     const regex = new RegExp(`(${this.escapeRegExp(query)})`, 'gi');
     return text.replace(regex, '<mark class="bg-yellow-200 dark:bg-yellow-800">$1</mark>');
@@ -233,7 +243,7 @@ const SearchHighlight = {
 
   escapeRegExp(string) {
     return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  }
+  },
 };
 
 // Performance metrics chart
@@ -259,21 +269,24 @@ const PerformanceChart = {
     this.chart = new Chart(ctx, {
       type: 'line',
       data: {
-        labels: data.map(d => d.timestamp),
-        datasets: [{
-          label: 'Response Time (ms)',
-          data: data.map(d => d.responseTime),
-          borderColor: 'rgb(59, 130, 246)',
-          backgroundColor: 'rgba(59, 130, 246, 0.1)',
-          tension: 0.1
-        }, {
-          label: 'Tokens/sec',
-          data: data.map(d => d.tokensPerSecond),
-          borderColor: 'rgb(16, 185, 129)',
-          backgroundColor: 'rgba(16, 185, 129, 0.1)',
-          tension: 0.1,
-          yAxisID: 'y1'
-        }]
+        labels: data.map((d) => d.timestamp),
+        datasets: [
+          {
+            label: 'Response Time (ms)',
+            data: data.map((d) => d.responseTime),
+            borderColor: 'rgb(59, 130, 246)',
+            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+            tension: 0.1,
+          },
+          {
+            label: 'Tokens/sec',
+            data: data.map((d) => d.tokensPerSecond),
+            borderColor: 'rgb(16, 185, 129)',
+            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+            tension: 0.1,
+            yAxisID: 'y1',
+          },
+        ],
       },
       options: {
         responsive: true,
@@ -285,8 +298,8 @@ const PerformanceChart = {
             position: 'left',
             title: {
               display: true,
-              text: 'Response Time (ms)'
-            }
+              text: 'Response Time (ms)',
+            },
           },
           y1: {
             type: 'linear',
@@ -294,34 +307,36 @@ const PerformanceChart = {
             position: 'right',
             title: {
               display: true,
-              text: 'Tokens/sec'
+              text: 'Tokens/sec',
             },
             grid: {
               drawOnChartArea: false,
             },
-          }
+          },
         },
         plugins: {
           legend: {
             display: true,
-            position: 'top'
-          }
-        }
-      }
+            position: 'top',
+          },
+        },
+      },
     });
   },
 
   updateChart() {
-    if (!this.chart) return;
+    if (!this.chart) {
+      return;
+    }
 
     const data = JSON.parse(this.el.dataset.chartData || '[]');
 
-    this.chart.data.labels = data.map(d => d.timestamp);
-    this.chart.data.datasets[0].data = data.map(d => d.responseTime);
-    this.chart.data.datasets[1].data = data.map(d => d.tokensPerSecond);
+    this.chart.data.labels = data.map((d) => d.timestamp);
+    this.chart.data.datasets[0].data = data.map((d) => d.responseTime);
+    this.chart.data.datasets[1].data = data.map((d) => d.tokensPerSecond);
 
     this.chart.update('none'); // No animation for real-time updates
-  }
+  },
 };
 
 // Cost tracking visualization
@@ -364,7 +379,7 @@ const CostTracker = {
     if (budgetText) {
       budgetText.textContent = `/ $${budget.toFixed(2)}`;
     }
-  }
+  },
 };
 
 // Token usage visualization
@@ -391,38 +406,36 @@ const TokenUsage = {
       type: 'doughnut',
       data: {
         labels: ['Input Tokens', 'Output Tokens'],
-        datasets: [{
-          data: [data.inputTokens || 0, data.outputTokens || 0],
-          backgroundColor: [
-            'rgba(59, 130, 246, 0.8)',
-            'rgba(16, 185, 129, 0.8)'
-          ],
-          borderColor: [
-            'rgb(59, 130, 246)',
-            'rgb(16, 185, 129)'
-          ],
-          borderWidth: 2
-        }]
+        datasets: [
+          {
+            data: [data.inputTokens || 0, data.outputTokens || 0],
+            backgroundColor: ['rgba(59, 130, 246, 0.8)', 'rgba(16, 185, 129, 0.8)'],
+            borderColor: ['rgb(59, 130, 246)', 'rgb(16, 185, 129)'],
+            borderWidth: 2,
+          },
+        ],
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
         plugins: {
           legend: {
-            position: 'bottom'
-          }
-        }
-      }
+            position: 'bottom',
+          },
+        },
+      },
     });
   },
 
   updateTokenChart() {
-    if (!this.tokenChart) return;
+    if (!this.tokenChart) {
+      return;
+    }
 
     const data = JSON.parse(this.el.dataset.tokenData || '{}');
     this.tokenChart.data.datasets[0].data = [data.inputTokens || 0, data.outputTokens || 0];
     this.tokenChart.update();
-  }
+  },
 };
 
 // Agent status indicator
@@ -440,7 +453,13 @@ const AgentStatus = {
     const indicator = this.el.querySelector('.status-indicator');
 
     if (indicator) {
-      indicator.classList.remove('animate-pulse', 'bg-gray-400', 'bg-green-400', 'bg-yellow-400', 'bg-red-400');
+      indicator.classList.remove(
+        'animate-pulse',
+        'bg-gray-400',
+        'bg-green-400',
+        'bg-yellow-400',
+        'bg-red-400'
+      );
 
       switch (status) {
         case 'idle':
@@ -459,7 +478,7 @@ const AgentStatus = {
           indicator.classList.add('bg-gray-400');
       }
     }
-  }
+  },
 };
 
 // Conversation export functionality
@@ -480,9 +499,9 @@ const ConversationExport = {
     // Push event to LiveView for server-side export generation
     this.pushEvent('export_conversation', {
       conversation_id: conversationId,
-      format: format
+      format: format,
     });
-  }
+  },
 };
 
 // Real-time connection status
@@ -513,20 +532,26 @@ const ConnectionStatus = {
       switch (status) {
         case 'connected':
           indicator.classList.add('bg-green-400');
-          if (text) text.textContent = 'Connected';
+          if (text) {
+            text.textContent = 'Connected';
+          }
           break;
         case 'connecting':
           indicator.classList.add('bg-yellow-400', 'animate-pulse');
-          if (text) text.textContent = 'Connecting...';
+          if (text) {
+            text.textContent = 'Connecting...';
+          }
           break;
         case 'disconnected':
         case 'error':
           indicator.classList.add('bg-red-400');
-          if (text) text.textContent = 'Disconnected';
+          if (text) {
+            text.textContent = 'Disconnected';
+          }
           break;
       }
     }
-  }
+  },
 };
 
 // Export all hooks
@@ -542,5 +567,5 @@ export {
   TokenUsage,
   AgentStatus,
   ConversationExport,
-  ConnectionStatus
+  ConnectionStatus,
 };
