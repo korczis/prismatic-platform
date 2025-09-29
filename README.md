@@ -319,6 +319,44 @@ PrismaticStorage.metrics()
 - Add typespecs for all public functions
 - Update CHANGELOG.md for notable changes
 
+### Mandatory TODO Tracking
+
+**CRITICAL: All development work and AI agent operations MUST create timestamped tracking files in `.claude/todos/` hierarchy after completing each task.**
+
+This requirement is **STRICTLY ENFORCED** for all contributors, development work, and project management activities. No exceptions.
+
+#### Structure
+
+```
+.claude/todos/%Y/%m/%d/%Y-%m-%d-%H-%M-slug.md
+```
+
+**Example**: `.claude/todos/2025/01/29/2025-01-29-18-30-feature-implementation.md`
+
+#### Required Sections
+
+Every TODO file MUST contain these 9 sections:
+
+1. **Header** - Date, Status, Priority, Category
+2. **What Was Completed** - Detailed list with checkboxes (✅)
+3. **What Is Next** - Immediate actions with time estimates
+4. **Dependencies & Blockers** - Critical path identification
+5. **Decisions Made** - What, why, alternatives, impact
+6. **Risks & Mitigation** - Impact, probability, mitigation strategy
+7. **Metrics** - Progress, quality, performance metrics
+8. **Next Session Actions** - Immediate, short-term, medium-term
+9. **Notes** - Additional context and observations
+
+#### When to Create TODO Files
+
+- ✅ After completing each TODO step (mandatory)
+- ✅ At major milestones (phase completions, feature implementations)
+- ✅ When context switches (pausing work, switching between tasks)
+- ✅ After significant decisions (architectural, technology choices)
+- ✅ When encountering blockers (document attempts and resolution needs)
+
+**Full Documentation**: See [`.claude/todos/README.md`](.claude/todos/README.md) and [`CLAUDE.md`](CLAUDE.md) for complete specifications.
+
 ## License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.

@@ -438,6 +438,59 @@ This prevents accumulating errors, breaking existing functionality, running in c
 - Bug fixes should be prioritized and systematically addressed
 - Test status should be continuously monitored and reported in step completion reports
 
+## MANDATORY TODO TRACKING
+
+**CRITICAL: After completing each TODO step, MUST create timestamped tracking file in `.claude/todos/` hierarchy.**
+
+This is **STRICTLY ENFORCED** for all development work, AI agent operations, and project management. No exceptions.
+
+**Hierarchical Structure:**
+```
+.claude/todos/%Y/%m/%d/%Y-%m-%d-%H-%M-slug.md
+```
+
+**Example:**
+```
+.claude/todos/2025/09/29/2025-09-29-20-46-knowledge-base-restructuring.md
+```
+
+**Required TODO File Sections:**
+1. **Header**: Date, Status, Priority, Category
+2. **What Was Completed**: Detailed list with checkboxes (✅)
+3. **What Is Next**: Immediate actions with estimates
+4. **Dependencies & Blockers**: Critical path identification
+5. **Decisions Made**: What, why, alternatives, impact
+6. **Risks & Mitigation**: Impact, probability, mitigation strategy
+7. **Metrics**: Progress, quality, performance metrics
+8. **Next Session Actions**: Immediate, short-term, medium-term
+9. **Notes**: Additional context and observations
+
+**When to Create TODO Files:**
+- ✅ After completing each TODO step (mandatory)
+- ✅ At major milestones (phase completions, feature implementations)
+- ✅ When context switches (pausing work, switching tasks)
+- ✅ After significant decisions (architectural, technology choices)
+- ✅ When encountering blockers (document attempts and resolution path)
+
+**TODO List Management After Each Step:**
+After completing each TODO step, you MUST:
+1. **Refine TODO List**: Granularly update TodoWrite with completed items and new discovered tasks
+2. **Update Comprehensively**: Break down complex tasks into specific actionable items
+3. **Display Status**: Show brief progress update with completed/remaining count
+4. **Continue Automatically**: Proceed to next task without user prompt
+5. **Relative Links**: ALL file references in documentation MUST use clickable relative links (e.g., `[file](../path/to/file.md)`)
+
+**Example Workflow:**
+```
+[Completes folder README creation]
+✅ Update TodoWrite: Mark "Create folder READMEs" as completed
+✅ Refine: Add any discovered subtasks
+✅ Status: "Completed 7 folder READMEs. Progress: 9/15 phases (60%). Next: Detailed application docs"
+✅ Continue: Immediately start next in_progress task
+```
+
+**Full Documentation**: See `.claude/todos/README.md` for complete specifications, examples, and enforcement details.
+
 ## MANDATORY REPORTING PROTOCOL
 
 **CRITICAL: After each step completion, MUST generate short progress report and update context tracking.**
