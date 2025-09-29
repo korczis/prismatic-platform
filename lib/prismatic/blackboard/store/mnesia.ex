@@ -530,44 +530,44 @@ defmodule Prismatic.Blackboard.Store.Mnesia do
 
   defp get_table_definition(:bb_frames, config) do
     [
+      {config.table_copies, [node()]},
       attributes: [:id, :level, :type, :slots, :tags, :meta, :expires_at],
       type: :set,
-      config.table_copies => [node()],
       index: [:level, :type]
     ]
   end
 
   defp get_table_definition(:bb_activations, config) do
     [
+      {config.table_copies, [node()]},
       attributes: [:id, :ks_id, :frame_refs, :salience, :status, :created_at, :data],
       type: :set,
-      config.table_copies => [node()],
       index: [:ks_id, :status]
     ]
   end
 
   defp get_table_definition(:bb_transcripts, config) do
     [
+      {config.table_copies, [node()]},
       attributes: [:id, :run_at, :seed, :steps, :checksums, :costs],
-      type: :set,
-      config.table_copies => [node()]
+      type: :set
     ]
   end
 
   defp get_table_definition(:bb_indexes, config) do
     [
+      {config.table_copies, [node()]},
       attributes: [:key, :frame_id, :index_type, :value],
       type: :bag,
-      config.table_copies => [node()],
       index: [:frame_id, :index_type]
     ]
   end
 
   defp get_table_definition(:bb_subscriptions, config) do
     [
+      {config.table_copies, [node()]},
       attributes: [:id, :pattern, :pid],
-      type: :set,
-      config.table_copies => [node()]
+      type: :set
     ]
   end
 
