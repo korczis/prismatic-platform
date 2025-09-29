@@ -1,7 +1,7 @@
 defmodule PrismaticWeb.EnterpriseTestFactories do
   @moduledoc """
   Factory functions for generating consistent test data across enterprise tests.
-  
+
   Provides realistic, varied test data that maintains consistency across different
   test scenarios while allowing for specific customizations.
   """
@@ -20,7 +20,7 @@ defmodule PrismaticWeb.EnterpriseTestFactories do
       dependencies_mapped: 156,
       integration_status: "Active"
     }
-    
+
     Map.merge(base_data, attrs)
   end
 
@@ -53,7 +53,7 @@ defmodule PrismaticWeb.EnterpriseTestFactories do
         return_on_equity: 18.9
       }
     }
-    
+
     deep_merge(base_data, attrs)
   end
 
@@ -80,7 +80,7 @@ defmodule PrismaticWeb.EnterpriseTestFactories do
         q4_multiplier: 1.2
       }
     }
-    
+
     deep_merge(base_data, attrs)
   end
 
@@ -110,7 +110,7 @@ defmodule PrismaticWeb.EnterpriseTestFactories do
         "Technology roadmap planning"
       ]
     }
-    
+
     deep_merge(base_data, attrs)
   end
 
@@ -141,7 +141,7 @@ defmodule PrismaticWeb.EnterpriseTestFactories do
         "Regulatory restrictions"
       ]
     }
-    
+
     deep_merge(base_data, attrs)
   end
 
@@ -169,7 +169,7 @@ defmodule PrismaticWeb.EnterpriseTestFactories do
         %{process: "Financial Reporting", dependencies: 12, automation: 90}
       ]
     }
-    
+
     deep_merge(base_data, attrs)
   end
 
@@ -177,77 +177,82 @@ defmodule PrismaticWeb.EnterpriseTestFactories do
   Generates chart data in the format expected by Chart.js.
   """
   def chart_data_factory(chart_type, attrs \\ %{}) do
-    base_data = case chart_type do
-      :revenue_trends ->
-        %{
-          labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
-          datasets: [
-            %{
-              label: "Monthly Revenue",
-              data: [120_000, 150_000, 180_000, 200_000, 240_000, 280_000],
-              borderColor: "rgb(59, 130, 246)",
-              backgroundColor: "rgba(59, 130, 246, 0.1)",
-              tension: 0.4
-            }
-          ]
-        }
-      
-      :risk_matrix ->
-        %{
-          labels: ["Financial", "Operational", "Market", "Regulatory", "Technology"],
-          datasets: [
-            %{
-              label: "Risk Scores",
-              data: [18, 25, 20, 15, 30],
-              backgroundColor: "rgba(239, 68, 68, 0.2)",
-              borderColor: "rgb(239, 68, 68)",
-              borderWidth: 2
-            }
-          ]
-        }
-      
-      :market_share ->
-        %{
-          labels: ["Our Company", "Competitor A", "Competitor B", "Competitor C", "Others"],
-          datasets: [
-            %{
-              label: "Market Share (%)",
-              data: [8.9, 15.2, 12.8, 9.4, 53.7],
-              backgroundColor: [
-                "#3b82f6", "#ef4444", "#f59e0b", "#10b981", "#6b7280"
-              ]
-            }
-          ]
-        }
-      
-      :dependencies_network ->
-        %{
-          nodes: [
-            %{id: "ERP", label: "ERP System", criticality: "high"},
-            %{id: "CRM", label: "CRM Platform", criticality: "high"},
-            %{id: "PAYMENT", label: "Payment Gateway", criticality: "high"},
-            %{id: "ANALYTICS", label: "Analytics", criticality: "medium"}
-          ],
-          edges: [
-            %{from: "ERP", to: "CRM", strength: "strong"},
-            %{from: "CRM", to: "PAYMENT", strength: "medium"},
-            %{from: "ANALYTICS", to: "ERP", strength: "weak"}
-          ]
-        }
-      
-      _ ->
-        %{
-          labels: ["Data 1", "Data 2", "Data 3"],
-          datasets: [
-            %{
-              label: "Sample Data",
-              data: [10, 20, 30],
-              backgroundColor: ["#3b82f6", "#ef4444", "#f59e0b"]
-            }
-          ]
-        }
-    end
-    
+    base_data =
+      case chart_type do
+        :revenue_trends ->
+          %{
+            labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
+            datasets: [
+              %{
+                label: "Monthly Revenue",
+                data: [120_000, 150_000, 180_000, 200_000, 240_000, 280_000],
+                borderColor: "rgb(59, 130, 246)",
+                backgroundColor: "rgba(59, 130, 246, 0.1)",
+                tension: 0.4
+              }
+            ]
+          }
+
+        :risk_matrix ->
+          %{
+            labels: ["Financial", "Operational", "Market", "Regulatory", "Technology"],
+            datasets: [
+              %{
+                label: "Risk Scores",
+                data: [18, 25, 20, 15, 30],
+                backgroundColor: "rgba(239, 68, 68, 0.2)",
+                borderColor: "rgb(239, 68, 68)",
+                borderWidth: 2
+              }
+            ]
+          }
+
+        :market_share ->
+          %{
+            labels: ["Our Company", "Competitor A", "Competitor B", "Competitor C", "Others"],
+            datasets: [
+              %{
+                label: "Market Share (%)",
+                data: [8.9, 15.2, 12.8, 9.4, 53.7],
+                backgroundColor: [
+                  "#3b82f6",
+                  "#ef4444",
+                  "#f59e0b",
+                  "#10b981",
+                  "#6b7280"
+                ]
+              }
+            ]
+          }
+
+        :dependencies_network ->
+          %{
+            nodes: [
+              %{id: "ERP", label: "ERP System", criticality: "high"},
+              %{id: "CRM", label: "CRM Platform", criticality: "high"},
+              %{id: "PAYMENT", label: "Payment Gateway", criticality: "high"},
+              %{id: "ANALYTICS", label: "Analytics", criticality: "medium"}
+            ],
+            edges: [
+              %{from: "ERP", to: "CRM", strength: "strong"},
+              %{from: "CRM", to: "PAYMENT", strength: "medium"},
+              %{from: "ANALYTICS", to: "ERP", strength: "weak"}
+            ]
+          }
+
+        _ ->
+          %{
+            labels: ["Data 1", "Data 2", "Data 3"],
+            datasets: [
+              %{
+                label: "Sample Data",
+                data: [10, 20, 30],
+                backgroundColor: ["#3b82f6", "#ef4444", "#f59e0b"]
+              }
+            ]
+          }
+      end
+
     deep_merge(base_data, attrs)
   end
 
@@ -263,7 +268,7 @@ defmodule PrismaticWeb.EnterpriseTestFactories do
           status: :active,
           current_step: "Loading modules"
         }
-      
+
       :in_progress ->
         %{
           progress: 45,
@@ -271,7 +276,7 @@ defmodule PrismaticWeb.EnterpriseTestFactories do
           status: :active,
           current_step: "Processing data"
         }
-      
+
       :completing ->
         %{
           progress: 90,
@@ -279,7 +284,7 @@ defmodule PrismaticWeb.EnterpriseTestFactories do
           status: :active,
           current_step: "Generating reports"
         }
-      
+
       :completed ->
         %{
           progress: 100,
@@ -304,34 +309,38 @@ defmodule PrismaticWeb.EnterpriseTestFactories do
       average_response_time: :rand.uniform(100) + 10,
       error_rate: :rand.uniform(5) / 10
     }
-    
+
     Map.merge(base_data, attrs)
   end
 
   # Private helper functions
-  
+
   defp generate_monthly_revenue_data do
     base_revenue = 1_000_000
-    
+
     Enum.map(1..12, fn month ->
-      seasonal_factor = case month do
-        month when month in [11, 12] -> 1.2  # Holiday season
-        month when month in [1, 2] -> 0.9    # Post-holiday
-        month when month in [6, 7, 8] -> 1.1 # Summer
-        _ -> 1.0
-      end
-      
+      seasonal_factor =
+        case month do
+          # Holiday season
+          month when month in [11, 12] -> 1.2
+          # Post-holiday
+          month when month in [1, 2] -> 0.9
+          # Summer
+          month when month in [6, 7, 8] -> 1.1
+          _ -> 1.0
+        end
+
       revenue = trunc(base_revenue * seasonal_factor * (1 + :rand.uniform() * 0.2 - 0.1))
       %{month: month, revenue: revenue}
     end)
   end
-  
+
   defp deep_merge(map1, map2) when is_map(map1) and is_map(map2) do
-    Map.merge(map1, map2, fn 
+    Map.merge(map1, map2, fn
       _key, v1, v2 when is_map(v1) and is_map(v2) -> deep_merge(v1, v2)
       _key, _v1, v2 -> v2
     end)
   end
-  
+
   defp deep_merge(v1, v2), do: v2
 end

@@ -7,9 +7,13 @@ defmodule PrismaticWeb.BlackboardLiveTest do
   """
 
   use PrismaticWeb.ConnCase, async: false
+
   import Phoenix.LiveViewTest
 
-  alias Prismatic.Blackboard.Types.{Frame, Activation}
+  alias Prismatic.Blackboard.Types.Activation
+  alias Prismatic.Blackboard.Types.Frame
+  alias Prismatic.Blackboard.Types.Meta
+  alias Prismatic.Blackboard.Types.Provenance
   alias PrismaticWeb.BlackboardLive
 
   @moduletag :e2e
@@ -50,7 +54,7 @@ defmodule PrismaticWeb.BlackboardLiveTest do
       assert has_element?(view, "[data-test='system-status']")
 
       # The system should show healthy status initially
-      assert element(view, "[data-test='system-status']") |> render() =~ "Healthy"
+      assert view |> element("[data-test='system-status']") |> render() =~ "Healthy"
 
       # Check for metric values
       assert has_element?(view, "[data-test='frame-count']")
@@ -64,7 +68,7 @@ defmodule PrismaticWeb.BlackboardLiveTest do
       assert has_element?(view, "[data-test='ks-registry']")
 
       # Should show registered Knowledge Sources
-      ks_section = element(view, "[data-test='ks-registry']") |> render()
+      ks_section = view |> element("[data-test='ks-registry']") |> render()
       assert ks_section =~ "Knowledge Sources"
     end
   end
@@ -83,8 +87,8 @@ defmodule PrismaticWeb.BlackboardLiveTest do
 
       # Check for frames display
       assert has_element?(view, "[data-test='frames-list']") or
-             html =~ "Frames" or
-             html =~ "Frame Management"
+               html =~ "Frames" or
+               html =~ "Frame Management"
 
       # Check for frame filtering controls
       if has_element?(view, "[data-test='frame-filter-type']") do
@@ -124,7 +128,7 @@ defmodule PrismaticWeb.BlackboardLiveTest do
 
           # Should open creation modal or form
           assert has_element?(view, "[data-test='frame-form']") or
-                 render(view) =~ "Create Frame"
+                   render(view) =~ "Create Frame"
         end
       end
     end
@@ -135,8 +139,10 @@ defmodule PrismaticWeb.BlackboardLiveTest do
       # Try to create frame with invalid data
       if has_element?(view, "[data-test='create-frame-form']") do
         invalid_data = %{
-          type: "",  # Invalid empty type
-          slots: "invalid json",  # Invalid JSON
+          # Invalid empty type
+          type: "",
+          # Invalid JSON
+          slots: "invalid json",
           tags: ""
         }
 
@@ -159,10 +165,11 @@ defmodule PrismaticWeb.BlackboardLiveTest do
 
       # Check for KS list or cards
       if has_element?(view, "[data-test='ks-list']") do
-        ks_list = element(view, "[data-test='ks-list']") |> render()
+        ks_list = view |> element("[data-test='ks-list']") |> render()
 
         # Should show some default or test KS
-        assert ks_list =~ "ExampleKS" or ks_list =~ "example_ks" or ks_list =~ "No knowledge sources"
+        assert ks_list =~ "ExampleKS" or ks_list =~ "example_ks" or
+                 ks_list =~ "No knowledge sources"
       end
     end
 
@@ -206,29 +213,35 @@ defmodule PrismaticWeb.BlackboardLiveTest do
     test "receives live system status updates", %{conn: conn} do
       {:ok, view, _html} = live(conn, "/blackboard")
 
-      initial_status = if has_element?(view, "[data-test='system-status']") do
-        element(view, "[data-test='system-status']") |> render()
-      else
-        render(view)
-      end
+      initial_status =
+        if has_element?(view, "[data-test='system-status']") do
+          view |> element("[data-test='system-status']") |> render()
+        else
+          render(view)
+        end
 
       # Simulate system event (would normally come from PubSub)
       # In a real system, this would be triggered by actual system changes
-      send(view.pid, {:system_status_update, %{
-        status: :healthy,
-        frames_count: 42,
-        active_ks: 5,
-        uptime: 3600
-      }})
+      send(
+        view.pid,
+        {:system_status_update,
+         %{
+           status: :healthy,
+           frames_count: 42,
+           active_ks: 5,
+           uptime: 3600
+         }}
+      )
 
       # Wait for update to be processed
       :timer.sleep(100)
 
-      updated_status = if has_element?(view, "[data-test='system-status']") do
-        element(view, "[data-test='system-status']") |> render()
-      else
-        render(view)
-      end
+      updated_status =
+        if has_element?(view, "[data-test='system-status']") do
+          view |> element("[data-test='system-status']") |> render()
+        else
+          render(view)
+        end
 
       # Status should be updated (or at least different structure)
       assert updated_status != initial_status or updated_status =~ "42"
@@ -238,26 +251,32 @@ defmodule PrismaticWeb.BlackboardLiveTest do
       {:ok, view, _html} = live(conn, "/blackboard")
 
       # Get initial activity feed state
-      initial_feed = if has_element?(view, "[data-test='activity-feed']") do
-        element(view, "[data-test='activity-feed']") |> render()
-      else
-        ""
-      end
+      initial_feed =
+        if has_element?(view, "[data-test='activity-feed']") do
+          view |> element("[data-test='activity-feed']") |> render()
+        else
+          ""
+        end
 
       # Simulate new activity event
-      send(view.pid, {:new_activity, %{
-        type: :frame_created,
-        frame_id: "test-frame-123",
-        timestamp: DateTime.utc_now()
-      }})
+      send(
+        view.pid,
+        {:new_activity,
+         %{
+           type: :frame_created,
+           frame_id: "test-frame-123",
+           timestamp: DateTime.utc_now()
+         }}
+      )
 
       :timer.sleep(100)
 
-      updated_feed = if has_element?(view, "[data-test='activity-feed']") do
-        element(view, "[data-test='activity-feed']") |> render()
-      else
-        render(view)
-      end
+      updated_feed =
+        if has_element?(view, "[data-test='activity-feed']") do
+          view |> element("[data-test='activity-feed']") |> render()
+        else
+          render(view)
+        end
 
       # Activity feed should be updated
       assert updated_feed != initial_feed or updated_feed =~ "test-frame-123"
@@ -270,12 +289,12 @@ defmodule PrismaticWeb.BlackboardLiveTest do
 
       # Check for performance metrics section
       assert html =~ "Performance" or
-             has_element?(view, "[data-test='performance-metrics']") or
-             has_element?(view, "[data-test='metrics-chart']")
+               has_element?(view, "[data-test='performance-metrics']") or
+               has_element?(view, "[data-test='metrics-chart']")
 
       # If charts are present, they should have proper structure
       if has_element?(view, "[data-test='metrics-chart']") do
-        chart_html = element(view, "[data-test='metrics-chart']") |> render()
+        chart_html = view |> element("[data-test='metrics-chart']") |> render()
         assert chart_html =~ "canvas" or chart_html =~ "chart"
       end
     end
@@ -284,12 +303,16 @@ defmodule PrismaticWeb.BlackboardLiveTest do
       {:ok, view, _html} = live(conn, "/blackboard")
 
       # Simulate performance metrics update
-      send(view.pid, {:metrics_update, %{
-        throughput: 120.5,
-        latency: 45.2,
-        error_rate: 0.02,
-        timestamp: DateTime.utc_now()
-      }})
+      send(
+        view.pid,
+        {:metrics_update,
+         %{
+           throughput: 120.5,
+           latency: 45.2,
+           error_rate: 0.02,
+           timestamp: DateTime.utc_now()
+         }}
+      )
 
       :timer.sleep(100)
 
@@ -379,9 +402,11 @@ defmodule PrismaticWeb.BlackboardLiveTest do
       ]
 
       html = render(view)
-      has_focusable = Enum.any?(focusable_elements, fn selector ->
-        String.contains?(html, selector) or has_element?(view, selector)
-      end)
+
+      has_focusable =
+        Enum.any?(focusable_elements, fn selector ->
+          String.contains?(html, selector) or has_element?(view, selector)
+        end)
 
       assert has_focusable, "Page should have keyboard-focusable elements"
     end
@@ -416,8 +441,8 @@ defmodule PrismaticWeb.BlackboardLiveTest do
         level: :raw,
         slots: %{"text" => "Test user input"},
         tags: [:test, :e2e],
-        meta: Prismatic.Blackboard.Types.Meta.new("test"),
-        provenance: Prismatic.Blackboard.Types.Provenance.new()
+        meta: Meta.new("test"),
+        provenance: Provenance.new()
       },
       %Frame{
         id: "test-frame-2",
@@ -425,13 +450,14 @@ defmodule PrismaticWeb.BlackboardLiveTest do
         level: :features,
         slots: %{"temperature" => 22.5, "humidity" => 65},
         tags: [:sensor, :test],
-        meta: Prismatic.Blackboard.Types.Meta.new("test"),
-        provenance: Prismatic.Blackboard.Types.Provenance.new()
+        meta: Meta.new("test"),
+        provenance: Provenance.new()
       }
     ]
 
     # Store frames in the system (would use actual storage in real implementation)
     Enum.each(frames, fn frame ->
+      nil
       # This would call actual storage methods
       # Prismatic.Blackboard.Store.put_frame(frame)
     end)

@@ -1,5 +1,6 @@
 defmodule PrismaticWeb.AdapterCreationLiveTest do
   use PrismaticWeb.ConnCase
+
   import Phoenix.LiveViewTest
 
   @moduletag :live_view
@@ -233,7 +234,8 @@ defmodule PrismaticWeb.AdapterCreationLiveTest do
       # Submit form with invalid data
       view
       |> form("form", %{
-        "adapter_name" => "",  # Invalid: empty name
+        # Invalid: empty name
+        "adapter_name" => "",
         "description" => ""
       })
       |> render_submit()

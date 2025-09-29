@@ -40,7 +40,9 @@ defmodule PrismaticWeb.EnterpriseMarketLiveTest do
       {:ok, view, _html} = live(conn, ~p"/enterprise/market")
 
       # Switch to segments tab
-      html = view |> element("[phx-click='switch_tab'][phx-value-tab='segments']") |> render_click()
+      html =
+        view |> element("[phx-click='switch_tab'][phx-value-tab='segments']") |> render_click()
+
       assert html =~ "Market Segmentation Analysis"
       assert html =~ "Enterprise"
       assert html =~ "Mid-Market"
@@ -48,7 +50,9 @@ defmodule PrismaticWeb.EnterpriseMarketLiveTest do
       assert html =~ "Emerging"
 
       # Switch to competitive tab
-      html = view |> element("[phx-click='switch_tab'][phx-value-tab='competitive']") |> render_click()
+      html =
+        view |> element("[phx-click='switch_tab'][phx-value-tab='competitive']") |> render_click()
+
       assert html =~ "Competitive Landscape"
       assert html =~ "Market Leader A"
       assert html =~ "Competitor B"
@@ -63,7 +67,9 @@ defmodule PrismaticWeb.EnterpriseMarketLiveTest do
       assert html =~ "Remote Work Solutions"
 
       # Switch to positioning tab
-      html = view |> element("[phx-click='switch_tab'][phx-value-tab='positioning']") |> render_click()
+      html =
+        view |> element("[phx-click='switch_tab'][phx-value-tab='positioning']") |> render_click()
+
       assert html =~ "SWOT Analysis"
       assert html =~ "Strategic Recommendations"
       assert html =~ "Market Position Evolution"
@@ -383,7 +389,8 @@ defmodule PrismaticWeb.EnterpriseMarketLiveTest do
     test "back to overview navigation works from segment detail", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/enterprise/market/segments/enterprise")
 
-      {:ok, _view, html} = view |> element("a", "Back to Market Overview") |> render_click() |> follow_redirect(conn)
+      {:ok, _view, html} =
+        view |> element("a", "Back to Market Overview") |> render_click() |> follow_redirect(conn)
 
       assert html =~ "Enterprise Market Intelligence"
       assert html =~ "Market Overview"
@@ -493,47 +500,64 @@ defmodule PrismaticWeb.EnterpriseMarketLiveTest do
       {:ok, _view, html} = live(conn, ~p"/enterprise/market")
 
       # Verify real market data is displayed
-      assert html =~ "$45.6B"  # Total market size
-      assert html =~ "12.3%"   # Market share
-      assert html =~ "$15.2B"  # Addressable market
-      assert html =~ "8.7%"    # Growth rate
+      # Total market size
+      assert html =~ "$45.6B"
+      # Market share
+      assert html =~ "12.3%"
+      # Addressable market
+      assert html =~ "$15.2B"
+      # Growth rate
+      assert html =~ "8.7%"
     end
 
     test "segment data shows accurate market sizing", %{conn: conn} do
       {:ok, _view, html} = live(conn, ~p"/enterprise/market/segments/enterprise")
 
       # Verify enterprise segment has realistic data
-      assert html =~ "$18.2B"  # Enterprise segment size
-      assert html =~ "12.5%"   # Enterprise growth rate
-      assert html =~ "40%"     # Enterprise market share
+      # Enterprise segment size
+      assert html =~ "$18.2B"
+      # Enterprise growth rate
+      assert html =~ "12.5%"
+      # Enterprise market share
+      assert html =~ "40%"
     end
 
     test "competitor data includes realistic financial metrics", %{conn: conn} do
       {:ok, _view, html} = live(conn, ~p"/enterprise/market/competitors/market-leader-a")
 
       # Verify realistic competitor data
-      assert html =~ "28.5%"   # Market share
-      assert html =~ "$13.0B"  # Revenue
-      assert html =~ "6.8%"    # Growth rate
+      # Market share
+      assert html =~ "28.5%"
+      # Revenue
+      assert html =~ "$13.0B"
+      # Growth rate
+      assert html =~ "6.8%"
     end
 
     test "trend data includes adoption rates and timelines", %{conn: conn} do
       {:ok, _view, html} = live(conn, ~p"/enterprise/market/trends/ai-integration")
 
       # Verify trend has realistic adoption data
-      assert html =~ "67%"              # Adoption rate
-      assert html =~ "18-24 months"     # Timeline
-      assert html =~ "HIGH"             # Impact level
+      # Adoption rate
+      assert html =~ "67%"
+      # Timeline
+      assert html =~ "18-24 months"
+      # Impact level
+      assert html =~ "HIGH"
     end
 
     test "region data includes economic indicators", %{conn: conn} do
       {:ok, _view, html} = live(conn, ~p"/enterprise/market/regions/north-america")
 
       # Verify region has economic data
-      assert html =~ "2.8%"    # GDP growth
-      assert html =~ "3.2%"    # Inflation
-      assert html =~ "3.7%"    # Unemployment
-      assert html =~ "78.5"    # Consumer confidence
+      # GDP growth
+      assert html =~ "2.8%"
+      # Inflation
+      assert html =~ "3.2%"
+      # Unemployment
+      assert html =~ "3.7%"
+      # Consumer confidence
+      assert html =~ "78.5"
     end
   end
 
@@ -544,7 +568,7 @@ defmodule PrismaticWeb.EnterpriseMarketLiveTest do
       end_time = System.monotonic_time(:millisecond)
 
       # Page should load within 1 second
-      assert (end_time - start_time) < 1000
+      assert end_time - start_time < 1000
     end
 
     test "contains proper semantic HTML elements", %{conn: conn} do

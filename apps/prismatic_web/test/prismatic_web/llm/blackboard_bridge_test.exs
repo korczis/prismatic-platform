@@ -2,11 +2,12 @@ defmodule PrismaticWeb.LLM.BlackboardBridgeTest do
   use ExUnit.Case, async: true
 
   alias PrismaticWeb.LLM.BlackboardBridge
+  alias PrismaticWeb.LLM.BlackboardBridge.Mock
 
   describe "bridge behaviour" do
     test "get_implementation returns mock by default" do
       impl = BlackboardBridge.get_implementation()
-      assert impl == PrismaticWeb.LLM.BlackboardBridge.Mock
+      assert impl == Mock
     end
 
     test "get_implementation respects feature flag" do
@@ -15,7 +16,7 @@ defmodule PrismaticWeb.LLM.BlackboardBridgeTest do
 
       # Should still return mock since real implementation doesn't exist
       impl = BlackboardBridge.get_implementation()
-      assert impl == PrismaticWeb.LLM.BlackboardBridge.Mock
+      assert impl == Mock
 
       # Cleanup
       Application.put_env(:prismatic_web, :features, blackboard_integration: false)
@@ -47,6 +48,7 @@ defmodule PrismaticWeb.LLM.BlackboardBridgeTest do
         "numbers" => [1, 2, 3.14],
         "boolean" => true
       }
+
       assert :ok = BlackboardBridge.store("complex_key", complex_value, %{})
     end
   end
@@ -72,11 +74,12 @@ defmodule PrismaticWeb.LLM.BlackboardBridgeTest do
       value = %{"test" => "concurrent"}
 
       # Store from multiple processes
-      tasks = for i <- 1..10 do
-        Task.async(fn ->
-          BlackboardBridge.store("#{key}_#{i}", %{"value" => i}, %{})
-        end)
-      end
+      tasks =
+        for i <- 1..10 do
+          Task.async(fn ->
+            BlackboardBridge.store("#{key}_#{i}", %{"value" => i}, %{})
+          end)
+        end
 
       # Wait for all to complete
       Enum.each(tasks, &Task.await/1)
@@ -167,6 +170,7 @@ defmodule PrismaticWeb.LLM.BlackboardBridgeTest do
     test "store and retrieve with metadata" do
       key = "metadata_test"
       value = %{"content" => "test"}
+
       metadata = %{
         "type" => "llm_response",
         "timestamp" => System.system_time(),
@@ -213,6 +217,7 @@ defmodule PrismaticWeb.LLM.BlackboardBridgeTest do
   describe "integration with LLM workflows" do
     test "stores conversation context" do
       conversation_id = "conv_123"
+
       context = %{
         "messages" => [
           %{"role" => "user", "content" => "Hello"},
@@ -228,6 +233,7 @@ defmodule PrismaticWeb.LLM.BlackboardBridgeTest do
 
     test "stores agent memory" do
       agent_id = "agent_456"
+
       memory = %{
         "short_term" => ["recent interaction 1", "recent interaction 2"],
         "long_term" => ["important fact 1", "important fact 2"],

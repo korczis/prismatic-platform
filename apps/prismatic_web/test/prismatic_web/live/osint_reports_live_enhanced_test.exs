@@ -7,7 +7,9 @@ defmodule PrismaticWeb.OsintReportsLiveEnhancedTest do
   """
 
   use PrismaticWeb.ConnCase, async: true
+
   import Phoenix.LiveViewTest
+
   alias PrismaticWeb.Contexts.OsintPersistent
 
   describe "mount and initial rendering" do
@@ -52,19 +54,21 @@ defmodule PrismaticWeb.OsintReportsLiveEnhancedTest do
   describe "search functionality" do
     setup do
       # Create test reports
-      {:ok, report1} = OsintPersistent.create_report(%{
-        "title" => "Malware Analysis Report",
-        "analyst" => "security@example.com",
-        "investigation_type" => "security_assessment",
-        "summary" => "Analysis of malicious software"
-      })
+      {:ok, report1} =
+        OsintPersistent.create_report(%{
+          "title" => "Malware Analysis Report",
+          "analyst" => "security@example.com",
+          "investigation_type" => "security_assessment",
+          "summary" => "Analysis of malicious software"
+        })
 
-      {:ok, report2} = OsintPersistent.create_report(%{
-        "title" => "Domain Intelligence Report",
-        "analyst" => "intel@example.com",
-        "investigation_type" => "domain_intelligence",
-        "summary" => "Investigation of suspicious domains"
-      })
+      {:ok, report2} =
+        OsintPersistent.create_report(%{
+          "title" => "Domain Intelligence Report",
+          "analyst" => "intel@example.com",
+          "investigation_type" => "domain_intelligence",
+          "summary" => "Investigation of suspicious domains"
+        })
 
       {:ok, reports: [report1, report2]}
     end
@@ -152,12 +156,14 @@ defmodule PrismaticWeb.OsintReportsLiveEnhancedTest do
 
       # Submit form with valid data
       view
-      |> form("#new-report-form", report: %{
-        title: "Test LiveView Report",
-        analyst: "liveview@example.com",
-        investigation_type: "general",
-        summary: "Testing report creation via LiveView"
-      })
+      |> form("#new-report-form",
+        report: %{
+          title: "Test LiveView Report",
+          analyst: "liveview@example.com",
+          investigation_type: "general",
+          summary: "Testing report creation via LiveView"
+        }
+      )
       |> render_submit()
 
       html = render(view)
@@ -175,11 +181,13 @@ defmodule PrismaticWeb.OsintReportsLiveEnhancedTest do
 
       # Submit form with missing required fields
       view
-      |> form("#new-report-form", report: %{
-        title: "",
-        analyst: "",
-        investigation_type: ""
-      })
+      |> form("#new-report-form",
+        report: %{
+          title: "",
+          analyst: "",
+          investigation_type: ""
+        }
+      )
       |> render_submit()
 
       html = render(view)
@@ -208,12 +216,13 @@ defmodule PrismaticWeb.OsintReportsLiveEnhancedTest do
 
   describe "report viewing and editing" do
     setup do
-      {:ok, report} = OsintPersistent.create_report(%{
-        "title" => "Test Report for Viewing",
-        "analyst" => "test@example.com",
-        "investigation_type" => "general",
-        "summary" => "This is a test report for viewing functionality"
-      })
+      {:ok, report} =
+        OsintPersistent.create_report(%{
+          "title" => "Test Report for Viewing",
+          "analyst" => "test@example.com",
+          "investigation_type" => "general",
+          "summary" => "This is a test report for viewing functionality"
+        })
 
       {:ok, report: report}
     end
@@ -256,11 +265,13 @@ defmodule PrismaticWeb.OsintReportsLiveEnhancedTest do
 
       # Submit updated form
       view
-      |> form("#edit-report-form", report: %{
-        title: "Updated Test Report Title",
-        summary: "Updated summary for testing",
-        priority: "high"
-      })
+      |> form("#edit-report-form",
+        report: %{
+          title: "Updated Test Report Title",
+          summary: "Updated summary for testing",
+          priority: "high"
+        }
+      )
       |> render_submit()
 
       html = render(view)
@@ -271,11 +282,12 @@ defmodule PrismaticWeb.OsintReportsLiveEnhancedTest do
 
   describe "report deletion and archiving" do
     setup do
-      {:ok, report} = OsintPersistent.create_report(%{
-        "title" => "Test Report for Deletion",
-        "analyst" => "test@example.com",
-        "investigation_type" => "general"
-      })
+      {:ok, report} =
+        OsintPersistent.create_report(%{
+          "title" => "Test Report for Deletion",
+          "analyst" => "test@example.com",
+          "investigation_type" => "general"
+        })
 
       {:ok, report: report}
     end
@@ -297,15 +309,28 @@ defmodule PrismaticWeb.OsintReportsLiveEnhancedTest do
     setup do
       # Create multiple reports with different attributes
       reports_data = [
-        %{"title" => "Alpha Report", "analyst" => "analyst1@test.com", "investigation_type" => "general"},
-        %{"title" => "Beta Report", "analyst" => "analyst2@test.com", "investigation_type" => "security"},
-        %{"title" => "Gamma Report", "analyst" => "analyst3@test.com", "investigation_type" => "intel"}
+        %{
+          "title" => "Alpha Report",
+          "analyst" => "analyst1@test.com",
+          "investigation_type" => "general"
+        },
+        %{
+          "title" => "Beta Report",
+          "analyst" => "analyst2@test.com",
+          "investigation_type" => "security"
+        },
+        %{
+          "title" => "Gamma Report",
+          "analyst" => "analyst3@test.com",
+          "investigation_type" => "intel"
+        }
       ]
 
-      reports = Enum.map(reports_data, fn attrs ->
-        {:ok, report} = OsintPersistent.create_report(attrs)
-        report
-      end)
+      reports =
+        Enum.map(reports_data, fn attrs ->
+          {:ok, report} = OsintPersistent.create_report(attrs)
+          report
+        end)
 
       {:ok, reports: reports}
     end
@@ -393,14 +418,17 @@ defmodule PrismaticWeb.OsintReportsLiveEnhancedTest do
 
   describe "bulk actions" do
     setup do
-      reports = Enum.map(1..3, fn i ->
-        {:ok, report} = OsintPersistent.create_report(%{
-          "title" => "Bulk Test Report #{i}",
-          "analyst" => "bulk@test.com",
-          "investigation_type" => "general"
-        })
-        report
-      end)
+      reports =
+        Enum.map(1..3, fn i ->
+          {:ok, report} =
+            OsintPersistent.create_report(%{
+              "title" => "Bulk Test Report #{i}",
+              "analyst" => "bulk@test.com",
+              "investigation_type" => "general"
+            })
+
+          report
+        end)
 
       {:ok, reports: reports}
     end
@@ -488,11 +516,13 @@ defmodule PrismaticWeb.OsintReportsLiveEnhancedTest do
       |> render_click()
 
       view
-      |> form("#new-report-form", report: %{
-        title: "Test Report",
-        analyst: "test@example.com",
-        investigation_type: "invalid_type_that_should_fail"
-      })
+      |> form("#new-report-form",
+        report: %{
+          title: "Test Report",
+          analyst: "test@example.com",
+          investigation_type: "invalid_type_that_should_fail"
+        }
+      )
       |> render_submit()
 
       # Should handle the error gracefully

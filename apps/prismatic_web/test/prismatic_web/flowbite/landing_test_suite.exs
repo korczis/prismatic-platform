@@ -7,13 +7,15 @@ defmodule PrismaticWeb.Flowbite.LandingTestSuite do
   """
 
   use PrismaticWeb.ConnCase
+
   import Phoenix.LiveViewTest
+
+  alias PrismaticWeb.Flowbite.LandingAccessibilityTest
+  alias PrismaticWeb.Flowbite.LandingIntegrationTest
 
   # Import all the test modules
   alias PrismaticWeb.Flowbite.LandingLiveTest
-  alias PrismaticWeb.Flowbite.LandingIntegrationTest
   alias PrismaticWeb.Flowbite.LandingPerformanceTest
-  alias PrismaticWeb.Flowbite.LandingAccessibilityTest
 
   describe "Landing Page Test Suite" do
     test "comprehensive landing page validation", %{conn: conn} do
@@ -70,10 +72,14 @@ defmodule PrismaticWeb.Flowbite.LandingTestSuite do
     assert html =~ "Launch Dashboard"
     assert html =~ "OSINT Intelligence"
     assert html =~ "Enterprise Suite"
-    assert html =~ "6+"  # Storage adapters
-    assert html =~ "27k+"  # OSINT sources
-    assert html =~ "15+"  # AI agents
-    assert html =~ "12+"  # Enterprise modules
+    # Storage adapters
+    assert html =~ "6+"
+    # OSINT sources
+    assert html =~ "27k+"
+    # AI agents
+    assert html =~ "15+"
+    # Enterprise modules
+    assert html =~ "12+"
   end
 
   defp validate_feature_showcase(html) do
@@ -209,7 +215,7 @@ defmodule PrismaticWeb.Flowbite.LandingTestSuite do
 
     tests = [
       {"Load time under 200ms", load_time < 200},
-      {"HTML size reasonable", byte_size(html) < 200000 and byte_size(html) > 10000},
+      {"HTML size reasonable", byte_size(html) < 200_000 and byte_size(html) > 10_000},
       {"No external dependencies", not (html =~ "cdn." or html =~ "googleapis.com")},
       {"Optimized CSS classes", html =~ "bg-indigo-" and html =~ "text-gray-"}
     ]
@@ -270,22 +276,24 @@ defmodule PrismaticWeb.Flowbite.LandingTestSuite do
   end
 
   defp generate_coverage_summary(report) do
-    total_tests = report.functional_tests.total + 
-                  report.integration_tests.total + 
-                  report.performance_tests.total + 
-                  report.accessibility_tests.total + 
-                  report.compliance_tests.total
+    total_tests =
+      report.functional_tests.total +
+        report.integration_tests.total +
+        report.performance_tests.total +
+        report.accessibility_tests.total +
+        report.compliance_tests.total
 
-    passed_tests = report.functional_tests.passed + 
-                   report.integration_tests.passed + 
-                   report.performance_tests.passed + 
-                   report.accessibility_tests.passed + 
-                   report.compliance_tests.passed
+    passed_tests =
+      report.functional_tests.passed +
+        report.integration_tests.passed +
+        report.performance_tests.passed +
+        report.accessibility_tests.passed +
+        report.compliance_tests.passed
 
     %{
       total_tests: total_tests,
       passed_tests: passed_tests,
-      coverage_percentage: (passed_tests / total_tests * 100) |> Float.round(2),
+      coverage_percentage: Float.round(passed_tests / total_tests * 100, 2),
       categories: %{
         functional: "#{report.functional_tests.passed}/#{report.functional_tests.total}",
         integration: "#{report.integration_tests.passed}/#{report.integration_tests.total}",

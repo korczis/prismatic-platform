@@ -47,6 +47,7 @@ defmodule PrismaticWeb.LLM.Providers.OpenAIAdapterTest do
         %{"role" => "system", "content" => "You are helpful"},
         %{"role" => "user", "content" => "What's 2+2?"}
       ]
+
       config = %{"api_key" => "demo", "model" => "gpt-4"}
 
       assert {:ok, response} = OpenAIAdapter.chat(messages, config)
@@ -70,7 +71,7 @@ defmodule PrismaticWeb.LLM.Providers.OpenAIAdapterTest do
       callback = fn _ -> :ok end
 
       assert {:error, "Streaming not implemented yet"} =
-             OpenAIAdapter.stream_chat(messages, config, callback)
+               OpenAIAdapter.stream_chat(messages, config, callback)
     end
   end
 
@@ -80,6 +81,7 @@ defmodule PrismaticWeb.LLM.Providers.OpenAIAdapterTest do
         %{"role" => "user", "content" => "Hello world"},
         %{"role" => "assistant", "content" => "Hi there!"}
       ]
+
       config = %{"api_key" => "demo", "model" => "gpt-4"}
 
       assert {:ok, tokens} = OpenAIAdapter.token_estimate(messages, config)
@@ -100,7 +102,8 @@ defmodule PrismaticWeb.LLM.Providers.OpenAIAdapterTest do
       config = %{"api_key" => "demo", "model" => "gpt-4"}
 
       assert {:ok, tokens} = OpenAIAdapter.token_estimate([], config)
-      assert tokens == 5  # Base overhead only
+      # Base overhead only
+      assert tokens == 5
     end
 
     test "validates required config for token estimation" do
@@ -114,7 +117,7 @@ defmodule PrismaticWeb.LLM.Providers.OpenAIAdapterTest do
   describe "cancel_request/1" do
     test "returns not implemented error" do
       assert {:error, "Request cancellation not implemented yet"} =
-             OpenAIAdapter.cancel_request("request_id")
+               OpenAIAdapter.cancel_request("request_id")
     end
   end
 
@@ -162,7 +165,8 @@ defmodule PrismaticWeb.LLM.Providers.OpenAIAdapterTest do
       assert {:error, _} = OpenAIAdapter.chat("invalid", config)
 
       # Messages with missing fields
-      invalid_messages = [%{"content" => "Hello"}]  # Missing role
+      # Missing role
+      invalid_messages = [%{"content" => "Hello"}]
       assert {:error, _} = OpenAIAdapter.chat(invalid_messages, config)
     end
   end

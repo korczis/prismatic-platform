@@ -7,6 +7,7 @@ defmodule PrismaticWeb.Components.NavigationTest do
   """
 
   use PrismaticWeb.ConnCase
+
   import Phoenix.LiveViewTest
   import PrismaticWeb.Components.Navigation
 
@@ -287,7 +288,8 @@ defmodule PrismaticWeb.Components.NavigationTest do
     test "is_active_page?/2 correctly identifies active pages" do
       # Test with private function access through module compilation
       # Note: This would require exposing the function or testing through public interface
-      assert true  # Placeholder - would test actual function behavior
+      # Placeholder - would test actual function behavior
+      assert true
     end
   end
 end

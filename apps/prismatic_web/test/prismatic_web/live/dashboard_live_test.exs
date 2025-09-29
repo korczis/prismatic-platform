@@ -68,7 +68,8 @@ defmodule PrismaticWeb.DashboardLiveTest do
       assert html =~ "ops/s"
 
       # Check rankings are present
-      assert html =~ "rounded-full bg-yellow-100 text-yellow-800"  # First place styling
+      # First place styling
+      assert html =~ "rounded-full bg-yellow-100 text-yellow-800"
     end
 
     test "displays recent activity section", %{conn: conn} do
@@ -105,9 +106,12 @@ defmodule PrismaticWeb.DashboardLiveTest do
       html = render(view)
 
       # Should contain some metrics (not just zeros)
-      assert html =~ ~r/\d+/ # At least some numbers present
-      assert html =~ "%" # Percentage values for CPU, Memory, Disk
-      assert html =~ "ms" # Latency values
+      # At least some numbers present
+      assert html =~ ~r/\d+/
+      # Percentage values for CPU, Memory, Disk
+      assert html =~ "%"
+      # Latency values
+      assert html =~ "ms"
     end
 
     test "has proper breadcrumb navigation", %{conn: conn} do
@@ -140,8 +144,10 @@ defmodule PrismaticWeb.DashboardLiveTest do
       {:ok, _view, html} = live(conn, ~p"/dashboard")
 
       # Check for health status indicators
-      assert html =~ "animate-pulse" # Animated health indicator
-      assert html =~ "bg-green-500" # Health indicator color
+      # Animated health indicator
+      assert html =~ "animate-pulse"
+      # Health indicator color
+      assert html =~ "bg-green-500"
       assert html =~ "System Healthy"
     end
   end

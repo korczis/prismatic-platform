@@ -16,14 +16,6 @@ if config_env() == :prod do
 
   maybe_ipv6 = if System.get_env("ECTO_IPV6") in ~w(true 1), do: [:inet6], else: []
 
-  config :prismatic, Prismatic.Repo,
-    # ssl: true,
-    url: database_url,
-    pool_size: String.to_integer(System.get_env("POOL_SIZE") || "10"),
-    # For machines with several cores, consider starting multiple pools of `pool_size`
-    # pool_count: 4,
-    socket_options: maybe_ipv6
-
   # The secret key base is used to sign/encrypt cookies and other secrets.
   # A default value is used in config/dev.exs and config/test.exs but you
   # want to use a different value for prod and you most likely don't want
@@ -35,6 +27,22 @@ if config_env() == :prod do
       environment variable SECRET_KEY_BASE is missing.
       You can generate one by calling: mix phx.gen.secret
       """
+
+  # Configure Error Tracker for production
+  config :error_tracker,
+    enabled: System.get_env("ERROR_TRACKER_ENABLED", "true") == "true",
+    store: ErrorTracker.Integrations.Ecto,
+    repo: Prismatic.Repo
+
+  config :prismatic, Prismatic.Repo,
+    # ssl: true,
+    url: database_url,
+    pool_size: String.to_integer(System.get_env("POOL_SIZE") || "10"),
+    # For machines with several cores, consider starting multiple pools of `pool_size`
+    # pool_count: 4,
+    socket_options: maybe_ipv6
+
+  config :prismatic, :dns_cluster_query, System.get_env("DNS_CLUSTER_QUERY")
 
   config :prismatic_web, PrismaticWeb.Endpoint,
     http: [
@@ -60,16 +68,9 @@ if config_env() == :prod do
   # Then you can assemble a release by calling `mix release`.
   # See `mix help release` for more information.
 
-  # Enable Phoenix server in production releases
-  config :prismatic_web, PrismaticWeb.Endpoint, server: true
-
-  # Configure Error Tracker for production
-  config :error_tracker,
-    enabled: System.get_env("ERROR_TRACKER_ENABLED", "true") == "true",
-    store: ErrorTracker.Integrations.Ecto,
-    repo: Prismatic.Repo
-
   # ## SSL Support
+
+  # Enable Phoenix server in production releases
   #
   # To get SSL working, you will need to add the `https` key
   # to your endpoint configuration:
@@ -101,6 +102,8 @@ if config_env() == :prod do
   #
   # Check `Plug.SSL` for all available options in `force_ssl`.
 
+  config :prismatic_web, PrismaticWeb.Endpoint, server: true
+
   # ## Configuring the mailer
   #
   # In production you need to configure the mailer to use a different adapter.
@@ -118,6 +121,4 @@ if config_env() == :prod do
   #     config :swoosh, :api_client, Swoosh.ApiClient.Req
   #
   # See https://hexdocs.pm/swoosh/Swoosh.html#module-installation for details.
-
-  config :prismatic, :dns_cluster_query, System.get_env("DNS_CLUSTER_QUERY")
 end

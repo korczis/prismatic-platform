@@ -6,6 +6,7 @@ defmodule PrismaticWeb.EuOsintProvidersLiveBasicTest do
   """
 
   use PrismaticWeb.ConnCase
+
   import Phoenix.LiveViewTest
 
   @moduletag :live_view
@@ -85,8 +86,8 @@ defmodule PrismaticWeb.EuOsintProvidersLiveBasicTest do
     test "format_number works correctly" do
       assert PrismaticWeb.EuOsintProvidersLive.format_number(1000) == "1.0K"
       assert PrismaticWeb.EuOsintProvidersLive.format_number(1500) == "1.5K"
-      assert PrismaticWeb.EuOsintProvidersLive.format_number(1000000) == "1.0M"
-      assert PrismaticWeb.EuOsintProvidersLive.format_number(27543) == "27.5K"
+      assert PrismaticWeb.EuOsintProvidersLive.format_number(1_000_000) == "1.0M"
+      assert PrismaticWeb.EuOsintProvidersLive.format_number(27_543) == "27.5K"
       assert PrismaticWeb.EuOsintProvidersLive.format_number(500) == "500"
     end
 
@@ -96,15 +97,20 @@ defmodule PrismaticWeb.EuOsintProvidersLiveBasicTest do
         %{code: "FR", name: "France", flag: "🇫🇷"}
       ]
 
-      assert PrismaticWeb.EuOsintProvidersLive.get_country_flag_and_name("DE", countries) == "🇩🇪 Germany"
-      assert PrismaticWeb.EuOsintProvidersLive.get_country_flag_and_name("INVALID", countries) == "INVALID"
+      assert PrismaticWeb.EuOsintProvidersLive.get_country_flag_and_name("DE", countries) ==
+               "🇩🇪 Germany"
+
+      assert PrismaticWeb.EuOsintProvidersLive.get_country_flag_and_name("INVALID", countries) ==
+               "INVALID"
     end
   end
 
   describe "component rendering" do
     test "health badge component renders correctly" do
-      html = render_component(&PrismaticWeb.EuOsintProvidersLive.flowbite_health_badge/1,
-        health_status: "healthy")
+      html =
+        render_component(&PrismaticWeb.EuOsintProvidersLive.flowbite_health_badge/1,
+          health_status: "healthy"
+        )
 
       assert html =~ "bg-emerald-100"
       assert html =~ "text-emerald-800"
@@ -114,8 +120,11 @@ defmodule PrismaticWeb.EuOsintProvidersLiveBasicTest do
     test "tier badge component renders correctly" do
       tiers = [%{id: "tier_1", name: "Tier 1", color: "emerald"}]
 
-      html = render_component(&PrismaticWeb.EuOsintProvidersLive.flowbite_tier_badge/1,
-        tier: "tier_1", tiers: tiers)
+      html =
+        render_component(&PrismaticWeb.EuOsintProvidersLive.flowbite_tier_badge/1,
+          tier: "tier_1",
+          tiers: tiers
+        )
 
       assert html =~ "bg-emerald-100"
       assert html =~ "Tier 1"

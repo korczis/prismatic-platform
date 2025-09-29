@@ -7,12 +7,10 @@ defmodule PrismaticWeb.LLM.Providers.ContractTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias PrismaticWeb.LLM.Providers.{
-    OpenAIAdapter,
-    AnthropicAdapter,
-    OllamaAdapter,
-    LMStudioAdapter
-  }
+  alias PrismaticWeb.LLM.Providers.AnthropicAdapter
+  alias PrismaticWeb.LLM.Providers.LMStudioAdapter
+  alias PrismaticWeb.LLM.Providers.OllamaAdapter
+  alias PrismaticWeb.LLM.Providers.OpenAIAdapter
 
   # List of all provider modules to test
   @providers [
@@ -24,8 +22,10 @@ defmodule PrismaticWeb.LLM.Providers.ContractTest do
 
   # Property generators for testing
   defp message_generator do
-    gen all role <- member_of(["user", "assistant", "system"]),
-            content <- string(:printable, min_length: 1, max_length: 1000) do
+    gen all(
+          role <- member_of(["user", "assistant", "system"]),
+          content <- string(:printable, min_length: 1, max_length: 1000)
+        ) do
       %{"role" => role, "content" => content}
     end
   end
@@ -76,7 +76,7 @@ defmodule PrismaticWeb.LLM.Providers.ContractTest do
 
       test "chat/2 handles empty messages" do
         result = @module.chat([], @demo_config)
-        assert {:ok, _response} = result or {:error, _error} = result
+        assert match?({:ok, _}, result) or match?({:error, _}, result)
       end
 
       test "chat/2 validates config" do
@@ -88,7 +88,7 @@ defmodule PrismaticWeb.LLM.Providers.ContractTest do
       end
 
       property "chat/2 handles various message formats" do
-        check all messages <- messages_generator() do
+        check all(messages <- messages_generator()) do
           result = @module.chat(messages, @demo_config)
 
           case result do
@@ -125,13 +125,16 @@ defmodule PrismaticWeb.LLM.Providers.ContractTest do
             assert tokens >= 0
 
           {:error, _error} ->
-            :ok  # Error is acceptable for empty messages
+            # Error is acceptable for empty messages
+            :ok
         end
       end
 
       property "token_estimate/2 scales with message length" do
-        check all short_content <- string(:printable, min_length: 1, max_length: 10),
-                  long_content <- string(:printable, min_length: 100, max_length: 500) do
+        check all(
+                short_content <- string(:printable, min_length: 1, max_length: 10),
+                long_content <- string(:printable, min_length: 100, max_length: 500)
+              ) do
           short_messages = [%{"role" => "user", "content" => short_content}]
           long_messages = [%{"role" => "user", "content" => long_content}]
 
@@ -177,7 +180,8 @@ defmodule PrismaticWeb.LLM.Providers.ContractTest do
 
         case result do
           {:ok, _stream_id} ->
-            :ok  # Streaming implemented
+            # Streaming implemented
+            :ok
 
           {:error, error} ->
             # Not implemented is acceptable
@@ -189,7 +193,8 @@ defmodule PrismaticWeb.LLM.Providers.ContractTest do
       test "handles malformed messages gracefully" do
         invalid_messages = [
           [%{"content" => "missing role"}],
-          [%{"role" => "user"}],  # missing content
+          # missing content
+          [%{"role" => "user"}],
           ["not a map"],
           [%{"role" => "invalid_role", "content" => "test"}]
         ]
@@ -223,9 +228,10 @@ defmodule PrismaticWeb.LLM.Providers.ContractTest do
         messages = [%{"role" => "user", "content" => "Consistent test"}]
 
         # Make multiple calls
-        results = for _i <- 1..3 do
-          @module.chat(messages, @demo_config)
-        end
+        results =
+          for _i <- 1..3 do
+            @module.chat(messages, @demo_config)
+          end
 
         # All successful results should have same structure
         successful_results = for {:ok, response} <- results, do: response
@@ -244,9 +250,10 @@ defmodule PrismaticWeb.LLM.Providers.ContractTest do
       test "chat/2 completes within reasonable time" do
         messages = [%{"role" => "user", "content" => "Performance test"}]
 
-        {time_microseconds, result} = :timer.tc(fn ->
-          @module.chat(messages, @demo_config)
-        end)
+        {time_microseconds, result} =
+          :timer.tc(fn ->
+            @module.chat(messages, @demo_config)
+          end)
 
         # Should complete within 30 seconds (even for real API calls)
         assert time_microseconds < 30_000_000
@@ -258,9 +265,10 @@ defmodule PrismaticWeb.LLM.Providers.ContractTest do
       test "token_estimate/2 is fast" do
         messages = [%{"role" => "user", "content" => "Quick estimation"}]
 
-        {time_microseconds, result} = :timer.tc(fn ->
-          @module.token_estimate(messages, @demo_config)
-        end)
+        {time_microseconds, result} =
+          :timer.tc(fn ->
+            @module.token_estimate(messages, @demo_config)
+          end)
 
         # Token estimation should be very fast (under 1 second)
         assert time_microseconds < 1_000_000
@@ -273,12 +281,13 @@ defmodule PrismaticWeb.LLM.Providers.ContractTest do
         messages = [%{"role" => "user", "content" => "Concurrent test"}]
 
         # Make concurrent calls
-        tasks = for i <- 1..5 do
-          Task.async(fn ->
-            test_messages = [%{"role" => "user", "content" => "Concurrent test #{i}"}]
-            @module.chat(test_messages, @demo_config)
-          end)
-        end
+        tasks =
+          for i <- 1..5 do
+            Task.async(fn ->
+              test_messages = [%{"role" => "user", "content" => "Concurrent test #{i}"}]
+              @module.chat(test_messages, @demo_config)
+            end)
+          end
 
         # All should complete successfully or with acceptable errors
         results = Enum.map(tasks, &Task.await(&1, 10_000))
@@ -308,12 +317,13 @@ defmodule PrismaticWeb.LLM.Providers.ContractTest do
     test "all providers return compatible response formats" do
       messages = [%{"role" => "user", "content" => "Format test"}]
 
-      responses = for {module, _name, config} <- @providers do
-        case module.chat(messages, config) do
-          {:ok, response} -> response
-          {:error, _} -> nil
+      responses =
+        for {module, _name, config} <- @providers do
+          case module.chat(messages, config) do
+            {:ok, response} -> response
+            {:error, _} -> nil
+          end
         end
-      end
 
       successful_responses = Enum.filter(responses, & &1)
 
@@ -335,12 +345,13 @@ defmodule PrismaticWeb.LLM.Providers.ContractTest do
       test_message = "This is a test message for token estimation consistency."
       messages = [%{"role" => "user", "content" => test_message}]
 
-      estimates = for {module, _name, config} <- @providers do
-        case module.token_estimate(messages, config) do
-          {:ok, tokens} -> tokens
-          {:error, _} -> nil
+      estimates =
+        for {module, _name, config} <- @providers do
+          case module.token_estimate(messages, config) do
+            {:ok, tokens} -> tokens
+            {:error, _} -> nil
+          end
         end
-      end
 
       valid_estimates = Enum.filter(estimates, & &1)
 
@@ -358,7 +369,7 @@ defmodule PrismaticWeb.LLM.Providers.ContractTest do
 
   describe "Edge cases and error scenarios" do
     property "handles various unicode content" do
-      check all content <- string(:utf8, min_length: 1, max_length: 100) do
+      check all(content <- string(:utf8, min_length: 1, max_length: 100)) do
         messages = [%{"role" => "user", "content" => content}]
 
         Enum.each(@providers, fn {module, _name, config} ->
@@ -370,13 +381,14 @@ defmodule PrismaticWeb.LLM.Providers.ContractTest do
     end
 
     property "handles large message sets" do
-      check all message_count <- integer(50..100) do
-        messages = for i <- 1..message_count do
-          %{
-            "role" => Enum.random(["user", "assistant"]),
-            "content" => "Message #{i}"
-          }
-        end
+      check all(message_count <- integer(50..100)) do
+        messages =
+          for i <- 1..message_count do
+            %{
+              "role" => Enum.random(["user", "assistant"]),
+              "content" => "Message #{i}"
+            }
+          end
 
         Enum.each(@providers, fn {module, _name, config} ->
           result = module.chat(messages, config)
@@ -387,7 +399,8 @@ defmodule PrismaticWeb.LLM.Providers.ContractTest do
     end
 
     test "handles very long individual messages" do
-      long_content = String.duplicate("word ", 1000)  # ~5000 characters
+      # ~5000 characters
+      long_content = String.duplicate("word ", 1000)
       messages = [%{"role" => "user", "content" => long_content}]
 
       Enum.each(@providers, fn {module, _name, config} ->
@@ -401,7 +414,8 @@ defmodule PrismaticWeb.LLM.Providers.ContractTest do
 
         if match?({:ok, _}, token_result) do
           {:ok, tokens} = token_result
-          assert tokens > 1000  # Long message should have many tokens
+          # Long message should have many tokens
+          assert tokens > 1000
         end
       end)
     end

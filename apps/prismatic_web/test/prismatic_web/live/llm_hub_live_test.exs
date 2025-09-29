@@ -2,23 +2,27 @@ defmodule PrismaticWeb.LlmHubLiveTest do
   use PrismaticWeb.ConnCase
 
   import Phoenix.LiveViewTest
-  alias PrismaticWeb.Schemas.{LlmSocieties, LlmAgents}
+
+  alias PrismaticWeb.Schemas.LlmAgents
+  alias PrismaticWeb.Schemas.LlmSocieties
 
   setup do
     # Create test data
-    {:ok, society} = LlmSocieties.create_society(%{
-      name: "Test Society",
-      description: "A test society for LLM agents"
-    })
+    {:ok, society} =
+      LlmSocieties.create_society(%{
+        name: "Test Society",
+        description: "A test society for LLM agents"
+      })
 
-    {:ok, agent} = LlmAgents.create_agent(%{
-      name: "Test Agent",
-      description: "A test agent",
-      provider: "openai",
-      model: "gpt-4",
-      society_id: society.id,
-      system_prompt: "You are a helpful assistant."
-    })
+    {:ok, agent} =
+      LlmAgents.create_agent(%{
+        name: "Test Agent",
+        description: "A test agent",
+        provider: "openai",
+        model: "gpt-4",
+        society_id: society.id,
+        system_prompt: "You are a helpful assistant."
+      })
 
     %{society: society, agent: agent}
   end
@@ -294,10 +298,11 @@ defmodule PrismaticWeb.LlmHubLiveTest do
   describe "Navigation and Routing" do
     test "can navigate between societies", %{conn: conn, society: society} do
       # Create another society
-      {:ok, society2} = LlmSocieties.create_society(%{
-        name: "Second Society",
-        description: "Another test society"
-      })
+      {:ok, society2} =
+        LlmSocieties.create_society(%{
+          name: "Second Society",
+          description: "Another test society"
+        })
 
       {:ok, view, _html} = live(conn, ~p"/llm")
 
@@ -390,9 +395,10 @@ defmodule PrismaticWeb.LlmHubLiveTest do
       |> element("[data-test='memory-tab']")
       |> render_click()
 
-      initial_stats = view
-                     |> element("[data-test='memory-stats']")
-                     |> render()
+      initial_stats =
+        view
+        |> element("[data-test='memory-stats']")
+        |> render()
 
       # Send a message (which should create memories)
       view
@@ -403,9 +409,10 @@ defmodule PrismaticWeb.LlmHubLiveTest do
       # Implementation specific - might need to wait for async updates
       Process.sleep(100)
 
-      updated_stats = view
-                     |> element("[data-test='memory-stats']")
-                     |> render()
+      updated_stats =
+        view
+        |> element("[data-test='memory-stats']")
+        |> render()
 
       # Stats may have changed (implementation dependent)
       assert is_binary(updated_stats)
@@ -414,9 +421,10 @@ defmodule PrismaticWeb.LlmHubLiveTest do
     test "updates token count during conversation", %{conn: conn, agent: agent} do
       {:ok, view, _html} = live(conn, ~p"/llm/agent/#{agent.id}")
 
-      initial_count = view
-                     |> element("[data-test='token-count']")
-                     |> render()
+      initial_count =
+        view
+        |> element("[data-test='token-count']")
+        |> render()
 
       # Send message
       view
@@ -426,9 +434,10 @@ defmodule PrismaticWeb.LlmHubLiveTest do
       # Token count should update
       Process.sleep(100)
 
-      updated_count = view
-                     |> element("[data-test='token-count']")
-                     |> render()
+      updated_count =
+        view
+        |> element("[data-test='token-count']")
+        |> render()
 
       # Count should be different (implementation dependent)
       assert is_binary(updated_count)

@@ -1,14 +1,17 @@
 defmodule PrismaticWeb.LlmAgentsTest do
   use PrismaticWeb.DataCase
 
-  alias PrismaticWeb.Schemas.{LlmSocieties, LlmAgents}
+  alias PrismaticWeb.Schemas.LlmAgents
+  alias PrismaticWeb.Schemas.LlmSocieties
 
   describe "changeset/2" do
     setup do
-      {:ok, society} = LlmSocieties.create_society(%{
-        name: "Test Society",
-        description: "A test society"
-      })
+      {:ok, society} =
+        LlmSocieties.create_society(%{
+          name: "Test Society",
+          description: "A test society"
+        })
+
       %{society: society}
     end
 
@@ -95,10 +98,12 @@ defmodule PrismaticWeb.LlmAgentsTest do
 
   describe "create_agent/1" do
     setup do
-      {:ok, society} = LlmSocieties.create_society(%{
-        name: "Test Society",
-        description: "A test society"
-      })
+      {:ok, society} =
+        LlmSocieties.create_society(%{
+          name: "Test Society",
+          description: "A test society"
+        })
+
       %{society: society}
     end
 
@@ -127,10 +132,12 @@ defmodule PrismaticWeb.LlmAgentsTest do
 
   describe "update_agent/2" do
     setup do
-      {:ok, society} = LlmSocieties.create_society(%{
-        name: "Test Society",
-        description: "A test society"
-      })
+      {:ok, society} =
+        LlmSocieties.create_society(%{
+          name: "Test Society",
+          description: "A test society"
+        })
+
       attrs = Map.put(@valid_attrs, :society_id, society.id)
       {:ok, agent} = LlmAgents.create_agent(attrs)
       %{society: society, agent: agent}
@@ -151,10 +158,12 @@ defmodule PrismaticWeb.LlmAgentsTest do
 
   describe "delete_agent/1" do
     setup do
-      {:ok, society} = LlmSocieties.create_society(%{
-        name: "Test Society",
-        description: "A test society"
-      })
+      {:ok, society} =
+        LlmSocieties.create_society(%{
+          name: "Test Society",
+          description: "A test society"
+        })
+
       attrs = Map.put(@valid_attrs, :society_id, society.id)
       {:ok, agent} = LlmAgents.create_agent(attrs)
       %{society: society, agent: agent}
@@ -168,10 +177,12 @@ defmodule PrismaticWeb.LlmAgentsTest do
 
   describe "list_active_agents/0" do
     setup do
-      {:ok, society} = LlmSocieties.create_society(%{
-        name: "Test Society",
-        description: "A test society"
-      })
+      {:ok, society} =
+        LlmSocieties.create_society(%{
+          name: "Test Society",
+          description: "A test society"
+        })
+
       %{society: society}
     end
 
@@ -191,14 +202,18 @@ defmodule PrismaticWeb.LlmAgentsTest do
 
   describe "list_agents_by_society/1" do
     setup do
-      {:ok, society1} = LlmSocieties.create_society(%{
-        name: "Society 1",
-        description: "First society"
-      })
-      {:ok, society2} = LlmSocieties.create_society(%{
-        name: "Society 2",
-        description: "Second society"
-      })
+      {:ok, society1} =
+        LlmSocieties.create_society(%{
+          name: "Society 1",
+          description: "First society"
+        })
+
+      {:ok, society2} =
+        LlmSocieties.create_society(%{
+          name: "Society 2",
+          description: "Second society"
+        })
+
       %{society1: society1, society2: society2}
     end
 
@@ -217,10 +232,12 @@ defmodule PrismaticWeb.LlmAgentsTest do
 
   describe "get_agent!/1" do
     setup do
-      {:ok, society} = LlmSocieties.create_society(%{
-        name: "Test Society",
-        description: "A test society"
-      })
+      {:ok, society} =
+        LlmSocieties.create_society(%{
+          name: "Test Society",
+          description: "A test society"
+        })
+
       attrs = Map.put(@valid_attrs, :society_id, society.id)
       {:ok, agent} = LlmAgents.create_agent(attrs)
       %{society: society, agent: agent}

@@ -70,7 +70,9 @@ defmodule PrismaticWeb.FlowbiteLiveTest do
 
       # Should show either loading state or completed generation
       loading = String.contains?(html, "animate-spin") or String.contains?(html, "Generating")
-      completed = String.contains?(html, "Generated Component") or String.contains?(html, "Copy HTML")
+
+      completed =
+        String.contains?(html, "Generated Component") or String.contains?(html, "Copy HTML")
 
       assert loading or completed
 
@@ -89,6 +91,7 @@ defmodule PrismaticWeb.FlowbiteLiveTest do
 
       # Fill in HTML content
       html_content = "<div class=\"card\"><p>Content</p></div>"
+
       view
       |> element("textarea[name='html']")
       |> render_change(%{html: html_content})
@@ -101,7 +104,9 @@ defmodule PrismaticWeb.FlowbiteLiveTest do
 
       # Should show either loading state or completed analysis
       loading = String.contains?(html, "animate-spin") or String.contains?(html, "Analyzing")
-      completed = String.contains?(html, "Analysis Results") or String.contains?(html, "Flowbite Score")
+
+      completed =
+        String.contains?(html, "Analysis Results") or String.contains?(html, "Flowbite Score")
 
       assert loading or completed
 
@@ -160,7 +165,8 @@ defmodule PrismaticWeb.FlowbiteLiveTest do
         view |> element("button", "Copy HTML") |> render_click()
         # Copy operation should succeed (the event handler should process)
         # Flash message may or may not be immediately visible depending on implementation
-        assert render(view) # Just verify the view renders without error
+        # Just verify the view renders without error
+        assert render(view)
       end
     end
 
@@ -261,6 +267,7 @@ defmodule PrismaticWeb.FlowbiteLiveTest do
       view |> element("form") |> render_submit()
 
       html = render(view)
+
       if String.contains?(html, "animate-spin") do
         # Loading spinner should have accessibility attributes
         assert html =~ "Generating..." or html =~ "Analyzing..."

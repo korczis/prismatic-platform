@@ -5,6 +5,7 @@ defmodule PrismaticWeb.LLM.Providers.BehaviourTest do
 
   # Test implementation for behaviour verification
   defmodule TestProvider do
+    @moduledoc false
     @behaviour Behaviour
 
     @impl true
@@ -17,6 +18,7 @@ defmodule PrismaticWeb.LLM.Providers.BehaviourTest do
           "role" => "assistant",
           "usage" => %{"tokens" => 50}
         }
+
         {:ok, response}
       end
     end
@@ -72,18 +74,21 @@ defmodule PrismaticWeb.LLM.Providers.BehaviourTest do
   describe "get_provider_module/1" do
     test "returns correct modules for providers" do
       assert {:ok, PrismaticWeb.LLM.Providers.OpenAIAdapter} =
-             Behaviour.get_provider_module("openai")
+               Behaviour.get_provider_module("openai")
+
       assert {:ok, PrismaticWeb.LLM.Providers.AnthropicAdapter} =
-             Behaviour.get_provider_module("anthropic")
+               Behaviour.get_provider_module("anthropic")
+
       assert {:ok, PrismaticWeb.LLM.Providers.OllamaAdapter} =
-             Behaviour.get_provider_module("ollama")
+               Behaviour.get_provider_module("ollama")
+
       assert {:ok, PrismaticWeb.LLM.Providers.LMStudioAdapter} =
-             Behaviour.get_provider_module("lm_studio")
+               Behaviour.get_provider_module("lm_studio")
     end
 
     test "returns error for invalid providers" do
       assert {:error, "Provider not found"} =
-             Behaviour.get_provider_module("invalid")
+               Behaviour.get_provider_module("invalid")
     end
   end
 
@@ -94,6 +99,7 @@ defmodule PrismaticWeb.LLM.Providers.BehaviourTest do
         "model" => "gpt-4",
         "temperature" => 0.7
       }
+
       assert :ok = Behaviour.validate_config("openai", valid_config)
 
       invalid_config = %{"model" => "gpt-4"}
@@ -106,6 +112,7 @@ defmodule PrismaticWeb.LLM.Providers.BehaviourTest do
         "model" => "claude-3-sonnet-20240229",
         "max_tokens" => 1000
       }
+
       assert :ok = Behaviour.validate_config("anthropic", valid_config)
 
       invalid_config = %{"model" => "claude-3-sonnet-20240229"}
@@ -117,6 +124,7 @@ defmodule PrismaticWeb.LLM.Providers.BehaviourTest do
         "base_url" => "http://localhost:11434",
         "model" => "llama2"
       }
+
       assert :ok = Behaviour.validate_config("ollama", valid_config)
 
       invalid_config = %{"model" => "llama2"}
@@ -128,6 +136,7 @@ defmodule PrismaticWeb.LLM.Providers.BehaviourTest do
         "base_url" => "http://localhost:1234",
         "model" => "local-model"
       }
+
       assert :ok = Behaviour.validate_config("lm_studio", valid_config)
 
       invalid_config = %{"model" => "local-model"}
@@ -136,7 +145,7 @@ defmodule PrismaticWeb.LLM.Providers.BehaviourTest do
 
     test "returns error for invalid provider" do
       assert {:error, "Provider not found"} =
-             Behaviour.validate_config("invalid", %{})
+               Behaviour.validate_config("invalid", %{})
     end
   end
 
@@ -144,12 +153,14 @@ defmodule PrismaticWeb.LLM.Providers.BehaviourTest do
     test "normalizes various response formats" do
       # OpenAI format
       openai_response = %{
-        "choices" => [%{
-          "message" => %{
-            "content" => "Hello world",
-            "role" => "assistant"
+        "choices" => [
+          %{
+            "message" => %{
+              "content" => "Hello world",
+              "role" => "assistant"
+            }
           }
-        }],
+        ],
         "usage" => %{"total_tokens" => 50}
       }
 
@@ -194,9 +205,10 @@ defmodule PrismaticWeb.LLM.Providers.BehaviourTest do
       formatted = Behaviour.format_messages(messages)
 
       assert length(formatted) == 3
+
       assert Enum.all?(formatted, fn msg ->
-        Map.has_key?(msg, "role") && Map.has_key?(msg, "content")
-      end)
+               Map.has_key?(msg, "role") && Map.has_key?(msg, "content")
+             end)
     end
 
     test "handles empty message list" do
@@ -240,7 +252,7 @@ defmodule PrismaticWeb.LLM.Providers.BehaviourTest do
       callback = fn _ -> :ok end
 
       assert {:error, "Streaming not implemented"} =
-             TestProvider.stream_chat(messages, %{}, callback)
+               TestProvider.stream_chat(messages, %{}, callback)
     end
   end
 end

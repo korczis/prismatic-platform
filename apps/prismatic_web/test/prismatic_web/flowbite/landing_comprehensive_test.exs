@@ -13,6 +13,7 @@ defmodule PrismaticWeb.Flowbite.LandingComprehensiveTest do
   """
 
   use PrismaticWeb.ConnCase
+
   import Phoenix.LiveViewTest
 
   @platform_features [
@@ -113,7 +114,16 @@ defmodule PrismaticWeb.Flowbite.LandingComprehensiveTest do
       assert html =~ "main-navbar" || html =~ "main_navbar" || html =~ "sticky top-0"
 
       # Test navigation dropdown categories exist
-      navigation_categories = ["Dashboard", "LLM", "Storage", "OSINT", "Enterprise", "Legal", "Agents", "Settings"]
+      navigation_categories = [
+        "Dashboard",
+        "LLM",
+        "Storage",
+        "OSINT",
+        "Enterprise",
+        "Legal",
+        "Agents",
+        "Settings"
+      ]
 
       Enum.each(navigation_categories, fn category ->
         # Navigation labels should be present
@@ -265,9 +275,10 @@ defmodule PrismaticWeb.Flowbite.LandingComprehensiveTest do
       ]
 
       # At least some navigation styling should be present
-      navigation_present = Enum.any?(navigation_elements, fn element ->
-        html =~ element
-      end)
+      navigation_present =
+        Enum.any?(navigation_elements, fn element ->
+          html =~ element
+        end)
 
       assert navigation_present, "Main navigation component not properly integrated"
 
@@ -287,7 +298,8 @@ defmodule PrismaticWeb.Flowbite.LandingComprehensiveTest do
       {:ok, view, html} = live(conn, "/")
 
       # Check page metadata
-      assert view.assigns.page_title == "Prismatic Platform - Next-Generation Intelligence & Storage"
+      assert view.assigns.page_title ==
+               "Prismatic Platform - Next-Generation Intelligence & Storage"
 
       # Check semantic HTML structure
       assert html =~ "<h1"
@@ -297,8 +309,15 @@ defmodule PrismaticWeb.Flowbite.LandingComprehensiveTest do
 
       # Check for business keywords
       business_keywords = [
-        "enterprise", "intelligence", "storage", "analytics", "OSINT",
-        "business intelligence", "risk management", "real-time", "scalability"
+        "enterprise",
+        "intelligence",
+        "storage",
+        "analytics",
+        "OSINT",
+        "business intelligence",
+        "risk management",
+        "real-time",
+        "scalability"
       ]
 
       Enum.each(business_keywords, fn keyword ->
@@ -332,8 +351,8 @@ defmodule PrismaticWeb.Flowbite.LandingComprehensiveTest do
 
       # Performance assertions
       assert load_time < 300, "Landing page should load in under 300ms, took #{load_time}ms"
-      assert byte_size(html) > 15000, "Should have substantial content"
-      assert byte_size(html) < 150000, "Should not be bloated"
+      assert byte_size(html) > 15_000, "Should have substantial content"
+      assert byte_size(html) < 150_000, "Should not be bloated"
 
       # Verify no external dependencies
       refute html =~ "cdn."
@@ -428,6 +447,7 @@ defmodule PrismaticWeb.Flowbite.LandingComprehensiveTest do
   defp assert_design_compliance(html) do
     # Flowbite color system
     flowbite_colors = ["indigo", "emerald", "purple", "amber", "pink", "blue"]
+
     Enum.each(flowbite_colors, fn color ->
       assert html =~ "text-#{color}-"
       assert html =~ "bg-#{color}-"

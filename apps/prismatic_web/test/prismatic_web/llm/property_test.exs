@@ -7,8 +7,13 @@ defmodule PrismaticWeb.LLM.PropertyTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
-  alias PrismaticWeb.Schemas.{LlmSocieties, LlmAgents, LlmConversations, LlmMessages}
-  alias PrismaticWeb.LLM.{Orchestrator, MemoryManager, BlackboardBridge}
+  alias PrismaticWeb.LLM.BlackboardBridge
+  alias PrismaticWeb.LLM.MemoryManager
+  alias PrismaticWeb.LLM.Orchestrator
+  alias PrismaticWeb.Schemas.LlmAgents
+  alias PrismaticWeb.Schemas.LlmConversations
+  alias PrismaticWeb.Schemas.LlmMessages
+  alias PrismaticWeb.Schemas.LlmSocieties
 
   # Generators for test data
   defp society_name_generator do
@@ -29,8 +34,13 @@ defmodule PrismaticWeb.LLM.PropertyTest do
 
   defp model_name_generator do
     member_of([
-      "gpt-4", "gpt-3.5-turbo", "claude-3-sonnet-20240229",
-      "claude-3-haiku-20240307", "llama2", "mixtral", "local-model"
+      "gpt-4",
+      "gpt-3.5-turbo",
+      "claude-3-sonnet-20240229",
+      "claude-3-haiku-20240307",
+      "llama2",
+      "mixtral",
+      "local-model"
     ])
   end
 
@@ -53,8 +63,10 @@ defmodule PrismaticWeb.LLM.PropertyTest do
   # Property tests for Ecto schemas
   describe "LlmSocieties property tests" do
     property "valid societies can always be created and retrieved" do
-      check all name <- society_name_generator(),
-                description <- society_description_generator() do
+      check all(
+              name <- society_name_generator(),
+              description <- society_description_generator()
+            ) do
         attrs = %{name: name, description: description}
 
         case LlmSocieties.create_society(attrs) do
@@ -75,15 +87,18 @@ defmodule PrismaticWeb.LLM.PropertyTest do
     end
 
     property "society updates preserve data integrity" do
-      check all initial_name <- society_name_generator(),
-                initial_desc <- society_description_generator(),
-                new_name <- society_name_generator(),
-                new_desc <- society_description_generator() do
+      check all(
+              initial_name <- society_name_generator(),
+              initial_desc <- society_description_generator(),
+              new_name <- society_name_generator(),
+              new_desc <- society_description_generator()
+            ) do
         # Create initial society
-        {:ok, society} = LlmSocieties.create_society(%{
-          name: initial_name,
-          description: initial_desc
-        })
+        {:ok, society} =
+          LlmSocieties.create_society(%{
+            name: initial_name,
+            description: initial_desc
+          })
 
         # Update with new data
         update_attrs = %{name: new_name, description: new_desc}
@@ -102,7 +117,7 @@ defmodule PrismaticWeb.LLM.PropertyTest do
     end
 
     property "society soft deletion is reversible" do
-      check all name <- society_name_generator() do
+      check all(name <- society_name_generator()) do
         {:ok, society} = LlmSocieties.create_society(%{name: name})
 
         # Soft delete
@@ -118,17 +133,23 @@ defmodule PrismaticWeb.LLM.PropertyTest do
 
   describe "LlmAgents property tests" do
     setup do
-      {:ok, society} = LlmSocieties.create_society(%{
-        name: "Property Test Society",
-        description: "Society for property testing"
-      })
+      {:ok, society} =
+        LlmSocieties.create_society(%{
+          name: "Property Test Society",
+          description: "Society for property testing"
+        })
+
       %{society: society}
     end
 
-    property "valid agents can be created with any valid provider/model combination", %{society: society} do
-      check all name <- agent_name_generator(),
-                provider <- provider_generator(),
-                model <- model_name_generator() do
+    property "valid agents can be created with any valid provider/model combination", %{
+      society: society
+    } do
+      check all(
+              name <- agent_name_generator(),
+              provider <- provider_generator(),
+              model <- model_name_generator()
+            ) do
         attrs = %{
           name: name,
           provider: provider,
@@ -151,9 +172,11 @@ defmodule PrismaticWeb.LLM.PropertyTest do
     end
 
     property "agent memory policies are preserved", %{society: society} do
-      check all name <- agent_name_generator(),
-                max_short <- integer(10..1000),
-                max_long <- integer(100..10000) do
+      check all(
+              name <- agent_name_generator(),
+              max_short <- integer(10..1000),
+              max_long <- integer(100..10_000)
+            ) do
         memory_policy = %{
           "max_short_term" => max_short,
           "max_long_term" => max_long
@@ -174,9 +197,11 @@ defmodule PrismaticWeb.LLM.PropertyTest do
     end
 
     property "agent configurations are type-safe", %{society: society} do
-      check all name <- agent_name_generator(),
-                temperature <- float(min: 0.0, max: 2.0),
-                max_tokens <- integer(1..4000) do
+      check all(
+              name <- agent_name_generator(),
+              temperature <- float(min: 0.0, max: 2.0),
+              max_tokens <- integer(1..4000)
+            ) do
         provider_config = %{
           "temperature" => temperature,
           "max_tokens" => max_tokens
@@ -204,10 +229,12 @@ defmodule PrismaticWeb.LLM.PropertyTest do
     end
 
     property "memory storage and retrieval is consistent", %{memory_manager: manager} do
-      check all agent_id <- string(:alphanumeric, min_length: 1, max_length: 50),
-                memory_type <- memory_type_generator(),
-                content <- message_content_generator(),
-                importance <- importance_score_generator() do
+      check all(
+              agent_id <- string(:alphanumeric, min_length: 1, max_length: 50),
+              memory_type <- memory_type_generator(),
+              content <- message_content_generator(),
+              importance <- importance_score_generator()
+            ) do
         memory_item = %{
           "content" => content,
           "importance" => importance,
@@ -222,15 +249,17 @@ defmodule PrismaticWeb.LLM.PropertyTest do
 
         # Should find our memory
         found = Enum.find(memories, fn mem -> mem["content"] == content end)
-        assert found != nil
+        assert found
         assert found["importance"] == importance
       end
     end
 
     property "memory search finds relevant content", %{memory_manager: manager} do
-      check all agent_id <- string(:alphanumeric, min_length: 1, max_length: 50),
-                search_term <- string(:alphanumeric, min_length: 3, max_length: 20),
-                irrelevant_content <- string(:alphanumeric, min_length: 10, max_length: 50) do
+      check all(
+              agent_id <- string(:alphanumeric, min_length: 1, max_length: 50),
+              search_term <- string(:alphanumeric, min_length: 3, max_length: 20),
+              irrelevant_content <- string(:alphanumeric, min_length: 10, max_length: 50)
+            ) do
         # Store memory containing search term
         relevant_memory = %{
           "content" => "This contains #{search_term} in the text",
@@ -250,23 +279,28 @@ defmodule PrismaticWeb.LLM.PropertyTest do
         results = MemoryManager.search_memories(manager, agent_id, :long_term, search_term)
 
         # Should find at least the relevant memory
-        relevant_found = Enum.any?(results, fn mem ->
-          String.contains?(String.downcase(mem["content"]), String.downcase(search_term))
-        end)
+        relevant_found =
+          Enum.any?(results, fn mem ->
+            String.contains?(String.downcase(mem["content"]), String.downcase(search_term))
+          end)
 
         assert relevant_found
       end
     end
 
     property "memory limits are enforced", %{memory_manager: manager} do
-      check all agent_id <- string(:alphanumeric, min_length: 1, max_length: 50),
-                count <- integer(110..150) do  # More than default limit of 100
+      check all(
+              agent_id <- string(:alphanumeric, min_length: 1, max_length: 50),
+              # More than default limit of 100
+              count <- integer(110..150)
+            ) do
         # Store many memories
         for i <- 1..count do
           memory_item = %{
             "content" => "Memory item #{i}",
             "timestamp" => System.system_time(:second) + i
           }
+
           MemoryManager.store_memory(manager, agent_id, :short_term, memory_item)
         end
 
@@ -277,9 +311,10 @@ defmodule PrismaticWeb.LLM.PropertyTest do
     end
 
     property "memory consolidation preserves important items", %{memory_manager: manager} do
-      check all agent_id <- string(:alphanumeric, min_length: 1, max_length: 50) do
+      check all(agent_id <- string(:alphanumeric, min_length: 1, max_length: 50)) do
         # Store some high importance memories
         high_importance_content = "Critical information"
+
         high_importance_memory = %{
           "content" => high_importance_content,
           "importance" => 0.95,
@@ -293,6 +328,7 @@ defmodule PrismaticWeb.LLM.PropertyTest do
             "importance" => 0.1,
             "timestamp" => System.system_time(:second) + i
           }
+
           MemoryManager.store_memory(manager, agent_id, :short_term, low_importance_memory)
         end
 
@@ -306,9 +342,10 @@ defmodule PrismaticWeb.LLM.PropertyTest do
         long_memories = MemoryManager.retrieve_memories(manager, agent_id, :long_term)
         all_memories = short_memories ++ long_memories
 
-        important_found = Enum.any?(all_memories, fn mem ->
-          mem["content"] == high_importance_content
-        end)
+        important_found =
+          Enum.any?(all_memories, fn mem ->
+            mem["content"] == high_importance_content
+          end)
 
         assert important_found, "High importance memory should be preserved"
       end
@@ -317,9 +354,11 @@ defmodule PrismaticWeb.LLM.PropertyTest do
 
   describe "Blackboard bridge property tests" do
     property "stored data can always be retrieved" do
-      check all key <- string(:alphanumeric, min_length: 1, max_length: 100),
-                value <- term(),
-                metadata <- map_of(string(:alphanumeric), term(), max_length: 5) do
+      check all(
+              key <- string(:alphanumeric, min_length: 1, max_length: 100),
+              value <- term(),
+              metadata <- map_of(string(:alphanumeric), term(), max_length: 5)
+            ) do
         # Store data
         :ok = BlackboardBridge.store(key, value, metadata)
 
@@ -330,14 +369,17 @@ defmodule PrismaticWeb.LLM.PropertyTest do
     end
 
     property "key listing is consistent with storage" do
-      check all prefix <- string(:alphanumeric, min_length: 1, max_length: 20),
-                suffix_count <- integer(1..10) do
+      check all(
+              prefix <- string(:alphanumeric, min_length: 1, max_length: 20),
+              suffix_count <- integer(1..10)
+            ) do
         # Store multiple keys with same prefix
-        stored_keys = for i <- 1..suffix_count do
-          key = "#{prefix}_#{i}"
-          BlackboardBridge.store(key, "value_#{i}", %{})
-          key
-        end
+        stored_keys =
+          for i <- 1..suffix_count do
+            key = "#{prefix}_#{i}"
+            BlackboardBridge.store(key, "value_#{i}", %{})
+            key
+          end
 
         # List keys with prefix
         listed_keys = BlackboardBridge.list_keys(prefix)
@@ -350,8 +392,10 @@ defmodule PrismaticWeb.LLM.PropertyTest do
     end
 
     property "deletion is effective" do
-      check all key <- string(:alphanumeric, min_length: 1, max_length: 100),
-                value <- term() do
+      check all(
+              key <- string(:alphanumeric, min_length: 1, max_length: 100),
+              value <- term()
+            ) do
         # Store data
         :ok = BlackboardBridge.store(key, value, %{})
         assert {:ok, ^value} = BlackboardBridge.retrieve(key)
@@ -365,14 +409,17 @@ defmodule PrismaticWeb.LLM.PropertyTest do
     end
 
     property "clear operation removes matching keys" do
-      check all pattern <- string(:alphanumeric, min_length: 1, max_length: 20),
-                count <- integer(1..10) do
+      check all(
+              pattern <- string(:alphanumeric, min_length: 1, max_length: 20),
+              count <- integer(1..10)
+            ) do
         # Store keys matching pattern
-        matching_keys = for i <- 1..count do
-          key = "#{pattern}_match_#{i}"
-          BlackboardBridge.store(key, "value", %{})
-          key
-        end
+        matching_keys =
+          for i <- 1..count do
+            key = "#{pattern}_match_#{i}"
+            BlackboardBridge.store(key, "value", %{})
+            key
+          end
 
         # Store key not matching pattern
         non_matching_key = "different_pattern_key"
@@ -399,7 +446,7 @@ defmodule PrismaticWeb.LLM.PropertyTest do
     end
 
     property "request statistics are accurate", %{orchestrator: orchestrator} do
-      check all request_count <- integer(1..20) do
+      check all(request_count <- integer(1..20)) do
         initial_stats = Orchestrator.get_stats(orchestrator)
 
         # Submit requests
@@ -411,6 +458,7 @@ defmodule PrismaticWeb.LLM.PropertyTest do
             config: %{"api_key" => "demo", "model" => "gpt-4"},
             callback: self()
           }
+
           Orchestrator.submit_request(orchestrator, request)
         end
 
@@ -432,27 +480,28 @@ defmodule PrismaticWeb.LLM.PropertyTest do
     end
 
     property "concurrent requests are handled correctly", %{orchestrator: orchestrator} do
-      check all concurrent_count <- integer(1..10) do
+      check all(concurrent_count <- integer(1..10)) do
         # Submit concurrent requests
-        tasks = for i <- 1..concurrent_count do
-          Task.async(fn ->
-            request = %{
-              id: "concurrent_#{i}_#{System.unique_integer()}",
-              provider: "openai",
-              messages: [%{"role" => "user", "content" => "Concurrent #{i}"}],
-              config: %{"api_key" => "demo", "model" => "gpt-4"},
-              callback: self()
-            }
+        tasks =
+          for i <- 1..concurrent_count do
+            Task.async(fn ->
+              request = %{
+                id: "concurrent_#{i}_#{System.unique_integer()}",
+                provider: "openai",
+                messages: [%{"role" => "user", "content" => "Concurrent #{i}"}],
+                config: %{"api_key" => "demo", "model" => "gpt-4"},
+                callback: self()
+              }
 
-            :ok = Orchestrator.submit_request(orchestrator, request)
+              :ok = Orchestrator.submit_request(orchestrator, request)
 
-            receive do
-              {:llm_response, _, result} -> result
-            after
-              10_000 -> {:error, :timeout}
-            end
-          end)
-        end
+              receive do
+                {:llm_response, _, result} -> result
+              after
+                10_000 -> {:error, :timeout}
+              end
+            end)
+          end
 
         # All tasks should complete
         results = Enum.map(tasks, &Task.await(&1, 15_000))
@@ -468,16 +517,18 @@ defmodule PrismaticWeb.LLM.PropertyTest do
 
   describe "Integration property tests" do
     setup do
-      {:ok, society} = LlmSocieties.create_society(%{
-        name: "Integration Test Society"
-      })
+      {:ok, society} =
+        LlmSocieties.create_society(%{
+          name: "Integration Test Society"
+        })
 
-      {:ok, agent} = LlmAgents.create_agent(%{
-        name: "Integration Test Agent",
-        provider: "openai",
-        model: "gpt-4",
-        society_id: society.id
-      })
+      {:ok, agent} =
+        LlmAgents.create_agent(%{
+          name: "Integration Test Agent",
+          provider: "openai",
+          model: "gpt-4",
+          society_id: society.id
+        })
 
       {:ok, memory_manager} = MemoryManager.start_link([])
       {:ok, orchestrator} = Orchestrator.start_link([])
@@ -493,9 +544,13 @@ defmodule PrismaticWeb.LLM.PropertyTest do
     property "conversation flow maintains data consistency", context do
       %{agent: agent, memory_manager: manager} = context
 
-      check all message_count <- integer(1..10),
-                user_messages <- list_of(message_content_generator(),
-                                       length: message_count) do
+      check all(
+              message_count <- integer(1..10),
+              user_messages <-
+                list_of(message_content_generator(),
+                  length: message_count
+                )
+            ) do
         # Simulate conversation
         for {content, index} <- Enum.with_index(user_messages) do
           # Store user message in memory
@@ -531,6 +586,7 @@ defmodule PrismaticWeb.LLM.PropertyTest do
 
         # All original messages should be found
         stored_contents = Enum.map(user_memories, & &1["content"])
+
         Enum.each(user_messages, fn original_message ->
           assert original_message in stored_contents
         end)
@@ -540,7 +596,7 @@ defmodule PrismaticWeb.LLM.PropertyTest do
     property "memory consolidation preserves conversation flow", context do
       %{agent: agent, memory_manager: manager} = context
 
-      check all conversation_length <- integer(50..100) do
+      check all(conversation_length <- integer(50..100)) do
         # Create long conversation
         for i <- 1..conversation_length do
           user_memory = %{
@@ -570,9 +626,10 @@ defmodule PrismaticWeb.LLM.PropertyTest do
         all_memories = short_memories ++ long_memories
 
         # Should have preserved high importance items
-        important_items = Enum.filter(all_memories, fn mem ->
-          mem["importance"] == 0.9
-        end)
+        important_items =
+          Enum.filter(all_memories, fn mem ->
+            mem["importance"] == 0.9
+          end)
 
         # Should have at least some important items preserved
         assert length(important_items) > 0

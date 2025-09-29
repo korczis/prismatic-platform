@@ -103,7 +103,10 @@ defmodule PrismaticWeb.LlmSocietiesTest do
   describe "list_active_societies/0" do
     test "returns only active societies" do
       {:ok, active_society} = LlmSocieties.create_society(@valid_attrs)
-      {:ok, inactive_society} = LlmSocieties.create_society(%{@valid_attrs | name: "Inactive Society"})
+
+      {:ok, inactive_society} =
+        LlmSocieties.create_society(%{@valid_attrs | name: "Inactive Society"})
+
       {:ok, _deleted} = LlmSocieties.delete_society(inactive_society)
 
       active_societies = LlmSocieties.list_active_societies()

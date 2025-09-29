@@ -12,6 +12,7 @@ defmodule PrismaticWeb.EuOsintProvidersLiveComprehensiveTest do
   """
 
   use PrismaticWeb.ConnCase
+
   import Phoenix.LiveViewTest
 
   alias PrismaticWeb.Contexts.EuOsintProviders
@@ -61,9 +62,10 @@ defmodule PrismaticWeb.EuOsintProvidersLiveComprehensiveTest do
 
       # Verify loading skeleton is present
       assert html =~ "animate-pulse"
+
       assert has_element?(view, "[aria-label*='Loading']") ||
-             html =~ "Loading providers" ||
-             has_element?(view, ".animate-pulse")
+               html =~ "Loading providers" ||
+               has_element?(view, ".animate-pulse")
     end
   end
 
@@ -87,8 +89,10 @@ defmodule PrismaticWeb.EuOsintProvidersLiveComprehensiveTest do
       assert has_element?(view, "[name='hero-cpu-chip']")
 
       # Verify accessibility
-      assert html =~ "27" # EU countries
-      assert html =~ "18" # Categories
+      # EU countries
+      assert html =~ "27"
+      # Categories
+      assert html =~ "18"
     end
 
     test "formats large numbers correctly", %{conn: conn} do
@@ -97,8 +101,8 @@ defmodule PrismaticWeb.EuOsintProvidersLiveComprehensiveTest do
       # Test number formatting helper
       assert PrismaticWeb.EuOsintProvidersLive.format_number(1000) == "1.0K"
       assert PrismaticWeb.EuOsintProvidersLive.format_number(1500) == "1.5K"
-      assert PrismaticWeb.EuOsintProvidersLive.format_number(1000000) == "1.0M"
-      assert PrismaticWeb.EuOsintProvidersLive.format_number(27543) == "27.5K"
+      assert PrismaticWeb.EuOsintProvidersLive.format_number(1_000_000) == "1.0M"
+      assert PrismaticWeb.EuOsintProvidersLive.format_number(27_543) == "27.5K"
     end
   end
 
@@ -217,7 +221,8 @@ defmodule PrismaticWeb.EuOsintProvidersLiveComprehensiveTest do
 
       # Verify ARIA attributes
       assert has_element?(view, "[role='group'][aria-label='View options']")
-      assert has_element?(view, "[aria-pressed='true']") # Current active view
+      # Current active view
+      assert has_element?(view, "[aria-pressed='true']")
       assert has_element?(view, "[aria-label='Grid view']")
       assert has_element?(view, "[aria-label='List view']")
     end
@@ -340,16 +345,20 @@ defmodule PrismaticWeb.EuOsintProvidersLiveComprehensiveTest do
       {:ok, view, _html} = live(conn, ~p"/osint/eu/providers")
 
       # Test health badge component directly
-      health_badge_html = render_component(&PrismaticWeb.EuOsintProvidersLive.flowbite_health_badge/1,
-        health_status: "healthy")
+      health_badge_html =
+        render_component(&PrismaticWeb.EuOsintProvidersLive.flowbite_health_badge/1,
+          health_status: "healthy"
+        )
 
       assert health_badge_html =~ "bg-emerald-100 text-emerald-800"
       assert health_badge_html =~ "hero-check-circle"
       assert health_badge_html =~ "Healthy"
 
       # Test warning status
-      warning_badge_html = render_component(&PrismaticWeb.EuOsintProvidersLive.flowbite_health_badge/1,
-        health_status: "warning")
+      warning_badge_html =
+        render_component(&PrismaticWeb.EuOsintProvidersLive.flowbite_health_badge/1,
+          health_status: "warning"
+        )
 
       assert warning_badge_html =~ "bg-amber-100 text-amber-800"
       assert warning_badge_html =~ "hero-exclamation-triangle"
@@ -361,8 +370,11 @@ defmodule PrismaticWeb.EuOsintProvidersLiveComprehensiveTest do
         %{id: "tier_2", name: "Tier 2", color: "blue"}
       ]
 
-      tier_badge_html = render_component(&PrismaticWeb.EuOsintProvidersLive.flowbite_tier_badge/1,
-        tier: "tier_1", tiers: tiers)
+      tier_badge_html =
+        render_component(&PrismaticWeb.EuOsintProvidersLive.flowbite_tier_badge/1,
+          tier: "tier_1",
+          tiers: tiers
+        )
 
       assert tier_badge_html =~ "bg-emerald-100 text-emerald-800"
       assert tier_badge_html =~ "Tier 1"
@@ -371,12 +383,14 @@ defmodule PrismaticWeb.EuOsintProvidersLiveComprehensiveTest do
     test "pagination component renders correctly with accessibility", %{conn: conn} do
       path_builder = fn page -> "/osint/eu/providers?page=#{page}" end
 
-      pagination_html = render_component(&PrismaticWeb.EuOsintProvidersLive.flowbite_pagination/1,
-        current_page: 2,
-        total_pages: 5,
-        total_count: 250,
-        per_page: 50,
-        path_builder: path_builder)
+      pagination_html =
+        render_component(&PrismaticWeb.EuOsintProvidersLive.flowbite_pagination/1,
+          current_page: 2,
+          total_pages: 5,
+          total_count: 250,
+          per_page: 50,
+          path_builder: path_builder
+        )
 
       # Should have proper navigation structure
       assert pagination_html =~ "role=\"navigation\""
@@ -384,9 +398,12 @@ defmodule PrismaticWeb.EuOsintProvidersLiveComprehensiveTest do
 
       # Should show current page info
       assert pagination_html =~ "Showing"
-      assert pagination_html =~ "51"  # Start of page 2
-      assert pagination_html =~ "100" # End of page 2
-      assert pagination_html =~ "250" # Total count
+      # Start of page 2
+      assert pagination_html =~ "51"
+      # End of page 2
+      assert pagination_html =~ "100"
+      # Total count
+      assert pagination_html =~ "250"
 
       # Should have previous/next links
       assert pagination_html =~ "Previous"
@@ -425,12 +442,16 @@ defmodule PrismaticWeb.EuOsintProvidersLiveComprehensiveTest do
 
       # Verify high contrast color combinations are used
       # (This is more of a visual check, but we can verify classes)
-      assert html =~ "text-gray-900" # High contrast text
-      assert html =~ "bg-white" # High contrast background
+      # High contrast text
+      assert html =~ "text-gray-900"
+      # High contrast background
+      assert html =~ "bg-white"
 
       # Verify status indicators have sufficient contrast
-      assert html =~ "text-emerald-800" # Dark text on light background
-      assert html =~ "text-red-800" # Dark text on light background
+      # Dark text on light background
+      assert html =~ "text-emerald-800"
+      # Dark text on light background
+      assert html =~ "text-red-800"
     end
 
     test "keyboard navigation is fully functional", %{conn: conn} do
@@ -455,13 +476,18 @@ defmodule PrismaticWeb.EuOsintProvidersLiveComprehensiveTest do
       {:ok, view, html} = live(conn, ~p"/osint/eu/providers")
 
       # Verify responsive classes are used
-      assert html =~ "grid-cols-1" # Mobile first
-      assert html =~ "md:grid-cols-2" # Tablet
-      assert html =~ "xl:grid-cols-3" # Desktop
+      # Mobile first
+      assert html =~ "grid-cols-1"
+      # Tablet
+      assert html =~ "md:grid-cols-2"
+      # Desktop
+      assert html =~ "xl:grid-cols-3"
 
       # Verify mobile navigation
-      assert html =~ "sm:hidden" # Mobile-only elements
-      assert html =~ "hidden sm:flex" # Desktop-only elements
+      # Mobile-only elements
+      assert html =~ "sm:hidden"
+      # Desktop-only elements
+      assert html =~ "hidden sm:flex"
     end
 
     test "breakpoints work correctly", %{conn: conn} do
@@ -469,7 +495,11 @@ defmodule PrismaticWeb.EuOsintProvidersLiveComprehensiveTest do
 
       # Verify Tailwind responsive classes
       responsive_patterns = [
-        "sm:", "md:", "lg:", "xl:", "2xl:"
+        "sm:",
+        "md:",
+        "lg:",
+        "xl:",
+        "2xl:"
       ]
 
       for pattern <- responsive_patterns do
@@ -541,7 +571,8 @@ defmodule PrismaticWeb.EuOsintProvidersLiveComprehensiveTest do
       {:ok, view, _html} = live(conn, ~p"/osint/eu/providers?page=invalid&country=INVALID")
 
       # Should handle invalid parameters without crashing
-      assert view.assigns.pagination.page == 1 # Default to page 1
+      # Default to page 1
+      assert view.assigns.pagination.page == 1
       # Invalid country should be handled gracefully
     end
   end
@@ -608,7 +639,7 @@ defmodule PrismaticWeb.EuOsintProvidersLiveComprehensiveTest do
       past_30s = DateTime.add(now, -30, :second)
       past_5m = DateTime.add(now, -300, :second)
       past_2h = DateTime.add(now, -7200, :second)
-      past_3d = DateTime.add(now, -259200, :second)
+      past_3d = DateTime.add(now, -259_200, :second)
 
       assert PrismaticWeb.EuOsintProvidersLive.format_relative_time(past_30s) =~ "s ago"
       assert PrismaticWeb.EuOsintProvidersLive.format_relative_time(past_5m) =~ "m ago"
@@ -622,9 +653,15 @@ defmodule PrismaticWeb.EuOsintProvidersLiveComprehensiveTest do
       categories = [%{id: "business", name: "Business Registry"}]
       health_statuses = []
 
-      result = PrismaticWeb.EuOsintProvidersLive.humanize_filter(
-        :country, "DE", countries, tiers, categories, health_statuses
-      )
+      result =
+        PrismaticWeb.EuOsintProvidersLive.humanize_filter(
+          :country,
+          "DE",
+          countries,
+          tiers,
+          categories,
+          health_statuses
+        )
 
       assert result == "Country: Germany"
     end

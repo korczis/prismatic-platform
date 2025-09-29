@@ -10,6 +10,7 @@ defmodule PrismaticWeb.AdapterCreationWizardRegressionTest do
   """
 
   use PrismaticWeb.ConnCase
+
   import Phoenix.LiveViewTest
 
   @moduletag :regression
@@ -23,7 +24,8 @@ defmodule PrismaticWeb.AdapterCreationWizardRegressionTest do
       assert html =~ ~s(id="adapter-creation-form")
 
       # Verify the hook is attached to the correct element
-      assert html =~ ~s(<div data-phx-loc="201" id="adapter-creation-form" class="bg-white dark:bg-gray-900 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700" phx-hook="AdapterCreationForm">)
+      assert html =~
+               ~s(<div data-phx-loc="201" id="adapter-creation-form" class="bg-white dark:bg-gray-900 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700" phx-hook="AdapterCreationForm">)
     end
 
     test "CRITICAL: render_step function displays step content", %{conn: conn} do

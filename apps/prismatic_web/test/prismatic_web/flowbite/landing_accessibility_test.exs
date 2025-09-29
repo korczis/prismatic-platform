@@ -7,6 +7,7 @@ defmodule PrismaticWeb.Flowbite.LandingAccessibilityTest do
   """
 
   use PrismaticWeb.ConnCase
+
   import Phoenix.LiveViewTest
 
   describe "WCAG 2.1 Compliance" do
@@ -14,7 +15,7 @@ defmodule PrismaticWeb.Flowbite.LandingAccessibilityTest do
       {:ok, _view, html} = live(conn, "/")
 
       # Check for h1 tag (should be unique)
-      h1_count = html |> String.split("<h1") |> (length()) - 1
+      h1_count = html |> String.split("<h1") |> (length() - 1)
       assert h1_count == 1
 
       # Verify heading content
@@ -74,8 +75,9 @@ defmodule PrismaticWeb.Flowbite.LandingAccessibilityTest do
       assert html =~ "<h3"
 
       # Verify main content structure
-      section_count = html |> String.split("<section") |> (length()) - 1
-      assert section_count >= 3  # Hero, Features, Technology, CTA sections
+      section_count = html |> String.split("<section") |> (length() - 1)
+      # Hero, Features, Technology, CTA sections
+      assert section_count >= 3
     end
 
     test "color contrast meets WCAG standards", %{conn: conn} do
@@ -91,7 +93,8 @@ defmodule PrismaticWeb.Flowbite.LandingAccessibilityTest do
       assert html =~ "bg-white text-indigo-600"
 
       # Should not use low-contrast combinations
-      refute html =~ "text-gray-400 text-gray-300"  # Poor contrast example
+      # Poor contrast example
+      refute html =~ "text-gray-400 text-gray-300"
     end
 
     test "text scaling and zoom compatibility", %{conn: conn} do
@@ -138,11 +141,13 @@ defmodule PrismaticWeb.Flowbite.LandingAccessibilityTest do
       # Hero buttons should come before feature section buttons
       hero_position = html |> String.split("Launch Dashboard") |> hd() |> String.length()
       features_position = html |> String.split("Explore Adapters") |> hd() |> String.length()
-      
+
       assert hero_position < features_position
 
       # Technology section should come after features
-      tech_position = html |> String.split("Enterprise-Grade Technology") |> hd() |> String.length()
+      tech_position =
+        html |> String.split("Enterprise-Grade Technology") |> hd() |> String.length()
+
       assert features_position < tech_position
     end
 
@@ -152,7 +157,8 @@ defmodule PrismaticWeb.Flowbite.LandingAccessibilityTest do
       # Verify that all interactive elements are standard HTML elements
       # which don't create keyboard traps
       assert has_element?(view, "a")
-      refute has_element?(view, "div[tabindex='0']")  # Avoid custom focus elements
+      # Avoid custom focus elements
+      refute has_element?(view, "div[tabindex='0']")
     end
   end
 
@@ -229,12 +235,13 @@ defmodule PrismaticWeb.Flowbite.LandingAccessibilityTest do
       ]
 
       # Check that sections appear in logical order
-      positions = Enum.map(sections, fn section ->
-        case String.split(html, section) do
-          [before | _] -> String.length(before)
-          _ -> :not_found
-        end
-      end)
+      positions =
+        Enum.map(sections, fn section ->
+          case String.split(html, section) do
+            [before | _] -> String.length(before)
+            _ -> :not_found
+          end
+        end)
 
       # Positions should be in ascending order
       assert positions == Enum.sort(positions)
@@ -247,9 +254,12 @@ defmodule PrismaticWeb.Flowbite.LandingAccessibilityTest do
 
       # Verify adequate padding for touch/click targets
       button_classes = [
-        "px-8 py-4",  # Main CTA buttons
-        "px-6 py-4",  # Secondary buttons
-        "p-6"         # Feature cards
+        # Main CTA buttons
+        "px-8 py-4",
+        # Secondary buttons
+        "px-6 py-4",
+        # Feature cards
+        "p-6"
       ]
 
       Enum.each(button_classes, fn class ->
@@ -262,10 +272,14 @@ defmodule PrismaticWeb.Flowbite.LandingAccessibilityTest do
 
       # Check for clear visual hierarchy with typography
       typography_classes = [
-        "text-4xl md:text-6xl lg:text-7xl font-bold",  # Main heading
-        "text-3xl md:text-4xl font-bold",             # Section headings
-        "text-xl font-semibold",                      # Subheadings
-        "text-xl md:text-2xl"                         # Body text
+        # Main heading
+        "text-4xl md:text-6xl lg:text-7xl font-bold",
+        # Section headings
+        "text-3xl md:text-4xl font-bold",
+        # Subheadings
+        "text-xl font-semibold",
+        # Body text
+        "text-xl md:text-2xl"
       ]
 
       Enum.each(typography_classes, fn class ->
@@ -325,13 +339,18 @@ defmodule PrismaticWeb.Flowbite.LandingAccessibilityTest do
       {:ok, _view, html} = live(conn, "/")
 
       # Verify minimum touch target sizes are maintained
-      assert html =~ "px-8 py-4"  # Large touch targets for main buttons
-      assert html =~ "px-6 py-4"  # Adequate touch targets for secondary buttons
+      # Large touch targets for main buttons
+      assert html =~ "px-8 py-4"
+      # Adequate touch targets for secondary buttons
+      assert html =~ "px-6 py-4"
 
       # Verify spacing between interactive elements
-      assert html =~ "gap-4"  # Spacing between buttons
-      assert html =~ "gap-8"  # Spacing between cards
-      assert html =~ "space-y-2"  # Spacing between links
+      # Spacing between buttons
+      assert html =~ "gap-4"
+      # Spacing between cards
+      assert html =~ "gap-8"
+      # Spacing between links
+      assert html =~ "space-y-2"
     end
   end
 
@@ -354,8 +373,10 @@ defmodule PrismaticWeb.Flowbite.LandingAccessibilityTest do
 
       # Should avoid overly technical jargon in main descriptions
       # (While technical terms are present, they're explained in context)
-      assert html =~ "trait-based architecture"  # Technical but explained
-      assert html =~ "unified APIs"  # Clear technical term
+      # Technical but explained
+      assert html =~ "trait-based architecture"
+      # Clear technical term
+      assert html =~ "unified APIs"
     end
 
     test "error states and feedback are accessible", %{conn: conn} do
@@ -391,10 +412,14 @@ defmodule PrismaticWeb.Flowbite.LandingAccessibilityTest do
 
       # Should not rely on color alone to convey information
       # Icons and text labels provide additional context
-      assert html =~ "hero-sparkles"  # Icons supplement color
-      assert html =~ "Enterprise Intelligence Platform"  # Text labels
-      assert html =~ "Storage Adapters"  # Clear labeling
-      assert html =~ "OSINT Sources"  # Descriptive text
+      # Icons supplement color
+      assert html =~ "hero-sparkles"
+      # Text labels
+      assert html =~ "Enterprise Intelligence Platform"
+      # Clear labeling
+      assert html =~ "Storage Adapters"
+      # Descriptive text
+      assert html =~ "OSINT Sources"
     end
   end
 end

@@ -7,8 +7,9 @@ defmodule PrismaticWeb.Contexts.OsintPersistentTest do
   """
 
   use ExUnit.Case, async: true
-  alias PrismaticWeb.Contexts.OsintPersistent
+
   alias PrismaticStorageCore.Canonical.OsintReport
+  alias PrismaticWeb.Contexts.OsintPersistent
 
   describe "CRUD operations" do
     test "create_report/1 creates a new report with valid attributes" do
@@ -105,17 +106,18 @@ defmodule PrismaticWeb.Contexts.OsintPersistentTest do
         "priority" => "high"
       }
 
-      assert {:ok, updated_report} = OsintPersistent.update_report(
-        created_report.id,
-        update_attrs,
-        "test_modifier"
-      )
+      assert {:ok, updated_report} =
+               OsintPersistent.update_report(
+                 created_report.id,
+                 update_attrs,
+                 "test_modifier"
+               )
 
       assert updated_report.metadata.title == "Updated Title"
       assert updated_report.metadata.summary == "Updated summary"
       assert updated_report.metadata.priority == :high
       assert updated_report.last_modified_by == "test_modifier"
-      assert DateTime.compare(updated_report.updated_at, created_report.updated_at) == :gt
+      assert DateTime.after?(updated_report.updated_at, created_report.updated_at)
     end
 
     test "delete_report/2 archives a report (soft delete)" do
@@ -129,10 +131,11 @@ defmodule PrismaticWeb.Contexts.OsintPersistentTest do
       {:ok, created_report} = OsintPersistent.create_report(attrs)
 
       # Delete (archive) the report
-      assert {:ok, archived_report} = OsintPersistent.delete_report(
-        created_report.id,
-        "test_deleter"
-      )
+      assert {:ok, archived_report} =
+               OsintPersistent.delete_report(
+                 created_report.id,
+                 "test_deleter"
+               )
 
       assert archived_report.status.current_status == :archived
       assert archived_report.last_modified_by == "test_deleter"
@@ -169,10 +172,11 @@ defmodule PrismaticWeb.Contexts.OsintPersistentTest do
         }
       ]
 
-      created_reports = Enum.map(reports, fn attrs ->
-        {:ok, report} = OsintPersistent.create_report(attrs)
-        report
-      end)
+      created_reports =
+        Enum.map(reports, fn attrs ->
+          {:ok, report} = OsintPersistent.create_report(attrs)
+          report
+        end)
 
       {:ok, reports: created_reports}
     end
@@ -215,19 +219,23 @@ defmodule PrismaticWeb.Contexts.OsintPersistentTest do
       malware_reports = OsintPersistent.search_reports("malware")
       assert length(malware_reports) >= 1
 
-      malware_report = Enum.find(malware_reports, fn r ->
-        String.contains?(String.downcase(r.metadata.title), "malware")
-      end)
-      assert malware_report != nil
+      malware_report =
+        Enum.find(malware_reports, fn r ->
+          String.contains?(String.downcase(r.metadata.title), "malware")
+        end)
+
+      assert malware_report
 
       # Search for domain-related reports
       domain_reports = OsintPersistent.search_reports("domain")
       assert length(domain_reports) >= 1
 
-      domain_report = Enum.find(domain_reports, fn r ->
-        String.contains?(String.downcase(r.metadata.title), "domain")
-      end)
-      assert domain_report != nil
+      domain_report =
+        Enum.find(domain_reports, fn r ->
+          String.contains?(String.downcase(r.metadata.title), "domain")
+        end)
+
+      assert domain_report
     end
 
     test "search_reports/2 filters by multiple criteria" do
@@ -240,8 +248,8 @@ defmodule PrismaticWeb.Contexts.OsintPersistentTest do
 
       if length(critical_draft_reports) > 0 do
         assert Enum.all?(critical_draft_reports, fn r ->
-          r.status.current_status == :draft and r.metadata.priority == :critical
-        end)
+                 r.status.current_status == :draft and r.metadata.priority == :critical
+               end)
       end
     end
 
@@ -289,11 +297,12 @@ defmodule PrismaticWeb.Contexts.OsintPersistentTest do
         "tags" => ["network", "suspicious", "traffic"]
       }
 
-      assert {:ok, updated_report} = OsintPersistent.add_finding(
-        report.id,
-        finding_attrs,
-        "test_analyst"
-      )
+      assert {:ok, updated_report} =
+               OsintPersistent.add_finding(
+                 report.id,
+                 finding_attrs,
+                 "test_analyst"
+               )
 
       assert length(updated_report.findings) == 1
       finding = List.first(updated_report.findings)
@@ -303,23 +312,25 @@ defmodule PrismaticWeb.Contexts.OsintPersistentTest do
     end
 
     test "update_status/3 changes report status", %{report: report} do
-      assert {:ok, updated_report} = OsintPersistent.update_status(
-        report.id,
-        :in_review,
-        "test_reviewer"
-      )
+      assert {:ok, updated_report} =
+               OsintPersistent.update_status(
+                 report.id,
+                 :in_review,
+                 "test_reviewer"
+               )
 
       assert updated_report.status.current_status == :in_review
       assert updated_report.last_modified_by == "test_reviewer"
     end
 
     test "create_version/4 creates a new version of the report", %{report: report} do
-      assert {:ok, versioned_report} = OsintPersistent.create_version(
-        report.id,
-        "1.1.0",
-        "Added new findings and analysis",
-        "test_versioner"
-      )
+      assert {:ok, versioned_report} =
+               OsintPersistent.create_version(
+                 report.id,
+                 "1.1.0",
+                 "Added new findings and analysis",
+                 "test_versioner"
+               )
 
       assert versioned_report.version.version == "1.1.0"
       assert versioned_report.version.previous_version == "1.0.0"
@@ -332,16 +343,37 @@ defmodule PrismaticWeb.Contexts.OsintPersistentTest do
     setup do
       # Create reports with different statuses and priorities
       reports_data = [
-        %{"title" => "Critical Report 1", "analyst" => "a1@test.com", "investigation_type" => "security", "priority" => "critical"},
-        %{"title" => "High Report 1", "analyst" => "a2@test.com", "investigation_type" => "intel", "priority" => "high"},
-        %{"title" => "Medium Report 1", "analyst" => "a1@test.com", "investigation_type" => "general", "priority" => "medium"},
-        %{"title" => "Low Report 1", "analyst" => "a3@test.com", "investigation_type" => "business", "priority" => "low"}
+        %{
+          "title" => "Critical Report 1",
+          "analyst" => "a1@test.com",
+          "investigation_type" => "security",
+          "priority" => "critical"
+        },
+        %{
+          "title" => "High Report 1",
+          "analyst" => "a2@test.com",
+          "investigation_type" => "intel",
+          "priority" => "high"
+        },
+        %{
+          "title" => "Medium Report 1",
+          "analyst" => "a1@test.com",
+          "investigation_type" => "general",
+          "priority" => "medium"
+        },
+        %{
+          "title" => "Low Report 1",
+          "analyst" => "a3@test.com",
+          "investigation_type" => "business",
+          "priority" => "low"
+        }
       ]
 
-      created_reports = Enum.map(reports_data, fn attrs ->
-        {:ok, report} = OsintPersistent.create_report(attrs)
-        report
-      end)
+      created_reports =
+        Enum.map(reports_data, fn attrs ->
+          {:ok, report} = OsintPersistent.create_report(attrs)
+          report
+        end)
 
       # Update some reports to different statuses
       {:ok, _} = OsintPersistent.update_status(Enum.at(created_reports, 0).id, :active, "test")
@@ -449,20 +481,22 @@ defmodule PrismaticWeb.Contexts.OsintPersistentTest do
     end
 
     test "start_investigation/2 changes status to in_review", %{report: report} do
-      assert {:ok, updated_report} = OsintPersistent.start_investigation(
-        report.id,
-        "lead_investigator"
-      )
+      assert {:ok, updated_report} =
+               OsintPersistent.start_investigation(
+                 report.id,
+                 "lead_investigator"
+               )
 
       assert updated_report.status.current_status == :in_review
       assert updated_report.last_modified_by == "lead_investigator"
     end
 
     test "complete_investigation/2 changes status to active", %{report: report} do
-      assert {:ok, updated_report} = OsintPersistent.complete_investigation(
-        report.id,
-        "lead_investigator"
-      )
+      assert {:ok, updated_report} =
+               OsintPersistent.complete_investigation(
+                 report.id,
+                 "lead_investigator"
+               )
 
       assert updated_report.status.current_status == :active
       assert updated_report.last_modified_by == "lead_investigator"
@@ -474,35 +508,39 @@ defmodule PrismaticWeb.Contexts.OsintPersistentTest do
       non_existent_id = "non_existent_report_id"
       attrs = %{"title" => "Updated Title"}
 
-      assert {:error, "Report not found"} = OsintPersistent.update_report(
-        non_existent_id,
-        attrs,
-        "test_modifier"
-      )
+      assert {:error, "Report not found"} =
+               OsintPersistent.update_report(
+                 non_existent_id,
+                 attrs,
+                 "test_modifier"
+               )
     end
 
     test "delete_report/2 handles non-existent report" do
       non_existent_id = "non_existent_report_id"
 
-      assert {:error, "Report not found"} = OsintPersistent.delete_report(
-        non_existent_id,
-        "test_deleter"
-      )
+      assert {:error, "Report not found"} =
+               OsintPersistent.delete_report(
+                 non_existent_id,
+                 "test_deleter"
+               )
     end
 
     test "add_finding/3 handles non-existent report" do
       non_existent_id = "non_existent_report_id"
+
       finding_attrs = %{
         "category" => "Test",
         "title" => "Test Finding",
         "description" => "Test Description"
       }
 
-      assert {:error, "Report not found"} = OsintPersistent.add_finding(
-        non_existent_id,
-        finding_attrs,
-        "test_analyst"
-      )
+      assert {:error, "Report not found"} =
+               OsintPersistent.add_finding(
+                 non_existent_id,
+                 finding_attrs,
+                 "test_analyst"
+               )
     end
   end
 end

@@ -22,6 +22,7 @@ defmodule PrismaticWeb.LLM.MemoryManagerTest do
         long_term_limit: 500,
         cleanup_interval: 30_000
       ]
+
       {:ok, pid} = MemoryManager.start_link(opts)
       assert Process.alive?(pid)
       Process.exit(pid, :normal)
@@ -31,6 +32,7 @@ defmodule PrismaticWeb.LLM.MemoryManagerTest do
   describe "store_memory/4" do
     test "stores short-term memory", %{memory_manager: manager} do
       agent_id = "agent_123"
+
       memory_item = %{
         "content" => "User asked about weather",
         "timestamp" => System.system_time(:second),
@@ -60,7 +62,7 @@ defmodule PrismaticWeb.LLM.MemoryManagerTest do
       memory_item = %{"content" => "test"}
 
       assert {:error, :invalid_memory_type} =
-             MemoryManager.store_memory(manager, agent_id, :invalid_type, memory_item)
+               MemoryManager.store_memory(manager, agent_id, :invalid_type, memory_item)
     end
 
     test "respects memory limits", %{memory_manager: manager} do
@@ -72,11 +74,13 @@ defmodule PrismaticWeb.LLM.MemoryManagerTest do
           "content" => "Memory item #{i}",
           "timestamp" => System.system_time(:second) + i
         }
+
         MemoryManager.store_memory(manager, agent_id, :short_term, memory_item)
       end
 
       memories = MemoryManager.retrieve_memories(manager, agent_id, :short_term)
-      assert length(memories) <= 100  # Should not exceed limit
+      # Should not exceed limit
+      assert length(memories) <= 100
     end
   end
 
@@ -91,6 +95,7 @@ defmodule PrismaticWeb.LLM.MemoryManagerTest do
           "timestamp" => System.system_time(:second) + i,
           "index" => i
         }
+
         MemoryManager.store_memory(manager, agent_id, :short_term, memory_item)
       end
 
@@ -101,9 +106,10 @@ defmodule PrismaticWeb.LLM.MemoryManagerTest do
       memories = MemoryManager.retrieve_memories(manager, agent_id, :short_term)
 
       assert length(memories) == 5
+
       assert Enum.all?(memories, fn memory ->
-        Map.has_key?(memory, "content") && Map.has_key?(memory, "timestamp")
-      end)
+               Map.has_key?(memory, "content") && Map.has_key?(memory, "timestamp")
+             end)
     end
 
     test "returns empty list for non-existent agent", %{memory_manager: manager} do
@@ -151,9 +157,10 @@ defmodule PrismaticWeb.LLM.MemoryManagerTest do
       results = MemoryManager.search_memories(manager, agent_id, :long_term, "weather")
 
       assert length(results) == 2
+
       assert Enum.all?(results, fn memory ->
-        String.contains?(String.downcase(memory["content"]), "weather")
-      end)
+               String.contains?(String.downcase(memory["content"]), "weather")
+             end)
     end
 
     test "searches by metadata", %{memory_manager: manager, agent_id: agent_id} do
@@ -208,6 +215,7 @@ defmodule PrismaticWeb.LLM.MemoryManagerTest do
           "importance" => if(rem(i, 2) == 0, do: 0.8, else: 0.3),
           "timestamp" => System.system_time(:second) + i
         }
+
         MemoryManager.store_memory(manager, agent_id, :short_term, memory_item)
       end
 
@@ -234,15 +242,18 @@ defmodule PrismaticWeb.LLM.MemoryManagerTest do
         "importance" => 0.95,
         "timestamp" => System.system_time(:second)
       }
+
       MemoryManager.store_memory(manager, agent_id, :short_term, important_memory)
 
       assert :ok = MemoryManager.consolidate_memories(manager, agent_id)
 
       # Check if it was moved to long-term
       long_memories = MemoryManager.retrieve_memories(manager, agent_id, :long_term)
-      important_found = Enum.any?(long_memories, fn memory ->
-        memory["content"] == "Critical information"
-      end)
+
+      important_found =
+        Enum.any?(long_memories, fn memory ->
+          memory["content"] == "Critical information"
+        end)
 
       assert important_found
     end
@@ -292,11 +303,13 @@ defmodule PrismaticWeb.LLM.MemoryManagerTest do
           "content" => "Memory #{i}",
           "timestamp" => System.system_time(:second) + i
         }
+
         MemoryManager.store_memory(manager, agent_id, :short_term, memory_item)
       end
 
       memories = MemoryManager.retrieve_memories(manager, agent_id, :short_term)
-      assert length(memories) <= 100  # Should respect limit
+      # Should respect limit
+      assert length(memories) <= 100
 
       # Newest memories should be kept
       memory_contents = Enum.map(memories, & &1["content"])

@@ -6,6 +6,7 @@ defmodule PrismaticWeb.EnterpriseRevenueStreamLiveTest do
   for revenue stream detail views.
   """
   use PrismaticWeb.ConnCase
+
   import Phoenix.LiveViewTest
 
   describe "Enterprise Revenue Stream Detail View" do
@@ -209,14 +210,20 @@ defmodule PrismaticWeb.EnterpriseRevenueStreamLiveTest do
       assert html =~ "15.6%"
 
       # Test customer metrics
-      assert html =~ "45" # new customers
-      assert html =~ "12" # churned customers
-      assert html =~ "33" # net growth
+      # new customers
+      assert html =~ "45"
+      # churned customers
+      assert html =~ "12"
+      # net growth
+      assert html =~ "33"
 
       # Test operational metrics
-      assert html =~ "850" # cost per acquisition
-      assert html =~ "8.2" # payback period
-      assert html =~ "42.5" # gross margin
+      # cost per acquisition
+      assert html =~ "850"
+      # payback period
+      assert html =~ "8.2"
+      # gross margin
+      assert html =~ "42.5"
     end
   end
 
@@ -276,8 +283,8 @@ defmodule PrismaticWeb.EnterpriseRevenueStreamLiveTest do
       # Verify JSON data structure
       assert chart_html =~ "\"labels\":"
       assert chart_html =~ "\"datasets\":"
-      assert chart_html =~ "\"label\":\"Revenue\""
-      assert chart_html =~ "\"label\":\"Customers\""
+      assert chart_html =~ ~s("label":"Revenue")
+      assert chart_html =~ ~s("label":"Customers")
     end
 
     test "trend analysis data structure is correct", %{conn: conn} do

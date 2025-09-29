@@ -11,6 +11,7 @@ defmodule PrismaticWeb.EuOsintProvidersLiveTest do
   """
 
   use PrismaticWeb.ConnCase
+
   import Phoenix.LiveViewTest
 
   alias PrismaticWeb.Contexts.EuOsintProviders
@@ -40,7 +41,7 @@ defmodule PrismaticWeb.EuOsintProvidersLiveTest do
 
       # Should show loading state briefly
       assert has_element?(view, "[data-test='loading']") ||
-             has_element?(view, ".animate-spin")
+               has_element?(view, ".animate-spin")
     end
   end
 
@@ -245,7 +246,7 @@ defmodule PrismaticWeb.EuOsintProvidersLiveTest do
       provider_id = provider_card |> render() |> extract_provider_id()
 
       if provider_id do
-        provider_card |> render_click()
+        render_click(provider_card)
         assert_redirect(view, ~p"/osint/eu/providers/#{provider_id}")
       end
     end
@@ -278,7 +279,8 @@ defmodule PrismaticWeb.EuOsintProvidersLiveTest do
 
       # Should handle the update
       html = render(view)
-      assert html # Just ensure no crash
+      # Just ensure no crash
+      assert html
     end
 
     test "receives metrics updates", %{conn: conn} do
@@ -291,7 +293,8 @@ defmodule PrismaticWeb.EuOsintProvidersLiveTest do
 
       # Should handle the update
       html = render(view)
-      assert html # Just ensure no crash
+      # Just ensure no crash
+      assert html
     end
   end
 
@@ -340,10 +343,11 @@ defmodule PrismaticWeb.EuOsintProvidersLiveTest do
       :timer.sleep(100)
 
       # Count provider cards on page
-      provider_count = view
-      |> element("[data-test='providers-grid']")
-      |> render()
-      |> count_provider_cards()
+      provider_count =
+        view
+        |> element("[data-test='providers-grid']")
+        |> render()
+        |> count_provider_cards()
 
       # Should not exceed per_page limit
       assert provider_count <= 50
@@ -411,6 +415,6 @@ defmodule PrismaticWeb.EuOsintProvidersLiveTest do
   end
 
   defp count_provider_cards(html) do
-    Regex.scan(~r/data-test="provider-card"/, html) |> length()
+    ~r/data-test="provider-card"/ |> Regex.scan(html) |> length()
   end
 end

@@ -1,5 +1,6 @@
 defmodule PrismaticWeb.OsintGraphLiveTest do
   use PrismaticWeb.ConnCase
+
   import Phoenix.LiveViewTest
 
   describe "OSINT Graph LiveView" do
@@ -32,10 +33,11 @@ defmodule PrismaticWeb.OsintGraphLiveTest do
       node_id = "entity_1"
       position = %{"x" => 100, "y" => 200}
 
-      result = render_click(graph_live, "node_selected", %{
-        "node_id" => node_id,
-        "position" => position
-      })
+      result =
+        render_click(graph_live, "node_selected", %{
+          "node_id" => node_id,
+          "position" => position
+        })
 
       # Check that the response contains the updated content
       assert result =~ "cytoscape-container"
@@ -45,11 +47,12 @@ defmodule PrismaticWeb.OsintGraphLiveTest do
       {:ok, graph_live, _html} = live(conn, "/osint/graph")
 
       # Trigger donut action
-      result = render_click(graph_live, "donut_action", %{
-        "ring" => "metric",
-        "action" => "risk_analysis",
-        "node_id" => "entity_1"
-      })
+      result =
+        render_click(graph_live, "donut_action", %{
+          "ring" => "metric",
+          "action" => "risk_analysis",
+          "node_id" => "entity_1"
+        })
 
       assert result =~ "cytoscape-container"
     end
@@ -58,10 +61,11 @@ defmodule PrismaticWeb.OsintGraphLiveTest do
       {:ok, graph_live, _html} = live(conn, "/osint/graph")
 
       # Test Escape key (clear selection)
-      result = render_click(graph_live, "keyboard_shortcut", %{
-        "key" => "Escape",
-        "modifiers" => %{}
-      })
+      result =
+        render_click(graph_live, "keyboard_shortcut", %{
+          "key" => "Escape",
+          "modifiers" => %{}
+        })
 
       assert result =~ "cytoscape-container"
     end
@@ -70,13 +74,14 @@ defmodule PrismaticWeb.OsintGraphLiveTest do
       {:ok, graph_live, _html} = live(conn, "/osint/graph")
 
       # Add new entity
-      result = render_click(graph_live, "add_entity", %{
-        "entity" => %{
-          "label" => "New Entity",
-          "type" => "person",
-          "position" => %{"x" => 300, "y" => 300}
-        }
-      })
+      result =
+        render_click(graph_live, "add_entity", %{
+          "entity" => %{
+            "label" => "New Entity",
+            "type" => "person",
+            "position" => %{"x" => 300, "y" => 300}
+          }
+        })
 
       assert result =~ "cytoscape-container"
     end
@@ -85,9 +90,10 @@ defmodule PrismaticWeb.OsintGraphLiveTest do
       {:ok, graph_live, _html} = live(conn, "/osint/graph")
 
       # Remove entity
-      result = render_click(graph_live, "remove_entities", %{
-        "entity_ids" => ["entity_1"]
-      })
+      result =
+        render_click(graph_live, "remove_entities", %{
+          "entity_ids" => ["entity_1"]
+        })
 
       assert result =~ "cytoscape-container"
     end

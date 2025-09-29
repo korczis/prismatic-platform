@@ -7,7 +7,9 @@ defmodule PrismaticWeb.EndToEnd.LlmHubE2ETest do
   use PrismaticWeb.ConnCase
 
   import Phoenix.LiveViewTest
-  alias PrismaticWeb.Schemas.{LlmSocieties, LlmAgents}
+
+  alias PrismaticWeb.Schemas.LlmAgents
+  alias PrismaticWeb.Schemas.LlmSocieties
 
   describe "Complete LLM Hub User Journey" do
     test "user can create society, add agents, and have conversations", %{conn: conn} do
@@ -22,10 +24,11 @@ defmodule PrismaticWeb.EndToEnd.LlmHubE2ETest do
       # (This would require implementing society creation UI)
       # For now, create via direct API and verify it appears
 
-      {:ok, society} = LlmSocieties.create_society(%{
-        name: "E2E Test Society",
-        description: "Society created during E2E testing"
-      })
+      {:ok, society} =
+        LlmSocieties.create_society(%{
+          name: "E2E Test Society",
+          description: "Society created during E2E testing"
+        })
 
       # Refresh view to see new society
       {:ok, view, _html} = live(conn, ~p"/llm")
@@ -42,14 +45,15 @@ defmodule PrismaticWeb.EndToEnd.LlmHubE2ETest do
       assert_patch(view, ~p"/llm/society/#{society.id}")
 
       # Create an agent for this society
-      {:ok, agent} = LlmAgents.create_agent(%{
-        name: "E2E Test Agent",
-        description: "Agent for E2E testing",
-        provider: "openai",
-        model: "gpt-4",
-        society_id: society.id,
-        system_prompt: "You are a helpful assistant for testing."
-      })
+      {:ok, agent} =
+        LlmAgents.create_agent(%{
+          name: "E2E Test Agent",
+          description: "Agent for E2E testing",
+          provider: "openai",
+          model: "gpt-4",
+          society_id: society.id,
+          system_prompt: "You are a helpful assistant for testing."
+        })
 
       # Refresh to see new agent
       {:ok, view, _html} = live(conn, ~p"/llm/society/#{society.id}")
@@ -164,28 +168,33 @@ defmodule PrismaticWeb.EndToEnd.LlmHubE2ETest do
       assert has_element?(view, "[data-test='society-item']", society.name)
     end
 
-    test "user can switch between multiple agents and maintain separate conversations", %{conn: conn} do
+    test "user can switch between multiple agents and maintain separate conversations", %{
+      conn: conn
+    } do
       # Create test society with multiple agents
-      {:ok, society} = LlmSocieties.create_society(%{
-        name: "Multi-Agent Society",
-        description: "Society for testing multiple agents"
-      })
+      {:ok, society} =
+        LlmSocieties.create_society(%{
+          name: "Multi-Agent Society",
+          description: "Society for testing multiple agents"
+        })
 
-      {:ok, agent1} = LlmAgents.create_agent(%{
-        name: "Assistant Agent",
-        provider: "openai",
-        model: "gpt-4",
-        society_id: society.id,
-        system_prompt: "You are a helpful assistant."
-      })
+      {:ok, agent1} =
+        LlmAgents.create_agent(%{
+          name: "Assistant Agent",
+          provider: "openai",
+          model: "gpt-4",
+          society_id: society.id,
+          system_prompt: "You are a helpful assistant."
+        })
 
-      {:ok, agent2} = LlmAgents.create_agent(%{
-        name: "Expert Agent",
-        provider: "anthropic",
-        model: "claude-3-sonnet-20240229",
-        society_id: society.id,
-        system_prompt: "You are a domain expert."
-      })
+      {:ok, agent2} =
+        LlmAgents.create_agent(%{
+          name: "Expert Agent",
+          provider: "anthropic",
+          model: "claude-3-sonnet-20240229",
+          society_id: society.id,
+          system_prompt: "You are a domain expert."
+        })
 
       # Start with first agent
       {:ok, view, _html} = live(conn, ~p"/llm/agent/#{agent1.id}")
@@ -226,16 +235,18 @@ defmodule PrismaticWeb.EndToEnd.LlmHubE2ETest do
 
     test "user can explore memory and search functionality", %{conn: conn} do
       # Create agent for memory testing
-      {:ok, society} = LlmSocieties.create_society(%{
-        name: "Memory Test Society"
-      })
+      {:ok, society} =
+        LlmSocieties.create_society(%{
+          name: "Memory Test Society"
+        })
 
-      {:ok, agent} = LlmAgents.create_agent(%{
-        name: "Memory Test Agent",
-        provider: "openai",
-        model: "gpt-4",
-        society_id: society.id
-      })
+      {:ok, agent} =
+        LlmAgents.create_agent(%{
+          name: "Memory Test Agent",
+          provider: "openai",
+          model: "gpt-4",
+          society_id: society.id
+        })
 
       {:ok, view, _html} = live(conn, ~p"/llm/agent/#{agent.id}")
 
@@ -253,7 +264,8 @@ defmodule PrismaticWeb.EndToEnd.LlmHubE2ETest do
         |> form("[data-test='chat-form']", %{message: message})
         |> render_submit()
 
-        Process.sleep(100)  # Allow time for memory processing
+        # Allow time for memory processing
+        Process.sleep(100)
       end)
 
       # Switch to memory panel
@@ -297,7 +309,8 @@ defmodule PrismaticWeb.EndToEnd.LlmHubE2ETest do
         |> render_click()
 
         # Memory statistics should update
-        Process.sleep(500)  # Allow time for consolidation
+        # Allow time for consolidation
+        Process.sleep(500)
       end
     end
 
@@ -333,21 +346,25 @@ defmodule PrismaticWeb.EndToEnd.LlmHubE2ETest do
 
       # Create all societies and agents
       for {society_name, agents_data} <- societies_data do
-        {:ok, society} = LlmSocieties.create_society(%{
-          name: society_name,
-          description: "#{society_name} for E2E testing"
-        })
-
-        society_agents = for {agent_name, provider, model} <- agents_data do
-          {:ok, agent} = LlmAgents.create_agent(%{
-            name: agent_name,
-            provider: provider,
-            model: model,
-            society_id: society.id,
-            description: "#{agent_name} in #{society_name}"
+        {:ok, society} =
+          LlmSocieties.create_society(%{
+            name: society_name,
+            description: "#{society_name} for E2E testing"
           })
-          agent
-        end
+
+        society_agents =
+          for {agent_name, provider, model} <- agents_data do
+            {:ok, agent} =
+              LlmAgents.create_agent(%{
+                name: agent_name,
+                provider: provider,
+                model: model,
+                society_id: society.id,
+                description: "#{agent_name} in #{society_name}"
+              })
+
+            agent
+          end
 
         created_societies = [society | created_societies]
         created_agents = created_agents ++ society_agents
@@ -370,9 +387,10 @@ defmodule PrismaticWeb.EndToEnd.LlmHubE2ETest do
         assert_patch(view, ~p"/llm/society/#{society.id}")
 
         # All agents in this society should be visible
-        society_agents = Enum.filter(created_agents, fn agent ->
-          agent.society_id == society.id
-        end)
+        society_agents =
+          Enum.filter(created_agents, fn agent ->
+            agent.society_id == society.id
+          end)
 
         Enum.each(society_agents, fn agent ->
           assert has_element?(view, "[data-test='agent-item']", agent.name)
@@ -420,39 +438,48 @@ defmodule PrismaticWeb.EndToEnd.LlmHubE2ETest do
       end
 
       # Test with valid agent
-      {:ok, society} = LlmSocieties.create_society(%{
-        name: "Error Test Society"
-      })
+      {:ok, society} =
+        LlmSocieties.create_society(%{
+          name: "Error Test Society"
+        })
 
-      {:ok, agent} = LlmAgents.create_agent(%{
-        name: "Error Test Agent",
-        provider: "openai",
-        model: "gpt-4",
-        society_id: society.id
-      })
+      {:ok, agent} =
+        LlmAgents.create_agent(%{
+          name: "Error Test Agent",
+          provider: "openai",
+          model: "gpt-4",
+          society_id: society.id
+        })
 
       {:ok, view, _html} = live(conn, ~p"/llm/agent/#{agent.id}")
 
       # Test edge cases in chat
       edge_case_messages = [
-        "",  # Empty message
-        String.duplicate("x", 10_000),  # Very long message
-        "Message with unicode: 你好 🌍 émojis",  # Unicode
-        "Message\nwith\nnewlines",  # Newlines
-        "Message with <script>alert('xss')</script>",  # XSS attempt
+        # Empty message
+        "",
+        # Very long message
+        String.duplicate("x", 10_000),
+        # Unicode
+        "Message with unicode: 你好 🌍 émojis",
+        # Newlines
+        "Message\nwith\nnewlines",
+        # XSS attempt
+        "Message with <script>alert('xss')</script>",
         "Message with special chars: !@#$%^&*()[]{}|\\:;\"'<>?,./"
       ]
 
       Enum.each(edge_case_messages, fn message ->
         # Should handle all edge cases gracefully
-        result = try do
-          view
-          |> form("[data-test='chat-form']", %{message: message})
-          |> render_submit()
-          :ok
-        rescue
-          _ -> :error
-        end
+        result =
+          try do
+            view
+            |> form("[data-test='chat-form']", %{message: message})
+            |> render_submit()
+
+            :ok
+          rescue
+            _ -> :error
+          end
 
         # Should not crash the view
         assert result == :ok or result == :error
@@ -471,16 +498,18 @@ defmodule PrismaticWeb.EndToEnd.LlmHubE2ETest do
     end
 
     test "accessibility features work correctly", %{conn: conn} do
-      {:ok, society} = LlmSocieties.create_society(%{
-        name: "Accessibility Test Society"
-      })
+      {:ok, society} =
+        LlmSocieties.create_society(%{
+          name: "Accessibility Test Society"
+        })
 
-      {:ok, agent} = LlmAgents.create_agent(%{
-        name: "Accessibility Test Agent",
-        provider: "openai",
-        model: "gpt-4",
-        society_id: society.id
-      })
+      {:ok, agent} =
+        LlmAgents.create_agent(%{
+          name: "Accessibility Test Agent",
+          provider: "openai",
+          model: "gpt-4",
+          society_id: society.id
+        })
 
       {:ok, view, html} = live(conn, ~p"/llm/agent/#{agent.id}")
 
@@ -513,58 +542,62 @@ defmodule PrismaticWeb.EndToEnd.LlmHubE2ETest do
   describe "Performance and Load Testing" do
     test "system handles multiple concurrent users", %{conn: conn} do
       # Create shared resources
-      {:ok, society} = LlmSocieties.create_society(%{
-        name: "Load Test Society"
-      })
+      {:ok, society} =
+        LlmSocieties.create_society(%{
+          name: "Load Test Society"
+        })
 
-      {:ok, agent} = LlmAgents.create_agent(%{
-        name: "Load Test Agent",
-        provider: "openai",
-        model: "gpt-4",
-        society_id: society.id
-      })
+      {:ok, agent} =
+        LlmAgents.create_agent(%{
+          name: "Load Test Agent",
+          provider: "openai",
+          model: "gpt-4",
+          society_id: society.id
+        })
 
       # Simulate multiple concurrent users
       concurrent_users = 5
 
-      tasks = for user_id <- 1..concurrent_users do
-        Task.async(fn ->
-          # Each user gets their own connection
-          user_conn = build_conn()
+      tasks =
+        for user_id <- 1..concurrent_users do
+          Task.async(fn ->
+            # Each user gets their own connection
+            user_conn = build_conn()
 
-          try do
-            {:ok, user_view, _html} = live(user_conn, ~p"/llm/agent/#{agent.id}")
+            try do
+              {:ok, user_view, _html} = live(user_conn, ~p"/llm/agent/#{agent.id}")
 
-            # Each user sends messages
-            for msg_id <- 1..5 do
+              # Each user sends messages
+              for msg_id <- 1..5 do
+                user_view
+                |> form("[data-test='chat-form']", %{
+                  message: "User #{user_id} message #{msg_id}"
+                })
+                |> render_submit()
+
+                # Brief pause between messages
+                Process.sleep(50)
+              end
+
+              # Switch between panels
               user_view
-              |> form("[data-test='chat-form']", %{
-                message: "User #{user_id} message #{msg_id}"
-              })
-              |> render_submit()
+              |> element("[data-test='memory-tab']")
+              |> render_click()
 
-              Process.sleep(50)  # Brief pause between messages
+              user_view
+              |> element("[data-test='search-tab']")
+              |> render_click()
+
+              user_view
+              |> element("[data-test='chat-tab']")
+              |> render_click()
+
+              {:ok, user_id}
+            rescue
+              error -> {:error, user_id, error}
             end
-
-            # Switch between panels
-            user_view
-            |> element("[data-test='memory-tab']")
-            |> render_click()
-
-            user_view
-            |> element("[data-test='search-tab']")
-            |> render_click()
-
-            user_view
-            |> element("[data-test='chat-tab']")
-            |> render_click()
-
-            {:ok, user_id}
-          rescue
-            error -> {:error, user_id, error}
-          end
-        end)
-      end
+          end)
+        end
 
       # Wait for all users to complete
       results = Enum.map(tasks, &Task.await(&1, 30_000))
@@ -579,16 +612,18 @@ defmodule PrismaticWeb.EndToEnd.LlmHubE2ETest do
     end
 
     test "system handles large conversation histories", %{conn: conn} do
-      {:ok, society} = LlmSocieties.create_society(%{
-        name: "Large History Society"
-      })
+      {:ok, society} =
+        LlmSocieties.create_society(%{
+          name: "Large History Society"
+        })
 
-      {:ok, agent} = LlmAgents.create_agent(%{
-        name: "Large History Agent",
-        provider: "openai",
-        model: "gpt-4",
-        society_id: society.id
-      })
+      {:ok, agent} =
+        LlmAgents.create_agent(%{
+          name: "Large History Agent",
+          provider: "openai",
+          model: "gpt-4",
+          society_id: society.id
+        })
 
       {:ok, view, _html} = live(conn, ~p"/llm/agent/#{agent.id}")
 
@@ -614,7 +649,8 @@ defmodule PrismaticWeb.EndToEnd.LlmHubE2ETest do
       total_time = end_time - start_time
 
       # Should complete within reasonable time (adjust threshold as needed)
-      assert total_time < 60_000  # 60 seconds
+      # 60 seconds
+      assert total_time < 60_000
 
       # View should still be responsive
       assert Process.alive?(view.pid)

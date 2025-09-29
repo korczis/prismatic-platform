@@ -7,6 +7,7 @@ defmodule PrismaticWeb.Flowbite.LandingIntegrationTest do
   """
 
   use PrismaticWeb.ConnCase
+
   import Phoenix.LiveViewTest
 
   describe "User Journey from Landing Page" do
@@ -233,10 +234,12 @@ defmodule PrismaticWeb.Flowbite.LandingIntegrationTest do
 
       # Verify fast loading
       load_time = System.convert_time_unit(end_time - start_time, :native, :millisecond)
-      assert load_time < 500  # Should load very quickly
+      # Should load very quickly
+      assert load_time < 500
 
       # Verify content is complete
-      assert String.length(html) > 10000  # Substantial content loaded
+      # Substantial content loaded
+      assert String.length(html) > 10_000
     end
 
     test "no unnecessary data fetching on initial load", %{conn: conn} do

@@ -10,6 +10,7 @@ defmodule PrismaticWeb.EuOsintProviderShowLiveTest do
   """
 
   use PrismaticWeb.ConnCase
+
   import Phoenix.LiveViewTest
 
   alias PrismaticWeb.Contexts.EuOsintProviders
@@ -94,6 +95,7 @@ defmodule PrismaticWeb.EuOsintProviderShowLiveTest do
 
       assert has_element?(view, "[data-test='technical-details']")
       assert has_element?(view, "[data-test='api-version']", text: provider.metadata.api_version)
+
       assert has_element?(view, "[data-test='data-format']", text: String.upcase(provider.metadata.data_format))
     end
 
@@ -138,7 +140,9 @@ defmodule PrismaticWeb.EuOsintProviderShowLiveTest do
 
       # Should disable button and show spinner
       assert has_element?(view, "[data-test='run-test-button'][disabled]")
-      assert has_element?(view, ".animate-spin") || has_element?(view, "[data-test='test-spinner']")
+
+      assert has_element?(view, ".animate-spin") ||
+               has_element?(view, "[data-test='test-spinner']")
     end
 
     test "displays test results when available", %{conn: conn, provider: provider} do
@@ -207,7 +211,8 @@ defmodule PrismaticWeb.EuOsintProviderShowLiveTest do
 
       # Should trigger metrics reload
       html = render(view)
-      assert html # Ensure no crash
+      # Ensure no crash
+      assert html
     end
 
     test "shows metrics loading state", %{conn: conn, provider: provider} do
@@ -215,7 +220,7 @@ defmodule PrismaticWeb.EuOsintProviderShowLiveTest do
 
       # Should show loading state initially or when changing period
       assert has_element?(view, "[data-test='metrics-loading']") ||
-             has_element?(view, ".animate-spin")
+               has_element?(view, ".animate-spin")
     end
 
     test "displays chart canvases for metrics", %{conn: conn, provider: provider} do
@@ -226,9 +231,10 @@ defmodule PrismaticWeb.EuOsintProviderShowLiveTest do
 
       # Should have chart elements
       assert has_element?(view, "canvas#requests-chart") ||
-             has_element?(view, "[data-test='requests-chart']")
+               has_element?(view, "[data-test='requests-chart']")
+
       assert has_element?(view, "canvas#response-times-chart") ||
-             has_element?(view, "[data-test='response-times-chart']")
+               has_element?(view, "[data-test='response-times-chart']")
     end
   end
 
@@ -345,7 +351,8 @@ defmodule PrismaticWeb.EuOsintProviderShowLiveTest do
 
       # Simulate metrics error (would need to mock in real implementation)
       html = render(view)
-      assert html =~ provider.name # Should not crash
+      # Should not crash
+      assert html =~ provider.name
     end
   end
 
@@ -380,15 +387,18 @@ defmodule PrismaticWeb.EuOsintProviderShowLiveTest do
 
       # Should use responsive grid classes
       html = render(view)
-      assert html =~ "lg:col-span-2" # Main content
-      assert html =~ "grid" # Grid layouts
+      # Main content
+      assert html =~ "lg:col-span-2"
+      # Grid layouts
+      assert html =~ "grid"
     end
 
     test "sidebar stacks properly on mobile", %{conn: conn, provider: provider} do
       {:ok, _view, html} = live(conn, ~p"/osint/eu/providers/#{provider.id}")
 
       # Should have responsive classes for sidebar
-      assert html =~ "space-y-6" # Mobile stacking
+      # Mobile stacking
+      assert html =~ "space-y-6"
     end
   end
 
@@ -410,7 +420,7 @@ defmodule PrismaticWeb.EuOsintProviderShowLiveTest do
 
       # Metrics should load separately
       assert has_element?(view, "[data-test='metrics-loading']") ||
-             has_element?(view, "[data-test='metrics-section']")
+               has_element?(view, "[data-test='metrics-section']")
     end
   end
 end

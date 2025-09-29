@@ -1,45 +1,51 @@
 defmodule PrismaticWeb.EnterpriseTestHelpers do
   @moduledoc """
   Test helpers for Enterprise LiveView testing.
-  
+
   Provides factory functions, mock data generators, and assertion helpers
   specifically designed for testing enterprise routes and functionality.
   """
 
   import ExUnit.Assertions
-  import Phoenix.LiveViewTest
   import Floki
+  import Phoenix.LiveViewTest
 
   @doc """
   Creates test data for enterprise consolidation operations.
   """
   def build_consolidation_data(overrides \\ %{}) do
-    Map.merge(%{
-      "primary_entity" => "Test Corporation",
-      "business_entity" => "Technology Services",
-      "location" => "Prague",
-      "industry_sector" => "Software Development"
-    }, overrides)
+    Map.merge(
+      %{
+        "primary_entity" => "Test Corporation",
+        "business_entity" => "Technology Services",
+        "location" => "Prague",
+        "industry_sector" => "Software Development"
+      },
+      overrides
+    )
   end
 
   @doc """
   Creates test data for financial intelligence operations.
   """
   def build_financial_data(overrides \\ %{}) do
-    Map.merge(%{
-      "target_name" => "Test Entity",
-      "analysis_scope" => "comprehensive",
-      "modules" => [
-        "financial_timeline",
-        "investment_analysis",
-        "business_transition",
-        "czech_registry",
-        "risk_assessment",
-        "correlation_engine",
-        "ml_insights",
-        "chart_visualization"
-      ]
-    }, overrides)
+    Map.merge(
+      %{
+        "target_name" => "Test Entity",
+        "analysis_scope" => "comprehensive",
+        "modules" => [
+          "financial_timeline",
+          "investment_analysis",
+          "business_transition",
+          "czech_registry",
+          "risk_assessment",
+          "correlation_engine",
+          "ml_insights",
+          "chart_visualization"
+        ]
+      },
+      overrides
+    )
   end
 
   @doc """
@@ -122,8 +128,10 @@ defmodule PrismaticWeb.EnterpriseTestHelpers do
   """
   def assert_metric_cards(html, expected_metrics \\ []) do
     default_metrics = ["Total Revenue", "Profit Margin", "Growth Rate", "Risk Score"]
-    metrics_to_check = if Enum.empty?(expected_metrics), do: default_metrics, else: expected_metrics
-    
+
+    metrics_to_check =
+      if Enum.empty?(expected_metrics), do: default_metrics, else: expected_metrics
+
     Enum.each(metrics_to_check, fn metric ->
       assert html =~ metric
     end)
@@ -135,7 +143,7 @@ defmodule PrismaticWeb.EnterpriseTestHelpers do
   def assert_chart_integration(html, chart_ids \\ []) do
     default_charts = ["chart", "phx-hook"]
     charts_to_check = if Enum.empty?(chart_ids), do: default_charts, else: chart_ids
-    
+
     Enum.each(charts_to_check, fn chart_element ->
       assert html =~ chart_element
     end)
@@ -149,8 +157,13 @@ defmodule PrismaticWeb.EnterpriseTestHelpers do
     assert html =~ "phx-"
     # Check for update/refresh functionality
     refresh_indicators = [
-      "refresh", "Refresh", "update", "real-time", "live"
+      "refresh",
+      "Refresh",
+      "update",
+      "real-time",
+      "live"
     ]
+
     assert Enum.any?(refresh_indicators, &(html =~ &1))
   end
 
@@ -177,9 +190,16 @@ defmodule PrismaticWeb.EnterpriseTestHelpers do
   """
   def assert_responsive_design(html) do
     responsive_classes = [
-      "grid-cols-1", "md:grid-cols-2", "lg:grid-cols-", 
-      "sm:", "md:", "lg:", "xl:", "max-w-"
+      "grid-cols-1",
+      "md:grid-cols-2",
+      "lg:grid-cols-",
+      "sm:",
+      "md:",
+      "lg:",
+      "xl:",
+      "max-w-"
     ]
+
     assert Enum.any?(responsive_classes, &(html =~ &1))
   end
 
@@ -188,8 +208,13 @@ defmodule PrismaticWeb.EnterpriseTestHelpers do
   """
   def assert_accessibility_features(html) do
     accessibility_attrs = [
-      "aria-label", "role=", "alt=", "tabindex", "aria-"
+      "aria-label",
+      "role=",
+      "alt=",
+      "tabindex",
+      "aria-"
     ]
+
     # At least some accessibility attributes should be present
     assert Enum.any?(accessibility_attrs, &(html =~ &1))
   end
@@ -229,7 +254,7 @@ defmodule PrismaticWeb.EnterpriseTestHelpers do
     ArgumentError ->
       # Try alternative refresh selectors
       view
-      |> element("[phx-click*='refresh']") 
+      |> element("[phx-click*='refresh']")
       |> render_click()
   end
 
@@ -239,12 +264,12 @@ defmodule PrismaticWeb.EnterpriseTestHelpers do
   def assert_valid_chart_data(chart_data) when is_map(chart_data) do
     # Should be encodable as JSON
     assert {:ok, _} = Jason.encode(chart_data)
-    
+
     # Should have basic chart structure
     if Map.has_key?(chart_data, :labels) do
       assert is_list(chart_data.labels)
     end
-    
+
     if Map.has_key?(chart_data, :datasets) do
       assert is_list(chart_data.datasets)
     end
@@ -254,8 +279,7 @@ defmodule PrismaticWeb.EnterpriseTestHelpers do
   Generates realistic test metrics for performance testing.
   """
   def generate_test_metrics(count \\ 100) do
-    1..count
-    |> Enum.map(fn i ->
+    Enum.map(1..count, fn i ->
       %{
         timestamp: DateTime.add(DateTime.utc_now(), -i * 60, :second),
         value: :rand.uniform(1000),
@@ -269,10 +293,10 @@ defmodule PrismaticWeb.EnterpriseTestHelpers do
   """
   def wait_for_async_operation(view, timeout \\ 1000) do
     :timer.sleep(100)
-    
+
     # Check if any async operations are running
     html = render(view)
-    
+
     if html =~ "loading" or html =~ "progress" do
       if timeout > 0 do
         wait_for_async_operation(view, timeout - 100)
@@ -290,7 +314,7 @@ defmodule PrismaticWeb.EnterpriseTestHelpers do
   def assert_form_security(html) do
     # Check for CSRF protection
     assert html =~ "csrf_token" or html =~ "_csrf_token"
-    
+
     # Check for proper form encoding
     assert html =~ "application/x-www-form-urlencoded" or html =~ "multipart/form-data"
   end
@@ -302,7 +326,7 @@ defmodule PrismaticWeb.EnterpriseTestHelpers do
     start_time = System.monotonic_time(:millisecond)
     result = func.()
     end_time = System.monotonic_time(:millisecond)
-    
+
     duration = end_time - start_time
     {result, duration}
   end
@@ -312,10 +336,18 @@ defmodule PrismaticWeb.EnterpriseTestHelpers do
   """
   def assert_flowbite_compatibility(html) do
     flowbite_classes = [
-      "bg-white", "dark:bg-gray-", "border", "rounded", "shadow",
-      "text-gray-", "dark:text-", "hover:", "focus:", "transition"
+      "bg-white",
+      "dark:bg-gray-",
+      "border",
+      "rounded",
+      "shadow",
+      "text-gray-",
+      "dark:text-",
+      "hover:",
+      "focus:",
+      "transition"
     ]
-    
+
     # Should have some Flowbite/TailwindCSS classes
     assert Enum.any?(flowbite_classes, &(html =~ &1))
   end

@@ -80,6 +80,7 @@ defmodule PrismaticWeb.LLM.OrchestratorTest do
           config: %{"api_key" => "demo", "model" => "gpt-4"},
           callback: self()
         }
+
         Orchestrator.submit_request(orchestrator, request)
       end
 
@@ -149,7 +150,8 @@ defmodule PrismaticWeb.LLM.OrchestratorTest do
       receive do
         {:llm_response, "req_cancel", {:error, :cancelled}} -> :ok
       after
-        500 -> :ok  # No response is also acceptable for cancelled request
+        # No response is also acceptable for cancelled request
+        500 -> :ok
       end
     end
 
@@ -169,6 +171,7 @@ defmodule PrismaticWeb.LLM.OrchestratorTest do
           config: %{},
           callback: self()
         }
+
         Orchestrator.submit_request(orchestrator, request)
       end
 
@@ -188,25 +191,27 @@ defmodule PrismaticWeb.LLM.OrchestratorTest do
   describe "load balancing" do
     test "distributes requests across workers", %{orchestrator: orchestrator} do
       # Submit multiple requests quickly
-      requests = for i <- 1..5 do
-        %{
-          id: "req_load_#{i}",
-          provider: "openai",
-          messages: [%{"role" => "user", "content" => "Load test #{i}"}],
-          config: %{"api_key" => "demo", "model" => "gpt-4"},
-          callback: self()
-        }
-      end
+      requests =
+        for i <- 1..5 do
+          %{
+            id: "req_load_#{i}",
+            provider: "openai",
+            messages: [%{"role" => "user", "content" => "Load test #{i}"}],
+            config: %{"api_key" => "demo", "model" => "gpt-4"},
+            callback: self()
+          }
+        end
 
       Enum.each(requests, fn req ->
         Orchestrator.submit_request(orchestrator, req)
       end)
 
       # Should receive all responses (order may vary due to parallel processing)
-      responses = for i <- 1..5 do
-        assert_receive {:llm_response, request_id, {:ok, _response}}, 2000
-        request_id
-      end
+      responses =
+        for i <- 1..5 do
+          assert_receive {:llm_response, request_id, {:ok, _response}}, 2000
+          request_id
+        end
 
       expected_ids = for i <- 1..5, do: "req_load_#{i}"
       assert Enum.sort(responses) == Enum.sort(expected_ids)
@@ -239,7 +244,8 @@ defmodule PrismaticWeb.LLM.OrchestratorTest do
         id: "req_error",
         provider: "openai",
         messages: [%{"role" => "user", "content" => "Error test"}],
-        config: %{"api_key" => "invalid", "model" => "gpt-4"},  # Invalid config
+        # Invalid config
+        config: %{"api_key" => "invalid", "model" => "gpt-4"},
         callback: self()
       }
 
@@ -296,33 +302,35 @@ defmodule PrismaticWeb.LLM.OrchestratorTest do
   describe "performance and scalability" do
     test "handles concurrent requests from multiple processes", %{orchestrator: orchestrator} do
       # Spawn multiple processes submitting requests
-      tasks = for i <- 1..5 do
-        Task.async(fn ->
-          request = %{
-            id: "req_concurrent_#{i}",
-            provider: "openai",
-            messages: [%{"role" => "user", "content" => "Concurrent #{i}"}],
-            config: %{"api_key" => "demo", "model" => "gpt-4"},
-            callback: self()
-          }
+      tasks =
+        for i <- 1..5 do
+          Task.async(fn ->
+            request = %{
+              id: "req_concurrent_#{i}",
+              provider: "openai",
+              messages: [%{"role" => "user", "content" => "Concurrent #{i}"}],
+              config: %{"api_key" => "demo", "model" => "gpt-4"},
+              callback: self()
+            }
 
-          :ok = Orchestrator.submit_request(orchestrator, request)
+            :ok = Orchestrator.submit_request(orchestrator, request)
 
-          receive do
-            {:llm_response, _, response} -> response
-          after
-            5000 -> {:error, :timeout}
-          end
-        end)
-      end
+            receive do
+              {:llm_response, _, response} -> response
+            after
+              5000 -> {:error, :timeout}
+            end
+          end)
+        end
 
       # All tasks should complete successfully
       results = Enum.map(tasks, &Task.await(&1, 10_000))
+
       assert Enum.all?(results, fn
-        {:ok, _} -> true
-        {:error, :timeout} -> false
-        _ -> false
-      end)
+               {:ok, _} -> true
+               {:error, :timeout} -> false
+               _ -> false
+             end)
     end
   end
 end

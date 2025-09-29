@@ -7,6 +7,7 @@ defmodule PrismaticWeb.Flowbite.LandingPerformanceTest do
   """
 
   use PrismaticWeb.ConnCase
+
   import Phoenix.LiveViewTest
 
   describe "Loading Performance" do
@@ -22,7 +23,7 @@ defmodule PrismaticWeb.Flowbite.LandingPerformanceTest do
       assert load_time_ms < 200
 
       # Verify complete content was loaded
-      assert String.length(html) > 15000
+      assert String.length(html) > 15_000
       assert html =~ "Prismatic"
       assert html =~ "Intelligence Platform"
     end
@@ -38,10 +39,13 @@ defmodule PrismaticWeb.Flowbite.LandingPerformanceTest do
       start_time_2 = System.monotonic_time()
       {:ok, _view2, _html2} = live(conn, "/")
       end_time_2 = System.monotonic_time()
-      second_load_time = System.convert_time_unit(end_time_2 - start_time_2, :native, :millisecond)
+
+      second_load_time =
+        System.convert_time_unit(end_time_2 - start_time_2, :native, :millisecond)
 
       # Second load should be as fast or faster
-      assert second_load_time <= first_load_time + 50  # Allow small variance
+      # Allow small variance
+      assert second_load_time <= first_load_time + 50
     end
 
     test "page renders efficiently with minimal memory usage", %{conn: conn} do
@@ -71,15 +75,16 @@ defmodule PrismaticWeb.Flowbite.LandingPerformanceTest do
       start_time = System.monotonic_time()
 
       # Create multiple concurrent connections
-      tasks = Enum.map(1..num_connections, fn _i ->
-        Task.async(fn ->
-          conn_start = System.monotonic_time()
-          {:ok, _view, html} = live(conn, "/")
-          conn_end = System.monotonic_time()
-          load_time = System.convert_time_unit(conn_end - conn_start, :native, :millisecond)
-          {load_time, String.length(html)}
+      tasks =
+        Enum.map(1..num_connections, fn _i ->
+          Task.async(fn ->
+            conn_start = System.monotonic_time()
+            {:ok, _view, html} = live(conn, "/")
+            conn_end = System.monotonic_time()
+            load_time = System.convert_time_unit(conn_end - conn_start, :native, :millisecond)
+            {load_time, String.length(html)}
+          end)
         end)
-      end)
 
       # Wait for all connections to complete
       results = Task.await_many(tasks, 5000)
@@ -93,18 +98,19 @@ defmodule PrismaticWeb.Flowbite.LandingPerformanceTest do
       # Each individual connection should be fast
       Enum.each(results, fn {load_time, html_length} ->
         assert load_time < 500
-        assert html_length > 10000
+        assert html_length > 10_000
       end)
     end
 
     test "maintains responsiveness under load", %{conn: conn} do
       # Simulate background load
-      background_tasks = Enum.map(1..5, fn _i ->
-        Task.async(fn ->
-          {:ok, _view, _html} = live(conn, "/")
-          :timer.sleep(100)
+      background_tasks =
+        Enum.map(1..5, fn _i ->
+          Task.async(fn ->
+            {:ok, _view, _html} = live(conn, "/")
+            :timer.sleep(100)
+          end)
         end)
-      end)
 
       # Test foreground performance
       start_time = System.monotonic_time()
@@ -125,14 +131,18 @@ defmodule PrismaticWeb.Flowbite.LandingPerformanceTest do
     test "minimal database queries for static content", %{conn: conn} do
       # Landing page should not require database queries
       # as it displays static/cached content
-      
+
       {:ok, _view, html} = live(conn, "/")
 
       # Verify content is present without heavy data fetching
-      assert html =~ "6+"  # Storage adapters count
-      assert html =~ "27k+"  # OSINT sources count
-      assert html =~ "15+"  # AI agents count
-      assert html =~ "12+"  # Enterprise modules count
+      # Storage adapters count
+      assert html =~ "6+"
+      # OSINT sources count
+      assert html =~ "27k+"
+      # AI agents count
+      assert html =~ "15+"
+      # Enterprise modules count
+      assert html =~ "12+"
     end
 
     test "efficient asset loading and caching", %{conn: conn} do
@@ -183,12 +193,13 @@ defmodule PrismaticWeb.Flowbite.LandingPerformanceTest do
   describe "Rendering Efficiency" do
     test "template compilation is optimized", %{conn: conn} do
       # Multiple renders should be consistently fast
-      render_times = Enum.map(1..5, fn _i ->
-        start_time = System.monotonic_time()
-        {:ok, _view, _html} = live(conn, "/")
-        end_time = System.monotonic_time()
-        System.convert_time_unit(end_time - start_time, :native, :millisecond)
-      end)
+      render_times =
+        Enum.map(1..5, fn _i ->
+          start_time = System.monotonic_time()
+          {:ok, _view, _html} = live(conn, "/")
+          end_time = System.monotonic_time()
+          System.convert_time_unit(end_time - start_time, :native, :millisecond)
+        end)
 
       # All renders should be fast
       Enum.each(render_times, fn time ->
@@ -206,9 +217,10 @@ defmodule PrismaticWeb.Flowbite.LandingPerformanceTest do
 
       # Check for efficient DOM structure
       # Should have reasonable nesting depth
-      max_nesting = html
-                    |> String.split("<div")
-                    |> length()
+      max_nesting =
+        html
+        |> String.split("<div")
+        |> length()
 
       # Should not have excessive div nesting
       assert max_nesting < 100
@@ -227,8 +239,10 @@ defmodule PrismaticWeb.Flowbite.LandingPerformanceTest do
 
       # HTML should be substantial but not excessive
       html_size = byte_size(html)
-      assert html_size > 10000   # Should have meaningful content
-      assert html_size < 200000  # But not be bloated
+      # Should have meaningful content
+      assert html_size > 10_000
+      # But not be bloated
+      assert html_size < 200_000
     end
 
     test "no unnecessary external resource dependencies", %{conn: conn} do
@@ -240,7 +254,8 @@ defmodule PrismaticWeb.Flowbite.LandingPerformanceTest do
       refute html =~ "googleapis.com"
 
       # Should use local/bundled assets
-      assert html =~ "class="  # Uses CSS classes
+      # Uses CSS classes
+      assert html =~ "class="
     end
   end
 
@@ -250,11 +265,12 @@ defmodule PrismaticWeb.Flowbite.LandingPerformanceTest do
       {:ok, _view, html} = live(conn, "/")
 
       # Count major content sections
-      section_count = html |> String.split("<section") |> (length()) - 1
-      assert section_count >= 3  # Hero, Features, Technology, CTA
+      section_count = html |> String.split("<section") |> (length() - 1)
+      # Hero, Features, Technology, CTA
+      assert section_count >= 3
 
       # Count feature cards
-      feature_cards = html |> String.split("Storage Ecosystem") |> (length()) - 1
+      feature_cards = html |> String.split("Storage Ecosystem") |> (length() - 1)
       assert feature_cards >= 1
 
       # Verify structure can handle current feature set efficiently
@@ -267,7 +283,8 @@ defmodule PrismaticWeb.Flowbite.LandingPerformanceTest do
       # Stats should be efficiently calculated/cached
       stats = view.assigns.platform_stats
       assert is_map(stats)
-      assert map_size(stats) == 4  # Exactly 4 stats displayed
+      # Exactly 4 stats displayed
+      assert map_size(stats) == 4
 
       # Stats should be strings (already formatted)
       assert is_binary(stats.storage_adapters)

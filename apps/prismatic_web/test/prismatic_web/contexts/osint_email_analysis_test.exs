@@ -1,5 +1,6 @@
 defmodule PrismaticWeb.Contexts.OsintEmailAnalysisTest do
   use ExUnit.Case, async: true
+
   alias PrismaticWeb.Contexts.OsintEmailAnalysis
 
   describe "analyze_email/2" do
@@ -15,29 +16,30 @@ defmodule PrismaticWeb.Contexts.OsintEmailAnalysisTest do
     test "handles invalid email gracefully" do
       # This should still create an analysis that will fail during validation
       email = "invalid-email"
-      
+
       assert {:ok, analysis_id} = OsintEmailAnalysis.analyze_email(email)
       assert is_binary(analysis_id)
     end
 
     test "uses default modules when none specified" do
       email = "test@example.com"
-      
+
       assert {:ok, analysis_id} = OsintEmailAnalysis.analyze_email(email)
-      
+
       # Wait a bit for analysis to start
       Process.sleep(100)
-      
+
       assert {:ok, status} = OsintEmailAnalysis.get_analysis_status(analysis_id)
+
       assert status.modules == [
-        "email_validation",
-        "domain_analysis",
-        "breach_investigation",
-        "social_media_discovery",
-        "corporate_intelligence",
-        "geolocation_analysis",
-        "reputation_assessment"
-      ]
+               "email_validation",
+               "domain_analysis",
+               "breach_investigation",
+               "social_media_discovery",
+               "corporate_intelligence",
+               "geolocation_analysis",
+               "reputation_assessment"
+             ]
     end
   end
 
@@ -45,10 +47,10 @@ defmodule PrismaticWeb.Contexts.OsintEmailAnalysisTest do
     test "returns status for existing analysis" do
       email = "test@example.com"
       {:ok, analysis_id} = OsintEmailAnalysis.analyze_email(email)
-      
+
       # Give analysis time to initialize
       Process.sleep(100)
-      
+
       assert {:ok, status} = OsintEmailAnalysis.get_analysis_status(analysis_id)
       assert status.id == analysis_id
       assert status.target_email == email
@@ -65,9 +67,9 @@ defmodule PrismaticWeb.Contexts.OsintEmailAnalysisTest do
     test "stops running analysis" do
       email = "test@example.com"
       {:ok, analysis_id} = OsintEmailAnalysis.analyze_email(email)
-      
+
       assert {:ok, _message} = OsintEmailAnalysis.stop_analysis(analysis_id)
-      
+
       # Check that analysis is stopped
       assert {:ok, status} = OsintEmailAnalysis.get_analysis_status(analysis_id)
       assert status.status == "stopped"
@@ -82,13 +84,13 @@ defmodule PrismaticWeb.Contexts.OsintEmailAnalysisTest do
     test "completes full analysis cycle for valid email" do
       email = "korczis@gmail.com"
       {:ok, analysis_id} = OsintEmailAnalysis.analyze_email(email, modules: ["email_validation"])
-      
+
       # Wait for analysis to complete (since it's a test, we'll wait longer)
       Process.sleep(3000)
-      
+
       assert {:ok, status} = OsintEmailAnalysis.get_analysis_status(analysis_id)
       assert status.status in ["completed", "running"]
-      
+
       if status.status == "completed" do
         assert status.progress == 100
         assert is_map(status.results)
@@ -100,9 +102,9 @@ defmodule PrismaticWeb.Contexts.OsintEmailAnalysisTest do
       # Test error handling by providing edge case
       email = String.duplicate("a", 400) <> "@example.com"
       {:ok, analysis_id} = OsintEmailAnalysis.analyze_email(email)
-      
+
       Process.sleep(1000)
-      
+
       # Should handle errors without crashing
       assert {:ok, status} = OsintEmailAnalysis.get_analysis_status(analysis_id)
       assert status.status in ["running", "error", "completed"]
@@ -113,7 +115,7 @@ defmodule PrismaticWeb.Contexts.OsintEmailAnalysisTest do
     test "persists analysis state correctly" do
       email = "test@storage.com"
       {:ok, analysis_id} = OsintEmailAnalysis.analyze_email(email)
-      
+
       # Verify state is persisted
       assert {:ok, status} = OsintEmailAnalysis.get_analysis_status(analysis_id)
       assert status.target_email == email
@@ -133,12 +135,12 @@ defmodule PrismaticWeb.Contexts.OsintEmailAnalysisTest do
       # Subscribe to analysis updates
       email = "test@realtime.com"
       {:ok, analysis_id} = OsintEmailAnalysis.analyze_email(email)
-      
+
       PrismaticWeb.Endpoint.subscribe("osint_analysis:#{analysis_id}")
-      
+
       # Wait for some updates
       Process.sleep(500)
-      
+
       # Should receive at least one progress update
       assert_receive %{event: "progress_update"}, 2000
     end

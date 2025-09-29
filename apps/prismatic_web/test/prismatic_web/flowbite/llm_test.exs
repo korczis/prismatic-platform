@@ -42,11 +42,11 @@ defmodule PrismaticWeb.Flowbite.LLMTest do
       {:ok, result} = LLM.generate_component(description, :anthropic)
 
       assert %{
-        html: html,
-        description: desc,
-        components_used: components,
-        classes_used: classes
-      } = result
+               html: html,
+               description: desc,
+               components_used: components,
+               classes_used: classes
+             } = result
 
       assert is_binary(html)
       assert byte_size(html) > 0
@@ -70,11 +70,11 @@ defmodule PrismaticWeb.Flowbite.LLMTest do
       {:ok, result} = LLM.generate_component(description, :openai)
 
       assert %{
-        html: html,
-        description: desc,
-        components_used: components,
-        classes_used: classes
-      } = result
+               html: html,
+               description: desc,
+               components_used: components,
+               classes_used: classes
+             } = result
 
       assert is_binary(html)
       assert String.contains?(html, "form")
@@ -95,11 +95,11 @@ defmodule PrismaticWeb.Flowbite.LLMTest do
       {:ok, result} = LLM.generate_component(description, :gemini)
 
       assert %{
-        html: html,
-        description: desc,
-        components_used: components,
-        classes_used: classes
-      } = result
+               html: html,
+               description: desc,
+               components_used: components,
+               classes_used: classes
+             } = result
 
       assert is_binary(html)
       assert String.contains?(html, "table")
@@ -121,11 +121,11 @@ defmodule PrismaticWeb.Flowbite.LLMTest do
       {:ok, result} = LLM.generate_component(description)
 
       assert %{
-        html: html,
-        description: desc,
-        components_used: components,
-        classes_used: classes
-      } = result
+               html: html,
+               description: desc,
+               components_used: components,
+               classes_used: classes
+             } = result
 
       assert is_binary(html)
       assert String.contains?(html, "bg-white")
@@ -173,11 +173,11 @@ defmodule PrismaticWeb.Flowbite.LLMTest do
       {:ok, result} = LLM.analyze_and_improve(html_content)
 
       assert %{
-        improvements: improvements,
-        improved_html: improved_html,
-        original_issues: original_issues,
-        flowbite_score: score
-      } = result
+               improvements: improvements,
+               improved_html: improved_html,
+               original_issues: original_issues,
+               flowbite_score: score
+             } = result
 
       assert is_list(improvements)
       assert length(improvements) > 0
@@ -205,10 +205,10 @@ defmodule PrismaticWeb.Flowbite.LLMTest do
       {:ok, result} = LLM.analyze_and_improve(html_content)
 
       assert %{
-        improvements: improvements,
-        improved_html: improved_html,
-        flowbite_score: score
-      } = result
+               improvements: improvements,
+               improved_html: improved_html,
+               flowbite_score: score
+             } = result
 
       # Should have fewer improvements since it already has good classes
       assert is_list(improvements)
@@ -226,11 +226,11 @@ defmodule PrismaticWeb.Flowbite.LLMTest do
       {:ok, result} = LLM.analyze_and_improve(html_content)
 
       assert %{
-        improvements: improvements,
-        improved_html: improved_html,
-        original_issues: original_issues,
-        flowbite_score: score
-      } = result
+               improvements: improvements,
+               improved_html: improved_html,
+               original_issues: original_issues,
+               flowbite_score: score
+             } = result
 
       assert is_list(improvements)
       assert is_binary(improved_html)
@@ -311,7 +311,7 @@ defmodule PrismaticWeb.Flowbite.LLMTest do
       {:ok, %{improvements: improvements}} = LLM.analyze_and_improve(html_without_bg)
 
       bg_improvement = Enum.find(improvements, &String.contains?(&1, "background"))
-      assert bg_improvement != nil
+      assert bg_improvement
     end
 
     test "detects missing shadows" do
@@ -320,7 +320,7 @@ defmodule PrismaticWeb.Flowbite.LLMTest do
       {:ok, %{improvements: improvements}} = LLM.analyze_and_improve(html_without_shadow)
 
       shadow_improvement = Enum.find(improvements, &String.contains?(&1, "shadow"))
-      assert shadow_improvement != nil
+      assert shadow_improvement
     end
 
     test "detects missing border radius" do
@@ -329,7 +329,7 @@ defmodule PrismaticWeb.Flowbite.LLMTest do
       {:ok, %{improvements: improvements}} = LLM.analyze_and_improve(html_without_rounded)
 
       rounded_improvement = Enum.find(improvements, &String.contains?(&1, "border radius"))
-      assert rounded_improvement != nil
+      assert rounded_improvement
     end
 
     test "detects missing padding" do
@@ -338,7 +338,7 @@ defmodule PrismaticWeb.Flowbite.LLMTest do
       {:ok, %{improvements: improvements}} = LLM.analyze_and_improve(html_without_padding)
 
       padding_improvement = Enum.find(improvements, &String.contains?(&1, "padding"))
-      assert padding_improvement != nil
+      assert padding_improvement
     end
   end
 
@@ -399,7 +399,8 @@ defmodule PrismaticWeb.Flowbite.LLMTest do
       shadow_count = (improved |> String.split("shadow") |> length()) - 1
       rounded_count = (improved |> String.split("rounded") |> length()) - 1
 
-      assert bg_count <= 2  # Should appear at most twice (original + improved)
+      # Should appear at most twice (original + improved)
+      assert bg_count <= 2
       assert shadow_count <= 2
       assert rounded_count <= 2
     end
@@ -420,9 +421,9 @@ defmodule PrismaticWeb.Flowbite.LLMTest do
       {:ok, result} = LLM.analyze_and_improve(invalid_html)
 
       assert %{
-        improvements: improvements,
-        improved_html: improved_html
-      } = result
+               improvements: improvements,
+               improved_html: improved_html
+             } = result
 
       assert is_list(improvements)
       assert is_binary(improved_html)

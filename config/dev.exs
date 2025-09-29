@@ -1,5 +1,27 @@
 import Config
 
+# Do not include metadata nor timestamps in development logs
+config :logger, :default_formatter, format: "[$level] $message\n"
+
+# Initialize plugs at runtime for faster development compilation
+config :phoenix, :plug_init_mode, :runtime
+
+# Set a higher stacktrace during development. Avoid configuring such
+# in production as building large stacktraces may be expensive.
+config :phoenix, :stacktrace_depth, 20
+
+config :phoenix_live_view,
+  # Include debug annotations and locations in rendered markup.
+  # Changing this configuration will require mix clean and a full recompile.
+  debug_heex_annotations: true,
+  debug_attributes: true,
+  # Enable helpful, but potentially expensive runtime checks (disabled for performance)
+  enable_expensive_runtime_checks: false,
+  # Enterprise LiveView optimizations
+  signing_salt: "prismatic_live_view_salt",
+  # Optimize for real-time performance
+  live_socket_id: &"live_socket:#{&1}"
+
 # Enterprise-optimized database configuration
 config :prismatic, Prismatic.Repo,
   username: "postgres",
@@ -9,40 +31,21 @@ config :prismatic, Prismatic.Repo,
   stacktrace: true,
   show_sensitive_data_on_connection_error: true,
   # Optimized connection pool for enterprise load
-  pool_size: System.schedulers_online() * 2,  # Scale with CPU cores
-  queue_target: 50,     # 50ms queue target
-  queue_interval: 1000, # 1 second queue interval
-  timeout: 15_000,      # 15 second timeout
-  ownership_timeout: 60_000, # 60 second ownership timeout
+  # Scale with CPU cores
+  pool_size: System.schedulers_online() * 2,
+  # 50ms queue target
+  queue_target: 50,
+  # 1 second queue interval
+  queue_interval: 1000,
+  # 15 second timeout
+  timeout: 15_000,
+  # 60 second ownership timeout
+  ownership_timeout: 60_000,
   # Enable prepared statements for better performance
   prepare: :named,
   # Connection parameters for better performance
   parameters: [
     application_name: "prismatic_dev",
-    tcp_keepalives_idle: "600",
-    tcp_keepalives_interval: "30",
-    tcp_keepalives_count: "3"
-  ]
-
-# Database configuration for PrismaticWeb app (LLM Hub)
-config :prismatic_web, PrismaticWeb.Repo,
-  username: "postgres",
-  password: "postgres",
-  hostname: "localhost",
-  database: "prismatic_web_dev",
-  stacktrace: true,
-  show_sensitive_data_on_connection_error: true,
-  # Optimized connection pool for enterprise load
-  pool_size: System.schedulers_online() * 2,  # Scale with CPU cores
-  queue_target: 50,     # 50ms queue target
-  queue_interval: 1000, # 1 second queue interval
-  timeout: 15_000,      # 15 second timeout
-  ownership_timeout: 60_000, # 60 second ownership timeout
-  # Enable prepared statements for better performance
-  prepare: :named,
-  # Connection parameters for better performance
-  parameters: [
-    application_name: "prismatic_web_dev",
     tcp_keepalives_idle: "600",
     tcp_keepalives_interval: "30",
     tcp_keepalives_count: "3"
@@ -103,48 +106,58 @@ config :prismatic_web, PrismaticWeb.Endpoint,
     ]
   ]
 
+# Database configuration for PrismaticWeb app (LLM Hub)
+config :prismatic_web, PrismaticWeb.Repo,
+  username: "postgres",
+  password: "postgres",
+  hostname: "localhost",
+  database: "prismatic_web_dev",
+  stacktrace: true,
+  show_sensitive_data_on_connection_error: true,
+  # Optimized connection pool for enterprise load
+  # Scale with CPU cores
+  pool_size: System.schedulers_online() * 2,
+  # 50ms queue target
+  queue_target: 50,
+  # 1 second queue interval
+  queue_interval: 1000,
+  # 15 second timeout
+  timeout: 15_000,
+  # 60 second ownership timeout
+  ownership_timeout: 60_000,
+  # Enable prepared statements for better performance
+  prepare: :named,
+  # Connection parameters for better performance
+  parameters: [
+    application_name: "prismatic_web_dev",
+    tcp_keepalives_idle: "600",
+    tcp_keepalives_interval: "30",
+    tcp_keepalives_count: "3"
+  ]
+
+# Performance monitoring configuration
+config :prismatic_web, :performance_monitoring,
+  enabled: true,
+  # 2 seconds
+  slow_request_threshold: 2_000,
+  # 1 hour
+  metrics_retention: 3600
+
+# Rate limiting configuration for development
+config :prismatic_web, :rate_limiting,
+  # Disabled in development
+  enabled: false,
+  requests_per_minute: 1000,
+  burst_allowance: 100
+
 # Enable dev routes for dashboard and mailbox
 config :prismatic_web, dev_routes: true
 
-# Do not include metadata nor timestamps in development logs
-config :logger, :default_formatter, format: "[$level] $message\n"
-
-# Initialize plugs at runtime for faster development compilation
-config :phoenix, :plug_init_mode, :runtime
-
-config :phoenix_live_view,
-  # Include debug annotations and locations in rendered markup.
-  # Changing this configuration will require mix clean and a full recompile.
-  debug_heex_annotations: true,
-  debug_attributes: true,
-  # Enable helpful, but potentially expensive runtime checks (disabled for performance)
-  enable_expensive_runtime_checks: false,
-  # Enterprise LiveView optimizations
-  signing_salt: "prismatic_live_view_salt",
-  # Optimize for real-time performance
-  live_socket_id: &"live_socket:#{&1}"
-
 # Disable swoosh api client as it is only required for production adapters.
 config :swoosh, :api_client, false
-
-# Set a higher stacktrace during development. Avoid configuring such
-# in production as building large stacktraces may be expensive.
-config :phoenix, :stacktrace_depth, 20
 
 # Enterprise-scale telemetry configuration
 config :telemetry_poller, :default,
   # Poll VM metrics every 5 seconds for monitoring
   vm_measurements: [:total_run_queue_lengths],
   period: 5_000
-
-# Performance monitoring configuration
-config :prismatic_web, :performance_monitoring,
-  enabled: true,
-  slow_request_threshold: 2_000,  # 2 seconds
-  metrics_retention: 3600         # 1 hour
-
-# Rate limiting configuration for development
-config :prismatic_web, :rate_limiting,
-  enabled: false,  # Disabled in development
-  requests_per_minute: 1000,
-  burst_allowance: 100

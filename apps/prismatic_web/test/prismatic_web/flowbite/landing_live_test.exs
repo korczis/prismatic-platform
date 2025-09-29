@@ -7,6 +7,7 @@ defmodule PrismaticWeb.Flowbite.LandingLiveTest do
   """
 
   use PrismaticWeb.ConnCase
+
   import Phoenix.LiveViewTest
 
   describe "Landing Page Rendering" do

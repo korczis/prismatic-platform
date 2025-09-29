@@ -71,23 +71,25 @@ defmodule PrismaticWeb.Contexts.EuOsintProvidersTest do
       {:ok, result} = EuOsintProviders.list_providers(%{}, page: 1, per_page: 10)
 
       assert %{
-        providers: providers,
-        total_count: total_count,
-        page: 1,
-        per_page: 10,
-        total_pages: total_pages
-      } = result
+               providers: providers,
+               total_count: total_count,
+               page: 1,
+               per_page: 10,
+               total_pages: total_pages
+             } = result
 
       assert length(providers) <= 10
       assert is_integer(total_count)
       assert total_count > 0
-      assert total_pages == div(total_count + 9, 10) # Ceiling division
+      # Ceiling division
+      assert total_pages == div(total_count + 9, 10)
     end
 
     test "filters by country" do
       {:ok, result} = EuOsintProviders.list_providers(%{country: "DE"}, page: 1, per_page: 100)
 
       assert length(result.providers) > 0
+
       Enum.each(result.providers, fn provider ->
         assert provider.country_code == "DE"
       end)
@@ -97,33 +99,40 @@ defmodule PrismaticWeb.Contexts.EuOsintProvidersTest do
       {:ok, result} = EuOsintProviders.list_providers(%{tier: "tier_1"}, page: 1, per_page: 100)
 
       assert length(result.providers) > 0
+
       Enum.each(result.providers, fn provider ->
         assert provider.tier == "tier_1"
       end)
     end
 
     test "filters by category" do
-      {:ok, result} = EuOsintProviders.list_providers(%{category: "business_registry"}, page: 1, per_page: 100)
+      {:ok, result} =
+        EuOsintProviders.list_providers(%{category: "business_registry"}, page: 1, per_page: 100)
 
       assert length(result.providers) > 0
+
       Enum.each(result.providers, fn provider ->
         assert "business_registry" in provider.categories
       end)
     end
 
     test "filters by health status" do
-      {:ok, result} = EuOsintProviders.list_providers(%{health_status: "healthy"}, page: 1, per_page: 100)
+      {:ok, result} =
+        EuOsintProviders.list_providers(%{health_status: "healthy"}, page: 1, per_page: 100)
 
       assert length(result.providers) > 0
+
       Enum.each(result.providers, fn provider ->
         assert provider.health_status == "healthy"
       end)
     end
 
     test "searches by text" do
-      {:ok, result} = EuOsintProviders.list_providers(%{search: "Germany"}, page: 1, per_page: 100)
+      {:ok, result} =
+        EuOsintProviders.list_providers(%{search: "Germany"}, page: 1, per_page: 100)
 
       assert length(result.providers) > 0
+
       Enum.each(result.providers, fn provider ->
         name_match = String.contains?(String.downcase(provider.name), "germany")
         desc_match = String.contains?(String.downcase(provider.description), "germany")
@@ -149,7 +158,11 @@ defmodule PrismaticWeb.Contexts.EuOsintProvidersTest do
     end
 
     test "handles empty results" do
-      {:ok, result} = EuOsintProviders.list_providers(%{search: "nonexistent_provider_xyz123"}, page: 1, per_page: 50)
+      {:ok, result} =
+        EuOsintProviders.list_providers(%{search: "nonexistent_provider_xyz123"},
+          page: 1,
+          per_page: 50
+        )
 
       assert result.providers == []
       assert result.total_count == 0
@@ -230,7 +243,8 @@ defmodule PrismaticWeb.Contexts.EuOsintProvidersTest do
       {:ok, :test_started} = EuOsintProviders.test_provider(provider.id)
 
       # Wait for test completion (should complete within reasonable time)
-      :timer.sleep(15_000) # 15 seconds max
+      # 15 seconds max
+      :timer.sleep(15_000)
 
       # Check if provider has test result
       {:ok, updated_provider} = EuOsintProviders.get_provider(provider.id)
@@ -246,11 +260,11 @@ defmodule PrismaticWeb.Contexts.EuOsintProvidersTest do
       {:ok, metrics} = EuOsintProviders.get_provider_metrics(provider.id, :last_24h)
 
       assert %{
-        requests: requests,
-        response_times: response_times,
-        success_rates: success_rates,
-        error_counts: error_counts
-      } = metrics
+               requests: requests,
+               response_times: response_times,
+               success_rates: success_rates,
+               error_counts: error_counts
+             } = metrics
 
       assert is_list(requests)
       assert is_list(response_times)
@@ -272,7 +286,8 @@ defmodule PrismaticWeb.Contexts.EuOsintProvidersTest do
     end
 
     test "returns error for non-existent provider" do
-      assert {:error, :not_found} = EuOsintProviders.get_provider_metrics("nonexistent_id", :last_24h)
+      assert {:error, :not_found} =
+               EuOsintProviders.get_provider_metrics("nonexistent_id", :last_24h)
     end
 
     test "metrics have proper structure" do
@@ -283,13 +298,13 @@ defmodule PrismaticWeb.Contexts.EuOsintProvidersTest do
 
       # Check requests structure
       assert Enum.all?(metrics.requests, fn point ->
-        Map.has_key?(point, :timestamp) && Map.has_key?(point, :value)
-      end)
+               Map.has_key?(point, :timestamp) && Map.has_key?(point, :value)
+             end)
 
       # Check response_times structure
       assert Enum.all?(metrics.response_times, fn point ->
-        Map.has_key?(point, :timestamp) && Map.has_key?(point, :value)
-      end)
+               Map.has_key?(point, :timestamp) && Map.has_key?(point, :value)
+             end)
     end
   end
 
@@ -298,15 +313,15 @@ defmodule PrismaticWeb.Contexts.EuOsintProvidersTest do
       metrics = EuOsintProviders.get_aggregate_metrics(%{})
 
       assert %{
-        total_providers: total,
-        healthy_count: healthy,
-        degraded_count: degraded,
-        unhealthy_count: unhealthy,
-        countries_covered: countries,
-        categories_covered: categories,
-        avg_response_time: avg_response,
-        success_rate: success_rate
-      } = metrics
+               total_providers: total,
+               healthy_count: healthy,
+               degraded_count: degraded,
+               unhealthy_count: unhealthy,
+               countries_covered: countries,
+               categories_covered: categories,
+               avg_response_time: avg_response,
+               success_rate: success_rate
+             } = metrics
 
       assert is_integer(total)
       assert is_integer(healthy)
@@ -387,12 +402,17 @@ defmodule PrismaticWeb.Contexts.EuOsintProvidersTest do
     test "filtering performs well" do
       start_time = System.monotonic_time(:millisecond)
 
-      {:ok, _result} = EuOsintProviders.list_providers(%{
-        country: "DE",
-        tier: "tier_1",
-        health_status: "healthy",
-        search: "business"
-      }, page: 1, per_page: 100)
+      {:ok, _result} =
+        EuOsintProviders.list_providers(
+          %{
+            country: "DE",
+            tier: "tier_1",
+            health_status: "healthy",
+            search: "business"
+          },
+          page: 1,
+          per_page: 100
+        )
 
       end_time = System.monotonic_time(:millisecond)
       duration = end_time - start_time
@@ -403,12 +423,13 @@ defmodule PrismaticWeb.Contexts.EuOsintProvidersTest do
 
     test "concurrent access works correctly" do
       # Test concurrent reads
-      tasks = for i <- 1..10 do
-        Task.async(fn ->
-          {:ok, result} = EuOsintProviders.list_providers(%{}, page: i, per_page: 10)
-          length(result.providers)
-        end)
-      end
+      tasks =
+        for i <- 1..10 do
+          Task.async(fn ->
+            {:ok, result} = EuOsintProviders.list_providers(%{}, page: i, per_page: 10)
+            length(result.providers)
+          end)
+        end
 
       results = Task.await_many(tasks, 5000)
 
@@ -464,17 +485,19 @@ defmodule PrismaticWeb.Contexts.EuOsintProvidersTest do
     test "response times correlate with tiers" do
       {:ok, result} = EuOsintProviders.list_providers(%{}, page: 1, per_page: 1000)
 
-      tier_1_avg = result.providers
-      |> Enum.filter(&(&1.tier == "tier_1"))
-      |> Enum.map(& &1.response_time_ms)
-      |> Enum.sum()
-      |> then(&(&1 / max(1, length(Enum.filter(result.providers, fn p -> p.tier == "tier_1" end)))))
+      tier_1_avg =
+        result.providers
+        |> Enum.filter(&(&1.tier == "tier_1"))
+        |> Enum.map(& &1.response_time_ms)
+        |> Enum.sum()
+        |> Kernel./(max(1, length(Enum.filter(result.providers, fn p -> p.tier == "tier_1" end))))
 
-      tier_4_avg = result.providers
-      |> Enum.filter(&(&1.tier == "tier_4"))
-      |> Enum.map(& &1.response_time_ms)
-      |> Enum.sum()
-      |> then(&(&1 / max(1, length(Enum.filter(result.providers, fn p -> p.tier == "tier_4" end)))))
+      tier_4_avg =
+        result.providers
+        |> Enum.filter(&(&1.tier == "tier_4"))
+        |> Enum.map(& &1.response_time_ms)
+        |> Enum.sum()
+        |> Kernel./(max(1, length(Enum.filter(result.providers, fn p -> p.tier == "tier_4" end))))
 
       # Tier 1 should have better (lower) response times than Tier 4
       assert tier_1_avg < tier_4_avg
