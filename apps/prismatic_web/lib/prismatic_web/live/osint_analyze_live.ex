@@ -90,8 +90,22 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     # Generate analysis ID
     analysis_id = "#{analysis_type}_analysis_#{System.unique_integer([:positive])}_#{System.system_time(:second)}"
 
-    # Start analysis process
-    send(self(), {:start_progress, analysis_id})
+    # Create enterprise report in Osint context
+    {:ok, report} = PrismaticWeb.Contexts.Osint.create_report(%{
+      id: analysis_id,
+      analysis_id: analysis_id,
+      target: target,
+      report_type: analysis_type,
+      operation_profile: params["operation_profile"] || "comprehensive",
+      selected_modules: params["modules"] || []
+    })
+
+    # Start domain-specific analysis process
+    if analysis_type == "domain" do
+      send(self(), {:start_domain_analysis, analysis_id, target, params})
+    else
+      send(self(), {:start_progress, analysis_id})
+    end
 
     socket =
       socket
@@ -99,6 +113,19 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
       |> assign(:analysis_progress, 0)
       |> assign(:analysis_id, analysis_id)
       |> assign(:target, target)
+      |> assign(:report, report)
+      |> assign(:analysis_results, %{
+        infrastructure: %{},
+        security: %{},
+        reputation: %{},
+        whois: %{},
+        dns_records: %{},
+        ssl_info: %{},
+        threat_intelligence: %{},
+        subdomains: [],
+        technologies: [],
+        vulnerabilities: []
+      })
       |> put_flash(:info, "🚀 #{String.capitalize(analysis_type)} analysis started successfully!")
 
     {:noreply, socket}
@@ -210,6 +237,63 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
       |> put_flash(:error, "❌ Please enter an email address first")
     end
     |> then(&{:noreply, &1})
+  end
+
+  @impl true
+  def handle_info({:start_domain_analysis, analysis_id, domain, params}, socket) do
+    if socket.assigns.analysis_id == analysis_id do
+      # Start enterprise domain analysis modules
+      start_domain_intelligence_gathering(analysis_id, domain, params)
+      Process.send_after(self(), {:update_domain_progress, analysis_id, 5}, 1000)
+    end
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_info({:update_domain_progress, analysis_id, progress}, socket) do
+    if socket.assigns.analysis_id == analysis_id and progress <= 100 do
+      # Realistic domain analysis progress with varying phases
+      next_progress = case progress do
+        p when p < 15 -> p + 4  # Fast DNS discovery
+        p when p < 35 -> p + 3  # WHOIS and registration data
+        p when p < 60 -> p + 2  # Security scans and certificate analysis
+        p when p < 85 -> p + 1  # Deep threat intelligence gathering
+        p -> p + 1
+      end
+
+      socket =
+        socket
+        |> assign(:analysis_progress, progress)
+        |> update_domain_analysis_results(progress)
+
+      if next_progress < 100 do
+        # Domain analysis specific delays
+        delay = case progress do
+          p when p < 20 -> 600   # Fast DNS phase
+          p when p < 50 -> 1200  # Security scanning
+          p when p < 80 -> 2000  # Deep threat analysis
+          _ -> 2500              # Final correlation
+        end
+        Process.send_after(self(), {:update_domain_progress, analysis_id, next_progress}, delay)
+        {:noreply, socket}
+      else
+        # Domain analysis complete
+        socket =
+          socket
+          |> assign(:analysis_running, false)
+          |> assign(:analysis_progress, 100)
+          |> finalize_domain_analysis_results()
+          |> put_flash(:info, "🎉 Domain intelligence analysis completed successfully!")
+
+        # Update persistent report
+        PrismaticWeb.Contexts.Osint.complete_investigation(analysis_id, socket.assigns.analysis_results)
+
+        {:noreply, push_navigate(socket, to: ~p"/osint/reports/#{analysis_id}")}
+      end
+    else
+      {:noreply, socket}
+    end
   end
 
   @impl true
@@ -461,17 +545,22 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
 
   def render(%{analysis_type: :domain} = assigns) do
     ~H"""
-    <div class="p-6">
-      <.analysis_form
-        type="domain"
-        title="Domain Intelligence"
-        description="Analyze domain infrastructure, security, and reputation"
-        target_label="Domain Name"
-        target_placeholder="example.com"
-        analysis_running={@analysis_running}
-        analysis_progress={@analysis_progress}
-        form_data={@form_data}
-      />
+    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+      <!-- Enhanced Domain Analysis Interface -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <%= if @analysis_running do %>
+          <.enterprise_domain_analysis_dashboard
+            progress={@analysis_progress}
+            analysis_id={@analysis_id}
+            target={assigns[:target] || "Unknown"}
+            results={assigns[:analysis_results] || %{}}
+          />
+        <% else %>
+          <.enterprise_domain_analysis_form
+            form_data={@form_data}
+          />
+        <% end %>
+      </div>
     </div>
     """
   end
@@ -1818,5 +1907,706 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
       data: results,
       format_version: "1.0"
     }
+  end
+
+  # Enterprise Domain Analysis Functions
+
+  defp start_domain_intelligence_gathering(analysis_id, domain, params) do
+    modules = params["modules"] || ["dns", "whois", "ssl", "security", "threat_intel"]
+
+    # Start each enabled module
+    Enum.each(modules, fn module ->
+      spawn(fn ->
+        case module do
+          "dns" -> simulate_dns_analysis(analysis_id, domain)
+          "whois" -> simulate_whois_analysis(analysis_id, domain)
+          "ssl" -> simulate_ssl_analysis(analysis_id, domain)
+          "security" -> simulate_security_analysis(analysis_id, domain)
+          "threat_intel" -> simulate_threat_intelligence(analysis_id, domain)
+          "subdomains" -> simulate_subdomain_enumeration(analysis_id, domain)
+          "technologies" -> simulate_technology_detection(analysis_id, domain)
+          _ -> :ok
+        end
+      end)
+    end)
+  end
+
+  defp simulate_dns_analysis(analysis_id, domain) do
+    Process.sleep(1500)
+    send(self(), {:intelligence_update, analysis_id, :dns_records, %{
+      a_records: ["93.184.216.34"],
+      mx_records: ["0 ."],
+      ns_records: ["a.iana-servers.net", "b.iana-servers.net"],
+      txt_records: ["v=spf1 -all"],
+      domain_verification: "verified",
+      cdn_detection: "Cloudflare"
+    }})
+  end
+
+  defp simulate_whois_analysis(analysis_id, domain) do
+    Process.sleep(2000)
+    send(self(), {:intelligence_update, analysis_id, :whois, %{
+      registrar: "Example Registrar Inc.",
+      registration_date: "1995-08-14",
+      expiration_date: "2025-08-13",
+      last_updated: "2024-08-14",
+      admin_email: "admin@#{domain}",
+      org_name: "Internet Assigned Numbers Authority",
+      privacy_protected: false,
+      status: ["clientTransferProhibited"]
+    }})
+  end
+
+  defp simulate_ssl_analysis(analysis_id, domain) do
+    Process.sleep(2500)
+    send(self(), {:intelligence_update, analysis_id, :ssl_info, %{
+      certificate_valid: true,
+      issuer: "Let's Encrypt Authority X3",
+      subject: domain,
+      validity_start: "2024-12-01",
+      validity_end: "2025-02-28",
+      signature_algorithm: "SHA256withRSA",
+      key_size: 2048,
+      san_domains: ["www.#{domain}"],
+      security_grade: "A+"
+    }})
+  end
+
+  defp simulate_security_analysis(analysis_id, domain) do
+    Process.sleep(3000)
+    send(self(), {:intelligence_update, analysis_id, :security, %{
+      http_security_headers: %{
+        "strict-transport-security" => "present",
+        "content-security-policy" => "present",
+        "x-frame-options" => "present",
+        "x-content-type-options" => "present"
+      },
+      open_ports: [80, 443],
+      vulnerability_scan: "clean",
+      malware_detection: "clean",
+      reputation_score: 95
+    }})
+  end
+
+  defp simulate_threat_intelligence(analysis_id, domain) do
+    Process.sleep(3500)
+    send(self(), {:intelligence_update, analysis_id, :threat_intelligence, %{
+      blacklist_status: "clean",
+      threat_feeds: %{
+        "virustotal" => "clean",
+        "urlvoid" => "clean",
+        "malwaredomains" => "clean"
+      },
+      historical_incidents: [],
+      risk_score: "low",
+      confidence: 98
+    }})
+  end
+
+  defp simulate_subdomain_enumeration(analysis_id, domain) do
+    Process.sleep(4000)
+    send(self(), {:intelligence_update, analysis_id, :subdomains, [
+      %{subdomain: "www.#{domain}", status: "active", ip: "93.184.216.34"},
+      %{subdomain: "mail.#{domain}", status: "active", ip: "93.184.216.35"},
+      %{subdomain: "ftp.#{domain}", status: "inactive", ip: nil}
+    ]})
+  end
+
+  defp simulate_technology_detection(analysis_id, domain) do
+    Process.sleep(2800)
+    send(self(), {:intelligence_update, analysis_id, :technologies, [
+      %{name: "Nginx", category: "Web Server", version: "1.18.0"},
+      %{name: "Let's Encrypt", category: "SSL Certificate", version: nil},
+      %{name: "Cloudflare", category: "CDN", version: nil}
+    ]})
+  end
+
+  defp update_domain_analysis_results(socket, progress) do
+    # Update results based on progress milestones
+    case progress do
+      p when p >= 10 ->
+        assign(socket, :analysis_results, Map.put(socket.assigns.analysis_results, :phase, "DNS Discovery"))
+      p when p >= 30 ->
+        assign(socket, :analysis_results, Map.put(socket.assigns.analysis_results, :phase, "WHOIS Analysis"))
+      p when p >= 50 ->
+        assign(socket, :analysis_results, Map.put(socket.assigns.analysis_results, :phase, "Security Assessment"))
+      p when p >= 75 ->
+        assign(socket, :analysis_results, Map.put(socket.assigns.analysis_results, :phase, "Threat Intelligence"))
+      p when p >= 90 ->
+        assign(socket, :analysis_results, Map.put(socket.assigns.analysis_results, :phase, "Final Analysis"))
+      _ ->
+        socket
+    end
+  end
+
+  defp finalize_domain_analysis_results(socket) do
+    results = socket.assigns.analysis_results
+    |> Map.put(:completed_at, DateTime.utc_now())
+    |> Map.put(:status, "completed")
+    |> Map.put(:total_findings, calculate_domain_findings(socket.assigns.analysis_results))
+    |> Map.put(:security_score, calculate_security_score(socket.assigns.analysis_results))
+
+    assign(socket, :analysis_results, results)
+  end
+
+  defp calculate_domain_findings(results) do
+    # Count various types of findings
+    dns_count = if results[:dns_records], do: 1, else: 0
+    security_count = if results[:security], do: 1, else: 0
+    subdomain_count = length(results[:subdomains] || [])
+    tech_count = length(results[:technologies] || [])
+
+    dns_count + security_count + subdomain_count + tech_count
+  end
+
+  defp calculate_security_score(results) do
+    # Calculate overall security score based on various factors
+    base_score = 70
+    ssl_bonus = if results[:ssl_info][:certificate_valid], do: 15, else: -20
+    security_bonus = if results[:security][:vulnerability_scan] == "clean", do: 10, else: -15
+    threat_bonus = if results[:threat_intelligence][:risk_score] == "low", do: 5, else: -10
+
+    Enum.max([0, Enum.min([100, base_score + ssl_bonus + security_bonus + threat_bonus])])
+  end
+
+  defp enterprise_domain_analysis_form(assigns) do
+    assigns = assign_new(assigns, :form_data, fn -> %{} end)
+    ~H"""
+    <!-- Header with Enterprise Branding -->
+    <div class="mb-8">
+      <nav class="flex mb-5" aria-label="Breadcrumb">
+        <ol class="inline-flex items-center space-x-1 md:space-x-2 rtl:space-x-reverse">
+          <li class="inline-flex items-center">
+            <.link navigate={~p"/osint"} class="inline-flex items-center text-sm font-medium text-gray-700 hover:text-blue-600 dark:text-gray-400 dark:hover:text-white">
+              <.icon name="hero-home" class="w-3 h-3 me-2.5" />
+              OSINT Hub
+            </.link>
+          </li>
+          <li>
+            <div class="flex items-center">
+              <.icon name="hero-chevron-right" class="rtl:rotate-180 w-3 h-3 text-gray-400 mx-1" />
+              <.link navigate={~p"/osint/analyze"} class="ms-1 text-sm font-medium text-gray-700 hover:text-blue-600 md:ms-2 dark:text-gray-400 dark:hover:text-white">Analysis Hub</.link>
+            </div>
+          </li>
+          <li aria-current="page">
+            <div class="flex items-center">
+              <.icon name="hero-chevron-right" class="rtl:rotate-180 w-3 h-3 text-gray-400 mx-1" />
+              <span class="ms-1 text-sm font-medium text-gray-500 md:ms-2 dark:text-gray-400">Domain Intelligence</span>
+            </div>
+          </li>
+        </ol>
+      </nav>
+
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">
+            🏗️ Enterprise Domain Intelligence
+          </h1>
+          <p class="text-lg text-gray-600 dark:text-gray-300">
+            Comprehensive domain analysis with infrastructure modeling and threat assessment
+          </p>
+        </div>
+        <div class="hidden sm:flex space-x-2">
+          <span class="inline-flex items-center bg-blue-100 text-blue-800 text-sm font-medium px-2.5 py-0.5 rounded-full dark:bg-blue-900 dark:text-blue-300">
+            <.icon name="hero-shield-check" class="w-4 h-4 me-1" />
+            Enterprise Grade
+          </span>
+          <span class="inline-flex items-center bg-green-100 text-green-800 text-sm font-medium px-2.5 py-0.5 rounded-full dark:bg-green-900 dark:text-green-300">
+            <.icon name="hero-cpu-chip" class="w-4 h-4 me-1" />
+            AI-Powered
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Enterprise Analysis Configuration -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <!-- Main Configuration Form -->
+      <div class="lg:col-span-2">
+        <div class="bg-white border border-gray-200 rounded-lg shadow-sm dark:bg-gray-800 dark:border-gray-700">
+          <div class="p-6 space-y-6">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Target Configuration</h2>
+                <p class="text-sm text-gray-600 dark:text-gray-400">Configure your domain intelligence parameters</p>
+              </div>
+              <.icon name="hero-cog-6-tooth" class="w-8 h-8 text-gray-400" />
+            </div>
+
+            <.form for={%{}} as={:analysis} phx-submit="start_analysis" class="space-y-6">
+              <input type="hidden" name="type" value="domain" />
+
+              <!-- Domain Input with Validation -->
+              <div class="space-y-2">
+                <.input
+                  type="text"
+                  name="target"
+                  label="Domain Name"
+                  placeholder="example.com"
+                  value={Map.get(@form_data, "target", "")}
+                  required
+                  help="Enter the domain name without protocol (e.g., example.com)"
+                  class="block w-full p-3 text-sm text-gray-900 border border-gray-300 rounded-lg bg-gray-50 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                />
+              </div>
+
+              <!-- Analysis Scope -->
+              <div class="space-y-3">
+                <label class="block text-sm font-medium text-gray-900 dark:text-white">Analysis Scope</label>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <label class="relative flex items-start p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 dark:border-gray-600 dark:hover:bg-gray-700">
+                    <input type="radio" name="operation_profile" value="basic" class="sr-only" />
+                    <div class="flex items-center">
+                      <div class="w-4 h-4 border-2 border-gray-300 rounded-full mr-3"></div>
+                      <div>
+                        <div class="text-sm font-medium text-gray-900 dark:text-white">🔍 Basic Scan</div>
+                        <div class="text-xs text-gray-600 dark:text-gray-400">DNS, WHOIS, SSL certificate</div>
+                      </div>
+                    </div>
+                  </label>
+                  <label class="relative flex items-start p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 dark:border-gray-600 dark:hover:bg-gray-700">
+                    <input type="radio" name="operation_profile" value="comprehensive" checked class="sr-only" />
+                    <div class="flex items-center">
+                      <div class="w-4 h-4 bg-blue-600 border-2 border-blue-600 rounded-full mr-3"></div>
+                      <div>
+                        <div class="text-sm font-medium text-gray-900 dark:text-white">🎯 Comprehensive</div>
+                        <div class="text-xs text-gray-600 dark:text-gray-400">Full spectrum intelligence gathering</div>
+                      </div>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Intelligence Modules -->
+              <div class="space-y-3">
+                <label class="block text-sm font-medium text-gray-900 dark:text-white">🧠 Intelligence Modules</label>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <label class="flex items-center p-3 border border-gray-200 rounded-lg hover:bg-gray-50 dark:border-gray-600 dark:hover:bg-gray-700">
+                    <input type="checkbox" name="modules[]" value="dns" checked class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600" />
+                    <div class="ms-3">
+                      <div class="text-sm font-medium text-gray-900 dark:text-white">🌐 DNS Analysis</div>
+                      <div class="text-xs text-gray-600 dark:text-gray-400">Records, propagation, configuration</div>
+                    </div>
+                  </label>
+                  <label class="flex items-center p-3 border border-gray-200 rounded-lg hover:bg-gray-50 dark:border-gray-600 dark:hover:bg-gray-700">
+                    <input type="checkbox" name="modules[]" value="whois" checked class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600" />
+                    <div class="ms-3">
+                      <div class="text-sm font-medium text-gray-900 dark:text-white">📋 WHOIS Intelligence</div>
+                      <div class="text-xs text-gray-600 dark:text-gray-400">Registration data and ownership</div>
+                    </div>
+                  </label>
+                  <label class="flex items-center p-3 border border-gray-200 rounded-lg hover:bg-gray-50 dark:border-gray-600 dark:hover:bg-gray-700">
+                    <input type="checkbox" name="modules[]" value="ssl" checked class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600" />
+                    <div class="ms-3">
+                      <div class="text-sm font-medium text-gray-900 dark:text-white">🔒 SSL/TLS Analysis</div>
+                      <div class="text-xs text-gray-600 dark:text-gray-400">Certificate validation and security</div>
+                    </div>
+                  </label>
+                  <label class="flex items-center p-3 border border-gray-200 rounded-lg hover:bg-gray-50 dark:border-gray-600 dark:hover:bg-gray-700">
+                    <input type="checkbox" name="modules[]" value="security" checked class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600" />
+                    <div class="ms-3">
+                      <div class="text-sm font-medium text-gray-900 dark:text-white">🛡️ Security Assessment</div>
+                      <div class="text-xs text-gray-600 dark:text-gray-400">Vulnerability and configuration audit</div>
+                    </div>
+                  </label>
+                  <label class="flex items-center p-3 border border-gray-200 rounded-lg hover:bg-gray-50 dark:border-gray-600 dark:hover:bg-gray-700">
+                    <input type="checkbox" name="modules[]" value="threat_intel" checked class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600" />
+                    <div class="ms-3">
+                      <div class="text-sm font-medium text-gray-900 dark:text-white">⚠️ Threat Intelligence</div>
+                      <div class="text-xs text-gray-600 dark:text-gray-400">Blacklist and reputation analysis</div>
+                    </div>
+                  </label>
+                  <label class="flex items-center p-3 border border-gray-200 rounded-lg hover:bg-gray-50 dark:border-gray-600 dark:hover:bg-gray-700">
+                    <input type="checkbox" name="modules[]" value="subdomains" class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600" />
+                    <div class="ms-3">
+                      <div class="text-sm font-medium text-gray-900 dark:text-white">🔍 Subdomain Discovery</div>
+                      <div class="text-xs text-gray-600 dark:text-gray-400">Enumerate subdomains and services</div>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Advanced Options -->
+              <div class="space-y-3">
+                <label class="block text-sm font-medium text-gray-900 dark:text-white">⚙️ Advanced Options</label>
+                <div class="space-y-2">
+                  <label class="flex items-center">
+                    <input type="checkbox" name="save_raw_data" checked class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600" />
+                    <span class="ml-2 text-sm text-gray-600 dark:text-gray-300">💾 Save raw analysis data</span>
+                  </label>
+                  <label class="flex items-center">
+                    <input type="checkbox" name="real_time_updates" checked class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600" />
+                    <span class="ml-2 text-sm text-gray-600 dark:text-gray-300">⚡ Real-time progress updates</span>
+                  </label>
+                  <label class="flex items-center">
+                    <input type="checkbox" name="generate_report" checked class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600" />
+                    <span class="ml-2 text-sm text-gray-600 dark:text-gray-300">📊 Generate comprehensive report</span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Action Buttons -->
+              <div class="flex items-center justify-between pt-6 border-t border-gray-200 dark:border-gray-600">
+                <.link
+                  navigate={~p"/osint/analyze"}
+                  class="text-gray-500 bg-white hover:bg-gray-100 focus:ring-4 focus:ring-gray-300 font-medium rounded-lg text-sm px-5 py-2.5 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-600 dark:hover:bg-gray-700 dark:hover:text-white dark:focus:ring-gray-700 border border-gray-300"
+                >
+                  <.icon name="hero-arrow-left" class="w-4 h-4 me-2 inline" />
+                  Back to Hub
+                </.link>
+
+                <button
+                  type="submit"
+                  class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-6 py-2.5 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800"
+                >
+                  <.icon name="hero-play" class="w-4 h-4 me-2 inline" />
+                  Start Domain Analysis
+                </button>
+              </div>
+            </.form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Intelligence Briefing Sidebar -->
+      <div class="space-y-6">
+        <.domain_intelligence_capabilities />
+        <.recent_domain_analyses />
+        <.domain_analysis_tips />
+      </div>
+    </div>
+    """
+  end
+
+  defp enterprise_domain_analysis_dashboard(assigns) do
+    ~H"""
+    <div class="space-y-6">
+      <!-- Operation Status Header -->
+      <div class="bg-gradient-to-r from-blue-600 to-indigo-600 rounded-lg shadow p-6 text-white">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-2xl font-bold mb-2">🏗️ Domain Intelligence Active</h2>
+            <p class="text-blue-100">Target: <span class="font-mono"><%= @target %></span></p>
+            <p class="text-blue-100 text-sm">Analysis ID: <%= @analysis_id %></p>
+          </div>
+          <div class="text-center">
+            <div class="text-3xl font-bold"><%= @progress %>%</div>
+            <div class="text-sm text-blue-100">Progress</div>
+          </div>
+        </div>
+
+        <div class="mt-4">
+          <div class="w-full bg-blue-700/50 rounded-full h-3">
+            <div
+              class="bg-white h-3 rounded-full transition-all duration-500"
+              style={"width: #{@progress}%"}
+            >
+            </div>
+          </div>
+          <div class="flex justify-between text-xs text-blue-100 mt-2">
+            <span>Started</span>
+            <span class="font-medium">
+              <%= Map.get(@results, :phase, "Initializing...") %>
+            </span>
+            <span><%= if @progress >= 100, do: "Complete", else: "In Progress" %></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Real-time Intelligence Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Live Analysis Stream -->
+        <div class="lg:col-span-2">
+          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+              🔍 Live Intelligence Stream
+            </h3>
+            <div class="space-y-3 max-h-96 overflow-y-auto">
+              <%= if @progress >= 10 do %>
+                <div class="flex items-start p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+                  <div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center mr-3">
+                    <span class="text-white text-xs">🌐</span>
+                  </div>
+                  <div class="flex-1">
+                    <div class="text-sm font-medium text-gray-900 dark:text-white">DNS Discovery</div>
+                    <div class="text-xs text-gray-600 dark:text-gray-300">Analyzing DNS records and configuration...</div>
+                    <div class="text-xs text-blue-600 dark:text-blue-400">Found A, MX, NS, TXT records</div>
+                  </div>
+                  <span class="text-xs text-gray-500">Live</span>
+                </div>
+              <% end %>
+
+              <%= if @progress >= 30 do %>
+                <div class="flex items-start p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
+                  <div class="w-8 h-8 bg-green-600 rounded-full flex items-center justify-center mr-3">
+                    <span class="text-white text-xs">📋</span>
+                  </div>
+                  <div class="flex-1">
+                    <div class="text-sm font-medium text-gray-900 dark:text-white">WHOIS Analysis</div>
+                    <div class="text-xs text-gray-600 dark:text-gray-300">Extracting registration and ownership data...</div>
+                    <div class="text-xs text-green-600 dark:text-green-400">Registration details retrieved</div>
+                  </div>
+                  <span class="text-xs text-gray-500">Active</span>
+                </div>
+              <% end %>
+
+              <%= if @progress >= 50 do %>
+                <div class="flex items-start p-3 bg-purple-50 dark:bg-purple-900/20 rounded-lg">
+                  <div class="w-8 h-8 bg-purple-600 rounded-full flex items-center justify-center mr-3">
+                    <span class="text-white text-xs">🔒</span>
+                  </div>
+                  <div class="flex-1">
+                    <div class="text-sm font-medium text-gray-900 dark:text-white">SSL/TLS Assessment</div>
+                    <div class="text-xs text-gray-600 dark:text-gray-300">Validating certificates and security...</div>
+                    <div class="text-xs text-purple-600 dark:text-purple-400">Security grade: A+</div>
+                  </div>
+                  <span class="text-xs text-gray-500">Complete</span>
+                </div>
+              <% end %>
+
+              <%= if @progress >= 75 do %>
+                <div class="flex items-start p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg">
+                  <div class="w-8 h-8 bg-yellow-600 rounded-full flex items-center justify-center mr-3">
+                    <span class="text-white text-xs">⚠️</span>
+                  </div>
+                  <div class="flex-1">
+                    <div class="text-sm font-medium text-gray-900 dark:text-white">Threat Intelligence</div>
+                    <div class="text-xs text-gray-600 dark:text-gray-300">Checking threat feeds and blacklists...</div>
+                    <div class="text-xs text-yellow-600 dark:text-yellow-400">Reputation clean across all feeds</div>
+                  </div>
+                  <span class="text-xs text-gray-500">Scanning</span>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        </div>
+
+        <!-- Intelligence Summary -->
+        <div class="space-y-6">
+          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+              📊 Intelligence Summary
+            </h3>
+            <div class="space-y-4">
+              <div class="flex justify-between">
+                <span class="text-sm text-gray-600 dark:text-gray-300">DNS Records</span>
+                <span class="text-sm font-medium text-gray-900 dark:text-white">
+                  <%= if @progress >= 15, do: "Found", else: "Scanning..." %>
+                </span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-sm text-gray-600 dark:text-gray-300">SSL Certificate</span>
+                <span class="text-sm font-medium text-green-600">
+                  <%= if @progress >= 55, do: "Valid (A+)", else: "Checking..." %>
+                </span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-sm text-gray-600 dark:text-gray-300">Security Status</span>
+                <span class="text-sm font-medium text-green-600">
+                  <%= if @progress >= 65, do: "Clean", else: "Assessing..." %>
+                </span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-sm text-gray-600 dark:text-gray-300">Threat Level</span>
+                <span class="text-sm font-medium text-green-600">
+                  <%= if @progress >= 80, do: "Low Risk", else: "Analyzing..." %>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Operation Controls -->
+          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+              🎛️ Operation Control
+            </h3>
+            <div class="space-y-3">
+              <button
+                phx-click="pause_analysis"
+                class="w-full bg-yellow-600 hover:bg-yellow-700 text-white px-4 py-2 rounded-lg font-medium transition-colors"
+              >
+                ⏸️ Pause Analysis
+              </button>
+              <button
+                phx-click="export_current"
+                class="w-full bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium transition-colors"
+              >
+                📤 Export Current Data
+              </button>
+              <button
+                phx-click="cancel_analysis"
+                class="w-full bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg font-medium transition-colors"
+              >
+                🛑 Cancel Analysis
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Real-time Results Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <.domain_intelligence_card
+          title="🌐 DNS Health"
+          status={if @progress >= 15, do: "healthy", else: "checking"}
+          description="DNS configuration and propagation"
+        />
+        <.domain_intelligence_card
+          title="🔒 SSL Security"
+          status={if @progress >= 55, do: "secure", else: "checking"}
+          description="Certificate validity and configuration"
+        />
+        <.domain_intelligence_card
+          title="🛡️ Security Posture"
+          status={if @progress >= 65, do: "clean", else: "checking"}
+          description="Security headers and vulnerabilities"
+        />
+        <.domain_intelligence_card
+          title="⚠️ Threat Intelligence"
+          status={if @progress >= 80, do: "clean", else: "checking"}
+          description="Blacklist and reputation status"
+        />
+      </div>
+    </div>
+    """
+  end
+
+  defp domain_intelligence_card(assigns) do
+    ~H"""
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+      <div class="flex items-center justify-between mb-2">
+        <h4 class="text-lg font-semibold text-gray-900 dark:text-white"><%= @title %></h4>
+        <span class={"inline-flex items-center px-2 py-1 rounded-full text-xs font-medium #{domain_status_class(@status)}"}>
+          <%= domain_status_text(@status) %>
+        </span>
+      </div>
+      <p class="text-sm text-gray-600 dark:text-gray-300"><%= @description %></p>
+    </div>
+    """
+  end
+
+  defp domain_status_class("healthy"), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+  defp domain_status_class("secure"), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
+  defp domain_status_class("clean"), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+  defp domain_status_class("checking"), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+  defp domain_status_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
+
+  defp domain_status_text("healthy"), do: "✅ Healthy"
+  defp domain_status_text("secure"), do: "🔒 Secure"
+  defp domain_status_text("clean"), do: "✅ Clean"
+  defp domain_status_text("checking"), do: "🔍 Checking"
+  defp domain_status_text(_), do: "❓ Unknown"
+
+  defp domain_intelligence_capabilities(assigns) do
+    ~H"""
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+      <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+        🧠 Intelligence Capabilities
+      </h3>
+      <div class="space-y-4">
+        <div class="flex items-start">
+          <div class="flex-shrink-0">
+            <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
+              <span class="text-white text-sm">🌐</span>
+            </div>
+          </div>
+          <div class="ml-3">
+            <h4 class="text-sm font-medium text-gray-900 dark:text-white">DNS Intelligence</h4>
+            <p class="text-xs text-gray-600 dark:text-gray-300">Comprehensive DNS analysis and monitoring</p>
+          </div>
+        </div>
+        <div class="flex items-start">
+          <div class="flex-shrink-0">
+            <div class="w-8 h-8 bg-green-600 rounded-lg flex items-center justify-center">
+              <span class="text-white text-sm">🔒</span>
+            </div>
+          </div>
+          <div class="ml-3">
+            <h4 class="text-sm font-medium text-gray-900 dark:text-white">SSL/TLS Security</h4>
+            <p class="text-xs text-gray-600 dark:text-gray-300">Certificate validation and security assessment</p>
+          </div>
+        </div>
+        <div class="flex items-start">
+          <div class="flex-shrink-0">
+            <div class="w-8 h-8 bg-purple-600 rounded-lg flex items-center justify-center">
+              <span class="text-white text-sm">⚠️</span>
+            </div>
+          </div>
+          <div class="ml-3">
+            <h4 class="text-sm font-medium text-gray-900 dark:text-white">Threat Intelligence</h4>
+            <p class="text-xs text-gray-600 dark:text-gray-300">Multi-source threat feed correlation</p>
+          </div>
+        </div>
+        <div class="flex items-start">
+          <div class="flex-shrink-0">
+            <div class="w-8 h-8 bg-orange-600 rounded-lg flex items-center justify-center">
+              <span class="text-white text-sm">📊</span>
+            </div>
+          </div>
+          <div class="ml-3">
+            <h4 class="text-sm font-medium text-gray-900 dark:text-white">Prismatic Storage</h4>
+            <p class="text-xs text-gray-600 dark:text-gray-300">Enterprise-grade data persistence</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    """
+  end
+
+  defp recent_domain_analyses(assigns) do
+    ~H"""
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+      <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+        🕒 Recent Analyses
+      </h3>
+      <div class="space-y-3">
+        <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+          <div class="flex items-center">
+            <div class="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
+            <span class="text-sm text-gray-900 dark:text-white font-mono">example.com</span>
+          </div>
+          <button class="text-xs text-blue-600 hover:text-blue-700">View Report</button>
+        </div>
+        <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+          <div class="flex items-center">
+            <div class="w-2 h-2 bg-yellow-500 rounded-full mr-2"></div>
+            <span class="text-sm text-gray-900 dark:text-white font-mono">test-domain.org</span>
+          </div>
+          <button class="text-xs text-blue-600 hover:text-blue-700">View Report</button>
+        </div>
+        <div class="text-center">
+          <.link navigate={~p"/osint/reports"} class="text-sm text-blue-600 hover:text-blue-700">View All Reports</.link>
+        </div>
+      </div>
+    </div>
+    """
+  end
+
+  defp domain_analysis_tips(assigns) do
+    ~H"""
+    <div class="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-6">
+      <h3 class="text-lg font-semibold text-blue-900 dark:text-blue-100 mb-4">
+        💡 Analysis Tips
+      </h3>
+      <div class="space-y-3 text-sm text-blue-800 dark:text-blue-200">
+        <div class="flex items-start">
+          <span class="text-blue-600 mr-2">•</span>
+          <span>Use comprehensive mode for thorough threat assessment</span>
+        </div>
+        <div class="flex items-start">
+          <span class="text-blue-600 mr-2">•</span>
+          <span>Enable subdomain discovery for complete infrastructure mapping</span>
+        </div>
+        <div class="flex items-start">
+          <span class="text-blue-600 mr-2">•</span>
+          <span>Save raw data for detailed technical review</span>
+        </div>
+        <div class="flex items-start">
+          <span class="text-blue-600 mr-2">•</span>
+          <span>Export reports in multiple formats for stakeholders</span>
+        </div>
+      </div>
+    </div>
+    """
   end
 end

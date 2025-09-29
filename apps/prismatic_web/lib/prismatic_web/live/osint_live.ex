@@ -66,46 +66,95 @@ defmodule PrismaticWeb.OsintLive do
     operation_profile = params["operation_profile"] || "comprehensive"
     modules = params["modules"] || []
 
-    # Create investigation report in database
-    case Osint.create_report(%{
-      target: target_email,
-      report_type: "email",
-      operation_profile: operation_profile,
-      selected_modules: modules,
-      description: "Email OSINT investigation for #{target_email}"
-    }) do
-      {:ok, report} ->
-        # Start real OSINT operation with report tracking
-        spawn(fn -> start_email_investigation(report.analysis_id, target_email, params, self()) end)
+    # Enhanced email validation
+    case validate_email_input(target_email) do
+      {:ok, :valid} ->
+        # Start analysis using new backend service
+        case PrismaticWeb.Contexts.OsintEmailAnalysis.analyze_email(target_email,
+          modules: modules,
+          operation_profile: operation_profile
+        ) do
+          {:ok, analysis_id} ->
+            # Subscribe to analysis updates
+            PrismaticWeb.Endpoint.subscribe("osint_analysis:#{analysis_id}")
 
-        socket =
-          socket
-          |> assign(:analysis_running, true)
-          |> assign(:analysis_progress, 0)
-          |> assign(:analysis_id, report.analysis_id)
-          |> assign(:report_id, report.id)
-          |> assign(:target_email, target_email)
-          |> assign(:operation_profile, operation_profile)
-          |> assign(:selected_modules, modules)
-          |> put_flash(:info, "🚀 Email investigation launched for #{target_email}")
+            socket =
+              socket
+              |> assign(:analysis_running, true)
+              |> assign(:analysis_progress, 0)
+              |> assign(:analysis_id, analysis_id)
+              |> assign(:target_email, target_email)
+              |> assign(:operation_profile, operation_profile)
+              |> assign(:selected_modules, modules)
+              |> assign(:analysis_start_time, DateTime.utc_now())
+              |> assign(:analysis_results, %{})
+              |> put_flash(:info, "🚀 Enterprise email investigation launched for #{target_email}")
 
-        {:noreply, socket}
+            {:noreply, socket}
 
-      {:error, reason} ->
-        socket = put_flash(socket, :error, "Failed to start investigation: #{reason}")
+          {:error, reason} ->
+            socket = put_flash(socket, :error, "Failed to start investigation: #{reason}")
+            {:noreply, socket}
+        end
+
+      {:error, message} ->
+        socket = put_flash(socket, :error, "Invalid email: #{message}")
         {:noreply, socket}
     end
   end
 
   def handle_event("stop_analysis", _params, socket) do
-    socket =
-      socket
-      |> assign(:analysis_running, false)
-      |> assign(:analysis_progress, 0)
-      |> assign(:analysis_id, nil)
-      |> put_flash(:info, "🛑 Analysis stopped")
+    case socket.assigns[:analysis_id] do
+      nil -> {:noreply, socket}
+      analysis_id ->
+        # Stop the analysis using backend service
+        PrismaticWeb.Contexts.OsintEmailAnalysis.stop_analysis(analysis_id)
 
-    {:noreply, socket}
+        # Unsubscribe from updates
+        PrismaticWeb.Endpoint.unsubscribe("osint_analysis:#{analysis_id}")
+
+        socket =
+          socket
+          |> assign(:analysis_running, false)
+          |> assign(:analysis_progress, 0)
+          |> assign(:analysis_id, nil)
+          |> assign(:analysis_results, %{})
+          |> put_flash(:info, "🛑 Analysis stopped successfully")
+
+        {:noreply, socket}
+    end
+  end
+
+  def handle_event("export_results", %{"format" => format}, socket) do
+    case socket.assigns[:analysis_id] do
+      nil ->
+        socket = put_flash(socket, :error, "No analysis to export")
+        {:noreply, socket}
+      analysis_id ->
+        case PrismaticWeb.Contexts.OsintEmailStorage.export_investigation(analysis_id, String.to_atom(format)) do
+          {:ok, data, content_type} ->
+            filename = "osint_email_#{analysis_id}.#{format}"
+
+            socket =
+              socket
+              |> put_flash(:info, "Export generated successfully")
+              |> push_event("download_file", %{
+                data: data,
+                filename: filename,
+                content_type: content_type
+              })
+
+            {:noreply, socket}
+
+          {:error, reason} ->
+            socket = put_flash(socket, :error, "Export failed: #{reason}")
+            {:noreply, socket}
+        end
+    end
+  end
+
+  def handle_event("view_historical", _params, socket) do
+    {:noreply, push_navigate(socket, to: ~p"/osint/email/history")}
   end
 
   def handle_event("validate_email", %{"email" => email}, socket) do
@@ -791,7 +840,7 @@ defmodule PrismaticWeb.OsintLive do
       <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6 mb-8">
         <div class="flex items-center justify-between">
           <div>
-            <h2 class="text-2xl font-bold mb-2 text-gray-900 dark:text-white font-sans">🎯 New Email Investigation</h2>
+            <h2 class="text-2xl font-bold mb-2 text-gray-900 dark:text-white font-sans">Email Investigation</h2>
             <p class="text-gray-600 dark:text-gray-300 font-sans">Enter an email address to start comprehensive OSINT analysis</p>
           </div>
           <div class="text-center">
@@ -813,7 +862,7 @@ defmodule PrismaticWeb.OsintLive do
                 </svg>
               </div>
               <h3 class="text-xl font-semibold text-gray-900 dark:text-white font-sans">
-                Supreme Intelligence Configuration
+                Investigation Configuration
               </h3>
             </div>
 
@@ -821,147 +870,113 @@ defmodule PrismaticWeb.OsintLive do
               <!-- Email Input -->
               <div>
                 <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 font-sans">
-                  Target Email Address
+                  Email Address
                 </label>
-                <div class="flex space-x-2">
-                  <input
-                    type="email"
-                    name="target_email"
-                    placeholder="target@example.com"
-                    class="flex-1 rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
-                    required
-                  />
-                  <button
-                    type="button"
-                    phx-click="validate_email"
-                    phx-value-email="document.querySelector('[name=target_email]').value"
-                    class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg transition-colors"
-                  >
-                    ✅ Validate
-                  </button>
-                </div>
+                <input
+                  type="email"
+                  name="target_email"
+                  placeholder="example@domain.com"
+                  class="w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                  required
+                />
                 <p class="text-sm text-gray-500 dark:text-gray-400 mt-1 font-sans">
-                  The email address to investigate for digital footprint and associations
+                  Enter the email address you want to investigate
                 </p>
               </div>
 
               <!-- Operation Profile -->
               <div>
                 <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3 font-sans">
-                  Investigation Profile
+                  Investigation Scope
                 </label>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <label class="flex items-center p-3 border border-gray-200 dark:border-gray-700 rounded-lg cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700">
-                    <input type="radio" name="operation_profile" value="stealth" class="text-blue-600" />
+                    <input type="radio" name="operation_profile" value="standard" checked class="text-blue-600" />
                     <div class="ml-3">
-                      <div class="text-sm font-medium">🕵️ Stealth Mode</div>
-                      <div class="text-xs text-gray-500">Passive reconnaissance only</div>
+                      <div class="text-sm font-medium">Standard</div>
+                      <div class="text-xs text-gray-500">Basic profile and social media search</div>
                     </div>
                   </label>
                   <label class="flex items-center p-3 border border-gray-200 dark:border-gray-700 rounded-lg cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700">
-                    <input type="radio" name="operation_profile" value="comprehensive" checked class="text-blue-600" />
+                    <input type="radio" name="operation_profile" value="comprehensive" class="text-blue-600" />
                     <div class="ml-3">
-                      <div class="text-sm font-medium">🎯 Comprehensive</div>
-                      <div class="text-xs text-gray-500">Full spectrum analysis</div>
+                      <div class="text-sm font-medium">Comprehensive</div>
+                      <div class="text-xs text-gray-500">Extended analysis with breach data</div>
                     </div>
                   </label>
                 </div>
               </div>
 
-              <!-- Supreme Intelligence Modules -->
-              <div class="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-gray-800 dark:to-gray-700 p-4 rounded-lg border border-blue-200 dark:border-gray-600">
-                <div class="flex items-center mb-3">
-                  <svg class="w-5 h-5 text-blue-600 dark:text-blue-400 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 7.172V5L8 4z"/>
-                  </svg>
-                  <label class="text-sm font-semibold text-gray-800 dark:text-gray-200">
-                    🎯 Supreme Intelligence Operations
-                  </label>
-                </div>
+              <!-- Analysis Modules -->
+              <div class="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-600">
+                <label class="text-sm font-semibold text-gray-800 dark:text-gray-200 mb-3 block">
+                  Analysis Modules
+                </label>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  <label class="flex items-center p-2 hover:bg-blue-100 dark:hover:bg-gray-600 rounded transition-colors">
+                  <label class="flex items-center p-2 hover:bg-white dark:hover:bg-gray-700 rounded transition-colors">
                     <input type="checkbox" name="modules[]" value="social_media" checked class="rounded border-gray-300 text-blue-600" />
-                    <span class="ml-2 text-sm font-medium">🕵️ Social Intelligence Fusion</span>
+                    <span class="ml-2 text-sm font-medium">Social Media Analysis</span>
                   </label>
-                  <label class="flex items-center p-2 hover:bg-red-100 dark:hover:bg-gray-600 rounded transition-colors">
-                    <input type="checkbox" name="modules[]" value="breach_analysis" checked class="rounded border-gray-300 text-red-600" />
-                    <span class="ml-2 text-sm font-medium">🛡️ Supreme Breach Analysis</span>
+                  <label class="flex items-center p-2 hover:bg-white dark:hover:bg-gray-700 rounded transition-colors">
+                    <input type="checkbox" name="modules[]" value="breach_analysis" checked class="rounded border-gray-300 text-blue-600" />
+                    <span class="ml-2 text-sm font-medium">Data Breach Search</span>
                   </label>
-                  <label class="flex items-center p-2 hover:bg-green-100 dark:hover:bg-gray-600 rounded transition-colors">
-                    <input type="checkbox" name="modules[]" value="domain_analysis" checked class="rounded border-gray-300 text-green-600" />
-                    <span class="ml-2 text-sm font-medium">🌐 Domain Intelligence Matrix</span>
+                  <label class="flex items-center p-2 hover:bg-white dark:hover:bg-gray-700 rounded transition-colors">
+                    <input type="checkbox" name="modules[]" value="domain_analysis" checked class="rounded border-gray-300 text-blue-600" />
+                    <span class="ml-2 text-sm font-medium">Domain Intelligence</span>
                   </label>
-                  <label class="flex items-center p-2 hover:bg-purple-100 dark:hover:bg-gray-600 rounded transition-colors">
-                    <input type="checkbox" name="modules[]" value="corporate_links" checked class="rounded border-gray-300 text-purple-600" />
-                    <span class="ml-2 text-sm font-medium">🏢 Corporate Network Mapping</span>
-                  </label>
-                  <label class="flex items-center p-2 hover:bg-orange-100 dark:hover:bg-gray-600 rounded transition-colors">
-                    <input type="checkbox" name="modules[]" value="geolocation" checked class="rounded border-gray-300 text-orange-600" />
-                    <span class="ml-2 text-sm font-medium">📍 Geospatial Intelligence</span>
-                  </label>
-                  <label class="flex items-center p-2 hover:bg-yellow-100 dark:hover:bg-gray-600 rounded transition-colors">
-                    <input type="checkbox" name="modules[]" value="reputation" checked class="rounded border-gray-300 text-yellow-600" />
-                    <span class="ml-2 text-sm font-medium">⭐ Advanced Reputation Analytics</span>
-                  </label>
-                  <label class="flex items-center p-2 hover:bg-indigo-100 dark:hover:bg-gray-600 rounded transition-colors">
-                    <input type="checkbox" name="modules[]" value="darkweb_monitoring" class="rounded border-gray-300 text-indigo-600" />
-                    <span class="ml-2 text-sm font-medium">🕶️ Dark Web Intelligence</span>
-                  </label>
-                  <label class="flex items-center p-2 hover:bg-teal-100 dark:hover:bg-gray-600 rounded transition-colors">
-                    <input type="checkbox" name="modules[]" value="behavioral_analysis" class="rounded border-gray-300 text-teal-600" />
-                    <span class="ml-2 text-sm font-medium">🧠 Behavioral Pattern Analysis</span>
+                  <label class="flex items-center p-2 hover:bg-white dark:hover:bg-gray-700 rounded transition-colors">
+                    <input type="checkbox" name="modules[]" value="reputation" checked class="rounded border-gray-300 text-blue-600" />
+                    <span class="ml-2 text-sm font-medium">Reputation Analysis</span>
                   </label>
                 </div>
               </div>
 
-              <!-- Supreme Command Operations -->
-              <div class="bg-gradient-to-r from-purple-50 to-pink-50 dark:from-gray-800 dark:to-gray-700 p-4 rounded-lg border border-purple-200 dark:border-gray-600">
+              <!-- Advanced Options -->
+              <div class="bg-gray-50 dark:from-gray-800 dark:to-gray-700 p-4 rounded-lg border border-gray-200 dark:border-gray-600">
                 <div class="flex items-center mb-3">
-                  <svg class="w-5 h-5 text-purple-600 dark:text-purple-400 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                  <svg class="w-5 h-5 text-gray-600 dark:text-gray-400 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 100 4m0-4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 100 4m0-4v2m0-6V4"/>
                   </svg>
                   <label class="text-sm font-semibold text-gray-800 dark:text-gray-200">
-                    ⚡ Supreme Command Operations
+                    Advanced Options
                   </label>
                 </div>
                 <div class="space-y-3">
-                  <label class="flex items-center p-2 hover:bg-purple-100 dark:hover:bg-gray-600 rounded transition-colors">
-                    <input type="checkbox" name="real_time_monitoring" checked class="rounded border-gray-300 text-purple-600" />
-                    <span class="ml-2 text-sm font-medium">🎯 Real-time Intelligence Fusion</span>
+                  <label class="flex items-center p-2 hover:bg-gray-100 dark:hover:bg-gray-600 rounded transition-colors">
+                    <input type="checkbox" name="real_time_monitoring" checked class="rounded border-gray-300 text-blue-600" />
+                    <span class="ml-2 text-sm font-medium">Real-time monitoring</span>
                   </label>
-                  <label class="flex items-center p-2 hover:bg-indigo-100 dark:hover:bg-gray-600 rounded transition-colors">
-                    <input type="checkbox" name="deep_scan" class="rounded border-gray-300 text-indigo-600" />
-                    <span class="ml-2 text-sm font-medium">🔍 Maximum Depth Reconnaissance</span>
+                  <label class="flex items-center p-2 hover:bg-gray-100 dark:hover:bg-gray-600 rounded transition-colors">
+                    <input type="checkbox" name="deep_scan" class="rounded border-gray-300 text-blue-600" />
+                    <span class="ml-2 text-sm font-medium">Deep scan analysis</span>
                   </label>
-                  <label class="flex items-center p-2 hover:bg-blue-100 dark:hover:bg-gray-600 rounded transition-colors">
+                  <label class="flex items-center p-2 hover:bg-gray-100 dark:hover:bg-gray-600 rounded transition-colors">
                     <input type="checkbox" name="export_results" checked class="rounded border-gray-300 text-blue-600" />
-                    <span class="ml-2 text-sm font-medium">📊 Automated Intelligence Reports</span>
+                    <span class="ml-2 text-sm font-medium">Export results</span>
                   </label>
-                  <label class="flex items-center p-2 hover:bg-green-100 dark:hover:bg-gray-600 rounded transition-colors">
-                    <input type="checkbox" name="stealth_mode" class="rounded border-gray-300 text-green-600" />
-                    <span class="ml-2 text-sm font-medium">👤 Advanced Stealth Operations</span>
+                  <label class="flex items-center p-2 hover:bg-gray-100 dark:hover:bg-gray-600 rounded transition-colors">
+                    <input type="checkbox" name="stealth_mode" class="rounded border-gray-300 text-blue-600" />
+                    <span class="ml-2 text-sm font-medium">Stealth mode</span>
                   </label>
-                  <label class="flex items-center p-2 hover:bg-orange-100 dark:hover:bg-gray-600 rounded transition-colors">
-                    <input type="checkbox" name="ai_correlation" checked class="rounded border-gray-300 text-orange-600" />
-                    <span class="ml-2 text-sm font-medium">🤖 AI-Powered Pattern Correlation</span>
+                  <label class="flex items-center p-2 hover:bg-gray-100 dark:hover:bg-gray-600 rounded transition-colors">
+                    <input type="checkbox" name="ai_correlation" checked class="rounded border-gray-300 text-blue-600" />
+                    <span class="ml-2 text-sm font-medium">AI pattern analysis</span>
                   </label>
                 </div>
               </div>
 
-              <!-- Launch Button -->
+              <!-- Submit Button -->
               <div class="flex justify-end">
                 <button
                   type="submit"
-                  class="bg-gradient-to-r from-indigo-600 via-purple-600 to-blue-600 hover:from-indigo-700 hover:via-purple-700 hover:to-blue-700 text-white px-10 py-4 rounded-xl font-bold text-lg transition-all duration-300 transform hover:scale-105 shadow-xl hover:shadow-2xl flex items-center justify-center w-full cursor-pointer relative overflow-hidden group"
+                  class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg font-semibold transition-colors duration-200 flex items-center justify-center w-full"
                 >
-                  <!-- Supreme glow effect -->
-                  <div class="absolute inset-0 bg-gradient-to-r from-indigo-400 via-purple-400 to-blue-400 opacity-0 group-hover:opacity-20 transition-opacity duration-300 rounded-xl"></div>
-
-                  <svg class="w-6 h-6 mr-3 relative z-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                  <svg class="w-5 h-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                   </svg>
-                  <span class="relative z-10 font-extrabold tracking-wide">
-                    ⚡ INITIATE SUPREME COMMAND
+                  <span class="font-medium">
+                    Start Investigation
                   </span>
                 </button>
               </div>
@@ -1113,87 +1128,63 @@ defmodule PrismaticWeb.OsintLive do
 
   defp investigation_capabilities_panel(assigns) do
     ~H"""
-    <div class="bg-gradient-to-br from-white to-blue-50 dark:from-gray-800 dark:to-gray-700 rounded-xl shadow-lg p-6 border border-blue-200 dark:border-gray-600">
+    <div class="bg-white dark:from-gray-800 dark:to-gray-700 rounded-lg shadow p-6 border border-gray-200 dark:border-gray-600">
       <div class="flex items-center mb-6">
-        <div class="w-12 h-12 bg-gradient-to-br from-blue-600 to-purple-600 rounded-xl flex items-center justify-center mr-4 shadow-lg">
-          <svg class="w-7 h-7 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+        <div class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center mr-3">
+          <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-9-9"/>
           </svg>
         </div>
-        <h3 class="text-xl font-bold text-gray-900 dark:text-white">
-          🎯 Supreme Intelligence Arsenal
+        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+          Investigation Capabilities
         </h3>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="flex items-start p-3 bg-blue-50 dark:bg-gray-700 rounded-lg hover:shadow-md transition-all">
-          <div class="w-10 h-10 bg-gradient-to-br from-blue-600 to-blue-700 rounded-lg flex items-center justify-center mr-3 shadow-md">
-            <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <div class="flex items-start p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+          <div class="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center mr-3">
+            <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
             </svg>
           </div>
           <div>
-            <h4 class="text-sm font-semibold text-gray-900 dark:text-white">🌐 Quantum-Source OSINT</h4>
-            <p class="text-xs text-gray-600 dark:text-gray-300">500+ synchronized data matrices</p>
+            <h4 class="text-sm font-medium text-gray-900 dark:text-white">Data Source Integration</h4>
+            <p class="text-xs text-gray-600 dark:text-gray-300">Multiple database sources</p>
           </div>
         </div>
 
-        <div class="flex items-start p-3 bg-green-50 dark:bg-gray-700 rounded-lg hover:shadow-md transition-all">
-          <div class="w-10 h-10 bg-gradient-to-br from-green-600 to-green-700 rounded-lg flex items-center justify-center mr-3 shadow-md">
-            <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <div class="flex items-start p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+          <div class="w-8 h-8 bg-green-500 rounded-lg flex items-center justify-center mr-3">
+            <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
             </svg>
           </div>
           <div>
-            <h4 class="text-sm font-semibold text-gray-900 dark:text-white">⚡ Real-time Intelligence Fusion</h4>
-            <p class="text-xs text-gray-600 dark:text-gray-300">Live correlation and instant synthesis</p>
+            <h4 class="text-sm font-medium text-gray-900 dark:text-white">Real-time Analysis</h4>
+            <p class="text-xs text-gray-600 dark:text-gray-300">Live data correlation</p>
           </div>
         </div>
 
-        <div class="flex items-start p-3 bg-purple-50 dark:bg-gray-700 rounded-lg hover:shadow-md transition-all">
-          <div class="w-10 h-10 bg-gradient-to-br from-purple-600 to-purple-700 rounded-lg flex items-center justify-center mr-3 shadow-md">
-            <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <div class="flex items-start p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+          <div class="w-8 h-8 bg-purple-500 rounded-lg flex items-center justify-center mr-3">
+            <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
             </svg>
           </div>
           <div>
-            <h4 class="text-sm font-semibold text-gray-900 dark:text-white">🛡️ Supreme Breach Intelligence</h4>
-            <p class="text-xs text-gray-600 dark:text-gray-300">Next-gen breach database integration</p>
+            <h4 class="text-sm font-medium text-gray-900 dark:text-white">Breach Detection</h4>
+            <p class="text-xs text-gray-600 dark:text-gray-300">Security incident monitoring</p>
           </div>
         </div>
 
-        <div class="flex items-start p-3 bg-orange-50 dark:bg-gray-700 rounded-lg hover:shadow-md transition-all">
-          <div class="w-10 h-10 bg-gradient-to-br from-orange-600 to-orange-700 rounded-lg flex items-center justify-center mr-3 shadow-md">
-            <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <div class="flex items-start p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+          <div class="w-8 h-8 bg-orange-500 rounded-lg flex items-center justify-center mr-3">
+            <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z"/>
             </svg>
           </div>
           <div>
-            <h4 class="text-sm font-semibold text-gray-900 dark:text-white">🔥 Social Network Infiltration</h4>
-            <p class="text-xs text-gray-600 dark:text-gray-300">Advanced multi-platform reconnaissance</p>
-          </div>
-        </div>
-
-        <div class="flex items-start p-3 bg-indigo-50 dark:bg-gray-700 rounded-lg hover:shadow-md transition-all">
-          <div class="w-10 h-10 bg-gradient-to-br from-indigo-600 to-indigo-700 rounded-lg flex items-center justify-center mr-3 shadow-md">
-            <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
-            </svg>
-          </div>
-          <div>
-            <h4 class="text-sm font-semibold text-gray-900 dark:text-white">🤖 AI-Powered Pattern Recognition</h4>
-            <p class="text-xs text-gray-600 dark:text-gray-300">Machine learning correlation engine</p>
-          </div>
-        </div>
-
-        <div class="flex items-start p-3 bg-teal-50 dark:bg-gray-700 rounded-lg hover:shadow-md transition-all">
-          <div class="w-10 h-10 bg-gradient-to-br from-teal-600 to-teal-700 rounded-lg flex items-center justify-center mr-3 shadow-md">
-            <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
-            </svg>
-          </div>
-          <div>
-            <h4 class="text-sm font-semibold text-gray-900 dark:text-white">🕶️ Dark Web Penetration</h4>
-            <p class="text-xs text-gray-600 dark:text-gray-300">Underground intelligence networks</p>
+            <h4 class="text-sm font-medium text-gray-900 dark:text-white">Social Media Analysis</h4>
+            <p class="text-xs text-gray-600 dark:text-gray-300">Multi-platform investigation</p>
           </div>
         </div>
       </div>
@@ -1205,7 +1196,7 @@ defmodule PrismaticWeb.OsintLive do
     ~H"""
     <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
       <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-        🕒 Recent Investigations
+        Recent Investigations
       </h3>
       <div class="space-y-3">
         <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
@@ -2033,5 +2024,26 @@ defmodule PrismaticWeb.OsintLive do
     end)
 
     Enum.uniq(realistic_results)
+  end
+
+  # Helper functions for enhanced email analysis
+
+  defp validate_email_input(email) do
+    cond do
+      is_nil(email) or email == "" -> {:error, "Email cannot be empty"}
+      not String.contains?(email, "@") -> {:error, "Invalid email format"}
+      not String.contains?(email, ".") -> {:error, "Invalid email format"}
+      String.length(email) > 320 -> {:error, "Email too long"}
+      true -> {:ok, :valid}
+    end
+  end
+
+  defp calculate_duration(start_time) do
+    case start_time do
+      nil -> "Unknown"
+      _ ->
+        diff = DateTime.diff(DateTime.utc_now(), start_time)
+        "#{diff} seconds"
+    end
   end
 end
