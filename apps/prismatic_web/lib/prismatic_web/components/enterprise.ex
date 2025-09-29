@@ -1,11 +1,11 @@
 defmodule PrismaticWeb.Components.Enterprise do
   @moduledoc """
   Enterprise UI Components following Flowbite Design System.
-  
+
   This module provides professional, consistent, enterprise-grade UI components
   specifically designed for business intelligence dashboards and complex data interfaces.
   All components follow Flowbite best practices and mandatory LLM consultation guidelines.
-  
+
   Key Features:
   - Flowbite-compliant design patterns
   - Dark mode support throughout
@@ -18,23 +18,23 @@ defmodule PrismaticWeb.Components.Enterprise do
 
   @doc """
   Renders an enterprise dashboard page layout.
-  
+
   Provides consistent layout structure with header, navigation tabs,
   and content area following Flowbite design patterns.
-  
+
   ## Examples
-  
+
       <.enterprise_page_layout title="Financial Analytics" subtitle="Revenue Performance Dashboard">
         <:tab name="overview" active={@active_tab == "overview"}>Overview</:tab>
         <:tab name="metrics" active={@active_tab == "metrics"}>Metrics</:tab>
-        
+
         <div class="enterprise-content">
           <!-- Your dashboard content -->
         </div>
       </.enterprise_page_layout>
-  
+
   ## Attributes
-  
+
     * `title` (string) - Main page title
     * `subtitle` (string) - Page subtitle/description
     * `status` (atom) - Current status (:active, :ready, :processing)
@@ -47,16 +47,16 @@ defmodule PrismaticWeb.Components.Enterprise do
   attr :refresh_event, :string, default: "refresh_data"
   attr :export_event, :string, default: "export_data"
   attr :class, :string, default: ""
-  
+
   slot :tab, required: false do
     attr :name, :string, required: true
     attr :active, :boolean
     attr :disabled, :boolean
     attr :patch_to, :string
   end
-  
+
   slot :inner_block, required: true
-  
+
   def enterprise_page_layout(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
@@ -66,22 +66,30 @@ defmodule PrismaticWeb.Components.Enterprise do
           <div class="flex justify-between items-center py-6">
             <div class="flex items-center space-x-4">
               <div class="p-3 bg-indigo-100 dark:bg-indigo-900 rounded-lg">
-                <svg class="w-8 h-8 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                <svg
+                  class="w-8 h-8 text-indigo-600 dark:text-indigo-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
+                  />
                 </svg>
               </div>
               <div>
-                <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
-                  <%= @title %>
-                </h1>
-                <%= if @subtitle do %>
-                  <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
-                    <%= @subtitle %>
-                  </p>
-                <% end %>
+                <.heading level={1} class="mb-2">
+                  {@title}
+                </.heading>
+                <.body_text :if={@subtitle} size={:small} color={:secondary} class="mt-0">
+                  {@subtitle}
+                </.body_text>
               </div>
             </div>
-            
+
             <div class="flex items-center space-x-4">
               <!-- Status Indicator -->
               <div class="text-right">
@@ -90,33 +98,54 @@ defmodule PrismaticWeb.Components.Enterprise do
                   <div class={[
                     "w-2 h-2 rounded-full",
                     status_color(@status)
-                  ]}></div>
+                  ]}>
+                  </div>
                   <span class={[
                     "text-sm font-medium",
                     status_text_color(@status)
                   ]}>
-                    <%= status_label(@status) %>
+                    {status_label(@status)}
                   </span>
                 </div>
               </div>
               
-              <!-- Action Buttons -->
+    <!-- Action Buttons -->
               <div class="flex space-x-3">
-                <button 
+                <button
                   phx-click={@refresh_event}
                   class="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:ring-4 focus:ring-gray-100 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-600 dark:hover:bg-gray-700 dark:focus:ring-gray-700"
                 >
-                  <svg class="-ml-1 mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                  <svg
+                    class="-ml-1 mr-2 h-4 w-4"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                    />
                   </svg>
                   Refresh
                 </button>
-                <button 
+                <button
                   phx-click={@export_event}
                   class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-indigo-600 border border-transparent rounded-lg hover:bg-indigo-700 focus:ring-4 focus:ring-indigo-100 dark:focus:ring-indigo-900"
                 >
-                  <svg class="-ml-1 mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  <svg
+                    class="-ml-1 mr-2 h-4 w-4"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                    />
                   </svg>
                   Export
                 </button>
@@ -126,7 +155,7 @@ defmodule PrismaticWeb.Components.Enterprise do
         </div>
       </div>
       
-      <!-- Navigation Tabs - Flowbite Style -->
+    <!-- Navigation Tabs - Flowbite Style -->
       <%= if @tab != [] do %>
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
           <div class="border-b border-gray-200 dark:border-gray-700">
@@ -137,11 +166,18 @@ defmodule PrismaticWeb.Components.Enterprise do
                     patch={tab.patch_to}
                     class={[
                       "whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors duration-200 inline-block",
-                      if(Map.get(tab, :active, false), do: "border-indigo-500 text-indigo-600 dark:text-indigo-400", else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"),
-                      if(Map.get(tab, :disabled, false), do: "opacity-50 cursor-not-allowed", else: "cursor-pointer")
+                      if(Map.get(tab, :active, false),
+                        do: "border-indigo-500 text-indigo-600 dark:text-indigo-400",
+                        else:
+                          "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+                      ),
+                      if(Map.get(tab, :disabled, false),
+                        do: "opacity-50 cursor-not-allowed",
+                        else: "cursor-pointer"
+                      )
                     ]}
                   >
-                    <%= render_slot(tab) %>
+                    {render_slot(tab)}
                   </.link>
                 <% else %>
                   <button
@@ -149,11 +185,15 @@ defmodule PrismaticWeb.Components.Enterprise do
                     phx-value-tab={tab.name}
                     class={[
                       "whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors duration-200",
-                      if(Map.get(tab, :active, false), do: "border-indigo-500 text-indigo-600 dark:text-indigo-400", else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300")
+                      if(Map.get(tab, :active, false),
+                        do: "border-indigo-500 text-indigo-600 dark:text-indigo-400",
+                        else:
+                          "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+                      )
                     ]}
                     disabled={Map.get(tab, :disabled, false)}
                   >
-                    <%= render_slot(tab) %>
+                    {render_slot(tab)}
                   </button>
                 <% end %>
               <% end %>
@@ -162,9 +202,9 @@ defmodule PrismaticWeb.Components.Enterprise do
         </div>
       <% end %>
       
-      <!-- Content Area -->
+    <!-- Content Area -->
       <div class={["max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8", @class]}>
-        <%= render_slot(@inner_block) %>
+        {render_slot(@inner_block)}
       </div>
     </div>
     """
@@ -172,17 +212,17 @@ defmodule PrismaticWeb.Components.Enterprise do
 
   @doc """
   Renders an enterprise dashboard card following Flowbite design patterns.
-  
+
   ## Examples
-  
+
       <.enterprise_card title="Revenue Analytics" subtitle="Last 30 days">
         <:metric value="$1.2M" label="Total Revenue" trend="up" change="+12%" />
         <:chart id="revenue-chart" />
         <:action>View Details</:action>
       </.enterprise_card>
-  
+
   ## Attributes
-  
+
     * `title` (string) - Card title
     * `subtitle` (string) - Card subtitle
     * `icon` (string) - Heroicon name for card icon
@@ -193,7 +233,7 @@ defmodule PrismaticWeb.Components.Enterprise do
   attr :icon, :string, default: nil
   attr :class, :string, default: ""
   attr :loading, :boolean, default: false
-  
+
   slot :metric, required: false do
     attr :value, :string, required: true
     attr :label, :string, required: true
@@ -205,10 +245,10 @@ defmodule PrismaticWeb.Components.Enterprise do
     attr :id, :string, required: true
     attr :height, :string
   end
-  
+
   slot :action, required: false
   slot :inner_block, required: false
-  
+
   def enterprise_card(assigns) do
     ~H"""
     <div class={[
@@ -226,17 +266,15 @@ defmodule PrismaticWeb.Components.Enterprise do
                 </div>
               <% end %>
               <div>
-                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
-                  <%= @title %>
-                </h3>
-                <%= if @subtitle do %>
-                  <p class="text-sm text-gray-600 dark:text-gray-400">
-                    <%= @subtitle %>
-                  </p>
-                <% end %>
+                <.heading level={3} class="mb-2">
+                  {@title}
+                </.heading>
+                <.body_text :if={@subtitle} size={:small} color={:secondary} class="mt-0">
+                  {@subtitle}
+                </.body_text>
               </div>
             </div>
-            
+
             <%= if @loading do %>
               <div class="animate-spin rounded-full h-6 w-6 border-b-2 border-indigo-600"></div>
             <% end %>
@@ -244,41 +282,25 @@ defmodule PrismaticWeb.Components.Enterprise do
         </div>
       <% end %>
       
-      <!-- Card Content -->
+    <!-- Card Content -->
       <div class="p-6">
         <!-- Metrics Section -->
         <%= if @metric != [] do %>
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
             <%= for metric <- @metric do %>
-              <div class="text-center">
-                <div class="text-2xl font-bold text-gray-900 dark:text-white">
-                  <%= metric.value %>
-                </div>
-                <div class="text-sm text-gray-600 dark:text-gray-400">
-                  <%= metric.label %>
-                </div>
-                <%= if Map.get(metric, :change) do %>
-                  <div class={[
-                    "text-xs font-medium mt-1",
-                    trend_color(Map.get(metric, :trend, "neutral"))
-                  ]}>
-                    <%= if Map.get(metric, :trend) == "up" do %>
-                      ↗ <%= Map.get(metric, :change) %>
-                    <% else %>
-                      <%= if Map.get(metric, :trend) == "down" do %>
-                        ↘ <%= Map.get(metric, :change) %>
-                      <% else %>
-                        <%= Map.get(metric, :change) %>
-                      <% end %>
-                    <% end %>
-                  </div>
-                <% end %>
-              </div>
+              <.metric_display
+                value={metric.value}
+                label={metric.label}
+                trend={Map.get(metric, :trend)}
+                change={Map.get(metric, :change)}
+                status={Map.get(metric, :status)}
+                size={:regular}
+              />
             <% end %>
           </div>
         <% end %>
         
-        <!-- Chart Section -->
+    <!-- Chart Section -->
         <%= if @chart != [] do %>
           <%= for chart <- @chart do %>
             <div
@@ -292,19 +314,19 @@ defmodule PrismaticWeb.Components.Enterprise do
           <% end %>
         <% end %>
         
-        <!-- Custom Content -->
+    <!-- Custom Content -->
         <%= if @inner_block do %>
-          <%= render_slot(@inner_block) %>
+          {render_slot(@inner_block)}
         <% end %>
       </div>
       
-      <!-- Card Actions -->
+    <!-- Card Actions -->
       <%= if @action != [] do %>
         <div class="px-6 py-4 border-t border-gray-200 dark:border-gray-700">
           <div class="flex justify-end space-x-3">
             <%= for action <- @action do %>
               <button class="inline-flex items-center px-4 py-2 text-sm font-medium text-indigo-600 bg-indigo-50 border border-transparent rounded-lg hover:bg-indigo-100 focus:ring-4 focus:ring-indigo-100 dark:bg-indigo-900 dark:text-indigo-400 dark:hover:bg-indigo-800 dark:focus:ring-indigo-900">
-                <%= render_slot(action) %>
+                {render_slot(action)}
               </button>
             <% end %>
           </div>
@@ -316,9 +338,9 @@ defmodule PrismaticWeb.Components.Enterprise do
 
   @doc """
   Renders an enterprise dashboard grid layout.
-  
+
   ## Examples
-  
+
       <.enterprise_grid cols="3">
         <.enterprise_card title="Card 1">Content 1</.enterprise_card>
         <.enterprise_card title="Card 2">Content 2</.enterprise_card>
@@ -328,9 +350,9 @@ defmodule PrismaticWeb.Components.Enterprise do
   attr :cols, :string, default: "1"
   attr :gap, :string, default: "6"
   attr :class, :string, default: ""
-  
+
   slot :inner_block, required: true
-  
+
   def enterprise_grid(assigns) do
     ~H"""
     <div class={[
@@ -338,7 +360,7 @@ defmodule PrismaticWeb.Components.Enterprise do
       grid_cols_class(@cols),
       @class
     ]}>
-      <%= render_slot(@inner_block) %>
+      {render_slot(@inner_block)}
     </div>
     """
   end
@@ -348,13 +370,16 @@ defmodule PrismaticWeb.Components.Enterprise do
   """
   attr :for, :any, required: true
   attr :class, :string, default: ""
-  
+
+  attr :rest, :global,
+    include: ~w(phx-submit phx-change phx-target phx-disable-with phx-trigger-action phx-auto-recover phx-feedback-for)
+
   slot :inner_block, required: true
-  
+
   def enterprise_form(assigns) do
     ~H"""
-    <.form for={@for} class={["space-y-6", @class]}>
-      <%= render_slot(@inner_block) %>
+    <.form for={@for} class={["space-y-6", @class]} {@rest}>
+      {render_slot(@inner_block)}
     </.form>
     """
   end
@@ -369,12 +394,12 @@ defmodule PrismaticWeb.Components.Enterprise do
   attr :required, :boolean, default: false
   attr :help_text, :string, default: nil
   attr :class, :string, default: ""
-  
+
   def enterprise_input(assigns) do
     ~H"""
     <div class={@class}>
       <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
-        <%= @label %>
+        {@label}
         <%= if @required do %>
           <span class="text-red-500">*</span>
         <% end %>
@@ -389,12 +414,12 @@ defmodule PrismaticWeb.Components.Enterprise do
       />
       <%= if @help_text do %>
         <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
-          <%= @help_text %>
+          {@help_text}
         </p>
       <% end %>
       <%= if @field.errors != [] do %>
         <p class="mt-2 text-sm text-red-600 dark:text-red-400">
-          <%= translate_error(hd(@field.errors)) %>
+          {translate_error(hd(@field.errors))}
         </p>
       <% end %>
     </div>
@@ -407,23 +432,19 @@ defmodule PrismaticWeb.Components.Enterprise do
   defp status_color(:processing), do: "bg-yellow-500"
   defp status_color(:error), do: "bg-red-500"
   defp status_color(_), do: "bg-gray-500"
-  
+
   defp status_text_color(:active), do: "text-green-600 dark:text-green-400"
   defp status_text_color(:ready), do: "text-blue-600 dark:text-blue-400"
   defp status_text_color(:processing), do: "text-yellow-600 dark:text-yellow-400"
   defp status_text_color(:error), do: "text-red-600 dark:text-red-400"
   defp status_text_color(_), do: "text-gray-600 dark:text-gray-400"
-  
+
   defp status_label(:active), do: "ACTIVE"
   defp status_label(:ready), do: "READY"
   defp status_label(:processing), do: "PROCESSING"
   defp status_label(:error), do: "ERROR"
   defp status_label(_), do: "UNKNOWN"
-  
-  defp trend_color("up"), do: "text-green-600 dark:text-green-400"
-  defp trend_color("down"), do: "text-red-600 dark:text-red-400"
-  defp trend_color(_), do: "text-gray-600 dark:text-gray-400"
-  
+
   defp grid_cols_class("1"), do: "grid-cols-1"
   defp grid_cols_class("2"), do: "grid-cols-1 md:grid-cols-2"
   defp grid_cols_class("3"), do: "grid-cols-1 md:grid-cols-2 lg:grid-cols-3"

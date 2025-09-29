@@ -55,9 +55,10 @@ defmodule PrismaticWeb.LLM.Providers.OllamaAdapter do
     with {:ok, validated_messages} <- validate_messages(messages),
          {:ok, validated_opts} <- Behaviour.validate_chat_opts(opts),
          {:ok, config} <- get_config() do
-      case validated_opts.stream? do
-        true -> stream_chat(validated_messages, validated_opts, config)
-        false -> complete_chat(validated_messages, validated_opts, config)
+      if validated_opts.stream? do
+        stream_chat(validated_messages, validated_opts, config)
+      else
+        complete_chat(validated_messages, validated_opts, config)
       end
     end
   end
@@ -68,8 +69,7 @@ defmodule PrismaticWeb.LLM.Providers.OllamaAdapter do
     # Provide rough estimate based on word count
     total_words =
       messages
-      |> Enum.map(& &1.content)
-      |> Enum.join(" ")
+      |> Enum.map_join(" ", & &1.content)
       |> String.split()
       |> length()
 
@@ -92,8 +92,10 @@ defmodule PrismaticWeb.LLM.Providers.OllamaAdapter do
       name: "ollama",
       models: get_available_models(),
       streaming: true,
-      function_calling: false, # Most Ollama models don't support function calling
-      max_context: 4_096       # Varies by model, this is a conservative default
+      # Most Ollama models don't support function calling
+      function_calling: false,
+      # Varies by model, this is a conservative default
+      max_context: 4_096
     }
   end
 
@@ -116,7 +118,7 @@ defmodule PrismaticWeb.LLM.Providers.OllamaAdapter do
 
   defp get_config do
     base_url = System.get_env("OLLAMA_BASE_URL", @default_base_url)
-    timeout = System.get_env("OLLAMA_TIMEOUT", "#{@default_timeout}") |> String.to_integer()
+    timeout = "OLLAMA_TIMEOUT" |> System.get_env("#{@default_timeout}") |> String.to_integer()
 
     # Check if Ollama is available
     case check_ollama_availability(base_url) do
@@ -140,7 +142,7 @@ defmodule PrismaticWeb.LLM.Providers.OllamaAdapter do
     end
   end
 
-  defp check_ollama_availability(base_url) do
+  defp check_ollama_availability(_base_url) do
     # TODO: Implement actual health check to Ollama
     # For now, assume demo mode
     :error
@@ -199,7 +201,7 @@ defmodule PrismaticWeb.LLM.Providers.OllamaAdapter do
   defp demo_stream_response(messages, opts) do
     last_message = List.last(messages)
     content = generate_demo_response(last_message.content, opts.model)
-    chunks = String.split(content, " ") |> Enum.map(&(&1 <> " "))
+    chunks = content |> String.split(" ") |> Enum.map(&(&1 <> " "))
 
     {:ok,
      %{
@@ -226,8 +228,7 @@ defmodule PrismaticWeb.LLM.Providers.OllamaAdapter do
 
   defp estimate_tokens(messages) do
     messages
-    |> Enum.map(& &1.content)
-    |> Enum.join(" ")
+    |> Enum.map_join(" ", & &1.content)
     |> String.split()
     |> length()
     |> then(&round(&1 * 0.75))

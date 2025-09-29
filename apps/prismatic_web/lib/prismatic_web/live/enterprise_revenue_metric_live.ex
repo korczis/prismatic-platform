@@ -6,8 +6,8 @@ defmodule PrismaticWeb.EnterpriseRevenueMetricLive do
   trend analysis, benchmark comparisons, and actionable insights.
   """
   use PrismaticWeb, :live_view
-  import PrismaticWeb.Components.Enterprise
-  import PrismaticWeb.Components.Navigation
+  # import PrismaticWeb.Components.Enterprise  # Unused import
+  # import PrismaticWeb.Components.Navigation  # Unused import
 
   @impl true
   def mount(%{"metric_id" => metric_id}, _session, socket) do
@@ -164,7 +164,7 @@ defmodule PrismaticWeb.EnterpriseRevenueMetricLive do
     end
   end
 
-  defp get_metric_historical_data(metric_id) do
+  defp get_metric_historical_data(_metric_id) do
     %{
       twelve_month_trend: [
         %{period: "2024-01", value: 1_420_000},
@@ -193,7 +193,7 @@ defmodule PrismaticWeb.EnterpriseRevenueMetricLive do
     }
   end
 
-  defp get_metric_benchmark_data(metric_id) do
+  defp get_metric_benchmark_data(_metric_id) do
     %{
       industry_benchmarks: [
         %{segment: "SaaS - Early Stage", value: 1_245_000, percentile: 50},
@@ -215,7 +215,7 @@ defmodule PrismaticWeb.EnterpriseRevenueMetricLive do
     }
   end
 
-  defp get_correlation_analysis(metric_id) do
+  defp get_correlation_analysis(_metric_id) do
     %{
       strongly_correlated: [
         %{metric: "Sales Team Size", correlation: 0.87, relationship: "positive"},
@@ -235,7 +235,7 @@ defmodule PrismaticWeb.EnterpriseRevenueMetricLive do
     }
   end
 
-  defp get_predictive_insights(metric_id) do
+  defp get_predictive_insights(_metric_id) do
     %{
       short_term_forecast: %{
         next_month: %{predicted_value: 1_925_000, confidence: 0.89},
@@ -258,39 +258,5 @@ defmodule PrismaticWeb.EnterpriseRevenueMetricLive do
         %{driver: "Pricing optimization", impact: "Medium", probability: 0.70}
       ]
     }
-  end
-
-  defp format_performance_rating(rating) do
-    case rating do
-      :excellent -> "Excellent"
-      :good -> "Good"
-      :average -> "Average"
-      :poor -> "Poor"
-    end
-  end
-
-  defp performance_rating_class(rating) do
-    case rating do
-      :excellent -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-      :good -> "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
-      :average -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
-      :poor -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
-    end
-  end
-
-  defp trend_direction_icon(direction) do
-    case direction do
-      :up -> "hero-arrow-trending-up"
-      :down -> "hero-arrow-trending-down"
-      :stable -> "hero-minus"
-    end
-  end
-
-  defp trend_direction_class(direction) do
-    case direction do
-      :up -> "text-green-600 dark:text-green-400"
-      :down -> "text-red-600 dark:text-red-400"
-      :stable -> "text-gray-600 dark:text-gray-400"
-    end
   end
 end

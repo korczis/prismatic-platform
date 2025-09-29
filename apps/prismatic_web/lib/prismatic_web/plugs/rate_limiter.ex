@@ -7,12 +7,17 @@ defmodule PrismaticWeb.Plugs.RateLimiter do
   """
 
   @behaviour Plug
+
   import Plug.Conn
+
   require Logger
 
-  @default_rate_limit 1000  # requests per window
-  @default_window_size 60   # seconds
-  @burst_allowance 100      # additional requests for burst traffic
+  # requests per window
+  @default_rate_limit 1000
+  # seconds
+  @default_window_size 60
+  # additional requests for burst traffic
+  @burst_allowance 100
 
   def init(opts) do
     %{
@@ -54,7 +59,7 @@ defmodule PrismaticWeb.Plugs.RateLimiter do
     # Use multiple identifiers for robust rate limiting
     cond do
       # API key if present
-      api_key = get_req_header(conn, "x-api-key") |> List.first() ->
+      api_key = conn |> get_req_header("x-api-key") |> List.first() ->
         "api_key:#{api_key}"
 
       # Session ID if authenticated and session is available
@@ -69,13 +74,11 @@ defmodule PrismaticWeb.Plugs.RateLimiter do
 
   # Safe session getter that handles cases where session isn't fetched yet
   defp get_session_safe(conn, key) do
-    try do
-      get_session(conn, key)
-    rescue
-      ArgumentError ->
-        # Session not fetched yet, return nil
-        nil
-    end
+    get_session(conn, key)
+  rescue
+    ArgumentError ->
+      # Session not fetched yet, return nil
+      nil
   end
 
   defp get_client_ip(conn) do
@@ -83,7 +86,8 @@ defmodule PrismaticWeb.Plugs.RateLimiter do
     headers_to_check = [
       "x-forwarded-for",
       "x-real-ip",
-      "cf-connecting-ip",  # Cloudflare
+      # Cloudflare
+      "cf-connecting-ip",
       "x-client-ip"
     ]
 
@@ -103,7 +107,7 @@ defmodule PrismaticWeb.Plugs.RateLimiter do
     maybe_cleanup_old_entries(current_time, opts.window_size)
 
     # Sliding window rate limiting
-    window_start = current_time - opts.window_size
+    _window_start = current_time - opts.window_size
     window_key = "#{client_id}:#{div(current_time, opts.window_size)}"
 
     case :ets.lookup(:rate_limit_table, window_key) do
@@ -130,20 +134,25 @@ defmodule PrismaticWeb.Plugs.RateLimiter do
           {:write_concurrency, true},
           {:read_concurrency, true}
         ])
-      _table -> :ok
+
+      _table ->
+        :ok
     end
   end
 
   defp maybe_cleanup_old_entries(current_time, window_size) do
     # Only cleanup every 60 seconds to avoid performance impact
     cleanup_key = :rate_limit_cleanup
-    last_cleanup = case :ets.lookup(:rate_limit_table, cleanup_key) do
-      [{^cleanup_key, timestamp}] -> timestamp
-      [] -> 0
-    end
+
+    last_cleanup =
+      case :ets.lookup(:rate_limit_table, cleanup_key) do
+        [{^cleanup_key, timestamp}] -> timestamp
+        [] -> 0
+      end
 
     if current_time - last_cleanup > 60 do
-      cutoff_time = current_time - (window_size * 2)  # Keep 2 windows of data
+      # Keep 2 windows of data
+      cutoff_time = current_time - window_size * 2
 
       # Delete old entries in chunks to avoid blocking
       spawn(fn ->

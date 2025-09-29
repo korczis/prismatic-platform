@@ -11,15 +11,23 @@ defmodule PrismaticWeb.LLM.ChatSession do
   - LiveView event broadcasting
   """
   use GenServer
-  require Logger
 
-  alias PrismaticWeb.Schemas.{LlmConversations, LlmThreads, LlmTurns, LlmRuns, LlmCosts}
   alias PrismaticWeb.LLM.Providers.OpenAIStreamingAdapter
   alias PrismaticWeb.Repo
-  alias Ecto.Multi
+  alias PrismaticWeb.Schemas.LlmConversations
+  alias PrismaticWeb.Schemas.LlmCosts
+  alias PrismaticWeb.Schemas.LlmRuns
+  alias PrismaticWeb.Schemas.LlmThreads
+  alias PrismaticWeb.Schemas.LlmTurns
 
-  @idle_timeout 300_000  # 5 minutes
-  @stream_timeout 60_000  # 1 minute
+  require Logger
+
+  # alias Ecto.Multi  # Unused
+
+  # 5 minutes
+  @idle_timeout 300_000
+  # 1 minute
+  @stream_timeout 60_000
 
   # Public API
 
@@ -66,17 +74,18 @@ defmodule PrismaticWeb.LLM.ChatSession do
     conversation_id = Keyword.fetch!(opts, :conversation_id)
     live_view_pid = Keyword.get(opts, :live_view_pid)
 
-    {:ok, %{
-      conversation_id: conversation_id,
-      live_view_pid: live_view_pid,
-      status: :idle,
-      current_run: nil,
-      current_stream: nil,
-      accumulated_content: "",
-      thread_id: nil,
-      user_turn_id: nil,
-      assistant_turn_id: nil
-    }, @idle_timeout}
+    {:ok,
+     %{
+       conversation_id: conversation_id,
+       live_view_pid: live_view_pid,
+       status: :idle,
+       current_run: nil,
+       current_stream: nil,
+       accumulated_content: "",
+       thread_id: nil,
+       user_turn_id: nil,
+       assistant_turn_id: nil
+     }, @idle_timeout}
   end
 
   @impl true
@@ -108,6 +117,7 @@ defmodule PrismaticWeb.LLM.ChatSession do
       status: state.status,
       current_run: state.current_run
     }
+
     {:reply, status, state}
   end
 
@@ -145,7 +155,6 @@ defmodule PrismaticWeb.LLM.ChatSession do
          {:ok, run} <- create_run(state.conversation_id),
          {:ok, user_turn} <- create_user_turn(thread_id, content),
          {:ok, assistant_turn} <- create_assistant_turn(thread_id) do
-
       # Build messages for the LLM
       messages = build_messages(conversation, agent, content)
 
@@ -159,14 +168,15 @@ defmodule PrismaticWeb.LLM.ChatSession do
       case start_streaming(messages, stream_opts, agent.provider) do
         {:ok, stream} ->
           # Update state for streaming
-          new_state = %{state |
-            status: :streaming,
-            current_run: run,
-            thread_id: thread_id,
-            user_turn_id: user_turn.id,
-            assistant_turn_id: assistant_turn.id,
-            current_stream: stream,
-            accumulated_content: ""
+          new_state = %{
+            state
+            | status: :streaming,
+              current_run: run,
+              thread_id: thread_id,
+              user_turn_id: user_turn.id,
+              assistant_turn_id: assistant_turn.id,
+              current_stream: stream,
+              accumulated_content: ""
           }
 
           # Notify LiveView that streaming started
@@ -209,14 +219,15 @@ defmodule PrismaticWeb.LLM.ChatSession do
       update_run_status(state.current_run.id, "cancelled")
     end
 
-    new_state = %{state |
-      status: :idle,
-      current_run: nil,
-      current_stream: nil,
-      accumulated_content: "",
-      thread_id: nil,
-      user_turn_id: nil,
-      assistant_turn_id: nil
+    new_state = %{
+      state
+      | status: :idle,
+        current_run: nil,
+        current_stream: nil,
+        accumulated_content: "",
+        thread_id: nil,
+        user_turn_id: nil,
+        assistant_turn_id: nil
     }
 
     broadcast_update(state.conversation_id, :stream_cancelled, %{})
@@ -254,14 +265,15 @@ defmodule PrismaticWeb.LLM.ChatSession do
     update_run_status(state.current_run.id, "completed", usage)
 
     # Reset state to idle
-    new_state = %{state |
-      status: :idle,
-      current_run: nil,
-      current_stream: nil,
-      accumulated_content: "",
-      thread_id: nil,
-      user_turn_id: nil,
-      assistant_turn_id: nil
+    new_state = %{
+      state
+      | status: :idle,
+        current_run: nil,
+        current_stream: nil,
+        accumulated_content: "",
+        thread_id: nil,
+        user_turn_id: nil,
+        assistant_turn_id: nil
     }
 
     broadcast_update(state.conversation_id, :stream_complete, %{
@@ -285,14 +297,15 @@ defmodule PrismaticWeb.LLM.ChatSession do
       update_run_status(state.current_run.id, "failed", nil, inspect(error))
     end
 
-    new_state = %{state |
-      status: :idle,
-      current_run: nil,
-      current_stream: nil,
-      accumulated_content: "",
-      thread_id: nil,
-      user_turn_id: nil,
-      assistant_turn_id: nil
+    new_state = %{
+      state
+      | status: :idle,
+        current_run: nil,
+        current_stream: nil,
+        accumulated_content: "",
+        thread_id: nil,
+        user_turn_id: nil,
+        assistant_turn_id: nil
     }
 
     broadcast_update(state.conversation_id, :stream_error, %{error: error})
@@ -323,6 +336,7 @@ defmodule PrismaticWeb.LLM.ChatSession do
           topic: "Main Thread",
           order_idx: 0
         }
+
         case Repo.insert(LlmThreads.create_changeset(attrs)) do
           {:ok, thread} -> {:ok, thread.id}
           {:error, changeset} -> {:error, changeset}
@@ -371,8 +385,12 @@ defmodule PrismaticWeb.LLM.ChatSession do
     |> Repo.insert()
   end
 
-  defp build_messages(conversation, agent, user_content) do
-    system_message = %{role: "system", content: agent.system_prompt || "You are a helpful assistant."}
+  defp build_messages(_conversation, agent, user_content) do
+    system_message = %{
+      role: "system",
+      content: agent.system_prompt || "You are a helpful assistant."
+    }
+
     user_message = %{role: "user", content: user_content}
 
     # TODO: Add conversation history and memory context
@@ -387,18 +405,15 @@ defmodule PrismaticWeb.LLM.ChatSession do
   end
 
   defp process_stream(stream, session_pid) do
-    try do
-      stream
-      |> Enum.each(fn chunk ->
-        send(session_pid, {:stream_chunk, chunk})
-      end)
+    Enum.each(stream, fn chunk ->
+      send(session_pid, {:stream_chunk, chunk})
+    end)
 
-      # Send completion signal
-      send(session_pid, {:stream_complete, %{input_tokens: 0, output_tokens: 0}})
-    rescue
-      error ->
-        send(session_pid, {:stream_error, error})
-    end
+    # Send completion signal
+    send(session_pid, {:stream_complete, %{input_tokens: 0, output_tokens: 0}})
+  rescue
+    error ->
+      send(session_pid, {:stream_error, error})
   end
 
   defp finalize_turn(state, _finish_reason) do
@@ -432,20 +447,22 @@ defmodule PrismaticWeb.LLM.ChatSession do
       finished_at: DateTime.utc_now()
     }
 
-    changes = if usage do
-      Map.merge(changes, %{
-        total_tokens: (usage[:input_tokens] || 0) + (usage[:output_tokens] || 0),
-        total_cost: calculate_cost(usage)
-      })
-    else
-      changes
-    end
+    changes =
+      if usage do
+        Map.merge(changes, %{
+          total_tokens: (usage[:input_tokens] || 0) + (usage[:output_tokens] || 0),
+          total_cost: calculate_cost(usage)
+        })
+      else
+        changes
+      end
 
-    changes = if error_message do
-      Map.put(changes, :error_message, error_message)
-    else
-      changes
-    end
+    changes =
+      if error_message do
+        Map.put(changes, :error_message, error_message)
+      else
+        changes
+      end
 
     LlmRuns
     |> Repo.get!(run_id)
@@ -453,7 +470,7 @@ defmodule PrismaticWeb.LLM.ChatSession do
     |> Repo.update!()
   end
 
-  defp calculate_and_store_costs(turn_id, usage, run_id) do
+  defp calculate_and_store_costs(turn_id, usage, _run_id) do
     # TODO: Implement real cost calculation based on model and usage
     cost_data = %{
       turn_id: turn_id,

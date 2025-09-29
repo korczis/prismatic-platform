@@ -10,68 +10,290 @@
   <:tab name="competitive" active={@active_tab == "competitive"}>Competitive Analysis</:tab>
   <:tab name="trends" active={@active_tab == "trends"}>Market Trends</:tab>
   <:tab name="positioning" active={@active_tab == "positioning"}>Strategic Positioning</:tab>
-
-  <!-- Market Intelligence Dashboard Content -->
+  
+<!-- Market Intelligence Dashboard Content -->
   <%= if assigns[:detail_view] do %>
-    <%= render_detail_view(assigns) %>
+    {render_detail_view(assigns)}
   <% else %>
-  <div class="space-y-8">
-    <!-- Key Market Metrics -->
-    <.enterprise_grid cols="4">
-      <.enterprise_card title="Total Market Size" icon="globe-alt">
-        <:metric
-          value={"$#{Float.round(@market_data.market_size / 1_000_000_000, 1)}B"}
-          label="Global Market"
-          trend="up"
-          change={"+#{@market_data.growth_rate}%"}
-        />
-      </.enterprise_card>
+    <div class="space-y-8">
+      <!-- Key Market Metrics -->
+      <.enterprise_grid cols="4">
+        <.enterprise_card title="Total Market Size" icon="globe-alt">
+          <:metric
+            value={"$#{Float.round(@market_data.market_size / 1_000_000_000, 1)}B"}
+            label="Global Market"
+            trend="up"
+            change={"+#{@market_data.growth_rate}%"}
+          />
+        </.enterprise_card>
 
-      <.enterprise_card title="Market Share" icon="chart-pie">
-        <:metric
-          value={"#{@market_data.market_share}%"}
-          label="Our Position"
-          trend="up"
-          change="+1.8%"
-        />
-      </.enterprise_card>
+        <.enterprise_card title="Market Share" icon="chart-pie">
+          <:metric
+            value={"#{@market_data.market_share}%"}
+            label="Our Position"
+            trend="up"
+            change="+1.8%"
+          />
+        </.enterprise_card>
 
-      <.enterprise_card title="Addressable Market" icon="target">
-        <:metric
-          value={"$#{Float.round(@market_data.addressable_market / 1_000_000_000, 1)}B"}
-          label="TAM/SAM"
-          trend="up"
-          change="+15.2%"
-        />
-      </.enterprise_card>
+        <.enterprise_card title="Addressable Market" icon="target">
+          <:metric
+            value={"$#{Float.round(@market_data.addressable_market / 1_000_000_000, 1)}B"}
+            label="TAM/SAM"
+            trend="up"
+            change="+15.2%"
+          />
+        </.enterprise_card>
 
-      <.enterprise_card title="Growth Rate" icon="arrow-trending-up">
-        <:metric
-          value={"#{@market_data.growth_rate}%"}
-          label="Annual Growth"
-          trend="up"
-        />
-      </.enterprise_card>
-    </.enterprise_grid>
-
-    <!-- Market Overview -->
-    <%= if @active_tab == "overview" do %>
-      <.enterprise_grid cols="2">
-        <.enterprise_card title="Market Size by Region" subtitle="Global market distribution">
-          <div class="space-y-4">
-            <%= for region <- @market_data.regional_data do %>
-              <div class="flex items-center justify-between">
-                <div class="flex-1">
-                  <div class="flex items-center justify-between mb-1">
-                    <span class="text-sm font-medium text-gray-900 dark:text-white"><%= region.region %></span>
-                    <span class="text-sm text-gray-600 dark:text-gray-400">$<%= Float.round(region.size / 1_000_000_000, 1) %>B</span>
+        <.enterprise_card title="Growth Rate" icon="arrow-trending-up">
+          <:metric
+            value={"#{@market_data.growth_rate}%"}
+            label="Annual Growth"
+            trend="up"
+          />
+        </.enterprise_card>
+      </.enterprise_grid>
+      
+<!-- Market Overview -->
+      <%= if @active_tab == "overview" do %>
+        <.enterprise_grid cols="2">
+          <.enterprise_card title="Market Size by Region" subtitle="Global market distribution">
+            <div class="space-y-4">
+              <%= for region <- @market_data.regional_data do %>
+                <div class="flex items-center justify-between">
+                  <div class="flex-1">
+                    <div class="flex items-center justify-between mb-1">
+                      <span class="text-sm font-medium text-gray-900 dark:text-white">
+                        {region.region}
+                      </span>
+                      <span class="text-sm text-gray-600 dark:text-gray-400">
+                        ${Float.round(region.size / 1_000_000_000, 1)}B
+                      </span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2 dark:bg-gray-700">
+                      <div
+                        class="bg-indigo-600 h-2 rounded-full"
+                        style={"width: #{region.share}%"}
+                      >
+                      </div>
+                    </div>
+                    <div class="flex justify-between text-xs text-gray-500 dark:text-gray-400 mt-1">
+                      <span>{region.share}% of total</span>
+                      <span>+{region.growth}% growth</span>
+                    </div>
                   </div>
+                </div>
+              <% end %>
+            </div>
+          </.enterprise_card>
+
+          <.enterprise_card
+            title="Market Growth Trends"
+            subtitle="Historical and projected growth"
+          >
+            <:chart id="market-growth-chart" height="300" />
+          </.enterprise_card>
+        </.enterprise_grid>
+
+        <.enterprise_card title="Market Opportunity Assessment">
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+            <div class="text-center">
+              <div class="text-2xl font-bold text-indigo-600 dark:text-indigo-400">$45.6B</div>
+              <div class="text-sm text-gray-600 dark:text-gray-400">Total Market</div>
+            </div>
+            <div class="text-center">
+              <div class="text-2xl font-bold text-emerald-600 dark:text-emerald-400">$15.2B</div>
+              <div class="text-sm text-gray-600 dark:text-gray-400">Addressable</div>
+            </div>
+            <div class="text-center">
+              <div class="text-2xl font-bold text-amber-600 dark:text-amber-400">$5.6B</div>
+              <div class="text-sm text-gray-600 dark:text-gray-400">Current Position</div>
+            </div>
+            <div class="text-center">
+              <div class="text-2xl font-bold text-purple-600 dark:text-purple-400">$9.6B</div>
+              <div class="text-sm text-gray-600 dark:text-gray-400">Growth Opportunity</div>
+            </div>
+          </div>
+        </.enterprise_card>
+      <% end %>
+      
+<!-- Market Segments -->
+      <%= if @active_tab == "segments" do %>
+        <.enterprise_card
+          title="Market Segmentation Analysis"
+          subtitle="Detailed breakdown by customer segments"
+        >
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <%= for segment <- @market_data.segments do %>
+              <div class="p-4 border border-gray-200 dark:border-gray-700 rounded-lg">
+                <h4 class="font-medium text-gray-900 dark:text-white mb-3">{segment.name}</h4>
+
+                <div class="space-y-3">
+                  <div class="flex justify-between">
+                    <span class="text-sm text-gray-600 dark:text-gray-400">Market Size:</span>
+                    <span class="text-sm font-medium text-gray-900 dark:text-white">
+                      ${Float.round(segment.size / 1_000_000_000, 1)}B
+                    </span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-sm text-gray-600 dark:text-gray-400">Growth Rate:</span>
+                    <span class={[
+                      "text-sm font-medium",
+                      if(segment.growth > 10,
+                        do: "text-green-600 dark:text-green-400",
+                        else: "text-yellow-600 dark:text-yellow-400"
+                      )
+                    ]}>
+                      {segment.growth}%
+                    </span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-sm text-gray-600 dark:text-gray-400">Market Share:</span>
+                    <span class="text-sm font-medium text-gray-900 dark:text-white">
+                      {segment.share}%
+                    </span>
+                  </div>
+                </div>
+
+                <div class="mt-3">
                   <div class="w-full bg-gray-200 rounded-full h-2 dark:bg-gray-700">
-                    <div class="bg-indigo-600 h-2 rounded-full" style={"width: #{region.share}%"}></div>
+                    <div class="bg-indigo-600 h-2 rounded-full" style={"width: #{segment.share}%"}>
+                    </div>
                   </div>
-                  <div class="flex justify-between text-xs text-gray-500 dark:text-gray-400 mt-1">
-                    <span><%= region.share %>% of total</span>
-                    <span>+<%= region.growth %>% growth</span>
+                </div>
+
+                <button
+                  phx-click="run_market_analysis"
+                  phx-value-type={"segment_#{String.downcase(segment.name)}"}
+                  class="mt-3 w-full inline-flex justify-center items-center px-3 py-2 text-xs font-medium text-indigo-600 bg-indigo-50 border border-transparent rounded-lg hover:bg-indigo-100 focus:ring-4 focus:ring-indigo-100 dark:bg-indigo-900 dark:text-indigo-400 dark:hover:bg-indigo-800"
+                >
+                  Deep Dive Analysis
+                </button>
+              </div>
+            <% end %>
+          </div>
+        </.enterprise_card>
+
+        <.enterprise_card title="Segment Performance Comparison">
+          <:chart id="segment-comparison-chart" height="350" />
+        </.enterprise_card>
+      <% end %>
+      
+<!-- Competitive Analysis -->
+      <%= if @active_tab == "competitive" do %>
+        <.enterprise_card
+          title="Competitive Landscape"
+          subtitle="Comprehensive competitor analysis and positioning"
+        >
+          <div class="space-y-6">
+            <%= for competitor <- @competitive_analysis do %>
+              <div class="p-6 border border-gray-200 dark:border-gray-700 rounded-lg">
+                <div class="flex items-center justify-between mb-4">
+                  <h4 class="text-lg font-medium text-gray-900 dark:text-white">
+                    {competitor.name}
+                  </h4>
+                  <span class={[
+                    "inline-flex px-3 py-1 text-sm font-semibold rounded-full",
+                    case competitor.threat_level do
+                      "high" ->
+                        "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+
+                      "medium" ->
+                        "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+
+                      "emerging" ->
+                        "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
+
+                      _ ->
+                        "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200"
+                    end
+                  ]}>
+                    {String.upcase(competitor.threat_level)} THREAT
+                  </span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+                  <div class="text-center">
+                    <div class="text-xl font-bold text-gray-900 dark:text-white">
+                      {competitor.market_share}%
+                    </div>
+                    <div class="text-xs text-gray-600 dark:text-gray-400">Market Share</div>
+                  </div>
+                  <div class="text-center">
+                    <div class="text-xl font-bold text-gray-900 dark:text-white">
+                      ${Float.round(competitor.revenue / 1_000_000_000, 1)}B
+                    </div>
+                    <div class="text-xs text-gray-600 dark:text-gray-400">Revenue</div>
+                  </div>
+                  <div class="text-center">
+                    <div class={[
+                      "text-xl font-bold",
+                      if(competitor.growth_rate > 10,
+                        do: "text-green-600 dark:text-green-400",
+                        else: "text-yellow-600 dark:text-yellow-400"
+                      )
+                    ]}>
+                      {competitor.growth_rate}%
+                    </div>
+                    <div class="text-xs text-gray-600 dark:text-gray-400">Growth Rate</div>
+                  </div>
+                  <div class="text-center">
+                    <button
+                      phx-click="run_market_analysis"
+                      phx-value-type={"competitor_#{String.downcase(String.replace(competitor.name, " ", "_"))}"}
+                      class="inline-flex items-center px-3 py-1 text-xs font-medium text-indigo-600 bg-indigo-50 border border-transparent rounded-lg hover:bg-indigo-100 dark:bg-indigo-900 dark:text-indigo-400"
+                    >
+                      Analyze
+                    </button>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <h5 class="text-sm font-medium text-green-600 dark:text-green-400 mb-2">
+                      Strengths
+                    </h5>
+                    <ul class="space-y-1">
+                      <%= for strength <- competitor.strengths do %>
+                        <li class="text-sm text-gray-600 dark:text-gray-400 flex items-center">
+                          <svg
+                            class="w-3 h-3 text-green-500 mr-2"
+                            fill="currentColor"
+                            viewBox="0 0 20 20"
+                          >
+                            <path
+                              fill-rule="evenodd"
+                              d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                              clip-rule="evenodd"
+                            />
+                          </svg>
+                          {strength}
+                        </li>
+                      <% end %>
+                    </ul>
+                  </div>
+                  <div>
+                    <h5 class="text-sm font-medium text-red-600 dark:text-red-400 mb-2">
+                      Weaknesses
+                    </h5>
+                    <ul class="space-y-1">
+                      <%= for weakness <- competitor.weaknesses do %>
+                        <li class="text-sm text-gray-600 dark:text-gray-400 flex items-center">
+                          <svg
+                            class="w-3 h-3 text-red-500 mr-2"
+                            fill="currentColor"
+                            viewBox="0 0 20 20"
+                          >
+                            <path
+                              fill-rule="evenodd"
+                              d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+                              clip-rule="evenodd"
+                            />
+                          </svg>
+                          {weakness}
+                        </li>
+                      <% end %>
+                    </ul>
                   </div>
                 </div>
               </div>
@@ -79,284 +301,150 @@
           </div>
         </.enterprise_card>
 
-        <.enterprise_card title="Market Growth Trends" subtitle="Historical and projected growth">
-          <:chart id="market-growth-chart" height="300" />
+        <.enterprise_card title="Competitive Positioning Map">
+          <:chart id="competitive-positioning-chart" height="400" />
         </.enterprise_card>
-      </.enterprise_grid>
-
-      <.enterprise_card title="Market Opportunity Assessment">
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
-          <div class="text-center">
-            <div class="text-2xl font-bold text-indigo-600 dark:text-indigo-400">$45.6B</div>
-            <div class="text-sm text-gray-600 dark:text-gray-400">Total Market</div>
-          </div>
-          <div class="text-center">
-            <div class="text-2xl font-bold text-emerald-600 dark:text-emerald-400">$15.2B</div>
-            <div class="text-sm text-gray-600 dark:text-gray-400">Addressable</div>
-          </div>
-          <div class="text-center">
-            <div class="text-2xl font-bold text-amber-600 dark:text-amber-400">$5.6B</div>
-            <div class="text-sm text-gray-600 dark:text-gray-400">Current Position</div>
-          </div>
-          <div class="text-center">
-            <div class="text-2xl font-bold text-purple-600 dark:text-purple-400">$9.6B</div>
-            <div class="text-sm text-gray-600 dark:text-gray-400">Growth Opportunity</div>
-          </div>
-        </div>
-      </.enterprise_card>
-    <% end %>
-
-    <!-- Market Segments -->
-    <%= if @active_tab == "segments" do %>
-      <.enterprise_card title="Market Segmentation Analysis" subtitle="Detailed breakdown by customer segments">
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <%= for segment <- @market_data.segments do %>
-            <div class="p-4 border border-gray-200 dark:border-gray-700 rounded-lg">
-              <h4 class="font-medium text-gray-900 dark:text-white mb-3"><%= segment.name %></h4>
-              
-              <div class="space-y-3">
-                <div class="flex justify-between">
-                  <span class="text-sm text-gray-600 dark:text-gray-400">Market Size:</span>
-                  <span class="text-sm font-medium text-gray-900 dark:text-white">$<%= Float.round(segment.size / 1_000_000_000, 1) %>B</span>
-                </div>
-                <div class="flex justify-between">
-                  <span class="text-sm text-gray-600 dark:text-gray-400">Growth Rate:</span>
+      <% end %>
+      
+<!-- Market Trends -->
+      <%= if @active_tab == "trends" do %>
+        <.enterprise_card
+          title="Market Trends Analysis"
+          subtitle="Key trends shaping the industry landscape"
+        >
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <%= for trend <- @market_trends do %>
+              <div class="p-4 border border-gray-200 dark:border-gray-700 rounded-lg">
+                <div class="flex items-center justify-between mb-3">
+                  <h4 class="font-medium text-gray-900 dark:text-white">{trend.trend}</h4>
                   <span class={[
-                    "text-sm font-medium",
-                    if(segment.growth > 10, do: "text-green-600 dark:text-green-400", else: "text-yellow-600 dark:text-yellow-400")
-                  ]}><%= segment.growth %>%</span>
-                </div>
-                <div class="flex justify-between">
-                  <span class="text-sm text-gray-600 dark:text-gray-400">Market Share:</span>
-                  <span class="text-sm font-medium text-gray-900 dark:text-white"><%= segment.share %>%</span>
-                </div>
-              </div>
-              
-              <div class="mt-3">
-                <div class="w-full bg-gray-200 rounded-full h-2 dark:bg-gray-700">
-                  <div class="bg-indigo-600 h-2 rounded-full" style={"width: #{segment.share}%"}></div>
-                </div>
-              </div>
-              
-              <button 
-                phx-click="run_market_analysis"
-                phx-value-type={"segment_#{String.downcase(segment.name)}"}
-                class="mt-3 w-full inline-flex justify-center items-center px-3 py-2 text-xs font-medium text-indigo-600 bg-indigo-50 border border-transparent rounded-lg hover:bg-indigo-100 focus:ring-4 focus:ring-indigo-100 dark:bg-indigo-900 dark:text-indigo-400 dark:hover:bg-indigo-800"
-              >
-                Deep Dive Analysis
-              </button>
-            </div>
-          <% end %>
-        </div>
-      </.enterprise_card>
+                    "inline-flex px-2 py-1 text-xs font-semibold rounded-full",
+                    case trend.impact do
+                      "high" ->
+                        "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
 
-      <.enterprise_card title="Segment Performance Comparison">
-        <:chart id="segment-comparison-chart" height="350" />
-      </.enterprise_card>
-    <% end %>
+                      "medium" ->
+                        "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
 
-    <!-- Competitive Analysis -->
-    <%= if @active_tab == "competitive" do %>
-      <.enterprise_card title="Competitive Landscape" subtitle="Comprehensive competitor analysis and positioning">
-        <div class="space-y-6">
-          <%= for competitor <- @competitive_analysis do %>
-            <div class="p-6 border border-gray-200 dark:border-gray-700 rounded-lg">
-              <div class="flex items-center justify-between mb-4">
-                <h4 class="text-lg font-medium text-gray-900 dark:text-white"><%= competitor.name %></h4>
-                <span class={[
-                  "inline-flex px-3 py-1 text-sm font-semibold rounded-full",
-                  case competitor.threat_level do
-                    "high" -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
-                    "medium" -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
-                    "emerging" -> "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
-                    _ -> "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200"
-                  end
-                ]}><%= String.upcase(competitor.threat_level) %> THREAT</span>
-              </div>
-              
-              <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
-                <div class="text-center">
-                  <div class="text-xl font-bold text-gray-900 dark:text-white"><%= competitor.market_share %>%</div>
-                  <div class="text-xs text-gray-600 dark:text-gray-400">Market Share</div>
+                      "low" ->
+                        "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+                    end
+                  ]}>
+                    {String.upcase(trend.impact)} IMPACT
+                  </span>
                 </div>
-                <div class="text-center">
-                  <div class="text-xl font-bold text-gray-900 dark:text-white">$<%= Float.round(competitor.revenue / 1_000_000_000, 1) %>B</div>
-                  <div class="text-xs text-gray-600 dark:text-gray-400">Revenue</div>
-                </div>
-                <div class="text-center">
-                  <div class={[
-                    "text-xl font-bold",
-                    if(competitor.growth_rate > 10, do: "text-green-600 dark:text-green-400", else: "text-yellow-600 dark:text-yellow-400")
-                  ]}><%= competitor.growth_rate %>%</div>
-                  <div class="text-xs text-gray-600 dark:text-gray-400">Growth Rate</div>
-                </div>
-                <div class="text-center">
-                  <button 
-                    phx-click="run_market_analysis"
-                    phx-value-type={"competitor_#{String.downcase(String.replace(competitor.name, " ", "_"))}"}
-                    class="inline-flex items-center px-3 py-1 text-xs font-medium text-indigo-600 bg-indigo-50 border border-transparent rounded-lg hover:bg-indigo-100 dark:bg-indigo-900 dark:text-indigo-400"
-                  >
-                    Analyze
-                  </button>
-                </div>
-              </div>
-              
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <h5 class="text-sm font-medium text-green-600 dark:text-green-400 mb-2">Strengths</h5>
-                  <ul class="space-y-1">
-                    <%= for strength <- competitor.strengths do %>
-                      <li class="text-sm text-gray-600 dark:text-gray-400 flex items-center">
-                        <svg class="w-3 h-3 text-green-500 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                          <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
-                        </svg>
-                        <%= strength %>
-                      </li>
-                    <% end %>
-                  </ul>
-                </div>
-                <div>
-                  <h5 class="text-sm font-medium text-red-600 dark:text-red-400 mb-2">Weaknesses</h5>
-                  <ul class="space-y-1">
-                    <%= for weakness <- competitor.weaknesses do %>
-                      <li class="text-sm text-gray-600 dark:text-gray-400 flex items-center">
-                        <svg class="w-3 h-3 text-red-500 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                          <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/>
-                        </svg>
-                        <%= weakness %>
-                      </li>
-                    <% end %>
-                  </ul>
-                </div>
-              </div>
-            </div>
-          <% end %>
-        </div>
-      </.enterprise_card>
 
-      <.enterprise_card title="Competitive Positioning Map">
-        <:chart id="competitive-positioning-chart" height="400" />
-      </.enterprise_card>
-    <% end %>
+                <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">{trend.description}</p>
 
-    <!-- Market Trends -->
-    <%= if @active_tab == "trends" do %>
-      <.enterprise_card title="Market Trends Analysis" subtitle="Key trends shaping the industry landscape">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <%= for trend <- @market_trends do %>
-            <div class="p-4 border border-gray-200 dark:border-gray-700 rounded-lg">
-              <div class="flex items-center justify-between mb-3">
-                <h4 class="font-medium text-gray-900 dark:text-white"><%= trend.trend %></h4>
-                <span class={[
-                  "inline-flex px-2 py-1 text-xs font-semibold rounded-full",
-                  case trend.impact do
-                    "high" -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
-                    "medium" -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
-                    "low" -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-                  end
-                ]}><%= String.upcase(trend.impact) %> IMPACT</span>
-              </div>
-              
-              <p class="text-sm text-gray-600 dark:text-gray-400 mb-4"><%= trend.description %></p>
-              
-              <div class="space-y-2">
-                <div class="flex justify-between text-sm">
-                  <span class="text-gray-600 dark:text-gray-400">Timeline:</span>
-                  <span class="font-medium text-gray-900 dark:text-white"><%= trend.timeline %></span>
+                <div class="space-y-2">
+                  <div class="flex justify-between text-sm">
+                    <span class="text-gray-600 dark:text-gray-400">Timeline:</span>
+                    <span class="font-medium text-gray-900 dark:text-white">
+                      {trend.timeline}
+                    </span>
+                  </div>
+                  <div class="flex justify-between text-sm">
+                    <span class="text-gray-600 dark:text-gray-400">Adoption Rate:</span>
+                    <span class="font-medium text-gray-900 dark:text-white">
+                      {trend.adoption_rate}%
+                    </span>
+                  </div>
                 </div>
-                <div class="flex justify-between text-sm">
-                  <span class="text-gray-600 dark:text-gray-400">Adoption Rate:</span>
-                  <span class="font-medium text-gray-900 dark:text-white"><%= trend.adoption_rate %>%</span>
+
+                <div class="mt-3">
+                  <div class="w-full bg-gray-200 rounded-full h-2 dark:bg-gray-700">
+                    <div
+                      class="bg-indigo-600 h-2 rounded-full"
+                      style={"width: #{trend.adoption_rate}%"}
+                    >
+                    </div>
+                  </div>
                 </div>
               </div>
-              
-              <div class="mt-3">
-                <div class="w-full bg-gray-200 rounded-full h-2 dark:bg-gray-700">
-                  <div class="bg-indigo-600 h-2 rounded-full" style={"width: #{trend.adoption_rate}%"}></div>
-                </div>
-              </div>
-            </div>
-          <% end %>
-        </div>
-      </.enterprise_card>
-
-      <.enterprise_card title="Trend Impact Analysis">
-        <:chart id="trend-impact-chart" height="350" />
-      </.enterprise_card>
-    <% end %>
-
-    <!-- Strategic Positioning -->
-    <%= if @active_tab == "positioning" do %>
-      <.enterprise_grid cols="2">
-        <.enterprise_card title="SWOT Analysis" subtitle="Strategic position assessment">
-          <div class="grid grid-cols-2 gap-4">
-            <div class="p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
-              <h5 class="font-medium text-green-800 dark:text-green-400 mb-2">Strengths</h5>
-              <ul class="text-sm text-green-700 dark:text-green-300 space-y-1">
-                <li>• Technology leadership</li>
-                <li>• Strong customer base</li>
-                <li>• Innovation capability</li>
-                <li>• Financial stability</li>
-              </ul>
-            </div>
-            <div class="p-3 bg-red-50 dark:bg-red-900/20 rounded-lg">
-              <h5 class="font-medium text-red-800 dark:text-red-400 mb-2">Weaknesses</h5>
-              <ul class="text-sm text-red-700 dark:text-red-300 space-y-1">
-                <li>• Limited market presence</li>
-                <li>• Brand recognition</li>
-                <li>• Sales channels</li>
-                <li>• International expansion</li>
-              </ul>
-            </div>
-            <div class="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
-              <h5 class="font-medium text-blue-800 dark:text-blue-400 mb-2">Opportunities</h5>
-              <ul class="text-sm text-blue-700 dark:text-blue-300 space-y-1">
-                <li>• Market expansion</li>
-                <li>• New product categories</li>
-                <li>• Strategic partnerships</li>
-                <li>• Emerging markets</li>
-              </ul>
-            </div>
-            <div class="p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg">
-              <h5 class="font-medium text-yellow-800 dark:text-yellow-400 mb-2">Threats</h5>
-              <ul class="text-sm text-yellow-700 dark:text-yellow-300 space-y-1">
-                <li>• Competitive pressure</li>
-                <li>• Technology disruption</li>
-                <li>• Economic downturn</li>
-                <li>• Regulatory changes</li>
-              </ul>
-            </div>
+            <% end %>
           </div>
         </.enterprise_card>
 
-        <.enterprise_card title="Strategic Recommendations" subtitle="Action-oriented market strategies">
-          <div class="space-y-4">
-            <div class="p-4 border-l-4 border-green-400 bg-green-50 dark:bg-green-900/20">
-              <h5 class="font-medium text-green-800 dark:text-green-400">Immediate Actions</h5>
-              <p class="text-sm text-green-700 dark:text-green-300 mt-1">
-                Focus on enterprise segment expansion and strengthen competitive positioning in high-growth markets.
-              </p>
-            </div>
-            <div class="p-4 border-l-4 border-blue-400 bg-blue-50 dark:bg-blue-900/20">
-              <h5 class="font-medium text-blue-800 dark:text-blue-400">Medium-term Strategy</h5>
-              <p class="text-sm text-blue-700 dark:text-blue-300 mt-1">
-                Develop strategic partnerships and invest in AI/ML capabilities to maintain technology leadership.
-              </p>
-            </div>
-            <div class="p-4 border-l-4 border-purple-400 bg-purple-50 dark:bg-purple-900/20">
-              <h5 class="font-medium text-purple-800 dark:text-purple-400">Long-term Vision</h5>
-              <p class="text-sm text-purple-700 dark:text-purple-300 mt-1">
-                Establish market leadership position through innovation and strategic acquisitions in emerging segments.
-              </p>
-            </div>
-          </div>
+        <.enterprise_card title="Trend Impact Analysis">
+          <:chart id="trend-impact-chart" height="350" />
         </.enterprise_card>
-      </.enterprise_grid>
+      <% end %>
+      
+<!-- Strategic Positioning -->
+      <%= if @active_tab == "positioning" do %>
+        <.enterprise_grid cols="2">
+          <.enterprise_card title="SWOT Analysis" subtitle="Strategic position assessment">
+            <div class="grid grid-cols-2 gap-4">
+              <div class="p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
+                <h5 class="font-medium text-green-800 dark:text-green-400 mb-2">Strengths</h5>
+                <ul class="text-sm text-green-700 dark:text-green-300 space-y-1">
+                  <li>• Technology leadership</li>
+                  <li>• Strong customer base</li>
+                  <li>• Innovation capability</li>
+                  <li>• Financial stability</li>
+                </ul>
+              </div>
+              <div class="p-3 bg-red-50 dark:bg-red-900/20 rounded-lg">
+                <h5 class="font-medium text-red-800 dark:text-red-400 mb-2">Weaknesses</h5>
+                <ul class="text-sm text-red-700 dark:text-red-300 space-y-1">
+                  <li>• Limited market presence</li>
+                  <li>• Brand recognition</li>
+                  <li>• Sales channels</li>
+                  <li>• International expansion</li>
+                </ul>
+              </div>
+              <div class="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+                <h5 class="font-medium text-blue-800 dark:text-blue-400 mb-2">Opportunities</h5>
+                <ul class="text-sm text-blue-700 dark:text-blue-300 space-y-1">
+                  <li>• Market expansion</li>
+                  <li>• New product categories</li>
+                  <li>• Strategic partnerships</li>
+                  <li>• Emerging markets</li>
+                </ul>
+              </div>
+              <div class="p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg">
+                <h5 class="font-medium text-yellow-800 dark:text-yellow-400 mb-2">Threats</h5>
+                <ul class="text-sm text-yellow-700 dark:text-yellow-300 space-y-1">
+                  <li>• Competitive pressure</li>
+                  <li>• Technology disruption</li>
+                  <li>• Economic downturn</li>
+                  <li>• Regulatory changes</li>
+                </ul>
+              </div>
+            </div>
+          </.enterprise_card>
 
-      <.enterprise_card title="Market Position Evolution">
-        <:chart id="position-evolution-chart" height="350" />
-      </.enterprise_card>
-    <% end %>
-  </div>
+          <.enterprise_card
+            title="Strategic Recommendations"
+            subtitle="Action-oriented market strategies"
+          >
+            <div class="space-y-4">
+              <div class="p-4 border-l-4 border-green-400 bg-green-50 dark:bg-green-900/20">
+                <h5 class="font-medium text-green-800 dark:text-green-400">Immediate Actions</h5>
+                <p class="text-sm text-green-700 dark:text-green-300 mt-1">
+                  Focus on enterprise segment expansion and strengthen competitive positioning in high-growth markets.
+                </p>
+              </div>
+              <div class="p-4 border-l-4 border-blue-400 bg-blue-50 dark:bg-blue-900/20">
+                <h5 class="font-medium text-blue-800 dark:text-blue-400">Medium-term Strategy</h5>
+                <p class="text-sm text-blue-700 dark:text-blue-300 mt-1">
+                  Develop strategic partnerships and invest in AI/ML capabilities to maintain technology leadership.
+                </p>
+              </div>
+              <div class="p-4 border-l-4 border-purple-400 bg-purple-50 dark:bg-purple-900/20">
+                <h5 class="font-medium text-purple-800 dark:text-purple-400">Long-term Vision</h5>
+                <p class="text-sm text-purple-700 dark:text-purple-300 mt-1">
+                  Establish market leadership position through innovation and strategic acquisitions in emerging segments.
+                </p>
+              </div>
+            </div>
+          </.enterprise_card>
+        </.enterprise_grid>
+
+        <.enterprise_card title="Market Position Evolution">
+          <:chart id="position-evolution-chart" height="350" />
+        </.enterprise_card>
+      <% end %>
+    </div>
   <% end %>
 </.enterprise_page_layout>

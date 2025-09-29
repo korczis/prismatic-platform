@@ -15,10 +15,13 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
   """
 
   use PrismaticWeb, :live_view
+
   require Logger
 
-  @update_interval 30_000  # 30 seconds for financial data updates
-  @chart_update_interval 5_000  # 5 seconds for chart animations
+  # 30 seconds for financial data updates
+  @update_interval 30_000
+  # 5 seconds for chart animations
+  @chart_update_interval 5_000
 
   @impl true
   def mount(_params, _session, socket) do
@@ -100,7 +103,6 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
     {:noreply, put_flash(socket, :info, "#{String.upcase(format)} report generated successfully")}
   end
 
-
   def handle_event("change_entity", %{"entity_id" => new_entity_id}, socket) do
     {:noreply, push_navigate(socket, to: ~p"/enterprise/financial/#{new_entity_id}")}
   end
@@ -124,8 +126,8 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
         current_path="/enterprise/financial"
         page_title={@page_title}
       />
-
-      <!-- Main Header -->
+      
+    <!-- Main Header -->
       <div class="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="py-6">
@@ -147,16 +149,14 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
 
                 <div class="mt-4 flex items-center space-x-6 text-sm text-gray-500 dark:text-gray-400">
                   <span class="flex items-center">
-                    <.icon name="chart-bar" class="w-4 h-4 mr-2" />
-                    Live Financial Data
+                    <.icon name="chart-bar" class="w-4 h-4 mr-2" /> Live Financial Data
                   </span>
                   <span class="flex items-center">
                     <.icon name="clock" class="w-4 h-4 mr-2" />
-                    Last Updated: <%= DateTime.utc_now() |> DateTime.to_time() |> Time.to_string() %>
+                    Last Updated: {DateTime.utc_now() |> DateTime.to_time() |> Time.to_string()}
                   </span>
                   <span class="flex items-center">
-                    <.icon name="shield-check" class="w-4 h-4 mr-2" />
-                    Enterprise Security
+                    <.icon name="shield-check" class="w-4 h-4 mr-2" /> Enterprise Security
                   </span>
                 </div>
               </div>
@@ -168,7 +168,7 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
                   class="inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 text-sm font-medium rounded-lg text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <.icon name="arrow-path" class={"w-4 h-4 mr-2 #{if @loading, do: "animate-spin"}"} />
-                  <%= if @loading, do: "Refreshing...", else: "Refresh Data" %>
+                  {if @loading, do: "Refreshing...", else: "Refresh Data"}
                 </button>
 
                 <div class="relative" x-data="{ open: false }">
@@ -176,22 +176,35 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
                     @click="open = !open"
                     class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg text-white bg-green-600 hover:bg-green-700"
                   >
-                    <.icon name="document-arrow-down" class="w-4 h-4 mr-2" />
-                    Export Financial Report
+                    <.icon name="document-arrow-down" class="w-4 h-4 mr-2" /> Export Financial Report
                     <.icon name="chevron-down" class="w-4 h-4 ml-2" />
                   </button>
 
-                  <div x-show="open" @click.away="open = false" class="absolute right-0 mt-2 w-56 bg-white dark:bg-gray-700 rounded-lg shadow-lg border border-gray-200 dark:border-gray-600 z-10">
+                  <div
+                    x-show="open"
+                    @click.away="open = false"
+                    class="absolute right-0 mt-2 w-56 bg-white dark:bg-gray-700 rounded-lg shadow-lg border border-gray-200 dark:border-gray-600 z-10"
+                  >
                     <div class="py-1">
-                      <button phx-click="export_financial_report" phx-value-format="pdf" class="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-600">
-                        <.icon name="document" class="w-4 h-4 mr-2 inline" />
-                        Financial PDF Report
+                      <button
+                        phx-click="export_financial_report"
+                        phx-value-format="pdf"
+                        class="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-600"
+                      >
+                        <.icon name="document" class="w-4 h-4 mr-2 inline" /> Financial PDF Report
                       </button>
-                      <button phx-click="export_financial_report" phx-value-format="csv" class="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-600">
-                        <.icon name="table-cells" class="w-4 h-4 mr-2 inline" />
-                        Financial CSV Data
+                      <button
+                        phx-click="export_financial_report"
+                        phx-value-format="csv"
+                        class="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-600"
+                      >
+                        <.icon name="table-cells" class="w-4 h-4 mr-2 inline" /> Financial CSV Data
                       </button>
-                      <button phx-click="export_financial_report" phx-value-format="excel" class="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-600">
+                      <button
+                        phx-click="export_financial_report"
+                        phx-value-format="excel"
+                        class="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-600"
+                      >
                         <.icon name="chart-bar-square" class="w-4 h-4 mr-2 inline" />
                         Financial Excel Workbook
                       </button>
@@ -203,8 +216,8 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
           </div>
         </div>
       </div>
-
-      <!-- Main Content Area -->
+      
+    <!-- Main Content Area -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <!-- Financial Overview Cards -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
@@ -217,8 +230,12 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
               </div>
               <div class="ml-4">
                 <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Total Revenue</p>
-                <p class="text-2xl font-bold text-gray-900 dark:text-white"><%= @financial_overview.total_revenue %></p>
-                <p class="text-sm text-green-600 dark:text-green-400"><%= @financial_overview.revenue_growth %></p>
+                <p class="text-2xl font-bold text-gray-900 dark:text-white">
+                  {@financial_overview.total_revenue}
+                </p>
+                <p class="text-sm text-green-600 dark:text-green-400">
+                  {@financial_overview.revenue_growth}
+                </p>
               </div>
             </div>
           </div>
@@ -232,8 +249,12 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
               </div>
               <div class="ml-4">
                 <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Profit Margin</p>
-                <p class="text-2xl font-bold text-gray-900 dark:text-white"><%= @financial_overview.profit_margin %></p>
-                <p class="text-sm text-gray-600 dark:text-gray-400">Net Income: <%= @financial_overview.net_income %></p>
+                <p class="text-2xl font-bold text-gray-900 dark:text-white">
+                  {@financial_overview.profit_margin}
+                </p>
+                <p class="text-sm text-gray-600 dark:text-gray-400">
+                  Net Income: {@financial_overview.net_income}
+                </p>
               </div>
             </div>
           </div>
@@ -247,8 +268,12 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
               </div>
               <div class="ml-4">
                 <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Cash Flow</p>
-                <p class="text-2xl font-bold text-gray-900 dark:text-white"><%= @cash_flow_data.operating_cash_flow %></p>
-                <p class="text-sm text-gray-600 dark:text-gray-400">Free CF: <%= @cash_flow_data.free_cash_flow %></p>
+                <p class="text-2xl font-bold text-gray-900 dark:text-white">
+                  {@cash_flow_data.operating_cash_flow}
+                </p>
+                <p class="text-sm text-gray-600 dark:text-gray-400">
+                  Free CF: {@cash_flow_data.free_cash_flow}
+                </p>
               </div>
             </div>
           </div>
@@ -262,75 +287,129 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
               </div>
               <div class="ml-4">
                 <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Health Score</p>
-                <p class="text-2xl font-bold text-gray-900 dark:text-white"><%= @financial_health_score.overall_score %></p>
-                <p class="text-sm text-green-600 dark:text-green-400">Grade: <%= @financial_health_score.grade %></p>
+                <p class="text-2xl font-bold text-gray-900 dark:text-white">
+                  {@financial_health_score.overall_score}
+                </p>
+                <p class="text-sm text-green-600 dark:text-green-400">
+                  Grade: {@financial_health_score.grade}
+                </p>
               </div>
             </div>
           </div>
         </div>
-
-        <!-- Financial Charts Dashboard -->
+        
+    <!-- Financial Charts Dashboard -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
           <!-- Revenue Trend Chart -->
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
             <div class="flex items-center justify-between mb-6">
               <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Revenue Trend</h3>
               <div class="flex space-x-2">
-                <button phx-click="toggle_timeframe" phx-value-timeframe="monthly" class="px-3 py-1 text-xs font-medium rounded-md bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400">
+                <button
+                  phx-click="toggle_timeframe"
+                  phx-value-timeframe="monthly"
+                  class="px-3 py-1 text-xs font-medium rounded-md bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400"
+                >
                   Monthly
                 </button>
-                <button phx-click="toggle_timeframe" phx-value-timeframe="quarterly" class="px-3 py-1 text-xs font-medium rounded-md bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300">
+                <button
+                  phx-click="toggle_timeframe"
+                  phx-value-timeframe="quarterly"
+                  class="px-3 py-1 text-xs font-medium rounded-md bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+                >
                   Quarterly
                 </button>
               </div>
             </div>
-            <div id="revenue-trend-chart" phx-hook="FinancialChart" data-chart-type="line" data-chart-data={Jason.encode!(@chart_data.revenue_trend)} class="h-80">
+            <div
+              id="revenue-trend-chart"
+              phx-hook="FinancialChart"
+              data-chart-type="line"
+              data-chart-data={Jason.encode!(@chart_data.revenue_trend)}
+              class="h-80"
+            >
               <!-- Chart.js will render here -->
             </div>
           </div>
-
-          <!-- Cost Breakdown Chart -->
+          
+    <!-- Cost Breakdown Chart -->
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
             <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6">Cost Breakdown</h3>
-            <div id="cost-breakdown-chart" phx-hook="FinancialChart" data-chart-type="doughnut" data-chart-data={Jason.encode!(@chart_data.cost_breakdown)} class="h-80">
+            <div
+              id="cost-breakdown-chart"
+              phx-hook="FinancialChart"
+              data-chart-type="doughnut"
+              data-chart-data={Jason.encode!(@chart_data.cost_breakdown)}
+              class="h-80"
+            >
               <!-- Chart.js will render here -->
             </div>
           </div>
         </div>
-
-        <!-- Profitability and Cash Flow -->
+        
+    <!-- Profitability and Cash Flow -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
           <!-- Profitability Evolution -->
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6">Profitability Evolution</h3>
-            <div id="profitability-chart" phx-hook="FinancialChart" data-chart-type="line" data-chart-data={Jason.encode!(@chart_data.profitability_evolution)} class="h-80">
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6">
+              Profitability Evolution
+            </h3>
+            <div
+              id="profitability-chart"
+              phx-hook="FinancialChart"
+              data-chart-type="line"
+              data-chart-data={Jason.encode!(@chart_data.profitability_evolution)}
+              class="h-80"
+            >
               <!-- Chart.js will render here -->
             </div>
           </div>
-
-          <!-- Cash Flow Timeline -->
+          
+    <!-- Cash Flow Timeline -->
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6">Cash Flow Timeline</h3>
-            <div id="cash-flow-chart" phx-hook="FinancialChart" data-chart-type="bar" data-chart-data={Jason.encode!(@chart_data.cash_flow_timeline)} class="h-80">
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6">
+              Cash Flow Timeline
+            </h3>
+            <div
+              id="cash-flow-chart"
+              phx-hook="FinancialChart"
+              data-chart-type="bar"
+              data-chart-data={Jason.encode!(@chart_data.cash_flow_timeline)}
+              class="h-80"
+            >
               <!-- Chart.js will render here -->
             </div>
           </div>
         </div>
-
-        <!-- Financial Ratios and Performance Comparison -->
+        
+    <!-- Financial Ratios and Performance Comparison -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
           <!-- Financial Ratios -->
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
             <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6">Financial Ratios</h3>
-            <div id="financial-ratios-chart" phx-hook="FinancialChart" data-chart-type="radar" data-chart-data={Jason.encode!(@chart_data.financial_ratios)} class="h-80">
+            <div
+              id="financial-ratios-chart"
+              phx-hook="FinancialChart"
+              data-chart-type="radar"
+              data-chart-data={Jason.encode!(@chart_data.financial_ratios)}
+              class="h-80"
+            >
               <!-- Chart.js will render here -->
             </div>
           </div>
-
-          <!-- Performance vs Industry -->
+          
+    <!-- Performance vs Industry -->
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6">Performance vs Industry</h3>
-            <div id="performance-comparison-chart" phx-hook="FinancialChart" data-chart-type="bar" data-chart-data={Jason.encode!(@chart_data.performance_comparison)} class="h-80">
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6">
+              Performance vs Industry
+            </h3>
+            <div
+              id="performance-comparison-chart"
+              phx-hook="FinancialChart"
+              data-chart-type="bar"
+              data-chart-data={Jason.encode!(@chart_data.performance_comparison)}
+              class="h-80"
+            >
               <!-- Chart.js will render here -->
             </div>
           </div>
@@ -339,7 +418,6 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
     </div>
     """
   end
-
 
   # Financial Data Assignment Functions
   defp assign_financial_overview(socket) do
@@ -425,7 +503,8 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
       profitability_score: 92,
       efficiency_score: 81,
       growth_score: 88,
-      risk_score: 25,  # Lower is better for risk
+      # Lower is better for risk
+      risk_score: 25,
       grade: "A-",
       status: "Excellent"
     }
@@ -451,14 +530,17 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
     months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
     base_revenue = 180_000
 
-    data = Enum.with_index(months, fn _month, index ->
-      # Simulate seasonal variation and growth
-      seasonal_factor = 1 + 0.1 * :math.sin(index * :math.pi() / 6)
-      growth_factor = 1 + (index * 0.02)  # 2% monthly growth
-      noise = 1 + (:rand.uniform() - 0.5) * 0.1  # ±5% noise
+    data =
+      Enum.with_index(months, fn _month, index ->
+        # Simulate seasonal variation and growth
+        seasonal_factor = 1 + 0.1 * :math.sin(index * :math.pi() / 6)
+        # 2% monthly growth
+        growth_factor = 1 + index * 0.02
+        # ±5% noise
+        noise = 1 + (:rand.uniform() - 0.5) * 0.1
 
-      round(base_revenue * seasonal_factor * growth_factor * noise)
-    end)
+        round(base_revenue * seasonal_factor * growth_factor * noise)
+      end)
 
     %{
       labels: months,
@@ -483,11 +565,16 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
           label: "Cost Breakdown",
           data: [770_000, 680_000, 380_000, 200_000, 100_000],
           backgroundColor: [
-            "rgb(239, 68, 68)",    # Red
-            "rgb(245, 158, 11)",   # Amber
-            "rgb(59, 130, 246)",   # Blue
-            "rgb(139, 69, 19)",    # Brown
-            "rgb(107, 114, 128)"   # Gray
+            # Red
+            "rgb(239, 68, 68)",
+            # Amber
+            "rgb(245, 158, 11)",
+            # Blue
+            "rgb(59, 130, 246)",
+            # Brown
+            "rgb(139, 69, 19)",
+            # Gray
+            "rgb(107, 114, 128)"
           ],
           borderWidth: 2,
           borderColor: "white"
@@ -523,15 +610,18 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
   defp generate_cash_flow_data do
     months = get_last_12_months()
 
-    operating_cf = Enum.map(1..12, fn _ ->
-      base = 45_000
-      variation = (:rand.uniform() - 0.5) * 10_000
-      round(base + variation)
-    end)
+    operating_cf =
+      Enum.map(1..12, fn _ ->
+        base = 45_000
+        variation = (:rand.uniform() - 0.5) * 10_000
+        round(base + variation)
+      end)
 
-    free_cf = Enum.map(operating_cf, fn ocf ->
-      round(ocf * 0.75)  # Free CF typically lower than operating CF
-    end)
+    free_cf =
+      Enum.map(operating_cf, fn ocf ->
+        # Free CF typically lower than operating CF
+        round(ocf * 0.75)
+      end)
 
     %{
       labels: months,
@@ -603,7 +693,7 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
   # Utility Functions
   defp format_currency(amount) when is_integer(amount) do
     # Simple currency formatting - can be enhanced with Number library later
-    "$" <> :erlang.integer_to_binary(amount)
+    ("$" <> :erlang.integer_to_binary(amount))
     |> String.reverse()
     |> String.replace(~r/(\d{3})/, "\\1,")
     |> String.reverse()
@@ -616,10 +706,11 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
   end
 
   defp get_revenue_for_period("monthly", period \\ :current) do
-    base = case period do
-      :previous -> 220_000
-      :current -> 245_000
-    end
+    base =
+      case period do
+        :previous -> 220_000
+        :current -> 245_000
+      end
 
     format_currency(base)
   end

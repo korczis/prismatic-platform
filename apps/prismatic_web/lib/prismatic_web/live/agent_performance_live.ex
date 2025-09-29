@@ -1,4 +1,5 @@
 defmodule PrismaticWeb.AgentPerformanceLive do
+  @moduledoc false
   use PrismaticWeb, :live_view
 
   @impl true
@@ -49,9 +50,7 @@ defmodule PrismaticWeb.AgentPerformanceLive do
   def handle_event("view_agent_details", %{"agent_id" => agent_id}, socket) do
     agent_details = get_agent_details(agent_id)
 
-    {:noreply,
-     socket
-     |> assign(:selected_agent, agent_details)}
+    {:noreply, assign(socket, :selected_agent, agent_details)}
   end
 
   @impl true
@@ -69,9 +68,7 @@ defmodule PrismaticWeb.AgentPerformanceLive do
          |> assign(:performance_data, get_performance_data())}
 
       {:error, reason} ->
-        {:noreply,
-         socket
-         |> put_flash(:error, "Failed to reset metrics: #{reason}")}
+        {:noreply, put_flash(socket, :error, "Failed to reset metrics: #{reason}")}
     end
   end
 
@@ -171,12 +168,27 @@ defmodule PrismaticWeb.AgentPerformanceLive do
           success_rate_trend: [97.2, 97.8, 96.9, 97.5, 96.8, 97.1],
           throughput_trend: [820, 875, 902, 847, 891, 856]
         }
+
       "24h" ->
         %{
           response_time_trend: [1.3, 1.1, 1.2, 1.0, 1.1, 1.2, 1.1, 1.3, 1.2, 1.1, 1.0, 1.2],
-          success_rate_trend: [96.5, 97.2, 97.8, 98.1, 97.9, 96.8, 97.3, 97.1, 96.9, 97.4, 97.8, 96.8],
+          success_rate_trend: [
+            96.5,
+            97.2,
+            97.8,
+            98.1,
+            97.9,
+            96.8,
+            97.3,
+            97.1,
+            96.9,
+            97.4,
+            97.8,
+            96.8
+          ],
           throughput_trend: [780, 820, 875, 902, 887, 847, 891, 856, 923, 867, 842, 847]
         }
+
       "7d" ->
         %{
           response_time_trend: [1.5, 1.3, 1.2, 1.1, 1.0, 1.2, 1.2],

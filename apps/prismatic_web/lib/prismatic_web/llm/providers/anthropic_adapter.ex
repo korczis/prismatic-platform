@@ -54,21 +54,21 @@ defmodule PrismaticWeb.LLM.Providers.AnthropicAdapter do
     with {:ok, validated_messages} <- validate_messages(messages),
          {:ok, validated_opts} <- Behaviour.validate_chat_opts(opts),
          {:ok, config} <- get_config() do
-      case validated_opts.stream? do
-        true -> stream_chat(validated_messages, validated_opts, config)
-        false -> complete_chat(validated_messages, validated_opts, config)
+      if validated_opts.stream? do
+        stream_chat(validated_messages, validated_opts, config)
+      else
+        complete_chat(validated_messages, validated_opts, config)
       end
     end
   end
 
   @impl true
-  def token_estimate(messages, opts) do
+  def token_estimate(messages, _opts) do
     # TODO: Implement real token estimation using Anthropic's tokenizer
     # For now, provide a rough estimate based on character count
     total_chars =
       messages
-      |> Enum.map(& &1.content)
-      |> Enum.join(" ")
+      |> Enum.map_join(" ", & &1.content)
       |> String.length()
 
     # Anthropic's approximation: roughly 3.5 characters per token
@@ -90,8 +90,10 @@ defmodule PrismaticWeb.LLM.Providers.AnthropicAdapter do
       name: "anthropic",
       models: @supported_models,
       streaming: true,
-      function_calling: false, # Function calling support varies by model
-      max_context: 200_000     # Claude 3 models support up to 200k tokens
+      # Function calling support varies by model
+      function_calling: false,
+      # Claude 3 models support up to 200k tokens
+      max_context: 200_000
     }
   end
 
@@ -174,7 +176,7 @@ defmodule PrismaticWeb.LLM.Providers.AnthropicAdapter do
   defp demo_stream_response(messages, opts) do
     last_message = List.last(messages)
     content = generate_demo_response(last_message.content, opts.model)
-    chunks = String.split(content, " ") |> Enum.map(&(&1 <> " "))
+    chunks = content |> String.split(" ") |> Enum.map(&(&1 <> " "))
 
     {:ok,
      %{
@@ -201,8 +203,7 @@ defmodule PrismaticWeb.LLM.Providers.AnthropicAdapter do
 
   defp estimate_tokens(messages) do
     messages
-    |> Enum.map(& &1.content)
-    |> Enum.join(" ")
+    |> Enum.map_join(" ", & &1.content)
     |> String.length()
     |> then(&div(&1 * 10, 35))
   end

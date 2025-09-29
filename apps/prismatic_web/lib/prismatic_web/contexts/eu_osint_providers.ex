@@ -13,9 +13,11 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
   - Performance optimization for large-scale operations
   """
 
-  require Logger
   alias Phoenix.PubSub
-  alias PrismaticWeb.Telemetry
+
+  require Logger
+
+  # alias PrismaticWeb.Telemetry  # Unused alias
 
   # EU Countries (27 member states)
   @eu_countries [
@@ -50,7 +52,12 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
 
   # Provider tiers (quality/reliability levels)
   @provider_tiers [
-    %{id: "tier_1", name: "Tier 1", description: "Premium intelligence sources", color: "emerald"},
+    %{
+      id: "tier_1",
+      name: "Tier 1",
+      description: "Premium intelligence sources",
+      color: "emerald"
+    },
     %{id: "tier_2", name: "Tier 2", description: "Professional sources", color: "blue"},
     %{id: "tier_3", name: "Tier 3", description: "Community sources", color: "yellow"},
     %{id: "tier_4", name: "Tier 4", description: "Experimental sources", color: "gray"}
@@ -83,7 +90,12 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
     %{id: "healthy", name: "Healthy", color: "green", description: "Operational and responsive"},
     %{id: "degraded", name: "Degraded", color: "yellow", description: "Partial functionality"},
     %{id: "unhealthy", name: "Unhealthy", color: "red", description: "Not responding"},
-    %{id: "maintenance", name: "Maintenance", color: "blue", description: "Scheduled maintenance"},
+    %{
+      id: "maintenance",
+      name: "Maintenance",
+      color: "blue",
+      description: "Scheduled maintenance"
+    },
     %{id: "unknown", name: "Unknown", color: "gray", description: "Status unavailable"}
   ]
 
@@ -111,9 +123,10 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
       providers = get_filtered_providers(filters)
       total_count = length(providers)
 
-      paginated_providers = providers
-      |> Enum.drop((page - 1) * per_page)
-      |> Enum.take(per_page)
+      paginated_providers =
+        providers
+        |> Enum.drop((page - 1) * per_page)
+        |> Enum.take(per_page)
 
       result = %{
         providers: paginated_providers,
@@ -141,6 +154,7 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
       nil ->
         emit_telemetry(:get_provider_not_found, %{provider_id: provider_id}, start_time)
         {:error, :not_found}
+
       provider ->
         emit_telemetry(:get_provider, %{provider_id: provider_id}, start_time)
         {:ok, provider}
@@ -163,7 +177,12 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
         {:ok, :test_started}
 
       error ->
-        emit_telemetry(:test_provider_error, %{provider_id: provider_id, error: inspect(error)}, start_time)
+        emit_telemetry(
+          :test_provider_error,
+          %{provider_id: provider_id, error: inspect(error)},
+          start_time
+        )
+
         error
     end
   end
@@ -174,13 +193,14 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
       {:ok, provider} ->
         metrics = generate_provider_metrics(provider, period)
         {:ok, metrics}
+
       error ->
         error
     end
   end
 
   def get_aggregate_metrics(filters \\ %{}) do
-    {:ok, result} = list_providers(filters, page: 1, per_page: 10000)
+    {:ok, result} = list_providers(filters, page: 1, per_page: 10_000)
     providers = result.providers
 
     %{
@@ -201,6 +221,7 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
     case :ets.whereis(@table_name) do
       :undefined ->
         :ets.new(@table_name, [:public, :named_table, {:read_concurrency, true}])
+
       _table ->
         :ok
     end
@@ -221,43 +242,46 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
 
   defp generate_sample_providers do
     # Generate 27,000 realistic providers across EU countries
-    for country <- @eu_countries,
-        tier <- @provider_tiers,
-        category <- Enum.take_random(@provider_categories, :rand.uniform(6) + 2),
-        i <- 1..(:rand.uniform(50) + 20) do
+    for_result =
+      for country <- @eu_countries,
+          tier <- @provider_tiers,
+          category <- Enum.take_random(@provider_categories, :rand.uniform(6) + 2),
+          i <- 1..(:rand.uniform(50) + 20) do
+        provider_id = generate_provider_id(country.code, tier.id, category.id, i)
 
-      provider_id = generate_provider_id(country.code, tier.id, category.id, i)
-
-      %{
-        id: provider_id,
-        name: generate_provider_name(country.name, tier.name, category.name, i),
-        description: generate_provider_description(country.name, category.name),
-        country_code: country.code,
-        country_name: country.name,
-        country_flag: country.flag,
-        tier: tier.id,
-        tier_name: tier.name,
-        tier_color: tier.color,
-        categories: [category.id],
-        category_names: [category.name],
-        languages: generate_languages(country.code),
-        capabilities: generate_capabilities(tier.id, category.id),
-        health_status: Enum.random(["healthy", "healthy", "healthy", "degraded", "unhealthy"]),
-        last_seen: generate_last_seen(),
-        response_time_ms: generate_response_time(tier.id),
-        success_rate: generate_success_rate(tier.id),
-        uptime_percentage: generate_uptime(tier.id),
-        created_at: generate_created_at(),
-        updated_at: DateTime.utc_now(),
-        metadata: %{
-          api_version: "v#{:rand.uniform(3)}",
-          rate_limit: generate_rate_limit(tier.id),
-          authentication: Enum.random(["api_key", "oauth", "none"]),
-          data_format: Enum.random(["json", "xml", "csv"]),
-          historical_data: :rand.uniform(365 * 5) # days
+        %{
+          id: provider_id,
+          name: generate_provider_name(country.name, tier.name, category.name, i),
+          description: generate_provider_description(country.name, category.name),
+          country_code: country.code,
+          country_name: country.name,
+          country_flag: country.flag,
+          tier: tier.id,
+          tier_name: tier.name,
+          tier_color: tier.color,
+          categories: [category.id],
+          category_names: [category.name],
+          languages: generate_languages(country.code),
+          capabilities: generate_capabilities(tier.id, category.id),
+          health_status: Enum.random(["healthy", "healthy", "healthy", "degraded", "unhealthy"]),
+          last_seen: generate_last_seen(),
+          response_time_ms: generate_response_time(tier.id),
+          success_rate: generate_success_rate(tier.id),
+          uptime_percentage: generate_uptime(tier.id),
+          created_at: generate_created_at(),
+          updated_at: DateTime.utc_now(),
+          metadata: %{
+            api_version: "v#{:rand.uniform(3)}",
+            rate_limit: generate_rate_limit(tier.id),
+            authentication: Enum.random(["api_key", "oauth", "none"]),
+            data_format: Enum.random(["json", "xml", "csv"]),
+            # days
+            historical_data: :rand.uniform(365 * 5)
+          }
         }
-      }
-    end
+      end
+
+    for_result
     |> Enum.uniq_by(& &1.id)
     |> Enum.take(27_000)
   end
@@ -274,25 +298,44 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
       "EU #{String.replace(category, "_", " ")} Portal",
       "#{country} Data Exchange #{index}"
     ]
+
     Enum.random(base_names)
   end
 
   defp generate_provider_description(country, category) do
     "Comprehensive #{String.replace(category, "_", " ")} intelligence source for #{country}. " <>
-    "Provides real-time access to verified data with full API integration and monitoring capabilities."
+      "Provides real-time access to verified data with full API integration and monitoring capabilities."
   end
 
   defp generate_languages(country_code) do
     primary_languages = %{
-      "AT" => ["de", "en"], "BE" => ["nl", "fr", "en"], "BG" => ["bg", "en"],
-      "HR" => ["hr", "en"], "CY" => ["el", "tr", "en"], "CZ" => ["cs", "en"],
-      "DK" => ["da", "en"], "EE" => ["et", "en"], "FI" => ["fi", "sv", "en"],
-      "FR" => ["fr", "en"], "DE" => ["de", "en"], "GR" => ["el", "en"],
-      "HU" => ["hu", "en"], "IE" => ["en", "ga"], "IT" => ["it", "en"],
-      "LV" => ["lv", "en"], "LT" => ["lt", "en"], "LU" => ["lb", "fr", "de", "en"],
-      "MT" => ["mt", "en"], "NL" => ["nl", "en"], "PL" => ["pl", "en"],
-      "PT" => ["pt", "en"], "RO" => ["ro", "en"], "SK" => ["sk", "en"],
-      "SI" => ["sl", "en"], "ES" => ["es", "ca", "eu", "en"], "SE" => ["sv", "en"]
+      "AT" => ["de", "en"],
+      "BE" => ["nl", "fr", "en"],
+      "BG" => ["bg", "en"],
+      "HR" => ["hr", "en"],
+      "CY" => ["el", "tr", "en"],
+      "CZ" => ["cs", "en"],
+      "DK" => ["da", "en"],
+      "EE" => ["et", "en"],
+      "FI" => ["fi", "sv", "en"],
+      "FR" => ["fr", "en"],
+      "DE" => ["de", "en"],
+      "GR" => ["el", "en"],
+      "HU" => ["hu", "en"],
+      "IE" => ["en", "ga"],
+      "IT" => ["it", "en"],
+      "LV" => ["lv", "en"],
+      "LT" => ["lt", "en"],
+      "LU" => ["lb", "fr", "de", "en"],
+      "MT" => ["mt", "en"],
+      "NL" => ["nl", "en"],
+      "PL" => ["pl", "en"],
+      "PT" => ["pt", "en"],
+      "RO" => ["ro", "en"],
+      "SK" => ["sk", "en"],
+      "SI" => ["sl", "en"],
+      "ES" => ["es", "ca", "eu", "en"],
+      "SE" => ["sv", "en"]
     }
 
     Map.get(primary_languages, country_code, ["en"])
@@ -301,60 +344,75 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
   defp generate_capabilities(tier, category) do
     base_capabilities = ["search", "lookup", "monitoring"]
 
-    tier_capabilities = case tier do
-      "tier_1" -> ["real_time", "bulk_api", "webhooks", "analytics", "export"]
-      "tier_2" -> ["bulk_api", "export", "analytics"]
-      "tier_3" -> ["export"]
-      "tier_4" -> []
-    end
+    tier_capabilities =
+      case tier do
+        "tier_1" -> ["real_time", "bulk_api", "webhooks", "analytics", "export"]
+        "tier_2" -> ["bulk_api", "export", "analytics"]
+        "tier_3" -> ["export"]
+        "tier_4" -> []
+      end
 
-    category_capabilities = case category do
-      "business_registry" -> ["company_search", "officer_lookup", "filing_history"]
-      "legal_records" -> ["case_search", "judgment_lookup", "legal_monitoring"]
-      "financial_data" -> ["credit_check", "financial_reports", "transaction_monitoring"]
-      "social_media" -> ["profile_lookup", "content_monitoring", "sentiment_analysis"]
-      _ -> ["data_lookup", "search"]
-    end
+    category_capabilities =
+      case category do
+        "business_registry" -> ["company_search", "officer_lookup", "filing_history"]
+        "legal_records" -> ["case_search", "judgment_lookup", "legal_monitoring"]
+        "financial_data" -> ["credit_check", "financial_reports", "transaction_monitoring"]
+        "social_media" -> ["profile_lookup", "content_monitoring", "sentiment_analysis"]
+        _ -> ["data_lookup", "search"]
+      end
 
-    (base_capabilities ++ tier_capabilities ++ category_capabilities)
-    |> Enum.uniq()
+    Enum.uniq(base_capabilities ++ tier_capabilities ++ category_capabilities)
   end
 
   defp generate_last_seen do
-    hours_ago = :rand.uniform(168) # Last week
-    DateTime.utc_now() |> DateTime.add(-hours_ago * 3600, :second)
+    # Last week
+    hours_ago = :rand.uniform(168)
+    DateTime.add(DateTime.utc_now(), -hours_ago * 3600, :second)
   end
 
   defp generate_response_time(tier) do
     case tier do
-      "tier_1" -> :rand.uniform(200) + 50    # 50-250ms
-      "tier_2" -> :rand.uniform(500) + 100   # 100-600ms
-      "tier_3" -> :rand.uniform(1000) + 200  # 200-1200ms
-      "tier_4" -> :rand.uniform(3000) + 500  # 500-3500ms
+      # 50-250ms
+      "tier_1" -> :rand.uniform(200) + 50
+      # 100-600ms
+      "tier_2" -> :rand.uniform(500) + 100
+      # 200-1200ms
+      "tier_3" -> :rand.uniform(1000) + 200
+      # 500-3500ms
+      "tier_4" -> :rand.uniform(3000) + 500
     end
   end
 
   defp generate_success_rate(tier) do
     case tier do
-      "tier_1" -> 95.0 + (:rand.uniform(50) / 10)  # 95.0-99.9%
-      "tier_2" -> 85.0 + (:rand.uniform(100) / 10) # 85.0-94.9%
-      "tier_3" -> 70.0 + (:rand.uniform(150) / 10) # 70.0-84.9%
-      "tier_4" -> 50.0 + (:rand.uniform(200) / 10) # 50.0-69.9%
+      # 95.0-99.9%
+      "tier_1" -> 95.0 + :rand.uniform(50) / 10
+      # 85.0-94.9%
+      "tier_2" -> 85.0 + :rand.uniform(100) / 10
+      # 70.0-84.9%
+      "tier_3" -> 70.0 + :rand.uniform(150) / 10
+      # 50.0-69.9%
+      "tier_4" -> 50.0 + :rand.uniform(200) / 10
     end
   end
 
   defp generate_uptime(tier) do
     case tier do
-      "tier_1" -> 99.0 + (:rand.uniform(10) / 10)   # 99.0-99.9%
-      "tier_2" -> 95.0 + (:rand.uniform(40) / 10)   # 95.0-98.9%
-      "tier_3" -> 90.0 + (:rand.uniform(50) / 10)   # 90.0-94.9%
-      "tier_4" -> 80.0 + (:rand.uniform(100) / 10)  # 80.0-89.9%
+      # 99.0-99.9%
+      "tier_1" -> 99.0 + :rand.uniform(10) / 10
+      # 95.0-98.9%
+      "tier_2" -> 95.0 + :rand.uniform(40) / 10
+      # 90.0-94.9%
+      "tier_3" -> 90.0 + :rand.uniform(50) / 10
+      # 80.0-89.9%
+      "tier_4" -> 80.0 + :rand.uniform(100) / 10
     end
   end
 
   defp generate_created_at do
-    days_ago = :rand.uniform(365 * 3) # Last 3 years
-    DateTime.utc_now() |> DateTime.add(-days_ago * 24 * 3600, :second)
+    # Last 3 years
+    days_ago = :rand.uniform(365 * 3)
+    DateTime.add(DateTime.utc_now(), -days_ago * 24 * 3600, :second)
   end
 
   defp generate_rate_limit(tier) do
@@ -367,7 +425,8 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
   end
 
   defp get_filtered_providers(filters) do
-    :ets.tab2list(@table_name)
+    @table_name
+    |> :ets.tab2list()
     |> Enum.map(fn {_key, provider} -> provider end)
     |> apply_filters(filters)
     |> Enum.sort_by(& &1.name)
@@ -384,8 +443,8 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
 
     Enum.filter(providers, fn provider ->
       String.contains?(String.downcase(provider.name), downcased_term) or
-      String.contains?(String.downcase(provider.description), downcased_term) or
-      String.contains?(String.downcase(provider.country_name), downcased_term)
+        String.contains?(String.downcase(provider.description), downcased_term) or
+        String.contains?(String.downcase(provider.country_name), downcased_term)
     end)
   end
 
@@ -419,6 +478,7 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
         Enum.filter(providers, fn provider ->
           DateTime.compare(provider.updated_at, threshold_dt) != :lt
         end)
+
       _ ->
         providers
     end
@@ -439,12 +499,17 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
 
   defp simulate_provider_test(provider, start_time) do
     # Simulate test duration based on provider tier
-    test_duration = case provider.tier do
-      "tier_1" -> :rand.uniform(2000) + 500   # 0.5-2.5s
-      "tier_2" -> :rand.uniform(3000) + 1000  # 1-4s
-      "tier_3" -> :rand.uniform(5000) + 2000  # 2-7s
-      "tier_4" -> :rand.uniform(8000) + 3000  # 3-11s
-    end
+    test_duration =
+      case provider.tier do
+        # 0.5-2.5s
+        "tier_1" -> :rand.uniform(2000) + 500
+        # 1-4s
+        "tier_2" -> :rand.uniform(3000) + 1000
+        # 2-7s
+        "tier_3" -> :rand.uniform(5000) + 2000
+        # 3-11s
+        "tier_4" -> :rand.uniform(8000) + 3000
+      end
 
     # Broadcast test progress
     broadcast_provider_update(provider.id, :test_running)
@@ -454,20 +519,21 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
     # Simulate test result based on provider success rate
     success = :rand.uniform(100) <= provider.success_rate
 
-    result = if success do
-      %{
-        status: :success,
-        response_time: provider.response_time_ms,
-        data_sample: generate_test_data_sample(provider),
-        timestamp: DateTime.utc_now()
-      }
-    else
-      %{
-        status: :error,
-        error: Enum.random(["timeout", "connection_failed", "authentication_error", "rate_limited"]),
-        timestamp: DateTime.utc_now()
-      }
-    end
+    result =
+      if success do
+        %{
+          status: :success,
+          response_time: provider.response_time_ms,
+          data_sample: generate_test_data_sample(provider),
+          timestamp: DateTime.utc_now()
+        }
+      else
+        %{
+          status: :error,
+          error: Enum.random(["timeout", "connection_failed", "authentication_error", "rate_limited"]),
+          timestamp: DateTime.utc_now()
+        }
+      end
 
     # Update provider with latest test result
     updated_provider = Map.put(provider, :last_test_result, result)
@@ -476,11 +542,15 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
     # Broadcast test completion
     broadcast_provider_update(provider.id, {:test_completed, result})
 
-    emit_telemetry(:test_provider_completed, %{
-      provider_id: provider.id,
-      success: success,
-      duration_ms: test_duration
-    }, start_time)
+    emit_telemetry(
+      :test_provider_completed,
+      %{
+        provider_id: provider.id,
+        success: success,
+        duration_ms: test_duration
+      },
+      start_time
+    )
   end
 
   defp generate_test_data_sample(provider) do
@@ -488,10 +558,11 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
       "business_registry" ->
         %{
           company_name: "Sample Company Ltd",
-          registration_number: "#{:rand.uniform(999999999)}",
+          registration_number: "#{:rand.uniform(999_999_999)}",
           status: "Active",
           incorporation_date: "2020-01-15"
         }
+
       "legal_records" ->
         %{
           case_number: "#{:rand.uniform(9999)}/#{DateTime.utc_now().year}",
@@ -499,36 +570,40 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
           status: "Closed",
           judgment_date: "2023-05-10"
         }
+
       "financial_data" ->
         %{
           credit_score: :rand.uniform(850) + 300,
           risk_rating: Enum.random(["Low", "Medium", "High"]),
           last_updated: "2023-10-01"
         }
+
       _ ->
         %{
           data_type: "sample_data",
           record_count: :rand.uniform(1000),
-          last_updated: DateTime.utc_now() |> DateTime.to_iso8601()
+          last_updated: DateTime.to_iso8601(DateTime.utc_now())
         }
     end
   end
 
   defp generate_provider_metrics(provider, period) do
     # Generate realistic time-series metrics
-    points = case period do
-      :last_hour -> 60
-      :last_24h -> 24
-      :last_7d -> 7
-      :last_30d -> 30
-    end
+    points =
+      case period do
+        :last_hour -> 60
+        :last_24h -> 24
+        :last_7d -> 7
+        :last_30d -> 30
+      end
 
-    base_requests = case provider.tier do
-      "tier_1" -> 1000
-      "tier_2" -> 300
-      "tier_3" -> 100
-      "tier_4" -> 30
-    end
+    base_requests =
+      case provider.tier do
+        "tier_1" -> 1000
+        "tier_2" -> 300
+        "tier_3" -> 100
+        "tier_4" -> 30
+      end
 
     %{
       requests: generate_time_series(points, base_requests, 0.3),
@@ -541,7 +616,7 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
   defp generate_time_series(points, base_value, variance) do
     1..points
     |> Enum.map(fn i ->
-      variation = (1 + ((:rand.uniform() - 0.5) * variance))
+      variation = 1 + (:rand.uniform() - 0.5) * variance
       value = base_value * variation
 
       %{
@@ -582,13 +657,14 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
     )
   end
 
-  defp emit_telemetry(event, metadata, start_time \\ nil) do
-    metadata = if start_time do
-      duration = System.monotonic_time() - start_time
-      Map.put(metadata, :duration, duration)
-    else
-      metadata
-    end
+  defp emit_telemetry(event, metadata, start_time) do
+    metadata =
+      if start_time do
+        duration = System.monotonic_time() - start_time
+        Map.put(metadata, :duration, duration)
+      else
+        metadata
+      end
 
     :telemetry.execute([:prismatic_web, :eu_osint_providers, event], %{count: 1}, metadata)
   end

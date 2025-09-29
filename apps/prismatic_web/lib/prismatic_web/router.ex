@@ -20,7 +20,7 @@ defmodule PrismaticWeb.Router do
     # Health check endpoint for deployment monitoring
     get "/health", ApiController, :health
 
-    live "/", LandingLive, :index
+    live "/", LandingLiveV2, :index
     live "/dashboard", DashboardLive, :index
 
     # Cross-Domain Integration Dashboard - Ultimate Platform Oversight
@@ -79,7 +79,10 @@ defmodule PrismaticWeb.Router do
     # Legal Performance Analytics routes
     live "/legal/performance", LegalPerformanceAnalyticsLive, :index
     live "/legal/cases", LegalCasesLive, :index
+    live "/legal/cases/new", LegalCasesLive, :new
+    live "/legal/cases/:id", LegalCasesLive, :show
     live "/legal/compliance", LegalComplianceLive, :index
+    live "/legal/compliance/:id", LegalComplianceLive, :show
     live "/legal/documents", LegalDocumentsLive, :index
 
     # Operations routes
@@ -105,7 +108,7 @@ defmodule PrismaticWeb.Router do
     live "/osint/analyze/social", OsintAnalyzeLive, :social
     live "/osint/analyze/bulk", OsintAnalyzeLive, :bulk
     live "/osint/analyze/:type", OsintAnalyzeLive, :type
-# Removed duplicate OSINT reports routes (using enhanced version above)
+    # Removed duplicate OSINT reports routes (using enhanced version above)
     live "/osint/breach", OsintLive, :breach
     live "/osint/social", OsintLive, :social
     # Enterprise Email Investigation - Production Quality OSINT Engine
@@ -133,6 +136,7 @@ defmodule PrismaticWeb.Router do
     live "/enterprise", EnterpriseConsolidationLive, :index
     live "/enterprise/consolidation", EnterpriseConsolidationLive, :index
     live "/enterprise/financial", EnterpriseFinancialLive, :index
+    live "/enterprise/financial/:id", EnterpriseFinancialLive, :show
     live "/enterprise/revenue", EnterpriseRevenueLive, :index
     live "/enterprise/revenue/:tab", EnterpriseRevenueLive, :index
 
@@ -154,6 +158,9 @@ defmodule PrismaticWeb.Router do
 
     # ENTERPRISE INTELLIGENCE COMMANDER - Advanced Analytics
     live "/enterprise-intelligence/:target", EnterpriseIntelligenceLive, :index
+
+    # FINANCIAL INTELLIGENCE COMMANDER - Financial Analytics Operations
+    live "/financial-intelligence/:target", FinancialIntelligenceLive, :index
 
     # AGENT REGISTRY - Comprehensive agent directory and management
     live "/agents", AgentRegistryLive, :index

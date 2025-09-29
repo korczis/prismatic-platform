@@ -2,6 +2,7 @@ defmodule PrismaticWeb.LandingDemoSeed do
   @moduledoc """
   Ensures demo agents, adapters, crawlers, memory, and synthetic activity for a rich, live landing page.
   """
+
   # If not present, inject demo content to all subsystems periodically (DEV/TEST only)
 
   @demo_adapters ~w(ets_cache postgres_db meilisearch redis_cache)a
@@ -13,6 +14,7 @@ defmodule PrismaticWeb.LandingDemoSeed do
       %{id: "zoe", name: "Zoe", modality: "explorer", last_active: ago(2), color: "cyan"}
     ]
   end
+
   @demo_docs [
     %{id: "url-1", title: "Acme Corp Financials", tags: ["finance", "company"], minutes: 3},
     %{id: "url-2", title: "Neural Model Advances", tags: ["ml", "ai"], minutes: 9},
@@ -28,7 +30,7 @@ defmodule PrismaticWeb.LandingDemoSeed do
 
   defp ensure_adapters! do
     for adapter <- @demo_adapters do
-      unless Enum.member?(PrismaticStorage.Registry.list_adapters(), adapter) do
+      if !Enum.member?(PrismaticStorage.Registry.list_adapters(), adapter) do
         PrismaticStorage.Registry.register(adapter, %{})
       end
     end
@@ -36,13 +38,15 @@ defmodule PrismaticWeb.LandingDemoSeed do
 
   defp ensure_agents! do
     # Store to Blackboard or Agent registry if present (simulate memory)
-    unless Process.whereis(:prismatic_agent_presence) do
-      Agent.start_link(fn -> %{agents: demo_agents(), tick: 0} end, name: :prismatic_agent_presence)
+    if !Process.whereis(:prismatic_agent_presence) do
+      Agent.start_link(fn -> %{agents: demo_agents(), tick: 0} end,
+        name: :prismatic_agent_presence
+      )
     end
   end
 
   defp ensure_osint_docs! do
-    unless Process.whereis(:prismatic_doc_stream) do
+    if !Process.whereis(:prismatic_doc_stream) do
       Agent.start_link(fn -> %{docs: @demo_docs, tick: 0} end, name: :prismatic_doc_stream)
     end
   end
@@ -52,6 +56,7 @@ defmodule PrismaticWeb.LandingDemoSeed do
   rescue
     _ -> demo_agents()
   end
+
   def get_doc_demo_list do
     Agent.get(:prismatic_doc_stream, fn s -> s.docs end)
   rescue

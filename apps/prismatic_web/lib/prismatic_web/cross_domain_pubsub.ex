@@ -50,57 +50,57 @@ defmodule PrismaticWeb.CrossDomainPubSub do
 
   ### Enterprise Analytics Events
   - `:financial_update` - Financial metrics updated
-  - `:performance_alert` - Performance threshold crossed
-  - `:business_insight` - New business intelligence generated
-  - `:risk_assessment` - Risk evaluation completed
-  - `:market_analysis` - Market data analysis finished
+  - `:performance_metrics` - System performance data
+  - `:business_insight` - Business intelligence discovered
+  - `:revenue_milestone` - Revenue target achieved
+  - `:compliance_update` - Compliance status changed
 
   ### Legal Performance Events
-  - `:case_status_changed` - Legal case status update
-  - `:compliance_alert` - Compliance issue detected
+  - `:case_status_changed` - Legal case status updated
   - `:document_analyzed` - Legal document analysis completed
-  - `:evidence_correlated` - Evidence correlation identified
-  - `:investigation_milestone` - Investigation progress milestone
+  - `:compliance_alert` - Compliance issue detected
+  - `:deadline_approaching` - Legal deadline alert
 
   ### Storage Health Events
-  - `:backend_health_changed` - Storage backend health status change
-  - `:performance_degraded` - Storage performance issues
-  - `:capacity_warning` - Storage capacity threshold reached
-  - `:migration_completed` - Data migration finished
+  - `:adapter_status_changed` - Storage adapter status changed
+  - `:performance_degraded` - Performance issues detected
+  - `:capacity_warning` - Storage capacity warning
   - `:backup_completed` - Backup operation finished
+  - `:migration_progress` - Data migration progress update
 
-  ### AI Agent Events
+  ### AI Agent Hub Events
   - `:conversation_completed` - Agent conversation finished
   - `:memory_updated` - Agent memory state changed
-  - `:task_completed` - Agent task execution finished
-  - `:coordination_required` - Multi-agent coordination needed
-  - `:learning_updated` - Agent learning model updated
-
+  - `:coordination_required` - Inter-agent coordination needed
+  - `:learning_milestone` - Agent learning milestone reached
   """
 
   use GenServer
-  require Logger
 
   alias Phoenix.PubSub
-  alias PrismaticWeb.Telemetry
+
+  require Logger
 
   @pubsub_name PrismaticWeb.PubSub
 
-  # Domain-specific topic prefixes
-  @domain_topics %{
+  # Define domain-specific topics
+  @topics %{
     osint: "cross_domain:osint",
     enterprise: "cross_domain:enterprise",
     legal: "cross_domain:legal",
     storage: "cross_domain:storage",
     ai: "cross_domain:ai",
-    coordination: "cross_domain:coordination",
-    metrics: "cross_domain:metrics"
+    all: "cross_domain:all"
   }
 
-  # Event type classifications for intelligent routing
   @critical_events [
-    :threat_detected,
     :breach_detected,
+    :threat_detected,
+    :system_failure,
+    :compliance_violation,
+    :emergency_alert,
+    :data_corruption,
+    :security_incident,
     :compliance_alert,
     :performance_degraded,
     :capacity_warning
@@ -114,12 +114,7 @@ defmodule PrismaticWeb.CrossDomainPubSub do
     :coordination_required
   ]
 
-  @doc """
-  Starts the CrossDomainPubSub GenServer.
-  """
-  def start_link(opts \\ []) do
-    GenServer.start_link(__MODULE__, opts, name: __MODULE__)
-  end
+  ## Public API
 
   @doc """
   Subscribes the calling process to events from specified domains.
@@ -147,10 +142,8 @@ defmodule PrismaticWeb.CrossDomainPubSub do
       CrossDomainPubSub.subscribe_domains([:osint], event_types: [:threat_detected, :breach_detected])
 
   """
-  @spec subscribe_domains([atom()], keyword()) :: :ok
   def subscribe_domains(domains, opts \\ []) do
-    caller_pid = self()
-    GenServer.cast(__MODULE__, {:subscribe_domains, caller_pid, domains, opts})
+    GenServer.call(__MODULE__, {:subscribe_domains, self(), domains, opts})
   end
 
   @doc """
@@ -165,20 +158,19 @@ defmodule PrismaticWeb.CrossDomainPubSub do
 
       CrossDomainPubSub.broadcast_intelligence(%{
         type: :threat_detected,
-        target: "malicious.example.com",
+        target: "malicious-domain.com",
         threat_level: :high,
-        findings: %{
-          reputation: :malicious,
-          threat_types: [:malware, :phishing],
-          confidence: 0.95
+        indicators: %{
+          ip_addresses: ["192.168.1.100"],
+          domains: ["malicious-domain.com"],
+          hashes: ["abc123..."]
         }
       })
 
   """
   @spec broadcast_intelligence(map(), keyword()) :: :ok
   def broadcast_intelligence(event_data, opts \\ []) do
-    enhanced_event = enhance_event(event_data, :osint, opts)
-    broadcast_event(:osint, enhanced_event)
+    broadcast_event(:osint, event_data, opts)
   end
 
   @doc """
@@ -186,24 +178,30 @@ defmodule PrismaticWeb.CrossDomainPubSub do
 
   ## Parameters
 
-  - `event_data` - Enterprise event data including metrics and insights
-  - `opts` - Broadcasting options
+  - `event_data` - Event data including type and analytics findings
+  - `opts` - Broadcasting options including correlation ID and priority
 
   ## Examples
 
       CrossDomainPubSub.broadcast_enterprise(%{
-        type: :performance_alert,
-        metric: :revenue_growth,
-        threshold: 10.0,
-        current_value: 8.5,
-        trend: :declining
+        type: :financial_update,
+        quarter: "Q4 2024",
+        metrics: %{
+          revenue: 2_500_000,
+          growth_rate: 15.2,
+          profit_margin: 12.8
+        },
+        geographical_breakdown: %{
+          "North America" => 60.0,
+          "Europe" => 25.0,
+          "Asia" => 15.0
+        }
       })
 
   """
   @spec broadcast_enterprise(map(), keyword()) :: :ok
   def broadcast_enterprise(event_data, opts \\ []) do
-    enhanced_event = enhance_event(event_data, :enterprise, opts)
-    broadcast_event(:enterprise, enhanced_event)
+    broadcast_event(:enterprise, event_data, opts)
   end
 
   @doc """
@@ -211,24 +209,28 @@ defmodule PrismaticWeb.CrossDomainPubSub do
 
   ## Parameters
 
-  - `event_data` - Legal event data including case information and status
-  - `opts` - Broadcasting options
+  - `event_data` - Event data including type and legal information
+  - `opts` - Broadcasting options including correlation ID and priority
 
   ## Examples
 
       CrossDomainPubSub.broadcast_legal(%{
-        type: :compliance_alert,
+        type: :case_status_changed,
         case_id: "CASE-2024-001",
-        compliance_issue: :data_retention,
-        severity: :high,
-        remediation_required: true
+        previous_status: :investigation,
+        new_status: :filed,
+        jurisdiction: "Czech Republic",
+        legal_implications: %{
+          urgency: :high,
+          compliance_required: true,
+          deadline: ~D[2024-12-31]
+        }
       })
 
   """
   @spec broadcast_legal(map(), keyword()) :: :ok
   def broadcast_legal(event_data, opts \\ []) do
-    enhanced_event = enhance_event(event_data, :legal, opts)
-    broadcast_event(:legal, enhanced_event)
+    broadcast_event(:legal, event_data, opts)
   end
 
   @doc """
@@ -236,36 +238,36 @@ defmodule PrismaticWeb.CrossDomainPubSub do
 
   ## Parameters
 
-  - `event_data` - Storage event data including backend status and metrics
-  - `opts` - Broadcasting options
+  - `event_data` - Event data including type and storage metrics
+  - `opts` - Broadcasting options including correlation ID and priority
 
   ## Examples
 
       CrossDomainPubSub.broadcast_storage(%{
-        type: :backend_health_changed,
-        backend: :postgresql,
+        type: :adapter_status_changed,
+        adapter: :postgres_db,
         previous_status: :healthy,
         current_status: :degraded,
-        metrics: %{
-          response_time: 150,
-          error_rate: 0.05
+        performance_impact: %{
+          response_time_increase: 15.2,
+          error_rate: 0.05,
+          capacity_utilization: 85.0
         }
       })
 
   """
   @spec broadcast_storage(map(), keyword()) :: :ok
   def broadcast_storage(event_data, opts \\ []) do
-    enhanced_event = enhance_event(event_data, :storage, opts)
-    broadcast_event(:storage, enhanced_event)
+    broadcast_event(:storage, event_data, opts)
   end
 
   @doc """
-  Broadcasts an AI agent event to interested subscribers.
+  Broadcasts an AI agent hub event to interested subscribers.
 
   ## Parameters
 
-  - `event_data` - AI agent event data including agent information and status
-  - `opts` - Broadcasting options
+  - `event_data` - Event data including type and AI coordination information
+  - `opts` - Broadcasting options including correlation ID and priority
 
   ## Examples
 
@@ -280,187 +282,165 @@ defmodule PrismaticWeb.CrossDomainPubSub do
   """
   @spec broadcast_ai(map(), keyword()) :: :ok
   def broadcast_ai(event_data, opts \\ []) do
-    enhanced_event = enhance_event(event_data, :ai, opts)
-    broadcast_event(:ai, enhanced_event)
+    broadcast_event(:ai, event_data, opts)
   end
 
   @doc """
-  Broadcasts a cross-domain coordination event.
-
-  These events are used for platform-wide coordination that affects multiple domains.
+  Gets correlation analysis for events across domains within a time window.
 
   ## Parameters
 
-  - `event_data` - Coordination event data
-  - `opts` - Broadcasting options
+  - `domains` - List of domains to analyze (or `:all` for all domains)
+  - `time_window` - Time window in seconds to analyze correlations
+  - `opts` - Analysis options
 
   ## Examples
 
-      CrossDomainPubSub.broadcast_coordination(%{
-        type: :platform_maintenance,
-        maintenance_window: %{
-          start: ~U[2024-01-15 02:00:00Z],
-          end: ~U[2024-01-15 04:00:00Z]
-        },
-        affected_domains: [:all]
-      })
+      # Analyze correlations across OSINT and enterprise domains in last 5 minutes
+      CrossDomainPubSub.analyze_correlations([:osint, :enterprise], 300)
+
+      # Analyze all domain correlations in last hour
+      CrossDomainPubSub.analyze_correlations(:all, 3600)
 
   """
-  @spec broadcast_coordination(map(), keyword()) :: :ok
-  def broadcast_coordination(event_data, opts \\ []) do
-    enhanced_event = enhance_event(event_data, :coordination, opts)
-    broadcast_event(:coordination, enhanced_event)
+  @spec analyze_correlations(list() | :all, integer(), keyword()) ::
+          {:ok, list()} | {:error, term()}
+  def analyze_correlations(domains, time_window_seconds, opts \\ []) do
+    GenServer.call(__MODULE__, {:analyze_correlations, domains, time_window_seconds, opts})
   end
 
   @doc """
-  Gets current PubSub metrics and statistics.
+  Gets performance metrics for the cross-domain PubSub system.
 
-  Returns comprehensive metrics including:
-  - Event broadcast rates by domain
-  - Subscriber counts by domain
-  - Event type distributions
-  - Performance metrics
+  ## Examples
 
-  ## Returns
-
-  - `{:ok, metrics}` - Current PubSub metrics
-  - `{:error, reason}` - Metrics retrieval failure
-
-  """
-  @spec get_pubsub_metrics() :: {:ok, map()} | {:error, term()}
-  def get_pubsub_metrics do
-    GenServer.call(__MODULE__, :get_pubsub_metrics)
-  end
-
-  @doc """
-  Gets current domain subscription information.
-
-  Returns detailed information about current subscriptions:
-  - Active subscribers by domain
-  - Subscription filters and options
-  - Event delivery statistics
-
-  ## Returns
-
-  - `{:ok, subscriptions}` - Current subscription information
-  - `{:error, reason}` - Subscription retrieval failure
+      {:ok, metrics} = CrossDomainPubSub.get_metrics()
+      # %{
+      #   total_events_broadcasted: 15420,
+      #   events_per_domain: %{osint: 5240, enterprise: 4180, ...},
+      #   average_delivery_time_ms: 2.3,
+      #   active_subscribers: 12,
+      #   correlation_cache_size: 1024
+      # }
 
   """
-  @spec get_subscription_info() :: {:ok, map()} | {:error, term()}
-  def get_subscription_info do
-    GenServer.call(__MODULE__, :get_subscription_info)
+  @spec get_metrics() :: {:ok, map()} | {:error, term()}
+  def get_metrics do
+    GenServer.call(__MODULE__, :get_metrics)
   end
 
-  @doc """
-  Correlates events across domains for intelligent analysis.
+  ## GenServer Implementation
 
-  This function identifies related events across different domains and
-  provides correlation insights for better decision making.
-
-  ## Parameters
-
-  - `event` - The event to find correlations for
-  - `time_window` - Time window for correlation search (default: 5 minutes)
-  - `domains` - Domains to search for correlations (default: all)
-
-  ## Returns
-
-  - `{:ok, correlations}` - List of correlated events
-  - `{:error, reason}` - Correlation analysis failure
-
-  """
-  @spec correlate_events(map(), integer(), [atom()]) :: {:ok, [map()]} | {:error, term()}
-  def correlate_events(event, time_window \\ 300, domains \\ [:all]) do
-    GenServer.call(__MODULE__, {:correlate_events, event, time_window, domains})
+  def start_link(opts \\ []) do
+    GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
-  # GenServer Callbacks
-
-  @impl true
-  def init(opts) do
-    Logger.info("Starting CrossDomainPubSub with options: #{inspect(opts)}")
+  def init(_opts) do
+    # Set up telemetry for performance monitoring
+    setup_telemetry()
 
     state = %{
-      subscribers: %{},
-      metrics: init_metrics(),
+      subscribers: [],
       event_history: [],
       correlation_cache: %{},
-      started_at: DateTime.utc_now()
+      metrics: %{
+        events_broadcasted: 0,
+        events_by_domain: %{},
+        subscribers_count: 0,
+        correlation_hits: 0
+      }
     }
 
-    # Schedule periodic metrics publishing and cache cleanup
-    schedule_metrics_publish()
-    schedule_cache_cleanup()
+    # Schedule periodic cleanup and metrics reporting
+    schedule_periodic_tasks()
 
     {:ok, state}
   end
 
-  @impl true
-  def handle_cast({:subscribe_domains, caller_pid, domains, opts}, state) do
+  def handle_call({:subscribe_domains, pid, domains, opts}, _from, state) do
     subscription = %{
-      pid: caller_pid,
       domains: domains,
       opts: opts,
       subscribed_at: DateTime.utc_now()
     }
 
-    # Subscribe to PubSub topics for requested domains
+    updated_subscribers = [{pid, subscription} | state.subscribers]
+    updated_state = %{state | subscribers: updated_subscribers}
+
+    # Subscribe to Phoenix PubSub topics for each domain
     Enum.each(domains, fn domain ->
-      if topic = @domain_topics[domain] do
+      if topic = @topics[domain] do
         PubSub.subscribe(@pubsub_name, topic)
       end
     end)
 
-    updated_subscribers = Map.put(state.subscribers, caller_pid, subscription)
-    updated_state = %{state | subscribers: updated_subscribers}
-
-    Logger.debug("Added cross-domain subscription for #{inspect(caller_pid)}: #{inspect(domains)}")
-
-    {:noreply, updated_state}
+    {:reply, :ok, updated_state}
   end
 
-  @impl true
-  def handle_call(:get_pubsub_metrics, _from, state) do
-    metrics = get_current_metrics(state)
-    {:reply, {:ok, metrics}, state}
-  end
-
-  @impl true
-  def handle_call(:get_subscription_info, _from, state) do
-    subscription_info = %{
-      total_subscribers: map_size(state.subscribers),
-      subscriptions: state.subscribers,
-      domain_distribution: calculate_domain_distribution(state.subscribers)
-    }
-    {:reply, {:ok, subscription_info}, state}
-  end
-
-  @impl true
-  def handle_call({:correlate_events, event, time_window, domains}, _from, state) do
-    correlations = find_event_correlations(event, time_window, domains, state)
+  def handle_call({:analyze_correlations, domains, time_window, _opts}, _from, state) do
+    correlations = find_event_correlations(nil, time_window, domains, state)
     {:reply, {:ok, correlations}, state}
   end
 
-  @impl true
-  def handle_info({:pubsub_event, domain, event}, state) do
-    # Handle incoming PubSub events and route to subscribers
-    route_to_subscribers(domain, event, state)
-    updated_state = update_event_metrics(state, domain, event)
+  def handle_call(:get_metrics, _from, state) do
+    metrics =
+      Map.merge(state.metrics, %{
+        active_subscribers: length(state.subscribers),
+        event_history_size: length(state.event_history),
+        correlation_cache_size: map_size(state.correlation_cache)
+      })
+
+    {:reply, {:ok, metrics}, state}
+  end
+
+  def handle_cast({:store_event_history, domain, event}, state) do
+    history_entry = {DateTime.utc_now(), domain, event}
+
+    # Keep only recent history (last 24 hours worth)
+    cutoff_time = DateTime.add(DateTime.utc_now(), -24 * 3600)
+
+    recent_history =
+      [history_entry | state.event_history]
+      |> Enum.filter(fn {timestamp, _, _} ->
+        DateTime.after?(timestamp, cutoff_time)
+      end)
+      # Limit to prevent memory issues
+      |> Enum.take(10_000)
+
+    updated_state = %{state | event_history: recent_history}
     {:noreply, updated_state}
   end
 
-  @impl true
-  def handle_info(:publish_metrics, state) do
-    publish_current_metrics(state)
-    schedule_metrics_publish()
+  def handle_cast({:remove_subscriber, pid}, state) do
+    updated_subscribers =
+      Enum.reject(state.subscribers, fn {subscriber_pid, _} ->
+        subscriber_pid == pid
+      end)
+
+    updated_state = %{state | subscribers: updated_subscribers}
+    {:noreply, updated_state}
+  end
+
+  def handle_info(:periodic_cleanup, state) do
+    updated_state = cleanup_correlation_cache(state)
+    schedule_periodic_tasks()
+    {:noreply, updated_state}
+  end
+
+  def handle_info(:metrics_report, state) do
+    report_metrics(state)
     {:noreply, state}
   end
 
-  @impl true
-  def handle_info(:cleanup_cache, state) do
-    updated_state = cleanup_correlation_cache(state)
-    schedule_cache_cleanup()
-    {:noreply, updated_state}
+  def handle_info({:cross_domain_event, domain, event}, state) do
+    # Route the event to interested subscribers
+    _count = route_to_subscribers(domain, event, state)
+    {:noreply, state}
+  end
+
+  def handle_info(_msg, state) do
+    # Handle unknown messages gracefully
+    {:noreply, state}
   end
 
   # Private Implementation Functions
@@ -479,30 +459,32 @@ defmodule PrismaticWeb.CrossDomainPubSub do
 
     # Add tracing information if enabled
     if Keyword.get(opts, :trace, false) do
-      Map.put(enhanced_event, :trace_id, generate_trace_id())
+      Map.put(enhanced_event, :trace_info, %{
+        source_node: Node.self(),
+        source_process: self()
+      })
     else
       enhanced_event
     end
   end
 
-  defp broadcast_event(domain, event) do
-    topic = @domain_topics[domain]
+  defp broadcast_event(domain, event_data, opts \\ []) do
+    if topic = @topics[domain] do
+      enhanced_event = enhance_event(event_data, domain, opts)
 
-    if topic do
-      # Broadcast to PubSub
-      PubSub.broadcast(@pubsub_name, topic, {:cross_domain_event, domain, event})
+      PubSub.broadcast(@pubsub_name, topic, {:cross_domain_event, domain, enhanced_event})
 
-      # Record telemetry
+      # Record telemetry - Fixed to handle missing :priority key safely
       :telemetry.execute(
         [:prismatic_web, :cross_domain_pubsub, :event_broadcast],
-        %{count: 1, priority: event.priority},
-        %{domain: domain, event_type: event.type}
+        %{count: 1, priority: Map.get(enhanced_event, :priority, :normal)},
+        %{domain: domain, event_type: enhanced_event.type}
       )
 
       # Store in event history for correlation analysis
-      GenServer.cast(__MODULE__, {:store_event_history, domain, event})
+      GenServer.cast(__MODULE__, {:store_event_history, domain, enhanced_event})
 
-      Logger.debug("Broadcast cross-domain event: #{domain}/#{event.type}")
+      Logger.debug("Broadcast cross-domain event: #{domain}/#{enhanced_event.type}")
     else
       Logger.warning("Unknown domain for broadcasting: #{domain}")
     end
@@ -512,14 +494,13 @@ defmodule PrismaticWeb.CrossDomainPubSub do
 
   defp route_to_subscribers(domain, event, state) do
     relevant_subscribers =
-      state.subscribers
-      |> Enum.filter(fn {_pid, subscription} ->
+      Enum.filter(state.subscribers, fn {_pid, subscription} ->
         domain in subscription.domains and
-        event_matches_filters(event, subscription.opts)
+          event_matches_filters(event, subscription.opts)
       end)
 
-    Enum.each(relevant_subscribers, fn {pid, subscription} ->
-      if process_alive?(pid) do
+    Enum.each(relevant_subscribers, fn {pid, _subscription} ->
+      if Process.alive?(pid) do
         send(pid, {:cross_domain_event, domain, event})
       else
         # Clean up dead subscriber
@@ -538,11 +519,15 @@ defmodule PrismaticWeb.CrossDomainPubSub do
         types -> event.type in types
       end
 
-    # Check priority filter
+    # Check priority filter - Fixed to handle missing :priority key safely
     priority_match =
       case Keyword.get(opts, :priority) do
-        nil -> true
-        min_priority -> priority_level(event.priority) >= priority_level(min_priority)
+        nil ->
+          true
+
+        min_priority ->
+          event_priority = Map.get(event, :priority, :normal)
+          priority_level(event_priority) >= priority_level(min_priority)
       end
 
     # Check correlation filter
@@ -573,16 +558,16 @@ defmodule PrismaticWeb.CrossDomainPubSub do
 
     state.event_history
     |> Enum.filter(fn {timestamp, domain, historical_event} ->
-      DateTime.compare(timestamp, cutoff_time) == :gt and
-      (domains == [:all] or domain in domains) and
-      events_correlated?(event, historical_event)
+      DateTime.after?(timestamp, cutoff_time) and
+        (domains == :all or domains == [:all] or domain in domains) and
+        (is_nil(event) or events_correlated?(event, historical_event))
     end)
     |> Enum.map(fn {timestamp, domain, historical_event} ->
       %{
         event: historical_event,
         domain: domain,
         timestamp: timestamp,
-        correlation_score: calculate_correlation_score(event, historical_event)
+        correlation_score: if(event, do: calculate_correlation_score(event, historical_event), else: 0.0)
       }
     end)
     |> Enum.sort_by(& &1.correlation_score, :desc)
@@ -598,31 +583,50 @@ defmodule PrismaticWeb.CrossDomainPubSub do
   end
 
   defp entities_overlap?(event1, event2) do
+    # Extract entity identifiers from events and check for overlap
     entities1 = extract_entities(event1)
     entities2 = extract_entities(event2)
 
-    MapSet.intersection(entities1, entities2) |> MapSet.size() > 0
+    not MapSet.disjoint?(entities1, entities2)
   end
 
   defp extract_entities(event) do
-    # Extract entity identifiers from event
-    entities = []
-    entities = if event[:target], do: [event.target | entities], else: entities
-    entities = if event[:case_id], do: [event.case_id | entities], else: entities
-    entities = if event[:agent_id], do: [event.agent_id | entities], else: entities
-    entities = if event[:backend], do: [event.backend | entities], else: entities
+    # Extract identifiable entities from event data
+    entities = MapSet.new()
 
-    MapSet.new(entities)
+    # Add target/subject information
+    entities =
+      case event[:target] do
+        nil -> entities
+        target -> MapSet.put(entities, target)
+      end
+
+    # Add IP addresses if present
+    entities =
+      case get_in(event, [:indicators, :ip_addresses]) do
+        nil -> entities
+        ips when is_list(ips) -> Enum.reduce(ips, entities, &MapSet.put(&2, &1))
+        _ -> entities
+      end
+
+    # Add domains if present
+    entities =
+      case get_in(event, [:indicators, :domains]) do
+        nil -> entities
+        domains when is_list(domains) -> Enum.reduce(domains, entities, &MapSet.put(&2, &1))
+        _ -> entities
+      end
+
+    entities
   end
 
   defp event_types_related?(type1, type2) do
-    # Define related event types
+    # Define event type relationships
     related_groups = [
-      [:threat_detected, :breach_detected, :security_alert],
-      [:financial_update, :performance_alert, :business_insight],
-      [:case_status_changed, :compliance_alert, :investigation_milestone],
-      [:backend_health_changed, :performance_degraded, :capacity_warning],
-      [:conversation_completed, :memory_updated, :task_completed]
+      [:threat_detected, :breach_detected, :security_incident],
+      [:financial_update, :revenue_milestone, :business_insight],
+      [:case_status_changed, :compliance_alert, :deadline_approaching],
+      [:adapter_status_changed, :performance_degraded, :capacity_warning]
     ]
 
     Enum.any?(related_groups, fn group ->
@@ -631,65 +635,85 @@ defmodule PrismaticWeb.CrossDomainPubSub do
   end
 
   defp calculate_correlation_score(event1, event2) do
-    # Simple scoring - can be enhanced with more sophisticated algorithms
-    score = 0.0
+    # Simple scoring algorithm - can be enhanced with ML
+    base_score = 0.0
 
-    score = if event1[:correlation_id] == event2[:correlation_id], do: score + 1.0, else: score
-    score = if entities_overlap?(event1, event2), do: score + 0.5, else: score
-    score = if event_types_related?(event1.type, event2.type), do: score + 0.3, else: score
+    # Correlation ID match (highest weight)
+    score =
+      if event1[:correlation_id] == event2[:correlation_id],
+        do: base_score + 0.8,
+        else: base_score
 
-    score
+    # Entity overlap
+    entities1 = extract_entities(event1)
+    entities2 = extract_entities(event2)
+
+    overlap_ratio =
+      MapSet.size(MapSet.intersection(entities1, entities2)) /
+        max(MapSet.size(MapSet.union(entities1, entities2)), 1)
+
+    score = score + overlap_ratio * 0.6
+
+    # Type relationship
+    score = if event_types_related?(event1.type, event2.type), do: score + 0.4, else: score
+
+    # Time proximity (events closer in time are more likely related)
+    time_diff =
+      abs(
+        DateTime.diff(
+          event1[:timestamp] || DateTime.utc_now(),
+          event2[:timestamp] || DateTime.utc_now()
+        )
+      )
+
+    # Decay over 1 hour
+    time_score = max(0, 1 - time_diff / 3600)
+    score = score + time_score * 0.2
+
+    Float.round(score, 3)
   end
 
-  defp init_metrics do
-    %{
-      events_broadcast: %{},
-      events_received: %{},
-      subscribers_by_domain: %{},
-      correlation_requests: 0,
-      last_metrics_published: nil
-    }
-  end
-
-  defp update_event_metrics(state, domain, event) do
-    updated_metrics =
-      state.metrics
-      |> update_in([:events_received, domain], &((&1 || 0) + 1))
-      |> update_in([:events_received, event.type], &((&1 || 0) + 1))
-
-    %{state | metrics: updated_metrics}
-  end
-
-  defp get_current_metrics(state) do
-    Map.merge(state.metrics, %{
-      uptime_seconds: DateTime.diff(DateTime.utc_now(), state.started_at),
-      total_subscribers: map_size(state.subscribers),
-      event_history_size: length(state.event_history),
-      correlation_cache_size: map_size(state.correlation_cache)
-    })
-  end
-
-  defp calculate_domain_distribution(subscribers) do
-    subscribers
-    |> Enum.flat_map(fn {_pid, subscription} -> subscription.domains end)
-    |> Enum.frequencies()
-  end
-
-  defp publish_current_metrics(state) do
-    metrics = get_current_metrics(state)
-
-    # Publish to telemetry
-    :telemetry.execute(
-      [:prismatic_web, :cross_domain_pubsub, :metrics],
-      metrics,
-      %{pubsub: __MODULE__}
+  defp setup_telemetry do
+    # Attach telemetry handlers for monitoring
+    :telemetry.attach_many(
+      "cross-domain-pubsub-telemetry",
+      [
+        [:prismatic_web, :cross_domain_pubsub, :event_broadcast],
+        [:prismatic_web, :cross_domain_pubsub, :subscription],
+        [:prismatic_web, :cross_domain_pubsub, :correlation]
+      ],
+      &handle_telemetry_event/4,
+      nil
     )
+  end
+
+  defp handle_telemetry_event([:prismatic_web, :cross_domain_pubsub | _], measurements, metadata, _config) do
+    # Process telemetry data for monitoring systems
+    Logger.debug("CrossDomainPubSub telemetry: #{inspect(measurements)} - #{inspect(metadata)}")
+  end
+
+  defp schedule_periodic_tasks do
+    # Clean up every 5 minutes
+    Process.send_after(self(), :periodic_cleanup, 5 * 60 * 1000)
+
+    # Report metrics every minute
+    Process.send_after(self(), :metrics_report, 60 * 1000)
+  end
+
+  defp report_metrics(state) do
+    metrics = %{
+      total_subscribers: length(state.subscribers),
+      event_history_size: length(state.event_history),
+      correlation_cache_size: map_size(state.correlation_cache),
+      events_broadcasted: state.metrics.events_broadcasted
+    }
 
     # Broadcast metrics event
     broadcast_event(:metrics, %{
       type: :pubsub_metrics,
       metrics: metrics,
-      timestamp: DateTime.utc_now()
+      timestamp: DateTime.utc_now(),
+      priority: :normal
     })
   end
 
@@ -697,44 +721,30 @@ defmodule PrismaticWeb.CrossDomainPubSub do
     # Remove cache entries older than 1 hour
     cutoff_time = DateTime.add(DateTime.utc_now(), -3600)
 
-    cleaned_cache =
+    updated_cache =
       state.correlation_cache
-      |> Enum.reject(fn {_key, %{timestamp: timestamp}} ->
-        DateTime.compare(timestamp, cutoff_time) == :lt
+      |> Enum.filter(fn {_key, {timestamp, _data}} ->
+        DateTime.after?(timestamp, cutoff_time)
       end)
       |> Map.new()
 
-    # Also clean old event history
-    cleaned_history =
-      state.event_history
-      |> Enum.reject(fn {timestamp, _domain, _event} ->
-        DateTime.compare(timestamp, cutoff_time) == :lt
-      end)
-
-    %{state | correlation_cache: cleaned_cache, event_history: cleaned_history}
+    %{state | correlation_cache: updated_cache}
   end
 
   defp generate_correlation_id do
-    :crypto.strong_rand_bytes(16) |> Base.encode16(case: :lower)
+    # Generate a unique correlation ID
+    16
+    |> :crypto.strong_rand_bytes()
+    |> Base.url_encode64(padding: false)
+    |> binary_part(0, 16)
   end
 
   defp generate_broadcast_id do
-    :crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower)
-  end
-
-  defp generate_trace_id do
-    :crypto.strong_rand_bytes(16) |> Base.encode16(case: :lower)
-  end
-
-  defp process_alive?(pid) do
-    Process.alive?(pid)
-  end
-
-  defp schedule_metrics_publish do
-    Process.send_after(self(), :publish_metrics, 60_000) # Every minute
-  end
-
-  defp schedule_cache_cleanup do
-    Process.send_after(self(), :cleanup_cache, 300_000) # Every 5 minutes
+    # Generate a unique broadcast ID for this specific event broadcast
+    8
+    |> :crypto.strong_rand_bytes()
+    |> Base.url_encode64(padding: false)
+    # Ensure we don't exceed the string length
+    |> String.slice(0, 10)
   end
 end

@@ -24,20 +24,21 @@ defmodule PrismaticWeb.IdeLive.Transcript do
 
   @impl true
   def mount(socket) do
-    {:ok, assign(socket,
-      events: [],
-      filters: %{
-        type: "all",
-        provider: "all",
-        model: "all",
-        show_errors: true,
-        min_cost: nil
-      },
-      search_query: "",
-      auto_scroll: true,
-      expanded_events: MapSet.new(),
-      export_format: "markdown"
-    )}
+    {:ok,
+     assign(socket,
+       events: [],
+       filters: %{
+         type: "all",
+         provider: "all",
+         model: "all",
+         show_errors: true,
+         min_cost: nil
+       },
+       search_query: "",
+       auto_scroll: true,
+       expanded_events: MapSet.new(),
+       export_format: "markdown"
+     )}
   end
 
   @impl true
@@ -93,10 +94,14 @@ defmodule PrismaticWeb.IdeLive.Transcript do
 
   @impl true
   def update(%{action: :add_event, data: event_data}, socket) do
-    event = Map.merge(%{
-      id: generate_event_id(),
-      timestamp: DateTime.utc_now()
-    }, event_data)
+    event =
+      Map.merge(
+        %{
+          id: generate_event_id(),
+          timestamp: DateTime.utc_now()
+        },
+        event_data
+      )
 
     socket = add_event(socket, event)
     {:ok, socket}
@@ -173,13 +178,14 @@ defmodule PrismaticWeb.IdeLive.Transcript do
   defp filter_events(socket) do
     %{filters: filters, search_query: query, events: all_events} = socket.assigns
 
-    filtered_events = all_events
-    |> filter_by_type(filters.type)
-    |> filter_by_provider(filters.provider)
-    |> filter_by_model(filters.model)
-    |> filter_by_errors(filters.show_errors)
-    |> filter_by_cost(filters.min_cost)
-    |> filter_by_search(query)
+    filtered_events =
+      all_events
+      |> filter_by_type(filters.type)
+      |> filter_by_provider(filters.provider)
+      |> filter_by_model(filters.model)
+      |> filter_by_errors(filters.show_errors)
+      |> filter_by_cost(filters.min_cost)
+      |> filter_by_search(query)
 
     assign(socket, filtered_events: filtered_events)
   end
@@ -188,6 +194,7 @@ defmodule PrismaticWeb.IdeLive.Transcript do
   defp filter_by_type(events, type), do: Enum.filter(events, &(&1.type == type))
 
   defp filter_by_provider(events, "all"), do: events
+
   defp filter_by_provider(events, provider) do
     Enum.filter(events, fn event ->
       get_in(event, [:metadata, :provider]) == provider
@@ -195,6 +202,7 @@ defmodule PrismaticWeb.IdeLive.Transcript do
   end
 
   defp filter_by_model(events, "all"), do: events
+
   defp filter_by_model(events, model) do
     Enum.filter(events, fn event ->
       get_in(event, [:metadata, :model]) == model
@@ -202,17 +210,20 @@ defmodule PrismaticWeb.IdeLive.Transcript do
   end
 
   defp filter_by_errors(events, true), do: events
+
   defp filter_by_errors(events, false) do
     Enum.filter(events, &(&1.type != "error"))
   end
 
   defp filter_by_cost(events, nil), do: events
+
   defp filter_by_cost(events, min_cost) when is_binary(min_cost) do
     case Float.parse(min_cost) do
       {threshold, _} -> filter_by_cost(events, threshold)
       :error -> events
     end
   end
+
   defp filter_by_cost(events, min_cost) when is_number(min_cost) do
     Enum.filter(events, fn event ->
       case get_in(event, [:metadata, :cost]) do
@@ -223,8 +234,10 @@ defmodule PrismaticWeb.IdeLive.Transcript do
   end
 
   defp filter_by_search(events, ""), do: events
+
   defp filter_by_search(events, query) do
     query_lower = String.downcase(query)
+
     Enum.filter(events, fn event ->
       content_match = String.contains?(String.downcase(event.content), query_lower)
       type_match = String.contains?(String.downcase(event.type), query_lower)
@@ -233,15 +246,15 @@ defmodule PrismaticWeb.IdeLive.Transcript do
   end
 
   defp export_events(events, "markdown") do
-    content = events
-    |> Enum.reverse()
-    |> Enum.map(&format_event_markdown/1)
-    |> Enum.join("\n\n")
+    content =
+      events
+      |> Enum.reverse()
+      |> Enum.map_join("\n\n", &format_event_markdown/1)
 
     header = """
     # Prismatic IDE Transcript Export
 
-    Generated at: #{DateTime.utc_now() |> DateTime.to_iso8601()}
+    Generated at: #{DateTime.to_iso8601(DateTime.utc_now())}
     Total events: #{length(events)}
 
     ---
@@ -252,10 +265,10 @@ defmodule PrismaticWeb.IdeLive.Transcript do
   end
 
   defp export_events(events, "ndjson") do
-    content = events
-    |> Enum.reverse()
-    |> Enum.map(&Jason.encode!/1)
-    |> Enum.join("\n")
+    content =
+      events
+      |> Enum.reverse()
+      |> Enum.map_join("\n", &Jason.encode!/1)
 
     {:ok, content}
   end
@@ -265,7 +278,7 @@ defmodule PrismaticWeb.IdeLive.Transcript do
   end
 
   defp format_event_markdown(event) do
-    timestamp = DateTime.to_time(event.timestamp) |> Time.to_string()
+    timestamp = event.timestamp |> DateTime.to_time() |> Time.to_string()
 
     """
     ## #{timestamp} - #{String.upcase(event.type)}
@@ -278,10 +291,9 @@ defmodule PrismaticWeb.IdeLive.Transcript do
   end
 
   defp format_metadata_markdown(metadata) when is_map(metadata) do
-    metadata
-    |> Enum.map(fn {key, value} -> "- #{key}: #{inspect(value)}" end)
-    |> Enum.join("\n")
+    Enum.map_join(metadata, "\n", fn {key, value} -> "- #{key}: #{inspect(value)}" end)
   end
+
   defp format_metadata_markdown(_), do: ""
 
   defp generate_event_id do
@@ -325,6 +337,7 @@ defmodule PrismaticWeb.IdeLive.Transcript do
     |> String.slice(0, 8)
   end
 
+  @impl true
   def render(assigns) do
     ~H"""
     <div class="h-full bg-black text-green-400 font-mono text-sm">

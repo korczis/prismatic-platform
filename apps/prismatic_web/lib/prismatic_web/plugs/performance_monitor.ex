@@ -7,7 +7,9 @@ defmodule PrismaticWeb.Plugs.PerformanceMonitor do
   """
 
   @behaviour Plug
+
   import Plug.Conn
+
   require Logger
 
   def init(opts), do: opts
@@ -28,7 +30,8 @@ defmodule PrismaticWeb.Plugs.PerformanceMonitor do
     track_performance_metrics(conn, duration)
 
     # Log slow requests
-    if duration > 2_000 do  # 2 seconds threshold
+    # 2 seconds threshold
+    if duration > 2_000 do
       Logger.warning(
         "Slow request detected: #{conn.method} #{conn.request_path} - #{duration}ms",
         request_id: conn.assigns[:request_id],
@@ -49,7 +52,7 @@ defmodule PrismaticWeb.Plugs.PerformanceMonitor do
         method: conn.method,
         path: conn.request_path,
         status: conn.status,
-        user_agent: get_req_header(conn, "user-agent") |> List.first()
+        user_agent: conn |> get_req_header("user-agent") |> List.first()
       }
     )
 
@@ -63,7 +66,9 @@ defmodule PrismaticWeb.Plugs.PerformanceMonitor do
       :undefined ->
         :ets.new(:performance_metrics, [:public, :named_table, {:write_concurrency, true}])
         initialize_metrics()
-      _table -> :ok
+
+      _table ->
+        :ok
     end
 
     # Increment request counter
@@ -106,6 +111,7 @@ defmodule PrismaticWeb.Plugs.PerformanceMonitor do
 
         :ets.insert(:performance_metrics, {:total_response_time, new_total})
         :ets.insert(:performance_metrics, {:average_response_time, new_average})
+
       [] ->
         :ets.insert(:performance_metrics, {:total_response_time, duration})
         :ets.insert(:performance_metrics, {:average_response_time, duration})

@@ -18,8 +18,8 @@ defmodule PrismaticWeb.IdeLive do
 
   use PrismaticWeb, :live_view
 
-  alias PrismaticWeb.IdeLive.{Browser, Inspector, Transcript}
-  alias Prismatic.LLM.{Router, MemoryManager}
+  # alias PrismaticWeb.IdeLive.{Browser, Inspector, Transcript}  # Unused
+  # alias Prismatic.LLM.{Router, MemoryManager}  # Unused
 
   require Logger
 
@@ -61,11 +61,12 @@ defmodule PrismaticWeb.IdeLive do
   def handle_params(params, _url, socket) do
     pane_param = Map.get(params, "pane")
 
-    socket = if pane_param do
-      handle_pane_param(socket, pane_param)
-    else
-      socket
-    end
+    socket =
+      if pane_param do
+        handle_pane_param(socket, pane_param)
+      else
+        socket
+      end
 
     {:noreply, socket}
   end
@@ -94,17 +95,19 @@ defmodule PrismaticWeb.IdeLive do
     panes = Enum.reject(socket.assigns.panes, &(&1.id == pane_id))
 
     # Ensure at least one pane remains
-    panes = if Enum.empty?(panes) do
-      [%{id: "browser-1", type: :browser, selected: nil}]
-    else
-      panes
-    end
+    panes =
+      if Enum.empty?(panes) do
+        [%{id: "browser-1", type: :browser, selected: nil}]
+      else
+        panes
+      end
 
-    active_pane = if socket.assigns.active_pane == pane_id do
-      List.first(panes).id
-    else
-      socket.assigns.active_pane
-    end
+    active_pane =
+      if socket.assigns.active_pane == pane_id do
+        List.first(panes).id
+      else
+        socket.assigns.active_pane
+      end
 
     socket = assign(socket, panes: panes, active_pane: active_pane)
 
@@ -114,19 +117,21 @@ defmodule PrismaticWeb.IdeLive do
   @impl true
   def handle_event("browser:select", %{"type" => type, "id" => id} = data, socket) do
     # Update active pane selection
-    panes = Enum.map(socket.assigns.panes, fn pane ->
-      if pane.id == socket.assigns.active_pane do
-        %{pane | selected: data}
-      else
-        pane
-      end
-    end)
+    panes =
+      Enum.map(socket.assigns.panes, fn pane ->
+        if pane.id == socket.assigns.active_pane do
+          %{pane | selected: data}
+        else
+          pane
+        end
+      end)
 
-    socket = assign(socket,
-      panes: panes,
-      selected_entity: id,
-      selected_type: type
-    )
+    socket =
+      assign(socket,
+        panes: panes,
+        selected_entity: id,
+        selected_type: type
+      )
 
     # Broadcast selection to other components
     PrismaticWeb.Endpoint.broadcast("ide:events", "selection:changed", %{
@@ -185,7 +190,7 @@ defmodule PrismaticWeb.IdeLive do
   end
 
   @impl true
-  def handle_event("where_used:show", %{"entity_type" => type, "entity_id" => id}, socket) do
+  def handle_event("where_used:show", %{"entity_type" => _type, "entity_id" => _id}, socket) do
     # TODO: Implement where used graph
     socket = assign(socket, where_used_open: true)
     {:noreply, socket}
@@ -213,10 +218,14 @@ defmodule PrismaticWeb.IdeLive do
   @impl true
   def handle_info({:stream_chunk, stream_ref, chunk}, socket) do
     # Forward to transcript
-    send_update(Transcript, id: "transcript", action: :stream_chunk, data: %{
-      stream_ref: stream_ref,
-      chunk: chunk
-    })
+    send_update(Transcript,
+      id: "transcript",
+      action: :stream_chunk,
+      data: %{
+        stream_ref: stream_ref,
+        chunk: chunk
+      }
+    )
 
     {:noreply, socket}
   end
@@ -224,10 +233,14 @@ defmodule PrismaticWeb.IdeLive do
   @impl true
   def handle_info({:stream_done, stream_ref, response}, socket) do
     # Forward to transcript and update inspector
-    send_update(Transcript, id: "transcript", action: :stream_done, data: %{
-      stream_ref: stream_ref,
-      response: response
-    })
+    send_update(Transcript,
+      id: "transcript",
+      action: :stream_done,
+      data: %{
+        stream_ref: stream_ref,
+        response: response
+      }
+    )
 
     send_update(Inspector, id: "inspector", action: :update_response, data: response)
 
@@ -322,12 +335,16 @@ defmodule PrismaticWeb.IdeLive do
     Logger.info("Running agent: #{agent_id}")
 
     # Mock stream for now
-    send_update(Transcript, id: "transcript", action: :add_event, data: %{
-      type: "agent_run",
-      agent_id: agent_id,
-      timestamp: DateTime.utc_now(),
-      message: "Starting agent execution..."
-    })
+    send_update(Transcript,
+      id: "transcript",
+      action: :add_event,
+      data: %{
+        type: "agent_run",
+        agent_id: agent_id,
+        timestamp: DateTime.utc_now(),
+        message: "Starting agent execution..."
+      }
+    )
 
     {:noreply, socket}
   end
@@ -336,12 +353,16 @@ defmodule PrismaticWeb.IdeLive do
     # TODO: Implement prompt execution
     Logger.info("Running prompt: #{prompt_id}")
 
-    send_update(Transcript, id: "transcript", action: :add_event, data: %{
-      type: "prompt_run",
-      prompt_id: prompt_id,
-      timestamp: DateTime.utc_now(),
-      message: "Executing prompt..."
-    })
+    send_update(Transcript,
+      id: "transcript",
+      action: :add_event,
+      data: %{
+        type: "prompt_run",
+        prompt_id: prompt_id,
+        timestamp: DateTime.utc_now(),
+        message: "Executing prompt..."
+      }
+    )
 
     {:noreply, socket}
   end
@@ -350,12 +371,16 @@ defmodule PrismaticWeb.IdeLive do
     # TODO: Implement thread continuation
     Logger.info("Continuing thread: #{thread_id}")
 
-    send_update(Transcript, id: "transcript", action: :add_event, data: %{
-      type: "thread_continue",
-      thread_id: thread_id,
-      timestamp: DateTime.utc_now(),
-      message: "Continuing conversation thread..."
-    })
+    send_update(Transcript,
+      id: "transcript",
+      action: :add_event,
+      data: %{
+        type: "thread_continue",
+        thread_id: thread_id,
+        timestamp: DateTime.utc_now(),
+        message: "Continuing conversation thread..."
+      }
+    )
 
     {:noreply, socket}
   end
@@ -396,12 +421,12 @@ defmodule PrismaticWeb.IdeLive do
     end
   end
 
-  defp update_status_from_selection(socket, payload) do
+  defp update_status_from_selection(socket, _payload) do
     # TODO: Load entity metadata and update counts
     socket
   end
 
-  defp update_stats_from_turn(socket, payload) do
+  defp update_stats_from_turn(socket, _payload) do
     # TODO: Calculate running totals
     socket
   end

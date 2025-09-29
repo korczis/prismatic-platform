@@ -1,5 +1,7 @@
 defmodule PrismaticWeb.OsintReportsLive do
+  @moduledoc false
   use PrismaticWeb, :live_view
+
   alias PrismaticWeb.Contexts.Osint
 
   @impl true
@@ -117,15 +119,18 @@ defmodule PrismaticWeb.OsintReportsLive do
           New Analysis
         </.link>
       </div>
-
-      <!-- Filters and Search -->
+      
+    <!-- Filters and Search -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 mb-6">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
           <!-- Search - 1/3 -->
           <div class="col-span-1">
             <.form for={%{}} as={:search} phx-submit="search" phx-change="search" class="flex">
               <div class="relative flex-1">
-                <.icon name="magnifying-glass" class="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+                <.icon
+                  name="magnifying-glass"
+                  class="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400"
+                />
                 <.input
                   type="text"
                   name="query"
@@ -136,8 +141,8 @@ defmodule PrismaticWeb.OsintReportsLive do
               </div>
             </.form>
           </div>
-
-          <!-- Type Filter - 1/3 -->
+          
+    <!-- Type Filter - 1/3 -->
           <div class="col-span-1">
             <.input
               type="select"
@@ -155,8 +160,8 @@ defmodule PrismaticWeb.OsintReportsLive do
               ]}
             />
           </div>
-
-          <!-- Status Filter - 1/3 -->
+          
+    <!-- Status Filter - 1/3 -->
           <div class="col-span-1">
             <.input
               type="select"
@@ -174,8 +179,8 @@ defmodule PrismaticWeb.OsintReportsLive do
           </div>
         </div>
       </div>
-
-      <!-- Reports Table -->
+      
+    <!-- Reports Table -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
@@ -195,22 +200,22 @@ defmodule PrismaticWeb.OsintReportsLive do
                 <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
                   <td class="px-6 py-4">
                     <div class="font-medium text-gray-900 dark:text-white">
-                      <%= report.target %>
+                      {report.target}
                     </div>
                     <%= if report.description do %>
                       <div class="text-sm text-gray-500 dark:text-gray-400">
-                        <%= report.description %>
+                        {report.description}
                       </div>
                     <% end %>
                   </td>
                   <td class="px-6 py-4">
                     <span class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded dark:bg-blue-900 dark:text-blue-300">
-                      <%= report.type %>
+                      {report.type}
                     </span>
                   </td>
                   <td class="px-6 py-4">
                     <span class={"#{status_color(report.status)} text-xs font-medium px-2.5 py-0.5 rounded"}>
-                      <%= report.status %>
+                      {report.status}
                     </span>
                   </td>
                   <td class="px-6 py-4">
@@ -224,7 +229,7 @@ defmodule PrismaticWeb.OsintReportsLive do
                           </div>
                         </div>
                         <span class="text-sm text-gray-600 dark:text-gray-300">
-                          <%= report.progress %>%
+                          {report.progress}%
                         </span>
                       </div>
                     <% else %>
@@ -232,10 +237,10 @@ defmodule PrismaticWeb.OsintReportsLive do
                     <% end %>
                   </td>
                   <td class="px-6 py-4">
-                    <%= report.created_at %>
+                    {report.created_at}
                   </td>
                   <td class="px-6 py-4">
-                    <%= report.duration %>
+                    {report.duration}
                   </td>
                   <td class="px-6 py-4">
                     <div class="flex space-x-2">
@@ -291,12 +296,14 @@ defmodule PrismaticWeb.OsintReportsLive do
           </div>
         <% end %>
       </div>
-
-      <!-- Pagination -->
+      
+    <!-- Pagination -->
       <%= if length(@reports) > 0 do %>
         <div class="mt-6 flex items-center justify-between">
           <div class="text-sm text-gray-700 dark:text-gray-300">
-            Showing <%= (@page - 1) * @per_page + 1 %> to <%= min(@page * @per_page, length(@reports)) %> of <%= length(@reports) %> results
+            Showing {(@page - 1) * @per_page + 1} to {min(@page * @per_page, length(@reports))} of {length(
+              @reports
+            )} results
           </div>
           <div class="flex space-x-2">
             <button
@@ -328,10 +335,10 @@ defmodule PrismaticWeb.OsintReportsLive do
             ← Back to Reports
           </.link>
           <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
-            <%= @report.target %>
+            {@report.target}
           </h1>
           <p class="mt-2 text-gray-600 dark:text-gray-300">
-            <%= @report.type %> analysis report
+            {@report.type} analysis report
           </p>
         </div>
         <div class="flex space-x-2">
@@ -351,8 +358,8 @@ defmodule PrismaticWeb.OsintReportsLive do
           </.link>
         </div>
       </div>
-
-      <!-- Report Content -->
+      
+    <!-- Report Content -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Main Content -->
         <div class="space-y-6">
@@ -362,11 +369,11 @@ defmodule PrismaticWeb.OsintReportsLive do
               Executive Summary
             </h2>
             <p class="text-gray-600 dark:text-gray-300">
-              <%= @report.summary || "No summary available yet." %>
+              {@report.summary || "No summary available yet."}
             </p>
           </div>
-
-          <!-- Findings -->
+          
+    <!-- Findings -->
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
             <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
               Key Findings
@@ -378,14 +385,14 @@ defmodule PrismaticWeb.OsintReportsLive do
                     <div class="flex items-start justify-between">
                       <div>
                         <h3 class="font-medium text-gray-900 dark:text-white">
-                          <%= finding.title %>
+                          {finding.title}
                         </h3>
                         <p class="text-gray-600 dark:text-gray-300 mt-1">
-                          <%= finding.description %>
+                          {finding.description}
                         </p>
                       </div>
                       <span class={"#{severity_color(finding.severity)} text-xs font-medium px-2.5 py-0.5 rounded"}>
-                        <%= finding.severity %>
+                        {finding.severity}
                       </span>
                     </div>
                   </div>
@@ -395,8 +402,8 @@ defmodule PrismaticWeb.OsintReportsLive do
               <p class="text-gray-500 dark:text-gray-400">No findings available.</p>
             <% end %>
           </div>
-
-          <!-- Raw Data -->
+          
+    <!-- Raw Data -->
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
             <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
               Raw Data
@@ -406,8 +413,8 @@ defmodule PrismaticWeb.OsintReportsLive do
             </div>
           </div>
         </div>
-
-        <!-- Sidebar -->
+        
+    <!-- Sidebar -->
         <div class="space-y-6">
           <!-- Report Info -->
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
@@ -419,26 +426,26 @@ defmodule PrismaticWeb.OsintReportsLive do
                 <dt class="text-sm font-medium text-gray-600 dark:text-gray-300">Status</dt>
                 <dd>
                   <span class={"#{status_color(@report.status)} text-xs font-medium px-2.5 py-0.5 rounded"}>
-                    <%= @report.status %>
+                    {@report.status}
                   </span>
                 </dd>
               </div>
               <div>
                 <dt class="text-sm font-medium text-gray-600 dark:text-gray-300">Created</dt>
-                <dd class="text-gray-900 dark:text-white"><%= @report.created_at %></dd>
+                <dd class="text-gray-900 dark:text-white">{@report.created_at}</dd>
               </div>
               <div>
                 <dt class="text-sm font-medium text-gray-600 dark:text-gray-300">Duration</dt>
-                <dd class="text-gray-900 dark:text-white"><%= @report.duration %></dd>
+                <dd class="text-gray-900 dark:text-white">{@report.duration}</dd>
               </div>
               <div>
                 <dt class="text-sm font-medium text-gray-600 dark:text-gray-300">Data Sources</dt>
-                <dd class="text-gray-900 dark:text-white"><%= length(@report.sources || []) %></dd>
+                <dd class="text-gray-900 dark:text-white">{length(@report.sources || [])}</dd>
               </div>
             </dl>
           </div>
-
-          <!-- Sources -->
+          
+    <!-- Sources -->
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
             <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
               Data Sources
@@ -448,7 +455,7 @@ defmodule PrismaticWeb.OsintReportsLive do
                 <%= for source <- @report.sources do %>
                   <div class="flex items-center text-sm">
                     <div class="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
-                    <span class="text-gray-900 dark:text-white"><%= source.name %></span>
+                    <span class="text-gray-900 dark:text-white">{source.name}</span>
                   </div>
                 <% end %>
               </div>
@@ -482,8 +489,8 @@ defmodule PrismaticWeb.OsintReportsLive do
           </p>
         </div>
       </div>
-
-      <!-- Edit Form -->
+      
+    <!-- Edit Form -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
         <.form for={%{}} as={:report} class="space-y-6">
           <div>
@@ -556,14 +563,21 @@ defmodule PrismaticWeb.OsintReportsLive do
   end
 
   defp status_color("completed"), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+
   defp status_color("running"), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
+
   defp status_color("failed"), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+
   defp status_color("queued"), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+
   defp status_color(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
 
   defp severity_color("high"), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+
   defp severity_color("medium"), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+
   defp severity_color("low"), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+
   defp severity_color(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
 
   defp load_reports(socket) do
@@ -572,8 +586,10 @@ defmodule PrismaticWeb.OsintReportsLive do
       status: socket.assigns.filter_status
     }
 
-    reports = Osint.search_reports(socket.assigns.search_query, filters)
-    |> Enum.map(&format_report_for_display/1)
+    reports =
+      socket.assigns.search_query
+      |> Osint.search_reports(filters)
+      |> Enum.map(&format_report_for_display/1)
 
     assign(socket, :reports, reports)
   end
@@ -583,6 +599,7 @@ defmodule PrismaticWeb.OsintReportsLive do
       nil ->
         # Return default mock report for development
         get_mock_report(id)
+
       report ->
         format_report_for_detail_view(report)
     end
@@ -626,8 +643,8 @@ defmodule PrismaticWeb.OsintReportsLive do
     cond do
       diff_seconds < 60 -> "#{diff_seconds} seconds ago"
       diff_seconds < 3600 -> "#{div(diff_seconds, 60)} minutes ago"
-      diff_seconds < 86400 -> "#{div(diff_seconds, 3600)} hours ago"
-      true -> "#{div(diff_seconds, 86400)} days ago"
+      diff_seconds < 86_400 -> "#{div(diff_seconds, 3600)} hours ago"
+      true -> "#{div(diff_seconds, 86_400)} days ago"
     end
   end
 
@@ -646,7 +663,7 @@ defmodule PrismaticWeb.OsintReportsLive do
     social_count = length(Map.get(report.social_profiles || %{}, :profiles, []))
 
     "OSINT investigation completed for #{report.target}. Found #{findings_count} key findings, " <>
-    "#{breach_count} data breach exposures, and #{social_count} social media profiles."
+      "#{breach_count} data breach exposures, and #{social_count} social media profiles."
   end
 
   defp format_findings(report) do
@@ -655,38 +672,51 @@ defmodule PrismaticWeb.OsintReportsLive do
     # Add breach findings
     if report.breach_records && length(Map.get(report.breach_records, :breaches, [])) > 0 do
       breach_count = length(report.breach_records.breaches)
-      findings = [%{
-        title: "Data Breach Exposure",
-        description: "Email found in #{breach_count} data breach(es)",
-        severity: if(breach_count > 2, do: "high", else: "medium")
-      } | findings]
+
+      findings = [
+        %{
+          title: "Data Breach Exposure",
+          description: "Email found in #{breach_count} data breach(es)",
+          severity: if(breach_count > 2, do: "high", else: "medium")
+        }
+        | findings
+      ]
     end
 
     # Add social media findings
     if report.social_profiles && length(Map.get(report.social_profiles, :profiles, [])) > 0 do
       social_count = length(report.social_profiles.profiles)
-      findings = [%{
-        title: "Social Media Presence",
-        description: "Found #{social_count} social media profile(s)",
-        severity: "low"
-      } | findings]
+
+      findings = [
+        %{
+          title: "Social Media Presence",
+          description: "Found #{social_count} social media profile(s)",
+          severity: "low"
+        }
+        | findings
+      ]
     end
 
     # Add domain findings
     if report.domain_info && map_size(report.domain_info) > 0 do
-      findings = [%{
-        title: "Domain Intelligence",
-        description: "Comprehensive domain analysis completed",
-        severity: "low"
-      } | findings]
+      findings = [
+        %{
+          title: "Domain Intelligence",
+          description: "Comprehensive domain analysis completed",
+          severity: "low"
+        }
+        | findings
+      ]
     end
 
     if findings == [] do
-      [%{
-        title: "Investigation Complete",
-        description: "OSINT investigation completed successfully",
-        severity: "low"
-      }]
+      [
+        %{
+          title: "Investigation Complete",
+          description: "OSINT investigation completed successfully",
+          severity: "low"
+        }
+      ]
     else
       findings
     end
@@ -702,20 +732,30 @@ defmodule PrismaticWeb.OsintReportsLive do
   end
 
   defp format_raw_data(report) do
-    %{
-      social_profiles: report.social_profiles,
-      breach_records: report.breach_records,
-      domain_info: report.domain_info,
-      corporate_links: report.corporate_links,
-      geolocation: report.geolocation,
-      reputation_score: report.reputation_score
-    }
-    |> Jason.encode!(pretty: true)
+    Jason.encode!(
+      %{
+        social_profiles: report.social_profiles,
+        breach_records: report.breach_records,
+        domain_info: report.domain_info,
+        corporate_links: report.corporate_links,
+        geolocation: report.geolocation,
+        reputation_score: report.reputation_score
+      },
+      pretty: true
+    )
   end
 
   defp count_findings(report) do
-    breach_findings = if report.breach_records && length(Map.get(report.breach_records, :breaches, [])) > 0, do: 1, else: 0
-    social_findings = if report.social_profiles && length(Map.get(report.social_profiles, :profiles, [])) > 0, do: 1, else: 0
+    breach_findings =
+      if report.breach_records && length(Map.get(report.breach_records, :breaches, [])) > 0,
+        do: 1,
+        else: 0
+
+    social_findings =
+      if report.social_profiles && length(Map.get(report.social_profiles, :profiles, [])) > 0,
+        do: 1,
+        else: 0
+
     domain_findings = if report.domain_info && map_size(report.domain_info) > 0, do: 1, else: 0
 
     breach_findings + social_findings + domain_findings
@@ -731,7 +771,8 @@ defmodule PrismaticWeb.OsintReportsLive do
       created_at: "2 hours ago",
       duration: "1m 30s",
       description: "Intelligence gathering for corporate email address",
-      summary: "Comprehensive analysis of email address reveals corporate association, social media presence, and potential security exposure through data breaches.",
+      summary:
+        "Comprehensive analysis of email address reveals corporate association, social media presence, and potential security exposure through data breaches.",
       findings: [
         %{
           title: "Corporate Association Confirmed",
@@ -755,7 +796,7 @@ defmodule PrismaticWeb.OsintReportsLive do
         %{name: "Social Media APIs"},
         %{name: "Breach Databases"}
       ],
-      raw_data: "{\"email\": \"example@company.com\", \"domain\": \"company.com\", \"mx_records\": [...]}",
+      raw_data: ~s({"email": "example@company.com", "domain": "company.com", "mx_records": [...]}),
       notes: ""
     }
   end

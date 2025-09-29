@@ -9,6 +9,7 @@ defmodule PrismaticWeb.Application do
   def start(_type, _args) do
     children = [
       PrismaticWeb.Telemetry,
+      PrismaticWeb.Repo,
       {Phoenix.PubSub, name: PrismaticWeb.PubSub},
       # Cross-Domain Integration Components
       # PrismaticWeb.CrossDomainTelemetry,

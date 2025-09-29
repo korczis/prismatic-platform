@@ -6,8 +6,6 @@ defmodule PrismaticWeb.EnterpriseRevenueChannelLive do
   customer acquisition analysis, and channel optimization strategies.
   """
   use PrismaticWeb, :live_view
-  import PrismaticWeb.Components.Enterprise
-  import PrismaticWeb.Components.Navigation
 
   def __live__, do: %{layout: {PrismaticWeb.Layouts, :app}}
 
@@ -65,7 +63,7 @@ defmodule PrismaticWeb.EnterpriseRevenueChannelLive do
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 mb-8">
           <div class="flex items-center justify-between mb-6">
             <h2 class="text-2xl font-bold text-gray-900 dark:text-white">
-              Channel Analysis: <%= @channel_data.name %>
+              Channel Analysis: {@channel_data.name}
             </h2>
             <button
               phx-click="refresh_channel_data"
@@ -74,64 +72,68 @@ defmodule PrismaticWeb.EnterpriseRevenueChannelLive do
               Refresh Data
             </button>
           </div>
-
-          <!-- Channel Metrics Grid -->
+          
+    <!-- Channel Metrics Grid -->
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
             <div class="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-6">
               <h3 class="text-sm font-medium text-blue-600 dark:text-blue-400">Total Revenue</h3>
               <p class="text-2xl font-bold text-blue-900 dark:text-blue-100">
-                $<%= @channel_data.total_revenue |> :erlang.float_to_binary(decimals: 0) %>
+                ${@channel_data.total_revenue |> :erlang.float_to_binary(decimals: 0)}
               </p>
             </div>
             <div class="bg-green-50 dark:bg-green-900/20 rounded-lg p-6">
               <h3 class="text-sm font-medium text-green-600 dark:text-green-400">Conversion Rate</h3>
               <p class="text-2xl font-bold text-green-900 dark:text-green-100">
-                <%= @conversion_funnel.overall_conversion %>%
+                {@conversion_funnel.overall_conversion}%
               </p>
             </div>
             <div class="bg-yellow-50 dark:bg-yellow-900/20 rounded-lg p-6">
               <h3 class="text-sm font-medium text-yellow-600 dark:text-yellow-400">Avg CAC</h3>
               <p class="text-2xl font-bold text-yellow-900 dark:text-yellow-100">
-                $<%= @acquisition_analysis.avg_cac |> :erlang.float_to_binary(decimals: 0) %>
+                ${@acquisition_analysis.avg_cac |> :erlang.float_to_binary(decimals: 0)}
               </p>
             </div>
             <div class="bg-purple-50 dark:bg-purple-900/20 rounded-lg p-6">
               <h3 class="text-sm font-medium text-purple-600 dark:text-purple-400">ROI</h3>
               <p class="text-2xl font-bold text-purple-900 dark:text-purple-100">
-                <%= @performance_metrics.roi %>%
+                {@performance_metrics.roi}%
               </p>
             </div>
           </div>
-
-          <!-- Conversion Funnel Chart -->
+          
+    <!-- Conversion Funnel Chart -->
           <div class="mb-8">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Conversion Funnel</h3>
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+              Conversion Funnel
+            </h3>
             <div class="bg-gray-100 dark:bg-gray-700 rounded-lg p-4 h-64 flex items-center justify-center">
               <p class="text-gray-500 dark:text-gray-400">Conversion Funnel Chart Placeholder</p>
             </div>
           </div>
-
-          <!-- Optimization Recommendations -->
+          
+    <!-- Optimization Recommendations -->
           <div class="mb-8">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Optimization Recommendations</h3>
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+              Optimization Recommendations
+            </h3>
             <div class="space-y-4">
               <%= for recommendation <- @optimization_recommendations do %>
                 <div class="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-lg p-4">
                   <h4 class="font-medium text-amber-800 dark:text-amber-200">
-                    <%= recommendation.title %>
+                    {recommendation.title}
                   </h4>
                   <p class="text-sm text-amber-700 dark:text-amber-300 mt-1">
-                    <%= recommendation.description %>
+                    {recommendation.description}
                   </p>
                   <p class="text-sm font-medium text-amber-800 dark:text-amber-200 mt-2">
-                    Expected Impact: <%= recommendation.expected_impact %>
+                    Expected Impact: {recommendation.expected_impact}
                   </p>
                 </div>
               <% end %>
             </div>
           </div>
-
-          <!-- Action Buttons -->
+          
+    <!-- Action Buttons -->
           <div class="flex space-x-4">
             <button
               phx-click="optimize_channel"

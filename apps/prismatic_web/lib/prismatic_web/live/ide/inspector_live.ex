@@ -19,41 +19,48 @@ defmodule PrismaticWeb.IdeLive.Inspector do
 
   use PrismaticWeb, :live_component
 
-  alias Prismatic.LLM.{MemoryManager, PromptLibrary}
+  alias Prismatic.LLM.MemoryManager
+  alias Prismatic.LLM.PromptLibrary
 
   require Logger
 
   @impl true
   def mount(socket) do
-    {:ok, assign(socket,
-      active_tab: "properties",
-      entity_data: nil,
-      memories: [],
-      prompt_content: "",
-      prompt_front_matter: %{},
-      history_entries: [],
-      telemetry_data: %{},
-      loading: false,
-      edit_mode: false,
-      compare_data: nil
-    )}
+    {:ok,
+     assign(socket,
+       active_tab: "properties",
+       entity_data: nil,
+       memories: [],
+       prompt_content: "",
+       prompt_front_matter: %{},
+       history_entries: [],
+       telemetry_data: %{},
+       loading: false,
+       edit_mode: false,
+       compare_data: nil
+     )}
   end
 
   @impl true
-  def update(%{selected_entity: entity_id, selected_type: entity_type, active_thread: thread_id, compare_mode: compare_mode}, socket) do
-    socket = assign(socket,
-      selected_entity: entity_id,
-      selected_type: entity_type,
-      active_thread: thread_id,
-      compare_mode: compare_mode
-    )
+  def update(
+        %{selected_entity: entity_id, selected_type: entity_type, active_thread: thread_id, compare_mode: compare_mode},
+        socket
+      ) do
+    socket =
+      assign(socket,
+        selected_entity: entity_id,
+        selected_type: entity_type,
+        active_thread: thread_id,
+        compare_mode: compare_mode
+      )
 
     # Load entity data if selection changed
-    socket = if entity_id && entity_id != socket.assigns.selected_entity do
-      load_entity_data(socket, entity_type, entity_id)
-    else
-      socket
-    end
+    socket =
+      if entity_id && entity_id != socket.assigns.selected_entity do
+        load_entity_data(socket, entity_type, entity_id)
+      else
+        socket
+      end
 
     {:ok, socket}
   end
@@ -75,14 +82,15 @@ defmodule PrismaticWeb.IdeLive.Inspector do
     socket = assign(socket, active_tab: tab)
 
     # Load tab-specific data
-    socket = case tab do
-      "memory" -> load_memory_data(socket)
-      "prompt" -> load_prompt_data(socket)
-      "relations" -> load_relations_data(socket)
-      "telemetry" -> load_telemetry_data(socket)
-      "history" -> load_history_data(socket)
-      _ -> socket
-    end
+    socket =
+      case tab do
+        "memory" -> load_memory_data(socket)
+        "prompt" -> load_prompt_data(socket)
+        "relations" -> load_relations_data(socket)
+        "telemetry" -> load_telemetry_data(socket)
+        "history" -> load_history_data(socket)
+        _ -> socket
+      end
 
     {:noreply, socket}
   end
@@ -98,7 +106,12 @@ defmodule PrismaticWeb.IdeLive.Inspector do
     Logger.info("Updating #{field} to #{value}")
 
     # TODO: Implement property update logic
-    send_update(__MODULE__, id: "inspector", action: :property_updated, field: field, value: value)
+    send_update(__MODULE__,
+      id: "inspector",
+      action: :property_updated,
+      field: field,
+      value: value
+    )
 
     {:noreply, socket}
   end
@@ -155,10 +168,14 @@ defmodule PrismaticWeb.IdeLive.Inspector do
   @impl true
   def handle_event("where_used:show", _params, socket) do
     # Show where used graph
-    send(self(), {:where_used_show, %{
-      entity_type: socket.assigns.selected_type,
-      entity_id: socket.assigns.selected_entity
-    }})
+    send(
+      self(),
+      {:where_used_show,
+       %{
+         entity_type: socket.assigns.selected_type,
+         entity_id: socket.assigns.selected_entity
+       }}
+    )
 
     {:noreply, socket}
   end
@@ -183,15 +200,16 @@ defmodule PrismaticWeb.IdeLive.Inspector do
     assign(socket, loading: true)
 
     # Load entity-specific data
-    entity_data = case entity_type do
-      "agent" -> load_agent_data(entity_id)
-      "conversation" -> load_conversation_data(entity_id)
-      "thread" -> load_thread_data(entity_id)
-      "turn" -> load_turn_data(entity_id)
-      "prompt" -> load_prompt_data_by_id(entity_id)
-      "prompt_version" -> load_prompt_version_data(entity_id)
-      _ -> %{}
-    end
+    entity_data =
+      case entity_type do
+        "agent" -> load_agent_data(entity_id)
+        "conversation" -> load_conversation_data(entity_id)
+        "thread" -> load_thread_data(entity_id)
+        "turn" -> load_turn_data(entity_id)
+        "prompt" -> load_prompt_data_by_id(entity_id)
+        "prompt_version" -> load_prompt_version_data(entity_id)
+        _ -> %{}
+      end
 
     assign(socket,
       entity_data: entity_data,
@@ -280,7 +298,8 @@ defmodule PrismaticWeb.IdeLive.Inspector do
         tags: ["investigation", "framework"],
         temperature: 0.7
       },
-      body: "You are an expert investigator. Follow this systematic approach:\n\n1. **Gather Information**\n   - What is the core question?\n   - What evidence is available?\n\n2. **Analyze Patterns**\n   - Look for connections\n   - Identify inconsistencies\n\n3. **Form Hypotheses**\n   - What are the most likely explanations?\n   - What can be tested?\n\n4. **Draw Conclusions**\n   - Summarize findings\n   - Note limitations",
+      body:
+        "You are an expert investigator. Follow this systematic approach:\n\n1. **Gather Information**\n   - What is the core question?\n   - What evidence is available?\n\n2. **Analyze Patterns**\n   - Look for connections\n   - Identify inconsistencies\n\n3. **Form Hypotheses**\n   - What are the most likely explanations?\n   - What can be tested?\n\n4. **Draw Conclusions**\n   - Summarize findings\n   - Note limitations",
       author: "admin",
       created_at: "2024-01-15T09:00:00Z"
     }
@@ -307,6 +326,7 @@ defmodule PrismaticWeb.IdeLive.Inspector do
       "prompt" ->
         # Load latest version
         data = load_prompt_version_data("latest")
+
         assign(socket,
           prompt_content: data.body,
           prompt_front_matter: data.front_matter
@@ -315,6 +335,7 @@ defmodule PrismaticWeb.IdeLive.Inspector do
       "prompt_version" ->
         # Load specific version
         data = load_prompt_version_data(socket.assigns.selected_entity)
+
         assign(socket,
           prompt_content: data.body,
           prompt_front_matter: data.front_matter
@@ -382,6 +403,7 @@ defmodule PrismaticWeb.IdeLive.Inspector do
     assign(socket, history_entries: history_entries)
   end
 
+  @impl true
   def render(assigns) do
     ~H"""
     <div class="h-full border-l border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800">

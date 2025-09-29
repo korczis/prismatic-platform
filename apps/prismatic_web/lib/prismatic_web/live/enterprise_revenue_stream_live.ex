@@ -6,8 +6,6 @@ defmodule PrismaticWeb.EnterpriseRevenueStreamLive do
   performance metrics, trend analysis, and optimization opportunities.
   """
   use PrismaticWeb, :live_view
-  import PrismaticWeb.Components.Enterprise
-  import PrismaticWeb.Components.Navigation
 
   @impl true
   def mount(%{"stream_id" => stream_id}, _session, socket) do
@@ -179,7 +177,7 @@ defmodule PrismaticWeb.EnterpriseRevenueStreamLive do
     end
   end
 
-  defp get_stream_performance_metrics(stream_id) do
+  defp get_stream_performance_metrics(_stream_id) do
     %{
       revenue_trend: %{
         current_month: 245_000,
@@ -205,7 +203,7 @@ defmodule PrismaticWeb.EnterpriseRevenueStreamLive do
     }
   end
 
-  defp get_stream_trend_analysis(stream_id) do
+  defp get_stream_trend_analysis(_stream_id) do
     %{
       twelve_month_trend: [
         %{period: "2024-01", revenue: 180_000, customers: 950},
@@ -232,7 +230,7 @@ defmodule PrismaticWeb.EnterpriseRevenueStreamLive do
     }
   end
 
-  defp get_stream_customer_analysis(stream_id) do
+  defp get_stream_customer_analysis(_stream_id) do
     %{
       customer_segments: [
         %{segment: "Enterprise", count: 45, revenue: 675_000, avg_deal: 15_000},
@@ -253,7 +251,7 @@ defmodule PrismaticWeb.EnterpriseRevenueStreamLive do
     }
   end
 
-  defp get_optimization_opportunities(stream_id) do
+  defp get_optimization_opportunities(_stream_id) do
     [
       %{
         id: "pricing_optimization",

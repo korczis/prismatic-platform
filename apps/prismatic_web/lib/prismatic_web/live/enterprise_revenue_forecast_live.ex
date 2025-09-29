@@ -6,8 +6,6 @@ defmodule PrismaticWeb.EnterpriseRevenueForecastLive do
   accuracy metrics, scenario analysis, and predictive insights.
   """
   use PrismaticWeb, :live_view
-  import PrismaticWeb.Components.Enterprise
-  import PrismaticWeb.Components.Navigation
 
   @impl true
   def mount(%{"model_id" => model_id}, _session, socket) do
@@ -121,7 +119,8 @@ defmodule PrismaticWeb.EnterpriseRevenueForecastLive do
             cross_validation: "5-fold"
           },
           last_trained: ~D[2024-09-28],
-          training_data_size: 36, # months
+          # months
+          training_data_size: 36,
           validation_results: %{
             train_accuracy: 91.2,
             validation_accuracy: 88.7,
@@ -203,9 +202,12 @@ defmodule PrismaticWeb.EnterpriseRevenueForecastLive do
             "Seasonal Differences"
           ],
           model_parameters: %{
-            p: 2, # AR order
-            d: 1, # differencing
-            q: 2, # MA order
+            # AR order
+            p: 2,
+            # differencing
+            d: 1,
+            # MA order
+            q: 2,
             seasonal_p: 1,
             seasonal_d: 1,
             seasonal_q: 1,
@@ -239,7 +241,7 @@ defmodule PrismaticWeb.EnterpriseRevenueForecastLive do
     end
   end
 
-  defp get_accuracy_metrics(model_id) do
+  defp get_accuracy_metrics(_model_id) do
     %{
       forecast_accuracy: [
         %{period: "1 Month", actual: 2_450_000, predicted: 2_398_000, error: -2.1},
@@ -262,7 +264,7 @@ defmodule PrismaticWeb.EnterpriseRevenueForecastLive do
     }
   end
 
-  defp get_scenario_analysis(model_id) do
+  defp get_scenario_analysis(_model_id) do
     %{
       base_scenario: %{
         name: "Base Case",
@@ -302,7 +304,7 @@ defmodule PrismaticWeb.EnterpriseRevenueForecastLive do
     }
   end
 
-  defp get_sensitivity_analysis(model_id) do
+  defp get_sensitivity_analysis(_model_id) do
     %{
       parameter_sensitivity: [
         %{parameter: "Customer Acquisition Rate", impact_high: 18.5, impact_low: -12.3},
@@ -325,7 +327,7 @@ defmodule PrismaticWeb.EnterpriseRevenueForecastLive do
     }
   end
 
-  defp get_model_validation(model_id) do
+  defp get_model_validation(_model_id) do
     %{
       backtesting_results: [
         %{period: "Q1 2024", predicted: 2_100_000, actual: 2_145_000, error: 2.1},

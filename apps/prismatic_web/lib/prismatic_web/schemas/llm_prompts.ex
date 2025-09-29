@@ -7,9 +7,11 @@ defmodule PrismaticWeb.Schemas.LlmPrompts do
   """
 
   use Ecto.Schema
+
   import Ecto.Changeset
 
-  alias PrismaticWeb.Schemas.{LlmAgents, LlmRuns}
+  alias PrismaticWeb.Schemas.LlmAgents
+  alias PrismaticWeb.Schemas.LlmRuns
 
   @type status :: :draft | :stable | :deprecated
   @type t :: %__MODULE__{
@@ -31,15 +33,15 @@ defmodule PrismaticWeb.Schemas.LlmPrompts do
   @foreign_key_type :binary_id
 
   schema "llm_prompts" do
-    field :slug, :string
-    field :version, :integer, default: 1
-    field :title, :string
-    field :front_matter, :map, default: %{}
-    field :body, :string
-    field :status, Ecto.Enum, values: [:draft, :stable, :deprecated], default: :draft
+    field(:slug, :string)
+    field(:version, :integer, default: 1)
+    field(:title, :string)
+    field(:front_matter, :map, default: %{})
+    field(:body, :string)
+    field(:status, Ecto.Enum, values: [:draft, :stable, :deprecated], default: :draft)
 
-    has_many :agents, LlmAgents, foreign_key: :system_prompt_id
-    has_many :runs, LlmRuns, foreign_key: :prompt_id
+    has_many(:agents, LlmAgents, foreign_key: :system_prompt_id)
+    has_many(:runs, LlmRuns, foreign_key: :prompt_id)
 
     timestamps()
   end

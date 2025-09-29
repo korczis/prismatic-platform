@@ -1,47 +1,63 @@
 <!-- Inspector Component -->
-<div class="flex flex-col h-full bg-white dark:bg-gray-800"
-     id="inspector"
-     phx-hook="IdeInspector">
-
-  <!-- Inspector Header -->
+<div
+  class="flex flex-col h-full bg-white dark:bg-gray-800"
+  id="inspector"
+  phx-hook="IdeInspector"
+>
+  
+<!-- Inspector Header -->
   <div class="flex items-center justify-between p-3 border-b border-gray-200 dark:border-gray-700">
     <div class="flex items-center space-x-2">
       <h3 class="text-sm font-medium">Inspector</h3>
       <%= if @selected_entity do %>
         <span class="px-2 py-1 text-xs bg-gray-100 text-gray-700 rounded dark:bg-gray-700 dark:text-gray-300">
-          <%= @selected_type %>/<%= String.slice(@selected_entity, 0, 8) %>...
+          {@selected_type}/{String.slice(@selected_entity, 0, 8)}...
         </span>
       <% end %>
     </div>
 
     <div class="flex items-center space-x-1">
       <%= if @selected_entity do %>
-        <button type="button"
-                class="px-2 py-1 text-xs font-medium text-green-700 bg-green-100 rounded hover:bg-green-200 dark:bg-green-900 dark:text-green-300 dark:hover:bg-green-800"
-                phx-click="do:run"
-                phx-target={@myself}
-                title="Run (⌘Y)">
+        <button
+          type="button"
+          class="px-2 py-1 text-xs font-medium text-green-700 bg-green-100 rounded hover:bg-green-200 dark:bg-green-900 dark:text-green-300 dark:hover:bg-green-800"
+          phx-click="do:run"
+          phx-target={@myself}
+          title="Run (⌘Y)"
+        >
           ▶ Run
         </button>
 
-        <button type="button"
-                class="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
-                phx-click="where_used:show"
-                phx-target={@myself}
-                title="Where used?">
+        <button
+          type="button"
+          class="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+          phx-click="where_used:show"
+          phx-target={@myself}
+          title="Where used?"
+        >
           <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-            <path fill-rule="evenodd" d="M12.586 4.586a2 2 0 112.828 2.828l-3 3a2 2 0 01-2.828 0 1 1 0 00-1.414 1.414 4 4 0 005.656 0l3-3a4 4 0 00-5.656-5.656l-1.5 1.5a1 1 0 101.414 1.414l1.5-1.5zm-5 5a2 2 0 012.828 0 1 1 0 101.414-1.414 4 4 0 00-5.656 0l-3 3a4 4 0 105.656 5.656l1.5-1.5a1 1 0 10-1.414-1.414l-1.5 1.5a2 2 0 11-2.828-2.828l3-3z" clip-rule="evenodd" />
+            <path
+              fill-rule="evenodd"
+              d="M12.586 4.586a2 2 0 112.828 2.828l-3 3a2 2 0 01-2.828 0 1 1 0 00-1.414 1.414 4 4 0 005.656 0l3-3a4 4 0 00-5.656-5.656l-1.5 1.5a1 1 0 101.414 1.414l1.5-1.5zm-5 5a2 2 0 012.828 0 1 1 0 101.414-1.414 4 4 0 00-5.656 0l-3 3a4 4 0 105.656 5.656l1.5-1.5a1 1 0 10-1.414-1.414l-1.5 1.5a2 2 0 11-2.828-2.828l3-3z"
+              clip-rule="evenodd"
+            />
           </svg>
         </button>
 
-        <button type="button"
-                class="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
-                phx-click="edit:toggle"
-                phx-target={@myself}
-                title="Toggle edit mode">
+        <button
+          type="button"
+          class="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+          phx-click="edit:toggle"
+          phx-target={@myself}
+          title="Toggle edit mode"
+        >
           <%= if @edit_mode do %>
             <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-              <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+              <path
+                fill-rule="evenodd"
+                d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                clip-rule="evenodd"
+              />
             </svg>
           <% else %>
             <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
@@ -52,8 +68,8 @@
       <% end %>
     </div>
   </div>
-
-  <!-- Tab Navigation -->
+  
+<!-- Tab Navigation -->
   <div class="flex border-b border-gray-200 dark:border-gray-700">
     <nav class="flex space-x-0" aria-label="Inspector tabs">
       <%= for {tab_id, tab_name} <- [
@@ -64,51 +80,62 @@
         {"telemetry", "Telemetry"},
         {"history", "History"}
       ] do %>
-        <button type="button"
-                class={"px-3 py-2 text-sm font-medium border-b-2 #{if @active_tab == tab_id, do: "text-blue-600 border-blue-600 dark:text-blue-400 dark:border-blue-400", else: "text-gray-500 border-transparent hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"}"}
-                phx-click="tab:select"
-                phx-value-tab={tab_id}
-                phx-target={@myself}>
-          <%= tab_name %>
+        <button
+          type="button"
+          class={"px-3 py-2 text-sm font-medium border-b-2 #{if @active_tab == tab_id, do: "text-blue-600 border-blue-600 dark:text-blue-400 dark:border-blue-400", else: "text-gray-500 border-transparent hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"}"}
+          phx-click="tab:select"
+          phx-value-tab={tab_id}
+          phx-target={@myself}
+        >
+          {tab_name}
         </button>
       <% end %>
     </nav>
   </div>
-
-  <!-- Tab Content -->
+  
+<!-- Tab Content -->
   <div class="flex-1 overflow-auto p-4">
     <%= if @loading do %>
       <div class="flex items-center justify-center h-32">
-        <svg class="animate-spin h-6 w-6 text-gray-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+        <svg
+          class="animate-spin h-6 w-6 text-gray-500"
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          viewBox="0 0 24 24"
+        >
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
+          </circle>
+          <path
+            class="opacity-75"
+            fill="currentColor"
+            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+          >
+          </path>
         </svg>
       </div>
     <% else %>
       <%= case @active_tab do %>
         <% "properties" -> %>
           <.properties_tab entity_data={@entity_data} edit_mode={@edit_mode} myself={@myself} />
-
         <% "prompt" -> %>
           <.prompt_tab
             entity_data={@entity_data}
             prompt_content={@prompt_content}
             prompt_front_matter={@prompt_front_matter}
             edit_mode={@edit_mode}
-            myself={@myself} />
-
+            myself={@myself}
+          />
         <% "memory" -> %>
           <.memory_tab memories={@memories} myself={@myself} />
-
         <% "relations" -> %>
-          <.relations_tab relations_data={Map.get(assigns, :relations_data, %{})} myself={@myself} />
-
+          <.relations_tab
+            relations_data={Map.get(assigns, :relations_data, %{})}
+            myself={@myself}
+          />
         <% "telemetry" -> %>
           <.telemetry_tab telemetry_data={@telemetry_data} myself={@myself} />
-
         <% "history" -> %>
           <.history_tab history_entries={@history_entries} myself={@myself} />
-
         <% _ -> %>
           <div class="text-center text-gray-500 py-8">
             <%= if @selected_entity do %>
@@ -120,20 +147,30 @@
       <% end %>
     <% end %>
   </div>
-
-  <!-- Compare Mode Banner -->
+  
+<!-- Compare Mode Banner -->
   <%= if @compare_mode do %>
     <div class="p-3 bg-yellow-50 border-t border-yellow-200 dark:bg-yellow-900 dark:border-yellow-700">
       <div class="flex items-center justify-between">
         <div class="flex items-center">
           <svg class="w-5 h-5 text-yellow-400 mr-2" fill="currentColor" viewBox="0 0 20 20">
-            <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+            <path
+              fill-rule="evenodd"
+              d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
+              clip-rule="evenodd"
+            />
           </svg>
-          <span class="text-sm font-medium text-yellow-800 dark:text-yellow-200">Compare Mode Active</span>
+          <span class="text-sm font-medium text-yellow-800 dark:text-yellow-200">
+            Compare Mode Active
+          </span>
         </div>
         <button class="text-yellow-600 hover:text-yellow-800 dark:text-yellow-400 dark:hover:text-yellow-200">
           <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-            <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
+            <path
+              fill-rule="evenodd"
+              d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+              clip-rule="evenodd"
+            />
           </svg>
         </button>
       </div>
@@ -142,27 +179,29 @@
 </div>
 
 <!-- Properties Tab Component -->
-<.function_component name="properties_tab" :let={assigns}>
+<.function_component :let={assigns} name="properties_tab">
   <%= if assigns.entity_data do %>
     <div class="space-y-4">
       <div class="grid grid-cols-1 gap-4">
         <%= for {key, value} <- assigns.entity_data do %>
           <div class="flex justify-between items-center py-2 border-b border-gray-100 dark:border-gray-700">
             <label class="text-sm font-medium text-gray-700 dark:text-gray-300 capitalize">
-              <%= String.replace(to_string(key), "_", " ") %>
+              {String.replace(to_string(key), "_", " ")}
             </label>
             <div class="flex-1 ml-4">
               <%= if assigns.edit_mode and key in [:temperature, :max_tokens, :name] do %>
-                <input type={if key in [:temperature], do: "number", else: "text"}
-                       class="w-full px-2 py-1 text-sm border border-gray-300 rounded dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                       value={value}
-                       step={if key == :temperature, do: "0.1", else: nil}
-                       phx-change="property:update"
-                       phx-value-field={key}
-                       phx-target={assigns.myself}>
+                <input
+                  type={if key in [:temperature], do: "number", else: "text"}
+                  class="w-full px-2 py-1 text-sm border border-gray-300 rounded dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                  value={value}
+                  step={if key == :temperature, do: "0.1", else: nil}
+                  phx-change="property:update"
+                  phx-value-field={key}
+                  phx-target={assigns.myself}
+                />
               <% else %>
                 <span class="text-sm text-gray-600 dark:text-gray-400">
-                  <%= inspect(value) %>
+                  {inspect(value)}
                 </span>
               <% end %>
             </div>
@@ -176,7 +215,7 @@
 </.function_component>
 
 <!-- Prompt Tab Component -->
-<.function_component name="prompt_tab" :let={assigns}>
+<.function_component :let={assigns} name="prompt_tab">
   <div class="space-y-4">
     <!-- Front Matter Editor -->
     <div class="border border-gray-200 rounded-lg dark:border-gray-700">
@@ -184,44 +223,52 @@
         <h4 class="text-sm font-medium">Front Matter</h4>
       </div>
       <div class="p-3">
-        <textarea class="w-full h-24 px-3 py-2 text-sm font-mono border border-gray-300 rounded dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                  placeholder="title: My Prompt&#10;author: admin&#10;tags: [investigation, framework]"
-                  readonly={not assigns.edit_mode}><%= Jason.encode!(assigns.prompt_front_matter || %{}, pretty: true) %></textarea>
+        <textarea
+          class="w-full h-24 px-3 py-2 text-sm font-mono border border-gray-300 rounded dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+          placeholder="title: My Prompt&#10;author: admin&#10;tags: [investigation, framework]"
+          readonly={not assigns.edit_mode}
+        ><%= Jason.encode!(assigns.prompt_front_matter || %{}, pretty: true) %></textarea>
       </div>
     </div>
-
-    <!-- Prompt Body Editor -->
+    
+<!-- Prompt Body Editor -->
     <div class="border border-gray-200 rounded-lg dark:border-gray-700">
       <div class="flex items-center justify-between px-3 py-2 bg-gray-50 border-b border-gray-200 dark:bg-gray-800 dark:border-gray-700">
         <h4 class="text-sm font-medium">Prompt Body</h4>
         <div class="flex space-x-2">
           <%= if assigns.edit_mode do %>
-            <button type="button"
-                    class="px-2 py-1 text-xs font-medium text-blue-700 bg-blue-100 rounded hover:bg-blue-200 dark:bg-blue-900 dark:text-blue-300"
-                    phx-click="prompt:save"
-                    phx-target={assigns.myself}
-                    title="Save new version (⌘⇧S)">
+            <button
+              type="button"
+              class="px-2 py-1 text-xs font-medium text-blue-700 bg-blue-100 rounded hover:bg-blue-200 dark:bg-blue-900 dark:text-blue-300"
+              phx-click="prompt:save"
+              phx-target={assigns.myself}
+              title="Save new version (⌘⇧S)"
+            >
               Save Version
             </button>
           <% end %>
-          <button type="button"
-                  class="px-2 py-1 text-xs font-medium text-gray-700 bg-gray-100 rounded hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300"
-                  title="Insert into Agent">
+          <button
+            type="button"
+            class="px-2 py-1 text-xs font-medium text-gray-700 bg-gray-100 rounded hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300"
+            title="Insert into Agent"
+          >
             Insert
           </button>
         </div>
       </div>
       <div class="p-3">
-        <textarea class="w-full h-64 px-3 py-2 text-sm font-mono border border-gray-300 rounded dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                  placeholder="Enter your prompt content here..."
-                  readonly={not assigns.edit_mode}><%= assigns.prompt_content || "" %></textarea>
+        <textarea
+          class="w-full h-64 px-3 py-2 text-sm font-mono border border-gray-300 rounded dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+          placeholder="Enter your prompt content here..."
+          readonly={not assigns.edit_mode}
+        ><%= assigns.prompt_content || "" %></textarea>
       </div>
     </div>
   </div>
 </.function_component>
 
 <!-- Memory Tab Component -->
-<.function_component name="memory_tab" :let={assigns}>
+<.function_component :let={assigns} name="memory_tab">
   <div class="space-y-3">
     <%= if Enum.empty?(assigns.memories) do %>
       <div class="text-center text-gray-500 py-8">No memories found</div>
@@ -232,33 +279,37 @@
             <div class="flex-1">
               <div class="flex items-center space-x-2 mb-1">
                 <span class={"px-2 py-1 text-xs font-medium rounded #{memory_kind_class(memory.kind)}"}>
-                  <%= memory.kind %>
+                  {memory.kind}
                 </span>
                 <span class="text-xs text-gray-500">
-                  Score: <%= Float.round(memory.score, 2) %>
+                  Score: {Float.round(memory.score, 2)}
                 </span>
               </div>
               <p class="text-sm text-gray-700 dark:text-gray-300">
-                <%= memory.content %>
+                {memory.content}
               </p>
             </div>
             <div class="ml-3 flex space-x-1">
               <%= if memory.score >= 0.9 do %>
-                <button type="button"
-                        class="p-1 text-yellow-600 hover:text-yellow-800"
-                        phx-click="memory:unpin"
-                        phx-value-memory_id={memory.id}
-                        phx-target={assigns.myself}
-                        title="Unpin">
+                <button
+                  type="button"
+                  class="p-1 text-yellow-600 hover:text-yellow-800"
+                  phx-click="memory:unpin"
+                  phx-value-memory_id={memory.id}
+                  phx-target={assigns.myself}
+                  title="Unpin"
+                >
                   📌
                 </button>
               <% else %>
-                <button type="button"
-                        class="p-1 text-gray-400 hover:text-yellow-600"
-                        phx-click="memory:pin"
-                        phx-value-memory_id={memory.id}
-                        phx-target={assigns.myself}
-                        title="Pin">
+                <button
+                  type="button"
+                  class="p-1 text-gray-400 hover:text-yellow-600"
+                  phx-click="memory:pin"
+                  phx-value-memory_id={memory.id}
+                  phx-target={assigns.myself}
+                  title="Pin"
+                >
                   📌
                 </button>
               <% end %>
@@ -271,9 +322,12 @@
 </.function_component>
 
 <!-- Relations Tab Component -->
-<.function_component name="relations_tab" :let={assigns}>
+<.function_component :let={assigns} name="relations_tab">
   <div class="space-y-4">
-    <div id="relations-graph" class="w-full h-64 bg-gray-50 border border-gray-200 rounded dark:bg-gray-900 dark:border-gray-700">
+    <div
+      id="relations-graph"
+      class="w-full h-64 bg-gray-50 border border-gray-200 rounded dark:bg-gray-900 dark:border-gray-700"
+    >
       <!-- Mini graph will be rendered here via hook -->
     </div>
 
@@ -284,21 +338,21 @@
         <div class="space-y-2">
           <%= for relation <- Map.get(assigns.relations_data, :incoming, []) do %>
             <div class="p-2 bg-gray-50 rounded text-sm dark:bg-gray-800">
-              <span class="font-medium"><%= relation.label %></span>
-              <span class="text-gray-500 ml-2">(<%= relation.type %>)</span>
+              <span class="font-medium">{relation.label}</span>
+              <span class="text-gray-500 ml-2">({relation.type})</span>
             </div>
           <% end %>
         </div>
       </div>
-
-      <!-- Outgoing Relations -->
+      
+<!-- Outgoing Relations -->
       <div>
         <h4 class="text-sm font-medium mb-2">Outgoing</h4>
         <div class="space-y-2">
           <%= for relation <- Map.get(assigns.relations_data, :outgoing, []) do %>
             <div class="p-2 bg-gray-50 rounded text-sm dark:bg-gray-800">
-              <span class="font-medium"><%= relation.label %></span>
-              <span class="text-gray-500 ml-2">(<%= relation.type %>)</span>
+              <span class="font-medium">{relation.label}</span>
+              <span class="text-gray-500 ml-2">({relation.type})</span>
             </div>
           <% end %>
         </div>
@@ -308,34 +362,34 @@
 </.function_component>
 
 <!-- Telemetry Tab Component -->
-<.function_component name="telemetry_tab" :let={assigns}>
+<.function_component :let={assigns} name="telemetry_tab">
   <div class="space-y-4">
     <!-- Usage Stats -->
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
       <%= for {key, value} <- Map.get(assigns.telemetry_data, :usage_stats, %{}) do %>
         <div class="p-3 bg-gray-50 rounded-lg dark:bg-gray-800">
           <div class="text-xs text-gray-500 uppercase tracking-wide">
-            <%= String.replace(to_string(key), "_", " ") %>
+            {String.replace(to_string(key), "_", " ")}
           </div>
           <div class="text-lg font-semibold text-gray-900 dark:text-white">
-            <%= format_stat_value(key, value) %>
+            {format_stat_value(key, value)}
           </div>
         </div>
       <% end %>
     </div>
-
-    <!-- Recent Runs -->
+    
+<!-- Recent Runs -->
     <div>
       <h4 class="text-sm font-medium mb-2">Recent Runs</h4>
       <div class="space-y-2">
         <%= for run <- Map.get(assigns.telemetry_data, :recent_runs, []) do %>
           <div class="flex items-center justify-between p-2 border border-gray-200 rounded dark:border-gray-700">
-            <span class="text-sm"><%= run.timestamp %></span>
+            <span class="text-sm">{run.timestamp}</span>
             <div class="flex items-center space-x-3 text-sm">
-              <span><%= run.latency %>ms</span>
-              <span>$<%= run.cost %></span>
+              <span>{run.latency}ms</span>
+              <span>${run.cost}</span>
               <span class={"px-2 py-1 text-xs rounded #{if run.status == "success", do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200", else: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"}"}>
-                <%= run.status %>
+                {run.status}
               </span>
             </div>
           </div>
@@ -346,7 +400,7 @@
 </.function_component>
 
 <!-- History Tab Component -->
-<.function_component name="history_tab" :let={assigns}>
+<.function_component :let={assigns} name="history_tab">
   <div class="space-y-3">
     <%= if Enum.empty?(assigns.history_entries) do %>
       <div class="text-center text-gray-500 py-8">No history available</div>
@@ -356,17 +410,19 @@
           <div class="flex items-center justify-between mb-2">
             <div class="flex items-center space-x-2">
               <span class={"px-2 py-1 text-xs font-medium rounded #{history_type_class(entry.type)}"}>
-                <%= String.replace(entry.type, "_", " ") %>
+                {String.replace(entry.type, "_", " ")}
               </span>
-              <span class="text-xs text-gray-500"><%= entry.author %></span>
+              <span class="text-xs text-gray-500">{entry.author}</span>
             </div>
             <div class="flex items-center space-x-2">
-              <span class="text-xs text-gray-500"><%= format_timestamp(entry.timestamp) %></span>
-              <button type="button"
-                      class="px-2 py-1 text-xs font-medium text-blue-700 bg-blue-100 rounded hover:bg-blue-200 dark:bg-blue-900 dark:text-blue-300"
-                      phx-click="history:replay"
-                      phx-value-snapshot_id={entry.id}
-                      phx-target={assigns.myself}>
+              <span class="text-xs text-gray-500">{format_timestamp(entry.timestamp)}</span>
+              <button
+                type="button"
+                class="px-2 py-1 text-xs font-medium text-blue-700 bg-blue-100 rounded hover:bg-blue-200 dark:bg-blue-900 dark:text-blue-300"
+                phx-click="history:replay"
+                phx-value-snapshot_id={entry.id}
+                phx-target={assigns.myself}
+              >
                 Replay
               </button>
             </div>
@@ -374,9 +430,9 @@
           <div class="text-sm">
             <%= for {field, {old_val, new_val}} <- entry.changes do %>
               <div class="font-mono text-xs">
-                <span class="text-gray-600 dark:text-gray-400"><%= field %>:</span>
-                <span class="text-red-600 dark:text-red-400">-<%= inspect(old_val) %></span>
-                <span class="text-green-600 dark:text-green-400">+<%= inspect(new_val) %></span>
+                <span class="text-gray-600 dark:text-gray-400">{field}:</span>
+                <span class="text-red-600 dark:text-red-400">-{inspect(old_val)}</span>
+                <span class="text-green-600 dark:text-green-400">+{inspect(new_val)}</span>
               </div>
             <% end %>
           </div>
@@ -387,34 +443,34 @@
 </.function_component>
 
 <script>
-// Helper functions for the component
-function memory_kind_class(kind) {
-  switch(kind) {
-    case 'short': return 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200';
-    case 'long': return 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200';
-    case 'episodic': return 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200';
-    case 'vector': return 'bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200';
-    default: return 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200';
+  // Helper functions for the component
+  function memory_kind_class(kind) {
+    switch(kind) {
+      case 'short': return 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200';
+      case 'long': return 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200';
+      case 'episodic': return 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200';
+      case 'vector': return 'bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200';
+      default: return 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200';
+    }
   }
-}
 
-function history_type_class(type) {
-  switch(type) {
-    case 'parameter_change': return 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200';
-    case 'prompt_update': return 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200';
-    default: return 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200';
+  function history_type_class(type) {
+    switch(type) {
+      case 'parameter_change': return 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200';
+      case 'prompt_update': return 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200';
+      default: return 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200';
+    }
   }
-}
 
-function format_stat_value(key, value) {
-  switch(key) {
-    case 'avg_latency': return value + 'ms';
-    case 'avg_cost': return '$' + value.toFixed(3);
-    default: return value;
+  function format_stat_value(key, value) {
+    switch(key) {
+      case 'avg_latency': return value + 'ms';
+      case 'avg_cost': return '$' + value.toFixed(3);
+      default: return value;
+    }
   }
-}
 
-function format_timestamp(timestamp) {
-  return new Date(timestamp).toLocaleTimeString();
-}
+  function format_timestamp(timestamp) {
+    return new Date(timestamp).toLocaleTimeString();
+  }
 </script>

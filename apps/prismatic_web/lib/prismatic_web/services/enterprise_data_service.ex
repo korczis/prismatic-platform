@@ -3,10 +3,10 @@ defmodule PrismaticWeb.Services.EnterpriseDataService do
   Service layer for enterprise data operations.
   Provides business logic and data transformation for LiveView components.
   """
-  
+
   alias PrismaticWeb.Contexts.Enterprise
   alias PrismaticWeb.Schemas.EnterpriseEntity
-  
+
   @doc """
   Gets comprehensive dashboard data for an enterprise entity.
   """
@@ -14,14 +14,14 @@ defmodule PrismaticWeb.Services.EnterpriseDataService do
     case Enterprise.get_enterprise_dashboard_data(entity_id) do
       %{entity: entity} = data when not is_nil(entity) ->
         {:ok, format_dashboard_data(data)}
-      
+
       _ ->
         {:error, :entity_not_found}
     end
   end
-  
+
   def get_dashboard_data(_), do: {:error, :invalid_entity_id}
-  
+
   @doc """
   Gets financial overview data for the financial dashboard.
   """
@@ -29,22 +29,22 @@ defmodule PrismaticWeb.Services.EnterpriseDataService do
     case Enterprise.get_latest_financial_data(entity_id) do
       nil ->
         get_demo_financial_overview()
-      
+
       financial_data ->
         format_financial_overview(financial_data)
     end
   end
-  
+
   @doc """
   Gets revenue analytics data for charts and metrics.
   """
   def get_revenue_analytics(entity_id, period \\ :last_30_days) do
     {start_date, end_date} = get_date_range(period)
-    
+
     analytics = Enterprise.get_revenue_analytics(entity_id, start_date, end_date)
     trends = Enterprise.get_monthly_revenue_trends(entity_id, 12)
     segments = Enterprise.get_revenue_by_segment(entity_id, start_date, end_date)
-    
+
     %{
       summary: format_revenue_summary(analytics),
       trends: format_revenue_trends(trends),
@@ -52,7 +52,7 @@ defmodule PrismaticWeb.Services.EnterpriseDataService do
       chart_data: generate_revenue_chart_data(trends)
     }
   end
-  
+
   @doc """
   Gets risk assessment data and metrics.
   """
@@ -60,7 +60,7 @@ defmodule PrismaticWeb.Services.EnterpriseDataService do
     dashboard_data = Enterprise.get_risk_dashboard(entity_id)
     top_risks = Enterprise.get_top_risks(entity_id, 10)
     overdue_reviews = Enterprise.get_overdue_risk_reviews(entity_id)
-    
+
     %{
       dashboard: format_risk_dashboard(dashboard_data),
       top_risks: format_risk_list(top_risks),
@@ -69,21 +69,21 @@ defmodule PrismaticWeb.Services.EnterpriseDataService do
       chart_data: generate_risk_chart_data(dashboard_data)
     }
   end
-  
+
   @doc """
   Gets market intelligence and competitive analysis.
   """
   def get_market_intelligence(entity_id) do
     positioning = Enterprise.get_market_positioning(entity_id)
     trends = Enterprise.get_market_trends(entity_id, 12)
-    
+
     %{
       positioning: format_market_positioning(positioning),
       trends: format_market_trends(trends),
       chart_data: generate_market_chart_data(positioning, trends)
     }
   end
-  
+
   @doc """
   Gets dependency mapping and health data.
   """
@@ -91,7 +91,7 @@ defmodule PrismaticWeb.Services.EnterpriseDataService do
     critical_deps = Enterprise.get_critical_dependencies(entity_id)
     health_overview = Enterprise.get_dependency_health_overview(entity_id)
     vendor_risks = Enterprise.get_vendor_risk_analysis(entity_id)
-    
+
     %{
       critical_dependencies: format_dependencies_list(critical_deps),
       health_overview: format_dependency_health(health_overview),
@@ -100,7 +100,7 @@ defmodule PrismaticWeb.Services.EnterpriseDataService do
       chart_data: generate_dependencies_chart_data(health_overview)
     }
   end
-  
+
   @doc """
   Gets consolidation tracking and M&A data.
   """
@@ -108,7 +108,7 @@ defmodule PrismaticWeb.Services.EnterpriseDataService do
     active_consolidations = Enterprise.get_active_consolidations(entity_id)
     performance = Enterprise.get_consolidation_performance(entity_id)
     timeline = Enterprise.get_consolidation_timeline(entity_id)
-    
+
     %{
       active_consolidations: format_consolidations_list(active_consolidations),
       performance: format_consolidation_performance(performance),
@@ -116,27 +116,27 @@ defmodule PrismaticWeb.Services.EnterpriseDataService do
       chart_data: generate_consolidation_chart_data(performance)
     }
   end
-  
+
   @doc """
   Gets list of available entities for selection.
   """
   def get_available_entities do
-    Enterprise.list_entities()
-    |> Enum.map(&format_entity_option/1)
+    Enum.map(Enterprise.list_entities(), &format_entity_option/1)
   end
-  
+
   @doc """
   Searches entities by query string.
   """
   def search_entities(query) when byte_size(query) >= 2 do
-    Enterprise.search_entities(query)
+    query
+    |> Enterprise.search_entities()
     |> Enum.map(&format_entity_option/1)
   end
-  
+
   def search_entities(_), do: []
-  
+
   ## Private Helper Functions
-  
+
   defp format_dashboard_data(data) do
     %{
       entity: format_entity_summary(data.entity),
@@ -148,7 +148,7 @@ defmodule PrismaticWeb.Services.EnterpriseDataService do
       consolidation_summary: format_consolidation_summary(data.active_consolidations)
     }
   end
-  
+
   defp format_entity_summary(%EnterpriseEntity{} = entity) do
     %{
       id: entity.id,
@@ -160,11 +160,11 @@ defmodule PrismaticWeb.Services.EnterpriseDataService do
       status: humanize_atom(entity.status)
     }
   end
-  
+
   defp format_financial_overview(financial_data) when is_nil(financial_data) do
     get_demo_financial_overview()
   end
-  
+
   defp format_financial_overview(financial_data) do
     %{
       total_revenue: format_currency(financial_data.total_revenue),
@@ -177,7 +177,7 @@ defmodule PrismaticWeb.Services.EnterpriseDataService do
       last_updated: financial_data.updated_at
     }
   end
-  
+
   defp get_demo_financial_overview do
     %{
       total_revenue: "$2,450,000",
@@ -190,9 +190,9 @@ defmodule PrismaticWeb.Services.EnterpriseDataService do
       last_updated: DateTime.utc_now()
     }
   end
-  
+
   defp format_financial_summary(nil), do: %{status: "No data available"}
-  
+
   defp format_financial_summary(financial_data) do
     %{
       revenue: format_currency(financial_data.total_revenue),
@@ -201,18 +201,23 @@ defmodule PrismaticWeb.Services.EnterpriseDataService do
       period: financial_data.reporting_period
     }
   end
-  
+
   defp format_revenue_summary(nil), do: %{total: "$0", growth: "0%"}
-  
+
   defp format_revenue_summary(%{total_revenue: total, transaction_count: count}) do
     %{
       total: format_currency(total),
       transactions: count || 0,
-      avg_deal_size: if(total && count && count > 0, do: format_currency(Decimal.div(total, count)), else: "$0"),
-      growth: "+8.5%"  # TODO: Calculate actual growth
+      avg_deal_size:
+        if(total && count && count > 0,
+          do: format_currency(Decimal.div(total, count)),
+          else: "$0"
+        ),
+      # TODO: Calculate actual growth
+      growth: "+8.5%"
     }
   end
-  
+
   defp format_revenue_trends(trends) when is_list(trends) do
     Enum.map(trends, fn %{period: period, total_revenue: revenue} ->
       %{
@@ -222,9 +227,9 @@ defmodule PrismaticWeb.Services.EnterpriseDataService do
       }
     end)
   end
-  
+
   defp format_revenue_trends(_), do: []
-  
+
   defp format_revenue_segments(segments) when is_list(segments) do
     Enum.map(segments, fn segment ->
       %{
@@ -235,13 +240,13 @@ defmodule PrismaticWeb.Services.EnterpriseDataService do
       }
     end)
   end
-  
+
   defp format_revenue_segments(_), do: []
-  
+
   defp generate_revenue_chart_data(trends) when is_list(trends) do
     labels = Enum.map(trends, & &1.period)
     data = Enum.map(trends, &Decimal.to_float(&1.total_revenue || Decimal.new(0)))
-    
+
     %{
       labels: labels,
       datasets: [
@@ -256,11 +261,12 @@ defmodule PrismaticWeb.Services.EnterpriseDataService do
       ]
     }
   end
-  
+
   defp generate_revenue_chart_data(_), do: %{labels: [], datasets: []}
-  
+
   defp format_risk_dashboard(dashboard_data) when is_list(dashboard_data) do
-    Enum.group_by(dashboard_data, & &1.risk_level)
+    dashboard_data
+    |> Enum.group_by(& &1.risk_level)
     |> Enum.map(fn {level, risks} ->
       %{
         level: humanize_atom(level),
@@ -269,9 +275,9 @@ defmodule PrismaticWeb.Services.EnterpriseDataService do
       }
     end)
   end
-  
+
   defp format_risk_dashboard(_), do: []
-  
+
   defp format_risk_list(risks) when is_list(risks) do
     Enum.map(risks, fn risk ->
       %{
@@ -284,36 +290,43 @@ defmodule PrismaticWeb.Services.EnterpriseDataService do
       }
     end)
   end
-  
+
   defp format_risk_list(_), do: []
-  
+
   defp calculate_overall_risk_score(risks) when is_list(risks) and length(risks) > 0 do
-    total_score = risks
-    |> Enum.map(& &1.risk_score)
-    |> Enum.filter(& &1)
-    |> Enum.reduce(Decimal.new(0), &Decimal.add/2)
-    
+    total_score =
+      risks
+      |> Enum.map(& &1.risk_score)
+      |> Enum.filter(& &1)
+      |> Enum.reduce(Decimal.new(0), &Decimal.add/2)
+
     if Decimal.gt?(total_score, 0) do
-      Decimal.div(total_score, length(risks))
+      total_score
+      |> Decimal.div(length(risks))
       |> Decimal.to_float()
       |> Float.round(1)
     else
       0
     end
   end
-  
+
   defp calculate_overall_risk_score(_), do: 0
-  
+
   defp generate_risk_chart_data(dashboard_data) when is_list(dashboard_data) do
     risk_levels = ["Low", "Medium", "High", "Critical"]
-    data = Enum.map(risk_levels, fn level ->
-      level_atom = String.downcase(level) |> String.to_atom()
-      count = dashboard_data
-      |> Enum.filter(& &1.risk_level == level_atom)
-      |> length()
-      count
-    end)
-    
+
+    data =
+      Enum.map(risk_levels, fn level ->
+        level_atom = level |> String.downcase() |> String.to_atom()
+
+        count =
+          dashboard_data
+          |> Enum.filter(&(&1.risk_level == level_atom))
+          |> length()
+
+        count
+      end)
+
     %{
       labels: risk_levels,
       datasets: [
@@ -325,11 +338,11 @@ defmodule PrismaticWeb.Services.EnterpriseDataService do
       ]
     }
   end
-  
+
   defp generate_risk_chart_data(_), do: %{labels: [], datasets: []}
-  
+
   # More formatting functions...
-  
+
   defp format_entity_option(%EnterpriseEntity{} = entity) do
     %{
       id: entity.id,
@@ -339,28 +352,29 @@ defmodule PrismaticWeb.Services.EnterpriseDataService do
       label: "#{entity.name} (#{entity.industry_sector})"
     }
   end
-  
+
   defp get_date_range(:last_30_days) do
     end_date = Date.utc_today()
     start_date = Date.add(end_date, -30)
     {start_date, end_date}
   end
-  
+
   defp get_date_range(:last_90_days) do
     end_date = Date.utc_today()
     start_date = Date.add(end_date, -90)
     {start_date, end_date}
   end
-  
+
   defp get_date_range(:last_year) do
     end_date = Date.utc_today()
     start_date = Date.add(end_date, -365)
     {start_date, end_date}
   end
-  
+
   # Utility formatting functions
-  
+
   defp format_currency(nil), do: "$0"
+
   defp format_currency(%Decimal{} = amount) do
     amount
     |> Decimal.to_float()
@@ -368,49 +382,57 @@ defmodule PrismaticWeb.Services.EnterpriseDataService do
     |> String.to_integer()
     |> Number.Currency.number_to_currency()
   end
+
   defp format_currency(amount) when is_number(amount) do
     Number.Currency.number_to_currency(amount)
   end
-  
+
   defp format_percentage(nil), do: "0%"
+
   defp format_percentage(%Decimal{} = percent) do
     "#{Decimal.to_float(percent)}%"
   end
+
   defp format_percentage(percent) when is_number(percent) do
     "#{percent}%"
   end
-  
+
   defp format_score(nil), do: 0
+
   defp format_score(%Decimal{} = score) do
-    Decimal.to_float(score) |> Float.round(1)
+    score |> Decimal.to_float() |> Float.round(1)
   end
+
   defp format_score(score) when is_number(score), do: score
-  
+
   defp format_period(period) when is_binary(period) do
     case String.split(period, "-") do
       [year, month] ->
         month_int = String.to_integer(month)
         month_name = Calendar.strftime(Date.new!(String.to_integer(year), month_int, 1), "%B")
         "#{month_name} #{year}"
-      _ -> period
+
+      _ ->
+        period
     end
   end
-  
+
   defp humanize_atom(nil), do: ""
+
   defp humanize_atom(atom) when is_atom(atom) do
     atom
     |> Atom.to_string()
     |> String.replace("_", " ")
     |> String.split()
-    |> Enum.map(&String.capitalize/1)
-    |> Enum.join(" ")
+    |> Enum.map_join(" ", &String.capitalize/1)
   end
-  
+
   defp calculate_avg_score(items) when is_list(items) do
-    scores = items
-    |> Enum.map(& &1.avg_score || &1.risk_score)
-    |> Enum.filter(& &1)
-    
+    scores =
+      items
+      |> Enum.map(&(&1.avg_score || &1.risk_score))
+      |> Enum.filter(& &1)
+
     if length(scores) > 0 do
       scores
       |> Enum.reduce(Decimal.new(0), &Decimal.add/2)
@@ -421,12 +443,12 @@ defmodule PrismaticWeb.Services.EnterpriseDataService do
       0
     end
   end
-  
+
   defp calculate_avg_score(_), do: 0
-  
+
   # Placeholder implementations for remaining format functions
   # These would be implemented based on specific data structure requirements
-  
+
   defp format_market_positioning(_), do: %{}
   defp format_market_trends(_), do: []
   defp format_dependencies_list(_), do: []

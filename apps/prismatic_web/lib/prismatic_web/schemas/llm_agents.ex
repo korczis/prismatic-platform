@@ -7,9 +7,13 @@ defmodule PrismaticWeb.Schemas.LlmAgents do
   """
 
   use Ecto.Schema
-  import Ecto.Changeset
 
-  alias PrismaticWeb.Schemas.{LlmSocieties, LlmConversations, LlmPrompts}
+  import Ecto.Changeset
+  import Ecto.Query
+
+  alias Prismatic.Repo
+  alias PrismaticWeb.Schemas.LlmPrompts
+  alias PrismaticWeb.Schemas.LlmSocieties
 
   @type provider :: :openai | :anthropic | :ollama | :lmstudio
   @type memory_policy :: :none | :short | :long | :vector | :episodic
@@ -35,17 +39,17 @@ defmodule PrismaticWeb.Schemas.LlmAgents do
   @foreign_key_type :binary_id
 
   schema "llm_agents" do
-    field :name, :string
-    field :description, :string
-    field :provider, :string
-    field :model, :string
-    field :system_prompt, :string
-    field :memory_policy, :map, default: %{}
-    field :provider_config, :map, default: %{}
-    field :is_active, :boolean, default: true
+    field(:name, :string)
+    field(:description, :string)
+    field(:provider, :string)
+    field(:model, :string)
+    field(:system_prompt, :string)
+    field(:memory_policy, :map, default: %{})
+    field(:provider_config, :map, default: %{})
+    field(:is_active, :boolean, default: true)
 
-    belongs_to :society, LlmSocieties
-    belongs_to :system_prompt_template, LlmPrompts, foreign_key: :system_prompt_id
+    belongs_to(:society, LlmSocieties)
+    belongs_to(:system_prompt_template, LlmPrompts, foreign_key: :system_prompt_id)
 
     timestamps()
   end
@@ -56,7 +60,17 @@ defmodule PrismaticWeb.Schemas.LlmAgents do
   @spec changeset(t(), map()) :: Ecto.Changeset.t()
   def changeset(agent, attrs) do
     agent
-    |> cast(attrs, [:society_id, :name, :description, :provider, :model, :system_prompt, :system_prompt_id, :memory_policy, :provider_config])
+    |> cast(attrs, [
+      :society_id,
+      :name,
+      :description,
+      :provider,
+      :model,
+      :system_prompt,
+      :system_prompt_id,
+      :memory_policy,
+      :provider_config
+    ])
     |> validate_required([:society_id, :name, :provider, :model])
     |> validate_length(:name, min: 1, max: 255)
     |> validate_length(:description, max: 1000)
@@ -99,9 +113,6 @@ defmodule PrismaticWeb.Schemas.LlmAgents do
   end
 
   # Database functions
-  alias Prismatic.Repo
-  import Ecto.Query
-
   @doc """
   Creates a new agent.
   """
@@ -140,16 +151,13 @@ defmodule PrismaticWeb.Schemas.LlmAgents do
   Lists all active agents.
   """
   def list_active_agents do
-    from(a in __MODULE__, where: a.is_active == true)
-    |> Repo.all()
+    Repo.all(from(a in __MODULE__, where: a.is_active == true))
   end
 
   @doc """
   Lists agents for a specific society.
   """
   def list_agents_by_society(society_id) do
-    from(a in __MODULE__,
-         where: a.society_id == ^society_id and a.is_active == true)
-    |> Repo.all()
+    Repo.all(from(a in __MODULE__, where: a.society_id == ^society_id and a.is_active == true))
   end
 end

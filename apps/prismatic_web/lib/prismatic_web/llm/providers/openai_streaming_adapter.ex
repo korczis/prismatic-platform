@@ -8,29 +8,31 @@ defmodule PrismaticWeb.LLM.Providers.OpenAIStreamingAdapter do
   @behaviour PrismaticWeb.LLM.Providers.Behaviour
 
   alias PrismaticWeb.LLM.Providers.Behaviour
+
   require Logger
 
   @base_url "https://api.openai.com/v1"
   @supported_models ["gpt-4o", "gpt-4-turbo", "gpt-4", "gpt-3.5-turbo"]
-  @timeout 30_000
-  @max_retries 3
+  # @timeout 30_000  # Unused module attribute
+  # @max_retries 3  # Unused module attribute
 
   @impl true
   def chat(messages, opts) do
     with {:ok, validated_messages} <- validate_messages(messages),
          {:ok, validated_opts} <- Behaviour.validate_chat_opts(opts),
          {:ok, config} <- get_config() do
-
       :telemetry.execute([:llm, :request, :start], %{}, %{
         provider: "openai",
         model: validated_opts.model,
         stream: validated_opts.stream?
       })
 
-      result = case validated_opts.stream? do
-        true -> stream_chat(validated_messages, validated_opts, config)
-        false -> complete_chat(validated_messages, validated_opts, config)
-      end
+      result =
+        if validated_opts.stream? do
+          stream_chat(validated_messages, validated_opts, config)
+        else
+          complete_chat(validated_messages, validated_opts, config)
+        end
 
       case result do
         {:ok, response} ->
@@ -39,6 +41,7 @@ defmodule PrismaticWeb.LLM.Providers.OpenAIStreamingAdapter do
             model: validated_opts.model,
             success: true
           })
+
           {:ok, response}
 
         {:error, reason} ->
@@ -48,6 +51,7 @@ defmodule PrismaticWeb.LLM.Providers.OpenAIStreamingAdapter do
             success: false,
             error: reason
           })
+
           {:error, reason}
       end
     end
@@ -56,10 +60,10 @@ defmodule PrismaticWeb.LLM.Providers.OpenAIStreamingAdapter do
   @impl true
   def token_estimate(messages, _opts) do
     # Rough approximation: 4 characters per token for OpenAI models
-    total_chars = messages
-    |> Enum.map(& &1.content)
-    |> Enum.join(" ")
-    |> String.length()
+    total_chars =
+      messages
+      |> Enum.map_join(" ", & &1.content)
+      |> String.length()
 
     estimated_tokens = div(total_chars, 4)
     {:ok, %{input_tokens: estimated_tokens}}
@@ -86,12 +90,13 @@ defmodule PrismaticWeb.LLM.Providers.OpenAIStreamingAdapter do
   # Private functions
 
   defp validate_messages(messages) do
-    validated = Enum.reduce_while(messages, [], fn message, acc ->
-      case Behaviour.validate_message(message) do
-        {:ok, validated_message} -> {:cont, [validated_message | acc]}
-        {:error, reason} -> {:halt, {:error, reason}}
-      end
-    end)
+    validated =
+      Enum.reduce_while(messages, [], fn message, acc ->
+        case Behaviour.validate_message(message) do
+          {:ok, validated_message} -> {:cont, [validated_message | acc]}
+          {:error, reason} -> {:halt, {:error, reason}}
+        end
+      end)
 
     case validated do
       {:error, reason} -> {:error, reason}
@@ -105,10 +110,11 @@ defmodule PrismaticWeb.LLM.Providers.OpenAIStreamingAdapter do
         {:error, "OPENAI_API_KEY environment variable not set"}
 
       api_key ->
-        {:ok, %{
-          api_key: api_key,
-          base_url: System.get_env("OPENAI_BASE_URL", @base_url)
-        }}
+        {:ok,
+         %{
+           api_key: api_key,
+           base_url: System.get_env("OPENAI_BASE_URL", @base_url)
+         }}
     end
   end
 
@@ -132,13 +138,15 @@ defmodule PrismaticWeb.LLM.Providers.OpenAIStreamingAdapter do
 
     case make_streaming_request(payload, config) do
       {:ok, stream} ->
-        {:ok, %{
-          stream?: true,
-          content: nil,
-          chunks: stream,
-          model: opts.model,
-          usage: nil  # Usage comes in final chunk for streaming
-        }}
+        {:ok,
+         %{
+           stream?: true,
+           content: nil,
+           chunks: stream,
+           model: opts.model,
+           # Usage comes in final chunk for streaming
+           usage: nil
+         }}
 
       {:error, reason} ->
         {:error, reason}
@@ -146,12 +154,13 @@ defmodule PrismaticWeb.LLM.Providers.OpenAIStreamingAdapter do
   end
 
   defp build_request_payload(messages, opts, stream?) do
-    openai_messages = Enum.map(messages, fn msg ->
-      %{
-        role: msg.role,
-        content: msg.content
-      }
-    end)
+    openai_messages =
+      Enum.map(messages, fn msg ->
+        %{
+          role: msg.role,
+          content: msg.content
+        }
+      end)
 
     payload = %{
       model: opts.model,
@@ -172,13 +181,14 @@ defmodule PrismaticWeb.LLM.Providers.OpenAIStreamingAdapter do
   defp maybe_add(payload, key, value), do: Map.put(payload, key, value)
 
   defp make_request(payload, config) do
-    req = Req.new(
-      base_url: config.base_url,
-      headers: [
-        {"authorization", "Bearer #{config.api_key}"},
-        {"content-type", "application/json"}
-      ]
-    )
+    req =
+      Req.new(
+        base_url: config.base_url,
+        headers: [
+          {"authorization", "Bearer #{config.api_key}"},
+          {"content-type", "application/json"}
+        ]
+      )
 
     Req.post(req, url: "/chat/completions", json: payload)
   rescue
@@ -188,18 +198,21 @@ defmodule PrismaticWeb.LLM.Providers.OpenAIStreamingAdapter do
   end
 
   defp make_streaming_request(payload, config) do
-    req = Req.new(
-      base_url: config.base_url,
-      headers: [
-        {"authorization", "Bearer #{config.api_key}"},
-        {"content-type", "application/json"},
-        {"accept", "text/event-stream"}
-      ]
-    )
+    req =
+      Req.new(
+        base_url: config.base_url,
+        headers: [
+          {"authorization", "Bearer #{config.api_key}"},
+          {"content-type", "application/json"},
+          {"accept", "text/event-stream"}
+        ]
+      )
 
     try do
-      stream = Req.post!(req, url: "/chat/completions", json: payload, into: :self)
-      |> parse_sse_stream()
+      stream =
+        req
+        |> Req.post!(url: "/chat/completions", json: payload, into: :self)
+        |> parse_sse_stream()
 
       {:ok, stream}
     rescue
@@ -245,7 +258,12 @@ defmodule PrismaticWeb.LLM.Providers.OpenAIStreamingAdapter do
 
     cond do
       is_binary(content) ->
-        :telemetry.execute([:llm, :stream, :chunk], %{content_length: String.length(content)}, %{})
+        :telemetry.execute(
+          [:llm, :stream, :chunk],
+          %{content_length: String.length(content)},
+          %{}
+        )
+
         %{type: :content, content: content}
 
       choice["finish_reason"] ->
@@ -263,17 +281,18 @@ defmodule PrismaticWeb.LLM.Providers.OpenAIStreamingAdapter do
       {:ok, %{"choices" => [choice | _], "usage" => usage}} ->
         content = choice["message"]["content"]
 
-        {:ok, %{
-          stream?: false,
-          content: content,
-          chunks: nil,
-          usage: %{
-            input_tokens: usage["prompt_tokens"],
-            output_tokens: usage["completion_tokens"],
-            total_tokens: usage["total_tokens"]
-          },
-          model: model
-        }}
+        {:ok,
+         %{
+           stream?: false,
+           content: content,
+           chunks: nil,
+           usage: %{
+             input_tokens: usage["prompt_tokens"],
+             output_tokens: usage["completion_tokens"],
+             total_tokens: usage["total_tokens"]
+           },
+           model: model
+         }}
 
       {:ok, error_body} ->
         {:error, {:api_error, error_body}}

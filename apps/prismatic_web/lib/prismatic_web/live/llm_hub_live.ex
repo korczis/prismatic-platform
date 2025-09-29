@@ -26,15 +26,21 @@ defmodule PrismaticWeb.LlmHubLive do
 
   use PrismaticWeb, :live_view
 
-  alias Prismatic.Repo
-  alias PrismaticWeb.Schemas.{LlmSocieties, LlmAgents, LlmConversations, LlmThreads, LlmTurns}
-  alias PrismaticWeb.LLM.{BlackboardBridge, PromptLibrary}
-  alias PrismaticWeb.LLM.Search.MeilisearchBridge
-  alias PrismaticWeb.LLM.Graph.KuzuBridge
-
   import Ecto.Query
   import PrismaticWeb.Components.LlmComponents
+
   alias Phoenix.LiveView.JS
+  alias Prismatic.Repo
+  alias PrismaticWeb.LLM.BlackboardBridge
+  alias PrismaticWeb.LLM.Graph.KuzuBridge
+  alias PrismaticWeb.LLM.PromptLibrary
+  alias PrismaticWeb.LLM.Search.MeilisearchBridge
+  alias PrismaticWeb.Schemas.LlmAgents
+  alias PrismaticWeb.Schemas.LlmConversations
+  alias PrismaticWeb.Schemas.LlmSocieties
+  alias PrismaticWeb.Schemas.LlmThreads
+  alias PrismaticWeb.Schemas.LlmTurns
+
   require Logger
 
   @impl true
@@ -177,7 +183,8 @@ defmodule PrismaticWeb.LlmHubLive do
           agent_id: agent.id,
           title: title,
           status: :active,
-          created_by: "current_user" # TODO: Get from session
+          # TODO: Get from session
+          created_by: "current_user"
         }
 
         case create_conversation(attrs) do
@@ -262,7 +269,7 @@ defmodule PrismaticWeb.LlmHubLive do
       nil ->
         {:noreply, put_flash(socket, :error, "No conversation selected")}
 
-      conversation ->
+      _conversation ->
         # TODO: Implement export functionality
         {:noreply, put_flash(socket, :info, "Export started (#{format})")}
     end
@@ -283,11 +290,13 @@ defmodule PrismaticWeb.LlmHubLive do
 
       agent ->
         title = "New Conversation #{System.system_time(:second)}"
+
         attrs = %{
           agent_id: agent.id,
           title: title,
           status: :active,
-          created_by: "current_user" # TODO: Get from session
+          # TODO: Get from session
+          created_by: "current_user"
         }
 
         case create_conversation(attrs) do
@@ -398,9 +407,7 @@ defmodule PrismaticWeb.LlmHubLive do
         # Send to LLM provider (async)
         send(self(), {:process_llm_request, agent, conversation, user_turn})
 
-        socket =
-          socket
-          |> assign(:turns, socket.assigns.turns ++ [user_turn])
+        socket = assign(socket, :turns, socket.assigns.turns ++ [user_turn])
 
         {:noreply, socket}
     end
@@ -410,7 +417,8 @@ defmodule PrismaticWeb.LlmHubLive do
   def handle_info({:process_llm_request, agent, conversation, user_turn}, socket) do
     # This would normally be handled by a background process
     # For demo, we'll simulate the LLM response
-    Process.sleep(1000) # Simulate processing time
+    # Simulate processing time
+    Process.sleep(1000)
 
     {:ok, assistant_turn} = create_assistant_turn(conversation, user_turn, agent)
 
@@ -468,26 +476,29 @@ defmodule PrismaticWeb.LlmHubLive do
 
   defp load_societies do
     Repo.all(
-      from s in LlmSocieties,
+      from(s in LlmSocieties,
         order_by: [asc: s.name],
         preload: [:agents]
+      )
     )
   end
 
   defp load_agents_for_society(society_id) do
     Repo.all(
-      from a in LlmAgents,
+      from(a in LlmAgents,
         where: a.society_id == ^society_id,
         order_by: [asc: a.name]
+      )
     )
   end
 
   defp load_conversations_for_agent(agent_id) do
     Repo.all(
-      from c in LlmConversations,
+      from(c in LlmConversations,
         where: c.agent_id == ^agent_id,
         order_by: [desc: c.updated_at],
         limit: 20
+      )
     )
   end
 
@@ -508,12 +519,13 @@ defmodule PrismaticWeb.LlmHubLive do
 
   defp load_turns_for_conversation(conversation_id) do
     Repo.all(
-      from t in LlmTurns,
+      from(t in LlmTurns,
         join: th in LlmThreads,
         on: t.thread_id == th.id,
         where: th.conversation_id == ^conversation_id,
         order_by: [asc: t.inserted_at],
         preload: [:thread]
+      )
     )
   end
 
@@ -524,27 +536,27 @@ defmodule PrismaticWeb.LlmHubLive do
     end
   end
 
-  defp load_memory_timeline(socket, agent_id) do
+  defp load_memory_timeline(socket, _agent_id) do
     # TODO: Load actual memory timeline from BlackboardBridge
     timeline = [
       %{
         id: "mem-1",
         type: "fact",
         content: "User prefers concise responses",
-        timestamp: DateTime.utc_now() |> DateTime.add(-3600, :second)
+        timestamp: DateTime.add(DateTime.utc_now(), -3600, :second)
       },
       %{
         id: "mem-2",
         type: "preference",
         content: "Technical discussion about Elixir",
-        timestamp: DateTime.utc_now() |> DateTime.add(-1800, :second)
+        timestamp: DateTime.add(DateTime.utc_now(), -1800, :second)
       }
     ]
 
     assign(socket, :memory_timeline, timeline)
   end
 
-  defp load_cost_summary(socket, conversation_id) do
+  defp load_cost_summary(socket, _conversation_id) do
     # TODO: Load actual cost summary from database
     summary = %{
       total_cost: "0.15",
@@ -599,7 +611,7 @@ defmodule PrismaticWeb.LlmHubLive do
     |> Repo.insert()
   end
 
-  defp create_assistant_turn(conversation, user_turn, agent) do
+  defp create_assistant_turn(_conversation, user_turn, agent) do
     thread = user_turn.thread || get_thread(user_turn.thread_id)
 
     # Generate demo response (in real implementation, this would come from LLM provider)
@@ -624,7 +636,7 @@ defmodule PrismaticWeb.LlmHubLive do
   end
 
   defp get_or_create_thread(conversation) do
-    case Repo.one(from t in LlmThreads, where: t.conversation_id == ^conversation.id, limit: 1) do
+    case Repo.one(from(t in LlmThreads, where: t.conversation_id == ^conversation.id, limit: 1)) do
       nil ->
         attrs = %{
           conversation_id: conversation.id,
@@ -693,8 +705,8 @@ defmodule PrismaticWeb.LlmHubLive do
         show_left_panel={@left_panel_open}
         show_right_panel={@right_panel_open}
       />
-
-      <!-- Main Content Area -->
+      
+    <!-- Main Content Area -->
       <div class="flex-1 flex overflow-hidden">
         <!-- Left Panel: Societies/Agents/Conversations -->
         <.left_panel
@@ -706,16 +718,16 @@ defmodule PrismaticWeb.LlmHubLive do
           current_conversation={@current_conversation}
           show={@left_panel_open}
         />
-
-        <!-- Center: Chat Interface -->
+        
+    <!-- Center: Chat Interface -->
         <.chat_interface
           messages={@turns}
           current_agent={@current_agent}
           streaming_message={@streaming_message}
           typing={@status == :thinking}
         />
-
-        <!-- Right Panel: Inspector -->
+        
+    <!-- Right Panel: Inspector -->
         <.right_panel
           active_tab={@right_panel_tab}
           memory_stats={@memory_stats}

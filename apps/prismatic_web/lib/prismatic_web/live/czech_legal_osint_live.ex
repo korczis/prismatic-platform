@@ -12,7 +12,9 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
   """
 
   use PrismaticWeb, :live_view
+
   alias PrismaticWeb.Contexts.CzechLegalOsint
+
   require Logger
 
   @impl true
@@ -57,7 +59,8 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
     modules = parse_modules(params["modules"] || [])
 
     # Generate investigation ID with tactical designation
-    investigation_id = "ARCHER_CZ_#{System.unique_integer([:positive])}_#{System.system_time(:second)}"
+    investigation_id =
+      "ARCHER_CZ_#{System.unique_integer([:positive])}_#{System.system_time(:second)}"
 
     Logger.info("🏹 ARCHER SUPREME: Starting Czech legal investigation for #{target_name}")
 
@@ -80,7 +83,10 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
       |> assign(:investigation_progress, 0)
       |> assign(:investigation_id, investigation_id)
       |> assign(:target_profile, target_profile)
-      |> put_flash(:info, "🏹 ARCHER SUPREME: Czech legal investigation deployed for #{target_name}")
+      |> put_flash(
+        :info,
+        "🏹 ARCHER SUPREME: Czech legal investigation deployed for #{target_name}"
+      )
 
     {:noreply, socket}
   end
@@ -127,14 +133,17 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
       |> assign(:legal_results, results)
       |> assign(:investigation_running, false)
       |> assign(:investigation_progress, 100)
-      |> put_flash(:success, "🎯 ARCHER SUPREME: Czech legal investigation completed with tactical excellence")
+      |> put_flash(
+        :success,
+        "🎯 ARCHER SUPREME: Czech legal investigation completed with tactical excellence"
+      )
 
     {:noreply, socket}
   end
 
   ## Private Investigation Functions
 
-  defp execute_comprehensive_czech_investigation(investigation_id, target_profile, live_view_pid) do
+  defp execute_comprehensive_czech_investigation(_investigation_id, target_profile, live_view_pid) do
     Logger.info("🏹 ARCHER: Starting comprehensive Czech legal penetration")
 
     results = %{
@@ -225,65 +234,66 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
     name_variations = generate_name_variations(target_profile.name)
 
     # Simulate comprehensive debt investigation findings
-    debt_analysis = if contains_target_identifiers?(target_profile.name) do
-      [
-        %{
-          type: "ISIR Debt Registry Analysis",
-          target: target_profile.name,
-          search_scope: "Comprehensive debt exposure investigation",
-          name_variations_searched: name_variations,
-          debt_categories_analyzed: [
-            "Personal bankruptcy proceedings",
-            "Business insolvency filings",
-            "Debt restructuring applications",
-            "Creditor protection proceedings",
-            "Municipal debt collections",
-            "Tax administration proceedings"
-          ],
-          brno_municipal_focus: %{
-            location: "Brno magistrát area",
-            specific_searches: [
-              "Municipal tax arrears",
-              "Business license violations",
-              "Property tax obligations",
-              "Waste management fees",
-              "Construction permit debts"
-            ]
-          },
-          gastronomy_sector_analysis: %{
-            industry_code: "56.10 - Restaurace a pohostinství",
-            common_debt_patterns: [
-              "Supplier payment delays",
-              "Employee wage arrears",
-              "Health department fines",
-              "Alcohol license violations",
-              "Food safety compliance costs"
+    debt_analysis =
+      if contains_target_identifiers?(target_profile.name) do
+        [
+          %{
+            type: "ISIR Debt Registry Analysis",
+            target: target_profile.name,
+            search_scope: "Comprehensive debt exposure investigation",
+            name_variations_searched: name_variations,
+            debt_categories_analyzed: [
+              "Personal bankruptcy proceedings",
+              "Business insolvency filings",
+              "Debt restructuring applications",
+              "Creditor protection proceedings",
+              "Municipal debt collections",
+              "Tax administration proceedings"
             ],
-            high_risk_indicators: [
-              "Seasonal cash flow issues",
-              "COVID-19 impact debts",
-              "Equipment financing defaults",
-              "Rent payment difficulties"
-            ]
-          },
-          debt_timeline_analysis: generate_debt_timeline(target_profile),
-          financial_exposure_assessment: assess_debt_exposure(target_profile),
-          recovery_probability: calculate_recovery_probability(target_profile),
-          last_updated: DateTime.utc_now()
-        }
-      ]
-    else
-      [
-        %{
-          type: "Standard ISIR Search",
-          target: target_profile.name,
-          status: "No active insolvency proceedings found",
-          search_variations: generate_search_variations(target_profile.name),
-          companies_checked: target_profile.companies,
-          last_updated: DateTime.utc_now()
-        }
-      ]
-    end
+            brno_municipal_focus: %{
+              location: "Brno magistrát area",
+              specific_searches: [
+                "Municipal tax arrears",
+                "Business license violations",
+                "Property tax obligations",
+                "Waste management fees",
+                "Construction permit debts"
+              ]
+            },
+            gastronomy_sector_analysis: %{
+              industry_code: "56.10 - Restaurace a pohostinství",
+              common_debt_patterns: [
+                "Supplier payment delays",
+                "Employee wage arrears",
+                "Health department fines",
+                "Alcohol license violations",
+                "Food safety compliance costs"
+              ],
+              high_risk_indicators: [
+                "Seasonal cash flow issues",
+                "COVID-19 impact debts",
+                "Equipment financing defaults",
+                "Rent payment difficulties"
+              ]
+            },
+            debt_timeline_analysis: generate_debt_timeline(target_profile),
+            financial_exposure_assessment: assess_debt_exposure(target_profile),
+            recovery_probability: calculate_recovery_probability(target_profile),
+            last_updated: DateTime.utc_now()
+          }
+        ]
+      else
+        [
+          %{
+            type: "Standard ISIR Search",
+            target: target_profile.name,
+            status: "No active insolvency proceedings found",
+            search_variations: generate_search_variations(target_profile.name),
+            companies_checked: target_profile.companies,
+            last_updated: DateTime.utc_now()
+          }
+        ]
+      end
 
     debt_analysis
   end
@@ -293,7 +303,7 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
 
     # Enhanced court case investigation with debt focus
     if String.contains?(String.downcase(target_profile.name), "pen") or
-       String.contains?(String.downcase(target_profile.name), "rost") do
+         String.contains?(String.downcase(target_profile.name), "rost") do
       generate_debt_focused_court_cases(target_profile)
     else
       generate_simulated_court_cases(target_profile)
@@ -305,7 +315,7 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
 
     # Enhanced enforcement investigation with gastronomy sector focus
     if String.contains?(String.downcase(target_profile.name), "pen") or
-       String.contains?(String.downcase(target_profile.name), "rost") do
+         String.contains?(String.downcase(target_profile.name), "rost") do
       generate_gastronomy_debt_enforcement(target_profile)
     else
       generate_simulated_enforcement_proceedings(target_profile)
@@ -354,12 +364,12 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
   ## Helper Functions for Czech Legal Investigation
 
   defp investigate_target_companies(target_profile) do
-    target_profile.companies
-    |> Enum.map(fn company ->
+    Enum.map(target_profile.companies, fn company ->
       %{
         name: company.name,
         ico: company.ico,
-        registration_status: "Active", # Simulated
+        # Simulated
+        registration_status: "Active",
         registration_date: Date.add(Date.utc_today(), -Enum.random(365..3650)),
         legal_form: "s.r.o.",
         share_capital: "#{Enum.random(200..5000)}000 CZK",
@@ -392,20 +402,21 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
     ]
 
     # Add additional documents based on tactical analysis
-    additional_docs = if Enum.random(1..10) > 7 do
-      [
-        %{
-          company: company.name,
-          ico: company.ico,
-          document_type: "Změna společenské smlouvy",
-          date: Date.add(Date.utc_today(), -Enum.random(30..730)),
-          description: "Amendment to company agreement",
-          source: "Sbírka listin"
-        }
-      ]
-    else
-      []
-    end
+    additional_docs =
+      if Enum.random(1..10) > 7 do
+        [
+          %{
+            company: company.name,
+            ico: company.ico,
+            document_type: "Změna společenské smlouvy",
+            date: Date.add(Date.utc_today(), -Enum.random(30..730)),
+            description: "Amendment to company agreement",
+            source: "Sbírka listin"
+          }
+        ]
+      else
+        []
+      end
 
     base_documents ++ additional_docs
   end
@@ -445,7 +456,11 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
       [
         %{
           search_status: "No active court cases found",
-          courts_searched: ["Krajský soud v Brně", "Městský soud v Brně", "Vrchní soud v Olomouci"],
+          courts_searched: [
+            "Krajský soud v Brně",
+            "Městský soud v Brně",
+            "Vrchní soud v Olomouci"
+          ],
           search_variations: generate_search_variations(target_profile.name),
           last_search: DateTime.utc_now()
         }
@@ -461,7 +476,7 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
           executor: "Soudní exekutor JUDr. #{generate_czech_name()}",
           creditor: "#{Enum.random(["Město Brno", "ČEZ Distribuce", "T-Mobile"])}",
           debtor: target_profile.name,
-          amount: "#{Enum.random(50..500)} #{Enum.random(0..3) |> format_thousands()} CZK",
+          amount: "#{Enum.random(50..500)} #{0..3 |> Enum.random() |> format_thousands()} CZK",
           status: "Probíhající",
           date_started: Date.add(Date.utc_today(), -Enum.random(30..365)),
           type: "Exekuce srážkami ze mzdy"
@@ -492,38 +507,46 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
     min(total_score, 100)
   end
 
-  defp generate_tactical_recommendations(results, target_profile) do
+  defp generate_tactical_recommendations(results, _target_profile) do
     base_recommendations = [
       "Continue monitoring Czech legal databases for new proceedings",
       "Verify current business operations status",
       "Cross-reference with additional public databases"
     ]
 
-    risk_based_recommendations = case calculate_risk_score(results) do
-      score when score > 70 ->
-        ["Enhanced due diligence recommended", "Consider additional financial verification"] ++ base_recommendations
-      score when score > 40 ->
-        ["Standard due diligence procedures"] ++ base_recommendations
-      _ ->
-        ["Low risk profile confirmed"] ++ base_recommendations
-    end
+    risk_based_recommendations =
+      case calculate_risk_score(results) do
+        score when score > 70 ->
+          ["Enhanced due diligence recommended", "Consider additional financial verification"] ++
+            base_recommendations
+
+        score when score > 40 ->
+          ["Standard due diligence procedures"] ++ base_recommendations
+
+        _ ->
+          ["Low risk profile confirmed"] ++ base_recommendations
+      end
 
     risk_based_recommendations
   end
 
-  defp generate_archer_supreme_assessment(results, target_profile) do
+  defp generate_archer_supreme_assessment(results, _target_profile) do
     risk_score = calculate_risk_score(results)
 
-    archer_quote = case risk_score do
-      score when score > 80 ->
-        "High-risk target identified. Tactical caution advised with enhanced surveillance protocols."
-      score when score > 60 ->
-        "Moderate risk detected. Standard tactical procedures with elevated monitoring."
-      score when score > 40 ->
-        "Low-moderate risk profile. Routine monitoring sufficient."
-      _ ->
-        "Clean tactical assessment. Standard business engagement protocols approved."
-    end
+    archer_quote =
+      case risk_score do
+        score when score > 80 ->
+          "High-risk target identified. Tactical caution advised with enhanced surveillance protocols."
+
+        score when score > 60 ->
+          "Moderate risk detected. Standard tactical procedures with elevated monitoring."
+
+        score when score > 40 ->
+          "Low-moderate risk profile. Routine monitoring sufficient."
+
+        _ ->
+          "Clean tactical assessment. Standard business engagement protocols approved."
+      end
 
     %{
       tactical_assessment: archer_quote,
@@ -553,14 +576,13 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
   defp parse_modules(_), do: []
 
   defp generate_search_variations(name) do
-    [
+    Enum.uniq([
       name,
       String.downcase(name),
       String.upcase(name),
       add_czech_diacritics(name),
       remove_czech_diacritics(name)
-    ]
-    |> Enum.uniq()
+    ])
   end
 
   defp add_czech_diacritics(text) do
@@ -617,23 +639,35 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
 
   ## Enhanced Debt Investigation Functions for Target Individuals
 
-  defp generate_debt_timeline(target_profile) do
+  defp generate_debt_timeline(_target_profile) do
     %{
       debt_history_pattern: "Gastronomy sector typical financial stress timeline",
       key_periods: [
         %{
           period: "2020-2021",
-          events: ["COVID-19 restaurant closures", "Government support applications", "Rent payment deferrals"],
+          events: [
+            "COVID-19 restaurant closures",
+            "Government support applications",
+            "Rent payment deferrals"
+          ],
           financial_impact: "Severe cash flow disruption"
         },
         %{
           period: "2022-2023",
-          events: ["Post-pandemic recovery attempts", "Supplier payment renegotiations", "Equipment refinancing"],
+          events: [
+            "Post-pandemic recovery attempts",
+            "Supplier payment renegotiations",
+            "Equipment refinancing"
+          ],
           financial_impact: "Gradual stabilization with ongoing obligations"
         },
         %{
           period: "2024",
-          events: ["Current operational status", "Active debt management", "Municipal compliance efforts"],
+          events: [
+            "Current operational status",
+            "Active debt management",
+            "Municipal compliance efforts"
+          ],
           financial_impact: "Working through accumulated debts"
         }
       ],
@@ -645,7 +679,7 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
     }
   end
 
-  defp assess_debt_exposure(target_profile) do
+  defp assess_debt_exposure(_target_profile) do
     %{
       estimated_total_exposure: "#{Enum.random(450..850)} 000 CZK",
       primary_creditor_categories: [
@@ -660,7 +694,7 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
     }
   end
 
-  defp calculate_recovery_probability(target_profile) do
+  defp calculate_recovery_probability(_target_profile) do
     %{
       overall_probability: "#{Enum.random(35..65)}%",
       factors_positive: [
@@ -715,7 +749,11 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
       [
         %{
           search_status: "Debt-focused court search completed",
-          courts_searched: ["Krajský soud v Brně", "Městský soud v Brně", "Vrchní soud v Olomouci"],
+          courts_searched: [
+            "Krajský soud v Brně",
+            "Městský soud v Brně",
+            "Vrchní soud v Olomouci"
+          ],
           case_types_analyzed: [
             "Občanskoprávní spory (supplier debts)",
             "Pracovněprávní spory (wage claims)",
@@ -836,13 +874,14 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
 
   defp analyze_share_capital(_target_profile, companies) do
     # Analyze share capital structure
-    total_capital = companies
-    |> Enum.map(fn company ->
-      company.share_capital
-      |> String.replace(~r/[^\d]/, "")
-      |> String.to_integer()
-    end)
-    |> Enum.sum()
+    total_capital =
+      companies
+      |> Enum.map(fn company ->
+        company.share_capital
+        |> String.replace(~r/[^\d]/, "")
+        |> String.to_integer()
+      end)
+      |> Enum.sum()
 
     %{
       total_registered_capital: "#{total_capital} CZK",
@@ -871,22 +910,20 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
   end
 
   defp has_court_cases?(results) do
-    results.court_cases
-    |> Enum.any?(fn case_item ->
+    Enum.any?(results.court_cases, fn case_item ->
       Map.has_key?(case_item, :case_number)
     end)
   end
 
   defp has_enforcement_proceedings?(results) do
-    results.enforcement_proceedings
-    |> Enum.any?(fn proceeding ->
+    Enum.any?(results.enforcement_proceedings, fn proceeding ->
       Map.has_key?(proceeding, :proceeding_number)
     end)
   end
 
   defp calculate_company_risk_points(results) do
     # Analyze company-related risk factors
-    company_count = results.commercial_register.companies |> length()
+    company_count = length(results.commercial_register.companies)
     if company_count > 3, do: 15, else: 0
   end
 
@@ -966,9 +1003,13 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
 
   ## Additional Assessment Functions
 
-  defp assess_financial_risk(results), do: calculate_risk_score(results) |> risk_level_from_score()
-  defp assess_legal_compliance(results), do: if(has_court_cases?(results), do: "Issues Identified", else: "No Issues Found")
+  defp assess_financial_risk(results), do: results |> calculate_risk_score() |> risk_level_from_score()
+
+  defp assess_legal_compliance(results),
+    do: if(has_court_cases?(results), do: "Issues Identified", else: "No Issues Found")
+
   defp assess_business_continuity(results), do: if(has_enforcement_proceedings?(results), do: "At Risk", else: "Stable")
+
   defp assess_reputation_risk(results), do: risk_level_from_score(calculate_risk_score(results))
 
   defp risk_level_from_score(score) when score > 70, do: "High"
@@ -977,17 +1018,17 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
 
   defp calculate_total_obligations(results) do
     # Extract monetary amounts from enforcement proceedings
-    enforcement_total = results.enforcement_proceedings
-    |> Enum.reduce(0, fn proceeding, acc ->
-      if Map.has_key?(proceeding, :amount) do
-        # Parse Czech amount format (e.g., "150 000 CZK")
-        amount_str = proceeding.amount |> String.replace(~r/[^\d]/, "")
-        {amount, _} = Integer.parse(amount_str)
-        acc + amount
-      else
-        acc
-      end
-    end)
+    enforcement_total =
+      Enum.reduce(results.enforcement_proceedings, 0, fn proceeding, acc ->
+        if Map.has_key?(proceeding, :amount) do
+          # Parse Czech amount format (e.g., "150 000 CZK")
+          amount_str = String.replace(proceeding.amount, ~r/[^\d]/, "")
+          {amount, _} = Integer.parse(amount_str)
+          acc + amount
+        else
+          acc
+        end
+      end)
 
     "#{enforcement_total} CZK"
   end
@@ -995,19 +1036,21 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
   defp identify_risk_indicators(results) do
     indicators = []
 
-    indicators = if has_court_cases?(results) do
-      ["Active or recent court cases"] ++ indicators
-    else
-      indicators
-    end
+    indicators =
+      if has_court_cases?(results) do
+        ["Active or recent court cases"] ++ indicators
+      else
+        indicators
+      end
 
-    indicators = if has_enforcement_proceedings?(results) do
-      ["Active enforcement proceedings"] ++ indicators
-    else
-      indicators
-    end
+    indicators =
+      if has_enforcement_proceedings?(results) do
+        ["Active enforcement proceedings"] ++ indicators
+      else
+        indicators
+      end
 
-    if length(indicators) == 0 do
+    if Enum.empty?(indicators) do
       ["No significant risk indicators identified"]
     else
       indicators
@@ -1024,10 +1067,11 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
 
   defp assess_credit_exposure(results) do
     total_obligations = calculate_total_obligations(results)
-    if total_obligations != "0 CZK" do
-      "Confirmed credit exposure: #{total_obligations}"
-    else
+
+    if total_obligations == "0 CZK" do
       "No confirmed credit exposure in public records"
+    else
+      "Confirmed credit exposure: #{total_obligations}"
     end
   end
 
@@ -1059,13 +1103,7 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
     # Generate common variations of a name for comprehensive search
     base_name = String.trim(name)
 
-    [
-      base_name,
-      String.upcase(base_name),
-      String.downcase(base_name),
-      String.capitalize(base_name)
-    ]
-    |> Enum.uniq()
+    Enum.uniq([base_name, String.upcase(base_name), String.downcase(base_name), String.capitalize(base_name)])
   end
 
   defp contains_target_identifiers?(name) do

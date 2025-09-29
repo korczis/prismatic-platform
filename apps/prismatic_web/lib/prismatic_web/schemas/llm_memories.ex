@@ -7,6 +7,7 @@ defmodule PrismaticWeb.Schemas.LlmMemories do
   """
 
   use Ecto.Schema
+
   import Ecto.Changeset
 
   @type scope :: :agent | :conversation | :thread
@@ -28,12 +29,12 @@ defmodule PrismaticWeb.Schemas.LlmMemories do
   @foreign_key_type :binary_id
 
   schema "llm_memories" do
-    field :scope, Ecto.Enum, values: [:agent, :conversation, :thread]
-    field :scope_id, :binary_id
-    field :kind, Ecto.Enum, values: [:short, :long, :vector, :episodic]
-    field :content, :string
-    field :score, :float
-    field :ttl, :integer
+    field(:scope, Ecto.Enum, values: [:agent, :conversation, :thread])
+    field(:scope_id, :binary_id)
+    field(:kind, Ecto.Enum, values: [:short, :long, :vector, :episodic])
+    field(:content, :string)
+    field(:score, :float)
+    field(:ttl, :integer)
 
     timestamps()
   end

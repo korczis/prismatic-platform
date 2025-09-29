@@ -10,8 +10,6 @@ defmodule PrismaticWeb.Components.ChatInput do
 
   use PrismaticWeb, :live_component
 
-  alias Phoenix.LiveView.JS
-
   @impl true
   def mount(socket) do
     {:ok,
@@ -40,13 +38,17 @@ defmodule PrismaticWeb.Components.ChatInput do
 
     if message != "" && socket.assigns.current_agent do
       # Send message to parent LiveView
-      send(self(), {:send_message, %{
-        content: message,
-        files: socket.assigns.files,
-        tools: socket.assigns.tools,
-        temperature: socket.assigns.temperature,
-        max_tokens: socket.assigns.max_tokens
-      }})
+      send(
+        self(),
+        {:send_message,
+         %{
+           content: message,
+           files: socket.assigns.files,
+           tools: socket.assigns.tools,
+           temperature: socket.assigns.temperature,
+           max_tokens: socket.assigns.max_tokens
+         }}
+      )
 
       {:noreply,
        socket
@@ -66,6 +68,7 @@ defmodule PrismaticWeb.Components.ChatInput do
     case Float.parse(temp) do
       {value, ""} when value >= 0.0 and value <= 2.0 ->
         {:noreply, assign(socket, :temperature, value)}
+
       _ ->
         {:noreply, socket}
     end
@@ -75,6 +78,7 @@ defmodule PrismaticWeb.Components.ChatInput do
     case Integer.parse(tokens) do
       {value, ""} when value > 0 ->
         {:noreply, assign(socket, :max_tokens, value)}
+
       _ ->
         {:noreply, assign(socket, :max_tokens, nil)}
     end
@@ -133,11 +137,11 @@ defmodule PrismaticWeb.Components.ChatInput do
                 class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer dark:bg-gray-600"
               />
               <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                <%= @temperature %>
+                {@temperature}
               </div>
             </div>
-
-            <!-- Max Tokens -->
+            
+    <!-- Max Tokens -->
             <div>
               <label class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
                 Max Tokens
@@ -156,14 +160,14 @@ defmodule PrismaticWeb.Components.ChatInput do
           </div>
         </div>
       <% end %>
-
-      <!-- File attachments -->
+      
+    <!-- File attachments -->
       <%= if length(@files) > 0 do %>
         <div class="flex flex-wrap gap-2">
           <%= for file <- @files do %>
             <div class="flex items-center space-x-2 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 px-3 py-1 rounded-full text-sm">
               <.icon name="hero-document" class="w-4 h-4" />
-              <span><%= file.name %></span>
+              <span>{file.name}</span>
               <button
                 type="button"
                 phx-click="remove_file"
@@ -177,8 +181,8 @@ defmodule PrismaticWeb.Components.ChatInput do
           <% end %>
         </div>
       <% end %>
-
-      <!-- Main input area -->
+      
+    <!-- Main input area -->
       <div class="relative">
         <form phx-submit="send_message" phx-target={@myself}>
           <div class="flex items-end space-x-3">
@@ -204,8 +208,8 @@ defmodule PrismaticWeb.Components.ChatInput do
                 style="min-height: 48px; max-height: 200px;"
                 phx-hook="AutoResize"
               ></textarea>
-
-              <!-- Advanced options toggle -->
+              
+    <!-- Advanced options toggle -->
               <button
                 type="button"
                 phx-click="toggle_advanced"
@@ -220,8 +224,8 @@ defmodule PrismaticWeb.Components.ChatInput do
                 <% end %>
               </button>
             </div>
-
-            <!-- Send button -->
+            
+    <!-- Send button -->
             <button
               type="submit"
               disabled={!@current_agent || @sending || String.trim(@message) == ""}
@@ -235,8 +239,8 @@ defmodule PrismaticWeb.Components.ChatInput do
             </button>
           </div>
         </form>
-
-        <!-- Drag and drop area overlay -->
+        
+    <!-- Drag and drop area overlay -->
         <div
           class="absolute inset-0 border-2 border-dashed border-blue-300 bg-blue-50 bg-opacity-50 rounded-lg flex items-center justify-center opacity-0 pointer-events-none transition-opacity"
           phx-hook="FileDropZone"
@@ -245,22 +249,26 @@ defmodule PrismaticWeb.Components.ChatInput do
         >
           <div class="text-center">
             <.icon name="hero-cloud-arrow-up" class="w-8 h-8 text-blue-400 mx-auto mb-2" />
-            <p class="text-sm text-blue-600">Drop files here to attach</p>
+            <p class="text-sm text-blue-600 font-medium">Drop files to attach</p>
           </div>
         </div>
       </div>
-
-      <!-- Keyboard shortcuts hint -->
-      <div class="text-xs text-gray-500 dark:text-gray-400">
-        Press <kbd class="px-1 py-0.5 bg-gray-200 dark:bg-gray-600 rounded">Enter</kbd> to send,
-        <kbd class="px-1 py-0.5 bg-gray-200 dark:bg-gray-600 rounded">Shift+Enter</kbd> for new line
+      
+    <!-- Input hints -->
+      <div class="text-xs text-gray-500 dark:text-gray-400 space-y-1">
+        <p>
+          Press <kbd class="px-2 py-0.5 bg-gray-100 dark:bg-gray-700 rounded border">Enter</kbd>
+          to send,
+          <kbd class="px-2 py-0.5 bg-gray-100 dark:bg-gray-700 rounded border">Shift+Enter</kbd>
+          for new line
+        </p>
+        <%= if !@current_agent do %>
+          <p class="text-amber-600 dark:text-amber-400">
+            Select an agent from the sidebar to start chatting
+          </p>
+        <% end %>
       </div>
     </div>
     """
-  end
-
-  # Update sending state when message is sent successfully
-  def reset_sending_state(component_pid) do
-    send_update(component_pid, __MODULE__, id: "chat-input", sending: false)
   end
 end

@@ -1,4 +1,5 @@
 defmodule PrismaticWeb.AgentManagementLive do
+  @moduledoc false
   use PrismaticWeb, :live_view
 
   @impl true
@@ -27,34 +28,22 @@ defmodule PrismaticWeb.AgentManagementLive do
 
   @impl true
   def handle_event("restart_agent", %{"agent_id" => agent_id}, socket) do
-    case restart_agent(agent_id) do
-      {:ok, _} ->
-        {:noreply,
-         socket
-         |> put_flash(:info, "Agent #{agent_id} restarted successfully")
-         |> assign(:active_agents, get_active_agents())}
+    {:ok, _} = restart_agent(agent_id)
 
-      {:error, reason} ->
-        {:noreply,
-         socket
-         |> put_flash(:error, "Failed to restart agent: #{reason}")}
-    end
+    {:noreply,
+     socket
+     |> put_flash(:info, "Agent #{agent_id} restarted successfully")
+     |> assign(:active_agents, get_active_agents())}
   end
 
   @impl true
   def handle_event("pause_agent", %{"agent_id" => agent_id}, socket) do
-    case pause_agent(agent_id) do
-      {:ok, _} ->
-        {:noreply,
-         socket
-         |> put_flash(:info, "Agent #{agent_id} paused")
-         |> assign(:active_agents, get_active_agents())}
+    {:ok, _} = pause_agent(agent_id)
 
-      {:error, reason} ->
-        {:noreply,
-         socket
-         |> put_flash(:error, "Failed to pause agent: #{reason}")}
-    end
+    {:noreply,
+     socket
+     |> put_flash(:info, "Agent #{agent_id} paused")
+     |> assign(:active_agents, get_active_agents())}
   end
 
   # Private functions for data fetching

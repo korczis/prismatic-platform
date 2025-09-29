@@ -12,12 +12,13 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
   """
 
   use PrismaticWeb, :live_view
-  import PrismaticWeb.Components.Navigation
+  # import PrismaticWeb.Components.Navigation  # Unused
   import PrismaticWeb.Components.Enterprise
-  alias PrismaticWeb.Contexts.Osint
+  # alias PrismaticWeb.Contexts.Osint  # Unused
   require Logger
 
-  @update_interval 5_000  # 5 seconds for real-time updates
+  # 5 seconds for real-time updates
+  @update_interval 5_000
 
   @impl true
   def mount(_params, _session, socket) do
@@ -105,6 +106,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
       dependencies_mapped: 156,
       integration_status: "Active"
     }
+
     assign(socket, :enterprise_overview, overview)
   end
 
@@ -125,6 +127,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
       cash_flow_status: "Positive",
       investment_grade: "A-"
     }
+
     assign(socket, :financial_intelligence, financial)
   end
 
@@ -142,12 +145,14 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
         growth_trajectory: "Strong"
       }
     }
+
     assign(socket, :revenue_analytics, revenue)
   end
 
   defp assign_risk_assessment(socket) do
     risks = %{
-      overall_score: 23,  # Lower is better
+      # Lower is better
+      overall_score: 23,
       critical_risks: [
         %{type: "Market Volatility", score: 35, mitigation: "Diversification Strategy"},
         %{type: "Technology Debt", score: 28, mitigation: "Modernization Program"},
@@ -159,6 +164,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
         deteriorating: 8
       }
     }
+
     assign(socket, :risk_assessment, risks)
   end
 
@@ -178,6 +184,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
         "Strategic Partnerships"
       ]
     }
+
     assign(socket, :market_intelligence, market)
   end
 
@@ -200,6 +207,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
         "Data Pipeline Optimization"
       ]
     }
+
     assign(socket, :dependencies_mapping, dependencies)
   end
 
@@ -210,6 +218,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
       market_position: generate_market_position_data(),
       dependency_health: generate_dependency_health_data()
     }
+
     assign(socket, :chart_data, chart_data)
   end
 
@@ -230,6 +239,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
       |> assign_market_intelligence()
       |> assign_dependencies_mapping()
       |> assign_chart_data()
+
     {:noreply, put_flash(socket, :info, "Enterprise data refreshed")}
   end
 
@@ -239,6 +249,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
       "csv" -> generate_enterprise_csv_report(socket.assigns)
       "excel" -> generate_enterprise_excel_report(socket.assigns)
     end
+
     {:noreply, put_flash(socket, :info, "Report exported successfully")}
   end
 
@@ -249,6 +260,7 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
       |> assign(:system_metrics, get_consolidation_metrics())
       |> assign(:active_integrations, get_active_integrations())
       |> assign_chart_data()
+
     {:noreply, socket}
   end
 
@@ -311,11 +323,11 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
 
   # Helper function for humanizing strings
   defp humanize(atom) when is_atom(atom), do: humanize(Atom.to_string(atom))
+
   defp humanize(string) when is_binary(string) do
     string
     |> String.replace("_", " ")
     |> String.split(" ")
-    |> Enum.map(&String.capitalize/1)
-    |> Enum.join(" ")
+    |> Enum.map_join(" ", &String.capitalize/1)
   end
 end

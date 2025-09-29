@@ -4,8 +4,10 @@ defmodule PrismaticWeb.Contexts.OsintEmailStorage do
   Handles data persistence, export, and historical analysis tracking.
   """
 
-  require Logger
   alias PrismaticWeb.Contexts.Osint
+
+  require Logger
+
   # alias PrismaticWeb.Contexts.OsintEmailAnalysis  # Unused - removed
 
   @storage_adapter :ets
@@ -25,18 +27,23 @@ defmodule PrismaticWeb.Contexts.OsintEmailStorage do
       created_at: DateTime.utc_now(),
       status: "completed"
     }
-    
+
     # Store in Prismatic Storage
-    case PrismaticStorage.put(@storage_adapter, "#{@investigation_prefix}:#{analysis_id}", investigation_data) do
-      :ok -> 
+    case PrismaticStorage.put(
+           @storage_adapter,
+           "#{@investigation_prefix}:#{analysis_id}",
+           investigation_data
+         ) do
+      :ok ->
         # Also save to investigation history
         add_to_history(analysis_id, investigation_data)
-        
+
         # Create OSINT report record
         create_osint_report(investigation_data)
-        
+
         {:ok, analysis_id}
-      error -> 
+
+      error ->
         Logger.error("Failed to save investigation #{analysis_id}: #{inspect(error)}")
         {:error, "Storage failed"}
     end
@@ -61,7 +68,9 @@ defmodule PrismaticWeb.Contexts.OsintEmailStorage do
       {:ok, investigations} ->
         filtered = apply_filters(investigations, filters)
         {:ok, filtered}
-      error -> error
+
+      error ->
+        error
     end
   end
 
@@ -77,7 +86,9 @@ defmodule PrismaticWeb.Contexts.OsintEmailStorage do
           :pdf -> export_as_pdf(investigation)
           _ -> {:error, "Unsupported format"}
         end
-      error -> error
+
+      error ->
+        error
     end
   end
 
@@ -87,12 +98,16 @@ defmodule PrismaticWeb.Contexts.OsintEmailStorage do
   def search_investigations(query) do
     case get_all_investigations() do
       {:ok, investigations} ->
-        results = Enum.filter(investigations, fn inv ->
-          target = inv.target || ""
-          String.contains?(String.downcase(target), String.downcase(query))
-        end)
+        results =
+          Enum.filter(investigations, fn inv ->
+            target = inv.target || ""
+            String.contains?(String.downcase(target), String.downcase(query))
+          end)
+
         {:ok, results}
-      error -> error
+
+      error ->
+        error
     end
   end
 
@@ -102,10 +117,10 @@ defmodule PrismaticWeb.Contexts.OsintEmailStorage do
   def delete_investigation(analysis_id) do
     # Delete main record
     PrismaticStorage.delete(@storage_adapter, "#{@investigation_prefix}:#{analysis_id}")
-    
+
     # Delete from history
     PrismaticStorage.delete(@storage_adapter, "#{@history_prefix}:#{analysis_id}")
-    
+
     {:ok, "Investigation deleted"}
   end
 
@@ -122,8 +137,11 @@ defmodule PrismaticWeb.Contexts.OsintEmailStorage do
           top_domains: get_top_domains(investigations),
           risk_distribution: get_risk_distribution(investigations)
         }
+
         {:ok, stats}
-      error -> error
+
+      error ->
+        error
     end
   end
 
@@ -133,29 +151,35 @@ defmodule PrismaticWeb.Contexts.OsintEmailStorage do
     # In a real implementation, we'd use a proper query mechanism
     # For now, simulate by getting a list from storage
     case PrismaticStorage.get(@storage_adapter, "investigations_list") do
-      {:ok, list} when is_list(list) -> 
-        investigations = Enum.map(list, fn id ->
-          case get_investigation(id) do
-            {:ok, inv} -> inv
-            _ -> nil
-          end
-        end)
-        |> Enum.filter(&(&1 != nil))
+      {:ok, list} when is_list(list) ->
+        investigations =
+          list
+          |> Enum.map(fn id ->
+            case get_investigation(id) do
+              {:ok, inv} -> inv
+              _ -> nil
+            end
+          end)
+          |> Enum.filter(&(&1 != nil))
+
         {:ok, investigations}
-      _ -> {:ok, []}
+
+      _ ->
+        {:ok, []}
     end
   end
 
   defp add_to_history(analysis_id, investigation_data) do
     # Add to investigations list
-    current_list = case PrismaticStorage.get(@storage_adapter, "investigations_list") do
-      {:ok, list} when is_list(list) -> list
-      _ -> []
-    end
-    
-    updated_list = [analysis_id | current_list] |> Enum.uniq()
+    current_list =
+      case PrismaticStorage.get(@storage_adapter, "investigations_list") do
+        {:ok, list} when is_list(list) -> list
+        _ -> []
+      end
+
+    updated_list = Enum.uniq([analysis_id | current_list])
     PrismaticStorage.put(@storage_adapter, "investigations_list", updated_list)
-    
+
     # Store detailed history entry
     history_entry = Map.put(investigation_data, :archived_at, DateTime.utc_now())
     PrismaticStorage.put(@storage_adapter, "#{@history_prefix}:#{analysis_id}", history_entry)
@@ -171,7 +195,7 @@ defmodule PrismaticWeb.Contexts.OsintEmailStorage do
       analysis_id: investigation_data.id,
       results: investigation_data.results
     }
-    
+
     Osint.create_report(report_attrs)
   end
 
@@ -184,18 +208,20 @@ defmodule PrismaticWeb.Contexts.OsintEmailStorage do
   end
 
   defp filter_by_date_range(investigations, nil, nil), do: investigations
+
   defp filter_by_date_range(investigations, date_from, date_to) do
     Enum.filter(investigations, fn inv ->
       inv_date = inv.created_at
-      
+
       date_from_ok = if date_from, do: DateTime.compare(inv_date, date_from) != :lt, else: true
       date_to_ok = if date_to, do: DateTime.compare(inv_date, date_to) != :gt, else: true
-      
+
       date_from_ok and date_to_ok
     end)
   end
 
   defp filter_by_risk_level(investigations, nil), do: investigations
+
   defp filter_by_risk_level(investigations, risk_level) do
     Enum.filter(investigations, fn inv ->
       risk = get_in(inv, [:results, :risk_assessment, :level])
@@ -204,6 +230,7 @@ defmodule PrismaticWeb.Contexts.OsintEmailStorage do
   end
 
   defp filter_by_domain(investigations, nil), do: investigations
+
   defp filter_by_domain(investigations, domain) do
     Enum.filter(investigations, fn inv ->
       target = inv.target || ""
@@ -214,16 +241,22 @@ defmodule PrismaticWeb.Contexts.OsintEmailStorage do
   defp sort_investigations(investigations, :created_at) do
     Enum.sort_by(investigations, & &1.created_at, {:desc, DateTime})
   end
+
   defp sort_investigations(investigations, :reputation_score) do
-    Enum.sort_by(investigations, fn inv ->
-      get_in(inv, [:results, :reputation_score]) || 0
-    end, :desc)
+    Enum.sort_by(
+      investigations,
+      fn inv ->
+        get_in(inv, [:results, :reputation_score]) || 0
+      end,
+      :desc
+    )
   end
+
   defp sort_investigations(investigations, _), do: investigations
 
   defp count_investigations_today(investigations) do
     today = Date.utc_today()
-    
+
     Enum.count(investigations, fn inv ->
       inv_date = DateTime.to_date(inv.created_at)
       Date.compare(inv_date, today) == :eq
@@ -231,13 +264,14 @@ defmodule PrismaticWeb.Contexts.OsintEmailStorage do
   end
 
   defp calculate_avg_reputation_score(investigations) do
-    scores = Enum.map(investigations, fn inv ->
-      get_in(inv, [:results, :reputation_score]) || 0
-    end)
-    
+    scores =
+      Enum.map(investigations, fn inv ->
+        get_in(inv, [:results, :reputation_score]) || 0
+      end)
+
     case scores do
       [] -> 0
-      _ -> Enum.sum(scores) / length(scores) |> Float.round(1)
+      _ -> Float.round(Enum.sum(scores) / length(scores), 1)
     end
   end
 
@@ -249,7 +283,7 @@ defmodule PrismaticWeb.Contexts.OsintEmailStorage do
         email -> email |> String.split("@") |> List.last()
       end
     end)
-    |> Enum.filter(& &1 != nil)
+    |> Enum.filter(&(&1 != nil))
     |> Enum.frequencies()
     |> Enum.sort_by(fn {_domain, count} -> count end, :desc)
     |> Enum.take(5)
@@ -272,8 +306,9 @@ defmodule PrismaticWeb.Contexts.OsintEmailStorage do
 
   defp export_as_csv(investigation) do
     # Create CSV with key investigation data
-    headers = "Target,Status,Reputation Score,Risk Level,Breaches Found,Social Profiles,Created At\n"
-    
+    headers =
+      "Target,Status,Reputation Score,Risk Level,Breaches Found,Social Profiles,Created At\n"
+
     row_data = [
       investigation.target || "N/A",
       investigation.status || "N/A",
@@ -283,7 +318,7 @@ defmodule PrismaticWeb.Contexts.OsintEmailStorage do
       get_in(investigation, [:results, :social_profiles, :profiles_found]) || "0",
       DateTime.to_string(investigation.created_at)
     ]
-    
+
     csv_data = headers <> (row_data |> Enum.join(",") |> Kernel.<>("\n"))
     {:ok, csv_data, "text/csv"}
   end
@@ -291,39 +326,39 @@ defmodule PrismaticWeb.Contexts.OsintEmailStorage do
   defp export_as_pdf(investigation) do
     # For PDF export, we'll create a simple text format that could be converted to PDF
     # In a real implementation, you'd use a PDF library
-    
+
     pdf_content = """
     OSINT Email Investigation Report
     ================================
-    
+
     Target Email: #{investigation.target}
     Analysis Date: #{DateTime.to_string(investigation.created_at)}
     Status: #{investigation.status}
-    
+
     REPUTATION SCORE: #{get_in(investigation, [:results, :reputation_score]) || "N/A"}
     RISK LEVEL: #{get_in(investigation, [:results, :risk_assessment, :level]) || "N/A"}
-    
+
     BREACH INVESTIGATION:
     - Breaches Found: #{get_in(investigation, [:results, :breach_results, :breaches_found]) || "0"}
     - Risk Level: #{get_in(investigation, [:results, :breach_results, :risk_level]) || "N/A"}
-    
+
     SOCIAL MEDIA PRESENCE:
     - Profiles Found: #{get_in(investigation, [:results, :social_profiles, :profiles_found]) || "0"}
     - Digital Footprint Score: #{get_in(investigation, [:results, :social_profiles, :digital_footprint_score]) || "N/A"}
-    
+
     DOMAIN ANALYSIS:
     - Domain: #{get_in(investigation, [:results, :domain_analysis, :domain]) || "N/A"}
     - Registrar: #{get_in(investigation, [:results, :domain_analysis, :registrar]) || "N/A"}
     - Reputation Score: #{get_in(investigation, [:results, :domain_analysis, :reputation_score]) || "N/A"}
-    
+
     CORPORATE CONNECTIONS:
     - Company Email: #{get_in(investigation, [:results, :corporate_links, :company_email]) || "N/A"}
     - Organization: #{get_in(investigation, [:results, :corporate_links, :organization]) || "N/A"}
-    
+
     ================================
     Report generated by Prismatic OSINT Platform
     """
-    
+
     {:ok, pdf_content, "application/pdf"}
   end
 end

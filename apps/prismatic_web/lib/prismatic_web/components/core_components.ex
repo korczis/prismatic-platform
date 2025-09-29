@@ -29,6 +29,7 @@ defmodule PrismaticWeb.CoreComponents do
   use Phoenix.Component
   use Gettext, backend: PrismaticWeb.Gettext
 
+  alias Phoenix.HTML.FormField
   alias Phoenix.LiveView.JS
 
   @doc """
@@ -85,7 +86,7 @@ defmodule PrismaticWeb.CoreComponents do
   ## Examples
 
       <.button>Send!</.button>
-      <.button phx-click="go" variant="primary">Send!</.button>
+      <.button phx-click="go" variant={:primary}>Send!</.button>
       <.button navigate={~p"/"}>Home</.button>
   """
   attr :rest, :global, include: ~w(href navigate patch method download name value disabled)
@@ -152,8 +153,7 @@ defmodule PrismaticWeb.CoreComponents do
     values: ~w(checkbox color date datetime-local email file month number password
                search select tel text textarea time url week)
 
-  attr :field, Phoenix.HTML.FormField,
-    doc: "a form field struct retrieved from the form, for example: @form[:email]"
+  attr :field, FormField, doc: "a form field struct retrieved from the form, for example: @form[:email]"
 
   attr :errors, :list, default: []
   attr :checked, :boolean, doc: "the checked flag for checkbox inputs"
@@ -164,11 +164,10 @@ defmodule PrismaticWeb.CoreComponents do
   attr :error_class, :string, default: nil, doc: "the input error class to use over defaults"
   attr :help, :string, default: nil, doc: "the help text to display below the input"
 
-  attr :rest, :global,
-    include: ~w(accept autocomplete capture cols disabled form list max maxlength min minlength
+  attr :rest, :global, include: ~w(accept autocomplete capture cols disabled form list max maxlength min minlength
                 multiple pattern placeholder readonly required rows size step)
 
-  def input(%{field: %Phoenix.HTML.FormField{} = field} = assigns) do
+  def input(%{field: %FormField{} = field} = assigns) do
     errors = if Phoenix.Component.used_input?(field), do: field.errors, else: []
 
     assigns
@@ -437,8 +436,7 @@ defmodule PrismaticWeb.CoreComponents do
       to: selector,
       time: 300,
       transition:
-        {"transition-all ease-out duration-300",
-         "opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95",
+        {"transition-all ease-out duration-300", "opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95",
          "opacity-100 translate-y-0 sm:scale-100"}
     )
   end
@@ -479,5 +477,31 @@ defmodule PrismaticWeb.CoreComponents do
   """
   def translate_errors(errors, field) when is_list(errors) do
     for {^field, {msg, opts}} <- errors, do: translate_error({msg, opts})
+  end
+
+  @doc """
+  Renders a dynamic HTML tag with the given name and attributes.
+
+  Used by typography components to create semantic HTML elements.
+
+  ## Examples
+
+      <.dynamic_tag name="h1" class="text-xl">Title</.dynamic_tag>
+      <.dynamic_tag name="section" id="content">Content</.dynamic_tag>
+  """
+  attr :name, :string, required: true
+  attr :rest, :global
+  slot :inner_block, required: true
+
+  def dynamic_tag(assigns) do
+    ~H"""
+    {Phoenix.HTML.raw(
+      Phoenix.HTML.Tag.content_tag(
+        String.to_atom(@name),
+        Phoenix.HTML.safe_to_string(render_slot(@inner_block)),
+        Map.to_list(@rest)
+      )
+    )}
+    """
   end
 end

@@ -22,27 +22,29 @@ defmodule PrismaticWeb.AgentRegistryController do
   - search: Search by name, specialization, or capabilities
   """
   def index(conn, params) do
-    agents = case params do
-      %{"classification" => classification} ->
-        AgentRegistry.get_agents_by_classification(classification)
+    agents =
+      case params do
+        %{"classification" => classification} ->
+          AgentRegistry.get_agents_by_classification(classification)
 
-      %{"tier" => tier_str} when is_binary(tier_str) ->
-        case Integer.parse(tier_str) do
-          {tier, ""} -> AgentRegistry.get_agents_by_tier(tier)
-          _ -> AgentRegistry.list_agents()
-        end
+        %{"tier" => tier_str} when is_binary(tier_str) ->
+          case Integer.parse(tier_str) do
+            {tier, ""} -> AgentRegistry.get_agents_by_tier(tier)
+            _ -> AgentRegistry.list_agents()
+          end
 
-      %{"search" => query} ->
-        AgentRegistry.search_agents(query)
+        %{"search" => query} ->
+          AgentRegistry.search_agents(query)
 
-      _ ->
-        AgentRegistry.list_agents()
-    end
+        _ ->
+          AgentRegistry.list_agents()
+      end
 
     # Apply additional filters
-    agents = agents
-    |> filter_by_status(params["status"])
-    |> format_agents_for_api()
+    agents =
+      agents
+      |> filter_by_status(params["status"])
+      |> format_agents_for_api()
 
     json(conn, %{
       status: "success",
@@ -53,7 +55,7 @@ defmodule PrismaticWeb.AgentRegistryController do
       },
       meta: %{
         endpoint: "/agents",
-        timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+        timestamp: DateTime.to_iso8601(DateTime.utc_now()),
         version: "1.0"
       }
     })
@@ -88,7 +90,7 @@ defmodule PrismaticWeb.AgentRegistryController do
           },
           meta: %{
             endpoint: "/agents/#{id}",
-            timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
+            timestamp: DateTime.to_iso8601(DateTime.utc_now())
           }
         })
     end
@@ -114,7 +116,7 @@ defmodule PrismaticWeb.AgentRegistryController do
       },
       meta: %{
         endpoint: "/agents/stats",
-        timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+        timestamp: DateTime.to_iso8601(DateTime.utc_now()),
         total_agents: stats.total
       }
     })
@@ -126,10 +128,11 @@ defmodule PrismaticWeb.AgentRegistryController do
   GET /agents/classifications
   """
   def classifications(conn, _params) do
-    classifications = AgentRegistry.list_agents()
-    |> Enum.map(& &1.classification)
-    |> Enum.uniq()
-    |> Enum.sort()
+    classifications =
+      AgentRegistry.list_agents()
+      |> Enum.map(& &1.classification)
+      |> Enum.uniq()
+      |> Enum.sort()
 
     json(conn, %{
       status: "success",
@@ -161,7 +164,7 @@ defmodule PrismaticWeb.AgentRegistryController do
         agents_total: length(agents),
         agents_active: active_agents,
         agents_inactive: length(agents) - active_agents,
-        last_check: DateTime.utc_now() |> DateTime.to_iso8601()
+        last_check: DateTime.to_iso8601(DateTime.utc_now())
       },
       meta: %{
         endpoint: "/agents/health",
@@ -173,6 +176,7 @@ defmodule PrismaticWeb.AgentRegistryController do
   # Private helper functions
 
   defp filter_by_status(agents, nil), do: agents
+
   defp filter_by_status(agents, status) do
     Enum.filter(agents, &(&1.status == String.upcase(status)))
   end

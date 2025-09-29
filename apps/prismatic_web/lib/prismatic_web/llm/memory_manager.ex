@@ -44,47 +44,56 @@ defmodule PrismaticWeb.LLM.MemoryManager do
   """
 
   use GenServer
+
+  alias PrismaticWeb.LLM.BlackboardBridge
+
   require Logger
 
-  alias PrismaticWeb.Repo
-  alias PrismaticWeb.Schemas.{LlmAgents, LlmConversations, LlmTurns}
-  alias PrismaticWeb.LLM.BlackboardBridge
+  # alias PrismaticWeb.Repo  # Unused alias
+  # alias PrismaticWeb.Schemas.{LlmAgents, LlmConversations, LlmTurns}  # Unused aliases
 
   # Memory types
   @memory_types [:short_term, :long_term, :vector, :episodic]
 
   # Configuration
-  @short_term_ttl 3_600_000    # 1 hour in milliseconds
-  @long_term_threshold 0.8     # Importance score threshold for long-term storage
-  @consolidation_interval 3_600_000  # 1 hour
-  @cleanup_interval 1_800_000  # 30 minutes
+  # 1 hour in milliseconds
+  @short_term_ttl 3_600_000
+  # Importance score threshold for long-term storage
+  @long_term_threshold 0.8
+  # 1 hour
+  @consolidation_interval 3_600_000
+  # 30 minutes
+  @cleanup_interval 1_800_000
 
   defstruct [
-    :short_term_memories,    # ETS table for fast access
-    :agent_configs,          # Per-agent memory configuration
-    :consolidation_queue,    # Memories pending consolidation
+    # ETS table for fast access
+    :short_term_memories,
+    # Per-agent memory configuration
+    :agent_configs,
+    # Memories pending consolidation
+    :consolidation_queue,
     :metrics
   ]
 
   @type memory_type :: :short_term | :long_term | :vector | :episodic
   @type memory_item :: %{
-    id: String.t(),
-    agent_id: String.t(),
-    type: memory_type(),
-    content: term(),
-    importance: float(),
-    created_at: DateTime.t(),
-    expires_at: DateTime.t() | nil,
-    metadata: map()
-  }
+          id: String.t(),
+          agent_id: String.t(),
+          type: memory_type(),
+          content: term(),
+          importance: float(),
+          created_at: DateTime.t(),
+          expires_at: DateTime.t() | nil,
+          metadata: map()
+        }
 
   @type agent_memory_config :: %{
-    short_term_capacity: pos_integer(),
-    long_term_enabled: boolean(),
-    vector_enabled: boolean(),
-    episodic_enabled: boolean(),
-    consolidation_strategy: atom()
-  }
+          short_term_capacity: pos_integer(),
+          long_term_enabled: boolean(),
+          vector_enabled: boolean(),
+          episodic_enabled: boolean(),
+          consolidation_strategy: atom()
+        }
 
   # Public API
 
@@ -127,7 +136,8 @@ defmodule PrismaticWeb.LLM.MemoryManager do
 
       {:ok, memories} = MemoryManager.get_memories("agent-123", :short_term, limit: 10)
   """
-  @spec get_memories(String.t(), memory_type(), keyword()) :: {:ok, [memory_item()]} | {:error, term()}
+  @spec get_memories(String.t(), memory_type(), keyword()) ::
+          {:ok, [memory_item()]} | {:error, term()}
   def get_memories(agent_id, memory_type, opts \\ []) do
     GenServer.call(__MODULE__, {:get_memories, agent_id, memory_type, opts})
   end
@@ -145,7 +155,8 @@ defmodule PrismaticWeb.LLM.MemoryManager do
       {:ok, memories} = MemoryManager.search_memories("agent-123", "user preferences",
         memory_types: [:long_term, :episodic], limit: 5)
   """
-  @spec search_memories(String.t(), String.t() | [float()], keyword()) :: {:ok, [memory_item()]} | {:error, term()}
+  @spec search_memories(String.t(), String.t() | [float()], keyword()) ::
+          {:ok, [memory_item()]} | {:error, term()}
   def search_memories(agent_id, query, opts \\ []) do
     GenServer.call(__MODULE__, {:search_memories, agent_id, query, opts})
   end
@@ -167,7 +178,10 @@ defmodule PrismaticWeb.LLM.MemoryManager do
   """
   @spec process_interaction(String.t(), String.t(), [map()], map()) :: :ok | {:error, term()}
   def process_interaction(agent_id, conversation_id, messages, response) do
-    GenServer.cast(__MODULE__, {:process_interaction, agent_id, conversation_id, messages, response})
+    GenServer.cast(
+      __MODULE__,
+      {:process_interaction, agent_id, conversation_id, messages, response}
+    )
   end
 
   @doc """
@@ -275,13 +289,8 @@ defmodule PrismaticWeb.LLM.MemoryManager do
   end
 
   def handle_call({:clear_memories, agent_id, memory_type, opts}, _from, state) do
-    case clear_memories_impl(agent_id, memory_type, opts, state) do
-      {:ok, new_state} ->
-        {:reply, :ok, new_state}
-
-      {:error, reason} ->
-        {:reply, {:error, reason}, state}
-    end
+    {:ok, new_state} = clear_memories_impl(agent_id, memory_type, opts, state)
+    {:reply, :ok, new_state}
   end
 
   def handle_call({:get_memory_stats, agent_id}, _from, state) do
@@ -329,12 +338,13 @@ defmodule PrismaticWeb.LLM.MemoryManager do
     metadata = Keyword.get(opts, :metadata, %{})
     ttl = Keyword.get(opts, :ttl)
 
-    expires_at = case {memory_type, ttl} do
-      {:short_term, nil} -> DateTime.add(DateTime.utc_now(), @short_term_ttl, :millisecond)
-      {:short_term, ttl_ms} -> DateTime.add(DateTime.utc_now(), ttl_ms, :millisecond)
-      {_, nil} -> nil
-      {_, ttl_ms} -> DateTime.add(DateTime.utc_now(), ttl_ms, :millisecond)
-    end
+    expires_at =
+      case {memory_type, ttl} do
+        {:short_term, nil} -> DateTime.add(DateTime.utc_now(), @short_term_ttl, :millisecond)
+        {:short_term, ttl_ms} -> DateTime.add(DateTime.utc_now(), ttl_ms, :millisecond)
+        {_, nil} -> nil
+        {_, ttl_ms} -> DateTime.add(DateTime.utc_now(), ttl_ms, :millisecond)
+      end
 
     memory_item = %{
       id: memory_id,
@@ -360,6 +370,7 @@ defmodule PrismaticWeb.LLM.MemoryManager do
       :long_term ->
         # Store in Blackboard for persistence
         scope = {:agent_memory, agent_id}
+
         fact = %{
           type: "long_term_memory",
           content: content,
@@ -377,6 +388,7 @@ defmodule PrismaticWeb.LLM.MemoryManager do
         # For now, store as long-term with vector flag
         # In real implementation, this would use vector embeddings
         scope = {:agent_memory, agent_id}
+
         fact = %{
           type: "vector_memory",
           content: content,
@@ -393,14 +405,16 @@ defmodule PrismaticWeb.LLM.MemoryManager do
       :episodic ->
         # Store episodic memories with temporal context
         scope = {:agent_memory, agent_id}
+
         fact = %{
           type: "episodic_memory",
           content: content,
           importance: importance,
-          metadata: Map.merge(metadata, %{
-            temporal_context: DateTime.utc_now(),
-            episode_type: "conversation_interaction"
-          }),
+          metadata:
+            Map.merge(metadata, %{
+              temporal_context: DateTime.utc_now(),
+              episode_type: "conversation_interaction"
+            }),
           stored_at: DateTime.utc_now()
         }
 
@@ -420,6 +434,7 @@ defmodule PrismaticWeb.LLM.MemoryManager do
       :short_term ->
         # Retrieve from ETS
         pattern = {{agent_id, :_}, :_}
+
         memories =
           state.short_term_memories
           |> :ets.match(pattern)
@@ -488,6 +503,7 @@ defmodule PrismaticWeb.LLM.MemoryManager do
       :short_term ->
         # Clear from ETS
         pattern = {{agent_id, :_}, :_}
+
         memories_to_delete =
           state.short_term_memories
           |> :ets.match(pattern)
@@ -501,12 +517,14 @@ defmodule PrismaticWeb.LLM.MemoryManager do
         end)
 
         Logger.info("Cleared #{length(memories_to_delete)} short-term memories for agent #{agent_id}")
+
         {:ok, state}
 
       memory_type when memory_type in [:long_term, :vector, :episodic] ->
         # For persistent memories, we don't delete but could mark as archived
         # This is a simplified implementation
         Logger.info("Memory clearing for #{memory_type} not implemented (would archive instead of delete)")
+
         {:ok, state}
     end
   end
@@ -528,7 +546,8 @@ defmodule PrismaticWeb.LLM.MemoryManager do
       store_memory_impl(agent_id, :short_term, interaction_memory, [importance: 0.6], state)
 
       # Extract potential long-term knowledge
-      extracted_facts = extract_facts_from_interaction(last_user_message.content, response.content)
+      extracted_facts =
+        extract_facts_from_interaction(last_user_message.content, response.content)
 
       # Store high-importance facts in long-term memory
       Enum.each(extracted_facts, fn {fact, importance} ->
@@ -540,19 +559,20 @@ defmodule PrismaticWeb.LLM.MemoryManager do
       # Add to consolidation queue if significant
       interaction_importance = calculate_interaction_importance(messages, response)
 
-      new_queue = if interaction_importance >= 0.7 do
-        consolidation_item = %{
-          agent_id: agent_id,
-          conversation_id: conversation_id,
-          interaction: interaction_memory,
-          importance: interaction_importance,
-          queued_at: DateTime.utc_now()
-        }
+      new_queue =
+        if interaction_importance >= 0.7 do
+          consolidation_item = %{
+            agent_id: agent_id,
+            conversation_id: conversation_id,
+            interaction: interaction_memory,
+            importance: interaction_importance,
+            queued_at: DateTime.utc_now()
+          }
 
-        :queue.in(consolidation_item, state.consolidation_queue)
-      else
-        state.consolidation_queue
-      end
+          :queue.in(consolidation_item, state.consolidation_queue)
+        else
+          state.consolidation_queue
+        end
 
       %{state | consolidation_queue: new_queue}
     else
@@ -562,7 +582,8 @@ defmodule PrismaticWeb.LLM.MemoryManager do
 
   defp consolidate_memories_impl(agent_id, state) do
     # Process consolidation queue
-    {processed_items, remaining_queue} = process_consolidation_queue(state.consolidation_queue, agent_id)
+    {processed_items, remaining_queue} =
+      process_consolidation_queue(state.consolidation_queue, agent_id)
 
     # Perform memory consolidation for processed items
     Enum.each(processed_items, &perform_memory_consolidation/1)
@@ -578,17 +599,19 @@ defmodule PrismaticWeb.LLM.MemoryManager do
 
       # Get long-term stats from Blackboard
       scope = {:agent_memory, agent_id}
-      long_term_stats = case BlackboardBridge.list_facts(scope) do
-        {:ok, facts} ->
-          long_term = Enum.count(facts, &(&1.type == "long_term_memory"))
-          vector = Enum.count(facts, &(&1.type == "vector_memory"))
-          episodic = Enum.count(facts, &(&1.type == "episodic_memory"))
 
-          %{long_term: long_term, vector: vector, episodic: episodic}
+      long_term_stats =
+        case BlackboardBridge.list_facts(scope) do
+          {:ok, facts} ->
+            long_term = Enum.count(facts, &(&1.type == "long_term_memory"))
+            vector = Enum.count(facts, &(&1.type == "vector_memory"))
+            episodic = Enum.count(facts, &(&1.type == "episodic_memory"))
 
-        {:error, _} ->
-          %{long_term: 0, vector: 0, episodic: 0}
-      end
+            %{long_term: long_term, vector: vector, episodic: episodic}
+
+          {:error, _} ->
+            %{long_term: 0, vector: 0, episodic: 0}
+        end
 
       Map.merge(%{short_term: short_term_count}, long_term_stats)
     else
@@ -618,7 +641,7 @@ defmodule PrismaticWeb.LLM.MemoryManager do
   end
 
   defp generate_memory_id do
-    :crypto.strong_rand_bytes(12) |> Base.url_encode64(padding: false)
+    12 |> :crypto.strong_rand_bytes() |> Base.url_encode64(padding: false)
   end
 
   defp calculate_importance(content) do
@@ -627,20 +650,32 @@ defmodule PrismaticWeb.LLM.MemoryManager do
     base_score = min(String.length(text) / 200, 1.0)
 
     # Boost for important keywords
-    importance_keywords = ["prefer", "like", "dislike", "important", "remember", "always", "never"]
-    keyword_boost = Enum.count(importance_keywords, fn keyword ->
-      String.contains?(String.downcase(text), keyword)
-    end) * 0.1
+    importance_keywords = [
+      "prefer",
+      "like",
+      "dislike",
+      "important",
+      "remember",
+      "always",
+      "never"
+    ]
+
+    keyword_boost =
+      Enum.count(importance_keywords, fn keyword ->
+        String.contains?(String.downcase(text), keyword)
+      end) * 0.1
 
     min(base_score + keyword_boost, 1.0)
   end
 
   defp extract_text_content(content) when is_binary(content), do: content
+
   defp extract_text_content(content) when is_map(content) do
     content
     |> Map.values()
     |> Enum.join(" ")
   end
+
   defp extract_text_content(_), do: ""
 
   defp calculate_text_similarity(query, text) do
@@ -669,16 +704,20 @@ defmodule PrismaticWeb.LLM.MemoryManager do
       ~r/Please (always|never) (.+)/i
     ]
 
-    user_facts = Enum.flat_map(preference_patterns, fn pattern ->
-      case Regex.run(pattern, user_input) do
-        [_, preference_type, content] ->
-          importance = if preference_type in ["always", "never"], do: 0.9, else: 0.7
-          [{%{type: "user_preference", preference: preference_type, content: content}, importance}]
+    user_facts =
+      Enum.flat_map(preference_patterns, fn pattern ->
+        case Regex.run(pattern, user_input) do
+          [_, preference_type, content] ->
+            importance = if preference_type in ["always", "never"], do: 0.9, else: 0.7
 
-        nil ->
-          []
-      end
-    end)
+            [
+              {%{type: "user_preference", preference: preference_type, content: content}, importance}
+            ]
+
+          nil ->
+            []
+        end
+      end)
 
     # Extract knowledge from agent response
     knowledge_patterns = [
@@ -686,15 +725,16 @@ defmodule PrismaticWeb.LLM.MemoryManager do
       ~r/Based on your (.+), I will (.+)/i
     ]
 
-    agent_facts = Enum.flat_map(knowledge_patterns, fn pattern ->
-      case Regex.run(pattern, agent_response) do
-        [_, context, knowledge] ->
-          [{%{type: "learned_knowledge", context: context, knowledge: knowledge}, 0.8}]
+    agent_facts =
+      Enum.flat_map(knowledge_patterns, fn pattern ->
+        case Regex.run(pattern, agent_response) do
+          [_, context, knowledge] ->
+            [{%{type: "learned_knowledge", context: context, knowledge: knowledge}, 0.8}]
 
-        nil ->
-          []
-      end
-    end)
+          nil ->
+            []
+        end
+      end)
 
     facts ++ user_facts ++ agent_facts
   end
@@ -713,7 +753,9 @@ defmodule PrismaticWeb.LLM.MemoryManager do
 
     # Question/answer pattern boost
     last_message = List.last(messages)
-    question_boost = if last_message && String.contains?(last_message.content || "", "?"), do: 0.2, else: 0.0
+
+    question_boost =
+      if last_message && String.contains?(last_message.content || "", "?"), do: 0.2, else: 0.0
 
     min(base + length_factor * 0.3 + question_boost, 1.0)
   end
@@ -724,6 +766,7 @@ defmodule PrismaticWeb.LLM.MemoryManager do
 
     # Count current memories for this agent
     pattern = {{agent_id, :_}, :_}
+
     current_memories =
       state.short_term_memories
       |> :ets.match(pattern)
@@ -746,20 +789,21 @@ defmodule PrismaticWeb.LLM.MemoryManager do
   end
 
   defp filter_memories_by_criteria(memories, importance_min, since) do
-    memories
-    |> Enum.filter(fn memory ->
+    Enum.filter(memories, fn memory ->
       importance_ok = memory.importance >= importance_min
 
-      since_ok = case since do
-        nil -> true
-        since_dt -> DateTime.compare(memory.created_at, since_dt) != :lt
-      end
+      since_ok =
+        case since do
+          nil -> true
+          since_dt -> DateTime.compare(memory.created_at, since_dt) != :lt
+        end
 
       # Check if not expired
-      not_expired = case memory.expires_at do
-        nil -> true
-        expires_at -> DateTime.compare(DateTime.utc_now(), expires_at) == :lt
-      end
+      not_expired =
+        case memory.expires_at do
+          nil -> true
+          expires_at -> DateTime.before?(DateTime.utc_now(), expires_at)
+        end
 
       importance_ok and since_ok and not_expired
     end)
@@ -792,10 +836,11 @@ defmodule PrismaticWeb.LLM.MemoryManager do
   defp convert_fact_type_to_memory_type(_), do: :long_term
 
   defp should_delete_memory?(memory, older_than, importance_max) do
-    age_check = case older_than do
-      nil -> true
-      older_than_dt -> DateTime.compare(memory.created_at, older_than_dt) == :lt
-    end
+    age_check =
+      case older_than do
+        nil -> true
+        older_than_dt -> DateTime.before?(memory.created_at, older_than_dt)
+      end
 
     importance_check = memory.importance <= importance_max
 
@@ -803,8 +848,8 @@ defmodule PrismaticWeb.LLM.MemoryManager do
   end
 
   defp process_consolidation_queue(queue, target_agent_id) do
-    items_to_process = []
-    remaining_queue = queue
+    _items_to_process = []
+    _remaining_queue = queue
 
     # For simplicity, process a batch of items
     {items_to_process, remaining_queue} = extract_consolidation_batch(queue, target_agent_id, 10)
@@ -820,7 +865,13 @@ defmodule PrismaticWeb.LLM.MemoryManager do
     case :queue.out(queue) do
       {{:value, item}, rest} ->
         if is_nil(target_agent_id) or item.agent_id == target_agent_id do
-          extract_consolidation_batch_impl(rest, target_agent_id, max_items - 1, [item | acc], remaining)
+          extract_consolidation_batch_impl(
+            rest,
+            target_agent_id,
+            max_items - 1,
+            [item | acc],
+            remaining
+          )
         else
           new_remaining = :queue.in(item, remaining)
           extract_consolidation_batch_impl(rest, target_agent_id, max_items, acc, new_remaining)
@@ -853,6 +904,7 @@ defmodule PrismaticWeb.LLM.MemoryManager do
 
   defp count_agent_short_term_memories(agent_id, state) do
     pattern = {{agent_id, :_}, :_}
+
     state.short_term_memories
     |> :ets.match(pattern)
     |> length()
@@ -860,6 +912,7 @@ defmodule PrismaticWeb.LLM.MemoryManager do
 
   defp count_active_agents(state) do
     pattern = {{:_, :_}, :_}
+
     state.short_term_memories
     |> :ets.match(pattern)
     |> Enum.map(fn [memory] -> memory.agent_id end)
@@ -869,7 +922,8 @@ defmodule PrismaticWeb.LLM.MemoryManager do
 
   defp get_memory_usage_bytes(state) do
     # Get approximate memory usage
-    ets_memory = :ets.info(state.short_term_memories, :memory) * 8  # Words to bytes
+    # Words to bytes
+    ets_memory = :ets.info(state.short_term_memories, :memory) * 8
 
     %{
       ets_table_bytes: ets_memory,
@@ -896,13 +950,15 @@ defmodule PrismaticWeb.LLM.MemoryManager do
     now = DateTime.utc_now()
     all_memories = :ets.tab2list(state.short_term_memories)
 
-    expired_keys = Enum.filter(all_memories, fn {key, memory} ->
-      case memory.expires_at do
-        nil -> false
-        expires_at -> DateTime.compare(now, expires_at) != :lt
-      end
-    end)
-    |> Enum.map(fn {key, _memory} -> key end)
+    expired_keys =
+      all_memories
+      |> Enum.filter(fn {_key, memory} ->
+        case memory.expires_at do
+          nil -> false
+          expires_at -> DateTime.compare(now, expires_at) != :lt
+        end
+      end)
+      |> Enum.map(fn {key, _memory} -> key end)
 
     # Delete expired memories
     Enum.each(expired_keys, fn key ->

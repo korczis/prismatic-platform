@@ -7,9 +7,12 @@ defmodule PrismaticWeb.Schemas.LlmTurns do
   """
 
   use Ecto.Schema
+
   import Ecto.Changeset
 
-  alias PrismaticWeb.Schemas.{LlmThreads, LlmCosts, LlmTelemetryEvents}
+  alias PrismaticWeb.Schemas.LlmCosts
+  alias PrismaticWeb.Schemas.LlmTelemetryEvents
+  alias PrismaticWeb.Schemas.LlmThreads
 
   @type role :: :system | :user | :assistant | :tool
   @type t :: %__MODULE__{
@@ -38,21 +41,21 @@ defmodule PrismaticWeb.Schemas.LlmTurns do
   @foreign_key_type :binary_id
 
   schema "llm_turns" do
-    field :role, Ecto.Enum, values: [:system, :user, :assistant, :tool]
-    field :content, :string
-    field :tool_calls, :map
-    field :attachments, :map
-    field :provider, :string
-    field :model, :string
-    field :usage, :map
-    field :latency_ms, :integer
-    field :cost, :decimal
-    field :currency, :string
-    field :error, :string
+    field(:role, Ecto.Enum, values: [:system, :user, :assistant, :tool])
+    field(:content, :string)
+    field(:tool_calls, :map)
+    field(:attachments, :map)
+    field(:provider, :string)
+    field(:model, :string)
+    field(:usage, :map)
+    field(:latency_ms, :integer)
+    field(:cost, :decimal)
+    field(:currency, :string)
+    field(:error, :string)
 
-    belongs_to :thread, LlmThreads
-    has_many :costs, LlmCosts, foreign_key: :turn_id
-    has_many :telemetry_events, LlmTelemetryEvents, foreign_key: :turn_id
+    belongs_to(:thread, LlmThreads)
+    has_many(:costs, LlmCosts, foreign_key: :turn_id)
+    has_many(:telemetry_events, LlmTelemetryEvents, foreign_key: :turn_id)
 
     timestamps()
   end

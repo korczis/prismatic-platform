@@ -48,7 +48,9 @@ defmodule PrismaticWeb.LLM.Graph.KuzuBridge do
   5. Handle connection pooling and errors
   """
 
-  alias PrismaticWeb.Schemas.{LlmTurns, LlmAgents, LlmConversations, LlmPrompts}
+  alias PrismaticWeb.Schemas.LlmAgents
+  alias PrismaticWeb.Schemas.LlmTurns
+  # alias PrismaticWeb.Schemas.{LlmConversations, LlmPrompts}  # Unused aliases
 
   require Logger
 
@@ -207,7 +209,8 @@ defmodule PrismaticWeb.LLM.Graph.KuzuBridge do
     # - Turn -[:USES_PROMPT]-> Prompt (if applicable)
     # - Turn -[:MENTIONS]-> Entity (if entities detected)
 
-    :timer.sleep(5) # Simulate processing time
+    # Simulate processing time
+    :timer.sleep(5)
     :ok
   end
 
@@ -218,7 +221,8 @@ defmodule PrismaticWeb.LLM.Graph.KuzuBridge do
     # - Society -[:HAS_AGENT]-> Agent
     # - Agent -[:USES_PROMPT]-> Prompt (if system prompt)
 
-    :timer.sleep(5) # Simulate processing time
+    # Simulate processing time
+    :timer.sleep(5)
     :ok
   end
 
@@ -306,11 +310,18 @@ defmodule PrismaticWeb.LLM.Graph.KuzuBridge do
   defp generate_demo_relationships(nodes) do
     node_ids = Enum.map(nodes, & &1.id)
 
-    [
-      %{from: Enum.at(node_ids, 0), to: Enum.at(node_ids, 1), type: :HAS_CONVERSATION, properties: %{}},
-      %{from: Enum.at(node_ids, 1), to: Enum.at(node_ids, 2), type: :HAS_THREAD, properties: %{}}
-    ]
-    |> Enum.filter(fn rel -> rel.from && rel.to end)
+    Enum.filter(
+      [
+        %{
+          from: Enum.at(node_ids, 0),
+          to: Enum.at(node_ids, 1),
+          type: :HAS_CONVERSATION,
+          properties: %{}
+        },
+        %{from: Enum.at(node_ids, 1), to: Enum.at(node_ids, 2), type: :HAS_THREAD, properties: %{}}
+      ],
+      fn rel -> rel.from && rel.to end
+    )
   end
 
   # TODO: Real implementations (implement when feature flag is enabled)

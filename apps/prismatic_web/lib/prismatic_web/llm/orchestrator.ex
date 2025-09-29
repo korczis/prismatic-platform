@@ -28,13 +28,18 @@ defmodule PrismaticWeb.LLM.Orchestrator do
   """
 
   use GenServer
+
+  alias PrismaticWeb.LLM.CostTracker
+  alias PrismaticWeb.LLM.MemoryManager
+  alias PrismaticWeb.LLM.Providers.AnthropicAdapter
+  alias PrismaticWeb.LLM.Providers.LmStudioAdapter
+  alias PrismaticWeb.LLM.Providers.OllamaAdapter
+  alias PrismaticWeb.LLM.Providers.OpenaiAdapter
+
   require Logger
 
-  alias PrismaticWeb.LLM.{MemoryManager, CostTracker}
-  alias PrismaticWeb.LLM.Providers.{OpenaiAdapter, AnthropicAdapter, OllamaAdapter, LmStudioAdapter}
-
   # Circuit breaker states
-  @circuit_states [:closed, :open, :half_open]
+  # @circuit_states [:closed, :open, :half_open]  # Unused module attribute
 
   defstruct [
     :providers,
@@ -50,13 +55,19 @@ defmodule PrismaticWeb.LLM.Orchestrator do
   @type request_priority :: :low | :normal | :high | :critical
 
   @type orchestrator_state :: %__MODULE__{
-    providers: %{provider_name() => module()},
-    request_queue: :queue.queue(),
-    active_requests: %{String.t() => map()},
-    circuit_breakers: %{provider_name() => %{state: circuit_state(), failures: non_neg_integer(), last_failure: DateTime.t() | nil}},
-    metrics: map(),
-    config: map()
-  }
+          providers: %{provider_name() => module()},
+          request_queue: :queue.queue(),
+          active_requests: %{String.t() => map()},
+          circuit_breakers: %{
+            provider_name() => %{
+              state: circuit_state(),
+              failures: non_neg_integer(),
+              last_failure: DateTime.t() | nil
+            }
+          },
+          metrics: map(),
+          config: map()
+        }
 
   # Public API
 
@@ -157,31 +168,29 @@ defmodule PrismaticWeb.LLM.Orchestrator do
     timeout = Keyword.get(opts, :timeout, 30_000)
 
     # Check if we should queue or process immediately
-    case should_queue_request?(state, priority) do
-      true ->
-        queued_request = %{
-          id: request_id,
-          request: request,
-          from: from,
-          priority: priority,
-          timeout: timeout,
-          queued_at: DateTime.utc_now()
-        }
+    if should_queue_request?(state, priority) do
+      queued_request = %{
+        id: request_id,
+        request: request,
+        from: from,
+        priority: priority,
+        timeout: timeout,
+        queued_at: DateTime.utc_now()
+      }
 
-        new_queue = enqueue_by_priority(state.request_queue, queued_request)
-        new_state = %{state | request_queue: new_queue}
+      new_queue = enqueue_by_priority(state.request_queue, queued_request)
+      new_state = %{state | request_queue: new_queue}
 
-        Logger.debug("Request #{request_id} queued with priority #{priority}")
-        {:noreply, new_state}
+      Logger.debug("Request #{request_id} queued with priority #{priority}")
+      {:noreply, new_state}
+    else
+      case process_request_immediately(request, request_id, state) do
+        {:ok, response, new_state} ->
+          {:reply, {:ok, response}, new_state}
 
-      false ->
-        case process_request_immediately(request, request_id, state) do
-          {:ok, response, new_state} ->
-            {:reply, {:ok, response}, new_state}
-
-          {:error, reason, new_state} ->
-            {:reply, {:error, reason}, new_state}
-        end
+        {:error, reason, new_state} ->
+          {:reply, {:error, reason}, new_state}
+      end
     end
   end
 
@@ -252,20 +261,24 @@ defmodule PrismaticWeb.LLM.Orchestrator do
       {request_info, new_active} ->
         # Update metrics
         duration = DateTime.diff(DateTime.utc_now(), request_info.started_at, :millisecond)
-        new_metrics = update_request_metrics(state.metrics, request_info.provider, duration, result)
+
+        new_metrics =
+          update_request_metrics(state.metrics, request_info.provider, duration, result)
 
         # Update circuit breaker
-        new_breakers = update_circuit_breaker(state.circuit_breakers, request_info.provider, result)
+        new_breakers =
+          update_circuit_breaker(state.circuit_breakers, request_info.provider, result)
 
         # Reply to caller if still waiting
         if request_info.from do
           GenServer.reply(request_info.from, result)
         end
 
-        new_state = %{state |
-          active_requests: new_active,
-          metrics: new_metrics,
-          circuit_breakers: new_breakers
+        new_state = %{
+          state
+          | active_requests: new_active,
+            metrics: new_metrics,
+            circuit_breakers: new_breakers
         }
 
         Logger.debug("Request #{request_id} completed in #{duration}ms")
@@ -281,8 +294,10 @@ defmodule PrismaticWeb.LLM.Orchestrator do
       queue_size_limit: 100,
       circuit_breaker_failure_threshold: 5,
       circuit_breaker_timeout: 60_000,
-      maintenance_interval: 300_000,  # 5 minutes
-      metrics_collection_interval: 60_000,  # 1 minute
+      # 5 minutes
+      maintenance_interval: 300_000,
+      # 1 minute
+      metrics_collection_interval: 60_000,
       request_timeout: 30_000,
       cost_tracking_enabled: true,
       memory_management_enabled: true
@@ -294,7 +309,7 @@ defmodule PrismaticWeb.LLM.Orchestrator do
   defp init_circuit_breakers do
     providers = [:openai, :anthropic, :ollama, :lm_studio]
 
-    Enum.into(providers, %{}, fn provider ->
+    Map.new(providers, fn provider ->
       {provider, %{state: :closed, failures: 0, last_failure: nil}}
     end)
   end
@@ -317,9 +332,11 @@ defmodule PrismaticWeb.LLM.Orchestrator do
     max_concurrent = state.config.max_concurrent_requests
 
     cond do
-      priority == :critical -> false  # Always process critical requests immediately
+      # Always process critical requests immediately
+      priority == :critical -> false
       active_count >= max_concurrent -> true
-      :queue.len(state.request_queue) > 0 -> true  # Process queue first
+      # Process queue first
+      :queue.len(state.request_queue) > 0 -> true
       true -> false
     end
   end
@@ -327,9 +344,12 @@ defmodule PrismaticWeb.LLM.Orchestrator do
   defp enqueue_by_priority(queue, request) do
     # Simple priority queue implementation
     case request.priority do
-      :critical -> :queue.in_r(request, queue)  # Add to front
-      :high -> :queue.in_r(request, queue)      # Add to front
-      _ -> :queue.in(request, queue)            # Add to back
+      # Add to front
+      :critical -> :queue.in_r(request, queue)
+      # Add to front
+      :high -> :queue.in_r(request, queue)
+      # Add to back
+      _ -> :queue.in(request, queue)
     end
   end
 
@@ -352,7 +372,8 @@ defmodule PrismaticWeb.LLM.Orchestrator do
           id: request_id,
           provider: selected_provider,
           started_at: DateTime.utc_now(),
-          from: nil  # Since we're replying immediately
+          # Since we're replying immediately
+          from: nil
         }
 
         new_active = Map.put(state.active_requests, request_id, request_info)
@@ -400,43 +421,47 @@ defmodule PrismaticWeb.LLM.Orchestrator do
   end
 
   defp execute_chat_request(adapter_module, request) do
-    try do
-      # Extract messages and options
-      messages = request.messages
-      agent = request.agent
+    # Extract messages and options
+    messages = request.messages
+    agent = request.agent
 
-      # Build chat options
-      opts = %{
-        model: agent.model,
-        temperature: Map.get(agent.settings || %{}, "temperature", 0.7),
-        max_tokens: Map.get(agent.settings || %{}, "max_tokens"),
-        stream: false  # For simplicity, disable streaming in orchestrator
-      }
+    # Build chat options
+    opts = %{
+      model: agent.model,
+      temperature: Map.get(agent.settings || %{}, "temperature", 0.7),
+      max_tokens: Map.get(agent.settings || %{}, "max_tokens"),
+      # For simplicity, disable streaming in orchestrator
+      stream: false
+    }
 
-      # Call the adapter
-      case adapter_module.chat(messages, opts) do
-        {:ok, response} ->
-          # Track cost if enabled
-          if request[:track_cost] do
-            CostTracker.track_usage(agent.id, response)
-          end
+    # Call the adapter
+    case adapter_module.chat(messages, opts) do
+      {:ok, response} ->
+        # Track cost if enabled
+        if request[:track_cost] do
+          CostTracker.track_usage(agent.id, response)
+        end
 
-          # Update memory if enabled
-          if request[:update_memory] do
-            MemoryManager.process_interaction(agent.id, request.conversation_id, request.messages, response)
-          end
+        # Update memory if enabled
+        if request[:update_memory] do
+          MemoryManager.process_interaction(
+            agent.id,
+            request.conversation_id,
+            request.messages,
+            response
+          )
+        end
 
-          {:ok, response}
+        {:ok, response}
 
-        {:error, reason} ->
-          Logger.error("Chat request failed: #{inspect(reason)}")
-          {:error, reason}
-      end
-    rescue
-      error ->
-        Logger.error("Chat request exception: #{inspect(error)}")
-        {:error, :request_failed}
+      {:error, reason} ->
+        Logger.error("Chat request failed: #{inspect(reason)}")
+        {:error, reason}
     end
+  rescue
+    error ->
+      Logger.error("Chat request exception: #{inspect(error)}")
+      {:error, :request_failed}
   end
 
   defp process_queued_requests(state) do
@@ -490,33 +515,39 @@ defmodule PrismaticWeb.LLM.Orchestrator do
   defp update_request_metrics(metrics, provider, duration, result) do
     new_total = metrics.total_requests + 1
 
-    {new_successful, new_failed} = case result do
-      {:ok, _} -> {metrics.successful_requests + 1, metrics.failed_requests}
-      {:error, _} -> {metrics.successful_requests, metrics.failed_requests + 1}
-    end
+    {new_successful, new_failed} =
+      case result do
+        {:ok, _} -> {metrics.successful_requests + 1, metrics.failed_requests}
+        {:error, _} -> {metrics.successful_requests, metrics.failed_requests + 1}
+      end
 
     # Update average response time
     current_avg = metrics.average_response_time
-    new_avg = ((current_avg * (new_total - 1)) + duration) / new_total
+    new_avg = (current_avg * (new_total - 1) + duration) / new_total
 
     # Update provider-specific metrics
     provider_key = to_string(provider)
-    provider_metrics = Map.get(metrics.provider_metrics, provider_key, %{requests: 0, avg_time: 0})
+
+    provider_metrics =
+      Map.get(metrics.provider_metrics, provider_key, %{requests: 0, avg_time: 0})
 
     new_provider_requests = provider_metrics.requests + 1
-    new_provider_avg = ((provider_metrics.avg_time * (new_provider_requests - 1)) + duration) / new_provider_requests
+
+    new_provider_avg =
+      (provider_metrics.avg_time * (new_provider_requests - 1) + duration) / new_provider_requests
 
     new_provider_metrics = %{
       requests: new_provider_requests,
       avg_time: new_provider_avg
     }
 
-    %{metrics |
-      total_requests: new_total,
-      successful_requests: new_successful,
-      failed_requests: new_failed,
-      average_response_time: new_avg,
-      provider_metrics: Map.put(metrics.provider_metrics, provider_key, new_provider_metrics)
+    %{
+      metrics
+      | total_requests: new_total,
+        successful_requests: new_successful,
+        failed_requests: new_failed,
+        average_response_time: new_avg,
+        provider_metrics: Map.put(metrics.provider_metrics, provider_key, new_provider_metrics)
     }
   end
 
@@ -531,13 +562,15 @@ defmodule PrismaticWeb.LLM.Orchestrator do
 
       {:error, _} ->
         new_failures = current_breaker.failures + 1
-        threshold = 5  # Could be configurable
+        # Could be configurable
+        threshold = 5
 
-        new_state = if new_failures >= threshold do
-          :open
-        else
-          current_breaker.state
-        end
+        new_state =
+          if new_failures >= threshold do
+            :open
+          else
+            current_breaker.state
+          end
 
         new_breaker = %{
           state: new_state,
@@ -553,14 +586,15 @@ defmodule PrismaticWeb.LLM.Orchestrator do
     Logger.debug("Performing orchestrator maintenance")
 
     # Clean up old completed requests
-    cutoff = DateTime.utc_now() |> DateTime.add(-300, :second)  # 5 minutes ago
+    # 5 minutes ago
+    cutoff = DateTime.add(DateTime.utc_now(), -300, :second)
 
     cleaned_active =
       state.active_requests
       |> Enum.filter(fn {_id, info} ->
-        DateTime.compare(info.started_at, cutoff) == :gt
+        DateTime.after?(info.started_at, cutoff)
       end)
-      |> Enum.into(%{})
+      |> Map.new()
 
     # Check circuit breakers for timeout recovery
     updated_breakers = check_circuit_breaker_recovery(state.circuit_breakers)
@@ -570,16 +604,14 @@ defmodule PrismaticWeb.LLM.Orchestrator do
       spawn(fn -> MemoryManager.consolidate_memories() end)
     end
 
-    %{state |
-      active_requests: cleaned_active,
-      circuit_breakers: updated_breakers
-    }
+    %{state | active_requests: cleaned_active, circuit_breakers: updated_breakers}
   end
 
   defp check_circuit_breaker_recovery(breakers) do
-    timeout = 60_000  # 1 minute timeout
+    # 1 minute timeout
+    timeout = 60_000
 
-    Enum.into(breakers, %{}, fn {provider, breaker} ->
+    Map.new(breakers, fn {provider, breaker} ->
       case breaker do
         %{state: :open, last_failure: last_failure} when not is_nil(last_failure) ->
           age = DateTime.diff(DateTime.utc_now(), last_failure, :millisecond)
@@ -611,19 +643,22 @@ defmodule PrismaticWeb.LLM.Orchestrator do
   end
 
   defp schedule_queue_processing do
-    Process.send_after(self(), :process_queue, 1000)  # Every second
+    # Every second
+    Process.send_after(self(), :process_queue, 1000)
   end
 
   defp schedule_maintenance do
-    Process.send_after(self(), :maintenance, 300_000)  # Every 5 minutes
+    # Every 5 minutes
+    Process.send_after(self(), :maintenance, 300_000)
   end
 
   defp schedule_metrics_collection do
-    Process.send_after(self(), :collect_metrics, 60_000)  # Every minute
+    # Every minute
+    Process.send_after(self(), :collect_metrics, 60_000)
   end
 
   defp generate_request_id do
-    :crypto.strong_rand_bytes(16) |> Base.url_encode64(padding: false)
+    16 |> :crypto.strong_rand_bytes() |> Base.url_encode64(padding: false)
   end
 
   defp get_uptime do

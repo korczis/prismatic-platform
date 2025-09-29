@@ -1,5 +1,7 @@
 defmodule PrismaticWeb.LegalCasesLive do
+  @moduledoc false
   use PrismaticWeb, :live_view
+
   import PrismaticWeb.Components.PageHeader
 
   @impl true
@@ -32,7 +34,10 @@ defmodule PrismaticWeb.LegalCasesLive do
       <div class="mb-6 bg-white dark:bg-gray-800 rounded-lg shadow p-4">
         <div class="flex flex-wrap gap-4">
           <div>
-            <label for="status-filter" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <label
+              for="status-filter"
+              class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+            >
               Status
             </label>
             <select
@@ -47,7 +52,10 @@ defmodule PrismaticWeb.LegalCasesLive do
             </select>
           </div>
           <div>
-            <label for="type-filter" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <label
+              for="type-filter"
+              class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+            >
               Case Type
             </label>
             <select
@@ -64,45 +72,57 @@ defmodule PrismaticWeb.LegalCasesLive do
           </div>
         </div>
       </div>
-
-      <!-- Cases Grid -->
+      
+    <!-- Cases Grid -->
       <div class="grid gap-6 mb-8 md:grid-cols-2 xl:grid-cols-3">
         <%= for case <- @cases do %>
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md hover:shadow-lg transition-shadow duration-200">
             <div class="p-6">
               <div class="flex items-center justify-between mb-4">
                 <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
-                  <%= case.title %>
+                  {case.title}
                 </h3>
                 <span class={"inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium #{status_color(case.status)}"}>
-                  <%= case.status %>
+                  {case.status}
                 </span>
               </div>
 
               <div class="space-y-2 text-sm text-gray-600 dark:text-gray-400">
                 <div class="flex items-center">
                   <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd" />
+                    <path
+                      fill-rule="evenodd"
+                      d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z"
+                      clip-rule="evenodd"
+                    />
                   </svg>
-                  Created: <%= case.created_date %>
+                  Created: {case.created_date}
                 </div>
                 <div class="flex items-center">
                   <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" />
+                    <path
+                      fill-rule="evenodd"
+                      d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z"
+                      clip-rule="evenodd"
+                    />
                   </svg>
-                  Attorney: <%= case.attorney %>
+                  Attorney: {case.attorney}
                 </div>
                 <div class="flex items-center">
                   <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z" clip-rule="evenodd" />
+                    <path
+                      fill-rule="evenodd"
+                      d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"
+                      clip-rule="evenodd"
+                    />
                   </svg>
-                  Type: <%= case.type %>
+                  Type: {case.type}
                 </div>
               </div>
 
               <div class="mt-4 flex justify-between items-center">
                 <div class="text-sm text-gray-500 dark:text-gray-400">
-                  Next Action: <%= case.next_action_date %>
+                  Next Action: {case.next_action_date}
                 </div>
                 <button
                   type="button"
@@ -117,8 +137,8 @@ defmodule PrismaticWeb.LegalCasesLive do
           </div>
         <% end %>
       </div>
-
-      <!-- Add New Case Button -->
+      
+    <!-- Add New Case Button -->
       <div class="flex justify-center">
         <button
           type="button"
@@ -126,7 +146,11 @@ defmodule PrismaticWeb.LegalCasesLive do
           phx-click="new_case"
         >
           <svg class="w-4 h-4 mr-2 inline" fill="currentColor" viewBox="0 0 20 20">
-            <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" />
+            <path
+              fill-rule="evenodd"
+              d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+              clip-rule="evenodd"
+            />
           </svg>
           Add New Case
         </button>
@@ -138,7 +162,7 @@ defmodule PrismaticWeb.LegalCasesLive do
   @impl true
   def handle_event("filter_by_status", %{"value" => status}, socket) do
     filters = Map.put(socket.assigns.filters, :status, status)
-    cases = get_legal_cases() |> filter_cases(filters)
+    cases = filter_cases(get_legal_cases(), filters)
 
     {:noreply,
      socket
@@ -148,7 +172,7 @@ defmodule PrismaticWeb.LegalCasesLive do
 
   def handle_event("filter_by_type", %{"value" => type}, socket) do
     filters = Map.put(socket.assigns.filters, :type, type)
-    cases = get_legal_cases() |> filter_cases(filters)
+    cases = filter_cases(get_legal_cases(), filters)
 
     {:noreply,
      socket
@@ -199,18 +223,23 @@ defmodule PrismaticWeb.LegalCasesLive do
   end
 
   defp filter_cases(cases, %{status: "all", type: "all"}), do: cases
+
   defp filter_cases(cases, %{status: status, type: "all"}) when status != "all" do
     Enum.filter(cases, &(&1.status == status))
   end
+
   defp filter_cases(cases, %{status: "all", type: type}) when type != "all" do
     Enum.filter(cases, &(&1.type == type))
   end
+
   defp filter_cases(cases, %{status: status, type: type}) when status != "all" and type != "all" do
     Enum.filter(cases, &(&1.status == status and &1.type == type))
   end
 
   defp status_color("active"), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+
   defp status_color("pending"), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+
   defp status_color("closed"), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
   defp status_color(_), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
 end

@@ -7,9 +7,11 @@ defmodule PrismaticWeb.Schemas.LlmSocieties do
   """
 
   use Ecto.Schema
+
   import Ecto.Changeset
 
-  alias PrismaticWeb.Schemas.{LlmAgents}
+  alias Prismatic.Repo
+  alias PrismaticWeb.Schemas.LlmAgents
 
   @type t :: %__MODULE__{
           id: String.t(),
@@ -27,13 +29,13 @@ defmodule PrismaticWeb.Schemas.LlmSocieties do
   @foreign_key_type :binary_id
 
   schema "llm_societies" do
-    field :name, :string
-    field :description, :string
-    field :tags, {:array, :string}, default: []
-    field :settings, :map, default: %{}
-    field :is_active, :boolean, default: true
+    field(:name, :string)
+    field(:description, :string)
+    field(:tags, {:array, :string}, default: [])
+    field(:settings, :map, default: %{})
+    field(:is_active, :boolean, default: true)
 
-    has_many :agents, LlmAgents, foreign_key: :society_id
+    has_many(:agents, LlmAgents, foreign_key: :society_id)
 
     timestamps()
   end
@@ -56,7 +58,11 @@ defmodule PrismaticWeb.Schemas.LlmSocieties do
     validate_change(changeset, :tags, fn :tags, tags ->
       case tags do
         tags when is_list(tags) ->
-          invalid_tags = Enum.reject(tags, &(is_binary(&1) and String.length(&1) > 0 and String.length(&1) <= 50))
+          invalid_tags =
+            Enum.reject(
+              tags,
+              &(is_binary(&1) and String.length(&1) > 0 and String.length(&1) <= 50)
+            )
 
           if Enum.empty?(invalid_tags) do
             []
@@ -80,8 +86,6 @@ defmodule PrismaticWeb.Schemas.LlmSocieties do
   end
 
   # Database functions
-  alias Prismatic.Repo
-
   @doc """
   Creates a new society.
   """
@@ -121,7 +125,7 @@ defmodule PrismaticWeb.Schemas.LlmSocieties do
   """
   def list_active_societies do
     import Ecto.Query
-    from(s in __MODULE__, where: s.is_active == true)
-    |> Repo.all()
+
+    Repo.all(from(s in __MODULE__, where: s.is_active == true))
   end
 end

@@ -1,14 +1,15 @@
 defmodule PrismaticWeb.EnterpriseDependenciesLive do
   @moduledoc """
   Enterprise Dependencies Management Dashboard
-  
+
   Comprehensive dependency mapping, risk assessment, and relationship
   analysis for enterprise systems and business processes.
   """
   use PrismaticWeb, :live_view
+
   import PrismaticWeb.Components.Enterprise
-  import PrismaticWeb.Components.Navigation
-  
+  # import PrismaticWeb.Components.Navigation  # Unused
+
   @impl true
   def mount(_params, _session, socket) do
     socket =
@@ -19,49 +20,49 @@ defmodule PrismaticWeb.EnterpriseDependenciesLive do
       |> assign(:risk_analysis, get_risk_analysis())
       |> assign(:critical_paths, get_critical_paths())
       |> assign(:analysis_running, false)
-    
+
     {:ok, socket}
   end
-  
+
   @impl true
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
     {:noreply, assign(socket, :active_tab, tab)}
   end
-  
+
   def handle_event("refresh_dependencies", _params, socket) do
     socket =
       socket
       |> assign(:dependency_data, get_dependency_data())
       |> assign(:risk_analysis, get_risk_analysis())
       |> assign(:critical_paths, get_critical_paths())
-    
+
     {:noreply, socket}
   end
-  
+
   def handle_event("export_dependency_report", _params, socket) do
     # Implement export functionality
     {:noreply, socket}
   end
-  
+
   def handle_event("analyze_dependency", %{"id" => dependency_id}, socket) do
     socket = assign(socket, :analysis_running, true)
-    
+
     # Simulate dependency analysis
     Process.send_after(self(), {:analysis_complete, dependency_id}, 3000)
-    
+
     {:noreply, socket}
   end
-  
+
   @impl true
   def handle_info({:analysis_complete, _dependency_id}, socket) do
     socket =
       socket
       |> assign(:analysis_running, false)
       |> assign(:risk_analysis, get_risk_analysis())
-    
+
     {:noreply, socket}
   end
-  
+
   # Private helper functions
   defp get_dependency_data do
     %{
@@ -77,13 +78,28 @@ defmodule PrismaticWeb.EnterpriseDependenciesLive do
         %{name: "Infrastructure", count: 186, risk_level: "medium"}
       ],
       recent_changes: [
-        %{name: "Payment Gateway API", change: "Updated", timestamp: "2 hours ago", impact: "medium"},
-        %{name: "Authentication Service", change: "Deprecated", timestamp: "1 day ago", impact: "high"},
-        %{name: "Logging Framework", change: "Security Patch", timestamp: "3 days ago", impact: "low"}
+        %{
+          name: "Payment Gateway API",
+          change: "Updated",
+          timestamp: "2 hours ago",
+          impact: "medium"
+        },
+        %{
+          name: "Authentication Service",
+          change: "Deprecated",
+          timestamp: "1 day ago",
+          impact: "high"
+        },
+        %{
+          name: "Logging Framework",
+          change: "Security Patch",
+          timestamp: "3 days ago",
+          impact: "low"
+        }
       ]
     }
   end
-  
+
   defp get_risk_analysis do
     [
       %{
@@ -121,12 +137,17 @@ defmodule PrismaticWeb.EnterpriseDependenciesLive do
       }
     ]
   end
-  
+
   defp get_critical_paths do
     [
       %{
         name: "Customer Onboarding Flow",
-        dependencies: ["Identity Verification", "Payment Setup", "Account Creation", "Welcome Email"],
+        dependencies: [
+          "Identity Verification",
+          "Payment Setup",
+          "Account Creation",
+          "Welcome Email"
+        ],
         risk_score: 85,
         estimated_impact: "$250K/hour",
         last_test: "7 days ago",

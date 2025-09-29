@@ -1,14 +1,15 @@
 defmodule PrismaticWeb.EnterpriseRevenueLive do
   @moduledoc """
   Enterprise Revenue Analytics Dashboard
-  
+
   Advanced revenue analysis, forecasting, and performance monitoring
   for enterprise business intelligence operations.
   """
   use PrismaticWeb, :live_view
+
   import PrismaticWeb.Components.Enterprise
   import PrismaticWeb.Components.Navigation
-  
+
   @impl true
   def mount(_params, _session, socket) do
     socket =
@@ -23,7 +24,8 @@ defmodule PrismaticWeb.EnterpriseRevenueLive do
   end
 
   @impl true
-  def handle_params(%{"tab" => tab}, _uri, socket) when tab in ["overview", "trends", "forecasting", "performance", "analytics"] do
+  def handle_params(%{"tab" => tab}, _uri, socket)
+      when tab in ["overview", "trends", "forecasting", "performance", "analytics"] do
     socket =
       socket
       |> assign(:active_tab, tab)
@@ -37,47 +39,47 @@ defmodule PrismaticWeb.EnterpriseRevenueLive do
     socket = assign(socket, :active_tab, "overview")
     {:noreply, push_patch(socket, to: ~p"/enterprise/revenue/overview")}
   end
-  
+
   @impl true
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
     # Use push_patch for URL-based navigation instead of direct assign
     {:noreply, push_patch(socket, to: ~p"/enterprise/revenue/#{tab}")}
   end
-  
+
   def handle_event("refresh_revenue_data", _params, socket) do
     socket =
       socket
       |> assign(:revenue_data, get_revenue_data())
       |> assign(:performance_metrics, get_performance_metrics())
-    
+
     {:noreply, socket}
   end
-  
+
   def handle_event("export_revenue_report", _params, socket) do
     # Implement export functionality
     {:noreply, socket}
   end
-  
+
   def handle_event("run_forecasting_model", %{"model" => model_type}, socket) do
     # Implement forecasting model execution
     socket = assign(socket, :analysis_running, true)
-    
+
     # Simulate model execution
     Process.send_after(self(), {:forecasting_complete, model_type}, 3000)
-    
+
     {:noreply, socket}
   end
-  
+
   @impl true
   def handle_info({:forecasting_complete, _model_type}, socket) do
     socket =
       socket
       |> assign(:analysis_running, false)
       |> assign(:forecasting_models, get_forecasting_models())
-    
+
     {:noreply, socket}
   end
-  
+
   # Private helper functions
   defp get_revenue_data do
     %{
@@ -100,7 +102,7 @@ defmodule PrismaticWeb.EnterpriseRevenueLive do
       ]
     }
   end
-  
+
   defp get_forecasting_models do
     [
       %{
@@ -126,7 +128,7 @@ defmodule PrismaticWeb.EnterpriseRevenueLive do
       }
     ]
   end
-  
+
   defp get_performance_metrics do
     %{
       revenue_per_customer: 1_250,
@@ -144,15 +146,13 @@ defmodule PrismaticWeb.EnterpriseRevenueLive do
     |> Atom.to_string()
     |> String.replace("_", " ")
     |> String.split()
-    |> Enum.map(&String.capitalize/1)
-    |> Enum.join(" ")
+    |> Enum.map_join(" ", &String.capitalize/1)
   end
 
   defp humanize(string) when is_binary(string) do
     string
     |> String.replace("_", " ")
     |> String.split()
-    |> Enum.map(&String.capitalize/1)
-    |> Enum.join(" ")
+    |> Enum.map_join(" ", &String.capitalize/1)
   end
 end

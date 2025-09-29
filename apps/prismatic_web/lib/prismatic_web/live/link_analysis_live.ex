@@ -8,6 +8,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
 
   use PrismaticWeb, :live_view
 
+  alias Prismatic.LinkAnalysis.Transform
   alias Prismatic.LinkAnalysis.Types
   alias PrismaticWeb.Security.Authorization
 
@@ -16,35 +17,37 @@ defmodule PrismaticWeb.LinkAnalysisLive do
   @impl true
   def mount(_params, session, socket) do
     # Authorization check
-    with :ok <- Authorization.authorize!(socket, session, :intelligence_read) do
-      correlation_id = generate_correlation_id()
+    case Authorization.authorize!(socket, session, :intelligence_read) do
+      :ok ->
+        correlation_id = generate_correlation_id()
 
-      socket = socket
-      |> assign(:correlation_id, correlation_id)
-      |> assign(:case_id, nil)
-      |> assign(:case_name, "Untitled Investigation")
-      |> assign(:mode, "metric")
-      |> assign(:layout, "force_directed")
-      |> assign(:theme, "light")
-      |> assign(:search_query, "")
-      |> assign(:degree_cap, 50)
-      |> assign(:fan_out_cap, 200)
-      |> assign(:timeline_enabled, false)
-      |> assign(:timeline_window, default_timeline_window())
-      |> assign(:node_count, 0)
-      |> assign(:edge_count, 0)
-      |> assign(:selection_count, 0)
-      |> assign(:layout_ms, nil)
-      |> assign(:loading, false)
-      |> assign(:side_panel_tab, "properties")
-      |> assign(:selected_entity, nil)
-      |> assign(:facet_filters, %{})
-      |> assign(:bookmarks, [])
-      |> assign(:snapshots, [])
-      |> assign(:error_message, nil)
+        socket =
+          socket
+          |> assign(:correlation_id, correlation_id)
+          |> assign(:case_id, nil)
+          |> assign(:case_name, "Untitled Investigation")
+          |> assign(:mode, "metric")
+          |> assign(:layout, "force_directed")
+          |> assign(:theme, "light")
+          |> assign(:search_query, "")
+          |> assign(:degree_cap, 50)
+          |> assign(:fan_out_cap, 200)
+          |> assign(:timeline_enabled, false)
+          |> assign(:timeline_window, default_timeline_window())
+          |> assign(:node_count, 0)
+          |> assign(:edge_count, 0)
+          |> assign(:selection_count, 0)
+          |> assign(:layout_ms, nil)
+          |> assign(:loading, false)
+          |> assign(:side_panel_tab, "properties")
+          |> assign(:selected_entity, nil)
+          |> assign(:facet_filters, %{})
+          |> assign(:bookmarks, [])
+          |> assign(:snapshots, [])
+          |> assign(:error_message, nil)
 
-      {:ok, socket, temporary_assigns: [graph_diff: nil]}
-    else
+        {:ok, socket, temporary_assigns: [graph_diff: nil]}
+
       {:error, :unauthorized} ->
         {:ok, push_navigate(socket, to: ~p"/dashboard")}
     end
@@ -54,16 +57,19 @@ defmodule PrismaticWeb.LinkAnalysisLive do
   def handle_params(params, _url, socket) do
     case_id = Map.get(params, "case_id")
 
-    socket = socket
-    |> assign(:case_id, case_id)
-    |> maybe_load_case(case_id)
+    socket =
+      socket
+      |> assign(:case_id, case_id)
+      |> maybe_load_case(case_id)
 
     {:noreply, socket}
   end
 
   @impl true
   def handle_event("search", %{"q" => query}, socket) do
-    if String.trim(query) != "" do
+    if String.trim(query) == "" do
+      {:noreply, assign(socket, :search_query, "")}
+    else
       socket = assign(socket, :loading, true)
 
       case safe_call(fn -> source().search(query, %{}) end, :search) do
@@ -72,11 +78,13 @@ defmodule PrismaticWeb.LinkAnalysisLive do
           {:noreply, assign(socket, search_query: query, loading: false)}
 
         {:error, reason} ->
-          Logger.error("Search failed", correlation_id: socket.assigns.correlation_id, error: inspect(reason))
+          Logger.error("Search failed",
+            correlation_id: socket.assigns.correlation_id,
+            error: inspect(reason)
+          )
+
           {:noreply, handle_error(socket, "Search failed: #{format_error(reason)}")}
       end
-    else
-      {:noreply, assign(socket, :search_query, "")}
     end
   end
 
@@ -88,7 +96,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
       degree_limit: socket.assigns.degree_cap
     }
 
-    case Prismatic.LinkAnalysis.Transform.expand(id, opts) do
+    case Transform.expand(id, opts) do
       {:ok, result} ->
         graph_diff = %{
           nodes: result.nodes,
@@ -97,11 +105,21 @@ defmodule PrismaticWeb.LinkAnalysisLive do
           metadata: result.metadata
         }
 
-        log_action(socket, "expand", %{entity_id: id, nodes: length(result.nodes), edges: length(result.edges)})
+        log_action(socket, "expand", %{
+          entity_id: id,
+          nodes: length(result.nodes),
+          edges: length(result.edges)
+        })
+
         {:noreply, socket |> assign(loading: false) |> push_event("graph_update", %{graph_data: graph_diff})}
 
       {:error, reason} ->
-        Logger.error("Expand failed", correlation_id: socket.assigns.correlation_id, entity_id: id, error: inspect(reason))
+        Logger.error("Expand failed",
+          correlation_id: socket.assigns.correlation_id,
+          entity_id: id,
+          error: inspect(reason)
+        )
+
         {:noreply, handle_error(socket, "Expand failed: #{format_error(reason)}")}
     end
   end
@@ -114,7 +132,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
       degree_limit: socket.assigns.degree_cap
     }
 
-    case Prismatic.LinkAnalysis.Transform.expand_slice(id, String.to_atom(type), opts) do
+    case Transform.expand_slice(id, String.to_atom(type), opts) do
       {:ok, result} ->
         graph_diff = %{
           nodes: result.nodes,
@@ -123,11 +141,22 @@ defmodule PrismaticWeb.LinkAnalysisLive do
           metadata: result.metadata
         }
 
-        log_action(socket, "expand_slice", %{entity_id: id, type: type, nodes: length(result.nodes)})
+        log_action(socket, "expand_slice", %{
+          entity_id: id,
+          type: type,
+          nodes: length(result.nodes)
+        })
+
         {:noreply, socket |> assign(loading: false) |> push_event("graph_update", %{graph_data: graph_diff})}
 
       {:error, reason} ->
-        Logger.error("Expand slice failed", correlation_id: socket.assigns.correlation_id, entity_id: id, type: type, error: inspect(reason))
+        Logger.error("Expand slice failed",
+          correlation_id: socket.assigns.correlation_id,
+          entity_id: id,
+          type: type,
+          error: inspect(reason)
+        )
+
         {:noreply, handle_error(socket, "Expand by type failed: #{format_error(reason)}")}
     end
   end
@@ -141,39 +170,65 @@ defmodule PrismaticWeb.LinkAnalysisLive do
       max_paths: Map.get(params, "max_paths", 10)
     }
 
-    case Prismatic.LinkAnalysis.Transform.find_paths(from_id, to_id, opts) do
+    case Transform.find_paths(from_id, to_id, opts) do
       {:ok, result} ->
-        log_action(socket, "find_paths", %{from_id: from_id, to_id: to_id, paths_found: length(result.paths)})
-        {:noreply, socket |> assign(loading: false) |> push_event("paths_found", %{paths: result.paths, from_id: from_id, to_id: to_id})}
+        log_action(socket, "find_paths", %{
+          from_id: from_id,
+          to_id: to_id,
+          paths_found: length(result.paths)
+        })
+
+        {:noreply,
+         socket
+         |> assign(loading: false)
+         |> push_event("paths_found", %{paths: result.paths, from_id: from_id, to_id: to_id})}
 
       {:error, reason} ->
-        Logger.error("Find paths failed", correlation_id: socket.assigns.correlation_id, from_id: from_id, to_id: to_id, error: inspect(reason))
+        Logger.error("Find paths failed",
+          correlation_id: socket.assigns.correlation_id,
+          from_id: from_id,
+          to_id: to_id,
+          error: inspect(reason)
+        )
+
         {:noreply, handle_error(socket, "Path finding failed: #{format_error(reason)}")}
     end
   end
 
   def handle_event("enrich", %{"id" => id, "kind" => kind}, socket) do
-    with :ok <- Authorization.authorize!(socket, :intelligence_write) do
-      socket = assign(socket, :loading, true)
+    case Authorization.authorize!(socket, :intelligence_write) do
+      :ok ->
+        socket = assign(socket, :loading, true)
 
-      opts = %{source: :dev_impl}
+        opts = %{source: :dev_impl}
 
-      case Prismatic.LinkAnalysis.Transform.enrich(id, kind, opts) do
-        {:ok, result} ->
-          log_action(socket, "enrich", %{entity_id: id, kind: kind})
-          graph_diff = %{
-            nodes: result.nodes,
-            edges: result.edges,
-            remove: %{nodes: [], edges: []},
-            metadata: result.metadata
-          }
-          {:noreply, socket |> assign(loading: false) |> push_event("graph_update", %{graph_data: graph_diff})}
+        case Transform.enrich(id, kind, opts) do
+          {:ok, result} ->
+            log_action(socket, "enrich", %{entity_id: id, kind: kind})
 
-        {:error, reason} ->
-          Logger.error("Enrich failed", correlation_id: socket.assigns.correlation_id, entity_id: id, kind: kind, error: inspect(reason))
-          {:noreply, handle_error(socket, "Enrichment failed: #{format_error(reason)}")}
-      end
-    else
+            graph_diff = %{
+              nodes: result.nodes,
+              edges: result.edges,
+              remove: %{nodes: [], edges: []},
+              metadata: result.metadata
+            }
+
+            {:noreply,
+             socket
+             |> assign(loading: false)
+             |> push_event("graph_update", %{graph_data: graph_diff})}
+
+          {:error, reason} ->
+            Logger.error("Enrich failed",
+              correlation_id: socket.assigns.correlation_id,
+              entity_id: id,
+              kind: kind,
+              error: inspect(reason)
+            )
+
+            {:noreply, handle_error(socket, "Enrichment failed: #{format_error(reason)}")}
+        end
+
       {:error, :unauthorized} ->
         {:noreply, handle_error(socket, "Not authorized to enrich entities")}
     end
@@ -186,14 +241,22 @@ defmodule PrismaticWeb.LinkAnalysisLive do
 
     # This would normally operate on the current graph state
     # For now, we'll simulate by applying filters to sample data
-    case safe_call(fn -> source().apply_filter(Types.empty_graph(), filter_spec) end, :apply_filter) do
+    case safe_call(
+           fn -> source().apply_filter(Types.empty_graph(), filter_spec) end,
+           :apply_filter
+         ) do
       {:ok, diff} ->
         log_action(socket, "apply_filters", %{filters: filter_spec})
         push_event(socket, "graph:diff", diff)
         {:noreply, assign(socket, facet_filters: filters, loading: false)}
 
       {:error, reason} ->
-        Logger.error("Apply filters failed", correlation_id: socket.assigns.correlation_id, filters: filters, error: inspect(reason))
+        Logger.error("Apply filters failed",
+          correlation_id: socket.assigns.correlation_id,
+          filters: filters,
+          error: inspect(reason)
+        )
+
         {:noreply, handle_error(socket, "Filter failed: #{format_error(reason)}")}
     end
   end
@@ -210,7 +273,12 @@ defmodule PrismaticWeb.LinkAnalysisLive do
 
   def handle_event("timeline_toggle", %{"enabled" => enabled}, socket) do
     timeline_enabled = enabled == "true"
-    push_event(socket, "graph:timeline_toggle", %{enabled: timeline_enabled, window: socket.assigns.timeline_window})
+
+    push_event(socket, "graph:timeline_toggle", %{
+      enabled: timeline_enabled,
+      window: socket.assigns.timeline_window
+    })
+
     {:noreply, assign(socket, :timeline_enabled, timeline_enabled)}
   end
 
@@ -227,12 +295,13 @@ defmodule PrismaticWeb.LinkAnalysisLive do
   end
 
   def handle_event("snapshot", %{"name" => name}, socket) do
-    with :ok <- Authorization.authorize!(socket, :intelligence_write) do
-      # This would normally capture current graph state and save via CaseStore
-      log_action(socket, "snapshot", %{name: name})
-      push_event(socket, "graph:snapshot", %{name: name})
-      {:noreply, put_flash(socket, :info, "Snapshot '#{name}' saved")}
-    else
+    case Authorization.authorize!(socket, :intelligence_write) do
+      :ok ->
+        # This would normally capture current graph state and save via CaseStore
+        log_action(socket, "snapshot", %{name: name})
+        push_event(socket, "graph:snapshot", %{name: name})
+        {:noreply, put_flash(socket, :info, "Snapshot '#{name}' saved")}
+
       {:error, :unauthorized} ->
         {:noreply, handle_error(socket, "Not authorized to save snapshots")}
     end
@@ -242,7 +311,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
     metadata = %{
       tool: "Prismatic Visual Link Analysis",
       case_id: socket.assigns.case_id,
-      timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+      timestamp: DateTime.to_iso8601(DateTime.utc_now()),
       correlation_id: socket.assigns.correlation_id
     }
 
@@ -284,8 +353,8 @@ defmodule PrismaticWeb.LinkAnalysisLive do
         timeline_window={@timeline_window}
         loading={@loading}
       />
-
-      <!-- Main Content Area -->
+      
+    <!-- Main Content Area -->
       <div class="relative grid grid-cols-[280px_1fr_360px] gap-0 border-t border-gray-200 dark:border-gray-700">
         <!-- Left Panel: Facets & Filters -->
         <aside class="border-r border-gray-200 dark:border-gray-700 bg-white dark:bg-slate-800 overflow-auto">
@@ -295,44 +364,56 @@ defmodule PrismaticWeb.LinkAnalysisLive do
             timeline_window={@timeline_window}
           />
         </aside>
-
-        <!-- Center: Graph Canvas -->
+        
+    <!-- Center: Graph Canvas -->
         <div class="relative">
           <div
             id="link-graph"
             phx-hook="LinkGraph"
             phx-update="ignore"
             class="h-full w-full bg-slate-50 dark:bg-slate-900"
-          ></div>
-
-          <!-- Loading Overlay -->
+          >
+          </div>
+          
+    <!-- Loading Overlay -->
           <%= if @loading do %>
             <div class="absolute inset-0 bg-white/50 dark:bg-slate-900/50 flex items-center justify-center z-50">
               <div class="flex items-center space-x-2 bg-white dark:bg-slate-800 px-4 py-2 rounded-lg shadow-lg">
-                <div class="animate-spin h-4 w-4 border-2 border-blue-600 border-t-transparent rounded-full"></div>
-                <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Processing...</span>
+                <div class="animate-spin h-4 w-4 border-2 border-blue-600 border-t-transparent rounded-full">
+                </div>
+                <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                  Processing...
+                </span>
               </div>
             </div>
           <% end %>
-
-          <!-- Error Toast -->
+          
+    <!-- Error Toast -->
           <%= if @error_message do %>
             <div class="absolute top-4 right-4 z-50">
               <div class="bg-red-50 border border-red-200 rounded-lg p-4 shadow-lg max-w-md">
                 <div class="flex">
                   <div class="flex-shrink-0">
                     <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
-                      <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+                      <path
+                        fill-rule="evenodd"
+                        d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+                        clip-rule="evenodd"
+                      />
                     </svg>
                   </div>
                   <div class="ml-3">
-                    <p class="text-sm text-red-800"><%= @error_message %></p>
+                    <p class="text-sm text-red-800">{@error_message}</p>
                   </div>
                   <div class="ml-auto pl-3">
                     <button phx-click="clear_error" class="text-red-400 hover:text-red-600">
                       <span class="sr-only">Dismiss</span>
                       <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                        <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
+                        <path
+                          fill-rule="evenodd"
+                          d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+                          clip-rule="evenodd"
+                        />
                       </svg>
                     </button>
                   </div>
@@ -341,8 +422,8 @@ defmodule PrismaticWeb.LinkAnalysisLive do
             </div>
           <% end %>
         </div>
-
-        <!-- Right Panel: Details & Notes -->
+        
+    <!-- Right Panel: Details & Notes -->
         <aside class="border-l border-gray-200 dark:border-gray-700 bg-white dark:bg-slate-800 overflow-auto">
           <.details_panel
             selected_entity={@selected_entity}
@@ -351,23 +432,30 @@ defmodule PrismaticWeb.LinkAnalysisLive do
           />
         </aside>
       </div>
-
-      <!-- Status Bar -->
+      
+    <!-- Status Bar -->
       <footer class="border-t border-gray-200 dark:border-gray-700 px-4 py-2 bg-white/80 dark:bg-slate-800/80 backdrop-blur">
         <div class="flex items-center justify-between text-xs text-gray-600 dark:text-gray-400">
           <div class="flex items-center space-x-4">
-            <span>Nodes: <span class="font-medium text-gray-900 dark:text-gray-100"><%= @node_count %></span></span>
-            <span>Edges: <span class="font-medium text-gray-900 dark:text-gray-100"><%= @edge_count %></span></span>
+            <span>
+              Nodes: <span class="font-medium text-gray-900 dark:text-gray-100">{@node_count}</span>
+            </span>
+            <span>
+              Edges: <span class="font-medium text-gray-900 dark:text-gray-100">{@edge_count}</span>
+            </span>
             <%= if @selection_count > 0 do %>
-              <span>Selected: <span class="font-medium text-blue-600 dark:text-blue-400"><%= @selection_count %></span></span>
+              <span>
+                Selected:
+                <span class="font-medium text-blue-600 dark:text-blue-400">{@selection_count}</span>
+              </span>
             <% end %>
           </div>
           <div class="flex items-center space-x-4">
-            <span>Layout: <span class="font-medium"><%= @layout %></span></span>
+            <span>Layout: <span class="font-medium">{@layout}</span></span>
             <%= if @layout_ms do %>
-              <span>Time: <span class="font-medium"><%= @layout_ms %>ms</span></span>
+              <span>Time: <span class="font-medium">{@layout_ms}ms</span></span>
             <% end %>
-            <span>Mode: <span class="font-medium capitalize"><%= @mode %></span></span>
+            <span>Mode: <span class="font-medium capitalize">{@mode}</span></span>
           </div>
         </div>
       </footer>
@@ -400,27 +488,42 @@ defmodule PrismaticWeb.LinkAnalysisLive do
             />
             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
               <svg class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                />
               </svg>
             </div>
           </form>
-
-          <!-- Layout Selector -->
-          <select phx-change="set_layout" name="layout" class="text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-slate-700 text-gray-900 dark:text-gray-100 px-3 py-2 focus:ring-2 focus:ring-blue-500">
-            <option value="force_directed" selected={@layout == "force_directed"}>Force Directed</option>
+          
+    <!-- Layout Selector -->
+          <select
+            phx-change="set_layout"
+            name="layout"
+            class="text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-slate-700 text-gray-900 dark:text-gray-100 px-3 py-2 focus:ring-2 focus:ring-blue-500"
+          >
+            <option value="force_directed" selected={@layout == "force_directed"}>
+              Force Directed
+            </option>
             <option value="hierarchical" selected={@layout == "hierarchical"}>Hierarchical</option>
             <option value="circular" selected={@layout == "circular"}>Circular</option>
             <option value="grid" selected={@layout == "grid"}>Grid</option>
           </select>
-
-          <!-- Mode Selector -->
-          <select phx-change="set_mode" name="mode" class="text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-slate-700 text-gray-900 dark:text-gray-100 px-3 py-2 focus:ring-2 focus:ring-blue-500">
+          
+    <!-- Mode Selector -->
+          <select
+            phx-change="set_mode"
+            name="mode"
+            class="text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-slate-700 text-gray-900 dark:text-gray-100 px-3 py-2 focus:ring-2 focus:ring-blue-500"
+          >
             <option value="metric" selected={@mode == "metric"}>Metric Ring</option>
             <option value="topology" selected={@mode == "topology"}>Topology Ring</option>
             <option value="action" selected={@mode == "action"}>Action Ring</option>
           </select>
-
-          <!-- Degree Cap -->
+          
+    <!-- Degree Cap -->
           <div class="flex items-center space-x-2">
             <label class="text-xs text-gray-600 dark:text-gray-400">Cap:</label>
             <input
@@ -444,11 +547,10 @@ defmodule PrismaticWeb.LinkAnalysisLive do
               phx-click="timeline_toggle"
               phx-value-enabled={!@timeline_enabled}
               class="mr-2 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-            />
-            Timeline
+            /> Timeline
           </label>
-
-          <!-- Export -->
+          
+    <!-- Export -->
           <button
             phx-click="export"
             phx-value-format="json"
@@ -456,8 +558,8 @@ defmodule PrismaticWeb.LinkAnalysisLive do
           >
             Export
           </button>
-
-          <!-- Snapshot -->
+          
+    <!-- Snapshot -->
           <button
             phx-click="snapshot"
             phx-value-name={"Snapshot #{DateTime.utc_now() |> DateTime.to_date()}"}
@@ -479,8 +581,8 @@ defmodule PrismaticWeb.LinkAnalysisLive do
     ~H"""
     <div class="p-4">
       <h3 class="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-4">Filters & Facets</h3>
-
-      <!-- Entity Types -->
+      
+    <!-- Entity Types -->
       <div class="mb-6">
         <h4 class="text-xs font-medium text-gray-700 dark:text-gray-300 mb-2">Entity Types</h4>
         <div class="space-y-2">
@@ -491,13 +593,13 @@ defmodule PrismaticWeb.LinkAnalysisLive do
                 name={"type_#{type}"}
                 class="mr-2 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
               />
-              <span class="text-gray-700 dark:text-gray-300 capitalize"><%= type %></span>
+              <span class="text-gray-700 dark:text-gray-300 capitalize">{type}</span>
             </label>
           <% end %>
         </div>
       </div>
-
-      <!-- Confidence Filter -->
+      
+    <!-- Confidence Filter -->
       <div class="mb-6">
         <h4 class="text-xs font-medium text-gray-700 dark:text-gray-300 mb-2">Confidence</h4>
         <input
@@ -512,8 +614,8 @@ defmodule PrismaticWeb.LinkAnalysisLive do
           <span>High</span>
         </div>
       </div>
-
-      <!-- Timeline -->
+      
+    <!-- Timeline -->
       <%= if @timeline_enabled do %>
         <div class="mb-6">
           <h4 class="text-xs font-medium text-gray-700 dark:text-gray-300 mb-2">Time Range</h4>
@@ -533,8 +635,8 @@ defmodule PrismaticWeb.LinkAnalysisLive do
           </div>
         </div>
       <% end %>
-
-      <!-- Apply Filters Button -->
+      
+    <!-- Apply Filters Button -->
       <button
         phx-click="apply_filters"
         phx-value-filters={Jason.encode!(@filters)}
@@ -559,41 +661,69 @@ defmodule PrismaticWeb.LinkAnalysisLive do
         <!-- Tabs -->
         <div class="border-b border-gray-200 dark:border-gray-700 mb-4">
           <nav class="-mb-px flex space-x-8">
-            <button class={["py-2 px-1 border-b-2 font-medium text-sm", if(@tab == "properties", do: "border-blue-500 text-blue-600", else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300")]}>
+            <button class={[
+              "py-2 px-1 border-b-2 font-medium text-sm",
+              if(@tab == "properties",
+                do: "border-blue-500 text-blue-600",
+                else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
+              )
+            ]}>
               Properties
             </button>
-            <button class={["py-2 px-1 border-b-2 font-medium text-sm", if(@tab == "notes", do: "border-blue-500 text-blue-600", else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300")]}>
+            <button class={[
+              "py-2 px-1 border-b-2 font-medium text-sm",
+              if(@tab == "notes",
+                do: "border-blue-500 text-blue-600",
+                else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
+              )
+            ]}>
               Notes
             </button>
-            <button class={["py-2 px-1 border-b-2 font-medium text-sm", if(@tab == "evidence", do: "border-blue-500 text-blue-600", else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300")]}>
+            <button class={[
+              "py-2 px-1 border-b-2 font-medium text-sm",
+              if(@tab == "evidence",
+                do: "border-blue-500 text-blue-600",
+                else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
+              )
+            ]}>
               Evidence
             </button>
           </nav>
         </div>
-
-        <!-- Properties Tab -->
+        
+    <!-- Properties Tab -->
         <%= if @tab == "properties" do %>
           <div class="space-y-4">
             <div>
               <h4 class="text-xs font-medium text-gray-700 dark:text-gray-300">Label</h4>
-              <p class="text-sm text-gray-900 dark:text-gray-100"><%= @selected_entity.label %></p>
+              <p class="text-sm text-gray-900 dark:text-gray-100">{@selected_entity.label}</p>
             </div>
             <div>
               <h4 class="text-xs font-medium text-gray-700 dark:text-gray-300">Type</h4>
-              <p class="text-sm text-gray-900 dark:text-gray-100 capitalize"><%= @selected_entity.type %></p>
+              <p class="text-sm text-gray-900 dark:text-gray-100 capitalize">
+                {@selected_entity.type}
+              </p>
             </div>
             <div>
               <h4 class="text-xs font-medium text-gray-700 dark:text-gray-300">Confidence</h4>
               <div class="flex items-center space-x-2">
                 <div class="flex-1 bg-gray-200 rounded-full h-2">
-                  <div class="bg-green-600 h-2 rounded-full" style={"width: #{(@selected_entity.metrics.confidence * 100) |> round()}%"}></div>
+                  <div
+                    class="bg-green-600 h-2 rounded-full"
+                    style={"width: #{(@selected_entity.metrics.confidence * 100) |> round()}%"}
+                  >
+                  </div>
                 </div>
-                <span class="text-xs text-gray-600 dark:text-gray-400"><%= (@selected_entity.metrics.confidence * 100) |> round() %>%</span>
+                <span class="text-xs text-gray-600 dark:text-gray-400">
+                  {(@selected_entity.metrics.confidence * 100) |> round()}%
+                </span>
               </div>
             </div>
             <div>
               <h4 class="text-xs font-medium text-gray-700 dark:text-gray-300">Sources</h4>
-              <p class="text-sm text-gray-900 dark:text-gray-100"><%= @selected_entity.metrics.sources %></p>
+              <p class="text-sm text-gray-900 dark:text-gray-100">
+                {@selected_entity.metrics.sources}
+              </p>
             </div>
             <%= if map_size(@selected_entity.attrs) > 0 do %>
               <div>
@@ -601,8 +731,8 @@ defmodule PrismaticWeb.LinkAnalysisLive do
                 <div class="text-xs text-gray-600 dark:text-gray-400 space-y-1">
                   <%= for {key, value} <- @selected_entity.attrs do %>
                     <div class="flex justify-between">
-                      <span class="capitalize"><%= key %>:</span>
-                      <span><%= inspect(value) %></span>
+                      <span class="capitalize">{key}:</span>
+                      <span>{inspect(value)}</span>
                     </div>
                   <% end %>
                 </div>
@@ -624,7 +754,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
   end
 
   defp generate_correlation_id do
-    :crypto.strong_rand_bytes(8) |> Base.encode16() |> String.downcase()
+    8 |> :crypto.strong_rand_bytes() |> Base.encode16() |> String.downcase()
   end
 
   defp safe_call(fun, operation, timeout \\ 5_000) do
@@ -632,6 +762,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
 
     try do
       task = Task.Supervisor.async_nolink(Prismatic.TaskSupervisor, fun)
+
       case Task.yield(task, timeout) do
         {:ok, result} ->
           duration = System.monotonic_time(:millisecond) - start_time
@@ -660,7 +791,8 @@ defmodule PrismaticWeb.LinkAnalysisLive do
     metadata = %{
       case_id: socket.assigns.case_id,
       action: action,
-      user_id: "system", # Would come from session in real app
+      # Would come from session in real app
+      user_id: "system",
       correlation_id: socket.assigns.correlation_id,
       details: details
     }
@@ -680,6 +812,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
   defp format_error(_error), do: "An unexpected error occurred"
 
   defp maybe_load_case(socket, nil), do: socket
+
   defp maybe_load_case(socket, case_id) do
     # In a real implementation, this would load the case from CaseStore
     assign(socket, case_name: "Case #{case_id}")
@@ -687,7 +820,8 @@ defmodule PrismaticWeb.LinkAnalysisLive do
 
   defp default_timeline_window do
     now = DateTime.utc_now()
-    start_time = DateTime.add(now, -30 * 24 * 60 * 60, :second) # 30 days ago
+    # 30 days ago
+    start_time = DateTime.add(now, -30 * 24 * 60 * 60, :second)
     %{start: start_time, end: now}
   end
 
@@ -701,6 +835,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
       sources_min: Map.get(filters, "sources_min")
     }
   end
+
   defp parse_filters(_), do: %{}
 
   defp parse_datetime(datetime_str) do

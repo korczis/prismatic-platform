@@ -7,6 +7,8 @@ defmodule PrismaticWeb.Components.PageHeader do
   """
   use Phoenix.Component
 
+  import PrismaticWeb.Components.TypographyComponents
+
   @doc """
   Renders a standardized Flowbite page header.
 
@@ -28,16 +30,19 @@ defmodule PrismaticWeb.Components.PageHeader do
 
   def page_header(assigns) do
     ~H"""
-    <div class={[
-      "bg-white dark:bg-gray-900 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700 p-6",
-      @class
-    ]} {@rest}>
-      <h1 class="text-3xl font-bold text-gray-900 dark:text-white font-sans">
-        <%= @title %>
-      </h1>
-      <p :if={@subtitle} class="mt-2 text-gray-600 dark:text-gray-300 font-sans">
-        <%= @subtitle %>
-      </p>
+    <div
+      class={[
+        "bg-white dark:bg-gray-900 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700 p-6",
+        @class
+      ]}
+      {@rest}
+    >
+      <.heading level={1} class="mb-2">
+        {@title}
+      </.heading>
+      <.body_text :if={@subtitle} color={:secondary} class="mt-0">
+        {@subtitle}
+      </.body_text>
     </div>
     """
   end

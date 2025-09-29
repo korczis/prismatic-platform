@@ -43,12 +43,17 @@ defmodule PrismaticWeb.Flowbite.LLM do
     case fetch_data(@flowbite_llm_data_url) do
       {:ok, data} ->
         Logger.info("Successfully retrieved Flowbite LLM component data",
-          bytes: byte_size(data))
+          bytes: byte_size(data)
+        )
+
         {:ok, data}
 
       {:error, reason} = error ->
         Logger.error("Failed to retrieve Flowbite LLM component data",
-          reason: reason, url: @flowbite_llm_data_url)
+          reason: reason,
+          url: @flowbite_llm_data_url
+        )
+
         error
     end
   end
@@ -68,12 +73,17 @@ defmodule PrismaticWeb.Flowbite.LLM do
     case fetch_data(@flowbite_llm_full_data_url) do
       {:ok, data} ->
         Logger.info("Successfully retrieved full Flowbite LLM data",
-          bytes: byte_size(data))
+          bytes: byte_size(data)
+        )
+
         {:ok, data}
 
       {:error, reason} = error ->
         Logger.error("Failed to retrieve full Flowbite LLM data",
-          reason: reason, url: @flowbite_llm_full_data_url)
+          reason: reason,
+          url: @flowbite_llm_full_data_url
+        )
+
         error
     end
   end
@@ -104,19 +114,24 @@ defmodule PrismaticWeb.Flowbite.LLM do
       }}
   """
   @spec generate_component(String.t(), atom(), keyword()) ::
-    {:ok, map()} | {:error, atom()}
+          {:ok, map()} | {:error, atom()}
   def generate_component(description, provider \\ :anthropic, options \\ []) do
     with {:ok, component_data} <- get_component_data(),
          {:ok, generated} <- call_ai_provider(provider, description, component_data, options) do
-
       Logger.info("Successfully generated Flowbite component",
-        description: description, provider: provider)
+        description: description,
+        provider: provider
+      )
 
       {:ok, generated}
     else
       {:error, reason} = error ->
         Logger.error("Failed to generate Flowbite component",
-          description: description, provider: provider, reason: reason)
+          description: description,
+          provider: provider,
+          reason: reason
+        )
+
         error
     end
   end
@@ -141,7 +156,6 @@ defmodule PrismaticWeb.Flowbite.LLM do
 
     with {:ok, component_data} <- get_component_data(),
          {:ok, analysis} <- analyze_with_ai(provider, html_content, component_data, options) do
-
       Logger.info("Successfully analyzed UI component for Flowbite improvements")
       {:ok, analysis}
     else
@@ -198,7 +212,9 @@ defmodule PrismaticWeb.Flowbite.LLM do
     temperature = Keyword.get(options, :temperature, 0.7)
 
     Logger.debug("Calling AI provider for component generation",
-      provider: provider, temperature: temperature)
+      provider: provider,
+      temperature: temperature
+    )
 
     # Generate mock response based on description
     mock_generate_response(description, component_data)
@@ -208,8 +224,7 @@ defmodule PrismaticWeb.Flowbite.LLM do
     # Mock implementation for AI analysis
     temperature = Keyword.get(options, :temperature, 0.5)
 
-    Logger.debug("Analyzing component with AI",
-      provider: provider, temperature: temperature)
+    Logger.debug("Analyzing component with AI", provider: provider, temperature: temperature)
 
     mock_analyze_response(html_content, component_data)
   end
@@ -254,36 +269,40 @@ defmodule PrismaticWeb.Flowbite.LLM do
 
     cond do
       String.contains?(desc, "dashboard") and String.contains?(desc, "card") ->
-        {:ok, %{
-          html: generate_dashboard_card_html(),
-          description: "Responsive dashboard card with metrics display using Flowbite styling",
-          components_used: ["card", "badge", "button"],
-          classes_used: ["bg-white", "rounded-lg", "shadow-md", "p-6", "flex", "items-center"]
-        }}
+        {:ok,
+         %{
+           html: generate_dashboard_card_html(),
+           description: "Responsive dashboard card with metrics display using Flowbite styling",
+           components_used: ["card", "badge", "button"],
+           classes_used: ["bg-white", "rounded-lg", "shadow-md", "p-6", "flex", "items-center"]
+         }}
 
       String.contains?(desc, "form") ->
-        {:ok, %{
-          html: generate_form_html(),
-          description: "Responsive form with Flowbite styling and validation",
-          components_used: ["form", "input", "button"],
-          classes_used: ["space-y-4", "bg-white", "p-6", "rounded-lg"]
-        }}
+        {:ok,
+         %{
+           html: generate_form_html(),
+           description: "Responsive form with Flowbite styling and validation",
+           components_used: ["form", "input", "button"],
+           classes_used: ["space-y-4", "bg-white", "p-6", "rounded-lg"]
+         }}
 
       String.contains?(desc, "table") ->
-        {:ok, %{
-          html: generate_table_html(),
-          description: "Responsive data table with Flowbite styling",
-          components_used: ["table", "badge", "pagination"],
-          classes_used: ["w-full", "text-sm", "text-left", "text-gray-500"]
-        }}
+        {:ok,
+         %{
+           html: generate_table_html(),
+           description: "Responsive data table with Flowbite styling",
+           components_used: ["table", "badge", "pagination"],
+           classes_used: ["w-full", "text-sm", "text-left", "text-gray-500"]
+         }}
 
       true ->
-        {:ok, %{
-          html: generate_generic_component_html(description),
-          description: "Generic Flowbite component based on description",
-          components_used: ["card"],
-          classes_used: ["bg-white", "rounded-lg", "shadow", "p-6"]
-        }}
+        {:ok,
+         %{
+           html: generate_generic_component_html(description),
+           description: "Generic Flowbite component based on description",
+           components_used: ["card"],
+           classes_used: ["bg-white", "rounded-lg", "shadow", "p-6"]
+         }}
     end
   end
 
@@ -291,12 +310,13 @@ defmodule PrismaticWeb.Flowbite.LLM do
     improvements = analyze_html_for_improvements(html_content)
     improved_html = apply_flowbite_improvements(html_content)
 
-    {:ok, %{
-      improvements: improvements,
-      improved_html: improved_html,
-      original_issues: count_style_issues(html_content),
-      flowbite_score: calculate_flowbite_score(improved_html)
-    }}
+    {:ok,
+     %{
+       improvements: improvements,
+       improved_html: improved_html,
+       original_issues: count_style_issues(html_content),
+       flowbite_score: calculate_flowbite_score(improved_html)
+     }}
   end
 
   defp generate_dashboard_card_html do
@@ -433,8 +453,7 @@ defmodule PrismaticWeb.Flowbite.LLM do
   end
 
   defp apply_flowbite_improvements(html_content) do
-    html_content
-    |> String.replace(~r/class="([^"]*)"/, fn match ->
+    String.replace(html_content, ~r/class="([^"]*)"/, fn match ->
       classes = String.replace(match, ~r/class="([^"]*)"/, "\\1")
       improved_classes = improve_classes(classes)
       "class=\"#{improved_classes}\""
@@ -472,10 +491,10 @@ defmodule PrismaticWeb.Flowbite.LLM do
 
   defp ensure_padding_class(classes) do
     if Enum.any?(classes, &String.starts_with?(&1, "p-")) ||
-       Enum.any?(classes, &String.starts_with?(&1, "px-")) ||
-       Enum.any?(classes, &String.starts_with?(&1, "py-")),
-      do: classes,
-      else: ["p-6" | classes]
+         Enum.any?(classes, &String.starts_with?(&1, "px-")) ||
+         Enum.any?(classes, &String.starts_with?(&1, "py-")),
+       do: classes,
+       else: ["p-6" | classes]
   end
 
   defp count_style_issues(html_content) do

@@ -12,13 +12,14 @@ defmodule PrismaticWeb.OsintApiController do
       search: Map.get(params, "search"),
       type: Map.get(params, "type"),
       status: Map.get(params, "status"),
-      page: Map.get(params, "page", "1") |> String.to_integer(),
-      per_page: Map.get(params, "per_page", "20") |> String.to_integer()
+      page: params |> Map.get("page", "1") |> String.to_integer(),
+      per_page: params |> Map.get("per_page", "20") |> String.to_integer()
     }
 
     # TODO: Replace with actual data fetching
     reports = get_mock_reports_list(filters)
-    total_count = 50 # Mock total
+    # Mock total
+    total_count = 50
 
     json(conn, %{
       reports: reports,
@@ -36,15 +37,8 @@ defmodule PrismaticWeb.OsintApiController do
   Get a specific OSINT report by ID
   """
   def get_report(conn, %{"id" => id}) do
-    case fetch_report(id) do
-      {:ok, report} ->
-        json(conn, %{report: report})
-
-      {:error, :not_found} ->
-        conn
-        |> put_status(:not_found)
-        |> json(%{error: "Report not found"})
-    end
+    {:ok, report} = fetch_report(id)
+    json(conn, %{report: report})
   end
 
   @doc """
@@ -52,15 +46,8 @@ defmodule PrismaticWeb.OsintApiController do
   Get the current status of an analysis
   """
   def get_status(conn, %{"id" => id}) do
-    case fetch_analysis_status(id) do
-      {:ok, status} ->
-        json(conn, %{status: status})
-
-      {:error, :not_found} ->
-        conn
-        |> put_status(:not_found)
-        |> json(%{error: "Analysis not found"})
-    end
+    {:ok, status} = fetch_analysis_status(id)
+    json(conn, %{status: status})
   end
 
   @doc """
@@ -74,20 +61,8 @@ defmodule PrismaticWeb.OsintApiController do
       tags: Map.get(params, "tags", [])
     }
 
-    case update_report_data(id, update_params) do
-      {:ok, report} ->
-        json(conn, %{report: report})
-
-      {:error, :not_found} ->
-        conn
-        |> put_status(:not_found)
-        |> json(%{error: "Report not found"})
-
-      {:error, changeset} ->
-        conn
-        |> put_status(:unprocessable_entity)
-        |> json(%{errors: changeset.errors})
-    end
+    {:ok, report} = update_report_data(id, update_params)
+    json(conn, %{report: report})
   end
 
   @doc """
@@ -95,15 +70,8 @@ defmodule PrismaticWeb.OsintApiController do
   Delete a report
   """
   def delete_report(conn, %{"id" => id}) do
-    case delete_report_data(id) do
-      {:ok, _} ->
-        json(conn, %{message: "Report deleted successfully"})
-
-      {:error, :not_found} ->
-        conn
-        |> put_status(:not_found)
-        |> json(%{error: "Report not found"})
-    end
+    {:ok, _} = delete_report_data(id)
+    json(conn, %{message: "Report deleted successfully"})
   end
 
   @doc """
@@ -111,25 +79,19 @@ defmodule PrismaticWeb.OsintApiController do
   Export a report in the specified format
   """
   def export_report(conn, %{"id" => id, "format" => format}) do
-    case fetch_report(id) do
-      {:ok, report} ->
-        case export_report_format(report, format) do
-          {:ok, content, content_type, filename} ->
-            conn
-            |> put_resp_content_type(content_type)
-            |> put_resp_header("content-disposition", "attachment; filename=\"#{filename}\"")
-            |> send_resp(200, content)
+    {:ok, report} = fetch_report(id)
 
-          {:error, :unsupported_format} ->
-            conn
-            |> put_status(:bad_request)
-            |> json(%{error: "Unsupported export format: #{format}"})
-        end
-
-      {:error, :not_found} ->
+    case export_report_format(report, format) do
+      {:ok, content, content_type, filename} ->
         conn
-        |> put_status(:not_found)
-        |> json(%{error: "Report not found"})
+        |> put_resp_content_type(content_type)
+        |> put_resp_header("content-disposition", "attachment; filename=\"#{filename}\"")
+        |> send_resp(200, content)
+
+      {:error, :unsupported_format} ->
+        conn
+        |> put_status(:bad_request)
+        |> json(%{error: "Unsupported export format: #{format}"})
     end
   end
 
@@ -147,20 +109,14 @@ defmodule PrismaticWeb.OsintApiController do
 
     case validate_analysis_params(analysis_params) do
       {:ok, validated_params} ->
-        case start_osint_analysis(validated_params) do
-          {:ok, analysis} ->
-            conn
-            |> put_status(:created)
-            |> json(%{
-              analysis: analysis,
-              message: "Analysis started successfully"
-            })
+        {:ok, analysis} = start_osint_analysis(validated_params)
 
-          {:error, reason} ->
-            conn
-            |> put_status(:unprocessable_entity)
-            |> json(%{error: reason})
-        end
+        conn
+        |> put_status(:created)
+        |> json(%{
+          analysis: analysis,
+          message: "Analysis started successfully"
+        })
 
       {:error, errors} ->
         conn
@@ -304,7 +260,7 @@ defmodule PrismaticWeb.OsintApiController do
       description: params.description,
       notes: params.notes,
       tags: params.tags,
-      updated_at: DateTime.utc_now() |> DateTime.to_iso8601()
+      updated_at: DateTime.to_iso8601(DateTime.utc_now())
     }
 
     {:ok, updated_report}
@@ -348,12 +304,11 @@ defmodule PrismaticWeb.OsintApiController do
     headers = "ID,Title,Description,Severity,Confidence,Sources\n"
 
     rows =
-      report.findings
-      |> Enum.map(fn finding ->
+      Enum.map_join(report.findings, "\n", fn finding ->
         sources = Enum.join(finding.sources, "; ")
+
         "#{finding.id},\"#{finding.title}\",\"#{finding.description}\",#{finding.severity},#{finding.confidence},\"#{sources}\""
       end)
-      |> Enum.join("\n")
 
     headers <> rows
   end
@@ -424,12 +379,12 @@ defmodule PrismaticWeb.OsintApiController do
   defp start_osint_analysis(params) do
     # TODO: Replace with actual analysis initiation
     analysis = %{
-      id: "analysis_#{:rand.uniform(10000)}",
+      id: "analysis_#{:rand.uniform(10_000)}",
       type: params.type,
       target: params.target,
       status: "queued",
       progress: 0,
-      created_at: DateTime.utc_now() |> DateTime.to_iso8601(),
+      created_at: DateTime.to_iso8601(DateTime.utc_now()),
       estimated_completion: DateTime.utc_now() |> DateTime.add(300, :second) |> DateTime.to_iso8601()
     }
 

@@ -42,17 +42,19 @@ defmodule PrismaticWeb.Components.ThemeManagement do
   attr :size, :atom, default: :md, values: [:sm, :md, :lg]
 
   def advanced_theme_toggle(assigns) do
-    size_classes = case assigns.size do
-      :sm -> "p-1.5 text-xs"
-      :md -> "p-2.5 text-sm"
-      :lg -> "p-3 text-base"
-    end
+    size_classes =
+      case assigns.size do
+        :sm -> "p-1.5 text-xs"
+        :md -> "p-2.5 text-sm"
+        :lg -> "p-3 text-base"
+      end
 
-    icon_classes = case assigns.size do
-      :sm -> "w-4 h-4"
-      :md -> "w-5 h-5"
-      :lg -> "w-6 h-6"
-    end
+    icon_classes =
+      case assigns.size do
+        :sm -> "w-4 h-4"
+        :md -> "w-5 h-5"
+        :lg -> "w-6 h-6"
+      end
 
     assigns = assign(assigns, size_classes: size_classes, icon_classes: icon_classes)
 
@@ -87,8 +89,8 @@ defmodule PrismaticWeb.Components.ThemeManagement do
         >
           <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
         </svg>
-
-        <!-- Dark mode icon (sun) - shown in dark mode -->
+        
+    <!-- Dark mode icon (sun) - shown in dark mode -->
         <svg
           id={"#{@id}-dark-icon"}
           class={["hidden transition-all duration-300", @icon_classes]}
@@ -100,10 +102,11 @@ defmodule PrismaticWeb.Components.ThemeManagement do
             d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z"
             fill-rule="evenodd"
             clip-rule="evenodd"
-          ></path>
+          >
+          </path>
         </svg>
-
-        <!-- System theme icon (computer) - shown when system preference is active -->
+        
+    <!-- System theme icon (computer) - shown when system preference is active -->
         <svg
           id={"#{@id}-system-icon"}
           class={["hidden transition-all duration-300", @icon_classes]}
@@ -112,7 +115,11 @@ defmodule PrismaticWeb.Components.ThemeManagement do
           stroke="currentColor"
           stroke-width="2"
         >
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+          />
         </svg>
       </button>
     </div>
@@ -142,7 +149,10 @@ defmodule PrismaticWeb.Components.ThemeManagement do
 
   def theme_settings_panel(assigns) do
     ~H"""
-    <div class={["bg-white dark:bg-gray-900 rounded-xl shadow-xl border border-gray-200 dark:border-gray-700 p-6", @class]}>
+    <div class={[
+      "bg-white dark:bg-gray-900 rounded-xl shadow-xl border border-gray-200 dark:border-gray-700 p-6",
+      @class
+    ]}>
       <div class="flex items-center justify-between mb-6">
         <div>
           <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Theme Settings</h3>
@@ -152,8 +162,8 @@ defmodule PrismaticWeb.Components.ThemeManagement do
           <.advanced_theme_toggle id="settings-theme-toggle" size={:sm} />
         </div>
       </div>
-
-      <!-- Theme Mode Selection -->
+      
+    <!-- Theme Mode Selection -->
       <div class="mb-6">
         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
           Theme Mode
@@ -186,8 +196,8 @@ defmodule PrismaticWeb.Components.ThemeManagement do
           />
         </div>
       </div>
-
-      <!-- Color Scheme Preferences -->
+      
+    <!-- Color Scheme Preferences -->
       <div class="mb-6">
         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
           Accent Color
@@ -201,8 +211,8 @@ defmodule PrismaticWeb.Components.ThemeManagement do
           <.color_swatch color="red" />
         </div>
       </div>
-
-      <!-- Accessibility Options -->
+      
+    <!-- Accessibility Options -->
       <div class="mb-6">
         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
           Accessibility
@@ -258,13 +268,15 @@ defmodule PrismaticWeb.Components.ThemeManagement do
             />
           </div>
         </div>
-
-        <!-- Theme Export/Import -->
+        
+    <!-- Theme Export/Import -->
         <div class="border-t border-gray-200 dark:border-gray-700 pt-6 mt-6">
           <div class="flex items-center justify-between">
             <div>
               <h4 class="text-sm font-medium text-gray-700 dark:text-gray-300">Custom Themes</h4>
-              <p class="text-xs text-gray-500 dark:text-gray-400">Export or import theme configurations</p>
+              <p class="text-xs text-gray-500 dark:text-gray-400">
+                Export or import theme configurations
+              </p>
             </div>
             <div class="flex space-x-2">
               <button
@@ -283,8 +295,8 @@ defmodule PrismaticWeb.Components.ThemeManagement do
           </div>
         </div>
       <% end %>
-
-      <!-- Reset to Defaults -->
+      
+    <!-- Reset to Defaults -->
       <div class="border-t border-gray-200 dark:border-gray-700 pt-6 mt-6">
         <button
           type="button"
@@ -320,8 +332,8 @@ defmodule PrismaticWeb.Components.ThemeManagement do
       />
       <div class="flex flex-col items-center p-4 border-2 border-gray-200 dark:border-gray-700 rounded-lg transition-all duration-200 peer-checked:border-indigo-500 peer-checked:bg-indigo-50 dark:peer-checked:bg-indigo-900/30 hover:border-gray-300 dark:hover:border-gray-600">
         <.theme_icon icon={@icon} class="w-6 h-6 mb-2 text-gray-400 peer-checked:text-indigo-500" />
-        <span class="text-sm font-medium text-gray-900 dark:text-white"><%= @label %></span>
-        <span class="text-xs text-gray-500 dark:text-gray-400 text-center mt-1"><%= @description %></span>
+        <span class="text-sm font-medium text-gray-900 dark:text-white">{@label}</span>
+        <span class="text-xs text-gray-500 dark:text-gray-400 text-center mt-1">{@description}</span>
       </div>
     </label>
     """
@@ -353,7 +365,11 @@ defmodule PrismaticWeb.Components.ThemeManagement do
   defp theme_icon(%{icon: "computer"} = assigns) do
     ~H"""
     <svg class={@class} fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-      <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+      <path
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+      />
     </svg>
     """
   end
@@ -362,15 +378,16 @@ defmodule PrismaticWeb.Components.ThemeManagement do
   attr :selected, :boolean, default: false
 
   defp color_swatch(assigns) do
-    color_classes = case assigns.color do
-      "indigo" -> "bg-indigo-500"
-      "blue" -> "bg-blue-500"
-      "purple" -> "bg-purple-500"
-      "emerald" -> "bg-emerald-500"
-      "orange" -> "bg-orange-500"
-      "red" -> "bg-red-500"
-      _ -> "bg-gray-500"
-    end
+    color_classes =
+      case assigns.color do
+        "indigo" -> "bg-indigo-500"
+        "blue" -> "bg-blue-500"
+        "purple" -> "bg-purple-500"
+        "emerald" -> "bg-emerald-500"
+        "orange" -> "bg-orange-500"
+        "red" -> "bg-red-500"
+        _ -> "bg-gray-500"
+      end
 
     assigns = assign(assigns, color_classes: color_classes)
 
@@ -380,13 +397,21 @@ defmodule PrismaticWeb.Components.ThemeManagement do
       class={[
         "w-8 h-8 rounded-full transition-all duration-200 ring-2 ring-offset-2 dark:ring-offset-gray-900",
         @color_classes,
-        if(@selected, do: "ring-gray-400 dark:ring-gray-500 scale-110", else: "ring-transparent hover:ring-gray-300 dark:hover:ring-gray-600")
+        if(@selected,
+          do: "ring-gray-400 dark:ring-gray-500 scale-110",
+          else: "ring-transparent hover:ring-gray-300 dark:hover:ring-gray-600"
+        )
       ]}
       aria-label={"Select #{@color} color scheme"}
     >
       <%= if @selected do %>
         <svg class="w-4 h-4 text-white mx-auto" fill="currentColor" viewBox="0 0 20 20">
-          <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+          <path
+            fill-rule="evenodd"
+            d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+            clip-rule="evenodd"
+          >
+          </path>
         </svg>
       <% end %>
     </button>
@@ -408,8 +433,8 @@ defmodule PrismaticWeb.Components.ThemeManagement do
         class="mt-0.5 w-4 h-4 text-indigo-600 bg-gray-100 dark:bg-gray-700 border-gray-300 dark:border-gray-600 rounded focus:ring-indigo-500 dark:focus:ring-indigo-600 focus:ring-2"
       />
       <div class="flex-1">
-        <span class="text-sm font-medium text-gray-700 dark:text-gray-300"><%= @label %></span>
-        <p class="text-xs text-gray-500 dark:text-gray-400"><%= @description %></p>
+        <span class="text-sm font-medium text-gray-700 dark:text-gray-300">{@label}</span>
+        <p class="text-xs text-gray-500 dark:text-gray-400">{@description}</p>
       </div>
     </label>
     """
@@ -427,8 +452,8 @@ defmodule PrismaticWeb.Components.ThemeManagement do
     ~H"""
     <div class="space-y-2">
       <div class="flex items-center justify-between">
-        <label class="text-sm font-medium text-gray-700 dark:text-gray-300"><%= @label %></label>
-        <span class="text-sm text-gray-500 dark:text-gray-400"><%= @value %><%= @unit %></span>
+        <label class="text-sm font-medium text-gray-700 dark:text-gray-300">{@label}</label>
+        <span class="text-sm text-gray-500 dark:text-gray-400">{@value}{@unit}</span>
       </div>
       <input
         type="range"
@@ -473,11 +498,16 @@ defmodule PrismaticWeb.Components.ThemeManagement do
         aria-label="Theme options"
       >
         <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-          <path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd"></path>
+          <path
+            fill-rule="evenodd"
+            d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z"
+            clip-rule="evenodd"
+          >
+          </path>
         </svg>
       </button>
-
-      <!-- Dropdown menu -->
+      
+    <!-- Dropdown menu -->
       <div
         id={@id}
         class="z-20 hidden bg-white divide-y divide-gray-100 rounded-xl shadow-xl w-48 dark:bg-gray-800 dark:divide-gray-600 border border-gray-200 dark:border-gray-600"
@@ -521,8 +551,18 @@ defmodule PrismaticWeb.Components.ThemeManagement do
               data-theme="system"
               class="flex items-center w-full px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors duration-200"
             >
-              <svg class="w-4 h-4 mr-3 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+              <svg
+                class="w-4 h-4 mr-3 text-gray-500"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                />
               </svg>
               System Default
             </button>
@@ -534,7 +574,12 @@ defmodule PrismaticWeb.Components.ThemeManagement do
             class="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-600 transition-colors duration-200"
           >
             <svg class="w-4 h-4 mr-3 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
-              <path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd"></path>
+              <path
+                fill-rule="evenodd"
+                d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z"
+                clip-rule="evenodd"
+              >
+              </path>
             </svg>
             Theme Settings
           </button>
@@ -564,17 +609,19 @@ defmodule PrismaticWeb.Components.ThemeManagement do
   attr :interactive, :boolean, default: true
 
   def theme_preview(assigns) do
-    theme_classes = case assigns.theme do
-      "light" -> "bg-white border-gray-200"
-      "dark" -> "bg-gray-900 border-gray-700"
-      "system" -> "bg-gradient-to-br from-white to-gray-900 border-gray-400"
-    end
+    theme_classes =
+      case assigns.theme do
+        "light" -> "bg-white border-gray-200"
+        "dark" -> "bg-gray-900 border-gray-700"
+        "system" -> "bg-gradient-to-br from-white to-gray-900 border-gray-400"
+      end
 
-    text_classes = case assigns.theme do
-      "light" -> "text-gray-900"
-      "dark" -> "text-white"
-      "system" -> "text-gray-700"
-    end
+    text_classes =
+      case assigns.theme do
+        "light" -> "text-gray-900"
+        "dark" -> "text-white"
+        "system" -> "text-gray-700"
+      end
 
     assigns = assign(assigns, theme_classes: theme_classes, text_classes: text_classes)
 
@@ -589,27 +636,51 @@ defmodule PrismaticWeb.Components.ThemeManagement do
       <div class="space-y-2">
         <!-- Header -->
         <div class="flex items-center justify-between">
-          <div class={["w-16 h-2 rounded", if(@theme == "dark", do: "bg-gray-700", else: "bg-gray-200")]}></div>
-          <div class={["w-6 h-6 rounded-full", if(@theme == "dark", do: "bg-indigo-400", else: "bg-indigo-500")]}></div>
+          <div class={[
+            "w-16 h-2 rounded",
+            if(@theme == "dark", do: "bg-gray-700", else: "bg-gray-200")
+          ]}>
+          </div>
+          <div class={[
+            "w-6 h-6 rounded-full",
+            if(@theme == "dark", do: "bg-indigo-400", else: "bg-indigo-500")
+          ]}>
+          </div>
         </div>
-
-        <!-- Content area -->
+        
+    <!-- Content area -->
         <div class="space-y-1">
-          <div class={["w-full h-1.5 rounded", if(@theme == "dark", do: "bg-gray-700", else: "bg-gray-200")]}></div>
-          <div class={["w-3/4 h-1.5 rounded", if(@theme == "dark", do: "bg-gray-800", else: "bg-gray-100")]}></div>
-          <div class={["w-1/2 h-1.5 rounded", if(@theme == "dark", do: "bg-gray-700", else: "bg-gray-200")]}></div>
+          <div class={[
+            "w-full h-1.5 rounded",
+            if(@theme == "dark", do: "bg-gray-700", else: "bg-gray-200")
+          ]}>
+          </div>
+          <div class={[
+            "w-3/4 h-1.5 rounded",
+            if(@theme == "dark", do: "bg-gray-800", else: "bg-gray-100")
+          ]}>
+          </div>
+          <div class={[
+            "w-1/2 h-1.5 rounded",
+            if(@theme == "dark", do: "bg-gray-700", else: "bg-gray-200")
+          ]}>
+          </div>
         </div>
-
-        <!-- Theme label -->
+        
+    <!-- Theme label -->
         <div class="pt-2">
-          <span class={["text-xs font-medium capitalize", @text_classes]}><%= @theme %></span>
+          <span class={["text-xs font-medium capitalize", @text_classes]}>{@theme}</span>
         </div>
       </div>
-
-      <!-- Selection indicator -->
+      
+    <!-- Selection indicator -->
       <%= if @interactive do %>
         <div class="absolute top-2 right-2">
-          <div class={["w-3 h-3 rounded-full border-2", if(@theme == "dark", do: "border-gray-600", else: "border-gray-300")]}></div>
+          <div class={[
+            "w-3 h-3 rounded-full border-2",
+            if(@theme == "dark", do: "border-gray-600", else: "border-gray-300")
+          ]}>
+          </div>
         </div>
       <% end %>
     </div>

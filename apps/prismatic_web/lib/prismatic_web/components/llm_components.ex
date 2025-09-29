@@ -32,9 +32,10 @@ defmodule PrismaticWeb.Components.LlmComponents do
   use Phoenix.Component
   use PrismaticWeb, :verified_routes
 
-  alias Phoenix.LiveView.JS
-  import PrismaticWeb.CoreComponents
   import Phoenix.HTML
+  import PrismaticWeb.CoreComponents
+
+  alias Phoenix.LiveView.JS
 
   attr :current_society, :map, default: nil
   attr :current_agent, :map, default: nil
@@ -62,7 +63,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
         <div class="flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-400">
           <span class="font-medium">
             <%= if @current_society do %>
-              <%= @current_society.name %>
+              {@current_society.name}
             <% else %>
               No Society
             <% end %>
@@ -70,15 +71,15 @@ defmodule PrismaticWeb.Components.LlmComponents do
           <.icon name="hero-chevron-right" class="w-4 h-4" />
           <span class="font-medium">
             <%= if @current_agent do %>
-              <%= @current_agent.name %>
+              {@current_agent.name}
             <% else %>
               No Agent
             <% end %>
           </span>
         </div>
       </div>
-
-      <!-- Center - Status indicator -->
+      
+    <!-- Center - Status indicator -->
       <div class="flex items-center space-x-2">
         <div class={[
           "flex items-center space-x-2 px-3 py-1 rounded-full text-sm font-medium",
@@ -87,20 +88,20 @@ defmodule PrismaticWeb.Components.LlmComponents do
           <div class={[
             "w-2 h-2 rounded-full",
             status_dot_classes(@status)
-          ]}></div>
-          <span><%= status_text(@status) %></span>
+          ]}>
+          </div>
+          <span>{status_text(@status)}</span>
         </div>
       </div>
-
-      <!-- Right side - Actions -->
+      
+    <!-- Right side - Actions -->
       <div class="flex items-center space-x-2">
         <button
           type="button"
           phx-click={@on_new_conversation}
           class="inline-flex items-center px-3 py-2 text-sm font-medium text-white bg-blue-700 rounded-lg hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
         >
-          <.icon name="hero-plus" class="w-4 h-4 mr-2" />
-          New Chat
+          <.icon name="hero-plus" class="w-4 h-4 mr-2" /> New Chat
         </button>
 
         <button
@@ -144,16 +145,16 @@ defmodule PrismaticWeb.Components.LlmComponents do
                 society_button_classes(society, @current_society)
               ]}
             >
-              <div class="font-medium"><%= society.name %></div>
+              <div class="font-medium">{society.name}</div>
               <div class="text-xs text-gray-500 dark:text-gray-400 truncate">
-                <%= society.description %>
+                {society.description}
               </div>
             </button>
           <% end %>
         </div>
       </div>
-
-      <!-- Agents Section -->
+      
+    <!-- Agents Section -->
       <div class="p-4 border-b border-gray-200 dark:border-gray-700">
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">Agents</h3>
         <div class="space-y-2 max-h-40 overflow-y-auto">
@@ -168,23 +169,23 @@ defmodule PrismaticWeb.Components.LlmComponents do
               ]}
             >
               <div class="flex items-center justify-between">
-                <div class="font-medium"><%= agent.name %></div>
+                <div class="font-medium">{agent.name}</div>
                 <span class={[
                   "px-2 py-1 text-xs rounded-full",
                   provider_badge_classes(agent.provider)
                 ]}>
-                  <%= String.upcase(to_string(agent.provider)) %>
+                  {String.upcase(to_string(agent.provider))}
                 </span>
               </div>
               <div class="text-xs text-gray-500 dark:text-gray-400">
-                <%= agent.model %>
+                {agent.model}
               </div>
             </button>
           <% end %>
         </div>
       </div>
-
-      <!-- Conversations Section -->
+      
+    <!-- Conversations Section -->
       <div class="flex-1 p-4 overflow-hidden flex flex-col">
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">Conversations</h3>
         <div class="flex-1 space-y-2 overflow-y-auto">
@@ -198,9 +199,9 @@ defmodule PrismaticWeb.Components.LlmComponents do
                 conversation_button_classes(conversation, @current_conversation)
               ]}
             >
-              <div class="font-medium truncate"><%= conversation.title %></div>
+              <div class="font-medium truncate">{conversation.title}</div>
               <div class="text-xs text-gray-500 dark:text-gray-400">
-                <%= format_datetime(conversation.updated_at) %>
+                {format_datetime(conversation.updated_at)}
               </div>
             </button>
           <% end %>
@@ -236,8 +237,8 @@ defmodule PrismaticWeb.Components.LlmComponents do
           <.typing_indicator />
         <% end %>
       </div>
-
-      <!-- Input area -->
+      
+    <!-- Input area -->
       <div class="border-t border-gray-200 dark:border-gray-700 p-4">
         <.live_component
           module={PrismaticWeb.Components.ChatInput}
@@ -278,10 +279,10 @@ defmodule PrismaticWeb.Components.LlmComponents do
           <div class="flex-1 min-w-0">
             <div class="flex items-center justify-between mb-1">
               <div class="text-sm font-medium text-gray-900 dark:text-white">
-                <%= message_author(@message) %>
+                {message_author(@message)}
               </div>
               <div class="text-xs text-gray-500 dark:text-gray-400">
-                <%= format_datetime(@message.inserted_at) %>
+                {format_datetime(@message.inserted_at)}
               </div>
             </div>
 
@@ -291,7 +292,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
             ]}>
               <%= if @message.content do %>
                 <div class="prose prose-sm dark:prose-invert max-w-none">
-                  <%= raw(format_message_content(@message.content)) %>
+                  {raw(format_message_content(@message.content))}
                 </div>
               <% end %>
 
@@ -299,9 +300,9 @@ defmodule PrismaticWeb.Components.LlmComponents do
                 <div class="mt-2 space-y-2">
                   <%= for tool_call <- @message.tool_calls do %>
                     <div class="bg-gray-100 dark:bg-gray-700 rounded p-2 text-xs">
-                      <div class="font-medium">Tool: <%= tool_call["function"]["name"] %></div>
+                      <div class="font-medium">Tool: {tool_call["function"]["name"]}</div>
                       <div class="text-gray-600 dark:text-gray-400 mt-1">
-                        <%= tool_call["function"]["arguments"] %>
+                        {tool_call["function"]["arguments"]}
                       </div>
                     </div>
                   <% end %>
@@ -310,7 +311,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
 
               <%= if @message.finish_reason do %>
                 <div class="mt-2 text-xs text-gray-500 dark:text-gray-400">
-                  Completed: <%= @message.finish_reason %>
+                  Completed: {@message.finish_reason}
                 </div>
               <% end %>
             </div>
@@ -328,8 +329,10 @@ defmodule PrismaticWeb.Components.LlmComponents do
         <div class="flex items-center space-x-2">
           <div class="flex space-x-1">
             <div class="w-2 h-2 bg-gray-400 rounded-full animate-pulse"></div>
-            <div class="w-2 h-2 bg-gray-400 rounded-full animate-pulse" style="animation-delay: 0.1s"></div>
-            <div class="w-2 h-2 bg-gray-400 rounded-full animate-pulse" style="animation-delay: 0.2s"></div>
+            <div class="w-2 h-2 bg-gray-400 rounded-full animate-pulse" style="animation-delay: 0.1s">
+            </div>
+            <div class="w-2 h-2 bg-gray-400 rounded-full animate-pulse" style="animation-delay: 0.2s">
+            </div>
           </div>
           <span class="text-sm text-gray-500 dark:text-gray-400">AI is thinking...</span>
         </div>
@@ -385,8 +388,8 @@ defmodule PrismaticWeb.Components.LlmComponents do
           </button>
         </nav>
       </div>
-
-      <!-- Tab content -->
+      
+    <!-- Tab content -->
       <div class="flex-1 overflow-hidden">
         <%= if @active_tab == :memory do %>
           <.memory_panel memory_stats={@memory_stats} />
@@ -410,63 +413,79 @@ defmodule PrismaticWeb.Components.LlmComponents do
     ~H"""
     <div class="p-4 h-full overflow-y-auto">
       <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Memory Management</h3>
-
-      <!-- Memory types -->
+      
+    <!-- Memory types -->
       <div class="space-y-4">
         <!-- Short-term memory -->
         <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-3">
           <h4 class="text-sm font-medium text-gray-900 dark:text-white mb-2">Short-term</h4>
           <div class="text-xs text-gray-600 dark:text-gray-400">
-            <%= Map.get(@memory_stats, :short_term, 0) %> items
+            {Map.get(@memory_stats, :short_term, 0)} items
           </div>
           <div class="mt-2">
             <div class="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-2">
-              <div class="bg-blue-600 h-2 rounded-full" style={"width: #{min(Map.get(@memory_stats, :short_term, 0) / 10 * 100, 100)}%"}></div>
+              <div
+                class="bg-blue-600 h-2 rounded-full"
+                style={"width: #{min(Map.get(@memory_stats, :short_term, 0) / 10 * 100, 100)}%"}
+              >
+              </div>
             </div>
           </div>
         </div>
-
-        <!-- Long-term memory -->
+        
+    <!-- Long-term memory -->
         <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-3">
           <h4 class="text-sm font-medium text-gray-900 dark:text-white mb-2">Long-term</h4>
           <div class="text-xs text-gray-600 dark:text-gray-400">
-            <%= Map.get(@memory_stats, :long_term, 0) %> items
+            {Map.get(@memory_stats, :long_term, 0)} items
           </div>
           <div class="mt-2">
             <div class="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-2">
-              <div class="bg-green-600 h-2 rounded-full" style={"width: #{min(Map.get(@memory_stats, :long_term, 0) / 100 * 100, 100)}%"}></div>
+              <div
+                class="bg-green-600 h-2 rounded-full"
+                style={"width: #{min(Map.get(@memory_stats, :long_term, 0) / 100 * 100, 100)}%"}
+              >
+              </div>
             </div>
           </div>
         </div>
-
-        <!-- Vector memory -->
+        
+    <!-- Vector memory -->
         <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-3">
           <h4 class="text-sm font-medium text-gray-900 dark:text-white mb-2">Vector</h4>
           <div class="text-xs text-gray-600 dark:text-gray-400">
-            <%= Map.get(@memory_stats, :vector, 0) %> embeddings
+            {Map.get(@memory_stats, :vector, 0)} embeddings
           </div>
           <div class="mt-2">
             <div class="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-2">
-              <div class="bg-purple-600 h-2 rounded-full" style={"width: #{min(Map.get(@memory_stats, :vector, 0) / 1000 * 100, 100)}%"}></div>
+              <div
+                class="bg-purple-600 h-2 rounded-full"
+                style={"width: #{min(Map.get(@memory_stats, :vector, 0) / 1000 * 100, 100)}%"}
+              >
+              </div>
             </div>
           </div>
         </div>
-
-        <!-- Episodic memory -->
+        
+    <!-- Episodic memory -->
         <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-3">
           <h4 class="text-sm font-medium text-gray-900 dark:text-white mb-2">Episodic</h4>
           <div class="text-xs text-gray-600 dark:text-gray-400">
-            <%= Map.get(@memory_stats, :episodic, 0) %> episodes
+            {Map.get(@memory_stats, :episodic, 0)} episodes
           </div>
           <div class="mt-2">
             <div class="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-2">
-              <div class="bg-orange-600 h-2 rounded-full" style={"width: #{min(Map.get(@memory_stats, :episodic, 0) / 50 * 100, 100)}%"}></div>
+              <div
+                class="bg-orange-600 h-2 rounded-full"
+                style={"width: #{min(Map.get(@memory_stats, :episodic, 0) / 50 * 100, 100)}%"}
+              >
+              </div>
             </div>
           </div>
         </div>
       </div>
-
-      <!-- Memory actions -->
+      
+    <!-- Memory actions -->
       <div class="mt-6 space-y-2">
         <button
           type="button"
@@ -493,8 +512,8 @@ defmodule PrismaticWeb.Components.LlmComponents do
     ~H"""
     <div class="p-4 h-full overflow-y-auto">
       <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Search</h3>
-
-      <!-- Search input -->
+      
+    <!-- Search input -->
       <div class="mb-4">
         <form phx-submit="search_conversations">
           <div class="relative">
@@ -510,21 +529,23 @@ defmodule PrismaticWeb.Components.LlmComponents do
           </div>
         </form>
       </div>
-
-      <!-- Search results -->
+      
+    <!-- Search results -->
       <div class="space-y-3">
         <%= for result <- @search_results do %>
-          <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-3 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-600"
-               phx-click="select_search_result"
-               phx-value-result-id={result.id}>
+          <div
+            class="bg-gray-50 dark:bg-gray-700 rounded-lg p-3 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-600"
+            phx-click="select_search_result"
+            phx-value-result-id={result.id}
+          >
             <div class="text-sm font-medium text-gray-900 dark:text-white truncate">
-              <%= result.title %>
+              {result.title}
             </div>
             <div class="text-xs text-gray-600 dark:text-gray-400 mt-1">
-              <%= String.slice(result.content || "", 0, 100) %>...
+              {String.slice(result.content || "", 0, 100)}...
             </div>
             <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">
-              Score: <%= Float.round(result.score || 0.0, 2) %>
+              Score: {Float.round(result.score || 0.0, 2)}
             </div>
           </div>
         <% end %>
@@ -546,70 +567,72 @@ defmodule PrismaticWeb.Components.LlmComponents do
     ~H"""
     <div class="p-4 h-full overflow-y-auto">
       <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Inspector</h3>
-
-      <!-- Conversation stats -->
+      
+    <!-- Conversation stats -->
       <div class="space-y-4">
         <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-3">
           <h4 class="text-sm font-medium text-gray-900 dark:text-white mb-2">Conversation Stats</h4>
           <div class="space-y-2 text-xs">
             <div class="flex justify-between">
               <span class="text-gray-600 dark:text-gray-400">Messages:</span>
-              <span class="font-medium"><%= Map.get(@conversation_stats, :message_count, 0) %></span>
+              <span class="font-medium">{Map.get(@conversation_stats, :message_count, 0)}</span>
             </div>
             <div class="flex justify-between">
               <span class="text-gray-600 dark:text-gray-400">Total Tokens:</span>
-              <span class="font-medium"><%= Map.get(@conversation_stats, :total_tokens, 0) %></span>
+              <span class="font-medium">{Map.get(@conversation_stats, :total_tokens, 0)}</span>
             </div>
             <div class="flex justify-between">
               <span class="text-gray-600 dark:text-gray-400">Total Cost:</span>
-              <span class="font-medium">$<%= Map.get(@conversation_stats, :total_cost, 0.0) |> Float.round(4) %></span>
+              <span class="font-medium">
+                ${Map.get(@conversation_stats, :total_cost, 0.0) |> Float.round(4)}
+              </span>
             </div>
           </div>
         </div>
-
-        <!-- Performance stats -->
+        
+    <!-- Performance stats -->
         <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-3">
           <h4 class="text-sm font-medium text-gray-900 dark:text-white mb-2">Performance</h4>
           <div class="space-y-2 text-xs">
             <div class="flex justify-between">
               <span class="text-gray-600 dark:text-gray-400">Avg Response Time:</span>
-              <span class="font-medium"><%= Map.get(@conversation_stats, :avg_response_time, 0) %>ms</span>
+              <span class="font-medium">{Map.get(@conversation_stats, :avg_response_time, 0)}ms</span>
             </div>
             <div class="flex justify-between">
               <span class="text-gray-600 dark:text-gray-400">Tokens/sec:</span>
-              <span class="font-medium"><%= Map.get(@conversation_stats, :tokens_per_second, 0) %></span>
+              <span class="font-medium">{Map.get(@conversation_stats, :tokens_per_second, 0)}</span>
             </div>
           </div>
         </div>
-
-        <!-- Model usage -->
+        
+    <!-- Model usage -->
         <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-3">
           <h4 class="text-sm font-medium text-gray-900 dark:text-white mb-2">Model Usage</h4>
           <div class="space-y-2 text-xs">
             <%= for {model, count} <- Map.get(@conversation_stats, :model_usage, %{}) do %>
               <div class="flex justify-between">
-                <span class="text-gray-600 dark:text-gray-400"><%= model %>:</span>
-                <span class="font-medium"><%= count %></span>
+                <span class="text-gray-600 dark:text-gray-400">{model}:</span>
+                <span class="font-medium">{count}</span>
               </div>
             <% end %>
           </div>
         </div>
-
-        <!-- Tool usage -->
+        
+    <!-- Tool usage -->
         <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-3">
           <h4 class="text-sm font-medium text-gray-900 dark:text-white mb-2">Tool Usage</h4>
           <div class="space-y-2 text-xs">
             <%= for {tool, count} <- Map.get(@conversation_stats, :tool_usage, %{}) do %>
               <div class="flex justify-between">
-                <span class="text-gray-600 dark:text-gray-400"><%= tool %>:</span>
-                <span class="font-medium"><%= count %></span>
+                <span class="text-gray-600 dark:text-gray-400">{tool}:</span>
+                <span class="font-medium">{count}</span>
               </div>
             <% end %>
           </div>
         </div>
       </div>
-
-      <!-- Export actions -->
+      
+    <!-- Export actions -->
       <div class="mt-6 space-y-2">
         <button
           type="button"
@@ -635,8 +658,11 @@ defmodule PrismaticWeb.Components.LlmComponents do
   # Helper functions for component styling and logic
 
   defp status_classes(:idle), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+
   defp status_classes(:thinking), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+
   defp status_classes(:responding), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
+
   defp status_classes(:error), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
 
   defp status_dot_classes(:idle), do: "bg-gray-400"
@@ -674,9 +700,13 @@ defmodule PrismaticWeb.Components.LlmComponents do
   end
 
   defp provider_badge_classes(:openai), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+
   defp provider_badge_classes(:anthropic), do: "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300"
+
   defp provider_badge_classes(:ollama), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
+
   defp provider_badge_classes(:lm_studio), do: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300"
+
   defp provider_badge_classes(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
 
   defp message_classes("user"), do: "bg-blue-600 text-white"
@@ -686,7 +716,10 @@ defmodule PrismaticWeb.Components.LlmComponents do
   defp avatar_classes(_), do: "bg-gray-300 dark:bg-gray-600 text-gray-700 dark:text-gray-300"
 
   defp tab_classes(true), do: "border-blue-500 text-blue-600 dark:border-blue-400 dark:text-blue-400"
-  defp tab_classes(false), do: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+
+  defp tab_classes(false),
+    do:
+      "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
 
   defp message_author(%{role: "user"}), do: "You"
   defp message_author(%{role: "assistant"}), do: "AI Assistant"
@@ -694,16 +727,19 @@ defmodule PrismaticWeb.Components.LlmComponents do
   defp message_author(_), do: "Unknown"
 
   defp format_datetime(nil), do: ""
+
   defp format_datetime(datetime) do
     Calendar.strftime(datetime, "%m/%d %H:%M")
   end
 
   defp format_message_content(nil), do: ""
+
   defp format_message_content(content) when is_binary(content) do
     content
     |> String.replace("\n", "<br>")
-    |> Phoenix.HTML.Format.text_to_html()
+    |> Phoenix.HTML.html_escape()
     |> Phoenix.HTML.safe_to_string()
   end
+
   defp format_message_content(_), do: ""
 end

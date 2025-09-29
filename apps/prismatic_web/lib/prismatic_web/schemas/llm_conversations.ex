@@ -7,9 +7,12 @@ defmodule PrismaticWeb.Schemas.LlmConversations do
   """
 
   use Ecto.Schema
+
   import Ecto.Changeset
 
-  alias PrismaticWeb.Schemas.{LlmAgents, LlmSocieties, LlmThreads}
+  alias PrismaticWeb.Schemas.LlmAgents
+  alias PrismaticWeb.Schemas.LlmSocieties
+  alias PrismaticWeb.Schemas.LlmThreads
 
   @type status :: :active | :archived
   @type t :: %__MODULE__{
@@ -32,14 +35,14 @@ defmodule PrismaticWeb.Schemas.LlmConversations do
   @foreign_key_type :binary_id
 
   schema "llm_conversations" do
-    field :title, :string
-    field :status, Ecto.Enum, values: [:active, :archived], default: :active
-    field :tags, {:array, :string}, default: []
-    field :created_by, :string
+    field(:title, :string)
+    field(:status, Ecto.Enum, values: [:active, :archived], default: :active)
+    field(:tags, {:array, :string}, default: [])
+    field(:created_by, :string)
 
-    belongs_to :agent, LlmAgents
-    belongs_to :society, LlmSocieties
-    has_many :threads, LlmThreads, foreign_key: :conversation_id
+    belongs_to(:agent, LlmAgents)
+    belongs_to(:society, LlmSocieties)
+    has_many(:threads, LlmThreads, foreign_key: :conversation_id)
 
     timestamps()
   end
@@ -80,7 +83,11 @@ defmodule PrismaticWeb.Schemas.LlmConversations do
     validate_change(changeset, :tags, fn :tags, tags ->
       case tags do
         tags when is_list(tags) ->
-          invalid_tags = Enum.reject(tags, &(is_binary(&1) and String.length(&1) > 0 and String.length(&1) <= 50))
+          invalid_tags =
+            Enum.reject(
+              tags,
+              &(is_binary(&1) and String.length(&1) > 0 and String.length(&1) <= 50)
+            )
 
           if Enum.empty?(invalid_tags) do
             []

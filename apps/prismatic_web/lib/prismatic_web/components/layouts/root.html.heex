@@ -7,36 +7,38 @@
     <.live_title default="Prismatic Storage" suffix=" · Professional Data Management">
       {assigns[:page_title]}
     </.live_title>
-
-    <!-- Favicons -->
-    <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
-    <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16.png">
-
-    <!-- Preload critical assets -->
+    
+<!-- Favicons -->
+    <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16.png" />
+    
+<!-- Preload critical assets -->
     <link rel="preload" href={~p"/assets/css/app.css"} as="style" />
     <link rel="preload" href={~p"/assets/js/app.js"} as="script" />
 
     <link phx-track-static rel="stylesheet" href={~p"/assets/css/app.css"} />
     <script defer phx-track-static type="text/javascript" src={~p"/assets/js/app.js"}>
     </script>
-
-    <!-- Flowbite theme and dark mode -->
+    
+<!-- Flowbite theme and dark mode -->
     <script>
       (() => {
         const setTheme = (theme) => {
-          if (theme === "dark") {
-            document.documentElement.classList.add("dark");
-            localStorage.setItem("color-theme", "dark");
-          } else if (theme === "light") {
-            document.documentElement.classList.remove("dark");
-            localStorage.setItem("color-theme", "light");
-          } else {
-            localStorage.removeItem("color-theme");
-            if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+          if (document.documentElement && document.documentElement.classList) {
+            if (theme === "dark") {
               document.documentElement.classList.add("dark");
-            } else {
+              localStorage.setItem("color-theme", "dark");
+            } else if (theme === "light") {
               document.documentElement.classList.remove("dark");
+              localStorage.setItem("color-theme", "light");
+            } else {
+              localStorage.removeItem("color-theme");
+              if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+                document.documentElement.classList.add("dark");
+              } else {
+                document.documentElement.classList.remove("dark");
+              }
             }
           }
         };
@@ -56,8 +58,8 @@
   <body class="bg-gray-50 dark:bg-gray-900 h-full antialiased">
     <!-- Navigation Component -->
     <.main_navbar current_page={assigns[:current_page]} />
-
-    <!-- Main Content Area -->
+    
+<!-- Main Content Area -->
     <main>
       <!-- Flash Messages -->
       <.flash_group flash={@flash} />

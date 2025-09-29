@@ -18,17 +18,17 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   - Archive storage: Long-term retention for old/archived reports
   """
 
-  alias PrismaticStorageCore.Canonical.OsintReport
   alias PrismaticStorageCore.Adapters.OsintReports
-  alias PrismaticStorage
+  alias PrismaticStorageCore.Canonical.OsintReport
 
   # Initialize the OSINT reports adapter with multi-backend support
   @reports_adapter OsintReports.new(
-    primary_backend: :ets,  # Will be :ecto in production
-    cache_backend: :ets,
-    search_backend: :meilisearch,
-    emit_telemetry: true
-  )
+                     # Will be :ecto in production
+                     primary_backend: :ets,
+                     cache_backend: :ets,
+                     search_backend: :meilisearch,
+                     emit_telemetry: true
+                   )
 
   ## Report CRUD Operations
 
@@ -43,12 +43,13 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   - `:date_range` - Filter by date range
   """
   def list_reports(opts \\ []) do
-    query = case {Keyword.get(opts, :status), Keyword.get(opts, :analyst)} do
-      {nil, nil} -> :all
-      {status, nil} -> {:by_status, status}
-      {nil, analyst} -> {:by_analyst, analyst}
-      {status, analyst} -> {:filter, [status: status, analyst: analyst]}
-    end
+    query =
+      case {Keyword.get(opts, :status), Keyword.get(opts, :analyst)} do
+        {nil, nil} -> :all
+        {status, nil} -> {:by_status, status}
+        {nil, analyst} -> {:by_analyst, analyst}
+        {status, analyst} -> {:filter, [status: status, analyst: analyst]}
+      end
 
     case PrismaticStorage.query(@reports_adapter, query) do
       {:ok, reports} ->
@@ -105,13 +106,12 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
     with {:ok, title} <- validate_required_field(attrs, "title"),
          {:ok, analyst} <- validate_required_field(attrs, "analyst"),
          {:ok, investigation_type} <- validate_required_field(attrs, "investigation_type") do
-
       # Create canonical OSINT report
-      report = OsintReport.new(
-        title,
-        analyst,
-        investigation_type,
-        [
+      report =
+        OsintReport.new(
+          title,
+          analyst,
+          investigation_type,
           summary: Map.get(attrs, "summary", ""),
           classification: parse_classification(Map.get(attrs, "classification")),
           priority: parse_priority(Map.get(attrs, "priority")),
@@ -121,8 +121,7 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
           geographical_scope: Map.get(attrs, "geographical_scope", []),
           deadline: parse_datetime(Map.get(attrs, "deadline")),
           organization: Map.get(attrs, "organization", "")
-        ]
-      )
+        )
 
       case OsintReports.create_report(@reports_adapter, report) do
         {:ok, created_report} ->
@@ -222,6 +221,7 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
           %{count: 1},
           %{report_id: report_id, deleted_by: deleted_by}
         )
+
         :ok
 
       {:error, reason} ->
@@ -248,26 +248,23 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   """
   def search_reports(query_text \\ nil, filters \\ %{}) do
     # Build search criteria
-    criteria = %{
-      text: query_text,
-      status: parse_atom(Map.get(filters, "status")),
-      analyst: Map.get(filters, "analyst"),
-      classification: parse_atom(Map.get(filters, "classification")),
-      priority: parse_atom(Map.get(filters, "priority")),
-      date_range: parse_date_range(Map.get(filters, "date_range")),
-      tags: Map.get(filters, "tags", []),
-      investigation_type: Map.get(filters, "investigation_type")
-    }
-    |> Enum.reject(fn {_k, v} -> is_nil(v) end)
-    |> Enum.into(%{})
+    criteria =
+      %{
+        text: query_text,
+        status: parse_atom(Map.get(filters, "status")),
+        analyst: Map.get(filters, "analyst"),
+        classification: parse_atom(Map.get(filters, "classification")),
+        priority: parse_atom(Map.get(filters, "priority")),
+        date_range: parse_date_range(Map.get(filters, "date_range")),
+        tags: Map.get(filters, "tags", []),
+        investigation_type: Map.get(filters, "investigation_type")
+      }
+      |> Enum.reject(fn {_k, v} -> is_nil(v) end)
+      |> Map.new()
 
     case PrismaticStorage.query(@reports_adapter, {:search, criteria}) do
       {:ok, reports} ->
-        reports
-        |> apply_pagination(
-          Map.get(filters, "limit"),
-          Map.get(filters, "offset")
-        )
+        apply_pagination(reports, Map.get(filters, "limit"), Map.get(filters, "offset"))
 
       {:error, _reason} ->
         # Fallback to basic filtering
@@ -289,7 +286,8 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   Gets recent reports with optional limit.
   """
   def get_recent_reports(limit \\ 10) do
-    list_reports(limit: limit)
+    [limit: limit]
+    |> list_reports()
     |> Enum.sort_by(fn report -> report.created_at end, {:desc, DateTime})
   end
 
@@ -312,24 +310,25 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   @doc """
   Adds a finding to an existing report.
   """
-  def add_finding(report_id, finding_attrs, added_by \\ "system") do
+  def add_finding(report_id, finding_attrs, _added_by \\ "system") do
     case get_report(report_id) do
-      nil -> {:error, "Report not found"}
+      nil ->
+        {:error, "Report not found"}
+
       %OsintReport{} = report ->
-        updated_report = OsintReport.add_finding(
-          report,
-          Map.get(finding_attrs, "category", ""),
-          Map.get(finding_attrs, "title", ""),
-          Map.get(finding_attrs, "description", ""),
-          [
+        updated_report =
+          OsintReport.add_finding(
+            report,
+            Map.get(finding_attrs, "category", ""),
+            Map.get(finding_attrs, "title", ""),
+            Map.get(finding_attrs, "description", ""),
             confidence: Map.get(finding_attrs, "confidence", 0.8),
             severity: parse_atom(Map.get(finding_attrs, "severity", "medium")),
             tags: Map.get(finding_attrs, "tags", []),
             sources: Map.get(finding_attrs, "sources", []),
             evidence: Map.get(finding_attrs, "evidence", []),
             related_entities: Map.get(finding_attrs, "related_entities", [])
-          ]
-        )
+          )
 
         case PrismaticStorage.put(@reports_adapter, report_id, updated_report) do
           :ok -> {:ok, updated_report}
@@ -343,7 +342,9 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   """
   def update_status(report_id, new_status, modified_by \\ "system") do
     case get_report(report_id) do
-      nil -> {:error, "Report not found"}
+      nil ->
+        {:error, "Report not found"}
+
       %OsintReport{} = report ->
         updated_report = OsintReport.update_status(report, new_status, modified_by)
 
@@ -359,9 +360,12 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   """
   def create_version(report_id, new_version, change_summary, changed_by \\ "system") do
     case get_report(report_id) do
-      nil -> {:error, "Report not found"}
+      nil ->
+        {:error, "Report not found"}
+
       %OsintReport{} = report ->
-        updated_report = OsintReport.create_version(report, new_version, change_summary, changed_by)
+        updated_report =
+          OsintReport.create_version(report, new_version, change_summary, changed_by)
 
         case PrismaticStorage.put(@reports_adapter, report_id, updated_report) do
           :ok -> {:ok, updated_report}
@@ -469,25 +473,27 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
 
   defp parse_atom(nil), do: nil
   defp parse_atom(value) when is_atom(value), do: value
+
   defp parse_atom(value) when is_binary(value) do
-    try do
-      String.to_existing_atom(value)
-    rescue
-      ArgumentError -> nil
-    end
+    String.to_existing_atom(value)
+  rescue
+    ArgumentError -> nil
   end
 
   defp parse_datetime(nil), do: nil
+
   defp parse_datetime(value) when is_binary(value) do
     case DateTime.from_iso8601(value) do
       {:ok, datetime, _} -> datetime
       {:error, _} -> nil
     end
   end
+
   defp parse_datetime(%DateTime{} = datetime), do: datetime
   defp parse_datetime(_), do: nil
 
   defp parse_date_range(nil), do: nil
+
   defp parse_date_range(%{"start" => start_str, "end" => end_str}) do
     with {:ok, start_date} <- Date.from_iso8601(start_str),
          {:ok, end_date} <- Date.from_iso8601(end_str) do
@@ -496,6 +502,7 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
       _ -> nil
     end
   end
+
   defp parse_date_range(_), do: nil
 
   defp build_update_map(attrs) do
@@ -512,38 +519,43 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   defp maybe_put(map, key, value), do: Map.put(map, key, value)
 
   defp build_metadata_updates(attrs) do
-    metadata_updates = %{}
-    |> maybe_put(:title, Map.get(attrs, "title"))
-    |> maybe_put(:summary, Map.get(attrs, "summary"))
-    |> maybe_put(:classification, parse_classification(Map.get(attrs, "classification")))
-    |> maybe_put(:priority, parse_priority(Map.get(attrs, "priority")))
-    |> maybe_put(:tags, Map.get(attrs, "tags"))
-    |> maybe_put(:keywords, Map.get(attrs, "keywords"))
+    metadata_updates =
+      %{}
+      |> maybe_put(:title, Map.get(attrs, "title"))
+      |> maybe_put(:summary, Map.get(attrs, "summary"))
+      |> maybe_put(:classification, parse_classification(Map.get(attrs, "classification")))
+      |> maybe_put(:priority, parse_priority(Map.get(attrs, "priority")))
+      |> maybe_put(:tags, Map.get(attrs, "tags"))
+      |> maybe_put(:keywords, Map.get(attrs, "keywords"))
 
-    if map_size(metadata_updates) > 0, do: metadata_updates, else: nil
+    if map_size(metadata_updates) > 0, do: metadata_updates
   end
 
   defp build_status_updates(attrs) do
-    status_updates = %{}
-    |> maybe_put(:current_status, parse_atom(Map.get(attrs, "status")))
-    |> maybe_put(:assigned_analysts, Map.get(attrs, "assigned_analysts"))
-    |> maybe_put(:reviewers, Map.get(attrs, "reviewers"))
+    status_updates =
+      %{}
+      |> maybe_put(:current_status, parse_atom(Map.get(attrs, "status")))
+      |> maybe_put(:assigned_analysts, Map.get(attrs, "assigned_analysts"))
+      |> maybe_put(:reviewers, Map.get(attrs, "reviewers"))
 
-    if map_size(status_updates) > 0, do: status_updates, else: nil
+    if map_size(status_updates) > 0, do: status_updates
   end
 
   defp apply_date_filter(reports, nil), do: reports
+
   defp apply_date_filter(reports, {start_date, end_date}) do
     Enum.filter(reports, fn report ->
       report_date = DateTime.to_date(report.created_at)
+
       Date.compare(report_date, start_date) != :lt and
-      Date.compare(report_date, end_date) != :gt
+        Date.compare(report_date, end_date) != :gt
     end)
   end
 
   defp apply_pagination(reports, nil, nil), do: reports
   defp apply_pagination(reports, limit, nil), do: Enum.take(reports, limit || 50)
   defp apply_pagination(reports, nil, offset), do: Enum.drop(reports, offset || 0)
+
   defp apply_pagination(reports, limit, offset) do
     reports
     |> Enum.drop(offset || 0)
@@ -552,7 +564,9 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
 
   defp fallback_search(query_text, filters) do
     case list_reports() do
-      [] -> []
+      [] ->
+        []
+
       reports ->
         reports
         |> filter_by_text(query_text)
@@ -563,8 +577,10 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
 
   defp filter_by_text(reports, nil), do: reports
   defp filter_by_text(reports, ""), do: reports
+
   defp filter_by_text(reports, query) do
     search_term = String.downcase(query)
+
     Enum.filter(reports, fn report ->
       content = String.downcase(report.full_text_content)
       String.contains?(content, search_term)
@@ -573,6 +589,7 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
 
   defp filter_by_status(reports, nil), do: reports
   defp filter_by_status(reports, "all"), do: reports
+
   defp filter_by_status(reports, status_str) do
     status = parse_atom(status_str)
     Enum.filter(reports, fn report -> report.status.current_status == status end)
@@ -580,6 +597,7 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
 
   defp filter_by_analyst(reports, nil), do: reports
   defp filter_by_analyst(reports, ""), do: reports
+
   defp filter_by_analyst(reports, analyst) do
     Enum.filter(reports, fn report -> report.metadata.analyst == analyst end)
   end
@@ -587,27 +605,27 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   # Analytics helper functions
 
   defp count_by_status(reports) do
-    Enum.group_by(reports, fn r -> r.status.current_status end)
-    |> Enum.map(fn {status, list} -> {status, length(list)} end)
-    |> Enum.into(%{})
+    reports
+    |> Enum.group_by(fn r -> r.status.current_status end)
+    |> Map.new(fn {status, list} -> {status, length(list)} end)
   end
 
   defp count_by_analyst(reports) do
-    Enum.group_by(reports, fn r -> r.metadata.analyst end)
-    |> Enum.map(fn {analyst, list} -> {analyst, length(list)} end)
-    |> Enum.into(%{})
+    reports
+    |> Enum.group_by(fn r -> r.metadata.analyst end)
+    |> Map.new(fn {analyst, list} -> {analyst, length(list)} end)
   end
 
   defp count_by_priority(reports) do
-    Enum.group_by(reports, fn r -> r.metadata.priority end)
-    |> Enum.map(fn {priority, list} -> {priority, length(list)} end)
-    |> Enum.into(%{})
+    reports
+    |> Enum.group_by(fn r -> r.metadata.priority end)
+    |> Map.new(fn {priority, list} -> {priority, length(list)} end)
   end
 
   defp count_by_classification(reports) do
-    Enum.group_by(reports, fn r -> r.metadata.classification end)
-    |> Enum.map(fn {classification, list} -> {classification, length(list)} end)
-    |> Enum.into(%{})
+    reports
+    |> Enum.group_by(fn r -> r.metadata.classification end)
+    |> Map.new(fn {classification, list} -> {classification, length(list)} end)
   end
 
   defp calculate_average_completion(reports) do
@@ -620,9 +638,10 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   end
 
   defp count_recent_activity(reports) do
-    yesterday = DateTime.utc_now() |> DateTime.add(-24 * 60 * 60, :second)
+    yesterday = DateTime.add(DateTime.utc_now(), -24 * 60 * 60, :second)
+
     Enum.count(reports, fn report ->
-      DateTime.compare(report.status.last_activity, yesterday) == :gt
+      DateTime.after?(report.status.last_activity, yesterday)
     end)
   end
 end

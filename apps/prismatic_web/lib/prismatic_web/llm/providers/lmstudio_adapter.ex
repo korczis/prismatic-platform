@@ -51,9 +51,10 @@ defmodule PrismaticWeb.LLM.Providers.LMStudioAdapter do
     with {:ok, validated_messages} <- validate_messages(messages),
          {:ok, validated_opts} <- Behaviour.validate_chat_opts(opts),
          {:ok, config} <- get_config() do
-      case validated_opts.stream? do
-        true -> stream_chat(validated_messages, validated_opts, config)
-        false -> complete_chat(validated_messages, validated_opts, config)
+      if validated_opts.stream? do
+        stream_chat(validated_messages, validated_opts, config)
+      else
+        complete_chat(validated_messages, validated_opts, config)
       end
     end
   end
@@ -64,8 +65,7 @@ defmodule PrismaticWeb.LLM.Providers.LMStudioAdapter do
     # Provide rough estimate based on character count
     total_chars =
       messages
-      |> Enum.map(& &1.content)
-      |> Enum.join(" ")
+      |> Enum.map_join(" ", & &1.content)
       |> String.length()
 
     # Use OpenAI's rough approximation: 4 characters per token
@@ -87,8 +87,10 @@ defmodule PrismaticWeb.LLM.Providers.LMStudioAdapter do
       name: "lmstudio",
       models: get_available_models(),
       streaming: true,
-      function_calling: true, # LM Studio supports function calling in OpenAI-compatible mode
-      max_context: 4_096      # Varies by model, this is a conservative default
+      # LM Studio supports function calling in OpenAI-compatible mode
+      function_calling: true,
+      # Varies by model, this is a conservative default
+      max_context: 4_096
     }
   end
 
@@ -111,7 +113,7 @@ defmodule PrismaticWeb.LLM.Providers.LMStudioAdapter do
 
   defp get_config do
     base_url = System.get_env("LMSTUDIO_BASE_URL", @default_base_url)
-    timeout = System.get_env("LMSTUDIO_TIMEOUT", "#{@default_timeout}") |> String.to_integer()
+    timeout = "LMSTUDIO_TIMEOUT" |> System.get_env("#{@default_timeout}") |> String.to_integer()
 
     # Check if LM Studio is available
     case check_lmstudio_availability(base_url) do
@@ -135,7 +137,7 @@ defmodule PrismaticWeb.LLM.Providers.LMStudioAdapter do
     end
   end
 
-  defp check_lmstudio_availability(base_url) do
+  defp check_lmstudio_availability(_base_url) do
     # TODO: Implement actual health check to LM Studio
     # For now, assume demo mode
     :error
@@ -145,7 +147,8 @@ defmodule PrismaticWeb.LLM.Providers.LMStudioAdapter do
     # TODO: Implement real model listing from LM Studio API
     # This would call /v1/models endpoint
     [
-      "local-model", # LM Studio often shows loaded model with a generic name
+      # LM Studio often shows loaded model with a generic name
+      "local-model",
       "llama-2-7b-chat",
       "mistral-7b-instruct",
       "codellama-7b"
@@ -192,7 +195,7 @@ defmodule PrismaticWeb.LLM.Providers.LMStudioAdapter do
   defp demo_stream_response(messages, opts) do
     last_message = List.last(messages)
     content = generate_demo_response(last_message.content, opts.model)
-    chunks = String.split(content, " ") |> Enum.map(&(&1 <> " "))
+    chunks = content |> String.split(" ") |> Enum.map(&(&1 <> " "))
 
     {:ok,
      %{
@@ -219,8 +222,7 @@ defmodule PrismaticWeb.LLM.Providers.LMStudioAdapter do
 
   defp estimate_tokens(messages) do
     messages
-    |> Enum.map(& &1.content)
-    |> Enum.join(" ")
+    |> Enum.map_join(" ", & &1.content)
     |> String.length()
     |> div(4)
   end

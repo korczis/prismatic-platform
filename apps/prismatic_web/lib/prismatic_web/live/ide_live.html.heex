@@ -1,109 +1,147 @@
 <!-- Prismatic IDE Workspace - Smalltalk-like Layout -->
-<div id="ide-workspace"
-     class="flex flex-col h-screen bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100"
-     phx-hook="IdeWorkspace"
-     data-theme={@theme}>
-
-  <!-- Top Bar -->
+<div
+  id="ide-workspace"
+  class="flex flex-col h-screen bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100"
+  phx-hook="IdeWorkspace"
+  data-theme={@theme}
+>
+  
+<!-- Top Bar -->
   <div class="flex items-center justify-between px-4 py-2 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
     <!-- Left: Workspace Controls -->
     <div class="flex items-center space-x-2">
       <div class="flex items-center space-x-1">
         <span class="text-sm font-medium">Workspace:</span>
         <select class="text-sm bg-transparent border-none focus:ring-0">
-          <option><%= @workspace_name %></option>
+          <option>{@workspace_name}</option>
         </select>
       </div>
 
       <div class="flex items-center space-x-1">
-        <button type="button"
-                class="inline-flex items-center px-2 py-1 text-xs font-medium text-green-700 bg-green-100 rounded dark:bg-green-900 dark:text-green-300"
-                phx-click="do:run"
-                title="Run selected entity (⌘Y)">
+        <button
+          type="button"
+          class="inline-flex items-center px-2 py-1 text-xs font-medium text-green-700 bg-green-100 rounded dark:bg-green-900 dark:text-green-300"
+          phx-click="do:run"
+          title="Run selected entity (⌘Y)"
+        >
           <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
-            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd" />
+            <path
+              fill-rule="evenodd"
+              d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"
+              clip-rule="evenodd"
+            />
           </svg>
           Run
         </button>
 
-        <button type="button"
-                class="inline-flex items-center px-2 py-1 text-xs font-medium text-blue-700 bg-blue-100 rounded dark:bg-blue-900 dark:text-blue-300"
-                phx-click="replay:start"
-                title="Replay session">
+        <button
+          type="button"
+          class="inline-flex items-center px-2 py-1 text-xs font-medium text-blue-700 bg-blue-100 rounded dark:bg-blue-900 dark:text-blue-300"
+          phx-click="replay:start"
+          title="Replay session"
+        >
           <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
-            <path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd" />
+            <path
+              fill-rule="evenodd"
+              d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z"
+              clip-rule="evenodd"
+            />
           </svg>
           Replay
         </button>
       </div>
     </div>
-
-    <!-- Center: Search -->
+    
+<!-- Center: Search -->
     <div class="flex-1 max-w-md mx-4">
       <div class="relative">
-        <input type="text"
-               class="w-full px-3 py-1 text-sm bg-gray-100 border border-gray-300 rounded-md dark:bg-gray-700 dark:border-gray-600 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-               placeholder="Search... (Press / to focus)"
-               phx-keydown="search:run"
-               phx-key="Enter">
+        <input
+          type="text"
+          class="w-full px-3 py-1 text-sm bg-gray-100 border border-gray-300 rounded-md dark:bg-gray-700 dark:border-gray-600 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          placeholder="Search... (Press / to focus)"
+          phx-keydown="search:run"
+          phx-key="Enter"
+        />
         <div class="absolute inset-y-0 right-0 flex items-center pr-3">
-          <kbd class="px-1 text-xs text-gray-500 bg-gray-200 rounded dark:bg-gray-600 dark:text-gray-400">/</kbd>
+          <kbd class="px-1 text-xs text-gray-500 bg-gray-200 rounded dark:bg-gray-600 dark:text-gray-400">
+            /
+          </kbd>
         </div>
       </div>
     </div>
-
-    <!-- Right: Tools & Status -->
+    
+<!-- Right: Tools & Status -->
     <div class="flex items-center space-x-2">
-      <button type="button"
-              class="p-1 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
-              phx-click="command:palette"
-              title="Command Palette (⌘K)">
+      <button
+        type="button"
+        class="p-1 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+        phx-click="command:palette"
+        title="Command Palette (⌘K)"
+      >
         <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-          <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
+          <path
+            fill-rule="evenodd"
+            d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"
+            clip-rule="evenodd"
+          />
         </svg>
       </button>
 
-      <button type="button"
-              class="p-1 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
-              phx-click="compare:toggle"
-              title="Compare mode">
+      <button
+        type="button"
+        class="p-1 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+        phx-click="compare:toggle"
+        title="Compare mode"
+      >
         <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-          <path fill-rule="evenodd" d="M3 4a1 1 0 011-1h4a1 1 0 010 2H6.414l2.293 2.293a1 1 0 11-1.414 1.414L5 6.414V8a1 1 0 01-2 0V4zm9 1a1 1 0 010-2h4a1 1 0 011 1v4a1 1 0 01-2 0V6.414l-2.293 2.293a1 1 0 11-1.414-1.414L13.586 5H12zm-9 7a1 1 0 012 0v1.586l2.293-2.293a1 1 0 111.414 1.414L6.414 15H8a1 1 0 010 2H4a1 1 0 01-1-1v-4zm13-1a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 010-2h1.586l-2.293-2.293a1 1 0 111.414-1.414L15 13.586V12a1 1 0 011-1z" clip-rule="evenodd" />
+          <path
+            fill-rule="evenodd"
+            d="M3 4a1 1 0 011-1h4a1 1 0 010 2H6.414l2.293 2.293a1 1 0 11-1.414 1.414L5 6.414V8a1 1 0 01-2 0V4zm9 1a1 1 0 010-2h4a1 1 0 011 1v4a1 1 0 01-2 0V6.414l-2.293 2.293a1 1 0 11-1.414-1.414L13.586 5H12zm-9 7a1 1 0 012 0v1.586l2.293-2.293a1 1 0 111.414 1.414L6.414 15H8a1 1 0 010 2H4a1 1 0 01-1-1v-4zm13-1a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 010-2h1.586l-2.293-2.293a1 1 0 111.414-1.414L15 13.586V12a1 1 0 011-1z"
+            clip-rule="evenodd"
+          />
         </svg>
       </button>
 
       <div class="text-xs text-gray-500 dark:text-gray-400">
         Theme:
-        <select class="ml-1 text-xs bg-transparent border-none focus:ring-0"
-                phx-change="theme:set">
+        <select
+          class="ml-1 text-xs bg-transparent border-none focus:ring-0"
+          phx-change="theme:set"
+        >
           <option value="light" selected={@theme == "light"}>Light</option>
           <option value="dark" selected={@theme == "dark"}>Dark</option>
         </select>
       </div>
     </div>
   </div>
-
-  <!-- Main Content: Three Columns -->
+  
+<!-- Main Content: Three Columns -->
   <div class="flex flex-1 overflow-hidden">
-
-    <!-- Left Column: Browser Panes -->
+    
+<!-- Left Column: Browser Panes -->
     <div class="w-1/4 min-w-64 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 overflow-auto">
       <div class="p-2 border-b border-gray-200 dark:border-gray-700">
         <div class="flex items-center justify-between">
           <h3 class="text-sm font-medium">Browser</h3>
-          <button type="button"
-                  class="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
-                  phx-click="pane:new"
-                  phx-value-type="browser"
-                  title="New browser pane (Alt+Click)">
+          <button
+            type="button"
+            class="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+            phx-click="pane:new"
+            phx-value-type="browser"
+            title="New browser pane (Alt+Click)"
+          >
             <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
-              <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" />
+              <path
+                fill-rule="evenodd"
+                d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+                clip-rule="evenodd"
+              />
             </svg>
           </button>
         </div>
       </div>
-
-      <!-- Browser Panes -->
+      
+<!-- Browser Panes -->
       <div class="space-y-1 p-2">
         <%= for pane <- @panes, pane.type == :browser do %>
           <.live_component
@@ -111,12 +149,13 @@
             id={pane.id}
             pane_id={pane.id}
             selected={pane.selected}
-            active={pane.id == @active_pane} />
+            active={pane.id == @active_pane}
+          />
         <% end %>
       </div>
     </div>
-
-    <!-- Center Column: Inspector -->
+    
+<!-- Center Column: Inspector -->
     <div class="flex-1 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700">
       <.live_component
         module={PrismaticWeb.IdeLive.Inspector}
@@ -124,35 +163,37 @@
         selected_entity={@selected_entity}
         selected_type={@selected_type}
         active_thread={@active_thread}
-        compare_mode={@compare_mode} />
+        compare_mode={@compare_mode}
+      />
     </div>
-
-    <!-- Right Column: Transcript -->
+    
+<!-- Right Column: Transcript -->
     <div class="w-1/3 min-w-80 bg-white dark:bg-gray-800">
       <.live_component
         module={PrismaticWeb.IdeLive.Transcript}
-        id="transcript" />
+        id="transcript"
+      />
     </div>
   </div>
-
-  <!-- Status Bar -->
+  
+<!-- Status Bar -->
   <div class="flex items-center justify-between px-4 py-1 text-xs bg-gray-100 border-t border-gray-200 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400">
     <!-- Left: Selection Info -->
     <div class="flex items-center space-x-4">
       <%= if @selected_entity do %>
-        <span>Selected: <%= @selected_type %>/<%= @selected_entity %></span>
+        <span>Selected: {@selected_type}/{@selected_entity}</span>
       <% else %>
         <span>No selection</span>
       <% end %>
 
-      <span>Nodes: <%= @nodes_count %></span>
-      <span>Edges: <%= @edges_count %></span>
+      <span>Nodes: {@nodes_count}</span>
+      <span>Edges: {@edges_count}</span>
     </div>
-
-    <!-- Right: Performance Stats -->
+    
+<!-- Right: Performance Stats -->
     <div class="flex items-center space-x-4">
-      <span>P95: <%= @p95_latency %>ms</span>
-      <span>Cost today: $<%= :erlang.float_to_binary(@cost_today, decimals: 2) %></span>
+      <span>P95: {@p95_latency}ms</span>
+      <span>Cost today: ${:erlang.float_to_binary(@cost_today, decimals: 2)}</span>
       <span class="inline-flex items-center">
         <div class="w-2 h-2 bg-green-400 rounded-full mr-1"></div>
         Ready
@@ -163,61 +204,75 @@
 
 <!-- Command Palette Modal -->
 <%= if @command_palette_open do %>
-  <div class="fixed inset-0 z-50 overflow-y-auto"
-       id="command-palette"
-       phx-hook="IdePalette"
-       phx-click-away="command:close">
+  <div
+    class="fixed inset-0 z-50 overflow-y-auto"
+    id="command-palette"
+    phx-hook="IdePalette"
+    phx-click-away="command:close"
+  >
     <div class="flex items-start justify-center min-h-screen px-4 pt-16">
       <div class="w-full max-w-lg bg-white rounded-lg shadow-lg dark:bg-gray-800">
         <div class="p-4">
-          <input type="text"
-                 class="w-full px-3 py-2 border border-gray-300 rounded-md dark:bg-gray-700 dark:border-gray-600 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                 placeholder="Type a command..."
-                 id="command-input"
-                 phx-keydown="command:execute"
-                 phx-key="Enter">
+          <input
+            type="text"
+            class="w-full px-3 py-2 border border-gray-300 rounded-md dark:bg-gray-700 dark:border-gray-600 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            placeholder="Type a command..."
+            id="command-input"
+            phx-keydown="command:execute"
+            phx-key="Enter"
+          />
         </div>
 
         <div class="max-h-64 overflow-y-auto border-t border-gray-200 dark:border-gray-700">
           <div class="p-2 space-y-1">
             <div class="px-3 py-2 text-sm text-gray-600 dark:text-gray-400">Quick Actions</div>
 
-            <button type="button"
-                    class="w-full px-3 py-2 text-left text-sm hover:bg-gray-100 dark:hover:bg-gray-700 rounded"
-                    phx-click="command:execute"
-                    phx-value-action="open_browser">
+            <button
+              type="button"
+              class="w-full px-3 py-2 text-left text-sm hover:bg-gray-100 dark:hover:bg-gray-700 rounded"
+              phx-click="command:execute"
+              phx-value-action="open_browser"
+            >
               <div class="font-medium">Open Browser</div>
               <div class="text-xs text-gray-500">Open new browser pane</div>
             </button>
 
-            <button type="button"
-                    class="w-full px-3 py-2 text-left text-sm hover:bg-gray-100 dark:hover:bg-gray-700 rounded"
-                    phx-click="command:execute"
-                    phx-value-action="search_prompt">
+            <button
+              type="button"
+              class="w-full px-3 py-2 text-left text-sm hover:bg-gray-100 dark:hover:bg-gray-700 rounded"
+              phx-click="command:execute"
+              phx-value-action="search_prompt"
+            >
               <div class="font-medium">Search Prompts</div>
               <div class="text-xs text-gray-500">Find prompts by name or content</div>
             </button>
 
-            <button type="button"
-                    class="w-full px-3 py-2 text-left text-sm hover:bg-gray-100 dark:hover:bg-gray-700 rounded"
-                    phx-click="command:execute"
-                    phx-value-action="create_agent">
+            <button
+              type="button"
+              class="w-full px-3 py-2 text-left text-sm hover:bg-gray-100 dark:hover:bg-gray-700 rounded"
+              phx-click="command:execute"
+              phx-value-action="create_agent"
+            >
               <div class="font-medium">Create Agent</div>
               <div class="text-xs text-gray-500">Create new LLM agent</div>
             </button>
 
-            <button type="button"
-                    class="w-full px-3 py-2 text-left text-sm hover:bg-gray-100 dark:hover:bg-gray-700 rounded"
-                    phx-click="command:execute"
-                    phx-value-action="create_conversation">
+            <button
+              type="button"
+              class="w-full px-3 py-2 text-left text-sm hover:bg-gray-100 dark:hover:bg-gray-700 rounded"
+              phx-click="command:execute"
+              phx-value-action="create_conversation"
+            >
               <div class="font-medium">Create Conversation</div>
               <div class="text-xs text-gray-500">Start new conversation</div>
             </button>
 
-            <button type="button"
-                    class="w-full px-3 py-2 text-left text-sm hover:bg-gray-100 dark:hover:bg-gray-700 rounded"
-                    phx-click="command:execute"
-                    phx-value-action="replay_turn">
+            <button
+              type="button"
+              class="w-full px-3 py-2 text-left text-sm hover:bg-gray-100 dark:hover:bg-gray-700 rounded"
+              phx-click="command:execute"
+              phx-value-action="replay_turn"
+            >
               <div class="font-medium">Replay Turn</div>
               <div class="text-xs text-gray-500">Replay selected turn</div>
             </button>
@@ -225,9 +280,10 @@
         </div>
 
         <div class="px-4 py-2 text-xs text-gray-500 border-t border-gray-200 dark:border-gray-700">
-          Press <kbd class="px-1 bg-gray-200 rounded dark:bg-gray-600">⌘K</kbd> to open,
-          <kbd class="px-1 bg-gray-200 rounded dark:bg-gray-600">Enter</kbd> to execute,
-          <kbd class="px-1 bg-gray-200 rounded dark:bg-gray-600">Esc</kbd> to close
+          Press <kbd class="px-1 bg-gray-200 rounded dark:bg-gray-600">⌘K</kbd>
+          to open, <kbd class="px-1 bg-gray-200 rounded dark:bg-gray-600">Enter</kbd>
+          to execute, <kbd class="px-1 bg-gray-200 rounded dark:bg-gray-600">Esc</kbd>
+          to close
         </div>
       </div>
     </div>
@@ -236,25 +292,35 @@
 
 <!-- Where Used Modal -->
 <%= if @where_used_open do %>
-  <div class="fixed inset-0 z-50 overflow-y-auto"
-       phx-click-away="where_used:close">
+  <div
+    class="fixed inset-0 z-50 overflow-y-auto"
+    phx-click-away="where_used:close"
+  >
     <div class="flex items-center justify-center min-h-screen px-4">
       <div class="w-full max-w-4xl bg-white rounded-lg shadow-lg dark:bg-gray-800">
         <div class="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
           <h3 class="text-lg font-medium">Where Used?</h3>
-          <button type="button"
-                  class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
-                  phx-click="where_used:close">
+          <button
+            type="button"
+            class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+            phx-click="where_used:close"
+          >
             <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
-              <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
+              <path
+                fill-rule="evenodd"
+                d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+                clip-rule="evenodd"
+              />
             </svg>
           </button>
         </div>
 
         <div class="p-4">
-          <div id="where-used-graph"
-               class="w-full h-96 bg-gray-50 dark:bg-gray-900 rounded"
-               phx-hook="IdeWhereUsed">
+          <div
+            id="where-used-graph"
+            class="w-full h-96 bg-gray-50 dark:bg-gray-900 rounded"
+            phx-hook="IdeWhereUsed"
+          >
             <!-- Graph will be rendered here -->
           </div>
         </div>

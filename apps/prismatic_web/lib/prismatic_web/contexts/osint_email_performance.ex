@@ -4,8 +4,11 @@ defmodule PrismaticWeb.Contexts.OsintEmailPerformance do
   Ensures enterprise-grade scalability and response times.
   """
 
+  alias PrismaticWeb.Contexts.OsintEmailAnalysis
+
   require Logger
-  alias PrismaticWeb.Contexts.{OsintEmailAnalysis, OsintEmailStorage}
+
+  # alias PrismaticWeb.Contexts.OsintEmailStorage  # Unused alias
 
   @doc """
   Monitors analysis performance and provides optimization recommendations.
@@ -16,6 +19,7 @@ defmodule PrismaticWeb.Contexts.OsintEmailPerformance do
         performance_metrics = calculate_performance_metrics(status)
         log_performance_metrics(analysis_id, performance_metrics)
         {:ok, performance_metrics}
+
       error ->
         error
     end
@@ -30,6 +34,7 @@ defmodule PrismaticWeb.Contexts.OsintEmailPerformance do
         optimizations = generate_optimizations(historical_data, options)
         apply_optimizations(optimizations)
         {:ok, optimizations}
+
       error ->
         error
     end
@@ -55,12 +60,14 @@ defmodule PrismaticWeb.Contexts.OsintEmailPerformance do
   """
   def implement_caching_strategy(email, cache_options \\ []) do
     cache_key = generate_cache_key(email, cache_options)
-    ttl = Keyword.get(cache_options, :ttl, 3600) # 1 hour default
+    # 1 hour default
+    _ttl = Keyword.get(cache_options, :ttl, 3600)
 
     case get_cached_analysis(cache_key) do
       {:ok, cached_results} ->
         Logger.info("Cache hit for email analysis: #{email}")
         {:ok, :cached, cached_results}
+
       {:error, :not_found} ->
         Logger.info("Cache miss for email analysis: #{email}")
         {:ok, :cache_miss}
@@ -77,8 +84,10 @@ defmodule PrismaticWeb.Contexts.OsintEmailPerformance do
     cond do
       active_count >= max_concurrent ->
         {:error, :concurrency_limit_reached, "Maximum concurrent analyses (#{max_concurrent}) reached"}
-      active_count >= (max_concurrent * 0.8) ->
+
+      active_count >= max_concurrent * 0.8 ->
         {:warning, :approaching_limit, "Approaching concurrency limit (#{active_count}/#{max_concurrent})"}
+
       true ->
         {:ok, :within_limits, "Concurrency within limits (#{active_count}/#{max_concurrent})"}
     end
@@ -109,11 +118,10 @@ defmodule PrismaticWeb.Contexts.OsintEmailPerformance do
       "reputation_assessment"
     ]
 
-    Enum.map(modules, fn module ->
+    Map.new(modules, fn module ->
       benchmark_result = benchmark_module(module)
       {module, benchmark_result}
     end)
-    |> Enum.into(%{})
   end
 
   # Private functions
@@ -171,25 +179,37 @@ defmodule PrismaticWeb.Contexts.OsintEmailPerformance do
     optimizations = []
 
     # Add timeout optimization
-    optimizations = if historical_data.avg_completion_time > 60 do
-      [{:increase_timeout, "Increase analysis timeout to #{round(historical_data.avg_completion_time * 1.5)} seconds"} | optimizations]
-    else
-      optimizations
-    end
+    optimizations =
+      if historical_data.avg_completion_time > 60 do
+        [
+          {:increase_timeout, "Increase analysis timeout to #{round(historical_data.avg_completion_time * 1.5)} seconds"}
+          | optimizations
+        ]
+      else
+        optimizations
+      end
 
     # Add concurrency optimization
-    optimizations = if Keyword.get(options, :high_load, false) do
-      [{:adjust_concurrency, "Increase concurrent analysis limit during high load"} | optimizations]
-    else
-      optimizations
-    end
+    optimizations =
+      if Keyword.get(options, :high_load, false) do
+        [
+          {:adjust_concurrency, "Increase concurrent analysis limit during high load"}
+          | optimizations
+        ]
+      else
+        optimizations
+      end
 
     # Add caching optimization
-    optimizations = if length(optimizations) > 0 do
-      [{:enable_caching, "Enable result caching for frequently analyzed domains"} | optimizations]
-    else
-      optimizations
-    end
+    optimizations =
+      if length(optimizations) > 0 do
+        [
+          {:enable_caching, "Enable result caching for frequently analyzed domains"}
+          | optimizations
+        ]
+      else
+        optimizations
+      end
 
     optimizations
   end
@@ -266,9 +286,10 @@ defmodule PrismaticWeb.Contexts.OsintEmailPerformance do
 
   defp generate_cache_key(email, options) do
     profile = Keyword.get(options, :operation_profile, "comprehensive")
-    modules = Keyword.get(options, :modules, []) |> Enum.sort() |> Enum.join(",")
-    
-    :crypto.hash(:md5, "#{email}:#{profile}:#{modules}")
+    modules = options |> Keyword.get(:modules, []) |> Enum.sort() |> Enum.join(",")
+
+    :md5
+    |> :crypto.hash("#{email}:#{profile}:#{modules}")
     |> Base.encode16(case: :lower)
   end
 
@@ -281,6 +302,7 @@ defmodule PrismaticWeb.Contexts.OsintEmailPerformance do
         else
           {:error, :expired}
         end
+
       _ ->
         {:error, :not_found}
     end
@@ -288,10 +310,10 @@ defmodule PrismaticWeb.Contexts.OsintEmailPerformance do
 
   defp cache_valid?(cached_data) do
     expiry_time = cached_data[:expires_at] || DateTime.utc_now()
-    DateTime.compare(DateTime.utc_now(), expiry_time) == :lt
+    DateTime.before?(DateTime.utc_now(), expiry_time)
   end
 
-  defp get_service_health(service_name) do
+  defp get_service_health(_service_name) do
     # Simulate service health check
     case :rand.uniform(10) do
       n when n <= 8 -> {:ok, :healthy}
@@ -303,35 +325,34 @@ defmodule PrismaticWeb.Contexts.OsintEmailPerformance do
   defp benchmark_module(module_name) do
     # Simulate module benchmarking
     start_time = System.monotonic_time(:millisecond)
-    
+
     # Simulate module execution time
     Process.sleep(:rand.uniform(100))
-    
+
     end_time = System.monotonic_time(:millisecond)
     execution_time = end_time - start_time
-    
+
     %{
       module: module_name,
       execution_time_ms: execution_time,
       memory_usage_mb: :rand.uniform(50),
-      success_rate: 0.95 + (:rand.uniform(5) / 100)
+      success_rate: 0.95 + :rand.uniform(5) / 100
     }
   end
 
   defp estimate_completion_time(progress, elapsed_time) do
     if progress > 0 do
-      total_estimated_time = (elapsed_time * 100) / progress
+      total_estimated_time = elapsed_time * 100 / progress
       remaining_time = total_estimated_time - elapsed_time
       max(0, round(remaining_time))
-    else
-      nil
     end
   end
 
   defp get_process_memory_usage do
     # Get current process memory usage
     case Process.info(self(), :memory) do
-      {:memory, memory} -> memory / 1024 / 1024  # Convert to MB
+      # Convert to MB
+      {:memory, memory} -> memory / 1024 / 1024
       _ -> 0
     end
   end

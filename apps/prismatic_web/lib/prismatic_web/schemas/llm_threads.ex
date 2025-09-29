@@ -7,9 +7,11 @@ defmodule PrismaticWeb.Schemas.LlmThreads do
   """
 
   use Ecto.Schema
+
   import Ecto.Changeset
 
-  alias PrismaticWeb.Schemas.{LlmConversations, LlmTurns}
+  alias PrismaticWeb.Schemas.LlmConversations
+  alias PrismaticWeb.Schemas.LlmTurns
 
   @type t :: %__MODULE__{
           id: String.t(),
@@ -27,11 +29,11 @@ defmodule PrismaticWeb.Schemas.LlmThreads do
   @foreign_key_type :binary_id
 
   schema "llm_threads" do
-    field :topic, :string
-    field :summary, :string
+    field(:topic, :string)
+    field(:summary, :string)
 
-    belongs_to :conversation, LlmConversations
-    has_many :turns, LlmTurns, foreign_key: :thread_id
+    belongs_to(:conversation, LlmConversations)
+    has_many(:turns, LlmTurns, foreign_key: :thread_id)
 
     timestamps()
   end
@@ -47,5 +49,13 @@ defmodule PrismaticWeb.Schemas.LlmThreads do
     |> validate_length(:topic, min: 1, max: 255)
     |> validate_length(:summary, max: 2000)
     |> foreign_key_constraint(:conversation_id)
+  end
+
+  @doc """
+  Creates a changeset for a new LLM thread.
+  """
+  @spec create_changeset(map()) :: Ecto.Changeset.t()
+  def create_changeset(attrs) do
+    changeset(%__MODULE__{}, attrs)
   end
 end

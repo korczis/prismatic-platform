@@ -21,11 +21,13 @@ defmodule PrismaticWeb.BlackboardLive do
   """
 
   use PrismaticWeb, :live_view
-  require Logger
 
   alias Prismatic.Blackboard
-  alias Prismatic.Blackboard.Types.{Frame, Activation}
-  alias PrismaticWeb.Components.{PageHeader, Navigation}
+
+  require Logger
+
+  # alias Prismatic.Blackboard.Types.{Frame, Activation}  # Unused
+  # alias PrismaticWeb.Components.{PageHeader, Navigation}  # Unused
 
   @impl true
   def mount(_params, _session, socket) do
@@ -63,45 +65,41 @@ defmodule PrismaticWeb.BlackboardLive do
 
   @impl true
   def handle_event("create_frame", %{"frame" => frame_params}, socket) do
-    case create_test_frame(frame_params) do
-      {:ok, frame} ->
-        socket =
-          socket
-          |> put_flash(:info, "Frame created successfully: #{frame.id}")
-          |> update(:recent_frames, fn frames -> [frame | Enum.take(frames, 49)] end)
+    {:ok, frame} = create_test_frame(frame_params)
 
-        {:noreply, socket}
+    socket =
+      socket
+      |> put_flash(:info, "Frame created successfully: #{frame.id}")
+      |> update(:recent_frames, fn frames -> [frame | Enum.take(frames, 49)] end)
 
-      {:error, reason} ->
-        {:noreply, put_flash(socket, :error, "Failed to create frame: #{inspect(reason)}")}
-    end
+    {:noreply, socket}
   end
 
   @impl true
   def handle_event("register_ks", %{"ks_module" => module_name}, socket) do
-    try do
-      module = String.to_existing_atom("Elixir.#{module_name}")
-      case Blackboard.register_ks(module) do
-        :ok ->
-          socket =
-            socket
-            |> put_flash(:info, "Knowledge Source registered: #{module_name}")
-            |> load_knowledge_sources()
+    module = String.to_existing_atom("Elixir.#{module_name}")
 
-          {:noreply, socket}
+    case Blackboard.register_ks(module) do
+      :ok ->
+        socket =
+          socket
+          |> put_flash(:info, "Knowledge Source registered: #{module_name}")
+          |> load_knowledge_sources()
 
-        {:error, reason} ->
-          {:noreply, put_flash(socket, :error, "Failed to register KS: #{inspect(reason)}")}
-      end
-    rescue
-      ArgumentError ->
-        {:noreply, put_flash(socket, :error, "Invalid module name: #{module_name}")}
+        {:noreply, socket}
+
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, "Failed to register KS: #{inspect(reason)}")}
     end
+  rescue
+    ArgumentError ->
+      {:noreply, put_flash(socket, :error, "Invalid module name: #{module_name}")}
   end
 
   @impl true
   def handle_event("unregister_ks", %{"ks_id" => ks_id}, socket) do
     ks_atom = String.to_existing_atom(ks_id)
+
     case Blackboard.unregister_ks(ks_atom) do
       :ok ->
         socket =
@@ -182,22 +180,27 @@ defmodule PrismaticWeb.BlackboardLive do
         title="🧠 Blackboard Dashboard"
         subtitle="Real-time monitoring and management of the Prismatic Blackboard system"
       />
-
-      <!-- Navigation Tabs -->
+      
+    <!-- Navigation Tabs -->
       <div class="bg-white dark:bg-gray-800 shadow">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav class="flex space-x-8" aria-label="Tabs">
             <.tab_button tab="overview" active_tab={@active_tab} label="Overview" icon="🏠" />
             <.tab_button tab="frames" active_tab={@active_tab} label="Frames" icon="📄" />
-            <.tab_button tab="knowledge_sources" active_tab={@active_tab} label="Knowledge Sources" icon="🧩" />
+            <.tab_button
+              tab="knowledge_sources"
+              active_tab={@active_tab}
+              label="Knowledge Sources"
+              icon="🧩"
+            />
             <.tab_button tab="activations" active_tab={@active_tab} label="Activations" icon="⚡" />
             <.tab_button tab="performance" active_tab={@active_tab} label="Performance" icon="📊" />
             <.tab_button tab="playground" active_tab={@active_tab} label="Playground" icon="🎮" />
           </nav>
         </div>
       </div>
-
-      <!-- Main Content -->
+      
+    <!-- Main Content -->
       <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
         <%= if @loading do %>
           <.loading_spinner />
@@ -235,12 +238,13 @@ defmodule PrismaticWeb.BlackboardLive do
         "py-4 px-1 border-b-2 font-medium text-sm whitespace-nowrap",
         if(@tab == @active_tab,
           do: "border-blue-500 text-blue-600 dark:text-blue-400",
-          else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+          else:
+            "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
         )
       ]}
     >
-      <span class="mr-2"><%= @icon %></span>
-      <%= @label %>
+      <span class="mr-2">{@icon}</span>
+      {@label}
     </button>
     """
   end
@@ -280,14 +284,14 @@ defmodule PrismaticWeb.BlackboardLive do
           color="yellow"
         />
       </div>
-
-      <!-- Real-time Activity -->
+      
+    <!-- Real-time Activity -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <.activity_card title="Recent Frames" items={@recent_frames} type="frame" />
         <.activity_card title="Recent Activations" items={@recent_activations} type="activation" />
       </div>
-
-      <!-- Performance Overview -->
+      
+    <!-- Performance Overview -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
           Performance Overview
@@ -295,19 +299,19 @@ defmodule PrismaticWeb.BlackboardLive do
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div class="text-center">
             <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
-              <%= @system_status.avg_execution_time_ms %>ms
+              {@system_status.avg_execution_time_ms}ms
             </div>
             <div class="text-sm text-gray-500 dark:text-gray-400">Avg Execution Time</div>
           </div>
           <div class="text-center">
             <div class="text-2xl font-bold text-green-600 dark:text-green-400">
-              <%= Float.round((1 - @system_status.error_rate) * 100, 1) %>%
+              {Float.round((1 - @system_status.error_rate) * 100, 1)}%
             </div>
             <div class="text-sm text-gray-500 dark:text-gray-400">Success Rate</div>
           </div>
           <div class="text-center">
             <div class="text-2xl font-bold text-purple-600 dark:text-purple-400">
-              <%= @system_status.memory_usage_mb |> Float.round(1) %>MB
+              {@system_status.memory_usage_mb |> Float.round(1)}MB
             </div>
             <div class="text-sm text-gray-500 dark:text-gray-400">Memory Usage</div>
           </div>
@@ -325,12 +329,12 @@ defmodule PrismaticWeb.BlackboardLive do
       <div class="p-5">
         <div class="flex items-center">
           <div class="flex-shrink-0">
-            <span class="text-2xl"><%= @icon %></span>
+            <span class="text-2xl">{@icon}</span>
           </div>
           <div class="ml-5 w-0 flex-1">
             <dl>
               <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
-                <%= @title %>
+                {@title}
               </dt>
               <dd class={[
                 "text-lg font-medium",
@@ -342,11 +346,11 @@ defmodule PrismaticWeb.BlackboardLive do
                   _ -> "text-gray-900 dark:text-white"
                 end
               ]}>
-                <%= @value %>
+                {@value}
               </dd>
               <%= if assigns[:subtitle] do %>
                 <dd class="text-sm text-gray-500 dark:text-gray-400">
-                  <%= @subtitle %>
+                  {@subtitle}
                 </dd>
               <% end %>
             </dl>
@@ -364,7 +368,7 @@ defmodule PrismaticWeb.BlackboardLive do
     <div class="bg-white dark:bg-gray-800 shadow rounded-lg">
       <div class="p-6">
         <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
-          <%= @title %>
+          {@title}
         </h3>
         <div class="space-y-3 max-h-64 overflow-y-auto">
           <%= if Enum.empty?(@items) do %>
@@ -392,14 +396,14 @@ defmodule PrismaticWeb.BlackboardLive do
       </div>
       <div class="flex-1 min-w-0">
         <p class="text-sm font-medium text-gray-900 dark:text-white truncate">
-          <%= @item.id %>
+          {@item.id}
         </p>
         <p class="text-sm text-gray-500 dark:text-gray-400">
-          Type: <%= @item.type %> • Level: <%= @item.level %>
+          Type: {@item.type} • Level: {@item.level}
         </p>
       </div>
       <div class="text-xs text-gray-400 dark:text-gray-500">
-        <%= format_timestamp(@item.meta.created_at) %>
+        {format_timestamp(@item.meta.created_at)}
       </div>
     </div>
     """
@@ -426,19 +430,21 @@ defmodule PrismaticWeb.BlackboardLive do
               :active -> "text-yellow-600 dark:text-yellow-400"
               _ -> "text-gray-600 dark:text-gray-400"
             end
-          ]}>A</span>
+          ]}>
+            A
+          </span>
         </span>
       </div>
       <div class="flex-1 min-w-0">
         <p class="text-sm font-medium text-gray-900 dark:text-white truncate">
-          <%= @item.id %>
+          {@item.id}
         </p>
         <p class="text-sm text-gray-500 dark:text-gray-400">
-          KS: <%= @item.ks_id %> • Salience: <%= @item.salience %>
+          KS: {@item.ks_id} • Salience: {@item.salience}
         </p>
       </div>
       <div class="text-xs text-gray-400 dark:text-gray-500">
-        <%= @item.status |> to_string() |> String.upcase() %>
+        {@item.status |> to_string() |> String.upcase()}
       </div>
     </div>
     """
@@ -532,34 +538,34 @@ defmodule PrismaticWeb.BlackboardLive do
   # Helper Functions
 
   defp load_initial_data(socket) do
-    try do
-      # Load system status
-      system_status = get_system_status()
+    # Load system status
+    system_status = get_system_status()
 
-      # Load frames and activations
-      recent_frames = get_recent_frames()
-      recent_activations = get_recent_activations()
+    # Load frames and activations
+    recent_frames = get_recent_frames()
+    recent_activations = get_recent_activations()
 
-      # Load knowledge sources
-      knowledge_sources = get_knowledge_sources()
+    # Load knowledge sources
+    knowledge_sources = get_knowledge_sources()
 
-      socket
-      |> assign(:loading, false)
-      |> assign(:error, nil)
-      |> assign(:system_status, system_status)
-      |> assign(:recent_frames, recent_frames)
-      |> assign(:all_frames, recent_frames)
-      |> assign(:recent_activations, recent_activations)
-      |> assign(:knowledge_sources, knowledge_sources)
-      |> assign(:frame_count, length(recent_frames))
-      |> assign(:completed_activations, count_activations_by_status(recent_activations, :completed))
-      |> assign(:failed_activations, count_activations_by_status(recent_activations, :failed))
-
-    rescue
-      error ->
-        Logger.error("Failed to load initial data: #{inspect(error)}")
-        assign(socket, :error, "Failed to load dashboard data")
-    end
+    socket
+    |> assign(:loading, false)
+    |> assign(:error, nil)
+    |> assign(:system_status, system_status)
+    |> assign(:recent_frames, recent_frames)
+    |> assign(:all_frames, recent_frames)
+    |> assign(:recent_activations, recent_activations)
+    |> assign(:knowledge_sources, knowledge_sources)
+    |> assign(:frame_count, length(recent_frames))
+    |> assign(
+      :completed_activations,
+      count_activations_by_status(recent_activations, :completed)
+    )
+    |> assign(:failed_activations, count_activations_by_status(recent_activations, :failed))
+  rescue
+    error ->
+      Logger.error("Failed to load initial data: #{inspect(error)}")
+      assign(socket, :error, "Failed to load dashboard data")
   end
 
   defp get_system_status do
@@ -597,7 +603,7 @@ defmodule PrismaticWeb.BlackboardLive do
     Enum.count(activations, &(&1.status == status))
   end
 
-  defp create_test_frame(params) do
+  defp create_test_frame(_params) do
     # Simulate frame creation - would call Blackboard.create_frame() in real implementation
     frame_id = "test-#{System.unique_integer([:positive])}"
     {:ok, %{id: frame_id, type: :test, level: :raw, meta: %{created_at: DateTime.utc_now()}}}
@@ -622,7 +628,7 @@ defmodule PrismaticWeb.BlackboardLive do
     case DateTime.diff(DateTime.utc_now(), datetime, :second) do
       diff when diff < 60 -> "#{diff}s ago"
       diff when diff < 3600 -> "#{div(diff, 60)}m ago"
-      diff when diff < 86400 -> "#{div(diff, 3600)}h ago"
+      diff when diff < 86_400 -> "#{div(diff, 3600)}h ago"
       _ -> "#{DateTime.to_date(datetime)}"
     end
   end

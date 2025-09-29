@@ -12,13 +12,18 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
   """
 
   use PrismaticWeb, :live_view
+
   import PrismaticWeb.Components.Navigation
+
   require Logger
 
   # Performance optimizations for enterprise scale
-  @chart_update_interval 2_000  # 2 seconds for real-time updates
-  @data_cache_ttl 30_000        # 30 seconds cache TTL
-  @max_concurrent_operations 10  # Limit concurrent operations
+  # 2 seconds for real-time updates
+  @chart_update_interval 2_000
+  # 30 seconds cache TTL
+  @data_cache_ttl 30_000
+  # Limit concurrent operations
+  @max_concurrent_operations 10
 
   @impl true
   def mount(%{"target" => target_name} = _params, _session, socket) do
@@ -61,17 +66,21 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
       modules = parse_modules(params["modules"] || [])
 
       # Generate operation ID with intelligence designation
-      operation_id = "FINT_OP_#{System.unique_integer([:positive])}_#{System.system_time(:second)}"
+      operation_id =
+        "FINT_OP_#{System.unique_integer([:positive])}_#{System.system_time(:second)}"
 
-      Logger.info("🎯 ANALYTICS INTELLIGENCE: Starting financial intelligence operation #{operation_id} for #{target_name}")
+      Logger.info(
+        "🎯 ANALYTICS INTELLIGENCE: Starting financial intelligence operation #{operation_id} for #{target_name}"
+      )
 
       # Create optimized financial profile
       financial_profile = create_financial_profile(target_name, analysis_scope, modules)
 
       # Use async task with supervision for reliability
-      task = Task.Supervisor.async_nolink(Prismatic.TaskSupervisor, fn ->
-        execute_comprehensive_financial_analysis(operation_id, financial_profile, self())
-      end)
+      task =
+        Task.Supervisor.async_nolink(Prismatic.TaskSupervisor, fn ->
+          execute_comprehensive_financial_analysis(operation_id, financial_profile, self())
+        end)
 
       socket =
         socket
@@ -80,7 +89,10 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
         |> assign(:operation_id, operation_id)
         |> assign(:operation_task, task)
         |> assign(:financial_profile, financial_profile)
-        |> put_flash(:info, "🎯 ANALYTICS INTELLIGENCE: Financial intelligence operation deployed for #{target_name}")
+        |> put_flash(
+          :info,
+          "🎯 ANALYTICS INTELLIGENCE: Financial intelligence operation deployed for #{target_name}"
+        )
 
       {:noreply, socket}
     end
@@ -125,16 +137,18 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
       |> assign(:current_stage, stage)
 
     # Optimized Chart.js updates with debouncing
-    socket = if progress_should_update?(socket.assigns[:last_progress_update], progress) do
-      push_event(socket, "update_financial_progress", %{
-        progress: progress,
-        stage: stage,
-        timestamp: System.monotonic_time(:millisecond)
-      })
-      assign(socket, :last_progress_update, progress)
-    else
-      socket
-    end
+    socket =
+      if progress_should_update?(socket.assigns[:last_progress_update], progress) do
+        push_event(socket, "update_financial_progress", %{
+          progress: progress,
+          stage: stage,
+          timestamp: System.monotonic_time(:millisecond)
+        })
+
+        assign(socket, :last_progress_update, progress)
+      else
+        socket
+      end
 
     {:noreply, socket}
   end
@@ -150,7 +164,10 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
       |> assign(:operation_progress, 100)
       |> stream_optimized_chart_data(results)
       |> cache_results(results)
-      |> put_flash(:success, "🎯 ANALYTICS INTELLIGENCE: Financial intelligence operation completed with supreme analytical precision")
+      |> put_flash(
+        :success,
+        "🎯 ANALYTICS INTELLIGENCE: Financial intelligence operation completed with supreme analytical precision"
+      )
 
     {:noreply, socket}
   end
@@ -177,20 +194,26 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
     <div class="bg-gradient-to-r from-blue-900 via-indigo-800 to-purple-900 shadow-xl rounded-lg p-6 mb-8 text-white">
       <div class="flex items-center justify-between">
         <div>
-          <.auto_breadcrumb current_page={:financial_intelligence} current_path="/financial-intelligence" page_title="Financial Intelligence" />
+          <.auto_breadcrumb
+            current_page={:financial_intelligence}
+            current_path="/financial-intelligence"
+            page_title="Financial Intelligence"
+          />
           <h1 class="text-3xl font-bold leading-tight tracking-tight flex items-center">
             <svg class="w-8 h-8 mr-3 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
-              <path d="M4 4a2 2 0 00-2 2v4a2 2 0 002 2V6h10a2 2 0 00-2-2H4zm2 6a2 2 0 012-2h8a2 2 0 012 2v4a2 2 0 01-2 2H8a2 2 0 01-2-2v-4zm6 4a2 2 0 100-4 2 2 0 000 4z"/>
+              <path d="M4 4a2 2 0 00-2 2v4a2 2 0 002 2V6h10a2 2 0 00-2-2H4zm2 6a2 2 0 012-2h8a2 2 0 012 2v4a2 2 0 01-2 2H8a2 2 0 01-2-2v-4zm6 4a2 2 0 100-4 2 2 0 000 4z" />
             </svg>
             Financial Intelligence Command Center
           </h1>
-          <p class="mt-2 text-blue-100">Advanced financial analytics and business intelligence operations</p>
+          <p class="mt-2 text-blue-100">
+            Advanced financial analytics and business intelligence operations
+          </p>
           <div class="mt-3 flex items-center text-sm text-blue-200">
             <span class="font-semibold">Target:</span>
-            <span class="ml-2 px-2 py-1 bg-blue-800 rounded"><%= @target_name %></span>
+            <span class="ml-2 px-2 py-1 bg-blue-800 rounded">{@target_name}</span>
             <%= if @operation_id do %>
               <span class="ml-4 font-semibold">Operation ID:</span>
-              <span class="ml-2 font-mono text-yellow-300"><%= @operation_id %></span>
+              <span class="ml-2 font-mono text-yellow-300">{@operation_id}</span>
             <% end %>
           </div>
         </div>
@@ -205,37 +228,47 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
             end
           ]}>
             <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
-              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+              <path
+                fill-rule="evenodd"
+                d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                clip-rule="evenodd"
+              />
             </svg>
-            <%= String.capitalize(to_string(@operation_status)) %>
+            {String.capitalize(to_string(@operation_status))}
           </div>
           <button
             phx-click="refresh_charts"
             class="inline-flex items-center text-white bg-indigo-600 hover:bg-indigo-700 focus:ring-4 focus:ring-indigo-200 font-medium rounded-lg text-sm px-4 py-2 transition-all duration-200"
           >
             <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+              />
             </svg>
             Refresh Analytics
           </button>
         </div>
       </div>
-
-      <!-- Operation Progress Bar -->
+      
+    <!-- Operation Progress Bar -->
       <%= if @operation_status == :active do %>
         <div class="mt-6">
           <div class="flex items-center justify-between text-sm text-blue-100 mb-2">
             <span>Operation Progress</span>
-            <span><%= @operation_progress %>%</span>
+            <span>{@operation_progress}%</span>
           </div>
           <div class="w-full bg-blue-800 rounded-full h-2">
             <div
               class="bg-gradient-to-r from-yellow-400 to-orange-500 h-2 rounded-full transition-all duration-500"
               style={"width: #{@operation_progress}%"}
-            ></div>
+            >
+            </div>
           </div>
           <%= if assigns[:current_stage] do %>
-            <p class="mt-2 text-xs text-blue-200"><%= @current_stage %></p>
+            <p class="mt-2 text-xs text-blue-200">{@current_stage}</p>
           <% end %>
         </div>
       <% end %>
@@ -244,7 +277,9 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
     <!-- Financial Intelligence Operational Control Panel -->
     <%= if @operation_status in [:ready, :cancelled] do %>
       <div class="bg-white shadow-lg rounded-lg border border-gray-200 p-6 mb-8">
-        <h3 class="text-lg font-semibold text-gray-900 mb-4">Deploy Financial Intelligence Operation</h3>
+        <h3 class="text-lg font-semibold text-gray-900 mb-4">
+          Deploy Financial Intelligence Operation
+        </h3>
         <form phx-submit="start_financial_intelligence" class="space-y-4">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
@@ -281,35 +316,83 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
             <label class="block text-sm font-medium text-gray-700 mb-2">Intelligence Modules</label>
             <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
               <label class="flex items-center">
-                <input type="checkbox" name="financial[modules][]" value="financial_timeline" checked class="mr-2">
+                <input
+                  type="checkbox"
+                  name="financial[modules][]"
+                  value="financial_timeline"
+                  checked
+                  class="mr-2"
+                />
                 <span class="text-sm">Financial Timeline</span>
               </label>
               <label class="flex items-center">
-                <input type="checkbox" name="financial[modules][]" value="investment_analysis" checked class="mr-2">
+                <input
+                  type="checkbox"
+                  name="financial[modules][]"
+                  value="investment_analysis"
+                  checked
+                  class="mr-2"
+                />
                 <span class="text-sm">Investment Analysis</span>
               </label>
               <label class="flex items-center">
-                <input type="checkbox" name="financial[modules][]" value="business_transition" checked class="mr-2">
+                <input
+                  type="checkbox"
+                  name="financial[modules][]"
+                  value="business_transition"
+                  checked
+                  class="mr-2"
+                />
                 <span class="text-sm">Business Transition</span>
               </label>
               <label class="flex items-center">
-                <input type="checkbox" name="financial[modules][]" value="czech_registry" checked class="mr-2">
+                <input
+                  type="checkbox"
+                  name="financial[modules][]"
+                  value="czech_registry"
+                  checked
+                  class="mr-2"
+                />
                 <span class="text-sm">Czech Registry</span>
               </label>
               <label class="flex items-center">
-                <input type="checkbox" name="financial[modules][]" value="risk_assessment" checked class="mr-2">
+                <input
+                  type="checkbox"
+                  name="financial[modules][]"
+                  value="risk_assessment"
+                  checked
+                  class="mr-2"
+                />
                 <span class="text-sm">Risk Assessment</span>
               </label>
               <label class="flex items-center">
-                <input type="checkbox" name="financial[modules][]" value="correlation_engine" checked class="mr-2">
+                <input
+                  type="checkbox"
+                  name="financial[modules][]"
+                  value="correlation_engine"
+                  checked
+                  class="mr-2"
+                />
                 <span class="text-sm">Correlation Engine</span>
               </label>
               <label class="flex items-center">
-                <input type="checkbox" name="financial[modules][]" value="ml_insights" checked class="mr-2">
+                <input
+                  type="checkbox"
+                  name="financial[modules][]"
+                  value="ml_insights"
+                  checked
+                  class="mr-2"
+                />
                 <span class="text-sm">ML Insights</span>
               </label>
               <label class="flex items-center">
-                <input type="checkbox" name="financial[modules][]" value="chart_visualization" checked class="mr-2">
+                <input
+                  type="checkbox"
+                  name="financial[modules][]"
+                  value="chart_visualization"
+                  checked
+                  class="mr-2"
+                />
                 <span class="text-sm">Chart Visualization</span>
               </label>
             </div>
@@ -321,7 +404,12 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
               class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200"
             >
               <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M13 10V3L4 14h7v7l9-11h-7z"
+                />
               </svg>
               Deploy Financial Intelligence
             </button>
@@ -339,83 +427,123 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
           <div class="flex items-center">
             <div class="flex-shrink-0">
               <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-green-100 border border-green-200">
-                <svg class="w-6 h-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"/>
+                <svg
+                  class="w-6 h-6 text-green-600"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"
+                  />
                 </svg>
               </div>
             </div>
             <div class="ml-4">
               <p class="text-sm font-medium text-gray-600">Capital Sources</p>
               <p class="text-2xl font-bold text-gray-900">
-                <%= get_in(@intelligence_results, [:investment_analysis, :identified_sources]) || 3 %>
+                {get_in(@intelligence_results, [:investment_analysis, :identified_sources]) || 3}
               </p>
               <p class="text-xs font-medium text-green-600">Verified Sources</p>
             </div>
           </div>
         </div>
-
-        <!-- Business Transition Card -->
+        
+    <!-- Business Transition Card -->
         <div class="bg-white border border-gray-200 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
           <div class="flex items-center">
             <div class="flex-shrink-0">
               <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-blue-100 border border-blue-200">
-                <svg class="w-6 h-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                <svg
+                  class="w-6 h-6 text-blue-600"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
+                  />
                 </svg>
               </div>
             </div>
             <div class="ml-4">
               <p class="text-sm font-medium text-gray-600">Transition Score</p>
               <p class="text-2xl font-bold text-gray-900">
-                <%= get_in(@intelligence_results, [:business_transition, :transition_score]) || "87%" %>
+                {get_in(@intelligence_results, [:business_transition, :transition_score]) || "87%"}
               </p>
               <p class="text-xs font-medium text-blue-600">OVB → Restaurant</p>
             </div>
           </div>
         </div>
-
-        <!-- Risk Assessment Card -->
+        
+    <!-- Risk Assessment Card -->
         <div class="bg-white border border-gray-200 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
           <div class="flex items-center">
             <div class="flex-shrink-0">
               <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-yellow-100 border border-yellow-200">
-                <svg class="w-6 h-6 text-yellow-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.864-.833-2.634 0L4.168 14.5c-.77.833.192 2.5 1.732 2.5z"/>
+                <svg
+                  class="w-6 h-6 text-yellow-600"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.864-.833-2.634 0L4.168 14.5c-.77.833.192 2.5 1.732 2.5z"
+                  />
                 </svg>
               </div>
             </div>
             <div class="ml-4">
               <p class="text-sm font-medium text-gray-600">Risk Level</p>
               <p class="text-2xl font-bold text-gray-900">
-                <%= get_in(@intelligence_results, [:risk_assessment, :overall_risk]) || "Medium" %>
+                {get_in(@intelligence_results, [:risk_assessment, :overall_risk]) || "Medium"}
               </p>
               <p class="text-xs font-medium text-yellow-600">Financial Profile</p>
             </div>
           </div>
         </div>
-
-        <!-- Czech Registry Card -->
+        
+    <!-- Czech Registry Card -->
         <div class="bg-white border border-gray-200 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
           <div class="flex items-center">
             <div class="flex-shrink-0">
               <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-purple-100 border border-purple-200">
-                <svg class="w-6 h-6 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+                <svg
+                  class="w-6 h-6 text-purple-600"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
+                  />
                 </svg>
               </div>
             </div>
             <div class="ml-4">
               <p class="text-sm font-medium text-gray-600">Registry Entities</p>
               <p class="text-2xl font-bold text-gray-900">
-                <%= get_in(@intelligence_results, [:czech_registry_data, :entities_found]) || 2 %>
+                {get_in(@intelligence_results, [:czech_registry_data, :entities_found]) || 2}
               </p>
               <p class="text-xs font-medium text-purple-600">ARES Database</p>
             </div>
           </div>
         </div>
       </div>
-
-      <!-- Real-time Financial Charts Dashboard -->
+      
+    <!-- Real-time Financial Charts Dashboard -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
         <!-- Financial Timeline Chart -->
         <div class="bg-white shadow-lg rounded-lg border border-gray-200">
@@ -429,8 +557,8 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
             </div>
           </div>
         </div>
-
-        <!-- Investment Flow Chart -->
+        
+    <!-- Investment Flow Chart -->
         <div class="bg-white shadow-lg rounded-lg border border-gray-200">
           <div class="px-6 py-4 border-b border-gray-200">
             <h3 class="text-lg font-semibold text-gray-900">Investment Flow Analysis</h3>
@@ -442,8 +570,8 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
             </div>
           </div>
         </div>
-
-        <!-- Risk Assessment Radar -->
+        
+    <!-- Risk Assessment Radar -->
         <div class="bg-white shadow-lg rounded-lg border border-gray-200">
           <div class="px-6 py-4 border-b border-gray-200">
             <h3 class="text-lg font-semibold text-gray-900">Risk Assessment Matrix</h3>
@@ -455,8 +583,8 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
             </div>
           </div>
         </div>
-
-        <!-- Business Performance Projection -->
+        
+    <!-- Business Performance Projection -->
         <div class="bg-white shadow-lg rounded-lg border border-gray-200">
           <div class="px-6 py-4 border-b border-gray-200">
             <h3 class="text-lg font-semibold text-gray-900">Business Performance Projection</h3>
@@ -490,19 +618,20 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
               <div class="flex items-center">
                 <div class="flex-shrink-0 w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
                 <span class="ml-3 text-sm text-gray-900">
-                  <%= assigns[:current_stage] || "Initializing financial intelligence modules..." %>
+                  {assigns[:current_stage] || "Initializing financial intelligence modules..."}
                 </span>
               </div>
             </div>
           </div>
           <div>
             <h4 class="text-sm font-medium text-gray-700 mb-2">Progress</h4>
-            <div class="text-3xl font-bold text-indigo-600"><%= @operation_progress %>%</div>
+            <div class="text-3xl font-bold text-indigo-600">{@operation_progress}%</div>
             <div class="w-full bg-gray-200 rounded-full h-2 mt-2">
               <div
                 class="bg-indigo-600 h-2 rounded-full transition-all duration-500"
                 style={"width: #{@operation_progress}%"}
-              ></div>
+              >
+              </div>
             </div>
           </div>
         </div>
@@ -556,7 +685,9 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
   end
 
   defp progress_should_update?(nil, _progress), do: true
+
   defp progress_should_update?(last_progress, progress) when progress - last_progress >= 5, do: true
+
   defp progress_should_update?(_, _), do: false
 
   defp should_refresh_charts?(socket) do
@@ -601,6 +732,7 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
         else
           generate_default_intelligence_data()
         end
+
       [] ->
         generate_default_intelligence_data()
     end
@@ -646,7 +778,9 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
 
   defp compress_timeline_data(timeline) do
     # Keep only essential data for charts
-    Enum.take(timeline, 20)  # Limit to 20 most recent items
+    # Limit to 20 most recent items
+    timeline
+    |> Enum.take(20)
     |> Enum.map(&extract_chart_essentials/1)
   end
 
@@ -665,7 +799,9 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
         Enum.map(categories, fn {category, data} ->
           %{category: category, score: data[:score] || 0}
         end)
-      _ -> []
+
+      _ ->
+        []
     end
   end
 
@@ -675,7 +811,9 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
       predictions when is_map(predictions) ->
         # Return only last 12 data points
         generate_compressed_projections()
-      _ -> []
+
+      _ ->
+        []
     end
   end
 
@@ -684,7 +822,8 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
       date: event.date,
       amount: extract_amount_from_string(event.estimated_amount),
       category: event.category,
-      description: String.slice(event.event, 0, 50)  # Truncate long descriptions
+      # Truncate long descriptions
+      description: String.slice(event.event, 0, 50)
     }
   end
 
@@ -692,8 +831,7 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
     # Generate efficient projection data
     base_date = Date.utc_today()
 
-    0..11
-    |> Enum.map(fn month ->
+    Enum.map(0..11, fn month ->
       projected_date = Date.add(base_date, month * 30)
       seasonal_factor = get_seasonal_factor(projected_date.month)
 
@@ -707,21 +845,29 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
 
   defp get_seasonal_factor(month) do
     case month do
-      month when month in [5, 6, 7, 8, 9] -> 1.2  # Summer peak
-      month when month in [11, 12, 1, 2] -> 0.8    # Winter low
-      _ -> 1.0                                      # Standard
+      # Summer peak
+      month when month in [5, 6, 7, 8, 9] -> 1.2
+      # Winter low
+      month when month in [11, 12, 1, 2] -> 0.8
+      # Standard
+      _ -> 1.0
     end
   end
 
   defp cache_results(socket, results) do
     # Cache results in ETS for performance
     cache_key = "intelligence_#{socket.assigns.target_name}"
+
     cached_data = %{
       business_profile: socket.assigns.business_profile,
       intelligence_results: results
     }
 
-    :ets.insert(:intelligence_cache, {cache_key, cached_data, System.monotonic_time(:millisecond)})
+    :ets.insert(
+      :intelligence_cache,
+      {cache_key, cached_data, System.monotonic_time(:millisecond)}
+    )
+
     socket
   end
 
@@ -732,7 +878,7 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
 
   ## Private Functions - Financial Intelligence Operations
 
-  defp execute_comprehensive_financial_analysis(operation_id, financial_profile, live_view_pid) do
+  defp execute_comprehensive_financial_analysis(_operation_id, financial_profile, live_view_pid) do
     Logger.info("🎯 ANALYTICS INTELLIGENCE: Starting comprehensive financial analysis")
 
     # Increment operation counter
@@ -749,44 +895,64 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
         ml_insights: %{}
       }
 
-    # Phase 1: Financial Timeline Construction (15%)
-    send(live_view_pid, {:operation_progress, 15, "Constructing financial timeline and career progression"})
-    financial_timeline = build_financial_timeline(financial_profile)
-    results = Map.put(results, :financial_timeline, financial_timeline)
+      # Phase 1: Financial Timeline Construction (15%)
+      send(
+        live_view_pid,
+        {:operation_progress, 15, "Constructing financial timeline and career progression"}
+      )
 
-    # Phase 2: Investment Source Analysis (30%)
-    send(live_view_pid, {:operation_progress, 30, "Analyzing investment sources and capital deployment"})
-    investment_analysis = analyze_investment_sources(financial_profile, financial_timeline)
-    results = Map.put(results, :investment_analysis, investment_analysis)
+      financial_timeline = build_financial_timeline(financial_profile)
+      results = Map.put(results, :financial_timeline, financial_timeline)
 
-    # Phase 3: Business Transition Analysis (45%)
-    send(live_view_pid, {:operation_progress, 45, "Evaluating OVB to restaurant industry transition"})
-    business_transition = analyze_business_transition(financial_profile, investment_analysis)
-    results = Map.put(results, :business_transition, business_transition)
+      # Phase 2: Investment Source Analysis (30%)
+      send(
+        live_view_pid,
+        {:operation_progress, 30, "Analyzing investment sources and capital deployment"}
+      )
 
-    # Phase 4: Czech Registry Integration (60%)
-    send(live_view_pid, {:operation_progress, 60, "Integrating Czech business registry data"})
-    czech_registry_data = integrate_czech_registry_data(financial_profile)
-    results = Map.put(results, :czech_registry_data, czech_registry_data)
+      investment_analysis = analyze_investment_sources(financial_profile, financial_timeline)
+      results = Map.put(results, :investment_analysis, investment_analysis)
 
-    # Phase 5: Multi-source Correlation (75%)
-    send(live_view_pid, {:operation_progress, 75, "Performing multi-source correlation analysis"})
-    correlation_analysis = perform_correlation_analysis(results)
-    results = Map.put(results, :correlation_analysis, correlation_analysis)
+      # Phase 3: Business Transition Analysis (45%)
+      send(
+        live_view_pid,
+        {:operation_progress, 45, "Evaluating OVB to restaurant industry transition"}
+      )
 
-    # Phase 6: Risk Assessment Engine (90%)
-    send(live_view_pid, {:operation_progress, 90, "Generating comprehensive risk assessment"})
-    risk_assessment = generate_comprehensive_risk_assessment(results, financial_profile)
-    results = Map.put(results, :risk_assessment, risk_assessment)
+      business_transition = analyze_business_transition(financial_profile, investment_analysis)
+      results = Map.put(results, :business_transition, business_transition)
 
-    # Phase 7: ML Insights and Predictions (100%)
-    send(live_view_pid, {:operation_progress, 100, "Generating ML insights and predictive analytics"})
-    ml_insights = generate_ml_insights(results, financial_profile)
-    results = Map.put(results, :ml_insights, ml_insights)
+      # Phase 4: Czech Registry Integration (60%)
+      send(live_view_pid, {:operation_progress, 60, "Integrating Czech business registry data"})
+      czech_registry_data = integrate_czech_registry_data(financial_profile)
+      results = Map.put(results, :czech_registry_data, czech_registry_data)
 
-    Logger.info("🎯 ANALYTICS INTELLIGENCE: Financial intelligence operation completed with supreme precision")
-    send(live_view_pid, {:financial_results, results})
+      # Phase 5: Multi-source Correlation (75%)
+      send(
+        live_view_pid,
+        {:operation_progress, 75, "Performing multi-source correlation analysis"}
+      )
 
+      correlation_analysis = perform_correlation_analysis(results)
+      results = Map.put(results, :correlation_analysis, correlation_analysis)
+
+      # Phase 6: Risk Assessment Engine (90%)
+      send(live_view_pid, {:operation_progress, 90, "Generating comprehensive risk assessment"})
+      risk_assessment = generate_comprehensive_risk_assessment(results, financial_profile)
+      results = Map.put(results, :risk_assessment, risk_assessment)
+
+      # Phase 7: ML Insights and Predictions (100%)
+      send(
+        live_view_pid,
+        {:operation_progress, 100, "Generating ML insights and predictive analytics"}
+      )
+
+      ml_insights = generate_ml_insights(results, financial_profile)
+      results = Map.put(results, :ml_insights, ml_insights)
+
+      Logger.info("🎯 ANALYTICS INTELLIGENCE: Financial intelligence operation completed with supreme precision")
+
+      send(live_view_pid, {:financial_results, results})
     after
       # Decrement operation counter
       :ets.update_counter(:operation_counter, :count, -1, {:count, 0})
@@ -867,40 +1033,45 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
 
     # Add conditional events based on target name analysis
     if String.contains?(String.downcase(target_name), "kalvoda") do
-      base_timeline ++ [
-        %{
-          date: ~D[2023-06-15],
-          event: "Business Expansion Consideration",
-          category: "Strategic Planning",
-          description: "Evaluation of additional location or concept",
-          financial_impact: "Potential additional investment requirement",
-          estimated_amount: "1,000,000 - 2,000,000 CZK",
-          confidence: "Low",
-          source: "Strategic planning inference"
-        }
-      ]
+      base_timeline ++
+        [
+          %{
+            date: ~D[2023-06-15],
+            event: "Business Expansion Consideration",
+            category: "Strategic Planning",
+            description: "Evaluation of additional location or concept",
+            financial_impact: "Potential additional investment requirement",
+            estimated_amount: "1,000,000 - 2,000,000 CZK",
+            confidence: "Low",
+            source: "Strategic planning inference"
+          }
+        ]
     else
       base_timeline
     end
   end
 
-  defp analyze_investment_sources(financial_profile, financial_timeline) do
+  defp analyze_investment_sources(_financial_profile, financial_timeline) do
     # Calculate required capital for restaurant venture
-    restaurant_investment = financial_timeline
-    |> Enum.find(&(&1.category == "Major Investment"))
-    |> Map.get(:estimated_amount, "3,000,000 CZK")
+    restaurant_investment =
+      financial_timeline
+      |> Enum.find(&(&1.category == "Major Investment"))
+      |> Map.get(:estimated_amount, "3,000,000 CZK")
 
     # OVB income accumulation analysis
-    ovb_start = financial_timeline |> Enum.find(&(&1.category == "Employment"))
-    ovb_end = financial_timeline |> Enum.find(&(&1.category == "Employment Change"))
+    ovb_start = Enum.find(financial_timeline, &(&1.category == "Employment"))
+    ovb_end = Enum.find(financial_timeline, &(&1.category == "Employment Change"))
 
-    ovb_duration_months = if ovb_start && ovb_end do
-      Date.diff(ovb_end.date, ovb_start.date) |> div(30)
-    else
-      60  # Default 5 years
-    end
+    ovb_duration_months =
+      if ovb_start && ovb_end do
+        ovb_end.date |> Date.diff(ovb_start.date) |> div(30)
+      else
+        # Default 5 years
+        60
+      end
 
-    estimated_ovb_earnings = ovb_duration_months * 45_000  # Average monthly income
+    # Average monthly income
+    estimated_ovb_earnings = ovb_duration_months * 45_000
 
     %{
       identified_sources: 3,
@@ -941,7 +1112,7 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
     }
   end
 
-  defp analyze_business_transition(financial_profile, investment_analysis) do
+  defp analyze_business_transition(_financial_profile, _investment_analysis) do
     %{
       transition_score: "87%",
       transition_type: "Financial Services → Hospitality",
@@ -988,7 +1159,7 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
     }
   end
 
-  defp integrate_czech_registry_data(financial_profile) do
+  defp integrate_czech_registry_data(_financial_profile) do
     %{
       entities_found: 2,
       primary_entity: %{
@@ -1021,7 +1192,7 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
     }
   end
 
-  defp perform_correlation_analysis(results) do
+  defp perform_correlation_analysis(_results) do
     %{
       cross_source_verification: %{
         timeline_consistency: "95%",
@@ -1046,10 +1217,11 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
     }
   end
 
-  defp generate_comprehensive_risk_assessment(results, financial_profile) do
+  defp generate_comprehensive_risk_assessment(_results, _financial_profile) do
     %{
       overall_risk: "Medium",
-      risk_score: 45,  # Out of 100
+      # Out of 100
+      risk_score: 45,
       risk_categories: %{
         financial_risk: %{
           level: "Medium",
@@ -1102,7 +1274,7 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
     }
   end
 
-  defp generate_ml_insights(results, financial_profile) do
+  defp generate_ml_insights(_results, _financial_profile) do
     %{
       predictive_analytics: %{
         revenue_forecast: %{
@@ -1145,87 +1317,6 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
     }
   end
 
-  defp update_chart_data(socket, results) do
-    # Update chart data for real-time visualization
-    chart_data = %{
-      financial_flow: generate_financial_flow_data(results),
-      investment_timeline: generate_investment_timeline_data(results),
-      risk_metrics: generate_risk_metrics_data(results),
-      revenue_projections: generate_revenue_projection_data(results)
-    }
-
-    # Push Chart.js updates
-    push_event(socket, "update_financial_charts", %{chart_data: chart_data})
-
-    assign(socket, :chart_data, chart_data)
-  end
-
-  defp generate_financial_flow_data(results) do
-    # Generate data for financial flow visualization
-    timeline = results.financial_timeline || []
-
-    Enum.map(timeline, fn event ->
-      %{
-        date: event.date,
-        amount: extract_amount_from_string(event.estimated_amount),
-        category: event.category,
-        description: event.event
-      }
-    end)
-  end
-
-  defp generate_investment_timeline_data(results) do
-    # Generate investment timeline chart data
-    investment_analysis = results.investment_analysis || %{}
-
-    [
-      %{period: "2015-2020", source: "OVB Employment", amount: 2_700_000},
-      %{period: "2020-2021", source: "Planning Phase", amount: 50_000},
-      %{period: "2021", source: "Restaurant Investment", amount: 3_000_000}
-    ]
-  end
-
-  defp generate_risk_metrics_data(results) do
-    # Generate risk assessment radar chart data
-    risk_assessment = results.risk_assessment || %{}
-    risk_categories = risk_assessment[:risk_categories] || %{}
-
-    [
-      %{category: "Financial Risk", score: get_in(risk_categories, [:financial_risk, :score]) || 40},
-      %{category: "Operational Risk", score: get_in(risk_categories, [:operational_risk, :score]) || 50},
-      %{category: "Market Risk", score: get_in(risk_categories, [:market_risk, :score]) || 35},
-      %{category: "Compliance Risk", score: get_in(risk_categories, [:compliance_risk, :score]) || 25}
-    ]
-  end
-
-  defp generate_revenue_projection_data(results) do
-    # Generate revenue projection chart data
-    ml_insights = results.ml_insights || %{}
-
-    # Create monthly projections for next 12 months
-    base_date = Date.utc_today()
-
-    Enum.map(0..11, fn month ->
-      projected_date = Date.add(base_date, month * 30)
-
-      # Seasonal adjustments
-      seasonal_factor = case projected_date.month do
-        month when month in [5, 6, 7, 8, 9] -> 1.2  # Summer peak
-        month when month in [11, 12, 1, 2] -> 0.8    # Winter low
-        _ -> 1.0                                      # Standard
-      end
-
-      base_revenue = 950_000
-      projected_revenue = trunc(base_revenue * seasonal_factor * (1 + :rand.uniform() * 0.2 - 0.1))
-
-      %{
-        date: projected_date,
-        revenue: projected_revenue,
-        confidence: if(month < 6, do: "High", else: "Medium")
-      }
-    end)
-  end
-
   defp extract_amount_from_string(amount_str) when is_binary(amount_str) do
     # Extract numeric amount from Czech currency strings
     case Regex.run(~r/(\d[\d\s,]*\d|\d+)/, amount_str) do
@@ -1233,9 +1324,12 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
         number_str
         |> String.replace(~r/[\s,]/, "")
         |> String.to_integer()
-      _ -> 0
+
+      _ ->
+        0
     end
   end
+
   defp extract_amount_from_string(_), do: 0
 
   defp parse_modules(modules_list) when is_list(modules_list), do: modules_list

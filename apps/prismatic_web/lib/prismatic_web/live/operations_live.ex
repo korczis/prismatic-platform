@@ -7,6 +7,7 @@ defmodule PrismaticWeb.OperationsLive do
   """
 
   use PrismaticWeb, :live_view
+
   import PrismaticWeb.Components.Navigation
 
   @impl true
@@ -47,7 +48,7 @@ defmodule PrismaticWeb.OperationsLive do
                 Operations Center
               </h1>
               <p class="mt-2 text-gray-600 dark:text-gray-400">
-                <%= get_page_description(@action) %>
+                {get_page_description(@action)}
               </p>
             </div>
             <div class="flex items-center space-x-3">
@@ -55,17 +56,21 @@ defmodule PrismaticWeb.OperationsLive do
             </div>
           </div>
         </div>
-
-        <!-- Operations Navigation Tabs -->
+        
+    <!-- Operations Navigation Tabs -->
         <div class="mb-6">
           <nav class="flex space-x-8" aria-label="Operations tabs">
             <.operations_tab action={@action} target_action={:devops} label="DevOps Console" />
-            <.operations_tab action={@action} target_action={:performance} label="Performance Monitoring" />
+            <.operations_tab
+              action={@action}
+              target_action={:performance}
+              label="Performance Monitoring"
+            />
             <.operations_tab action={@action} target_action={:health} label="Health Checks" />
           </nav>
         </div>
-
-        <!-- Operations Content -->
+        
+    <!-- Operations Content -->
         <div class="space-y-6">
           <%= case @action do %>
             <% :devops -> %>
@@ -96,10 +101,12 @@ defmodule PrismaticWeb.OperationsLive do
         "whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm transition-colors duration-200",
         if(@action == @target_action,
           do: "border-indigo-500 text-indigo-600 dark:text-indigo-400",
-          else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300")
+          else:
+            "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+        )
       ]}
     >
-      <%= @label %>
+      {@label}
     </.link>
     """
   end
@@ -118,9 +125,10 @@ defmodule PrismaticWeb.OperationsLive do
           "critical" -> "bg-red-500"
           _ -> "bg-gray-500"
         end
-      ]}></div>
+      ]}>
+      </div>
       <span class="text-sm font-medium text-gray-700 dark:text-gray-300 capitalize">
-        <%= @status %>
+        {@status}
       </span>
     </div>
     """
@@ -142,8 +150,8 @@ defmodule PrismaticWeb.OperationsLive do
           <.devops_metric label="Failed Builds (24h)" value="2" trend="stable" />
         </div>
       </div>
-
-      <!-- Infrastructure Status -->
+      
+    <!-- Infrastructure Status -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
           Infrastructure Status
@@ -155,8 +163,8 @@ defmodule PrismaticWeb.OperationsLive do
           <.infrastructure_item name="Redis Cache" status="healthy" memory="2.1GB" />
         </div>
       </div>
-
-      <!-- Recent Activities -->
+      
+    <!-- Recent Activities -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 lg:col-span-2">
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
           Recent Activities
@@ -213,8 +221,8 @@ defmodule PrismaticWeb.OperationsLive do
           </div>
         </div>
       </div>
-
-      <!-- Performance Alerts -->
+      
+    <!-- Performance Alerts -->
       <div class="space-y-6">
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
           <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
@@ -270,8 +278,8 @@ defmodule PrismaticWeb.OperationsLive do
           <.health_check_item service="File Storage" status="healthy" response_time="23ms" />
         </div>
       </div>
-
-      <!-- Detailed Health Metrics -->
+      
+    <!-- Detailed Health Metrics -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
           Detailed Health Metrics
@@ -283,8 +291,8 @@ defmodule PrismaticWeb.OperationsLive do
           <.health_metric category="Resource Usage" value="67%" target="< 80%" status="good" />
         </div>
       </div>
-
-      <!-- Historical Health Data -->
+      
+    <!-- Historical Health Data -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 lg:col-span-2">
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
           Health Trends (Last 24 Hours)
@@ -305,9 +313,9 @@ defmodule PrismaticWeb.OperationsLive do
   defp devops_metric(assigns) do
     ~H"""
     <div class="flex items-center justify-between">
-      <span class="text-sm text-gray-600 dark:text-gray-400"><%= @label %></span>
+      <span class="text-sm text-gray-600 dark:text-gray-400">{@label}</span>
       <div class="flex items-center space-x-2">
-        <span class="text-sm font-semibold text-gray-900 dark:text-white"><%= @value %></span>
+        <span class="text-sm font-semibold text-gray-900 dark:text-white">{@value}</span>
         <.trend_indicator trend={@trend} />
       </div>
     </div>
@@ -317,17 +325,18 @@ defmodule PrismaticWeb.OperationsLive do
   attr :trend, :string, required: true
 
   defp trend_indicator(assigns) do
-    {icon, color} = case assigns.trend do
-      "up" -> {"↗", "text-green-500"}
-      "down" -> {"↘", "text-red-500"}
-      "stable" -> {"→", "text-gray-500"}
-      _ -> {"→", "text-gray-500"}
-    end
+    {icon, color} =
+      case assigns.trend do
+        "up" -> {"↗", "text-green-500"}
+        "down" -> {"↘", "text-red-500"}
+        "stable" -> {"→", "text-gray-500"}
+        _ -> {"→", "text-gray-500"}
+      end
 
     assigns = assign(assigns, icon: icon, color: color)
 
     ~H"""
-    <span class={[@color, "text-xs font-medium"]}><%= @icon %></span>
+    <span class={[@color, "text-xs font-medium"]}>{@icon}</span>
     """
   end
 
@@ -338,7 +347,9 @@ defmodule PrismaticWeb.OperationsLive do
   defp get_page_title(_), do: "Operations"
 
   defp get_page_description(:devops), do: "Monitor development operations and infrastructure status"
+
   defp get_page_description(:performance), do: "Real-time performance metrics and bottleneck analysis"
+
   defp get_page_description(:health), do: "Comprehensive system health monitoring and checks"
   defp get_page_description(_), do: "Operations management and monitoring"
 
@@ -351,7 +362,9 @@ defmodule PrismaticWeb.OperationsLive do
   attr :memory, :string, default: nil
 
   defp infrastructure_item(assigns) do
-    detail = assigns.nodes || assigns.connections || assigns.queries || assigns.memory || "Running"
+    detail =
+      assigns.nodes || assigns.connections || assigns.queries || assigns.memory || "Running"
+
     assigns = assign(assigns, :detail, detail)
 
     ~H"""
@@ -360,10 +373,11 @@ defmodule PrismaticWeb.OperationsLive do
         <div class={[
           "h-2 w-2 rounded-full",
           if(@status == "healthy", do: "bg-green-500", else: "bg-red-500")
-        ]}></div>
-        <span class="text-sm font-medium text-gray-900 dark:text-white"><%= @name %></span>
+        ]}>
+        </div>
+        <span class="text-sm font-medium text-gray-900 dark:text-white">{@name}</span>
       </div>
-      <span class="text-sm text-gray-600 dark:text-gray-400"><%= @detail %></span>
+      <span class="text-sm text-gray-600 dark:text-gray-400">{@detail}</span>
     </div>
     """
   end
@@ -385,13 +399,14 @@ defmodule PrismaticWeb.OperationsLive do
           "error" -> "bg-red-500"
           _ -> "bg-blue-500"
         end
-      ]}></div>
+      ]}>
+      </div>
       <div class="flex-1 min-w-0">
         <div class="flex items-center justify-between">
-          <span class="text-sm font-medium text-gray-900 dark:text-white"><%= @action %></span>
-          <span class="text-xs text-gray-500 dark:text-gray-400"><%= @timestamp %></span>
+          <span class="text-sm font-medium text-gray-900 dark:text-white">{@action}</span>
+          <span class="text-xs text-gray-500 dark:text-gray-400">{@timestamp}</span>
         </div>
-        <p class="text-sm text-gray-600 dark:text-gray-400 mt-1"><%= @description %></p>
+        <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">{@description}</p>
       </div>
     </div>
     """
@@ -407,11 +422,11 @@ defmodule PrismaticWeb.OperationsLive do
     ~H"""
     <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
       <div class="flex items-center justify-between">
-        <span class="text-sm text-gray-600 dark:text-gray-400"><%= @label %></span>
+        <span class="text-sm text-gray-600 dark:text-gray-400">{@label}</span>
         <.trend_indicator trend={@trend} />
       </div>
       <div class="mt-2">
-        <span class="text-lg font-semibold text-gray-900 dark:text-white"><%= @value %></span>
+        <span class="text-lg font-semibold text-gray-900 dark:text-white">{@value}</span>
         <span class={[
           "text-sm ml-2",
           case @trend do
@@ -420,7 +435,7 @@ defmodule PrismaticWeb.OperationsLive do
             _ -> "text-red-600 dark:text-red-400"
           end
         ]}>
-          <%= @change %>
+          {@change}
         </span>
       </div>
     </div>
@@ -444,14 +459,15 @@ defmodule PrismaticWeb.OperationsLive do
           "critical" -> "bg-red-500"
           _ -> "bg-blue-500"
         end
-      ]}></div>
+      ]}>
+      </div>
       <div class="flex-1">
         <div class="flex items-center justify-between">
-          <span class="text-sm font-medium text-gray-900 dark:text-white"><%= @metric %></span>
-          <span class="text-xs text-gray-500 dark:text-gray-400"><%= @timestamp %></span>
+          <span class="text-sm font-medium text-gray-900 dark:text-white">{@metric}</span>
+          <span class="text-xs text-gray-500 dark:text-gray-400">{@timestamp}</span>
         </div>
         <p class="text-sm text-gray-600 dark:text-gray-400">
-          Current: <%= @value %> | Threshold: <%= @threshold %>
+          Current: {@value} | Threshold: {@threshold}
         </p>
       </div>
     </div>
@@ -467,7 +483,7 @@ defmodule PrismaticWeb.OperationsLive do
     ~H"""
     <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
       <div>
-        <span class="text-sm font-medium text-gray-900 dark:text-white"><%= @component %></span>
+        <span class="text-sm font-medium text-gray-900 dark:text-white">{@component}</span>
         <span class={[
           "text-xs ml-2 px-2 py-1 rounded-full",
           case @impact do
@@ -476,11 +492,11 @@ defmodule PrismaticWeb.OperationsLive do
             _ -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
           end
         ]}>
-          <%= @impact %>
+          {@impact}
         </span>
       </div>
       <button class="text-sm text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300">
-        <%= @action %>
+        {@action}
       </button>
     </div>
     """
@@ -502,11 +518,12 @@ defmodule PrismaticWeb.OperationsLive do
             "warning" -> "bg-yellow-500"
             _ -> "bg-red-500"
           end
-        ]}></div>
-        <span class="text-sm font-medium text-gray-900 dark:text-white"><%= @service %></span>
+        ]}>
+        </div>
+        <span class="text-sm font-medium text-gray-900 dark:text-white">{@service}</span>
       </div>
       <div class="text-right">
-        <div class="text-sm text-gray-600 dark:text-gray-400"><%= @response_time %></div>
+        <div class="text-sm text-gray-600 dark:text-gray-400">{@response_time}</div>
         <div class={[
           "text-xs capitalize",
           case @status do
@@ -515,7 +532,7 @@ defmodule PrismaticWeb.OperationsLive do
             _ -> "text-red-600 dark:text-red-400"
           end
         ]}>
-          <%= @status %>
+          {@status}
         </div>
       </div>
     </div>
@@ -532,16 +549,19 @@ defmodule PrismaticWeb.OperationsLive do
     ~H"""
     <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
       <div>
-        <span class="text-sm font-medium text-gray-900 dark:text-white"><%= @category %></span>
-        <div class="text-xs text-gray-500 dark:text-gray-400">Target: <%= @target %></div>
+        <span class="text-sm font-medium text-gray-900 dark:text-white">{@category}</span>
+        <div class="text-xs text-gray-500 dark:text-gray-400">Target: {@target}</div>
       </div>
       <div class="text-right">
-        <span class="text-sm font-semibold text-gray-900 dark:text-white"><%= @value %></span>
+        <span class="text-sm font-semibold text-gray-900 dark:text-white">{@value}</span>
         <div class={[
           "text-xs",
-          if(@status == "good", do: "text-green-600 dark:text-green-400", else: "text-red-600 dark:text-red-400")
+          if(@status == "good",
+            do: "text-green-600 dark:text-green-400",
+            else: "text-red-600 dark:text-red-400"
+          )
         ]}>
-          <%= if @status == "good", do: "✓ Good", else: "⚠ Needs attention" %>
+          {if @status == "good", do: "✓ Good", else: "⚠ Needs attention"}
         </div>
       </div>
     </div>

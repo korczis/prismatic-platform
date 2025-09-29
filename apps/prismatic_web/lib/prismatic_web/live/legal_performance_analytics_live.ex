@@ -12,13 +12,14 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsLive do
   """
 
   use PrismaticWeb, :live_view
+
   require Logger
 
   @impl true
   def mount(_params, _session, socket) do
     # Initialize case performance data
     case_data = initialize_case_analysis()
-    
+
     socket =
       socket
       |> assign(:page_title, "Legal Performance Analytics")
@@ -48,7 +49,7 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsLive do
 
   def handle_event("refresh_analysis", _params, socket) do
     case_data = initialize_case_analysis()
-    
+
     socket =
       socket
       |> assign(:case_data, case_data)
@@ -67,7 +68,7 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsLive do
   def handle_info(:update_performance_metrics, socket) do
     # Simulate real-time metric updates
     updated_metrics = update_real_time_metrics(socket.assigns.performance_metrics)
-    
+
     socket =
       socket
       |> assign(:performance_metrics, updated_metrics)
@@ -142,7 +143,11 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsLive do
           outcome: "Plaintiff victory",
           duration_months: 19,
           settlement_amount: "1_850_000 CZK",
-          success_factors: ["Strong expert testimony", "Clear documentation", "Defendant cooperation"]
+          success_factors: [
+            "Strong expert testimony",
+            "Clear documentation",
+            "Defendant cooperation"
+          ]
         },
         %{
           case_ref: "8 C 089/2023",
@@ -156,7 +161,11 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsLive do
           outcome: "Defendant victory",
           duration_months: 31,
           settlement_amount: "0 CZK",
-          failure_factors: ["Insufficient evidence", "Statute of limitations", "Procedural errors"]
+          failure_factors: [
+            "Insufficient evidence",
+            "Statute of limitations",
+            "Procedural errors"
+          ]
         }
       ],
       court_statistics: %{
@@ -444,30 +453,40 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsLive do
 
   ## Performance Calculation Functions
 
-  defp calculate_case_strength(case_data) do
-    base_strength = 0.72  # From case_data.success_probability.plaintiff
-    
+  defp calculate_case_strength(_case_data) do
+    # From case_data.success_probability.plaintiff
+    base_strength = 0.72
+
     # Adjust based on various factors
-    evidence_quality_bonus = 0.08  # Strong documentation
-    expert_witness_bonus = 0.05    # Quality expert witnesses
-    opposing_counsel_adjustment = -0.03  # Strong defense team
-    
-    min(base_strength + evidence_quality_bonus + expert_witness_bonus + opposing_counsel_adjustment, 1.0)
+    # Strong documentation
+    evidence_quality_bonus = 0.08
+    # Quality expert witnesses
+    expert_witness_bonus = 0.05
+    # Strong defense team
+    opposing_counsel_adjustment = -0.03
+
+    min(
+      base_strength + evidence_quality_bonus + expert_witness_bonus + opposing_counsel_adjustment,
+      1.0
+    )
   end
 
-  defp calculate_time_efficiency(case_data) do
+  defp calculate_time_efficiency(_case_data) do
     # Compare to benchmark timeline
-    estimated_months = 21  # Average of 18-24 month estimate
-    benchmark_months = 23.5  # From court statistics
-    
-    min(benchmark_months / estimated_months, 1.2)  # Cap at 120% efficiency
+    # Average of 18-24 month estimate
+    estimated_months = 21
+    # From court statistics
+    benchmark_months = 23.5
+
+    # Cap at 120% efficiency
+    min(benchmark_months / estimated_months, 1.2)
   end
 
-  defp calculate_cost_effectiveness(case_data) do
+  defp calculate_cost_effectiveness(_case_data) do
     claimed_amount = 2_450_000
     estimated_costs = 650_000
     expected_recovery = claimed_amount * 0.72
-    
+
     (expected_recovery - estimated_costs) / estimated_costs
   end
 
@@ -494,19 +513,26 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsLive do
 
   defp calculate_settlement_probability(_case_data) do
     # Based on court statistics and case factors
-    base_settlement_rate = 0.82  # Court average
-    case_complexity_factor = -0.08  # Complex cases settle less often
-    strong_case_factor = 0.06  # Strong cases encourage settlement
-    
+    # Court average
+    base_settlement_rate = 0.82
+    # Complex cases settle less often
+    case_complexity_factor = -0.08
+    # Strong cases encourage settlement
+    strong_case_factor = 0.06
+
     base_settlement_rate + case_complexity_factor + strong_case_factor
   end
 
   defp assess_litigation_risk(_case_data) do
     %{
-      adverse_cost_risk: 0.25,  # Risk of paying opponent's costs
-      appeal_risk: 0.15,        # Risk of appeal if successful
-      reputation_risk: 0.12,    # Public exposure risk
-      time_overrun_risk: 0.30,  # Risk of extended timeline
+      # Risk of paying opponent's costs
+      adverse_cost_risk: 0.25,
+      # Risk of appeal if successful
+      appeal_risk: 0.15,
+      # Public exposure risk
+      reputation_risk: 0.12,
+      # Risk of extended timeline
+      time_overrun_risk: 0.30,
       overall_risk_score: 0.28
     }
   end
@@ -530,7 +556,7 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsLive do
   defp update_real_time_metrics(current_metrics) do
     updated_case_strength = fluctuate_metric(current_metrics.case_strength_score, 0.02)
     updated_time_efficiency = fluctuate_metric(current_metrics.time_efficiency, 0.01)
-    
+
     base_metrics = %{
       case_strength_score: updated_case_strength,
       time_efficiency: updated_time_efficiency
@@ -543,7 +569,7 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsLive do
   end
 
   defp fluctuate_metric(current_value, max_change) do
-    change = (Enum.random(-100..100) / 100) * max_change
+    change = Enum.random(-100..100) / 100 * max_change
     new_value = current_value + change
     max(0.0, min(1.0, new_value))
   end
@@ -560,8 +586,12 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsLive do
   ## View Helper Functions for Template
 
   defp case_outcome_color("Plaintiff victory"), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-  defp case_outcome_color("Partial plaintiff victory"), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+
+  defp case_outcome_color("Partial plaintiff victory"),
+    do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+
   defp case_outcome_color("Defendant victory"), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+
   defp case_outcome_color(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200"
 
   defp risk_color("Low"), do: "text-green-600 dark:text-green-400"
@@ -576,14 +606,21 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsLive do
   defp milestone_status_color(_), do: "bg-gray-300 dark:bg-gray-600"
 
   defp status_badge_color("Completed"), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+
   defp status_badge_color("In Progress"), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
+
   defp status_badge_color("Pending"), do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200"
+
   defp status_badge_color("Planned"), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+
   defp status_badge_color(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200"
 
   defp efficiency_color(efficiency) when efficiency > 1.0, do: "text-green-600 dark:text-green-400"
+
   defp efficiency_color(efficiency) when efficiency > 0.8, do: "text-blue-600 dark:text-blue-400"
+
   defp efficiency_color(efficiency) when efficiency > 0.6, do: "text-yellow-600 dark:text-yellow-400"
+
   defp efficiency_color(_), do: "text-red-600 dark:text-red-400"
 
   defp roi_color(roi) when roi > 1.0, do: "text-green-600 dark:text-green-400"
@@ -592,14 +629,22 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsLive do
   defp roi_color(_), do: "text-red-600 dark:text-red-400"
 
   defp performance_rating_color("Excellent"), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+
   defp performance_rating_color("Strong"), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+
   defp performance_rating_color("Good"), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
+
   defp performance_rating_color("Average"), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+
   defp performance_rating_color("Poor"), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+
   defp performance_rating_color(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200"
 
   defp bottleneck_risk_color("Low"), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+
   defp bottleneck_risk_color("Medium"), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+
   defp bottleneck_risk_color("High"), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+
   defp bottleneck_risk_color(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200"
 end

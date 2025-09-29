@@ -7,9 +7,11 @@ defmodule PrismaticWeb.Schemas.LlmRuns do
   """
 
   use Ecto.Schema
+
   import Ecto.Changeset
 
-  alias PrismaticWeb.Schemas.{LlmAgents, LlmPrompts}
+  alias PrismaticWeb.Schemas.LlmAgents
+  alias PrismaticWeb.Schemas.LlmPrompts
 
   @type t :: %__MODULE__{
           id: String.t(),
@@ -31,14 +33,14 @@ defmodule PrismaticWeb.Schemas.LlmRuns do
   @foreign_key_type :binary_id
 
   schema "llm_runs" do
-    field :provider, :string
-    field :model, :string
-    field :request_meta, :map, default: %{}
-    field :response_meta, :map, default: %{}
-    field :trace_id, :string
+    field(:provider, :string)
+    field(:model, :string)
+    field(:request_meta, :map, default: %{})
+    field(:response_meta, :map, default: %{})
+    field(:trace_id, :string)
 
-    belongs_to :agent, LlmAgents
-    belongs_to :prompt, LlmPrompts
+    belongs_to(:agent, LlmAgents)
+    belongs_to(:prompt, LlmPrompts)
 
     timestamps()
   end
@@ -49,7 +51,15 @@ defmodule PrismaticWeb.Schemas.LlmRuns do
   @spec changeset(t(), map()) :: Ecto.Changeset.t()
   def changeset(run, attrs) do
     run
-    |> cast(attrs, [:agent_id, :prompt_id, :provider, :model, :request_meta, :response_meta, :trace_id])
+    |> cast(attrs, [
+      :agent_id,
+      :prompt_id,
+      :provider,
+      :model,
+      :request_meta,
+      :response_meta,
+      :trace_id
+    ])
     |> validate_required([:agent_id, :provider, :model])
     |> validate_length(:provider, min: 1, max: 50)
     |> validate_length(:model, min: 1, max: 100)

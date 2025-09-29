@@ -7,7 +7,8 @@ defmodule PrismaticWeb.Endpoint do
     key: "_prismatic_web_key",
     signing_salt: "yRbdc1FR",
     same_site: "Lax",
-    max_age: 24 * 60 * 60, # 24 hours
+    # 24 hours
+    max_age: 24 * 60 * 60,
     secure: Mix.env() != :dev,
     http_only: true
   ]
@@ -71,9 +72,12 @@ defmodule PrismaticWeb.Endpoint do
     parsers: [:urlencoded, :multipart, :json],
     pass: ["*/*"],
     json_decoder: Phoenix.json_library(),
-    length: 50_000_000,  # 50MB max request size
-    read_length: 8_000_000, # 8MB read buffer
-    read_timeout: 30_000 # 30 seconds timeout
+    # 50MB max request size
+    length: 50_000_000,
+    # 8MB read buffer
+    read_length: 8_000_000,
+    # 30 seconds timeout
+    read_timeout: 30_000
 
   plug Plug.MethodOverride
   plug Plug.Head

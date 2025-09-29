@@ -57,11 +57,12 @@ defmodule PrismaticWeb.EuOsintProviderApiController do
     case EuOsintProviders.list_providers(filters, pagination) do
       {:ok, result} ->
         # Add metadata for API response
-        response = Map.put(result, :metadata, %{
-          filters_applied: filters,
-          timestamp: DateTime.utc_now(),
-          api_version: "v1"
-        })
+        response =
+          Map.put(result, :metadata, %{
+            filters_applied: filters,
+            timestamp: DateTime.utc_now(),
+            api_version: "v1"
+          })
 
         # Emit telemetry
         :telemetry.execute(
@@ -342,6 +343,7 @@ defmodule PrismaticWeb.EuOsintProviderApiController do
         |> put_status(:bad_request)
         |> json(%{error: "User-Agent header required"})
         |> halt()
+
       _ ->
         conn
     end

@@ -311,180 +311,324 @@ defmodule PrismaticWeb.Contexts.EuropeanOSINTProviderGenerator do
       count: 100,
       tier: 1,
       capabilities: [
-        "Corporate registry analysis", "Financial statement forensics", "Market intelligence gathering",
-        "Competitive analysis", "Due diligence investigation", "Business network mapping",
-        "Corporate ownership tracking", "Financial performance assessment", "Industry trend analysis",
-        "Merger and acquisition intelligence", "Regulatory compliance monitoring", "Business risk assessment"
+        "Corporate registry analysis",
+        "Financial statement forensics",
+        "Market intelligence gathering",
+        "Competitive analysis",
+        "Due diligence investigation",
+        "Business network mapping",
+        "Corporate ownership tracking",
+        "Financial performance assessment",
+        "Industry trend analysis",
+        "Merger and acquisition intelligence",
+        "Regulatory compliance monitoring",
+        "Business risk assessment"
       ]
     },
     legal_intelligence: %{
       count: 100,
       tier: 1,
       capabilities: [
-        "Court proceedings analysis", "Legal case tracking", "Regulatory compliance assessment",
-        "Litigation risk evaluation", "Legal precedent research", "Contract analysis",
-        "Intellectual property tracking", "Administrative decisions monitoring", "Legal news analysis",
-        "Judicial system navigation", "Legal risk profiling", "Compliance gap analysis"
+        "Court proceedings analysis",
+        "Legal case tracking",
+        "Regulatory compliance assessment",
+        "Litigation risk evaluation",
+        "Legal precedent research",
+        "Contract analysis",
+        "Intellectual property tracking",
+        "Administrative decisions monitoring",
+        "Legal news analysis",
+        "Judicial system navigation",
+        "Legal risk profiling",
+        "Compliance gap analysis"
       ]
     },
     property_intelligence: %{
       count: 100,
       tier: 1,
       capabilities: [
-        "Real estate market analysis", "Property ownership tracking", "Cadastral data analysis",
-        "Property valuation assessment", "Development project monitoring", "Land use analysis",
-        "Property transaction tracking", "Asset portfolio mapping", "Zoning compliance monitoring",
-        "Construction permit tracking", "Environmental impact assessment", "Property risk evaluation"
+        "Real estate market analysis",
+        "Property ownership tracking",
+        "Cadastral data analysis",
+        "Property valuation assessment",
+        "Development project monitoring",
+        "Land use analysis",
+        "Property transaction tracking",
+        "Asset portfolio mapping",
+        "Zoning compliance monitoring",
+        "Construction permit tracking",
+        "Environmental impact assessment",
+        "Property risk evaluation"
       ]
     },
     media_intelligence: %{
       count: 100,
       tier: 1,
       capabilities: [
-        "News media monitoring", "Social media intelligence", "Reputation analysis",
-        "Crisis communication tracking", "Media sentiment analysis", "Influence mapping",
-        "Digital footprint analysis", "Public opinion monitoring", "Brand perception tracking",
-        "Viral content analysis", "Media bias assessment", "Information warfare detection"
+        "News media monitoring",
+        "Social media intelligence",
+        "Reputation analysis",
+        "Crisis communication tracking",
+        "Media sentiment analysis",
+        "Influence mapping",
+        "Digital footprint analysis",
+        "Public opinion monitoring",
+        "Brand perception tracking",
+        "Viral content analysis",
+        "Media bias assessment",
+        "Information warfare detection"
       ]
     },
     financial_intelligence: %{
       count: 50,
       tier: 2,
       capabilities: [
-        "Banking system analysis", "Financial fraud detection", "Money laundering investigation",
-        "Credit risk assessment", "Investment analysis", "Financial crime investigation",
-        "Economic indicator analysis", "Financial network mapping", "Transaction pattern analysis",
-        "Financial regulatory monitoring", "Market manipulation detection", "Financial threat assessment"
+        "Banking system analysis",
+        "Financial fraud detection",
+        "Money laundering investigation",
+        "Credit risk assessment",
+        "Investment analysis",
+        "Financial crime investigation",
+        "Economic indicator analysis",
+        "Financial network mapping",
+        "Transaction pattern analysis",
+        "Financial regulatory monitoring",
+        "Market manipulation detection",
+        "Financial threat assessment"
       ]
     },
     technology_intelligence: %{
       count: 50,
       tier: 2,
       capabilities: [
-        "Technology trend analysis", "Patent intelligence", "Innovation tracking",
-        "Cybersecurity intelligence", "Digital transformation monitoring", "Tech startup analysis",
-        "R&D intelligence", "Technology transfer tracking", "Digital infrastructure analysis",
-        "Emerging technology assessment", "Technology risk evaluation", "Tech talent mapping"
+        "Technology trend analysis",
+        "Patent intelligence",
+        "Innovation tracking",
+        "Cybersecurity intelligence",
+        "Digital transformation monitoring",
+        "Tech startup analysis",
+        "R&D intelligence",
+        "Technology transfer tracking",
+        "Digital infrastructure analysis",
+        "Emerging technology assessment",
+        "Technology risk evaluation",
+        "Tech talent mapping"
       ]
     },
     academic_research: %{
       count: 50,
       tier: 2,
       capabilities: [
-        "Academic publication analysis", "Research funding tracking", "University intelligence",
-        "Scientific collaboration mapping", "Research impact assessment", "Expert identification",
-        "Academic network analysis", "Knowledge transfer tracking", "Research misconduct detection",
-        "Academic career analysis", "Citation network analysis", "Research trend identification"
+        "Academic publication analysis",
+        "Research funding tracking",
+        "University intelligence",
+        "Scientific collaboration mapping",
+        "Research impact assessment",
+        "Expert identification",
+        "Academic network analysis",
+        "Knowledge transfer tracking",
+        "Research misconduct detection",
+        "Academic career analysis",
+        "Citation network analysis",
+        "Research trend identification"
       ]
     },
     industry_analysis: %{
       count: 50,
       tier: 2,
       capabilities: [
-        "Sector performance analysis", "Industry trend monitoring", "Supply chain intelligence",
-        "Market share analysis", "Industry regulation tracking", "Competitive landscape mapping",
-        "Value chain analysis", "Industry risk assessment", "Market entry analysis",
-        "Industry consolidation tracking", "Regulatory impact analysis", "Industry disruption monitoring"
+        "Sector performance analysis",
+        "Industry trend monitoring",
+        "Supply chain intelligence",
+        "Market share analysis",
+        "Industry regulation tracking",
+        "Competitive landscape mapping",
+        "Value chain analysis",
+        "Industry risk assessment",
+        "Market entry analysis",
+        "Industry consolidation tracking",
+        "Regulatory impact analysis",
+        "Industry disruption monitoring"
       ]
     },
     international_relations: %{
       count: 50,
       tier: 2,
       capabilities: [
-        "Diplomatic intelligence", "Trade relationship analysis", "International law monitoring",
-        "Cross-border business tracking", "Foreign investment analysis", "International partnership assessment",
-        "Geopolitical risk analysis", "Trade compliance monitoring", "International sanctions tracking",
-        "Bilateral relationship analysis", "Multilateral organization monitoring", "International treaty analysis"
+        "Diplomatic intelligence",
+        "Trade relationship analysis",
+        "International law monitoring",
+        "Cross-border business tracking",
+        "Foreign investment analysis",
+        "International partnership assessment",
+        "Geopolitical risk analysis",
+        "Trade compliance monitoring",
+        "International sanctions tracking",
+        "Bilateral relationship analysis",
+        "Multilateral organization monitoring",
+        "International treaty analysis"
       ]
     },
     government_relations: %{
       count: 50,
       tier: 2,
       capabilities: [
-        "Government contract tracking", "Public policy analysis", "Regulatory change monitoring",
-        "Public procurement intelligence", "Government official tracking", "Political risk assessment",
-        "Lobbying activity monitoring", "Public spending analysis", "Government decision tracking",
-        "Administrative process monitoring", "Public consultation tracking", "Policy impact assessment"
+        "Government contract tracking",
+        "Public policy analysis",
+        "Regulatory change monitoring",
+        "Public procurement intelligence",
+        "Government official tracking",
+        "Political risk assessment",
+        "Lobbying activity monitoring",
+        "Public spending analysis",
+        "Government decision tracking",
+        "Administrative process monitoring",
+        "Public consultation tracking",
+        "Policy impact assessment"
       ]
     },
     digital_forensics: %{
       count: 50,
       tier: 3,
       capabilities: [
-        "Digital evidence analysis", "Data recovery operations", "Network forensics",
-        "Malware analysis", "Email investigation", "Social media forensics",
-        "Mobile device analysis", "Cloud forensics", "Cryptocurrency tracking",
-        "Digital timeline reconstruction", "Metadata analysis", "Deleted data recovery"
+        "Digital evidence analysis",
+        "Data recovery operations",
+        "Network forensics",
+        "Malware analysis",
+        "Email investigation",
+        "Social media forensics",
+        "Mobile device analysis",
+        "Cloud forensics",
+        "Cryptocurrency tracking",
+        "Digital timeline reconstruction",
+        "Metadata analysis",
+        "Deleted data recovery"
       ]
     },
     cybersecurity_intelligence: %{
       count: 50,
       tier: 3,
       capabilities: [
-        "Threat intelligence gathering", "Vulnerability assessment", "Attack pattern analysis",
-        "Cybercriminal tracking", "Dark web monitoring", "Security incident analysis",
-        "Threat actor profiling", "Cyber risk assessment", "Security breach investigation",
-        "Malicious domain tracking", "Phishing campaign analysis", "Cyber threat hunting"
+        "Threat intelligence gathering",
+        "Vulnerability assessment",
+        "Attack pattern analysis",
+        "Cybercriminal tracking",
+        "Dark web monitoring",
+        "Security incident analysis",
+        "Threat actor profiling",
+        "Cyber risk assessment",
+        "Security breach investigation",
+        "Malicious domain tracking",
+        "Phishing campaign analysis",
+        "Cyber threat hunting"
       ]
     },
     network_infrastructure: %{
       count: 50,
       tier: 3,
       capabilities: [
-        "Network topology mapping", "Infrastructure vulnerability analysis", "Traffic pattern analysis",
-        "Network performance monitoring", "DNS intelligence", "IP address tracking",
-        "Domain registration analysis", "SSL certificate monitoring", "BGP routing analysis",
-        "CDN infrastructure mapping", "Network security assessment", "Bandwidth analysis"
+        "Network topology mapping",
+        "Infrastructure vulnerability analysis",
+        "Traffic pattern analysis",
+        "Network performance monitoring",
+        "DNS intelligence",
+        "IP address tracking",
+        "Domain registration analysis",
+        "SSL certificate monitoring",
+        "BGP routing analysis",
+        "CDN infrastructure mapping",
+        "Network security assessment",
+        "Bandwidth analysis"
       ]
     },
     data_mining: %{
       count: 50,
       tier: 3,
       capabilities: [
-        "Large dataset analysis", "Pattern recognition", "Data correlation analysis",
-        "Predictive analytics", "Machine learning operations", "Statistical analysis",
-        "Data visualization", "Anomaly detection", "Trend identification",
-        "Data quality assessment", "Information extraction", "Knowledge discovery"
+        "Large dataset analysis",
+        "Pattern recognition",
+        "Data correlation analysis",
+        "Predictive analytics",
+        "Machine learning operations",
+        "Statistical analysis",
+        "Data visualization",
+        "Anomaly detection",
+        "Trend identification",
+        "Data quality assessment",
+        "Information extraction",
+        "Knowledge discovery"
       ]
     },
     rapid_response: %{
       count: 25,
       tier: 4,
       capabilities: [
-        "Emergency intelligence gathering", "Crisis response coordination", "Real-time monitoring",
-        "Urgent threat assessment", "Emergency communication analysis", "Crisis timeline reconstruction",
-        "Rapid source verification", "Emergency contact tracing", "Crisis impact assessment",
-        "Emergency decision support", "Rapid deployment protocols", "Crisis intelligence fusion"
+        "Emergency intelligence gathering",
+        "Crisis response coordination",
+        "Real-time monitoring",
+        "Urgent threat assessment",
+        "Emergency communication analysis",
+        "Crisis timeline reconstruction",
+        "Rapid source verification",
+        "Emergency contact tracing",
+        "Crisis impact assessment",
+        "Emergency decision support",
+        "Rapid deployment protocols",
+        "Crisis intelligence fusion"
       ]
     },
     precision_targeting: %{
       count: 25,
       tier: 4,
       capabilities: [
-        "High-value target profiling", "Precision intelligence gathering", "Target behavior analysis",
-        "Surveillance coordination", "Target network mapping", "Activity pattern analysis",
-        "Risk assessment for high-value targets", "Counter-surveillance detection", "Target verification",
-        "Precision operation planning", "Target priority assessment", "Surgical intelligence operations"
+        "High-value target profiling",
+        "Precision intelligence gathering",
+        "Target behavior analysis",
+        "Surveillance coordination",
+        "Target network mapping",
+        "Activity pattern analysis",
+        "Risk assessment for high-value targets",
+        "Counter-surveillance detection",
+        "Target verification",
+        "Precision operation planning",
+        "Target priority assessment",
+        "Surgical intelligence operations"
       ]
     },
     deep_web_intelligence: %{
       count: 25,
       tier: 4,
       capabilities: [
-        "Dark web monitoring", "Hidden service tracking", "Cryptocurrency analysis",
-        "Anonymity network analysis", "Underground market intelligence", "Illicit content detection",
-        "Deep web navigation", "Encrypted communication analysis", "Anonymous forum monitoring",
-        "Hidden infrastructure detection", "Deep web threat assessment", "Underground network mapping"
+        "Dark web monitoring",
+        "Hidden service tracking",
+        "Cryptocurrency analysis",
+        "Anonymity network analysis",
+        "Underground market intelligence",
+        "Illicit content detection",
+        "Deep web navigation",
+        "Encrypted communication analysis",
+        "Anonymous forum monitoring",
+        "Hidden infrastructure detection",
+        "Deep web threat assessment",
+        "Underground network mapping"
       ]
     },
     emergency_response: %{
       count: 25,
       tier: 4,
       capabilities: [
-        "Emergency situation assessment", "Disaster response coordination", "Emergency communication monitoring",
-        "Evacuation planning support", "Emergency resource tracking", "Crisis communication analysis",
-        "Emergency infrastructure monitoring", "Disaster impact assessment", "Emergency contact coordination",
-        "Crisis management support", "Emergency intelligence coordination", "Disaster recovery intelligence"
+        "Emergency situation assessment",
+        "Disaster response coordination",
+        "Emergency communication monitoring",
+        "Evacuation planning support",
+        "Emergency resource tracking",
+        "Crisis communication analysis",
+        "Emergency infrastructure monitoring",
+        "Disaster impact assessment",
+        "Emergency contact coordination",
+        "Crisis management support",
+        "Emergency intelligence coordination",
+        "Disaster recovery intelligence"
       ]
     }
   }
@@ -538,18 +682,19 @@ defmodule PrismaticWeb.Contexts.EuropeanOSINTProviderGenerator do
   - **Operational Status**: {{ operational_status }}
   """
 
-  def generate_all_european_providers() do
+  def generate_all_european_providers do
     IO.puts("🌍 Starting European OSINT Provider Generation...")
     IO.puts("Target: 27,000 providers across 27 EU countries")
 
     start_time = System.monotonic_time()
 
-    providers = @eu_countries
-    |> Enum.map(fn {country_key, country_data} ->
-      IO.puts("🚀 Generating 1,000 providers for #{country_data.name} #{country_data.flag}")
-      generate_country_providers(country_key, country_data)
-    end)
-    |> List.flatten()
+    providers =
+      @eu_countries
+      |> Enum.map(fn {country_key, country_data} ->
+        IO.puts("🚀 Generating 1,000 providers for #{country_data.name} #{country_data.flag}")
+        generate_country_providers(country_key, country_data)
+      end)
+      |> List.flatten()
 
     end_time = System.monotonic_time()
     duration = System.convert_time_unit(end_time - start_time, :native, :second)
@@ -571,8 +716,7 @@ defmodule PrismaticWeb.Contexts.EuropeanOSINTProviderGenerator do
   end
 
   def generate_category_providers(country_key, country_data, category, category_data) do
-    1..category_data.count
-    |> Enum.map(fn index ->
+    Enum.map(1..category_data.count, fn index ->
       generate_single_provider(country_key, country_data, category, category_data, index)
     end)
   end
@@ -607,8 +751,8 @@ defmodule PrismaticWeb.Contexts.EuropeanOSINTProviderGenerator do
       update_frequency: generate_update_frequency(category_data.tier),
       accuracy_threshold: generate_accuracy_threshold(category_data.tier),
       response_time: generate_response_time(category_data.tier),
-      creation_date: Date.utc_today() |> Date.to_iso8601(),
-      last_updated: DateTime.utc_now() |> DateTime.to_iso8601(),
+      creation_date: Date.to_iso8601(Date.utc_today()),
+      last_updated: DateTime.to_iso8601(DateTime.utc_now()),
       provider_version: "1.0.0",
       operational_status: "ACTIVE"
     }
@@ -617,7 +761,13 @@ defmodule PrismaticWeb.Contexts.EuropeanOSINTProviderGenerator do
   end
 
   defp generate_provider_name(country_data, category, index) do
-    category_name = category |> Atom.to_string() |> String.replace("_", " ") |> String.split() |> Enum.map_join(" ", &String.capitalize/1)
+    category_name =
+      category
+      |> Atom.to_string()
+      |> String.replace("_", " ")
+      |> String.split()
+      |> Enum.map_join(" ", &String.capitalize/1)
+
     "#{country_data.name} #{category_name} Specialist #{String.pad_leading(to_string(index), 3, "0")}"
   end
 
@@ -640,37 +790,80 @@ defmodule PrismaticWeb.Contexts.EuropeanOSINTProviderGenerator do
   end
 
   defp generate_specialization(category, index) do
-    base = category |> Atom.to_string() |> String.replace("_", " ") |> String.split() |> Enum.map_join(" ", &String.capitalize/1)
+    base =
+      category
+      |> Atom.to_string()
+      |> String.replace("_", " ")
+      |> String.split()
+      |> Enum.map_join(" ", &String.capitalize/1)
+
     "#{base} Operations Unit #{index}"
   end
 
   defp generate_detailed_specialization(country_data, category, index) do
-    country_specific = case category do
-      :business_intelligence -> "#{country_data.name} corporate intelligence and business analysis"
-      :legal_intelligence -> "#{country_data.name} legal system navigation and compliance monitoring"
-      :property_intelligence -> "#{country_data.name} real estate market and property ownership analysis"
-      :media_intelligence -> "#{country_data.name} media landscape monitoring and reputation analysis"
-      :financial_intelligence -> "#{country_data.name} financial system and economic intelligence"
-      :technology_intelligence -> "#{country_data.name} technology sector and innovation monitoring"
-      :academic_research -> "#{country_data.name} academic institutions and research intelligence"
-      :industry_analysis -> "#{country_data.name} industry sectors and market analysis"
-      :international_relations -> "#{country_data.name} international partnerships and diplomatic intelligence"
-      :government_relations -> "#{country_data.name} government operations and public policy analysis"
-      :digital_forensics -> "#{country_data.name} digital evidence and forensic analysis"
-      :cybersecurity_intelligence -> "#{country_data.name} cybersecurity threats and digital risk assessment"
-      :network_infrastructure -> "#{country_data.name} network infrastructure and digital communications analysis"
-      :data_mining -> "#{country_data.name} large-scale data analysis and pattern recognition"
-      :rapid_response -> "#{country_data.name} emergency intelligence and crisis response"
-      :precision_targeting -> "#{country_data.name} high-value target analysis and precision intelligence"
-      :deep_web_intelligence -> "#{country_data.name} deep web monitoring and underground network analysis"
-      :emergency_response -> "#{country_data.name} emergency situations and disaster response intelligence"
-    end
+    country_specific =
+      case category do
+        :business_intelligence ->
+          "#{country_data.name} corporate intelligence and business analysis"
+
+        :legal_intelligence ->
+          "#{country_data.name} legal system navigation and compliance monitoring"
+
+        :property_intelligence ->
+          "#{country_data.name} real estate market and property ownership analysis"
+
+        :media_intelligence ->
+          "#{country_data.name} media landscape monitoring and reputation analysis"
+
+        :financial_intelligence ->
+          "#{country_data.name} financial system and economic intelligence"
+
+        :technology_intelligence ->
+          "#{country_data.name} technology sector and innovation monitoring"
+
+        :academic_research ->
+          "#{country_data.name} academic institutions and research intelligence"
+
+        :industry_analysis ->
+          "#{country_data.name} industry sectors and market analysis"
+
+        :international_relations ->
+          "#{country_data.name} international partnerships and diplomatic intelligence"
+
+        :government_relations ->
+          "#{country_data.name} government operations and public policy analysis"
+
+        :digital_forensics ->
+          "#{country_data.name} digital evidence and forensic analysis"
+
+        :cybersecurity_intelligence ->
+          "#{country_data.name} cybersecurity threats and digital risk assessment"
+
+        :network_infrastructure ->
+          "#{country_data.name} network infrastructure and digital communications analysis"
+
+        :data_mining ->
+          "#{country_data.name} large-scale data analysis and pattern recognition"
+
+        :rapid_response ->
+          "#{country_data.name} emergency intelligence and crisis response"
+
+        :precision_targeting ->
+          "#{country_data.name} high-value target analysis and precision intelligence"
+
+        :deep_web_intelligence ->
+          "#{country_data.name} deep web monitoring and underground network analysis"
+
+        :emergency_response ->
+          "#{country_data.name} emergency situations and disaster response intelligence"
+      end
 
     "Advanced specialist in #{country_specific} with focus on unit #{index} operational protocols"
   end
 
   defp generate_core_responsibilities(category, country_data) do
-    base_responsibilities = @provider_categories[category].capabilities |> Enum.take(5)
+    base_responsibilities = Enum.take(@provider_categories[category].capabilities, 5)
+
     country_specific = [
       "Monitor #{country_data.name}-specific intelligence sources",
       "Analyze local #{String.downcase(country_data.language)} language content",
@@ -678,44 +871,97 @@ defmodule PrismaticWeb.Contexts.EuropeanOSINTProviderGenerator do
       "Coordinate with #{country_data.name} institutional sources"
     ]
 
-    (base_responsibilities ++ country_specific)
-    |> Enum.map(&("- " <> &1))
-    |> Enum.join("\n")
+    Enum.map_join(base_responsibilities ++ country_specific, "\n", &("- " <> &1))
   end
 
   defp generate_mission_statement(category, country_data, index) do
-    category_mission = case category do
-      :business_intelligence -> "Provide comprehensive business intelligence and corporate analysis"
-      :legal_intelligence -> "Deliver expert legal intelligence and compliance monitoring"
-      :property_intelligence -> "Execute precise property intelligence and real estate analysis"
-      :media_intelligence -> "Conduct advanced media monitoring and reputation intelligence"
-      :financial_intelligence -> "Perform sophisticated financial intelligence and economic analysis"
-      :technology_intelligence -> "Monitor technology trends and innovation intelligence"
-      :academic_research -> "Track academic developments and research intelligence"
-      :industry_analysis -> "Analyze industry sectors and market intelligence"
-      :international_relations -> "Monitor international relationships and diplomatic intelligence"
-      :government_relations -> "Track government operations and policy intelligence"
-      :digital_forensics -> "Conduct digital forensic analysis and evidence recovery"
-      :cybersecurity_intelligence -> "Provide cybersecurity intelligence and threat analysis"
-      :network_infrastructure -> "Analyze network infrastructure and digital communications"
-      :data_mining -> "Execute large-scale data mining and pattern analysis"
-      :rapid_response -> "Deliver rapid response intelligence and crisis analysis"
-      :precision_targeting -> "Conduct precision targeting and high-value intelligence"
-      :deep_web_intelligence -> "Monitor deep web activities and underground networks"
-      :emergency_response -> "Provide emergency response intelligence and disaster analysis"
-    end
+    category_mission =
+      case category do
+        :business_intelligence ->
+          "Provide comprehensive business intelligence and corporate analysis"
+
+        :legal_intelligence ->
+          "Deliver expert legal intelligence and compliance monitoring"
+
+        :property_intelligence ->
+          "Execute precise property intelligence and real estate analysis"
+
+        :media_intelligence ->
+          "Conduct advanced media monitoring and reputation intelligence"
+
+        :financial_intelligence ->
+          "Perform sophisticated financial intelligence and economic analysis"
+
+        :technology_intelligence ->
+          "Monitor technology trends and innovation intelligence"
+
+        :academic_research ->
+          "Track academic developments and research intelligence"
+
+        :industry_analysis ->
+          "Analyze industry sectors and market intelligence"
+
+        :international_relations ->
+          "Monitor international relationships and diplomatic intelligence"
+
+        :government_relations ->
+          "Track government operations and policy intelligence"
+
+        :digital_forensics ->
+          "Conduct digital forensic analysis and evidence recovery"
+
+        :cybersecurity_intelligence ->
+          "Provide cybersecurity intelligence and threat analysis"
+
+        :network_infrastructure ->
+          "Analyze network infrastructure and digital communications"
+
+        :data_mining ->
+          "Execute large-scale data mining and pattern analysis"
+
+        :rapid_response ->
+          "Deliver rapid response intelligence and crisis analysis"
+
+        :precision_targeting ->
+          "Conduct precision targeting and high-value intelligence"
+
+        :deep_web_intelligence ->
+          "Monitor deep web activities and underground networks"
+
+        :emergency_response ->
+          "Provide emergency response intelligence and disaster analysis"
+      end
 
     "#{category_mission} for #{country_data.name} with operational excellence in unit #{index} specialized protocols, ensuring maximum intelligence value and strategic advantage for all stakeholders."
   end
 
   defp generate_primary_sources(category, country_data) do
-    base_sources = case category do
-      :business_intelligence -> country_data.registries
-      :legal_intelligence -> ["#{country_data.code.downcase()}-legal-database", "court-records-#{country_data.code.downcase()}"]
-      :property_intelligence -> ["cadastral-#{country_data.code.downcase()}", "property-registry-#{country_data.code.downcase()}"]
-      :media_intelligence -> country_data.media
-      _ -> ["#{category}-sources-#{country_data.code.downcase()}", "official-#{country_data.code.downcase()}-database"]
-    end
+    base_sources =
+      case category do
+        :business_intelligence ->
+          country_data.registries
+
+        :legal_intelligence ->
+          [
+            "#{country_data.code.downcase()}-legal-database",
+            "court-records-#{country_data.code.downcase()}"
+          ]
+
+        :property_intelligence ->
+          [
+            "cadastral-#{country_data.code.downcase()}",
+            "property-registry-#{country_data.code.downcase()}"
+          ]
+
+        :media_intelligence ->
+          country_data.media
+
+        _ ->
+          [
+            "#{category}-sources-#{country_data.code.downcase()}",
+            "official-#{country_data.code.downcase()}-database"
+          ]
+      end
 
     additional_sources = [
       "government-#{country_data.code.downcase()}.official",
@@ -727,8 +973,7 @@ defmodule PrismaticWeb.Contexts.EuropeanOSINTProviderGenerator do
 
     (base_sources ++ additional_sources)
     |> Enum.take(7)
-    |> Enum.map(&("- " <> &1))
-    |> Enum.join("\n")
+    |> Enum.map_join("\n", &("- " <> &1))
   end
 
   defp generate_success_metrics(category) do
@@ -739,17 +984,25 @@ defmodule PrismaticWeb.Contexts.EuropeanOSINTProviderGenerator do
       "Update frequency: Real-time for high-priority intelligence"
     ]
 
-    category_specific = case category do
-      :business_intelligence -> ["Corporate database coverage: >90%", "Financial analysis accuracy: >98%"]
-      :legal_intelligence -> ["Legal precedent coverage: >85%", "Regulatory compliance tracking: 100%"]
-      :property_intelligence -> ["Property record accuracy: >99%", "Market analysis precision: >95%"]
-      :media_intelligence -> ["Media coverage completeness: >95%", "Sentiment analysis accuracy: >90%"]
-      _ -> ["Category-specific accuracy: >93%", "Specialized source coverage: >88%"]
-    end
+    category_specific =
+      case category do
+        :business_intelligence ->
+          ["Corporate database coverage: >90%", "Financial analysis accuracy: >98%"]
 
-    (base_metrics ++ category_specific)
-    |> Enum.map(&("- " <> &1))
-    |> Enum.join("\n")
+        :legal_intelligence ->
+          ["Legal precedent coverage: >85%", "Regulatory compliance tracking: 100%"]
+
+        :property_intelligence ->
+          ["Property record accuracy: >99%", "Market analysis precision: >95%"]
+
+        :media_intelligence ->
+          ["Media coverage completeness: >95%", "Sentiment analysis accuracy: >90%"]
+
+        _ ->
+          ["Category-specific accuracy: >93%", "Specialized source coverage: >88%"]
+      end
+
+    Enum.map_join(base_metrics ++ category_specific, "\n", &("- " <> &1))
   end
 
   defp generate_coverage_areas(country_data, category) do
@@ -759,27 +1012,40 @@ defmodule PrismaticWeb.Contexts.EuropeanOSINTProviderGenerator do
       "Major #{country_data.name} cities and regions"
     ]
 
-    category_coverage = case category do
-      :business_intelligence -> ["All registered companies in #{country_data.name}", "#{country_data.name} financial markets"]
-      :legal_intelligence -> ["#{country_data.name} court system", "#{country_data.name} regulatory bodies"]
-      :property_intelligence -> ["#{country_data.name} property markets", "#{country_data.name} real estate sector"]
-      :media_intelligence -> ["#{country_data.name} media landscape", "#{country_data.name} digital platforms"]
-      _ -> ["#{category} sector in #{country_data.name}", "Related #{category} activities"]
-    end
+    category_coverage =
+      case category do
+        :business_intelligence ->
+          [
+            "All registered companies in #{country_data.name}",
+            "#{country_data.name} financial markets"
+          ]
 
-    (national_coverage ++ category_coverage)
-    |> Enum.map(&("- " <> &1))
-    |> Enum.join("\n")
+        :legal_intelligence ->
+          ["#{country_data.name} court system", "#{country_data.name} regulatory bodies"]
+
+        :property_intelligence ->
+          ["#{country_data.name} property markets", "#{country_data.name} real estate sector"]
+
+        :media_intelligence ->
+          ["#{country_data.name} media landscape", "#{country_data.name} digital platforms"]
+
+        _ ->
+          ["#{category} sector in #{country_data.name}", "Related #{category} activities"]
+      end
+
+    Enum.map_join(national_coverage ++ category_coverage, "\n", &("- " <> &1))
   end
 
   defp generate_additional_languages(country_data) do
-    additional = case country_data.code do
-      "BE" -> "\n- **Additional**: Dutch, French, German"
-      "LU" -> "\n- **Additional**: French, German, Luxembourgish"
-      "MT" -> "\n- **Additional**: Maltese, Italian"
-      "CY" -> "\n- **Additional**: Greek, Turkish"
-      _ -> "\n- **Additional**: Regional dialects, EU languages"
-    end
+    additional =
+      case country_data.code do
+        "BE" -> "\n- **Additional**: Dutch, French, German"
+        "LU" -> "\n- **Additional**: French, German, Luxembourgish"
+        "MT" -> "\n- **Additional**: Maltese, Italian"
+        "CY" -> "\n- **Additional**: Greek, Turkish"
+        _ -> "\n- **Additional**: Regional dialects, EU languages"
+      end
+
     additional
   end
 
@@ -791,16 +1057,22 @@ defmodule PrismaticWeb.Contexts.EuropeanOSINTProviderGenerator do
       "Real-time monitoring systems"
     ]
 
-    category_specific = case category do
-      :digital_forensics -> ["Digital forensics laboratory", "Evidence processing systems"]
-      :cybersecurity_intelligence -> ["Threat intelligence platforms", "Security monitoring infrastructure"]
-      :data_mining -> ["High-performance computing clusters", "Machine learning frameworks"]
-      _ -> ["Category-specific analysis tools", "Specialized monitoring systems"]
-    end
+    category_specific =
+      case category do
+        :digital_forensics ->
+          ["Digital forensics laboratory", "Evidence processing systems"]
 
-    (base_infrastructure ++ category_specific)
-    |> Enum.map(&("- " <> &1))
-    |> Enum.join("\n")
+        :cybersecurity_intelligence ->
+          ["Threat intelligence platforms", "Security monitoring infrastructure"]
+
+        :data_mining ->
+          ["High-performance computing clusters", "Machine learning frameworks"]
+
+        _ ->
+          ["Category-specific analysis tools", "Specialized monitoring systems"]
+      end
+
+    Enum.map_join(base_infrastructure ++ category_specific, "\n", &("- " <> &1))
   end
 
   defp generate_verification_standard(tier) do
@@ -877,18 +1149,20 @@ defmodule PrismaticWeb.Contexts.EuropeanOSINTProviderGenerator do
     File.mkdir_p!(base_dir)
 
     # Group providers by country
-    providers_by_country = Enum.group_by(providers, fn {provider_id, _content} ->
-      provider_id |> String.split("_") |> hd()
-    end)
+    providers_by_country =
+      Enum.group_by(providers, fn {provider_id, _content} ->
+        provider_id |> String.split("_") |> hd()
+      end)
 
     Enum.each(providers_by_country, fn {country, country_providers} ->
       country_dir = Path.join(base_dir, country)
       File.mkdir_p!(country_dir)
 
       # Group by category
-      providers_by_category = Enum.group_by(country_providers, fn {provider_id, _content} ->
-        provider_id |> String.split("_") |> Enum.at(1)
-      end)
+      providers_by_category =
+        Enum.group_by(country_providers, fn {provider_id, _content} ->
+          provider_id |> String.split("_") |> Enum.at(1)
+        end)
 
       Enum.each(providers_by_category, fn {category, category_providers} ->
         category_dir = Path.join(country_dir, category)
@@ -912,7 +1186,7 @@ defmodule PrismaticWeb.Contexts.EuropeanOSINTProviderGenerator do
       countries: @eu_countries |> Map.keys() |> length(),
       categories: @provider_categories |> Map.keys() |> length(),
       providers_per_country: 1000,
-      generation_date: DateTime.utc_now() |> DateTime.to_iso8601(),
+      generation_date: DateTime.to_iso8601(DateTime.utc_now()),
       validation_status: "COMPLETE"
     }
   end

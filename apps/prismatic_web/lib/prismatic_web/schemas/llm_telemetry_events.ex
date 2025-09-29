@@ -7,6 +7,7 @@ defmodule PrismaticWeb.Schemas.LlmTelemetryEvents do
   """
 
   use Ecto.Schema
+
   import Ecto.Changeset
 
   alias PrismaticWeb.Schemas.LlmTurns
@@ -27,11 +28,11 @@ defmodule PrismaticWeb.Schemas.LlmTelemetryEvents do
   @foreign_key_type :binary_id
 
   schema "llm_telemetry_events" do
-    field :name, :string
-    field :dims, :map, default: %{}
-    field :ms, :integer
+    field(:name, :string)
+    field(:dims, :map, default: %{})
+    field(:ms, :integer)
 
-    belongs_to :turn, LlmTurns
+    belongs_to(:turn, LlmTurns)
 
     timestamps()
   end

@@ -36,11 +36,12 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
   """
 
   use GenServer
+
   require Logger
 
-  alias PrismaticWeb.{OSINT, Enterprise, Legal}
-  alias PrismaticStorage.{ETS, Ecto, Meilisearch, KuzuDB, Redis}
-  alias PrismaticWeb.Telemetry
+  # alias PrismaticWeb.{OSINT, Enterprise, Legal}  # Unused aliases - keeping for future implementation
+  # alias PrismaticStorage.{ETS, Ecto, Meilisearch, KuzuDB, Redis}  # Unused aliases - keeping for future implementation
+  # alias PrismaticWeb.Telemetry  # Unused alias - keeping for future implementation
 
   @doc """
   Starts the CrossDomainCoordinator GenServer.
@@ -81,8 +82,8 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
 
   """
   @spec coordinate_intelligence_storage(map(), keyword()) ::
-          {:ok, %{canonical_id: String.t(), backends_updated: [atom()]}} |
-          {:error, term()}
+          {:ok, %{canonical_id: String.t(), backends_updated: [atom()]}}
+          | {:error, term()}
   def coordinate_intelligence_storage(osint_data, opts \\ []) do
     GenServer.call(__MODULE__, {:coordinate_intelligence, osint_data, opts})
   end
@@ -118,8 +119,8 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
 
   """
   @spec coordinate_enterprise_analytics(map(), keyword()) ::
-          {:ok, %{canonical_id: String.t(), dashboard_updated: boolean()}} |
-          {:error, term()}
+          {:ok, %{canonical_id: String.t(), dashboard_updated: boolean()}}
+          | {:error, term()}
   def coordinate_enterprise_analytics(business_data, opts \\ []) do
     GenServer.call(__MODULE__, {:coordinate_enterprise, business_data, opts})
   end
@@ -153,8 +154,8 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
 
   """
   @spec coordinate_legal_intelligence(map(), keyword()) ::
-          {:ok, %{canonical_id: String.t(), intelligence_correlated: boolean()}} |
-          {:error, term()}
+          {:ok, %{canonical_id: String.t(), intelligence_correlated: boolean()}}
+          | {:error, term()}
   def coordinate_legal_intelligence(case_data, opts \\ []) do
     GenServer.call(__MODULE__, {:coordinate_legal, case_data, opts})
   end
@@ -179,8 +180,8 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
 
   """
   @spec coordinate_ai_memory(map(), keyword()) ::
-          {:ok, %{canonical_id: String.t(), memory_persisted: boolean()}} |
-          {:error, term()}
+          {:ok, %{canonical_id: String.t(), memory_persisted: boolean()}}
+          | {:error, term()}
   def coordinate_ai_memory(agent_data, opts \\ []) do
     GenServer.call(__MODULE__, {:coordinate_ai_memory, agent_data, opts})
   end
@@ -277,66 +278,56 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
 
   @impl true
   def handle_call({:coordinate_intelligence, osint_data, opts}, _from, state) do
-    try do
-      result = coordinate_intelligence_impl(osint_data, opts, state)
-      updated_state = update_metrics(state, :intelligence_coordinated)
-      {:reply, {:ok, result}, updated_state}
-    rescue
-      e ->
-        Logger.error("Intelligence coordination failed: #{inspect(e)}")
-        {:reply, {:error, e}, state}
-    end
+    result = coordinate_intelligence_impl(osint_data, opts, state)
+    updated_state = update_metrics(state, :intelligence_coordinated)
+    {:reply, {:ok, result}, updated_state}
+  rescue
+    e ->
+      Logger.error("Intelligence coordination failed: #{inspect(e)}")
+      {:reply, {:error, e}, state}
   end
 
   @impl true
   def handle_call({:coordinate_enterprise, business_data, opts}, _from, state) do
-    try do
-      result = coordinate_enterprise_impl(business_data, opts, state)
-      updated_state = update_metrics(state, :enterprise_coordinated)
-      {:reply, {:ok, result}, updated_state}
-    rescue
-      e ->
-        Logger.error("Enterprise coordination failed: #{inspect(e)}")
-        {:reply, {:error, e}, state}
-    end
+    result = coordinate_enterprise_impl(business_data, opts, state)
+    updated_state = update_metrics(state, :enterprise_coordinated)
+    {:reply, {:ok, result}, updated_state}
+  rescue
+    e ->
+      Logger.error("Enterprise coordination failed: #{inspect(e)}")
+      {:reply, {:error, e}, state}
   end
 
   @impl true
   def handle_call({:coordinate_legal, case_data, opts}, _from, state) do
-    try do
-      result = coordinate_legal_impl(case_data, opts, state)
-      updated_state = update_metrics(state, :legal_coordinated)
-      {:reply, {:ok, result}, updated_state}
-    rescue
-      e ->
-        Logger.error("Legal coordination failed: #{inspect(e)}")
-        {:reply, {:error, e}, state}
-    end
+    result = coordinate_legal_impl(case_data, opts, state)
+    updated_state = update_metrics(state, :legal_coordinated)
+    {:reply, {:ok, result}, updated_state}
+  rescue
+    e ->
+      Logger.error("Legal coordination failed: #{inspect(e)}")
+      {:reply, {:error, e}, state}
   end
 
   @impl true
   def handle_call({:coordinate_ai_memory, agent_data, opts}, _from, state) do
-    try do
-      result = coordinate_ai_memory_impl(agent_data, opts, state)
-      updated_state = update_metrics(state, :ai_memory_coordinated)
-      {:reply, {:ok, result}, updated_state}
-    rescue
-      e ->
-        Logger.error("AI memory coordination failed: #{inspect(e)}")
-        {:reply, {:error, e}, state}
-    end
+    result = coordinate_ai_memory_impl(agent_data, opts, state)
+    updated_state = update_metrics(state, :ai_memory_coordinated)
+    {:reply, {:ok, result}, updated_state}
+  rescue
+    e ->
+      Logger.error("AI memory coordination failed: #{inspect(e)}")
+      {:reply, {:error, e}, state}
   end
 
   @impl true
   def handle_call({:subscribe_cross_domain, subscriber_pid, domains, event_types}, _from, state) do
-    try do
-      updated_state = add_subscriber(state, subscriber_pid, domains, event_types)
-      {:reply, :ok, updated_state}
-    rescue
-      e ->
-        Logger.error("Cross-domain subscription failed: #{inspect(e)}")
-        {:reply, {:error, e}, state}
-    end
+    updated_state = add_subscriber(state, subscriber_pid, domains, event_types)
+    {:reply, :ok, updated_state}
+  rescue
+    e ->
+      Logger.error("Cross-domain subscription failed: #{inspect(e)}")
+      {:reply, {:error, e}, state}
   end
 
   @impl true
@@ -495,7 +486,9 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
       backends
     else
       case PrismaticStorage.put(:postgresql, canonical_id, data) do
-        {:ok, _} -> [:postgresql | backends]
+        {:ok, _} ->
+          [:postgresql | backends]
+
         {:error, reason} ->
           Logger.warning("Primary storage failed: #{inspect(reason)}")
           backends
@@ -508,8 +501,11 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
       backends
     else
       searchable_data = extract_searchable_content(data)
+
       case PrismaticStorage.put(:meilisearch, canonical_id, searchable_data) do
-        {:ok, _} -> [:meilisearch | backends]
+        {:ok, _} ->
+          [:meilisearch | backends]
+
         {:error, reason} ->
           Logger.warning("Search indexing failed: #{inspect(reason)}")
           backends
@@ -521,9 +517,13 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
     if Keyword.get(opts, :skip_cache, false) do
       backends
     else
-      cache_ttl = Keyword.get(opts, :cache_ttl, 3600) # 1 hour default
+      # 1 hour default
+      cache_ttl = Keyword.get(opts, :cache_ttl, 3600)
+
       case PrismaticStorage.put(:redis, canonical_id, data, ttl: cache_ttl) do
-        {:ok, _} -> [:redis | backends]
+        {:ok, _} ->
+          [:redis | backends]
+
         {:error, reason} ->
           Logger.warning("Caching failed: #{inspect(reason)}")
           backends
@@ -536,8 +536,11 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
       backends
     else
       graph_data = extract_graph_relationships(data)
+
       case PrismaticStorage.put(:kuzudb, canonical_id, graph_data) do
-        {:ok, _} -> [:kuzudb | backends]
+        {:ok, _} ->
+          [:kuzudb | backends]
+
         {:error, reason} ->
           Logger.warning("Graph storage failed: #{inspect(reason)}")
           backends
@@ -549,7 +552,9 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
 
   defp maybe_store_analytics(backends, canonical_id, data, _opts) do
     case PrismaticStorage.put(:postgresql, canonical_id, data) do
-      {:ok, _} -> [:postgresql | backends]
+      {:ok, _} ->
+        [:postgresql | backends]
+
       {:error, reason} ->
         Logger.warning("Analytics storage failed: #{inspect(reason)}")
         backends
@@ -558,8 +563,11 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
 
   defp maybe_cache_dashboard(backends, canonical_id, data, _opts) do
     dashboard_data = extract_dashboard_metrics(data)
+
     case PrismaticStorage.put(:redis, "dashboard:#{canonical_id}", dashboard_data, ttl: 300) do
-      {:ok, _} -> [:redis | backends]
+      {:ok, _} ->
+        [:redis | backends]
+
       {:error, reason} ->
         Logger.warning("Dashboard caching failed: #{inspect(reason)}")
         backends
@@ -568,8 +576,11 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
 
   defp maybe_index_business_search(backends, canonical_id, data, _opts) do
     business_searchable = extract_business_searchable(data)
+
     case PrismaticStorage.put(:meilisearch, canonical_id, business_searchable) do
-      {:ok, _} -> [:meilisearch | backends]
+      {:ok, _} ->
+        [:meilisearch | backends]
+
       {:error, reason} ->
         Logger.warning("Business search indexing failed: #{inspect(reason)}")
         backends
@@ -580,14 +591,16 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
 
   defp maybe_store_case_data(backends, canonical_id, data, _opts) do
     case PrismaticStorage.put(:postgresql, canonical_id, data) do
-      {:ok, _} -> [:postgresql | backends]
+      {:ok, _} ->
+        [:postgresql | backends]
+
       {:error, reason} ->
         Logger.warning("Case data storage failed: #{inspect(reason)}")
         backends
     end
   end
 
-  defp maybe_correlate_intelligence(backends, canonical_id, data, _opts) do
+  defp maybe_correlate_intelligence(backends, _canonical_id, _data, _opts) do
     # This would correlate with existing OSINT data
     # Implementation depends on specific correlation logic
     backends
@@ -595,8 +608,11 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
 
   defp maybe_index_legal_documents(backends, canonical_id, data, _opts) do
     document_content = extract_legal_document_content(data)
+
     case PrismaticStorage.put(:meilisearch, canonical_id, document_content) do
-      {:ok, _} -> [:meilisearch | backends]
+      {:ok, _} ->
+        [:meilisearch | backends]
+
       {:error, reason} ->
         Logger.warning("Legal document indexing failed: #{inspect(reason)}")
         backends
@@ -605,8 +621,11 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
 
   defp maybe_graph_case_entities(backends, canonical_id, data, _opts) do
     entity_relationships = extract_case_entity_relationships(data)
+
     case PrismaticStorage.put(:kuzudb, canonical_id, entity_relationships) do
-      {:ok, _} -> [:kuzudb | backends]
+      {:ok, _} ->
+        [:kuzudb | backends]
+
       {:error, reason} ->
         Logger.warning("Case entity graph storage failed: #{inspect(reason)}")
         backends
@@ -617,8 +636,11 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
 
   defp maybe_cache_active_memory(backends, canonical_id, data, _opts) do
     active_memory = extract_active_conversation_memory(data)
+
     case PrismaticStorage.put(:redis, "memory:#{canonical_id}", active_memory, ttl: 7200) do
-      {:ok, _} -> [:redis | backends]
+      {:ok, _} ->
+        [:redis | backends]
+
       {:error, reason} ->
         Logger.warning("Active memory caching failed: #{inspect(reason)}")
         backends
@@ -627,8 +649,11 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
 
   defp maybe_persist_conversation(backends, canonical_id, data, _opts) do
     conversation_data = extract_persistent_conversation_data(data)
+
     case PrismaticStorage.put(:postgresql, canonical_id, conversation_data) do
-      {:ok, _} -> [:postgresql | backends]
+      {:ok, _} ->
+        [:postgresql | backends]
+
       {:error, reason} ->
         Logger.warning("Conversation persistence failed: #{inspect(reason)}")
         backends
@@ -637,8 +662,11 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
 
   defp maybe_index_conversation_search(backends, canonical_id, data, _opts) do
     searchable_conversation = extract_searchable_conversation_content(data)
+
     case PrismaticStorage.put(:meilisearch, canonical_id, searchable_conversation) do
-      {:ok, _} -> [:meilisearch | backends]
+      {:ok, _} ->
+        [:meilisearch | backends]
+
       {:error, reason} ->
         Logger.warning("Conversation search indexing failed: #{inspect(reason)}")
         backends
@@ -647,8 +675,11 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
 
   defp maybe_graph_conversation_flow(backends, canonical_id, data, _opts) do
     conversation_flow = extract_conversation_flow_graph(data)
+
     case PrismaticStorage.put(:kuzudb, canonical_id, conversation_flow) do
-      {:ok, _} -> [:kuzudb | backends]
+      {:ok, _} ->
+        [:kuzudb | backends]
+
       {:error, reason} ->
         Logger.warning("Conversation flow graph storage failed: #{inspect(reason)}")
         backends
@@ -659,7 +690,7 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
 
   defp generate_canonical_id(domain, data) do
     base = "#{domain}:#{data[:type] || "unknown"}:#{System.unique_integer([:positive])}"
-    :crypto.hash(:sha256, base) |> Base.encode16(case: :lower)
+    :sha256 |> :crypto.hash(base) |> Base.encode16(case: :lower)
   end
 
   defp extract_searchable_content(data) do
@@ -739,8 +770,7 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
 
   defp broadcast_to_subscribers(state, domain, event, correlation_id) do
     relevant_subscribers =
-      state.subscribers
-      |> Enum.filter(fn {_pid, subscription} ->
+      Enum.filter(state.subscribers, fn {_pid, subscription} ->
         domain in subscription.domains and
           (subscription.event_types == nil or event.type in subscription.event_types)
       end)
@@ -796,16 +826,15 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
   end
 
   defp check_backend_health(backend) do
-    try do
-      # Simple health check - attempt a basic operation
-      case PrismaticStorage.get(backend, "health_check_key") do
-        {:ok, _} -> :healthy
-        {:error, :not_found} -> :healthy # Expected for health check
-        {:error, _} -> :unhealthy
-      end
-    rescue
-      _ -> :unhealthy
+    # Simple health check - attempt a basic operation
+    case PrismaticStorage.get(backend, "health_check_key") do
+      {:ok, _} -> :healthy
+      # Expected for health check
+      {:error, :not_found} -> :healthy
+      {:error, _} -> :unhealthy
     end
+  rescue
+    _ -> :unhealthy
   end
 
   defp publish_metrics(state) do
@@ -829,10 +858,12 @@ defmodule PrismaticWeb.CrossDomainCoordinator do
   end
 
   defp schedule_health_check do
-    Process.send_after(self(), :health_check, 30_000) # Every 30 seconds
+    # Every 30 seconds
+    Process.send_after(self(), :health_check, 30_000)
   end
 
   defp schedule_metrics_update do
-    Process.send_after(self(), :metrics_update, 60_000) # Every minute
+    # Every minute
+    Process.send_after(self(), :metrics_update, 60_000)
   end
 end

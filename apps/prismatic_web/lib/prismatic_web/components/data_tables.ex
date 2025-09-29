@@ -66,17 +66,20 @@ defmodule PrismaticWeb.Components.DataTables do
 
   def data_table(assigns) do
     ~H"""
-    <div class={["bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700", @class]}>
+    <div class={[
+      "bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700",
+      @class
+    ]}>
       <!-- Table Header -->
       <%= if @title || @description || @searchable || length(@actions) > 0 do %>
         <div class="p-6 border-b border-gray-200 dark:border-gray-700">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between space-y-4 sm:space-y-0">
             <div>
               <%= if @title do %>
-                <h3 class="text-lg font-semibold text-gray-900 dark:text-white"><%= @title %></h3>
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">{@title}</h3>
               <% end %>
               <%= if @description do %>
-                <p class="mt-1 text-sm text-gray-500 dark:text-gray-400"><%= @description %></p>
+                <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">{@description}</p>
               <% end %>
             </div>
 
@@ -85,8 +88,18 @@ defmodule PrismaticWeb.Components.DataTables do
               <%= if @searchable do %>
                 <div class="relative">
                   <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <svg class="w-5 h-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    <svg
+                      class="w-5 h-5 text-gray-400"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                      />
                     </svg>
                   </div>
                   <input
@@ -99,11 +112,11 @@ defmodule PrismaticWeb.Components.DataTables do
                   />
                 </div>
               <% end %>
-
-              <!-- Export Menu -->
+              
+    <!-- Export Menu -->
               <.export_dropdown table_id={@id} />
-
-              <!-- Bulk Actions -->
+              
+    <!-- Bulk Actions -->
               <%= if @selectable && length(@actions) > 0 do %>
                 <.bulk_actions_dropdown actions={@actions} table_id={@id} />
               <% end %>
@@ -111,8 +124,8 @@ defmodule PrismaticWeb.Components.DataTables do
           </div>
         </div>
       <% end %>
-
-      <!-- Table Container -->
+      
+    <!-- Table Container -->
       <div class="overflow-x-auto">
         <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
           <!-- Table Head -->
@@ -143,25 +156,30 @@ defmodule PrismaticWeb.Components.DataTables do
                       data-column={column.key}
                       class="flex items-center space-x-1 hover:text-gray-900 dark:hover:text-white transition-colors duration-200"
                     >
-                      <span><%= column.label %></span>
+                      <span>{column.label}</span>
                       <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l4-4 4 4m0 6l-4 4-4-4" />
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M8 9l4-4 4 4m0 6l-4 4-4-4"
+                        />
                       </svg>
                     </button>
                   <% else %>
-                    <%= column.label %>
+                    {column.label}
                   <% end %>
                 </th>
               <% end %>
-
-              <!-- Actions column -->
+              
+    <!-- Actions column -->
               <th scope="col" class="px-6 py-3">
                 <span class="sr-only">Actions</span>
               </th>
             </tr>
           </thead>
-
-          <!-- Table Body -->
+          
+    <!-- Table Body -->
           <tbody class="bg-white divide-y divide-gray-200 dark:bg-gray-800 dark:divide-gray-700">
             <%= for {row, index} <- Enum.with_index(@data) do %>
               <tr class="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-200">
@@ -186,8 +204,8 @@ defmodule PrismaticWeb.Components.DataTables do
                     <.render_cell value={Map.get(row, String.to_atom(column.key))} column={column} />
                   </td>
                 <% end %>
-
-                <!-- Row actions -->
+                
+    <!-- Row actions -->
                 <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                   <.row_actions_dropdown row={row} index={index} />
                 </td>
@@ -196,8 +214,8 @@ defmodule PrismaticWeb.Components.DataTables do
           </tbody>
         </table>
       </div>
-
-      <!-- Pagination -->
+      
+    <!-- Pagination -->
       <%= if @pagination do %>
         <.table_pagination
           table_id={@id}
@@ -221,10 +239,13 @@ defmodule PrismaticWeb.Components.DataTables do
 
   def simple_table(assigns) do
     ~H"""
-    <div class={["bg-white dark:bg-gray-800 rounded-xl shadow-md border border-gray-200 dark:border-gray-700 overflow-hidden", @class]}>
+    <div class={[
+      "bg-white dark:bg-gray-800 rounded-xl shadow-md border border-gray-200 dark:border-gray-700 overflow-hidden",
+      @class
+    ]}>
       <%= if @title do %>
         <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white"><%= @title %></h3>
+          <h3 class="text-lg font-semibold text-gray-900 dark:text-white">{@title}</h3>
         </div>
       <% end %>
 
@@ -234,7 +255,7 @@ defmodule PrismaticWeb.Components.DataTables do
             <tr>
               <%= for column <- @columns do %>
                 <th scope="col" class="px-6 py-3">
-                  <%= column.label %>
+                  {column.label}
                 </th>
               <% end %>
             </tr>
@@ -266,7 +287,7 @@ defmodule PrismaticWeb.Components.DataTables do
     ~H"""
     <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
       <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white"><%= @title %></h3>
+        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">{@title}</h3>
       </div>
 
       <div class="divide-y divide-gray-200 dark:divide-gray-700">
@@ -283,11 +304,11 @@ defmodule PrismaticWeb.Components.DataTables do
               <% end %>
               <div>
                 <p class="text-sm font-medium text-gray-900 dark:text-white">
-                  <%= stat.label %>
+                  {stat.label}
                 </p>
                 <%= if Map.has_key?(stat, :description) do %>
                   <p class="text-xs text-gray-500 dark:text-gray-400">
-                    <%= stat.description %>
+                    {stat.description}
                   </p>
                 <% end %>
               </div>
@@ -295,7 +316,7 @@ defmodule PrismaticWeb.Components.DataTables do
 
             <div class="flex items-center space-x-2">
               <span class="text-lg font-bold text-gray-900 dark:text-white">
-                <%= stat.value %>
+                {stat.value}
               </span>
               <%= if Map.has_key?(stat, :change) do %>
                 <.trend_indicator change={stat.change} trend={Map.get(stat, :trend, "neutral")} />
@@ -316,51 +337,60 @@ defmodule PrismaticWeb.Components.DataTables do
     case column_type do
       "badge" ->
         ~H"""
-        <.status_badge status={@value} />
+        <.table_status_badge status={@value} />
         """
+
       "avatar" ->
         ~H"""
         <div class="flex items-center space-x-3">
           <div class="w-8 h-8 bg-gradient-to-br from-indigo-600 to-purple-600 rounded-full flex items-center justify-center">
             <span class="text-xs font-bold text-white">
-              <%= String.first(to_string(@value)) |> String.upcase() %>
+              {String.first(to_string(@value)) |> String.upcase()}
             </span>
           </div>
-          <span class="font-medium text-gray-900 dark:text-white"><%= @value %></span>
+          <span class="font-medium text-gray-900 dark:text-white">{@value}</span>
         </div>
         """
+
       "date" ->
         ~H"""
         <span class="text-gray-900 dark:text-white">
-          <%= format_date(@value) %>
+          {format_date(@value)}
         </span>
         """
+
       "currency" ->
         ~H"""
         <span class="font-medium text-gray-900 dark:text-white">
-          <%= format_currency(@value) %>
+          {format_currency(@value)}
         </span>
         """
+
       "percentage" ->
         ~H"""
         <span class="font-medium text-gray-900 dark:text-white">
-          <%= format_percentage(@value) %>
+          {format_percentage(@value)}
         </span>
         """
+
       "link" ->
         ~H"""
-        <a href={Map.get(@column, :href, "#")} class="text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 dark:hover:text-indigo-300 font-medium">
-          <%= @value %>
+        <a
+          href={Map.get(@column, :href, "#")}
+          class="text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 dark:hover:text-indigo-300 font-medium"
+        >
+          {@value}
         </a>
         """
+
       _ ->
         ~H"""
-        <span class="text-gray-900 dark:text-white"><%= @value %></span>
+        <span class="text-gray-900 dark:text-white">{@value}</span>
         """
     end
   end
 
-  defp status_badge(assigns) do
+  defp table_status_badge(assigns) do
     ~H"""
     <span class={[
       "inline-flex px-2 py-1 text-xs font-medium rounded-full",
@@ -374,7 +404,7 @@ defmodule PrismaticWeb.Components.DataTables do
         _ -> "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
       end
     ]}>
-      <%= String.capitalize(to_string(@status)) %>
+      {String.capitalize(to_string(@status))}
     </span>
     """
   end
@@ -392,18 +422,33 @@ defmodule PrismaticWeb.Components.DataTables do
       <%= case @trend do %>
         <% "up" -> %>
           <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
-            <path fill-rule="evenodd" d="M3.293 9.707a1 1 0 010-1.414l6-6a1 1 0 011.414 0l6 6a1 1 0 01-1.414 1.414L11 5.414V17a1 1 0 11-2 0V5.414L4.707 9.707a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
+            <path
+              fill-rule="evenodd"
+              d="M3.293 9.707a1 1 0 010-1.414l6-6a1 1 0 011.414 0l6 6a1 1 0 01-1.414 1.414L11 5.414V17a1 1 0 11-2 0V5.414L4.707 9.707a1 1 0 01-1.414 0z"
+              clip-rule="evenodd"
+            >
+            </path>
           </svg>
         <% "down" -> %>
           <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
-            <path fill-rule="evenodd" d="M16.707 10.293a1 1 0 010 1.414l-6 6a1 1 0 01-1.414 0l-6-6a1 1 0 111.414-1.414L9 14.586V3a1 1 0 112 0v11.586l4.293-4.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+            <path
+              fill-rule="evenodd"
+              d="M16.707 10.293a1 1 0 010 1.414l-6 6a1 1 0 01-1.414 0l-6-6a1 1 0 111.414-1.414L9 14.586V3a1 1 0 112 0v11.586l4.293-4.293a1 1 0 011.414 0z"
+              clip-rule="evenodd"
+            >
+            </path>
           </svg>
         <% _ -> %>
           <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
-            <path fill-rule="evenodd" d="M3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd"></path>
+            <path
+              fill-rule="evenodd"
+              d="M3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z"
+              clip-rule="evenodd"
+            >
+            </path>
           </svg>
       <% end %>
-      <span><%= @change %></span>
+      <span>{@change}</span>
     </div>
     """
   end
@@ -418,7 +463,12 @@ defmodule PrismaticWeb.Components.DataTables do
         type="button"
       >
         <svg class="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+          />
         </svg>
         Export
         <svg class="w-4 h-4 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -426,20 +476,41 @@ defmodule PrismaticWeb.Components.DataTables do
         </svg>
       </button>
 
-      <div id={"#{@table_id}-export-menu"} class="z-10 hidden bg-white divide-y divide-gray-100 rounded-lg shadow w-44 dark:bg-gray-700">
+      <div
+        id={"#{@table_id}-export-menu"}
+        class="z-10 hidden bg-white divide-y divide-gray-100 rounded-lg shadow w-44 dark:bg-gray-700"
+      >
         <ul class="py-2 text-sm text-gray-700 dark:text-gray-200">
           <li>
-            <button id={"#{@table_id}-export-csv"} phx-hook="TableExport" data-table-id={@table_id} data-format="csv" class="block w-full text-left px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white">
+            <button
+              id={"#{@table_id}-export-csv"}
+              phx-hook="TableExport"
+              data-table-id={@table_id}
+              data-format="csv"
+              class="block w-full text-left px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white"
+            >
               Export as CSV
             </button>
           </li>
           <li>
-            <button id={"#{@table_id}-export-excel"} phx-hook="TableExport" data-table-id={@table_id} data-format="excel" class="block w-full text-left px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white">
+            <button
+              id={"#{@table_id}-export-excel"}
+              phx-hook="TableExport"
+              data-table-id={@table_id}
+              data-format="excel"
+              class="block w-full text-left px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white"
+            >
               Export as Excel
             </button>
           </li>
           <li>
-            <button id={"#{@table_id}-export-pdf"} phx-hook="TableExport" data-table-id={@table_id} data-format="pdf" class="block w-full text-left px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white">
+            <button
+              id={"#{@table_id}-export-pdf"}
+              phx-hook="TableExport"
+              data-table-id={@table_id}
+              data-format="pdf"
+              class="block w-full text-left px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white"
+            >
               Export as PDF
             </button>
           </li>
@@ -464,7 +535,10 @@ defmodule PrismaticWeb.Components.DataTables do
         </svg>
       </button>
 
-      <div id={"#{@table_id}-bulk-menu"} class="z-10 hidden bg-white divide-y divide-gray-100 rounded-lg shadow w-44 dark:bg-gray-700">
+      <div
+        id={"#{@table_id}-bulk-menu"}
+        class="z-10 hidden bg-white divide-y divide-gray-100 rounded-lg shadow w-44 dark:bg-gray-700"
+      >
         <ul class="py-2 text-sm text-gray-700 dark:text-gray-200">
           <%= for action <- @actions do %>
             <li>
@@ -475,7 +549,7 @@ defmodule PrismaticWeb.Components.DataTables do
                 data-action={action.key}
                 class="block w-full text-left px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white"
               >
-                <%= action.label %>
+                {action.label}
               </button>
             </li>
           <% end %>
@@ -495,24 +569,37 @@ defmodule PrismaticWeb.Components.DataTables do
         type="button"
       >
         <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-          <path d="M6 10a2 2 0 11-4 0 2 2 0 014 0zM12 10a2 2 0 11-4 0 2 2 0 014 0zM16 12a2 2 0 100-4 2 2 0 000 4z"></path>
+          <path d="M6 10a2 2 0 11-4 0 2 2 0 014 0zM12 10a2 2 0 11-4 0 2 2 0 014 0zM16 12a2 2 0 100-4 2 2 0 000 4z">
+          </path>
         </svg>
       </button>
 
-      <div id={"row-menu-#{@index}"} class="z-10 hidden bg-white divide-y divide-gray-100 rounded-lg shadow w-44 dark:bg-gray-700">
+      <div
+        id={"row-menu-#{@index}"}
+        class="z-10 hidden bg-white divide-y divide-gray-100 rounded-lg shadow w-44 dark:bg-gray-700"
+      >
         <ul class="py-2 text-sm text-gray-700 dark:text-gray-200">
           <li>
-            <a href="#" class="block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white">
+            <a
+              href="#"
+              class="block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white"
+            >
               View Details
             </a>
           </li>
           <li>
-            <a href="#" class="block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white">
+            <a
+              href="#"
+              class="block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white"
+            >
               Edit
             </a>
           </li>
           <li>
-            <a href="#" class="block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white text-red-600 dark:text-red-400">
+            <a
+              href="#"
+              class="block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white text-red-600 dark:text-red-400"
+            >
               Delete
             </a>
           </li>
@@ -525,7 +612,8 @@ defmodule PrismaticWeb.Components.DataTables do
   defp table_pagination(assigns) do
     # Calculate pagination values
     total_pages = ceil(assigns.total_items / assigns.page_size)
-    current_page = 1 # This would come from LiveView state
+    # This would come from LiveView state
+    current_page = 1
 
     assigns = assign(assigns, :total_pages, total_pages)
     assigns = assign(assigns, :current_page, current_page)
@@ -541,7 +629,7 @@ defmodule PrismaticWeb.Components.DataTables do
             <option value="50">50</option>
             <option value="100">100</option>
           </select>
-          <span>of <%= @total_items %> results</span>
+          <span>of {@total_items} results</span>
         </div>
 
         <nav class="flex items-center space-x-1">
@@ -558,7 +646,7 @@ defmodule PrismaticWeb.Components.DataTables do
                 "text-gray-500 bg-white hover:bg-gray-100 hover:text-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white"
               end
             ]}>
-              <%= page %>
+              {page}
             </button>
           <% end %>
 
@@ -570,7 +658,6 @@ defmodule PrismaticWeb.Components.DataTables do
     </div>
     """
   end
-
 
   defp stat_icon_color(type) do
     case type do
@@ -591,12 +678,14 @@ defmodule PrismaticWeb.Components.DataTables do
   defp format_currency(amount) when is_number(amount) do
     :erlang.float_to_binary(amount / 1, decimals: 2) <> " USD"
   end
+
   defp format_currency(amount) when is_binary(amount), do: amount
   defp format_currency(_), do: "N/A"
 
   defp format_percentage(value) when is_number(value) do
     :erlang.float_to_binary(value, decimals: 1) <> "%"
   end
+
   defp format_percentage(value) when is_binary(value), do: value
   defp format_percentage(_), do: "N/A"
 end

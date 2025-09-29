@@ -8,7 +8,9 @@ defmodule PrismaticWeb.Components.OsintComponents do
   """
 
   use Phoenix.Component
+
   import PrismaticWeb.CoreComponents
+
   alias Phoenix.LiveView.JS
 
   @doc """
@@ -20,43 +22,46 @@ defmodule PrismaticWeb.Components.OsintComponents do
 
   def provider_card(assigns) do
     ~H"""
-    <div class={[
-      "bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700",
-      "hover:shadow-md transition-shadow duration-200 cursor-pointer",
-      @selected && "ring-2 ring-blue-500 border-blue-500",
-      @class
-    ]}
-    phx-click="select_provider"
-    phx-value-id={@provider.id}
-    role="button"
-    tabindex="0"
-    aria-label={"Select provider #{@provider.name}"}
-    onkeydown="if(event.key === 'Enter' || event.key === ' ') { event.preventDefault(); this.click(); }">
-
+    <div
+      class={[
+        "bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700",
+        "hover:shadow-md transition-shadow duration-200 cursor-pointer",
+        @selected && "ring-2 ring-blue-500 border-blue-500",
+        @class
+      ]}
+      phx-click="select_provider"
+      phx-value-id={@provider.id}
+      role="button"
+      tabindex="0"
+      aria-label={"Select provider #{@provider.name}"}
+      onkeydown="if(event.key === 'Enter' || event.key === ' ') { event.preventDefault(); this.click(); }"
+    >
       <div class="p-4">
         <!-- Header with country flag and tier -->
         <div class="flex items-center justify-between mb-3">
           <div class="flex items-center space-x-2">
-            <span class="text-lg" title={@provider.country_name}><%= @provider.country_flag %></span>
-            <span class="text-sm font-medium text-gray-900 dark:text-white"><%= @provider.country_code %></span>
+            <span class="text-lg" title={@provider.country_name}>{@provider.country_flag}</span>
+            <span class="text-sm font-medium text-gray-900 dark:text-white">
+              {@provider.country_code}
+            </span>
           </div>
           <.tier_badge tier={@provider.tier} color={@provider.tier_color} />
         </div>
-
-        <!-- Provider name -->
+        
+    <!-- Provider name -->
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2 line-clamp-2">
-          <%= @provider.name %>
+          {@provider.name}
         </h3>
-
-        <!-- Health status -->
+        
+    <!-- Health status -->
         <div class="flex items-center space-x-2 mb-3">
           <.health_indicator status={@provider.health_status} />
           <span class="text-sm text-gray-600 dark:text-gray-400">
-            Last seen <%= format_relative_time(@provider.last_seen) %>
+            Last seen {format_relative_time(@provider.last_seen)}
           </span>
         </div>
-
-        <!-- Categories -->
+        
+    <!-- Categories -->
         <div class="flex flex-wrap gap-1 mb-3">
           <.category_chip
             :for={category <- Enum.take(@provider.category_names, 3)}
@@ -64,23 +69,23 @@ defmodule PrismaticWeb.Components.OsintComponents do
           />
           <%= if length(@provider.category_names) > 3 do %>
             <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300">
-              +<%= length(@provider.category_names) - 3 %>
+              +{length(@provider.category_names) - 3}
             </span>
           <% end %>
         </div>
-
-        <!-- Metrics -->
+        
+    <!-- Metrics -->
         <div class="grid grid-cols-2 gap-4 text-sm">
           <div>
             <span class="text-gray-500 dark:text-gray-400">Response Time</span>
             <p class="font-medium text-gray-900 dark:text-white">
-              <%= @provider.response_time_ms %>ms
+              {@provider.response_time_ms}ms
             </p>
           </div>
           <div>
             <span class="text-gray-500 dark:text-gray-400">Success Rate</span>
             <p class="font-medium text-gray-900 dark:text-white">
-              <%= Float.round(@provider.success_rate, 1) %>%
+              {Float.round(@provider.success_rate, 1)}%
             </p>
           </div>
         </div>
@@ -129,12 +134,15 @@ defmodule PrismaticWeb.Components.OsintComponents do
             <.keyboard_shortcuts_button />
           </div>
         </div>
-
-        <!-- Filter controls -->
+        
+    <!-- Filter controls -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
           <!-- Country filter -->
           <div>
-            <label for="country-filter" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <label
+              for="country-filter"
+              class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+            >
               Country
             </label>
             <select
@@ -146,15 +154,18 @@ defmodule PrismaticWeb.Components.OsintComponents do
               <option value="">All Countries</option>
               <%= for country <- @countries do %>
                 <option value={country.code} selected={@filters[:country] == country.code}>
-                  <%= country.flag %> <%= country.name %>
+                  {country.flag} {country.name}
                 </option>
               <% end %>
             </select>
           </div>
-
-          <!-- Tier filter -->
+          
+    <!-- Tier filter -->
           <div>
-            <label for="tier-filter" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <label
+              for="tier-filter"
+              class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+            >
               Tier
             </label>
             <select
@@ -166,15 +177,18 @@ defmodule PrismaticWeb.Components.OsintComponents do
               <option value="">All Tiers</option>
               <%= for tier <- @tiers do %>
                 <option value={tier.id} selected={@filters[:tier] == tier.id}>
-                  <%= tier.name %>
+                  {tier.name}
                 </option>
               <% end %>
             </select>
           </div>
-
-          <!-- Category filter -->
+          
+    <!-- Category filter -->
           <div>
-            <label for="category-filter" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <label
+              for="category-filter"
+              class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+            >
               Category
             </label>
             <select
@@ -186,15 +200,18 @@ defmodule PrismaticWeb.Components.OsintComponents do
               <option value="">All Categories</option>
               <%= for category <- @categories do %>
                 <option value={category.id} selected={@filters[:category] == category.id}>
-                  <%= category.name %>
+                  {category.name}
                 </option>
               <% end %>
             </select>
           </div>
-
-          <!-- Health filter -->
+          
+    <!-- Health filter -->
           <div>
-            <label for="health-filter" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <label
+              for="health-filter"
+              class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+            >
               Health
             </label>
             <select
@@ -206,21 +223,20 @@ defmodule PrismaticWeb.Components.OsintComponents do
               <option value="">All Status</option>
               <%= for status <- @health_statuses do %>
                 <option value={status.id} selected={@filters[:health_status] == status.id}>
-                  <%= status.name %>
+                  {status.name}
                 </option>
               <% end %>
             </select>
           </div>
-
-          <!-- Clear filters -->
+          
+    <!-- Clear filters -->
           <div class="flex items-end">
             <button
               type="button"
               phx-click="clear_filters"
               class="w-full inline-flex justify-center items-center px-4 py-2 border border-gray-300 dark:border-gray-600 shadow-sm text-sm font-medium rounded-md text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
             >
-              <.icon name="hero-x-mark" class="w-4 h-4 mr-2" />
-              Clear
+              <.icon name="hero-x-mark" class="w-4 h-4 mr-2" /> Clear
             </button>
           </div>
         </div>
@@ -243,7 +259,7 @@ defmodule PrismaticWeb.Components.OsintComponents do
       tier_color_classes(@color),
       @size == "lg" && "px-3 py-1 text-sm"
     ]}>
-      <%= String.replace(@tier, "_", " ") |> String.upcase() %>
+      {String.replace(@tier, "_", " ") |> String.upcase()}
     </span>
     """
   end
@@ -260,13 +276,14 @@ defmodule PrismaticWeb.Components.OsintComponents do
       <div class={[
         "w-2 h-2 rounded-full",
         health_color_classes(@status)
-      ]}></div>
+      ]}>
+      </div>
       <%= if @show_text do %>
         <span class={[
           "text-sm font-medium capitalize",
           health_text_color_classes(@status)
         ]}>
-          <%= String.replace(@status, "_", " ") %>
+          {String.replace(@status, "_", " ")}
         </span>
       <% end %>
     </div>
@@ -282,7 +299,7 @@ defmodule PrismaticWeb.Components.OsintComponents do
   def category_chip(assigns) do
     ~H"""
     <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300">
-      <%= String.replace(@category, "_", " ") |> String.capitalize() %>
+      {String.replace(@category, "_", " ") |> String.capitalize()}
       <%= if @removable do %>
         <button
           type="button"
@@ -312,40 +329,41 @@ defmodule PrismaticWeb.Components.OsintComponents do
         <div class="text-center">
           <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Total Providers</dt>
           <dd class="mt-1 text-3xl font-semibold text-gray-900 dark:text-white">
-            <%= format_number(@metrics.total_providers) %>
+            {format_number(@metrics.total_providers)}
           </dd>
         </div>
 
         <div class="text-center">
           <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Healthy</dt>
           <dd class="mt-1 text-3xl font-semibold text-green-600 dark:text-green-400">
-            <%= @metrics.healthy_count %>
+            {@metrics.healthy_count}
           </dd>
         </div>
 
         <div class="text-center">
           <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Avg Response</dt>
           <dd class="mt-1 text-3xl font-semibold text-blue-600 dark:text-blue-400">
-            <%= @metrics.avg_response_time %>ms
+            {@metrics.avg_response_time}ms
           </dd>
         </div>
 
         <div class="text-center">
           <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Success Rate</dt>
           <dd class="mt-1 text-3xl font-semibold text-purple-600 dark:text-purple-400">
-            <%= @metrics.success_rate %>%
+            {@metrics.success_rate}%
           </dd>
         </div>
       </div>
-
-      <!-- Mini chart placeholder -->
+      
+    <!-- Mini chart placeholder -->
       <div class="mt-6">
         <canvas
           id={"metrics-chart-#{@id}"}
           phx-hook="MetricsChart"
           data-metrics={Jason.encode!(@metrics)}
           class="w-full h-24"
-        ></canvas>
+        >
+        </canvas>
       </div>
     </div>
     """
@@ -370,15 +388,14 @@ defmodule PrismaticWeb.Components.OsintComponents do
           disabled={@test_running}
           class={[
             "inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white",
-            @test_running && "bg-gray-400 cursor-not-allowed" || "bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+            (@test_running && "bg-gray-400 cursor-not-allowed") ||
+              "bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
           ]}
         >
           <%= if @test_running do %>
-            <.icon name="hero-arrow-path" class="animate-spin -ml-1 mr-2 h-4 w-4" />
-            Testing...
+            <.icon name="hero-arrow-path" class="animate-spin -ml-1 mr-2 h-4 w-4" /> Testing...
           <% else %>
-            <.icon name="hero-play" class="-ml-1 mr-2 h-4 w-4" />
-            Run Test
+            <.icon name="hero-play" class="-ml-1 mr-2 h-4 w-4" /> Run Test
           <% end %>
         </button>
       </div>
@@ -387,7 +404,9 @@ defmodule PrismaticWeb.Components.OsintComponents do
         <div class="mb-4">
           <div class="flex items-center">
             <div class="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></div>
-            <span class="ml-2 text-sm text-gray-600 dark:text-gray-400">Running provider test...</span>
+            <span class="ml-2 text-sm text-gray-600 dark:text-gray-400">
+              Running provider test...
+            </span>
           </div>
         </div>
       <% end %>
@@ -396,12 +415,16 @@ defmodule PrismaticWeb.Components.OsintComponents do
         <div class="space-y-4">
           <div class={[
             "p-4 rounded-md",
-            @test_result.status == :success && "bg-green-50 border border-green-200 dark:bg-green-900 dark:border-green-700" || "bg-red-50 border border-red-200 dark:bg-red-900 dark:border-red-700"
+            (@test_result.status == :success &&
+               "bg-green-50 border border-green-200 dark:bg-green-900 dark:border-green-700") ||
+              "bg-red-50 border border-red-200 dark:bg-red-900 dark:border-red-700"
           ]}>
             <div class="flex items-center">
               <%= if @test_result.status == :success do %>
                 <.icon name="hero-check-circle" class="h-5 w-5 text-green-400 mr-2" />
-                <span class="text-sm font-medium text-green-800 dark:text-green-200">Test Successful</span>
+                <span class="text-sm font-medium text-green-800 dark:text-green-200">
+                  Test Successful
+                </span>
               <% else %>
                 <.icon name="hero-x-circle" class="h-5 w-5 text-red-400 mr-2" />
                 <span class="text-sm font-medium text-red-800 dark:text-red-200">Test Failed</span>
@@ -409,19 +432,19 @@ defmodule PrismaticWeb.Components.OsintComponents do
             </div>
 
             <div class="mt-2 text-sm text-gray-600 dark:text-gray-400">
-              Completed at <%= format_datetime(@test_result.timestamp) %>
+              Completed at {format_datetime(@test_result.timestamp)}
             </div>
 
             <%= if @test_result.status == :success do %>
               <div class="mt-3">
                 <h4 class="text-sm font-medium text-gray-900 dark:text-white mb-2">Sample Data:</h4>
                 <pre class="text-xs bg-gray-100 dark:bg-gray-800 p-2 rounded overflow-x-auto">
-<%= Jason.encode!(@test_result.data_sample, pretty: true) %>
+    <%= Jason.encode!(@test_result.data_sample, pretty: true) %>
                 </pre>
               </div>
             <% else %>
               <div class="mt-2 text-sm text-red-700 dark:text-red-300">
-                Error: <%= @test_result.error %>
+                Error: {@test_result.error}
               </div>
             <% end %>
           </div>
@@ -445,7 +468,9 @@ defmodule PrismaticWeb.Components.OsintComponents do
         phx-value-view="grid"
         class={[
           "px-3 py-2 text-sm font-medium border border-gray-200 dark:border-gray-600 rounded-l-lg focus:z-10 focus:ring-2 focus:ring-blue-500",
-          @current_view == "grid" && "bg-blue-50 text-blue-600 border-blue-200 dark:bg-blue-900 dark:text-blue-300" || "bg-white text-gray-900 hover:bg-gray-50 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
+          (@current_view == "grid" &&
+             "bg-blue-50 text-blue-600 border-blue-200 dark:bg-blue-900 dark:text-blue-300") ||
+            "bg-white text-gray-900 hover:bg-gray-50 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
         ]}
       >
         <.icon name="hero-squares-2x2" class="w-4 h-4" />
@@ -456,7 +481,9 @@ defmodule PrismaticWeb.Components.OsintComponents do
         phx-value-view="list"
         class={[
           "px-3 py-2 text-sm font-medium border-t border-b border-r border-gray-200 dark:border-gray-600 rounded-r-lg focus:z-10 focus:ring-2 focus:ring-blue-500",
-          @current_view == "list" && "bg-blue-50 text-blue-600 border-blue-200 dark:bg-blue-900 dark:text-blue-300" || "bg-white text-gray-900 hover:bg-gray-50 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
+          (@current_view == "list" &&
+             "bg-blue-50 text-blue-600 border-blue-200 dark:bg-blue-900 dark:text-blue-300") ||
+            "bg-white text-gray-900 hover:bg-gray-50 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
         ]}
       >
         <.icon name="hero-list-bullet" class="w-4 h-4" />
@@ -516,18 +543,18 @@ defmodule PrismaticWeb.Components.OsintComponents do
       <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
         <div>
           <p class="text-sm text-gray-700 dark:text-gray-300">
-            Showing
-            <span class="font-medium"><%= (@current_page - 1) * @per_page + 1 %></span>
-            to
-            <span class="font-medium"><%= min(@current_page * @per_page, @total_count) %></span>
-            of
-            <span class="font-medium"><%= format_number(@total_count) %></span>
+            Showing <span class="font-medium">{(@current_page - 1) * @per_page + 1}</span>
+            to <span class="font-medium">{min(@current_page * @per_page, @total_count)}</span>
+            of <span class="font-medium">{format_number(@total_count)}</span>
             results
           </p>
         </div>
 
         <div>
-          <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+          <nav
+            class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px"
+            aria-label="Pagination"
+          >
             <%= if @current_page > 1 do %>
               <button
                 phx-click="change_page"
@@ -550,10 +577,12 @@ defmodule PrismaticWeb.Components.OsintComponents do
                   phx-value-page={page}
                   class={[
                     "relative inline-flex items-center px-4 py-2 border text-sm font-medium",
-                    page == @current_page && "z-10 bg-blue-50 border-blue-500 text-blue-600 dark:bg-blue-900 dark:border-blue-600 dark:text-blue-300" || "border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-600"
+                    (page == @current_page &&
+                       "z-10 bg-blue-50 border-blue-500 text-blue-600 dark:bg-blue-900 dark:border-blue-600 dark:text-blue-300") ||
+                      "border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-600"
                   ]}
                 >
-                  <%= page %>
+                  {page}
                 </button>
               <% end %>
             <% end %>
@@ -578,9 +607,13 @@ defmodule PrismaticWeb.Components.OsintComponents do
   # Helper functions
 
   defp tier_color_classes("emerald"), do: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-300"
+
   defp tier_color_classes("blue"), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
+
   defp tier_color_classes("yellow"), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+
   defp tier_color_classes("gray"), do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
+
   defp tier_color_classes(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
 
   defp health_color_classes("healthy"), do: "bg-green-400"
@@ -602,9 +635,9 @@ defmodule PrismaticWeb.Components.OsintComponents do
     cond do
       diff < 60 -> "just now"
       diff < 3600 -> "#{div(diff, 60)}m ago"
-      diff < 86400 -> "#{div(diff, 3600)}h ago"
-      diff < 604800 -> "#{div(diff, 86400)}d ago"
-      true -> "#{div(diff, 604800)}w ago"
+      diff < 86_400 -> "#{div(diff, 3600)}h ago"
+      diff < 604_800 -> "#{div(diff, 86_400)}d ago"
+      true -> "#{div(diff, 604_800)}w ago"
     end
   end
 
@@ -622,16 +655,26 @@ defmodule PrismaticWeb.Components.OsintComponents do
 
   defp format_number(number), do: to_string(number)
 
-  defp pagination_range(current_page, total_pages) when total_pages <= 7 do
-    1..total_pages |> Enum.to_list()
+  defp pagination_range(_current_page, total_pages) when total_pages <= 7 do
+    Enum.to_list(1..total_pages)
   end
 
   defp pagination_range(current_page, total_pages) do
     cond do
       current_page <= 4 ->
         [1, 2, 3, 4, 5, :ellipsis, total_pages]
+
       current_page >= total_pages - 3 ->
-        [1, :ellipsis, total_pages - 4, total_pages - 3, total_pages - 2, total_pages - 1, total_pages]
+        [
+          1,
+          :ellipsis,
+          total_pages - 4,
+          total_pages - 3,
+          total_pages - 2,
+          total_pages - 1,
+          total_pages
+        ]
+
       true ->
         [1, :ellipsis, current_page - 1, current_page, current_page + 1, :ellipsis, total_pages]
     end

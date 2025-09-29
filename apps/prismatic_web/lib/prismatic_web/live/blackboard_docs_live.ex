@@ -15,8 +15,6 @@ defmodule PrismaticWeb.BlackboardDocsLive do
 
   use PrismaticWeb, :live_view
 
-  alias Prismatic.Blackboard.{Store, Runtime, Agenda}
-
   require Logger
 
   @impl true
@@ -26,18 +24,19 @@ defmodule PrismaticWeb.BlackboardDocsLive do
       Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "doc_generation")
     end
 
-    {:ok, assign(socket,
-      page_title: "Blackboard Documentation & Testing",
-      current_tab: "overview",
-      test_results: load_test_results(),
-      coverage_report: load_coverage_report(),
-      documentation_status: load_documentation_status(),
-      performance_benchmarks: load_performance_benchmarks(),
-      module_docs: load_module_documentation(),
-      loading: false,
-      last_test_run: nil,
-      test_running: false
-    )}
+    {:ok,
+     assign(socket,
+       page_title: "Blackboard Documentation & Testing",
+       current_tab: "overview",
+       test_results: load_test_results(),
+       coverage_report: load_coverage_report(),
+       documentation_status: load_documentation_status(),
+       performance_benchmarks: load_performance_benchmarks(),
+       module_docs: load_module_documentation(),
+       loading: false,
+       last_test_run: nil,
+       test_running: false
+     )}
   end
 
   @impl true
@@ -55,11 +54,12 @@ defmodule PrismaticWeb.BlackboardDocsLive do
   def handle_event("run_tests", %{"suite" => suite}, socket) do
     Task.start(fn -> run_test_suite(suite) end)
 
-    {:noreply, assign(socket,
-      test_running: true,
-      loading: true,
-      last_test_run: DateTime.utc_now()
-    )}
+    {:noreply,
+     assign(socket,
+       test_running: true,
+       loading: true,
+       last_test_run: DateTime.utc_now()
+     )}
   end
 
   @impl true
@@ -78,11 +78,12 @@ defmodule PrismaticWeb.BlackboardDocsLive do
 
   @impl true
   def handle_info({:test_results_updated, results}, socket) do
-    {:noreply, assign(socket,
-      test_results: results,
-      test_running: false,
-      loading: false
-    )}
+    {:noreply,
+     assign(socket,
+       test_results: results,
+       test_running: false,
+       loading: false
+     )}
   end
 
   @impl true
@@ -92,18 +93,20 @@ defmodule PrismaticWeb.BlackboardDocsLive do
 
   @impl true
   def handle_info({:docs_generated, status}, socket) do
-    {:noreply, assign(socket,
-      documentation_status: status,
-      loading: false
-    )}
+    {:noreply,
+     assign(socket,
+       documentation_status: status,
+       loading: false
+     )}
   end
 
   @impl true
   def handle_info({:benchmarks_completed, results}, socket) do
-    {:noreply, assign(socket,
-      performance_benchmarks: results,
-      loading: false
-    )}
+    {:noreply,
+     assign(socket,
+       performance_benchmarks: results,
+       loading: false
+     )}
   end
 
   @impl true
@@ -117,11 +120,23 @@ defmodule PrismaticWeb.BlackboardDocsLive do
             <div class="flex items-center space-x-4">
               <div class="flex items-center space-x-2">
                 <div class="h-8 w-8 bg-gradient-to-br from-purple-600 to-blue-600 rounded-lg flex items-center justify-center">
-                  <svg class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25A8.966 8.966 0 0118 3.75c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0118 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+                  <svg
+                    class="h-5 w-5 text-white"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke-width="2"
+                    stroke="currentColor"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25A8.966 8.966 0 0118 3.75c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0118 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"
+                    />
                   </svg>
                 </div>
-                <h1 class="text-xl font-semibold text-gray-900 dark:text-white">Blackboard Documentation & Testing</h1>
+                <h1 class="text-xl font-semibold text-gray-900 dark:text-white">
+                  Blackboard Documentation & Testing
+                </h1>
               </div>
             </div>
 
@@ -129,8 +144,21 @@ defmodule PrismaticWeb.BlackboardDocsLive do
               <%= if @loading do %>
                 <div class="flex items-center space-x-2 text-indigo-600">
                   <svg class="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
-                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    <circle
+                      class="opacity-25"
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="currentColor"
+                      stroke-width="4"
+                    >
+                    </circle>
+                    <path
+                      class="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                    >
+                    </path>
                   </svg>
                   <span class="text-sm font-medium">Processing...</span>
                 </div>
@@ -138,15 +166,15 @@ defmodule PrismaticWeb.BlackboardDocsLive do
 
               <%= if @last_test_run do %>
                 <span class="text-sm text-gray-500 dark:text-gray-400">
-                  Last run: <%= Timex.from_now(@last_test_run) %>
+                  Last run: {Timex.from_now(@last_test_run)}
                 </span>
               <% end %>
             </div>
           </div>
         </div>
       </div>
-
-      <!-- Navigation Tabs -->
+      
+    <!-- Navigation Tabs -->
       <div class="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <nav class="flex space-x-8">
@@ -189,8 +217,8 @@ defmodule PrismaticWeb.BlackboardDocsLive do
           </nav>
         </div>
       </div>
-
-      <!-- Main Content -->
+      
+    <!-- Main Content -->
       <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
         <%= case @current_tab do %>
           <% "overview" -> %>
@@ -226,11 +254,13 @@ defmodule PrismaticWeb.BlackboardDocsLive do
         "flex items-center space-x-2 py-4 px-1 border-b-2 font-medium text-sm transition-all duration-200",
         if(@current_tab == @tab,
           do: "border-indigo-500 text-indigo-600 dark:text-indigo-400",
-          else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300")
+          else:
+            "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+        )
       ]}
     >
       <.icon name={@icon} class="h-5 w-5" />
-      <span><%= @label %></span>
+      <span>{@label}</span>
     </button>
     """
   end
@@ -273,8 +303,8 @@ defmodule PrismaticWeb.BlackboardDocsLive do
           description="Benchmark score"
         />
       </div>
-
-      <!-- Quick Actions -->
+      
+    <!-- Quick Actions -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Quick Actions</h3>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -315,8 +345,8 @@ defmodule PrismaticWeb.BlackboardDocsLive do
           />
         </div>
       </div>
-
-      <!-- Recent Activity -->
+      
+    <!-- Recent Activity -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Recent Activity</h3>
         <div class="space-y-3">
@@ -325,12 +355,13 @@ defmodule PrismaticWeb.BlackboardDocsLive do
               <div class={[
                 "flex-shrink-0 h-2 w-2 rounded-full",
                 activity_color(activity.type)
-              ]}></div>
+              ]}>
+              </div>
               <span class="text-gray-600 dark:text-gray-300">
-                <%= activity.message %>
+                {activity.message}
               </span>
               <span class="text-gray-400 dark:text-gray-500">
-                <%= Timex.from_now(activity.timestamp) %>
+                {Timex.from_now(activity.timestamp)}
               </span>
             </div>
           <% end %>
@@ -352,34 +383,33 @@ defmodule PrismaticWeb.BlackboardDocsLive do
             phx-click="generate_docs"
             class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 transition-colors duration-200"
           >
-            <.icon name="refresh" class="h-4 w-4 mr-2" />
-            Regenerate
+            <.icon name="refresh" class="h-4 w-4 mr-2" /> Regenerate
           </button>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
           <div class="text-center p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
             <div class="text-2xl font-bold text-indigo-600 dark:text-indigo-400">
-              <%= @documentation_status.total_modules %>
+              {@documentation_status.total_modules}
             </div>
             <div class="text-sm text-gray-600 dark:text-gray-300">Total Modules</div>
           </div>
           <div class="text-center p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
             <div class="text-2xl font-bold text-green-600 dark:text-green-400">
-              <%= @documentation_status.documented_modules %>
+              {@documentation_status.documented_modules}
             </div>
             <div class="text-sm text-gray-600 dark:text-gray-300">Documented</div>
           </div>
           <div class="text-center p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
             <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
-              <%= @documentation_status.completion_percentage %>%
+              {@documentation_status.completion_percentage}%
             </div>
             <div class="text-sm text-gray-600 dark:text-gray-300">Coverage</div>
           </div>
         </div>
       </div>
-
-      <!-- Module Documentation List -->
+      
+    <!-- Module Documentation List -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
         <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
           <h4 class="text-lg font-medium text-gray-900 dark:text-white">Module Documentation</h4>
@@ -390,15 +420,15 @@ defmodule PrismaticWeb.BlackboardDocsLive do
               <div class="flex items-center justify-between">
                 <div class="flex-1">
                   <h5 class="text-sm font-medium text-gray-900 dark:text-white">
-                    <%= module.name %>
+                    {module.name}
                   </h5>
                   <p class="text-sm text-gray-600 dark:text-gray-300 mt-1">
-                    <%= module.description %>
+                    {module.description}
                   </p>
                   <div class="flex items-center mt-2 space-x-4 text-xs text-gray-500 dark:text-gray-400">
-                    <span>Functions: <%= module.function_count %></span>
-                    <span>Types: <%= module.type_count %></span>
-                    <span>Examples: <%= module.example_count %></span>
+                    <span>Functions: {module.function_count}</span>
+                    <span>Types: {module.type_count}</span>
+                    <span>Examples: {module.example_count}</span>
                   </div>
                 </div>
                 <div class="flex items-center space-x-2">
@@ -406,7 +436,7 @@ defmodule PrismaticWeb.BlackboardDocsLive do
                     "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
                     doc_status_class(module.doc_status)
                   ]}>
-                    <%= String.capitalize(to_string(module.doc_status)) %>
+                    {String.capitalize(to_string(module.doc_status))}
                   </span>
                   <a
                     href={"/docs/#{module.name}"}
@@ -457,9 +487,26 @@ defmodule PrismaticWeb.BlackboardDocsLive do
               class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 transition-colors duration-200"
             >
               <%= if @test_running do %>
-                <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
-                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                <svg
+                  class="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                >
+                  <circle
+                    class="opacity-25"
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    stroke="currentColor"
+                    stroke-width="4"
+                  >
+                  </circle>
+                  <path
+                    class="opacity-75"
+                    fill="currentColor"
+                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                  >
+                  </path>
                 </svg>
                 Running...
               <% else %>
@@ -468,37 +515,37 @@ defmodule PrismaticWeb.BlackboardDocsLive do
             </button>
           </div>
         </div>
-
-        <!-- Test Results Summary -->
+        
+    <!-- Test Results Summary -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div class="text-center p-4 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800">
             <div class="text-2xl font-bold text-green-600 dark:text-green-400">
-              <%= @test_results.passed %>
+              {@test_results.passed}
             </div>
             <div class="text-sm text-green-600 dark:text-green-400">Passed</div>
           </div>
           <div class="text-center p-4 bg-red-50 dark:bg-red-900/20 rounded-lg border border-red-200 dark:border-red-800">
             <div class="text-2xl font-bold text-red-600 dark:text-red-400">
-              <%= @test_results.failed %>
+              {@test_results.failed}
             </div>
             <div class="text-sm text-red-600 dark:text-red-400">Failed</div>
           </div>
           <div class="text-center p-4 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg border border-yellow-200 dark:border-yellow-800">
             <div class="text-2xl font-bold text-yellow-600 dark:text-yellow-400">
-              <%= @test_results.skipped %>
+              {@test_results.skipped}
             </div>
             <div class="text-sm text-yellow-600 dark:text-yellow-400">Skipped</div>
           </div>
           <div class="text-center p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
             <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
-              <%= @test_results.duration %>ms
+              {@test_results.duration}ms
             </div>
             <div class="text-sm text-blue-600 dark:text-blue-400">Duration</div>
           </div>
         </div>
       </div>
-
-      <!-- Detailed Test Results -->
+      
+    <!-- Detailed Test Results -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
         <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
           <h4 class="text-lg font-medium text-gray-900 dark:text-white">Test Details</h4>
@@ -511,25 +558,26 @@ defmodule PrismaticWeb.BlackboardDocsLive do
                   <div class={[
                     "flex-shrink-0 h-2 w-2 rounded-full",
                     test_result_color(test.status)
-                  ]}></div>
+                  ]}>
+                  </div>
                   <span class="text-sm font-medium text-gray-900 dark:text-white">
-                    <%= test.name %>
+                    {test.name}
                   </span>
                 </div>
                 <div class="flex items-center space-x-2 text-sm text-gray-500 dark:text-gray-400">
-                  <span><%= test.duration %>ms</span>
+                  <span>{test.duration}ms</span>
                   <span class={[
                     "inline-flex items-center px-2 py-1 rounded-full text-xs font-medium",
                     test_status_class(test.status)
                   ]}>
-                    <%= String.capitalize(to_string(test.status)) %>
+                    {String.capitalize(to_string(test.status))}
                   </span>
                 </div>
               </div>
               <%= if test.status == :failed and test.error do %>
                 <div class="mt-2 ml-5">
                   <pre class="text-xs text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 p-2 rounded overflow-x-auto">
-<%= test.error %></pre>
+    <%= test.error %></pre>
                 </div>
               <% end %>
             </div>
@@ -546,15 +594,27 @@ defmodule PrismaticWeb.BlackboardDocsLive do
     <div class="space-y-6">
       <!-- Coverage Overview -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Code Coverage Overview</h3>
+        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+          Code Coverage Overview
+        </h3>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
           <div class="text-center">
             <div class="relative w-32 h-32 mx-auto mb-4">
               <svg class="w-32 h-32 transform -rotate-90" viewBox="0 0 100 100">
-                <circle cx="50" cy="50" r="45" stroke="currentColor" stroke-width="6" fill="none" class="text-gray-300 dark:text-gray-600" />
                 <circle
-                  cx="50" cy="50" r="45"
+                  cx="50"
+                  cy="50"
+                  r="45"
+                  stroke="currentColor"
+                  stroke-width="6"
+                  fill="none"
+                  class="text-gray-300 dark:text-gray-600"
+                />
+                <circle
+                  cx="50"
+                  cy="50"
+                  r="45"
                   stroke="currentColor"
                   stroke-width="6"
                   fill="none"
@@ -566,7 +626,7 @@ defmodule PrismaticWeb.BlackboardDocsLive do
               </svg>
               <div class="absolute inset-0 flex items-center justify-center">
                 <span class="text-2xl font-bold text-gray-900 dark:text-white">
-                  <%= @coverage_report.total_coverage %>%
+                  {@coverage_report.total_coverage}%
                 </span>
               </div>
             </div>
@@ -577,39 +637,48 @@ defmodule PrismaticWeb.BlackboardDocsLive do
             <div>
               <div class="flex justify-between text-sm">
                 <span class="text-gray-600 dark:text-gray-300">Line Coverage</span>
-                <span class="text-gray-900 dark:text-white font-medium"><%= @coverage_report.line_coverage %>%</span>
+                <span class="text-gray-900 dark:text-white font-medium">
+                  {@coverage_report.line_coverage}%
+                </span>
               </div>
               <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 mt-1">
                 <div
                   class="bg-blue-600 h-2 rounded-full transition-all duration-300"
                   style={"width: #{@coverage_report.line_coverage}%"}
-                ></div>
+                >
+                </div>
               </div>
             </div>
 
             <div>
               <div class="flex justify-between text-sm">
                 <span class="text-gray-600 dark:text-gray-300">Function Coverage</span>
-                <span class="text-gray-900 dark:text-white font-medium"><%= @coverage_report.function_coverage %>%</span>
+                <span class="text-gray-900 dark:text-white font-medium">
+                  {@coverage_report.function_coverage}%
+                </span>
               </div>
               <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 mt-1">
                 <div
                   class="bg-green-600 h-2 rounded-full transition-all duration-300"
                   style={"width: #{@coverage_report.function_coverage}%"}
-                ></div>
+                >
+                </div>
               </div>
             </div>
 
             <div>
               <div class="flex justify-between text-sm">
                 <span class="text-gray-600 dark:text-gray-300">Branch Coverage</span>
-                <span class="text-gray-900 dark:text-white font-medium"><%= @coverage_report.branch_coverage %>%</span>
+                <span class="text-gray-900 dark:text-white font-medium">
+                  {@coverage_report.branch_coverage}%
+                </span>
               </div>
               <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 mt-1">
                 <div
                   class="bg-purple-600 h-2 rounded-full transition-all duration-300"
                   style={"width: #{@coverage_report.branch_coverage}%"}
-                ></div>
+                >
+                </div>
               </div>
             </div>
           </div>
@@ -617,21 +686,21 @@ defmodule PrismaticWeb.BlackboardDocsLive do
           <div class="space-y-3">
             <div class="text-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
               <div class="text-lg font-bold text-gray-900 dark:text-white">
-                <%= @coverage_report.lines_covered %>
+                {@coverage_report.lines_covered}
               </div>
               <div class="text-sm text-gray-600 dark:text-gray-300">Lines Covered</div>
             </div>
             <div class="text-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
               <div class="text-lg font-bold text-gray-900 dark:text-white">
-                <%= @coverage_report.total_lines %>
+                {@coverage_report.total_lines}
               </div>
               <div class="text-sm text-gray-600 dark:text-gray-300">Total Lines</div>
             </div>
           </div>
         </div>
       </div>
-
-      <!-- File Coverage Details -->
+      
+    <!-- File Coverage Details -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
         <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
           <h4 class="text-lg font-medium text-gray-900 dark:text-white">File Coverage</h4>
@@ -642,11 +711,11 @@ defmodule PrismaticWeb.BlackboardDocsLive do
               <div class="flex items-center justify-between">
                 <div class="flex-1">
                   <h5 class="text-sm font-medium text-gray-900 dark:text-white">
-                    <%= file.name %>
+                    {file.name}
                   </h5>
                   <div class="flex items-center mt-1 space-x-4 text-xs text-gray-500 dark:text-gray-400">
-                    <span>Lines: <%= file.covered_lines %>/<%= file.total_lines %></span>
-                    <span>Functions: <%= file.covered_functions %>/<%= file.total_functions %></span>
+                    <span>Lines: {file.covered_lines}/{file.total_lines}</span>
+                    <span>Functions: {file.covered_functions}/{file.total_functions}</span>
                   </div>
                 </div>
                 <div class="flex items-center space-x-3">
@@ -657,10 +726,11 @@ defmodule PrismaticWeb.BlackboardDocsLive do
                         coverage_bar_color(file.coverage)
                       ]}
                       style={"width: #{file.coverage}%"}
-                    ></div>
+                    >
+                    </div>
                   </div>
                   <span class="text-sm font-medium text-gray-900 dark:text-white w-12 text-right">
-                    <%= file.coverage %>%
+                    {file.coverage}%
                   </span>
                 </div>
               </div>
@@ -687,42 +757,54 @@ defmodule PrismaticWeb.BlackboardDocsLive do
           >
             <%= if @loading do %>
               <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                <circle
+                  class="opacity-25"
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  stroke-width="4"
+                >
+                </circle>
+                <path
+                  class="opacity-75"
+                  fill="currentColor"
+                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                >
+                </path>
               </svg>
               Running...
             <% else %>
-              <.icon name="play" class="h-4 w-4 mr-2" />
-              Run Benchmarks
+              <.icon name="play" class="h-4 w-4 mr-2" /> Run Benchmarks
             <% end %>
           </button>
         </div>
-
-        <!-- Benchmark Results Summary -->
+        
+    <!-- Benchmark Results Summary -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
           <%= for benchmark <- @performance_benchmarks.summary do %>
             <div class="text-center p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
               <div class="text-2xl font-bold text-indigo-600 dark:text-indigo-400">
-                <%= benchmark.score %>
+                {benchmark.score}
               </div>
               <div class="text-sm text-gray-600 dark:text-gray-300">
-                <%= benchmark.name %>
+                {benchmark.name}
               </div>
               <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                <%= benchmark.unit %>
+                {benchmark.unit}
               </div>
             </div>
           <% end %>
         </div>
       </div>
-
-      <!-- Detailed Benchmark Results -->
+      
+    <!-- Detailed Benchmark Results -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <%= for category <- @performance_benchmarks.categories do %>
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
             <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
               <h4 class="text-lg font-medium text-gray-900 dark:text-white">
-                <%= category.name %>
+                {category.name}
               </h4>
             </div>
             <div class="p-6 space-y-4">
@@ -730,21 +812,21 @@ defmodule PrismaticWeb.BlackboardDocsLive do
                 <div class="flex items-center justify-between">
                   <div class="flex-1">
                     <div class="text-sm font-medium text-gray-900 dark:text-white">
-                      <%= benchmark.name %>
+                      {benchmark.name}
                     </div>
                     <div class="text-xs text-gray-500 dark:text-gray-400">
-                      <%= benchmark.description %>
+                      {benchmark.description}
                     </div>
                   </div>
                   <div class="text-right">
                     <div class="text-sm font-medium text-gray-900 dark:text-white">
-                      <%= benchmark.result %> <%= benchmark.unit %>
+                      {benchmark.result} {benchmark.unit}
                     </div>
                     <div class={[
                       "text-xs font-medium",
                       performance_trend_color(benchmark.trend)
                     ]}>
-                      <%= benchmark.trend_text %>
+                      {benchmark.trend_text}
                     </div>
                   </div>
                 </div>
@@ -763,31 +845,33 @@ defmodule PrismaticWeb.BlackboardDocsLive do
     <div class="space-y-6">
       <!-- API Overview -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Blackboard API Documentation</h3>
+        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+          Blackboard API Documentation
+        </h3>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div class="text-center p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
             <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
-              <%= api_endpoint_count() %>
+              {api_endpoint_count()}
             </div>
             <div class="text-sm text-blue-600 dark:text-blue-400">API Endpoints</div>
           </div>
           <div class="text-center p-4 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800">
             <div class="text-2xl font-bold text-green-600 dark:text-green-400">
-              <%= websocket_event_count() %>
+              {websocket_event_count()}
             </div>
             <div class="text-sm text-green-600 dark:text-green-400">WebSocket Events</div>
           </div>
           <div class="text-center p-4 bg-purple-50 dark:bg-purple-900/20 rounded-lg border border-purple-200 dark:border-purple-800">
             <div class="text-2xl font-bold text-purple-600 dark:text-purple-400">
-              <%= schema_count() %>
+              {schema_count()}
             </div>
             <div class="text-sm text-purple-600 dark:text-purple-400">Data Schemas</div>
           </div>
         </div>
       </div>
-
-      <!-- API Endpoints -->
+      
+    <!-- API Endpoints -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
         <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
           <h4 class="text-lg font-medium text-gray-900 dark:text-white">REST API Endpoints</h4>
@@ -802,18 +886,18 @@ defmodule PrismaticWeb.BlackboardDocsLive do
                       "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
                       http_method_class(endpoint.method)
                     ]}>
-                      <%= endpoint.method %>
+                      {endpoint.method}
                     </span>
                     <span class="text-sm font-mono text-gray-900 dark:text-white">
-                      <%= endpoint.path %>
+                      {endpoint.path}
                     </span>
                   </div>
                   <p class="text-sm text-gray-600 dark:text-gray-300 mt-1">
-                    <%= endpoint.description %>
+                    {endpoint.description}
                   </p>
                   <%= if endpoint.parameters do %>
                     <div class="mt-2 text-xs text-gray-500 dark:text-gray-400">
-                      Parameters: <%= Enum.join(endpoint.parameters, ", ") %>
+                      Parameters: {Enum.join(endpoint.parameters, ", ")}
                     </div>
                   <% end %>
                 </div>
@@ -831,8 +915,8 @@ defmodule PrismaticWeb.BlackboardDocsLive do
           <% end %>
         </div>
       </div>
-
-      <!-- WebSocket Events -->
+      
+    <!-- WebSocket Events -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
         <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
           <h4 class="text-lg font-medium text-gray-900 dark:text-white">WebSocket Events</h4>
@@ -847,14 +931,14 @@ defmodule PrismaticWeb.BlackboardDocsLive do
                       EVENT
                     </span>
                     <span class="text-sm font-mono text-gray-900 dark:text-white">
-                      <%= event.name %>
+                      {event.name}
                     </span>
                   </div>
                   <p class="text-sm text-gray-600 dark:text-gray-300 mt-1">
-                    <%= event.description %>
+                    {event.description}
                   </p>
                   <div class="mt-2 text-xs text-gray-500 dark:text-gray-400">
-                    Topic: <%= event.topic %>
+                    Topic: {event.topic}
                   </div>
                 </div>
                 <div class="text-right">
@@ -884,15 +968,15 @@ defmodule PrismaticWeb.BlackboardDocsLive do
     <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
       <div class="flex items-center justify-between">
         <div>
-          <p class="text-sm font-medium text-gray-600 dark:text-gray-400"><%= @title %></p>
+          <p class="text-sm font-medium text-gray-600 dark:text-gray-400">{@title}</p>
           <p class="text-2xl font-semibold text-gray-900 dark:text-white">
             <%= if @total do %>
-              <%= @value %>/<%= @total %>
+              {@value}/{@total}
             <% else %>
-              <%= @value %><%= @unit %>
+              {@value}{@unit}
             <% end %>
           </p>
-          <p class="text-sm text-gray-500 dark:text-gray-400"><%= @description %></p>
+          <p class="text-sm text-gray-500 dark:text-gray-400">{@description}</p>
         </div>
         <div class={[
           "flex-shrink-0 h-8 w-8 rounded-full flex items-center justify-center",
@@ -926,10 +1010,10 @@ defmodule PrismaticWeb.BlackboardDocsLive do
         </div>
         <div>
           <div class="text-sm font-medium text-gray-900 dark:text-white">
-            <%= @label %>
+            {@label}
           </div>
           <div class="text-xs text-gray-500 dark:text-gray-400">
-            <%= @description %>
+            {@description}
           </div>
         </div>
       </div>
@@ -948,7 +1032,12 @@ defmodule PrismaticWeb.BlackboardDocsLive do
       details: [
         %{name: "Frame storage test", status: :passed, duration: 45, error: nil},
         %{name: "KS execution test", status: :passed, duration: 123, error: nil},
-        %{name: "Agenda fairness test", status: :failed, duration: 67, error: "Fairness score exceeded threshold"},
+        %{
+          name: "Agenda fairness test",
+          status: :failed,
+          duration: 67,
+          error: "Fairness score exceeded threshold"
+        },
         %{name: "Cache consistency test", status: :passed, duration: 32, error: nil},
         %{name: "Telemetry integration test", status: :passed, duration: 78, error: nil}
       ]
@@ -964,10 +1053,38 @@ defmodule PrismaticWeb.BlackboardDocsLive do
       lines_covered: 2847,
       total_lines: 3291,
       files: [
-        %{name: "lib/prismatic/blackboard.ex", coverage: 95, covered_lines: 123, total_lines: 129, covered_functions: 18, total_functions: 19},
-        %{name: "lib/prismatic/blackboard/store.ex", coverage: 88, covered_lines: 245, total_lines: 278, covered_functions: 22, total_functions: 25},
-        %{name: "lib/prismatic/blackboard/runtime.ex", coverage: 82, covered_lines: 198, total_lines: 241, covered_functions: 15, total_functions: 18},
-        %{name: "lib/prismatic/blackboard/agenda.ex", coverage: 91, covered_lines: 167, total_lines: 183, covered_functions: 12, total_functions: 13}
+        %{
+          name: "lib/prismatic/blackboard.ex",
+          coverage: 95,
+          covered_lines: 123,
+          total_lines: 129,
+          covered_functions: 18,
+          total_functions: 19
+        },
+        %{
+          name: "lib/prismatic/blackboard/store.ex",
+          coverage: 88,
+          covered_lines: 245,
+          total_lines: 278,
+          covered_functions: 22,
+          total_functions: 25
+        },
+        %{
+          name: "lib/prismatic/blackboard/runtime.ex",
+          coverage: 82,
+          covered_lines: 198,
+          total_lines: 241,
+          covered_functions: 15,
+          total_functions: 18
+        },
+        %{
+          name: "lib/prismatic/blackboard/agenda.ex",
+          coverage: 91,
+          covered_lines: 167,
+          total_lines: 183,
+          covered_functions: 12,
+          total_functions: 13
+        }
       ]
     }
   end
@@ -994,17 +1111,59 @@ defmodule PrismaticWeb.BlackboardDocsLive do
         %{
           name: "Frame Operations",
           benchmarks: [
-            %{name: "Storage", description: "Frame persistence", result: "1,847", unit: "ops/sec", trend: :stable, trend_text: "Stable"},
-            %{name: "Retrieval", description: "Cache + DB reads", result: "8,231", unit: "ops/sec", trend: :up, trend_text: "+5.2%"},
-            %{name: "Updates", description: "Frame modifications", result: "1,234", unit: "ops/sec", trend: :down, trend_text: "-2.1%"}
+            %{
+              name: "Storage",
+              description: "Frame persistence",
+              result: "1,847",
+              unit: "ops/sec",
+              trend: :stable,
+              trend_text: "Stable"
+            },
+            %{
+              name: "Retrieval",
+              description: "Cache + DB reads",
+              result: "8,231",
+              unit: "ops/sec",
+              trend: :up,
+              trend_text: "+5.2%"
+            },
+            %{
+              name: "Updates",
+              description: "Frame modifications",
+              result: "1,234",
+              unit: "ops/sec",
+              trend: :down,
+              trend_text: "-2.1%"
+            }
           ]
         },
         %{
           name: "Knowledge Sources",
           benchmarks: [
-            %{name: "Execution", description: "KS processing", result: "456", unit: "ops/sec", trend: :up, trend_text: "+8.7%"},
-            %{name: "Scheduling", description: "Agenda throughput", result: "2,341", unit: "acts/sec", trend: :stable, trend_text: "Stable"},
-            %{name: "Fairness", description: "Algorithm efficiency", result: "0.93", unit: "score", trend: :up, trend_text: "+0.05"}
+            %{
+              name: "Execution",
+              description: "KS processing",
+              result: "456",
+              unit: "ops/sec",
+              trend: :up,
+              trend_text: "+8.7%"
+            },
+            %{
+              name: "Scheduling",
+              description: "Agenda throughput",
+              result: "2,341",
+              unit: "acts/sec",
+              trend: :stable,
+              trend_text: "Stable"
+            },
+            %{
+              name: "Fairness",
+              description: "Algorithm efficiency",
+              result: "0.93",
+              unit: "score",
+              trend: :up,
+              trend_text: "+0.05"
+            }
           ]
         }
       ]
@@ -1065,8 +1224,11 @@ defmodule PrismaticWeb.BlackboardDocsLive do
   defp performance_status(_), do: :poor
 
   defp status_indicator_class(:excellent), do: "bg-green-100 text-green-600 dark:bg-green-900/20 dark:text-green-400"
+
   defp status_indicator_class(:good), do: "bg-blue-100 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400"
+
   defp status_indicator_class(:fair), do: "bg-yellow-100 text-yellow-600 dark:bg-yellow-900/20 dark:text-yellow-400"
+
   defp status_indicator_class(:poor), do: "bg-red-100 text-red-600 dark:bg-red-900/20 dark:text-red-400"
 
   defp status_icon(:excellent), do: "check-circle"
@@ -1076,10 +1238,26 @@ defmodule PrismaticWeb.BlackboardDocsLive do
 
   defp recent_activity do
     [
-      %{type: :test, message: "Test suite completed successfully", timestamp: DateTime.add(DateTime.utc_now(), -300, :second)},
-      %{type: :docs, message: "Documentation regenerated", timestamp: DateTime.add(DateTime.utc_now(), -1200, :second)},
-      %{type: :benchmark, message: "Performance benchmarks updated", timestamp: DateTime.add(DateTime.utc_now(), -3600, :second)},
-      %{type: :coverage, message: "Coverage report generated", timestamp: DateTime.add(DateTime.utc_now(), -7200, :second)}
+      %{
+        type: :test,
+        message: "Test suite completed successfully",
+        timestamp: DateTime.add(DateTime.utc_now(), -300, :second)
+      },
+      %{
+        type: :docs,
+        message: "Documentation regenerated",
+        timestamp: DateTime.add(DateTime.utc_now(), -1200, :second)
+      },
+      %{
+        type: :benchmark,
+        message: "Performance benchmarks updated",
+        timestamp: DateTime.add(DateTime.utc_now(), -3600, :second)
+      },
+      %{
+        type: :coverage,
+        message: "Coverage report generated",
+        timestamp: DateTime.add(DateTime.utc_now(), -7200, :second)
+      }
     ]
   end
 
@@ -1089,7 +1267,9 @@ defmodule PrismaticWeb.BlackboardDocsLive do
   defp activity_color(:coverage), do: "bg-yellow-500"
 
   defp doc_status_class(:complete), do: "bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400"
+
   defp doc_status_class(:partial), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-400"
+
   defp doc_status_class(:missing), do: "bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400"
 
   defp test_result_color(:passed), do: "bg-green-500"
@@ -1097,7 +1277,9 @@ defmodule PrismaticWeb.BlackboardDocsLive do
   defp test_result_color(:skipped), do: "bg-yellow-500"
 
   defp test_status_class(:passed), do: "bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400"
+
   defp test_status_class(:failed), do: "bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400"
+
   defp test_status_class(:skipped), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-400"
 
   defp coverage_color(coverage) when coverage >= 90, do: "text-green-600"
@@ -1121,8 +1303,11 @@ defmodule PrismaticWeb.BlackboardDocsLive do
   defp performance_trend_color(:stable), do: "text-gray-600 dark:text-gray-400"
 
   defp http_method_class("GET"), do: "bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400"
+
   defp http_method_class("POST"), do: "bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400"
+
   defp http_method_class("PUT"), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-400"
+
   defp http_method_class("DELETE"), do: "bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400"
 
   # Mock API Data
@@ -1132,25 +1317,85 @@ defmodule PrismaticWeb.BlackboardDocsLive do
 
   defp api_endpoints do
     [
-      %{method: "GET", path: "/api/blackboard/frames", description: "List all frames with filtering", parameters: ["type", "level", "limit"]},
-      %{method: "POST", path: "/api/blackboard/frames", description: "Create a new frame", parameters: ["frame"]},
-      %{method: "GET", path: "/api/blackboard/frames/:id", description: "Get specific frame by ID", parameters: ["id"]},
-      %{method: "PUT", path: "/api/blackboard/frames/:id", description: "Update existing frame", parameters: ["id", "frame"]},
-      %{method: "DELETE", path: "/api/blackboard/frames/:id", description: "Delete frame", parameters: ["id"]},
-      %{method: "GET", path: "/api/blackboard/ks", description: "List registered Knowledge Sources", parameters: ["enabled"]},
-      %{method: "POST", path: "/api/blackboard/ks", description: "Register new Knowledge Source", parameters: ["ks"]},
-      %{method: "GET", path: "/api/blackboard/agenda", description: "Get agenda status and metrics", parameters: nil}
+      %{
+        method: "GET",
+        path: "/api/blackboard/frames",
+        description: "List all frames with filtering",
+        parameters: ["type", "level", "limit"]
+      },
+      %{
+        method: "POST",
+        path: "/api/blackboard/frames",
+        description: "Create a new frame",
+        parameters: ["frame"]
+      },
+      %{
+        method: "GET",
+        path: "/api/blackboard/frames/:id",
+        description: "Get specific frame by ID",
+        parameters: ["id"]
+      },
+      %{
+        method: "PUT",
+        path: "/api/blackboard/frames/:id",
+        description: "Update existing frame",
+        parameters: ["id", "frame"]
+      },
+      %{
+        method: "DELETE",
+        path: "/api/blackboard/frames/:id",
+        description: "Delete frame",
+        parameters: ["id"]
+      },
+      %{
+        method: "GET",
+        path: "/api/blackboard/ks",
+        description: "List registered Knowledge Sources",
+        parameters: ["enabled"]
+      },
+      %{
+        method: "POST",
+        path: "/api/blackboard/ks",
+        description: "Register new Knowledge Source",
+        parameters: ["ks"]
+      },
+      %{
+        method: "GET",
+        path: "/api/blackboard/agenda",
+        description: "Get agenda status and metrics",
+        parameters: nil
+      }
     ]
   end
 
   defp websocket_events do
     [
-      %{name: "frame_created", description: "New frame added to blackboard", topic: "blackboard_events"},
+      %{
+        name: "frame_created",
+        description: "New frame added to blackboard",
+        topic: "blackboard_events"
+      },
       %{name: "frame_updated", description: "Frame modified", topic: "blackboard_events"},
-      %{name: "activation_started", description: "Knowledge Source activation began", topic: "blackboard_events"},
-      %{name: "activation_completed", description: "Knowledge Source execution finished", topic: "blackboard_events"},
-      %{name: "system_health", description: "System health metrics update", topic: "system_metrics"},
-      %{name: "performance_metrics", description: "Performance statistics", topic: "system_metrics"}
+      %{
+        name: "activation_started",
+        description: "Knowledge Source activation began",
+        topic: "blackboard_events"
+      },
+      %{
+        name: "activation_completed",
+        description: "Knowledge Source execution finished",
+        topic: "blackboard_events"
+      },
+      %{
+        name: "system_health",
+        description: "System health metrics update",
+        topic: "system_metrics"
+      },
+      %{
+        name: "performance_metrics",
+        description: "Performance statistics",
+        topic: "system_metrics"
+      }
     ]
   end
 
@@ -1159,38 +1404,53 @@ defmodule PrismaticWeb.BlackboardDocsLive do
     # Simulate test execution
     Process.sleep(2000)
 
-    results = case suite do
-      "all" -> %{
-        passed: 247,
-        failed: 3,
-        skipped: 8,
-        total: 258,
-        duration: 1245,
-        details: [
-          %{name: "Frame storage test", status: :passed, duration: 45, error: nil},
-          %{name: "KS execution test", status: :passed, duration: 123, error: nil},
-          %{name: "Agenda fairness test", status: :failed, duration: 67, error: "Fairness score exceeded threshold"}
-        ]
-      }
-      "unit" -> %{
-        passed: 156,
-        failed: 2,
-        skipped: 4,
-        total: 162,
-        duration: 678,
-        details: []
-      }
-      "integration" -> %{
-        passed: 91,
-        failed: 1,
-        skipped: 4,
-        total: 96,
-        duration: 567,
-        details: []
-      }
-    end
+    results =
+      case suite do
+        "all" ->
+          %{
+            passed: 247,
+            failed: 3,
+            skipped: 8,
+            total: 258,
+            duration: 1245,
+            details: [
+              %{name: "Frame storage test", status: :passed, duration: 45, error: nil},
+              %{name: "KS execution test", status: :passed, duration: 123, error: nil},
+              %{
+                name: "Agenda fairness test",
+                status: :failed,
+                duration: 67,
+                error: "Fairness score exceeded threshold"
+              }
+            ]
+          }
 
-    Phoenix.PubSub.broadcast(PrismaticWeb.PubSub, "test_results", {:test_results_updated, results})
+        "unit" ->
+          %{
+            passed: 156,
+            failed: 2,
+            skipped: 4,
+            total: 162,
+            duration: 678,
+            details: []
+          }
+
+        "integration" ->
+          %{
+            passed: 91,
+            failed: 1,
+            skipped: 4,
+            total: 96,
+            duration: 567,
+            details: []
+          }
+      end
+
+    Phoenix.PubSub.broadcast(
+      PrismaticWeb.PubSub,
+      "test_results",
+      {:test_results_updated, results}
+    )
   end
 
   defp generate_documentation do
@@ -1221,8 +1481,22 @@ defmodule PrismaticWeb.BlackboardDocsLive do
         %{
           name: "Frame Operations",
           benchmarks: [
-            %{name: "Storage", description: "Frame persistence", result: "2,147", unit: "ops/sec", trend: :up, trend_text: "+16%"},
-            %{name: "Retrieval", description: "Cache + DB reads", result: "9,431", unit: "ops/sec", trend: :up, trend_text: "+14.5%"}
+            %{
+              name: "Storage",
+              description: "Frame persistence",
+              result: "2,147",
+              unit: "ops/sec",
+              trend: :up,
+              trend_text: "+16%"
+            },
+            %{
+              name: "Retrieval",
+              description: "Cache + DB reads",
+              result: "9,431",
+              unit: "ops/sec",
+              trend: :up,
+              trend_text: "+14.5%"
+            }
           ]
         }
       ]

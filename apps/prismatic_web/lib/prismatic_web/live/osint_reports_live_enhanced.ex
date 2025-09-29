@@ -13,8 +13,9 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
   """
 
   use PrismaticWeb, :live_view
-  alias PrismaticWeb.Contexts.OsintPersistent
+
   alias PrismaticStorageCore.Canonical.OsintReport
+  alias PrismaticWeb.Contexts.OsintPersistent
 
   @impl true
   def mount(_params, _session, socket) do
@@ -77,6 +78,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
 
   def handle_event("paginate", %{"page" => page_str}, socket) do
     page = String.to_integer(page_str)
+
     socket =
       socket
       |> assign(:page, page)
@@ -87,6 +89,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
 
   def handle_event("change_per_page", %{"per_page" => per_page_str}, socket) do
     per_page = String.to_integer(per_page_str)
+
     socket =
       socket
       |> assign(:per_page, per_page)
@@ -97,7 +100,8 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
   end
 
   def handle_event("sort", %{"field" => field}, socket) do
-    {sort_field, sort_direction} = determine_sort(field, socket.assigns.sort_field, socket.assigns.sort_direction)
+    {sort_field, sort_direction} =
+      determine_sort(field, socket.assigns.sort_field, socket.assigns.sort_direction)
 
     socket =
       socket
@@ -109,21 +113,23 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
   end
 
   def handle_event("select_report", %{"report_id" => report_id, "selected" => selected}, socket) do
-    selected_reports = if selected == "true" do
-      [report_id | socket.assigns.selected_reports]
-    else
-      List.delete(socket.assigns.selected_reports, report_id)
-    end
+    selected_reports =
+      if selected == "true" do
+        [report_id | socket.assigns.selected_reports]
+      else
+        List.delete(socket.assigns.selected_reports, report_id)
+      end
 
     {:noreply, assign(socket, :selected_reports, selected_reports)}
   end
 
   def handle_event("select_all", %{"selected" => selected}, socket) do
-    selected_reports = if selected == "true" do
-      Enum.map(socket.assigns.reports, fn report -> report.id end)
-    else
-      []
-    end
+    selected_reports =
+      if selected == "true" do
+        Enum.map(socket.assigns.reports, fn report -> report.id end)
+      else
+        []
+      end
 
     {:noreply, assign(socket, :selected_reports, selected_reports)}
   end
@@ -245,6 +251,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
     case OsintPersistent.export_report(report_id, format) do
       {:ok, data} ->
         filename = "osint_report_#{report_id}.#{format}"
+
         socket =
           socket
           |> put_flash(:info, "Report exported successfully")
@@ -318,13 +325,13 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
                 </h1>
                 <div class="mt-1 flex flex-col sm:mt-0 sm:flex-row sm:flex-wrap sm:space-x-6">
                   <div class="mt-2 flex items-center text-sm text-gray-500 dark:text-gray-400">
-                    <%= @statistics.total_reports %> total reports
+                    {@statistics.total_reports} total reports
                   </div>
                   <div class="mt-2 flex items-center text-sm text-gray-500 dark:text-gray-400">
-                    <%= @statistics.recent_activity %> recent updates
+                    {@statistics.recent_activity} recent updates
                   </div>
                   <div class="mt-2 flex items-center text-sm text-gray-500 dark:text-gray-400">
-                    <%= Float.round(@statistics.average_completion, 1) %>% avg completion
+                    {Float.round(@statistics.average_completion, 1)}% avg completion
                   </div>
                 </div>
               </div>
@@ -348,15 +355,18 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
           </div>
         </div>
       </div>
-
-      <!-- Search and Filters Section -->
+      
+    <!-- Search and Filters Section -->
       <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
         <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
           <form phx-submit="search" phx-change="search" class="space-y-4">
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <!-- Search Query -->
               <div>
-                <label for="search-query" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                <label
+                  for="search-query"
+                  class="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                >
                   Search
                 </label>
                 <input
@@ -368,10 +378,13 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
                   class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
                 />
               </div>
-
-              <!-- Status Filter -->
+              
+    <!-- Status Filter -->
               <div>
-                <label for="filter-status" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                <label
+                  for="filter-status"
+                  class="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                >
                   Status
                 </label>
                 <select
@@ -381,15 +394,22 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
                 >
                   <option value="">All Statuses</option>
                   <option value="draft" selected={@filters["status"] == "draft"}>Draft</option>
-                  <option value="in_review" selected={@filters["status"] == "in_review"}>In Review</option>
+                  <option value="in_review" selected={@filters["status"] == "in_review"}>
+                    In Review
+                  </option>
                   <option value="active" selected={@filters["status"] == "active"}>Active</option>
-                  <option value="archived" selected={@filters["status"] == "archived"}>Archived</option>
+                  <option value="archived" selected={@filters["status"] == "archived"}>
+                    Archived
+                  </option>
                 </select>
               </div>
-
-              <!-- Analyst Filter -->
+              
+    <!-- Analyst Filter -->
               <div>
-                <label for="filter-analyst" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                <label
+                  for="filter-analyst"
+                  class="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                >
                   Analyst
                 </label>
                 <input
@@ -401,10 +421,13 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
                   class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
                 />
               </div>
-
-              <!-- Priority Filter -->
+              
+    <!-- Priority Filter -->
               <div>
-                <label for="filter-priority" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                <label
+                  for="filter-priority"
+                  class="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                >
                   Priority
                 </label>
                 <select
@@ -413,7 +436,9 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
                   class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
                 >
                   <option value="">All Priorities</option>
-                  <option value="critical" selected={@filters["priority"] == "critical"}>Critical</option>
+                  <option value="critical" selected={@filters["priority"] == "critical"}>
+                    Critical
+                  </option>
                   <option value="high" selected={@filters["priority"] == "high"}>High</option>
                   <option value="medium" selected={@filters["priority"] == "medium"}>Medium</option>
                   <option value="low" selected={@filters["priority"] == "low"}>Low</option>
@@ -439,14 +464,14 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
           </form>
         </div>
       </div>
-
-      <!-- Bulk Actions -->
+      
+    <!-- Bulk Actions -->
       <%= if length(@selected_reports) > 0 do %>
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pb-4">
           <div class="bg-indigo-50 dark:bg-indigo-900 border border-indigo-200 dark:border-indigo-700 rounded-lg p-4">
             <div class="flex items-center justify-between">
               <div class="text-sm text-indigo-700 dark:text-indigo-300">
-                <%= length(@selected_reports) %> report(s) selected
+                {length(@selected_reports)} report(s) selected
               </div>
               <div class="flex space-x-2">
                 <button
@@ -478,8 +503,8 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
           </div>
         </div>
       <% end %>
-
-      <!-- Reports Table -->
+      
+    <!-- Reports Table -->
       <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="bg-white dark:bg-gray-800 shadow rounded-lg overflow-hidden">
           <div class="min-w-full overflow-x-auto">
@@ -490,32 +515,59 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
                     <input
                       type="checkbox"
                       phx-click="select_all"
-                      phx-value-selected={if length(@selected_reports) == length(@reports) and length(@reports) > 0, do: "false", else: "true"}
+                      phx-value-selected={
+                        if length(@selected_reports) == length(@reports) and length(@reports) > 0,
+                          do: "false",
+                          else: "true"
+                      }
                       checked={length(@selected_reports) == length(@reports) and length(@reports) > 0}
                       class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600"
                     />
                   </th>
-                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider cursor-pointer" phx-click="sort" phx-value-field="title">
-                    Title
-                    <%= render_sort_indicator("title", @sort_field, @sort_direction) %>
+                  <th
+                    scope="col"
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider cursor-pointer"
+                    phx-click="sort"
+                    phx-value-field="title"
+                  >
+                    Title {render_sort_indicator("title", @sort_field, @sort_direction)}
                   </th>
-                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider cursor-pointer" phx-click="sort" phx-value-field="analyst">
-                    Analyst
-                    <%= render_sort_indicator("analyst", @sort_field, @sort_direction) %>
+                  <th
+                    scope="col"
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider cursor-pointer"
+                    phx-click="sort"
+                    phx-value-field="analyst"
+                  >
+                    Analyst {render_sort_indicator("analyst", @sort_field, @sort_direction)}
                   </th>
-                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider cursor-pointer" phx-click="sort" phx-value-field="status">
-                    Status
-                    <%= render_sort_indicator("status", @sort_field, @sort_direction) %>
+                  <th
+                    scope="col"
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider cursor-pointer"
+                    phx-click="sort"
+                    phx-value-field="status"
+                  >
+                    Status {render_sort_indicator("status", @sort_field, @sort_direction)}
                   </th>
-                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider cursor-pointer" phx-click="sort" phx-value-field="priority">
-                    Priority
-                    <%= render_sort_indicator("priority", @sort_field, @sort_direction) %>
+                  <th
+                    scope="col"
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider cursor-pointer"
+                    phx-click="sort"
+                    phx-value-field="priority"
+                  >
+                    Priority {render_sort_indicator("priority", @sort_field, @sort_direction)}
                   </th>
-                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider cursor-pointer" phx-click="sort" phx-value-field="created_at">
-                    Created
-                    <%= render_sort_indicator("created_at", @sort_field, @sort_direction) %>
+                  <th
+                    scope="col"
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider cursor-pointer"
+                    phx-click="sort"
+                    phx-value-field="created_at"
+                  >
+                    Created {render_sort_indicator("created_at", @sort_field, @sort_direction)}
                   </th>
-                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                  <th
+                    scope="col"
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
+                  >
                     Completion
                   </th>
                   <th scope="col" class="relative px-6 py-3">
@@ -531,37 +583,52 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
                         type="checkbox"
                         phx-click="select_report"
                         phx-value-report_id={report.id}
-                        phx-value-selected={if report.id in @selected_reports, do: "false", else: "true"}
+                        phx-value-selected={
+                          if report.id in @selected_reports, do: "false", else: "true"
+                        }
                         checked={report.id in @selected_reports}
                         class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600"
                       />
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap">
-                      <div class="text-sm font-medium text-gray-900 dark:text-white cursor-pointer" phx-click="show_report" phx-value-report_id={report.id}>
-                        <%= report.metadata.title %>
+                      <div
+                        class="text-sm font-medium text-gray-900 dark:text-white cursor-pointer"
+                        phx-click="show_report"
+                        phx-value-report_id={report.id}
+                      >
+                        {report.metadata.title}
                       </div>
                       <div class="text-sm text-gray-500 dark:text-gray-400">
-                        <%= String.slice(report.metadata.summary, 0..80) %><%= if String.length(report.metadata.summary) > 80, do: "..." %>
+                        {String.slice(report.metadata.summary, 0..80)}{if String.length(
+                                                                            report.metadata.summary
+                                                                          ) > 80,
+                                                                          do: "..."}
                       </div>
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap">
-                      <div class="text-sm text-gray-900 dark:text-white"><%= report.metadata.analyst %></div>
+                      <div class="text-sm text-gray-900 dark:text-white">
+                        {report.metadata.analyst}
+                      </div>
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap">
-                      <%= render_status_badge(report.status.current_status) %>
+                      {render_status_badge(report.status.current_status)}
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap">
-                      <%= render_priority_badge(report.metadata.priority) %>
+                      {render_priority_badge(report.metadata.priority)}
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                      <%= format_datetime(report.created_at) %>
+                      {format_datetime(report.created_at)}
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap">
                       <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-                        <div class="bg-indigo-600 h-2 rounded-full" style={"width: #{report.status.completion_percentage}%"}></div>
+                        <div
+                          class="bg-indigo-600 h-2 rounded-full"
+                          style={"width: #{report.status.completion_percentage}%"}
+                        >
+                        </div>
                       </div>
                       <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                        <%= Float.round(report.status.completion_percentage, 1) %>%
+                        {Float.round(report.status.completion_percentage, 1)}%
                       </div>
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
@@ -598,19 +665,19 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
               </tbody>
             </table>
           </div>
-
-          <!-- Pagination -->
+          
+    <!-- Pagination -->
           <%= if @total_reports > @per_page do %>
             <div class="bg-white dark:bg-gray-800 px-4 py-3 border-t border-gray-200 dark:border-gray-700 sm:px-6">
-              <%= render_pagination(@page, @per_page, @total_reports) %>
+              {render_pagination(@page, @per_page, @total_reports)}
             </div>
           <% end %>
         </div>
       </div>
-
-      <!-- Modals -->
+      
+    <!-- Modals -->
       <%= if @show_modal do %>
-        <%= render_modal(@show_modal, assigns) %>
+        {render_modal(@show_modal, assigns)}
       <% end %>
     </div>
     """
@@ -657,14 +724,16 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
       analyst: socket.assigns.filters["analyst"]
     ]
 
-    reports = if socket.assigns.search_query != "" do
-      OsintPersistent.search_reports(socket.assigns.search_query, socket.assigns.filters)
-    else
-      OsintPersistent.list_reports(opts)
-    end
+    reports =
+      if socket.assigns.search_query == "" do
+        OsintPersistent.list_reports(opts)
+      else
+        OsintPersistent.search_reports(socket.assigns.search_query, socket.assigns.filters)
+      end
 
     # Apply sorting
-    sorted_reports = apply_sorting(reports, socket.assigns.sort_field, socket.assigns.sort_direction)
+    sorted_reports =
+      apply_sorting(reports, socket.assigns.sort_field, socket.assigns.sort_direction)
 
     # Count total for pagination
     total_reports = count_total_reports(socket.assigns.search_query, socket.assigns.filters)
@@ -700,12 +769,14 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
 
   defp parse_integer(nil, default), do: default
   defp parse_integer("", default), do: default
+
   defp parse_integer(str, default) when is_binary(str) do
     case Integer.parse(str) do
       {int, _} -> int
       :error -> default
     end
   end
+
   defp parse_integer(int, _default) when is_integer(int), do: int
 
   defp determine_sort(field, current_field, current_direction) do
@@ -718,16 +789,20 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
   end
 
   defp apply_sorting(reports, field, direction) do
-    Enum.sort_by(reports, fn report ->
-      case field do
-        "title" -> report.metadata.title
-        "analyst" -> report.metadata.analyst
-        "status" -> report.status.current_status
-        "priority" -> priority_order(report.metadata.priority)
-        "created_at" -> report.created_at
-        _ -> report.created_at
-      end
-    end, direction_comparator(direction))
+    Enum.sort_by(
+      reports,
+      fn report ->
+        case field do
+          "title" -> report.metadata.title
+          "analyst" -> report.metadata.analyst
+          "status" -> report.status.current_status
+          "priority" -> priority_order(report.metadata.priority)
+          "created_at" -> report.created_at
+          _ -> report.created_at
+        end
+      end,
+      direction_comparator(direction)
+    )
   end
 
   defp priority_order(:critical), do: 4
@@ -742,19 +817,22 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
   defp count_total_reports("", filters) do
     length(OsintPersistent.list_reports())
   end
+
   defp count_total_reports(query, filters) do
     length(OsintPersistent.search_reports(query, filters))
   end
 
   defp bulk_archive_reports(socket) do
-    results = Enum.map(socket.assigns.selected_reports, fn report_id ->
-      OsintPersistent.delete_report(report_id, "web_user")
-    end)
+    results =
+      Enum.map(socket.assigns.selected_reports, fn report_id ->
+        OsintPersistent.delete_report(report_id, "web_user")
+      end)
 
-    success_count = Enum.count(results, fn
-      {:ok, _} -> true
-      _ -> false
-    end)
+    success_count =
+      Enum.count(results, fn
+        {:ok, _} -> true
+        _ -> false
+      end)
 
     socket =
       socket
@@ -770,6 +848,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
     case OsintPersistent.export_reports(socket.assigns.selected_reports, format) do
       {:ok, data} ->
         filename = "osint_reports_bulk.#{format}"
+
         socket =
           socket
           |> put_flash(:info, "Reports exported successfully")
@@ -813,37 +892,57 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
   # UI Helper functions
 
   defp render_status_badge(status) do
-    {color, text} = case status do
-      :draft -> {"bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300", "Draft"}
-      :in_review -> {"bg-yellow-100 text-yellow-800 dark:bg-yellow-700 dark:text-yellow-300", "In Review"}
-      :active -> {"bg-green-100 text-green-800 dark:bg-green-700 dark:text-green-300", "Active"}
-      :archived -> {"bg-red-100 text-red-800 dark:bg-red-700 dark:text-red-300", "Archived"}
-      _ -> {"bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300", "Unknown"}
-    end
+    {color, text} =
+      case status do
+        :draft ->
+          {"bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300", "Draft"}
+
+        :in_review ->
+          {"bg-yellow-100 text-yellow-800 dark:bg-yellow-700 dark:text-yellow-300", "In Review"}
+
+        :active ->
+          {"bg-green-100 text-green-800 dark:bg-green-700 dark:text-green-300", "Active"}
+
+        :archived ->
+          {"bg-red-100 text-red-800 dark:bg-red-700 dark:text-red-300", "Archived"}
+
+        _ ->
+          {"bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300", "Unknown"}
+      end
 
     assigns = %{color: color, text: text}
 
     ~H"""
     <span class={"inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium #{@color}"}>
-      <%= @text %>
+      {@text}
     </span>
     """
   end
 
   defp render_priority_badge(priority) do
-    {color, text} = case priority do
-      :critical -> {"bg-red-100 text-red-800 dark:bg-red-700 dark:text-red-300", "Critical"}
-      :high -> {"bg-orange-100 text-orange-800 dark:bg-orange-700 dark:text-orange-300", "High"}
-      :medium -> {"bg-yellow-100 text-yellow-800 dark:bg-yellow-700 dark:text-yellow-300", "Medium"}
-      :low -> {"bg-green-100 text-green-800 dark:bg-green-700 dark:text-green-300", "Low"}
-      _ -> {"bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300", "Unknown"}
-    end
+    {color, text} =
+      case priority do
+        :critical ->
+          {"bg-red-100 text-red-800 dark:bg-red-700 dark:text-red-300", "Critical"}
+
+        :high ->
+          {"bg-orange-100 text-orange-800 dark:bg-orange-700 dark:text-orange-300", "High"}
+
+        :medium ->
+          {"bg-yellow-100 text-yellow-800 dark:bg-yellow-700 dark:text-yellow-300", "Medium"}
+
+        :low ->
+          {"bg-green-100 text-green-800 dark:bg-green-700 dark:text-green-300", "Low"}
+
+        _ ->
+          {"bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300", "Unknown"}
+      end
 
     assigns = %{color: color, text: text}
 
     ~H"""
     <span class={"inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium #{@color}"}>
-      <%= @text %>
+      {@text}
     </span>
     """
   end
@@ -904,7 +1003,10 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
       <div class="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
         <div>
           <p class="text-sm text-gray-700 dark:text-gray-300">
-            Showing <span class="font-medium"><%= @start_item %></span> to <span class="font-medium"><%= @end_item %></span> of <span class="font-medium"><%= @total %></span> results
+            Showing <span class="font-medium">{@start_item}</span>
+            to <span class="font-medium">{@end_item}</span>
+            of <span class="font-medium">{@total}</span>
+            results
           </p>
         </div>
         <div>
@@ -922,7 +1024,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
             <%= for p <- @pagination_range do %>
               <%= if p == @page do %>
                 <button class="relative z-10 inline-flex items-center bg-indigo-600 px-4 py-2 text-sm font-semibold text-white focus:z-20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
-                  <%= p %>
+                  {p}
                 </button>
               <% else %>
                 <button
@@ -930,7 +1032,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
                   phx-value-page={p}
                   class="relative inline-flex items-center px-4 py-2 text-sm font-semibold text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 focus:z-20 focus:outline-offset-0"
                 >
-                  <%= p %>
+                  {p}
                 </button>
               <% end %>
             <% end %>

@@ -13,7 +13,7 @@ defmodule PrismaticWeb.Contexts.Osint do
   """
 
   import Ecto.Query, warn: false
-  alias PrismaticWeb.Schemas.OsintReport
+  # alias PrismaticWeb.Schemas.OsintReport  # Unused alias
 
   # In-memory storage for OSINT reports (fallback for demo purposes)
   @table_name :osint_reports_storage
@@ -22,12 +22,15 @@ defmodule PrismaticWeb.Contexts.Osint do
     case :ets.whereis(@table_name) do
       :undefined ->
         :ets.new(@table_name, [:public, :named_table, {:read_concurrency, true}])
-      _table -> :ok
+
+      _table ->
+        :ok
     end
   end
 
   defp get_from_storage(key) do
     ensure_table()
+
     case :ets.lookup(@table_name, key) do
       [{^key, value}] -> {:ok, value}
       [] -> {:error, :not_found}
@@ -130,6 +133,7 @@ defmodule PrismaticWeb.Contexts.Osint do
           # Also add to reports list
           add_to_reports_list(report_data)
           {:ok, report_data}
+
         error ->
           {:error, "Failed to create report: #{inspect(error)}"}
       end
@@ -161,6 +165,7 @@ defmodule PrismaticWeb.Contexts.Osint do
         # Update reports list
         update_reports_list(updated_report)
         {:ok, updated_report}
+
       error ->
         {:error, "Failed to update report: #{inspect(error)}"}
     end
@@ -172,7 +177,9 @@ defmodule PrismaticWeb.Contexts.Osint do
   def update_investigation_progress(analysis_id, progress, data \\ %{}) do
     # Find report by analysis_id
     case find_report_by_analysis_id(analysis_id) do
-      nil -> {:error, "Report not found for analysis_id: #{analysis_id}"}
+      nil ->
+        {:error, "Report not found for analysis_id: #{analysis_id}"}
+
       report ->
         update_attrs = %{
           progress: progress,
@@ -183,20 +190,22 @@ defmodule PrismaticWeb.Contexts.Osint do
         update_attrs = Map.merge(update_attrs, data)
 
         # Set completion time if finished
-        update_attrs = if progress >= 100 do
-          duration = if report[:started_at] do
-            DateTime.diff(DateTime.utc_now(), report.started_at)
-          else
-            0
-          end
+        update_attrs =
+          if progress >= 100 do
+            duration =
+              if report[:started_at] do
+                DateTime.diff(DateTime.utc_now(), report.started_at)
+              else
+                0
+              end
 
-          Map.merge(update_attrs, %{
-            completed_at: DateTime.utc_now(),
-            duration_seconds: duration
-          })
-        else
-          update_attrs
-        end
+            Map.merge(update_attrs, %{
+              completed_at: DateTime.utc_now(),
+              duration_seconds: duration
+            })
+          else
+            update_attrs
+          end
 
         update_report(report, update_attrs)
     end
@@ -207,7 +216,9 @@ defmodule PrismaticWeb.Contexts.Osint do
   """
   def start_investigation(report_id) do
     case get_report(report_id) do
-      nil -> {:error, "Report not found"}
+      nil ->
+        {:error, "Report not found"}
+
       report ->
         update_report(report, %{
           status: "running",
@@ -221,20 +232,24 @@ defmodule PrismaticWeb.Contexts.Osint do
   """
   def complete_investigation(analysis_id, final_data) do
     case find_report_by_analysis_id(analysis_id) do
-      nil -> {:error, "Report not found"}
-      report ->
-        duration = if report[:started_at] do
-          DateTime.diff(DateTime.utc_now(), report.started_at)
-        else
-          0
-        end
+      nil ->
+        {:error, "Report not found"}
 
-        completion_data = Map.merge(final_data, %{
-          status: "completed",
-          progress: 100,
-          completed_at: DateTime.utc_now(),
-          duration_seconds: duration
-        })
+      report ->
+        duration =
+          if report[:started_at] do
+            DateTime.diff(DateTime.utc_now(), report.started_at)
+          else
+            0
+          end
+
+        completion_data =
+          Map.merge(final_data, %{
+            status: "completed",
+            progress: 100,
+            completed_at: DateTime.utc_now(),
+            duration_seconds: duration
+          })
 
         update_report(report, completion_data)
     end
@@ -245,7 +260,9 @@ defmodule PrismaticWeb.Contexts.Osint do
   """
   def fail_investigation(analysis_id, error_reason) do
     case find_report_by_analysis_id(analysis_id) do
-      nil -> {:error, "Report not found"}
+      nil ->
+        {:error, "Report not found"}
+
       report ->
         metadata = Map.put(report[:investigation_metadata] || %{}, :error, error_reason)
 
@@ -271,6 +288,7 @@ defmodule PrismaticWeb.Contexts.Osint do
       :ok ->
         remove_from_reports_list(report.id)
         {:ok, report}
+
       error ->
         {:error, "Failed to delete report: #{inspect(error)}"}
     end
@@ -303,7 +321,7 @@ defmodule PrismaticWeb.Contexts.Osint do
   """
   def get_active_investigations do
     list_reports()
-    |> Enum.filter(& &1.status == "running")
+    |> Enum.filter(&(&1.status == "running"))
     |> Enum.sort_by(& &1.started_at, {:desc, DateTime})
   end
 
@@ -315,10 +333,11 @@ defmodule PrismaticWeb.Contexts.Osint do
 
     %{
       total_reports: length(reports),
-      active_analyses: reports |> Enum.count(& &1.status == "running"),
-      completed_today: reports |> Enum.count(&completed_today?/1),
+      active_analyses: Enum.count(reports, &(&1.status == "running")),
+      completed_today: Enum.count(reports, &completed_today?/1),
       success_rate: calculate_success_rate(reports),
-      data_sources: 25, # Enhanced with Czech registry integration
+      # Enhanced with Czech registry integration
+      data_sources: 25,
 
       # Enterprise Consolidation Metrics
       consolidation_metrics: %{
@@ -353,7 +372,7 @@ defmodule PrismaticWeb.Contexts.Osint do
 
   defp find_report_by_analysis_id(analysis_id) do
     reports = list_reports()
-    Enum.find(reports, & &1.analysis_id == analysis_id)
+    Enum.find(reports, &(&1.analysis_id == analysis_id))
   end
 
   defp add_to_reports_list(report) do
@@ -364,38 +383,45 @@ defmodule PrismaticWeb.Contexts.Osint do
 
   defp update_reports_list(updated_report) do
     current_reports = list_reports()
-    updated_reports = Enum.map(current_reports, fn report ->
-      if report.id == updated_report.id, do: updated_report, else: report
-    end)
+
+    updated_reports =
+      Enum.map(current_reports, fn report ->
+        if report.id == updated_report.id, do: updated_report, else: report
+      end)
+
     put_to_storage("osint_reports", updated_reports)
   end
 
   defp remove_from_reports_list(report_id) do
     current_reports = list_reports()
-    updated_reports = Enum.reject(current_reports, & &1.id == report_id)
+    updated_reports = Enum.reject(current_reports, &(&1.id == report_id))
     put_to_storage("osint_reports", updated_reports)
   end
 
   defp filter_by_query(reports, nil), do: reports
   defp filter_by_query(reports, ""), do: reports
+
   defp filter_by_query(reports, query) do
     query_lower = String.downcase(query)
+
     Enum.filter(reports, fn report ->
       String.contains?(String.downcase(report.target || ""), query_lower) ||
-      String.contains?(String.downcase(report.description || ""), query_lower)
+        String.contains?(String.downcase(report.description || ""), query_lower)
     end)
   end
 
   defp filter_by_type(reports, nil), do: reports
   defp filter_by_type(reports, "all"), do: reports
+
   defp filter_by_type(reports, type) do
-    Enum.filter(reports, & &1.report_type == type)
+    Enum.filter(reports, &(&1.report_type == type))
   end
 
   defp filter_by_status(reports, nil), do: reports
   defp filter_by_status(reports, "all"), do: reports
+
   defp filter_by_status(reports, status) do
-    Enum.filter(reports, & &1.status == status)
+    Enum.filter(reports, &(&1.status == status))
   end
 
   defp sort_reports(reports) do
@@ -404,7 +430,9 @@ defmodule PrismaticWeb.Contexts.Osint do
 
   defp completed_today?(report) do
     case report[:completed_at] do
-      nil -> false
+      nil ->
+        false
+
       completed_at ->
         today = Date.utc_today()
         Date.compare(DateTime.to_date(completed_at), today) == :eq
@@ -413,11 +441,12 @@ defmodule PrismaticWeb.Contexts.Osint do
 
   defp calculate_success_rate(reports) do
     total = length(reports)
+
     if total == 0 do
       0.0
     else
-      completed = Enum.count(reports, & &1.status == "completed")
-      (completed / total) * 100
+      completed = Enum.count(reports, &(&1.status == "completed"))
+      completed / total * 100
     end
   end
 end

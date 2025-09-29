@@ -17,33 +17,40 @@ defmodule PrismaticWeb.IdeLive.Browser do
   use PrismaticWeb, :live_component
 
   alias PrismaticWeb.Repo
-  alias PrismaticWeb.Schemas.{LlmSocieties, LlmAgents, LlmConversations, LlmThreads, LlmTurns}
+  alias PrismaticWeb.Schemas.LlmAgents
+  alias PrismaticWeb.Schemas.LlmConversations
+  alias PrismaticWeb.Schemas.LlmSocieties
+  alias PrismaticWeb.Schemas.LlmThreads
+  alias PrismaticWeb.Schemas.LlmTurns
 
   require Logger
 
   @impl true
   def mount(socket) do
-    {:ok, assign(socket,
-      expanded_nodes: MapSet.new(),
-      tree_data: %{},
-      loading: false
-    )}
+    {:ok,
+     assign(socket,
+       expanded_nodes: MapSet.new(),
+       tree_data: %{},
+       loading: false
+     )}
   end
 
   @impl true
   def update(%{pane_id: pane_id, selected: selected, active: active}, socket) do
-    socket = assign(socket,
-      pane_id: pane_id,
-      selected: selected,
-      active: active
-    )
+    socket =
+      assign(socket,
+        pane_id: pane_id,
+        selected: selected,
+        active: active
+      )
 
     # Load tree data if not already loaded
-    socket = if map_size(socket.assigns.tree_data) == 0 do
-      load_tree_data(socket)
-    else
-      socket
-    end
+    socket =
+      if map_size(socket.assigns.tree_data) == 0 do
+        load_tree_data(socket)
+      else
+        socket
+      end
 
     {:ok, socket}
   end
@@ -215,7 +222,7 @@ defmodule PrismaticWeb.IdeLive.Browser do
   end
 
   defp load_node_children(socket, node_id) do
-    tree_data = socket.assigns.tree_data
+    _tree_data = socket.assigns.tree_data
 
     # Update tree_data with loaded children based on node type
     case String.split(node_id, "-") do
@@ -376,18 +383,21 @@ defmodule PrismaticWeb.IdeLive.Browser do
     ]
   end
 
-  defp update_node_children(socket, node_id, children) do
+  defp update_node_children(socket, _node_id, _children) do
     # This would update the tree_data with new children
     # For now, just return the socket as we're using mock data
     socket
   end
 
+  @impl true
   def render(assigns) do
     ~H"""
     <div class="h-full border-r border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800">
       <div class="p-4">
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Browser</h3>
-        <p class="text-sm text-gray-600 dark:text-gray-400">Navigate societies, agents, and conversations</p>
+        <p class="text-sm text-gray-600 dark:text-gray-400">
+          Navigate societies, agents, and conversations
+        </p>
         <!-- TODO: Implement tree navigation -->
         <div class="mt-4 text-sm text-gray-500">
           Browser component coming soon...
@@ -397,7 +407,7 @@ defmodule PrismaticWeb.IdeLive.Browser do
     """
   end
 
-  defp refresh_node(socket, node_id) do
+  defp refresh_node(socket, _node_id) do
     # Refresh specific node data
     socket
   end

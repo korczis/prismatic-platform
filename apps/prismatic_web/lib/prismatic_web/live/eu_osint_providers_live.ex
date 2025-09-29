@@ -25,14 +25,14 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
   """
 
   use PrismaticWeb, :live_view
-  import PrismaticWeb.Components.Navigation
-  import PrismaticWeb.Components.OsintComponents
+  # import PrismaticWeb.Components.Navigation  # Unused
+  # import PrismaticWeb.Components.OsintComponents  # Unused
+
+  alias Phoenix.PubSub
+  alias PrismaticWeb.Contexts.EuOsintProviders
 
   # Flowbite LLM Integration
   require Logger
-
-  alias PrismaticWeb.Contexts.EuOsintProviders
-  alias Phoenix.PubSub
 
   @impl true
   def mount(_params, _session, socket) do
@@ -77,22 +77,23 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
     PubSub.subscribe(PrismaticWeb.PubSub, "eu_osint_providers")
 
     # Initialize socket assigns
-    socket = socket
-    |> assign(:page_title, "EU OSINT Providers")
-    |> assign(:current_page, :osint_providers)
-    |> assign(:selected_provider_id, nil)
-    |> assign(:view_mode, "grid")
-    |> assign(:loading, true)
-    |> assign(:filters, %{})
-    |> assign(:pagination, %{page: 1, per_page: 50})
-    |> assign(:countries, EuOsintProviders.get_countries())
-    |> assign(:tiers, EuOsintProviders.get_tiers())
-    |> assign(:categories, EuOsintProviders.get_categories())
-    |> assign(:health_statuses, EuOsintProviders.get_health_statuses())
-    |> assign(:providers, [])
-    |> assign(:total_count, 0)
-    |> assign(:total_pages, 0)
-    |> assign(:metrics, %{})
+    socket =
+      socket
+      |> assign(:page_title, "EU OSINT Providers")
+      |> assign(:current_page, :osint_providers)
+      |> assign(:selected_provider_id, nil)
+      |> assign(:view_mode, "grid")
+      |> assign(:loading, true)
+      |> assign(:filters, %{})
+      |> assign(:pagination, %{page: 1, per_page: 50})
+      |> assign(:countries, EuOsintProviders.get_countries())
+      |> assign(:tiers, EuOsintProviders.get_tiers())
+      |> assign(:categories, EuOsintProviders.get_categories())
+      |> assign(:health_statuses, EuOsintProviders.get_health_statuses())
+      |> assign(:providers, [])
+      |> assign(:total_count, 0)
+      |> assign(:total_pages, 0)
+      |> assign(:metrics, %{})
 
     # Load initial data
     {:ok, load_providers(socket)}
@@ -104,10 +105,11 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
     filters = extract_filters_from_params(params)
     page = String.to_integer(params["page"] || "1")
 
-    socket = socket
-    |> assign(:filters, filters)
-    |> assign(:pagination, Map.put(socket.assigns.pagination, :page, page))
-    |> load_providers()
+    socket =
+      socket
+      |> assign(:filters, filters)
+      |> assign(:pagination, Map.put(socket.assigns.pagination, :page, page))
+      |> load_providers()
 
     {:noreply, socket}
   end
@@ -120,11 +122,12 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
     # Reset to page 1 when filters change
     pagination = Map.put(socket.assigns.pagination, :page, 1)
 
-    socket = socket
-    |> assign(:filters, filters)
-    |> assign(:pagination, pagination)
-    |> load_providers()
-    |> push_patch(to: build_path(filters, pagination))
+    socket =
+      socket
+      |> assign(:filters, filters)
+      |> assign(:pagination, pagination)
+      |> load_providers()
+      |> push_patch(to: build_path(filters, pagination))
 
     {:noreply, socket}
   end
@@ -133,11 +136,12 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
   def handle_event("clear_filters", _params, socket) do
     pagination = Map.put(socket.assigns.pagination, :page, 1)
 
-    socket = socket
-    |> assign(:filters, %{})
-    |> assign(:pagination, pagination)
-    |> load_providers()
-    |> push_patch(to: build_path(%{}, pagination))
+    socket =
+      socket
+      |> assign(:filters, %{})
+      |> assign(:pagination, pagination)
+      |> load_providers()
+      |> push_patch(to: build_path(%{}, pagination))
 
     {:noreply, socket}
   end
@@ -147,10 +151,11 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
     page = String.to_integer(page)
     pagination = Map.put(socket.assigns.pagination, :page, page)
 
-    socket = socket
-    |> assign(:pagination, pagination)
-    |> load_providers()
-    |> push_patch(to: build_path(socket.assigns.filters, pagination))
+    socket =
+      socket
+      |> assign(:pagination, pagination)
+      |> load_providers()
+      |> push_patch(to: build_path(socket.assigns.filters, pagination))
 
     {:noreply, socket}
   end
@@ -172,9 +177,10 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
         # Subscribe to provider-specific updates
         PubSub.subscribe(PrismaticWeb.PubSub, "eu_osint_provider:#{provider_id}")
 
-        socket = socket
-        |> put_flash(:info, "Provider test started")
-        |> assign(:testing_provider_id, provider_id)
+        socket =
+          socket
+          |> put_flash(:info, "Provider test started")
+          |> assign(:testing_provider_id, provider_id)
 
         {:noreply, socket}
 
@@ -189,11 +195,12 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
     filters = Map.delete(socket.assigns.filters, String.to_atom(key))
     pagination = Map.put(socket.assigns.pagination, :page, 1)
 
-    socket = socket
-    |> assign(:filters, filters)
-    |> assign(:pagination, pagination)
-    |> load_providers()
-    |> push_patch(to: build_path(filters, pagination))
+    socket =
+      socket
+      |> assign(:filters, filters)
+      |> assign(:pagination, pagination)
+      |> load_providers()
+      |> push_patch(to: build_path(filters, pagination))
 
     {:noreply, socket}
   end
@@ -249,9 +256,11 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
         {:noreply, socket}
 
       {:test_completed, _result} ->
-        socket = socket
-        |> assign(:testing_provider_id, nil)
-        |> load_providers()  # Refresh to show updated test results
+        socket =
+          socket
+          |> assign(:testing_provider_id, nil)
+          # Refresh to show updated test results
+          |> load_providers()
 
         {:noreply, socket}
 
@@ -306,13 +315,14 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
     case DateTime.diff(DateTime.utc_now(), datetime, :second) do
       diff when diff < 60 -> "#{diff}s ago"
       diff when diff < 3600 -> "#{div(diff, 60)}m ago"
-      diff when diff < 86400 -> "#{div(diff, 3600)}h ago"
-      diff -> "#{div(diff, 86400)}d ago"
+      diff when diff < 86_400 -> "#{div(diff, 3600)}h ago"
+      diff -> "#{div(diff, 86_400)}d ago"
     end
   end
 
   # Flowbite component functions for world-class design
   attr :health_status, :string, required: true
+
   def flowbite_health_badge(assigns) do
     ~H"""
     <span class={[
@@ -325,21 +335,30 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
         _ -> "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
       end
     ]}>
-      <.icon name={case @health_status do
-        "healthy" -> "hero-check-circle"
-        "warning" -> "hero-exclamation-triangle"
-        "error" -> "hero-x-circle"
-        _ -> "hero-question-mark-circle"
-      end} class="w-3 h-3 mr-1" />
-      <%= String.capitalize(@health_status) %>
+      <.icon
+        name={
+          case @health_status do
+            "healthy" -> "hero-check-circle"
+            "warning" -> "hero-exclamation-triangle"
+            "error" -> "hero-x-circle"
+            _ -> "hero-question-mark-circle"
+          end
+        }
+        class="w-3 h-3 mr-1"
+      />
+      {String.capitalize(@health_status)}
     </span>
     """
   end
 
   attr :tier, :string, required: true
   attr :tiers, :list, required: true
+
   def flowbite_tier_badge(assigns) do
-    tier_info = Enum.find(assigns.tiers, fn t -> t.id == assigns.tier end) || %{name: assigns.tier, color: "gray"}
+    tier_info =
+      Enum.find(assigns.tiers, fn t -> t.id == assigns.tier end) ||
+        %{name: assigns.tier, color: "gray"}
+
     assigns = assign(assigns, :tier_info, tier_info)
 
     ~H"""
@@ -353,7 +372,7 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
         _ -> "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
       end
     ]}>
-      <%= @tier_info.name %>
+      {@tier_info.name}
     </span>
     """
   end
@@ -363,9 +382,14 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
   attr :total_count, :integer, required: true
   attr :per_page, :integer, required: true
   attr :path_builder, :any, required: true
+
   def flowbite_pagination(assigns) do
     ~H"""
-    <nav class="flex items-center justify-between" role="navigation" aria-label="Pagination Navigation">
+    <nav
+      class="flex items-center justify-between"
+      role="navigation"
+      aria-label="Pagination Navigation"
+    >
       <div class="flex justify-between flex-1 sm:hidden">
         <%= if @current_page > 1 do %>
           <.link
@@ -397,12 +421,9 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
       <div class="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
         <div>
           <p class="text-sm text-gray-700 dark:text-gray-300">
-            Showing
-            <span class="font-medium"><%= (@current_page - 1) * @per_page + 1 %></span>
-            to
-            <span class="font-medium"><%= min(@current_page * @per_page, @total_count) %></span>
-            of
-            <span class="font-medium"><%= @total_count %></span>
+            Showing <span class="font-medium">{(@current_page - 1) * @per_page + 1}</span>
+            to <span class="font-medium">{min(@current_page * @per_page, @total_count)}</span>
+            of <span class="font-medium">{@total_count}</span>
             results
           </p>
         </div>
@@ -423,12 +444,15 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
                 <.icon name="hero-chevron-left" class="h-5 w-5" />
               </span>
             <% end %>
-
-            <!-- Page Numbers -->
+            
+    <!-- Page Numbers -->
             <%= for page_num <- pagination_range(@current_page, @total_pages) do %>
               <%= if page_num == @current_page do %>
-                <span class="relative z-10 inline-flex items-center bg-indigo-600 px-4 py-2 text-sm font-semibold text-white focus:z-20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600" aria-current="page">
-                  <%= page_num %>
+                <span
+                  class="relative z-10 inline-flex items-center bg-indigo-600 px-4 py-2 text-sm font-semibold text-white focus:z-20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                  aria-current="page"
+                >
+                  {page_num}
                 </span>
               <% else %>
                 <.link
@@ -436,12 +460,12 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
                   class="relative inline-flex items-center px-4 py-2 text-sm font-semibold text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 focus:z-20 focus:outline-offset-0 dark:text-gray-300 dark:ring-gray-600 dark:hover:bg-gray-700"
                   aria-label={"Go to page #{page_num}"}
                 >
-                  <%= page_num %>
+                  {page_num}
                 </.link>
               <% end %>
             <% end %>
-
-            <!-- Next Page Link -->
+            
+    <!-- Next Page Link -->
             <%= if @current_page < @total_pages do %>
               <.link
                 patch={@path_builder.(@current_page + 1)}
@@ -478,16 +502,17 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
 
     # Load providers with current filters and pagination
     case EuOsintProviders.list_providers(
-      socket.assigns.filters,
-      page: socket.assigns.pagination.page,
-      per_page: socket.assigns.pagination.per_page
-    ) do
+           socket.assigns.filters,
+           page: socket.assigns.pagination.page,
+           per_page: socket.assigns.pagination.per_page
+         ) do
       {:ok, result} ->
         # Load aggregate metrics
         metrics = EuOsintProviders.get_aggregate_metrics(socket.assigns.filters)
 
         # Emit telemetry
         duration = System.monotonic_time() - start_time
+
         :telemetry.execute(
           [:prismatic_web, :eu_osint_providers, :load_complete],
           %{duration: duration, count: result.total_count},
@@ -522,14 +547,16 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
   defp maybe_put_filter(filters, key, value), do: Map.put(filters, key, value)
 
   defp build_path(filters, pagination) do
-    query_params = filters
-    |> Map.put(:page, pagination.page)
-    |> Enum.reject(fn {_k, v} -> is_nil(v) or v == "" end)
-    |> Enum.into(%{})
+    query_params =
+      filters
+      |> Map.put(:page, pagination.page)
+      |> Enum.reject(fn {_k, v} -> is_nil(v) or v == "" end)
+      |> Map.new()
 
     case query_params do
       empty when map_size(empty) == 0 ->
         ~p"/osint/eu/providers"
+
       params ->
         ~p"/osint/eu/providers?#{params}"
     end

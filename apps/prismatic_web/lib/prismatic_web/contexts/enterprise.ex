@@ -4,39 +4,37 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   Provides high-level business operations for enterprise domain.
   """
   import Ecto.Query, warn: false
+
   alias PrismaticWeb.Repo
-  
-  alias PrismaticWeb.Schemas.{
-    EnterpriseEntity,
-    EnterpriseFinancial,
-    EnterpriseRevenue,
-    EnterpriseRisk,
-    EnterpriseMarket,
-    EnterpriseDependency,
-    EnterpriseConsolidation
-  }
-  
+  alias PrismaticWeb.Schemas.EnterpriseConsolidation
+  alias PrismaticWeb.Schemas.EnterpriseDependency
+  alias PrismaticWeb.Schemas.EnterpriseEntity
+  alias PrismaticWeb.Schemas.EnterpriseFinancial
+  alias PrismaticWeb.Schemas.EnterpriseMarket
+  alias PrismaticWeb.Schemas.EnterpriseRevenue
+  alias PrismaticWeb.Schemas.EnterpriseRisk
+
   ## Enterprise Entity Functions
-  
+
   @doc """
   Returns the list of enterprise entities.
   """
   def list_entities do
     Repo.all(EnterpriseEntity)
   end
-  
+
   @doc """
   Gets a single enterprise entity.
   """
   def get_entity!(id), do: Repo.get!(EnterpriseEntity, id)
-  
+
   @doc """
   Gets a single enterprise entity by name.
   """
   def get_entity_by_name(name) do
     Repo.get_by(EnterpriseEntity, name: name)
   end
-  
+
   @doc """
   Creates an enterprise entity.
   """
@@ -45,7 +43,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
     |> EnterpriseEntity.changeset(attrs)
     |> Repo.insert()
   end
-  
+
   @doc """
   Updates an enterprise entity.
   """
@@ -54,64 +52,60 @@ defmodule PrismaticWeb.Contexts.Enterprise do
     |> EnterpriseEntity.changeset(attrs)
     |> Repo.update()
   end
-  
+
   @doc """
   Deletes an enterprise entity.
   """
   def delete_entity(%EnterpriseEntity{} = entity) do
     Repo.delete(entity)
   end
-  
+
   @doc """
   Returns an `%Ecto.Changeset{}` for tracking entity changes.
   """
   def change_entity(%EnterpriseEntity{} = entity, attrs \\ %{}) do
     EnterpriseEntity.changeset(entity, attrs)
   end
-  
+
   ## Financial Data Functions
-  
+
   @doc """
   Gets financial data for an entity and period.
   """
   def get_financial_data(entity_id, reporting_period) do
     Repo.get_by(EnterpriseFinancial, entity_id: entity_id, reporting_period: reporting_period)
   end
-  
+
   @doc """
   Gets the latest financial data for an entity.
   """
   def get_latest_financial_data(entity_id) do
-    from(f in EnterpriseFinancial,
-      where: f.entity_id == ^entity_id,
-      order_by: [desc: f.period_end],
-      limit: 1
-    )
-    |> Repo.one()
+    Repo.one(from(f in EnterpriseFinancial, where: f.entity_id == ^entity_id, order_by: [desc: f.period_end], limit: 1))
   end
-  
+
   @doc """
   Gets financial trends for an entity over time.
   """
   def get_financial_trends(entity_id, months_back \\ 12) do
     cutoff_date = Date.add(Date.utc_today(), -months_back * 30)
-    
-    from(f in EnterpriseFinancial,
-      where: f.entity_id == ^entity_id and f.period_start >= ^cutoff_date,
-      order_by: [asc: f.period_start],
-      select: %{
-        period: f.reporting_period,
-        period_start: f.period_start,
-        total_revenue: f.total_revenue,
-        gross_profit: f.gross_profit,
-        net_profit: f.net_profit,
-        profit_margin: f.profit_margin,
-        financial_health_score: f.financial_health_score
-      }
+
+    Repo.all(
+      from(f in EnterpriseFinancial,
+        where: f.entity_id == ^entity_id and f.period_start >= ^cutoff_date,
+        order_by: [asc: f.period_start],
+        select: %{
+          period: f.reporting_period,
+          period_start: f.period_start,
+          total_revenue: f.total_revenue,
+          gross_profit: f.gross_profit,
+          net_profit: f.net_profit,
+          profit_margin: f.profit_margin,
+          financial_health_score: f.financial_health_score
+        }
+      )
     )
-    |> Repo.all()
   end
-  
+
   @doc """
   Creates financial data record.
   """
@@ -121,47 +115,51 @@ defmodule PrismaticWeb.Contexts.Enterprise do
     |> EnterpriseFinancial.calculate_derived_metrics()
     |> Repo.insert()
   end
-  
+
   ## Revenue Analytics Functions
-  
+
   @doc """
   Gets revenue analytics for an entity within a date range.
   """
   def get_revenue_analytics(entity_id, start_date, end_date) do
-    total_revenue_query = from(r in EnterpriseRevenue,
-      where: r.entity_id == ^entity_id
-        and r.revenue_date >= ^start_date
-        and r.revenue_date <= ^end_date,
-      select: %{
-        total_revenue: sum(r.revenue_amount),
-        transaction_count: count(r.id),
-        avg_deal_size: avg(r.revenue_amount),
-        recurring_revenue: sum(fragment("CASE WHEN ? THEN ? ELSE 0 END", r.is_recurring, r.revenue_amount))
-      }
-    )
-    
+    total_revenue_query =
+      from(r in EnterpriseRevenue,
+        where:
+          r.entity_id == ^entity_id and
+            r.revenue_date >= ^start_date and
+            r.revenue_date <= ^end_date,
+        select: %{
+          total_revenue: sum(r.revenue_amount),
+          transaction_count: count(r.id),
+          avg_deal_size: avg(r.revenue_amount),
+          recurring_revenue: sum(fragment("CASE WHEN ? THEN ? ELSE 0 END", r.is_recurring, r.revenue_amount))
+        }
+      )
+
     Repo.one(total_revenue_query)
   end
-  
+
   @doc """
   Gets revenue by customer segment.
   """
   def get_revenue_by_segment(entity_id, start_date, end_date) do
-    EnterpriseRevenue.revenue_by_segment_query(entity_id, start_date, end_date)
+    entity_id
+    |> EnterpriseRevenue.revenue_by_segment_query(start_date, end_date)
     |> Repo.all()
   end
-  
+
   @doc """
   Gets monthly revenue trends.
   """
   def get_monthly_revenue_trends(entity_id, months_back \\ 12) do
     start_date = Date.add(Date.utc_today(), -months_back * 30)
     end_date = Date.utc_today()
-    
-    EnterpriseRevenue.revenue_by_period_query(entity_id, start_date, end_date)
+
+    entity_id
+    |> EnterpriseRevenue.revenue_by_period_query(start_date, end_date)
     |> Repo.all()
   end
-  
+
   @doc """
   Creates revenue record.
   """
@@ -177,39 +175,40 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   Gets detailed revenue stream analysis with drill-down capabilities.
   """
   def get_revenue_stream_details(stream_id) do
-    from(r in EnterpriseRevenue,
-      where: r.id == ^stream_id,
-      preload: [:entity],
-      select: %{
-        id: r.id,
-        revenue_amount: r.revenue_amount,
-        revenue_type: r.revenue_type,
-        revenue_category: r.revenue_category,
-        customer_segment: r.customer_segment,
-        geographic_region: r.geographic_region,
-        product_line: r.product_line,
-        sales_channel: r.sales_channel,
-        is_recurring: r.is_recurring,
-        contract_value: r.contract_value,
-        gross_margin: r.gross_margin,
-        sales_cycle_days: r.sales_cycle_days,
-        churn_risk_score: r.churn_risk_score,
-        expansion_opportunity: r.expansion_opportunity,
-        revenue_date: r.revenue_date,
-        customer_id: r.customer_id,
-        customer_type: r.customer_type,
-        sku: r.sku,
-        product_category: r.product_category,
-        quantity: r.quantity,
-        unit_price: r.unit_price,
-        discount_amount: r.discount_amount,
-        commission_amount: r.commission_amount,
-        cost_of_acquisition: r.cost_of_acquisition,
-        payment_status: r.payment_status,
-        entity: r.entity
-      }
+    Repo.one(
+      from(r in EnterpriseRevenue,
+        where: r.id == ^stream_id,
+        preload: [:entity],
+        select: %{
+          id: r.id,
+          revenue_amount: r.revenue_amount,
+          revenue_type: r.revenue_type,
+          revenue_category: r.revenue_category,
+          customer_segment: r.customer_segment,
+          geographic_region: r.geographic_region,
+          product_line: r.product_line,
+          sales_channel: r.sales_channel,
+          is_recurring: r.is_recurring,
+          contract_value: r.contract_value,
+          gross_margin: r.gross_margin,
+          sales_cycle_days: r.sales_cycle_days,
+          churn_risk_score: r.churn_risk_score,
+          expansion_opportunity: r.expansion_opportunity,
+          revenue_date: r.revenue_date,
+          customer_id: r.customer_id,
+          customer_type: r.customer_type,
+          sku: r.sku,
+          product_category: r.product_category,
+          quantity: r.quantity,
+          unit_price: r.unit_price,
+          discount_amount: r.discount_amount,
+          commission_amount: r.commission_amount,
+          cost_of_acquisition: r.cost_of_acquisition,
+          payment_status: r.payment_status,
+          entity: r.entity
+        }
+      )
     )
-    |> Repo.one()
   end
 
   @doc """
@@ -221,24 +220,26 @@ defmodule PrismaticWeb.Contexts.Enterprise do
     base_stream = get_revenue_stream_details(stream_id)
 
     if base_stream do
-      similar_streams_query = from(r in EnterpriseRevenue,
-        where: r.entity_id == ^base_stream.entity.id
-          and r.revenue_type == ^base_stream.revenue_type
-          and r.customer_segment == ^base_stream.customer_segment
-          and r.product_line == ^base_stream.product_line
-          and r.revenue_date >= ^start_date
-          and r.revenue_date <= ^end_date,
-        order_by: [asc: r.revenue_date],
-        select: %{
-          revenue_date: r.revenue_date,
-          revenue_amount: r.revenue_amount,
-          gross_margin: r.gross_margin,
-          sales_cycle_days: r.sales_cycle_days,
-          churn_risk_score: r.churn_risk_score,
-          customer_type: r.customer_type,
-          expansion_opportunity: r.expansion_opportunity
-        }
-      )
+      similar_streams_query =
+        from(r in EnterpriseRevenue,
+          where:
+            r.entity_id == ^base_stream.entity.id and
+              r.revenue_type == ^base_stream.revenue_type and
+              r.customer_segment == ^base_stream.customer_segment and
+              r.product_line == ^base_stream.product_line and
+              r.revenue_date >= ^start_date and
+              r.revenue_date <= ^end_date,
+          order_by: [asc: r.revenue_date],
+          select: %{
+            revenue_date: r.revenue_date,
+            revenue_amount: r.revenue_amount,
+            gross_margin: r.gross_margin,
+            sales_cycle_days: r.sales_cycle_days,
+            churn_risk_score: r.churn_risk_score,
+            customer_type: r.customer_type,
+            expansion_opportunity: r.expansion_opportunity
+          }
+        )
 
       historical_data = Repo.all(similar_streams_query)
 
@@ -249,8 +250,6 @@ defmodule PrismaticWeb.Contexts.Enterprise do
         performance_metrics: calculate_stream_performance_metrics(historical_data),
         growth_indicators: calculate_growth_indicators(historical_data)
       }
-    else
-      nil
     end
   end
 
@@ -262,38 +261,43 @@ defmodule PrismaticWeb.Contexts.Enterprise do
 
     if stream do
       # Get related transactions and components
-      component_breakdown = from(r in EnterpriseRevenue,
-        where: r.entity_id == ^stream.entity.id
-          and r.customer_id == ^stream.customer_id
-          and r.revenue_date >= ^Date.add(stream.revenue_date, -30)
-          and r.revenue_date <= ^Date.add(stream.revenue_date, 30),
-        select: %{
-          id: r.id,
-          sku: r.sku,
-          product_category: r.product_category,
-          quantity: r.quantity,
-          unit_price: r.unit_price,
-          discount_amount: r.discount_amount,
-          revenue_amount: r.revenue_amount,
-          commission_amount: r.commission_amount,
-          cost_of_acquisition: r.cost_of_acquisition,
-          revenue_date: r.revenue_date
-        }
-      )
-      |> Repo.all()
+      component_breakdown =
+        Repo.all(
+          from(r in EnterpriseRevenue,
+            where:
+              r.entity_id == ^stream.entity.id and r.customer_id == ^stream.customer_id and
+                r.revenue_date >= ^Date.add(stream.revenue_date, -30) and
+                r.revenue_date <= ^Date.add(stream.revenue_date, 30),
+            select: %{
+              id: r.id,
+              sku: r.sku,
+              product_category: r.product_category,
+              quantity: r.quantity,
+              unit_price: r.unit_price,
+              discount_amount: r.discount_amount,
+              revenue_amount: r.revenue_amount,
+              commission_amount: r.commission_amount,
+              cost_of_acquisition: r.cost_of_acquisition,
+              revenue_date: r.revenue_date
+            }
+          )
+        )
 
       # Calculate financial metrics
-      total_discounts = Enum.reduce(component_breakdown, Decimal.new(0), fn item, acc ->
-        Decimal.add(acc, item.discount_amount || Decimal.new(0))
-      end)
+      total_discounts =
+        Enum.reduce(component_breakdown, Decimal.new(0), fn item, acc ->
+          Decimal.add(acc, item.discount_amount || Decimal.new(0))
+        end)
 
-      total_commissions = Enum.reduce(component_breakdown, Decimal.new(0), fn item, acc ->
-        Decimal.add(acc, item.commission_amount || Decimal.new(0))
-      end)
+      total_commissions =
+        Enum.reduce(component_breakdown, Decimal.new(0), fn item, acc ->
+          Decimal.add(acc, item.commission_amount || Decimal.new(0))
+        end)
 
-      total_acquisition_cost = Enum.reduce(component_breakdown, Decimal.new(0), fn item, acc ->
-        Decimal.add(acc, item.cost_of_acquisition || Decimal.new(0))
-      end)
+      total_acquisition_cost =
+        Enum.reduce(component_breakdown, Decimal.new(0), fn item, acc ->
+          Decimal.add(acc, item.cost_of_acquisition || Decimal.new(0))
+        end)
 
       %{
         stream: stream,
@@ -308,8 +312,6 @@ defmodule PrismaticWeb.Contexts.Enterprise do
         },
         attribution_analysis: get_attribution_analysis(stream)
       }
-    else
-      nil
     end
   end
 
@@ -319,50 +321,63 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   def get_revenue_performance_metrics(entity_id, timeframe \\ :last_12_months) do
     {start_date, end_date} = get_date_range(timeframe)
 
-    base_metrics_query = from(r in EnterpriseRevenue,
-      where: r.entity_id == ^entity_id
-        and r.revenue_date >= ^start_date
-        and r.revenue_date <= ^end_date,
-      select: %{
-        total_revenue: sum(r.revenue_amount),
-        recurring_revenue: sum(fragment("CASE WHEN ? THEN ? ELSE 0 END", r.is_recurring, r.revenue_amount)),
-        new_customer_revenue: sum(fragment("CASE WHEN ? = 'new' THEN ? ELSE 0 END", r.customer_type, r.revenue_amount)),
-        expansion_revenue: sum(fragment("CASE WHEN ? = 'expansion' THEN ? ELSE 0 END", r.customer_type, r.revenue_amount)),
-        avg_deal_size: avg(r.revenue_amount),
-        avg_sales_cycle: avg(r.sales_cycle_days),
-        avg_gross_margin: avg(r.gross_margin),
-        total_transactions: count(r.id),
-        avg_churn_risk: avg(r.churn_risk_score)
-      }
-    )
+    base_metrics_query =
+      from(r in EnterpriseRevenue,
+        where:
+          r.entity_id == ^entity_id and
+            r.revenue_date >= ^start_date and
+            r.revenue_date <= ^end_date,
+        select: %{
+          total_revenue: sum(r.revenue_amount),
+          recurring_revenue: sum(fragment("CASE WHEN ? THEN ? ELSE 0 END", r.is_recurring, r.revenue_amount)),
+          new_customer_revenue: sum(fragment("CASE WHEN ? = 'new' THEN ? ELSE 0 END", r.customer_type, r.revenue_amount)),
+          expansion_revenue:
+            sum(
+              fragment(
+                "CASE WHEN ? = 'expansion' THEN ? ELSE 0 END",
+                r.customer_type,
+                r.revenue_amount
+              )
+            ),
+          avg_deal_size: avg(r.revenue_amount),
+          avg_sales_cycle: avg(r.sales_cycle_days),
+          avg_gross_margin: avg(r.gross_margin),
+          total_transactions: count(r.id),
+          avg_churn_risk: avg(r.churn_risk_score)
+        }
+      )
 
-    segment_performance_query = from(r in EnterpriseRevenue,
-      where: r.entity_id == ^entity_id
-        and r.revenue_date >= ^start_date
-        and r.revenue_date <= ^end_date,
-      group_by: [r.customer_segment],
-      select: %{
-        segment: r.customer_segment,
-        revenue: sum(r.revenue_amount),
-        deal_count: count(r.id),
-        avg_deal_size: avg(r.revenue_amount),
-        avg_margin: avg(r.gross_margin)
-      }
-    )
+    segment_performance_query =
+      from(r in EnterpriseRevenue,
+        where:
+          r.entity_id == ^entity_id and
+            r.revenue_date >= ^start_date and
+            r.revenue_date <= ^end_date,
+        group_by: [r.customer_segment],
+        select: %{
+          segment: r.customer_segment,
+          revenue: sum(r.revenue_amount),
+          deal_count: count(r.id),
+          avg_deal_size: avg(r.revenue_amount),
+          avg_margin: avg(r.gross_margin)
+        }
+      )
 
-    channel_performance_query = from(r in EnterpriseRevenue,
-      where: r.entity_id == ^entity_id
-        and r.revenue_date >= ^start_date
-        and r.revenue_date <= ^end_date,
-      group_by: [r.sales_channel],
-      select: %{
-        channel: r.sales_channel,
-        revenue: sum(r.revenue_amount),
-        deal_count: count(r.id),
-        avg_sales_cycle: avg(r.sales_cycle_days),
-        conversion_rate: avg(fragment("CASE WHEN ? = 'paid' THEN 1.0 ELSE 0.0 END", r.payment_status))
-      }
-    )
+    channel_performance_query =
+      from(r in EnterpriseRevenue,
+        where:
+          r.entity_id == ^entity_id and
+            r.revenue_date >= ^start_date and
+            r.revenue_date <= ^end_date,
+        group_by: [r.sales_channel],
+        select: %{
+          channel: r.sales_channel,
+          revenue: sum(r.revenue_amount),
+          deal_count: count(r.id),
+          avg_sales_cycle: avg(r.sales_cycle_days),
+          conversion_rate: avg(fragment("CASE WHEN ? = 'paid' THEN 1.0 ELSE 0.0 END", r.payment_status))
+        }
+      )
 
     base_metrics = Repo.one(base_metrics_query)
     segment_performance = Repo.all(segment_performance_query)
@@ -392,7 +407,8 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   Gets revenue forecasting data with multiple models and scenarios.
   """
   def get_revenue_forecast_data(entity_id, forecast_horizon \\ 12) do
-    historical_data = get_historical_revenue_for_forecasting(entity_id, 24) # 2 years of history
+    # 2 years of history
+    historical_data = get_historical_revenue_for_forecasting(entity_id, 24)
 
     forecasts = %{
       linear_regression: calculate_linear_regression_forecast(historical_data, forecast_horizon),
@@ -531,31 +547,34 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   end
 
   ## Risk Management Functions
-  
+
   @doc """
   Gets risk dashboard data for an entity.
   """
   def get_risk_dashboard(entity_id) do
-    EnterpriseRisk.risk_dashboard_query(entity_id)
+    entity_id
+    |> EnterpriseRisk.risk_dashboard_query()
     |> Repo.all()
   end
-  
+
   @doc """
   Gets top risks for an entity.
   """
   def get_top_risks(entity_id, limit \\ 10) do
-    EnterpriseRisk.top_risks_query(entity_id, limit)
+    entity_id
+    |> EnterpriseRisk.top_risks_query(limit)
     |> Repo.all()
   end
-  
+
   @doc """
   Gets risks with overdue reviews.
   """
   def get_overdue_risk_reviews(entity_id) do
-    EnterpriseRisk.overdue_reviews_query(entity_id)
+    entity_id
+    |> EnterpriseRisk.overdue_reviews_query()
     |> Repo.all()
   end
-  
+
   @doc """
   Creates risk assessment.
   """
@@ -564,28 +583,30 @@ defmodule PrismaticWeb.Contexts.Enterprise do
     |> EnterpriseRisk.changeset(attrs)
     |> Repo.insert()
   end
-  
+
   ## Market Intelligence Functions
-  
+
   @doc """
   Gets market positioning data for an entity.
   """
   def get_market_positioning(entity_id) do
-    EnterpriseMarket.competitive_positioning_query(entity_id)
+    entity_id
+    |> EnterpriseMarket.competitive_positioning_query()
     |> Repo.one()
   end
-  
+
   @doc """
   Gets market trends over time.
   """
   def get_market_trends(entity_id, months_back \\ 12) do
     start_date = DateTime.add(DateTime.utc_now(), -months_back * 30 * 24 * 60 * 60, :second)
     end_date = DateTime.utc_now()
-    
-    EnterpriseMarket.market_trends_query(entity_id, start_date, end_date)
+
+    entity_id
+    |> EnterpriseMarket.market_trends_query(start_date, end_date)
     |> Repo.all()
   end
-  
+
   @doc """
   Creates market analysis record.
   """
@@ -594,33 +615,36 @@ defmodule PrismaticWeb.Contexts.Enterprise do
     |> EnterpriseMarket.changeset(attrs)
     |> Repo.insert()
   end
-  
+
   ## Dependencies Management Functions
-  
+
   @doc """
   Gets critical dependencies for an entity.
   """
   def get_critical_dependencies(entity_id) do
-    EnterpriseDependency.critical_dependencies_query(entity_id)
+    entity_id
+    |> EnterpriseDependency.critical_dependencies_query()
     |> Repo.all()
   end
-  
+
   @doc """
   Gets dependency health overview.
   """
   def get_dependency_health_overview(entity_id) do
-    EnterpriseDependency.dependency_health_overview_query(entity_id)
+    entity_id
+    |> EnterpriseDependency.dependency_health_overview_query()
     |> Repo.all()
   end
-  
+
   @doc """
   Gets vendor risk analysis.
   """
   def get_vendor_risk_analysis(entity_id) do
-    EnterpriseDependency.vendor_risk_analysis_query(entity_id)
+    entity_id
+    |> EnterpriseDependency.vendor_risk_analysis_query()
     |> Repo.all()
   end
-  
+
   @doc """
   Creates dependency record.
   """
@@ -629,33 +653,36 @@ defmodule PrismaticWeb.Contexts.Enterprise do
     |> EnterpriseDependency.changeset(attrs)
     |> Repo.insert()
   end
-  
+
   ## Consolidation Management Functions
-  
+
   @doc """
   Gets active consolidations for an entity.
   """
   def get_active_consolidations(entity_id) do
-    EnterpriseConsolidation.active_consolidations_query(entity_id)
+    entity_id
+    |> EnterpriseConsolidation.active_consolidations_query()
     |> Repo.all()
   end
-  
+
   @doc """
   Gets consolidation performance metrics.
   """
   def get_consolidation_performance(entity_id) do
-    EnterpriseConsolidation.consolidation_performance_query(entity_id)
+    entity_id
+    |> EnterpriseConsolidation.consolidation_performance_query()
     |> Repo.all()
   end
-  
+
   @doc """
   Gets consolidation timeline.
   """
   def get_consolidation_timeline(entity_id) do
-    EnterpriseConsolidation.consolidation_timeline_query(entity_id)
+    entity_id
+    |> EnterpriseConsolidation.consolidation_timeline_query()
     |> Repo.all()
   end
-  
+
   @doc """
   Creates consolidation record.
   """
@@ -664,20 +691,20 @@ defmodule PrismaticWeb.Contexts.Enterprise do
     |> EnterpriseConsolidation.changeset(attrs)
     |> Repo.insert()
   end
-  
+
   @doc """
   Updates consolidation health score.
   """
   def update_consolidation_health_score(%EnterpriseConsolidation{} = consolidation) do
     health_score = EnterpriseConsolidation.calculate_health_score(consolidation)
-    
+
     consolidation
     |> EnterpriseConsolidation.changeset(%{overall_health_score: health_score})
     |> Repo.update()
   end
-  
+
   ## Enterprise Dashboard Data
-  
+
   @doc """
   Gets comprehensive enterprise dashboard data.
   """
@@ -693,51 +720,53 @@ defmodule PrismaticWeb.Contexts.Enterprise do
       active_consolidations: get_active_consolidations(entity_id)
     }
   end
-  
+
   ## Search and Filtering
-  
+
   @doc """
   Searches entities by name or industry.
   """
   def search_entities(query) when is_binary(query) do
     search_term = "%#{query}%"
-    
-    from(e in EnterpriseEntity,
-      where: ilike(e.name, ^search_term) or ilike(e.industry_sector, ^search_term),
-      order_by: [asc: e.name]
+
+    Repo.all(
+      from(e in EnterpriseEntity,
+        where: ilike(e.name, ^search_term) or ilike(e.industry_sector, ^search_term),
+        order_by: [asc: e.name]
+      )
     )
-    |> Repo.all()
   end
-  
+
   @doc """
   Filters entities by various criteria.
   """
   def filter_entities(filters) do
     query = from(e in EnterpriseEntity)
-    
-    query = Enum.reduce(filters, query, fn
-      {:entity_type, type}, query when not is_nil(type) ->
-        where(query, [e], e.entity_type == ^type)
-      
-      {:industry_sector, sector}, query when not is_nil(sector) ->
-        where(query, [e], e.industry_sector == ^sector)
-      
-      {:status, status}, query when not is_nil(status) ->
-        where(query, [e], e.status == ^status)
-      
-      {:country_code, country}, query when not is_nil(country) ->
-        where(query, [e], e.country_code == ^country)
-      
-      {:min_revenue, min_rev}, query when not is_nil(min_rev) ->
-        where(query, [e], e.annual_revenue >= ^min_rev)
-      
-      {:max_revenue, max_rev}, query when not is_nil(max_rev) ->
-        where(query, [e], e.annual_revenue <= ^max_rev)
-      
-      _, query ->
-        query
-    end)
-    
+
+    query =
+      Enum.reduce(filters, query, fn
+        {:entity_type, type}, query when not is_nil(type) ->
+          where(query, [e], e.entity_type == ^type)
+
+        {:industry_sector, sector}, query when not is_nil(sector) ->
+          where(query, [e], e.industry_sector == ^sector)
+
+        {:status, status}, query when not is_nil(status) ->
+          where(query, [e], e.status == ^status)
+
+        {:country_code, country}, query when not is_nil(country) ->
+          where(query, [e], e.country_code == ^country)
+
+        {:min_revenue, min_rev}, query when not is_nil(min_rev) ->
+          where(query, [e], e.annual_revenue >= ^min_rev)
+
+        {:max_revenue, max_rev}, query when not is_nil(max_rev) ->
+          where(query, [e], e.annual_revenue <= ^max_rev)
+
+        _, query ->
+          query
+      end)
+
     Repo.all(query)
   end
 
@@ -755,15 +784,32 @@ defmodule PrismaticWeb.Contexts.Enterprise do
 
   defp get_date_range(timeframe) do
     case timeframe do
-      :last_30_days -> {Date.add(Date.utc_today(), -30), Date.utc_today()}
-      :last_3_months -> {Date.add(Date.utc_today(), -90), Date.utc_today()}
-      :last_6_months -> {Date.add(Date.utc_today(), -180), Date.utc_today()}
-      :last_12_months -> {Date.add(Date.utc_today(), -365), Date.utc_today()}
-      :last_24_months -> {Date.add(Date.utc_today(), -730), Date.utc_today()}
-      :ytd -> {beginning_of_year(Date.utc_today()), Date.utc_today()}
-      :last_year -> {Date.add(beginning_of_year(Date.utc_today()), -365), Date.add(end_of_year(Date.utc_today()), -365)}
-      {start_date, end_date} -> {start_date, end_date}
-      _ -> {Date.add(Date.utc_today(), -365), Date.utc_today()}
+      :last_30_days ->
+        {Date.add(Date.utc_today(), -30), Date.utc_today()}
+
+      :last_3_months ->
+        {Date.add(Date.utc_today(), -90), Date.utc_today()}
+
+      :last_6_months ->
+        {Date.add(Date.utc_today(), -180), Date.utc_today()}
+
+      :last_12_months ->
+        {Date.add(Date.utc_today(), -365), Date.utc_today()}
+
+      :last_24_months ->
+        {Date.add(Date.utc_today(), -730), Date.utc_today()}
+
+      :ytd ->
+        {beginning_of_year(Date.utc_today()), Date.utc_today()}
+
+      :last_year ->
+        {Date.add(beginning_of_year(Date.utc_today()), -365), Date.add(end_of_year(Date.utc_today()), -365)}
+
+      {start_date, end_date} ->
+        {start_date, end_date}
+
+      _ ->
+        {Date.add(Date.utc_today(), -365), Date.utc_today()}
     end
   end
 
@@ -780,28 +826,35 @@ defmodule PrismaticWeb.Contexts.Enterprise do
       x_mean = Enum.sum(x_values) / n
       y_mean = Enum.sum(revenue_values) / n
 
-      numerator = Enum.zip(x_values, revenue_values)
-                  |> Enum.reduce(0, fn {x, y}, acc -> acc + (x - x_mean) * (y - y_mean) end)
+      numerator =
+        x_values
+        |> Enum.zip(revenue_values)
+        |> Enum.reduce(0, fn {x, y}, acc -> acc + (x - x_mean) * (y - y_mean) end)
 
       denominator = Enum.reduce(x_values, 0, fn x, acc -> acc + :math.pow(x - x_mean, 2) end)
 
-      slope = if denominator != 0, do: numerator / denominator, else: 0
+      slope = if denominator == 0, do: 0, else: numerator / denominator
 
       # Calculate R-squared
       y_pred = Enum.map(x_values, fn x -> y_mean + slope * (x - x_mean) end)
-      ss_res = Enum.zip(revenue_values, y_pred)
-               |> Enum.reduce(0, fn {y, y_p}, acc -> acc + :math.pow(y - y_p, 2) end)
+
+      ss_res =
+        revenue_values
+        |> Enum.zip(y_pred)
+        |> Enum.reduce(0, fn {y, y_p}, acc -> acc + :math.pow(y - y_p, 2) end)
+
       ss_tot = Enum.reduce(revenue_values, 0, fn y, acc -> acc + :math.pow(y - y_mean, 2) end)
 
-      r_squared = if ss_tot != 0, do: 1 - (ss_res / ss_tot), else: 0
+      r_squared = if ss_tot == 0, do: 0, else: 1 - ss_res / ss_tot
 
-      trend = cond do
-        slope > 0.05 -> :strong_growth
-        slope > 0.01 -> :moderate_growth
-        slope > -0.01 -> :stable
-        slope > -0.05 -> :moderate_decline
-        true -> :strong_decline
-      end
+      trend =
+        cond do
+          slope > 0.05 -> :strong_growth
+          slope > 0.01 -> :moderate_growth
+          slope > -0.01 -> :stable
+          slope > -0.05 -> :moderate_decline
+          true -> :strong_decline
+        end
 
       %{
         trend: trend,
@@ -820,10 +873,11 @@ defmodule PrismaticWeb.Contexts.Enterprise do
       revenues = Enum.map(historical_data, &Decimal.to_float(&1.revenue_amount))
       avg_revenue = Enum.sum(revenues) / length(revenues)
 
-      variance = revenues
-                 |> Enum.map(&:math.pow(&1 - avg_revenue, 2))
-                 |> Enum.sum()
-                 |> Kernel./(length(revenues))
+      variance =
+        revenues
+        |> Enum.map(&:math.pow(&1 - avg_revenue, 2))
+        |> Enum.sum()
+        |> Kernel./(length(revenues))
 
       volatility = :math.sqrt(variance)
       consistency_score = if avg_revenue > 0, do: (1 - volatility / avg_revenue) * 100, else: 0
@@ -848,14 +902,16 @@ defmodule PrismaticWeb.Contexts.Enterprise do
 
       # Calculate month-over-month growth (last 2 months)
       last_two = Enum.take(sorted_data, -2)
-      mom_growth = if length(last_two) == 2 do
-        [prev, curr] = last_two
-        prev_amount = Decimal.to_float(prev.revenue_amount)
-        curr_amount = Decimal.to_float(curr.revenue_amount)
-        if prev_amount > 0, do: (curr_amount - prev_amount) / prev_amount * 100, else: 0
-      else
-        0
-      end
+
+      mom_growth =
+        if length(last_two) == 2 do
+          [prev, curr] = last_two
+          prev_amount = Decimal.to_float(prev.revenue_amount)
+          curr_amount = Decimal.to_float(curr.revenue_amount)
+          if prev_amount > 0, do: (curr_amount - prev_amount) / prev_amount * 100, else: 0
+        else
+          0
+        end
 
       %{
         month_over_month: mom_growth,
@@ -866,19 +922,22 @@ defmodule PrismaticWeb.Contexts.Enterprise do
     end
   end
 
-  defp calculate_qoq_growth(data) do
+  defp calculate_qoq_growth(_data) do
     # Implementation for quarter-over-quarter growth calculation
-    0 # Placeholder
+    # Placeholder
+    0
   end
 
-  defp calculate_yoy_growth(data) do
+  defp calculate_yoy_growth(_data) do
     # Implementation for year-over-year growth calculation
-    0 # Placeholder
+    # Placeholder
+    0
   end
 
-  defp calculate_cagr(data) do
+  defp calculate_cagr(_data) do
     # Implementation for compound annual growth rate
-    0 # Placeholder
+    # Placeholder
+    0
   end
 
   # Financial calculations
@@ -913,7 +972,8 @@ defmodule PrismaticWeb.Contexts.Enterprise do
       primary_channel: stream.sales_channel,
       customer_segment: stream.customer_segment,
       geographic_region: stream.geographic_region,
-      lead_source: stream.customer_id, # Simplified - would normally parse from customer data
+      # Simplified - would normally parse from customer data
+      lead_source: stream.customer_id,
       marketing_attribution: %{
         direct: if(stream.sales_channel == :direct, do: 100, else: 0),
         partner: if(stream.sales_channel == :partner, do: 100, else: 0),
@@ -925,18 +985,15 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   # Revenue growth calculations
   defp calculate_revenue_growth_rate(entity_id, start_date, end_date) do
     # Calculate monthly growth rate
-    monthly_revenues = from(r in EnterpriseRevenue,
-      where: r.entity_id == ^entity_id
-        and r.revenue_date >= ^start_date
-        and r.revenue_date <= ^end_date,
-      group_by: [fragment("DATE_TRUNC('month', ?)", r.revenue_date)],
-      select: %{
-        month: fragment("DATE_TRUNC('month', ?)", r.revenue_date),
-        revenue: sum(r.revenue_amount)
-      },
-      order_by: [asc: fragment("DATE_TRUNC('month', ?)", r.revenue_date)]
-    )
-    |> Repo.all()
+    monthly_revenues =
+      Repo.all(
+        from(r in EnterpriseRevenue,
+          where: r.entity_id == ^entity_id and r.revenue_date >= ^start_date and r.revenue_date <= ^end_date,
+          group_by: [fragment("DATE_TRUNC('month', ?)", r.revenue_date)],
+          select: %{month: fragment("DATE_TRUNC('month', ?)", r.revenue_date), revenue: sum(r.revenue_amount)},
+          order_by: [asc: fragment("DATE_TRUNC('month', ?)", r.revenue_date)]
+        )
+      )
 
     if length(monthly_revenues) >= 2 do
       revenues = Enum.map(monthly_revenues, &Decimal.to_float(&1.revenue))
@@ -948,19 +1005,17 @@ defmodule PrismaticWeb.Contexts.Enterprise do
 
   defp calculate_recurring_revenue_growth(entity_id, start_date, end_date) do
     # Similar to revenue growth but only for recurring revenue
-    monthly_recurring = from(r in EnterpriseRevenue,
-      where: r.entity_id == ^entity_id
-        and r.revenue_date >= ^start_date
-        and r.revenue_date <= ^end_date
-        and r.is_recurring == true,
-      group_by: [fragment("DATE_TRUNC('month', ?)", r.revenue_date)],
-      select: %{
-        month: fragment("DATE_TRUNC('month', ?)", r.revenue_date),
-        revenue: sum(r.revenue_amount)
-      },
-      order_by: [asc: fragment("DATE_TRUNC('month', ?)", r.revenue_date)]
-    )
-    |> Repo.all()
+    monthly_recurring =
+      Repo.all(
+        from(r in EnterpriseRevenue,
+          where:
+            r.entity_id == ^entity_id and r.revenue_date >= ^start_date and r.revenue_date <= ^end_date and
+              r.is_recurring == true,
+          group_by: [fragment("DATE_TRUNC('month', ?)", r.revenue_date)],
+          select: %{month: fragment("DATE_TRUNC('month', ?)", r.revenue_date), revenue: sum(r.revenue_amount)},
+          order_by: [asc: fragment("DATE_TRUNC('month', ?)", r.revenue_date)]
+        )
+      )
 
     if length(monthly_recurring) >= 2 do
       revenues = Enum.map(monthly_recurring, &Decimal.to_float(&1.revenue))
@@ -972,19 +1027,20 @@ defmodule PrismaticWeb.Contexts.Enterprise do
 
   defp calculate_customer_acquisition_rate(entity_id, start_date, end_date) do
     # Calculate the rate of new customer acquisition
-    monthly_new_customers = from(r in EnterpriseRevenue,
-      where: r.entity_id == ^entity_id
-        and r.revenue_date >= ^start_date
-        and r.revenue_date <= ^end_date
-        and r.customer_type == :new,
-      group_by: [fragment("DATE_TRUNC('month', ?)", r.revenue_date)],
-      select: %{
-        month: fragment("DATE_TRUNC('month', ?)", r.revenue_date),
-        new_customers: count(fragment("DISTINCT ?", r.customer_id))
-      },
-      order_by: [asc: fragment("DATE_TRUNC('month', ?)", r.revenue_date)]
-    )
-    |> Repo.all()
+    monthly_new_customers =
+      Repo.all(
+        from(r in EnterpriseRevenue,
+          where:
+            r.entity_id == ^entity_id and r.revenue_date >= ^start_date and r.revenue_date <= ^end_date and
+              r.customer_type == :new,
+          group_by: [fragment("DATE_TRUNC('month', ?)", r.revenue_date)],
+          select: %{
+            month: fragment("DATE_TRUNC('month', ?)", r.revenue_date),
+            new_customers: count(fragment("DISTINCT ?", r.customer_id))
+          },
+          order_by: [asc: fragment("DATE_TRUNC('month', ?)", r.revenue_date)]
+        )
+      )
 
     if length(monthly_new_customers) >= 2 do
       counts = Enum.map(monthly_new_customers, & &1.new_customers)
@@ -999,7 +1055,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
     last = List.last(values)
 
     if first > 0 do
-      ((last - first) / first) * 100
+      (last - first) / first * 100
     else
       0
     end
@@ -1027,7 +1083,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   end
 
   # Industry benchmarks
-  defp get_industry_benchmarks(entity_id) do
+  defp get_industry_benchmarks(_entity_id) do
     # Realistic industry benchmark data
     %{
       saas_benchmarks: %{
@@ -1037,7 +1093,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
         cac_payback: %{p25: 6, p50: 12, p75: 18, p90: 24}
       },
       enterprise_benchmarks: %{
-        deal_size: %{p25: 25000, p50: 50000, p75: 100000, p90: 250000},
+        deal_size: %{p25: 25_000, p50: 50_000, p75: 100_000, p90: 250_000},
         sales_cycle: %{p25: 90, p50: 180, p75: 270, p90: 365},
         win_rate: %{p25: 15, p50: 20, p75: 25, p90: 35}
       }
@@ -1049,20 +1105,19 @@ defmodule PrismaticWeb.Contexts.Enterprise do
     start_date = Date.add(Date.utc_today(), -months_back * 30)
     end_date = Date.utc_today()
 
-    from(r in EnterpriseRevenue,
-      where: r.entity_id == ^entity_id
-        and r.revenue_date >= ^start_date
-        and r.revenue_date <= ^end_date,
-      group_by: [fragment("DATE_TRUNC('month', ?)", r.revenue_date)],
-      select: %{
-        month: fragment("DATE_TRUNC('month', ?)", r.revenue_date),
-        revenue: sum(r.revenue_amount),
-        deal_count: count(r.id),
-        avg_deal_size: avg(r.revenue_amount)
-      },
-      order_by: [asc: fragment("DATE_TRUNC('month', ?)", r.revenue_date)]
+    Repo.all(
+      from(r in EnterpriseRevenue,
+        where: r.entity_id == ^entity_id and r.revenue_date >= ^start_date and r.revenue_date <= ^end_date,
+        group_by: [fragment("DATE_TRUNC('month', ?)", r.revenue_date)],
+        select: %{
+          month: fragment("DATE_TRUNC('month', ?)", r.revenue_date),
+          revenue: sum(r.revenue_amount),
+          deal_count: count(r.id),
+          avg_deal_size: avg(r.revenue_amount)
+        },
+        order_by: [asc: fragment("DATE_TRUNC('month', ?)", r.revenue_date)]
+      )
     )
-    |> Repo.all()
   end
 
   defp calculate_linear_regression_forecast(historical_data, horizon) do
@@ -1075,9 +1130,9 @@ defmodule PrismaticWeb.Contexts.Enterprise do
       base_value = List.last(revenues)
       growth_rate = trend.slope
 
-      1..horizon
-      |> Enum.map(fn month ->
-        predicted_value = base_value + (growth_rate * month)
+      Enum.map(1..horizon, fn month ->
+        predicted_value = base_value + growth_rate * month
+
         %{
           period: month,
           predicted_revenue: max(0, predicted_value),
@@ -1087,12 +1142,12 @@ defmodule PrismaticWeb.Contexts.Enterprise do
     end
   end
 
-  defp calculate_seasonal_arima_forecast(historical_data, horizon) do
+  defp calculate_seasonal_arima_forecast(_historical_data, horizon) do
     # Placeholder for ARIMA implementation
     generate_placeholder_forecast(horizon, :seasonal_arima)
   end
 
-  defp calculate_ml_forecast(historical_data, horizon) do
+  defp calculate_ml_forecast(_historical_data, horizon) do
     # Placeholder for ML model implementation
     generate_placeholder_forecast(horizon, :machine_learning)
   end
@@ -1100,11 +1155,12 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   defp calculate_scenario_forecast(historical_data, horizon, scenario) do
     base_forecast = calculate_linear_regression_forecast(historical_data, horizon)
 
-    multiplier = case scenario do
-      :optimistic -> 1.2
-      :realistic -> 1.0
-      :pessimistic -> 0.8
-    end
+    multiplier =
+      case scenario do
+        :optimistic -> 1.2
+        :realistic -> 1.0
+        :pessimistic -> 0.8
+      end
 
     Enum.map(base_forecast, fn period ->
       %{period | predicted_revenue: period.predicted_revenue * multiplier}
@@ -1112,25 +1168,28 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   end
 
   defp generate_placeholder_forecast(horizon, model_type) do
-    base_value = 50000 # Base monthly revenue
-    growth_factor = case model_type do
-      :linear_regression -> 1.05
-      :seasonal_arima -> 1.03
-      :machine_learning -> 1.07
-    end
+    # Base monthly revenue
+    base_value = 50_000
 
-    1..horizon
-    |> Enum.map(fn month ->
+    growth_factor =
+      case model_type do
+        :linear_regression -> 1.05
+        :seasonal_arima -> 1.03
+        :machine_learning -> 1.07
+      end
+
+    Enum.map(1..horizon, fn month ->
       predicted_value = base_value * :math.pow(growth_factor, month / 12)
+
       %{
         period: month,
         predicted_revenue: predicted_value,
-        confidence_level: max(0.6, 1.0 - (month * 0.05))
+        confidence_level: max(0.6, 1.0 - month * 0.05)
       }
     end)
   end
 
-  defp calculate_forecast_accuracy_metrics(entity_id, historical_data) do
+  defp calculate_forecast_accuracy_metrics(_entity_id, _historical_data) do
     # Calculate historical forecast accuracy
     %{
       mean_absolute_error: 5.2,
@@ -1153,17 +1212,19 @@ defmodule PrismaticWeb.Contexts.Enterprise do
 
   defp calculate_prediction_interval(forecasts, confidence_level) do
     # Simplified prediction interval calculation
-    z_score = case confidence_level do
-      0.8 -> 1.28
-      0.9 -> 1.65
-      0.95 -> 1.96
-      _ -> 1.96
-    end
+    z_score =
+      case confidence_level do
+        0.8 -> 1.28
+        0.9 -> 1.65
+        0.95 -> 1.96
+        _ -> 1.96
+      end
 
     base_forecast = forecasts[:linear_regression] || []
 
     Enum.map(base_forecast, fn period ->
-      std_error = period.predicted_revenue * 0.15 # Assume 15% standard error
+      # Assume 15% standard error
+      std_error = period.predicted_revenue * 0.15
       margin = z_score * std_error
 
       %{
@@ -1174,7 +1235,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
     end)
   end
 
-  defp get_forecast_assumptions(entity_id) do
+  defp get_forecast_assumptions(_entity_id) do
     %{
       key_assumptions: [
         "Market conditions remain stable",
@@ -1198,7 +1259,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
     }
   end
 
-  defp get_forecast_risk_factors(entity_id) do
+  defp get_forecast_risk_factors(_entity_id) do
     %{
       high_risk: [
         "Major competitor product launch",
@@ -1230,8 +1291,8 @@ defmodule PrismaticWeb.Contexts.Enterprise do
       metric_name: "Annual Recurring Revenue",
       description: "Predictable revenue from subscriptions normalized to annual term",
       calculation_method: "Sum of all recurring revenue streams * 12",
-      current_value: 1250000,
-      target_value: 1500000,
+      current_value: 1_250_000,
+      target_value: 1_500_000,
       benchmark_percentile: 75,
       key_drivers: ["New customer acquisition", "Expansion revenue", "Churn prevention"]
     }
@@ -1242,8 +1303,8 @@ defmodule PrismaticWeb.Contexts.Enterprise do
       metric_name: "Monthly Recurring Revenue",
       description: "Predictable monthly revenue from subscriptions",
       calculation_method: "Sum of all monthly recurring subscriptions",
-      current_value: 104167,
-      target_value: 125000,
+      current_value: 104_167,
+      target_value: 125_000,
       benchmark_percentile: 70,
       key_drivers: ["New MRR", "Expansion MRR", "Churn MRR", "Contraction MRR"]
     }
@@ -1266,8 +1327,8 @@ defmodule PrismaticWeb.Contexts.Enterprise do
       metric_name: "Customer Lifetime Value",
       description: "Total revenue expected from a customer over their lifetime",
       calculation_method: "Average revenue per customer / Churn rate",
-      current_value: 15000,
-      target_value: 20000,
+      current_value: 15_000,
+      target_value: 20_000,
       benchmark_percentile: 65,
       key_drivers: ["Average revenue per user", "Churn rate", "Expansion revenue"]
     }
@@ -1323,32 +1384,46 @@ defmodule PrismaticWeb.Contexts.Enterprise do
 
   # Historical trend implementations (simplified)
   defp get_arr_historical_trends(start_date, end_date), do: generate_sample_trend_data("ARR", start_date, end_date)
+
   defp get_mrr_historical_trends(start_date, end_date), do: generate_sample_trend_data("MRR", start_date, end_date)
+
   defp get_cac_historical_trends(start_date, end_date), do: generate_sample_trend_data("CAC", start_date, end_date)
+
   defp get_ltv_historical_trends(start_date, end_date), do: generate_sample_trend_data("LTV", start_date, end_date)
+
   defp get_churn_historical_trends(start_date, end_date), do: generate_sample_trend_data("Churn", start_date, end_date)
-  defp get_expansion_historical_trends(start_date, end_date), do: generate_sample_trend_data("Expansion", start_date, end_date)
-  defp get_gross_margin_historical_trends(start_date, end_date), do: generate_sample_trend_data("Margin", start_date, end_date)
-  defp get_sales_efficiency_historical_trends(start_date, end_date), do: generate_sample_trend_data("Efficiency", start_date, end_date)
+
+  defp get_expansion_historical_trends(start_date, end_date),
+    do: generate_sample_trend_data("Expansion", start_date, end_date)
+
+  defp get_gross_margin_historical_trends(start_date, end_date),
+    do: generate_sample_trend_data("Margin", start_date, end_date)
+
+  defp get_sales_efficiency_historical_trends(start_date, end_date),
+    do: generate_sample_trend_data("Efficiency", start_date, end_date)
 
   defp generate_sample_trend_data(metric_type, start_date, end_date) do
-    Date.range(start_date, end_date)
-    |> Enum.take_every(30) # Monthly data points
+    start_date
+    |> Date.range(end_date)
+    # Monthly data points
+    |> Enum.take_every(30)
     |> Enum.map(fn date ->
-      base_value = case metric_type do
-        "ARR" -> 1000000
-        "MRR" -> 83333
-        "CAC" -> 2500
-        "LTV" -> 15000
-        "Churn" -> 3.5
-        "Expansion" -> 115
-        "Margin" -> 82.5
-        "Efficiency" -> 1.2
-        _ -> 100
-      end
+      base_value =
+        case metric_type do
+          "ARR" -> 1_000_000
+          "MRR" -> 83_333
+          "CAC" -> 2500
+          "LTV" -> 15_000
+          "Churn" -> 3.5
+          "Expansion" -> 115
+          "Margin" -> 82.5
+          "Efficiency" -> 1.2
+          _ -> 100
+        end
 
       # Add some realistic variance
-      variance = :rand.uniform() * 0.2 - 0.1 # ±10%
+      # ±10%
+      variance = :rand.uniform() * 0.2 - 0.1
       value = base_value * (1 + variance)
 
       %{
@@ -1360,13 +1435,20 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   end
 
   # Benchmark implementations
-  defp get_arr_benchmarks, do: %{industry_median: 1200000, top_quartile: 2000000, our_position: "Above median"}
-  defp get_mrr_benchmarks, do: %{industry_median: 100000, top_quartile: 166667, our_position: "Above median"}
+  defp get_arr_benchmarks, do: %{industry_median: 1_200_000, top_quartile: 2_000_000, our_position: "Above median"}
+
+  defp get_mrr_benchmarks, do: %{industry_median: 100_000, top_quartile: 166_667, our_position: "Above median"}
+
   defp get_cac_benchmarks, do: %{industry_median: 3000, top_quartile: 2000, our_position: "Better than median"}
-  defp get_ltv_benchmarks, do: %{industry_median: 12000, top_quartile: 20000, our_position: "Above median"}
+
+  defp get_ltv_benchmarks, do: %{industry_median: 12_000, top_quartile: 20_000, our_position: "Above median"}
+
   defp get_churn_benchmarks, do: %{industry_median: 5.0, top_quartile: 2.0, our_position: "Better than median"}
+
   defp get_expansion_benchmarks, do: %{industry_median: 110, top_quartile: 125, our_position: "Above median"}
+
   defp get_gross_margin_benchmarks, do: %{industry_median: 75.0, top_quartile: 85.0, our_position: "Top quartile"}
+
   defp get_sales_efficiency_benchmarks, do: %{industry_median: 1.0, top_quartile: 1.8, our_position: "Above median"}
 
   # Correlation analysis implementations
@@ -1449,7 +1531,7 @@ defmodule PrismaticWeb.Contexts.Enterprise do
       methodology: "Time series linear trend analysis",
       parameters: %{
         trend_slope: 0.05,
-        intercept: 950000,
+        intercept: 950_000,
         r_squared: 0.78
       },
       assumptions: ["Linear growth pattern", "Stable market conditions"],
@@ -1502,8 +1584,11 @@ defmodule PrismaticWeb.Contexts.Enterprise do
 
   # Model accuracy calculations
   defp calculate_linear_regression_accuracy, do: %{mae: 5.2, mse: 12.8, mape: 8.5, directional_accuracy: 75.0}
+
   defp calculate_seasonal_arima_accuracy, do: %{mae: 4.8, mse: 11.2, mape: 7.2, directional_accuracy: 78.5}
+
   defp calculate_ml_model_accuracy, do: %{mae: 4.1, mse: 9.8, mape: 6.8, directional_accuracy: 82.1}
+
   defp calculate_ensemble_accuracy, do: %{mae: 3.9, mse: 9.2, mape: 6.2, directional_accuracy: 84.3}
 
   # Scenario analysis
@@ -1540,11 +1625,19 @@ defmodule PrismaticWeb.Contexts.Enterprise do
   end
 
   # Placeholder implementations for cohort analysis functions
-  defp generate_cohort_data(entity_id, start_date, end_date), do: %{cohorts: [], retention_matrix: []}
-  defp calculate_retention_rates(entity_id, start_date, end_date), do: %{month_1: 85, month_6: 72, month_12: 68}
-  defp calculate_cohort_ltv(entity_id, start_date, end_date), do: %{average_ltv: 15000, cohort_variance: 0.25}
-  defp calculate_monthly_churn_rate(entity_id, start_date, end_date), do: 3.5
-  defp analyze_churn_reasons(entity_id, start_date, end_date), do: %{price: 35, competition: 28, features: 22, support: 15}
-  defp calculate_revenue_at_risk(entity_id, start_date, end_date), do: 125000
-  defp predict_future_churn(entity_id, start_date, end_date), do: %{next_30_days: 15, next_90_days: 42, confidence: 0.73}
+  defp generate_cohort_data(_entity_id, _start_date, _end_date), do: %{cohorts: [], retention_matrix: []}
+
+  defp calculate_retention_rates(_entity_id, _start_date, _end_date), do: %{month_1: 85, month_6: 72, month_12: 68}
+
+  defp calculate_cohort_ltv(_entity_id, _start_date, _end_date), do: %{average_ltv: 15_000, cohort_variance: 0.25}
+
+  defp calculate_monthly_churn_rate(_entity_id, _start_date, _end_date), do: 3.5
+
+  defp analyze_churn_reasons(_entity_id, _start_date, _end_date),
+    do: %{price: 35, competition: 28, features: 22, support: 15}
+
+  defp calculate_revenue_at_risk(_entity_id, _start_date, _end_date), do: 125_000
+
+  defp predict_future_churn(_entity_id, _start_date, _end_date),
+    do: %{next_30_days: 15, next_90_days: 42, confidence: 0.73}
 end

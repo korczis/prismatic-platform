@@ -27,7 +27,8 @@ defmodule PrismaticWeb.EnterpriseRiskLive do
   end
 
   @impl true
-  def handle_params(%{"tab" => tab}, _uri, socket) when tab in ["overview", "threats", "compliance", "timeline", "mitigation"] do
+  def handle_params(%{"tab" => tab}, _uri, socket)
+      when tab in ["overview", "threats", "compliance", "timeline", "mitigation"] do
     {:noreply, assign(socket, :selected_tab, tab)}
   end
 
@@ -48,6 +49,7 @@ defmodule PrismaticWeb.EnterpriseRiskLive do
       |> assign(:threat_analysis, get_threat_analysis())
       |> assign(:compliance_status, get_compliance_status())
       |> put_flash(:info, "Risk assessment data refreshed")
+
     {:noreply, socket}
   end
 
@@ -58,7 +60,8 @@ defmodule PrismaticWeb.EnterpriseRiskLive do
 
   @impl true
   def handle_info(:update_risk_metrics, socket) do
-    Process.send_after(self(), :update_risk_metrics, 30000) # Update every 30 seconds
+    # Update every 30 seconds
+    Process.send_after(self(), :update_risk_metrics, 30_000)
     {:noreply, assign(socket, :risk_metrics, get_risk_metrics())}
   end
 

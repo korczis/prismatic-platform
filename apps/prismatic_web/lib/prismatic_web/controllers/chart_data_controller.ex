@@ -11,6 +11,7 @@ defmodule PrismaticWeb.ChartDataController do
   """
 
   use PrismaticWeb, :controller
+
   require Logger
 
   @doc """
@@ -18,16 +19,15 @@ defmodule PrismaticWeb.ChartDataController do
   Returns comprehensive real-time data for all dashboard charts.
   """
   def realtime(conn, _params) do
-    try do
-      chart_data = PrismaticStorage.ChartData.get_realtime_data()
-      json(conn, %{data: chart_data, status: "ok", timestamp: DateTime.utc_now()})
-    rescue
-      error ->
-        Logger.error("Failed to get realtime chart data: #{inspect(error)}")
-        conn
-        |> put_status(:internal_server_error)
-        |> json(%{error: "Failed to retrieve chart data", status: "error"})
-    end
+    chart_data = PrismaticStorage.ChartData.get_realtime_data()
+    json(conn, %{data: chart_data, status: "ok", timestamp: DateTime.utc_now()})
+  rescue
+    error ->
+      Logger.error("Failed to get realtime chart data: #{inspect(error)}")
+
+      conn
+      |> put_status(:internal_server_error)
+      |> json(%{error: "Failed to retrieve chart data", status: "error"})
   end
 
   @doc """
@@ -35,7 +35,7 @@ defmodule PrismaticWeb.ChartDataController do
   Returns system health metrics (CPU, Memory, Storage).
   """
   def system_health(conn, params) do
-    metric_type = Map.get(params, "type", "all") |> String.to_atom()
+    metric_type = params |> Map.get("type", "all") |> String.to_atom()
 
     try do
       system_data = PrismaticStorage.ChartData.get_system_health_data(metric_type)
@@ -43,6 +43,7 @@ defmodule PrismaticWeb.ChartDataController do
     rescue
       error ->
         Logger.error("Failed to get system health data: #{inspect(error)}")
+
         conn
         |> put_status(:internal_server_error)
         |> json(%{error: "Failed to retrieve system health data", status: "error"})
@@ -54,11 +55,12 @@ defmodule PrismaticWeb.ChartDataController do
   Returns adapter-specific performance metrics.
   """
   def adapter_performance(conn, params) do
-    adapter_name = case Map.get(params, "adapter") do
-      nil -> :all
-      "all" -> :all
-      name -> String.to_atom(name)
-    end
+    adapter_name =
+      case Map.get(params, "adapter") do
+        nil -> :all
+        "all" -> :all
+        name -> String.to_atom(name)
+      end
 
     try do
       performance_data = PrismaticStorage.ChartData.get_adapter_performance_data(adapter_name)
@@ -66,6 +68,7 @@ defmodule PrismaticWeb.ChartDataController do
     rescue
       error ->
         Logger.error("Failed to get adapter performance data: #{inspect(error)}")
+
         conn
         |> put_status(:internal_server_error)
         |> json(%{error: "Failed to retrieve adapter performance data", status: "error"})
@@ -77,16 +80,15 @@ defmodule PrismaticWeb.ChartDataController do
   Returns operations per second analytics and trends.
   """
   def operations_analytics(conn, _params) do
-    try do
-      operations_data = PrismaticStorage.ChartData.get_operations_analytics_data()
-      json(conn, %{data: operations_data, status: "ok", timestamp: DateTime.utc_now()})
-    rescue
-      error ->
-        Logger.error("Failed to get operations analytics data: #{inspect(error)}")
-        conn
-        |> put_status(:internal_server_error)
-        |> json(%{error: "Failed to retrieve operations analytics data", status: "error"})
-    end
+    operations_data = PrismaticStorage.ChartData.get_operations_analytics_data()
+    json(conn, %{data: operations_data, status: "ok", timestamp: DateTime.utc_now()})
+  rescue
+    error ->
+      Logger.error("Failed to get operations analytics data: #{inspect(error)}")
+
+      conn
+      |> put_status(:internal_server_error)
+      |> json(%{error: "Failed to retrieve operations analytics data", status: "error"})
   end
 
   @doc """
@@ -94,16 +96,15 @@ defmodule PrismaticWeb.ChartDataController do
   Returns latency analytics and distribution data.
   """
   def latency_analytics(conn, _params) do
-    try do
-      latency_data = PrismaticStorage.ChartData.get_latency_analytics_data()
-      json(conn, %{data: latency_data, status: "ok", timestamp: DateTime.utc_now()})
-    rescue
-      error ->
-        Logger.error("Failed to get latency analytics data: #{inspect(error)}")
-        conn
-        |> put_status(:internal_server_error)
-        |> json(%{error: "Failed to retrieve latency analytics data", status: "error"})
-    end
+    latency_data = PrismaticStorage.ChartData.get_latency_analytics_data()
+    json(conn, %{data: latency_data, status: "ok", timestamp: DateTime.utc_now()})
+  rescue
+    error ->
+      Logger.error("Failed to get latency analytics data: #{inspect(error)}")
+
+      conn
+      |> put_status(:internal_server_error)
+      |> json(%{error: "Failed to retrieve latency analytics data", status: "error"})
   end
 
   @doc """
@@ -111,8 +112,8 @@ defmodule PrismaticWeb.ChartDataController do
   Returns historical trend data for specific metrics.
   """
   def historical(conn, params) do
-    metric_name = Map.get(params, "metric", "operations") |> String.to_atom()
-    time_range = Map.get(params, "range", "last_hour") |> String.to_atom()
+    metric_name = params |> Map.get("metric", "operations") |> String.to_atom()
+    time_range = params |> Map.get("range", "last_hour") |> String.to_atom()
 
     try do
       historical_data = PrismaticStorage.ChartData.get_historical_data(metric_name, time_range)
@@ -120,6 +121,7 @@ defmodule PrismaticWeb.ChartDataController do
     rescue
       error ->
         Logger.error("Failed to get historical data: #{inspect(error)}")
+
         conn
         |> put_status(:internal_server_error)
         |> json(%{error: "Failed to retrieve historical data", status: "error"})
@@ -131,16 +133,15 @@ defmodule PrismaticWeb.ChartDataController do
   Returns capacity planning data and projections.
   """
   def capacity_planning(conn, _params) do
-    try do
-      capacity_data = PrismaticStorage.ChartData.get_capacity_planning_data()
-      json(conn, %{data: capacity_data, status: "ok", timestamp: DateTime.utc_now()})
-    rescue
-      error ->
-        Logger.error("Failed to get capacity planning data: #{inspect(error)}")
-        conn
-        |> put_status(:internal_server_error)
-        |> json(%{error: "Failed to retrieve capacity planning data", status: "error"})
-    end
+    capacity_data = PrismaticStorage.ChartData.get_capacity_planning_data()
+    json(conn, %{data: capacity_data, status: "ok", timestamp: DateTime.utc_now()})
+  rescue
+    error ->
+      Logger.error("Failed to get capacity planning data: #{inspect(error)}")
+
+      conn
+      |> put_status(:internal_server_error)
+      |> json(%{error: "Failed to retrieve capacity planning data", status: "error"})
   end
 
   @doc """
@@ -148,16 +149,15 @@ defmodule PrismaticWeb.ChartDataController do
   Returns migration progress and statistics.
   """
   def migration_metrics(conn, _params) do
-    try do
-      migration_data = PrismaticStorage.ChartData.get_migration_chart_data()
-      json(conn, %{data: migration_data, status: "ok", timestamp: DateTime.utc_now()})
-    rescue
-      error ->
-        Logger.error("Failed to get migration metrics: #{inspect(error)}")
-        conn
-        |> put_status(:internal_server_error)
-        |> json(%{error: "Failed to retrieve migration metrics", status: "error"})
-    end
+    migration_data = PrismaticStorage.ChartData.get_migration_chart_data()
+    json(conn, %{data: migration_data, status: "ok", timestamp: DateTime.utc_now()})
+  rescue
+    error ->
+      Logger.error("Failed to get migration metrics: #{inspect(error)}")
+
+      conn
+      |> put_status(:internal_server_error)
+      |> json(%{error: "Failed to retrieve migration metrics", status: "error"})
   end
 
   @doc """
@@ -173,6 +173,7 @@ defmodule PrismaticWeb.ChartDataController do
     rescue
       error ->
         Logger.error("Failed to get adapter detail data: #{inspect(error)}")
+
         conn
         |> put_status(:internal_server_error)
         |> json(%{error: "Failed to retrieve adapter data", status: "error"})
@@ -184,30 +185,29 @@ defmodule PrismaticWeb.ChartDataController do
   Returns a health summary suitable for status displays.
   """
   def health_summary(conn, _params) do
-    try do
-      chart_data = PrismaticStorage.ChartData.get_realtime_data()
-      
-      summary = %{
-        overall_status: determine_overall_status(chart_data),
-        total_operations: chart_data.operations_analytics.current_ops_per_second,
-        average_latency: chart_data.latency_analytics.average_latency,
-        error_rate: chart_data.error_tracking.total_error_rate,
-        healthy_adapters: chart_data.adapter_performance.summary.healthy_adapters,
-        total_adapters: chart_data.adapter_performance.summary.total_adapters,
-        cpu_usage: chart_data.system_health.cpu.utilization,
-        memory_usage: chart_data.system_health.memory.utilization,
-        alerts_count: length(chart_data.capacity_planning.memory.capacity_alerts),
-        uptime: chart_data.system_health.uptime
-      }
+    chart_data = PrismaticStorage.ChartData.get_realtime_data()
 
-      json(conn, %{data: summary, status: "ok", timestamp: DateTime.utc_now()})
-    rescue
-      error ->
-        Logger.error("Failed to get health summary: #{inspect(error)}")
-        conn
-        |> put_status(:internal_server_error)
-        |> json(%{error: "Failed to retrieve health summary", status: "error"})
-    end
+    summary = %{
+      overall_status: determine_overall_status(chart_data),
+      total_operations: chart_data.operations_analytics.current_ops_per_second,
+      average_latency: chart_data.latency_analytics.average_latency,
+      error_rate: chart_data.error_tracking.total_error_rate,
+      healthy_adapters: chart_data.adapter_performance.summary.healthy_adapters,
+      total_adapters: chart_data.adapter_performance.summary.total_adapters,
+      cpu_usage: chart_data.system_health.cpu.utilization,
+      memory_usage: chart_data.system_health.memory.utilization,
+      alerts_count: length(chart_data.capacity_planning.memory.capacity_alerts),
+      uptime: chart_data.system_health.uptime
+    }
+
+    json(conn, %{data: summary, status: "ok", timestamp: DateTime.utc_now()})
+  rescue
+    error ->
+      Logger.error("Failed to get health summary: #{inspect(error)}")
+
+      conn
+      |> put_status(:internal_server_error)
+      |> json(%{error: "Failed to retrieve health summary", status: "error"})
   end
 
   @doc """
@@ -215,26 +215,25 @@ defmodule PrismaticWeb.ChartDataController do
   Webhook endpoint for external systems to push metrics.
   """
   def webhook(conn, params) do
-    try do
-      # Validate webhook payload
-      case validate_webhook_payload(params) do
-        {:ok, metrics} ->
-          # Process the metrics (this would integrate with the telemetry system)
-          process_webhook_metrics(metrics)
-          json(conn, %{status: "ok", message: "Metrics received"})
-        
-        {:error, reason} ->
-          conn
-          |> put_status(:bad_request)
-          |> json(%{error: reason, status: "error"})
-      end
-    rescue
-      error ->
-        Logger.error("Failed to process webhook: #{inspect(error)}")
+    # Validate webhook payload
+    case validate_webhook_payload(params) do
+      {:ok, metrics} ->
+        # Process the metrics (this would integrate with the telemetry system)
+        process_webhook_metrics(metrics)
+        json(conn, %{status: "ok", message: "Metrics received"})
+
+      {:error, reason} ->
         conn
-        |> put_status(:internal_server_error)
-        |> json(%{error: "Failed to process webhook", status: "error"})
+        |> put_status(:bad_request)
+        |> json(%{error: reason, status: "error"})
     end
+  rescue
+    error ->
+      Logger.error("Failed to process webhook: #{inspect(error)}")
+
+      conn
+      |> put_status(:internal_server_error)
+      |> json(%{error: "Failed to process webhook", status: "error"})
   end
 
   # Private helper functions
@@ -249,8 +248,10 @@ defmodule PrismaticWeb.ChartDataController do
     cond do
       error_rate > 5 or cpu_usage > 80 or memory_usage > 90 ->
         "critical"
+
       error_rate > 2 or cpu_usage > 60 or memory_usage > 75 or healthy_adapters < total_adapters ->
         "warning"
+
       true ->
         "healthy"
     end
@@ -258,10 +259,11 @@ defmodule PrismaticWeb.ChartDataController do
 
   defp validate_webhook_payload(params) do
     required_fields = ["timestamp", "metrics"]
-    
-    case Enum.all?(required_fields, &Map.has_key?(params, &1)) do
-      true -> {:ok, params["metrics"]}
-      false -> {:error, "Missing required fields: #{inspect(required_fields)}"}
+
+    if Enum.all?(required_fields, &Map.has_key?(params, &1)) do
+      {:ok, params["metrics"]}
+    else
+      {:error, "Missing required fields: #{inspect(required_fields)}"}
     end
   end
 
@@ -269,7 +271,7 @@ defmodule PrismaticWeb.ChartDataController do
     # This would integrate with the telemetry system to store the metrics
     # For now, just log the received metrics
     Logger.info("Received webhook metrics: #{inspect(metrics)}")
-    
+
     # Emit telemetry event for the received metrics
     :telemetry.execute(
       [:prismatic_storage, :webhook, :metrics_received],

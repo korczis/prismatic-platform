@@ -5,8 +5,18 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center space-x-4">
           <div class="p-3 bg-amber-500/20 rounded-lg border border-amber-500/30">
-            <svg class="w-8 h-8 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            <svg
+              class="w-8 h-8 text-amber-400"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+              />
             </svg>
           </div>
           <div>
@@ -32,8 +42,18 @@
       <div class="bg-slate-800/50 backdrop-blur-sm rounded-xl border border-slate-700/50 p-6 mb-8">
         <div class="flex items-center space-x-3 mb-6">
           <div class="p-2 bg-blue-500/20 rounded-lg border border-blue-500/30">
-            <svg class="w-6 h-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            <svg
+              class="w-6 h-6 text-blue-400"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+              />
             </svg>
           </div>
           <h2 class="text-xl font-semibold text-white">Target Profile Configuration</h2>
@@ -43,98 +63,165 @@
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <!-- Target Information -->
             <div class="space-y-4">
-              <h3 class="text-lg font-medium text-white border-b border-slate-600 pb-2">Target Information</h3>
+              <h3 class="text-lg font-medium text-white border-b border-slate-600 pb-2">
+                Target Information
+              </h3>
 
               <div>
-                <label for="target_name" class="block text-sm font-medium text-slate-300 mb-2">Target Name *</label>
-                <input type="text"
-                       name="czech_legal[target_name]"
-                       id="target_name"
-                       placeholder="Search Target Name"
-                       class="w-full px-4 py-3 bg-slate-700/50 border border-slate-600 rounded-lg text-white placeholder-slate-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-                       required>
+                <label for="target_name" class="block text-sm font-medium text-slate-300 mb-2">
+                  Target Name *
+                </label>
+                <input
+                  type="text"
+                  name="czech_legal[target_name]"
+                  id="target_name"
+                  placeholder="Search Target Name"
+                  class="w-full px-4 py-3 bg-slate-700/50 border border-slate-600 rounded-lg text-white placeholder-slate-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                  required
+                />
               </div>
 
               <div>
-                <label for="target_location" class="block text-sm font-medium text-slate-300 mb-2">Location</label>
-                <input type="text"
-                       name="czech_legal[target_location]"
-                       id="target_location"
-                       placeholder="Padělíky, Bohunice, Brno"
-                       class="w-full px-4 py-3 bg-slate-700/50 border border-slate-600 rounded-lg text-white placeholder-slate-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all">
+                <label for="target_location" class="block text-sm font-medium text-slate-300 mb-2">
+                  Location
+                </label>
+                <input
+                  type="text"
+                  name="czech_legal[target_location]"
+                  id="target_location"
+                  placeholder="Padělíky, Bohunice, Brno"
+                  class="w-full px-4 py-3 bg-slate-700/50 border border-slate-600 rounded-lg text-white placeholder-slate-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                />
               </div>
 
               <div>
-                <label for="known_companies" class="block text-sm font-medium text-slate-300 mb-2">Known Companies</label>
-                <textarea name="czech_legal[known_companies]"
-                          id="known_companies"
-                          rows="4"
-                          placeholder="HYDROPROGRESS s.r.o. (IČO: 04449461)&#10;MEDIA PROJECT CZ s.r.o. (IČO: 01529820)"
-                          class="w-full px-4 py-3 bg-slate-700/50 border border-slate-600 rounded-lg text-white placeholder-slate-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all resize-none"></textarea>
-                <p class="text-xs text-slate-400 mt-1">Format: Company Name (IČO: 12345678), one per line</p>
+                <label for="known_companies" class="block text-sm font-medium text-slate-300 mb-2">
+                  Known Companies
+                </label>
+                <textarea
+                  name="czech_legal[known_companies]"
+                  id="known_companies"
+                  rows="4"
+                  placeholder="HYDROPROGRESS s.r.o. (IČO: 04449461)&#10;MEDIA PROJECT CZ s.r.o. (IČO: 01529820)"
+                  class="w-full px-4 py-3 bg-slate-700/50 border border-slate-600 rounded-lg text-white placeholder-slate-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all resize-none"
+                ></textarea>
+                <p class="text-xs text-slate-400 mt-1">
+                  Format: Company Name (IČO: 12345678), one per line
+                </p>
               </div>
             </div>
-
-            <!-- Investigation Parameters -->
+            
+<!-- Investigation Parameters -->
             <div class="space-y-4">
-              <h3 class="text-lg font-medium text-white border-b border-slate-600 pb-2">Investigation Parameters</h3>
+              <h3 class="text-lg font-medium text-white border-b border-slate-600 pb-2">
+                Investigation Parameters
+              </h3>
 
               <div>
-                <label for="operation_depth" class="block text-sm font-medium text-slate-300 mb-2">Operation Depth</label>
-                <select name="czech_legal[operation_depth]"
-                        id="operation_depth"
-                        class="w-full px-4 py-3 bg-slate-700/50 border border-slate-600 rounded-lg text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all">
+                <label for="operation_depth" class="block text-sm font-medium text-slate-300 mb-2">
+                  Operation Depth
+                </label>
+                <select
+                  name="czech_legal[operation_depth]"
+                  id="operation_depth"
+                  class="w-full px-4 py-3 bg-slate-700/50 border border-slate-600 rounded-lg text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                >
                   <option value="comprehensive">Comprehensive (All Databases)</option>
                   <option value="targeted">Targeted (Key Sources Only)</option>
                   <option value="rapid">Rapid Assessment</option>
                 </select>
               </div>
-
-              <!-- Investigation Modules -->
+              
+<!-- Investigation Modules -->
               <div>
-                <label class="block text-sm font-medium text-slate-300 mb-3">Investigation Modules</label>
+                <label class="block text-sm font-medium text-slate-300 mb-3">
+                  Investigation Modules
+                </label>
                 <div class="grid grid-cols-2 gap-3">
                   <label class="flex items-center space-x-3 p-3 bg-slate-700/30 rounded-lg border border-slate-600/50 hover:bg-slate-700/50 transition-colors cursor-pointer">
-                    <input type="checkbox" name="czech_legal[modules][]" value="commercial_register" checked class="text-blue-500 focus:ring-blue-500 bg-slate-700 border-slate-600 rounded">
+                    <input
+                      type="checkbox"
+                      name="czech_legal[modules][]"
+                      value="commercial_register"
+                      checked
+                      class="text-blue-500 focus:ring-blue-500 bg-slate-700 border-slate-600 rounded"
+                    />
                     <span class="text-sm text-slate-300">Commercial Register</span>
                   </label>
 
                   <label class="flex items-center space-x-3 p-3 bg-slate-700/30 rounded-lg border border-slate-600/50 hover:bg-slate-700/50 transition-colors cursor-pointer">
-                    <input type="checkbox" name="czech_legal[modules][]" value="sbírka_listin" checked class="text-blue-500 focus:ring-blue-500 bg-slate-700 border-slate-600 rounded">
+                    <input
+                      type="checkbox"
+                      name="czech_legal[modules][]"
+                      value="sbírka_listin"
+                      checked
+                      class="text-blue-500 focus:ring-blue-500 bg-slate-700 border-slate-600 rounded"
+                    />
                     <span class="text-sm text-slate-300">Sbírka listin</span>
                   </label>
 
                   <label class="flex items-center space-x-3 p-3 bg-slate-700/30 rounded-lg border border-slate-600/50 hover:bg-slate-700/50 transition-colors cursor-pointer">
-                    <input type="checkbox" name="czech_legal[modules][]" value="isir_search" checked class="text-blue-500 focus:ring-blue-500 bg-slate-700 border-slate-600 rounded">
+                    <input
+                      type="checkbox"
+                      name="czech_legal[modules][]"
+                      value="isir_search"
+                      checked
+                      class="text-blue-500 focus:ring-blue-500 bg-slate-700 border-slate-600 rounded"
+                    />
                     <span class="text-sm text-slate-300">ISIR Insolvency</span>
                   </label>
 
                   <label class="flex items-center space-x-3 p-3 bg-slate-700/30 rounded-lg border border-slate-600/50 hover:bg-slate-700/50 transition-colors cursor-pointer">
-                    <input type="checkbox" name="czech_legal[modules][]" value="court_cases" checked class="text-blue-500 focus:ring-blue-500 bg-slate-700 border-slate-600 rounded">
+                    <input
+                      type="checkbox"
+                      name="czech_legal[modules][]"
+                      value="court_cases"
+                      checked
+                      class="text-blue-500 focus:ring-blue-500 bg-slate-700 border-slate-600 rounded"
+                    />
                     <span class="text-sm text-slate-300">Court Cases</span>
                   </label>
 
                   <label class="flex items-center space-x-3 p-3 bg-slate-700/30 rounded-lg border border-slate-600/50 hover:bg-slate-700/50 transition-colors cursor-pointer">
-                    <input type="checkbox" name="czech_legal[modules][]" value="enforcement" checked class="text-blue-500 focus:ring-blue-500 bg-slate-700 border-slate-600 rounded">
+                    <input
+                      type="checkbox"
+                      name="czech_legal[modules][]"
+                      value="enforcement"
+                      checked
+                      class="text-blue-500 focus:ring-blue-500 bg-slate-700 border-slate-600 rounded"
+                    />
                     <span class="text-sm text-slate-300">Enforcement</span>
                   </label>
 
                   <label class="flex items-center space-x-3 p-3 bg-slate-700/30 rounded-lg border border-slate-600/50 hover:bg-slate-700/50 transition-colors cursor-pointer">
-                    <input type="checkbox" name="czech_legal[modules][]" value="risk_assessment" checked class="text-blue-500 focus:ring-blue-500 bg-slate-700 border-slate-600 rounded">
+                    <input
+                      type="checkbox"
+                      name="czech_legal[modules][]"
+                      value="risk_assessment"
+                      checked
+                      class="text-blue-500 focus:ring-blue-500 bg-slate-700 border-slate-600 rounded"
+                    />
                     <span class="text-sm text-slate-300">Risk Assessment</span>
                   </label>
                 </div>
               </div>
             </div>
           </div>
-
-          <!-- Launch Button -->
+          
+<!-- Launch Button -->
           <div class="flex justify-center pt-6 border-t border-slate-600">
-            <button type="submit"
-                    class="group relative px-8 py-4 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-black font-semibold rounded-lg transition-all duration-300 transform hover:scale-105 hover:shadow-xl hover:shadow-amber-500/25 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 focus:ring-offset-slate-800">
+            <button
+              type="submit"
+              class="group relative px-8 py-4 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-black font-semibold rounded-lg transition-all duration-300 transform hover:scale-105 hover:shadow-xl hover:shadow-amber-500/25 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 focus:ring-offset-slate-800"
+            >
               <span class="flex items-center space-x-3">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M13 10V3L4 14h7v7l9-11h-7z"
+                  />
                 </svg>
                 <span>Deploy ARCHER Supreme Investigation</span>
               </span>
@@ -143,55 +230,80 @@
         </.form>
       </div>
     <% end %>
-
-    <!-- Investigation Progress -->
+    
+<!-- Investigation Progress -->
     <%= if @investigation_running do %>
       <div class="bg-slate-800/50 backdrop-blur-sm rounded-xl border border-slate-700/50 p-6 mb-8">
         <div class="flex items-center justify-between mb-6">
           <div class="flex items-center space-x-3">
             <div class="p-2 bg-amber-500/20 rounded-lg border border-amber-500/30">
-              <svg class="w-6 h-6 text-amber-400 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              <svg
+                class="w-6 h-6 text-amber-400 animate-spin"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                />
               </svg>
             </div>
             <div>
               <h2 class="text-xl font-semibold text-white">ARCHER Investigation Active</h2>
-              <p class="text-slate-300">Target: <%= @target_profile.name || "Unknown" %></p>
+              <p class="text-slate-300">Target: {@target_profile.name || "Unknown"}</p>
             </div>
           </div>
 
-          <button phx-click="cancel_investigation"
-                  class="px-4 py-2 bg-red-500/20 text-red-400 rounded-lg border border-red-500/30 hover:bg-red-500/30 transition-colors">
+          <button
+            phx-click="cancel_investigation"
+            class="px-4 py-2 bg-red-500/20 text-red-400 rounded-lg border border-red-500/30 hover:bg-red-500/30 transition-colors"
+          >
             Cancel Investigation
           </button>
         </div>
-
-        <!-- Progress Bar -->
+        
+<!-- Progress Bar -->
         <div class="space-y-2">
           <div class="flex justify-between text-sm">
             <span class="text-slate-300">Investigation Progress</span>
-            <span class="text-amber-400 font-medium"><%= @investigation_progress %>%</span>
+            <span class="text-amber-400 font-medium">{@investigation_progress}%</span>
           </div>
           <div class="w-full bg-slate-700 rounded-full h-3">
-            <div class="bg-gradient-to-r from-amber-500 to-amber-600 h-3 rounded-full transition-all duration-500"
-                 style={"width: #{@investigation_progress}%"}></div>
+            <div
+              class="bg-gradient-to-r from-amber-500 to-amber-600 h-3 rounded-full transition-all duration-500"
+              style={"width: #{@investigation_progress}%"}
+            >
+            </div>
           </div>
           <%= if assigns[:current_stage] do %>
-            <p class="text-sm text-slate-400 mt-2">Current: <%= @current_stage %></p>
+            <p class="text-sm text-slate-400 mt-2">Current: {@current_stage}</p>
           <% end %>
         </div>
       </div>
     <% end %>
-
-    <!-- Investigation Results -->
+    
+<!-- Investigation Results -->
     <%= if @legal_results.risk_assessment != %{} do %>
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
         <!-- Risk Assessment Card -->
         <div class="bg-slate-800/50 backdrop-blur-sm rounded-xl border border-slate-700/50 p-6">
           <div class="flex items-center space-x-3 mb-4">
             <div class="p-2 bg-red-500/20 rounded-lg border border-red-500/30">
-              <svg class="w-6 h-6 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z" />
+              <svg
+                class="w-6 h-6 text-red-400"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"
+                />
               </svg>
             </div>
             <h3 class="text-lg font-semibold text-white">Risk Assessment</h3>
@@ -201,30 +313,40 @@
             <div class="flex justify-between">
               <span class="text-slate-300">Overall Risk Score</span>
               <span class={"font-bold #{risk_score_color(@legal_results.risk_assessment.overall_risk_score || 0)}"}>
-                <%= @legal_results.risk_assessment.overall_risk_score || 0 %>/100
+                {@legal_results.risk_assessment.overall_risk_score || 0}/100
               </span>
             </div>
             <div class="flex justify-between">
               <span class="text-slate-300">Financial Risk</span>
               <span class={"font-medium #{risk_level_color(@legal_results.risk_assessment.financial_risk_level || "Low")}"}>
-                <%= @legal_results.risk_assessment.financial_risk_level || "Low" %>
+                {@legal_results.risk_assessment.financial_risk_level || "Low"}
               </span>
             </div>
             <div class="flex justify-between">
               <span class="text-slate-300">Legal Compliance</span>
               <span class={"font-medium #{compliance_color(@legal_results.risk_assessment.legal_compliance_status || "No Issues Found")}"}>
-                <%= @legal_results.risk_assessment.legal_compliance_status || "No Issues Found" %>
+                {@legal_results.risk_assessment.legal_compliance_status || "No Issues Found"}
               </span>
             </div>
           </div>
         </div>
-
-        <!-- ARCHER Assessment Card -->
+        
+<!-- ARCHER Assessment Card -->
         <div class="lg:col-span-2 bg-slate-800/50 backdrop-blur-sm rounded-xl border border-slate-700/50 p-6">
           <div class="flex items-center space-x-3 mb-4">
             <div class="p-2 bg-amber-500/20 rounded-lg border border-amber-500/30">
-              <svg class="w-6 h-6 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              <svg
+                class="w-6 h-6 text-amber-400"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
               </svg>
             </div>
             <h3 class="text-lg font-semibold text-white">ARCHER Supreme Assessment</h3>
@@ -234,22 +356,28 @@
             <div class="space-y-3">
               <div>
                 <p class="text-slate-300 text-sm font-medium mb-1">Tactical Assessment</p>
-                <p class="text-white"><%= @legal_results.risk_assessment.archer_assessment.tactical_assessment %></p>
+                <p class="text-white">
+                  {@legal_results.risk_assessment.archer_assessment.tactical_assessment}
+                </p>
               </div>
               <div>
                 <p class="text-slate-300 text-sm font-medium mb-1">Confidence Level</p>
-                <p class="text-green-400"><%= @legal_results.risk_assessment.archer_assessment.confidence_level %></p>
+                <p class="text-green-400">
+                  {@legal_results.risk_assessment.archer_assessment.confidence_level}
+                </p>
               </div>
               <div>
                 <p class="text-slate-300 text-sm font-medium mb-1">Investigation Completeness</p>
-                <p class="text-blue-400"><%= @legal_results.risk_assessment.archer_assessment.investigation_completeness %></p>
+                <p class="text-blue-400">
+                  {@legal_results.risk_assessment.archer_assessment.investigation_completeness}
+                </p>
               </div>
             </div>
           <% end %>
         </div>
       </div>
-
-      <!-- Detailed Results Tabs -->
+      
+<!-- Detailed Results Tabs -->
       <div class="bg-slate-800/50 backdrop-blur-sm rounded-xl border border-slate-700/50 overflow-hidden">
         <div class="border-b border-slate-700">
           <nav class="flex space-x-8 px-6" aria-label="Tabs">
@@ -283,31 +411,47 @@
                 <div class="bg-slate-700/30 rounded-lg p-4 border border-slate-600/50">
                   <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <h5 class="font-medium text-white mb-2"><%= company.name %></h5>
+                      <h5 class="font-medium text-white mb-2">{company.name}</h5>
                       <div class="space-y-1 text-sm">
-                        <p class="text-slate-300">IČO: <span class="text-white"><%= company.ico %></span></p>
-                        <p class="text-slate-300">Legal Form: <span class="text-white"><%= company.legal_form %></span></p>
-                        <p class="text-slate-300">Status: <span class="text-green-400"><%= company.registration_status %></span></p>
+                        <p class="text-slate-300">
+                          IČO: <span class="text-white">{company.ico}</span>
+                        </p>
+                        <p class="text-slate-300">
+                          Legal Form: <span class="text-white">{company.legal_form}</span>
+                        </p>
+                        <p class="text-slate-300">
+                          Status:
+                          <span class="text-green-400">{company.registration_status}</span>
+                        </p>
                       </div>
                     </div>
                     <div>
                       <div class="space-y-1 text-sm">
-                        <p class="text-slate-300">Share Capital: <span class="text-white"><%= company.share_capital %></span></p>
-                        <p class="text-slate-300">Registration Date: <span class="text-white"><%= company.registration_date %></span></p>
-                        <p class="text-slate-300">Address: <span class="text-white"><%= company.business_address %></span></p>
+                        <p class="text-slate-300">
+                          Share Capital: <span class="text-white">{company.share_capital}</span>
+                        </p>
+                        <p class="text-slate-300">
+                          Registration Date:
+                          <span class="text-white">{company.registration_date}</span>
+                        </p>
+                        <p class="text-slate-300">
+                          Address: <span class="text-white">{company.business_address}</span>
+                        </p>
                       </div>
                     </div>
                   </div>
-
-                  <!-- Officers -->
+                  
+<!-- Officers -->
                   <%= if company.officers do %>
                     <div class="mt-3 pt-3 border-t border-slate-600/50">
                       <p class="text-sm font-medium text-slate-300 mb-2">Officers & Directors:</p>
                       <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
                         <%= for officer <- company.officers do %>
                           <div class="bg-slate-800/50 rounded p-2">
-                            <p class="text-sm text-white"><%= officer.name %></p>
-                            <p class="text-xs text-slate-400"><%= officer.position %> - <%= officer.share %></p>
+                            <p class="text-sm text-white">{officer.name}</p>
+                            <p class="text-xs text-slate-400">
+                              {officer.position} - {officer.share}
+                            </p>
                           </div>
                         <% end %>
                       </div>
@@ -319,14 +463,24 @@
           <% end %>
         </div>
       </div>
-
-      <!-- Financial Obligations Summary -->
+      
+<!-- Financial Obligations Summary -->
       <%= if @legal_results.financial_obligations != %{} do %>
         <div class="mt-6 bg-slate-800/50 backdrop-blur-sm rounded-xl border border-slate-700/50 p-6">
           <div class="flex items-center space-x-3 mb-4">
             <div class="p-2 bg-yellow-500/20 rounded-lg border border-yellow-500/30">
-              <svg class="w-6 h-6 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" />
+              <svg
+                class="w-6 h-6 text-yellow-400"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"
+                />
               </svg>
             </div>
             <h3 class="text-lg font-semibold text-white">Financial Obligations Analysis</h3>
@@ -336,14 +490,23 @@
             <div>
               <h4 class="font-medium text-white mb-3">Key Findings</h4>
               <div class="space-y-2">
-                <p class="text-sm text-slate-300">Total Identified Obligations:
-                  <span class="text-white font-medium"><%= @legal_results.financial_obligations.total_identified_obligations || "0 CZK" %></span>
+                <p class="text-sm text-slate-300">
+                  Total Identified Obligations:
+                  <span class="text-white font-medium">
+                    {@legal_results.financial_obligations.total_identified_obligations || "0 CZK"}
+                  </span>
                 </p>
-                <p class="text-sm text-slate-300">Payment History:
-                  <span class="text-white"><%= @legal_results.financial_obligations.payment_history || "No issues detected" %></span>
+                <p class="text-sm text-slate-300">
+                  Payment History:
+                  <span class="text-white">
+                    {@legal_results.financial_obligations.payment_history || "No issues detected"}
+                  </span>
                 </p>
-                <p class="text-sm text-slate-300">Credit Exposure:
-                  <span class="text-white"><%= @legal_results.financial_obligations.credit_exposure || "None confirmed" %></span>
+                <p class="text-sm text-slate-300">
+                  Credit Exposure:
+                  <span class="text-white">
+                    {@legal_results.financial_obligations.credit_exposure || "None confirmed"}
+                  </span>
                 </p>
               </div>
             </div>
@@ -354,7 +517,7 @@
                 <%= for indicator <- (@legal_results.financial_obligations.high_risk_indicators || []) do %>
                   <div class="flex items-center space-x-2">
                     <div class="w-2 h-2 bg-red-400 rounded-full"></div>
-                    <span class="text-sm text-slate-300"><%= indicator %></span>
+                    <span class="text-sm text-slate-300">{indicator}</span>
                   </div>
                 <% end %>
               </div>
@@ -362,67 +525,93 @@
           </div>
         </div>
       <% end %>
-
-      <!-- Enhanced Debt Investigation Results for Target Individual -->
+      
+<!-- Enhanced Debt Investigation Results for Target Individual -->
       <%= if @legal_results.isir_proceedings != [] and length(@legal_results.isir_proceedings) > 0 do %>
         <%= case Enum.at(@legal_results.isir_proceedings, 0) do %>
           <% %{type: "ISIR Debt Registry Analysis"} = debt_analysis -> %>
             <div class="mt-6 bg-gradient-to-br from-red-900/30 to-orange-900/30 backdrop-blur-sm rounded-xl border border-red-700/50 p-6">
               <div class="flex items-center space-x-3 mb-6">
                 <div class="p-3 bg-red-500/20 rounded-lg border border-red-500/30">
-                  <svg class="w-8 h-8 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" />
+                  <svg
+                    class="w-8 h-8 text-red-400"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"
+                    />
                   </svg>
                 </div>
                 <div>
                   <h3 class="text-2xl font-bold text-white">🎯 DEBT INVESTIGATION RESULTS</h3>
-                  <p class="text-slate-300">Comprehensive debt exposure analysis for <%= debt_analysis.target %></p>
+                  <p class="text-slate-300">
+                    Comprehensive debt exposure analysis for {debt_analysis.target}
+                  </p>
                 </div>
               </div>
-
-              <!-- Debt Exposure Assessment -->
+              
+<!-- Debt Exposure Assessment -->
               <%= if debt_analysis.financial_exposure_assessment do %>
                 <div class="bg-slate-800/40 rounded-lg p-4 mb-6 border border-slate-700/50">
-                  <h4 class="text-lg font-semibold text-amber-400 mb-3">💰 Financial Exposure Assessment</h4>
+                  <h4 class="text-lg font-semibold text-amber-400 mb-3">
+                    💰 Financial Exposure Assessment
+                  </h4>
                   <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                       <p class="text-sm text-slate-300 mb-1">Estimated Total Exposure:</p>
-                      <p class="text-xl font-bold text-red-400"><%= debt_analysis.financial_exposure_assessment.estimated_total_exposure %></p>
+                      <p class="text-xl font-bold text-red-400">
+                        {debt_analysis.financial_exposure_assessment.estimated_total_exposure}
+                      </p>
                     </div>
                     <div>
                       <p class="text-sm text-slate-300 mb-1">Risk Level:</p>
-                      <p class="text-lg font-semibold text-yellow-400"><%= debt_analysis.financial_exposure_assessment.risk_level %></p>
+                      <p class="text-lg font-semibold text-yellow-400">
+                        {debt_analysis.financial_exposure_assessment.risk_level}
+                      </p>
                     </div>
                   </div>
 
                   <div class="mt-4">
-                    <p class="text-sm font-medium text-slate-300 mb-2">Primary Creditor Categories:</p>
+                    <p class="text-sm font-medium text-slate-300 mb-2">
+                      Primary Creditor Categories:
+                    </p>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
                       <%= for category <- debt_analysis.financial_exposure_assessment.primary_creditor_categories do %>
                         <div class="bg-slate-700/50 rounded p-2">
-                          <span class="text-sm text-white"><%= category %></span>
+                          <span class="text-sm text-white">{category}</span>
                         </div>
                       <% end %>
                     </div>
                   </div>
                 </div>
               <% end %>
-
-              <!-- Gastronomy Sector Analysis -->
+              
+<!-- Gastronomy Sector Analysis -->
               <%= if debt_analysis.gastronomy_sector_analysis do %>
                 <div class="bg-slate-800/40 rounded-lg p-4 mb-6 border border-slate-700/50">
-                  <h4 class="text-lg font-semibold text-orange-400 mb-3">🍽️ Gastronomy Sector Debt Patterns</h4>
+                  <h4 class="text-lg font-semibold text-orange-400 mb-3">
+                    🍽️ Gastronomy Sector Debt Patterns
+                  </h4>
                   <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                       <p class="text-sm font-medium text-slate-300 mb-2">Industry Code:</p>
-                      <p class="text-white bg-slate-700/50 rounded p-2 text-sm"><%= debt_analysis.gastronomy_sector_analysis.industry_code %></p>
+                      <p class="text-white bg-slate-700/50 rounded p-2 text-sm">
+                        {debt_analysis.gastronomy_sector_analysis.industry_code}
+                      </p>
 
-                      <p class="text-sm font-medium text-slate-300 mb-2 mt-3">Common Debt Patterns:</p>
+                      <p class="text-sm font-medium text-slate-300 mb-2 mt-3">
+                        Common Debt Patterns:
+                      </p>
                       <div class="space-y-1">
                         <%= for pattern <- debt_analysis.gastronomy_sector_analysis.common_debt_patterns do %>
                           <div class="flex items-center space-x-2">
                             <div class="w-2 h-2 bg-orange-400 rounded-full"></div>
-                            <span class="text-sm text-slate-300"><%= pattern %></span>
+                            <span class="text-sm text-slate-300">{pattern}</span>
                           </div>
                         <% end %>
                       </div>
@@ -434,7 +623,7 @@
                         <%= for indicator <- debt_analysis.gastronomy_sector_analysis.high_risk_indicators do %>
                           <div class="flex items-center space-x-2">
                             <div class="w-2 h-2 bg-red-400 rounded-full"></div>
-                            <span class="text-sm text-slate-300"><%= indicator %></span>
+                            <span class="text-sm text-slate-300">{indicator}</span>
                           </div>
                         <% end %>
                       </div>
@@ -442,31 +631,42 @@
                   </div>
                 </div>
               <% end %>
-
-              <!-- Municipal Focus Analysis -->
+              
+<!-- Municipal Focus Analysis -->
               <%= if debt_analysis.brno_municipal_focus do %>
                 <div class="bg-slate-800/40 rounded-lg p-4 mb-6 border border-slate-700/50">
-                  <h4 class="text-lg font-semibold text-blue-400 mb-3">🏛️ Brno Municipal Debt Analysis</h4>
-                  <p class="text-sm text-slate-300 mb-3">Location Focus: <span class="text-white font-medium"><%= debt_analysis.brno_municipal_focus.location %></span></p>
+                  <h4 class="text-lg font-semibold text-blue-400 mb-3">
+                    🏛️ Brno Municipal Debt Analysis
+                  </h4>
+                  <p class="text-sm text-slate-300 mb-3">
+                    Location Focus:
+                    <span class="text-white font-medium">
+                      {debt_analysis.brno_municipal_focus.location}
+                    </span>
+                  </p>
 
                   <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
                     <%= for search <- debt_analysis.brno_municipal_focus.specific_searches do %>
                       <div class="bg-slate-700/50 rounded p-2 border border-slate-600/50">
-                        <span class="text-sm text-slate-300"><%= search %></span>
+                        <span class="text-sm text-slate-300">{search}</span>
                       </div>
                     <% end %>
                   </div>
                 </div>
               <% end %>
-
-              <!-- Recovery Probability Assessment -->
+              
+<!-- Recovery Probability Assessment -->
               <%= if debt_analysis.recovery_probability do %>
                 <div class="bg-slate-800/40 rounded-lg p-4 border border-slate-700/50">
-                  <h4 class="text-lg font-semibold text-green-400 mb-3">📊 Debt Recovery Assessment</h4>
+                  <h4 class="text-lg font-semibold text-green-400 mb-3">
+                    📊 Debt Recovery Assessment
+                  </h4>
                   <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div class="text-center">
                       <p class="text-sm text-slate-300 mb-1">Recovery Probability</p>
-                      <p class="text-2xl font-bold text-green-400"><%= debt_analysis.recovery_probability.overall_probability %></p>
+                      <p class="text-2xl font-bold text-green-400">
+                        {debt_analysis.recovery_probability.overall_probability}
+                      </p>
                     </div>
                     <div>
                       <p class="text-sm font-medium text-slate-300 mb-2">Positive Factors:</p>
@@ -474,7 +674,7 @@
                         <%= for factor <- debt_analysis.recovery_probability.factors_positive do %>
                           <div class="flex items-center space-x-2">
                             <div class="w-2 h-2 bg-green-400 rounded-full"></div>
-                            <span class="text-xs text-slate-300"><%= factor %></span>
+                            <span class="text-xs text-slate-300">{factor}</span>
                           </div>
                         <% end %>
                       </div>
@@ -485,7 +685,7 @@
                         <%= for factor <- debt_analysis.recovery_probability.factors_negative do %>
                           <div class="flex items-center space-x-2">
                             <div class="w-2 h-2 bg-red-400 rounded-full"></div>
-                            <span class="text-xs text-slate-300"><%= factor %></span>
+                            <span class="text-xs text-slate-300">{factor}</span>
                           </div>
                         <% end %>
                       </div>
@@ -495,12 +695,18 @@
                   <div class="mt-4 pt-4 border-t border-slate-600/50">
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
-                        <p class="text-sm font-medium text-slate-300 mb-1">Recommended Approach:</p>
-                        <p class="text-sm text-white bg-slate-700/50 rounded p-2"><%= debt_analysis.recovery_probability.recommended_approach %></p>
+                        <p class="text-sm font-medium text-slate-300 mb-1">
+                          Recommended Approach:
+                        </p>
+                        <p class="text-sm text-white bg-slate-700/50 rounded p-2">
+                          {debt_analysis.recovery_probability.recommended_approach}
+                        </p>
                       </div>
                       <div>
                         <p class="text-sm font-medium text-slate-300 mb-1">Optimal Timing:</p>
-                        <p class="text-sm text-amber-400 bg-slate-700/50 rounded p-2"><%= debt_analysis.recovery_probability.optimal_timing %></p>
+                        <p class="text-sm text-amber-400 bg-slate-700/50 rounded p-2">
+                          {debt_analysis.recovery_probability.optimal_timing}
+                        </p>
                       </div>
                     </div>
                   </div>
@@ -511,16 +717,26 @@
             <!-- Standard ISIR results display -->
         <% end %>
       <% end %>
-
-      <!-- Enhanced Court Cases with Debt Focus -->
+      
+<!-- Enhanced Court Cases with Debt Focus -->
       <%= if @legal_results.court_cases != [] and length(@legal_results.court_cases) > 0 do %>
         <%= case Enum.at(@legal_results.court_cases, 0) do %>
-          <% %{debt_category: _} = debt_case -> %>
+          <% %{debt_category: _} = _debt_case -> %>
             <div class="mt-6 bg-gradient-to-br from-purple-900/30 to-indigo-900/30 backdrop-blur-sm rounded-xl border border-purple-700/50 p-6">
               <div class="flex items-center space-x-3 mb-6">
                 <div class="p-3 bg-purple-500/20 rounded-lg border border-purple-500/30">
-                  <svg class="w-8 h-8 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  <svg
+                    class="w-8 h-8 text-purple-400"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                    />
                   </svg>
                 </div>
                 <div>
@@ -534,12 +750,12 @@
                   <div class="bg-slate-800/40 rounded-lg p-4 mb-4 border border-slate-700/50">
                     <div class="flex justify-between items-start mb-3">
                       <div>
-                        <h4 class="text-lg font-semibold text-white"><%= court_case.case_number %></h4>
-                        <p class="text-sm text-slate-300"><%= court_case.court %></p>
+                        <h4 class="text-lg font-semibold text-white">{court_case.case_number}</h4>
+                        <p class="text-sm text-slate-300">{court_case.court}</p>
                       </div>
                       <div class="text-right">
                         <span class="px-3 py-1 bg-purple-500/20 text-purple-400 rounded-full text-sm border border-purple-500/30">
-                          <%= court_case.debt_category %>
+                          {court_case.debt_category}
                         </span>
                       </div>
                     </div>
@@ -547,23 +763,48 @@
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
                         <div class="space-y-2">
-                          <p class="text-sm text-slate-300">Case Type: <span class="text-white"><%= court_case.case_type %></span></p>
-                          <p class="text-sm text-slate-300">Subject: <span class="text-white"><%= court_case.subject %></span></p>
-                          <p class="text-sm text-slate-300">Amount: <span class="text-amber-400 font-semibold"><%= court_case.amount %></span></p>
-                          <p class="text-sm text-slate-300">Status:
-                            <span class={case court_case.status do
-                              status when status in ["Ukončen částečným vyhověním", "Ukončen dohodou"] -> "text-yellow-400"
-                              status when status in ["Ukončen vyhověním"] -> "text-green-400"
-                              _ -> "text-red-400"
-                            end}><%= court_case.status %></span>
+                          <p class="text-sm text-slate-300">
+                            Case Type: <span class="text-white">{court_case.case_type}</span>
+                          </p>
+                          <p class="text-sm text-slate-300">
+                            Subject: <span class="text-white">{court_case.subject}</span>
+                          </p>
+                          <p class="text-sm text-slate-300">
+                            Amount:
+                            <span class="text-amber-400 font-semibold">{court_case.amount}</span>
+                          </p>
+                          <p class="text-sm text-slate-300">
+                            Status:
+                            <span class={
+                              case court_case.status do
+                                status
+                                when status in ["Ukončen částečným vyhověním", "Ukončen dohodou"] ->
+                                  "text-yellow-400"
+
+                                status when status in ["Ukončen vyhověním"] ->
+                                  "text-green-400"
+
+                                _ ->
+                                  "text-red-400"
+                              end
+                            }>
+                              {court_case.status}
+                            </span>
                           </p>
                         </div>
                       </div>
                       <div>
                         <div class="space-y-2">
-                          <p class="text-sm text-slate-300">Filed: <span class="text-white"><%= court_case.date_filed %></span></p>
-                          <p class="text-sm text-slate-300">Outcome: <span class="text-white"><%= court_case.outcome %></span></p>
-                          <p class="text-sm text-slate-300">Enforcement: <span class="text-amber-400"><%= court_case.enforcement_status %></span></p>
+                          <p class="text-sm text-slate-300">
+                            Filed: <span class="text-white">{court_case.date_filed}</span>
+                          </p>
+                          <p class="text-sm text-slate-300">
+                            Outcome: <span class="text-white">{court_case.outcome}</span>
+                          </p>
+                          <p class="text-sm text-slate-300">
+                            Enforcement:
+                            <span class="text-amber-400">{court_case.enforcement_status}</span>
+                          </p>
                         </div>
                       </div>
                     </div>
@@ -572,7 +813,9 @@
                       <p class="text-sm font-medium text-slate-300 mb-1">Parties:</p>
                       <div class="flex flex-wrap gap-2">
                         <%= for party <- court_case.parties do %>
-                          <span class="px-2 py-1 bg-slate-700/50 text-slate-300 rounded text-sm"><%= party %></span>
+                          <span class="px-2 py-1 bg-slate-700/50 text-slate-300 rounded text-sm">
+                            {party}
+                          </span>
                         <% end %>
                       </div>
                     </div>
@@ -584,16 +827,26 @@
             <!-- Standard court case display -->
         <% end %>
       <% end %>
-
-      <!-- Enhanced Enforcement Proceedings with Gastronomy Focus -->
+      
+<!-- Enhanced Enforcement Proceedings with Gastronomy Focus -->
       <%= if @legal_results.enforcement_proceedings != [] and length(@legal_results.enforcement_proceedings) > 0 do %>
         <%= case Enum.at(@legal_results.enforcement_proceedings, 0) do %>
-          <% %{debt_type: _} = enforcement -> %>
+          <% %{debt_type: _} = _enforcement -> %>
             <div class="mt-6 bg-gradient-to-br from-red-900/30 to-pink-900/30 backdrop-blur-sm rounded-xl border border-red-700/50 p-6">
               <div class="flex items-center space-x-3 mb-6">
                 <div class="p-3 bg-red-500/20 rounded-lg border border-red-500/30">
-                  <svg class="w-8 h-8 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z" />
+                  <svg
+                    class="w-8 h-8 text-red-400"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"
+                    />
                   </svg>
                 </div>
                 <div>
@@ -607,12 +860,14 @@
                   <div class="bg-slate-800/40 rounded-lg p-4 mb-4 border border-slate-700/50">
                     <div class="flex justify-between items-start mb-3">
                       <div>
-                        <h4 class="text-lg font-semibold text-white"><%= proceeding.proceeding_number %></h4>
-                        <p class="text-sm text-slate-300"><%= proceeding.executor %></p>
+                        <h4 class="text-lg font-semibold text-white">
+                          {proceeding.proceeding_number}
+                        </h4>
+                        <p class="text-sm text-slate-300">{proceeding.executor}</p>
                       </div>
                       <div class="text-right">
                         <span class="px-3 py-1 bg-red-500/20 text-red-400 rounded-full text-sm border border-red-500/30">
-                          <%= proceeding.debt_type %>
+                          {proceeding.debt_type}
                         </span>
                       </div>
                     </div>
@@ -620,32 +875,50 @@
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
                         <div class="space-y-2">
-                          <p class="text-sm text-slate-300">Creditor: <span class="text-white"><%= proceeding.creditor %></span></p>
-                          <p class="text-sm text-slate-300">Amount: <span class="text-red-400 font-bold"><%= proceeding.amount %></span></p>
-                          <p class="text-sm text-slate-300">Type: <span class="text-white"><%= proceeding.type %></span></p>
-                          <p class="text-sm text-slate-300">Status: <span class="text-yellow-400"><%= proceeding.status %></span></p>
+                          <p class="text-sm text-slate-300">
+                            Creditor: <span class="text-white">{proceeding.creditor}</span>
+                          </p>
+                          <p class="text-sm text-slate-300">
+                            Amount:
+                            <span class="text-red-400 font-bold">{proceeding.amount}</span>
+                          </p>
+                          <p class="text-sm text-slate-300">
+                            Type: <span class="text-white">{proceeding.type}</span>
+                          </p>
+                          <p class="text-sm text-slate-300">
+                            Status: <span class="text-yellow-400">{proceeding.status}</span>
+                          </p>
                         </div>
                       </div>
                       <div>
                         <div class="space-y-2">
-                          <p class="text-sm text-slate-300">Started: <span class="text-white"><%= proceeding.date_started %></span></p>
+                          <p class="text-sm text-slate-300">
+                            Started: <span class="text-white">{proceeding.date_started}</span>
+                          </p>
                           <%= if Map.has_key?(proceeding, :seized_assets) do %>
                             <p class="text-sm font-medium text-slate-300">Seized Assets:</p>
                             <div class="space-y-1">
                               <%= for asset <- proceeding.seized_assets do %>
                                 <div class="flex items-center space-x-2">
                                   <div class="w-2 h-2 bg-red-400 rounded-full"></div>
-                                  <span class="text-xs text-slate-300"><%= asset %></span>
+                                  <span class="text-xs text-slate-300">{asset}</span>
                                 </div>
                               <% end %>
                             </div>
-                            <p class="text-xs text-slate-400 mt-2">Location: <%= proceeding.location %></p>
-                            <p class="text-xs text-amber-400">Next: <%= proceeding.next_action %></p>
+                            <p class="text-xs text-slate-400 mt-2">
+                              Location: {proceeding.location}
+                            </p>
+                            <p class="text-xs text-amber-400">Next: {proceeding.next_action}</p>
                           <% end %>
                           <%= if Map.has_key?(proceeding, :garnishment_rate) do %>
-                            <p class="text-sm text-slate-300">Garnishment: <span class="text-red-400"><%= proceeding.garnishment_rate %></span></p>
-                            <p class="text-sm text-slate-300">Income: <span class="text-white"><%= proceeding.affected_income %></span></p>
-                            <p class="text-xs text-slate-400"><%= proceeding.collection_schedule %></p>
+                            <p class="text-sm text-slate-300">
+                              Garnishment:
+                              <span class="text-red-400">{proceeding.garnishment_rate}</span>
+                            </p>
+                            <p class="text-sm text-slate-300">
+                              Income: <span class="text-white">{proceeding.affected_income}</span>
+                            </p>
+                            <p class="text-xs text-slate-400">{proceeding.collection_schedule}</p>
                           <% end %>
                         </div>
                       </div>
@@ -667,21 +940,29 @@
   document.addEventListener('DOMContentLoaded', function() {
     // Tab switching functionality
     const tabButtons = document.querySelectorAll('[aria-label="Tabs"] button');
-    tabButtons.forEach(button => {
-      button.addEventListener('click', function() {
-        // Remove active state from all tabs
-        tabButtons.forEach(tab => {
-          tab.classList.remove('border-amber-500', 'text-amber-400');
-          tab.classList.add('border-transparent', 'text-slate-400');
-        });
+    if (tabButtons) {
+      tabButtons.forEach(button => {
+        if (button) {
+          button.addEventListener('click', function() {
+            // Remove active state from all tabs
+            tabButtons.forEach(tab => {
+              if (tab && tab.classList) {
+                tab.classList.remove('border-amber-500', 'text-amber-400');
+                tab.classList.add('border-transparent', 'text-slate-400');
+              }
+            });
 
-        // Add active state to clicked tab
-        this.classList.remove('border-transparent', 'text-slate-400');
-        this.classList.add('border-amber-500', 'text-amber-400');
+            // Add active state to clicked tab
+            if (this.classList) {
+              this.classList.remove('border-transparent', 'text-slate-400');
+              this.classList.add('border-amber-500', 'text-amber-400');
+            }
 
-        // Show corresponding content (would need LiveView events for dynamic content)
+            // Show corresponding content (would need LiveView events for dynamic content)
+          });
+        }
       });
-    });
+    }
 
     // Form validation
     const form = document.querySelector('form[phx-submit="start_czech_legal_investigation"]');

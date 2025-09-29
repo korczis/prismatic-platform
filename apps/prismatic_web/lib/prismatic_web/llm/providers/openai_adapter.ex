@@ -53,21 +53,21 @@ defmodule PrismaticWeb.LLM.Providers.OpenAIAdapter do
     with {:ok, validated_messages} <- validate_messages(messages),
          {:ok, validated_opts} <- Behaviour.validate_chat_opts(opts),
          {:ok, config} <- get_config() do
-      case validated_opts.stream? do
-        true -> stream_chat(validated_messages, validated_opts, config)
-        false -> complete_chat(validated_messages, validated_opts, config)
+      if validated_opts.stream? do
+        stream_chat(validated_messages, validated_opts, config)
+      else
+        complete_chat(validated_messages, validated_opts, config)
       end
     end
   end
 
   @impl true
-  def token_estimate(messages, opts) do
+  def token_estimate(messages, _opts) do
     # TODO: Implement real token estimation
     # For now, provide a rough estimate based on character count
     total_chars =
       messages
-      |> Enum.map(& &1.content)
-      |> Enum.join(" ")
+      |> Enum.map_join(" ", & &1.content)
       |> String.length()
 
     # Rough approximation: 4 characters per token
@@ -173,7 +173,7 @@ defmodule PrismaticWeb.LLM.Providers.OpenAIAdapter do
   defp demo_stream_response(messages, opts) do
     last_message = List.last(messages)
     content = generate_demo_response(last_message.content, opts.model)
-    chunks = String.split(content, " ") |> Enum.map(&(&1 <> " "))
+    chunks = content |> String.split(" ") |> Enum.map(&(&1 <> " "))
 
     {:ok,
      %{
@@ -200,8 +200,7 @@ defmodule PrismaticWeb.LLM.Providers.OpenAIAdapter do
 
   defp estimate_tokens(messages) do
     messages
-    |> Enum.map(& &1.content)
-    |> Enum.join(" ")
+    |> Enum.map_join(" ", & &1.content)
     |> String.length()
     |> div(4)
   end

@@ -23,13 +23,37 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
       count: 50,
       commander: "eu-institutions-intelligence-commander",
       sources: [
-        "EUR-Lex", "Eurostat", "European Parliament", "Council of Europe", "European Court of Justice",
-        "European Court of Human Rights", "European Central Bank", "European Investment Bank",
-        "Europol", "Eurojust", "FRONTEX", "European Food Safety Authority", "European Medicines Agency",
-        "Transparency Register EU", "EU Open Data Portal", "CORDIS Research Database", "TED",
-        "European Patent Office", "OHIM", "EU Sanctions Database", "RAPEX", "TRACES", "EUROPA",
-        "OLAF", "European Court of Auditors", "European Ombudsman", "Joint Research Centre",
-        "Eurostat Regional Database", "European Social Survey", "Eurobarometer", "European Values Study"
+        "EUR-Lex",
+        "Eurostat",
+        "European Parliament",
+        "Council of Europe",
+        "European Court of Justice",
+        "European Court of Human Rights",
+        "European Central Bank",
+        "European Investment Bank",
+        "Europol",
+        "Eurojust",
+        "FRONTEX",
+        "European Food Safety Authority",
+        "European Medicines Agency",
+        "Transparency Register EU",
+        "EU Open Data Portal",
+        "CORDIS Research Database",
+        "TED",
+        "European Patent Office",
+        "OHIM",
+        "EU Sanctions Database",
+        "RAPEX",
+        "TRACES",
+        "EUROPA",
+        "OLAF",
+        "European Court of Auditors",
+        "European Ombudsman",
+        "Joint Research Centre",
+        "Eurostat Regional Database",
+        "European Social Survey",
+        "Eurobarometer",
+        "European Values Study"
       ]
     },
     "national_sources" => %{
@@ -37,12 +61,34 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
       count: 200,
       commander: "national-sources-intelligence-commander",
       sources: [
-        "Companies House", "Land Registry", "Intellectual Property Office", "Charity Commission",
-        "UK Parliament", "Handelsregister", "Bundesanzeiger", "Unternehmensregister", "DPMA",
-        "Bundestag", "INFOGREFFE", "INSEE", "SIRENE", "INPI", "Assemblée Nationale",
-        "Obchodní rejstřík", "Centrální registr skutečných majitelů", "Úřad průmyslového vlastnictví",
-        "Poslanecká sněmovna", "Český statistický úřad", "Kamer van Koophandel", "Kadaster",
-        "RVO", "Tweede Kamer", "CBS", "Brønnøysundregistrene", "Bolagsverket", "Erhvervsstyrelsen"
+        "Companies House",
+        "Land Registry",
+        "Intellectual Property Office",
+        "Charity Commission",
+        "UK Parliament",
+        "Handelsregister",
+        "Bundesanzeiger",
+        "Unternehmensregister",
+        "DPMA",
+        "Bundestag",
+        "INFOGREFFE",
+        "INSEE",
+        "SIRENE",
+        "INPI",
+        "Assemblée Nationale",
+        "Obchodní rejstřík",
+        "Centrální registr skutečných majitelů",
+        "Úřad průmyslového vlastnictví",
+        "Poslanecká sněmovna",
+        "Český statistický úřad",
+        "Kamer van Koophandel",
+        "Kadaster",
+        "RVO",
+        "Tweede Kamer",
+        "CBS",
+        "Brønnøysundregistrene",
+        "Bolagsverket",
+        "Erhvervsstyrelsen"
       ]
     },
     "investigative_media" => %{
@@ -50,11 +96,31 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
       count: 100,
       commander: "investigative-media-intelligence-commander",
       sources: [
-        "Bellingcat", "OCCRP", "ICIJ", "Forbidden Stories", "GIJN", "Transparency International",
-        "Global Witness", "Correctiv", "ARD Monitor", "Panorama", "Mediapart", "Disclose",
-        "BBC Panorama", "Channel 4 Dispatches", "Guardian investigations", "Private Eye",
-        "Bureau of Investigative Journalism", "RISE Project", "Atlatszo", "KRIK", "BIRN",
-        "Czech Centre for Investigative Journalism", "Follow the Money", "Apache", "Il Fatto Quotidiano"
+        "Bellingcat",
+        "OCCRP",
+        "ICIJ",
+        "Forbidden Stories",
+        "GIJN",
+        "Transparency International",
+        "Global Witness",
+        "Correctiv",
+        "ARD Monitor",
+        "Panorama",
+        "Mediapart",
+        "Disclose",
+        "BBC Panorama",
+        "Channel 4 Dispatches",
+        "Guardian investigations",
+        "Private Eye",
+        "Bureau of Investigative Journalism",
+        "RISE Project",
+        "Atlatszo",
+        "KRIK",
+        "BIRN",
+        "Czech Centre for Investigative Journalism",
+        "Follow the Money",
+        "Apache",
+        "Il Fatto Quotidiano"
       ]
     },
     "fact_checking" => %{
@@ -62,10 +128,26 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
       count: 75,
       commander: "fact-checking-intelligence-commander",
       sources: [
-        "EU vs Disinfo", "European Digital Media Observatory", "International Fact-Checking Network",
-        "First Draft", "Full Fact", "BBC Reality Check", "Channel 4 FactCheck", "Correctiv Faktencheck",
-        "DPA Faktencheck", "ARD Faktenfinder", "AFP Fact Check", "Les Décodeurs", "CheckNews",
-        "Maldita.es", "Newtral", "Facta News", "Open", "Demagog.cz", "Manipulátoři.cz", "TjekDet"
+        "EU vs Disinfo",
+        "European Digital Media Observatory",
+        "International Fact-Checking Network",
+        "First Draft",
+        "Full Fact",
+        "BBC Reality Check",
+        "Channel 4 FactCheck",
+        "Correctiv Faktencheck",
+        "DPA Faktencheck",
+        "ARD Faktenfinder",
+        "AFP Fact Check",
+        "Les Décodeurs",
+        "CheckNews",
+        "Maldita.es",
+        "Newtral",
+        "Facta News",
+        "Open",
+        "Demagog.cz",
+        "Manipulátoři.cz",
+        "TjekDet"
       ]
     },
     "commercial_financial" => %{
@@ -73,10 +155,26 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
       count: 100,
       commander: "commercial-financial-intelligence-commander",
       sources: [
-        "OpenCorporates", "Orbis", "Amadeus", "GLEIF", "D&B Hoovers", "Bloomberg Terminal",
-        "Refinitiv Eikon", "S&P Capital IQ", "FactSet", "Moody's Analytics", "World-Check",
-        "Dow Jones Risk & Compliance", "Crunchbase", "PitchBook", "CB Insights", "Preqin",
-        "CoStar", "Real Capital Analytics", "Lloyd's List Intelligence", "IHS Markit"
+        "OpenCorporates",
+        "Orbis",
+        "Amadeus",
+        "GLEIF",
+        "D&B Hoovers",
+        "Bloomberg Terminal",
+        "Refinitiv Eikon",
+        "S&P Capital IQ",
+        "FactSet",
+        "Moody's Analytics",
+        "World-Check",
+        "Dow Jones Risk & Compliance",
+        "Crunchbase",
+        "PitchBook",
+        "CB Insights",
+        "Preqin",
+        "CoStar",
+        "Real Capital Analytics",
+        "Lloyd's List Intelligence",
+        "IHS Markit"
       ]
     },
     "sanctions_compliance" => %{
@@ -84,10 +182,22 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
       count: 50,
       commander: "sanctions-compliance-intelligence-commander",
       sources: [
-        "EU Consolidated Sanctions List", "EU Asset Freeze Database", "OFAC SDN List",
-        "UK HM Treasury Sanctions", "German BAFA", "French DGDDI", "UN Security Council Sanctions",
-        "UN Consolidated List", "World-Check PEP", "Dow Jones PEP", "LexisNexis PEP",
-        "FATF", "Wolfsberg Group", "Basel Committee", "MONEYVAL", "Egmont Group"
+        "EU Consolidated Sanctions List",
+        "EU Asset Freeze Database",
+        "OFAC SDN List",
+        "UK HM Treasury Sanctions",
+        "German BAFA",
+        "French DGDDI",
+        "UN Security Council Sanctions",
+        "UN Consolidated List",
+        "World-Check PEP",
+        "Dow Jones PEP",
+        "LexisNexis PEP",
+        "FATF",
+        "Wolfsberg Group",
+        "Basel Committee",
+        "MONEYVAL",
+        "Egmont Group"
       ]
     },
     "geolocation_satellite" => %{
@@ -95,10 +205,29 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
       count: 75,
       commander: "geolocation-satellite-intelligence-commander",
       sources: [
-        "Copernicus", "Sentinel Hub", "ESA Earth Online", "Google Earth", "Google Earth Engine",
-        "Maxar", "Planet Labs", "Airbus Defence", "BlackSky", "Capella Space", "OpenStreetMap",
-        "Mapbox", "Here Maps", "Wikimapia", "What3Words", "GeoGuessr", "PeakFinder", "SunCalc",
-        "MarineTraffic", "FlightRadar24", "Plane Finder", "RadarBox", "OpenRailwayMap"
+        "Copernicus",
+        "Sentinel Hub",
+        "ESA Earth Online",
+        "Google Earth",
+        "Google Earth Engine",
+        "Maxar",
+        "Planet Labs",
+        "Airbus Defence",
+        "BlackSky",
+        "Capella Space",
+        "OpenStreetMap",
+        "Mapbox",
+        "Here Maps",
+        "Wikimapia",
+        "What3Words",
+        "GeoGuessr",
+        "PeakFinder",
+        "SunCalc",
+        "MarineTraffic",
+        "FlightRadar24",
+        "Plane Finder",
+        "RadarBox",
+        "OpenRailwayMap"
       ]
     },
     "cybersecurity_network" => %{
@@ -106,10 +235,35 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
       count: 75,
       commander: "cybersecurity-network-intelligence-commander",
       sources: [
-        "Shodan", "Censys", "BinaryEdge", "ZoomEye", "FOFA", "Onyphe", "SecurityTrails", "DomainTools",
-        "WhoisXML API", "ViewDNS", "DNSlytics", "Robtex", "VirusTotal", "Hybrid Analysis",
-        "Joe Sandbox", "Any.run", "Intezer", "URLVoid", "PhishTank", "OpenPhish", "MISP", "OpenCTI",
-        "YARA", "AlienVault OTX", "IBM X-Force", "CERT-EU", "NCSC-UK", "BSI-CERT", "CERT-FR"
+        "Shodan",
+        "Censys",
+        "BinaryEdge",
+        "ZoomEye",
+        "FOFA",
+        "Onyphe",
+        "SecurityTrails",
+        "DomainTools",
+        "WhoisXML API",
+        "ViewDNS",
+        "DNSlytics",
+        "Robtex",
+        "VirusTotal",
+        "Hybrid Analysis",
+        "Joe Sandbox",
+        "Any.run",
+        "Intezer",
+        "URLVoid",
+        "PhishTank",
+        "OpenPhish",
+        "MISP",
+        "OpenCTI",
+        "YARA",
+        "AlienVault OTX",
+        "IBM X-Force",
+        "CERT-EU",
+        "NCSC-UK",
+        "BSI-CERT",
+        "CERT-FR"
       ]
     },
     "social_media" => %{
@@ -117,11 +271,34 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
       count: 100,
       commander: "social-media-monitoring-commander",
       sources: [
-        "TweetDeck", "Hootsuite", "Social Blade", "Followerwonk", "Twitter Advanced Search",
-        "Facebook Graph Search", "Social Searcher", "Pipl", "IntelTechniques", "LinkedIn Sales Navigator",
-        "Boolean Strings", "Hunter.io", "YouTube Analytics", "VidIQ", "TubeBuddy", "TikTok Analytics",
-        "Telegram Search", "Lyzem", "Discord.me", "Reddit Search", "Pushshift", "VK.com",
-        "Odnoklassniki", "Brandwatch", "Sprout Social", "Buffer", "Later", "Socialbakers"
+        "TweetDeck",
+        "Hootsuite",
+        "Social Blade",
+        "Followerwonk",
+        "Twitter Advanced Search",
+        "Facebook Graph Search",
+        "Social Searcher",
+        "Pipl",
+        "IntelTechniques",
+        "LinkedIn Sales Navigator",
+        "Boolean Strings",
+        "Hunter.io",
+        "YouTube Analytics",
+        "VidIQ",
+        "TubeBuddy",
+        "TikTok Analytics",
+        "Telegram Search",
+        "Lyzem",
+        "Discord.me",
+        "Reddit Search",
+        "Pushshift",
+        "VK.com",
+        "Odnoklassniki",
+        "Brandwatch",
+        "Sprout Social",
+        "Buffer",
+        "Later",
+        "Socialbakers"
       ]
     },
     "specialized_european" => %{
@@ -129,12 +306,30 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
       count: 100,
       commander: "specialized-european-intelligence-commander",
       sources: [
-        "Europeana", "Google Arts & Culture", "UNESCO World Heritage", "European University Institute",
-        "Erasmus+", "Horizon Europe", "Marie Skłodowska-Curie Actions", "European Research Council",
-        "EURAXESS", "OpenAIRE", "European Medicines Agency", "European Centre for Disease Prevention",
-        "WHO Europe", "Clinical Trials Register", "European Environment Agency", "Copernicus Climate",
-        "European Chemicals Agency", "REACH Database", "European Railway Agency", "European Aviation Safety Agency",
-        "European Maritime Safety Agency", "TEN-T Observatory", "SESAR", "Copa-Cogeca"
+        "Europeana",
+        "Google Arts & Culture",
+        "UNESCO World Heritage",
+        "European University Institute",
+        "Erasmus+",
+        "Horizon Europe",
+        "Marie Skłodowska-Curie Actions",
+        "European Research Council",
+        "EURAXESS",
+        "OpenAIRE",
+        "European Medicines Agency",
+        "European Centre for Disease Prevention",
+        "WHO Europe",
+        "Clinical Trials Register",
+        "European Environment Agency",
+        "Copernicus Climate",
+        "European Chemicals Agency",
+        "REACH Database",
+        "European Railway Agency",
+        "European Aviation Safety Agency",
+        "European Maritime Safety Agency",
+        "TEN-T Observatory",
+        "SESAR",
+        "Copa-Cogeca"
       ]
     }
   }
@@ -163,22 +358,22 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
     ]
 
     @type t :: %__MODULE__{
-      id: String.t(),
-      name: String.t(),
-      classification: String.t(),
-      authority_level: String.t(),
-      specialization: String.t(),
-      status: String.t(),
-      capabilities: [String.t()],
-      file_path: String.t(),
-      tier: integer() | nil,
-      languages: [String.t()],
-      clearance_level: String.t() | nil,
-      primary_sources: [String.t()],
-      last_updated: String.t() | nil,
-      mission_statement: String.t() | nil,
-      success_metrics: [String.t()]
-    }
+            id: String.t(),
+            name: String.t(),
+            classification: String.t(),
+            authority_level: String.t(),
+            specialization: String.t(),
+            status: String.t(),
+            capabilities: [String.t()],
+            file_path: String.t(),
+            tier: integer() | nil,
+            languages: [String.t()],
+            clearance_level: String.t() | nil,
+            primary_sources: [String.t()],
+            last_updated: String.t() | nil,
+            mission_statement: String.t() | nil,
+            success_metrics: [String.t()]
+          }
   end
 
   @doc """
@@ -194,8 +389,7 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
   """
   @spec get_agent(String.t()) :: Agent.t() | nil
   def get_agent(id) do
-    list_agents()
-    |> Enum.find(&(&1.id == id))
+    Enum.find(list_agents(), &(&1.id == id))
   end
 
   @doc """
@@ -203,8 +397,7 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
   """
   @spec get_agents_by_classification(String.t()) :: [Agent.t()]
   def get_agents_by_classification(classification) do
-    list_agents()
-    |> Enum.filter(&(&1.classification == classification))
+    Enum.filter(list_agents(), &(&1.classification == classification))
   end
 
   @doc """
@@ -212,8 +405,7 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
   """
   @spec get_agents_by_tier(integer()) :: [Agent.t()]
   def get_agents_by_tier(tier) do
-    list_agents()
-    |> Enum.filter(&(&1.tier == tier))
+    Enum.filter(list_agents(), &(&1.tier == tier))
   end
 
   @doc """
@@ -223,13 +415,12 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
   def search_agents(query) do
     query_lower = String.downcase(query)
 
-    list_agents()
-    |> Enum.filter(fn agent ->
+    Enum.filter(list_agents(), fn agent ->
       String.contains?(String.downcase(agent.name), query_lower) ||
-      String.contains?(String.downcase(agent.specialization || ""), query_lower) ||
-      Enum.any?(agent.capabilities || [], fn cap ->
-        String.contains?(String.downcase(cap), query_lower)
-      end)
+        String.contains?(String.downcase(agent.specialization || ""), query_lower) ||
+        Enum.any?(agent.capabilities || [], fn cap ->
+          String.contains?(String.downcase(cap), query_lower)
+        end)
     end)
   end
 
@@ -237,11 +428,11 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
   Gets agent statistics summary.
   """
   @spec get_agent_stats() :: %{
-    total: integer(),
-    by_classification: %{String.t() => integer()},
-    by_status: %{String.t() => integer()},
-    by_tier: %{integer() => integer()}
-  }
+          total: integer(),
+          by_classification: %{String.t() => integer()},
+          by_status: %{String.t() => integer()},
+          by_tier: %{integer() => integer()}
+        }
   def get_agent_stats do
     agents = list_agents()
 
@@ -282,6 +473,7 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
     case File.read(file_path) do
       {:ok, content} ->
         parse_agent_metadata(content, file_path, default_classification)
+
       {:error, _} ->
         nil
     end
@@ -293,11 +485,16 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
 
     # Extract agent ID from filename
     filename = Path.basename(file_path, ".md")
-    agent_id = filename |> String.replace(["-", "_"], "_")
+    agent_id = String.replace(filename, ["-", "_"], "_")
 
     %Agent{
       id: agent_id,
-      name: agent_name || filename |> String.replace(["-", "_"], " ") |> String.split() |> Enum.map_join(" ", &String.capitalize/1),
+      name:
+        agent_name ||
+          filename
+          |> String.replace(["-", "_"], " ")
+          |> String.split()
+          |> Enum.map_join(" ", &String.capitalize/1),
       classification: extract_classification(content) || default_classification,
       authority_level: extract_authority_level(content),
       specialization: extract_specialization(content),
@@ -325,31 +522,32 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
 
   defp extract_classification(content) do
     extract_frontmatter_field(content, "classification") ||
-    extract_frontmatter_field(content, "Classification") ||
-    extract_frontmatter_field(content, "Agent Classification")
+      extract_frontmatter_field(content, "Classification") ||
+      extract_frontmatter_field(content, "Agent Classification")
   end
 
   defp extract_authority_level(content) do
     extract_frontmatter_field(content, "authority_level") ||
-    extract_frontmatter_field(content, "Authority Level") ||
-    extract_frontmatter_field(content, "clearance_level")
+      extract_frontmatter_field(content, "Authority Level") ||
+      extract_frontmatter_field(content, "clearance_level")
   end
 
   defp extract_specialization(content) do
     extract_frontmatter_field(content, "specialization") ||
-    extract_frontmatter_field(content, "Specialization") ||
-    extract_section_content(content, "Specialization")
+      extract_frontmatter_field(content, "Specialization") ||
+      extract_section_content(content, "Specialization")
   end
 
   defp extract_status(content) do
     extract_frontmatter_field(content, "status") ||
-    extract_frontmatter_field(content, "Status")
+      extract_frontmatter_field(content, "Status")
   end
 
   defp extract_capabilities(content) do
-    capabilities = extract_section_content(content, "Core Capabilities") ||
-                  extract_section_content(content, "Capabilities") ||
-                  extract_section_content(content, "Core Responsibilities")
+    capabilities =
+      extract_section_content(content, "Core Capabilities") ||
+        extract_section_content(content, "Capabilities") ||
+        extract_section_content(content, "Core Responsibilities")
 
     if capabilities do
       capabilities
@@ -375,7 +573,7 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
 
   defp extract_clearance_level(content) do
     extract_frontmatter_field(content, "clearance_level") ||
-    extract_frontmatter_field(content, "Clearance Level")
+      extract_frontmatter_field(content, "Clearance Level")
   end
 
   defp extract_primary_sources(content) do
@@ -394,12 +592,12 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
 
   defp extract_last_updated(content) do
     extract_frontmatter_field(content, "last_updated") ||
-    extract_frontmatter_field(content, "Last Updated")
+      extract_frontmatter_field(content, "Last Updated")
   end
 
   defp extract_mission_statement(content) do
     extract_section_content(content, "Mission Statement") ||
-    extract_quoted_content(content)
+      extract_quoted_content(content)
   end
 
   defp extract_success_metrics(content) do
@@ -438,7 +636,9 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
         |> String.split(",")
         |> Enum.map(&String.trim/1)
         |> Enum.map(&String.trim(&1, "\"'"))
-      _ -> nil
+
+      _ ->
+        nil
     end
   end
 
@@ -475,8 +675,7 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
   end
 
   defp load_osint_agents_from_categories do
-    @osint_categories
-    |> Enum.flat_map(fn {category_key, category_info} ->
+    Enum.flat_map(@osint_categories, fn {category_key, category_info} ->
       generate_osint_category_agents(category_key, category_info)
     end)
   end
@@ -486,11 +685,12 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
     commander_agent = create_commander_agent(category_key, category_info)
 
     # Generate source agents for each source in the category
-    source_agents = category_info.sources
-    |> Enum.with_index(1)
-    |> Enum.map(fn {source_name, index} ->
-      create_source_agent(source_name, category_key, category_info, index)
-    end)
+    source_agents =
+      category_info.sources
+      |> Enum.with_index(1)
+      |> Enum.map(fn {source_name, index} ->
+        create_source_agent(source_name, category_key, category_info, index)
+      end)
 
     [commander_agent | source_agents]
   end
@@ -514,9 +714,10 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
       tier: 1,
       languages: ["english", "multiple_european"],
       clearance_level: "SECRET",
-      primary_sources: category_info.sources |> Enum.take(10),
-      last_updated: Date.utc_today() |> Date.to_iso8601(),
-      mission_statement: "Command and coordinate all OSINT operations within the #{category_info.name} domain, ensuring comprehensive intelligence collection and analysis across #{category_info.count} specialized sources.",
+      primary_sources: Enum.take(category_info.sources, 10),
+      last_updated: Date.to_iso8601(Date.utc_today()),
+      mission_statement:
+        "Command and coordinate all OSINT operations within the #{category_info.name} domain, ensuring comprehensive intelligence collection and analysis across #{category_info.count} specialized sources.",
       success_metrics: [
         "Intelligence accuracy rate: >95%",
         "Source coverage: #{category_info.count} active sources",
@@ -543,13 +744,19 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
         "Quality validation and verification",
         "Real-time intelligence streaming"
       ],
-      file_path: Path.join([@osint_providers_directory, category_key, "#{sanitize_filename(source_name)}-agent.md"]),
+      file_path:
+        Path.join([
+          @osint_providers_directory,
+          category_key,
+          "#{sanitize_filename(source_name)}-agent.md"
+        ]),
       tier: 3,
       languages: ["english"] ++ get_source_languages(source_name),
       clearance_level: "CONFIDENTIAL",
       primary_sources: [source_name],
-      last_updated: Date.utc_today() |> Date.to_iso8601(),
-      mission_statement: "Provide specialized OSINT intelligence collection and analysis from #{source_name} with high accuracy and real-time monitoring capabilities.",
+      last_updated: Date.to_iso8601(Date.utc_today()),
+      mission_statement:
+        "Provide specialized OSINT intelligence collection and analysis from #{source_name} with high accuracy and real-time monitoring capabilities.",
       success_metrics: [
         "Data collection success rate: >98%",
         "Response time: <30 seconds",
@@ -573,14 +780,29 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
 
   defp get_source_languages(source_name) do
     cond do
-      String.contains?(source_name, ["German", "Deutsch", "Handelsregister", "Bundestag"]) -> ["german"]
-      String.contains?(source_name, ["French", "Français", "INFOGREFFE", "Assemblée"]) -> ["french"]
-      String.contains?(source_name, ["Czech", "Český", "rejstřík", "sněmovna"]) -> ["czech"]
-      String.contains?(source_name, ["Dutch", "Nederlands", "Kamer"]) -> ["dutch"]
-      String.contains?(source_name, ["Swedish", "Bolagsverket"]) -> ["swedish"]
-      String.contains?(source_name, ["Norwegian", "Brønnøysund"]) -> ["norwegian"]
-      String.contains?(source_name, ["Danish", "Erhvervsstyrelsen"]) -> ["danish"]
-      true -> []
+      String.contains?(source_name, ["German", "Deutsch", "Handelsregister", "Bundestag"]) ->
+        ["german"]
+
+      String.contains?(source_name, ["French", "Français", "INFOGREFFE", "Assemblée"]) ->
+        ["french"]
+
+      String.contains?(source_name, ["Czech", "Český", "rejstřík", "sněmovna"]) ->
+        ["czech"]
+
+      String.contains?(source_name, ["Dutch", "Nederlands", "Kamer"]) ->
+        ["dutch"]
+
+      String.contains?(source_name, ["Swedish", "Bolagsverket"]) ->
+        ["swedish"]
+
+      String.contains?(source_name, ["Norwegian", "Brønnøysund"]) ->
+        ["norwegian"]
+
+      String.contains?(source_name, ["Danish", "Erhvervsstyrelsen"]) ->
+        ["danish"]
+
+      true ->
+        []
     end
   end
 
@@ -633,13 +855,15 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
   Gets comprehensive OSINT registry statistics.
   """
   def get_osint_statistics do
-    total_sources = @osint_categories
-    |> Enum.map(fn {_key, info} -> length(info.sources) end)
-    |> Enum.sum()
+    total_sources =
+      @osint_categories
+      |> Enum.map(fn {_key, info} -> length(info.sources) end)
+      |> Enum.sum()
 
-    total_planned = @osint_categories
-    |> Enum.map(fn {_key, info} -> info.count end)
-    |> Enum.sum()
+    total_planned =
+      @osint_categories
+      |> Enum.map(fn {_key, info} -> info.count end)
+      |> Enum.sum()
 
     %{
       total_categories: map_size(@osint_categories),
@@ -647,15 +871,16 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
       total_sources_planned: total_planned,
       implementation_percentage: Float.round(total_sources / total_planned * 100, 2),
       commanders: map_size(@osint_categories),
-      categories: @osint_categories |> Enum.map(fn {key, info} ->
-        %{
-          key: key,
-          name: info.name,
-          implemented: length(info.sources),
-          planned: info.count,
-          percentage: Float.round(length(info.sources) / info.count * 100, 2)
-        }
-      end)
+      categories:
+        Enum.map(@osint_categories, fn {key, info} ->
+          %{
+            key: key,
+            name: info.name,
+            implemented: length(info.sources),
+            planned: info.count,
+            percentage: Float.round(length(info.sources) / info.count * 100, 2)
+          }
+        end)
     }
   end
 
@@ -693,48 +918,43 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
     - **Operational Status**: #{Map.get(general_stats.by_status, "ACTIVE", 0)} active agents
     - **Command Structure**: Complete hierarchy established
 
-    Generated: #{DateTime.utc_now() |> DateTime.to_iso8601()}
+    Generated: #{DateTime.to_iso8601(DateTime.utc_now())}
     """
   end
 
   defp format_classification_stats(stats) do
-    stats
-    |> Enum.map(fn {classification, count} ->
+    Enum.map_join(stats, "\n", fn {classification, count} ->
       "- **#{classification}**: #{count} agents"
     end)
-    |> Enum.join("\n")
   end
 
   defp format_osint_categories(categories) do
-    categories
-    |> Enum.map(fn category ->
+    Enum.map_join(categories, "\n", fn category ->
       "- **#{category.name}**: #{category.implemented}/#{category.planned} sources (#{category.percentage}%)"
     end)
-    |> Enum.join("\n")
   end
 
   defp format_tier_stats(stats) do
     stats
     |> Enum.sort_by(fn {tier, _count} -> tier || 999 end)
-    |> Enum.map(fn {tier, count} ->
-      tier_name = case tier do
-        0 -> "Supreme Command"
-        1 -> "Intelligence Commanders"
-        2 -> "Domain Specialists"
-        3 -> "Operational Agents"
-        nil -> "Unassigned Tier"
-        _ -> "Tier #{tier}"
-      end
+    |> Enum.map_join("\n", fn {tier, count} ->
+      tier_name =
+        case tier do
+          0 -> "Supreme Command"
+          1 -> "Intelligence Commanders"
+          2 -> "Domain Specialists"
+          3 -> "Operational Agents"
+          nil -> "Unassigned Tier"
+          _ -> "Tier #{tier}"
+        end
+
       "- **#{tier_name}**: #{count} agents"
     end)
-    |> Enum.join("\n")
   end
 
   defp format_status_stats(stats) do
-    stats
-    |> Enum.map(fn {status, count} ->
+    Enum.map_join(stats, "\n", fn {status, count} ->
       "- **#{status}**: #{count} agents"
     end)
-    |> Enum.join("\n")
   end
 end

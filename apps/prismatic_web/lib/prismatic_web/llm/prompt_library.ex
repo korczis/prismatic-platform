@@ -30,10 +30,12 @@ defmodule PrismaticWeb.LLM.PromptLibrary do
   - Popular prompt identification
   """
 
-  alias PrismaticWeb.Repo
-  alias PrismaticWeb.Schemas.{LlmPrompts, LlmRuns, LlmTurns}
-
   import Ecto.Query
+
+  alias PrismaticWeb.Repo
+  alias PrismaticWeb.Schemas.LlmPrompts
+  alias PrismaticWeb.Schemas.LlmTurns
+  # alias PrismaticWeb.Schemas.LlmRuns  # Unused alias
 
   require Logger
 
@@ -62,13 +64,15 @@ defmodule PrismaticWeb.LLM.PromptLibrary do
   def get_by_slug_version(slug, version \\ nil) do
     query =
       if version do
-        from p in LlmPrompts,
+        from(p in LlmPrompts,
           where: p.slug == ^slug and p.version == ^version
+        )
       else
-        from p in LlmPrompts,
+        from(p in LlmPrompts,
           where: p.slug == ^slug,
           order_by: [desc: p.version],
           limit: 1
+        )
       end
 
     case Repo.one(query) do
@@ -139,7 +143,7 @@ defmodule PrismaticWeb.LLM.PromptLibrary do
   @spec record_usage!(String.t(), String.t()) :: :ok | {:error, term()}
   def record_usage!(prompt_id, turn_id) do
     # Create a run record to track this usage
-    run_attrs = %{
+    _run_attrs = %{
       prompt_id: prompt_id,
       turn_id: turn_id,
       recorded_at: DateTime.utc_now()
@@ -156,7 +160,7 @@ defmodule PrismaticWeb.LLM.PromptLibrary do
 
         updated_tool_calls =
           Map.update(tool_calls, "prompt_usage", [prompt_id], fn existing ->
-            [prompt_id | existing] |> Enum.uniq()
+            Enum.uniq([prompt_id | existing])
           end)
 
         changeset = Ecto.Changeset.change(turn, tool_calls: updated_tool_calls)
@@ -265,8 +269,8 @@ defmodule PrismaticWeb.LLM.PromptLibrary do
   - top_agents: Most frequent agent users
   """
   @spec get_usage_stats(String.t()) :: {:ok, map()} | {:error, term()}
-  def get_usage_stats(prompt_id) do
-    thirty_days_ago = DateTime.utc_now() |> DateTime.add(-30, :day)
+  def get_usage_stats(_prompt_id) do
+    _thirty_days_ago = DateTime.add(DateTime.utc_now(), -30, :day)
 
     # TODO: Implement proper usage statistics once run tracking is complete
     # For now, return mock statistics
@@ -278,7 +282,7 @@ defmodule PrismaticWeb.LLM.PromptLibrary do
          %{agent_name: "Assistant", uses: Enum.random(5..25)},
          %{agent_name: "Analyst", uses: Enum.random(2..15)}
        ],
-       last_used: DateTime.utc_now() |> DateTime.add(-Enum.random(1..7), :day)
+       last_used: DateTime.add(DateTime.utc_now(), -Enum.random(1..7), :day)
      }}
   rescue
     error ->
@@ -326,17 +330,18 @@ defmodule PrismaticWeb.LLM.PromptLibrary do
   defp maybe_filter_by_query(query, search_term) do
     search_pattern = "%#{search_term}%"
 
-    from p in query,
+    from(p in query,
       where:
         ilike(p.title, ^search_pattern) or
           ilike(p.slug, ^search_pattern) or
           ilike(p.body, ^search_pattern)
+    )
   end
 
   defp maybe_filter_by_status(query, nil), do: query
 
   defp maybe_filter_by_status(query, status) do
-    from p in query, where: p.status == ^status
+    from(p in query, where: p.status == ^status)
   end
 
   defp maybe_set_next_version(attrs) do
@@ -352,9 +357,10 @@ defmodule PrismaticWeb.LLM.PromptLibrary do
 
   defp get_next_version_for_slug(slug) do
     query =
-      from p in LlmPrompts,
+      from(p in LlmPrompts,
         where: p.slug == ^slug,
         select: max(p.version)
+      )
 
     case Repo.one(query) do
       nil -> 1

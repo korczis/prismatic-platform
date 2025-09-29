@@ -7,6 +7,7 @@ defmodule PrismaticWeb.Schemas.LlmCosts do
   """
 
   use Ecto.Schema
+
   import Ecto.Changeset
 
   alias PrismaticWeb.Schemas.LlmTurns
@@ -32,16 +33,16 @@ defmodule PrismaticWeb.Schemas.LlmCosts do
   @foreign_key_type :binary_id
 
   schema "llm_costs" do
-    field :provider, :string
-    field :model, :string
-    field :input_tokens, :integer
-    field :output_tokens, :integer
-    field :unit_price_input, :decimal
-    field :unit_price_output, :decimal
-    field :total_price, :decimal
-    field :currency, :string
+    field(:provider, :string)
+    field(:model, :string)
+    field(:input_tokens, :integer)
+    field(:output_tokens, :integer)
+    field(:unit_price_input, :decimal)
+    field(:unit_price_output, :decimal)
+    field(:total_price, :decimal)
+    field(:currency, :string)
 
-    belongs_to :turn, LlmTurns
+    belongs_to(:turn, LlmTurns)
 
     timestamps()
   end

@@ -1,4 +1,5 @@
 defmodule PrismaticWeb.AgentCoordinationLive do
+  @moduledoc false
   use PrismaticWeb, :live_view
 
   @impl true
@@ -30,9 +31,7 @@ defmodule PrismaticWeb.AgentCoordinationLive do
   def handle_event("view_collaboration", %{"collaboration_id" => id}, socket) do
     collaboration = Enum.find(socket.assigns.active_collaborations, &(&1.id == id))
 
-    {:noreply,
-     socket
-     |> assign(:selected_collaboration, collaboration)}
+    {:noreply, assign(socket, :selected_collaboration, collaboration)}
   end
 
   @impl true
@@ -45,9 +44,7 @@ defmodule PrismaticWeb.AgentCoordinationLive do
          |> assign(:handoff_queue, get_handoff_queue())}
 
       {:error, reason} ->
-        {:noreply,
-         socket
-         |> put_flash(:error, "Failed to approve handoff: #{reason}")}
+        {:noreply, put_flash(socket, :error, "Failed to approve handoff: #{reason}")}
     end
   end
 
@@ -61,9 +58,7 @@ defmodule PrismaticWeb.AgentCoordinationLive do
          |> assign(:handoff_queue, get_handoff_queue())}
 
       {:error, reason} ->
-        {:noreply,
-         socket
-         |> put_flash(:error, "Failed to reject handoff: #{reason}")}
+        {:noreply, put_flash(socket, :error, "Failed to reject handoff: #{reason}")}
     end
   end
 
@@ -103,7 +98,7 @@ defmodule PrismaticWeb.AgentCoordinationLive do
         agents: ["business-intelligence", "asset-discovery", "network-analyst"],
         status: "pending_review",
         progress: 92,
-        started_at: DateTime.add(DateTime.utc_now(), -10800, :second),
+        started_at: DateTime.add(DateTime.utc_now(), -10_800, :second),
         description: "Comprehensive enterprise background check",
         current_phase: "Final verification",
         coordination_score: 97.1

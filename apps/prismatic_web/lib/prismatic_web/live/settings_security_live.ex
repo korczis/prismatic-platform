@@ -1,5 +1,7 @@
 defmodule PrismaticWeb.SettingsSecurityLive do
+  @moduledoc false
   use PrismaticWeb, :live_view
+
   import PrismaticWeb.Components.PageHeader
 
   @impl true
@@ -42,7 +44,11 @@ defmodule PrismaticWeb.SettingsSecurityLive do
             </div>
             <div class="p-3 mr-4 text-green-500 bg-green-100 rounded-full dark:text-green-400 dark:bg-green-500 dark:bg-opacity-10">
               <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                <path fill-rule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                <path
+                  fill-rule="evenodd"
+                  d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                  clip-rule="evenodd"
+                />
               </svg>
             </div>
           </div>
@@ -60,7 +66,11 @@ defmodule PrismaticWeb.SettingsSecurityLive do
             </div>
             <div class="p-3 mr-4 text-red-500 bg-red-100 rounded-full dark:text-red-400 dark:bg-red-500 dark:bg-opacity-10">
               <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+                <path
+                  fill-rule="evenodd"
+                  d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
+                  clip-rule="evenodd"
+                />
               </svg>
             </div>
           </div>
@@ -96,14 +106,18 @@ defmodule PrismaticWeb.SettingsSecurityLive do
             </div>
             <div class="p-3 mr-4 text-gray-500 bg-gray-100 rounded-full dark:text-gray-400 dark:bg-gray-500 dark:bg-opacity-10">
               <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd" />
+                <path
+                  fill-rule="evenodd"
+                  d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z"
+                  clip-rule="evenodd"
+                />
               </svg>
             </div>
           </div>
         </div>
       </div>
-
-      <!-- Security Settings Tabs -->
+      
+    <!-- Security Settings Tabs -->
       <div class="mb-6">
         <div class="border-b border-gray-200 dark:border-gray-700">
           <nav class="-mb-px flex space-x-8" aria-label="Tabs">
@@ -138,18 +152,23 @@ defmodule PrismaticWeb.SettingsSecurityLive do
           </nav>
         </div>
       </div>
-
-      <!-- Tab Content -->
+      
+    <!-- Tab Content -->
       <%= case @active_tab do %>
         <% "authentication" -> %>
           <div class="space-y-6">
             <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-              <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Authentication Policies</h3>
+              <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+                Authentication Policies
+              </h3>
 
               <form phx-submit="save_authentication_settings" class="space-y-6">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
-                    <label for="session_timeout" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                    <label
+                      for="session_timeout"
+                      class="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                    >
                       Session Timeout (minutes)
                     </label>
                     <input
@@ -164,7 +183,10 @@ defmodule PrismaticWeb.SettingsSecurityLive do
                   </div>
 
                   <div>
-                    <label for="max_login_attempts" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                    <label
+                      for="max_login_attempts"
+                      class="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                    >
                       Max Login Attempts
                     </label>
                     <input
@@ -188,7 +210,10 @@ defmodule PrismaticWeb.SettingsSecurityLive do
                       checked={@security_settings.authentication.require_2fa}
                       class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
                     />
-                    <label for="require_2fa" class="ml-2 block text-sm text-gray-900 dark:text-gray-300">
+                    <label
+                      for="require_2fa"
+                      class="ml-2 block text-sm text-gray-900 dark:text-gray-300"
+                    >
                       Require Two-Factor Authentication
                     </label>
                   </div>
@@ -201,7 +226,10 @@ defmodule PrismaticWeb.SettingsSecurityLive do
                       checked={@security_settings.authentication.force_password_change}
                       class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
                     />
-                    <label for="force_password_change" class="ml-2 block text-sm text-gray-900 dark:text-gray-300">
+                    <label
+                      for="force_password_change"
+                      class="ml-2 block text-sm text-gray-900 dark:text-gray-300"
+                    >
                       Force Password Change on First Login
                     </label>
                   </div>
@@ -214,7 +242,10 @@ defmodule PrismaticWeb.SettingsSecurityLive do
                       checked={@security_settings.authentication.remember_me_enabled}
                       class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
                     />
-                    <label for="remember_me_enabled" class="ml-2 block text-sm text-gray-900 dark:text-gray-300">
+                    <label
+                      for="remember_me_enabled"
+                      class="ml-2 block text-sm text-gray-900 dark:text-gray-300"
+                    >
                       Enable "Remember Me" Option
                     </label>
                   </div>
@@ -229,10 +260,11 @@ defmodule PrismaticWeb.SettingsSecurityLive do
               </form>
             </div>
           </div>
-
         <% "permissions" -> %>
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Role-Based Access Control</h3>
+            <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+              Role-Based Access Control
+            </h3>
 
             <div class="overflow-x-auto">
               <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
@@ -247,14 +279,18 @@ defmodule PrismaticWeb.SettingsSecurityLive do
                 </thead>
                 <tbody>
                   <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700">
-                    <td class="px-6 py-4 font-medium text-gray-900 dark:text-white">System Administration</td>
+                    <td class="px-6 py-4 font-medium text-gray-900 dark:text-white">
+                      System Administration
+                    </td>
                     <td class="px-6 py-4"><input type="checkbox" checked class="text-blue-600" /></td>
                     <td class="px-6 py-4"><input type="checkbox" class="text-blue-600" /></td>
                     <td class="px-6 py-4"><input type="checkbox" class="text-blue-600" /></td>
                     <td class="px-6 py-4"><input type="checkbox" class="text-blue-600" /></td>
                   </tr>
                   <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700">
-                    <td class="px-6 py-4 font-medium text-gray-900 dark:text-white">User Management</td>
+                    <td class="px-6 py-4 font-medium text-gray-900 dark:text-white">
+                      User Management
+                    </td>
                     <td class="px-6 py-4"><input type="checkbox" checked class="text-blue-600" /></td>
                     <td class="px-6 py-4"><input type="checkbox" checked class="text-blue-600" /></td>
                     <td class="px-6 py-4"><input type="checkbox" class="text-blue-600" /></td>
@@ -268,7 +304,9 @@ defmodule PrismaticWeb.SettingsSecurityLive do
                     <td class="px-6 py-4"><input type="checkbox" checked class="text-blue-600" /></td>
                   </tr>
                   <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700">
-                    <td class="px-6 py-4 font-medium text-gray-900 dark:text-white">Data Modification</td>
+                    <td class="px-6 py-4 font-medium text-gray-900 dark:text-white">
+                      Data Modification
+                    </td>
                     <td class="px-6 py-4"><input type="checkbox" checked class="text-blue-600" /></td>
                     <td class="px-6 py-4"><input type="checkbox" checked class="text-blue-600" /></td>
                     <td class="px-6 py-4"><input type="checkbox" checked class="text-blue-600" /></td>
@@ -278,14 +316,18 @@ defmodule PrismaticWeb.SettingsSecurityLive do
               </table>
             </div>
           </div>
-
         <% "encryption" -> %>
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Encryption Settings</h3>
+            <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+              Encryption Settings
+            </h3>
 
             <form phx-submit="save_encryption_settings" class="space-y-6">
               <div>
-                <label for="encryption_algorithm" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                <label
+                  for="encryption_algorithm"
+                  class="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                >
                   Encryption Algorithm
                 </label>
                 <select
@@ -293,9 +335,24 @@ defmodule PrismaticWeb.SettingsSecurityLive do
                   name="encryption_algorithm"
                   class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
                 >
-                  <option value="aes-256" selected={@security_settings.encryption.algorithm == "aes-256"}>AES-256</option>
-                  <option value="aes-128" selected={@security_settings.encryption.algorithm == "aes-128"}>AES-128</option>
-                  <option value="chacha20" selected={@security_settings.encryption.algorithm == "chacha20"}>ChaCha20</option>
+                  <option
+                    value="aes-256"
+                    selected={@security_settings.encryption.algorithm == "aes-256"}
+                  >
+                    AES-256
+                  </option>
+                  <option
+                    value="aes-128"
+                    selected={@security_settings.encryption.algorithm == "aes-128"}
+                  >
+                    AES-128
+                  </option>
+                  <option
+                    value="chacha20"
+                    selected={@security_settings.encryption.algorithm == "chacha20"}
+                  >
+                    ChaCha20
+                  </option>
                 </select>
               </div>
 
@@ -308,7 +365,10 @@ defmodule PrismaticWeb.SettingsSecurityLive do
                     checked={@security_settings.encryption.encrypt_at_rest}
                     class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
                   />
-                  <label for="encrypt_at_rest" class="ml-2 block text-sm text-gray-900 dark:text-gray-300">
+                  <label
+                    for="encrypt_at_rest"
+                    class="ml-2 block text-sm text-gray-900 dark:text-gray-300"
+                  >
                     Enable Encryption at Rest
                   </label>
                 </div>
@@ -321,7 +381,10 @@ defmodule PrismaticWeb.SettingsSecurityLive do
                     checked={@security_settings.encryption.encrypt_in_transit}
                     class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
                   />
-                  <label for="encrypt_in_transit" class="ml-2 block text-sm text-gray-900 dark:text-gray-300">
+                  <label
+                    for="encrypt_in_transit"
+                    class="ml-2 block text-sm text-gray-900 dark:text-gray-300"
+                  >
                     Enable Encryption in Transit (TLS)
                   </label>
                 </div>
@@ -335,7 +398,6 @@ defmodule PrismaticWeb.SettingsSecurityLive do
               </button>
             </form>
           </div>
-
         <% "audit" -> %>
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
             <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Audit & Monitoring</h3>
@@ -343,7 +405,10 @@ defmodule PrismaticWeb.SettingsSecurityLive do
             <form phx-submit="save_audit_settings" class="space-y-6">
               <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <label for="audit_retention_days" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                  <label
+                    for="audit_retention_days"
+                    class="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                  >
                     Audit Log Retention (days)
                   </label>
                   <input
@@ -358,7 +423,10 @@ defmodule PrismaticWeb.SettingsSecurityLive do
                 </div>
 
                 <div>
-                  <label for="alert_threshold" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                  <label
+                    for="alert_threshold"
+                    class="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                  >
                     Security Alert Threshold
                   </label>
                   <select
@@ -366,10 +434,24 @@ defmodule PrismaticWeb.SettingsSecurityLive do
                     name="alert_threshold"
                     class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
                   >
-                    <option value="low" selected={@security_settings.audit.alert_threshold == "low"}>Low</option>
-                    <option value="medium" selected={@security_settings.audit.alert_threshold == "medium"}>Medium</option>
-                    <option value="high" selected={@security_settings.audit.alert_threshold == "high"}>High</option>
-                    <option value="critical" selected={@security_settings.audit.alert_threshold == "critical"}>Critical Only</option>
+                    <option value="low" selected={@security_settings.audit.alert_threshold == "low"}>
+                      Low
+                    </option>
+                    <option
+                      value="medium"
+                      selected={@security_settings.audit.alert_threshold == "medium"}
+                    >
+                      Medium
+                    </option>
+                    <option value="high" selected={@security_settings.audit.alert_threshold == "high"}>
+                      High
+                    </option>
+                    <option
+                      value="critical"
+                      selected={@security_settings.audit.alert_threshold == "critical"}
+                    >
+                      Critical Only
+                    </option>
                   </select>
                 </div>
               </div>
@@ -383,7 +465,10 @@ defmodule PrismaticWeb.SettingsSecurityLive do
                     checked={@security_settings.audit.real_time_monitoring}
                     class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
                   />
-                  <label for="enable_real_time_monitoring" class="ml-2 block text-sm text-gray-900 dark:text-gray-300">
+                  <label
+                    for="enable_real_time_monitoring"
+                    class="ml-2 block text-sm text-gray-900 dark:text-gray-300"
+                  >
                     Enable Real-time Security Monitoring
                   </label>
                 </div>
@@ -396,7 +481,10 @@ defmodule PrismaticWeb.SettingsSecurityLive do
                     checked={@security_settings.audit.log_failed_logins}
                     class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
                   />
-                  <label for="audit_failed_logins" class="ml-2 block text-sm text-gray-900 dark:text-gray-300">
+                  <label
+                    for="audit_failed_logins"
+                    class="ml-2 block text-sm text-gray-900 dark:text-gray-300"
+                  >
                     Audit Failed Login Attempts
                   </label>
                 </div>
@@ -409,7 +497,10 @@ defmodule PrismaticWeb.SettingsSecurityLive do
                     checked={@security_settings.audit.log_data_access}
                     class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
                   />
-                  <label for="audit_data_access" class="ml-2 block text-sm text-gray-900 dark:text-gray-300">
+                  <label
+                    for="audit_data_access"
+                    class="ml-2 block text-sm text-gray-900 dark:text-gray-300"
+                  >
                     Audit Data Access Events
                   </label>
                 </div>

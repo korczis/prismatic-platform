@@ -14,37 +14,37 @@ defmodule PrismaticWeb.Contexts.FraudInvestigation do
     {:ok, case_params}
   end
 
-  def analyze_partnership_structure(data) do
+  def analyze_partnership_structure(_data) do
     Logger.warning("FraudInvestigation.analyze_partnership_structure/1 - Stub implementation")
     {:ok, "Partnership analysis not yet implemented"}
   end
 
-  def map_financial_relationships(data) do
+  def map_financial_relationships(_data) do
     Logger.warning("FraudInvestigation.map_financial_relationships/1 - Stub implementation")
     {:ok, "Financial relationship mapping not yet implemented"}
   end
 
-  def assess_legal_relationships(data) do
+  def assess_legal_relationships(_data) do
     Logger.warning("FraudInvestigation.assess_legal_relationships/1 - Stub implementation")
     {:ok, "Legal relationship assessment not yet implemented"}
   end
 
-  def analyze_conspiracy_risk(data) do
+  def analyze_conspiracy_risk(_data) do
     Logger.warning("FraudInvestigation.analyze_conspiracy_risk/1 - Stub implementation")
     {:ok, "Conspiracy risk analysis not yet implemented"}
   end
 
-  def correlate_evidence(data) do
+  def correlate_evidence(_data) do
     Logger.warning("FraudInvestigation.correlate_evidence/1 - Stub implementation")
     {:ok, "Evidence correlation not yet implemented"}
   end
 
-  def generate_risk_assessment(data) do
+  def generate_risk_assessment(_data) do
     Logger.warning("FraudInvestigation.generate_risk_assessment/1 - Stub implementation")
     {:ok, "Risk assessment generation not yet implemented"}
   end
 
-  def generate_investigation_report(data) do
+  def generate_investigation_report(_data) do
     Logger.warning("FraudInvestigation.generate_investigation_report/1 - Stub implementation")
     {:ok, "Investigation report generation not yet implemented"}
   end

@@ -10,8 +10,8 @@
   <:tab name="risk" active={@active_tab == "risk"}>Risk Analysis</:tab>
   <:tab name="critical" active={@active_tab == "critical"}>Critical Paths</:tab>
   <:tab name="monitoring" active={@active_tab == "monitoring"}>Monitoring</:tab>
-
-  <!-- Dependencies Dashboard Content -->
+  
+<!-- Dependencies Dashboard Content -->
   <div class="space-y-8">
     <!-- Key Dependency Metrics -->
     <.enterprise_grid cols="4">
@@ -50,8 +50,8 @@
         />
       </.enterprise_card>
     </.enterprise_grid>
-
-    <!-- Dependency Overview -->
+    
+<!-- Dependency Overview -->
     <%= if @active_tab == "overview" do %>
       <.enterprise_grid cols="2">
         <.enterprise_card title="Dependencies by Category" subtitle="System dependency breakdown">
@@ -60,21 +60,36 @@
               <div class="flex items-center justify-between">
                 <div class="flex-1">
                   <div class="flex items-center justify-between mb-1">
-                    <span class="text-sm font-medium text-gray-900 dark:text-white"><%= category.name %></span>
-                    <span class="text-sm text-gray-600 dark:text-gray-400"><%= category.count %> items</span>
+                    <span class="text-sm font-medium text-gray-900 dark:text-white">
+                      {category.name}
+                    </span>
+                    <span class="text-sm text-gray-600 dark:text-gray-400">
+                      {category.count} items
+                    </span>
                   </div>
                   <div class="flex items-center space-x-2">
                     <div class="flex-1 bg-gray-200 rounded-full h-2 dark:bg-gray-700">
-                      <div class="bg-indigo-600 h-2 rounded-full" style={"width: #{Float.round(category.count / @dependency_data.total_dependencies * 100, 1)}%"}></div>
+                      <div
+                        class="bg-indigo-600 h-2 rounded-full"
+                        style={"width: #{Float.round(category.count / @dependency_data.total_dependencies * 100, 1)}%"}
+                      >
+                      </div>
                     </div>
                     <span class={[
                       "inline-flex px-2 py-1 text-xs font-semibold rounded-full",
                       case category.risk_level do
-                        "high" -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
-                        "medium" -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
-                        "low" -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+                        "high" ->
+                          "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+
+                        "medium" ->
+                          "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+
+                        "low" ->
+                          "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
                       end
-                    ]}><%= String.upcase(category.risk_level) %></span>
+                    ]}>
+                      {String.upcase(category.risk_level)}
+                    </span>
                   </div>
                 </div>
               </div>
@@ -87,21 +102,28 @@
             <%= for change <- @dependency_data.recent_changes do %>
               <div class="flex items-center justify-between p-3 border border-gray-200 dark:border-gray-700 rounded-lg">
                 <div class="flex-1">
-                  <div class="font-medium text-gray-900 dark:text-white"><%= change.name %></div>
+                  <div class="font-medium text-gray-900 dark:text-white">{change.name}</div>
                   <div class="flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-400">
-                    <span><%= change.change %></span>
+                    <span>{change.change}</span>
                     <span>•</span>
-                    <span><%= change.timestamp %></span>
+                    <span>{change.timestamp}</span>
                   </div>
                 </div>
                 <span class={[
                   "inline-flex px-2 py-1 text-xs font-semibold rounded-full",
                   case change.impact do
-                    "high" -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
-                    "medium" -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
-                    "low" -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+                    "high" ->
+                      "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+
+                    "medium" ->
+                      "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+
+                    "low" ->
+                      "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
                   end
-                ]}><%= String.upcase(change.impact) %></span>
+                ]}>
+                  {String.upcase(change.impact)}
+                </span>
               </div>
             <% end %>
           </div>
@@ -133,10 +155,13 @@
         </div>
       </.enterprise_card>
     <% end %>
-
-    <!-- Dependency Mapping -->
+    
+<!-- Dependency Mapping -->
     <%= if @active_tab == "mapping" do %>
-      <.enterprise_card title="System Dependency Map" subtitle="Visual representation of system interdependencies">
+      <.enterprise_card
+        title="System Dependency Map"
+        subtitle="Visual representation of system interdependencies"
+      >
         <:chart id="dependency-map-chart" height="500" />
       </.enterprise_card>
 
@@ -169,38 +194,55 @@
         </.enterprise_card>
       </.enterprise_grid>
     <% end %>
-
-    <!-- Risk Analysis -->
+    
+<!-- Risk Analysis -->
     <%= if @active_tab == "risk" do %>
-      <.enterprise_card title="Dependency Risk Assessment" subtitle="Comprehensive risk analysis for critical dependencies">
+      <.enterprise_card
+        title="Dependency Risk Assessment"
+        subtitle="Comprehensive risk analysis for critical dependencies"
+      >
         <div class="space-y-6">
           <%= for risk <- @risk_analysis do %>
             <div class="p-6 border border-gray-200 dark:border-gray-700 rounded-lg">
               <div class="flex items-center justify-between mb-4">
-                <h4 class="text-lg font-medium text-gray-900 dark:text-white"><%= risk.name %></h4>
+                <h4 class="text-lg font-medium text-gray-900 dark:text-white">{risk.name}</h4>
                 <div class="flex items-center space-x-2">
                   <span class={[
                     "inline-flex px-3 py-1 text-sm font-semibold rounded-full",
                     case risk.risk_level do
-                      "high" -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
-                      "medium" -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
-                      "low" -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+                      "high" ->
+                        "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+
+                      "medium" ->
+                        "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+
+                      "low" ->
+                        "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
                     end
-                  ]}><%= String.upcase(risk.risk_level) %> RISK</span>
+                  ]}>
+                    {String.upcase(risk.risk_level)} RISK
+                  </span>
                   <span class={[
                     "inline-flex px-3 py-1 text-sm font-semibold rounded-full",
                     case risk.mitigation_status do
-                      "completed" -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-                      "in_progress" -> "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
-                      "monitored" -> "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200"
+                      "completed" ->
+                        "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+
+                      "in_progress" ->
+                        "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
+
+                      "monitored" ->
+                        "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200"
                     end
-                  ]}><%= String.upcase(String.replace(risk.mitigation_status, "_", " ")) %></span>
+                  ]}>
+                    {String.upcase(String.replace(risk.mitigation_status, "_", " "))}
+                  </span>
                 </div>
               </div>
-              
+
               <div class="grid grid-cols-2 md:grid-cols-6 gap-4 mb-4">
                 <div class="text-center">
-                  <div class="text-lg font-bold text-gray-900 dark:text-white"><%= risk.type %></div>
+                  <div class="text-lg font-bold text-gray-900 dark:text-white">{risk.type}</div>
                   <div class="text-xs text-gray-600 dark:text-gray-400">Type</div>
                 </div>
                 <div class="text-center">
@@ -212,23 +254,29 @@
                       "medium" -> "text-blue-600 dark:text-blue-400"
                       _ -> "text-gray-600 dark:text-gray-400"
                     end
-                  ]}><%= String.upcase(risk.business_impact) %></div>
+                  ]}>
+                    {String.upcase(risk.business_impact)}
+                  </div>
                   <div class="text-xs text-gray-600 dark:text-gray-400">Business Impact</div>
                 </div>
                 <div class="text-center">
-                  <div class="text-lg font-bold text-gray-900 dark:text-white"><%= risk.failure_probability %>%</div>
+                  <div class="text-lg font-bold text-gray-900 dark:text-white">
+                    {risk.failure_probability}%
+                  </div>
                   <div class="text-xs text-gray-600 dark:text-gray-400">Failure Probability</div>
                 </div>
                 <div class="text-center">
-                  <div class="text-lg font-bold text-gray-900 dark:text-white"><%= risk.sla %></div>
+                  <div class="text-lg font-bold text-gray-900 dark:text-white">{risk.sla}</div>
                   <div class="text-xs text-gray-600 dark:text-gray-400">SLA</div>
                 </div>
                 <div class="text-center">
-                  <div class="text-lg font-bold text-gray-900 dark:text-white"><%= risk.last_incident %></div>
+                  <div class="text-lg font-bold text-gray-900 dark:text-white">
+                    {risk.last_incident}
+                  </div>
                   <div class="text-xs text-gray-600 dark:text-gray-400">Last Incident</div>
                 </div>
                 <div class="text-center">
-                  <button 
+                  <button
                     phx-click="analyze_dependency"
                     phx-value-id={String.downcase(String.replace(risk.name, " ", "_"))}
                     class="inline-flex items-center px-3 py-1 text-xs font-medium text-indigo-600 bg-indigo-50 border border-transparent rounded-lg hover:bg-indigo-100 dark:bg-indigo-900 dark:text-indigo-400"
@@ -237,13 +285,15 @@
                   </button>
                 </div>
               </div>
-              
+
               <div>
-                <h5 class="text-sm font-medium text-gray-900 dark:text-white mb-2">Affected Components</h5>
+                <h5 class="text-sm font-medium text-gray-900 dark:text-white mb-2">
+                  Affected Components
+                </h5>
                 <div class="flex flex-wrap gap-2">
                   <%= for dependency <- risk.dependencies do %>
                     <span class="inline-flex px-2 py-1 text-xs font-medium text-gray-700 bg-gray-100 rounded dark:bg-gray-800 dark:text-gray-300">
-                      <%= dependency %>
+                      {dependency}
                     </span>
                   <% end %>
                 </div>
@@ -257,62 +307,94 @@
         <:chart id="risk-distribution-chart" height="350" />
       </.enterprise_card>
     <% end %>
-
-    <!-- Critical Paths -->
+    
+<!-- Critical Paths -->
     <%= if @active_tab == "critical" do %>
-      <.enterprise_card title="Critical Business Paths" subtitle="Mission-critical dependency chains and their health status">
+      <.enterprise_card
+        title="Critical Business Paths"
+        subtitle="Mission-critical dependency chains and their health status"
+      >
         <div class="space-y-6">
           <%= for path <- @critical_paths do %>
             <div class="p-6 border border-gray-200 dark:border-gray-700 rounded-lg">
               <div class="flex items-center justify-between mb-4">
-                <h4 class="text-lg font-medium text-gray-900 dark:text-white"><%= path.name %></h4>
+                <h4 class="text-lg font-medium text-gray-900 dark:text-white">{path.name}</h4>
                 <div class="flex items-center space-x-2">
                   <span class={[
                     "inline-flex px-3 py-1 text-sm font-semibold rounded-full",
                     case path.status do
-                      "healthy" -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-                      "warning" -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
-                      "critical" -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+                      "healthy" ->
+                        "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+
+                      "warning" ->
+                        "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+
+                      "critical" ->
+                        "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
                     end
-                  ]}><%= String.upcase(path.status) %></span>
-                  <span class="text-sm text-gray-600 dark:text-gray-400">Risk Score: <%= path.risk_score %></span>
+                  ]}>
+                    {String.upcase(path.status)}
+                  </span>
+                  <span class="text-sm text-gray-600 dark:text-gray-400">
+                    Risk Score: {path.risk_score}
+                  </span>
                 </div>
               </div>
-              
+
               <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
                 <div class="text-center">
-                  <div class="text-lg font-bold text-red-600 dark:text-red-400"><%= path.estimated_impact %></div>
+                  <div class="text-lg font-bold text-red-600 dark:text-red-400">
+                    {path.estimated_impact}
+                  </div>
                   <div class="text-xs text-gray-600 dark:text-gray-400">Estimated Impact</div>
                 </div>
                 <div class="text-center">
-                  <div class="text-lg font-bold text-gray-900 dark:text-white"><%= path.last_test %></div>
+                  <div class="text-lg font-bold text-gray-900 dark:text-white">
+                    {path.last_test}
+                  </div>
                   <div class="text-xs text-gray-600 dark:text-gray-400">Last Tested</div>
                 </div>
                 <div class="text-center">
                   <div class="w-full bg-gray-200 rounded-full h-3 dark:bg-gray-700">
-                    <div class={[
-                      "h-3 rounded-full",
-                      case path.status do
-                        "healthy" -> "bg-green-500"
-                        "warning" -> "bg-yellow-500"
-                        "critical" -> "bg-red-500"
-                      end
-                    ]} style={"width: #{100 - path.risk_score}%"}></div>
+                    <div
+                      class={[
+                        "h-3 rounded-full",
+                        case path.status do
+                          "healthy" -> "bg-green-500"
+                          "warning" -> "bg-yellow-500"
+                          "critical" -> "bg-red-500"
+                        end
+                      ]}
+                      style={"width: #{100 - path.risk_score}%"}
+                    >
+                    </div>
                   </div>
                   <div class="text-xs text-gray-600 dark:text-gray-400 mt-1">Health Score</div>
                 </div>
               </div>
-              
+
               <div>
-                <h5 class="text-sm font-medium text-gray-900 dark:text-white mb-2">Dependency Chain</h5>
+                <h5 class="text-sm font-medium text-gray-900 dark:text-white mb-2">
+                  Dependency Chain
+                </h5>
                 <div class="flex items-center space-x-2 overflow-x-auto">
                   <%= for {dependency, index} <- Enum.with_index(path.dependencies) do %>
                     <span class="inline-flex px-3 py-1 text-sm font-medium text-indigo-700 bg-indigo-100 rounded-lg dark:bg-indigo-900 dark:text-indigo-300 whitespace-nowrap">
-                      <%= dependency %>
+                      {dependency}
                     </span>
                     <%= if index < length(path.dependencies) - 1 do %>
-                      <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                      <svg
+                        class="w-4 h-4 text-gray-400"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M9 5l7 7-7 7"
+                        />
                       </svg>
                     <% end %>
                   <% end %>
@@ -327,11 +409,14 @@
         <:chart id="critical-path-timeline-chart" height="350" />
       </.enterprise_card>
     <% end %>
-
-    <!-- Monitoring -->
+    
+<!-- Monitoring -->
     <%= if @active_tab == "monitoring" do %>
       <.enterprise_grid cols="2">
-        <.enterprise_card title="Real-time Monitoring" subtitle="Live dependency health monitoring">
+        <.enterprise_card
+          title="Real-time Monitoring"
+          subtitle="Live dependency health monitoring"
+        >
           <div class="space-y-4">
             <div class="flex items-center justify-between p-3 border border-gray-200 dark:border-gray-700 rounded-lg">
               <div class="flex items-center space-x-3">
@@ -364,7 +449,10 @@
           </div>
         </.enterprise_card>
 
-        <.enterprise_card title="Alert Configuration" subtitle="Monitoring thresholds and notifications">
+        <.enterprise_card
+          title="Alert Configuration"
+          subtitle="Monitoring thresholds and notifications"
+        >
           <div class="space-y-3">
             <div class="flex items-center justify-between">
               <span class="text-sm text-gray-900 dark:text-white">Response Time Threshold</span>

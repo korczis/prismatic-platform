@@ -215,6 +215,7 @@ defmodule PrismaticWeb.ApiController do
             size: 15_234
           }
         }
+
         json(conn, health)
 
       "postgres_db" ->
@@ -230,6 +231,7 @@ defmodule PrismaticWeb.ApiController do
             database_size: "256MB"
           }
         }
+
         json(conn, health)
 
       "meilisearch" ->
@@ -245,6 +247,7 @@ defmodule PrismaticWeb.ApiController do
             search_response_time: 12.5
           }
         }
+
         json(conn, health)
 
       "redis_cache" ->
@@ -256,6 +259,7 @@ defmodule PrismaticWeb.ApiController do
           error: "Connection timeout",
           metrics: nil
         }
+
         json(conn, health)
 
       _ ->

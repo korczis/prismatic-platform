@@ -10,6 +10,7 @@ defmodule PrismaticWeb.FlowbiteLive do
   """
 
   use PrismaticWeb, :live_view
+
   alias PrismaticWeb.Flowbite.LLM
 
   @impl true
@@ -44,8 +45,10 @@ defmodule PrismaticWeb.FlowbiteLive do
         "anthropic" -> :anthropic
         "openai" -> :openai
         "gemini" -> :gemini
-        _ -> :anthropic  # default fallback
+        # default fallback
+        _ -> :anthropic
       end
+
     {:noreply, assign(socket, :provider, provider_atom)}
   end
 
@@ -132,8 +135,8 @@ defmodule PrismaticWeb.FlowbiteLive do
             AI-powered UI component generation and analysis using Flowbite design system
           </p>
         </div>
-
-        <!-- Navigation Tabs with Enhanced Accessibility -->
+        
+    <!-- Navigation Tabs with Enhanced Accessibility -->
         <div class="border-b border-gray-200 mb-8">
           <nav class="-mb-px flex space-x-8" aria-label="Flowbite AI Assistant Tabs" role="tablist">
             <button
@@ -189,8 +192,8 @@ defmodule PrismaticWeb.FlowbiteLive do
             </button>
           </nav>
         </div>
-
-        <!-- Tab Content -->
+        
+    <!-- Tab Content -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
           <!-- Generate Component Tab -->
           <div
@@ -229,7 +232,9 @@ defmodule PrismaticWeb.FlowbiteLive do
                     class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                     phx-change="update_provider"
                   >
-                    <option value="anthropic" selected={@provider == :anthropic}>Anthropic (Claude)</option>
+                    <option value="anthropic" selected={@provider == :anthropic}>
+                      Anthropic (Claude)
+                    </option>
                     <option value="openai" selected={@provider == :openai}>OpenAI</option>
                     <option value="gemini" selected={@provider == :gemini}>Google Gemini</option>
                   </select>
@@ -242,9 +247,27 @@ defmodule PrismaticWeb.FlowbiteLive do
                 >
                   <%= if @loading do %>
                     <div class="flex items-center justify-center">
-                      <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                      <svg
+                        class="animate-spin -ml-1 mr-3 h-5 w-5 text-white"
+                        xmlns="http://www.w3.org/2000/svg"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                      >
+                        <circle
+                          class="opacity-25"
+                          cx="12"
+                          cy="12"
+                          r="10"
+                          stroke="currentColor"
+                          stroke-width="4"
+                        >
+                        </circle>
+                        <path
+                          class="opacity-75"
+                          fill="currentColor"
+                          d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                        >
+                        </path>
                       </svg>
                       Generating...
                     </div>
@@ -255,8 +278,8 @@ defmodule PrismaticWeb.FlowbiteLive do
               </form>
             </div>
           </div>
-
-          <!-- Analyze Component Tab -->
+          
+    <!-- Analyze Component Tab -->
           <div
             :if={@current_tab == "analyze"}
             class="space-y-6"
@@ -290,9 +313,27 @@ defmodule PrismaticWeb.FlowbiteLive do
                 >
                   <%= if @loading do %>
                     <div class="flex items-center justify-center">
-                      <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                      <svg
+                        class="animate-spin -ml-1 mr-3 h-5 w-5 text-white"
+                        xmlns="http://www.w3.org/2000/svg"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                      >
+                        <circle
+                          class="opacity-25"
+                          cx="12"
+                          cy="12"
+                          r="10"
+                          stroke="currentColor"
+                          stroke-width="4"
+                        >
+                        </circle>
+                        <path
+                          class="opacity-75"
+                          fill="currentColor"
+                          d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                        >
+                        </path>
                       </svg>
                       Analyzing...
                     </div>
@@ -303,8 +344,8 @@ defmodule PrismaticWeb.FlowbiteLive do
               </form>
             </div>
           </div>
-
-          <!-- Browse Components Tab -->
+          
+    <!-- Browse Components Tab -->
           <div
             :if={@current_tab == "browse"}
             class="space-y-6"
@@ -316,22 +357,25 @@ defmodule PrismaticWeb.FlowbiteLive do
               <h2 class="text-lg font-medium text-gray-900 mb-4">Component Categories</h2>
 
               <div class="space-y-4">
-                <div :for={{category, components} <- @component_categories} class="border rounded-lg p-4">
-                  <h3 class="font-medium text-gray-900 capitalize mb-2"><%= category %></h3>
+                <div
+                  :for={{category, components} <- @component_categories}
+                  class="border rounded-lg p-4"
+                >
+                  <h3 class="font-medium text-gray-900 capitalize mb-2">{category}</h3>
                   <div class="flex flex-wrap gap-2">
                     <span
                       :for={component <- components}
                       class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800"
                     >
-                      <%= component %>
+                      {component}
                     </span>
                   </div>
                 </div>
               </div>
             </div>
           </div>
-
-          <!-- Results Panel -->
+          
+    <!-- Results Panel -->
           <div class="space-y-6">
             <!-- Generated Component Result -->
             <div :if={@generated_component} class="bg-white shadow rounded-lg overflow-hidden">
@@ -351,7 +395,7 @@ defmodule PrismaticWeb.FlowbiteLive do
               <div class="p-6 space-y-4">
                 <div>
                   <h4 class="text-sm font-medium text-gray-900 mb-2">Description</h4>
-                  <p class="text-sm text-gray-600"><%= @generated_component.description %></p>
+                  <p class="text-sm text-gray-600">{@generated_component.description}</p>
                 </div>
 
                 <div>
@@ -361,7 +405,7 @@ defmodule PrismaticWeb.FlowbiteLive do
                       :for={component <- @generated_component.components_used}
                       class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800"
                     >
-                      <%= component %>
+                      {component}
                     </span>
                   </div>
                 </div>
@@ -369,7 +413,7 @@ defmodule PrismaticWeb.FlowbiteLive do
                 <div>
                   <h4 class="text-sm font-medium text-gray-900 mb-2">Preview</h4>
                   <div class="border border-gray-200 rounded-lg p-4 bg-gray-50">
-                    <%= Phoenix.HTML.raw(@generated_component.html) %>
+                    {Phoenix.HTML.raw(@generated_component.html)}
                   </div>
                 </div>
 
@@ -379,8 +423,8 @@ defmodule PrismaticWeb.FlowbiteLive do
                 </div>
               </div>
             </div>
-
-            <!-- Analysis Result -->
+            
+    <!-- Analysis Result -->
             <div :if={@analysis_result} class="bg-white shadow rounded-lg overflow-hidden">
               <div class="px-6 py-4 border-b border-gray-200">
                 <h3 class="text-lg font-medium text-gray-900">Analysis Results</h3>
@@ -391,9 +435,16 @@ defmodule PrismaticWeb.FlowbiteLive do
                   <span class="text-sm font-medium text-gray-900">Flowbite Score</span>
                   <span class={[
                     "text-sm font-bold",
-                    if(@analysis_result.flowbite_score >= 80, do: "text-green-600", else: if(@analysis_result.flowbite_score >= 60, do: "text-yellow-600", else: "text-red-600"))
+                    if(@analysis_result.flowbite_score >= 80,
+                      do: "text-green-600",
+                      else:
+                        if(@analysis_result.flowbite_score >= 60,
+                          do: "text-yellow-600",
+                          else: "text-red-600"
+                        )
+                    )
                   ]}>
-                    <%= @analysis_result.flowbite_score %>%
+                    {@analysis_result.flowbite_score}%
                   </span>
                 </div>
 
@@ -401,10 +452,18 @@ defmodule PrismaticWeb.FlowbiteLive do
                   <h4 class="text-sm font-medium text-gray-900 mb-2">Suggested Improvements</h4>
                   <ul class="text-sm text-gray-600 space-y-1">
                     <li :for={improvement <- @analysis_result.improvements} class="flex items-start">
-                      <svg class="w-4 h-4 text-yellow-500 mt-0.5 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                        <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                      <svg
+                        class="w-4 h-4 text-yellow-500 mt-0.5 mr-2 flex-shrink-0"
+                        fill="currentColor"
+                        viewBox="0 0 20 20"
+                      >
+                        <path
+                          fill-rule="evenodd"
+                          d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
+                          clip-rule="evenodd"
+                        />
                       </svg>
-                      <%= improvement %>
+                      {improvement}
                     </li>
                   </ul>
                 </div>
@@ -412,18 +471,31 @@ defmodule PrismaticWeb.FlowbiteLive do
                 <div>
                   <h4 class="text-sm font-medium text-gray-900 mb-2">Improved Version</h4>
                   <div class="border border-gray-200 rounded-lg p-4 bg-gray-50 mb-4">
-                    <%= Phoenix.HTML.raw(@analysis_result.improved_html) %>
+                    {Phoenix.HTML.raw(@analysis_result.improved_html)}
                   </div>
                   <pre class="text-xs bg-gray-800 text-green-400 p-4 rounded-lg overflow-x-auto"><%= @analysis_result.improved_html %></pre>
                 </div>
               </div>
             </div>
-
-            <!-- Default help text -->
-            <div :if={!@generated_component and !@analysis_result and !@loading} class="bg-white shadow rounded-lg p-6">
+            
+    <!-- Default help text -->
+            <div
+              :if={!@generated_component and !@analysis_result and !@loading}
+              class="bg-white shadow rounded-lg p-6"
+            >
               <div class="text-center text-gray-500">
-                <svg class="w-12 h-12 mx-auto mb-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                <svg
+                  class="w-12 h-12 mx-auto mb-4 text-gray-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M13 10V3L4 14h7v7l9-11h-7z"
+                  />
                 </svg>
                 <h3 class="text-lg font-medium text-gray-900 mb-2">AI-Powered UI Generation</h3>
                 <p class="text-sm">

@@ -34,11 +34,11 @@ defmodule PrismaticWeb.LLM.BlackboardBridge.Mock do
 
   def start_link do
     # Initialize ETS tables if they don't exist
-    unless :ets.whereis(@table_name) != :undefined do
+    if :ets.whereis(@table_name) == :undefined do
       :ets.new(@table_name, [:set, :public, :named_table, {:read_concurrency, true}])
     end
 
-    unless :ets.whereis(@fact_id_counter) != :undefined do
+    if :ets.whereis(@fact_id_counter) == :undefined do
       :ets.new(@fact_id_counter, [:set, :public, :named_table])
       :ets.insert(@fact_id_counter, {:counter, 0})
     end
@@ -76,7 +76,9 @@ defmodule PrismaticWeb.LLM.BlackboardBridge.Mock do
   end
 
   @impl true
-  def list_facts({scope_type, scope_id}, opts \\ %{}) when is_atom(scope_type) and is_binary(scope_id) do
+  def list_facts(scope, opts \\ %{})
+
+  def list_facts({scope_type, scope_id}, opts) when is_atom(scope_type) and is_binary(scope_id) do
     ensure_tables_exist()
 
     pattern = {{scope_type, scope_id, :_}, :_}
@@ -137,6 +139,7 @@ defmodule PrismaticWeb.LLM.BlackboardBridge.Mock do
 
     # Store the summary as a fact
     scope = {:thread, thread_id}
+
     summary_fact = %{
       type: "summary",
       content: summary,
@@ -155,7 +158,9 @@ defmodule PrismaticWeb.LLM.BlackboardBridge.Mock do
   end
 
   @impl true
-  def clear_facts({scope_type, scope_id}, opts \\ %{}) when is_atom(scope_type) and is_binary(scope_id) do
+  def clear_facts(scope, opts \\ %{})
+
+  def clear_facts({scope_type, scope_id}, opts) when is_atom(scope_type) and is_binary(scope_id) do
     ensure_tables_exist()
 
     pattern = {{scope_type, scope_id, :_}, :_}
@@ -190,18 +195,19 @@ defmodule PrismaticWeb.LLM.BlackboardBridge.Mock do
   # Helper functions
 
   defp ensure_tables_exist do
-    unless :ets.whereis(@table_name) != :undefined do
+    if :ets.whereis(@table_name) == :undefined do
       :ets.new(@table_name, [:set, :public, :named_table, {:read_concurrency, true}])
     end
 
-    unless :ets.whereis(@fact_id_counter) != :undefined do
+    if :ets.whereis(@fact_id_counter) == :undefined do
       :ets.new(@fact_id_counter, [:set, :public, :named_table])
       :ets.insert(@fact_id_counter, {:counter, 0})
     end
   end
 
   defp generate_fact_id do
-    :ets.update_counter(@fact_id_counter, :counter, {2, 1}, {:counter, 0})
+    @fact_id_counter
+    |> :ets.update_counter(:counter, {2, 1}, {:counter, 0})
     |> then(&"fact_#{&1}")
   end
 

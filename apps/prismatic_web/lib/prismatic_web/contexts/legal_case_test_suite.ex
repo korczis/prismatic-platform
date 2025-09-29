@@ -1,38 +1,38 @@
 defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
   @moduledoc """
   Comprehensive Legal Case Testing Framework for Czech Republic
-  
+
   Systematické testování právní evidence a precedentů pro konkrétní případy.
   Specializuje se na analýzu judikátů Nejvyššího soudu ČR, precedentů
   a síly důkazů podle českého právního řádu.
-  
+
   ## Testovací oblasti:
-  
+
   - Judikatura Nejvyššího soudu ČR pro konkrétní paragrafy TZ
   - Precedenty v případech dluhů mezi podnikateli
   - Rozhodnutí v případech vládních zakázek a daňových úniků
   - Testování síly důkazů a procesních postupů
   - Komparativní analýza podobných případů
   - Unit testing legal arguments a jejich obhajitelnost
-  
+
   ## Podporované případy:
-  
+
   - Hospodářské trestné činy (§ 209, § 220, § 240, § 348, § 206 TZ)
   - Civilní spory mezi podnikateli
   - Daňové úniky a dotační podvody
   - Veřejné zakázky a korupce
-  
+
   ## Právní framework:
-  
+
   - Zákon č. 40/2009 Sb., trestní zákoník
   - Zákon č. 141/1961 Sb., trestní řád
   - Zákon č. 99/1963 Sb., občanský soudní řád
   - Zákon č. 280/2009 Sb., daňový řád
   """
-  
-  alias PrismaticWeb.Contexts.CriminalComplaintTemplate
+
+  # alias PrismaticWeb.Contexts.CriminalComplaintTemplate  # Unused alias
   require Logger
-  
+
   # Struktura pro test case
   defstruct [
     :case_id,
@@ -46,12 +46,12 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
     :test_results,
     :created_at
   ]
-  
+
   @doc """
   Vytvoří kompletní právní test suite pro konkrétní případ.
-  
+
   ## Parametry:
-  
+
   - `case_params` - Mapa s údaji o případu
     - `:plaintiff` - Žalobce/oznamovatel
     - `:defendant` - Žalovaný/obviněný
@@ -59,9 +59,9 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
     - `:legal_claims` - Seznam právních nároků
     - `:evidence` - Seznam důkazů
     - `:amount` - Sporná částka (pokud relevantní)
-  
+
   ## Příklad:
-  
+
       case_params = %{
         plaintiff: "Party A",
         defendant: "Party B",
@@ -75,9 +75,11 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
   """
   def create_comprehensive_test_suite(case_params) do
     case_id = generate_case_id(case_params)
-    
-    Logger.info("🏛️ Vytváření komprehensivního právního test suite pro #{case_params.plaintiff} vs #{case_params.defendant}")
-    
+
+    Logger.info(
+      "🏛️ Vytváření komprehensivního právního test suite pro #{case_params.plaintiff} vs #{case_params.defendant}"
+    )
+
     test_suite = %__MODULE__{
       case_id: case_id,
       case_name: "#{case_params.plaintiff} vs #{case_params.defendant}",
@@ -90,22 +92,23 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       test_results: run_comprehensive_tests(case_params),
       created_at: DateTime.utc_now()
     }
-    
+
     {:ok, test_suite}
   end
-  
+
   @doc """
   Provádí testování judikátů Nejvyššího soudu ČR pro konkrétní paragrafy.
-  
+
   Analyzuje relevantní rozhodnutí NS ČR a jejich aplikovatelnost na konkrétní případ.
   """
   def test_supreme_court_precedents(case_params, paragraphs) do
     Logger.info("⚖️ Testování judikátů NS ČR pro paragrafy: #{Enum.join(paragraphs, ", ")}")
-    
-    precedents = Enum.map(paragraphs, fn paragraph ->
-      find_supreme_court_precedents(paragraph, case_params)
-    end)
-    
+
+    precedents =
+      Enum.map(paragraphs, fn paragraph ->
+        find_supreme_court_precedents(paragraph, case_params)
+      end)
+
     %{
       tested_paragraphs: paragraphs,
       found_precedents: precedents,
@@ -114,19 +117,20 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       recommendations: generate_precedent_recommendations(precedents, case_params)
     }
   end
-  
+
   @doc """
   Testuje sílu důkazů podle českého procesního práva.
-  
+
   Analyzuje přípustnost, průkaznost a váhu jednotlivých důkazů.
   """
   def test_evidence_strength(evidence_list, case_type) do
     Logger.info("📋 Testování síly důkazů pro #{case_type} případ")
-    
-    evidence_analysis = Enum.map(evidence_list, fn evidence ->
-      analyze_single_evidence(evidence, case_type)
-    end)
-    
+
+    evidence_analysis =
+      Enum.map(evidence_list, fn evidence ->
+        analyze_single_evidence(evidence, case_type)
+      end)
+
     %{
       total_evidence_count: length(evidence_list),
       evidence_breakdown: evidence_analysis,
@@ -135,17 +139,17 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       collection_recommendations: generate_evidence_recommendations(evidence_analysis)
     }
   end
-  
+
   @doc """
   Komparativní analýza podobných případů.
-  
+
   Vyhledává a analyzuje podobné případy z české judikatury.
   """
   def comparative_case_analysis(case_params) do
     Logger.info("🔍 Komparativní analýza podobných případů")
-    
+
     similar_cases = find_similar_cases(case_params)
-    
+
     %{
       similar_cases_found: length(similar_cases),
       case_similarities: analyze_case_similarities(similar_cases, case_params),
@@ -155,19 +159,20 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       strategic_recommendations: generate_strategic_recommendations(similar_cases, case_params)
     }
   end
-  
+
   @doc """
   Unit testing pro právní argumenty.
-  
+
   Testuje logickou konzistenci a právní obhajitelnost argumentů.
   """
   def test_legal_arguments(legal_claims, case_params) do
     Logger.info("🧪 Unit testing právních argumentů")
-    
-    argument_tests = Enum.map(legal_claims, fn claim ->
-      test_single_argument(claim, case_params)
-    end)
-    
+
+    argument_tests =
+      Enum.map(legal_claims, fn claim ->
+        test_single_argument(claim, case_params)
+      end)
+
     %{
       tested_arguments: length(legal_claims),
       argument_results: argument_tests,
@@ -176,18 +181,21 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       strength_ranking: rank_arguments_by_strength(argument_tests)
     }
   end
-  
+
   # Private implementation functions
-  
+
   defp generate_case_id(case_params) do
     timestamp = System.system_time(:second)
-    hash = :crypto.hash(:md5, "#{case_params.plaintiff}-#{case_params.defendant}-#{timestamp}")
-           |> Base.encode16()
-           |> String.slice(0, 8)
-    
+
+    hash =
+      :md5
+      |> :crypto.hash("#{case_params.plaintiff}-#{case_params.defendant}-#{timestamp}")
+      |> Base.encode16()
+      |> String.slice(0, 8)
+
     "LEGAL-#{case_params.case_type |> Atom.to_string() |> String.upcase()}-#{hash}"
   end
-  
+
   defp extract_parties(case_params) do
     %{
       plaintiff: %{
@@ -202,21 +210,22 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       }
     }
   end
-  
+
   defp analyze_legal_framework(case_params) do
-    base_framework = case case_params.case_type do
-      :criminal -> build_criminal_framework(case_params)
-      :civil -> build_civil_framework(case_params)
-      :administrative -> build_administrative_framework(case_params)
-    end
-    
+    base_framework =
+      case case_params.case_type do
+        :criminal -> build_criminal_framework(case_params)
+        :civil -> build_civil_framework(case_params)
+        :administrative -> build_administrative_framework(case_params)
+      end
+
     Map.merge(base_framework, %{
       applicable_laws: identify_applicable_laws(case_params),
       key_provisions: extract_key_provisions(case_params),
       procedural_requirements: get_procedural_requirements(case_params.case_type)
     })
   end
-  
+
   defp build_criminal_framework(_case_params) do
     %{
       primary_law: "Zákon č. 40/2009 Sb., trestní zákoník",
@@ -231,7 +240,7 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       ]
     }
   end
-  
+
   defp build_civil_framework(_case_params) do
     %{
       primary_law: "Zákon č. 89/2012 Sb., občanský zákoník",
@@ -246,7 +255,7 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       ]
     }
   end
-  
+
   defp build_administrative_framework(_case_params) do
     %{
       primary_law: "Zákon č. 500/2004 Sb., správní řád",
@@ -261,10 +270,10 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       ]
     }
   end
-  
+
   defp analyze_evidence_strength(case_params) do
     evidence_list = Map.get(case_params, :evidence, [])
-    
+
     %{
       total_evidence_items: length(evidence_list),
       evidence_categories: categorize_evidence(evidence_list),
@@ -274,14 +283,15 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       recommendations: generate_evidence_collection_recommendations(evidence_list, case_params)
     }
   end
-  
+
   defp analyze_relevant_precedents(case_params) do
     legal_claims = Map.get(case_params, :legal_claims, [])
-    
-    precedent_research = Enum.map(legal_claims, fn claim ->
-      research_precedents_for_claim(claim, case_params)
-    end)
-    
+
+    precedent_research =
+      Enum.map(legal_claims, fn claim ->
+        research_precedents_for_claim(claim, case_params)
+      end)
+
     %{
       researched_claims: length(legal_claims),
       precedent_database: precedent_research,
@@ -291,7 +301,7 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       applicability_matrix: create_precedent_applicability_matrix(precedent_research, case_params)
     }
   end
-  
+
   defp assess_case_risks(case_params) do
     %{
       procedural_risks: assess_procedural_risks(case_params),
@@ -302,7 +312,7 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       overall_risk_score: calculate_overall_risk_score(case_params)
     }
   end
-  
+
   defp run_comprehensive_tests(case_params) do
     %{
       legal_framework_test: test_legal_framework_completeness(case_params),
@@ -313,9 +323,9 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       overall_case_strength: calculate_overall_case_strength(case_params)
     }
   end
-  
+
   # Supreme Court precedent research functions
-  
+
   defp find_supreme_court_precedents(paragraph, case_params) do
     # Simulace vyhledávání judikátů NS ČR
     case paragraph do
@@ -327,7 +337,7 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       _ -> find_general_precedents(paragraph, case_params)
     end
   end
-  
+
   defp find_paragraph_209_precedents(case_params) do
     [
       %{
@@ -336,7 +346,8 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
         date: ~D[2020-03-15],
         paragraph: "§ 209 TZ",
         offense: "Poškozování věřitele",
-        key_finding: "Pro naplnění § 209 TZ postačí způsobení škody v částce převyšující 50.000 Kč při úmyslném jednání dlužníka",
+        key_finding:
+          "Pro naplnění § 209 TZ postačí způsobení škody v částce převyšující 50.000 Kč při úmyslném jednání dlužníka",
         facts_summary: "Dlužník převedl majetek na třetí osoby s cílem zmařit vymáhání pohledávky věřitele",
         legal_principle: "Úmysl poškodit věřitele lze dovozovat z objektivních okolností případu",
         applicability_score: calculate_applicability_score(case_params, :paragraph_209),
@@ -356,7 +367,7 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       }
     ]
   end
-  
+
   defp find_paragraph_220_precedents(case_params) do
     [
       %{
@@ -385,7 +396,7 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       }
     ]
   end
-  
+
   defp find_paragraph_240_precedents(case_params) do
     [
       %{
@@ -402,7 +413,7 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       }
     ]
   end
-  
+
   defp find_paragraph_348_precedents(case_params) do
     [
       %{
@@ -419,7 +430,7 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       }
     ]
   end
-  
+
   defp find_paragraph_206_precedents(case_params) do
     [
       %{
@@ -436,14 +447,14 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       }
     ]
   end
-  
-  defp find_general_precedents(paragraph, case_params) do
+
+  defp find_general_precedents(paragraph, _case_params) do
     Logger.warning("Neznámý paragraf #{paragraph}, vracím obecné precedenty")
     []
   end
-  
+
   # Evidence analysis functions
-  
+
   defp analyze_single_evidence(evidence, case_type) do
     %{
       evidence_item: evidence,
@@ -455,18 +466,29 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       potential_challenges: identify_potential_challenges(evidence, case_type)
     }
   end
-  
+
   defp categorize_evidence_type(evidence) do
     cond do
-      String.contains?(String.downcase(evidence), ["smlouva", "dokument", "listina"]) -> :documentary
-      String.contains?(String.downcase(evidence), ["výpis", "účet", "transakce"]) -> :financial
-      String.contains?(String.downcase(evidence), ["email", "sms", "zpráva"]) -> :communication
-      String.contains?(String.downcase(evidence), ["svědek", "výpověď"]) -> :witness
-      String.contains?(String.downcase(evidence), ["znalecký", "posudek"]) -> :expert
-      true -> :other
+      String.contains?(String.downcase(evidence), ["smlouva", "dokument", "listina"]) ->
+        :documentary
+
+      String.contains?(String.downcase(evidence), ["výpis", "účet", "transakce"]) ->
+        :financial
+
+      String.contains?(String.downcase(evidence), ["email", "sms", "zpráva"]) ->
+        :communication
+
+      String.contains?(String.downcase(evidence), ["svědek", "výpověď"]) ->
+        :witness
+
+      String.contains?(String.downcase(evidence), ["znalecký", "posudek"]) ->
+        :expert
+
+      true ->
+        :other
     end
   end
-  
+
   defp assess_admissibility(evidence, case_type) do
     # Simulace posouzení přípustnosti podle typu řízení
     case case_type do
@@ -475,75 +497,78 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       :administrative -> assess_administrative_admissibility(evidence)
     end
   end
-  
+
   defp assess_criminal_admissibility(evidence) do
     base_score = 80
-    
-    adjustments = cond do
-      String.contains?(String.downcase(evidence), "nelegálně") -> -30
-      String.contains?(String.downcase(evidence), "výslech") -> +10
-      String.contains?(String.downcase(evidence), "domovní prohlídka") -> +15
-      true -> 0
-    end
-    
+
+    adjustments =
+      cond do
+        String.contains?(String.downcase(evidence), "nelegálně") -> -30
+        String.contains?(String.downcase(evidence), "výslech") -> +10
+        String.contains?(String.downcase(evidence), "domovní prohlídka") -> +15
+        true -> 0
+      end
+
     max(0, min(100, base_score + adjustments))
   end
-  
+
   defp assess_civil_admissibility(_evidence) do
     # V civilním řízení je admissibility obecně vyšší
     85
   end
-  
+
   defp assess_administrative_admissibility(_evidence) do
     # Ve správním řízení závisí na typu důkazu
     75
   end
-  
+
   defp assess_probative_value(evidence, case_type) do
-    base_value = case categorize_evidence_type(evidence) do
-      :documentary -> 85
-      :financial -> 90
-      :communication -> 75
-      :witness -> 60
-      :expert -> 95
-      :other -> 50
-    end
-    
+    base_value =
+      case categorize_evidence_type(evidence) do
+        :documentary -> 85
+        :financial -> 90
+        :communication -> 75
+        :witness -> 60
+        :expert -> 95
+        :other -> 50
+      end
+
     case case_type do
       :criminal -> max(base_value - 10, 0)
       :civil -> base_value
       :administrative -> base_value + 5
     end
   end
-  
+
   defp assess_reliability(_evidence) do
     # Simulace posouzení spolehlivosti
     Enum.random(60..95)
   end
-  
+
   defp assess_collection_method(_evidence) do
     methods = ["standardní", "forenzní", "notářské ověření", "znalecký posudek"]
     Enum.random(methods)
   end
-  
+
   defp identify_potential_challenges(_evidence, case_type) do
     common_challenges = [
       "Zpochybnění autenticity",
       "Námitka nelegálního získání",
       "Problém s řetězcem důkazů"
     ]
-    
-    case_specific = case case_type do
-      :criminal -> ["Porušení práv obviněného", "Nesprávný procesní postup"]
-      :civil -> ["Nedostatečná relevance", "Narušení obchodního tajemství"]
-      :administrative -> ["Překročení pravomoci správního orgánu"]
-    end
-    
+
+    case_specific =
+      case case_type do
+        :criminal -> ["Porušení práv obviněného", "Nesprávný procesní postup"]
+        :civil -> ["Nedostatečná relevance", "Narušení obchodního tajemství"]
+        :administrative -> ["Překročení pravomoci správního orgánu"]
+      end
+
     Enum.take_random(common_challenges ++ case_specific, Enum.random(1..3))
   end
-  
+
   # Case similarity and pattern analysis
-  
+
   defp find_similar_cases(_case_params) do
     # Simulace databáze podobných případů
     [
@@ -567,7 +592,7 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       }
     ]
   end
-  
+
   defp analyze_case_similarities(similar_cases, case_params) do
     Enum.map(similar_cases, fn similar_case ->
       %{
@@ -583,8 +608,8 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       }
     end)
   end
-  
-  defp generate_distinguishing_factors(_similar_case, case_params) do
+
+  defp generate_distinguishing_factors(_similar_case, _case_params) do
     potential_factors = [
       "Výše škody",
       "Délka dlužního vztahu",
@@ -593,26 +618,31 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       "Kvalita právního zastoupení",
       "Kooperace s orgány"
     ]
-    
+
     Enum.take_random(potential_factors, Enum.random(2..4))
   end
-  
+
   defp extract_lessons_learned(similar_case) do
     case similar_case.outcome do
-      "odsouzení" -> [
-        "Klíčová byla kvalita finančních důkazů",
-        "Včasná spolupráce s orgány pomohla při stanovení trestu"
-      ]
-      "zproštění" -> [
-        "Nedostatečné prokázání úmyslu",
-        "Úspěšné zpochybnění klíčového důkazu"
-      ]
-      _ -> ["Specifické okolnosti případu"]
+      "odsouzení" ->
+        [
+          "Klíčová byla kvalita finančních důkazů",
+          "Včasná spolupráce s orgány pomohla při stanovení trestu"
+        ]
+
+      "zproštění" ->
+        [
+          "Nedostatečné prokázání úmyslu",
+          "Úspěšné zpochybnění klíčového důkazu"
+        ]
+
+      _ ->
+        ["Specifické okolnosti případu"]
     end
   end
-  
+
   # Argument testing functions
-  
+
   defp test_single_argument(claim, case_params) do
     %{
       claim: claim,
@@ -624,7 +654,7 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       strength_score: calculate_argument_strength(claim, case_params)
     }
   end
-  
+
   defp extract_legal_basis(claim) do
     # Extrakce právního základu z tvrzení
     cond do
@@ -636,23 +666,24 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       true -> "Nespecifikovaný právní základ"
     end
   end
-  
+
   defp assess_factual_support(_claim, case_params) do
     evidence_count = length(Map.get(case_params, :evidence, []))
     amount = Map.get(case_params, :amount, 0)
-    
-    base_score = case evidence_count do
-      0 -> 20
-      n when n in 1..2 -> 50
-      n when n in 3..5 -> 75
-      _ -> 90
-    end
-    
+
+    base_score =
+      case evidence_count do
+        0 -> 20
+        n when n in 1..2 -> 50
+        n when n in 3..5 -> 75
+        _ -> 90
+      end
+
     amount_bonus = if amount > 500_000, do: 10, else: 0
-    
+
     min(100, base_score + amount_bonus)
   end
-  
+
   defp assess_procedural_validity(_claim, case_type) do
     # Simulace posouzení procesní platnosti
     case case_type do
@@ -661,12 +692,12 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       :administrative -> Enum.random(65..85)
     end
   end
-  
+
   defp assess_precedent_support(_claim) do
     # Simulace podpory judikaturou
     Enum.random(60..90)
   end
-  
+
   defp identify_counterarguments(_claim) do
     possible_counterarguments = [
       "Nedostatek důkazů o úmyslu",
@@ -676,28 +707,27 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       "Chybějící kauzální nexus",
       "Skutková pochybnost"
     ]
-    
+
     Enum.take_random(possible_counterarguments, Enum.random(1..3))
   end
-  
+
   defp calculate_argument_strength(claim, case_params) do
     factual_support = assess_factual_support(claim, case_params)
     procedural_validity = assess_procedural_validity(claim, case_params.case_type)
     precedent_support = assess_precedent_support(claim)
-    
-    (factual_support * 0.4 + procedural_validity * 0.3 + precedent_support * 0.3)
-    |> round()
+
+    round(factual_support * 0.4 + procedural_validity * 0.3 + precedent_support * 0.3)
   end
-  
+
   # Risk assessment functions
-  
+
   defp assess_procedural_risks(_case_params) do
     base_risks = [
       "Nedodržení lhůt",
       "Nesprávné doručování",
       "Procesní chyby obhajoby"
     ]
-    
+
     %{
       identified_risks: Enum.take_random(base_risks, Enum.random(1..2)),
       risk_level: Enum.random(["nízké", "střední", "vysoké"]),
@@ -708,69 +738,73 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       ]
     }
   end
-  
+
   defp assess_substantive_risks(case_params) do
     amount = Map.get(case_params, :amount, 0)
     evidence_count = length(Map.get(case_params, :evidence, []))
-    
-    risk_level = cond do
-      amount < 100_000 and evidence_count < 3 -> "vysoké"
-      amount < 500_000 or evidence_count < 5 -> "střední"
-      true -> "nízké"
-    end
-    
+
+    risk_level =
+      cond do
+        amount < 100_000 and evidence_count < 3 -> "vysoké"
+        amount < 500_000 or evidence_count < 5 -> "střední"
+        true -> "nízké"
+      end
+
     %{
       risk_level: risk_level,
       key_risk_factors: identify_key_risk_factors(case_params),
       success_probability: calculate_success_probability(case_params)
     }
   end
-  
+
   defp identify_key_risk_factors(case_params) do
     factors = []
-    
-    factors = if Map.get(case_params, :amount, 0) < 100_000 do
-      ["Nízká výše škody" | factors]
-    else
-      factors
-    end
-    
-    factors = if length(Map.get(case_params, :evidence, [])) < 3 do
-      ["Nedostatek důkazů" | factors]
-    else
-      factors
-    end
-    
-    if length(factors) == 0 do
+
+    factors =
+      if Map.get(case_params, :amount, 0) < 100_000 do
+        ["Nízká výše škody" | factors]
+      else
+        factors
+      end
+
+    factors =
+      if length(Map.get(case_params, :evidence, [])) < 3 do
+        ["Nedostatek důkazů" | factors]
+      else
+        factors
+      end
+
+    if Enum.empty?(factors) do
       ["Žádné významné rizikové faktory"]
     else
       factors
     end
   end
-  
+
   defp calculate_success_probability(case_params) do
     amount = Map.get(case_params, :amount, 0)
     evidence_count = length(Map.get(case_params, :evidence, []))
     claims_count = length(Map.get(case_params, :legal_claims, []))
-    
+
     base_probability = 50
-    
-    amount_bonus = cond do
-      amount > 1_000_000 -> 20
-      amount > 500_000 -> 15
-      amount > 100_000 -> 10
-      true -> 0
-    end
-    
+
+    amount_bonus =
+      cond do
+        amount > 1_000_000 -> 20
+        amount > 500_000 -> 15
+        amount > 100_000 -> 10
+        true -> 0
+      end
+
     evidence_bonus = min(evidence_count * 5, 25)
     claims_bonus = min(claims_count * 3, 15)
-    
+
     min(95, base_probability + amount_bonus + evidence_bonus + claims_bonus)
   end
-  
+
   defp assess_evidence_risks(case_params) do
     evidence_list = Map.get(case_params, :evidence, [])
-    
+
     %{
       evidence_sufficiency: assess_evidence_sufficiency_risk(evidence_list),
       admissibility_risks: assess_admissibility_risks(evidence_list),
@@ -778,72 +812,80 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       preservation_risks: assess_preservation_risks(evidence_list)
     }
   end
-  
+
   defp assess_cost_risks(case_params) do
     case_type = case_params.case_type
     amount = Map.get(case_params, :amount, 0)
-    
-    estimated_costs = case case_type do
-      :criminal -> %{
-        court_fees: "Bez poplatků",
-        attorney_fees: "150.000 - 300.000 Kč",
-        expert_fees: "50.000 - 100.000 Kč"
-      }
-      :civil -> %{
-        court_fees: "#{max(1000, amount * 0.05)} Kč",
-        attorney_fees: "200.000 - 500.000 Kč",
-        expert_fees: "30.000 - 80.000 Kč"
-      }
-      :administrative -> %{
-        court_fees: "5.000 - 15.000 Kč",
-        attorney_fees: "100.000 - 250.000 Kč",
-        expert_fees: "20.000 - 50.000 Kč"
-      }
-    end
-    
+
+    estimated_costs =
+      case case_type do
+        :criminal ->
+          %{
+            court_fees: "Bez poplatků",
+            attorney_fees: "150.000 - 300.000 Kč",
+            expert_fees: "50.000 - 100.000 Kč"
+          }
+
+        :civil ->
+          %{
+            court_fees: "#{max(1000, amount * 0.05)} Kč",
+            attorney_fees: "200.000 - 500.000 Kč",
+            expert_fees: "30.000 - 80.000 Kč"
+          }
+
+        :administrative ->
+          %{
+            court_fees: "5.000 - 15.000 Kč",
+            attorney_fees: "100.000 - 250.000 Kč",
+            expert_fees: "20.000 - 50.000 Kč"
+          }
+      end
+
     %{
       estimated_total_costs: estimated_costs,
       cost_risk_level: determine_cost_risk_level(amount, case_type),
       cost_benefit_ratio: calculate_cost_benefit_ratio(amount, estimated_costs)
     }
   end
-  
+
   defp assess_timeline_risks(case_params) do
     case_type = case_params.case_type
-    
-    expected_timeline = case case_type do
-      :criminal -> "12-24 měsíců (I. stupeň), +6-12 měsíců (odvolání)"
-      :civil -> "8-18 měsíců (I. stupeň), +4-8 měsíců (odvolání)"
-      :administrative -> "6-12 měsíců (I. stupeň), +3-6 měsíců (kasace)"
-    end
-    
+
+    expected_timeline =
+      case case_type do
+        :criminal -> "12-24 měsíců (I. stupeň), +6-12 měsíců (odvolání)"
+        :civil -> "8-18 měsíců (I. stupeň), +4-8 měsíců (odvolání)"
+        :administrative -> "6-12 měsíců (I. stupeň), +3-6 měsíců (kasace)"
+      end
+
     %{
       expected_timeline: expected_timeline,
       delay_risk_factors: identify_delay_risk_factors(case_params),
       timeline_risk_level: "střední"
     }
   end
-  
+
   # Utility functions
-  
+
   defp calculate_applicability_score(case_params, paragraph_context) do
     amount = Map.get(case_params, :amount, 0)
     evidence_count = length(Map.get(case_params, :evidence, []))
-    
-    base_score = case paragraph_context do
-      :paragraph_209 -> if amount > 50_000, do: 80, else: 40
-      :paragraph_220 -> if evidence_count > 2, do: 75, else: 50
-      :paragraph_240 -> 70
-      :paragraph_348 -> 65
-      :paragraph_206 -> 60
-      _ -> 50
-    end
-    
+
+    base_score =
+      case paragraph_context do
+        :paragraph_209 -> if amount > 50_000, do: 80, else: 40
+        :paragraph_220 -> if evidence_count > 2, do: 75, else: 50
+        :paragraph_240 -> 70
+        :paragraph_348 -> 65
+        :paragraph_206 -> 60
+        _ -> 50
+      end
+
     # Přidání variability
     adjustment = Enum.random(-10..10)
     max(0, min(100, base_score + adjustment))
   end
-  
+
   defp get_plaintiff_role(case_type) do
     case case_type do
       :criminal -> "Oznamovatel/Poškozený"
@@ -851,7 +893,7 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       :administrative -> "Žadatel/Stěžovatel"
     end
   end
-  
+
   defp get_defendant_role(case_type) do
     case case_type do
       :criminal -> "Obviněný/Podezřelý"
@@ -859,7 +901,7 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       :administrative -> "Účastník řízení"
     end
   end
-  
+
   defp assess_legal_standing(_party_name, role) do
     # Simulace posouzení procesní legitimace
     case role do
@@ -867,30 +909,33 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       :defendant -> "Pasivní legitimace předpokládána"
     end
   end
-  
+
   # Additional helper functions for completeness
-  
+
   defp identify_applicable_laws(case_params) do
-    base_laws = case case_params.case_type do
-      :criminal -> ["Trestní zákoník", "Trestní řád"]
-      :civil -> ["Občanský zákoník", "Občanský soudní řád"]
-      :administrative -> ["Správní řád", "Soudní řád správní"]
-    end
-    
+    base_laws =
+      case case_params.case_type do
+        :criminal -> ["Trestní zákoník", "Trestní řád"]
+        :civil -> ["Občanský zákoník", "Občanský soudní řád"]
+        :administrative -> ["Správní řád", "Soudní řád správní"]
+      end
+
     # Přidání specifických zákonů podle typu případu
     amount = Map.get(case_params, :amount, 0)
-    additional_laws = if amount > 100_000 do
-      ["Zákon o veřejných zakázkách", "Zákon o účetnictví"]
-    else
-      []
-    end
-    
+
+    additional_laws =
+      if amount > 100_000 do
+        ["Zákon o veřejných zakázkách", "Zákon o účetnictví"]
+      else
+        []
+      end
+
     base_laws ++ additional_laws
   end
-  
+
   defp extract_key_provisions(case_params) do
     legal_claims = Map.get(case_params, :legal_claims, [])
-    
+
     Enum.map(legal_claims, fn claim ->
       %{
         provision: claim,
@@ -899,7 +944,7 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       }
     end)
   end
-  
+
   defp get_provision_description(claim) do
     case claim do
       "§ 209 TZ" <> _ -> "Poškozování věřitele - úmyslné zmaření uspokojení věřitele"
@@ -910,114 +955,133 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       _ -> "Obecný právní předpis"
     end
   end
-  
+
   defp get_provision_elements(claim) do
     case claim do
-      "§ 209 TZ" <> _ -> ["úmysl", "škoda nad 50.000 Kč", "zmaření uspokojení věřitele"]
-      "§ 220 TZ" <> _ -> ["nepravdivé údaje", "zamlčení podstatných informací", "úvěr nebo podobná výhoda"]
-      "§ 240 TZ" <> _ -> ["klamání", "zneužití omylu", "škoda", "úmysl"]
-      "§ 348 TZ" <> _ -> ["daňová povinnost", "úmyslné jednání", "zkrácení nad 50.000 Kč"]
-      "§ 206 TZ" <> _ -> ["výnosy z trestné činnosti", "legalizační jednání"]
-      _ -> ["obecné znaky skutkové podstaty"]
+      "§ 209 TZ" <> _ ->
+        ["úmysl", "škoda nad 50.000 Kč", "zmaření uspokojení věřitele"]
+
+      "§ 220 TZ" <> _ ->
+        ["nepravdivé údaje", "zamlčení podstatných informací", "úvěr nebo podobná výhoda"]
+
+      "§ 240 TZ" <> _ ->
+        ["klamání", "zneužití omylu", "škoda", "úmysl"]
+
+      "§ 348 TZ" <> _ ->
+        ["daňová povinnost", "úmyslné jednání", "zkrácení nad 50.000 Kč"]
+
+      "§ 206 TZ" <> _ ->
+        ["výnosy z trestné činnosti", "legalizační jednání"]
+
+      _ ->
+        ["obecné znaky skutkové podstaty"]
     end
   end
-  
+
   defp get_procedural_requirements(case_type) do
     case case_type do
-      :criminal -> [
-        "Trestní oznámení podle § 158 tr. řádu",
-        "Zahájení trestního stíhání",
-        "Obžaloba státního zástupce",
-        "Hlavní líčení"
-      ]
-      :civil -> [
-        "Žaloba podle § 79 o.s.ř.",
-        "Doručení žaloby žalovanému",
-        "Předběžné projednání",
-        "Jednání ve věci samé"
-      ]
-      :administrative -> [
-        "Žádost/Podání podle správního řádu",
-        "Správní rozhodnutí",
-        "Žaloba proti rozhodnutí",
-        "Soudní řízení"
-      ]
+      :criminal ->
+        [
+          "Trestní oznámení podle § 158 tr. řádu",
+          "Zahájení trestního stíhání",
+          "Obžaloba státního zástupce",
+          "Hlavní líčení"
+        ]
+
+      :civil ->
+        [
+          "Žaloba podle § 79 o.s.ř.",
+          "Doručení žaloby žalovanému",
+          "Předběžné projednání",
+          "Jednání ve věci samé"
+        ]
+
+      :administrative ->
+        [
+          "Žádost/Podání podle správního řádu",
+          "Správní rozhodnutí",
+          "Žaloba proti rozhodnutí",
+          "Soudní řízení"
+        ]
     end
   end
-  
+
   # Continue with remaining helper functions...
   defp categorize_evidence(evidence_list) do
     Enum.group_by(evidence_list, &categorize_evidence_type/1)
   end
-  
+
   defp assess_individual_evidence_strength(evidence_list, case_type) do
     Enum.map(evidence_list, fn evidence ->
       analyze_single_evidence(evidence, case_type)
     end)
   end
-  
+
   defp assess_evidence_admissibility(evidence_list, case_type) do
-    admissible_count = evidence_list
-    |> Enum.map(&assess_admissibility(&1, case_type))
-    |> Enum.count(&(&1 > 70))
-    
+    admissible_count =
+      evidence_list
+      |> Enum.map(&assess_admissibility(&1, case_type))
+      |> Enum.count(&(&1 > 70))
+
     %{
       total_evidence: length(evidence_list),
       likely_admissible: admissible_count,
       admissibility_ratio: if(length(evidence_list) > 0, do: admissible_count / length(evidence_list) * 100, else: 0)
     }
   end
-  
+
   defp identify_evidence_gaps(evidence_list, case_params) do
     required_evidence = get_required_evidence_for_case(case_params)
-    available_types = Enum.map(evidence_list, &categorize_evidence_type/1) |> Enum.uniq()
-    
+    available_types = evidence_list |> Enum.map(&categorize_evidence_type/1) |> Enum.uniq()
+
     Enum.filter(required_evidence, fn required ->
       not Enum.member?(available_types, required)
     end)
   end
-  
+
   defp get_required_evidence_for_case(case_params) do
     base_evidence = [:documentary, :financial]
-    
-    case_specific = case case_params.case_type do
-      :criminal -> [:witness, :expert]
-      :civil -> [:communication]
-      :administrative -> [:documentary]
-    end
-    
+
+    case_specific =
+      case case_params.case_type do
+        :criminal -> [:witness, :expert]
+        :civil -> [:communication]
+        :administrative -> [:documentary]
+      end
+
     base_evidence ++ case_specific
   end
-  
+
   defp generate_evidence_collection_recommendations(evidence_list, case_params) do
     gaps = identify_evidence_gaps(evidence_list, case_params)
-    
+
     base_recommendations = [
       "Zabezpečit všechny dostupné dokumenty",
       "Ověřit autenticitu klíčových důkazů",
       "Připravit svědecké výpovědi"
     ]
-    
-    gap_recommendations = Enum.map(gaps, fn gap ->
-      case gap do
-        :documentary -> "Doplnit chybějící listinné důkazy"
-        :financial -> "Získat kompletní finanční dokumentaci"
-        :communication -> "Shromáždit e-mailovou a SMS komunikaci"
-        :witness -> "Identifikovat a připravit svědky"
-        :expert -> "Objednat znalecké posudky"
-        _ -> "Doplnit specifické důkazy pro tento typ případu"
-      end
-    end)
-    
+
+    gap_recommendations =
+      Enum.map(gaps, fn gap ->
+        case gap do
+          :documentary -> "Doplnit chybějící listinné důkazy"
+          :financial -> "Získat kompletní finanční dokumentaci"
+          :communication -> "Shromáždit e-mailovou a SMS komunikaci"
+          :witness -> "Identifikovat a připravit svědky"
+          :expert -> "Objednat znalecké posudky"
+          _ -> "Doplnit specifické důkazy pro tento typ případu"
+        end
+      end)
+
     base_recommendations ++ gap_recommendations
   end
-  
+
   # Precedent analysis helper functions
-  
+
   defp research_precedents_for_claim(claim, case_params) do
     paragraph = extract_paragraph_from_claim(claim)
     precedents = find_supreme_court_precedents(paragraph, case_params)
-    
+
     %{
       claim: claim,
       paragraph: paragraph,
@@ -1026,7 +1090,7 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       overall_support: calculate_precedent_support_score(precedents, case_params)
     }
   end
-  
+
   defp extract_paragraph_from_claim(claim) do
     cond do
       String.contains?(claim, "§ 209") -> "§ 209 TZ"
@@ -1037,9 +1101,9 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       true -> "nespecifikováno"
     end
   end
-  
-  defp calculate_precedent_support_score(precedents, case_params) do
-    if length(precedents) == 0 do
+
+  defp calculate_precedent_support_score(precedents, _case_params) do
+    if Enum.empty?(precedents) do
       0
     else
       precedents
@@ -1048,32 +1112,34 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       |> div(length(precedents))
     end
   end
-  
+
   defp filter_supreme_court_precedents(precedent_research) do
     precedent_research
     |> Enum.flat_map(& &1.precedents)
     |> Enum.filter(&(&1.court == "Nejvyšší soud ČR"))
   end
-  
+
   defp filter_regional_precedents(precedent_research) do
     precedent_research
     |> Enum.flat_map(& &1.precedents)
     |> Enum.filter(&(String.contains?(&1.court, "Krajský") or String.contains?(&1.court, "Vrchní")))
   end
-  
+
   defp assess_overall_precedent_strength(precedent_research) do
-    total_precedents = precedent_research
-    |> Enum.map(&length(&1.precedents))
-    |> Enum.sum()
-    
+    total_precedents =
+      precedent_research
+      |> Enum.map(&length(&1.precedents))
+      |> Enum.sum()
+
     if total_precedents == 0 do
       "žádná"
     else
-      average_support = precedent_research
-      |> Enum.map(& &1.overall_support)
-      |> Enum.sum()
-      |> div(length(precedent_research))
-      
+      average_support =
+        precedent_research
+        |> Enum.map(& &1.overall_support)
+        |> Enum.sum()
+        |> div(length(precedent_research))
+
       case average_support do
         score when score > 80 -> "velmi silná"
         score when score > 60 -> "silná"
@@ -1082,7 +1148,7 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       end
     end
   end
-  
+
   defp create_precedent_applicability_matrix(precedent_research, case_params) do
     Enum.map(precedent_research, fn research ->
       %{
@@ -1098,22 +1164,22 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       }
     end)
   end
-  
+
   defp assess_case_complexity(case_params) do
     complexity_factors = 0
     complexity_factors = complexity_factors + length(Map.get(case_params, :legal_claims, []))
     complexity_factors = complexity_factors + div(Map.get(case_params, :amount, 0), 100_000)
     complexity_factors = complexity_factors + length(Map.get(case_params, :evidence, []))
-    
+
     case complexity_factors do
       score when score > 15 -> "vysoká"
       score when score > 8 -> "střední"
       _ -> "nízká"
     end
   end
-  
+
   # Testing framework functions
-  
+
   defp test_legal_framework_completeness(case_params) do
     required_elements = [
       "právní základ",
@@ -1121,11 +1187,12 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       "procesní postup",
       "důkazní prostředky"
     ]
-    
-    completeness_score = Enum.count(required_elements, fn element ->
-      has_element_coverage(element, case_params)
-    end)
-    
+
+    completeness_score =
+      Enum.count(required_elements, fn element ->
+        has_element_coverage(element, case_params)
+      end)
+
     %{
       test_name: "Úplnost právního rámce",
       score: completeness_score / length(required_elements) * 100,
@@ -1133,17 +1200,18 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       recommendations: generate_framework_recommendations(case_params)
     }
   end
-  
+
   defp test_evidence_sufficiency(case_params) do
     evidence_list = Map.get(case_params, :evidence, [])
     required_evidence_count = get_minimum_evidence_count(case_params.case_type)
-    
-    sufficiency_score = if length(evidence_list) >= required_evidence_count do
-      min(100, (length(evidence_list) / required_evidence_count) * 100)
-    else
-      (length(evidence_list) / required_evidence_count) * 100
-    end
-    
+
+    sufficiency_score =
+      if length(evidence_list) >= required_evidence_count do
+        min(100, length(evidence_list) / required_evidence_count * 100)
+      else
+        length(evidence_list) / required_evidence_count * 100
+      end
+
     %{
       test_name: "Dostatečnost důkazů",
       score: sufficiency_score,
@@ -1152,21 +1220,25 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       gap_analysis: analyze_evidence_gaps(evidence_list, case_params)
     }
   end
-  
+
   defp test_precedent_alignment(case_params) do
     legal_claims = Map.get(case_params, :legal_claims, [])
-    
-    alignment_scores = Enum.map(legal_claims, fn claim ->
-      precedents = find_supreme_court_precedents(extract_paragraph_from_claim(claim), case_params)
-      calculate_alignment_score(precedents, case_params)
-    end)
-    
-    average_alignment = if length(alignment_scores) > 0 do
-      Enum.sum(alignment_scores) / length(alignment_scores)
-    else
-      0
-    end
-    
+
+    alignment_scores =
+      Enum.map(legal_claims, fn claim ->
+        precedents =
+          find_supreme_court_precedents(extract_paragraph_from_claim(claim), case_params)
+
+        calculate_alignment_score(precedents, case_params)
+      end)
+
+    average_alignment =
+      if length(alignment_scores) > 0 do
+        Enum.sum(alignment_scores) / length(alignment_scores)
+      else
+        0
+      end
+
     %{
       test_name: "Soulad s judikaturou",
       score: average_alignment,
@@ -1174,7 +1246,7 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       overall_precedent_support: assess_overall_precedent_support(case_params)
     }
   end
-  
+
   defp test_procedural_compliance(case_params) do
     compliance_checks = [
       "správná jurisdikce",
@@ -1182,13 +1254,14 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       "procesní legitimace",
       "formální náležitosti"
     ]
-    
-    compliance_scores = Enum.map(compliance_checks, fn check ->
-      assess_compliance_factor(check, case_params)
-    end)
-    
+
+    compliance_scores =
+      Enum.map(compliance_checks, fn check ->
+        assess_compliance_factor(check, case_params)
+      end)
+
     average_compliance = Enum.sum(compliance_scores) / length(compliance_scores)
-    
+
     %{
       test_name: "Procesní soulad",
       score: average_compliance,
@@ -1196,10 +1269,10 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       critical_issues: identify_critical_compliance_issues(compliance_scores, compliance_checks)
     }
   end
-  
+
   defp test_argument_consistency_detailed(case_params) do
     legal_claims = Map.get(case_params, :legal_claims, [])
-    
+
     if length(legal_claims) < 2 do
       %{
         test_name: "Konzistence argumentů",
@@ -1208,12 +1281,13 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       }
     else
       consistency_matrix = check_pairwise_consistency(legal_claims, case_params)
-      
-      overall_consistency = consistency_matrix
-      |> Enum.map(& &1.consistency_score)
-      |> Enum.sum()
-      |> div(length(consistency_matrix))
-      
+
+      overall_consistency =
+        consistency_matrix
+        |> Enum.map(& &1.consistency_score)
+        |> Enum.sum()
+        |> div(length(consistency_matrix))
+
       %{
         test_name: "Konzistence argumentů",
         score: overall_consistency,
@@ -1222,21 +1296,20 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       }
     end
   end
-  
+
   defp calculate_overall_case_strength(case_params) do
     # Komplexní výpočet celkové síly případu
     evidence_strength = assess_evidence_overall_strength(case_params)
     legal_strength = assess_legal_argument_strength(case_params)
     precedent_strength = assess_precedent_strength_score(case_params)
     procedural_strength = assess_procedural_strength(case_params)
-    
-    weighted_score = (
+
+    weighted_score =
       evidence_strength * 0.3 +
-      legal_strength * 0.25 +
-      precedent_strength * 0.25 +
-      procedural_strength * 0.2
-    )
-    
+        legal_strength * 0.25 +
+        precedent_strength * 0.25 +
+        procedural_strength * 0.2
+
     %{
       overall_strength: round(weighted_score),
       component_breakdown: %{
@@ -1249,30 +1322,44 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       strategic_recommendation: generate_strategic_recommendation(weighted_score, case_params)
     }
   end
-  
+
   # Additional helper functions to complete the implementation
-  
+
   defp has_element_coverage(element, case_params) do
     case element do
-      "právní základ" -> length(Map.get(case_params, :legal_claims, [])) > 0
-      "skutková podstata" -> Map.has_key?(case_params, :plaintiff) and Map.has_key?(case_params, :defendant)
-      "procesní postup" -> Map.has_key?(case_params, :case_type)
-      "důkazní prostředky" -> length(Map.get(case_params, :evidence, [])) > 0
-      _ -> false
+      "právní základ" ->
+        length(Map.get(case_params, :legal_claims, [])) > 0
+
+      "skutková podstata" ->
+        Map.has_key?(case_params, :plaintiff) and Map.has_key?(case_params, :defendant)
+
+      "procesní postup" ->
+        Map.has_key?(case_params, :case_type)
+
+      "důkazní prostředky" ->
+        length(Map.get(case_params, :evidence, [])) > 0
+
+      _ ->
+        false
     end
   end
-  
+
   defp identify_missing_framework_elements(case_params) do
-    required_elements = ["právní základ", "skutková podstata", "procesní postup", "důkazní prostředky"]
-    
+    required_elements = [
+      "právní základ",
+      "skutková podstata",
+      "procesní postup",
+      "důkazní prostředky"
+    ]
+
     Enum.filter(required_elements, fn element ->
       not has_element_coverage(element, case_params)
     end)
   end
-  
+
   defp generate_framework_recommendations(case_params) do
     missing = identify_missing_framework_elements(case_params)
-    
+
     Enum.map(missing, fn element ->
       case element do
         "právní základ" -> "Specifikovat konkrétní právní předpisy"
@@ -1283,7 +1370,7 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       end
     end)
   end
-  
+
   defp get_minimum_evidence_count(case_type) do
     case case_type do
       :criminal -> 4
@@ -1291,24 +1378,26 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       :administrative -> 2
     end
   end
-  
+
   defp analyze_evidence_gaps(evidence_list, case_params) do
     required_types = get_required_evidence_for_case(case_params)
     available_types = Enum.map(evidence_list, &categorize_evidence_type/1)
-    
-    missing_types = Enum.filter(required_types, fn type ->
-      not Enum.member?(available_types, type)
-    end)
-    
+
+    missing_types =
+      Enum.filter(required_types, fn type ->
+        not Enum.member?(available_types, type)
+      end)
+
     %{
       missing_evidence_types: missing_types,
       coverage_percentage: (length(required_types) - length(missing_types)) / length(required_types) * 100
     }
   end
-  
+
   defp calculate_alignment_score(precedents, _case_params) do
-    if length(precedents) == 0 do
-      30  # Nízké skóre kvůli absenci precedentů
+    if Enum.empty?(precedents) do
+      # Nízké skóre kvůli absenci precedentů
+      30
     else
       precedents
       |> Enum.map(& &1.applicability_score)
@@ -1316,21 +1405,24 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       |> div(length(precedents))
     end
   end
-  
+
   defp assess_overall_precedent_support(case_params) do
     legal_claims = Map.get(case_params, :legal_claims, [])
-    
-    if length(legal_claims) == 0 do
+
+    if Enum.empty?(legal_claims) do
       "nehodnotitelná"
     else
-      average_support = legal_claims
-      |> Enum.map(fn claim ->
-        precedents = find_supreme_court_precedents(extract_paragraph_from_claim(claim), case_params)
-        calculate_alignment_score(precedents, case_params)
-      end)
-      |> Enum.sum()
-      |> div(length(legal_claims))
-      
+      average_support =
+        legal_claims
+        |> Enum.map(fn claim ->
+          precedents =
+            find_supreme_court_precedents(extract_paragraph_from_claim(claim), case_params)
+
+          calculate_alignment_score(precedents, case_params)
+        end)
+        |> Enum.sum()
+        |> div(length(legal_claims))
+
       case average_support do
         score when score > 80 -> "silná"
         score when score > 60 -> "střední"
@@ -1339,7 +1431,7 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       end
     end
   end
-  
+
   defp assess_compliance_factor(factor, _case_params) do
     # Simulace hodnocení jednotlivých faktorů compliance
     case factor do
@@ -1350,13 +1442,14 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       _ -> 75
     end
   end
-  
+
   defp identify_critical_compliance_issues(compliance_scores, compliance_checks) do
-    Enum.zip(compliance_checks, compliance_scores)
+    compliance_checks
+    |> Enum.zip(compliance_scores)
     |> Enum.filter(fn {_check, score} -> score < 70 end)
     |> Enum.map(fn {check, _score} -> check end)
   end
-  
+
   defp check_pairwise_consistency(legal_claims, case_params) do
     for {claim1, i} <- Enum.with_index(legal_claims),
         {claim2, j} <- Enum.with_index(legal_claims),
@@ -1369,12 +1462,12 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       }
     end
   end
-  
+
   defp assess_claim_consistency(_claim1, _claim2, _case_params) do
     # Simulace hodnocení konzistence mezi dvěma tvrzeními
     Enum.random(70..95)
   end
-  
+
   defp identify_claim_conflicts(_claim1, _claim2) do
     # Simulace identifikace konfliktů mezi tvrzeními
     potential_conflicts = [
@@ -1382,27 +1475,27 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       "Nekompatibilní právní kvalifikace",
       "Rozporné časové údaje"
     ]
-    
+
     if Enum.random([true, false]) do
       [Enum.random(potential_conflicts)]
     else
       []
     end
   end
-  
+
   defp identify_argument_conflicts(consistency_matrix) do
     consistency_matrix
-    |> Enum.filter(& &1.consistency_score < 70)
+    |> Enum.filter(&(&1.consistency_score < 70))
     |> Enum.flat_map(& &1.potential_conflicts)
     |> Enum.uniq()
   end
-  
+
   # Final scoring and assessment functions
-  
+
   defp assess_evidence_overall_strength(case_params) do
     evidence_list = Map.get(case_params, :evidence, [])
-    
-    if length(evidence_list) == 0 do
+
+    if Enum.empty?(evidence_list) do
       0
     else
       evidence_list
@@ -1411,11 +1504,11 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       |> div(length(evidence_list))
     end
   end
-  
+
   defp assess_legal_argument_strength(case_params) do
     legal_claims = Map.get(case_params, :legal_claims, [])
-    
-    if length(legal_claims) == 0 do
+
+    if Enum.empty?(legal_claims) do
       0
     else
       legal_claims
@@ -1424,38 +1517,41 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       |> div(length(legal_claims))
     end
   end
-  
+
   defp assess_precedent_strength_score(case_params) do
     legal_claims = Map.get(case_params, :legal_claims, [])
-    
-    if length(legal_claims) == 0 do
+
+    if Enum.empty?(legal_claims) do
       0
     else
       legal_claims
       |> Enum.map(fn claim ->
-        precedents = find_supreme_court_precedents(extract_paragraph_from_claim(claim), case_params)
+        precedents =
+          find_supreme_court_precedents(extract_paragraph_from_claim(claim), case_params)
+
         calculate_alignment_score(precedents, case_params)
       end)
       |> Enum.sum()
       |> div(length(legal_claims))
     end
   end
-  
+
   defp assess_procedural_strength(case_params) do
     # Kombinované hodnocení procesní síly
     base_score = 75
-    
-    case_type_bonus = case case_params.case_type do
-      :criminal -> 5
-      :civil -> 10
-      :administrative -> 0
-    end
-    
+
+    case_type_bonus =
+      case case_params.case_type do
+        :criminal -> 5
+        :civil -> 10
+        :administrative -> 0
+      end
+
     evidence_bonus = min(length(Map.get(case_params, :evidence, [])) * 2, 15)
-    
+
     base_score + case_type_bonus + evidence_bonus
   end
-  
+
   defp categorize_case_strength(weighted_score) do
     case weighted_score do
       score when score > 80 -> "velmi silný"
@@ -1465,19 +1561,28 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       _ -> "velmi slabý"
     end
   end
-  
+
   defp generate_strategic_recommendation(weighted_score, _case_params) do
     case categorize_case_strength(weighted_score) do
-      "velmi silný" -> "Doporučujeme pokračovat s plnou důvěrou. Vysoká pravděpodobnost úspěchu."
-      "silný" -> "Případ má dobré vyhlídky. Doporučujeme standardní postup s důrazem na kvalitní přípravu."
-      "střední" -> "Případ vyžaduje pečlivou přípravu a posílení důkazů. Zvážit mimosoudní řešení."
-      "slabý" -> "Vysoké riziko neúspěchu. Důrazně doporučujeme posílení důkazní základny nebo mimosoudní řešení."
-      "velmi slabý" -> "Případu chybí základní právní a faktické předpoklady. Nedoporučujeme pokračování bez zásadní změny strategie."
+      "velmi silný" ->
+        "Doporučujeme pokračovat s plnou důvěrou. Vysoká pravděpodobnost úspěchu."
+
+      "silný" ->
+        "Případ má dobré vyhlídky. Doporučujeme standardní postup s důrazem na kvalitní přípravu."
+
+      "střední" ->
+        "Případ vyžaduje pečlivou přípravu a posílení důkazů. Zvážit mimosoudní řešení."
+
+      "slabý" ->
+        "Vysoké riziko neúspěchu. Důrazně doporučujeme posílení důkazní základny nebo mimosoudní řešení."
+
+      "velmi slabý" ->
+        "Případu chybí základní právní a faktické předpoklady. Nedoporučujeme pokračování bez zásadní změny strategie."
     end
   end
-  
+
   # Additional risk assessment helpers
-  
+
   defp assess_evidence_sufficiency_risk(evidence_list) do
     case length(evidence_list) do
       0 -> "kritické"
@@ -1486,47 +1591,51 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       _ -> "nízké"
     end
   end
-  
+
   defp assess_admissibility_risks(evidence_list) do
-    risky_evidence = Enum.count(evidence_list, fn evidence ->
-      String.contains?(String.downcase(evidence), ["nelegálně", "neoficiální", "soukromé"])
-    end)
-    
+    risky_evidence =
+      Enum.count(evidence_list, fn evidence ->
+        String.contains?(String.downcase(evidence), ["nelegálně", "neoficiální", "soukromé"])
+      end)
+
     case risky_evidence do
       0 -> "nízké"
       n when n in 1..2 -> "střední"
       _ -> "vysoké"
     end
   end
-  
+
   defp assess_collection_risks(_evidence_list) do
     # Simulace rizik spojena se sběrem důkazů
-    "střední"  # Standardní odpověď pro simulaci
+    # Standardní odpověď pro simulaci
+    "střední"
   end
-  
+
   defp assess_preservation_risks(evidence_list) do
-    digital_evidence = Enum.count(evidence_list, fn evidence ->
-      String.contains?(String.downcase(evidence), ["email", "sms", "digitální", "elektronické"])
-    end)
-    
+    digital_evidence =
+      Enum.count(evidence_list, fn evidence ->
+        String.contains?(String.downcase(evidence), ["email", "sms", "digitální", "elektronické"])
+      end)
+
     case digital_evidence do
       0 -> "nízké"
       n when n in 1..3 -> "střední"
       _ -> "vysoké"
     end
   end
-  
+
   defp determine_cost_risk_level(amount, case_type) do
     # Simulace hodnocení nákladových rizik
     case case_type do
-      :criminal -> "nízké"  # Bez soudních poplatků
+      # Bez soudních poplatků
+      :criminal -> "nízké"
       :civil when amount > 1_000_000 -> "vysoké"
       :civil when amount > 100_000 -> "střední"
       :civil -> "nízké"
       :administrative -> "střední"
     end
   end
-  
+
   defp calculate_cost_benefit_ratio(amount, _estimated_costs) do
     # Zjednodušený výpočet poměru nákladů a přínosů
     case amount do
@@ -1536,48 +1645,52 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       _ -> "nevýhodný"
     end
   end
-  
+
   defp identify_delay_risk_factors(case_params) do
     base_factors = [
       "Složitost případu",
       "Počet účastníků řízení",
       "Potřeba znaleckých posudků"
     ]
-    
+
     evidence_count = length(Map.get(case_params, :evidence, []))
-    additional_factors = if evidence_count > 5 do
-      ["Velké množství důkazů"]
-    else
-      []
-    end
-    
+
+    additional_factors =
+      if evidence_count > 5 do
+        ["Velké množství důkazů"]
+      else
+        []
+      end
+
     base_factors ++ additional_factors
   end
-  
+
   defp calculate_overall_risk_score(case_params) do
     # Celkové rizikové skóre na základě všech faktorů
     procedural_risk = if Map.has_key?(case_params, :case_type), do: 20, else: 40
-    evidence_risk = case length(Map.get(case_params, :evidence, [])) do
-      0 -> 40
-      n when n in 1..2 -> 30
-      n when n in 3..5 -> 20
-      _ -> 10
-    end
-    
+
+    evidence_risk =
+      case length(Map.get(case_params, :evidence, [])) do
+        0 -> 40
+        n when n in 1..2 -> 30
+        n when n in 3..5 -> 20
+        _ -> 10
+      end
+
     amount = Map.get(case_params, :amount, 0)
     financial_risk = if amount > 100_000, do: 10, else: 20
-    
+
     total_risk = procedural_risk + evidence_risk + financial_risk
-    
+
     case total_risk do
       score when score > 70 -> "vysoké"
       score when score > 50 -> "střední"
       _ -> "nízké"
     end
   end
-  
+
   defp calculate_overall_evidence_strength(evidence_analysis) do
-    if length(evidence_analysis) == 0 do
+    if Enum.empty?(evidence_analysis) do
       0
     else
       evidence_analysis
@@ -1586,46 +1699,54 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       |> div(length(evidence_analysis))
     end
   end
-  
+
   defp identify_admissibility_issues(evidence_analysis) do
     evidence_analysis
-    |> Enum.filter(& &1.admissibility < 70)
+    |> Enum.filter(&(&1.admissibility < 70))
     |> Enum.flat_map(& &1.potential_challenges)
     |> Enum.uniq()
   end
-  
+
   defp generate_evidence_recommendations(evidence_analysis) do
-    low_quality_evidence = Enum.filter(evidence_analysis, & &1.probative_value < 60)
-    
+    low_quality_evidence = Enum.filter(evidence_analysis, &(&1.probative_value < 60))
+
     base_recommendations = [
       "Ověřit autenticitu všech dokumentů",
       "Připravit řetězec custody pro klíčové důkazy",
       "Konzultovat s experty na důkazní právo"
     ]
-    
-    specific_recommendations = if length(low_quality_evidence) > 0 do
-      ["Posílit nebo nahradit slabé důkazy kvalitnějšími alternativami"]
-    else
-      []
-    end
-    
+
+    specific_recommendations =
+      if length(low_quality_evidence) > 0 do
+        ["Posílit nebo nahradit slabé důkazy kvalitnějšími alternativami"]
+      else
+        []
+      end
+
     base_recommendations ++ specific_recommendations
   end
-  
+
   defp analyze_outcome_patterns(similar_cases) do
     outcomes = Enum.map(similar_cases, & &1.outcome)
-    
+
     %{
       total_cases: length(similar_cases),
       successful_outcomes: Enum.count(outcomes, &(&1 == "odsouzení" or &1 == "vyhověno")),
       unsuccessful_outcomes: Enum.count(outcomes, &(&1 == "zproštění" or &1 == "zamítnuto")),
-      success_rate: if(length(similar_cases) > 0, do: Enum.count(outcomes, &(&1 == "odsouzení" or &1 == "vyhověno")) / length(similar_cases) * 100, else: 0)
+      success_rate:
+        if(length(similar_cases) > 0,
+          do:
+            Enum.count(outcomes, &(&1 == "odsouzení" or &1 == "vyhověno")) / length(similar_cases) *
+              100,
+          else: 0
+        )
     }
   end
-  
+
   defp identify_success_factors(similar_cases) do
-    successful_cases = Enum.filter(similar_cases, &(&1.outcome == "odsouzení" or &1.outcome == "vyhověno"))
-    
+    successful_cases =
+      Enum.filter(similar_cases, &(&1.outcome == "odsouzení" or &1.outcome == "vyhověno"))
+
     if length(successful_cases) > 0 do
       [
         "Kvalitní finanční dokumentace",
@@ -1637,10 +1758,11 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       ["Nedostatek dat o úspěšných případech"]
     end
   end
-  
+
   defp identify_risk_factors(similar_cases) do
-    unsuccessful_cases = Enum.filter(similar_cases, &(&1.outcome == "zproštění" or &1.outcome == "zamítnuto"))
-    
+    unsuccessful_cases =
+      Enum.filter(similar_cases, &(&1.outcome == "zproštění" or &1.outcome == "zamítnuto"))
+
     if length(unsuccessful_cases) > 0 do
       [
         "Nedostatečné prokázání úmyslu",
@@ -1652,32 +1774,33 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       ["Nedostatek dat o neúspěšných případech"]
     end
   end
-  
+
   defp generate_strategic_recommendations(similar_cases, _case_params) do
     success_rate = analyze_outcome_patterns(similar_cases).success_rate
-    
+
     base_recommendations = [
       "Studovat podobné úspešné případy",
       "Připravit robustní důkazní strategii",
       "Zajistit kvalitní právní zastoupení"
     ]
-    
-    risk_based = case success_rate do
-      rate when rate > 70 -> ["Standardní postup s důrazem na kvalitu přípravy"]
-      rate when rate > 40 -> ["Zvýšená opatrnost, posílení klíčových důkazů"]
-      _ -> ["Vysoké riziko, zvážit alternativní řešení"]
-    end
-    
+
+    risk_based =
+      case success_rate do
+        rate when rate > 70 -> ["Standardní postup s důrazem na kvalitu přípravy"]
+        rate when rate > 40 -> ["Zvýšená opatrnost, posílení klíčových důkazů"]
+        _ -> ["Vysoké riziko, zvážit alternativní řešení"]
+      end
+
     base_recommendations ++ risk_based
   end
-  
+
   defp check_argument_consistency(argument_tests) do
     if length(argument_tests) < 2 do
       "N/A - pouze jeden argument"
     else
       consistency_scores = Enum.map(argument_tests, & &1.strength_score)
       variance = calculate_variance(consistency_scores)
-      
+
       case variance do
         var when var < 100 -> "vysoká konzistence"
         var when var < 300 -> "střední konzistence"
@@ -1685,17 +1808,18 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       end
     end
   end
-  
+
   defp assess_legal_validity(argument_tests) do
-    valid_arguments = Enum.count(argument_tests, & &1.strength_score > 60)
+    valid_arguments = Enum.count(argument_tests, &(&1.strength_score > 60))
     total_arguments = length(argument_tests)
-    
-    validity_ratio = if total_arguments > 0 do
-      valid_arguments / total_arguments * 100
-    else
-      0
-    end
-    
+
+    validity_ratio =
+      if total_arguments > 0 do
+        valid_arguments / total_arguments * 100
+      else
+        0
+      end
+
     case validity_ratio do
       ratio when ratio > 80 -> "vysoká právní validita"
       ratio when ratio > 60 -> "střední právní validita"
@@ -1703,7 +1827,7 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       _ -> "velmi nízká právní validita"
     end
   end
-  
+
   defp rank_arguments_by_strength(argument_tests) do
     argument_tests
     |> Enum.sort_by(& &1.strength_score, :desc)
@@ -1717,7 +1841,7 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       }
     end)
   end
-  
+
   defp generate_argument_recommendation(strength_score) do
     case strength_score do
       score when score > 80 -> "Silný argument - použít jako primární"
@@ -1726,32 +1850,36 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       _ -> "Velmi slabý argument - zvážit odstranění"
     end
   end
-  
-  defp calculate_variance(numbers) when length(numbers) == 0, do: 0
+
+  defp calculate_variance(numbers) when numbers == [], do: 0
+
   defp calculate_variance(numbers) do
     mean = Enum.sum(numbers) / length(numbers)
-    variance = numbers
-    |> Enum.map(fn x -> (x - mean) * (x - mean) end)
-    |> Enum.sum()
+
+    variance =
+      numbers
+      |> Enum.map(fn x -> (x - mean) * (x - mean) end)
+      |> Enum.sum()
 
     variance / length(numbers)
   end
-  
+
   defp analyze_precedent_applicability(precedents, _case_params) do
     all_precedents = List.flatten(precedents)
-    
-    if length(all_precedents) == 0 do
+
+    if Enum.empty?(all_precedents) do
       %{
         overall_applicability: "nízká",
         reason: "Nenalezeny relevantní precedenty",
         recommendations: ["Rozšířit vyhledávání na nižší soudy", "Konzultovat s právními experty"]
       }
     else
-      average_applicability = all_precedents
-      |> Enum.map(& &1.applicability_score)
-      |> Enum.sum()
-      |> div(length(all_precedents))
-      
+      average_applicability =
+        all_precedents
+        |> Enum.map(& &1.applicability_score)
+        |> Enum.sum()
+        |> div(length(all_precedents))
+
       %{
         overall_applicability: categorize_applicability(average_applicability),
         average_score: average_applicability,
@@ -1760,7 +1888,7 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       }
     end
   end
-  
+
   defp categorize_applicability(score) do
     case score do
       s when s > 80 -> "velmi vysoká"
@@ -1770,44 +1898,48 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       _ -> "velmi nízká"
     end
   end
-  
+
   defp generate_applicability_recommendations(average_applicability) do
     case average_applicability do
       score when score > 70 ->
         ["Využít precedenty jako klíčové argumenty", "Zdůraznit podobnost skutkových okolností"]
+
       score when score > 50 ->
         ["Precedenty použít jako podporu", "Rozlišit odlišnosti od precedentů"]
+
       score when score > 30 ->
         ["Precedenty použít opatrně", "Vysvětlit rozdíly oproti precedentům"]
+
       _ ->
         ["Spoléhat se spíše na přímou právní argumentaci", "Vyhledat relevantnější precedenty"]
     end
   end
-  
+
   defp assess_precedent_strength(precedents) do
     all_precedents = List.flatten(precedents)
-    
-    if length(all_precedents) == 0 do
+
+    if Enum.empty?(all_precedents) do
       %{
         strength_level: "žádná",
         court_breakdown: %{},
         age_analysis: "N/A"
       }
     else
-      court_breakdown = all_precedents
-      |> Enum.group_by(& &1.court)
-      |> Enum.map(fn {court, cases} -> {court, length(cases)} end)
-      |> Enum.into(%{})
-      
+      court_breakdown =
+        all_precedents
+        |> Enum.group_by(& &1.court)
+        |> Map.new(fn {court, cases} -> {court, length(cases)} end)
+
       supreme_court_count = Map.get(court_breakdown, "Nejvyšší soud ČR", 0)
-      
-      strength_level = case supreme_court_count do
-        0 -> "slabá"
-        n when n in 1..2 -> "střední"
-        n when n in 3..5 -> "silná"
-        _ -> "velmi silná"
-      end
-      
+
+      strength_level =
+        case supreme_court_count do
+          0 -> "slabá"
+          n when n in 1..2 -> "střední"
+          n when n in 3..5 -> "silná"
+          _ -> "velmi silná"
+        end
+
       %{
         strength_level: strength_level,
         court_breakdown: court_breakdown,
@@ -1816,24 +1948,37 @@ defmodule PrismaticWeb.Contexts.LegalCaseTestSuite do
       }
     end
   end
-  
+
   defp generate_precedent_recommendations(precedents, _case_params) do
     strength_assessment = assess_precedent_strength(precedents)
-    
+
     base_recommendations = [
       "Analyzovat všechny nalezené precedenty",
       "Připravit srovnávací tabulku klíčových skutečností",
       "Identifikovat rozlišující faktory"
     ]
-    
-    strength_based = case strength_assessment.strength_level do
-      "velmi silná" -> ["Postavit argumentaci na precedentech NS ČR", "Zdůraznit kontinuitu judikatury"]
-      "silná" -> ["Využít precedenty jako hlavní podporu", "Doplnit dalšími právními argumenty"]
-      "střední" -> ["Kombinovat s přímou právní argumentací", "Vyhledat další podporu v literatuře"]
-      "slabá" -> ["Spoléhat se primárně na zákonný text", "Vyhledat precedenty z obdobných případů"]
-      "žádná" -> ["Založit argumentaci na přímém výkladu zákona", "Vyhledat zahraniční precedenty pro inspiraci"]
-    end
-    
+
+    strength_based =
+      case strength_assessment.strength_level do
+        "velmi silná" ->
+          ["Postavit argumentaci na precedentech NS ČR", "Zdůraznit kontinuitu judikatury"]
+
+        "silná" ->
+          ["Využít precedenty jako hlavní podporu", "Doplnit dalšími právními argumenty"]
+
+        "střední" ->
+          ["Kombinovat s přímou právní argumentací", "Vyhledat další podporu v literatuře"]
+
+        "slabá" ->
+          ["Spoléhat se primárně na zákonný text", "Vyhledat precedenty z obdobných případů"]
+
+        "žádná" ->
+          [
+            "Založit argumentaci na přímém výkladu zákona",
+            "Vyhledat zahraniční precedenty pro inspiraci"
+          ]
+      end
+
     base_recommendations ++ strength_based
   end
 end

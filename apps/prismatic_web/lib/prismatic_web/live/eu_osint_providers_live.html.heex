@@ -23,8 +23,7 @@
               class="inline-flex items-center text-sm font-medium text-gray-700 hover:text-indigo-600 dark:text-gray-300 dark:hover:text-white"
               aria-label="Navigate to home page"
             >
-              <.icon name="hero-home" class="w-4 h-4 mr-2" />
-              Home
+              <.icon name="hero-home" class="w-4 h-4 mr-2" /> Home
             </.link>
           </li>
           <li>
@@ -41,15 +40,18 @@
           <li>
             <div class="flex items-center">
               <.icon name="hero-chevron-right" class="w-4 h-4 text-gray-400" />
-              <span class="ml-1 text-sm font-medium text-gray-500 md:ml-2 dark:text-gray-400" aria-current="page">
+              <span
+                class="ml-1 text-sm font-medium text-gray-500 md:ml-2 dark:text-gray-400"
+                aria-current="page"
+              >
                 EU Providers
               </span>
             </div>
           </li>
         </ol>
       </nav>
-
-      <!-- Page Title & Description -->
+      
+<!-- Page Title & Description -->
       <div class="pb-6">
         <div class="md:flex md:items-center md:justify-between">
           <div class="min-w-0 flex-1">
@@ -57,7 +59,7 @@
               European OSINT Providers
             </h1>
             <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
-              Comprehensive directory of <%= format_number(@total_count) %> intelligence sources across 27 EU countries
+              Comprehensive directory of {format_number(@total_count)} intelligence sources across 27 EU countries
             </p>
           </div>
           <div class="mt-4 flex md:ml-4 md:mt-0">
@@ -69,7 +71,11 @@
                 phx-value-view="grid"
                 class={[
                   "px-4 py-2 text-sm font-medium rounded-l-lg border focus:z-10 focus:ring-2 focus:ring-indigo-500",
-                  if(@view_mode == "grid", do: "bg-indigo-600 text-white border-indigo-600", else: "bg-white text-gray-700 border-gray-200 hover:bg-gray-50 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600")
+                  if(@view_mode == "grid",
+                    do: "bg-indigo-600 text-white border-indigo-600",
+                    else:
+                      "bg-white text-gray-700 border-gray-200 hover:bg-gray-50 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600"
+                  )
                 ]}
                 aria-pressed={@view_mode == "grid"}
                 aria-label="Grid view"
@@ -82,7 +88,11 @@
                 phx-value-view="list"
                 class={[
                   "px-4 py-2 text-sm font-medium rounded-r-lg border border-l-0 focus:z-10 focus:ring-2 focus:ring-indigo-500",
-                  if(@view_mode == "list", do: "bg-indigo-600 text-white border-indigo-600", else: "bg-white text-gray-700 border-gray-200 hover:bg-gray-50 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600")
+                  if(@view_mode == "list",
+                    do: "bg-indigo-600 text-white border-indigo-600",
+                    else:
+                      "bg-white text-gray-700 border-gray-200 hover:bg-gray-50 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600"
+                  )
                 ]}
                 aria-pressed={@view_mode == "list"}
                 aria-label="List view"
@@ -95,20 +105,23 @@
       </div>
     </div>
   </div>
-
-  <!-- 📊 Quick Stats Dashboard -->
+  
+<!-- 📊 Quick Stats Dashboard -->
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
     <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
       <div class="bg-white shadow-lg rounded-lg border border-gray-200 dark:bg-gray-800 dark:border-gray-700">
         <div class="p-6">
           <div class="flex items-center">
             <div class="flex-shrink-0">
-              <.icon name="hero-building-office-2" class="h-8 w-8 text-indigo-600 dark:text-indigo-400" />
+              <.icon
+                name="hero-building-office-2"
+                class="h-8 w-8 text-indigo-600 dark:text-indigo-400"
+              />
             </div>
             <div class="ml-4">
               <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Total Providers</p>
               <p class="text-2xl font-bold text-gray-900 dark:text-white">
-                <%= format_number(@total_count) %>
+                {format_number(@total_count)}
               </p>
             </div>
           </div>
@@ -119,12 +132,15 @@
         <div class="p-6">
           <div class="flex items-center">
             <div class="flex-shrink-0">
-              <.icon name="hero-check-circle" class="h-8 w-8 text-emerald-600 dark:text-emerald-400" />
+              <.icon
+                name="hero-check-circle"
+                class="h-8 w-8 text-emerald-600 dark:text-emerald-400"
+              />
             </div>
             <div class="ml-4">
               <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Active Sources</p>
               <p class="text-2xl font-bold text-gray-900 dark:text-white">
-                <%= format_number(Map.get(@metrics, :active_count, 0)) %>
+                {format_number(Map.get(@metrics, :active_count, 0))}
               </p>
             </div>
           </div>
@@ -135,7 +151,10 @@
         <div class="p-6">
           <div class="flex items-center">
             <div class="flex-shrink-0">
-              <.icon name="hero-globe-europe-africa" class="h-8 w-8 text-blue-600 dark:text-blue-400" />
+              <.icon
+                name="hero-globe-europe-africa"
+                class="h-8 w-8 text-blue-600 dark:text-blue-400"
+              />
             </div>
             <div class="ml-4">
               <p class="text-sm font-medium text-gray-500 dark:text-gray-400">EU Countries</p>
@@ -160,8 +179,8 @@
       </div>
     </div>
   </div>
-
-  <!-- 🔍 Advanced Search & Filters -->
+  
+<!-- 🔍 Advanced Search & Filters -->
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
     <div class="bg-white shadow-lg rounded-lg border border-gray-200 dark:bg-gray-800 dark:border-gray-700 mb-6">
       <div class="p-6">
@@ -194,12 +213,15 @@
             Press "/" to focus search • Use filters below for advanced search
           </p>
         </div>
-
-        <!-- Filter Pills -->
+        
+<!-- Filter Pills -->
         <div class="flex flex-wrap gap-4">
           <!-- Country Filter -->
           <div class="min-w-0 flex-1 sm:max-w-xs">
-            <label for="country-select" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+            <label
+              for="country-select"
+              class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+            >
               Country
             </label>
             <select
@@ -214,15 +236,18 @@
                   value={country.code}
                   selected={Map.get(@filters, :country) == country.code}
                 >
-                  <%= country.flag %> <%= country.name %>
+                  {country.flag} {country.name}
                 </option>
               <% end %>
             </select>
           </div>
-
-          <!-- Tier Filter -->
+          
+<!-- Tier Filter -->
           <div class="min-w-0 flex-1 sm:max-w-xs">
-            <label for="tier-select" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+            <label
+              for="tier-select"
+              class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+            >
               Tier
             </label>
             <select
@@ -237,15 +262,18 @@
                   value={tier.id}
                   selected={Map.get(@filters, :tier) == tier.id}
                 >
-                  <%= tier.name %> - <%= tier.description %>
+                  {tier.name} - {tier.description}
                 </option>
               <% end %>
             </select>
           </div>
-
-          <!-- Category Filter -->
+          
+<!-- Category Filter -->
           <div class="min-w-0 flex-1 sm:max-w-xs">
-            <label for="category-select" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+            <label
+              for="category-select"
+              class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+            >
               Category
             </label>
             <select
@@ -260,15 +288,18 @@
                   value={category.id}
                   selected={Map.get(@filters, :category) == category.id}
                 >
-                  <%= category.name %>
+                  {category.name}
                 </option>
               <% end %>
             </select>
           </div>
-
-          <!-- Health Status Filter -->
+          
+<!-- Health Status Filter -->
           <div class="min-w-0 flex-1 sm:max-w-xs">
-            <label for="health-select" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+            <label
+              for="health-select"
+              class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+            >
               Health Status
             </label>
             <select
@@ -283,20 +314,20 @@
                   value={status.id}
                   selected={Map.get(@filters, :health_status) == status.id}
                 >
-                  <%= status.name %>
+                  {status.name}
                 </option>
               <% end %>
             </select>
           </div>
         </div>
-
-        <!-- Active Filters & Clear Button -->
+        
+<!-- Active Filters & Clear Button -->
         <%= if @filters != %{} and Enum.any?(@filters, fn {_k, v} -> v != nil and v != "" end) do %>
           <div class="mt-4 flex items-center justify-between">
             <div class="flex flex-wrap gap-2">
               <%= for {key, value} <- @filters, value != nil and value != "" do %>
                 <span class="inline-flex items-center gap-x-1.5 rounded-md bg-indigo-100 px-2 py-1 text-xs font-medium text-indigo-700 dark:bg-indigo-900 dark:text-indigo-300">
-                  <%= humanize_filter(key, value, @countries, @tiers, @categories, @health_statuses) %>
+                  {humanize_filter(key, value, @countries, @tiers, @categories, @health_statuses)}
                   <button
                     type="button"
                     phx-click="remove_filter"
@@ -314,16 +345,15 @@
               phx-click="clear_filters"
               class="inline-flex items-center gap-x-1.5 rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 dark:bg-gray-700 dark:text-gray-300 dark:ring-gray-600 dark:hover:bg-gray-600"
             >
-              <.icon name="hero-x-mark" class="h-4 w-4" />
-              Clear All
+              <.icon name="hero-x-mark" class="h-4 w-4" /> Clear All
             </button>
           </div>
         <% end %>
       </div>
     </div>
   </div>
-
-  <!-- 📋 Provider Results -->
+  
+<!-- 📋 Provider Results -->
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
     <%= if @loading do %>
       <!-- 💀 Loading Skeleton -->
@@ -353,7 +383,7 @@
                 Provider Results
               </h2>
               <p class="text-sm text-gray-600 dark:text-gray-400">
-                Showing <%= length(@providers) %> of <%= format_number(@total_count) %> providers
+                Showing {length(@providers)} of {format_number(@total_count)} providers
                 <%= if @filters != %{} and Enum.any?(@filters, fn {_k, v} -> v != nil and v != "" end) do %>
                   (filtered)
                 <% end %>
@@ -362,19 +392,18 @@
             <div class="flex items-center space-x-2">
               <button
                 type="button"
-                onclick="document.getElementById('keyboard-shortcuts-modal').classList.remove('hidden')"
+                onclick="var modal = document.getElementById('keyboard-shortcuts-modal'); if (modal) modal.classList.remove('hidden');"
                 class="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-600"
                 aria-label="Show keyboard shortcuts"
               >
-                <.icon name="hero-keyboard" class="h-4 w-4 mr-2" />
-                Shortcuts
+                <.icon name="hero-keyboard" class="h-4 w-4 mr-2" /> Shortcuts
               </button>
             </div>
           </div>
         </div>
       </div>
-
-      <!-- Provider Cards/List -->
+      
+<!-- Provider Cards/List -->
       <%= if @view_mode == "grid" do %>
         <div
           class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6"
@@ -398,51 +427,53 @@
                     <div class="flex-shrink-0">
                       <div class="w-10 h-10 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg flex items-center justify-center">
                         <span class="text-white font-semibold text-sm">
-                          <%= String.upcase(String.slice(provider.name, 0, 2)) %>
+                          {String.upcase(String.slice(provider.name, 0, 2))}
                         </span>
                       </div>
                     </div>
                     <div class="min-w-0 flex-1">
                       <h3 class="text-lg font-semibold text-gray-900 dark:text-white truncate">
-                        <%= provider.name %>
+                        {provider.name}
                       </h3>
                       <p class="text-sm text-gray-600 dark:text-gray-400">
-                        <%= get_country_name(provider.country_code, @countries) %>
+                        {get_country_name(provider.country_code, @countries)}
                       </p>
                     </div>
                   </div>
                   <.flowbite_health_badge health_status={provider.health_status} />
                 </div>
-
-                <!-- Provider Details -->
+                
+<!-- Provider Details -->
                 <div class="space-y-3">
                   <div class="flex items-center text-sm text-gray-600 dark:text-gray-400">
                     <.icon name="hero-tag" class="h-4 w-4 mr-2" />
-                    <span class="truncate"><%= get_category_name(List.first(provider.categories || []), @categories) %></span>
+                    <span class="truncate">
+                      {get_category_name(List.first(provider.categories || []), @categories)}
+                    </span>
                   </div>
 
                   <div class="flex items-center text-sm text-gray-600 dark:text-gray-400">
                     <.icon name="hero-star" class="h-4 w-4 mr-2" />
-                    <span><%= get_tier_name(provider.tier, @tiers) %></span>
+                    <span>{get_tier_name(provider.tier, @tiers)}</span>
                   </div>
 
                   <%= if provider.capabilities && length(provider.capabilities) > 0 do %>
                     <div class="flex flex-wrap gap-1 mt-2">
                       <%= for capability <- Enum.take(provider.capabilities, 3) do %>
                         <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300">
-                          <%= capability %>
+                          {capability}
                         </span>
                       <% end %>
                       <%= if length(provider.capabilities) > 3 do %>
                         <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400">
-                          +<%= length(provider.capabilities) - 3 %> more
+                          +{length(provider.capabilities) - 3} more
                         </span>
                       <% end %>
                     </div>
                   <% end %>
                 </div>
-
-                <!-- Provider Actions -->
+                
+<!-- Provider Actions -->
                 <div class="mt-4 flex items-center justify-between">
                   <button
                     type="button"
@@ -452,13 +483,14 @@
                     class="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:bg-indigo-900 dark:text-indigo-300 dark:hover:bg-indigo-800"
                     aria-label={"Test provider #{provider.name}"}
                   >
-                    <.icon name="hero-play" class="h-3 w-3 mr-1" />
-                    Test
+                    <.icon name="hero-play" class="h-3 w-3 mr-1" /> Test
                   </button>
 
                   <%= if Map.get(provider, :last_tested_at) do %>
                     <span class="text-xs text-gray-500 dark:text-gray-400">
-                      Last tested: <%= format_relative_time(Map.get(provider, :last_tested_at, provider.last_seen)) %>
+                      Last tested: {format_relative_time(
+                        Map.get(provider, :last_tested_at, provider.last_seen)
+                      )}
                     </span>
                   <% end %>
                 </div>
@@ -473,22 +505,40 @@
             <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
               <thead class="bg-gray-50 dark:bg-gray-700">
                 <tr>
-                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
+                  <th
+                    scope="col"
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400"
+                  >
                     Provider
                   </th>
-                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
+                  <th
+                    scope="col"
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400"
+                  >
                     Country
                   </th>
-                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
+                  <th
+                    scope="col"
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400"
+                  >
                     Category
                   </th>
-                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
+                  <th
+                    scope="col"
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400"
+                  >
                     Tier
                   </th>
-                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
+                  <th
+                    scope="col"
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400"
+                  >
                     Health
                   </th>
-                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
+                  <th
+                    scope="col"
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400"
+                  >
                     Actions
                   </th>
                 </tr>
@@ -508,27 +558,27 @@
                         <div class="flex-shrink-0 h-8 w-8">
                           <div class="h-8 w-8 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-full flex items-center justify-center">
                             <span class="text-white font-semibold text-xs">
-                              <%= String.upcase(String.slice(provider.name, 0, 2)) %>
+                              {String.upcase(String.slice(provider.name, 0, 2))}
                             </span>
                           </div>
                         </div>
                         <div class="ml-3">
                           <div class="text-sm font-medium text-gray-900 dark:text-white">
-                            <%= provider.name %>
+                            {provider.name}
                           </div>
                           <%= if provider.url do %>
                             <div class="text-sm text-gray-500 dark:text-gray-400 truncate max-w-xs">
-                              <%= provider.url %>
+                              {provider.url}
                             </div>
                           <% end %>
                         </div>
                       </div>
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
-                      <%= get_country_flag_and_name(provider.country_code, @countries) %>
+                      {get_country_flag_and_name(provider.country_code, @countries)}
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
-                      <%= get_category_name(List.first(provider.categories || []), @categories) %>
+                      {get_category_name(List.first(provider.categories || []), @categories)}
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap">
                       <.flowbite_tier_badge tier={provider.tier} tiers={@tiers} />
@@ -563,8 +613,8 @@
           </div>
         </div>
       <% end %>
-
-      <!-- 📄 Pagination -->
+      
+<!-- 📄 Pagination -->
       <%= if @total_pages > 1 do %>
         <div class="mt-8">
           <.flowbite_pagination
@@ -591,11 +641,14 @@
   <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
     <div
       class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity"
-      onclick="document.getElementById('keyboard-shortcuts-modal').classList.add('hidden')"
+      onclick="var modal = document.getElementById('keyboard-shortcuts-modal'); if (modal) modal.classList.add('hidden');"
       aria-hidden="true"
-    ></div>
+    >
+    </div>
 
-    <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+    <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">
+      &#8203;
+    </span>
 
     <div class="inline-block align-bottom bg-white dark:bg-gray-800 rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full sm:p-6">
       <div>
@@ -609,26 +662,38 @@
           <div class="mt-4">
             <div class="text-left space-y-3 text-sm text-gray-600 dark:text-gray-400">
               <div class="flex justify-between items-center">
-                <kbd class="px-2 py-1 text-xs font-semibold text-gray-800 bg-gray-100 border border-gray-200 rounded-lg dark:bg-gray-600 dark:text-gray-100 dark:border-gray-500">/</kbd>
+                <kbd class="px-2 py-1 text-xs font-semibold text-gray-800 bg-gray-100 border border-gray-200 rounded-lg dark:bg-gray-600 dark:text-gray-100 dark:border-gray-500">
+                  /
+                </kbd>
                 <span>Focus search</span>
               </div>
               <div class="flex justify-between items-center">
                 <div class="flex gap-1">
-                  <kbd class="px-2 py-1 text-xs font-semibold text-gray-800 bg-gray-100 border border-gray-200 rounded-lg dark:bg-gray-600 dark:text-gray-100 dark:border-gray-500">j</kbd>
-                  <kbd class="px-2 py-1 text-xs font-semibold text-gray-800 bg-gray-100 border border-gray-200 rounded-lg dark:bg-gray-600 dark:text-gray-100 dark:border-gray-500">k</kbd>
+                  <kbd class="px-2 py-1 text-xs font-semibold text-gray-800 bg-gray-100 border border-gray-200 rounded-lg dark:bg-gray-600 dark:text-gray-100 dark:border-gray-500">
+                    j
+                  </kbd>
+                  <kbd class="px-2 py-1 text-xs font-semibold text-gray-800 bg-gray-100 border border-gray-200 rounded-lg dark:bg-gray-600 dark:text-gray-100 dark:border-gray-500">
+                    k
+                  </kbd>
                 </div>
                 <span>Navigate up/down</span>
               </div>
               <div class="flex justify-between items-center">
-                <kbd class="px-2 py-1 text-xs font-semibold text-gray-800 bg-gray-100 border border-gray-200 rounded-lg dark:bg-gray-600 dark:text-gray-100 dark:border-gray-500">Enter</kbd>
+                <kbd class="px-2 py-1 text-xs font-semibold text-gray-800 bg-gray-100 border border-gray-200 rounded-lg dark:bg-gray-600 dark:text-gray-100 dark:border-gray-500">
+                  Enter
+                </kbd>
                 <span>Open selected</span>
               </div>
               <div class="flex justify-between items-center">
-                <kbd class="px-2 py-1 text-xs font-semibold text-gray-800 bg-gray-100 border border-gray-200 rounded-lg dark:bg-gray-600 dark:text-gray-100 dark:border-gray-500">Esc</kbd>
+                <kbd class="px-2 py-1 text-xs font-semibold text-gray-800 bg-gray-100 border border-gray-200 rounded-lg dark:bg-gray-600 dark:text-gray-100 dark:border-gray-500">
+                  Esc
+                </kbd>
                 <span>Clear selection</span>
               </div>
               <div class="flex justify-between items-center">
-                <kbd class="px-2 py-1 text-xs font-semibold text-gray-800 bg-gray-100 border border-gray-200 rounded-lg dark:bg-gray-600 dark:text-gray-100 dark:border-gray-500">?</kbd>
+                <kbd class="px-2 py-1 text-xs font-semibold text-gray-800 bg-gray-100 border border-gray-200 rounded-lg dark:bg-gray-600 dark:text-gray-100 dark:border-gray-500">
+                  ?
+                </kbd>
                 <span>Show this help</span>
               </div>
             </div>
@@ -638,7 +703,7 @@
       <div class="mt-5 sm:mt-6">
         <button
           type="button"
-          onclick="document.getElementById('keyboard-shortcuts-modal').classList.add('hidden')"
+          onclick="var modal = document.getElementById('keyboard-shortcuts-modal'); if (modal) modal.classList.add('hidden');"
           class="inline-flex justify-center w-full rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm dark:focus:ring-offset-gray-800"
         >
           Got it

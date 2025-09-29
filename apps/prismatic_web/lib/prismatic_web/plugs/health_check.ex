@@ -10,7 +10,11 @@ defmodule PrismaticWeb.Plugs.HealthCheck do
   """
 
   @behaviour Plug
+
   import Plug.Conn
+
+  alias Ecto.Adapters.SQL
+
   require Logger
 
   @health_check_paths ["/health", "/health/ready", "/health/live"]
@@ -32,11 +36,11 @@ defmodule PrismaticWeb.Plugs.HealthCheck do
 
   defp perform_health_checks("/health") do
     # Comprehensive health check
-    %{
+    evaluate_overall_health(%{
       healthy: true,
       status: "ok",
       timestamp: DateTime.utc_now(),
-      version: Application.spec(:prismatic_web, :vsn) |> to_string(),
+      version: :prismatic_web |> Application.spec(:vsn) |> to_string(),
       checks: %{
         database: check_database(),
         memory: check_memory(),
@@ -44,8 +48,7 @@ defmodule PrismaticWeb.Plugs.HealthCheck do
         performance: check_performance_metrics()
       },
       uptime: get_uptime()
-    }
-    |> evaluate_overall_health()
+    })
   end
 
   defp perform_health_checks("/health/ready") do
@@ -75,31 +78,32 @@ defmodule PrismaticWeb.Plugs.HealthCheck do
   end
 
   defp check_database do
-    try do
-      case Ecto.Adapters.SQL.query(Prismatic.Repo, "SELECT 1", []) do
-        {:ok, _} ->
-          %{
-            healthy: true,
-            status: "connected",
-            response_time: measure_db_response_time()
-          }
-        {:error, reason} ->
-          Logger.error("Database health check failed: #{inspect(reason)}")
-          %{
-            healthy: false,
-            status: "disconnected",
-            error: inspect(reason)
-          }
-      end
-    rescue
-      e ->
-        Logger.error("Database health check exception: #{inspect(e)}")
+    case SQL.query(Prismatic.Repo, "SELECT 1", []) do
+      {:ok, _} ->
+        %{
+          healthy: true,
+          status: "connected",
+          response_time: measure_db_response_time()
+        }
+
+      {:error, reason} ->
+        Logger.error("Database health check failed: #{inspect(reason)}")
+
         %{
           healthy: false,
-          status: "error",
-          error: inspect(e)
+          status: "disconnected",
+          error: inspect(reason)
         }
     end
+  rescue
+    e ->
+      Logger.error("Database health check exception: #{inspect(e)}")
+
+      %{
+        healthy: false,
+        status: "error",
+        error: inspect(e)
+      }
   end
 
   defp check_memory do
@@ -107,10 +111,12 @@ defmodule PrismaticWeb.Plugs.HealthCheck do
     process_memory = :erlang.memory(:processes)
     system_memory = :erlang.memory(:system)
     # Use a reasonable baseline for memory usage calculation (assume 8GB system)
-    estimated_system_memory = 8 * 1024 * 1024 * 1024  # 8GB in bytes
-    memory_usage_percent = (total_memory / estimated_system_memory) * 100
+    # 8GB in bytes
+    estimated_system_memory = 8 * 1024 * 1024 * 1024
+    memory_usage_percent = total_memory / estimated_system_memory * 100
 
-    healthy = memory_usage_percent < 80  # Alert if over 80% estimated memory usage
+    # Alert if over 80% estimated memory usage
+    healthy = memory_usage_percent < 80
 
     %{
       healthy: healthy,
@@ -123,27 +129,28 @@ defmodule PrismaticWeb.Plugs.HealthCheck do
   end
 
   defp check_disk_space do
-    try do
-      {available, total} = get_disk_usage()
-      usage_percent = ((total - available) / total) * 100
-      healthy = usage_percent < 90  # Alert if over 90% disk usage
+    {available, total} = get_disk_usage()
+    usage_percent = (total - available) / total * 100
+    # Alert if over 90% disk usage
+    healthy = usage_percent < 90
+
+    %{
+      healthy: healthy,
+      status: if(healthy, do: "ok", else: "low_space"),
+      available_gb: Float.round(available / (1024 * 1024 * 1024), 2),
+      total_gb: Float.round(total / (1024 * 1024 * 1024), 2),
+      usage_percent: Float.round(usage_percent, 2)
+    }
+  rescue
+    e ->
+      Logger.warning("Could not check disk space: #{inspect(e)}")
 
       %{
-        healthy: healthy,
-        status: if(healthy, do: "ok", else: "low_space"),
-        available_gb: Float.round(available / (1024 * 1024 * 1024), 2),
-        total_gb: Float.round(total / (1024 * 1024 * 1024), 2),
-        usage_percent: Float.round(usage_percent, 2)
+        # Don't fail health check if we can't measure disk
+        healthy: true,
+        status: "unknown",
+        error: "Could not measure disk space"
       }
-    rescue
-      e ->
-        Logger.warning("Could not check disk space: #{inspect(e)}")
-        %{
-          healthy: true,  # Don't fail health check if we can't measure disk
-          status: "unknown",
-          error: "Could not measure disk space"
-        }
-    end
   end
 
   defp check_performance_metrics do
@@ -158,7 +165,8 @@ defmodule PrismaticWeb.Plugs.HealthCheck do
       _table ->
         metrics = get_performance_metrics()
         avg_response_time = metrics[:average_response_time] || 0
-        healthy = avg_response_time < 2000  # Alert if average response time > 2s
+        # Alert if average response time > 2s
+        healthy = avg_response_time < 2000
 
         %{
           healthy: healthy,
@@ -175,16 +183,21 @@ defmodule PrismaticWeb.Plugs.HealthCheck do
     checks = health_status.checks
     overall_healthy = Enum.all?(checks, fn {_key, check} -> check.healthy end)
 
-    %{health_status | healthy: overall_healthy, status: if(overall_healthy, do: "healthy", else: "unhealthy")}
+    %{
+      health_status
+      | healthy: overall_healthy,
+        status: if(overall_healthy, do: "healthy", else: "unhealthy")
+    }
   end
 
   defp measure_db_response_time do
     start_time = System.monotonic_time(:millisecond)
 
-    case Ecto.Adapters.SQL.query(Prismatic.Repo, "SELECT 1", []) do
+    case SQL.query(Prismatic.Repo, "SELECT 1", []) do
       {:ok, _} ->
         end_time = System.monotonic_time(:millisecond)
         end_time - start_time
+
       _ ->
         -1
     end
@@ -198,34 +211,42 @@ defmodule PrismaticWeb.Plugs.HealthCheck do
       {:unix, _} ->
         {output, 0} = System.cmd("df", ["-k", System.cwd!()])
         parse_df_output(output)
+
       _ ->
         # Default values for non-Unix systems
-        {100_000_000, 1_000_000_000}  # 100GB available, 1TB total
+        # 100GB available, 1TB total
+        {100_000_000, 1_000_000_000}
     end
   end
 
   defp parse_df_output(output) do
     lines = String.split(output, "\n")
-    data_line = Enum.at(lines, 1)  # Skip header
+    # Skip header
+    data_line = Enum.at(lines, 1)
 
     case String.split(data_line, ~r/\s+/) do
-      [_filesystem, total_str, used_str, available_str | _] ->
-        total = String.to_integer(total_str) * 1024  # Convert from KB to bytes
+      [_filesystem, total_str, _used_str, available_str | _] ->
+        # Convert from KB to bytes
+        total = String.to_integer(total_str) * 1024
         available = String.to_integer(available_str) * 1024
         {available, total}
+
       _ ->
-        {100_000_000, 1_000_000_000}  # Fallback values
+        # Fallback values
+        {100_000_000, 1_000_000_000}
     end
   rescue
-    _ -> {100_000_000, 1_000_000_000}  # Fallback values
+    # Fallback values
+    _ -> {100_000_000, 1_000_000_000}
   end
 
   defp get_performance_metrics do
     case :ets.whereis(:performance_metrics) do
       :undefined ->
         %{}
+
       _table ->
-        :ets.tab2list(:performance_metrics) |> Enum.into(%{})
+        :performance_metrics |> :ets.tab2list() |> Map.new()
     end
   end
 
@@ -240,8 +261,8 @@ defmodule PrismaticWeb.Plugs.HealthCheck do
   end
 
   defp format_uptime(seconds) do
-    days = div(seconds, 86400)
-    hours = div(rem(seconds, 86400), 3600)
+    days = div(seconds, 86_400)
+    hours = div(rem(seconds, 86_400), 3600)
     minutes = div(rem(seconds, 3600), 60)
     remaining_seconds = rem(seconds, 60)
 

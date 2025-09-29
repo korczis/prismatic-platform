@@ -1,5 +1,7 @@
 defmodule PrismaticWeb.SettingsSystemLive do
+  @moduledoc false
   use PrismaticWeb, :live_view
+
   import PrismaticWeb.Components.PageHeader
 
   @impl true
@@ -63,8 +65,8 @@ defmodule PrismaticWeb.SettingsSystemLive do
           </nav>
         </div>
       </div>
-
-      <!-- Settings Content -->
+      
+    <!-- Settings Content -->
       <%= case @active_tab do %>
         <% "general" -> %>
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
@@ -72,7 +74,10 @@ defmodule PrismaticWeb.SettingsSystemLive do
 
             <form phx-submit="save_general_settings" class="space-y-6">
               <div>
-                <label for="system_name" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                <label
+                  for="system_name"
+                  class="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                >
                   System Name
                 </label>
                 <input
@@ -85,7 +90,10 @@ defmodule PrismaticWeb.SettingsSystemLive do
               </div>
 
               <div>
-                <label for="admin_email" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                <label
+                  for="admin_email"
+                  class="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                >
                   Administrator Email
                 </label>
                 <input
@@ -98,7 +106,10 @@ defmodule PrismaticWeb.SettingsSystemLive do
               </div>
 
               <div>
-                <label for="timezone" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                <label
+                  for="timezone"
+                  class="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                >
                   Default Timezone
                 </label>
                 <select
@@ -107,10 +118,30 @@ defmodule PrismaticWeb.SettingsSystemLive do
                   class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
                 >
                   <option value="UTC" selected={@settings.general.timezone == "UTC"}>UTC</option>
-                  <option value="America/New_York" selected={@settings.general.timezone == "America/New_York"}>Eastern Time</option>
-                  <option value="America/Chicago" selected={@settings.general.timezone == "America/Chicago"}>Central Time</option>
-                  <option value="America/Denver" selected={@settings.general.timezone == "America/Denver"}>Mountain Time</option>
-                  <option value="America/Los_Angeles" selected={@settings.general.timezone == "America/Los_Angeles"}>Pacific Time</option>
+                  <option
+                    value="America/New_York"
+                    selected={@settings.general.timezone == "America/New_York"}
+                  >
+                    Eastern Time
+                  </option>
+                  <option
+                    value="America/Chicago"
+                    selected={@settings.general.timezone == "America/Chicago"}
+                  >
+                    Central Time
+                  </option>
+                  <option
+                    value="America/Denver"
+                    selected={@settings.general.timezone == "America/Denver"}
+                  >
+                    Mountain Time
+                  </option>
+                  <option
+                    value="America/Los_Angeles"
+                    selected={@settings.general.timezone == "America/Los_Angeles"}
+                  >
+                    Pacific Time
+                  </option>
                 </select>
               </div>
 
@@ -122,7 +153,10 @@ defmodule PrismaticWeb.SettingsSystemLive do
                   checked={@settings.general.maintenance_mode}
                   class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
                 />
-                <label for="maintenance_mode" class="ml-2 block text-sm text-gray-900 dark:text-gray-300">
+                <label
+                  for="maintenance_mode"
+                  class="ml-2 block text-sm text-gray-900 dark:text-gray-300"
+                >
                   Maintenance Mode
                 </label>
               </div>
@@ -135,14 +169,16 @@ defmodule PrismaticWeb.SettingsSystemLive do
               </button>
             </form>
           </div>
-
         <% "storage" -> %>
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
             <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Storage Settings</h3>
 
             <form phx-submit="save_storage_settings" class="space-y-6">
               <div>
-                <label for="default_adapter" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                <label
+                  for="default_adapter"
+                  class="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                >
                   Default Storage Adapter
                 </label>
                 <select
@@ -150,15 +186,32 @@ defmodule PrismaticWeb.SettingsSystemLive do
                   name="default_adapter"
                   class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
                 >
-                  <option value="ets" selected={@settings.storage.default_adapter == "ets"}>ETS Cache</option>
-                  <option value="postgresql" selected={@settings.storage.default_adapter == "postgresql"}>PostgreSQL</option>
-                  <option value="meilisearch" selected={@settings.storage.default_adapter == "meilisearch"}>Meilisearch</option>
-                  <option value="kuzudb" selected={@settings.storage.default_adapter == "kuzudb"}>KuzuDB</option>
+                  <option value="ets" selected={@settings.storage.default_adapter == "ets"}>
+                    ETS Cache
+                  </option>
+                  <option
+                    value="postgresql"
+                    selected={@settings.storage.default_adapter == "postgresql"}
+                  >
+                    PostgreSQL
+                  </option>
+                  <option
+                    value="meilisearch"
+                    selected={@settings.storage.default_adapter == "meilisearch"}
+                  >
+                    Meilisearch
+                  </option>
+                  <option value="kuzudb" selected={@settings.storage.default_adapter == "kuzudb"}>
+                    KuzuDB
+                  </option>
                 </select>
               </div>
 
               <div>
-                <label for="backup_retention" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                <label
+                  for="backup_retention"
+                  class="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                >
                   Backup Retention (days)
                 </label>
                 <input
@@ -193,14 +246,18 @@ defmodule PrismaticWeb.SettingsSystemLive do
               </button>
             </form>
           </div>
-
         <% "performance" -> %>
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Performance Settings</h3>
+            <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+              Performance Settings
+            </h3>
 
             <form phx-submit="save_performance_settings" class="space-y-6">
               <div>
-                <label for="cache_size" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                <label
+                  for="cache_size"
+                  class="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                >
                   Cache Size (MB)
                 </label>
                 <input
@@ -215,7 +272,10 @@ defmodule PrismaticWeb.SettingsSystemLive do
               </div>
 
               <div>
-                <label for="connection_pool_size" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                <label
+                  for="connection_pool_size"
+                  class="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                >
                   Connection Pool Size
                 </label>
                 <input
@@ -230,7 +290,10 @@ defmodule PrismaticWeb.SettingsSystemLive do
               </div>
 
               <div>
-                <label for="query_timeout" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                <label
+                  for="query_timeout"
+                  class="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                >
                   Query Timeout (seconds)
                 </label>
                 <input
@@ -252,14 +315,16 @@ defmodule PrismaticWeb.SettingsSystemLive do
               </button>
             </form>
           </div>
-
         <% "logging" -> %>
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
             <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Logging Settings</h3>
 
             <form phx-submit="save_logging_settings" class="space-y-6">
               <div>
-                <label for="log_level" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                <label
+                  for="log_level"
+                  class="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                >
                   Log Level
                 </label>
                 <select
@@ -267,15 +332,24 @@ defmodule PrismaticWeb.SettingsSystemLive do
                   name="log_level"
                   class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
                 >
-                  <option value="debug" selected={@settings.logging.log_level == "debug"}>Debug</option>
+                  <option value="debug" selected={@settings.logging.log_level == "debug"}>
+                    Debug
+                  </option>
                   <option value="info" selected={@settings.logging.log_level == "info"}>Info</option>
-                  <option value="warn" selected={@settings.logging.log_level == "warn"}>Warning</option>
-                  <option value="error" selected={@settings.logging.log_level == "error"}>Error</option>
+                  <option value="warn" selected={@settings.logging.log_level == "warn"}>
+                    Warning
+                  </option>
+                  <option value="error" selected={@settings.logging.log_level == "error"}>
+                    Error
+                  </option>
                 </select>
               </div>
 
               <div>
-                <label for="log_retention" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                <label
+                  for="log_retention"
+                  class="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                >
                   Log Retention (days)
                 </label>
                 <input
@@ -297,7 +371,10 @@ defmodule PrismaticWeb.SettingsSystemLive do
                   checked={@settings.logging.audit_log_enabled}
                   class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
                 />
-                <label for="enable_audit_log" class="ml-2 block text-sm text-gray-900 dark:text-gray-300">
+                <label
+                  for="enable_audit_log"
+                  class="ml-2 block text-sm text-gray-900 dark:text-gray-300"
+                >
                   Enable Audit Logging
                 </label>
               </div>
