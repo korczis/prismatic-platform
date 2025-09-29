@@ -282,7 +282,8 @@ defmodule Prismatic.Registries.CuzkClient do
   defp extract_property_entries(document) do
     document
     |> Floki.find("table.result-table tr, div.property-item")
-    |> Enum.drop(1)  # Skip header row
+    # Skip header row
+    |> Enum.drop(1)
     |> Enum.map(&parse_property_entry/1)
     |> Enum.reject(&is_nil/1)
   end
@@ -353,6 +354,7 @@ defmodule Prismatic.Registries.CuzkClient do
           valuation: extract_valuation_info(document),
           restrictions: extract_restrictions(document)
         }
+
         {:ok, details}
 
       {:error, reason} ->
@@ -380,6 +382,7 @@ defmodule Prismatic.Registries.CuzkClient do
           easements: extract_easements(document),
           restrictions: extract_legal_restrictions(document)
         }
+
         {:ok, liens}
 
       {:error, reason} ->
@@ -397,6 +400,7 @@ defmodule Prismatic.Registries.CuzkClient do
           valuation_date: extract_valuation_date(document),
           valuation_method: extract_valuation_method(document)
         }
+
         {:ok, valuation}
 
       {:error, reason} ->
@@ -695,13 +699,16 @@ defmodule Prismatic.Registries.CuzkClient do
     |> Enum.drop(1)
     |> Enum.map(fn row ->
       cells = Floki.find(row, "td")
+
       case cells do
         [owner_cell, share_cell | _] ->
           %{
             owner: extract_text(owner_cell),
             share: extract_text(share_cell)
           }
-        _ -> nil
+
+        _ ->
+          nil
       end
     end)
     |> Enum.reject(&is_nil/1)

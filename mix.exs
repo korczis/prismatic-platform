@@ -59,6 +59,7 @@ defmodule Prismatic.Umbrella.MixProject do
 
       # Development and quality tools
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
+      {:styler, "~> 1.0", only: [:dev, :test], runtime: false},
       {:bunt, "~> 1.0", only: [:dev, :test], runtime: false},
       {:dialyxir, "~> 1.4", only: [:dev, :test], runtime: false},
       {:ex_doc, "~> 0.31", only: :dev, runtime: false},
@@ -88,7 +89,13 @@ defmodule Prismatic.Umbrella.MixProject do
     [
       # run `mix setup` in all child apps
       setup: ["cmd mix setup"],
-      precommit: ["compile --warning-as-errors", "deps.unlock --unused", "format", "credo --strict", "test"],
+      precommit: [
+        "compile --warning-as-errors",
+        "deps.unlock --unused",
+        "format",
+        "credo --strict",
+        "test"
+      ],
       docs: ["docs", "cmd mix docs"],
       quality: ["format", "credo --strict", "dialyzer"],
       "docs.serve": ["docs", "cmd --app prismatic_web mix phx.server"],
@@ -115,7 +122,15 @@ defmodule Prismatic.Umbrella.MixProject do
 
       # CI/CD aliases
       ci: ["quality", "test.all", "coverage.json", "audit"],
-      "ci.full": ["quality", "test.unit", "test.integration", "test.contract", "test.property", "coverage.json", "audit"]
+      "ci.full": [
+        "quality",
+        "test.unit",
+        "test.integration",
+        "test.contract",
+        "test.property",
+        "coverage.json",
+        "audit"
+      ]
     ]
   end
 

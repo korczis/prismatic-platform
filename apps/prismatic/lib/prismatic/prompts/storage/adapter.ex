@@ -35,18 +35,18 @@ defmodule Prismatic.Prompts.Storage.Adapter do
 
   @typedoc "Filter criteria for list operations"
   @type filter :: %{
-    optional(:tags) => [String.t()],
-    optional(:status) => [atom()],
-    optional(:audience) => [String.t()],
-    optional(:search) => String.t()
-  }
+          optional(:tags) => [String.t()],
+          optional(:status) => [atom()],
+          optional(:audience) => [String.t()],
+          optional(:search) => String.t()
+        }
 
   @typedoc "Diff result between two versions"
   @type diff :: %{
-    added: [String.t()],
-    removed: [String.t()],
-    changed: [%{line: integer(), old: String.t(), new: String.t()}]
-  }
+          added: [String.t()],
+          removed: [String.t()],
+          changed: [%{line: integer(), old: String.t(), new: String.t()}]
+        }
 
   @doc """
   Retrieves a prompt by ID.
@@ -90,17 +90,20 @@ defmodule Prismatic.Prompts.Storage.Adapter do
   @doc """
   Publishes a prompt version, marking it as immutable.
   """
-  @callback publish(id :: String.t(), version :: String.t(), opts) :: {:ok, Types.Version.t()} | {:error, term()}
+  @callback publish(id :: String.t(), version :: String.t(), opts) ::
+              {:ok, Types.Version.t()} | {:error, term()}
 
   @doc """
   Rolls back a prompt to a previous version.
   """
-  @callback rollback(id :: String.t(), version :: String.t(), opts) :: {:ok, Types.Prompt.t()} | {:error, term()}
+  @callback rollback(id :: String.t(), version :: String.t(), opts) ::
+              {:ok, Types.Prompt.t()} | {:error, term()}
 
   @doc """
   Computes diff between two versions of a prompt.
   """
-  @callback diff(id :: String.t(), from_version :: String.t(), to_version :: String.t(), opts) :: {:ok, diff()} | {:error, term()}
+  @callback diff(id :: String.t(), from_version :: String.t(), to_version :: String.t(), opts) ::
+              {:ok, diff()} | {:error, term()}
 
   @doc """
   Deletes a prompt and all its versions.
@@ -113,12 +116,14 @@ defmodule Prismatic.Prompts.Storage.Adapter do
   @doc """
   Retrieves a fragment by ID.
   """
-  @callback get_fragment(id :: String.t(), opts) :: {:ok, Types.Fragment.t()} | {:error, :not_found | term()}
+  @callback get_fragment(id :: String.t(), opts) ::
+              {:ok, Types.Fragment.t()} | {:error, :not_found | term()}
 
   @doc """
   Stores a fragment.
   """
-  @callback put_fragment(fragment :: Types.Fragment.t(), opts) :: {:ok, Types.Fragment.t()} | {:error, term()}
+  @callback put_fragment(fragment :: Types.Fragment.t(), opts) ::
+              {:ok, Types.Fragment.t()} | {:error, term()}
 
   @doc """
   Lists fragments with optional filtering.

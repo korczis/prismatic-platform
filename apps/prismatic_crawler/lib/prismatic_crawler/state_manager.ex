@@ -362,7 +362,7 @@ defmodule PrismaticCrawler.StateManager do
       max_pages: 1000,
       delay_between_requests: 1000, # ms
       max_retries: 3,
-      timeout: 30000, # ms
+      timeout: 30_000, # ms
       user_agent: "PrismaticCrawler/1.0 (+https://github.com/korczis/prismatic)",
       respect_robots: true,
       follow_redirects: true,

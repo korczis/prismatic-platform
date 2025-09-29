@@ -348,6 +348,7 @@ defmodule Prismatic.Prompts do
     case list(opts) do
       {:ok, prompts} ->
         do_export(prompts, format)
+
       error ->
         error
     end
@@ -363,9 +364,8 @@ defmodule Prismatic.Prompts do
   """
   @spec import(String.t(), atom(), keyword()) :: {:ok, integer()} | {:error, term()}
   def import(data, format, opts \\ []) do
-    with {:ok, prompts} <- parse_import_data(data, format),
-         {:ok, count} <- import_prompts(prompts, opts) do
-      {:ok, count}
+    with {:ok, prompts} <- parse_import_data(data, format) do
+      import_prompts(prompts, opts)
     end
   end
 
@@ -379,21 +379,23 @@ defmodule Prismatic.Prompts do
   end
 
   defp do_export(_prompts, :yaml) do
-    {:error, {:dependency_missing, "YamlElixir library not available. Add {:yaml_elixir, \"~> 2.9\"} to deps to enable YAML export."}}
+    {:error,
+     {:dependency_missing,
+      "YamlElixir library not available. Add {:yaml_elixir, \"~> 2.9\"} to deps to enable YAML export."}}
   end
 
   defp do_export(prompts, :toml) do
     # Convert to TOML format with front-matter style
     toml_content =
-      prompts
-      |> Enum.map(&prompt_to_toml/1)
-      |> Enum.join("\n\n")
+      Enum.map_join(prompts, "\n\n", &prompt_to_toml/1)
 
     {:ok, toml_content}
   end
 
   defp do_export(_prompts, :csv) do
-    {:error, {:dependency_missing, "CSV library not available. Add {:csv, \"~> 3.2\"} to deps to enable CSV export."}}
+    {:error,
+     {:dependency_missing,
+      "CSV library not available. Add {:csv, \"~> 3.2\"} to deps to enable CSV export."}}
   end
 
   defp do_export(_prompts, format) do
@@ -423,11 +425,15 @@ defmodule Prismatic.Prompts do
   end
 
   defp parse_import_data(_data, :yaml) do
-    {:error, {:dependency_missing, "YamlElixir library not available. Add {:yaml_elixir, \"~> 2.9\"} to deps to enable YAML import."}}
+    {:error,
+     {:dependency_missing,
+      "YamlElixir library not available. Add {:yaml_elixir, \"~> 2.9\"} to deps to enable YAML import."}}
   end
 
   defp parse_import_data(_data, :toml) do
-    {:error, {:dependency_missing, "Toml library not available. Add {:toml, \"~> 0.7\"} to deps to enable TOML import."}}
+    {:error,
+     {:dependency_missing,
+      "Toml library not available. Add {:toml, \"~> 0.7\"} to deps to enable TOML import."}}
   end
 
   defp parse_import_data(_data, format) do

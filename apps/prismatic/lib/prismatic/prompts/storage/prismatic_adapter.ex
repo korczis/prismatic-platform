@@ -108,7 +108,6 @@ defmodule Prismatic.Prompts.Storage.PrismaticAdapter do
          :ok <- multi_put(write_targets(), key, prompt_data),
          :ok <- maybe_index_prompt(validated_prompt),
          :ok <- maybe_store_relationships(validated_prompt) do
-
       emit_telemetry(:put, %{id: validated_prompt.id, status: validated_prompt.status})
       {:ok, validated_prompt}
     else
@@ -163,7 +162,6 @@ defmodule Prismatic.Prompts.Storage.PrismaticAdapter do
          :ok <- PrismaticStorage.put(storage_adapter(:database), version_key, version_data),
          updated_prompt <- %{prompt | status: :published, updated_at: DateTime.utc_now()},
          {:ok, _} <- put(updated_prompt) do
-
       emit_telemetry(:publish, %{id: id, version: version})
       {:ok, version_record}
     else
@@ -178,7 +176,6 @@ defmodule Prismatic.Prompts.Storage.PrismaticAdapter do
     with {:ok, version_record} <- get_version_record(id, version),
          rollback_prompt <- deserialize_prompt_from_version(version_record),
          {:ok, restored_prompt} <- put(rollback_prompt) do
-
       emit_telemetry(:rollback, %{id: id, version: version})
       {:ok, restored_prompt}
     else
@@ -192,7 +189,6 @@ defmodule Prismatic.Prompts.Storage.PrismaticAdapter do
   def diff(id, from_version, to_version, _opts \\ []) do
     with {:ok, from_record} <- get_version_record(id, from_version),
          {:ok, to_record} <- get_version_record(id, to_version) do
-
       diff_result = compute_diff(from_record.content, to_record.content)
       {:ok, diff_result}
     else
@@ -209,7 +205,11 @@ defmodule Prismatic.Prompts.Storage.PrismaticAdapter do
     if soft_delete do
       # Update prompt status to archived
       with {:ok, prompt} <- get(id),
-           archived_prompt <- %{prompt | status: :archived, metadata: Map.put(prompt.metadata, :deleted, true)},
+           archived_prompt <- %{
+             prompt
+             | status: :archived,
+               metadata: Map.put(prompt.metadata, :deleted, true)
+           },
            {:ok, _} <- put(archived_prompt) do
         :ok
       end
@@ -221,7 +221,6 @@ defmodule Prismatic.Prompts.Storage.PrismaticAdapter do
            :ok <- delete_all_versions(id),
            :ok <- maybe_remove_from_search(id),
            :ok <- maybe_remove_relationships(id) do
-
         emit_telemetry(:delete, %{id: id, soft: false})
         :ok
       else
@@ -320,14 +319,14 @@ defmodule Prismatic.Prompts.Storage.PrismaticAdapter do
     with {:ok, prompts} <- list(),
          {:ok, fragments} <- list_fragments(),
          {:ok, adapter_stats} <- get_adapter_stats() do
-
-      {:ok, %{
-        total_prompts: length(prompts),
-        total_fragments: length(fragments),
-        prompts_by_status: count_by_status(prompts),
-        last_updated: get_last_updated(prompts),
-        storage_stats: adapter_stats
-      }}
+      {:ok,
+       %{
+         total_prompts: length(prompts),
+         total_fragments: length(fragments),
+         prompts_by_status: count_by_status(prompts),
+         last_updated: get_last_updated(prompts),
+         storage_stats: adapter_stats
+       }}
     end
   end
 
@@ -405,17 +404,13 @@ defmodule Prismatic.Prompts.Storage.PrismaticAdapter do
   end
 
   defp multi_get(adapters, key) do
-    case Enum.find_value(adapters, fn adapter ->
+    Enum.reduce_while(adapters, {:error, :not_found}, fn adapter, _acc ->
       case PrismaticStorage.get(adapter, key) do
-        {:ok, value} -> {:found, value}
-        {:error, :not_found} -> nil
-        error -> {:error, error}
+        {:ok, value} -> {:halt, {:ok, value}}
+        {:error, :not_found} -> {:cont, {:error, :not_found}}
+        error -> {:halt, error}
       end
-    end) do
-      {:found, value} -> {:ok, value}
-      {:error, error} -> error
-      nil -> {:error, :not_found}
-    end
+    end)
   end
 
   defp multi_put(adapters, key, value) do
@@ -452,9 +447,11 @@ defmodule Prismatic.Prompts.Storage.PrismaticAdapter do
     if config()[:graph_enabled] and storage_adapter(:graph) do
       # Store prompt relationships in graph database
       relationships = extract_relationships(prompt)
+
       Enum.each(relationships, fn rel ->
         PrismaticStorage.put(storage_adapter(:graph), rel.id, rel)
       end)
+
       :ok
     else
       :ok
@@ -477,33 +474,35 @@ defmodule Prismatic.Prompts.Storage.PrismaticAdapter do
 
   defp extract_relationships(prompt) do
     # Extract fragment dependencies and other relationships
-    fragment_deps = Enum.map(prompt.fragments, fn frag_ref ->
-      %{
-        id: "#{prompt.id}->#{frag_ref.id}",
-        type: :uses_fragment,
-        from: prompt.id,
-        to: frag_ref.id,
-        metadata: %{order: frag_ref.order, params: frag_ref.params}
-      }
-    end)
+    fragment_deps =
+      Enum.map(prompt.fragments, fn frag_ref ->
+        %{
+          id: "#{prompt.id}->#{frag_ref.id}",
+          type: :uses_fragment,
+          from: prompt.id,
+          to: frag_ref.id,
+          metadata: %{order: frag_ref.order, params: frag_ref.params}
+        }
+      end)
 
-    overlay_deps = Enum.map(prompt.overlays, fn overlay ->
-      %{
-        id: "#{prompt.id}->#{overlay.id}",
-        type: :uses_overlay,
-        from: prompt.id,
-        to: overlay.id,
-        metadata: %{weight: overlay.weight, type: overlay.type}
-      }
-    end)
+    overlay_deps =
+      Enum.map(prompt.overlays, fn overlay ->
+        %{
+          id: "#{prompt.id}->#{overlay.id}",
+          type: :uses_overlay,
+          from: prompt.id,
+          to: overlay.id,
+          metadata: %{weight: overlay.weight, type: overlay.type}
+        }
+      end)
 
     fragment_deps ++ overlay_deps
   end
 
   defp has_search_criteria?(filter) do
     Map.has_key?(filter, :search) or
-    Map.has_key?(filter, :tags) or
-    Map.has_key?(filter, :audience)
+      Map.has_key?(filter, :tags) or
+      Map.has_key?(filter, :audience)
   end
 
   defp list_via_search(filter, limit, offset) do
@@ -521,7 +520,8 @@ defmodule Prismatic.Prompts.Storage.PrismaticAdapter do
 
         {:ok, prompts}
 
-      error -> error
+      error ->
+        error
     end
   end
 
@@ -539,7 +539,8 @@ defmodule Prismatic.Prompts.Storage.PrismaticAdapter do
 
         {:ok, prompts}
 
-      error -> error
+      error ->
+        error
     end
   end
 
@@ -548,33 +549,37 @@ defmodule Prismatic.Prompts.Storage.PrismaticAdapter do
     %{
       q: Map.get(filter, :search, ""),
       filter: build_search_filters(filter),
-      limit: 1000  # Will be limited later in list_via_search
+      # Will be limited later in list_via_search
+      limit: 1000
     }
   end
 
   defp build_search_filters(filter) do
     filters = []
 
-    filters = if tags = Map.get(filter, :tags) do
-      tag_filter = Enum.map(tags, &"tags = #{&1}") |> Enum.join(" OR ")
-      ["(#{tag_filter})" | filters]
-    else
-      filters
-    end
+    filters =
+      if tags = Map.get(filter, :tags) do
+        tag_filter = Enum.map_join(tags, " OR ", &"tags = #{&1}")
+        ["(#{tag_filter})" | filters]
+      else
+        filters
+      end
 
-    filters = if statuses = Map.get(filter, :status) do
-      status_filter = Enum.map(statuses, &"status = #{&1}") |> Enum.join(" OR ")
-      ["(#{status_filter})" | filters]
-    else
-      filters
-    end
+    filters =
+      if statuses = Map.get(filter, :status) do
+        status_filter = Enum.map_join(statuses, " OR ", &"status = #{&1}")
+        ["(#{status_filter})" | filters]
+      else
+        filters
+      end
 
-    filters = if audiences = Map.get(filter, :audience) do
-      audience_filter = Enum.map(audiences, &"audience = #{&1}") |> Enum.join(" OR ")
-      ["(#{audience_filter})" | filters]
-    else
-      filters
-    end
+    filters =
+      if audiences = Map.get(filter, :audience) do
+        audience_filter = Enum.map_join(audiences, " OR ", &"audience = #{&1}")
+        ["(#{audience_filter})" | filters]
+      else
+        filters
+      end
 
     Enum.join(filters, " AND ")
   end
@@ -592,6 +597,7 @@ defmodule Prismatic.Prompts.Storage.PrismaticAdapter do
   end
 
   defp filter_by_tags(prompts, nil), do: prompts
+
   defp filter_by_tags(prompts, tags) do
     Enum.filter(prompts, fn prompt ->
       Enum.any?(tags, &(&1 in prompt.tags))
@@ -599,11 +605,13 @@ defmodule Prismatic.Prompts.Storage.PrismaticAdapter do
   end
 
   defp filter_by_status(prompts, nil), do: prompts
+
   defp filter_by_status(prompts, statuses) do
     Enum.filter(prompts, &(&1.status in statuses))
   end
 
   defp filter_by_audience(prompts, nil), do: prompts
+
   defp filter_by_audience(prompts, audiences) do
     Enum.filter(prompts, fn prompt ->
       Enum.any?(audiences, &(&1 in prompt.audience))
@@ -611,12 +619,14 @@ defmodule Prismatic.Prompts.Storage.PrismaticAdapter do
   end
 
   defp filter_by_search(prompts, nil), do: prompts
+
   defp filter_by_search(prompts, search_term) do
     search_term = String.downcase(search_term)
+
     Enum.filter(prompts, fn prompt ->
       String.contains?(String.downcase(prompt.title), search_term) or
-      String.contains?(String.downcase(prompt.description || ""), search_term) or
-      String.contains?(String.downcase(prompt.content), search_term)
+        String.contains?(String.downcase(prompt.description || ""), search_term) or
+        String.contains?(String.downcase(prompt.content), search_term)
     end)
   end
 
@@ -663,7 +673,8 @@ defmodule Prismatic.Prompts.Storage.PrismaticAdapter do
     %{
       added: to_lines -- from_lines,
       removed: from_lines -- to_lines,
-      changed: []  # Simplified - would implement proper diff algorithm
+      # Simplified - would implement proper diff algorithm
+      changed: []
     }
   end
 
@@ -675,9 +686,11 @@ defmodule Prismatic.Prompts.Storage.PrismaticAdapter do
         Enum.each(version_keys, fn key ->
           PrismaticStorage.delete(storage_adapter(:database), key)
         end)
+
         :ok
 
-      error -> error
+      error ->
+        error
     end
   end
 
@@ -701,11 +714,12 @@ defmodule Prismatic.Prompts.Storage.PrismaticAdapter do
 
   defp enrich_prompt_metadata(prompt) do
     # Add computed metadata like relationship counts, usage stats, etc.
-    metadata = Map.merge(prompt.metadata, %{
-      fragment_count: length(prompt.fragments),
-      overlay_count: length(prompt.overlays),
-      last_accessed: DateTime.utc_now()
-    })
+    metadata =
+      Map.merge(prompt.metadata, %{
+        fragment_count: length(prompt.fragments),
+        overlay_count: length(prompt.overlays),
+        last_accessed: DateTime.utc_now()
+      })
 
     %{prompt | metadata: metadata}
   end
@@ -726,12 +740,13 @@ defmodule Prismatic.Prompts.Storage.PrismaticAdapter do
   defp get_adapter_stats do
     adapters = all_adapters()
 
-    stats = Enum.map(adapters, fn adapter ->
-      case PrismaticStorage.Health.check_adapter(adapter) do
-        {:ok, adapter_stats} -> {adapter, adapter_stats}
-        _ -> {adapter, %{}}
-      end
-    end)
+    stats =
+      Enum.map(adapters, fn adapter ->
+        case PrismaticStorage.Health.check_adapter(adapter) do
+          {:ok, adapter_stats} -> {adapter, adapter_stats}
+          _ -> {adapter, %{}}
+        end
+      end)
 
     {:ok, Enum.into(stats, %{})}
   end

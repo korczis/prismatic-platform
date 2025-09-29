@@ -42,7 +42,9 @@ defmodule Prismatic.Logging do
         # If no path is stored, create a default one
         timestamp = DateTime.utc_now() |> DateTime.to_iso8601(:basic)
         "tmp/logs/#{timestamp}.log"
-      path -> path
+
+      path ->
+        path
     end
   end
 
@@ -55,8 +57,18 @@ defmodule Prismatic.Logging do
         files
         |> Enum.filter(&String.ends_with?(&1, ".log"))
         |> Enum.sort(:desc)
+
       {:error, _} ->
         []
+    end
+  end
+
+  defp delete_log_file(file) do
+    path = Path.join("tmp/logs", file)
+
+    case File.rm(path) do
+      :ok -> Logger.info("Cleaned up old log file: #{file}")
+      {:error, reason} -> Logger.warning("Failed to delete log file #{file}: #{reason}")
     end
   end
 
@@ -69,13 +81,7 @@ defmodule Prismatic.Logging do
     if length(log_files) > keep do
       files_to_delete = Enum.drop(log_files, keep)
 
-      Enum.each(files_to_delete, fn file ->
-        path = Path.join("tmp/logs", file)
-        case File.rm(path) do
-          :ok -> Logger.info("Cleaned up old log file: #{file}")
-          {:error, reason} -> Logger.warning("Failed to delete log file #{file}: #{reason}")
-        end
-      end)
+      Enum.each(files_to_delete, &delete_log_file/1)
 
       {length(files_to_delete), length(log_files) - length(files_to_delete)}
     else
@@ -89,13 +95,15 @@ defmodule Prismatic.Logging do
   def log_stats do
     files = list_log_files()
 
-    total_size = Enum.reduce(files, 0, fn file, acc ->
-      path = Path.join("tmp/logs", file)
-      case File.stat(path) do
-        {:ok, %{size: size}} -> acc + size
-        _ -> acc
-      end
-    end)
+    total_size =
+      Enum.reduce(files, 0, fn file, acc ->
+        path = Path.join("tmp/logs", file)
+
+        case File.stat(path) do
+          {:ok, %{size: size}} -> acc + size
+          _ -> acc
+        end
+      end)
 
     %{
       file_count: length(files),

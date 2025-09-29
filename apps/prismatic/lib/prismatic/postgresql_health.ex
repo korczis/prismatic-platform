@@ -28,41 +28,44 @@ defmodule Prismatic.PostgreSQLHealth do
       with {:ok, _} <- test_basic_connection(repo),
            {:ok, transaction_time} <- test_transaction_capability(repo),
            {:ok, query_time} <- test_query_performance(repo) do
-
         total_time = System.monotonic_time(:millisecond) - start_time
 
-        {:ok, %{
-          status: :healthy,
-          connection_time: total_time,
-          transaction_test: transaction_time,
-          query_test: query_time,
-          timestamp: DateTime.utc_now(),
-          checks_passed: [:connection, :transaction, :query],
-          message: "All database health checks passed successfully"
-        }}
+        {:ok,
+         %{
+           status: :healthy,
+           connection_time: total_time,
+           transaction_test: transaction_time,
+           query_test: query_time,
+           timestamp: DateTime.utc_now(),
+           checks_passed: [:connection, :transaction, :query],
+           message: "All database health checks passed successfully"
+         }}
       else
         {:error, reason} ->
           total_time = System.monotonic_time(:millisecond) - start_time
-          {:error, %{
-            status: :unhealthy,
-            connection_time: total_time,
-            reason: reason,
-            timestamp: DateTime.utc_now(),
-            message: "Database health check failed: #{inspect(reason)}"
-          }}
+
+          {:error,
+           %{
+             status: :unhealthy,
+             connection_time: total_time,
+             reason: reason,
+             timestamp: DateTime.utc_now(),
+             message: "Database health check failed: #{inspect(reason)}"
+           }}
       end
     rescue
       error ->
         total_time = System.monotonic_time(:millisecond) - start_time
         Logger.error("PostgreSQL health check failed: #{inspect(error)}")
 
-        {:error, %{
-          status: :unhealthy,
-          connection_time: total_time,
-          reason: error,
-          timestamp: DateTime.utc_now(),
-          message: "Database health check exception: #{Exception.message(error)}"
-        }}
+        {:error,
+         %{
+           status: :unhealthy,
+           connection_time: total_time,
+           reason: error,
+           timestamp: DateTime.utc_now(),
+           message: "Database health check exception: #{Exception.message(error)}"
+         }}
     end
   end
 
@@ -82,36 +85,38 @@ defmodule Prismatic.PostgreSQLHealth do
       with {:ok, connection_metrics} <- get_connection_metrics(repo),
            {:ok, database_metrics} <- get_database_metrics(repo),
            {:ok, performance_metrics} <- get_performance_metrics(repo) do
-
         metrics = %{
           status: :healthy,
           timestamp: DateTime.utc_now(),
           connection: connection_metrics,
           database: database_metrics,
           performance: performance_metrics,
-          health_score: calculate_health_score(connection_metrics, database_metrics, performance_metrics)
+          health_score:
+            calculate_health_score(connection_metrics, database_metrics, performance_metrics)
         }
 
         {:ok, metrics}
       else
         {:error, reason} ->
-          {:error, %{
-            status: :unhealthy,
-            timestamp: DateTime.utc_now(),
-            reason: reason,
-            message: "Failed to collect database metrics: #{inspect(reason)}"
-          }}
+          {:error,
+           %{
+             status: :unhealthy,
+             timestamp: DateTime.utc_now(),
+             reason: reason,
+             message: "Failed to collect database metrics: #{inspect(reason)}"
+           }}
       end
     rescue
       error ->
         Logger.error("PostgreSQL metrics collection failed: #{inspect(error)}")
 
-        {:error, %{
-          status: :unhealthy,
-          timestamp: DateTime.utc_now(),
-          reason: error,
-          message: "Database metrics collection exception: #{Exception.message(error)}"
-        }}
+        {:error,
+         %{
+           status: :unhealthy,
+           timestamp: DateTime.utc_now(),
+           reason: error,
+           message: "Database metrics collection exception: #{Exception.message(error)}"
+         }}
     end
   end
 
@@ -266,10 +271,11 @@ defmodule Prismatic.PostgreSQLHealth do
       WHERE table_schema = 'public'
       """
 
-      table_count = case repo.query(table_count_query) do
-        {:ok, %{rows: [[count]]}} -> count
-        _ -> 0
-      end
+      table_count =
+        case repo.query(table_count_query) do
+          {:ok, %{rows: [[count]]}} -> count
+          _ -> 0
+        end
 
       metrics = %{
         name: db_name,
@@ -299,10 +305,11 @@ defmodule Prismatic.PostgreSQLHealth do
       WHERE blks_read > 0
       """
 
-      cache_hit_ratio = case repo.query(cache_hit_query) do
-        {:ok, %{rows: [[ratio]]}} when is_number(ratio) -> ratio
-        _ -> 0.0
-      end
+      cache_hit_ratio =
+        case repo.query(cache_hit_query) do
+          {:ok, %{rows: [[ratio]]}} when is_number(ratio) -> ratio
+          _ -> 0.0
+        end
 
       # Get transaction stats
       txn_stats_query = """
@@ -315,22 +322,25 @@ defmodule Prismatic.PostgreSQLHealth do
       WHERE datname = current_database()
       """
 
-      {commits, rollbacks, blocks_read, blocks_hit} = case repo.query(txn_stats_query) do
-        {:ok, %{rows: [[c, r, br, bh]]}} -> {c, r, br, bh}
-        _ -> {0, 0, 0, 0}
-      end
+      {commits, rollbacks, blocks_read, blocks_hit} =
+        case repo.query(txn_stats_query) do
+          {:ok, %{rows: [[c, r, br, bh]]}} -> {c, r, br, bh}
+          _ -> {0, 0, 0, 0}
+        end
 
       # Calculate transactions per second (rough estimate)
       uptime_query = """
       SELECT EXTRACT(EPOCH FROM (now() - pg_postmaster_start_time())) as uptime_seconds
       """
 
-      uptime_seconds = case repo.query(uptime_query) do
-        {:ok, %{rows: [[uptime]]}} when is_number(uptime) and uptime > 0 ->
-          Float.round(uptime, 0)
-        _ ->
-          1
-      end
+      uptime_seconds =
+        case repo.query(uptime_query) do
+          {:ok, %{rows: [[uptime]]}} when is_number(uptime) and uptime > 0 ->
+            Float.round(uptime, 0)
+
+          _ ->
+            1
+        end
 
       transactions_per_sec = Float.round((commits + rollbacks) / uptime_seconds, 2)
 
@@ -360,6 +370,7 @@ defmodule Prismatic.PostgreSQLHealth do
             pool_module: pool,
             status: :available
           }
+
         _ ->
           %{
             pool_module: :unknown,

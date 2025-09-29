@@ -10,7 +10,7 @@ defmodule Prismatic.Application do
     children = [
       Prismatic.Repo,
       {DNSCluster, query: Application.get_env(:prismatic, :dns_cluster_query) || :ignore},
-      {Phoenix.PubSub, name: Prismatic.PubSub},
+      {Phoenix.PubSub, name: Prismatic.PubSub}
       # LLM Chat Session infrastructure (commented out until module is implemented)
       # {Registry, keys: :unique, name: Prismatic.LLM.ChatSessionRegistry},
       # Prismatic.LLM.ChatSessionSupervisor

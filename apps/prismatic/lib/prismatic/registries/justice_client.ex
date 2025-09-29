@@ -178,7 +178,8 @@ defmodule Prismatic.Registries.JusticeClient do
   defp extract_commercial_entries(document) do
     document
     |> Floki.find("table.result-table tr")
-    |> Enum.drop(1)  # Skip header row
+    # Skip header row
+    |> Enum.drop(1)
     |> Enum.map(&parse_commercial_entry/1)
     |> Enum.reject(&is_nil/1)
   end
@@ -195,6 +196,7 @@ defmodule Prismatic.Registries.JusticeClient do
           status: extract_text(status_cell),
           detail_url: extract_detail_url(name_cell)
         }
+
       _ ->
         nil
     end
@@ -211,6 +213,7 @@ defmodule Prismatic.Registries.JusticeClient do
           share_capital: extract_share_capital(document),
           court_entries: extract_court_entries(document)
         }
+
         {:ok, details}
 
       {:error, reason} ->
@@ -264,7 +267,8 @@ defmodule Prismatic.Registries.JusticeClient do
   defp extract_insolvency_entries(document) do
     document
     |> Floki.find("table.result tr")
-    |> Enum.drop(1)  # Skip header
+    # Skip header
+    |> Enum.drop(1)
     |> Enum.map(&parse_insolvency_entry/1)
     |> Enum.reject(&is_nil/1)
   end
@@ -281,6 +285,7 @@ defmodule Prismatic.Registries.JusticeClient do
           court: extract_text(court_cell),
           detail_url: extract_insolvency_detail_url(case_cell)
         }
+
       _ ->
         nil
     end
@@ -297,6 +302,7 @@ defmodule Prismatic.Registries.JusticeClient do
           assets: extract_assets(document),
           administrator: extract_administrator(document)
         }
+
         {:ok, details}
 
       {:error, reason} ->
@@ -437,6 +443,7 @@ defmodule Prismatic.Registries.JusticeClient do
     |> Enum.drop(1)
     |> Enum.map(fn row ->
       cells = Floki.find(row, "td")
+
       case cells do
         [name_cell, function_cell, from_cell | _] ->
           %{
@@ -444,7 +451,9 @@ defmodule Prismatic.Registries.JusticeClient do
             function: extract_text(function_cell),
             from_date: extract_text(from_cell)
           }
-        _ -> nil
+
+        _ ->
+          nil
       end
     end)
     |> Enum.reject(&is_nil/1)
@@ -456,13 +465,16 @@ defmodule Prismatic.Registries.JusticeClient do
     |> Enum.drop(1)
     |> Enum.map(fn row ->
       cells = Floki.find(row, "td")
+
       case cells do
         [name_cell, scope_cell | _] ->
           %{
             name: extract_text(name_cell),
             scope: extract_text(scope_cell)
           }
-        _ -> nil
+
+        _ ->
+          nil
       end
     end)
     |> Enum.reject(&is_nil/1)
@@ -487,6 +499,7 @@ defmodule Prismatic.Registries.JusticeClient do
     |> Enum.drop(1)
     |> Enum.map(fn row ->
       cells = Floki.find(row, "td")
+
       case cells do
         [date_cell, type_cell, description_cell | _] ->
           %{
@@ -494,7 +507,9 @@ defmodule Prismatic.Registries.JusticeClient do
             type: extract_text(type_cell),
             description: extract_text(description_cell)
           }
-        _ -> nil
+
+        _ ->
+          nil
       end
     end)
     |> Enum.reject(&is_nil/1)
@@ -530,6 +545,7 @@ defmodule Prismatic.Registries.JusticeClient do
 
   defp parse_creditor_entry(row) do
     cells = Floki.find(row, "td")
+
     case cells do
       [name_cell, amount_cell, type_cell | _] ->
         %{
@@ -537,7 +553,9 @@ defmodule Prismatic.Registries.JusticeClient do
           amount: extract_text(amount_cell),
           type: extract_text(type_cell)
         }
-      _ -> nil
+
+      _ ->
+        nil
     end
   end
 
@@ -551,6 +569,7 @@ defmodule Prismatic.Registries.JusticeClient do
 
   defp parse_proceedings_entry(row) do
     cells = Floki.find(row, "td")
+
     case cells do
       [date_cell, event_cell, description_cell | _] ->
         %{
@@ -558,7 +577,9 @@ defmodule Prismatic.Registries.JusticeClient do
           event: extract_text(event_cell),
           description: extract_text(description_cell)
         }
-      _ -> nil
+
+      _ ->
+        nil
     end
   end
 
@@ -572,6 +593,7 @@ defmodule Prismatic.Registries.JusticeClient do
 
   defp parse_asset_entry(row) do
     cells = Floki.find(row, "td")
+
     case cells do
       [description_cell, value_cell, status_cell | _] ->
         %{
@@ -579,7 +601,9 @@ defmodule Prismatic.Registries.JusticeClient do
           value: extract_text(value_cell),
           status: extract_text(status_cell)
         }
-      _ -> nil
+
+      _ ->
+        nil
     end
   end
 

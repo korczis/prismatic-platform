@@ -72,7 +72,6 @@ defmodule Prismatic.Registries.CzechRegistryClient do
 
     with {:ok, ares_results} <- AresClient.search_by_name(business_name),
          {:ok, justice_results} <- JusticeClient.search_commercial_register(business_name) do
-
       consolidated = consolidate_business_results(ares_results, justice_results, business_name)
       {:ok, consolidated}
     else
@@ -114,7 +113,6 @@ defmodule Prismatic.Registries.CzechRegistryClient do
     # Try both address and owner searches
     with {:ok, by_address} <- search_property_by_address(address_or_owner),
          {:ok, by_owner} <- search_property_by_owner(address_or_owner) do
-
       consolidated = consolidate_property_results(by_address, by_owner)
       {:ok, consolidated}
     else
@@ -277,7 +275,8 @@ defmodule Prismatic.Registries.CzechRegistryClient do
   defp extract_isir_entries(document) do
     document
     |> Floki.find("table.result tr, div.insolvency-item")
-    |> Enum.drop(1)  # Skip header
+    # Skip header
+    |> Enum.drop(1)
     |> Enum.map(&parse_isir_entry/1)
     |> Enum.reject(&is_nil/1)
   end
@@ -293,6 +292,7 @@ defmodule Prismatic.Registries.CzechRegistryClient do
           detail_url: extract_isir_detail_url(case_cell),
           registry: "ISIR"
         }
+
       _ ->
         parse_isir_div(row)
     end
@@ -491,7 +491,6 @@ defmodule Prismatic.Registries.CzechRegistryClient do
   defp get_business_report(identifier) do
     with {:ok, ares_data} <- AresClient.get_by_ico(identifier),
          {:ok, justice_data} <- JusticeClient.get_commercial_details(identifier) do
-
       %{
         basic_info: merge_business_info(ares_data, justice_data),
         financial_info: extract_financial_info(ares_data),
@@ -521,22 +520,25 @@ defmodule Prismatic.Registries.CzechRegistryClient do
           report_timestamp: DateTime.utc_now()
         }
 
-      {:error, reason} -> {:error, reason}
+      {:error, reason} ->
+        {:error, reason}
     end
   end
 
   defp get_property_report(identifier) do
-    with {:ok, property_data} <- search_property(identifier) do
-      %{
-        property_details: property_data.consolidated_properties,
-        ownership_history: get_ownership_history_for_properties(property_data),
-        liens_and_encumbrances: get_liens_for_properties(property_data),
-        valuation_info: get_valuation_for_properties(property_data),
-        legal_restrictions: get_restrictions_for_properties(property_data),
-        report_timestamp: DateTime.utc_now()
-      }
-    else
-      {:error, reason} -> {:error, reason}
+    case search_property(identifier) do
+      {:ok, property_data} ->
+        %{
+          property_details: property_data.consolidated_properties,
+          ownership_history: get_ownership_history_for_properties(property_data),
+          liens_and_encumbrances: get_liens_for_properties(property_data),
+          valuation_info: get_valuation_for_properties(property_data),
+          legal_restrictions: get_restrictions_for_properties(property_data),
+          report_timestamp: DateTime.utc_now()
+        }
+
+      {:error, reason} ->
+        {:error, reason}
     end
   end
 
@@ -641,7 +643,8 @@ defmodule Prismatic.Registries.CzechRegistryClient do
 
     Enum.filter(results, fn case_info ->
       case parse_date(case_info.date) do
-        _ -> false  # TODO: Implement actual date parsing
+        # TODO: Implement actual date parsing
+        _ -> false
       end
     end)
   end
@@ -679,16 +682,15 @@ defmodule Prismatic.Registries.CzechRegistryClient do
 
   defp count_searched_registries(results) do
     Map.keys(results)
-    |> Enum.reject(& &1 == :summary)
+    |> Enum.reject(&(&1 == :summary))
     |> length()
   end
 
   defp count_total_matches(results) do
     results
     |> Map.values()
-    |> Enum.filter(&is_map/1)
-    |> Enum.filter(& &1[:status] == :success)
-    |> Enum.map(& length(&1[:data] || []))
+    |> Enum.filter(&(is_map(&1) and &1[:status] == :success))
+    |> Enum.map(&length(&1[:data] || []))
     |> Enum.sum()
   end
 
@@ -696,10 +698,18 @@ defmodule Prismatic.Registries.CzechRegistryClient do
     findings = []
 
     # Check for significant findings in each registry
-    findings = if has_business_registrations?(results), do: ["Business registrations found" | findings], else: findings
+    findings =
+      if has_business_registrations?(results),
+        do: ["Business registrations found" | findings],
+        else: findings
+
     findings = if has_court_cases?(results), do: ["Court cases found" | findings], else: findings
-    findings = if has_insolvency?(results), do: ["Insolvency records found" | findings], else: findings
-    findings = if has_properties?(results), do: ["Property ownership found" | findings], else: findings
+
+    findings =
+      if has_insolvency?(results), do: ["Insolvency records found" | findings], else: findings
+
+    findings =
+      if has_properties?(results), do: ["Property ownership found" | findings], else: findings
 
     findings
   end
@@ -710,7 +720,7 @@ defmodule Prismatic.Registries.CzechRegistryClient do
     successful_searches = count_successful_searches(results)
 
     if total_registries > 0 do
-      (successful_searches / total_registries) * 100
+      successful_searches / total_registries * 100
     else
       0
     end

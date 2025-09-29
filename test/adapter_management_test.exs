@@ -1,7 +1,7 @@
 defmodule PrismaticPlatform.AdapterManagementTest do
   @moduledoc """
   Comprehensive test suite for adapter management functionality.
-  
+
   Tests all adapter management pages including:
   - Navigation between all adapter pages
   - Button functionality and interactions
@@ -10,21 +10,21 @@ defmodule PrismaticPlatform.AdapterManagementTest do
   - Responsive design across devices
   - Dark/light mode functionality
   """
-  
+
   use ExUnit.Case, async: false
   import Phoenix.LiveViewTest
   import Phoenix.ConnTest
-  
+
   @endpoint PrismaticWeb.Endpoint
   @moduletag :integration
-  
+
   setup do
     # Start required applications
     {:ok, _} = Application.ensure_all_started(:prismatic_web)
-    
+
     # Create test connection
     conn = build_conn()
-    
+
     {:ok, conn: conn}
   end
   

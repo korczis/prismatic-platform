@@ -199,7 +199,9 @@ defmodule Prismatic.Registries.AresClient do
           country: get_in(addr, ["kodStatu"]),
           full_address: build_full_address(addr)
         }
-      _ -> nil
+
+      _ ->
+        nil
     end
   end
 
@@ -212,8 +214,7 @@ defmodule Prismatic.Registries.AresClient do
     ]
 
     parts
-    |> Enum.reject(&is_nil/1)
-    |> Enum.reject(&(&1 == ""))
+    |> Enum.reject(&(is_nil(&1) or &1 == ""))
     |> Enum.join(", ")
   end
 
@@ -265,7 +266,9 @@ defmodule Prismatic.Registries.AresClient do
     case capital do
       %{"hodnota" => value, "mena" => currency} ->
         %{amount: value, currency: currency}
-      _ -> nil
+
+      _ ->
+        nil
     end
   end
 
@@ -279,7 +282,9 @@ defmodule Prismatic.Registries.AresClient do
           file_mark: get_in(court, ["spisovaZnacka"]),
           registration_date: get_in(court, ["datumZapisu"])
         }
-      _ -> nil
+
+      _ ->
+        nil
     end
   end
 
@@ -303,6 +308,7 @@ defmodule Prismatic.Registries.AresClient do
           has_insolvency: true,
           proceedings: get_in(info, ["aktivniRizeni"]) || []
         }
+
       _ ->
         %{has_insolvency: false, proceedings: []}
     end

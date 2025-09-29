@@ -94,18 +94,13 @@ defmodule Prismatic.Prompts.Storage.Filesystem do
   def get(id, opts \\ []) do
     version = Keyword.get(opts, :version, :latest)
 
-    case find_prompt_file(id) do
-      {:ok, filepath} ->
-        case load_prompt_file(filepath) do
-          {:ok, prompt} ->
-            if version == :latest or prompt_matches_version?(prompt, version) do
-              {:ok, prompt}
-            else
-              {:error, :version_not_found}
-            end
-          error -> error
-        end
-      error -> error
+    with {:ok, filepath} <- find_prompt_file(id),
+         {:ok, prompt} <- load_prompt_file(filepath) do
+      if version == :latest or prompt_matches_version?(prompt, version) do
+        {:ok, prompt}
+      else
+        {:error, :version_not_found}
+      end
     end
   end
 
@@ -117,7 +112,9 @@ defmodule Prismatic.Prompts.Storage.Filesystem do
       :ok ->
         emit_telemetry(:put, %{id: prompt.id, status: prompt.status})
         {:ok, prompt}
-      error -> error
+
+      error ->
+        error
     end
   end
 
@@ -139,7 +136,9 @@ defmodule Prismatic.Prompts.Storage.Filesystem do
           |> Enum.take(limit)
 
         {:ok, prompts}
-      error -> error
+
+      error ->
+        error
     end
   end
 
@@ -156,8 +155,11 @@ defmodule Prismatic.Prompts.Storage.Filesystem do
           content: prompt.content,
           created_at: prompt.updated_at || DateTime.utc_now()
         }
+
         {:ok, [version]}
-      error -> error
+
+      error ->
+        error
     end
   end
 
@@ -186,9 +188,13 @@ defmodule Prismatic.Prompts.Storage.Filesystem do
           {:ok, _} ->
             emit_telemetry(:publish, %{id: id, version: version})
             {:ok, version_record}
-          error -> error
+
+          error ->
+            error
         end
-      error -> error
+
+      error ->
+        error
     end
   end
 
@@ -204,11 +210,12 @@ defmodule Prismatic.Prompts.Storage.Filesystem do
     # Simplified diff implementation
     with {:ok, _prompt} <- get(id) do
       # In a full implementation, would compare actual versions
-      {:ok, %{
-        added: [],
-        removed: [],
-        changed: []
-      }}
+      {:ok,
+       %{
+         added: [],
+         removed: [],
+         changed: []
+       }}
     end
   end
 
@@ -216,28 +223,35 @@ defmodule Prismatic.Prompts.Storage.Filesystem do
   def delete(id, opts \\ []) do
     soft_delete = Keyword.get(opts, :soft_delete, false)
 
-    case find_prompt_file(id) do
-      {:ok, filepath} ->
-        if soft_delete do
-          # Mark as deleted in metadata rather than removing file
-          case get(id) do
-            {:ok, prompt} ->
-              deleted_prompt = %{prompt | status: :archived, metadata: Map.put(prompt.metadata, :deleted, true)}
-              case put(deleted_prompt) do
-                {:ok, _} -> :ok
-                error -> error
-              end
-            error -> error
-          end
-        else
-          case File.rm(filepath) do
-            :ok ->
-              emit_telemetry(:delete, %{id: id, soft: false})
-              :ok
-            {:error, reason} -> {:error, reason}
-          end
-        end
-      error -> error
+    with {:ok, filepath} <- find_prompt_file(id) do
+      if soft_delete do
+        perform_soft_delete(id)
+      else
+        perform_hard_delete(filepath, id)
+      end
+    end
+  end
+
+  defp perform_soft_delete(id) do
+    with {:ok, prompt} <- get(id),
+         deleted_prompt = %{
+           prompt
+           | status: :archived,
+             metadata: Map.put(prompt.metadata, :deleted, true)
+         },
+         {:ok, _} <- put(deleted_prompt) do
+      :ok
+    end
+  end
+
+  defp perform_hard_delete(filepath, id) do
+    case File.rm(filepath) do
+      :ok ->
+        emit_telemetry(:delete, %{id: id, soft: false})
+        :ok
+
+      {:error, reason} ->
+        {:error, reason}
     end
   end
 
@@ -270,19 +284,16 @@ defmodule Prismatic.Prompts.Storage.Filesystem do
           |> Enum.map(fn {:ok, fragment} -> fragment end)
 
         {:ok, fragments}
-      error -> error
+
+      error ->
+        error
     end
   end
 
   @impl Adapter
   def delete_fragment(id, _opts \\ []) do
-    case find_fragment_file(id) do
-      {:ok, filepath} ->
-        case File.rm(filepath) do
-          :ok -> :ok
-          {:error, reason} -> {:error, reason}
-        end
-      error -> error
+    with {:ok, filepath} <- find_fragment_file(id) do
+      File.rm(filepath)
     end
   end
 
@@ -293,8 +304,10 @@ defmodule Prismatic.Prompts.Storage.Filesystem do
     cond do
       not File.exists?(root_path) ->
         {:error, :root_path_not_found}
+
       not File.dir?(root_path) ->
         {:error, :root_path_not_directory}
+
       true ->
         :ok
     end
@@ -304,12 +317,13 @@ defmodule Prismatic.Prompts.Storage.Filesystem do
   def stats(_opts \\ []) do
     with {:ok, prompts} <- list(),
          {:ok, fragments} <- list_fragments() do
-      {:ok, %{
-        total_prompts: length(prompts),
-        total_fragments: length(fragments),
-        prompts_by_status: count_by_status(prompts),
-        last_updated: get_last_updated(prompts)
-      }}
+      {:ok,
+       %{
+         total_prompts: length(prompts),
+         total_fragments: length(fragments),
+         prompts_by_status: count_by_status(prompts),
+         last_updated: get_last_updated(prompts)
+       }}
     end
   end
 
@@ -350,29 +364,17 @@ defmodule Prismatic.Prompts.Storage.Filesystem do
   end
 
   defp load_prompt_file(filepath) do
-    case File.read(filepath) do
-      {:ok, content} ->
-        case parse_file_content(content, filepath) do
-          {:ok, data} ->
-            prompt = struct(Types.Prompt, data)
-            case Types.Prompt.validate(prompt) do
-              {:ok, validated_prompt} -> {:ok, validated_prompt}
-              error -> error
-            end
-          error -> error
-        end
-      {:error, reason} -> {:error, reason}
+    with {:ok, content} <- File.read(filepath),
+         {:ok, data} <- parse_file_content(content, filepath),
+         prompt = struct(Types.Prompt, data) do
+      Types.Prompt.validate(prompt)
     end
   end
 
   defp load_fragment_file(filepath) do
-    case File.read(filepath) do
-      {:ok, content} ->
-        case parse_file_content(content, filepath) do
-          {:ok, data} -> {:ok, struct(Types.Fragment, data)}
-          error -> error
-        end
-      {:error, reason} -> {:error, reason}
+    with {:ok, content} <- File.read(filepath),
+         {:ok, data} <- parse_file_content(content, filepath) do
+      {:ok, struct(Types.Fragment, data)}
     end
   end
 
@@ -385,7 +387,9 @@ defmodule Prismatic.Prompts.Storage.Filesystem do
       {:ok, metadata, body} ->
         data = Map.merge(metadata, %{content: String.trim(body)})
         {:ok, data}
-      error -> error
+
+      error ->
+        error
     end
   end
 
@@ -395,8 +399,10 @@ defmodule Prismatic.Prompts.Storage.Filesystem do
         # Simple TOML-like parsing (would use proper parser in production)
         metadata = parse_simple_toml(front_matter)
         {:ok, metadata, body}
+
       [body] ->
         {:ok, %{}, body}
+
       _ ->
         {:error, :invalid_front_matter}
     end
@@ -414,7 +420,9 @@ defmodule Prismatic.Prompts.Storage.Filesystem do
           key = String.trim(key)
           value = String.trim(value) |> parse_toml_value()
           Map.put(acc, String.to_atom(key), value)
-        _ -> acc
+
+        _ ->
+          acc
       end
     end)
   end
@@ -423,10 +431,13 @@ defmodule Prismatic.Prompts.Storage.Filesystem do
     cond do
       String.starts_with?(value, "\"") and String.ends_with?(value, "\"") ->
         String.slice(value, 1..-2//1)
+
       value in ["true", "false"] ->
         value == "true"
+
       String.match?(value, ~r/^\d+$/) ->
         String.to_integer(value)
+
       true ->
         value
     end
@@ -515,9 +526,14 @@ defmodule Prismatic.Prompts.Storage.Filesystem do
           files
           |> Enum.filter(&String.contains?(&1, ".prompt."))
           |> Enum.map(&Path.join(base_path, &1))
+
         {:ok, prompt_files}
-      {:error, :enoent} -> {:ok, []}
-      error -> error
+
+      {:error, :enoent} ->
+        {:ok, []}
+
+      error ->
+        error
     end
   end
 
@@ -531,9 +547,14 @@ defmodule Prismatic.Prompts.Storage.Filesystem do
           files
           |> Enum.filter(&String.contains?(&1, ".fragment."))
           |> Enum.map(&Path.join(fragments_path, &1))
+
         {:ok, fragment_files}
-      {:error, :enoent} -> {:ok, []}
-      error -> error
+
+      {:error, :enoent} ->
+        {:ok, []}
+
+      error ->
+        error
     end
   end
 
@@ -546,6 +567,7 @@ defmodule Prismatic.Prompts.Storage.Filesystem do
   end
 
   defp filter_by_tags(prompts, nil), do: prompts
+
   defp filter_by_tags(prompts, tags) do
     Enum.filter(prompts, fn prompt ->
       Enum.any?(tags, &(&1 in prompt.tags))
@@ -553,11 +575,13 @@ defmodule Prismatic.Prompts.Storage.Filesystem do
   end
 
   defp filter_by_status(prompts, nil), do: prompts
+
   defp filter_by_status(prompts, statuses) do
     Enum.filter(prompts, &(&1.status in statuses))
   end
 
   defp filter_by_audience(prompts, nil), do: prompts
+
   defp filter_by_audience(prompts, audiences) do
     Enum.filter(prompts, fn prompt ->
       Enum.any?(audiences, &(&1 in prompt.audience))
@@ -565,12 +589,14 @@ defmodule Prismatic.Prompts.Storage.Filesystem do
   end
 
   defp filter_by_search(prompts, nil), do: prompts
+
   defp filter_by_search(prompts, search_term) do
     search_term = String.downcase(search_term)
+
     Enum.filter(prompts, fn prompt ->
       String.contains?(String.downcase(prompt.title), search_term) or
-      String.contains?(String.downcase(prompt.description || ""), search_term) or
-      String.contains?(String.downcase(prompt.content), search_term)
+        String.contains?(String.downcase(prompt.description || ""), search_term) or
+        String.contains?(String.downcase(prompt.content), search_term)
     end)
   end
 

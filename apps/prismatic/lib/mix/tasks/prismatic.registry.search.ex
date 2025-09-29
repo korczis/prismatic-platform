@@ -128,7 +128,10 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
     if type in valid_types do
       Keyword.put(options, :type, String.to_atom(type))
     else
-      Mix.shell().error("Error: Invalid type '#{type}'. Valid types: #{Enum.join(valid_types, ", ")}")
+      Mix.shell().error(
+        "Error: Invalid type '#{type}'. Valid types: #{Enum.join(valid_types, ", ")}"
+      )
+
       System.halt(1)
     end
   end
@@ -141,7 +144,10 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
     if format in valid_formats do
       Keyword.put(options, :format, String.to_atom(format))
     else
-      Mix.shell().error("Error: Invalid format '#{format}'. Valid formats: #{Enum.join(valid_formats, ", ")}")
+      Mix.shell().error(
+        "Error: Invalid format '#{format}'. Valid formats: #{Enum.join(valid_formats, ", ")}"
+      )
+
       System.halt(1)
     end
   end
@@ -238,11 +244,12 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
   defp search_business_by_ico(ico) do
     with {:ok, ares_data} <- AresClient.get_by_ico(ico),
          {:ok, justice_data} <- JusticeClient.get_commercial_details(ico) do
-      {:ok, %{
-        ares: ares_data,
-        justice: justice_data,
-        consolidated: merge_business_data(ares_data, justice_data)
-      }}
+      {:ok,
+       %{
+         ares: ares_data,
+         justice: justice_data,
+         consolidated: merge_business_data(ares_data, justice_data)
+       }}
     else
       {:error, reason} -> {:error, reason}
     end
@@ -314,9 +321,11 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
 
     if summary.key_findings != [] do
       Mix.shell().info("🔍 KEY FINDINGS:")
+
       Enum.each(summary.key_findings, fn finding ->
         Mix.shell().info("  • #{finding}")
       end)
+
       Mix.shell().info("")
     end
 
@@ -373,6 +382,7 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
 
       if justice_data.statutory_representatives != [] do
         Mix.shell().info("Statutory representatives:")
+
         Enum.each(justice_data.statutory_representatives, fn rep ->
           Mix.shell().info("  • #{rep.name} (#{rep.function})")
         end)
@@ -385,6 +395,7 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
 
     if results.business_connections != [] do
       Mix.shell().info("Business connections: #{length(results.business_connections)}")
+
       Enum.take(results.business_connections, 3)
       |> Enum.each(fn business ->
         Mix.shell().info("  • #{business.name} (#{business.ico})")
@@ -465,6 +476,7 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
 
     if ares_data.business_activities != [] do
       Mix.shell().info("  Business Activities:")
+
       Enum.each(ares_data.business_activities, fn activity ->
         main_indicator = if activity.main, do: " (MAIN)", else: ""
         Mix.shell().info("    • #{activity.name}#{main_indicator}")
@@ -476,6 +488,7 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
 
     if justice_data.statutory_representatives != [] do
       Mix.shell().info("  Statutory Representatives:")
+
       Enum.each(justice_data.statutory_representatives, fn rep ->
         Mix.shell().info("    • #{rep.name}")
         Mix.shell().info("      Function: #{rep.function}")
@@ -485,7 +498,9 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
     end
 
     if justice_data.share_capital do
-      Mix.shell().info("  Share Capital: #{justice_data.share_capital.amount} #{justice_data.share_capital.currency}")
+      Mix.shell().info(
+        "  Share Capital: #{justice_data.share_capital.amount} #{justice_data.share_capital.currency}"
+      )
     end
   end
 
@@ -547,64 +562,76 @@ defmodule Mix.Tasks.Prismatic.Registry.Search do
     # Generate a comprehensive text report
     header = ["=== CZECH REGISTRY SEARCH REPORT ===", ""]
 
-    metadata_lines = case results[:search_metadata] do
-      nil -> []
-      metadata -> [
-        "Query: #{metadata.query}",
-        "Search Type: #{metadata.type}",
-        "Duration: #{metadata.duration_ms}ms",
-        "Timestamp: #{metadata.timestamp}",
-        ""
-      ]
-    end
+    metadata_lines =
+      case results[:search_metadata] do
+        nil ->
+          []
 
-    summary_lines = case results[:summary] do
-      nil -> []
-      summary ->
-        base_summary = [
-          "SUMMARY:",
-          "  Registries searched: #{summary.registries_searched}",
-          "  Total matches: #{summary.total_matches}",
-          "  Risk level: #{summary.risk_level}",
-          "  Confidence: #{Float.round(summary.confidence_score, 1)}%",
-          ""
-        ]
+        metadata ->
+          [
+            "Query: #{metadata.query}",
+            "Search Type: #{metadata.type}",
+            "Duration: #{metadata.duration_ms}ms",
+            "Timestamp: #{metadata.timestamp}",
+            ""
+          ]
+      end
 
-        if summary.key_findings != [] do
-          base_summary ++ ["KEY FINDINGS:"] ++
-          Enum.map(summary.key_findings, &("  • #{&1}")) ++
-          [""]
-        else
-          base_summary
-        end
-    end
+    summary_lines =
+      case results[:summary] do
+        nil ->
+          []
 
-    detailed_lines = ["DETAILED RESULTS:", ""] ++
-      Enum.flat_map([:ares, :justice, :isir, :cuzk], fn registry ->
-        case results[registry] do
-          nil -> []
-          registry_data ->
-            registry_name = registry_display_name(registry)
-            result_lines = ["#{registry_name}:"]
+        summary ->
+          base_summary = [
+            "SUMMARY:",
+            "  Registries searched: #{summary.registries_searched}",
+            "  Total matches: #{summary.total_matches}",
+            "  Risk level: #{summary.risk_level}",
+            "  Confidence: #{Float.round(summary.confidence_score, 1)}%",
+            ""
+          ]
 
-            content_lines = case registry_data do
-              %{status: :success, data: data} ->
-                if data == [] do
-                  ["  No results found"]
-                else
-                  Enum.map(data, &("  • #{format_detailed_item(&1, registry)}"))
+          if summary.key_findings != [] do
+            base_summary ++
+              ["KEY FINDINGS:"] ++
+              Enum.map(summary.key_findings, &"  • #{&1}") ++
+              [""]
+          else
+            base_summary
+          end
+      end
+
+    detailed_lines =
+      ["DETAILED RESULTS:", ""] ++
+        Enum.flat_map([:ares, :justice, :isir, :cuzk], fn registry ->
+          case results[registry] do
+            nil ->
+              []
+
+            registry_data ->
+              registry_name = registry_display_name(registry)
+              result_lines = ["#{registry_name}:"]
+
+              content_lines =
+                case registry_data do
+                  %{status: :success, data: data} ->
+                    if data == [] do
+                      ["  No results found"]
+                    else
+                      Enum.map(data, &"  • #{format_detailed_item(&1, registry)}")
+                    end
+
+                  %{status: :error, reason: reason} ->
+                    ["  Error: #{inspect(reason)}"]
+
+                  _ ->
+                    ["  No data available"]
                 end
 
-              %{status: :error, reason: reason} ->
-                ["  Error: #{inspect(reason)}"]
-
-              _ ->
-                ["  No data available"]
-            end
-
-            result_lines ++ content_lines ++ [""]
-        end
-      end)
+              result_lines ++ content_lines ++ [""]
+          end
+        end)
 
     all_lines = header ++ metadata_lines ++ summary_lines ++ detailed_lines
     Enum.join(all_lines, "\n")

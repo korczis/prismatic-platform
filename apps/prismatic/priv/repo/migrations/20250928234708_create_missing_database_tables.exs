@@ -59,7 +59,11 @@ defmodule Prismatic.Repo.Migrations.CreateMissingDatabaseTables do
     # Create llm_threads table
     create table(:llm_threads, primary_key: false) do
       add :id, :binary_id, primary_key: true
-      add :conversation_id, references(:llm_conversations, type: :binary_id, on_delete: :delete_all), null: false
+
+      add :conversation_id,
+          references(:llm_conversations, type: :binary_id, on_delete: :delete_all),
+          null: false
+
       add :title, :string
       add :status, :string, default: "active"
       add :metadata, :map, default: %{}
@@ -73,7 +77,10 @@ defmodule Prismatic.Repo.Migrations.CreateMissingDatabaseTables do
     # Create llm_turns table
     create table(:llm_turns, primary_key: false) do
       add :id, :binary_id, primary_key: true
-      add :thread_id, references(:llm_threads, type: :binary_id, on_delete: :delete_all), null: false
+
+      add :thread_id, references(:llm_threads, type: :binary_id, on_delete: :delete_all),
+        null: false
+
       add :role, :string, null: false
       add :content, :text, null: false
       add :token_count, :integer
@@ -89,7 +96,10 @@ defmodule Prismatic.Repo.Migrations.CreateMissingDatabaseTables do
     create table(:llm_runs, primary_key: false) do
       add :id, :binary_id, primary_key: true
       add :agent_id, references(:llm_agents, type: :binary_id, on_delete: :delete_all)
-      add :conversation_id, references(:llm_conversations, type: :binary_id, on_delete: :delete_all)
+
+      add :conversation_id,
+          references(:llm_conversations, type: :binary_id, on_delete: :delete_all)
+
       add :thread_id, references(:llm_threads, type: :binary_id, on_delete: :delete_all)
       add :status, :string, default: "pending"
       add :input_tokens, :integer
@@ -130,8 +140,13 @@ defmodule Prismatic.Repo.Migrations.CreateMissingDatabaseTables do
     # Create llm_memories table
     create table(:llm_memories, primary_key: false) do
       add :id, :binary_id, primary_key: true
-      add :agent_id, references(:llm_agents, type: :binary_id, on_delete: :delete_all), null: false
-      add :conversation_id, references(:llm_conversations, type: :binary_id, on_delete: :delete_all)
+
+      add :agent_id, references(:llm_agents, type: :binary_id, on_delete: :delete_all),
+        null: false
+
+      add :conversation_id,
+          references(:llm_conversations, type: :binary_id, on_delete: :delete_all)
+
       add :memory_type, :string, null: false
       add :content, :text, null: false
       add :importance, :integer, default: 5
@@ -173,7 +188,10 @@ defmodule Prismatic.Repo.Migrations.CreateMissingDatabaseTables do
       add :id, :binary_id, primary_key: true
       add :event_type, :string, null: false
       add :agent_id, references(:llm_agents, type: :binary_id, on_delete: :delete_all)
-      add :conversation_id, references(:llm_conversations, type: :binary_id, on_delete: :delete_all)
+
+      add :conversation_id,
+          references(:llm_conversations, type: :binary_id, on_delete: :delete_all)
+
       add :run_id, references(:llm_runs, type: :binary_id, on_delete: :delete_all)
       add :event_data, :map, default: %{}
       add :timestamp, :utc_datetime, null: false

@@ -11,24 +11,24 @@ defmodule Prismatic.Adapters.Adapter do
   import Ecto.Changeset
 
   @type t :: %__MODULE__{
-    id: Ecto.UUID.t(),
-    name: String.t(),
-    type: String.t(),
-    description: String.t() | nil,
-    configuration: map(),
-    status: String.t(),
-    healthy: boolean(),
-    last_health_check: DateTime.t() | nil,
-    operations_per_second: integer(),
-    average_latency_ms: integer(),
-    total_operations: integer(),
-    error_count: integer(),
-    last_error: String.t() | nil,
-    last_error_at: DateTime.t() | nil,
-    metadata: map(),
-    inserted_at: DateTime.t(),
-    updated_at: DateTime.t()
-  }
+          id: Ecto.UUID.t(),
+          name: String.t(),
+          type: String.t(),
+          description: String.t() | nil,
+          configuration: map(),
+          status: String.t(),
+          healthy: boolean(),
+          last_health_check: DateTime.t() | nil,
+          operations_per_second: integer(),
+          average_latency_ms: integer(),
+          total_operations: integer(),
+          error_count: integer(),
+          last_error: String.t() | nil,
+          last_error_at: DateTime.t() | nil,
+          metadata: map(),
+          inserted_at: DateTime.t(),
+          updated_at: DateTime.t()
+        }
 
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id
@@ -186,7 +186,11 @@ defmodule Prismatic.Adapters.Adapter do
     if Enum.empty?(missing_fields) do
       changeset
     else
-      add_error(changeset, :configuration, "missing required fields: #{Enum.join(missing_fields, ", ")}")
+      add_error(
+        changeset,
+        :configuration,
+        "missing required fields: #{Enum.join(missing_fields, ", ")}"
+      )
     end
   end
 
@@ -222,7 +226,11 @@ defmodule Prismatic.Adapters.Adapter do
     if Enum.empty?(missing_fields) do
       changeset
     else
-      add_error(changeset, :configuration, "missing required fields: #{Enum.join(missing_fields, ", ")}")
+      add_error(
+        changeset,
+        :configuration,
+        "missing required fields: #{Enum.join(missing_fields, ", ")}"
+      )
     end
   end
 
@@ -236,7 +244,11 @@ defmodule Prismatic.Adapters.Adapter do
     if Enum.empty?(missing_fields) do
       changeset
     else
-      add_error(changeset, :configuration, "missing required fields: #{Enum.join(missing_fields, ", ")}")
+      add_error(
+        changeset,
+        :configuration,
+        "missing required fields: #{Enum.join(missing_fields, ", ")}"
+      )
     end
   end
 end

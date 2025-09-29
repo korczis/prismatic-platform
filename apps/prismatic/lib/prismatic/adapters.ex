@@ -173,13 +173,19 @@ defmodule Prismatic.Adapters do
     from(a in Adapter, select: sum(a.total_operations))
     |> Repo.one()
     |> case do
-      nil -> 0
+      nil ->
+        0
+
       %Decimal{} = total ->
         total
         |> Decimal.round(0)
         |> Decimal.to_integer()
-      total when is_number(total) -> total
-      _ -> 0
+
+      total when is_number(total) ->
+        total
+
+      _ ->
+        0
     end
   end
 
@@ -190,13 +196,19 @@ defmodule Prismatic.Adapters do
     from(a in Adapter, select: sum(a.operations_per_second))
     |> Repo.one()
     |> case do
-      nil -> 0
+      nil ->
+        0
+
       %Decimal{} = total ->
         total
         |> Decimal.round(0)
         |> Decimal.to_integer()
-      total when is_number(total) -> total
-      _ -> 0
+
+      total when is_number(total) ->
+        total
+
+      _ ->
+        0
     end
   end
 
@@ -210,13 +222,19 @@ defmodule Prismatic.Adapters do
     )
     |> Repo.one()
     |> case do
-      nil -> 0
+      nil ->
+        0
+
       %Decimal{} = average ->
         average
         |> Decimal.round(0)
         |> Decimal.to_integer()
-      average when is_number(average) -> round(average)
-      _ -> 0
+
+      average when is_number(average) ->
+        round(average)
+
+      _ ->
+        0
     end
   end
 
@@ -357,11 +375,16 @@ defmodule Prismatic.Adapters do
   defp simulate_health_check(adapter) do
     # Simulate different health states based on adapter type
     case adapter.type do
-      "ets" -> true  # ETS is usually always healthy
-      "ecto" -> :rand.uniform() > 0.1  # 90% healthy
-      "meilisearch" -> :rand.uniform() > 0.2  # 80% healthy
-      "kuzudb" -> :rand.uniform() > 0.15  # 85% healthy
-      _ -> :rand.uniform() > 0.3  # 70% healthy
+      # ETS is usually always healthy
+      "ets" -> true
+      # 90% healthy
+      "ecto" -> :rand.uniform() > 0.1
+      # 80% healthy
+      "meilisearch" -> :rand.uniform() > 0.2
+      # 85% healthy
+      "kuzudb" -> :rand.uniform() > 0.15
+      # 70% healthy
+      _ -> :rand.uniform() > 0.3
     end
   end
 end
