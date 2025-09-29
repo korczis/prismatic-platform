@@ -1,0 +1,272 @@
+<.enterprise_page_layout
+  title="Enterprise Financial Intelligence"
+  subtitle="Advanced Financial Analytics & Risk Assessment Dashboard"
+  status={if @analysis_running, do: :active, else: :ready}
+  refresh_event="refresh_financial_data"
+  export_event="export_financial_report"
+>
+  <:tab name="overview" active={@active_tab == "overview" || !@active_tab}>Financial Overview</:tab>
+  <:tab name="revenue" active={@active_tab == "revenue"}>Revenue Analysis</:tab>
+  <:tab name="risk" active={@active_tab == "risk"}>Risk Assessment</:tab>
+  <:tab name="forecasting" active={@active_tab == "forecasting"}>Forecasting</:tab>
+  <:tab name="compliance" active={@active_tab == "compliance"}>Compliance</:tab>
+
+  <!-- Financial Dashboard Content -->
+  <div class="space-y-8">
+    <!-- Key Financial Metrics -->
+    <.enterprise_grid cols="4">
+      <.enterprise_card title="Total Revenue" icon="currency-dollar">
+        <:metric
+          value="$2.4M"
+          label="Monthly Revenue"
+          trend="up"
+          change="+12.5%"
+        />
+      </.enterprise_card>
+
+      <.enterprise_card title="Profit Margin" icon="chart-pie">
+        <:metric
+          value="34.2%"
+          label="Gross Margin"
+          trend="up"
+          change="+2.1%"
+        />
+      </.enterprise_card>
+
+      <.enterprise_card title="Cash Flow" icon="banknotes">
+        <:metric
+          value="$156K"
+          label="Operating Cash Flow"
+          trend="down"
+          change="-5.3%"
+        />
+      </.enterprise_card>
+
+      <.enterprise_card title="Financial Health Score" icon="shield-check">
+        <div
+          id="financial-health-gauge"
+          phx-hook="SystemHealthGauge"
+          data-value={@financial_health_score.overall_score}
+          class="h-32"
+        ></div>
+        <div class="text-center mt-2">
+          <span class="text-sm text-gray-600 dark:text-gray-400">Grade: <%= @financial_health_score.grade %></span>
+        </div>
+      </.enterprise_card>
+    </.enterprise_grid>
+
+    <!-- Revenue Analysis -->
+    <%= if @active_tab == "revenue" || !@active_tab do %>
+      <.enterprise_grid cols="2">
+        <.enterprise_card title="Revenue Trends" subtitle="Monthly revenue performance analysis">
+          <div
+            id="financial-performance-chart"
+            phx-hook="FinancialPerformanceChart"
+            data-chart-data={Jason.encode!(@chart_data.revenue_trend)}
+            class="h-80"
+          ></div>
+        </.enterprise_card>
+
+        <.enterprise_card title="Revenue by Source" subtitle="Revenue breakdown by business segment">
+          <div
+            id="revenue-breakdown-chart"
+            phx-hook="RevenueBreakdownChart"
+            data-chart-data={Jason.encode!(@chart_data.cost_breakdown)}
+            class="h-80"
+          ></div>
+        </.enterprise_card>
+      </.enterprise_grid>
+
+      <.enterprise_card title="Revenue Performance Metrics">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="text-center">
+            <div class="text-3xl font-bold text-indigo-600 dark:text-indigo-400">$892K</div>
+            <div class="text-sm text-gray-600 dark:text-gray-400">Q1 Revenue</div>
+            <div class="text-xs text-green-600 dark:text-green-400 mt-1">↗ +18.2%</div>
+          </div>
+          <div class="text-center">
+            <div class="text-3xl font-bold text-emerald-600 dark:text-emerald-400">67%</div>
+            <div class="text-sm text-gray-600 dark:text-gray-400">Growth Rate</div>
+            <div class="text-xs text-green-600 dark:text-green-400 mt-1">↗ +5.4%</div>
+          </div>
+          <div class="text-center">
+            <div class="text-3xl font-bold text-amber-600 dark:text-amber-400">$1.2M</div>
+            <div class="text-sm text-gray-600 dark:text-gray-400">Projected Q2</div>
+            <div class="text-xs text-green-600 dark:text-green-400 mt-1">↗ +34.5%</div>
+          </div>
+        </div>
+      </.enterprise_card>
+    <% end %>
+
+    <!-- Risk Assessment -->
+    <%= if @active_tab == "risk" do %>
+      <.enterprise_grid cols="3">
+        <.enterprise_card title="Credit Risk" icon="credit-card">
+          <:metric
+            value="2.1%"
+            label="Default Rate"
+            trend="down"
+            change="-0.3%"
+          />
+        </.enterprise_card>
+
+        <.enterprise_card title="Market Risk" icon="chart-bar-square">
+          <:metric
+            value="MEDIUM"
+            label="Exposure Level"
+            trend="neutral"
+          />
+        </.enterprise_card>
+
+        <.enterprise_card title="Liquidity Risk" icon="banknotes">
+          <:metric
+            value="LOW"
+            label="Risk Level"
+            trend="up"
+          />
+        </.enterprise_card>
+      </.enterprise_grid>
+
+      <.enterprise_grid cols="2">
+        <.enterprise_card title="Risk Assessment Radar" subtitle="Multi-dimensional risk analysis">
+          <div
+            id="risk-radar-chart"
+            phx-hook="RiskRadarChart"
+            data-chart-data={Jason.encode!(%{
+              labels: ["Financial Risk", "Operational Risk", "Market Risk", "Regulatory Risk", "Technology Risk", "Reputational Risk"],
+              current: [@financial_health_score.risk_score, 35, 25, 15, 30, 20],
+              target: [15, 20, 15, 10, 15, 10]
+            })}
+            class="h-80"
+          ></div>
+        </.enterprise_card>
+
+        <.enterprise_card title="Risk Trends" subtitle="Risk level changes over time">
+          <div
+            id="risk-trends-chart"
+            phx-hook="FinancialPerformanceChart"
+            data-chart-data={Jason.encode!(@chart_data.financial_ratios)}
+            class="h-80"
+          ></div>
+        </.enterprise_card>
+      </.enterprise_grid>
+
+      <.enterprise_card title="Risk Assessment Matrix" subtitle="Comprehensive risk analysis across all business areas">
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+            <thead class="bg-gray-50 dark:bg-gray-800">
+              <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Risk Category</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Level</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Impact</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Mitigation</th>
+              </tr>
+            </thead>
+            <tbody class="bg-white dark:bg-gray-900 divide-y divide-gray-200 dark:divide-gray-700">
+              <tr>
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">Credit Risk</td>
+                <td class="px-6 py-4 whitespace-nowrap"><span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">LOW</span></td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600 dark:text-gray-400">$45K potential loss</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600 dark:text-gray-400">Enhanced screening</td>
+              </tr>
+              <tr>
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">Market Risk</td>
+                <td class="px-6 py-4 whitespace-nowrap"><span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200">MEDIUM</span></td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600 dark:text-gray-400">$120K potential loss</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600 dark:text-gray-400">Diversification</td>
+              </tr>
+              <tr>
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">Operational Risk</td>
+                <td class="px-6 py-4 whitespace-nowrap"><span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">LOW</span></td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600 dark:text-gray-400">$25K potential loss</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600 dark:text-gray-400">Process automation</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </.enterprise_card>
+    <% end %>
+
+    <!-- Financial Forecasting -->
+    <%= if @active_tab == "forecasting" do %>
+      <.enterprise_card title="Financial Forecasting Models" subtitle="AI-powered financial predictions and scenario analysis">
+        <div
+          id="predictive-analytics-chart"
+          phx-hook="PredictiveAnalyticsChart"
+          data-chart-data={Jason.encode!(@chart_data.performance_comparison)}
+          class="h-96"
+        ></div>
+      </.enterprise_card>
+
+      <.enterprise_grid cols="3">
+        <.enterprise_card title="12-Month Forecast" icon="crystal-ball">
+          <:metric
+            value="$14.2M"
+            label="Projected Revenue"
+            trend="up"
+            change="+28%"
+          />
+        </.enterprise_card>
+
+        <.enterprise_card title="Confidence Level" icon="chart-bar">
+          <:metric
+            value="87%"
+            label="Model Accuracy"
+            trend="up"
+          />
+        </.enterprise_card>
+
+        <.enterprise_card title="Scenario Analysis" icon="adjustments-horizontal">
+          <:metric
+            value="3"
+            label="Active Scenarios"
+            trend="neutral"
+          />
+        </.enterprise_card>
+      </.enterprise_grid>
+    <% end %>
+
+    <!-- Compliance Dashboard -->
+    <%= if @active_tab == "compliance" do %>
+      <.enterprise_grid cols="2">
+        <.enterprise_card title="Regulatory Compliance" subtitle="Current compliance status across all frameworks">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-medium text-gray-900 dark:text-white">SOX Compliance</span>
+              <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">COMPLIANT</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-medium text-gray-900 dark:text-white">GDPR Compliance</span>
+              <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">COMPLIANT</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-medium text-gray-900 dark:text-white">PCI DSS</span>
+              <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200">REVIEW NEEDED</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-medium text-gray-900 dark:text-white">Basel III</span>
+              <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">COMPLIANT</span>
+            </div>
+          </div>
+        </.enterprise_card>
+
+        <.enterprise_card title="Audit Trail" subtitle="Recent compliance activities and audits">
+          <div class="space-y-3">
+            <div class="border-l-4 border-green-400 pl-4">
+              <p class="text-sm font-medium text-gray-900 dark:text-white">SOX Annual Review Completed</p>
+              <p class="text-xs text-gray-500 dark:text-gray-400">2 hours ago</p>
+            </div>
+            <div class="border-l-4 border-blue-400 pl-4">
+              <p class="text-sm font-medium text-gray-900 dark:text-white">GDPR Data Processing Updated</p>
+              <p class="text-xs text-gray-500 dark:text-gray-400">1 day ago</p>
+            </div>
+            <div class="border-l-4 border-yellow-400 pl-4">
+              <p class="text-sm font-medium text-gray-900 dark:text-white">PCI DSS Quarterly Review Due</p>
+              <p class="text-xs text-gray-500 dark:text-gray-400">Due in 5 days</p>
+            </div>
+          </div>
+        </.enterprise_card>
+      </.enterprise_grid>
+    <% end %>
+  </div>
+</.enterprise_page_layout>

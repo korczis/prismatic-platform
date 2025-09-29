@@ -1,0 +1,449 @@
+<div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+  <!-- Page Header with Flowbite Design System -->
+  <div class="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center py-6">
+        <div>
+          <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+            Enterprise Risk Assessment
+          </h1>
+          <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+            Comprehensive multi-dimensional risk analysis and monitoring dashboard
+          </p>
+        </div>
+        <div class="flex space-x-3">
+          <button 
+            phx-click="refresh_assessment"
+            class="inline-flex items-center px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-lg shadow-sm transition-colors duration-200"
+          >
+            <svg class="-ml-1 mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            Refresh Assessment
+          </button>
+          <button 
+            phx-click="export_report"
+            class="inline-flex items-center px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 text-sm font-medium rounded-lg shadow-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-200"
+          >
+            <svg class="-ml-1 mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            Export Report
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab Navigation -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
+    <div class="border-b border-gray-200 dark:border-gray-700">
+      <nav class="-mb-px flex space-x-8" aria-label="Tabs">
+        <button 
+          phx-click="select_tab" 
+          phx-value-tab="overview"
+          class={"#{if @selected_tab == "overview", do: "border-indigo-500 text-indigo-600 dark:text-indigo-400", else: "border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300 dark:hover:border-gray-600"} whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm transition-colors duration-200"}
+        >
+          Risk Overview
+        </button>
+        <button 
+          phx-click="select_tab" 
+          phx-value-tab="threats"
+          class={"#{if @selected_tab == "threats", do: "border-indigo-500 text-indigo-600 dark:text-indigo-400", else: "border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300 dark:hover:border-gray-600"} whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm transition-colors duration-200"}
+        >
+          Threat Analysis
+        </button>
+        <button 
+          phx-click="select_tab" 
+          phx-value-tab="compliance"
+          class={"#{if @selected_tab == "compliance", do: "border-indigo-500 text-indigo-600 dark:text-indigo-400", else: "border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300 dark:hover:border-gray-600"} whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm transition-colors duration-200"}
+        >
+          Compliance Status
+        </button>
+        <button 
+          phx-click="select_tab" 
+          phx-value-tab="timeline"
+          class={"#{if @selected_tab == "timeline", do: "border-indigo-500 text-indigo-600 dark:text-indigo-400", else: "border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300 dark:hover:border-gray-600"} whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm transition-colors duration-200"}
+        >
+          Risk Timeline
+        </button>
+        <button 
+          phx-click="select_tab" 
+          phx-value-tab="mitigation"
+          class={"#{if @selected_tab == "mitigation", do: "border-indigo-500 text-indigo-600 dark:text-indigo-400", else: "border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300 dark:hover:border-gray-600"} whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm transition-colors duration-200"}
+        >
+          Mitigation Strategies
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    
+    <!-- Risk Overview Tab -->
+    <%= if @selected_tab == "overview" do %>
+      <!-- Overall Risk Score -->
+      <div class="mb-8">
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-lg font-medium text-gray-900 dark:text-white">Overall Risk Score</h3>
+              <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+                Last updated: <%= Calendar.strftime(@risk_metrics.last_assessment, "%B %d, %Y at %I:%M %p") %>
+              </p>
+            </div>
+            <div class="text-center">
+              <div class="text-4xl font-bold text-gray-900 dark:text-white">
+                <%= @risk_metrics.overall_risk_score %>
+              </div>
+              <div class={"inline-flex px-3 py-1 text-sm font-semibold rounded-full #{risk_status_color(@risk_metrics.risk_level)}"}>
+                <%= @risk_metrics.risk_level %> Risk
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Risk Categories Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <!-- Financial Risk -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-medium text-gray-900 dark:text-white">Financial Risk</h3>
+            <div class="flex items-center space-x-2">
+              <span class="text-2xl font-bold text-gray-900 dark:text-white">
+                <%= @risk_metrics.financial_risk.score %>
+              </span>
+              <span class={"inline-flex px-2 py-1 text-xs font-semibold rounded-full #{risk_status_color(@risk_metrics.financial_risk.status)}"}>
+                <%= @risk_metrics.financial_risk.status %>
+              </span>
+            </div>
+          </div>
+          <div class="space-y-2">
+            <%= for factor <- @risk_metrics.financial_risk.factors do %>
+              <div class="flex items-center space-x-2">
+                <div class="w-2 h-2 bg-yellow-400 rounded-full"></div>
+                <span class="text-sm text-gray-600 dark:text-gray-400"><%= factor %></span>
+              </div>
+            <% end %>
+          </div>
+        </div>
+
+        <!-- Operational Risk -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-medium text-gray-900 dark:text-white">Operational Risk</h3>
+            <div class="flex items-center space-x-2">
+              <span class="text-2xl font-bold text-gray-900 dark:text-white">
+                <%= @risk_metrics.operational_risk.score %>
+              </span>
+              <span class={"inline-flex px-2 py-1 text-xs font-semibold rounded-full #{risk_status_color(@risk_metrics.operational_risk.status)}"}>
+                <%= @risk_metrics.operational_risk.status %>
+              </span>
+            </div>
+          </div>
+          <div class="space-y-2">
+            <%= for factor <- @risk_metrics.operational_risk.factors do %>
+              <div class="flex items-center space-x-2">
+                <div class="w-2 h-2 bg-red-400 rounded-full"></div>
+                <span class="text-sm text-gray-600 dark:text-gray-400"><%= factor %></span>
+              </div>
+            <% end %>
+          </div>
+        </div>
+
+        <!-- Compliance Risk -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-medium text-gray-900 dark:text-white">Compliance Risk</h3>
+            <div class="flex items-center space-x-2">
+              <span class="text-2xl font-bold text-gray-900 dark:text-white">
+                <%= @risk_metrics.compliance_risk.score %>
+              </span>
+              <span class={"inline-flex px-2 py-1 text-xs font-semibold rounded-full #{risk_status_color(@risk_metrics.compliance_risk.status)}"}>
+                <%= @risk_metrics.compliance_risk.status %>
+              </span>
+            </div>
+          </div>
+          <div class="space-y-2">
+            <%= for factor <- @risk_metrics.compliance_risk.factors do %>
+              <div class="flex items-center space-x-2">
+                <div class="w-2 h-2 bg-green-400 rounded-full"></div>
+                <span class="text-sm text-gray-600 dark:text-gray-400"><%= factor %></span>
+              </div>
+            <% end %>
+          </div>
+        </div>
+
+        <!-- Strategic Risk -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-medium text-gray-900 dark:text-white">Strategic Risk</h3>
+            <div class="flex items-center space-x-2">
+              <span class="text-2xl font-bold text-gray-900 dark:text-white">
+                <%= @risk_metrics.strategic_risk.score %>
+              </span>
+              <span class={"inline-flex px-2 py-1 text-xs font-semibold rounded-full #{risk_status_color(@risk_metrics.strategic_risk.status)}"}>
+                <%= @risk_metrics.strategic_risk.status %>
+              </span>
+            </div>
+          </div>
+          <div class="space-y-2">
+            <%= for factor <- @risk_metrics.strategic_risk.factors do %>
+              <div class="flex items-center space-x-2">
+                <div class="w-2 h-2 bg-purple-400 rounded-full"></div>
+                <span class="text-sm text-gray-600 dark:text-gray-400"><%= factor %></span>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+
+      <!-- Risk Visualization Chart Placeholder -->
+      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+        <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Risk Trend Analysis</h3>
+        <div class="h-64 flex items-center justify-center border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg">
+          <div class="text-center">
+            <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+            <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-white">Risk Trend Chart</h3>
+            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+              Interactive risk trend visualization will be rendered here
+            </p>
+          </div>
+        </div>
+      </div>
+    <% end %>
+
+    <!-- Threat Analysis Tab -->
+    <%= if @selected_tab == "threats" do %>
+      <div class="space-y-6">
+        <!-- External Threats -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
+          <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+            <h3 class="text-lg font-medium text-gray-900 dark:text-white">External Threats</h3>
+            <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Market and environmental risk factors</p>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+              <thead class="bg-gray-50 dark:bg-gray-900">
+                <tr>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Threat</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Probability</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Impact</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Risk Score</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Status</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Timeline</th>
+                </tr>
+              </thead>
+              <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                <%= for threat <- @threat_analysis.external_threats do %>
+                  <tr>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <div class="text-sm font-medium text-gray-900 dark:text-white"><%= threat.name %></div>
+                      <div class="text-sm text-gray-500 dark:text-gray-400"><%= threat.mitigation %></div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <div class="text-sm text-gray-900 dark:text-white"><%= threat.probability %>%</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <div class="text-sm text-gray-900 dark:text-white"><%= threat.impact %>%</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <div class="text-sm font-medium text-gray-900 dark:text-white"><%= threat.risk_score %></div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <span class={"inline-flex px-2 py-1 text-xs font-semibold rounded-full #{threat_status_color(threat.status)}"}>
+                        <%= threat.status %>
+                      </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                      <%= threat.timeline %>
+                    </td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Internal Threats -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
+          <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+            <h3 class="text-lg font-medium text-gray-900 dark:text-white">Internal Threats</h3>
+            <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Organizational and operational risk factors</p>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+              <thead class="bg-gray-50 dark:bg-gray-900">
+                <tr>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Threat</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Probability</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Impact</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Risk Score</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Status</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Timeline</th>
+                </tr>
+              </thead>
+              <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                <%= for threat <- @threat_analysis.internal_threats do %>
+                  <tr>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <div class="text-sm font-medium text-gray-900 dark:text-white"><%= threat.name %></div>
+                      <div class="text-sm text-gray-500 dark:text-gray-400"><%= threat.mitigation %></div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <div class="text-sm text-gray-900 dark:text-white"><%= threat.probability %>%</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <div class="text-sm text-gray-900 dark:text-white"><%= threat.impact %>%</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <div class="text-sm font-medium text-gray-900 dark:text-white"><%= threat.risk_score %></div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <span class={"inline-flex px-2 py-1 text-xs font-semibold rounded-full #{threat_status_color(threat.status)}"}>
+                        <%= threat.status %>
+                      </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                      <%= threat.timeline %>
+                    </td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    <% end %>
+
+    <!-- Compliance Status Tab -->
+    <%= if @selected_tab == "compliance" do %>
+      <div class="space-y-6">
+        <!-- Overall Compliance Score -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+          <div class="text-center">
+            <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-2">Overall Compliance Score</h3>
+            <div class="text-4xl font-bold text-green-600 dark:text-green-400 mb-2">
+              <%= @compliance_status.overall_score %>%
+            </div>
+            <p class="text-sm text-gray-600 dark:text-gray-400">
+              Last audit: <%= @compliance_status.last_audit %> | Next audit: <%= @compliance_status.next_audit %>
+            </p>
+          </div>
+        </div>
+
+        <!-- Compliance Categories -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <%= for category <- @compliance_status.categories do %>
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-medium text-gray-900 dark:text-white"><%= category.name %></h3>
+                <span class={"inline-flex px-3 py-1 text-sm font-semibold rounded-full #{compliance_status_color(category.status)}"}>
+                  <%= category.status %>
+                </span>
+              </div>
+              <div class="space-y-3">
+                <div class="flex justify-between items-center">
+                  <span class="text-sm text-gray-600 dark:text-gray-400">Compliance Score</span>
+                  <span class="text-sm font-medium text-gray-900 dark:text-white"><%= category.score %>%</span>
+                </div>
+                <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                  <div class="bg-green-500 h-2 rounded-full" style={"width: #{category.score}%"}></div>
+                </div>
+                <div class="flex justify-between items-center text-sm">
+                  <span class="text-gray-600 dark:text-gray-400">Last Audit: <%= category.last_audit %></span>
+                </div>
+                <div class="flex justify-between items-center text-sm">
+                  <span class="text-gray-600 dark:text-gray-400">Findings: <%= category.findings %></span>
+                  <span class="text-gray-600 dark:text-gray-400">Critical Issues: <%= category.critical_issues %></span>
+                </div>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+
+    <!-- Risk Timeline Tab -->
+    <%= if @selected_tab == "timeline" do %>
+      <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
+        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+          <h3 class="text-lg font-medium text-gray-900 dark:text-white">Risk Event Timeline</h3>
+          <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Chronological view of risk-related events and assessments</p>
+        </div>
+        <div class="p-6">
+          <div class="flow-root">
+            <ul class="-mb-8">
+              <%= for {event, index} <- Enum.with_index(@risk_timeline) do %>
+                <li>
+                  <div class="relative pb-8">
+                    <%= if index < length(@risk_timeline) - 1 do %>
+                      <span class="absolute top-4 left-4 -ml-px h-full w-0.5 bg-gray-200 dark:bg-gray-600" aria-hidden="true"></span>
+                    <% end %>
+                    <div class="relative flex space-x-3">
+                      <div>
+                        <span class={"h-8 w-8 rounded-full #{timeline_severity_color(event.severity)} flex items-center justify-center ring-8 ring-white dark:ring-gray-800"}>
+                          <svg class="h-4 w-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                          </svg>
+                        </span>
+                      </div>
+                      <div class="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
+                        <div>
+                          <p class="text-sm text-gray-900 dark:text-white font-medium"><%= event.event %></p>
+                        </div>
+                        <div class="text-right text-sm whitespace-nowrap text-gray-500 dark:text-gray-400">
+                          <%= event.date %>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </li>
+              <% end %>
+            </ul>
+          </div>
+        </div>
+      </div>
+    <% end %>
+
+    <!-- Mitigation Strategies Tab -->
+    <%= if @selected_tab == "mitigation" do %>
+      <div class="space-y-6">
+        <%= for strategy <- @mitigation_strategies do %>
+          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="text-lg font-medium text-gray-900 dark:text-white"><%= strategy.risk %></h3>
+                <p class="text-sm text-gray-600 dark:text-gray-400"><%= strategy.strategy %></p>
+              </div>
+              <div class="text-right">
+                <span class={"inline-flex px-3 py-1 text-sm font-semibold rounded-full #{risk_status_color(strategy.priority)}"}>
+                  <%= strategy.priority %> Priority
+                </span>
+                <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                  Due: <%= strategy.deadline %>
+                </div>
+              </div>
+            </div>
+            <div class="space-y-3">
+              <div class="flex justify-between items-center">
+                <span class="text-sm text-gray-600 dark:text-gray-400">Progress</span>
+                <span class="text-sm font-medium text-gray-900 dark:text-white"><%= strategy.progress %>%</span>
+              </div>
+              <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                <div class="bg-indigo-500 h-2 rounded-full" style={"width: #{strategy.progress}%"}></div>
+              </div>
+              <div class="flex justify-between items-center text-sm">
+                <span class="text-gray-600 dark:text-gray-400">Owner: <%= strategy.owner %></span>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</div>

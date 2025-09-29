@@ -1,0 +1,800 @@
+<div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+  <!-- Page Header -->
+  <div class="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center py-6">
+        <div>
+          <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+            Legal Performance Analytics
+          </h1>
+          <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+            Comprehensive Legal Case Performance Dashboard
+          </p>
+        </div>
+        <div class="flex space-x-3">
+          <button 
+            phx-click="refresh_analysis"
+            class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+          >
+            <svg class="-ml-1 mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            Refresh Analysis
+          </button>
+          <button 
+            phx-click="export_metrics"
+            class="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600"
+          >
+            <svg class="-ml-1 mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            Export Metrics
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation Tabs -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
+    <div class="border-b border-gray-200 dark:border-gray-700">
+      <nav class="-mb-px flex space-x-8">
+        <button 
+          phx-click="switch_tab" 
+          phx-value-tab="overview"
+          class={"py-2 px-1 border-b-2 font-medium text-sm #{if @selected_tab == "overview", do: "border-blue-500 text-blue-600 dark:text-blue-400", else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"}"}
+        >
+          Performance Overview
+        </button>
+        <button 
+          phx-click="switch_tab" 
+          phx-value-tab="benchmarks"
+          class={"py-2 px-1 border-b-2 font-medium text-sm #{if @selected_tab == "benchmarks", do: "border-blue-500 text-blue-600 dark:text-blue-400", else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"}"}
+        >
+          Benchmark Analysis
+        </button>
+        <button 
+          phx-click="switch_tab" 
+          phx-value-tab="strategies"
+          class={"py-2 px-1 border-b-2 font-medium text-sm #{if @selected_tab == "strategies", do: "border-blue-500 text-blue-600 dark:text-blue-400", else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"}"}
+        >
+          Strategy Performance
+        </button>
+        <button 
+          phx-click="switch_tab" 
+          phx-value-tab="timeline"
+          class={"py-2 px-1 border-b-2 font-medium text-sm #{if @selected_tab == "timeline", do: "border-blue-500 text-blue-600 dark:text-blue-400", else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"}"}
+        >
+          Timeline Analysis
+        </button>
+        <button 
+          phx-click="switch_tab" 
+          phx-value-tab="roi"
+          class={"py-2 px-1 border-b-2 font-medium text-sm #{if @selected_tab == "roi", do: "border-blue-500 text-blue-600 dark:text-blue-400", else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"}"}
+        >
+          ROI Analysis
+        </button>
+        <button 
+          phx-click="switch_tab" 
+          phx-value-tab="load_testing"
+          class={"py-2 px-1 border-b-2 font-medium text-sm #{if @selected_tab == "load_testing", do: "border-blue-500 text-blue-600 dark:text-blue-400", else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"}"}
+        >
+          Load Testing
+        </button>
+        <button 
+          phx-click="switch_tab" 
+          phx-value-tab="scalability"
+          class={"py-2 px-1 border-b-2 font-medium text-sm #{if @selected_tab == "scalability", do: "border-blue-500 text-blue-600 dark:text-blue-400", else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"}"}
+        >
+          Scalability Assessment
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
+    
+    <!-- Performance Overview Tab -->
+    <%= if @selected_tab == "overview" do %>
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+        <!-- Case Strength Indicator -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-medium text-gray-900 dark:text-white">Case Strength</h3>
+            <div class="text-2xl font-bold text-green-600 dark:text-green-400">
+              <%= :erlang.float_to_binary(@performance_metrics.case_strength_score * 100, decimals: 1) %>%
+            </div>
+          </div>
+          <div class="mt-4">
+            <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+              <div class="bg-green-600 h-2 rounded-full" style={"width: #{@performance_metrics.case_strength_score * 100}%"}></div>
+            </div>
+            <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">Strong plaintiff position with solid evidence base</p>
+          </div>
+        </div>
+
+        <!-- Time Efficiency -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-medium text-gray-900 dark:text-white">Time Efficiency</h3>
+            <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
+              <%= :erlang.float_to_binary(@performance_metrics.time_efficiency * 100, decimals: 1) %>%
+            </div>
+          </div>
+          <div class="mt-4">
+            <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+              <div class="bg-blue-600 h-2 rounded-full" style={"width: #{min(@performance_metrics.time_efficiency * 100, 100)}%"}></div>
+            </div>
+            <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">Above average case progression speed</p>
+          </div>
+        </div>
+
+        <!-- Cost Effectiveness ROI -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-medium text-gray-900 dark:text-white">Cost Effectiveness</h3>
+            <div class="text-2xl font-bold text-green-600 dark:text-green-400">
+              <%= :erlang.float_to_binary(@performance_metrics.cost_effectiveness, decimals: 2) %>x ROI
+            </div>
+          </div>
+          <div class="mt-4">
+            <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+              <div class="bg-green-600 h-2 rounded-full" style={"width: #{min(@performance_metrics.cost_effectiveness * 50, 100)}%"}></div>
+            </div>
+            <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">Strong positive return on legal investment</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Performance Metrics Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <!-- Evidence Quality Assessment -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+          <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Evidence Quality Breakdown</h3>
+          <div class="space-y-4">
+            <div class="flex justify-between items-center">
+              <span class="text-sm text-gray-600 dark:text-gray-400">Documentation Completeness</span>
+              <span class="text-sm font-medium text-gray-900 dark:text-white"><%= :erlang.float_to_binary(@performance_metrics.evidence_quality.documentation_completeness * 100, decimals: 0) %>%</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-sm text-gray-600 dark:text-gray-400">Witness Credibility</span>
+              <span class="text-sm font-medium text-gray-900 dark:text-white"><%= :erlang.float_to_binary(@performance_metrics.evidence_quality.witness_credibility * 100, decimals: 0) %>%</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-sm text-gray-600 dark:text-gray-400">Expert Opinion Strength</span>
+              <span class="text-sm font-medium text-gray-900 dark:text-white"><%= :erlang.float_to_binary(@performance_metrics.evidence_quality.expert_opinion_strength * 100, decimals: 0) %>%</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-sm text-gray-600 dark:text-gray-400">Physical Evidence</span>
+              <span class="text-sm font-medium text-gray-900 dark:text-white"><%= :erlang.float_to_binary(@performance_metrics.evidence_quality.physical_evidence * 100, decimals: 0) %>%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Strategic Position Analysis -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+          <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Strategic Position</h3>
+          <div class="space-y-4">
+            <div class="flex justify-between items-center">
+              <span class="text-sm text-gray-600 dark:text-gray-400">Legal Precedent Support</span>
+              <span class="text-sm font-medium text-gray-900 dark:text-white"><%= :erlang.float_to_binary(@performance_metrics.strategic_positioning.legal_precedent_support * 100, decimals: 0) %>%</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-sm text-gray-600 dark:text-gray-400">Procedural Advantages</span>
+              <span class="text-sm font-medium text-gray-900 dark:text-white"><%= :erlang.float_to_binary(@performance_metrics.strategic_positioning.procedural_advantages * 100, decimals: 0) %>%</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-sm text-gray-600 dark:text-gray-400">Negotiation Leverage</span>
+              <span class="text-sm font-medium text-gray-900 dark:text-white"><%= :erlang.float_to_binary(@performance_metrics.strategic_positioning.negotiation_leverage * 100, decimals: 0) %>%</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-sm text-gray-600 dark:text-gray-400">Overall Position</span>
+              <span class="text-sm font-medium text-green-600 dark:text-green-400"><%= :erlang.float_to_binary(@performance_metrics.strategic_positioning.overall_position * 100, decimals: 0) %>%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Risk and Settlement Analysis -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Settlement Probability -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+          <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Settlement Analysis</h3>
+          <div class="text-center">
+            <div class="text-4xl font-bold text-blue-600 dark:text-blue-400 mb-2">
+              <%= :erlang.float_to_binary(@performance_metrics.settlement_probability * 100, decimals: 0) %>%
+            </div>
+            <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">Settlement Probability</p>
+            <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
+              <div class="bg-blue-600 h-3 rounded-full" style={"width: #{@performance_metrics.settlement_probability * 100}%"}></div>
+            </div>
+            <p class="mt-3 text-xs text-gray-500 dark:text-gray-400">Higher than court average (82%)</p>
+          </div>
+        </div>
+
+        <!-- Litigation Risk Factors -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+          <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Risk Assessment</h3>
+          <div class="space-y-3">
+            <div class="flex justify-between items-center">
+              <span class="text-sm text-gray-600 dark:text-gray-400">Adverse Cost Risk</span>
+              <span class="text-sm font-medium text-yellow-600 dark:text-yellow-400"><%= :erlang.float_to_binary(@performance_metrics.litigation_risk.adverse_cost_risk * 100, decimals: 0) %>%</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-sm text-gray-600 dark:text-gray-400">Appeal Risk</span>
+              <span class="text-sm font-medium text-green-600 dark:text-green-400"><%= :erlang.float_to_binary(@performance_metrics.litigation_risk.appeal_risk * 100, decimals: 0) %>%</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-sm text-gray-600 dark:text-gray-400">Time Overrun Risk</span>
+              <span class="text-sm font-medium text-orange-600 dark:text-orange-400"><%= :erlang.float_to_binary(@performance_metrics.litigation_risk.time_overrun_risk * 100, decimals: 0) %>%</span>
+            </div>
+            <div class="border-t border-gray-200 dark:border-gray-700 pt-3">
+              <div class="flex justify-between items-center">
+                <span class="text-sm font-medium text-gray-900 dark:text-white">Overall Risk Score</span>
+                <span class="text-sm font-bold text-green-600 dark:text-green-400"><%= :erlang.float_to_binary(@performance_metrics.litigation_risk.overall_risk_score * 100, decimals: 0) %>%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Real-time Performance Chart -->
+      <div class="mt-8">
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+          <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Real-time Performance Metrics</h3>
+          <div class="h-64" id="performance-chart" phx-hook="PerformanceChart"></div>
+        </div>
+      </div>
+    <% end %>
+
+    <!-- Benchmark Analysis Tab -->
+    <%= if @selected_tab == "benchmarks" do %>
+      <div class="space-y-6">
+        <!-- Similar Cases Comparison -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
+          <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+            <h3 class="text-lg font-medium text-gray-900 dark:text-white">Similar Damage Claims Benchmark</h3>
+            <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Comparative analysis with recent similar cases in Czech courts</p>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+              <thead class="bg-gray-50 dark:bg-gray-700">
+                <tr>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Case Reference</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Outcome</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Duration</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Settlement Amount</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Key Factors</th>
+                </tr>
+              </thead>
+              <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                <%= for case <- @benchmark_data.similar_damage_claims do %>
+                  <tr>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white"><%= case.case_ref %></td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
+                      <span class={"inline-flex px-2 py-1 text-xs font-semibold rounded-full #{case_outcome_color(case.outcome)}"}>
+                        <%= case.outcome %>
+                      </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white"><%= case.duration_months %> months</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white"><%= case.settlement_amount %></td>
+                    <td class="px-6 py-4 text-sm text-gray-900 dark:text-white">
+                      <%= if Map.has_key?(case, :success_factors) do %>
+                        <%= Enum.join(case.success_factors, ", ") %>
+                      <% else %>
+                        <%= Enum.join(case.failure_factors || case.challenges, ", ") %>
+                      <% end %>
+                    </td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Court Statistics -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 text-center">
+            <div class="text-2xl font-bold text-blue-600 dark:text-blue-400"><%= @benchmark_data.court_statistics.avg_case_duration %></div>
+            <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">Average Duration</div>
+          </div>
+          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 text-center">
+            <div class="text-2xl font-bold text-green-600 dark:text-green-400"><%= :erlang.float_to_binary(@benchmark_data.court_statistics.plaintiff_success_rate * 100, decimals: 0) %>%</div>
+            <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">Plaintiff Success Rate</div>
+          </div>
+          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 text-center">
+            <div class="text-2xl font-bold text-purple-600 dark:text-purple-400"><%= :erlang.float_to_binary(@benchmark_data.court_statistics.settlement_rate * 100, decimals: 0) %>%</div>
+            <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">Settlement Rate</div>
+          </div>
+          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 text-center">
+            <div class="text-2xl font-bold text-orange-600 dark:text-orange-400"><%= :erlang.float_to_binary(@benchmark_data.court_statistics.cost_recovery_rate * 100, decimals: 0) %>%</div>
+            <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">Cost Recovery Rate</div>
+          </div>
+        </div>
+      </div>
+    <% end %>
+
+    <!-- Strategy Performance Tab -->
+    <%= if @selected_tab == "strategies" do %>
+      <div class="space-y-8">
+        <!-- Plaintiff Strategies -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
+          <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+            <h3 class="text-lg font-medium text-gray-900 dark:text-white">Plaintiff Strategy Analysis</h3>
+            <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Performance metrics for different plaintiff legal strategies</p>
+          </div>
+          <div class="p-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <%= for strategy <- @strategy_analysis.plaintiff_strategies do %>
+                <div class={"border rounded-lg p-4 #{if strategy.recommended, do: "border-green-200 bg-green-50 dark:border-green-700 dark:bg-green-900/20", else: "border-gray-200 dark:border-gray-700"}"}>>
+                  <div class="flex items-center justify-between mb-3">
+                    <h4 class="font-medium text-gray-900 dark:text-white"><%= strategy.strategy %></h4>
+                    <%= if strategy.recommended do %>
+                      <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+                        Recommended
+                      </span>
+                    <% end %>
+                  </div>
+                  <div class="space-y-2 text-sm">
+                    <div class="flex justify-between">
+                      <span class="text-gray-600 dark:text-gray-400">Success Rate:</span>
+                      <span class="font-medium text-gray-900 dark:text-white"><%= :erlang.float_to_binary(strategy.success_rate * 100, decimals: 0) %>%</span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span class="text-gray-600 dark:text-gray-400">Average Cost:</span>
+                      <span class="font-medium text-gray-900 dark:text-white"><%= strategy.avg_cost %></span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span class="text-gray-600 dark:text-gray-400">Time to Resolution:</span>
+                      <span class="font-medium text-gray-900 dark:text-white"><%= strategy.time_to_resolution %></span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span class="text-gray-600 dark:text-gray-400">Risk Level:</span>
+                      <span class={"font-medium #{risk_color(strategy.risk_level)}"}><%= strategy.risk_level %></span>
+                    </div>
+                  </div>
+                  <p class="mt-3 text-xs text-gray-600 dark:text-gray-400"><%= strategy.description %></p>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        </div>
+
+        <!-- Defendant Strategies -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
+          <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+            <h3 class="text-lg font-medium text-gray-900 dark:text-white">Defendant Strategy Analysis</h3>
+            <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Expected defense strategies and their performance metrics</p>
+          </div>
+          <div class="p-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <%= for strategy <- @strategy_analysis.defendant_strategies do %>
+                <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-4">
+                  <h4 class="font-medium text-gray-900 dark:text-white mb-3"><%= strategy.strategy %></h4>
+                  <div class="space-y-2 text-sm">
+                    <div class="flex justify-between">
+                      <span class="text-gray-600 dark:text-gray-400">Success Rate:</span>
+                      <span class="font-medium text-gray-900 dark:text-white"><%= :erlang.float_to_binary(strategy.success_rate * 100, decimals: 0) %>%</span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span class="text-gray-600 dark:text-gray-400">Average Cost:</span>
+                      <span class="font-medium text-gray-900 dark:text-white"><%= strategy.avg_cost %></span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span class="text-gray-600 dark:text-gray-400">Time to Resolution:</span>
+                      <span class="font-medium text-gray-900 dark:text-white"><%= strategy.time_to_resolution %></span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span class="text-gray-600 dark:text-gray-400">Risk Level:</span>
+                      <span class={"font-medium #{risk_color(strategy.risk_level)}"}><%= strategy.risk_level %></span>
+                    </div>
+                  </div>
+                  <p class="mt-3 text-xs text-gray-600 dark:text-gray-400"><%= strategy.description %></p>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      </div>
+    <% end %>
+
+    <!-- Timeline Analysis Tab -->
+    <%= if @selected_tab == "timeline" do %>
+      <div class="space-y-6">
+        <!-- Timeline Progress -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+          <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Case Timeline Performance</h3>
+          <div class="mb-6">
+            <div class="flex justify-between text-sm text-gray-600 dark:text-gray-400 mb-2">
+              <span>Current Phase: <%= @timeline_performance.current_phase %></span>
+              <span>Phase Efficiency: <%= :erlang.float_to_binary(@timeline_performance.phase_efficiency * 100, decimals: 0) %>%</span>
+            </div>
+            <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+              <div class="bg-blue-600 h-2 rounded-full" style={"width: #{@timeline_performance.phase_efficiency * 100}%"}></div>
+            </div>
+          </div>
+          
+          <!-- Timeline Milestones -->
+          <div class="space-y-4">
+            <%= for milestone <- @timeline_performance.milestones do %>
+              <div class="flex items-center space-x-4">
+                <div class={"flex-shrink-0 w-4 h-4 rounded-full #{milestone_status_color(milestone.status)}"}></div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between">
+                    <p class="text-sm font-medium text-gray-900 dark:text-white"><%= milestone.phase %></p>
+                    <div class="flex items-center space-x-2">
+                      <%= if milestone.efficiency do %>
+                        <span class={"text-sm font-medium #{efficiency_color(milestone.efficiency)}"}>
+                          <%= :erlang.float_to_binary(milestone.efficiency * 100, decimals: 0) %>% efficient
+                        </span>
+                      <% end %>
+                      <span class={"inline-flex px-2 py-1 text-xs font-semibold rounded-full #{status_badge_color(milestone.status)}"}>
+                        <%= milestone.status %>
+                      </span>
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between mt-1">
+                    <p class="text-sm text-gray-600 dark:text-gray-400">
+                      Planned: <%= if milestone.planned_date, do: Calendar.strftime(milestone.planned_date, "%d.%m.%Y"), else: "TBD" %>
+                    </p>
+                    <%= if milestone.actual_date do %>
+                      <p class="text-sm text-gray-600 dark:text-gray-400">
+                        Actual: <%= Calendar.strftime(milestone.actual_date, "%d.%m.%Y") %>
+                      </p>
+                    <% end %>
+                  </div>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        </div>
+
+        <!-- Bottlenecks and Opportunities -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+            <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Current Bottlenecks</h3>
+            <ul class="space-y-2">
+              <%= for bottleneck <- @timeline_performance.bottlenecks do %>
+                <li class="flex items-center space-x-2">
+                  <svg class="w-4 h-4 text-red-400" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+                  </svg>
+                  <span class="text-sm text-gray-900 dark:text-white"><%= bottleneck %></span>
+                </li>
+              <% end %>
+            </ul>
+          </div>
+
+          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+            <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Acceleration Opportunities</h3>
+            <ul class="space-y-2">
+              <%= for opportunity <- @timeline_performance.acceleration_opportunities do %>
+                <li class="flex items-center space-x-2">
+                  <svg class="w-4 h-4 text-green-400" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                  </svg>
+                  <span class="text-sm text-gray-900 dark:text-white"><%= opportunity %></span>
+                </li>
+              <% end %>
+            </ul>
+          </div>
+        </div>
+      </div>
+    <% end %>
+
+    <!-- ROI Analysis Tab -->
+    <%= if @selected_tab == "roi" do %>
+      <div class="space-y-6">
+        <!-- Investment Summary -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+          <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Investment Analysis Summary</h3>
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+            <div class="text-center">
+              <div class="text-2xl font-bold text-gray-900 dark:text-white"><%= @roi_analysis.investment_analysis.claimed_damages %></div>
+              <div class="text-sm text-gray-600 dark:text-gray-400">Claimed Damages</div>
+            </div>
+            <div class="text-center">
+              <div class="text-2xl font-bold text-red-600 dark:text-red-400"><%= @roi_analysis.investment_analysis.estimated_legal_costs %></div>
+              <div class="text-sm text-gray-600 dark:text-gray-400">Estimated Legal Costs</div>
+            </div>
+            <div class="text-center">
+              <div class="text-2xl font-bold text-green-600 dark:text-green-400"><%= @roi_analysis.investment_analysis.expected_recovery %></div>
+              <div class="text-sm text-gray-600 dark:text-gray-400">Expected Recovery</div>
+            </div>
+            <div class="text-center">
+              <div class="text-2xl font-bold text-blue-600 dark:text-blue-400"><%= :erlang.float_to_binary(@roi_analysis.investment_analysis.net_roi, decimals: 2) %>x</div>
+              <div class="text-sm text-gray-600 dark:text-gray-400">Net ROI</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scenario Analysis -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
+          <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+            <h3 class="text-lg font-medium text-gray-900 dark:text-white">ROI Scenario Analysis</h3>
+            <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Different outcome scenarios with probability-weighted analysis</p>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+              <thead class="bg-gray-50 dark:bg-gray-700">
+                <tr>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Scenario</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Recovery Amount</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Net Benefit</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">ROI</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Probability</th>
+                </tr>
+              </thead>
+              <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                <%= for scenario <- @roi_analysis.scenario_analysis do %>
+                  <tr>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white"><%= scenario.scenario %></td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white"><%= scenario.recovery_amount %></td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
+                      <span class={"#{if String.contains?(scenario.net_benefit, "-"), do: "text-red-600 dark:text-red-400", else: "text-green-600 dark:text-green-400"}"}>
+                        <%= scenario.net_benefit %>
+                      </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
+                      <span class={"font-medium #{roi_color(scenario.roi)}"}>
+                        <%= :erlang.float_to_binary(scenario.roi, decimals: 2) %>x
+                      </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
+                      <div class="flex items-center">
+                        <div class="w-16 bg-gray-200 dark:bg-gray-700 rounded-full h-2 mr-2">
+                          <div class="bg-blue-600 h-2 rounded-full" style={"width: #{scenario.probability * 100}%"}></div>
+                        </div>
+                        <span><%= :erlang.float_to_binary(scenario.probability * 100, decimals: 0) %>%</span>
+                      </div>
+                    </td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Risk-Adjusted ROI -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+          <div class="text-center">
+            <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-2">Risk-Adjusted ROI</h3>
+            <div class="text-4xl font-bold text-green-600 dark:text-green-400 mb-2">
+              <%= :erlang.float_to_binary(@roi_analysis.risk_adjusted_roi, decimals: 2) %>x
+            </div>
+            <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">Probability-weighted return on investment</p>
+            <div class="bg-green-100 dark:bg-green-900/20 border border-green-200 dark:border-green-700 rounded-lg p-4">
+              <p class="text-sm font-medium text-green-800 dark:text-green-200">
+                Recommendation: <%= @roi_analysis.recommended_action %>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    <% end %>
+
+    <!-- Load Testing Tab -->
+    <%= if @selected_tab == "load_testing" do %>
+      <div class="space-y-6">
+        <!-- Load Test Scenarios -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
+          <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+            <h3 class="text-lg font-medium text-gray-900 dark:text-white">Argument Load Testing Results</h3>
+            <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Performance of legal arguments under various stress conditions</p>
+          </div>
+          <div class="p-6">
+            <div class="space-y-6">
+              <%= for scenario <- @load_test_results.test_scenarios do %>
+                <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-4">
+                  <div class="flex items-center justify-between mb-3">
+                    <h4 class="font-medium text-gray-900 dark:text-white"><%= scenario.scenario %></h4>
+                    <span class={"inline-flex px-2 py-1 text-xs font-semibold rounded-full #{performance_rating_color(scenario.performance_rating)}"}>
+                      <%= scenario.performance_rating %>
+                    </span>
+                  </div>
+                  <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-3">
+                    <div>
+                      <span class="text-sm text-gray-600 dark:text-gray-400">Load Level:</span>
+                      <span class="ml-2 text-sm font-medium text-gray-900 dark:text-white"><%= scenario.load_level %></span>
+                    </div>
+                    <div>
+                      <span class="text-sm text-gray-600 dark:text-gray-400">Resilience:</span>
+                      <span class="ml-2 text-sm font-medium text-green-600 dark:text-green-400"><%= :erlang.float_to_binary(scenario.argument_resilience * 100, decimals: 0) %>%</span>
+                    </div>
+                    <div>
+                      <span class="text-sm text-gray-600 dark:text-gray-400">Rating:</span>
+                      <span class="ml-2 text-sm font-medium text-gray-900 dark:text-white"><%= scenario.performance_rating %></span>
+                    </div>
+                  </div>
+                  <div>
+                    <span class="text-sm text-gray-600 dark:text-gray-400">Breakdown Points:</span>
+                    <span class="ml-2 text-sm text-red-600 dark:text-red-400"><%= Enum.join(scenario.breakdown_points, ", ") %></span>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stress Test Analysis -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+          <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Stress Test Analysis</h3>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div>
+              <h4 class="font-medium text-gray-900 dark:text-white mb-3">Performance Thresholds</h4>
+              <div class="space-y-2 text-sm">
+                <div class="flex justify-between">
+                  <span class="text-gray-600 dark:text-gray-400">Peak Performance:</span>
+                  <span class="font-medium text-gray-900 dark:text-white"><%= @load_test_results.stress_test_results.peak_performance_threshold %></span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-gray-600 dark:text-gray-400">Failure Mode:</span>
+                  <span class="font-medium text-red-600 dark:text-red-400"><%= @load_test_results.stress_test_results.failure_mode %></span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-gray-600 dark:text-gray-400">Recovery Time:</span>
+                  <span class="font-medium text-gray-900 dark:text-white"><%= @load_test_results.stress_test_results.recovery_time %></span>
+                </div>
+              </div>
+            </div>
+            
+            <div>
+              <h4 class="font-medium text-gray-900 dark:text-white mb-3">Mitigation Strategies</h4>
+              <ul class="space-y-1">
+                <%= for strategy <- @load_test_results.stress_test_results.mitigation_strategies do %>
+                  <li class="flex items-center space-x-2 text-sm">
+                    <svg class="w-4 h-4 text-green-400" fill="currentColor" viewBox="0 0 20 20">
+                      <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                    </svg>
+                    <span class="text-gray-900 dark:text-white"><%= strategy %></span>
+                  </li>
+                <% end %>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Throughput Analysis -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+          <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Argument Throughput Analysis</h3>
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+            <div class="text-center">
+              <div class="text-2xl font-bold text-blue-600 dark:text-blue-400"><%= @load_test_results.throughput_analysis.arguments_per_hearing %></div>
+              <div class="text-sm text-gray-600 dark:text-gray-400">Arguments per Hearing</div>
+            </div>
+            <div class="text-center">
+              <div class="text-2xl font-bold text-green-600 dark:text-green-400"><%= :erlang.float_to_binary(@load_test_results.throughput_analysis.effective_argument_rate * 100, decimals: 0) %>%</div>
+              <div class="text-sm text-gray-600 dark:text-gray-400">Effective Rate</div>
+            </div>
+            <div class="text-center">
+              <div class="text-2xl font-bold text-purple-600 dark:text-purple-400"><%= @load_test_results.throughput_analysis.time_per_argument %></div>
+              <div class="text-sm text-gray-600 dark:text-gray-400">Time per Argument</div>
+            </div>
+            <div class="text-center">
+              <div class="text-2xl font-bold text-orange-600 dark:text-orange-400"><%= @load_test_results.throughput_analysis.court_efficiency %></div>
+              <div class="text-sm text-gray-600 dark:text-gray-400">Court Efficiency</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    <% end %>
+
+    <!-- Scalability Assessment Tab -->
+    <%= if @selected_tab == "scalability" do %>
+      <div class="space-y-6">
+        <!-- Scalability Factors -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
+          <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+            <h3 class="text-lg font-medium text-gray-900 dark:text-white">Scalability Factor Analysis</h3>
+            <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Assessment of how well the legal approach scales with case complexity</p>
+          </div>
+          <div class="p-6">
+            <div class="space-y-6">
+              <%= for factor <- @scalability_assessment.scalability_factors do %>
+                <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-4">
+                  <div class="flex items-center justify-between mb-3">
+                    <h4 class="font-medium text-gray-900 dark:text-white"><%= factor.factor %></h4>
+                    <span class={"inline-flex px-2 py-1 text-xs font-semibold rounded-full #{bottleneck_risk_color(factor.bottleneck_risk)}"}>
+                      <%= factor.bottleneck_risk %> Risk
+                    </span>
+                  </div>
+                  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                      <span class="text-sm text-gray-600 dark:text-gray-400">Current Load:</span>
+                      <div class="text-sm font-medium text-gray-900 dark:text-white"><%= factor.current_load %></div>
+                    </div>
+                    <div>
+                      <span class="text-sm text-gray-600 dark:text-gray-400">Scaling Capacity:</span>
+                      <div class="text-sm font-medium text-gray-900 dark:text-white"><%= factor.scaling_capacity %></div>
+                    </div>
+                    <div>
+                      <span class="text-sm text-gray-600 dark:text-gray-400">Optimization:</span>
+                      <div class="text-sm font-medium text-blue-600 dark:text-blue-400"><%= factor.optimization %></div>
+                    </div>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        </div>
+
+        <!-- Performance Scaling -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+          <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Performance Scaling Analysis</h3>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="space-y-4">
+              <div>
+                <span class="text-sm text-gray-600 dark:text-gray-400">Linear Scaling Range:</span>
+                <div class="text-sm font-medium text-gray-900 dark:text-white"><%= @scalability_assessment.performance_scaling.linear_scaling_range %></div>
+              </div>
+              <div>
+                <span class="text-sm text-gray-600 dark:text-gray-400">Performance Degradation Point:</span>
+                <div class="text-sm font-medium text-orange-600 dark:text-orange-400"><%= @scalability_assessment.performance_scaling.performance_degradation_point %></div>
+              </div>
+            </div>
+            <div class="space-y-4">
+              <div>
+                <span class="text-sm text-gray-600 dark:text-gray-400">Recommended Approach:</span>
+                <div class="text-sm font-medium text-gray-900 dark:text-white"><%= @scalability_assessment.performance_scaling.recommended_scaling_approach %></div>
+              </div>
+              <div>
+                <span class="text-sm text-gray-600 dark:text-gray-400">Resource Optimization:</span>
+                <div class="text-sm font-medium text-green-600 dark:text-green-400"><%= @scalability_assessment.performance_scaling.resource_optimization %></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Architecture Assessment -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+          <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Legal Architecture Assessment</h3>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div>
+              <h4 class="font-medium text-gray-900 dark:text-white mb-3">Current Approach</h4>
+              <p class="text-sm text-gray-600 dark:text-gray-400 mb-3"><%= @scalability_assessment.architecture_assessment.current_approach %></p>
+              <div class="flex items-center space-x-2">
+                <span class="text-sm text-gray-600 dark:text-gray-400">Scalability Rating:</span>
+                <div class="flex-1">
+                  <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                    <div class="bg-green-600 h-2 rounded-full" style={"width: #{@scalability_assessment.architecture_assessment.scalability_rating * 100}%"}></div>
+                  </div>
+                </div>
+                <span class="text-sm font-medium text-gray-900 dark:text-white"><%= :erlang.float_to_binary(@scalability_assessment.architecture_assessment.scalability_rating * 100, decimals: 0) %>%</span>
+              </div>
+            </div>
+            <div>
+              <h4 class="font-medium text-gray-900 dark:text-white mb-3">Modernization Opportunities</h4>
+              <ul class="space-y-1">
+                <%= for opportunity <- @scalability_assessment.architecture_assessment.modernization_opportunities do %>
+                  <li class="flex items-center space-x-2 text-sm">
+                    <svg class="w-4 h-4 text-blue-400" fill="currentColor" viewBox="0 0 20 20">
+                      <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                    </svg>
+                    <span class="text-gray-900 dark:text-white"><%= opportunity %></span>
+                  </li>
+                <% end %>
+              </ul>
+              <div class="mt-4 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-lg">
+                <p class="text-sm text-blue-800 dark:text-blue-200">
+                  <strong>Future Capacity:</strong> <%= @scalability_assessment.architecture_assessment.future_capacity %>
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    <% end %>
+
+  </div>
+</div>
+
+<!-- Chart.js integration for real-time metrics -->
+<script>
+  window.addEventListener('phx:update-charts', (e) => {
+    // Update charts with new metrics data
+    const metrics = e.detail.metrics;
+    // Chart update logic would go here
+    console.log('Updating charts with metrics:', metrics);
+  });
+</script>

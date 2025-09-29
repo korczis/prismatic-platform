@@ -1,358 +1,290 @@
-<div class="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-900">
-  <!-- Hero Section with Enterprise Branding -->
-  <div class="bg-gradient-to-r from-blue-800 to-indigo-800 text-white py-8">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex items-center justify-between">
-        <div class="flex items-center space-x-4">
-          <div class="p-3 bg-white/10 rounded-lg">
-            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14-7l2 2m0 0l2 2m-2-2v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h14a2 2 0 012 2z" />
-            </svg>
-          </div>
-          <div>
-            <h1 class="text-3xl font-bold">CONSOLIDATION ARCHITECT</h1>
-            <p class="text-blue-200">Enterprise System Streamlining & Multi-Domain Intelligence Integration</p>
-          </div>
-        </div>
-        <div class="text-right">
-          <div class="text-sm text-blue-200">Operation Status</div>
-          <div class="text-xl font-semibold">
-            <%= if @consolidation_running do %>
-              <span class="text-yellow-300">ACTIVE</span>
-            <% else %>
-              <span class="text-green-300">READY</span>
-            <% end %>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
+<.enterprise_page_layout
+  title="Enterprise Consolidation"
+  subtitle="Multi-Domain Intelligence Integration & System Streamlining"
+  status={if @consolidation_running, do: :active, else: :ready}
+  refresh_event="refresh_consolidation"
+  export_event="export_consolidation_report"
+>
+  <:tab name="overview" active={@active_tab == "overview" || !@active_tab}>Overview</:tab>
+  <:tab name="target" active={@active_tab == "target"}>Target Configuration</:tab>
+  <:tab name="intelligence" active={@active_tab == "intelligence"}>Intelligence</:tab>
+  <:tab name="results" active={@active_tab == "results"}>Results</:tab>
+  <:tab name="metrics" active={@active_tab == "metrics"}>Metrics</:tab>
 
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-    <!-- System Metrics Dashboard -->
-    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-      <div class="bg-white/10 backdrop-blur-sm rounded-lg p-6 border border-white/20">
-        <div class="flex items-center justify-between">
-          <div>
-            <p class="text-white/70 text-sm">Total Consolidations</p>
-            <p class="text-white text-2xl font-bold"><%= @system_metrics.total_consolidations %></p>
-          </div>
-          <div class="p-3 bg-green-500/20 rounded-lg">
-            <svg class="w-6 h-6 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-          </div>
-        </div>
-      </div>
+  <!-- Enterprise Dashboard Content -->
+  <div class="space-y-8">
+    <!-- Key Metrics Overview -->
+    <.enterprise_grid cols="4">
+      <.enterprise_card title="Operations Status" icon="cog-6-tooth">
+        <:metric
+          value={if @consolidation_running, do: "ACTIVE", else: "READY"}
+          label="Current Status"
+          trend={if @consolidation_running, do: "up", else: "neutral"}
+        />
+      </.enterprise_card>
 
-      <div class="bg-white/10 backdrop-blur-sm rounded-lg p-6 border border-white/20">
-        <div class="flex items-center justify-between">
-          <div>
-            <p class="text-white/70 text-sm">Success Rate</p>
-            <p class="text-white text-2xl font-bold"><%= @system_metrics.success_rate %>%</p>
-          </div>
-          <div class="p-3 bg-blue-500/20 rounded-lg">
-            <svg class="w-6 h-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-            </svg>
-          </div>
-        </div>
-      </div>
+      <.enterprise_card title="Progress" icon="chart-bar">
+        <:metric
+          value={"#{@consolidation_progress}%"}
+          label="Completion"
+          trend="up"
+          change={"+#{@consolidation_progress}%"}
+        />
+      </.enterprise_card>
 
-      <div class="bg-white/10 backdrop-blur-sm rounded-lg p-6 border border-white/20">
-        <div class="flex items-center justify-between">
-          <div>
-            <p class="text-white/70 text-sm">Data Sources</p>
-            <p class="text-white text-2xl font-bold"><%= @system_metrics.data_sources_integrated %></p>
-          </div>
-          <div class="p-3 bg-purple-500/20 rounded-lg">
-            <svg class="w-6 h-6 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4" />
-            </svg>
-          </div>
-        </div>
-      </div>
+      <.enterprise_card title="Current Phase" icon="clock">
+        <:metric
+          value={@current_phase}
+          label="Active Phase"
+        />
+      </.enterprise_card>
 
-      <div class="bg-white/10 backdrop-blur-sm rounded-lg p-6 border border-white/20">
-        <div class="flex items-center justify-between">
-          <div>
-            <p class="text-white/70 text-sm">Correlation Accuracy</p>
-            <p class="text-white text-2xl font-bold"><%= @system_metrics.correlation_accuracy %>%</p>
-          </div>
-          <div class="p-3 bg-yellow-500/20 rounded-lg">
-            <svg class="w-6 h-6 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
-            </svg>
-          </div>
-        </div>
-      </div>
-    </div>
+      <.enterprise_card title="Integration Points" icon="cpu-chip">
+        <:metric
+          value={"#{length(@active_integrations)}"}
+          label="Active Integrations"
+          trend="up"
+        />
+      </.enterprise_card>
+    </.enterprise_grid>
 
     <!-- Target Profile Configuration -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
-      <!-- Consolidation Control Panel -->
-      <div class="bg-white/10 backdrop-blur-sm rounded-lg p-6 border border-white/20">
-        <h2 class="text-white text-xl font-semibold mb-6 flex items-center">
-          <svg class="w-6 h-6 mr-2 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-          </svg>
-          Enterprise Consolidation Control
-        </h2>
+    <%= if @active_tab == "target" || !@active_tab do %>
+      <.enterprise_card title="Target Profile Configuration" subtitle="Configure consolidation target parameters">
+        <.enterprise_form for={%{}} phx-submit="start_enterprise_consolidation">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <.enterprise_input
+              label="Primary Entity"
+              field={%{name: "target[primary_entity]", value: @target_profile.primary_entity, errors: []}}
+              placeholder="Enter primary entity name"
+              required
+            />
 
-        <%= if not @consolidation_running do %>
-          <form phx-submit="start_enterprise_consolidation" class="space-y-4">
-            <div>
-              <label class="block text-white/80 text-sm font-medium mb-2">Primary Entity</label>
-              <input type="text" name="target[primary_entity]" value={@target_profile.primary_entity}
-                class="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-            </div>
+            <.enterprise_input
+              label="Business Entity"
+              field={%{name: "target[business_entity]", value: @target_profile.business_entity, errors: []}}
+              placeholder="Enter business entity name"
+            />
 
-            <div>
-              <label class="block text-white/80 text-sm font-medium mb-2">Business Entity</label>
-              <input type="text" name="target[business_entity]" value={@target_profile.business_entity}
-                class="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-            </div>
+            <.enterprise_input
+              label="Website"
+              field={%{name: "target[website]", value: @target_profile.website, errors: []}}
+              type="url"
+              placeholder="https://example.com"
+            />
 
-            <div>
-              <label class="block text-white/80 text-sm font-medium mb-2">Website</label>
-              <input type="url" name="target[website]" value={@target_profile.website}
-                class="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-            </div>
+            <.enterprise_input
+              label="Location"
+              field={%{name: "target[location]", value: @target_profile.location, errors: []}}
+              placeholder="City, Country"
+            />
 
-            <div>
-              <label class="block text-white/80 text-sm font-medium mb-2">Location</label>
-              <input type="text" name="target[location]" value={@target_profile.location}
-                class="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-            </div>
+            <.enterprise_input
+              label="Legacy Employer"
+              field={%{name: "target[legacy_employer]", value: @target_profile.legacy_employer, errors: []}}
+              placeholder="Previous employer"
+            />
 
-            <div>
-              <label class="block text-white/80 text-sm font-medium mb-2">Legacy Employer</label>
-              <input type="text" name="target[legacy_employer]" value={@target_profile.legacy_employer}
-                class="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-            </div>
+            <.enterprise_input
+              label="Related Businesses"
+              field={%{name: "target[related_businesses]", value: Enum.join(@target_profile.related_businesses || [], ", "), errors: []}}
+              placeholder="Comma-separated list"
+              help_text="Enter related business entities separated by commas"
+            />
+          </div>
 
-            <div>
-              <label class="block text-white/80 text-sm font-medium mb-2">Related Businesses (comma separated)</label>
-              <textarea name="target[related_businesses]" rows="2" 
-                class="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                placeholder="U Tygra restaurant, Other business connections"><%= Enum.join(@target_profile.related_businesses, ", ") %></textarea>
-            </div>
-
-            <button type="submit" 
-              class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold py-3 px-6 rounded-lg transition-all duration-200 flex items-center justify-center">
-              <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
-              </svg>
-              Execute Enterprise Consolidation
-            </button>
-          </form>
-        <% else %>
-          <div class="space-y-4">
-            <div class="text-center">
-              <div class="inline-flex items-center px-4 py-2 bg-yellow-500/20 text-yellow-300 rounded-lg">
-                <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-yellow-300" fill="none" viewBox="0 0 24 24">
+          <div class="flex justify-end">
+            <button
+              type="submit"
+              class="inline-flex items-center px-6 py-3 text-sm font-medium text-white bg-indigo-600 border border-transparent rounded-lg hover:bg-indigo-700 focus:ring-4 focus:ring-indigo-100 dark:focus:ring-indigo-900"
+              disabled={@consolidation_running}
+            >
+              <%= if @consolidation_running do %>
+                <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" fill="none" viewBox="0 0 24 24">
                   <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                   <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                 </svg>
-                Consolidation in Progress
-              </div>
-            </div>
-
-            <!-- Progress Bar -->
-            <div class="w-full bg-white/10 rounded-full h-3">
-              <div class="bg-gradient-to-r from-blue-500 to-indigo-500 h-3 rounded-full transition-all duration-300" 
-                style={"width: #{@consolidation_progress}%"}></div>
-            </div>
-            <div class="flex justify-between text-sm text-white/70">
-              <span><%= @consolidation_progress %>% Complete</span>
-              <span><%= @current_phase %></span>
-            </div>
-
-            <button phx-click="cancel_consolidation" 
-              class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-lg transition-colors">
-              Cancel Consolidation
+                Processing...
+              <% else %>
+                <svg class="-ml-1 mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 10a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z" />
+                </svg>
+                Start Consolidation
+              <% end %>
             </button>
           </div>
+        </.enterprise_form>
+      </.enterprise_card>
+    <% end %>
+
+    <!-- Intelligence Sources -->
+    <%= if @active_tab == "intelligence" do %>
+      <.enterprise_grid cols="2">
+        <.enterprise_card title="Intelligence Sources" subtitle="Active data sources and integration status">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <%= for integration <- @active_integrations do %>
+              <div class="p-4 border border-gray-200 dark:border-gray-700 rounded-lg">
+                <div class="flex items-center justify-between mb-2">
+                  <h4 class="font-medium text-gray-900 dark:text-white"><%= integration.name %></h4>
+                  <div class={[
+                    "w-3 h-3 rounded-full",
+                    if(integration.status == "active", do: "bg-green-500", else: "bg-gray-400")
+                  ]}></div>
+                </div>
+                <p class="text-sm text-gray-600 dark:text-gray-400 mb-2"><%= integration.description %></p>
+                <div class="text-xs text-gray-500 dark:text-gray-500">
+                  Last sync: <%= integration.last_sync %>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        </.enterprise_card>
+
+        <.enterprise_card title="M&A Pipeline" subtitle="Merger & Acquisition pipeline visualization">
+          <div
+            id="ma-funnel-chart"
+            phx-hook="MAFunnelChart"
+            data-chart-data={Jason.encode!(%{
+              labels: ["Lead Generation", "Initial Contact", "Due Diligence", "Negotiation", "Legal Review", "Closing"],
+              values: [150, 120, 85, 65, 45, 28]
+            })}
+            class="h-80"
+          ></div>
+        </.enterprise_card>
+      </.enterprise_grid>
+
+      <.enterprise_card title="Dependencies Network" subtitle="System dependencies and criticality analysis">
+        <div
+          id="dependency-network-chart"
+          phx-hook="DependencyNetworkChart"
+          data-chart-data={Jason.encode!(@chart_data.dependencies_network)}
+          class="h-96"
+        ></div>
+      </.enterprise_card>
+    <% end %>
+
+    <!-- Consolidation Results -->
+    <%= if @active_tab == "results" do %>
+      <.enterprise_grid cols="2">
+        <.enterprise_card title="Financial Performance" subtitle="Post-consolidation financial metrics">
+          <div
+            id="financial-consolidation-chart"
+            phx-hook="FinancialPerformanceChart"
+            data-chart-data={Jason.encode!(@chart_data.financial_overview)}
+            class="h-80"
+          ></div>
+        </.enterprise_card>
+
+        <.enterprise_card title="Risk Assessment Matrix" subtitle="Consolidated risk analysis">
+          <div
+            id="risk-matrix-chart"
+            phx-hook="RiskRadarChart"
+            data-chart-data={Jason.encode!(@chart_data.risk_matrix)}
+            class="h-80"
+          ></div>
+        </.enterprise_card>
+      </.enterprise_grid>
+
+      <.enterprise_grid cols="2">
+        <.enterprise_card title="Market Position" subtitle="Competitive analysis post-consolidation">
+          <div
+            id="market-share-chart"
+            phx-hook="MarketShareChart"
+            data-chart-data={Jason.encode!(@chart_data.market_analysis)}
+            class="h-80"
+          ></div>
+        </.enterprise_card>
+
+        <.enterprise_card title="Integration Progress" subtitle="Consolidation timeline and milestones">
+          <div
+            id="integration-timeline-chart"
+            phx-hook="IntegrationTimelineChart"
+            data-chart-data={Jason.encode!(%{
+              labels: ["Planning", "Due Diligence", "Legal Review", "System Integration", "Testing", "Go-Live"],
+              completed: [100, 95, 80, 60, 40, 15],
+              inProgress: [0, 5, 20, 35, 45, 30]
+            })}
+            class="h-80"
+          ></div>
+        </.enterprise_card>
+      </.enterprise_grid>
+
+      <.enterprise_card title="Registry Integration Results" subtitle="Business registry integration status">
+        <%= if @consolidation_results.czech_registries != %{} do %>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <%= for {key, value} <- @consolidation_results.czech_registries do %>
+              <div class="text-center p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                <div class="text-lg font-semibold text-gray-900 dark:text-white"><%= value %></div>
+                <div class="text-sm text-gray-600 dark:text-gray-400"><%= humanize(key) %></div>
+              </div>
+            <% end %>
+          </div>
+        <% else %>
+          <p class="text-gray-500 dark:text-gray-400 text-sm">No registry data available</p>
         <% end %>
-      </div>
+      </.enterprise_card>
+    <% end %>
 
-      <!-- Active Integrations Status -->
-      <div class="bg-white/10 backdrop-blur-sm rounded-lg p-6 border border-white/20">
-        <h2 class="text-white text-xl font-semibold mb-6 flex items-center">
-          <svg class="w-6 h-6 mr-2 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-          </svg>
-          Active Integration Status
-        </h2>
-
-        <div class="space-y-4">
-          <!-- Czech Registries -->
-          <div>
-            <h3 class="text-white/80 font-medium mb-2">Czech Government Registries</h3>
-            <div class="grid grid-cols-2 gap-2">
-              <%= for {registry, status} <- @active_integrations.czech_registries do %>
-                <div class="flex items-center justify-between p-2 bg-white/5 rounded">
-                  <span class="text-white/70 text-sm capitalize"><%= registry %></span>
-                  <span class={"px-2 py-1 rounded-full text-xs #{if status == "operational", do: "bg-green-500/20 text-green-300", else: "bg-yellow-500/20 text-yellow-300"}"}>
-                    <%= status %>
-                  </span>
-                </div>
-              <% end %>
-            </div>
-          </div>
-
-          <!-- Legacy Systems -->
-          <div>
-            <h3 class="text-white/80 font-medium mb-2">Legacy System Migration</h3>
-            <div class="space-y-1">
-              <%= for {system, status} <- @active_integrations.legacy_systems do %>
-                <div class="flex items-center justify-between p-2 bg-white/5 rounded">
-                  <span class="text-white/70 text-sm capitalize"><%= String.replace(to_string(system), "_", " ") %></span>
-                  <span class={"px-2 py-1 rounded-full text-xs #{if status == "completed", do: "bg-green-500/20 text-green-300", else: "bg-blue-500/20 text-blue-300"}"}>
-                    <%= status %>
-                  </span>
-                </div>
-              <% end %>
-            </div>
-          </div>
-
-          <!-- Business Intelligence -->
-          <div>
-            <h3 class="text-white/80 font-medium mb-2">Business Intelligence</h3>
-            <div class="space-y-1">
-              <%= for {business, status} <- @active_integrations.business_intelligence do %>
-                <div class="flex items-center justify-between p-2 bg-white/5 rounded">
-                  <span class="text-white/70 text-sm capitalize"><%= String.replace(to_string(business), "_", " ") %></span>
-                  <span class={"px-2 py-1 rounded-full text-xs #{if status == "monitored", do: "bg-blue-500/20 text-blue-300", else: "bg-purple-500/20 text-purple-300"}"}>
-                    <%= status %>
-                  </span>
-                </div>
-              <% end %>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Consolidation Results Dashboard -->
-    <%= if @consolidation_progress > 0 do %>
-      <div class="bg-white/10 backdrop-blur-sm rounded-lg p-6 border border-white/20">
-        <h2 class="text-white text-xl font-semibold mb-6 flex items-center">
-          <svg class="w-6 h-6 mr-2 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-          </svg>
-          Consolidation Results
-        </h2>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          <!-- Czech Registries Results -->
-          <%= if @consolidation_results.czech_registries != %{} do %>
-            <div class="bg-white/5 rounded-lg p-4 border border-white/10">
-              <h3 class="text-white font-medium mb-3 flex items-center">
-                <svg class="w-5 h-5 mr-2 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                </svg>
-                Czech Registries
-              </h3>
-              <div class="space-y-2 text-sm">
-                <%= if Map.has_key?(@consolidation_results.czech_registries, :ares_business_registry) do %>
-                  <div class="text-white/70">
-                    <span class="text-green-400">✓</span> ARES Registry Integrated
-                  </div>
-                <% end %>
-                <%= if Map.has_key?(@consolidation_results.czech_registries, :justice_cz_court_records) do %>
-                  <div class="text-white/70">
-                    <span class="text-green-400">✓</span> Court Records Searched
-                  </div>
-                <% end %>
-                <%= if Map.has_key?(@consolidation_results.czech_registries, :cuzk_cadastral_database) do %>
-                  <div class="text-white/70">
-                    <span class="text-green-400">✓</span> Cadastral Data Retrieved
-                  </div>
-                <% end %>
-              </div>
-            </div>
-          <% end %>
-
-          <!-- Legacy Systems Results -->
-          <%= if @consolidation_results.legacy_systems != %{} do %>
-            <div class="bg-white/5 rounded-lg p-4 border border-white/10">
-              <h3 class="text-white font-medium mb-3 flex items-center">
-                <svg class="w-5 h-5 mr-2 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4" />
-                </svg>
-                Legacy Migration
-              </h3>
-              <div class="space-y-2 text-sm">
-                <%= if Map.has_key?(@consolidation_results.legacy_systems, :ovb_employment_verification) do %>
-                  <div class="text-white/70">
-                    <span class="text-green-400">✓</span> OVB Employment Verified
-                  </div>
-                <% end %>
-                <%= if Map.has_key?(@consolidation_results.legacy_systems, :career_transition_analysis) do %>
-                  <div class="text-white/70">
-                    <span class="text-green-400">✓</span> Career Transition Mapped
-                  </div>
-                <% end %>
-                <%= if Map.has_key?(@consolidation_results.legacy_systems, :migration_assessment) do %>
-                  <div class="text-white/70">
-                    <span class="text-green-400">✓</span> Migration Completed
-                  </div>
-                <% end %>
-              </div>
-            </div>
-          <% end %>
-
-          <!-- Risk Assessment Results -->
-          <%= if @consolidation_results.risk_assessment != %{} do %>
-            <div class="bg-white/5 rounded-lg p-4 border border-white/10">
-              <h3 class="text-white font-medium mb-3 flex items-center">
-                <svg class="w-5 h-5 mr-2 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                </svg>
-                Risk Assessment
-              </h3>
-              <div class="space-y-2 text-sm">
-                <%= if Map.has_key?(@consolidation_results.risk_assessment, :consolidated_risk_score) do %>
-                  <div class="text-white/70">
-                    <span class="text-green-400">✓</span> Risk Score: <%= Map.get(@consolidation_results.risk_assessment.consolidated_risk_score || %{}, :risk_classification, "Calculating...") %>
-                  </div>
-                <% end %>
-                <%= if Map.has_key?(@consolidation_results.risk_assessment, :financial_risk_assessment) do %>
-                  <div class="text-white/70">
-                    <span class="text-green-400">✓</span> Financial Risk Assessed
-                  </div>
-                <% end %>
-                <%= if Map.has_key?(@consolidation_results.risk_assessment, :legal_compliance_assessment) do %>
-                  <div class="text-white/70">
-                    <span class="text-green-400">✓</span> Legal Compliance Verified
-                  </div>
-                <% end %>
-              </div>
-            </div>
-          <% end %>
-        </div>
-
-        <!-- Final Recommendation -->
-        <%= if @consolidation_progress == 100 and Map.has_key?(@consolidation_results, :risk_assessment) and Map.has_key?(@consolidation_results.risk_assessment, :consolidated_risk_score) do %>
-          <div class="mt-6 p-4 bg-gradient-to-r from-green-500/20 to-blue-500/20 rounded-lg border border-green-500/30">
-            <h3 class="text-white font-bold text-lg mb-2 flex items-center">
-              <svg class="w-6 h-6 mr-2 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              Enterprise Consolidation Complete
-            </h3>
-            <p class="text-white/80 text-lg">
-              <strong>Final Assessment:</strong> <%= Map.get(@consolidation_results.risk_assessment.consolidated_risk_score, :recommendation, "Assessment in progress") %>
-            </p>
-            <p class="text-white/60 text-sm mt-2">
-              Risk Classification: <%= Map.get(@consolidation_results.risk_assessment.consolidated_risk_score, :risk_classification, "Pending") %> | 
-              Confidence: <%= Map.get(@consolidation_results.risk_assessment.consolidated_risk_score, :confidence_level, "Calculating") %>
-            </p>
-          </div>
+    <!-- System Metrics -->
+    <%= if @active_tab == "metrics" do %>
+      <.enterprise_grid cols="3">
+        <%= for {metric_name, metric_value} <- @system_metrics do %>
+          <.enterprise_card title={humanize(metric_name)}>
+            <:metric
+              value={"#{metric_value}"}
+              label={humanize(metric_name)}
+              trend="neutral"
+            />
+          </.enterprise_card>
         <% end %>
-      </div>
+      </.enterprise_grid>
+
+      <.enterprise_grid cols="2">
+        <.enterprise_card title="Revenue Forecasting" subtitle="Predictive analytics for revenue projections">
+          <div
+            id="predictive-revenue-chart"
+            phx-hook="PredictiveAnalyticsChart"
+            data-chart-data={Jason.encode!(@chart_data.revenue_trends)}
+            class="h-96"
+          ></div>
+        </.enterprise_card>
+
+        <.enterprise_card title="System Health Dashboard" subtitle="Real-time operational health monitoring">
+          <div class="grid grid-cols-2 gap-4">
+            <div class="text-center">
+              <div
+                id="system-health-gauge-1"
+                phx-hook="SystemHealthGauge"
+                data-value="92"
+                class="h-32"
+              ></div>
+              <div class="mt-2 text-sm text-gray-600 dark:text-gray-400">Database Health</div>
+            </div>
+            <div class="text-center">
+              <div
+                id="system-health-gauge-2"
+                phx-hook="SystemHealthGauge"
+                data-value="87"
+                class="h-32"
+              ></div>
+              <div class="mt-2 text-sm text-gray-600 dark:text-gray-400">API Performance</div>
+            </div>
+          </div>
+        </.enterprise_card>
+      </.enterprise_grid>
+
+      <.enterprise_card title="Revenue Stream Analysis" subtitle="Revenue breakdown and performance analysis">
+        <div
+          id="revenue-stream-chart"
+          phx-hook="RevenueBreakdownChart"
+          data-chart-data={Jason.encode!(%{
+            labels: ["Core Business", "New Ventures", "Partnerships", "Consulting", "Licensing"],
+            values: [4200000, 1800000, 900000, 600000, 300000]
+          })}
+          class="h-80"
+        ></div>
+      </.enterprise_card>
     <% end %>
   </div>
-</div>
+</.enterprise_page_layout>
