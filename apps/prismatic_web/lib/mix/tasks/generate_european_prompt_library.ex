@@ -480,7 +480,7 @@ defmodule Mix.Tasks.GenerateEuropeanPromptLibrary do
     "#{country_data.name} #{category_name} - #{subcategory_name} Investigation #{prompt_number}"
   end
 
-  defp generate_prompt_description(country_data, category, subcategory, prompt_number) do
+  defp generate_prompt_description(country_data, category, subcategory, _prompt_number) do
     base_descriptions = %{
       business_intelligence: "Conduct comprehensive business intelligence analysis focusing on",
       legal_intelligence: "Perform detailed legal intelligence investigation targeting",
@@ -512,7 +512,7 @@ defmodule Mix.Tasks.GenerateEuropeanPromptLibrary do
       _ -> "specialized intelligence analysis and strategic assessment"
     end
 
-    "#{base_descriptions[category]} #{subcategory_focus} within #{country_data.name}'s operational environment. This investigation (#{prompt_number}/10) focuses on systematic data collection, analysis, and intelligence synthesis to provide actionable insights for strategic decision-making."
+    "#{base_descriptions[category]} #{subcategory_focus} within #{country_data.name}'s operational environment. This investigation focuses on systematic data collection, analysis, and intelligence synthesis to provide actionable insights for strategic decision-making."
   end
 
   defp generate_investigation_objective(country_data, category, subcategory) do
@@ -532,7 +532,7 @@ defmodule Mix.Tasks.GenerateEuropeanPromptLibrary do
     "#{objectives[category]} within #{country_data.name}, providing comprehensive intelligence assessment with focus on #{format_subcategory_name(subcategory)} to support strategic planning and risk management decisions."
   end
 
-  defp generate_osint_sources(country_data, category, subcategory) do
+  defp generate_osint_sources(country_data, category, _subcategory) do
     common_sources = [
       "#{country_data.name} government official websites and databases",
       "#{country_data.name} regulatory authority publications",
@@ -618,15 +618,15 @@ defmodule Mix.Tasks.GenerateEuropeanPromptLibrary do
     "- **Accuracy**: 95%+ verification rate through multiple independent sources\n- **Completeness**: Comprehensive coverage of all relevant #{@categories[category].name} aspects\n- **Timeliness**: Information currency within 30 days of collection\n- **Relevance**: Direct alignment with investigation objectives and stakeholder needs\n- **Reliability**: Source credibility assessment and confidence rating documentation\n- **Objectivity**: Unbiased analysis with clear distinction between facts and assessments"
   end
 
-  defp generate_country_context(country_data, category, subcategory) do
+  defp generate_country_context(country_data, category, _subcategory) do
     "This investigation operates within #{country_data.name}'s specific regulatory, cultural, and operational environment. Key contextual factors include:\n\n- **Language**: Analysis conducted in #{country_data.language} with English translation\n- **Legal Framework**: #{country_data.name} national legislation and EU regulatory compliance\n- **Cultural Considerations**: Local business practices and communication norms\n- **Data Protection**: GDPR compliance and national privacy regulations\n- **Source Accessibility**: #{country_data.name} public information access protocols\n- **Verification Standards**: #{country_data.name} official source validation requirements\n\nAll #{@categories[category].name} activities must align with #{country_data.name} legal requirements and cultural sensitivity standards."
   end
 
-  defp generate_risk_considerations(category, subcategory) do
+  defp generate_risk_considerations(category, _subcategory) do
     "- **Legal Risk**: Compliance with #{@categories[category].name} regulations and privacy laws\n- **Operational Risk**: Information accuracy and source reliability challenges\n- **Reputational Risk**: Ethical intelligence gathering and professional standards\n- **Security Risk**: Data protection and secure information handling protocols\n- **Quality Risk**: Information verification and analysis accuracy standards\n- **Timeline Risk**: Source availability and information access timing constraints"
   end
 
-  defp generate_automation_potential(category, subcategory) do
+  defp generate_automation_potential(category, _subcategory) do
     automation_levels = %{
       business_intelligence: "High - Financial data analysis, registry monitoring, automated reporting",
       legal_intelligence: "Medium - Case law analysis, regulatory monitoring, alert systems",
@@ -644,7 +644,7 @@ defmodule Mix.Tasks.GenerateEuropeanPromptLibrary do
     "**Automation Level**: #{level}\n\n**Automated Components**:\n- Data collection from structured sources\n- Pattern recognition and trend analysis\n- Alert generation for significant changes\n- Basic report template population\n- Quality control and verification checks\n\n**Manual Components**:\n- Expert analysis and interpretation\n- Strategic assessment and recommendations\n- Cultural context and nuance evaluation\n- Stakeholder communication and briefings"
   end
 
-  defp generate_success_metrics(category, subcategory) do
+  defp generate_success_metrics(_category, subcategory) do
     "1. **Intelligence Accuracy**: >95% verified information through independent sources\n2. **Completeness Score**: 100% coverage of defined #{format_subcategory_name(subcategory)} scope\n3. **Timeliness**: Delivery within agreed timeframe with real-time updates\n4. **Stakeholder Satisfaction**: >90% approval rating from intelligence consumers\n5. **Actionability**: >80% of recommendations implemented by decision makers\n6. **Source Diversity**: Minimum 5 independent source categories utilized\n7. **Quality Rating**: Peer review score >4.5/5.0 for analysis depth and insights\n8. **Risk Mitigation**: Identified risks addressed within 30 days of reporting"
   end
 
@@ -705,8 +705,8 @@ defmodule Mix.Tasks.GenerateEuropeanPromptLibrary do
     end)
   end
 
-  defp save_category_prompts(category, prompts) do
-    base_dir = ".claude/prompts/european_library"
+  defp save_category_prompts(_category, prompts) do
+    _base_dir = ".claude/prompts/european_library"
 
     prompts_by_country = Enum.group_by(prompts, fn {prompt_id, _content, _category, _subcategory} ->
       parts = String.split(prompt_id, "_")

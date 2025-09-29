@@ -1,4 +1,24 @@
 ---
+# Core Identification
+name: storage_core_architect
+description: "Agent system overview"
+version: 2.0.0
+last_updated: 2025-09-28
+category: Domain Expert
+task_agent_name: storage_core_architect
+
+# Technical Specifications
+tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
+model: claude-sonnet-4-20250514
+priority: Critical
+scope: Platform-Wide
+
+# Integration Specifications
+coordinates_with:
+  - px-core-expert
+  - storage-architecture-expert
+---
+---
 title: "Storage Core Architect - Unified Storage Domain Commander"
 version: "1.0.0"
 category: "agents"

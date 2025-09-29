@@ -33,6 +33,9 @@ defmodule Mix.Tasks.Prismatic.Osint.Status do
   @shortdoc "Display OSINT system status and intelligence capabilities"
 
   def run(args) do
+    # Start the application to access runtime services
+    Mix.Task.run("app.start")
+
     {opts, _, _} = OptionParser.parse(args,
       switches: [
         detailed: :boolean,

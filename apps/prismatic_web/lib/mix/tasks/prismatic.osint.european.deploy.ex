@@ -63,6 +63,9 @@ defmodule Mix.Tasks.Prismatic.Osint.European.Deploy do
   ]
 
   def run(args) do
+    # Start the application to access runtime services
+    Mix.Task.run("app.start")
+
     {opts, _, _} = OptionParser.parse(args,
       switches: [
         meta_coordinators: :string,
@@ -188,7 +191,7 @@ defmodule Mix.Tasks.Prismatic.Osint.European.Deploy do
     end
   end
 
-  defp deploy_security_services(countries) do
+  defp deploy_security_services(_countries) do
     # Deploy European security services network
     IO.puts("  🛡️ Activating European security services network...")
 
@@ -233,9 +236,9 @@ defmodule Mix.Tasks.Prismatic.Osint.European.Deploy do
     IO.puts("  🎯 Activating #{sources} specialized sources for #{key}")
   end
 
-  defp establish_coordination_protocols(key, name) do
+  defp establish_coordination_protocols(_key, _name) do
     # Establish real-time coordination protocols
-    coordination_protocols = [
+    _coordination_protocols = [
       "Real-time data synchronization",
       "Cross-source correlation matrices",
       "Automated intelligence fusion",

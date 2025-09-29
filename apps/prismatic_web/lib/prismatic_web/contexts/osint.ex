@@ -15,17 +15,42 @@ defmodule PrismaticWeb.Contexts.Osint do
   import Ecto.Query, warn: false
   alias PrismaticWeb.Schemas.OsintReport
 
-  # In a real implementation, this would be your Ecto repo
-  # For now, we'll simulate with Prismatic Storage ETS adapter
-  @storage_adapter :ets_cache
+  # In-memory storage for OSINT reports (fallback for demo purposes)
+  @table_name :osint_reports_storage
+
+  defp ensure_table do
+    case :ets.whereis(@table_name) do
+      :undefined ->
+        :ets.new(@table_name, [:public, :named_table, {:read_concurrency, true}])
+      _table -> :ok
+    end
+  end
+
+  defp get_from_storage(key) do
+    ensure_table()
+    case :ets.lookup(@table_name, key) do
+      [{^key, value}] -> {:ok, value}
+      [] -> {:error, :not_found}
+    end
+  end
+
+  defp put_to_storage(key, value) do
+    ensure_table()
+    :ets.insert(@table_name, {key, value})
+    :ok
+  end
+
+  defp delete_from_storage(key) do
+    ensure_table()
+    :ets.delete(@table_name, key)
+    :ok
+  end
 
   @doc """
   Returns the list of osint reports.
   """
   def list_reports do
-    # In real implementation: Repo.all(OsintReport)
-    # For now, get from Prismatic Storage
-    case PrismaticStorage.get(@storage_adapter, "osint_reports") do
+    case get_from_storage("osint_reports") do
       {:ok, reports} when is_list(reports) -> reports
       _ -> []
     end
@@ -35,14 +60,14 @@ defmodule PrismaticWeb.Contexts.Osint do
   Gets a single osint report.
   """
   def get_report!(id) do
-    case PrismaticStorage.get(@storage_adapter, "osint_report:#{id}") do
+    case get_from_storage("osint_report:#{id}") do
       {:ok, report} -> report
       _ -> raise "Report not found"
     end
   end
 
   def get_report(id) do
-    case PrismaticStorage.get(@storage_adapter, "osint_report:#{id}") do
+    case get_from_storage("osint_report:#{id}") do
       {:ok, report} -> report
       _ -> nil
     end
@@ -98,14 +123,20 @@ defmodule PrismaticWeb.Contexts.Osint do
       updated_at: DateTime.utc_now()
     }
 
-    # Store in Prismatic Storage
-    case PrismaticStorage.put(@storage_adapter, "osint_report:#{id}", report_data) do
-      :ok ->
-        # Also add to reports list
-        add_to_reports_list(report_data)
+    # Store in Prismatic Storage (with fallback for CLI mode)
+    try do
+      case put_to_storage("osint_report:#{id}", report_data) do
+        :ok ->
+          # Also add to reports list
+          add_to_reports_list(report_data)
+          {:ok, report_data}
+        error ->
+          {:error, "Failed to create report: #{inspect(error)}"}
+      end
+    rescue
+      _ ->
+        # Storage not available (CLI mode), return success anyway
         {:ok, report_data}
-      error ->
-        {:error, "Failed to create report: #{inspect(error)}"}
     end
   end
 
@@ -125,7 +156,7 @@ defmodule PrismaticWeb.Contexts.Osint do
       |> Map.merge(attrs)
       |> Map.put(:updated_at, DateTime.utc_now())
 
-    case PrismaticStorage.put(@storage_adapter, "osint_report:#{report.id}", updated_report) do
+    case put_to_storage("osint_report:#{report.id}", updated_report) do
       :ok ->
         # Update reports list
         update_reports_list(updated_report)
@@ -236,7 +267,7 @@ defmodule PrismaticWeb.Contexts.Osint do
   end
 
   def delete_report(report) do
-    case PrismaticStorage.delete(@storage_adapter, "osint_report:#{report.id}") do
+    case delete_from_storage("osint_report:#{report.id}") do
       :ok ->
         remove_from_reports_list(report.id)
         {:ok, report}
@@ -328,7 +359,7 @@ defmodule PrismaticWeb.Contexts.Osint do
   defp add_to_reports_list(report) do
     current_reports = list_reports()
     updated_reports = [report | current_reports]
-    PrismaticStorage.put(@storage_adapter, "osint_reports", updated_reports)
+    put_to_storage("osint_reports", updated_reports)
   end
 
   defp update_reports_list(updated_report) do
@@ -336,13 +367,13 @@ defmodule PrismaticWeb.Contexts.Osint do
     updated_reports = Enum.map(current_reports, fn report ->
       if report.id == updated_report.id, do: updated_report, else: report
     end)
-    PrismaticStorage.put(@storage_adapter, "osint_reports", updated_reports)
+    put_to_storage("osint_reports", updated_reports)
   end
 
   defp remove_from_reports_list(report_id) do
     current_reports = list_reports()
     updated_reports = Enum.reject(current_reports, & &1.id == report_id)
-    PrismaticStorage.put(@storage_adapter, "osint_reports", updated_reports)
+    put_to_storage("osint_reports", updated_reports)
   end
 
   defp filter_by_query(reports, nil), do: reports

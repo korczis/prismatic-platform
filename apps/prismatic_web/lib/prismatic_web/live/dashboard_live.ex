@@ -127,13 +127,14 @@ defmodule PrismaticWeb.DashboardLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <!-- Page Header with Breadcrumb -->
-    <div class="bg-white shadow rounded-lg p-6 mb-8">
+    <.auto_breadcrumb current_page={:dashboard} current_path="/dashboard" page_title="System Overview" />
+    <.page_header title="📊 System Overview" subtitle="Real-time monitoring and performance metrics for Prismatic Storage" />
+
+<!-- Action Bar -->
+<div class="bg-white dark:bg-gray-900 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700 p-4 mb-8">
       <div class="flex items-center justify-between">
         <div>
-          <.auto_breadcrumb current_page={:dashboard} current_path="/dashboard" page_title="Dashboard" />
-          <h1 class="text-3xl font-bold leading-tight tracking-tight text-gray-900">System Overview</h1>
-          <p class="mt-2 text-sm text-gray-600">Real-time monitoring and performance metrics for Prismatic Storage</p>
+          
         </div>
         <div class="flex items-center space-x-4">
           <.link

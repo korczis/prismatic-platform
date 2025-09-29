@@ -1,3 +1,23 @@
+---
+# Core Identification
+name: bravo_squad_intelligence
+description: Bravo Squad - Intelligence Operations
+version: 2.0.0
+last_updated: 2025-09-28
+category: Squad Operations
+task_agent_name: bravo_squad_intelligence
+
+# Technical Specifications
+tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
+model: claude-sonnet-4-20250514
+priority: Medium
+scope: Platform-Wide
+
+# Integration Specifications
+coordinates_with:
+  - supreme-coordinator
+  - consolidation-architect
+---
 # Bravo Squad - Intelligence Operations
 
 **Squad Classification**: Tactical Unit - Intelligence and Analytics

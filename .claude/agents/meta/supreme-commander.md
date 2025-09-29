@@ -1,4 +1,25 @@
 ---
+# Core Identification
+name: supreme_commander
+description: "Strategic Command subordinate structure"
+version: 2.0.0
+last_updated: 2025-09-28
+category: Meta-Architecture
+task_agent_name: supreme_commander
+
+# Technical Specifications
+tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
+model: claude-sonnet-4-20250514
+priority: Critical
+scope: Platform-Wide
+
+# Integration Specifications
+coordinates_with:
+  - storage-architecture-expert
+  - px-core-expert
+  - elixir-core-specialist
+---
+---
 title: "Supreme Commander - Prismatic Platform Authority"
 version: "2.0.0"
 category: "agents"

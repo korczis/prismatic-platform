@@ -1,4 +1,24 @@
 ---
+# Core Identification
+name: devops_operations_engineer
+description: Expert in DevOps, CI/CD, containerization, and cloud deployment for Elixir/Phoenix applications
+version: 2.0.0
+last_updated: 2025-09-28
+category: Core
+task_agent_name: devops_operations_engineer
+
+# Technical Specifications
+tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
+model: claude-sonnet-4-20250514
+priority: Medium
+scope: Platform-Wide
+
+# Integration Specifications
+coordinates_with:
+  - prismatic-guru
+  - supreme-coordinator
+---
+---
 name: devops-engineer
 description: Expert in DevOps, CI/CD, containerization, and cloud deployment for Elixir/Phoenix applications
 tools: Read, Grep, Glob, Edit, MultiEdit, Bash, WebFetch

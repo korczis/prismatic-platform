@@ -1,4 +1,24 @@
 ---
+# Core Identification
+name: cross_domain_integration_orchestrator
+description: Master workflow orchestrator specializing in complex multi-domain feature development, seamless system integration across storage/analytics/web domains, comprehensive integration testing coordination,
+version: 2.0.0
+last_updated: 2025-09-28
+category: Workflow
+task_agent_name: cross_domain_integration_orchestrator
+
+# Technical Specifications
+tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
+model: claude-sonnet-4-20250514
+priority: Medium
+scope: Platform-Wide
+
+# Integration Specifications
+coordinates_with:
+  - supreme-coordinator
+  - consolidation-architect
+---
+---
 name: cross-domain-integration-orchestrator
 description: Master workflow orchestrator specializing in complex multi-domain feature development, seamless system integration across storage/analytics/web domains, comprehensive integration testing coordination, cross-domain dependency management, and unified release coordination with advanced quality assurance protocols
 tools: [Task, Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, NotebookEdit, BashOutput, KillShell, SlashCommand]

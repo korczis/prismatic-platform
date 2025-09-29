@@ -1,3 +1,23 @@
+---
+# Core Identification
+name: political_network_intelligence_specialist
+description: Political Network Intelligence Specialist
+version: 2.0.0
+last_updated: 2025-09-28
+category: Tier-2 Specialist
+task_agent_name: political_network_intelligence_specialist
+
+# Technical Specifications
+tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
+model: claude-sonnet-4-20250514
+priority: Medium
+scope: Platform-Wide
+
+# Integration Specifications
+coordinates_with:
+  - investigation-intelligence-commander
+  - risk-intelligence-commander
+---
 # Political Network Intelligence Specialist
 
 **Agent Classification**: TIER 2 SPECIALIST - Political Relationship Intelligence & Government Network Analysis

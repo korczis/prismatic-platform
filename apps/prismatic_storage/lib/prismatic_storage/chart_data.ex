@@ -13,22 +13,27 @@ defmodule PrismaticStorage.ChartData do
   Gets comprehensive real-time chart data for all analytics dashboards.
   """
   def get_realtime_data do
-    # Collect real system metrics
-    Telemetry.collect_system_metrics()
-    
-    vm_stats = Telemetry.get_vm_stats()
-    adapter_metrics = Telemetry.collect_adapter_metrics()
-    
-    %{
-      system_health: format_system_health_data(vm_stats),
-      adapter_performance: format_adapter_performance_data(adapter_metrics),
-      operations_analytics: format_operations_analytics(adapter_metrics),
-      latency_analytics: format_latency_analytics(adapter_metrics),
-      capacity_planning: format_capacity_data(vm_stats, adapter_metrics),
-      error_tracking: format_error_data(adapter_metrics),
-      migration_metrics: format_migration_data(),
-      timestamp: DateTime.utc_now() |> DateTime.to_unix()
-    }
+    # Try to collect real system metrics, fallback to mock data if telemetry unavailable
+    try do
+      Telemetry.collect_system_metrics()
+      vm_stats = Telemetry.get_vm_stats()
+      adapter_metrics = Telemetry.collect_adapter_metrics()
+
+      %{
+        system_health: format_system_health_data(vm_stats),
+        adapter_performance: format_adapter_performance_data(adapter_metrics),
+        operations_analytics: format_operations_analytics(adapter_metrics),
+        latency_analytics: format_latency_analytics(adapter_metrics),
+        capacity_planning: format_capacity_data(vm_stats, adapter_metrics),
+        error_tracking: format_error_data(adapter_metrics),
+        migration_metrics: format_migration_data(),
+        timestamp: DateTime.utc_now() |> DateTime.to_unix()
+      }
+    rescue
+      error ->
+        Logger.warning("Telemetry system unavailable, using mock data: #{inspect(error)}")
+        get_mock_realtime_data()
+    end
   end
 
   @doc """
@@ -841,5 +846,73 @@ defmodule PrismaticStorage.ChartData do
         value: value_fn.(i)
       }
     end
+  end
+
+  # Mock data for when telemetry system is unavailable
+  defp get_mock_realtime_data do
+    mock_vm_stats = %{
+      cpu_utilization: :rand.uniform(40) + 20,
+      scheduler_count: :erlang.system_info(:schedulers),
+      scheduler_utilization: :rand.uniform() * 0.8 + 0.1,
+      memory_total: 8 * 1024 * 1024 * 1024,  # 8GB
+      memory_used: 2 * 1024 * 1024 * 1024,   # 2GB
+      memory_processes: 1024 * 1024 * 1024,   # 1GB
+      memory_binary: 256 * 1024 * 1024,       # 256MB
+      memory_ets: 128 * 1024 * 1024,          # 128MB
+      process_count: :erlang.system_info(:process_count),
+      reductions: :erlang.statistics(:reductions) |> elem(0),
+      uptime: :erlang.statistics(:wall_clock) |> elem(0)
+    }
+
+    mock_adapter_metrics = %{
+      ets_cache: %{
+        healthy: true,
+        response_time: :rand.uniform(5),
+        operations: :rand.uniform(100) + 200,
+        error_rate: :rand.uniform() * 0.5,
+        p95_latency: :rand.uniform(8) + 2,
+        p99_latency: :rand.uniform(15) + 5,
+        memory_usage: :rand.uniform(100) * 1024 * 1024,
+        connection_pool_size: 10,
+        active_connections: :rand.uniform(5) + 1,
+        last_check: DateTime.utc_now()
+      },
+      postgres_db: %{
+        healthy: true,
+        response_time: :rand.uniform(20) + 10,
+        operations: :rand.uniform(50) + 100,
+        error_rate: :rand.uniform() * 1.0,
+        p95_latency: :rand.uniform(30) + 20,
+        p99_latency: :rand.uniform(50) + 40,
+        memory_usage: :rand.uniform(200) * 1024 * 1024,
+        connection_pool_size: 20,
+        active_connections: :rand.uniform(10) + 2,
+        last_check: DateTime.utc_now()
+      },
+      meilisearch: %{
+        healthy: true,
+        response_time: :rand.uniform(30) + 20,
+        operations: :rand.uniform(30) + 50,
+        error_rate: :rand.uniform() * 0.8,
+        p95_latency: :rand.uniform(50) + 30,
+        p99_latency: :rand.uniform(80) + 60,
+        memory_usage: :rand.uniform(150) * 1024 * 1024,
+        connection_pool_size: 5,
+        active_connections: :rand.uniform(3) + 1,
+        last_check: DateTime.utc_now()
+      }
+    }
+
+    %{
+      system_health: format_system_health_data(mock_vm_stats),
+      adapter_performance: format_adapter_performance_data(mock_adapter_metrics),
+      operations_analytics: format_operations_analytics(mock_adapter_metrics),
+      latency_analytics: format_latency_analytics(mock_adapter_metrics),
+      capacity_planning: format_capacity_data(mock_vm_stats, mock_adapter_metrics),
+      error_tracking: format_error_data(mock_adapter_metrics),
+      migration_metrics: format_migration_data(),
+      timestamp: DateTime.utc_now() |> DateTime.to_unix(),
+      data_source: "mock"  # Indicates this is mock data
+    }
   end
 end

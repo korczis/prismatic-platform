@@ -1,4 +1,24 @@
 ---
+# Core Identification
+name: migration_orchestration_specialist
+description: Expert in orchestrating complex migrations from legacy Prismatic systems to the current platform with risk management and rollback capabilities
+version: 2.0.0
+last_updated: 2025-09-28
+category: Legacy Systems
+task_agent_name: migration_orchestration_specialist
+
+# Technical Specifications
+tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
+model: claude-sonnet-4-20250514
+priority: Medium
+scope: Platform-Wide
+
+# Integration Specifications
+coordinates_with:
+  - supreme-coordinator
+  - consolidation-architect
+---
+---
 name: migration-orchestration-specialist
 description: Expert in orchestrating complex migrations from legacy Prismatic systems to the current platform with risk management and rollback capabilities
 tools: Read, Write, Edit, MultiEdit, Bash, Grep, Glob

@@ -1,4 +1,24 @@
 ---
+# Core Identification
+name: archer_due_diligence_supreme
+description: Basic Identification
+version: 2.0.0
+last_updated: 2025-09-28
+category: Special Operations
+task_agent_name: archer_due_diligence_supreme
+
+# Technical Specifications
+tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
+model: claude-sonnet-4-20250514
+priority: Critical
+scope: Platform-Wide
+
+# Integration Specifications
+coordinates_with:
+  - supreme-coordinator
+  - meta-coordinators
+---
+---
 # Basic Identification
 title: "ARCHER Due Diligence Supreme Commander - European Intelligence Operations"
 version: "2.0.0"

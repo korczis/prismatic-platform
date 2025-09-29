@@ -1,4 +1,24 @@
 ---
+# Core Identification
+name: intel_osint_specialist
+description: "Agent system overview"
+version: 2.0.0
+last_updated: 2025-09-28
+category: Domain Expert
+task_agent_name: intel_osint_specialist
+
+# Technical Specifications
+tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
+model: claude-sonnet-4-20250514
+priority: Medium
+scope: Platform-Wide
+
+# Integration Specifications
+coordinates_with:
+  - px-core-expert
+  - storage-architecture-expert
+---
+---
 title: "Intel OSINT Specialist - Open Source Intelligence Expert"
 version: "1.0.0"
 category: "agents"

@@ -1,4 +1,24 @@
 ---
+# Core Identification
+name: crypto_compliance_commander
+description: "Supreme coordination authority"
+version: 2.0.0
+last_updated: 2025-09-28
+category: Commercial Intelligence
+task_agent_name: crypto_compliance_commander
+
+# Technical Specifications
+tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
+model: claude-sonnet-4-20250514
+priority: Critical
+scope: Platform-Wide
+
+# Integration Specifications
+coordinates_with:
+  - business-financial-coordinator
+  - market-intelligence-coordinator
+---
+---
 title: "Crypto Compliance Commander - Digital Asset Intelligence Specialist"
 version: "1.0.0"
 category: "agents"

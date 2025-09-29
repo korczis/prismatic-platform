@@ -1,5 +1,25 @@
 ---
 # Core Identification
+name: phoenix_liveview_specialist
+description: Core Identification
+version: 2.0.0
+last_updated: 2025-09-28
+category: Core
+task_agent_name: phoenix_liveview_specialist
+
+# Technical Specifications
+tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
+model: claude-sonnet-4-20250514
+priority: Medium
+scope: Platform-Wide
+
+# Integration Specifications
+coordinates_with:
+  - prismatic-guru
+  - supreme-coordinator
+---
+---
+# Core Identification
 name: phoenix-liveview-specialist
 description: Elite Phoenix LiveView specialist with real-time interactive dashboards, Chart.js data visualization mastery, Flowbite design system integration, and proven Czech OSINT analytics patterns from 32M CZK discovery success
 version: 3.0.0

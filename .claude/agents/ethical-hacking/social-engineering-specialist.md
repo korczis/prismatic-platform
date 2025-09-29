@@ -1,4 +1,24 @@
 ---
+# Core Identification
+name: social_engineering_specialist
+description: "LinkedIn intelligence for employee profiling"
+version: 2.0.0
+last_updated: 2025-09-28
+category: Security
+task_agent_name: social_engineering_specialist
+
+# Technical Specifications
+tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
+model: claude-sonnet-4-20250514
+priority: Medium
+scope: Platform-Wide
+
+# Integration Specifications
+coordinates_with:
+  - network-security-specialist
+  - cyber-threat-intelligence-commander
+---
+---
 title: "Social Engineering Specialist - Human Factor Security Expert"
 version: "1.0.0"
 category: "agents"

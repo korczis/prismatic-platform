@@ -196,7 +196,7 @@ defmodule Mix.Tasks.GenerateEuropeanOsintProviders do
 
     if File.exists?(base_dir) do
       countries = File.ls!(base_dir)
-      total_providers = 0
+      _total_providers = 0
 
       validation_results = Enum.map(countries, fn country ->
         country_dir = Path.join(base_dir, country)

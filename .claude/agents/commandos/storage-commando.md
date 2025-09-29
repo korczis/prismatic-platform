@@ -1,4 +1,24 @@
 ---
+# Core Identification
+name: storage_commando
+description: "Reports to Storage Core Architect"
+version: 2.0.0
+last_updated: 2025-09-28
+category: Special Operations
+task_agent_name: storage_commando
+
+# Technical Specifications
+tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
+model: claude-sonnet-4-20250514
+priority: Medium
+scope: Platform-Wide
+
+# Integration Specifications
+coordinates_with:
+  - supreme-coordinator
+  - meta-coordinators
+---
+---
 title: "Storage Commando - Elite Storage Emergency Response Specialist"
 version: "1.0.0"
 category: "agents"

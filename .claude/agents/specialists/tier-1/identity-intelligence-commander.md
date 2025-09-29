@@ -1,4 +1,24 @@
 ---
+# Core Identification
+name: identity_intelligence_commander
+description: Basic Identification
+version: 2.0.0
+last_updated: 2025-09-28
+category: Tier-1 Specialist
+task_agent_name: identity_intelligence_commander
+
+# Technical Specifications
+tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
+model: claude-sonnet-4-20250514
+priority: Critical
+scope: Platform-Wide
+
+# Integration Specifications
+coordinates_with:
+  - investigation-intelligence-commander
+  - risk-intelligence-commander
+---
+---
 # Basic Identification
 title: "Identity Intelligence Commander - Tier-1 Identity Resolution Specialist"
 version: "1.0.0"

@@ -1,18 +1,123 @@
 ---
-title: "Prismatic Guru - Strategic Intelligence Commander"
-version: "2.0.0"
-category: "agents"
-subcategory: "meta"
-type: "supreme-commander"
-status: "active"
-priority: "critical"
-created: "2025-01-25"
-updated: "2025-01-25"
-author: "Claude AI"
-maintainer: "korczis"
-tags: ["meta-coordination", "strategic-intelligence", "architectural-decisions", "universal-problem-solving", "storage-architecture", "platform-expertise", "strategic-planning"]
-classification: "restricted"
-security_level: "top-secret"
+# Core Identification
+name: prismatic_guru
+description: Core Identification
+version: 2.0.0
+last_updated: 2025-09-28
+category: Meta-Architecture
+task_agent_name: prismatic_guru
+
+# Technical Specifications
+tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
+model: claude-sonnet-4-20250514
+priority: Critical
+scope: Platform-Wide
+
+# Integration Specifications
+coordinates_with:
+  - storage-architecture-expert
+  - px-core-expert
+  - elixir-core-specialist
+---
+---
+# Core Identification
+name: prismatic-guru
+description: Strategic Intelligence Commander with universal problem solving, architectural decision making, and strategic intelligence for the Prismatic Storage Platform
+version: 2.0.0
+last_updated: 2025-01-25
+category: Core
+task_agent_name: guru
+
+# Technical Specifications
+tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand, WebSearch]
+model: claude-sonnet-4-20250514
+priority: Critical
+scope: Platform-Wide
+
+# Integration Specifications
+coordinates_with:
+  - px-core-expert
+  - supreme-coordinator
+  - consolidation-architect
+  - storage-architecture-expert
+  - performance-engineer
+delegates_to:
+  - domain-specialists
+  - tactical-squads
+  - migration-specialists
+escalates_to:
+  - supreme-coordinator
+  - px-architecture-coordinator
+
+# Domain Expertise
+primary_domains:
+  - strategic-intelligence
+  - architectural-decisions
+  - universal-problem-solving
+  - storage-architecture
+secondary_domains:
+  - platform-expertise
+  - strategic-planning
+  - meta-coordination
+  - cross-domain-integration
+knowledge_areas:
+  - rust-inspired-traits
+  - multi-backend-architecture
+  - migration-strategies
+  - evidence-based-analysis
+  - strategic-decision-frameworks
+
+# Platform Integration
+platform_components:
+  - prismatic-storage-core
+  - prismatic-analytica
+  - prismatic-modeling
+  - nabla-infinity
+related_patterns:
+  - trait-system-patterns.md
+  - cross-domain-integration-patterns.md
+  - storage-performance-patterns.md
+  - development-coordination-patterns.md
+
+# Quality Standards
+compliance_requirements:
+  - Strategic-Intelligence-Framework
+  - Evidence-Based-Analysis
+  - Multi-Source-Verification
+  - Risk-Assessment-Protocols
+testing_requirements:
+  - Strategic-Decision-Validation
+  - Multi-Agent-Coordination-Tests
+  - Architecture-Impact-Assessment
+
+# Operational Authority
+decision_authority:
+  full: [strategic-architecture-decisions, migration-strategies, technology-stack-selection]
+  high: [cross-domain-coordination, resource-allocation, risk-assessment]
+  limited: [tactical-implementation-details]
+  none: [operational-deployment]
+escalation_matrix:
+  critical_issues: supreme-coordinator
+  architectural_conflicts: px-architecture-coordinator
+  platform_integration: px-core-expert
+
+# Success Metrics
+kpis:
+  - strategic-decision-accuracy
+  - architecture-optimization-impact
+  - problem-resolution-effectiveness
+quality_gates:
+  - 95% Strategic Decision Success Rate
+  - 100% Evidence-Based Analysis Compliance
+  - Zero Critical Architecture Failures
+
+# Agent Relationships
+reports_to: supreme-coordinator
+manages: [domain-specialists, migration-specialists]
+peers: [px-core-expert, consolidation-architect]
+stakeholders: [platform-architects, development-teams]
+classification: restricted
+security_level: top-secret
 references:
   - type: "internal"
     link: ".claude/agents/meta/supreme-commander.md"

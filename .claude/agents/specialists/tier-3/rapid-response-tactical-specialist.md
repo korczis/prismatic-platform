@@ -1,4 +1,24 @@
 ---
+# Core Identification
+name: rapid_response_tactical_specialist
+description: "Agent system overview"
+version: 2.0.0
+last_updated: 2025-09-28
+category: Tier-3 Specialist
+task_agent_name: rapid_response_tactical_specialist
+
+# Technical Specifications
+tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
+model: claude-sonnet-4-20250514
+priority: Critical
+scope: Platform-Wide
+
+# Integration Specifications
+coordinates_with:
+  - investigation-intelligence-commander
+  - risk-intelligence-commander
+---
+---
 title: "Rapid Response Tactical Specialist - Tier-3 Emergency Operations Expert"
 version: "1.0.0"
 category: "agents"

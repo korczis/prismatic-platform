@@ -10,8 +10,12 @@ defmodule PrismaticWeb.Application do
     children = [
       PrismaticWeb.Telemetry,
       {Phoenix.PubSub, name: PrismaticWeb.PubSub},
-      # Start a worker by calling: PrismaticWeb.Worker.start_link(arg)
-      # {PrismaticWeb.Worker, arg},
+      # Cross-Domain Integration Components
+      # PrismaticWeb.CrossDomainTelemetry,
+      PrismaticWeb.CrossDomainPubSub,
+      PrismaticWeb.CrossDomainCoordinator,
+      # Link Analysis Case Store
+      Prismatic.LinkAnalysis.CaseStore.DevImpl,
       # Start to serve requests, typically the last entry
       PrismaticWeb.Endpoint
     ]

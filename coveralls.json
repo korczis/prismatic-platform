@@ -1,0 +1,25 @@
+{
+  "coverage_options": {
+    "treat_no_relevant_lines_as_covered": true,
+    "output_dir": "cover/",
+    "template_path": "cover/excoveralls.html.eex"
+  },
+  "terminal_options": {
+    "file_column_width": 40
+  },
+  "skip_files": [
+    "test/",
+    "deps/",
+    "apps/*/test/",
+    "apps/*/deps/",
+    "_build/",
+    "apps/*/_build/",
+    "lib/mix/",
+    "apps/*/lib/mix/",
+    "priv/repo/migrations/",
+    "apps/*/priv/repo/migrations/"
+  ],
+  "custom_cover_stop": "<!-- CUSTOM COVER STOP -->",
+  "minimum_coverage": 90,
+  "coverage_threshold_percent": 90
+}

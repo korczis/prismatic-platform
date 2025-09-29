@@ -221,15 +221,11 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
   defp search_isir_proceedings(target_profile) do
     Logger.info("🏹 ARCHER: Comprehensive ISIR debt database penetration")
 
-    # Enhanced debt-focused ISIR analysis for Rostislav/Rastislav PEŇÁŽ
-    name_variations = [
-      "Rostislav PEŇÁŽ", "Rosta PEŇÁŽ", "Rosto PEŇÁŽ", "Rastislav PEŇÁŽ",
-      "Rostislav Peňáž", "Rosta Peňáž", "Rosto Peňáž", "Rastislav Peňáž"
-    ]
+    # Enhanced debt-focused ISIR analysis for target individual
+    name_variations = generate_name_variations(target_profile.name)
 
     # Simulate comprehensive debt investigation findings
-    debt_analysis = if String.contains?(String.downcase(target_profile.name), "pen") or
-                      String.contains?(String.downcase(target_profile.name), "rost") do
+    debt_analysis = if contains_target_identifiers?(target_profile.name) do
       [
         %{
           type: "ISIR Debt Registry Analysis",
@@ -619,7 +615,7 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
     Enum.take_random(activities, Enum.random(2..4))
   end
 
-  ## Enhanced Debt Investigation Functions for Rostislav/Rastislav PEŇÁŽ
+  ## Enhanced Debt Investigation Functions for Target Individuals
 
   defp generate_debt_timeline(target_profile) do
     %{
@@ -1057,4 +1053,24 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
   defp compliance_color("Issues Identified"), do: "text-red-400"
   defp compliance_color("No Issues Found"), do: "text-green-400"
   defp compliance_color(_), do: "text-slate-400"
+
+  # Helper functions for generic name processing
+  defp generate_name_variations(name) do
+    # Generate common variations of a name for comprehensive search
+    base_name = String.trim(name)
+
+    [
+      base_name,
+      String.upcase(base_name),
+      String.downcase(base_name),
+      String.capitalize(base_name)
+    ]
+    |> Enum.uniq()
+  end
+
+  defp contains_target_identifiers?(name) do
+    # Generic check for target identification
+    name_lower = String.downcase(name)
+    String.length(name_lower) > 2 and String.contains?(name_lower, [" ", "-"])
+  end
 end

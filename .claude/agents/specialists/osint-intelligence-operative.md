@@ -1,4 +1,24 @@
 ---
+# Core Identification
+name: osint_intelligence_operative
+description: Elite OSINT specialist conducting comprehensive open source intelligence operations, multi-source data correlation, threat intelligence fusion, and real-time intelligence analysis for the Prismatic Pl
+version: 2.0.0
+last_updated: 2025-09-28
+category: Specialist
+task_agent_name: osint_intelligence_operative
+
+# Technical Specifications
+tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
+model: claude-sonnet-4-20250514
+priority: Medium
+scope: Platform-Wide
+
+# Integration Specifications
+coordinates_with:
+  - investigation-intelligence-commander
+  - risk-intelligence-commander
+---
+---
 name: osint-intelligence-operative
 description: Elite OSINT specialist conducting comprehensive open source intelligence operations, multi-source data correlation, threat intelligence fusion, and real-time intelligence analysis for the Prismatic Platform ecosystem
 category: specialist

@@ -1,0 +1,628 @@
+defmodule PrismaticWeb.Contexts.OsintPersistent do
+  @moduledoc """
+  Enhanced OSINT context with persistent storage using Prismatic Storage traits.
+  Enterprise-grade multi-domain intelligence consolidation system with full CRUD operations.
+
+  ## Key Features:
+  - Persistent OSINT reports with version control
+  - Advanced search and filtering capabilities
+  - Multi-backend storage (ETS, PostgreSQL, Meilisearch)
+  - Export and sharing with redaction support
+  - Compliance and retention policies
+  - Real-time notifications and telemetry
+
+  ## Storage Architecture:
+  - Primary storage: ETS (development), PostgreSQL (production)
+  - Cache layer: ETS for frequently accessed reports
+  - Search index: Meilisearch for advanced search capabilities
+  - Archive storage: Long-term retention for old/archived reports
+  """
+
+  alias PrismaticStorageCore.Canonical.OsintReport
+  alias PrismaticStorageCore.Adapters.OsintReports
+  alias PrismaticStorage
+
+  # Initialize the OSINT reports adapter with multi-backend support
+  @reports_adapter OsintReports.new(
+    primary_backend: :ets,  # Will be :ecto in production
+    cache_backend: :ets,
+    search_backend: :meilisearch,
+    emit_telemetry: true
+  )
+
+  ## Report CRUD Operations
+
+  @doc """
+  Returns the list of OSINT reports with optional filtering and pagination.
+
+  ## Options
+  - `:limit` - Maximum number of reports to return
+  - `:offset` - Number of reports to skip
+  - `:status` - Filter by report status
+  - `:analyst` - Filter by analyst
+  - `:date_range` - Filter by date range
+  """
+  def list_reports(opts \\ []) do
+    query = case {Keyword.get(opts, :status), Keyword.get(opts, :analyst)} do
+      {nil, nil} -> :all
+      {status, nil} -> {:by_status, status}
+      {nil, analyst} -> {:by_analyst, analyst}
+      {status, analyst} -> {:filter, [status: status, analyst: analyst]}
+    end
+
+    case PrismaticStorage.query(@reports_adapter, query) do
+      {:ok, reports} ->
+        reports
+        |> apply_date_filter(Keyword.get(opts, :date_range))
+        |> apply_pagination(Keyword.get(opts, :limit), Keyword.get(opts, :offset))
+
+      {:error, _reason} ->
+        # Fallback to empty list if storage fails
+        []
+    end
+  end
+
+  @doc """
+  Gets a single OSINT report by ID.
+  Raises an exception if the report is not found.
+  """
+  def get_report!(id) do
+    case PrismaticStorage.get(@reports_adapter, id) do
+      {:ok, %OsintReport{} = report} -> report
+      {:error, :not_found} -> raise "OSINT Report not found: #{id}"
+      {:error, reason} -> raise "Failed to retrieve OSINT Report #{id}: #{inspect(reason)}"
+    end
+  end
+
+  @doc """
+  Gets a single OSINT report by ID.
+  Returns nil if the report is not found.
+  """
+  def get_report(id) do
+    case PrismaticStorage.get(@reports_adapter, id) do
+      {:ok, %OsintReport{} = report} -> report
+      {:error, _reason} -> nil
+    end
+  end
+
+  @doc """
+  Creates a new OSINT report with the given attributes.
+
+  ## Required Attributes
+  - `:title` - Report title
+  - `:analyst` - Analyst creating the report
+  - `:investigation_type` - Type of investigation
+
+  ## Optional Attributes
+  - `:summary` - Executive summary
+  - `:classification` - Security classification
+  - `:priority` - Report priority
+  - `:target_entities` - List of target entities
+  - `:tags` - List of tags
+  - `:deadline` - Report deadline
+  """
+  def create_report(attrs \\ %{}) do
+    with {:ok, title} <- validate_required_field(attrs, "title"),
+         {:ok, analyst} <- validate_required_field(attrs, "analyst"),
+         {:ok, investigation_type} <- validate_required_field(attrs, "investigation_type") do
+
+      # Create canonical OSINT report
+      report = OsintReport.new(
+        title,
+        analyst,
+        investigation_type,
+        [
+          summary: Map.get(attrs, "summary", ""),
+          classification: parse_classification(Map.get(attrs, "classification")),
+          priority: parse_priority(Map.get(attrs, "priority")),
+          target_entities: Map.get(attrs, "target_entities", []),
+          tags: Map.get(attrs, "tags", []),
+          keywords: Map.get(attrs, "keywords", []),
+          geographical_scope: Map.get(attrs, "geographical_scope", []),
+          deadline: parse_datetime(Map.get(attrs, "deadline")),
+          organization: Map.get(attrs, "organization", "")
+        ]
+      )
+
+      case OsintReports.create_report(@reports_adapter, report) do
+        {:ok, created_report} ->
+          # Emit telemetry for report creation
+          :telemetry.execute(
+            [:osint, :report, :created],
+            %{count: 1},
+            %{analyst: analyst, investigation_type: investigation_type}
+          )
+
+          {:ok, created_report}
+
+        {:error, reason} ->
+          {:error, "Failed to create report: #{inspect(reason)}"}
+      end
+    else
+      {:error, field, message} ->
+        {:error, "#{field}: #{message}"}
+    end
+  end
+
+  @doc """
+  Updates an existing OSINT report with new attributes.
+  Maintains version control and audit trail.
+  """
+  def update_report(report_id, attrs, modified_by \\ "system")
+
+  def update_report(report_id, attrs, modified_by) when is_binary(report_id) do
+    case get_report(report_id) do
+      nil -> {:error, "Report not found"}
+      %OsintReport{} = report -> update_report(report, attrs, modified_by)
+    end
+  end
+
+  def update_report(%OsintReport{} = report, attrs, modified_by) do
+    # Build update map from attributes
+    updates = build_update_map(attrs)
+
+    case OsintReports.update_report(@reports_adapter, report.id, updates, modified_by) do
+      {:ok, updated_report} ->
+        # Emit telemetry for report update
+        :telemetry.execute(
+          [:osint, :report, :updated],
+          %{count: 1},
+          %{
+            report_id: report.id,
+            modified_by: modified_by,
+            changes: Map.keys(updates)
+          }
+        )
+
+        {:ok, updated_report}
+
+      {:error, reason} ->
+        {:error, "Failed to update report: #{inspect(reason)}"}
+    end
+  end
+
+  @doc """
+  Deletes an OSINT report (performs soft delete by archiving).
+  """
+  def delete_report(report_id, deleted_by \\ "system")
+
+  def delete_report(report_id, deleted_by) when is_binary(report_id) do
+    case get_report(report_id) do
+      nil -> {:error, "Report not found"}
+      %OsintReport{} = report -> delete_report(report, deleted_by)
+    end
+  end
+
+  def delete_report(%OsintReport{} = report, deleted_by) do
+    case OsintReports.archive_report(@reports_adapter, report.id, deleted_by) do
+      {:ok, archived_report} ->
+        # Emit telemetry for report deletion
+        :telemetry.execute(
+          [:osint, :report, :deleted],
+          %{count: 1},
+          %{report_id: report.id, deleted_by: deleted_by}
+        )
+
+        {:ok, archived_report}
+
+      {:error, reason} ->
+        {:error, "Failed to delete report: #{inspect(reason)}"}
+    end
+  end
+
+  @doc """
+  Permanently deletes an OSINT report (hard delete).
+  Use with caution - this cannot be undone.
+  """
+  def permanently_delete_report(report_id, deleted_by \\ "system") do
+    case PrismaticStorage.delete(@reports_adapter, report_id) do
+      :ok ->
+        :telemetry.execute(
+          [:osint, :report, :permanently_deleted],
+          %{count: 1},
+          %{report_id: report_id, deleted_by: deleted_by}
+        )
+        :ok
+
+      {:error, reason} ->
+        {:error, "Failed to permanently delete report: #{inspect(reason)}"}
+    end
+  end
+
+  ## Search and Query Operations
+
+  @doc """
+  Searches OSINT reports using advanced criteria and semantic matching.
+
+  ## Search Options
+  - `:text` - Full-text search query
+  - `:status` - Filter by report status
+  - `:analyst` - Filter by analyst
+  - `:classification` - Filter by security classification
+  - `:priority` - Filter by priority level
+  - `:date_range` - Filter by date range
+  - `:tags` - Filter by tags
+  - `:investigation_type` - Filter by investigation type
+  - `:limit` - Maximum results to return
+  - `:offset` - Results offset for pagination
+  """
+  def search_reports(query_text \\ nil, filters \\ %{}) do
+    # Build search criteria
+    criteria = %{
+      text: query_text,
+      status: parse_atom(Map.get(filters, "status")),
+      analyst: Map.get(filters, "analyst"),
+      classification: parse_atom(Map.get(filters, "classification")),
+      priority: parse_atom(Map.get(filters, "priority")),
+      date_range: parse_date_range(Map.get(filters, "date_range")),
+      tags: Map.get(filters, "tags", []),
+      investigation_type: Map.get(filters, "investigation_type")
+    }
+    |> Enum.reject(fn {_k, v} -> is_nil(v) end)
+    |> Enum.into(%{})
+
+    case PrismaticStorage.query(@reports_adapter, {:search, criteria}) do
+      {:ok, reports} ->
+        reports
+        |> apply_pagination(
+          Map.get(filters, "limit"),
+          Map.get(filters, "offset")
+        )
+
+      {:error, _reason} ->
+        # Fallback to basic filtering
+        fallback_search(query_text, filters)
+    end
+  end
+
+  @doc """
+  Advanced search with complex criteria and ranking.
+  """
+  def advanced_search(criteria) do
+    case OsintReports.advanced_search(@reports_adapter, criteria) do
+      {:ok, reports} -> reports
+      {:error, _reason} -> []
+    end
+  end
+
+  @doc """
+  Gets recent reports with optional limit.
+  """
+  def get_recent_reports(limit \\ 10) do
+    list_reports(limit: limit)
+    |> Enum.sort_by(fn report -> report.created_at end, {:desc, DateTime})
+  end
+
+  @doc """
+  Gets reports by analyst.
+  """
+  def get_reports_by_analyst(analyst, opts \\ []) do
+    list_reports([analyst: analyst] ++ opts)
+  end
+
+  @doc """
+  Gets reports by status.
+  """
+  def get_reports_by_status(status, opts \\ []) do
+    list_reports([status: status] ++ opts)
+  end
+
+  ## Report Enhancement Operations
+
+  @doc """
+  Adds a finding to an existing report.
+  """
+  def add_finding(report_id, finding_attrs, added_by \\ "system") do
+    case get_report(report_id) do
+      nil -> {:error, "Report not found"}
+      %OsintReport{} = report ->
+        updated_report = OsintReport.add_finding(
+          report,
+          Map.get(finding_attrs, "category", ""),
+          Map.get(finding_attrs, "title", ""),
+          Map.get(finding_attrs, "description", ""),
+          [
+            confidence: Map.get(finding_attrs, "confidence", 0.8),
+            severity: parse_atom(Map.get(finding_attrs, "severity", "medium")),
+            tags: Map.get(finding_attrs, "tags", []),
+            sources: Map.get(finding_attrs, "sources", []),
+            evidence: Map.get(finding_attrs, "evidence", []),
+            related_entities: Map.get(finding_attrs, "related_entities", [])
+          ]
+        )
+
+        case PrismaticStorage.put(@reports_adapter, report_id, updated_report) do
+          :ok -> {:ok, updated_report}
+          {:error, reason} -> {:error, reason}
+        end
+    end
+  end
+
+  @doc """
+  Updates report status.
+  """
+  def update_status(report_id, new_status, modified_by \\ "system") do
+    case get_report(report_id) do
+      nil -> {:error, "Report not found"}
+      %OsintReport{} = report ->
+        updated_report = OsintReport.update_status(report, new_status, modified_by)
+
+        case PrismaticStorage.put(@reports_adapter, report_id, updated_report) do
+          :ok -> {:ok, updated_report}
+          {:error, reason} -> {:error, reason}
+        end
+    end
+  end
+
+  @doc """
+  Creates a new version of a report.
+  """
+  def create_version(report_id, new_version, change_summary, changed_by \\ "system") do
+    case get_report(report_id) do
+      nil -> {:error, "Report not found"}
+      %OsintReport{} = report ->
+        updated_report = OsintReport.create_version(report, new_version, change_summary, changed_by)
+
+        case PrismaticStorage.put(@reports_adapter, report_id, updated_report) do
+          :ok -> {:ok, updated_report}
+          {:error, reason} -> {:error, reason}
+        end
+    end
+  end
+
+  ## Export and Sharing Operations
+
+  @doc """
+  Exports reports in various formats with redaction support.
+  """
+  def export_reports(report_ids, format, opts \\ []) do
+    OsintReports.export_reports(@reports_adapter, report_ids, format, opts)
+  end
+
+  @doc """
+  Exports a single report.
+  """
+  def export_report(report_id, format, opts \\ []) do
+    export_reports([report_id], format, opts)
+  end
+
+  ## Analytics and Aggregation
+
+  @doc """
+  Gets report statistics.
+  """
+  def get_report_statistics do
+    case PrismaticStorage.query(@reports_adapter, :all) do
+      {:ok, reports} ->
+        %{
+          total_reports: length(reports),
+          by_status: count_by_status(reports),
+          by_analyst: count_by_analyst(reports),
+          by_priority: count_by_priority(reports),
+          by_classification: count_by_classification(reports),
+          average_completion: calculate_average_completion(reports),
+          recent_activity: count_recent_activity(reports)
+        }
+
+      {:error, _reason} ->
+        %{
+          total_reports: 0,
+          by_status: %{},
+          by_analyst: %{},
+          by_priority: %{},
+          by_classification: %{},
+          average_completion: 0.0,
+          recent_activity: 0
+        }
+    end
+  end
+
+  @doc """
+  Gets completion metrics for the dashboard.
+  """
+  def get_completion_metrics do
+    case PrismaticStorage.aggregate(@reports_adapter, :all, :average_completion) do
+      {:ok, avg_completion} -> %{average_completion: avg_completion}
+      {:error, _reason} -> %{average_completion: 0.0}
+    end
+  end
+
+  ## Investigation Management
+
+  @doc """
+  Starts an investigation for a report.
+  """
+  def start_investigation(report_id, investigator \\ "system") do
+    update_status(report_id, :in_review, investigator)
+  end
+
+  @doc """
+  Completes an investigation.
+  """
+  def complete_investigation(report_id, investigator \\ "system") do
+    update_status(report_id, :active, investigator)
+  end
+
+  ## Utility Functions
+
+  defp validate_required_field(attrs, field_name) do
+    case Map.get(attrs, field_name) do
+      nil -> {:error, field_name, "is required"}
+      "" -> {:error, field_name, "cannot be empty"}
+      value -> {:ok, value}
+    end
+  end
+
+  defp parse_classification(nil), do: :unclassified
+  defp parse_classification("unclassified"), do: :unclassified
+  defp parse_classification("restricted"), do: :restricted
+  defp parse_classification("confidential"), do: :confidential
+  defp parse_classification("secret"), do: :secret
+  defp parse_classification(_), do: :unclassified
+
+  defp parse_priority(nil), do: :medium
+  defp parse_priority("critical"), do: :critical
+  defp parse_priority("high"), do: :high
+  defp parse_priority("medium"), do: :medium
+  defp parse_priority("low"), do: :low
+  defp parse_priority(_), do: :medium
+
+  defp parse_atom(nil), do: nil
+  defp parse_atom(value) when is_atom(value), do: value
+  defp parse_atom(value) when is_binary(value) do
+    try do
+      String.to_existing_atom(value)
+    rescue
+      ArgumentError -> nil
+    end
+  end
+
+  defp parse_datetime(nil), do: nil
+  defp parse_datetime(value) when is_binary(value) do
+    case DateTime.from_iso8601(value) do
+      {:ok, datetime, _} -> datetime
+      {:error, _} -> nil
+    end
+  end
+  defp parse_datetime(%DateTime{} = datetime), do: datetime
+  defp parse_datetime(_), do: nil
+
+  defp parse_date_range(nil), do: nil
+  defp parse_date_range(%{"start" => start_str, "end" => end_str}) do
+    with {:ok, start_date} <- Date.from_iso8601(start_str),
+         {:ok, end_date} <- Date.from_iso8601(end_str) do
+      {start_date, end_date}
+    else
+      _ -> nil
+    end
+  end
+  defp parse_date_range(_), do: nil
+
+  defp build_update_map(attrs) do
+    %{}
+    |> maybe_put(:metadata, build_metadata_updates(attrs))
+    |> maybe_put(:findings, Map.get(attrs, "findings"))
+    |> maybe_put(:executive_summary, Map.get(attrs, "executive_summary"))
+    |> maybe_put(:detailed_analysis, Map.get(attrs, "detailed_analysis"))
+    |> maybe_put(:recommendations, Map.get(attrs, "recommendations"))
+    |> maybe_put(:status, build_status_updates(attrs))
+  end
+
+  defp maybe_put(map, _key, nil), do: map
+  defp maybe_put(map, key, value), do: Map.put(map, key, value)
+
+  defp build_metadata_updates(attrs) do
+    metadata_updates = %{}
+    |> maybe_put(:title, Map.get(attrs, "title"))
+    |> maybe_put(:summary, Map.get(attrs, "summary"))
+    |> maybe_put(:classification, parse_classification(Map.get(attrs, "classification")))
+    |> maybe_put(:priority, parse_priority(Map.get(attrs, "priority")))
+    |> maybe_put(:tags, Map.get(attrs, "tags"))
+    |> maybe_put(:keywords, Map.get(attrs, "keywords"))
+
+    if map_size(metadata_updates) > 0, do: metadata_updates, else: nil
+  end
+
+  defp build_status_updates(attrs) do
+    status_updates = %{}
+    |> maybe_put(:current_status, parse_atom(Map.get(attrs, "status")))
+    |> maybe_put(:assigned_analysts, Map.get(attrs, "assigned_analysts"))
+    |> maybe_put(:reviewers, Map.get(attrs, "reviewers"))
+
+    if map_size(status_updates) > 0, do: status_updates, else: nil
+  end
+
+  defp apply_date_filter(reports, nil), do: reports
+  defp apply_date_filter(reports, {start_date, end_date}) do
+    Enum.filter(reports, fn report ->
+      report_date = DateTime.to_date(report.created_at)
+      Date.compare(report_date, start_date) != :lt and
+      Date.compare(report_date, end_date) != :gt
+    end)
+  end
+
+  defp apply_pagination(reports, nil, nil), do: reports
+  defp apply_pagination(reports, limit, nil), do: Enum.take(reports, limit || 50)
+  defp apply_pagination(reports, nil, offset), do: Enum.drop(reports, offset || 0)
+  defp apply_pagination(reports, limit, offset) do
+    reports
+    |> Enum.drop(offset || 0)
+    |> Enum.take(limit || 50)
+  end
+
+  defp fallback_search(query_text, filters) do
+    case list_reports() do
+      [] -> []
+      reports ->
+        reports
+        |> filter_by_text(query_text)
+        |> filter_by_status(Map.get(filters, "status"))
+        |> filter_by_analyst(Map.get(filters, "analyst"))
+    end
+  end
+
+  defp filter_by_text(reports, nil), do: reports
+  defp filter_by_text(reports, ""), do: reports
+  defp filter_by_text(reports, query) do
+    search_term = String.downcase(query)
+    Enum.filter(reports, fn report ->
+      content = String.downcase(report.full_text_content)
+      String.contains?(content, search_term)
+    end)
+  end
+
+  defp filter_by_status(reports, nil), do: reports
+  defp filter_by_status(reports, "all"), do: reports
+  defp filter_by_status(reports, status_str) do
+    status = parse_atom(status_str)
+    Enum.filter(reports, fn report -> report.status.current_status == status end)
+  end
+
+  defp filter_by_analyst(reports, nil), do: reports
+  defp filter_by_analyst(reports, ""), do: reports
+  defp filter_by_analyst(reports, analyst) do
+    Enum.filter(reports, fn report -> report.metadata.analyst == analyst end)
+  end
+
+  # Analytics helper functions
+
+  defp count_by_status(reports) do
+    Enum.group_by(reports, fn r -> r.status.current_status end)
+    |> Enum.map(fn {status, list} -> {status, length(list)} end)
+    |> Enum.into(%{})
+  end
+
+  defp count_by_analyst(reports) do
+    Enum.group_by(reports, fn r -> r.metadata.analyst end)
+    |> Enum.map(fn {analyst, list} -> {analyst, length(list)} end)
+    |> Enum.into(%{})
+  end
+
+  defp count_by_priority(reports) do
+    Enum.group_by(reports, fn r -> r.metadata.priority end)
+    |> Enum.map(fn {priority, list} -> {priority, length(list)} end)
+    |> Enum.into(%{})
+  end
+
+  defp count_by_classification(reports) do
+    Enum.group_by(reports, fn r -> r.metadata.classification end)
+    |> Enum.map(fn {classification, list} -> {classification, length(list)} end)
+    |> Enum.into(%{})
+  end
+
+  defp calculate_average_completion(reports) do
+    if length(reports) > 0 do
+      total = Enum.sum(Enum.map(reports, fn r -> r.status.completion_percentage end))
+      total / length(reports)
+    else
+      0.0
+    end
+  end
+
+  defp count_recent_activity(reports) do
+    yesterday = DateTime.utc_now() |> DateTime.add(-24 * 60 * 60, :second)
+    Enum.count(reports, fn report ->
+      DateTime.compare(report.status.last_activity, yesterday) == :gt
+    end)
+  end
+end

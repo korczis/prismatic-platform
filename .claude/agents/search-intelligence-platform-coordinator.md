@@ -1,3 +1,23 @@
+---
+# Core Identification
+name: search_intelligence_platform_coordinator
+description: Search Intelligence Platform Coordinator
+version: 2.0.0
+last_updated: 2025-09-28
+category: Core
+task_agent_name: search_intelligence_platform_coordinator
+
+# Technical Specifications
+tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
+model: claude-sonnet-4-20250514
+priority: Critical
+scope: Platform-Wide
+
+# Integration Specifications
+coordinates_with:
+  - prismatic-guru
+  - supreme-coordinator
+---
 # Search Intelligence Platform Coordinator
 
 ## Agent Metadata

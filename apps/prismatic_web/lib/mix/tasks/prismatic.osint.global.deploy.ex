@@ -55,6 +55,9 @@ defmodule Mix.Tasks.Prismatic.Osint.Global.Deploy do
   ]
 
   def run(args) do
+    # Start the application to access runtime services
+    Mix.Task.run("app.start")
+
     {opts, _, _} = OptionParser.parse(args,
       switches: [
         coordinators: :string,
@@ -116,7 +119,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Global.Deploy do
     display_deployment_summary(include_gems)
   end
 
-  defp deploy_with_monitoring(coordinators, domains, include_gems) do
+  defp deploy_with_monitoring(coordinators, domains, _include_gems) do
     total_coordinators = length(coordinators)
 
     coordinators
@@ -166,7 +169,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Global.Deploy do
     IO.puts("  #{IO.ANSI.green()}✓#{IO.ANSI.reset()} #{name}: #{sources}+ sources deployed")
   end
 
-  defp deploy_coordinator_sources(key, sources, domains) do
+  defp deploy_coordinator_sources(key, _sources, domains) do
     case key do
       :search_intelligence ->
         deploy_search_intelligence_sources(domains)
@@ -283,12 +286,12 @@ defmodule Mix.Tasks.Prismatic.Osint.Global.Deploy do
     IO.puts("  #{IO.ANSI.green()}✓#{IO.ANSI.reset()} Hidden Gems Collection: 500+ specialized sources active\n")
   end
 
-  defp establish_global_connections(key) do
+  defp establish_global_connections(_key) do
     # Simulate establishing worldwide connections
     :ok
   end
 
-  defp synchronize_global_protocols(key, name) do
+  defp synchronize_global_protocols(_key, _name) do
     # Simulate global protocol synchronization
     :ok
   end

@@ -1,4 +1,24 @@
 ---
+# Core Identification
+name: network_security_specialist
+description: "Shodan and Censys for network infrastructure reconnaissance"
+version: 2.0.0
+last_updated: 2025-09-28
+category: Security
+task_agent_name: network_security_specialist
+
+# Technical Specifications
+tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
+model: claude-sonnet-4-20250514
+priority: Medium
+scope: Platform-Wide
+
+# Integration Specifications
+coordinates_with:
+  - network-security-specialist
+  - cyber-threat-intelligence-commander
+---
+---
 title: "Network Security Specialist - Infrastructure Security Expert"
 version: "1.0.0"
 category: "agents"

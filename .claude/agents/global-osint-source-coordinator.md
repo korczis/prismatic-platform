@@ -1,3 +1,23 @@
+---
+# Core Identification
+name: global_osint_source_coordinator
+description: Global OSINT Source Coordinator
+version: 2.0.0
+last_updated: 2025-09-28
+category: Core
+task_agent_name: global_osint_source_coordinator
+
+# Technical Specifications
+tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
+model: claude-sonnet-4-20250514
+priority: Critical
+scope: Platform-Wide
+
+# Integration Specifications
+coordinates_with:
+  - prismatic-guru
+  - supreme-coordinator
+---
 # Global OSINT Source Coordinator
 
 ## Agent Metadata

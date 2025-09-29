@@ -1,4 +1,24 @@
 ---
+# Core Identification
+name: archer_supreme
+description: Agent Specifications
+version: 2.0.0
+last_updated: 2025-09-28
+category: Special Operations
+task_agent_name: archer_supreme
+
+# Technical Specifications
+tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
+model: claude-sonnet-4-20250514
+priority: Critical
+scope: Platform-Wide
+
+# Integration Specifications
+coordinates_with:
+  - supreme-coordinator
+  - meta-coordinators
+---
+---
 title: "ARCHER Supreme - Elite Tactical Commander"
 version: "2.0.0"
 category: "agents"

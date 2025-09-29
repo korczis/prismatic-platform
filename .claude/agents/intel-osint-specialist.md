@@ -1,4 +1,24 @@
 ---
+# Core Identification
+name: intel_osint_specialist
+description: Expert in Open Source Intelligence (OSINT), registry data analysis, and intelligence gathering systems
+version: 2.0.0
+last_updated: 2025-09-28
+category: Core
+task_agent_name: intel_osint_specialist
+
+# Technical Specifications
+tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
+model: claude-sonnet-4-20250514
+priority: Medium
+scope: Platform-Wide
+
+# Integration Specifications
+coordinates_with:
+  - prismatic-guru
+  - supreme-coordinator
+---
+---
 name: osint-specialist
 description: Expert in Open Source Intelligence (OSINT), registry data analysis, and intelligence gathering systems
 tools: Read, Grep, Glob, Edit, MultiEdit, Bash, WebFetch

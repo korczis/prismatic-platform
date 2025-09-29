@@ -495,7 +495,7 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
     [commander_agent | source_agents]
   end
 
-  defp create_commander_agent(category_key, category_info) do
+  defp create_commander_agent(_category_key, category_info) do
     %Agent{
       id: category_info.commander,
       name: category_info.name <> " Intelligence Commander",
@@ -526,7 +526,7 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
     }
   end
 
-  defp create_source_agent(source_name, category_key, category_info, index) do
+  defp create_source_agent(source_name, category_key, _category_info, index) do
     agent_id = generate_source_agent_id(source_name, category_key, index)
 
     %Agent{
@@ -663,7 +663,7 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
   Generates a comprehensive agent registry report.
   """
   def generate_registry_report do
-    agents = list_agents()
+    _agents = list_agents()
     osint_stats = get_osint_statistics()
     general_stats = get_agent_stats()
 

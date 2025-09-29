@@ -1,4 +1,24 @@
 ---
+# Core Identification
+name: twitter_x_intelligence_specialist
+description: "Agent system overview"
+version: 2.0.0
+last_updated: 2025-09-28
+category: Social Intelligence
+task_agent_name: twitter_x_intelligence_specialist
+
+# Technical Specifications
+tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
+model: claude-sonnet-4-20250514
+priority: Medium
+scope: Platform-Wide
+
+# Integration Specifications
+coordinates_with:
+  - social-media-coordinator
+  - osint-intelligence-operative
+---
+---
 title: "Twitter/X Intelligence Specialist - Real-Time Information Expert"
 version: "1.0.0"
 category: "agents"

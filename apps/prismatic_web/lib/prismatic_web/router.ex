@@ -22,6 +22,28 @@ defmodule PrismaticWeb.Router do
 
     live "/", LandingLive, :index
     live "/dashboard", DashboardLive, :index
+
+    # Cross-Domain Integration Dashboard - Ultimate Platform Oversight
+    # live "/cross-domain", CrossDomainDashboardLive, :index
+    # live "/cross-domain/:domain", CrossDomainDashboardLive, :domain_focus
+    # live "/cross-domain/correlation", CrossDomainDashboardLive, :correlation_analysis
+    # live "/cross-domain/insights", CrossDomainDashboardLive, :performance_insights
+
+    # Blackboard System routes
+    live "/blackboard", BlackboardLive, :index
+    live "/blackboard/frames", BlackboardFramesLive, :index
+    live "/blackboard/docs", BlackboardDocsLive, :index
+
+    # LLM - Comprehensive LLM management and chat interface
+    live "/llm", LlmHubLive, :index
+    live "/llm/society/:society_id", LlmHubLive, :society
+    live "/llm/agent/:agent_id", LlmHubLive, :agent
+    live "/llm/conversation/:conversation_id", LlmHubLive, :conversation
+
+    # IDE - Smalltalk-like IDE workspace
+    live "/ide", IdeLive, :index
+    live "/ide/:pane", IdeLive, :pane
+
     live "/adapters", AdapterLive, :index
     live "/adapters/new", AdapterCreationLive, :new
     live "/adapters/status", AdapterLive, :status
@@ -48,6 +70,18 @@ defmodule PrismaticWeb.Router do
     live "/analytics/predictive", AnalyticsLive, :predictive
     live "/analytics/bi", AnalyticsLive, :bi
 
+    # OSINT Reports - Enhanced persistent storage interface
+    live "/osint/reports", OsintReportsLiveEnhanced, :index
+    live "/osint/reports/new", OsintReportsLiveEnhanced, :new
+    live "/osint/reports/:id", OsintReportsLiveEnhanced, :show
+    live "/osint/reports/:id/edit", OsintReportsLiveEnhanced, :edit
+
+    # Legal Performance Analytics routes
+    live "/legal/performance", LegalPerformanceAnalyticsLive, :index
+    live "/legal/cases", LegalCasesLive, :index
+    live "/legal/compliance", LegalComplianceLive, :index
+    live "/legal/documents", LegalDocumentsLive, :index
+
     # Operations routes
     live "/operations/devops", OperationsLive, :devops
     live "/operations/performance", OperationsLive, :performance
@@ -55,6 +89,13 @@ defmodule PrismaticWeb.Router do
 
     # OSINT Intelligence Hub routes
     live "/osint", OsintLive, :index
+    live "/osint/graph", OsintGraphLive, :index
+    live "/osint/graph/:investigation_id", OsintGraphLive, :investigation
+
+    # Visual Link Analysis - Maltego-grade graph visualization
+    live "/osint/link-analysis", LinkAnalysisLive, :index
+    live "/osint/link-analysis/:case_id", LinkAnalysisLive, :case
+
     live "/osint/analyze", OsintAnalyzeLive, :index
     live "/osint/analyze/email", OsintAnalyzeLive, :email
     live "/osint/analyze/domain", OsintAnalyzeLive, :domain
@@ -64,41 +105,67 @@ defmodule PrismaticWeb.Router do
     live "/osint/analyze/social", OsintAnalyzeLive, :social
     live "/osint/analyze/bulk", OsintAnalyzeLive, :bulk
     live "/osint/analyze/:type", OsintAnalyzeLive, :type
-    live "/osint/reports", OsintReportsLive, :index
-    live "/osint/reports/:id", OsintReportsLive, :show
-    live "/osint/reports/:id/edit", OsintReportsLive, :edit
+# Removed duplicate OSINT reports routes (using enhanced version above)
     live "/osint/breach", OsintLive, :breach
     live "/osint/social", OsintLive, :social
-    live "/osint/email", OsintLive, :email
-    live "/osint/darkweb", OsintLive, :darkweb
+    # Enterprise Email Investigation - Production Quality OSINT Engine
+    live "/osint/email", EmailInvestigationLive, :index
+    live "/osint/email/:email", EmailInvestigationLive, :investigate
+    # Dark Web Intelligence Hub - Comprehensive threat intelligence platform
+    live "/osint/darkweb", DarkWebIntelligenceLive, :index
+    live "/osint/darkweb/:sub_route", DarkWebIntelligenceLive, :sub_route
+    live "/osint/darkweb/:sub_route/:entity_id", DarkWebIntelligenceLive, :entity
+    live "/osint/darkweb/monitoring/:entity_id", DarkWebIntelligenceLive, :monitoring
+    live "/osint/darkweb/threats/:entity_id", DarkWebIntelligenceLive, :threats
+    live "/osint/darkweb/marketplace/:entity_id", DarkWebIntelligenceLive, :marketplace
+    live "/osint/darkweb/credentials/:entity_id", DarkWebIntelligenceLive, :credentials
+    live "/osint/darkweb/forums/:entity_id", DarkWebIntelligenceLive, :forums
+    live "/osint/darkweb/reports/:entity_id", DarkWebIntelligenceLive, :reports
 
     # ARCHER Supreme Czech Legal OSINT routes
     live "/osint/czech-legal", CzechLegalOsintLive, :index
 
-    # CONSOLIDATION ARCHITECT - Enterprise System Streamlining
+    # EU OSINT Providers - Comprehensive 27k provider registry
+    live "/osint/eu/providers", EuOsintProvidersLive, :index
+    live "/osint/eu/providers/:id", EuOsintProviderShowLive, :show
+
+    # ENTERPRISE CONSOLIDATION PLATFORM - Comprehensive Business Intelligence
+    live "/enterprise", EnterpriseConsolidationLive, :index
     live "/enterprise/consolidation", EnterpriseConsolidationLive, :index
-    live "/enterprise/vit-kalvoda", EnterpriseConsolidationLive, :vit_kalvoda
+    live "/enterprise/financial", EnterpriseFinancialLive, :index
+    live "/enterprise/revenue", EnterpriseRevenueLive, :index
+    live "/enterprise/revenue/:tab", EnterpriseRevenueLive, :index
 
-    # ANALYTICS INTELLIGENCE COMMANDER - Financial Intelligence Operations
-    live "/financial-intelligence/:target", FinancialIntelligenceLive, :index
+    # Revenue Analytics Detail Routes - ARCHER Supreme Implementation
+    live "/enterprise/revenue/streams/:stream_id", EnterpriseRevenueStreamLive, :show
+    live "/enterprise/revenue/metrics/:metric_id", EnterpriseRevenueMetricLive, :show
+    live "/enterprise/revenue/forecasts/:model_id", EnterpriseRevenueForecastLive, :show
+    live "/enterprise/revenue/cohorts/:cohort_id", EnterpriseRevenueCohortLive, :show
+    live "/enterprise/revenue/channels/:channel_id", EnterpriseRevenueChannelLive, :show
+    live "/enterprise/risk", EnterpriseRiskLive, :index
+    live "/enterprise/risk/:tab", EnterpriseRiskLive, :show
+    live "/enterprise/market", EnterpriseMarketLive, :index
+    live "/enterprise/market/segments/:segment", EnterpriseMarketLive, :segment_detail
+    live "/enterprise/market/competitors/:competitor", EnterpriseMarketLive, :competitor_detail
+    live "/enterprise/market/trends/:trend", EnterpriseMarketLive, :trend_detail
+    live "/enterprise/market/regions/:region", EnterpriseMarketLive, :region_detail
+    live "/enterprise/market/analysis/:type", EnterpriseMarketLive, :analysis_detail
+    live "/enterprise/dependencies", EnterpriseDependenciesLive, :index
 
-    # KONOVO s.r.o. Comprehensive Financial Intelligence Dashboard
-    live "/konovo-financial", KonovoFinancialLive, :index
-    live "/konovo-financial/revenue", KonovoFinancialLive, :revenue_analysis
-    live "/konovo-financial/risk", KonovoFinancialLive, :risk_assessment
-    live "/konovo-financial/market", KonovoFinancialLive, :market_position
-
-    # CONSOLIDATION ARCHITECT - KONOVO s.r.o. Enterprise Intelligence Integration
-    live "/konovo-enterprise", KonovoEnterpriseLive, :index
-    live "/konovo-enterprise/government", KonovoEnterpriseLive, :government_data
-    live "/konovo-enterprise/financial", KonovoEnterpriseLive, :financial_intelligence
-    live "/konovo-enterprise/dependencies", KonovoEnterpriseLive, :dependency_mapping
-    live "/konovo-enterprise/risk", KonovoEnterpriseLive, :risk_assessment
-    live "/konovo-enterprise/monitoring", KonovoEnterpriseLive, :monitoring
+    # ENTERPRISE INTELLIGENCE COMMANDER - Advanced Analytics
+    live "/enterprise-intelligence/:target", EnterpriseIntelligenceLive, :index
 
     # AGENT REGISTRY - Comprehensive agent directory and management
     live "/agents", AgentRegistryLive, :index
     live "/agents/:id", AgentRegistryLive, :show
+    live "/agents/management", AgentManagementLive, :index
+    live "/agents/coordination", AgentCoordinationLive, :index
+    live "/agents/performance", AgentPerformanceLive, :index
+
+    # SETTINGS AND CONFIGURATION routes
+    live "/settings/system", SettingsSystemLive, :index
+    live "/settings/users", SettingsUsersLive, :index
+    live "/settings/security", SettingsSecurityLive, :index
   end
 
   # API routes
@@ -134,6 +201,13 @@ defmodule PrismaticWeb.Router do
       delete "/reports/:id", OsintApiController, :delete_report
       get "/reports/:id/export/:format", OsintApiController, :export_report
       post "/analyze/:type", OsintApiController, :start_analysis
+
+      # EU OSINT Provider API routes
+      get "/eu/providers", EuOsintProviderApiController, :list_providers
+      get "/eu/providers/:id", EuOsintProviderApiController, :get_provider
+      post "/eu/providers/:id/test", EuOsintProviderApiController, :test_provider
+      get "/eu/providers/:id/metrics", EuOsintProviderApiController, :get_metrics
+      get "/eu/providers/:id/health", EuOsintProviderApiController, :health_check
     end
 
     # AGENT REGISTRY API routes

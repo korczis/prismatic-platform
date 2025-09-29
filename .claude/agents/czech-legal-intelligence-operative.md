@@ -1,4 +1,24 @@
 ---
+# Core Identification
+name: czech_legal_intelligence_operative
+description: Core Metadata
+version: 2.0.0
+last_updated: 2025-09-28
+category: Core
+task_agent_name: czech_legal_intelligence_operative
+
+# Technical Specifications
+tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
+model: claude-sonnet-4-20250514
+priority: Critical
+scope: Platform-Wide
+
+# Integration Specifications
+coordinates_with:
+  - prismatic-guru
+  - supreme-coordinator
+---
+---
 agent_id: cz_legal_intel_003
 agent_name: Czech Legal Intelligence Operative
 classification: PRIMARY

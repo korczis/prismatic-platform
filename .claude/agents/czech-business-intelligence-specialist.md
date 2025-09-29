@@ -1,4 +1,24 @@
 ---
+# Core Identification
+name: czech_business_intelligence_specialist
+description: Core Metadata
+version: 2.0.0
+last_updated: 2025-09-28
+category: Core
+task_agent_name: czech_business_intelligence_specialist
+
+# Technical Specifications
+tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
+model: claude-sonnet-4-20250514
+priority: Critical
+scope: Platform-Wide
+
+# Integration Specifications
+coordinates_with:
+  - prismatic-guru
+  - supreme-coordinator
+---
+---
 agent_id: cz_business_intel_001
 agent_name: Czech Business Intelligence Specialist
 classification: PRIMARY

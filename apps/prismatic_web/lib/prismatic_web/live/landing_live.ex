@@ -159,6 +159,71 @@ defmodule PrismaticWeb.LandingLive do
 
           <!-- Capability Cards Grid -->
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <!-- OSINT Intelligence Hub -->
+            <div class="group bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-gray-800 dark:to-emerald-900 rounded-2xl p-8 border border-gray-200 dark:border-gray-700 shadow-lg hover:shadow-2xl transform hover:-translate-y-2 transition-all duration-300">
+              <div class="w-16 h-16 bg-gradient-to-br from-emerald-600 to-teal-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+              </div>
+              <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">OSINT Intelligence Hub</h3>
+              <p class="text-gray-600 dark:text-gray-300 mb-6">Advanced intelligence gathering with 27k+ European sources, comprehensive analysis tools, and real-time monitoring.</p>
+
+              <!-- OSINT Feature Links -->
+              <div class="space-y-3 mb-6">
+                <button phx-click="navigate_to" phx-value-path="/osint" class="w-full text-left px-3 py-2 text-sm text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-800 rounded-lg transition-colors flex items-center justify-between">
+                  <span>🔍 Intelligence Hub</span>
+                  <span class="text-xs">Main operations center</span>
+                </button>
+                <button phx-click="navigate_to" phx-value-path="/osint/eu/providers" class="w-full text-left px-3 py-2 text-sm text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-800 rounded-lg transition-colors flex items-center justify-between">
+                  <span>🇪🇺 EU OSINT Providers</span>
+                  <span class="text-xs">27k European sources</span>
+                </button>
+                <button phx-click="navigate_to" phx-value-path="/osint/graph" class="w-full text-left px-3 py-2 text-sm text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-800 rounded-lg transition-colors flex items-center justify-between">
+                  <span>📊 Graph Visualization</span>
+                  <span class="text-xs">Maltego-style graphs</span>
+                </button>
+                <button phx-click="navigate_to" phx-value-path="/osint/analyze" class="w-full text-left px-3 py-2 text-sm text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-800 rounded-lg transition-colors flex items-center justify-between">
+                  <span>⚡ Analysis Hub</span>
+                  <span class="text-xs">Intelligence analysis tools</span>
+                </button>
+                <button phx-click="navigate_to" phx-value-path="/osint/reports" class="w-full text-left px-3 py-2 text-sm text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-800 rounded-lg transition-colors flex items-center justify-between">
+                  <span>📋 Reports Center</span>
+                  <span class="text-xs">Comprehensive reports</span>
+                </button>
+                <button phx-click="navigate_to" phx-value-path="/osint/email" class="w-full text-left px-3 py-2 text-sm text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-800 rounded-lg transition-colors flex items-center justify-between">
+                  <span>✉️ Email Investigation</span>
+                  <span class="text-xs">Email-to-profile analysis</span>
+                </button>
+                <button phx-click="navigate_to" phx-value-path="/osint/darkweb" class="w-full text-left px-3 py-2 text-sm text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-800 rounded-lg transition-colors flex items-center justify-between">
+                  <span>🕸️ Dark Web Monitoring</span>
+                  <span class="text-xs">Dark web intelligence</span>
+                </button>
+                <button phx-click="navigate_to" phx-value-path="/osint/czech-legal" class="w-full text-left px-3 py-2 text-sm text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-800 rounded-lg transition-colors flex items-center justify-between">
+                  <span>⚖️ Czech Legal OSINT</span>
+                  <span class="text-xs">Czech Republic legal intelligence</span>
+                </button>
+                <button phx-click="navigate_to" phx-value-path="/osint/breach" class="w-full text-left px-3 py-2 text-sm text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-800 rounded-lg transition-colors flex items-center justify-between">
+                  <span>🚨 Breach Detection</span>
+                  <span class="text-xs">Security breach analysis</span>
+                </button>
+                <button phx-click="navigate_to" phx-value-path="/osint/social" class="w-full text-left px-3 py-2 text-sm text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-800 rounded-lg transition-colors flex items-center justify-between">
+                  <span>📱 Social Intelligence</span>
+                  <span class="text-xs">Social media OSINT</span>
+                </button>
+              </div>
+
+              <button
+                phx-click="navigate_to"
+                phx-value-path="/osint"
+                class="inline-flex items-center text-emerald-600 dark:text-emerald-400 font-semibold hover:text-emerald-800 dark:hover:text-emerald-300 transition-colors"
+              >
+                Explore All OSINT Features
+                <svg class="w-4 h-4 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+            </div>
             <!-- Storage Ecosystem -->
             <div class="group bg-gradient-to-br from-indigo-50 to-purple-50 dark:from-gray-800 dark:to-indigo-900 rounded-2xl p-8 border border-gray-200 dark:border-gray-700 shadow-lg hover:shadow-2xl transform hover:-translate-y-2 transition-all duration-300">
               <div class="w-16 h-16 bg-gradient-to-br from-indigo-600 to-purple-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
@@ -168,6 +233,27 @@ defmodule PrismaticWeb.LandingLive do
               </div>
               <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">Storage Ecosystem</h3>
               <p class="text-gray-600 dark:text-gray-300 mb-6">Unified abstraction layer supporting 6+ storage backends with seamless migration and type-safe APIs.</p>
+
+              <!-- Storage Feature Links -->
+              <div class="space-y-3 mb-6">
+                <button phx-click="navigate_to" phx-value-path="/adapters" class="w-full text-left px-3 py-2 text-sm text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-800 rounded-lg transition-colors flex items-center justify-between">
+                  <span>🔧 Unified API</span>
+                  <span class="text-xs">All storage adapters</span>
+                </button>
+                <button phx-click="navigate_to" phx-value-path="/adapters/health" class="w-full text-left px-3 py-2 text-sm text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-800 rounded-lg transition-colors flex items-center justify-between">
+                  <span>❤️ Health Monitoring</span>
+                  <span class="text-xs">System health checks</span>
+                </button>
+                <button phx-click="navigate_to" phx-value-path="/migrations" class="w-full text-left px-3 py-2 text-sm text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-800 rounded-lg transition-colors flex items-center justify-between">
+                  <span>🔄 Migration Management</span>
+                  <span class="text-xs">Seamless data migration</span>
+                </button>
+                <button phx-click="navigate_to" phx-value-path="/adapters/test" class="w-full text-left px-3 py-2 text-sm text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-800 rounded-lg transition-colors flex items-center justify-between">
+                  <span>⚡ Performance Testing</span>
+                  <span class="text-xs">Adapter benchmarks</span>
+                </button>
+              </div>
+
               <div class="flex flex-wrap gap-2 mb-6">
                 <span class="px-3 py-1 bg-indigo-100 dark:bg-indigo-800 text-indigo-800 dark:text-indigo-200 text-xs font-medium rounded-full">ETS</span>
                 <span class="px-3 py-1 bg-indigo-100 dark:bg-indigo-800 text-indigo-800 dark:text-indigo-200 text-xs font-medium rounded-full">PostgreSQL</span>
@@ -186,31 +272,6 @@ defmodule PrismaticWeb.LandingLive do
               </button>
             </div>
 
-            <!-- OSINT Intelligence -->
-            <div class="group bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-gray-800 dark:to-emerald-900 rounded-2xl p-8 border border-gray-200 dark:border-gray-700 shadow-lg hover:shadow-2xl transform hover:-translate-y-2 transition-all duration-300">
-              <div class="w-16 h-16 bg-gradient-to-br from-emerald-600 to-teal-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-                <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
-                  <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                </svg>
-              </div>
-              <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">OSINT Intelligence</h3>
-              <p class="text-gray-600 dark:text-gray-300 mb-6">Advanced intelligence gathering with 27k+ European sources, email investigation, and dark web monitoring.</p>
-              <div class="flex flex-wrap gap-2 mb-6">
-                <span class="px-3 py-1 bg-emerald-100 dark:bg-emerald-800 text-emerald-800 dark:text-emerald-200 text-xs font-medium rounded-full">Email Analysis</span>
-                <span class="px-3 py-1 bg-emerald-100 dark:bg-emerald-800 text-emerald-800 dark:text-emerald-200 text-xs font-medium rounded-full">Dark Web</span>
-                <span class="px-3 py-1 bg-emerald-100 dark:bg-emerald-800 text-emerald-800 dark:text-emerald-200 text-xs font-medium rounded-full">27k+ Sources</span>
-              </div>
-              <button
-                phx-click="navigate_to"
-                phx-value-path="/osint"
-                class="inline-flex items-center text-emerald-600 dark:text-emerald-400 font-semibold hover:text-emerald-800 dark:hover:text-emerald-300 transition-colors"
-              >
-                Start Investigation
-                <svg class="w-4 h-4 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                </svg>
-              </button>
-            </div>
 
             <!-- Enterprise Suite -->
             <div class="group bg-gradient-to-br from-orange-50 to-red-50 dark:from-gray-800 dark:to-orange-900 rounded-2xl p-8 border border-gray-200 dark:border-gray-700 shadow-lg hover:shadow-2xl transform hover:-translate-y-2 transition-all duration-300">
@@ -221,6 +282,35 @@ defmodule PrismaticWeb.LandingLive do
               </div>
               <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">Enterprise Suite</h3>
               <p class="text-gray-600 dark:text-gray-300 mb-6">Comprehensive business intelligence, financial analysis, risk management, and enterprise consolidation tools.</p>
+
+              <!-- Enterprise Feature Links -->
+              <div class="space-y-3 mb-6">
+                <button phx-click="navigate_to" phx-value-path="/enterprise/consolidation" class="w-full text-left px-3 py-2 text-sm text-orange-700 dark:text-orange-300 hover:bg-orange-100 dark:hover:bg-orange-800 rounded-lg transition-colors flex items-center justify-between">
+                  <span>🏢 Business Intelligence</span>
+                  <span class="text-xs">Enterprise consolidation</span>
+                </button>
+                <button phx-click="navigate_to" phx-value-path="/enterprise/financial" class="w-full text-left px-3 py-2 text-sm text-orange-700 dark:text-orange-300 hover:bg-orange-100 dark:hover:bg-orange-800 rounded-lg transition-colors flex items-center justify-between">
+                  <span>💰 Financial Analytics</span>
+                  <span class="text-xs">Advanced financial analysis</span>
+                </button>
+                <button phx-click="navigate_to" phx-value-path="/enterprise/revenue" class="w-full text-left px-3 py-2 text-sm text-orange-700 dark:text-orange-300 hover:bg-orange-100 dark:hover:bg-orange-800 rounded-lg transition-colors flex items-center justify-between">
+                  <span>📈 Revenue Management</span>
+                  <span class="text-xs">Revenue tracking & forecasting</span>
+                </button>
+                <button phx-click="navigate_to" phx-value-path="/enterprise/risk" class="w-full text-left px-3 py-2 text-sm text-orange-700 dark:text-orange-300 hover:bg-orange-100 dark:hover:bg-orange-800 rounded-lg transition-colors flex items-center justify-between">
+                  <span>⚠️ Risk Assessment</span>
+                  <span class="text-xs">Risk management tools</span>
+                </button>
+                <button phx-click="navigate_to" phx-value-path="/enterprise/market" class="w-full text-left px-3 py-2 text-sm text-orange-700 dark:text-orange-300 hover:bg-orange-100 dark:hover:bg-orange-800 rounded-lg transition-colors flex items-center justify-between">
+                  <span>🎯 Market Analysis</span>
+                  <span class="text-xs">Market intelligence</span>
+                </button>
+                <button phx-click="navigate_to" phx-value-path="/enterprise/dependencies" class="w-full text-left px-3 py-2 text-sm text-orange-700 dark:text-orange-300 hover:bg-orange-100 dark:hover:bg-orange-800 rounded-lg transition-colors flex items-center justify-between">
+                  <span>🔗 Dependencies</span>
+                  <span class="text-xs">Dependency management</span>
+                </button>
+              </div>
+
               <div class="flex flex-wrap gap-2 mb-6">
                 <span class="px-3 py-1 bg-orange-100 dark:bg-orange-800 text-orange-800 dark:text-orange-200 text-xs font-medium rounded-full">BI Analytics</span>
                 <span class="px-3 py-1 bg-orange-100 dark:bg-orange-800 text-orange-800 dark:text-orange-200 text-xs font-medium rounded-full">Risk Management</span>
@@ -248,6 +338,27 @@ defmodule PrismaticWeb.LandingLive do
               </div>
               <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">Legal Performance</h3>
               <p class="text-gray-600 dark:text-gray-300 mb-6">Advanced case management, compliance monitoring, document analysis, and legal workflow automation.</p>
+
+              <!-- Legal Feature Links -->
+              <div class="space-y-3 mb-6">
+                <button phx-click="navigate_to" phx-value-path="/legal/performance" class="w-full text-left px-3 py-2 text-sm text-purple-700 dark:text-purple-300 hover:bg-purple-100 dark:hover:bg-purple-800 rounded-lg transition-colors flex items-center justify-between">
+                  <span>⚖️ Case Management</span>
+                  <span class="text-xs">Legal performance analytics</span>
+                </button>
+                <button phx-click="navigate_to" phx-value-path="/legal/cases" class="w-full text-left px-3 py-2 text-sm text-purple-700 dark:text-purple-300 hover:bg-purple-100 dark:hover:bg-purple-800 rounded-lg transition-colors flex items-center justify-between">
+                  <span>📂 Cases</span>
+                  <span class="text-xs">Case tracking & management</span>
+                </button>
+                <button phx-click="navigate_to" phx-value-path="/legal/compliance" class="w-full text-left px-3 py-2 text-sm text-purple-700 dark:text-purple-300 hover:bg-purple-100 dark:hover:bg-purple-800 rounded-lg transition-colors flex items-center justify-between">
+                  <span>✅ Compliance</span>
+                  <span class="text-xs">Compliance monitoring</span>
+                </button>
+                <button phx-click="navigate_to" phx-value-path="/legal/documents" class="w-full text-left px-3 py-2 text-sm text-purple-700 dark:text-purple-300 hover:bg-purple-100 dark:hover:bg-purple-800 rounded-lg transition-colors flex items-center justify-between">
+                  <span>📄 Document Analysis</span>
+                  <span class="text-xs">Legal document processing</span>
+                </button>
+              </div>
+
               <div class="flex flex-wrap gap-2 mb-6">
                 <span class="px-3 py-1 bg-purple-100 dark:bg-purple-800 text-purple-800 dark:text-purple-200 text-xs font-medium rounded-full">Case Management</span>
                 <span class="px-3 py-1 bg-purple-100 dark:bg-purple-800 text-purple-800 dark:text-purple-200 text-xs font-medium rounded-full">Compliance</span>
@@ -255,7 +366,7 @@ defmodule PrismaticWeb.LandingLive do
               </div>
               <button
                 phx-click="navigate_to"
-                phx-value-path="/legal"
+                phx-value-path="/legal/performance"
                 class="inline-flex items-center text-purple-600 dark:text-purple-400 font-semibold hover:text-purple-800 dark:hover:text-purple-300 transition-colors"
               >
                 Legal Dashboard
@@ -274,6 +385,31 @@ defmodule PrismaticWeb.LandingLive do
               </div>
               <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">AI Agent Hub</h3>
               <p class="text-gray-600 dark:text-gray-300 mb-6">15+ specialized AI agents for LLM management, conversation systems, and intelligent automation workflows.</p>
+
+              <!-- AI Agent Feature Links -->
+              <div class="space-y-3 mb-6">
+                <button phx-click="navigate_to" phx-value-path="/llm" class="w-full text-left px-3 py-2 text-sm text-cyan-700 dark:text-cyan-300 hover:bg-cyan-100 dark:hover:bg-cyan-800 rounded-lg transition-colors flex items-center justify-between">
+                  <span>🤖 LLM Hub</span>
+                  <span class="text-xs">LLM management & chat</span>
+                </button>
+                <button phx-click="navigate_to" phx-value-path="/agents" class="w-full text-left px-3 py-2 text-sm text-cyan-700 dark:text-cyan-300 hover:bg-cyan-100 dark:hover:bg-cyan-800 rounded-lg transition-colors flex items-center justify-between">
+                  <span>👥 Agent Registry</span>
+                  <span class="text-xs">Agent directory & management</span>
+                </button>
+                <button phx-click="navigate_to" phx-value-path="/flowbite-ai" class="w-full text-left px-3 py-2 text-sm text-cyan-700 dark:text-cyan-300 hover:bg-cyan-100 dark:hover:bg-cyan-800 rounded-lg transition-colors flex items-center justify-between">
+                  <span>✨ AI Assistant</span>
+                  <span class="text-xs">Flowbite AI integration</span>
+                </button>
+                <button phx-click="navigate_to" phx-value-path="/blackboard" class="w-full text-left px-3 py-2 text-sm text-cyan-700 dark:text-cyan-300 hover:bg-cyan-100 dark:hover:bg-cyan-800 rounded-lg transition-colors flex items-center justify-between">
+                  <span>📋 Blackboard System</span>
+                  <span class="text-xs">Knowledge management</span>
+                </button>
+                <button phx-click="navigate_to" phx-value-path="/ide" class="w-full text-left px-3 py-2 text-sm text-cyan-700 dark:text-cyan-300 hover:bg-cyan-100 dark:hover:bg-cyan-800 rounded-lg transition-colors flex items-center justify-between">
+                  <span>💻 IDE Workspace</span>
+                  <span class="text-xs">Smalltalk-like IDE</span>
+                </button>
+              </div>
+
               <div class="flex flex-wrap gap-2 mb-6">
                 <span class="px-3 py-1 bg-cyan-100 dark:bg-cyan-800 text-cyan-800 dark:text-cyan-200 text-xs font-medium rounded-full">15+ Agents</span>
                 <span class="px-3 py-1 bg-cyan-100 dark:bg-cyan-800 text-cyan-800 dark:text-cyan-200 text-xs font-medium rounded-full">LLM Management</span>
@@ -281,10 +417,10 @@ defmodule PrismaticWeb.LandingLive do
               </div>
               <button
                 phx-click="navigate_to"
-                phx-value-path="/flowbite-ai"
+                phx-value-path="/llm"
                 class="inline-flex items-center text-cyan-600 dark:text-cyan-400 font-semibold hover:text-cyan-800 dark:hover:text-cyan-300 transition-colors"
               >
-                AI Assistant
+                LLM Hub
                 <svg class="w-4 h-4 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                 </svg>
@@ -301,6 +437,27 @@ defmodule PrismaticWeb.LandingLive do
               </div>
               <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">Analytics & Monitoring</h3>
               <p class="text-gray-600 dark:text-gray-300 mb-6">Real-time dashboards with Chart.js integration, system health monitoring, and comprehensive telemetry.</p>
+
+              <!-- Analytics Feature Links -->
+              <div class="space-y-3 mb-6">
+                <button phx-click="navigate_to" phx-value-path="/analytics/operations" class="w-full text-left px-3 py-2 text-sm text-teal-700 dark:text-teal-300 hover:bg-teal-100 dark:hover:bg-teal-800 rounded-lg transition-colors flex items-center justify-between">
+                  <span>📊 Operations Analytics</span>
+                  <span class="text-xs">Performance metrics</span>
+                </button>
+                <button phx-click="navigate_to" phx-value-path="/system/cpu" class="w-full text-left px-3 py-2 text-sm text-teal-700 dark:text-teal-300 hover:bg-teal-100 dark:hover:bg-teal-800 rounded-lg transition-colors flex items-center justify-between">
+                  <span>🖥️ System Health</span>
+                  <span class="text-xs">CPU, memory, storage</span>
+                </button>
+                <button phx-click="navigate_to" phx-value-path="/analytics/latency" class="w-full text-left px-3 py-2 text-sm text-teal-700 dark:text-teal-300 hover:bg-teal-100 dark:hover:bg-teal-800 rounded-lg transition-colors flex items-center justify-between">
+                  <span>⚡ Performance Monitoring</span>
+                  <span class="text-xs">Latency analysis</span>
+                </button>
+                <button phx-click="navigate_to" phx-value-path="/analytics/bi" class="w-full text-left px-3 py-2 text-sm text-teal-700 dark:text-teal-300 hover:bg-teal-100 dark:hover:bg-teal-800 rounded-lg transition-colors flex items-center justify-between">
+                  <span>📈 Business Intelligence</span>
+                  <span class="text-xs">BI dashboards</span>
+                </button>
+              </div>
+
               <div class="flex flex-wrap gap-2 mb-6">
                 <span class="px-3 py-1 bg-teal-100 dark:bg-teal-800 text-teal-800 dark:text-teal-200 text-xs font-medium rounded-full">Real-time Charts</span>
                 <span class="px-3 py-1 bg-teal-100 dark:bg-teal-800 text-teal-800 dark:text-teal-200 text-xs font-medium rounded-full">System Health</span>
@@ -308,7 +465,7 @@ defmodule PrismaticWeb.LandingLive do
               </div>
               <button
                 phx-click="navigate_to"
-                phx-value-path="/analytics"
+                phx-value-path="/analytics/operations"
                 class="inline-flex items-center text-teal-600 dark:text-teal-400 font-semibold hover:text-teal-800 dark:hover:text-teal-300 transition-colors"
               >
                 View Analytics

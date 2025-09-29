@@ -1,4 +1,24 @@
 ---
+# Core Identification
+name: data_integration_engine
+description: "Palantir/Maltego user pain points and market opportunities"
+version: 2.0.0
+last_updated: 2025-09-28
+category: Market Intelligence
+task_agent_name: data_integration_engine
+
+# Technical Specifications
+tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
+model: claude-sonnet-4-20250514
+priority: Medium
+scope: Platform-Wide
+
+# Integration Specifications
+coordinates_with:
+  - business-financial-coordinator
+  - market-intelligence-coordinator
+---
+---
 title: "Data Integration Engine - Enterprise Intelligence Fusion Platform"
 version: "1.0.0"
 category: "agents"

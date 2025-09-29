@@ -1,4 +1,24 @@
 ---
+# Core Identification
+name: rapid_deployment_intelligence_cloud
+description: "Palantir's 24-month deployment nightmare and cost overruns"
+version: 2.0.0
+last_updated: 2025-09-28
+category: Market Intelligence
+task_agent_name: rapid_deployment_intelligence_cloud
+
+# Technical Specifications
+tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
+model: claude-sonnet-4-20250514
+priority: Medium
+scope: Platform-Wide
+
+# Integration Specifications
+coordinates_with:
+  - business-financial-coordinator
+  - market-intelligence-coordinator
+---
+---
 title: "Rapid Deployment Intelligence Cloud - Instant Intelligence Delivery"
 version: "1.0.0"
 category: "agents"

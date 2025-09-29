@@ -1,3 +1,23 @@
+---
+# Core Identification
+name: specialized_european_coordinator
+description: Specialized European Meta-Coordinator
+version: 2.0.0
+last_updated: 2025-09-28
+category: Coordination
+task_agent_name: specialized_european_coordinator
+
+# Technical Specifications
+tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
+model: claude-sonnet-4-20250514
+priority: Critical
+scope: Platform-Wide
+
+# Integration Specifications
+coordinates_with:
+  - supreme-coordinator
+  - consolidation-architect
+---
 # Specialized European Meta-Coordinator
 
 ## Agent Metadata

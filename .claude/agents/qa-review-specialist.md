@@ -1,4 +1,24 @@
 ---
+# Core Identification
+name: qa_review_specialist
+description: Expert code reviewer focusing on Elixir/Phoenix best practices, security, performance, and maintainability
+version: 2.0.0
+last_updated: 2025-09-28
+category: Core
+task_agent_name: qa_review_specialist
+
+# Technical Specifications
+tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
+model: claude-sonnet-4-20250514
+priority: Medium
+scope: Platform-Wide
+
+# Integration Specifications
+coordinates_with:
+  - prismatic-guru
+  - supreme-coordinator
+---
+---
 name: code-reviewer
 description: Expert code reviewer focusing on Elixir/Phoenix best practices, security, performance, and maintainability
 tools: Read, Grep, Glob, Edit, MultiEdit, Bash

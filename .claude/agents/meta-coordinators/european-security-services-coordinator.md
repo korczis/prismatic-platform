@@ -1,4 +1,24 @@
 ---
+# Core Identification
+name: european_security_services_coordinator
+description: "European OSINT Supreme Commander"
+version: 2.0.0
+last_updated: 2025-09-28
+category: Coordination
+task_agent_name: european_security_services_coordinator
+
+# Technical Specifications
+tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
+model: claude-sonnet-4-20250514
+priority: Critical
+scope: Platform-Wide
+
+# Integration Specifications
+coordinates_with:
+  - supreme-coordinator
+  - consolidation-architect
+---
+---
 title: "European Security Services Meta-Coordinator - 159 European Security Intelligence Sources"
 version: "1.0.0"
 category: "agents"

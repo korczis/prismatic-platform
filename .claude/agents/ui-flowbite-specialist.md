@@ -1,5 +1,25 @@
 ---
 # Core Identification
+name: ui_flowbite_specialist
+description: Core Identification
+version: 2.0.0
+last_updated: 2025-09-28
+category: Core
+task_agent_name: ui_flowbite_specialist
+
+# Technical Specifications
+tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
+model: claude-sonnet-4-20250514
+priority: Medium
+scope: Platform-Wide
+
+# Integration Specifications
+coordinates_with:
+  - prismatic-guru
+  - supreme-coordinator
+---
+---
+# Core Identification
 name: ui-flowbite-specialist
 description: Expert Flowbite UI design system specialist with mandatory LLM consultation workflow for creating beautiful, consistent interfaces across the Prismatic Platform
 version: 1.0.0

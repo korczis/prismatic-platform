@@ -1,4 +1,24 @@
 ---
+# Core Identification
+name: backend_performance_engineer
+description: Expert in performance optimization, profiling, and scalability for Elixir/Phoenix applications and storage systems
+version: 2.0.0
+last_updated: 2025-09-28
+category: Core
+task_agent_name: backend_performance_engineer
+
+# Technical Specifications
+tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
+model: claude-sonnet-4-20250514
+priority: Medium
+scope: Platform-Wide
+
+# Integration Specifications
+coordinates_with:
+  - prismatic-guru
+  - supreme-coordinator
+---
+---
 name: performance-engineer
 description: Expert in performance optimization, profiling, and scalability for Elixir/Phoenix applications and storage systems
 tools: Read, Grep, Glob, Edit, MultiEdit, Bash

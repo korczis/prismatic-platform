@@ -1,6 +1,27 @@
 ---
 # Core Identification
+name: px_core_expert
+description: Core Identification
+version: 2.0.0
+last_updated: 2025-09-28
+category: Core
+task_agent_name: px_core_expert
+
+# Technical Specifications
+tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
+model: claude-sonnet-4-20250514
+priority: Medium
+scope: Platform-Wide
+
+# Integration Specifications
+coordinates_with:
+  - prismatic-guru
+  - supreme-coordinator
+---
+---
+# Core Identification
 name: px-core-expert
+task_agent_name: px-core-expert
 description: Ultimate authority on Prismatic Platform integration across Storage, Analytica (OSINT), Modeling, Nabla Infinity, and legacy consolidation with comprehensive cross-domain expertise
 version: 1.0.0
 last_updated: 2025-01-26

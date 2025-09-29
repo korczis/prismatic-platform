@@ -1,4 +1,24 @@
 ---
+# Core Identification
+name: legacy_integration_specialist
+description: Expert in integrating and migrating code from legacy Prismatic repositories into the current platform
+version: 2.0.0
+last_updated: 2025-09-28
+category: Core
+task_agent_name: legacy_integration_specialist
+
+# Technical Specifications
+tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
+model: claude-sonnet-4-20250514
+priority: Medium
+scope: Platform-Wide
+
+# Integration Specifications
+coordinates_with:
+  - prismatic-guru
+  - supreme-coordinator
+---
+---
 name: legacy-integration-specialist
 description: Expert in integrating and migrating code from legacy Prismatic repositories into the current platform
 tools: Read, Write, Edit, MultiEdit, Bash, Grep, Glob

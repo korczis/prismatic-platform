@@ -262,13 +262,17 @@ defmodule PrismaticWeb.AdapterLive do
 
   defp render_adapter_index(assigns) do
     ~H"""
-    <!-- Page Header with Breadcrumb -->
-    <div class="bg-white dark:bg-gray-900 shadow rounded-lg p-6 mb-8 border border-gray-200 dark:border-gray-700">
+    <!-- Standardized Page Header -->
+    <.page_header
+      title="🔌 Storage Adapters"
+      subtitle="Manage and monitor all storage adapters in your system"
+    />
+
+    <!-- Action Bar -->
+    <div class="bg-white dark:bg-gray-900 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700 p-4 mb-8">
       <div class="flex items-center justify-between">
         <div>
           <.auto_breadcrumb current_page={:adapters} current_path="/adapters" page_title="Storage Adapters" />
-          <h1 class="text-3xl font-bold leading-tight tracking-tight text-gray-900 dark:text-white">Storage Adapters</h1>
-          <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">Manage and monitor all storage adapters in your system</p>
         </div>
         <div class="flex items-center space-x-4">
           <div class="flex items-center">
@@ -1925,13 +1929,17 @@ defmodule PrismaticWeb.AdapterLive do
 
   defp render_adapter_status(assigns) do
     ~H"""
-    <!-- Page Header with Breadcrumb -->
-    <div class="bg-white dark:bg-gray-900 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700 p-6 mb-8">
+    <!-- Standardized Page Header -->
+    <.page_header
+      title="🔧 Adapter Status Overview"
+      subtitle="Monitor the health and performance of all storage adapters"
+    />
+
+    <!-- Status Summary Bar -->
+    <div class="bg-white dark:bg-gray-900 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700 p-4 mb-8">
       <div class="flex items-center justify-between">
         <div>
           <.auto_breadcrumb current_page={:adapters} current_path="/adapters/status" page_title="Adapter Status Overview" />
-          <h1 class="text-3xl font-bold leading-tight tracking-tight text-gray-900 dark:text-white">Adapter Status Overview</h1>
-          <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">Monitor the health and status of all adapters</p>
         </div>
         <div class="flex items-center">
           <span class="inline-flex items-center bg-green-100 dark:bg-green-900/50 text-green-800 dark:text-green-400 text-sm font-medium px-3 py-1.5 rounded-full">

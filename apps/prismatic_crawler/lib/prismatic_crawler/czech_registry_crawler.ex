@@ -154,7 +154,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
   # GenServer Implementation
 
   @impl true
-  def init(opts) do
+  def init(_opts) do
     Logger.info("Starting Czech Registry Crawler")
 
     state = %__MODULE__{
@@ -210,7 +210,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
 
   # Core Investigation Logic
 
-  defp crawl_all_registries(target_name, investigation_id, opts) do
+  defp crawl_all_registries(target_name, investigation_id, _opts) do
     Logger.info("Executing comprehensive registry crawl for: #{target_name}")
 
     # Generate intelligent search strategies
@@ -235,7 +235,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
       {:professional, :low}
     ]
 
-    results = %{}
+    _unused_results = %{}
 
     # Execute high-priority registries first
     high_priority_results =
@@ -317,10 +317,8 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
   defp crawl_ares_registry(search_analysis, config) do
     Logger.info("Starting ARES Business Registry crawl")
 
-    results = []
-
-    # Execute each search strategy
-    for strategy <- search_analysis.strategies do
+    # Execute each search strategy with proper accumulation
+    Enum.reduce(search_analysis.strategies, [], fn strategy, acc_results ->
       Logger.debug("ARES search with strategy: #{strategy.query} (#{strategy.type})")
 
       search_params = %{
@@ -330,10 +328,10 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
         "razeni" => "RELEVANCE"
       }
 
-      case perform_ares_search(search_params, config) do
+      strategy_results = case perform_ares_search(search_params, config) do
         {:ok, search_results} ->
           # For each result, fetch detailed information
-          detailed_results = Enum.map(search_results, fn result ->
+          Enum.map(search_results, fn result ->
             case fetch_ares_detail(result["ico"], config) do
               {:ok, detail} ->
                 Map.merge(result, detail)
@@ -346,23 +344,24 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
             end
           end)
 
-          results ++ detailed_results
-
         {:error, reason} ->
           Logger.warning("ARES search failed for #{strategy.query}: #{inspect(reason)}")
-          results
+          []
       end
 
       # Respect rate limiting
       Process.sleep(config.rate_limit)
-    end
 
-    %{
-      registry: "ARES Business Registry",
-      total_found: length(results),
-      results: results,
-      crawled_at: DateTime.utc_now()
-    }
+      acc_results ++ strategy_results
+    end)
+    |> then(fn results ->
+      %{
+        registry: "ARES Business Registry",
+        total_found: length(results),
+        results: results,
+        crawled_at: DateTime.utc_now()
+      }
+    end)
   end
 
   defp perform_ares_search(params, config) do
@@ -415,9 +414,8 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
   defp crawl_justice_registry(search_analysis, config) do
     Logger.info("Starting Commercial Register crawl")
 
-    results = []
-
-    for strategy <- search_analysis.strategies do
+    # Execute each search strategy with proper accumulation
+    Enum.reduce(search_analysis.strategies, [], fn strategy, acc_results ->
       Logger.debug("Justice Registry search: #{strategy.query}")
 
       # Commercial register uses POST for searches
@@ -428,9 +426,9 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
         "pocet" => 50
       }
 
-      case perform_justice_search(search_data, config) do
+      strategy_results = case perform_justice_search(search_data, config) do
         {:ok, search_results} ->
-          results ++ Enum.map(search_results, fn result ->
+          Enum.map(search_results, fn result ->
             result
             |> Map.put(:search_strategy, strategy.type)
             |> Map.put(:confidence, strategy.relevance)
@@ -438,18 +436,21 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
 
         {:error, reason} ->
           Logger.warning("Justice Registry search failed: #{inspect(reason)}")
-          results
+          []
       end
 
       Process.sleep(config.rate_limit)
-    end
 
-    %{
-      registry: "Commercial Register",
-      total_found: length(results),
-      results: results,
-      crawled_at: DateTime.utc_now()
-    }
+      acc_results ++ strategy_results
+    end)
+    |> then(fn results ->
+      %{
+        registry: "Commercial Register",
+        total_found: length(results),
+        results: results,
+        crawled_at: DateTime.utc_now()
+      }
+    end)
   end
 
   defp perform_justice_search(data, config) do
@@ -507,9 +508,8 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
   defp crawl_property_registry(search_analysis, config) do
     Logger.info("Starting Property Registry (ČÚZK) crawl")
 
-    results = []
-
-    for strategy <- search_analysis.strategies do
+    # Execute each search strategy with proper accumulation
+    Enum.reduce(search_analysis.strategies, [], fn strategy, acc_results ->
       Logger.debug("Property Registry search: #{strategy.query}")
 
       # ČÚZK requires specific search format
@@ -518,9 +518,9 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
         "typVyhledavani" => "OSOBA"
       }
 
-      case perform_property_search(search_params, config) do
+      strategy_results = case perform_property_search(search_params, config) do
         {:ok, properties} ->
-          results ++ Enum.map(properties, fn property ->
+          Enum.map(properties, fn property ->
             property
             |> Map.put(:search_strategy, strategy.type)
             |> Map.put(:confidence, strategy.relevance)
@@ -528,18 +528,21 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
 
         {:error, reason} ->
           Logger.warning("Property Registry search failed: #{inspect(reason)}")
-          results
+          []
       end
 
       Process.sleep(config.rate_limit)
-    end
 
-    %{
-      registry: "Property Registry (ČÚZK)",
-      total_found: length(results),
-      results: results,
-      crawled_at: DateTime.utc_now()
-    }
+      acc_results ++ strategy_results
+    end)
+    |> then(fn results ->
+      %{
+        registry: "Property Registry (ČÚZK)",
+        total_found: length(results),
+        results: results,
+        crawled_at: DateTime.utc_now()
+      }
+    end)
   end
 
   defp perform_property_search(params, config) do
@@ -594,9 +597,8 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
   defp crawl_insolvency_registry(search_analysis, config) do
     Logger.info("Starting Insolvency Registry crawl")
 
-    results = []
-
-    for strategy <- search_analysis.strategies do
+    # Execute each search strategy with proper accumulation
+    Enum.reduce(search_analysis.strategies, [], fn strategy, acc_results ->
       Logger.debug("Insolvency Registry search: #{strategy.query}")
 
       search_params = %{
@@ -604,9 +606,9 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
         "typ" => "UPADCE"
       }
 
-      case perform_insolvency_search(search_params, config) do
+      strategy_results = case perform_insolvency_search(search_params, config) do
         {:ok, proceedings} ->
-          results ++ Enum.map(proceedings, fn proceeding ->
+          Enum.map(proceedings, fn proceeding ->
             proceeding
             |> Map.put(:search_strategy, strategy.type)
             |> Map.put(:confidence, strategy.relevance)
@@ -614,18 +616,21 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
 
         {:error, reason} ->
           Logger.warning("Insolvency Registry search failed: #{inspect(reason)}")
-          results
+          []
       end
 
       Process.sleep(config.rate_limit)
-    end
 
-    %{
-      registry: "Insolvency Registry",
-      total_found: length(results),
-      results: results,
-      crawled_at: DateTime.utc_now()
-    }
+      acc_results ++ strategy_results
+    end)
+    |> then(fn results ->
+      %{
+        registry: "Insolvency Registry",
+        total_found: length(results),
+        results: results,
+        crawled_at: DateTime.utc_now()
+      }
+    end)
   end
 
   defp perform_insolvency_search(params, config) do
@@ -695,17 +700,16 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
   defp search_family_courts(search_analysis, config) do
     Logger.debug("Searching family courts for divorce proceedings")
 
-    results = []
-
-    for strategy <- search_analysis.strategies do
+    # Execute each search strategy with proper accumulation
+    Enum.reduce(search_analysis.strategies, [], fn strategy, acc_results ->
       search_params = %{
         "jmeno" => strategy.query,
         "typ_rizeni" => "RODINNE"
       }
 
-      case perform_court_search(search_params, config) do
+      strategy_results = case perform_court_search(search_params, config) do
         {:ok, court_results} ->
-          results ++ Enum.map(court_results, fn result ->
+          Enum.map(court_results, fn result ->
             result
             |> Map.put(:search_strategy, strategy.type)
             |> Map.put(:confidence, strategy.relevance)
@@ -714,29 +718,28 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
 
         {:error, reason} ->
           Logger.warning("Family court search failed: #{inspect(reason)}")
-          results
+          []
       end
 
       Process.sleep(config.rate_limit)
-    end
 
-    results
+      acc_results ++ strategy_results
+    end)
   end
 
   defp search_civil_courts(search_analysis, config) do
     Logger.debug("Searching civil courts")
 
-    results = []
-
-    for strategy <- search_analysis.strategies do
+    # Execute each search strategy with proper accumulation
+    Enum.reduce(search_analysis.strategies, [], fn strategy, acc_results ->
       search_params = %{
         "jmeno" => strategy.query,
         "typ_rizeni" => "CIVILNI"
       }
 
-      case perform_court_search(search_params, config) do
+      strategy_results = case perform_court_search(search_params, config) do
         {:ok, court_results} ->
-          results ++ Enum.map(court_results, fn result ->
+          Enum.map(court_results, fn result ->
             result
             |> Map.put(:search_strategy, strategy.type)
             |> Map.put(:confidence, strategy.relevance)
@@ -745,13 +748,13 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
 
         {:error, reason} ->
           Logger.warning("Civil court search failed: #{inspect(reason)}")
-          results
+          []
       end
 
       Process.sleep(config.rate_limit)
-    end
 
-    results
+      acc_results ++ strategy_results
+    end)
   end
 
   defp perform_court_search(params, config) do
@@ -801,17 +804,16 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
   defp crawl_statistical_office(search_analysis, config) do
     Logger.info("Starting Czech Statistical Office crawl")
 
-    results = []
-
-    for strategy <- search_analysis.strategies do
+    # Execute each search strategy with proper accumulation
+    Enum.reduce(search_analysis.strategies, [], fn strategy, acc_results ->
       search_params = %{
         "nazev" => strategy.query,
         "oblast" => "EKONOMICKE_SUBJEKTY"
       }
 
-      case perform_statistical_search(search_params, config) do
+      strategy_results = case perform_statistical_search(search_params, config) do
         {:ok, statistical_data} ->
-          results ++ Enum.map(statistical_data, fn data ->
+          Enum.map(statistical_data, fn data ->
             data
             |> Map.put(:search_strategy, strategy.type)
             |> Map.put(:confidence, strategy.relevance)
@@ -819,18 +821,21 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
 
         {:error, reason} ->
           Logger.warning("Statistical Office search failed: #{inspect(reason)}")
-          results
+          []
       end
 
       Process.sleep(config.rate_limit)
-    end
 
-    %{
-      registry: "Czech Statistical Office",
-      total_found: length(results),
-      results: results,
-      crawled_at: DateTime.utc_now()
-    }
+      acc_results ++ strategy_results
+    end)
+    |> then(fn results ->
+      %{
+        registry: "Czech Statistical Office",
+        total_found: length(results),
+        results: results,
+        crawled_at: DateTime.utc_now()
+      }
+    end)
   end
 
   defp perform_statistical_search(params, config) do
@@ -895,17 +900,16 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
   end
 
   defp search_architect_chamber(search_analysis, config) do
-    results = []
-
-    for strategy <- search_analysis.strategies do
+    # Execute each search strategy with proper accumulation
+    Enum.reduce(search_analysis.strategies, [], fn strategy, acc_results ->
       search_params = %{
         "jmeno" => strategy.query,
         "komora" => "ARCHITEKTI"
       }
 
-      case perform_professional_search(search_params, config) do
+      strategy_results = case perform_professional_search(search_params, config) do
         {:ok, professional_data} ->
-          results ++ Enum.map(professional_data, fn data ->
+          Enum.map(professional_data, fn data ->
             data
             |> Map.put(:search_strategy, strategy.type)
             |> Map.put(:confidence, strategy.relevance)
@@ -914,27 +918,26 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
 
         {:error, reason} ->
           Logger.warning("Architect chamber search failed: #{inspect(reason)}")
-          results
+          []
       end
 
       Process.sleep(config.rate_limit)
-    end
 
-    results
+      acc_results ++ strategy_results
+    end)
   end
 
   defp search_engineer_chamber(search_analysis, config) do
-    results = []
-
-    for strategy <- search_analysis.strategies do
+    # Execute each search strategy with proper accumulation
+    Enum.reduce(search_analysis.strategies, [], fn strategy, acc_results ->
       search_params = %{
         "jmeno" => strategy.query,
         "komora" => "INZENYR"
       }
 
-      case perform_professional_search(search_params, config) do
+      strategy_results = case perform_professional_search(search_params, config) do
         {:ok, professional_data} ->
-          results ++ Enum.map(professional_data, fn data ->
+          Enum.map(professional_data, fn data ->
             data
             |> Map.put(:search_strategy, strategy.type)
             |> Map.put(:confidence, strategy.relevance)
@@ -943,27 +946,26 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
 
         {:error, reason} ->
           Logger.warning("Engineer chamber search failed: #{inspect(reason)}")
-          results
+          []
       end
 
       Process.sleep(config.rate_limit)
-    end
 
-    results
+      acc_results ++ strategy_results
+    end)
   end
 
   defp search_lawyer_chamber(search_analysis, config) do
-    results = []
-
-    for strategy <- search_analysis.strategies do
+    # Execute each search strategy with proper accumulation
+    Enum.reduce(search_analysis.strategies, [], fn strategy, acc_results ->
       search_params = %{
         "jmeno" => strategy.query,
         "komora" => "PRAVNICI"
       }
 
-      case perform_professional_search(search_params, config) do
+      strategy_results = case perform_professional_search(search_params, config) do
         {:ok, professional_data} ->
-          results ++ Enum.map(professional_data, fn data ->
+          Enum.map(professional_data, fn data ->
             data
             |> Map.put(:search_strategy, strategy.type)
             |> Map.put(:confidence, strategy.relevance)
@@ -972,13 +974,13 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
 
         {:error, reason} ->
           Logger.warning("Lawyer chamber search failed: #{inspect(reason)}")
-          results
+          []
       end
 
       Process.sleep(config.rate_limit)
-    end
 
-    results
+      acc_results ++ strategy_results
+    end)
   end
 
   defp perform_professional_search(params, config) do
@@ -1674,7 +1676,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
     Enum.reverse(factors)
   end
 
-  defp generate_legal_risk_recommendations(risk_level, total_cases) do
+  defp generate_legal_risk_recommendations(risk_level, _total_cases) do
     case risk_level do
       :high -> [
         "Conduct detailed insolvency proceeding analysis",
@@ -1696,7 +1698,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
     end
   end
 
-  defp assess_financial_risk(all_results, correlation_analysis) do
+  defp assess_financial_risk(all_results, _correlation_analysis) do
     Logger.debug("Assessing financial risk")
 
     business_entities = count_business_entities(all_results)
@@ -2101,7 +2103,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
 
   defp analyze_temporal_activity_patterns(all_results) do
     business_results = get_in(all_results, [:ares, :results]) || []
-    court_results = get_in(all_results, [:court_registry, :results]) || []
+    _unused_court_results = get_in(all_results, [:court_registry, :results]) || []
 
     business_years = analyze_business_timeline(business_results)
 
@@ -2125,7 +2127,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
     end
   end
 
-  defp assess_investigation_target_match(all_results, correlation_analysis) do
+  defp assess_investigation_target_match(_all_results, correlation_analysis) do
     if correlation_analysis.overall_confidence >= 70 do
       %{
         insight_type: :target_identification_confidence,
@@ -2307,7 +2309,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
     })
   end
 
-  defp perform_enhanced_correlation_analysis(report) do
+  defp perform_enhanced_correlation_analysis(_report) do
     # Enhanced correlation analysis with additional insights
     %{
       methodology: "Multi-dimensional correlation analysis across Czech registries",
@@ -2322,7 +2324,7 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
     }
   end
 
-  defp generate_cross_registry_insights(report) do
+  defp generate_cross_registry_insights(_report) do
     %{
       data_consistency: "Cross-registry data consistency analysis",
       identity_verification: "Multi-source identity verification approach",

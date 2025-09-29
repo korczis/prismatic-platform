@@ -1,4 +1,24 @@
 ---
+# Core Identification
+name: frontend_dashboard_specialist
+description: Expert in creating real-time dashboards with Chart.js, business intelligence patterns, and system monitoring interfaces
+version: 2.0.0
+last_updated: 2025-09-28
+category: Core
+task_agent_name: frontend_dashboard_specialist
+
+# Technical Specifications
+tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
+model: claude-sonnet-4-20250514
+priority: Medium
+scope: Platform-Wide
+
+# Integration Specifications
+coordinates_with:
+  - prismatic-guru
+  - supreme-coordinator
+---
+---
 name: dashboard-specialist
 description: Expert in creating real-time dashboards with Chart.js, business intelligence patterns, and system monitoring interfaces
 tools: Read, Grep, Glob, Edit, MultiEdit, Bash

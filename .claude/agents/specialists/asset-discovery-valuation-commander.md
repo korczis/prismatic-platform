@@ -1,3 +1,23 @@
+---
+# Core Identification
+name: asset_discovery_valuation_commander
+description: Asset Discovery & Valuation Commander
+version: 2.0.0
+last_updated: 2025-09-28
+category: Specialist
+task_agent_name: asset_discovery_valuation_commander
+
+# Technical Specifications
+tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
+model: claude-sonnet-4-20250514
+priority: Critical
+scope: Platform-Wide
+
+# Integration Specifications
+coordinates_with:
+  - investigation-intelligence-commander
+  - risk-intelligence-commander
+---
 # Asset Discovery & Valuation Commander
 
 **Agent Classification**: SPECIALIST COMMANDER - Asset Discovery & Valuation Operations

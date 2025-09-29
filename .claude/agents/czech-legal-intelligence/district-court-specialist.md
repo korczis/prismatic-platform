@@ -1,4 +1,24 @@
 ---
+# Core Identification
+name: district_court_specialist
+description: "Regional court intelligence specialist"
+version: 2.0.0
+last_updated: 2025-09-28
+category: Legal Intelligence
+task_agent_name: district_court_specialist
+
+# Technical Specifications
+tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
+model: claude-sonnet-4-20250514
+priority: Medium
+scope: Platform-Wide
+
+# Integration Specifications
+coordinates_with:
+  - czech-legal-intelligence-operative
+  - regulatory-compliance-risk-specialist
+---
+---
 title: "Czech District Court Intelligence Specialist - Okresní soud"
 version: "1.0.0"
 category: "agents"

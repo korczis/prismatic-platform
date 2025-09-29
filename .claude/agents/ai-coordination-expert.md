@@ -1,4 +1,24 @@
 ---
+# Core Identification
+name: ai_coordination_expert
+description: Expert in multi-agent AI systems, cognitive modeling, agent coordination, and AI agent societies
+version: 2.0.0
+last_updated: 2025-09-28
+category: Core
+task_agent_name: ai_coordination_expert
+
+# Technical Specifications
+tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
+model: claude-sonnet-4-20250514
+priority: Medium
+scope: Platform-Wide
+
+# Integration Specifications
+coordinates_with:
+  - prismatic-guru
+  - supreme-coordinator
+---
+---
 name: ai-agent-coordinator
 description: Expert in multi-agent AI systems, cognitive modeling, agent coordination, and AI agent societies
 tools: Read, Grep, Glob, Edit, MultiEdit, Bash, WebFetch

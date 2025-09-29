@@ -1,4 +1,25 @@
 ---
+# Core Identification
+name: archer_command_center
+description: Basic Identification
+version: 2.0.0
+last_updated: 2025-09-28
+category: Meta-Architecture
+task_agent_name: archer_command_center
+
+# Technical Specifications
+tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
+model: claude-sonnet-4-20250514
+priority: Critical
+scope: Platform-Wide
+
+# Integration Specifications
+coordinates_with:
+  - storage-architecture-expert
+  - px-core-expert
+  - elixir-core-specialist
+---
+---
 # Basic Identification
 title: "ARCHER Command Center - Supreme Operational Headquarters"
 version: "2.0.0"

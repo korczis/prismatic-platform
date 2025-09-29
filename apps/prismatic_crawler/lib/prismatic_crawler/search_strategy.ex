@@ -17,12 +17,12 @@ defmodule PrismaticCrawler.SearchStrategy do
   @doc """
   Analyze a query and generate multiple intelligent search strategies.
 
-  Example: "Martin Pavlik, Padeliky, Brno" becomes:
-  - Exact match: "Martin Pavlik Padeliky Brno"
-  - Person + location: "Martin Pavlik Brno"
-  - Business + location: "Padeliky Brno"
-  - Individual components: "Martin Pavlik", "Padeliky", "Brno"
-  - Fuzzy variations: "Martin Pavlík", "Pádělíky" (with diacritics)
+  Example: "John Smith, Company ABC, Prague" becomes:
+  - Exact match: "John Smith Company ABC Prague"
+  - Person + location: "John Smith Prague"
+  - Business + location: "Company ABC Prague"
+  - Individual components: "John Smith", "Company ABC", "Prague"
+  - Fuzzy variations: "John Smith", "Company ABC" (with diacritics)
   """
   def analyze_query(query_string) do
     Logger.info("Analyzing query: #{query_string}")

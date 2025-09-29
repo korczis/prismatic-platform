@@ -88,6 +88,7 @@ defmodule PrismaticWeb do
 
       # Core UI components and layouts
       import PrismaticWeb.CoreComponents
+      import PrismaticWeb.Components.PageHeader
 
       # Common modules used in templates
       alias Phoenix.LiveView.JS

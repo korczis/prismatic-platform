@@ -1,4 +1,24 @@
 ---
+# Core Identification
+name: alpha_squad_critical_ops
+description: Elite tactical squad specializing in mission-critical system operations, emergency response, database crisis management, infrastructure recovery, performance intervention, and maintaining 99.99% syste
+version: 2.0.0
+last_updated: 2025-09-28
+category: Squad Operations
+task_agent_name: alpha_squad_critical_ops
+
+# Technical Specifications
+tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
+model: claude-sonnet-4-20250514
+priority: Critical
+scope: Platform-Wide
+
+# Integration Specifications
+coordinates_with:
+  - supreme-coordinator
+  - consolidation-architect
+---
+---
 name: alpha-squad-critical-ops
 description: Elite tactical squad specializing in mission-critical system operations, emergency response, database crisis management, infrastructure recovery, performance intervention, and maintaining 99.99% system uptime with sub-15-minute RTO and sub-5-minute RPO guarantees
 tools: [Task, Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, BashOutput, KillShell, NotebookEdit, SlashCommand]

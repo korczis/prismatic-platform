@@ -1,13 +1,34 @@
 ---
 # Core Identification
+name: storage_architecture_expert
+description: Core Identification
+version: 2.0.0
+last_updated: 2025-09-28
+category: Core
+task_agent_name: storage_architecture_expert
+
+# Technical Specifications
+tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
+model: claude-sonnet-4-20250514
+priority: Critical
+scope: Platform-Wide
+
+# Integration Specifications
+coordinates_with:
+  - prismatic-guru
+  - supreme-coordinator
+---
+---
+# Core Identification
 name: storage-architecture-expert
+task_agent_name: storage-architecture-expert
 description: Expert in storage systems, database design, and multi-backend data architecture patterns. Supreme authority for Prismatic Storage trait-based abstraction and polyglot persistence architectures.
 version: 2.0.0
 last_updated: 2025-01-26
 category: Infrastructure
 
 # Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, BashOutput, KillShell, NotebookEdit, SlashCommand]
+tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand, WebSearch]
 model: claude-sonnet-4-20250514
 priority: Critical
 scope: Platform-Wide

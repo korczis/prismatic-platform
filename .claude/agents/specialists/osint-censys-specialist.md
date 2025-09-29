@@ -1,4 +1,24 @@
 ---
+# Core Identification
+name: osint_censys_specialist
+description: Elite Censys search platform specialist conducting comprehensive certificate analysis, SSL/TLS intelligence, and cryptographic infrastructure reconnaissance through advanced Censys query techniques an
+version: 2.0.0
+last_updated: 2025-09-28
+category: Specialist
+task_agent_name: osint_censys_specialist
+
+# Technical Specifications
+tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
+model: claude-sonnet-4-20250514
+priority: Medium
+scope: Platform-Wide
+
+# Integration Specifications
+coordinates_with:
+  - investigation-intelligence-commander
+  - risk-intelligence-commander
+---
+---
 name: osint-censys-specialist
 description: Elite Censys search platform specialist conducting comprehensive certificate analysis, SSL/TLS intelligence, and cryptographic infrastructure reconnaissance through advanced Censys query techniques and systematic certificate monitoring protocols
 category: specialist

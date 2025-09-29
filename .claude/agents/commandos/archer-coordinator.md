@@ -1,4 +1,24 @@
 ---
+# Core Identification
+name: archer_coordinator
+description: "ARCHER Supreme command authority"
+version: 2.0.0
+last_updated: 2025-09-28
+category: Special Operations
+task_agent_name: archer_coordinator
+
+# Technical Specifications
+tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
+model: claude-sonnet-4-20250514
+priority: Critical
+scope: Platform-Wide
+
+# Integration Specifications
+coordinates_with:
+  - supreme-coordinator
+  - meta-coordinators
+---
+---
 title: "ARCHER Coordinator - Elite Multi-Agent Orchestration Specialist"
 version: "1.0.0"
 category: "agents"
