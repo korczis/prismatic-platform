@@ -418,6 +418,101 @@ mix test
 
 [Contact information to be added]
 
+## MANDATORY NAVIGATION & UI RULES
+
+**CRITICAL: Navigation system (topbar, navbar, dropdowns) MUST remain functional at ALL times. Rozmrdávání navigace je ABSOLUTNĚ NEPŘIJATELNÉ.**
+
+### Core Navigation Architecture
+
+The navigation system is built on **Phoenix LiveView integration** with these critical components:
+
+1. **File**: `apps/prismatic_web/lib/prismatic_web/components/navigation.ex`
+   - Contains all navigation components (main_navbar, nav_dropdown, etc.)
+   - Uses Phoenix.LiveView.JS for dropdown toggle functionality
+   - **DO NOT modify dropdown logic without testing**
+
+2. **Layouts**:
+   - `root.html.heex` - Contains `main_navbar` component (DO NOT DUPLICATE)
+   - `app.html.heex` - Only LiveView content wrapper (NO navigation components)
+
+3. **JavaScript**: `apps/prismatic_web/assets/js/app.js`
+   - Backup dropdown initialization (legacy support)
+   - **Primary system**: LiveView JS commands via phx-click
+
+### FORBIDDEN ACTIONS
+
+❌ **NEVER** remove `phx-click` from dropdown buttons
+❌ **NEVER** duplicate navigation components between root.html.heex and app.html.heex
+❌ **NEVER** modify `toggle_dropdown/1` without understanding LiveView.JS
+❌ **NEVER** change dropdown HTML structure without verifying IDs match
+❌ **NEVER** remove `data-dropdown-toggle` attributes
+
+### REQUIRED ACTIONS
+
+✅ **ALWAYS** test navigation after ANY component changes:
+   ```bash
+   # Start server
+   mix phx.server
+
+   # Test all dropdowns manually in browser
+   # - Dashboard dropdown
+   # - LLM dropdown
+   # - Storage dropdown
+   # - OSINT dropdown
+   # - All other dropdowns
+   ```
+
+✅ **ALWAYS** verify dropdown button structure:
+   ```elixir
+   <button
+     type="button"
+     id={"#{@id}-button"}
+     data-dropdown-toggle={@id}
+     phx-click={toggle_dropdown(@id)}  # CRITICAL!
+     class="..."
+   >
+   ```
+
+✅ **ALWAYS** verify dropdown menu has correct ID:
+   ```elixir
+   <div id={@id} class="z-20 hidden ...">
+   ```
+
+### Emergency Fix Protocol
+
+If navigation breaks:
+
+1. **Immediate actions**:
+   ```bash
+   git diff apps/prismatic_web/lib/prismatic_web/components/navigation.ex
+   git diff apps/prismatic_web/lib/prismatic_web/components/layouts/
+   ```
+
+2. **Check for common issues**:
+   - Missing `phx-click` attribute on buttons
+   - Duplicate navigation components in layouts
+   - Changed `toggle_dropdown/1` function
+   - Modified dropdown IDs
+
+3. **Revert if necessary**:
+   ```bash
+   git checkout apps/prismatic_web/lib/prismatic_web/components/navigation.ex
+   ```
+
+4. **Test before commit**:
+   - Open http://localhost:4000/
+   - Click EVERY dropdown menu
+   - Verify they open/close correctly
+
+### Documentation References
+
+- **Navigation Components**: See `apps/prismatic_web/CLAUDE.md` for detailed component docs
+- **LiveView JS**: https://hexdocs.pm/phoenix_live_view/Phoenix.LiveView.JS.html
+- **Previous Issues**:
+  - 2025-09-30: Fixed duplicate components breaking navigation
+  - 2025-09-30: Fixed SystemHealthLive pattern matching
+  - 2025-09-30: Added LiveView JS dropdown toggle
+
 ## MANDATORY TESTING RULE
 
 **CRITICAL: After completing each todo, MUST run full clean rebuild, full test suite, fix all tests before continuing.**
