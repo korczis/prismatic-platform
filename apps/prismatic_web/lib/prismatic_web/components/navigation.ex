@@ -81,127 +81,154 @@ defmodule PrismaticWeb.Components.Navigation do
 
         <!-- Desktop Navigation with Dropdown Categories -->
         <div class="hidden lg:flex lg:items-center lg:gap-x-1">
-          <!-- Dashboard Link -->
-          <.nav_link href={~p"/dashboard"} current_page={@current_page} page={:dashboard}>
-            <svg class="w-4 h-4 mr-1.5 text-indigo-500 dark:text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
-            </svg>
-            Dashboard
-          </.nav_link>
+          <!-- Individual links removed - now accessible through dropdown menus -->
 
-          <!-- Storage Systems Dropdown -->
+          <!-- EXACTLY 8 MAIN DROPDOWNS INCLUDING LLM -->
+          <!-- 1. Dashboard Dropdown -->
+          <.nav_dropdown
+            id="dashboard-dropdown"
+            label="Dashboard"
+            icon="chart-bar"
+            current_page={@current_page}
+            items={[
+              %{label: "System Overview", href: "/dashboard", description: "Main system dashboard"},
+              %{label: "Cross-Domain Integration", href: "/cross-domain", description: "Ultimate platform oversight and coordination"},
+              %{label: "Health Monitoring", href: "/system/cpu", description: "System health monitoring"},
+              %{label: "Analytics", href: "/analytics/operations", description: "Performance analytics"},
+              %{label: "Real-time Metrics", href: "/analytics/latency", description: "Live system metrics"},
+              %{label: "Blackboard", href: "/blackboard", description: "Knowledge system"},
+              %{label: "Documentation & Testing", href: "/blackboard/docs", description: "Ex_docs, test results, coverage reports"}
+            ]}
+          />
+
+          <!-- 2. LLM Hub Dropdown -->
+          <.nav_dropdown
+            id="llm-dropdown"
+            label="LLM"
+            icon="cpu-chip"
+            current_page={@current_page}
+            items={[
+              %{label: "LLM", href: "/llm", description: "Main LLM management interface"},
+              %{label: "Societies", href: "/llm", description: "Manage LLM societies and groups"},
+              %{label: "Agents", href: "/llm", description: "Configure and manage LLM agents"},
+              %{label: "Conversations", href: "/llm", description: "Chat interface and history"},
+              %{label: "Memory Management", href: "/llm", description: "Agent memory and learning"},
+              %{label: "Prompt Library", href: "/llm", description: "Prompt templates and versioning"},
+              %{label: "Cost Tracking", href: "/llm", description: "Usage analytics and billing"},
+              %{label: "Provider Settings", href: "/llm", description: "OpenAI, Anthropic, Ollama, LM Studio"}
+            ]}
+          />
+
+          <!-- 3. Storage Systems Dropdown -->
           <.nav_dropdown
             id="storage-dropdown"
-            label="Storage Systems"
+            label="Storage"
             icon="database"
             current_page={@current_page}
             items={[
+              %{label: "Adapters Management", href: "/adapters", description: "Manage all adapters"},
               %{label: "ETS In-Memory", href: "/adapters/ets", description: "High-performance caching"},
               %{label: "PostgreSQL", href: "/adapters/postgresql", description: "Relational database"},
               %{label: "MeiliSearch", href: "/adapters/meilisearch", description: "Full-text search"},
               %{label: "KuzuDB", href: "/adapters/kuzudb", description: "Graph database"},
-              %{label: "Redis", href: "/adapters/redis", description: "Distributed cache"}
-            ]}
-          />
-
-          <!-- Adapters Dropdown -->
-          <.nav_dropdown
-            id="adapters-dropdown"
-            label="Adapters"
-            icon="adjustments"
-            current_page={@current_page}
-            items={[
-              %{label: "Management", href: "/adapters", description: "Manage all adapters"},
-              %{label: "Creation", href: "/adapters/new", description: "Create new adapters"},
+              %{label: "Redis", href: "/adapters/redis", description: "Distributed cache"},
               %{label: "Health Status", href: "/adapters/health", description: "Monitor adapter health"},
               %{label: "Performance", href: "/adapters/status", description: "Performance metrics"},
-              %{label: "Testing", href: "/adapters/test", description: "Adapter testing suite"},
-              %{label: "Deployment", href: "/adapters/deploy", description: "Deploy configurations"}
+              %{label: "Testing Suite", href: "/adapters/test", description: "Adapter testing"},
+              %{label: "Configurations", href: "/adapters/new", description: "Create and deploy configs"}
             ]}
           />
 
-          <!-- Nabla Analytics Dropdown -->
-          <.nav_dropdown
-            id="analytics-dropdown"
-            label="Nabla Analytics"
-            icon="chart-bar"
-            current_page={@current_page}
-            items={[
-              %{label: "Operations Analytics", href: "/analytics/operations", description: "Throughput & performance"},
-              %{label: "Latency Analysis", href: "/analytics/latency", description: "Response time metrics"},
-              %{label: "ML Insights", href: "/analytics/ml", description: "Machine learning analytics"},
-              %{label: "Data Science", href: "/analytics/datascience", description: "Advanced data analysis"},
-              %{label: "Predictive Analytics", href: "/analytics/predictive", description: "Forecasting & trends"},
-              %{label: "Business Intelligence", href: "/analytics/bi", description: "Executive dashboards"}
-            ]}
-          />
+          <!-- REMOVED: Adapters consolidated into Storage dropdown -->
 
-          <!-- OSINT Intelligence Dropdown -->
+          <!-- REMOVED: Analytics consolidated into Dashboard dropdown -->
+
+          <!-- 4. OSINT Intelligence Dropdown -->
           <.nav_dropdown
             id="osint-dropdown"
-            label="OSINT Intelligence"
+            label="OSINT"
             icon="search-circle"
             current_page={@current_page}
             items={[
+              %{label: "Intelligence Hub", href: "/osint", description: "Main OSINT operations center"},
+              %{label: "EU OSINT Providers", href: "/osint/eu/providers", description: "27k European intelligence sources"},
+              %{label: "Graph Visualization", href: "/osint/graph", description: "Maltego-style entity graph"},
               %{label: "Analysis Hub", href: "/osint/analyze", description: "Intelligence analysis tools"},
               %{label: "Reports Center", href: "/osint/reports", description: "Comprehensive reports"},
-              %{label: "Breach Detection", href: "/osint/breach", description: "Security breach analysis"},
-              %{label: "Social Intelligence", href: "/osint/social", description: "Social media OSINT"},
               %{label: "Email Investigation", href: "/osint/email", description: "Email-to-profile analysis"},
-              %{label: "Dark Web Monitoring", href: "/osint/darkweb", description: "Dark web intelligence"}
+              %{label: "Dark Web Monitoring", href: "/osint/darkweb", description: "Dark web intelligence"},
+              %{label: "Czech Legal OSINT", href: "/osint/czech-legal", description: "Czech Republic legal intelligence"},
+              %{label: "Breach Detection", href: "/osint/breach", description: "Security breach analysis"},
+              %{label: "Social Intelligence", href: "/osint/social", description: "Social media OSINT"}
             ]}
           />
 
-          <!-- Enterprise Consolidation Dropdown -->
+          <!-- 5. Enterprise Dropdown -->
           <.nav_dropdown
             id="enterprise-dropdown"
-            label="Enterprise Consolidation"
-            icon="puzzle-piece"
+            label="Enterprise"
+            icon="building-office"
             current_page={@current_page}
             items={[
-              %{label: "Consolidation Dashboard", href: "/enterprise/consolidation", description: "Enterprise system streamlining"},
-              %{label: "KONOVO Enterprise Intelligence", href: "/konovo-enterprise", description: "Multi-domain Czech business intelligence"},
-              %{label: "Vít Kalvoda Intelligence", href: "/enterprise/vit-kalvoda", description: "Multi-domain intelligence consolidation"},
-              %{label: "Czech Legal OSINT", href: "/osint/czech-legal", description: "ARCHER Supreme intelligence"},
-              %{label: "Dependency Mapping", href: "/enterprise/dependencies", description: "Cross-system dependency analysis"}
+              %{label: "Consolidation Dashboard", href: "/enterprise/consolidation", description: "Enterprise system consolidation"},
+              %{label: "Financial Intelligence", href: "/enterprise/financial", description: "Comprehensive financial analytics"},
+              %{label: "Revenue Analytics", href: "/enterprise/revenue", description: "Revenue forecasting and analysis"},
+              %{label: "Risk Management", href: "/enterprise/risk", description: "Enterprise risk assessment"},
+              %{label: "Market Intelligence", href: "/enterprise/market", description: "Market analysis and positioning"},
+              %{label: "Dependencies Analysis", href: "/enterprise/dependencies", description: "System dependency mapping"}
             ]}
           />
 
-          <!-- Financial Intelligence Dropdown -->
+          <!-- 6. Legal Dropdown -->
           <.nav_dropdown
-            id="financial-dropdown"
-            label="Financial Intelligence"
-            icon="chart-bar"
+            id="legal-dropdown"
+            label="Legal"
+            icon="shield-check"
             current_page={@current_page}
             items={[
-              %{label: "KONOVO s.r.o. Analytics", href: "/konovo-financial", description: "Comprehensive business intelligence"},
-              %{label: "Revenue Analysis", href: "/konovo-financial/revenue", description: "Pivnice U Tygra revenue modeling"},
-              %{label: "Risk Assessment", href: "/konovo-financial/risk", description: "Multi-dimensional risk analysis"},
-              %{label: "Market Position", href: "/konovo-financial/market", description: "Competitive market analysis"}
+              %{label: "Performance Analytics", href: "/legal/performance", description: "Legal performance dashboards"},
+              %{label: "Case Management", href: "/legal/cases", description: "Legal case tracking"},
+              %{label: "Compliance Monitor", href: "/legal/compliance", description: "Compliance monitoring"},
+              %{label: "Document Analysis", href: "/legal/documents", description: "Legal document processing"}
             ]}
           />
 
-          <!-- Operations Dropdown -->
+          <!-- 7. Agents Dropdown -->
+          <.nav_dropdown
+            id="agents-dropdown"
+            label="Agents"
+            icon="users"
+            current_page={@current_page}
+            items={[
+              %{label: "Agent Registry", href: "/agents", description: "Comprehensive agent registry"},
+              %{label: "Agent Management", href: "/agents/management", description: "Manage agent lifecycle"},
+              %{label: "Agent Coordination", href: "/agents/coordination", description: "Multi-agent coordination"},
+              %{label: "Agent Performance", href: "/agents/performance", description: "Agent performance metrics"}
+            ]}
+          />
+
+          <!-- 8. Settings Dropdown -->
           <.nav_dropdown
             id="operations-dropdown"
-            label="Operations"
+            label="Settings"
             icon="cog"
             current_page={@current_page}
             items={[
-              %{label: "DevOps Console", href: "/operations/devops", description: "Development operations"},
-              %{label: "System Health", href: "/system/cpu", description: "System monitoring"},
-              %{label: "Performance Monitoring", href: "/operations/performance", description: "Performance metrics"},
-              %{label: "Migrations", href: "/migrations", description: "Data migrations"},
+              %{label: "System Configuration", href: "/settings/system", description: "System-wide settings"},
+              %{label: "User Management", href: "/settings/users", description: "User accounts and roles"},
+              %{label: "Security Settings", href: "/settings/security", description: "Security configuration"},
+              %{label: "Migration Tools", href: "/migrations", description: "Data migrations"},
               %{label: "Health Checks", href: "/operations/health", description: "Infrastructure health"},
-              %{label: "AI Assistant", href: "/flowbite-ai", description: "Intelligent assistance"}
+              %{label: "AI Assistant", href: "/flowbite-ai", description: "Intelligent assistance"},
+              %{label: "Preferences", href: "/settings/preferences", description: "User preferences"}
             ]}
           />
         </div>
 
         <!-- Right side actions -->
         <div class="hidden lg:flex lg:flex-1 lg:justify-end lg:items-center lg:gap-x-2">
-          <!-- Dark Mode Toggle -->
-          <.dark_mode_toggle id_prefix="main-nav" />
+          <!-- Advanced Theme Management -->
+          <PrismaticWeb.Components.ThemeManagement.advanced_theme_toggle id="main-nav-theme-toggle" size={:md} />
 
           <!-- Notifications -->
           <.notification_button id_prefix="main-nav" />
@@ -269,12 +296,15 @@ defmodule PrismaticWeb.Components.Navigation do
   attr :items, :list, required: true
 
   def nav_dropdown(assigns) do
+    # Generate unique ID to prevent duplicates in LiveView
+    assigns = assign(assigns, :unique_id, generate_unique_id(assigns.id))
+
     ~H"""
     <div class="relative">
       <button
         type="button"
-        id={"#{@id}-button"}
-        data-dropdown-toggle={@id}
+        id={"#{@unique_id}-button"}
+        data-dropdown-toggle={@unique_id}
         data-dropdown-placement="bottom-start"
         class="flex items-center text-sm font-medium px-3 py-2.5 rounded-lg transition-all duration-200 text-gray-700 dark:text-gray-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-gray-50 dark:hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-400 focus:ring-offset-2 dark:focus:ring-offset-gray-900"
       >
@@ -289,7 +319,7 @@ defmodule PrismaticWeb.Components.Navigation do
 
       <!-- Enhanced Dropdown menu -->
       <div
-        id={@id}
+        id={@unique_id}
         class="z-20 hidden bg-white divide-y divide-gray-100 rounded-xl shadow-xl w-80 dark:bg-gray-800 dark:divide-gray-600 border border-gray-200 dark:border-gray-600 mt-2"
         data-popper-placement="bottom-start"
       >
@@ -347,11 +377,51 @@ defmodule PrismaticWeb.Components.Navigation do
     """
   end
 
+  defp dropdown_icon(%{icon: "puzzle-piece"} = assigns) do
+    ~H"""
+    <svg class="w-4 h-4 mr-2 text-orange-500 dark:text-orange-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 011-1h1a2 2 0 100-4H7a1 1 0 01-1-1V7a1 1 0 011-1h3a1 1 0 001-1V4z"/>
+    </svg>
+    """
+  end
+
   defp dropdown_icon(%{icon: "cog"} = assigns) do
     ~H"""
     <svg class="w-4 h-4 mr-2 text-gray-500 dark:text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+    </svg>
+    """
+  end
+
+  defp dropdown_icon(%{icon: "shield-check"} = assigns) do
+    ~H"""
+    <svg class="w-4 h-4 mr-2 text-emerald-500 dark:text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+    </svg>
+    """
+  end
+
+  defp dropdown_icon(%{icon: "users"} = assigns) do
+    ~H"""
+    <svg class="w-4 h-4 mr-2 text-cyan-500 dark:text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"/>
+    </svg>
+    """
+  end
+
+  defp dropdown_icon(%{icon: "cpu-chip"} = assigns) do
+    ~H"""
+    <svg class="w-4 h-4 mr-2 text-indigo-500 dark:text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/>
+    </svg>
+    """
+  end
+
+  defp dropdown_icon(%{icon: "building-office"} = assigns) do
+    ~H"""
+    <svg class="w-4 h-4 mr-2 text-orange-500 dark:text-orange-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
     </svg>
     """
   end
@@ -462,25 +532,31 @@ defmodule PrismaticWeb.Components.Navigation do
   attr :id_prefix, :string, default: ""
 
   def dark_mode_toggle(assigns) do
-    assigns = assign(assigns, :unique_id, generate_unique_id(assigns[:id_prefix] || "theme-toggle"))
+    # Use predictable IDs that match the JavaScript hook expectations
+    theme_prefix = if assigns[:id_prefix] && assigns[:id_prefix] != "", do: assigns[:id_prefix], else: "desktop"
+    assigns = assign(assigns, :theme_prefix, theme_prefix)
 
     ~H"""
     <button
-      id={@unique_id}
+      id={"#{@theme_prefix}-theme-toggle"}
+      phx-hook="ThemeToggle"
+      data-id-prefix={@theme_prefix}
       type="button"
       class="text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:focus:ring-gray-700 rounded-lg text-sm p-2.5 transition-all duration-200"
     >
+      <!-- Moon icon for dark mode toggle (shown in light mode) -->
       <svg
-        id={"#{@unique_id}-dark-icon"}
-        class="hidden w-5 h-5"
+        id={"#{@theme_prefix}-theme-toggle-dark-icon"}
+        class="w-5 h-5"
         fill="currentColor"
         viewBox="0 0 20 20"
         xmlns="http://www.w3.org/2000/svg"
       >
         <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
       </svg>
+      <!-- Sun icon for light mode toggle (shown in dark mode) -->
       <svg
-        id={"#{@unique_id}-light-icon"}
+        id={"#{@theme_prefix}-theme-toggle-light-icon"}
         class="hidden w-5 h-5"
         fill="currentColor"
         viewBox="0 0 20 20"
@@ -525,20 +601,70 @@ defmodule PrismaticWeb.Components.Navigation do
         </button>
       </div>
 
-      <!-- Mobile Dark Mode Toggle -->
+      <!-- Mobile Advanced Theme Toggle -->
       <div class="mb-4 p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
         <div class="flex items-center justify-between">
           <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Theme</span>
-          <.dark_mode_toggle id_prefix="mobile-nav" />
+          <PrismaticWeb.Components.ThemeManagement.advanced_theme_toggle id="mobile-nav-theme-toggle" size={:sm} />
         </div>
       </div>
 
-      <div class="py-4 space-y-3">
-        <!-- Mobile navigation items would go here -->
-        <!-- This is a simplified version for the improved navigation -->
-        <.mobile_nav_link href={~p"/dashboard"} current_page={@current_page} page={:dashboard}>
-          Dashboard
-        </.mobile_nav_link>
+      <div class="py-4 space-y-2">
+        <!-- Main Platform Features -->
+        <div class="mb-4">
+          <h3 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">Main Platform</h3>
+          <.mobile_nav_link href={~p"/dashboard"} current_page={@current_page} page={:dashboard}>
+            📊 Dashboard
+          </.mobile_nav_link>
+          <.mobile_nav_link href={~p"/llm"} current_page={@current_page} page={:llm}>
+            🤖 LLM Hub
+          </.mobile_nav_link>
+        </div>
+
+        <!-- OSINT Intelligence -->
+        <div class="mb-4">
+          <h3 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">OSINT Intelligence</h3>
+          <.mobile_nav_link href={~p"/osint"} current_page={@current_page} page={:osint}>
+            🔍 Intelligence Hub
+          </.mobile_nav_link>
+          <.mobile_nav_link href={~p"/osint/eu/providers"} current_page={@current_page} page={:osint_eu}>
+            🇪🇺 EU Providers (27k)
+          </.mobile_nav_link>
+          <.mobile_nav_link href={~p"/osint/email"} current_page={@current_page} page={:osint_email}>
+            ✉️ Email Investigation
+          </.mobile_nav_link>
+          <.mobile_nav_link href={~p"/osint/darkweb"} current_page={@current_page} page={:osint_darkweb}>
+            🕸️ Dark Web Intel
+          </.mobile_nav_link>
+        </div>
+
+        <!-- Storage & Enterprise -->
+        <div class="mb-4">
+          <h3 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">Storage & Enterprise</h3>
+          <.mobile_nav_link href={~p"/adapters"} current_page={@current_page} page={:adapters}>
+            🔧 Storage Adapters
+          </.mobile_nav_link>
+          <.mobile_nav_link href={~p"/enterprise/consolidation"} current_page={@current_page} page={:enterprise}>
+            🏢 Enterprise Suite
+          </.mobile_nav_link>
+          <.mobile_nav_link href={~p"/legal/performance"} current_page={@current_page} page={:legal}>
+            ⚖️ Legal Performance
+          </.mobile_nav_link>
+        </div>
+
+        <!-- Analytics & System -->
+        <div class="mb-4">
+          <h3 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">Analytics & System</h3>
+          <.mobile_nav_link href={~p"/analytics/operations"} current_page={@current_page} page={:analytics}>
+            📈 Analytics
+          </.mobile_nav_link>
+          <.mobile_nav_link href={~p"/system/cpu"} current_page={@current_page} page={:system}>
+            💻 System Health
+          </.mobile_nav_link>
+          <.mobile_nav_link href={~p"/agents"} current_page={@current_page} page={:agents}>
+            👥 AI Agents
+          </.mobile_nav_link>
+        </div>
       </div>
     </div>
     """
@@ -621,9 +747,60 @@ defmodule PrismaticWeb.Components.Navigation do
             <svg class="w-3 h-3 text-gray-400 mx-1" fill="none" viewBox="0 0 6 10">
               <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 9 4-4-4-4"/>
             </svg>
-            <span class="ml-1 text-sm font-medium text-gray-500 md:ml-2 dark:text-gray-400"><%= @page_title %></span>
+            <span class="ml-1 text-sm font-medium text-gray-500 md:ml-2 dark:text-gray-400"><%= Map.get(assigns, :page_title, "Page") %></span>
           </div>
         </li>
+      </ol>
+    </nav>
+    """
+  end
+
+  @doc """
+  Renders a navigation breadcrumb component with custom items.
+
+  This component creates breadcrumb navigation based on a list of items.
+
+  ## Examples
+
+      <.nav_breadcrumb items={[
+        %{label: "OSINT", href: "/osint"},
+        %{label: "EU Providers", href: "/osint/eu/providers", current: true}
+      ]} />
+
+  ## Attributes
+
+    * `items` (list) - A list of breadcrumb items, each with label, href, and optional current flag
+  """
+  def nav_breadcrumb(assigns) do
+    ~H"""
+    <nav class="flex mb-4" aria-label="Breadcrumb">
+      <ol class="inline-flex items-center space-x-1 md:space-x-3">
+        <li class="inline-flex items-center">
+          <.link navigate="/" class="inline-flex items-center text-sm font-medium text-gray-700 hover:text-indigo-600 dark:text-gray-400 dark:hover:text-white">
+            <svg class="w-3 h-3 mr-2.5" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"></path>
+            </svg>
+            Home
+          </.link>
+        </li>
+        <%= for item <- @items do %>
+          <li>
+            <div class="flex items-center">
+              <svg class="w-3 h-3 text-gray-400 mx-1" fill="none" viewBox="0 0 6 10">
+                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 9 4-4-4-4"/>
+              </svg>
+              <%= if Map.get(item, :current, false) do %>
+                <span class="ml-1 text-sm font-medium text-gray-500 md:ml-2 dark:text-gray-400">
+                  <%= item.label %>
+                </span>
+              <% else %>
+                <.link navigate={item.href} class="ml-1 text-sm font-medium text-gray-700 hover:text-indigo-600 md:ml-2 dark:text-gray-400 dark:hover:text-white">
+                  <%= item.label %>
+                </.link>
+              <% end %>
+            </div>
+          </li>
+        <% end %>
       </ol>
     </nav>
     """

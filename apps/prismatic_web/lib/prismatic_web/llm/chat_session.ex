@@ -1,0 +1,490 @@
+defmodule PrismaticWeb.LLM.ChatSession do
+  @moduledoc """
+  GenServer for managing streaming chat sessions with LLM providers.
+
+  This GenServer handles:
+  - Real-time streaming from LLM providers
+  - Turn persistence to database
+  - Cost calculation and tracking
+  - Memory management
+  - Error handling and recovery
+  - LiveView event broadcasting
+  """
+  use GenServer
+  require Logger
+
+  alias PrismaticWeb.Schemas.{LlmConversations, LlmThreads, LlmTurns, LlmRuns, LlmCosts}
+  alias PrismaticWeb.LLM.Providers.OpenAIStreamingAdapter
+  alias PrismaticWeb.Repo
+  alias Ecto.Multi
+
+  @idle_timeout 300_000  # 5 minutes
+  @stream_timeout 60_000  # 1 minute
+
+  # Public API
+
+  @doc """
+  Start a new chat session for a conversation.
+  """
+  def start_link(opts) do
+    conversation_id = Keyword.fetch!(opts, :conversation_id)
+    GenServer.start_link(__MODULE__, opts, name: via_tuple(conversation_id))
+  end
+
+  @doc """
+  Send a user message and get streaming response.
+  """
+  def send_message(conversation_id, content, opts \\ []) do
+    GenServer.call(via_tuple(conversation_id), {:send_message, content, opts}, @stream_timeout)
+  end
+
+  @doc """
+  Cancel the current streaming request.
+  """
+  def cancel_stream(conversation_id) do
+    GenServer.call(via_tuple(conversation_id), :cancel_stream)
+  end
+
+  @doc """
+  Get current session status.
+  """
+  def get_status(conversation_id) do
+    GenServer.call(via_tuple(conversation_id), :get_status)
+  end
+
+  @doc """
+  Subscribe to live updates for a conversation.
+  """
+  def subscribe(conversation_id) do
+    Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "chat:#{conversation_id}")
+  end
+
+  # GenServer Callbacks
+
+  @impl true
+  def init(opts) do
+    conversation_id = Keyword.fetch!(opts, :conversation_id)
+    live_view_pid = Keyword.get(opts, :live_view_pid)
+
+    {:ok, %{
+      conversation_id: conversation_id,
+      live_view_pid: live_view_pid,
+      status: :idle,
+      current_run: nil,
+      current_stream: nil,
+      accumulated_content: "",
+      thread_id: nil,
+      user_turn_id: nil,
+      assistant_turn_id: nil
+    }, @idle_timeout}
+  end
+
+  @impl true
+  def handle_call({:send_message, content, opts}, _from, state) do
+    case state.status do
+      :idle ->
+        handle_send_message(content, opts, state)
+
+      :streaming ->
+        {:reply, {:error, :already_streaming}, state}
+    end
+  end
+
+  @impl true
+  def handle_call(:cancel_stream, _from, state) do
+    case state.status do
+      :streaming ->
+        handle_cancel_stream(state)
+
+      _ ->
+        {:reply, {:error, :not_streaming}, state}
+    end
+  end
+
+  @impl true
+  def handle_call(:get_status, _from, state) do
+    status = %{
+      conversation_id: state.conversation_id,
+      status: state.status,
+      current_run: state.current_run
+    }
+    {:reply, status, state}
+  end
+
+  @impl true
+  def handle_info({:stream_chunk, chunk}, state) do
+    handle_stream_chunk(chunk, state)
+  end
+
+  @impl true
+  def handle_info({:stream_complete, final_usage}, state) do
+    handle_stream_complete(final_usage, state)
+  end
+
+  @impl true
+  def handle_info({:stream_error, error}, state) do
+    handle_stream_error(error, state)
+  end
+
+  @impl true
+  def handle_info(:timeout, state) do
+    Logger.info("Chat session timeout for conversation #{state.conversation_id}")
+    {:stop, :normal, state}
+  end
+
+  # Private Functions
+
+  defp via_tuple(conversation_id) do
+    {:via, Registry, {PrismaticWeb.LLM.ChatRegistry, conversation_id}}
+  end
+
+  defp handle_send_message(content, opts, state) do
+    with {:ok, conversation} <- load_conversation(state.conversation_id),
+         {:ok, agent} <- load_agent(conversation.agent_ref),
+         {:ok, thread_id} <- ensure_thread(state.conversation_id),
+         {:ok, run} <- create_run(state.conversation_id),
+         {:ok, user_turn} <- create_user_turn(thread_id, content),
+         {:ok, assistant_turn} <- create_assistant_turn(thread_id) do
+
+      # Build messages for the LLM
+      messages = build_messages(conversation, agent, content)
+
+      # Start streaming
+      stream_opts = %{
+        model: opts[:model] || agent.model || "gpt-4o",
+        stream?: true,
+        temperature: opts[:temperature] || agent.params["temperature"] || 0.7
+      }
+
+      case start_streaming(messages, stream_opts, agent.provider) do
+        {:ok, stream} ->
+          # Update state for streaming
+          new_state = %{state |
+            status: :streaming,
+            current_run: run,
+            thread_id: thread_id,
+            user_turn_id: user_turn.id,
+            assistant_turn_id: assistant_turn.id,
+            current_stream: stream,
+            accumulated_content: ""
+          }
+
+          # Notify LiveView that streaming started
+          broadcast_update(state.conversation_id, :stream_started, %{
+            run_id: run.id,
+            user_turn: user_turn,
+            assistant_turn: assistant_turn
+          })
+
+          # Start processing stream
+          spawn_link(fn -> process_stream(stream, self()) end)
+
+          {:reply, {:ok, run.id}, new_state, @stream_timeout}
+
+        {:error, reason} ->
+          # Clean up on error
+          cleanup_failed_turn(user_turn, assistant_turn, run)
+          {:reply, {:error, reason}, state}
+      end
+    else
+      error ->
+        {:reply, error, state}
+    end
+  end
+
+  defp handle_cancel_stream(state) do
+    # Cancel the stream if possible
+    if state.current_stream do
+      # Note: OpenAI doesn't support cancellation, but we can stop processing
+      Process.exit(state.current_stream, :kill)
+    end
+
+    # Update turn as cancelled
+    if state.assistant_turn_id do
+      update_turn_error(state.assistant_turn_id, "cancelled")
+    end
+
+    # Update run as cancelled
+    if state.current_run do
+      update_run_status(state.current_run.id, "cancelled")
+    end
+
+    new_state = %{state |
+      status: :idle,
+      current_run: nil,
+      current_stream: nil,
+      accumulated_content: "",
+      thread_id: nil,
+      user_turn_id: nil,
+      assistant_turn_id: nil
+    }
+
+    broadcast_update(state.conversation_id, :stream_cancelled, %{})
+
+    {:reply, :ok, new_state, @idle_timeout}
+  end
+
+  defp handle_stream_chunk(chunk, state) do
+    case chunk do
+      %{type: :content, content: content} ->
+        new_content = state.accumulated_content <> content
+
+        # Broadcast chunk to LiveView
+        broadcast_update(state.conversation_id, :stream_chunk, %{
+          content: content,
+          accumulated: new_content
+        })
+
+        {:noreply, %{state | accumulated_content: new_content}, @stream_timeout}
+
+      %{type: :finish, reason: reason} ->
+        # Stream finished, persist final content
+        finalize_turn(state, reason)
+
+      _ ->
+        {:noreply, state, @stream_timeout}
+    end
+  end
+
+  defp handle_stream_complete(usage, state) do
+    # Update final usage and costs
+    calculate_and_store_costs(state.assistant_turn_id, usage, state.current_run.id)
+
+    # Update run as completed
+    update_run_status(state.current_run.id, "completed", usage)
+
+    # Reset state to idle
+    new_state = %{state |
+      status: :idle,
+      current_run: nil,
+      current_stream: nil,
+      accumulated_content: "",
+      thread_id: nil,
+      user_turn_id: nil,
+      assistant_turn_id: nil
+    }
+
+    broadcast_update(state.conversation_id, :stream_complete, %{
+      usage: usage,
+      run_id: state.current_run.id
+    })
+
+    {:noreply, new_state, @idle_timeout}
+  end
+
+  defp handle_stream_error(error, state) do
+    Logger.error("Stream error in conversation #{state.conversation_id}: #{inspect(error)}")
+
+    # Update turn with error
+    if state.assistant_turn_id do
+      update_turn_error(state.assistant_turn_id, inspect(error))
+    end
+
+    # Update run as failed
+    if state.current_run do
+      update_run_status(state.current_run.id, "failed", nil, inspect(error))
+    end
+
+    new_state = %{state |
+      status: :idle,
+      current_run: nil,
+      current_stream: nil,
+      accumulated_content: "",
+      thread_id: nil,
+      user_turn_id: nil,
+      assistant_turn_id: nil
+    }
+
+    broadcast_update(state.conversation_id, :stream_error, %{error: error})
+
+    {:noreply, new_state, @idle_timeout}
+  end
+
+  defp load_conversation(conversation_id) do
+    case Repo.get(LlmConversations, conversation_id) do
+      nil -> {:error, :conversation_not_found}
+      conversation -> {:ok, conversation}
+    end
+  end
+
+  defp load_agent(agent_ref) do
+    case PrismaticWeb.Contexts.AgentRegistry.get_agent(agent_ref) do
+      {:ok, agent} -> {:ok, agent}
+      {:error, _} -> {:error, :agent_not_found}
+    end
+  end
+
+  defp ensure_thread(conversation_id) do
+    # Get or create the main thread for this conversation
+    case Repo.get_by(LlmThreads, conversation_id: conversation_id, order_idx: 0) do
+      nil ->
+        attrs = %{
+          conversation_id: conversation_id,
+          topic: "Main Thread",
+          order_idx: 0
+        }
+        case Repo.insert(LlmThreads.create_changeset(attrs)) do
+          {:ok, thread} -> {:ok, thread.id}
+          {:error, changeset} -> {:error, changeset}
+        end
+
+      thread ->
+        {:ok, thread.id}
+    end
+  end
+
+  defp create_run(conversation_id) do
+    attrs = %{
+      conversation_id: conversation_id,
+      started_at: DateTime.utc_now()
+    }
+
+    %LlmRuns{}
+    |> LlmRuns.changeset(attrs)
+    |> Repo.insert()
+  end
+
+  defp create_user_turn(thread_id, content) do
+    attrs = %{
+      thread_id: thread_id,
+      role: "user",
+      content: content,
+      started_at: DateTime.utc_now(),
+      finished_at: DateTime.utc_now()
+    }
+
+    %LlmTurns{}
+    |> LlmTurns.changeset(attrs)
+    |> Repo.insert()
+  end
+
+  defp create_assistant_turn(thread_id) do
+    attrs = %{
+      thread_id: thread_id,
+      role: "assistant",
+      content: "",
+      started_at: DateTime.utc_now()
+    }
+
+    %LlmTurns{}
+    |> LlmTurns.changeset(attrs)
+    |> Repo.insert()
+  end
+
+  defp build_messages(conversation, agent, user_content) do
+    system_message = %{role: "system", content: agent.system_prompt || "You are a helpful assistant."}
+    user_message = %{role: "user", content: user_content}
+
+    # TODO: Add conversation history and memory context
+    [system_message, user_message]
+  end
+
+  defp start_streaming(messages, opts, provider) do
+    case provider do
+      "openai" -> OpenAIStreamingAdapter.chat(messages, opts)
+      _ -> {:error, :unsupported_provider}
+    end
+  end
+
+  defp process_stream(stream, session_pid) do
+    try do
+      stream
+      |> Enum.each(fn chunk ->
+        send(session_pid, {:stream_chunk, chunk})
+      end)
+
+      # Send completion signal
+      send(session_pid, {:stream_complete, %{input_tokens: 0, output_tokens: 0}})
+    rescue
+      error ->
+        send(session_pid, {:stream_error, error})
+    end
+  end
+
+  defp finalize_turn(state, _finish_reason) do
+    # Update the assistant turn with final content
+    LlmTurns
+    |> Repo.get!(state.assistant_turn_id)
+    |> Ecto.Changeset.change(%{
+      content: state.accumulated_content,
+      finished_at: DateTime.utc_now()
+    })
+    |> Repo.update!()
+
+    # Continue to handle completion
+    handle_stream_complete(%{input_tokens: 0, output_tokens: 0}, state)
+  end
+
+  defp update_turn_error(turn_id, error_message) do
+    LlmTurns
+    |> Repo.get!(turn_id)
+    |> Ecto.Changeset.change(%{
+      error_kind: "stream_error",
+      finished_at: DateTime.utc_now(),
+      metadata: %{error: error_message}
+    })
+    |> Repo.update!()
+  end
+
+  defp update_run_status(run_id, status, usage \\ nil, error_message \\ nil) do
+    changes = %{
+      status: status,
+      finished_at: DateTime.utc_now()
+    }
+
+    changes = if usage do
+      Map.merge(changes, %{
+        total_tokens: (usage[:input_tokens] || 0) + (usage[:output_tokens] || 0),
+        total_cost: calculate_cost(usage)
+      })
+    else
+      changes
+    end
+
+    changes = if error_message do
+      Map.put(changes, :error_message, error_message)
+    else
+      changes
+    end
+
+    LlmRuns
+    |> Repo.get!(run_id)
+    |> Ecto.Changeset.change(changes)
+    |> Repo.update!()
+  end
+
+  defp calculate_and_store_costs(turn_id, usage, run_id) do
+    # TODO: Implement real cost calculation based on model and usage
+    cost_data = %{
+      turn_id: turn_id,
+      provider: "openai",
+      model: "gpt-4o",
+      input_tokens: usage[:input_tokens] || 0,
+      output_tokens: usage[:output_tokens] || 0,
+      unit_price_input: Decimal.new("0.000015"),
+      unit_price_output: Decimal.new("0.00006"),
+      total_price: Decimal.new("0.001"),
+      currency: "USD"
+    }
+
+    %LlmCosts{}
+    |> LlmCosts.changeset(cost_data)
+    |> Repo.insert()
+  end
+
+  defp calculate_cost(_usage) do
+    # TODO: Implement real cost calculation
+    Decimal.new("0.001")
+  end
+
+  defp cleanup_failed_turn(user_turn, assistant_turn, run) do
+    # Delete created records on failure
+    Repo.delete(user_turn)
+    Repo.delete(assistant_turn)
+    Repo.delete(run)
+  end
+
+  defp broadcast_update(conversation_id, event, data) do
+    Phoenix.PubSub.broadcast(PrismaticWeb.PubSub, "chat:#{conversation_id}", {event, data})
+  end
+end

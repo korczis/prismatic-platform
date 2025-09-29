@@ -1,0 +1,247 @@
+defmodule PrismaticWeb.LLM.BlackboardBridge.Mock do
+  @moduledoc """
+  Mock implementation of BlackboardBridge for development and testing.
+
+  This implementation uses ETS for storage and provides deterministic
+  responses suitable for development and testing scenarios.
+
+  ## Features
+
+  - In-memory storage using ETS
+  - Thread-safe operations
+  - Configurable response delays for testing
+  - Deterministic fact generation
+  - Summary generation based on thread content
+
+  ## Storage Format
+
+  Facts are stored in ETS with the following key structure:
+  `{scope_type, scope_id, fact_id}`
+
+  Each fact includes:
+  - Original fact data
+  - Timestamp
+  - TTL (if applicable)
+  - Source metadata
+  """
+
+  @behaviour PrismaticWeb.LLM.BlackboardBridge
+
+  require Logger
+
+  @table_name :llm_blackboard_mock
+  @fact_id_counter :llm_blackboard_fact_counter
+
+  def start_link do
+    # Initialize ETS tables if they don't exist
+    unless :ets.whereis(@table_name) != :undefined do
+      :ets.new(@table_name, [:set, :public, :named_table, {:read_concurrency, true}])
+    end
+
+    unless :ets.whereis(@fact_id_counter) != :undefined do
+      :ets.new(@fact_id_counter, [:set, :public, :named_table])
+      :ets.insert(@fact_id_counter, {:counter, 0})
+    end
+
+    {:ok, self()}
+  end
+
+  @impl true
+  def put_fact({scope_type, scope_id}, fact) when is_atom(scope_type) and is_binary(scope_id) do
+    ensure_tables_exist()
+
+    fact_id = generate_fact_id()
+    timestamp = DateTime.utc_now()
+
+    enhanced_fact =
+      fact
+      |> Map.put(:id, fact_id)
+      |> Map.put(:stored_at, timestamp)
+      |> Map.put(:scope_type, scope_type)
+      |> Map.put(:scope_id, scope_id)
+
+    key = {scope_type, scope_id, fact_id}
+    :ets.insert(@table_name, {key, enhanced_fact})
+
+    Logger.debug("Stored fact #{fact_id} for #{scope_type}:#{scope_id}")
+    :ok
+  rescue
+    error ->
+      Logger.error("Failed to store fact: #{inspect(error)}")
+      {:error, :storage_failed}
+  end
+
+  def put_fact(invalid_scope, _fact) do
+    {:error, "Invalid scope format: #{inspect(invalid_scope)}"}
+  end
+
+  @impl true
+  def list_facts({scope_type, scope_id}, opts \\ %{}) when is_atom(scope_type) and is_binary(scope_id) do
+    ensure_tables_exist()
+
+    pattern = {{scope_type, scope_id, :_}, :_}
+    limit = Map.get(opts, :limit, 100)
+    type_filter = Map.get(opts, :type)
+
+    facts =
+      @table_name
+      |> :ets.match(pattern)
+      |> Enum.map(fn [fact] -> fact end)
+      |> maybe_filter_by_type(type_filter)
+      |> Enum.take(limit)
+      |> Enum.sort_by(& &1.stored_at, {:desc, DateTime})
+
+    {:ok, facts}
+  rescue
+    error ->
+      Logger.error("Failed to list facts: #{inspect(error)}")
+      {:error, :retrieval_failed}
+  end
+
+  def list_facts(invalid_scope, _opts) do
+    {:error, "Invalid scope format: #{inspect(invalid_scope)}"}
+  end
+
+  @impl true
+  def summarize_thread(thread_id, opts \\ %{}) when is_binary(thread_id) do
+    max_length = Map.get(opts, :max_length, 500)
+    focus = Map.get(opts, :focus, "general")
+    include_metadata = Map.get(opts, :include_metadata, true)
+
+    # TODO: In real implementation, this would:
+    # 1. Fetch thread turns from database
+    # 2. Extract key facts and decisions
+    # 3. Generate coherent summary
+    # 4. Store summary in Blackboard
+
+    summary = generate_mock_summary(thread_id, focus, max_length)
+
+    result = %{
+      thread_id: thread_id,
+      summary: summary,
+      generated_at: DateTime.utc_now(),
+      focus: focus,
+      length: String.length(summary)
+    }
+
+    result =
+      if include_metadata do
+        Map.put(result, :metadata, %{
+          fact_count: Enum.random(3..12),
+          key_topics: generate_mock_topics(),
+          confidence: 0.85
+        })
+      else
+        result
+      end
+
+    # Store the summary as a fact
+    scope = {:thread, thread_id}
+    summary_fact = %{
+      type: "summary",
+      content: summary,
+      focus: focus,
+      generated_at: DateTime.utc_now()
+    }
+
+    case put_fact(scope, summary_fact) do
+      :ok -> {:ok, result}
+      error -> error
+    end
+  rescue
+    error ->
+      Logger.error("Failed to summarize thread: #{inspect(error)}")
+      {:error, :summarization_failed}
+  end
+
+  @impl true
+  def clear_facts({scope_type, scope_id}, opts \\ %{}) when is_atom(scope_type) and is_binary(scope_id) do
+    ensure_tables_exist()
+
+    pattern = {{scope_type, scope_id, :_}, :_}
+    type_filter = Map.get(opts, :type)
+
+    keys_to_delete =
+      @table_name
+      |> :ets.match(pattern)
+      |> Enum.filter(fn [fact] ->
+        if type_filter do
+          Map.get(fact, :type) == type_filter
+        else
+          true
+        end
+      end)
+      |> Enum.map(fn [fact] -> {scope_type, scope_id, fact.id} end)
+
+    Enum.each(keys_to_delete, &:ets.delete(@table_name, &1))
+
+    Logger.debug("Cleared #{length(keys_to_delete)} facts for #{scope_type}:#{scope_id}")
+    :ok
+  rescue
+    error ->
+      Logger.error("Failed to clear facts: #{inspect(error)}")
+      {:error, :clear_failed}
+  end
+
+  def clear_facts(invalid_scope, _opts) do
+    {:error, "Invalid scope format: #{inspect(invalid_scope)}"}
+  end
+
+  # Helper functions
+
+  defp ensure_tables_exist do
+    unless :ets.whereis(@table_name) != :undefined do
+      :ets.new(@table_name, [:set, :public, :named_table, {:read_concurrency, true}])
+    end
+
+    unless :ets.whereis(@fact_id_counter) != :undefined do
+      :ets.new(@fact_id_counter, [:set, :public, :named_table])
+      :ets.insert(@fact_id_counter, {:counter, 0})
+    end
+  end
+
+  defp generate_fact_id do
+    :ets.update_counter(@fact_id_counter, :counter, {2, 1}, {:counter, 0})
+    |> then(&"fact_#{&1}")
+  end
+
+  defp maybe_filter_by_type(facts, nil), do: facts
+
+  defp maybe_filter_by_type(facts, type_filter) do
+    Enum.filter(facts, fn fact ->
+      Map.get(fact, :type) == type_filter
+    end)
+  end
+
+  defp generate_mock_summary(thread_id, focus, max_length) do
+    base_summary = """
+    Thread #{String.slice(thread_id, -8..-1)} discussion summary (#{focus} focus):
+    The conversation covered key topics with participant engagement.
+    Several important points were raised and decisions were made.
+    Context was maintained throughout the discussion.
+    """
+
+    summary = String.trim(base_summary)
+
+    if String.length(summary) > max_length do
+      String.slice(summary, 0, max_length - 3) <> "..."
+    else
+      summary
+    end
+  end
+
+  defp generate_mock_topics do
+    topics = [
+      "user_preferences",
+      "technical_discussion",
+      "decision_making",
+      "information_gathering",
+      "problem_solving",
+      "planning",
+      "feedback",
+      "clarification"
+    ]
+
+    Enum.take_random(topics, Enum.random(2..4))
+  end
+end
