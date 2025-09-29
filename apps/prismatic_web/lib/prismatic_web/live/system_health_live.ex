@@ -21,21 +21,21 @@ defmodule PrismaticWeb.SystemHealthLive do
 
   @impl true
   def handle_params(params, _uri, socket) do
-    {system_type, page_title} = %{} = params
     # Check for live_action first (comes from router)
-    case Map.get(params, "live_action") do
-      :cpu ->
-        {"cpu", "CPU Usage Dashboard"}
+    {system_type, page_title} =
+      case Map.get(params, "live_action") do
+        :cpu ->
+          {"cpu", "CPU Usage Dashboard"}
 
-      :memory ->
-        {"memory", "Memory Usage Dashboard"}
+        :memory ->
+          {"memory", "Memory Usage Dashboard"}
 
-      :storage ->
-        {"storage", "Storage Usage Dashboard"}
+        :storage ->
+          {"storage", "Storage Usage Dashboard"}
 
-      _ ->
-        {"general", "System Health"}
-    end
+        _ ->
+          {"general", "System Health"}
+      end
 
     {:noreply,
      socket
