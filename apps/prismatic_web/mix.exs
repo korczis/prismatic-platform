@@ -38,6 +38,7 @@ defmodule PrismaticWeb.MixProject do
   # Type `mix help deps` for examples and options.
   defp deps do
     [
+      {:tidewave, "~> 0.5", only: [:dev]},
       {:phoenix, "~> 1.8.1"},
       {:phoenix_ecto, "~> 4.5"},
       {:phoenix_html, "~> 4.1"},
@@ -62,7 +63,10 @@ defmodule PrismaticWeb.MixProject do
       {:jason, "~> 1.2"},
       {:bandit, "~> 1.5"},
       {:error_tracker, "~> 0.4.0"},
-      {:timex, "~> 3.7"}
+      {:timex, "~> 3.7"},
+      {:req, "~> 0.5.0"},
+      {:floki, "~> 0.38.0"},
+      {:number, "~> 1.0"}
     ]
   end
 

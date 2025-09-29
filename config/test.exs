@@ -13,6 +13,15 @@ config :prismatic, Prismatic.Repo,
   pool: Ecto.Adapters.SQL.Sandbox,
   pool_size: System.schedulers_online() * 2
 
+# Database configuration for PrismaticWeb app (LLM Hub) - Test
+config :prismatic_web, PrismaticWeb.Repo,
+  username: "postgres",
+  password: "postgres",
+  hostname: "localhost",
+  database: "prismatic_web_test#{System.get_env("MIX_TEST_PARTITION")}",
+  pool: Ecto.Adapters.SQL.Sandbox,
+  pool_size: System.schedulers_online() * 2
+
 # We don't run a server during test. If one is required,
 # you can enable the server option below.
 config :prismatic_web, PrismaticWeb.Endpoint,

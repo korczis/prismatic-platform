@@ -106,6 +106,12 @@ defmodule Prismatic.CLI do
       archer precision        Surgical accuracy zero-margin-error missions
       archer coordinator      Multi-agent orchestration and synchronization
 
+    LEGAL DOCUMENT COMMANDS:
+      legal complaint         Generate criminal complaint templates (Czech law)
+      legal cybercrime        Generate cybercrime complaint template
+      legal economic          Generate economic crime complaint template
+      legal validate          Validate existing complaint documents
+
     OPTIONS:
       --version, -v           Show version information
       --help, -h              Show this help message
@@ -118,6 +124,8 @@ defmodule Prismatic.CLI do
       prismatic agent list --category=meta-coordinators
       prismatic web start --port=4000
       prismatic deploy nomad --env=production
+      prismatic legal complaint --type=basic --output=complaint.txt
+      prismatic legal cybercrime --format=html --output=cyber.html
 
     For more information, visit: https://github.com/your-org/prismatic-platform
     """)
@@ -134,6 +142,7 @@ defmodule Prismatic.CLI do
       "monitor" -> handle_monitor_command(args)
       "completion" -> handle_completion_command(args)
       "archer" -> handle_archer_command(args)
+      "legal" -> handle_legal_command(args)
       _ ->
         IO.puts("❌ Unknown command: #{command}")
         IO.puts("Run 'prismatic --help' for available commands")
@@ -202,18 +211,18 @@ defmodule Prismatic.CLI do
         run_mix_task("prismatic.osint.social.deploy")
 
       # Direct target investigation - auto-detect target type
-      [target] when is_binary(target) ->
-        handle_osint_target_investigation(target)
+      [target | rest_args] when is_binary(target) ->
+        handle_osint_target_investigation(target, "auto", rest_args)
 
       # European OSINT with target
-      ["european", target] when is_binary(target) ->
+      ["european", target | rest_args] when is_binary(target) ->
         IO.puts("🇪🇺 Launching European OSINT investigation on target: #{target}")
-        handle_osint_target_investigation(target, "european")
+        handle_osint_target_investigation(target, "european", rest_args)
 
       # Global OSINT with target
-      ["global", target] when is_binary(target) ->
+      ["global", target | rest_args] when is_binary(target) ->
         IO.puts("🌍 Launching Global OSINT investigation on target: #{target}")
-        handle_osint_target_investigation(target, "global")
+        handle_osint_target_investigation(target, "global", rest_args)
 
       _ ->
         IO.puts("❌ Unknown OSINT command.")
@@ -381,6 +390,40 @@ defmodule Prismatic.CLI do
     end
   end
 
+  # Legal Commands
+  defp handle_legal_command(args) do
+    case args do
+      ["complaint" | legal_args] ->
+        IO.puts("📜 Generating criminal complaint template...")
+        run_mix_task("prismatic.legal.criminal_complaint", legal_args)
+
+      ["cybercrime" | legal_args] ->
+        IO.puts("💻 Generating cybercrime complaint template...")
+        run_mix_task("prismatic.legal.criminal_complaint", ["--type=cybercrime" | legal_args])
+
+      ["economic" | legal_args] ->
+        IO.puts("💰 Generating economic crime complaint template...")
+        run_mix_task("prismatic.legal.criminal_complaint", ["--type=economic" | legal_args])
+
+      ["validate" | legal_args] ->
+        IO.puts("✅ Validating complaint document...")
+        case legal_args do
+          [file_path | _] ->
+            run_mix_task("prismatic.legal.criminal_complaint", ["--validate=#{file_path}"])
+          [] ->
+            IO.puts("❌ Please specify file path to validate")
+            IO.puts("Usage: prismatic legal validate <file_path>")
+        end
+
+      [] ->
+        show_legal_help()
+
+      _ ->
+        IO.puts("❌ Unknown legal command. Available: complaint, cybercrime, economic, validate")
+        IO.puts("Run 'prismatic legal' for detailed help")
+    end
+  end
+
   # ARCHER Tactical Commands
   defp handle_archer_command(args) do
     case args do
@@ -528,7 +571,11 @@ defmodule Prismatic.CLI do
 
   # Helper Functions
   defp run_mix_task(task, args \\ []) do
-    case System.cmd("mix", [task | args], stderr_to_stdout: true) do
+    # Get the CLI script directory and change to project root
+    script_dir = Path.dirname(__ENV__.file)
+    project_dir = Path.expand(script_dir)
+
+    case System.cmd("mix", [task | args], [stderr_to_stdout: true, cd: project_dir]) do
       {output, 0} ->
         IO.puts(output)
         IO.puts("✅ Command completed successfully")
@@ -540,7 +587,11 @@ defmodule Prismatic.CLI do
   end
 
   defp run_mix_command(command) do
-    case System.cmd("mix", [command], stderr_to_stdout: true) do
+    # Get the CLI script directory and change to project root
+    script_dir = Path.dirname(__ENV__.file)
+    project_dir = Path.expand(script_dir)
+
+    case System.cmd("mix", [command], [stderr_to_stdout: true, cd: project_dir]) do
       {output, 0} ->
         IO.puts(output)
         IO.puts("✅ Command completed successfully")
@@ -552,7 +603,11 @@ defmodule Prismatic.CLI do
   end
 
   defp run_phoenix_server do
-    case System.cmd("mix", ["phx.server"], stderr_to_stdout: true) do
+    # Get the CLI script directory and change to project root
+    script_dir = Path.dirname(__ENV__.file)
+    project_dir = Path.expand(script_dir)
+
+    case System.cmd("mix", ["phx.server"], [stderr_to_stdout: true, cd: project_dir]) do
       {output, _} -> IO.puts(output)
     end
   end
@@ -660,39 +715,42 @@ defmodule Prismatic.CLI do
   end
 
   # OSINT Target Investigation Handler
-  defp handle_osint_target_investigation(target, scope \\ "auto") do
+  defp handle_osint_target_investigation(target, scope \\ "auto", extra_args \\ []) do
     target_type = detect_target_type(target)
 
     IO.puts("🎯 Target Analysis:")
     IO.puts("   Target: #{target}")
     IO.puts("   Type: #{target_type}")
     IO.puts("   Scope: #{scope}")
+    if length(extra_args) > 0 do
+      IO.puts("   Options: #{Enum.join(extra_args, " ")}")
+    end
     IO.puts("")
 
     case target_type do
       :email ->
         IO.puts("📧 Launching EMAIL OSINT Investigation...")
-        launch_email_osint(target, scope)
+        launch_email_osint(target, scope, extra_args)
 
       :domain ->
         IO.puts("🌐 Launching DOMAIN OSINT Investigation...")
-        launch_domain_osint(target, scope)
+        launch_domain_osint(target, scope, extra_args)
 
       :phone ->
         IO.puts("📱 Launching PHONE OSINT Investigation...")
-        launch_phone_osint(target, scope)
+        launch_phone_osint(target, scope, extra_args)
 
       :company ->
         IO.puts("🏢 Launching COMPANY OSINT Investigation...")
-        launch_company_osint(target, scope)
+        launch_company_osint(target, scope, extra_args)
 
       :ip ->
         IO.puts("🔍 Launching IP ADDRESS OSINT Investigation...")
-        launch_ip_osint(target, scope)
+        launch_ip_osint(target, scope, extra_args)
 
       :unknown ->
         IO.puts("❓ Target type could not be determined. Launching general investigation...")
-        launch_general_osint(target, scope)
+        launch_general_osint(target, scope, extra_args)
     end
   end
 
@@ -718,7 +776,7 @@ defmodule Prismatic.CLI do
     end
   end
 
-  defp launch_email_osint(email, scope) do
+  defp launch_email_osint(email, scope, extra_args \\ []) do
     IO.puts("🔥 EMAIL INTELLIGENCE DEPLOYMENT")
     IO.puts("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
     IO.puts("📊 Target: #{email}")
@@ -731,14 +789,14 @@ defmodule Prismatic.CLI do
         IO.puts("   → Deploying Czech Legal Intelligence Specialists")
         IO.puts("   → Activating EU Business Registry Coordinators")
         IO.puts("   → Engaging European Social Media Intelligence")
-        run_mix_task("prismatic.osint.email.european", [email])
+        run_mix_task("prismatic.osint.email.european", [email | extra_args])
 
       "global" ->
         IO.puts("🌍 Activating Global OSINT Email Investigation...")
         IO.puts("   → Deploying Search Intelligence Platform (50 sources)")
         IO.puts("   → Activating Social Media Intelligence (50 sources)")
         IO.puts("   → Engaging Cybersecurity Threat Intelligence")
-        run_mix_task("prismatic.osint.email.global", [email])
+        run_mix_task("prismatic.osint.email.global", [email | extra_args])
 
       _ ->
         IO.puts("🎯 Activating Auto-Scope Email Investigation...")
@@ -747,42 +805,42 @@ defmodule Prismatic.CLI do
 
         if String.ends_with?(domain, [".cz", ".sk", ".eu"]) do
           IO.puts("   → European domain detected, deploying European OSINT")
-          launch_email_osint(email, "european")
+          launch_email_osint(email, "european", extra_args)
         else
           IO.puts("   → Global domain detected, deploying Global OSINT")
-          launch_email_osint(email, "global")
+          launch_email_osint(email, "global", extra_args)
         end
     end
   end
 
-  defp launch_domain_osint(domain, scope) do
+  defp launch_domain_osint(domain, scope, extra_args \\ []) do
     IO.puts("🌐 DOMAIN INTELLIGENCE DEPLOYMENT")
     IO.puts("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
-    run_mix_task("prismatic.osint.domain.#{scope}", [domain])
+    run_mix_task("prismatic.osint.domain.#{scope}", [domain | extra_args])
   end
 
-  defp launch_phone_osint(phone, scope) do
+  defp launch_phone_osint(phone, scope, extra_args \\ []) do
     IO.puts("📱 PHONE INTELLIGENCE DEPLOYMENT")
     IO.puts("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
-    run_mix_task("prismatic.osint.phone.#{scope}", [phone])
+    run_mix_task("prismatic.osint.phone.#{scope}", [phone | extra_args])
   end
 
-  defp launch_company_osint(company, scope) do
+  defp launch_company_osint(company, scope, extra_args \\ []) do
     IO.puts("🏢 COMPANY INTELLIGENCE DEPLOYMENT")
     IO.puts("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
-    run_mix_task("prismatic.osint.company.#{scope}", [company])
+    run_mix_task("prismatic.osint.company.#{scope}", [company | extra_args])
   end
 
-  defp launch_ip_osint(ip, scope) do
+  defp launch_ip_osint(ip, scope, extra_args \\ []) do
     IO.puts("🔍 IP ADDRESS INTELLIGENCE DEPLOYMENT")
     IO.puts("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
-    run_mix_task("prismatic.osint.ip.#{scope}", [ip])
+    run_mix_task("prismatic.osint.ip.#{scope}", [ip | extra_args])
   end
 
-  defp launch_general_osint(target, scope) do
+  defp launch_general_osint(target, scope, extra_args \\ []) do
     IO.puts("❓ GENERAL INTELLIGENCE DEPLOYMENT")
     IO.puts("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
-    run_mix_task("prismatic.osint.general.#{scope}", [target])
+    run_mix_task("prismatic.osint.general.#{scope}", [target | extra_args])
   end
 
   # Smart Completion System with Git-based Caching
@@ -876,7 +934,8 @@ defmodule Prismatic.CLI do
       "dev" => ["setup", "test", "compile", "deps", "clean"],
       "deploy" => ["status", "nomad", "docker", "release"],
       "monitor" => ["health", "performance", "agents", "alerts"],
-      "completion" => ["bash", "zsh", "fish", "install", "clear-cache"]
+      "completion" => ["bash", "zsh", "fish", "install", "clear-cache"],
+      "legal" => ["complaint", "cybercrime", "economic", "validate"]
     }
   end
 
@@ -1275,10 +1334,79 @@ defmodule Prismatic.CLI do
         "fish" => "Generate fish completion",
         "install" => "Install for current shell",
         "clear-cache" => "Clear completion cache"
+      },
+      "legal" => %{
+        "complaint" => "Generate criminal complaint template",
+        "cybercrime" => "Generate cybercrime complaint template",
+        "economic" => "Generate economic crime complaint template",
+        "validate" => "Validate complaint document"
       }
     }
 
     get_in(descriptions, [cmd, subcmd]) || "#{subcmd} operation"
+  end
+
+  defp show_legal_help do
+    IO.puts("""
+    📜 LEGAL DOCUMENT GENERATOR
+
+    Generate structured templates for criminal complaints according to
+    Czech Criminal Procedure Code (Act No. 141/1961 Coll.).
+
+    AVAILABLE COMMANDS:
+      complaint         Generate basic criminal complaint template
+      cybercrime        Generate cybercrime-specific complaint template
+      economic          Generate economic crime complaint template
+      validate          Validate existing complaint document
+
+    TEMPLATE TYPES:
+      basic            Standard criminal complaint for general crimes
+      cybercrime       Specialized for computer crimes, hacking, data theft
+      economic         Specialized for fraud, embezzlement, business crimes
+
+    COMMAND USAGE:
+      prismatic legal complaint [OPTIONS]
+      prismatic legal cybercrime [OPTIONS]
+      prismatic legal economic [OPTIONS]
+      prismatic legal validate <file_path>
+
+    COMMON OPTIONS:
+      --output, -o FILE       Save template to file
+      --format, -f FORMAT     Output format (text|html)
+      --authority, -a TEXT    Filing authority name
+      --location, -l TEXT     Filing location
+
+    EXAMPLES:
+      # Generate basic template
+      prismatic legal complaint
+
+      # Generate cybercrime template and save to file
+      prismatic legal cybercrime --output=cyber_complaint.txt
+
+      # Generate economic crime template in HTML format
+      prismatic legal economic --format=html --output=economic.html
+
+      # Generate with custom authority and location
+      prismatic legal complaint --authority="Policie ČR Praha" --location="Praha"
+
+      # Validate existing complaint document
+      prismatic legal validate my_complaint.txt
+
+    LEGAL FRAMEWORK:
+      Based on Czech Criminal Procedure Code:
+      • Section 158: Criminal proceedings initiation
+      • Section 160: Filing criminal complaints
+      • Section 163: Content requirements
+
+    IMPORTANT NOTES:
+      ⚖️  This is a general template requiring case-specific customization
+      👨‍💼 Legal consultation recommended for complex cases
+      ⚠️  Intentionally false information may be criminally punishable
+      📅 Template based on legal framework as of 2024
+
+    For detailed help on specific commands, use:
+      mix help prismatic.legal.criminal_complaint
+    """)
   end
 
   defp install_completion do

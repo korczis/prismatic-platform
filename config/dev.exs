@@ -1,6 +1,6 @@
 import Config
 
-# Configure your database
+# Enterprise-optimized database configuration
 config :prismatic, Prismatic.Repo,
   username: "postgres",
   password: "postgres",
@@ -8,7 +8,45 @@ config :prismatic, Prismatic.Repo,
   database: "prismatic_dev",
   stacktrace: true,
   show_sensitive_data_on_connection_error: true,
-  pool_size: 10
+  # Optimized connection pool for enterprise load
+  pool_size: System.schedulers_online() * 2,  # Scale with CPU cores
+  queue_target: 50,     # 50ms queue target
+  queue_interval: 1000, # 1 second queue interval
+  timeout: 15_000,      # 15 second timeout
+  ownership_timeout: 60_000, # 60 second ownership timeout
+  # Enable prepared statements for better performance
+  prepare: :named,
+  # Connection parameters for better performance
+  parameters: [
+    application_name: "prismatic_dev",
+    tcp_keepalives_idle: "600",
+    tcp_keepalives_interval: "30",
+    tcp_keepalives_count: "3"
+  ]
+
+# Database configuration for PrismaticWeb app (LLM Hub)
+config :prismatic_web, PrismaticWeb.Repo,
+  username: "postgres",
+  password: "postgres",
+  hostname: "localhost",
+  database: "prismatic_web_dev",
+  stacktrace: true,
+  show_sensitive_data_on_connection_error: true,
+  # Optimized connection pool for enterprise load
+  pool_size: System.schedulers_online() * 2,  # Scale with CPU cores
+  queue_target: 50,     # 50ms queue target
+  queue_interval: 1000, # 1 second queue interval
+  timeout: 15_000,      # 15 second timeout
+  ownership_timeout: 60_000, # 60 second ownership timeout
+  # Enable prepared statements for better performance
+  prepare: :named,
+  # Connection parameters for better performance
+  parameters: [
+    application_name: "prismatic_web_dev",
+    tcp_keepalives_idle: "600",
+    tcp_keepalives_interval: "30",
+    tcp_keepalives_count: "3"
+  ]
 
 # For development, we disable any cache and enable
 # debugging and code reloading.
@@ -17,9 +55,11 @@ config :prismatic, Prismatic.Repo,
 # watchers to your application. For example, we can use it
 # to bundle .js and .css sources.
 config :prismatic_web, PrismaticWeb.Endpoint,
-  # Binding to loopback ipv4 address prevents access from other machines.
-  # Change to `ip: {0, 0, 0, 0}` to allow access from other machines.
-  http: [ip: {127, 0, 0, 1}, port: String.to_integer(System.get_env("PORT") || "4000")],
+  # Enterprise-optimized HTTP configuration
+  http: [
+    ip: {127, 0, 0, 1},
+    port: String.to_integer(System.get_env("PORT") || "4000")
+  ],
   check_origin: false,
   code_reloader: true,
   debug_errors: true,
@@ -77,8 +117,12 @@ config :phoenix_live_view,
   # Changing this configuration will require mix clean and a full recompile.
   debug_heex_annotations: true,
   debug_attributes: true,
-  # Enable helpful, but potentially expensive runtime checks
-  enable_expensive_runtime_checks: true
+  # Enable helpful, but potentially expensive runtime checks (disabled for performance)
+  enable_expensive_runtime_checks: false,
+  # Enterprise LiveView optimizations
+  signing_salt: "prismatic_live_view_salt",
+  # Optimize for real-time performance
+  live_socket_id: &"live_socket:#{&1}"
 
 # Disable swoosh api client as it is only required for production adapters.
 config :swoosh, :api_client, false
@@ -86,3 +130,21 @@ config :swoosh, :api_client, false
 # Set a higher stacktrace during development. Avoid configuring such
 # in production as building large stacktraces may be expensive.
 config :phoenix, :stacktrace_depth, 20
+
+# Enterprise-scale telemetry configuration
+config :telemetry_poller, :default,
+  # Poll VM metrics every 5 seconds for monitoring
+  vm_measurements: [:total_run_queue_lengths],
+  period: 5_000
+
+# Performance monitoring configuration
+config :prismatic_web, :performance_monitoring,
+  enabled: true,
+  slow_request_threshold: 2_000,  # 2 seconds
+  metrics_retention: 3600         # 1 hour
+
+# Rate limiting configuration for development
+config :prismatic_web, :rate_limiting,
+  enabled: false,  # Disabled in development
+  requests_per_minute: 1000,
+  burst_allowance: 100

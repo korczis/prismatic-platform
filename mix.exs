@@ -9,7 +9,28 @@ defmodule Prismatic.Umbrella.MixProject do
       deps: deps(),
       aliases: aliases(),
       listeners: [Phoenix.CodeReloader],
-      releases: releases()
+      releases: releases(),
+
+      # Test coverage configuration
+      test_coverage: [tool: ExCoveralls],
+      preferred_cli_env: [
+        coveralls: :test,
+        "coveralls.detail": :test,
+        "coveralls.post": :test,
+        "coveralls.html": :test,
+        "coveralls.json": :test,
+        "coveralls.xml": :test,
+        "coveralls.github": :test,
+        "test.all": :test,
+        "test.unit": :test,
+        "test.integration": :test,
+        "test.e2e": :test,
+        "test.property": :test,
+        "test.contract": :test,
+        "test.performance": :test,
+        ci: :test,
+        "ci.full": :test
+      ]
     ]
   end
 
@@ -40,7 +61,17 @@ defmodule Prismatic.Umbrella.MixProject do
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
       {:bunt, "~> 1.0", only: [:dev, :test], runtime: false},
       {:dialyxir, "~> 1.4", only: [:dev, :test], runtime: false},
-      {:ex_doc, "~> 0.31", only: :dev, runtime: false}
+      {:ex_doc, "~> 0.31", only: :dev, runtime: false},
+
+      # Test coverage
+      {:excoveralls, "~> 0.18", only: :test},
+
+      # Property-based testing
+      {:stream_data, "~> 1.0", only: :test},
+
+      # Security audit
+      {:mix_audit, "~> 2.1", only: [:dev, :test], runtime: false},
+      {:sobelow, "~> 0.13", only: [:dev, :test], runtime: false}
     ]
   end
 
@@ -60,7 +91,31 @@ defmodule Prismatic.Umbrella.MixProject do
       precommit: ["compile --warning-as-errors", "deps.unlock --unused", "format", "credo --strict", "test"],
       docs: ["docs", "cmd mix docs"],
       quality: ["format", "credo --strict", "dialyzer"],
-      "docs.serve": ["docs", "cmd --app prismatic_web mix phx.server"]
+      "docs.serve": ["docs", "cmd --app prismatic_web mix phx.server"],
+
+      # Testing aliases
+      "test.all": ["test --cover"],
+      "test.unit": ["test test/**/schemas/ test/**/llm/"],
+      "test.integration": ["test test/**/integration/ --timeout 120000"],
+      "test.e2e": ["test test/**/end_to_end/ --timeout 300000"],
+      "test.property": ["test test/**/property_test.exs --max-failures 1"],
+      "test.contract": ["test test/**/contract_test.exs"],
+      "test.performance": ["test test/**/performance/ --timeout 600000"],
+
+      # Coverage aliases
+      coverage: ["coveralls"],
+      "coverage.detail": ["coveralls.detail"],
+      "coverage.html": ["coveralls.html"],
+      "coverage.json": ["coveralls.json"],
+      "coverage.xml": ["coveralls.xml"],
+      "coverage.github": ["coveralls.github"],
+
+      # Security aliases
+      audit: ["deps.audit", "hex.audit", "sobelow --config"],
+
+      # CI/CD aliases
+      ci: ["quality", "test.all", "coverage.json", "audit"],
+      "ci.full": ["quality", "test.unit", "test.integration", "test.contract", "test.property", "coverage.json", "audit"]
     ]
   end
 

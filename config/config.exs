@@ -11,7 +11,7 @@ import Config
 
 # Configure Mix tasks and generators
 config :prismatic,
-  ecto_repos: [Prismatic.Repo]
+  ecto_repos: [Prismatic.Repo, PrismaticWeb.Repo]
 
 # Configure Prismatic Storage adapters
 config :prismatic_storage,
@@ -23,6 +23,42 @@ config :prismatic_storage,
   ],
   default_adapter: :ets_cache
 
+# Configure Prismatic Prompt Library
+config :prismatic,
+  prompt_storage_adapter: Prismatic.Prompts.Storage.PrismaticAdapter,
+  prompt_library: [
+    # Multi-backend storage configuration
+    cache_adapter: :ets_cache,        # Fast in-memory cache for frequently accessed prompts
+    database_adapter: :database,      # Persistent storage for all prompts
+    search_adapter: :search,          # Full-text search index for prompt discovery
+    graph_adapter: :graph,            # Relationship and dependency tracking
+
+    # Storage behavior configuration
+    write_targets: [:ets_cache, :database, :search],  # Backends to write to
+    read_preference: [:ets_cache, :database],         # Fallback order for reads
+    index_relationships: true,                         # Auto-index prompt relationships
+    enable_versioning: true,                          # Track prompt version history
+    enable_telemetry: true,                           # Emit performance metrics
+
+    # Validation and processing
+    validate_on_write: true,                          # Validate prompts before storage
+    auto_generate_ids: true,                          # Generate IDs if not provided
+    normalize_content: true,                          # Normalize whitespace and formatting
+
+    # Cache configuration
+    cache_ttl: :timer.hours(24),                      # Cache entries for 24 hours
+    cache_max_size: 10_000,                           # Maximum cached prompts
+
+    # Search configuration
+    search_index_batch_size: 100,                     # Batch size for search indexing
+    search_refresh_interval: :timer.seconds(30),      # Search index refresh frequency
+
+    # Performance tuning
+    async_indexing: true,                             # Index prompts asynchronously
+    batch_write_size: 50,                             # Batch writes for performance
+    connection_pool_size: 10                          # Database connection pool size
+  ]
+
 # Configures the mailer
 #
 # By default it uses the "Local" adapter which stores the emails
@@ -33,7 +69,7 @@ config :prismatic_storage,
 config :prismatic, Prismatic.Mailer, adapter: Swoosh.Adapters.Local
 
 config :prismatic_web,
-  ecto_repos: [Prismatic.Repo],
+  ecto_repos: [Prismatic.Repo, PrismaticWeb.Repo],
   generators: [context_app: :prismatic, binary_id: true]
 
 # Configures the endpoint
@@ -59,7 +95,7 @@ config :esbuild,
 
 # Configure tailwind (the version is required)
 config :tailwind,
-  version: "4.1.7",
+  version: "3.4.13",
   prismatic_web: [
     args: ~w(
       --input=assets/css/app.css

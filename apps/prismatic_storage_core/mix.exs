@@ -26,6 +26,10 @@ defmodule PrismaticStorageCore.MixProject do
   # Run "mix help deps" to learn about dependencies.
   defp deps do
     [
+      # Required dependencies
+      {:jason, "~> 1.4"},
+      {:telemetry, "~> 1.2"},
+
       # Documentation generation
       {:ex_doc, "~> 0.31", only: :dev, runtime: false}
     ]

@@ -49,6 +49,7 @@ defmodule Prismatic.MixProject do
       {:jason, "~> 1.2"},
       {:swoosh, "~> 1.16"},
       {:req, "~> 0.5"},
+      {:floki, ">= 0.36.0"},
 
       # Development and testing
       {:ex_doc, "~> 0.31", only: :dev, runtime: false}
