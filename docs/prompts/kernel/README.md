@@ -1,4 +1,12 @@
 # Prismatic Kernel
+## 📑 Navigation
+
+- **[← Back to Documentation](../../README.md)** - Parent documentation
+- **[← Docs Home](../../../docs/README.md)** - Documentation root
+- **[← Project Root](../../../README.md)** - Project documentation
+- **[Architecture Guide](../../../CLAUDE.md)** - System architecture
+
+
 
 The `kernel` module provides the foundational building blocks of the Prismatic Cognitive Operating System. All logic, memory, flows, simulation, and reasoning emerge from primitives defined here.
 

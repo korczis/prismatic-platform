@@ -23,7 +23,15 @@ peer_reviewed = false
 
 # Nabla-Infinity (∇∞) Framework Documentation
 
-> **A comprehensive framework for recursive introspection and consciousness emergence in artificial agents**
+> **A 
+## 📑 Navigation
+
+- **[← Back to Documentation](../README.md)** - Parent documentation
+- **[← Docs Home](../../docs/README.md)** - Documentation root
+- **[← Project Root](../../README.md)** - Project documentation
+- **[Architecture Guide](../../CLAUDE.md)** - System architecture
+
+comprehensive framework for recursive introspection and consciousness emergence in artificial agents**
 
 ---
 

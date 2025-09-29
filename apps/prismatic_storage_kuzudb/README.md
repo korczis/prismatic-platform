@@ -1,4 +1,12 @@
 # Prismatic Storage KuzuDB - Graph Database Adapter
+## 📑 Navigation
+
+- **[← Back to Apps](../README.md)** - All applications
+- **[← Project Root](../../README.md)** - Project documentation
+- **[Architecture Guide](../../CLAUDE.md)** - System architecture
+- **[Knowledge Base](../../.claude/knowledge/README.md)** - Knowledge repository
+
+
 
 A powerful graph database adapter for Prismatic Storage, built on KuzuDB. This adapter provides high-performance graph operations, Cypher query support, and efficient relationship modeling for complex data structures and network analysis.
 

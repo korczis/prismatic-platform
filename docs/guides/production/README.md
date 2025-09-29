@@ -1,4 +1,12 @@
 # Production Documentation
+## 📑 Navigation
+
+- **[← Back to Documentation](../../README.md)** - Parent documentation
+- **[← Docs Home](../../../docs/README.md)** - Documentation root
+- **[← Project Root](../../../README.md)** - Project documentation
+- **[Architecture Guide](../../../CLAUDE.md)** - System architecture
+
+
 
 **🏭 Enterprise Production Deployment** - Comprehensive production deployment guidelines combining security hardening and performance optimization for Phoenix/Elixir applications with LLM integrations.
 

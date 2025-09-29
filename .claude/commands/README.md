@@ -1,4 +1,13 @@
 # Prismatic Storage - Development Commands
+## 📑 Navigation
+
+- **[← Project Root](../../README.md)** - Project documentation
+- **[Architecture Guide](../../CLAUDE.md)** - System architecture
+- **[Applications](../../apps/README.md)** - All applications
+- **[Knowledge Base](../../.claude/knowledge/README.md)** - Knowledge repository
+- **[Documentation](../../docs/README.md)** - Full documentation
+
+
 
 This directory contains comprehensive development commands and CLI utilities specifically designed for the Prismatic Storage platform. These commands provide streamlined workflows for common development, testing, and operational tasks.
 

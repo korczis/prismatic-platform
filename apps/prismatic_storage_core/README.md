@@ -1,4 +1,12 @@
 # Prismatic Storage Core - Foundation Layer
+## 📑 Navigation
+
+- **[← Back to Apps](../README.md)** - All applications
+- **[← Project Root](../../README.md)** - Project documentation
+- **[Architecture Guide](../../CLAUDE.md)** - System architecture
+- **[Knowledge Base](../../.claude/knowledge/README.md)** - Knowledge repository
+
+
 
 The foundational component of the Prismatic Storage ecosystem that defines the core traits, protocols, and behaviors enabling a Rust-inspired trait system for Elixir storage abstraction.
 

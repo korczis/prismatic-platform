@@ -1,5 +1,13 @@
 # Prismatic Framework – simulation Module
 
+
+## 📑 Navigation
+
+- **[← Back to Documentation](../../README.md)** - Parent documentation
+- **[← Docs Home](../../../docs/README.md)** - Documentation root
+- **[← Project Root](../../../README.md)** - Project documentation
+- **[Architecture Guide](../../../CLAUDE.md)** - System architecture
+
 This module is part of the Prismatic cognitive operating system. It contains functionality related to **annihilation scenarios, interactive trainers, cognitive simulators**.
 
 ## Responsibilities

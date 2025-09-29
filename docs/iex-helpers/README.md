@@ -22,6 +22,14 @@ interactive_shell = true
 +++
 
 # IEx Helpers Documentation
+## 📑 Navigation
+
+- **[← Back to Documentation](../README.md)** - Parent documentation
+- **[← Docs Home](../../docs/README.md)** - Documentation root
+- **[← Project Root](../../README.md)** - Project documentation
+- **[Architecture Guide](../../CLAUDE.md)** - System architecture
+
+
 
 The IEx helpers provide a powerful, developer-friendly interface for creating, testing, and debugging agents and societies directly from the Elixir interactive shell.
 

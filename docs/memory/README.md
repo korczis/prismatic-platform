@@ -20,6 +20,14 @@ memory_types = ["working", "episodic", "semantic", "procedural"]
 +++
 
 # Memory System Documentation
+## 📑 Navigation
+
+- **[← Back to Documentation](../README.md)** - Parent documentation
+- **[← Docs Home](../../docs/README.md)** - Documentation root
+- **[← Project Root](../../README.md)** - Project documentation
+- **[Architecture Guide](../../CLAUDE.md)** - System architecture
+
+
 
 The memory system provides multi-layered memory architecture for agents, supporting working memory, episodic memory, semantic memory, and procedural memory patterns.
 

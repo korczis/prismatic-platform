@@ -20,6 +20,14 @@ system_integration = true
 +++
 
 # Persistence System Documentation
+## 📑 Navigation
+
+- **[← Back to Documentation](../README.md)** - Parent documentation
+- **[← Docs Home](../../docs/README.md)** - Documentation root
+- **[← Project Root](../../README.md)** - Project documentation
+- **[Architecture Guide](../../CLAUDE.md)** - System architecture
+
+
 
 The persistence system provides state serialization, recovery mechanisms, data durability, and backup strategies for the Prismatic framework.
 

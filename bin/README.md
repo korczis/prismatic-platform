@@ -1,6 +1,15 @@
 # 🚀 Prismatic Platform CLI
 
-Global command-line interface for the Prismatic Storage and OSINT intelligence platform.
+G
+## 📑 Navigation
+
+- **[← Project Root](../README.md)** - Project documentation
+- **[Architecture Guide](../CLAUDE.md)** - System architecture
+- **[Applications](../apps/README.md)** - All applications
+- **[Knowledge Base](../.claude/knowledge/README.md)** - Knowledge repository
+- **[Documentation](../docs/README.md)** - Full documentation
+
+lobal command-line interface for the Prismatic Storage and OSINT intelligence platform.
 
 ## 🎯 Overview
 

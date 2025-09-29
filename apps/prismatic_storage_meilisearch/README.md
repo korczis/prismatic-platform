@@ -1,4 +1,12 @@
 # Prismatic Storage Meilisearch - Full-Text Search Adapter
+## 📑 Navigation
+
+- **[← Back to Apps](../README.md)** - All applications
+- **[← Project Root](../../README.md)** - Project documentation
+- **[Architecture Guide](../../CLAUDE.md)** - System architecture
+- **[Knowledge Base](../../.claude/knowledge/README.md)** - Knowledge repository
+
+
 
 A powerful full-text search adapter for Prismatic Storage, built on Meilisearch. This adapter provides lightning-fast search capabilities with typo tolerance, faceted filtering, instant search, and advanced ranking features for your applications.
 

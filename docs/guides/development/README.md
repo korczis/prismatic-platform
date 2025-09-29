@@ -1,4 +1,12 @@
 # Development Documentation
+## 📑 Navigation
+
+- **[← Back to Documentation](../../README.md)** - Parent documentation
+- **[← Docs Home](../../../docs/README.md)** - Documentation root
+- **[← Project Root](../../../README.md)** - Project documentation
+- **[Architecture Guide](../../../CLAUDE.md)** - System architecture
+
+
 
 **👩‍💻 Secure & Fast Development** - Comprehensive development practices integrating security and performance considerations from the earliest stages of development for Phoenix/Elixir applications with LLM integrations.
 

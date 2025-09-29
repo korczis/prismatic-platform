@@ -23,7 +23,15 @@
 
 ## Overview
 
-This directory contains focused, modular guides for implementing custom Mix tasks that support the feature branch workflow, semantic versioning, and automated branch management for the Prismatic project. Each guide covers a specific aspect of the automation tooling, making it easy to find and implement exactly what you need.
+This dir
+## 📑 Navigation
+
+- **[← Back to Documentation](../../../README.md)** - Parent documentation
+- **[← Docs Home](../../../../docs/README.md)** - Documentation root
+- **[← Project Root](../../../../README.md)** - Project documentation
+- **[Architecture Guide](../../../../CLAUDE.md)** - System architecture
+
+ectory contains focused, modular guides for implementing custom Mix tasks that support the feature branch workflow, semantic versioning, and automated branch management for the Prismatic project. Each guide covers a specific aspect of the automation tooling, making it easy to find and implement exactly what you need.
 
 ## Available Mix Tasks
 

@@ -21,6 +21,14 @@ api_reference = true
 +++
 
 # Agent System Documentation
+## 📑 Navigation
+
+- **[← Back to Documentation](../README.md)** - Parent documentation
+- **[← Docs Home](../../docs/README.md)** - Documentation root
+- **[← Project Root](../../README.md)** - Project documentation
+- **[Architecture Guide](../../CLAUDE.md)** - System architecture
+
+
 
 The agent system is the bulletproof foundation of Prismatic, providing generic, extensible agent infrastructure that supports any cognitive model through protocol-based architecture and SOLID principles.
 

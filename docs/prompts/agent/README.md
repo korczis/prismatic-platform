@@ -1,4 +1,12 @@
 # Prismatic Agent System
+## 📑 Navigation
+
+- **[← Back to Documentation](../../README.md)** - Parent documentation
+- **[← Docs Home](../../../docs/README.md)** - Documentation root
+- **[← Project Root](../../../README.md)** - Project documentation
+- **[Architecture Guide](../../../CLAUDE.md)** - System architecture
+
+
 
 This module wraps LLM clients in GenServer-based stateful agents, enabling persistent identity, memory, conversation context, and strategic reasoning.
 

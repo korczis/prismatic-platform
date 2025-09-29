@@ -21,6 +21,14 @@ reasoning_types = ["formal", "probabilistic", "causal", "temporal", "abductive"]
 +++
 
 # Reasoning System Documentation
+## 📑 Navigation
+
+- **[← Back to Documentation](../README.md)** - Parent documentation
+- **[← Docs Home](../../docs/README.md)** - Documentation root
+- **[← Project Root](../../README.md)** - Project documentation
+- **[Architecture Guide](../../CLAUDE.md)** - System architecture
+
+
 
 The reasoning system provides formal reasoning capabilities, logic engines, and inference mechanisms for intelligent decision-making and problem-solving.
 

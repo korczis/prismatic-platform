@@ -1,4 +1,13 @@
 # path-scurry
+## 📑 Navigation
+
+- **[← Project Root](../README.md)** - Project documentation
+- **[Architecture Guide](../CLAUDE.md)** - System architecture
+- **[Applications](../apps/README.md)** - All applications
+- **[Knowledge Base](../.claude/knowledge/README.md)** - Knowledge repository
+- **[Documentation](../docs/README.md)** - Full documentation
+
+
 
 Extremely high performant utility for building tools that read
 the file system, minimizing filesystem and path string munging

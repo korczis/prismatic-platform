@@ -1,4 +1,12 @@
 # Prismatic Storage Redis - Distributed Caching Adapter
+## 📑 Navigation
+
+- **[← Back to Apps](../README.md)** - All applications
+- **[← Project Root](../../README.md)** - Project documentation
+- **[Architecture Guide](../../CLAUDE.md)** - System architecture
+- **[Knowledge Base](../../.claude/knowledge/README.md)** - Knowledge repository
+
+
 
 A high-performance distributed caching adapter for Prismatic Storage, built on Redis. This adapter provides lightning-fast distributed caching, pub/sub messaging, atomic operations, and advanced data structures for scalable applications.
 

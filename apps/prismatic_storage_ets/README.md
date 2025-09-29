@@ -1,4 +1,12 @@
 # Prismatic Storage ETS - High-Performance In-Memory Adapter
+## 📑 Navigation
+
+- **[← Back to Apps](../README.md)** - All applications
+- **[← Project Root](../../README.md)** - Project documentation
+- **[Architecture Guide](../../CLAUDE.md)** - System architecture
+- **[Knowledge Base](../../.claude/knowledge/README.md)** - Knowledge repository
+
+
 
 A high-performance in-memory storage adapter for Prismatic Storage, built on Erlang Term Storage (ETS). This adapter provides lightning-fast read/write operations with concurrent access capabilities, making it ideal for caching, session storage, and performance-critical applications.
 

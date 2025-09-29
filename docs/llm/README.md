@@ -21,6 +21,14 @@ update_frequency = "weekly"
 +++
 
 # LLM Backend System
+## 📑 Navigation
+
+- **[← Back to Documentation](../README.md)** - Parent documentation
+- **[← Docs Home](../../docs/README.md)** - Documentation root
+- **[← Project Root](../../README.md)** - Project documentation
+- **[Architecture Guide](../../CLAUDE.md)** - System architecture
+
+
 
 The LLM Backend System provides a unified abstraction layer for integrating multiple Large Language Model providers into the Prismatic AI Agent Framework. This system enables seamless switching between different LLM providers while maintaining consistent interfaces and robust error handling.
 

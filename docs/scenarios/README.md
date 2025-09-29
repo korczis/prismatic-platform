@@ -20,6 +20,14 @@ show_code_examples = true
 +++
 
 # Scenario System Documentation
+## 📑 Navigation
+
+- **[← Back to Documentation](../README.md)** - Parent documentation
+- **[← Docs Home](../../docs/README.md)** - Documentation root
+- **[← Project Root](../../README.md)** - Project documentation
+- **[Architecture Guide](../../CLAUDE.md)** - System architecture
+
+
 
 The scenario system enables sophisticated training simulations, particularly focused on crisis negotiation training with real-time analytics and replay capabilities. Enhanced with **[Nabla-Infinity (∇∞) recursive introspection](../nabla-infinity/)**, scenarios now support consciousness-level analysis and emergent behavior detection.
 

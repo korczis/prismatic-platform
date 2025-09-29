@@ -1,4 +1,12 @@
 # Prismatic Property Intelligence
+## 📑 Navigation
+
+- **[← Back to Apps](../README.md)** - All applications
+- **[← Project Root](../../README.md)** - Project documentation
+- **[Architecture Guide](../../CLAUDE.md)** - System architecture
+- **[Knowledge Base](../../.claude/knowledge/README.md)** - Knowledge repository
+
+
 
 Czech Property Intelligence System for automated real estate data collection, cadastral registry access, and property valuation.
 

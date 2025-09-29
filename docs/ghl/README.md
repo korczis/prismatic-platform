@@ -1,4 +1,12 @@
 # General Honest License (GHL) v1.0
+## 📑 Navigation
+
+- **[← Back to Documentation](../README.md)** - Parent documentation
+- **[← Docs Home](../../docs/README.md)** - Documentation root
+- **[← Project Root](../../README.md)** - Project documentation
+- **[Architecture Guide](../../CLAUDE.md)** - System architecture
+
+
 
 **Author:** Tomas Korcak  
 **Version:** 1.0  

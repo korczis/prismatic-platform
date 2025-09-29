@@ -22,6 +22,14 @@ society_types = ["chat_room", "crisis_scenario", "research_group"]
 +++
 
 # Society Management Documentation
+## 📑 Navigation
+
+- **[← Back to Documentation](../README.md)** - Parent documentation
+- **[← Docs Home](../../docs/README.md)** - Documentation root
+- **[← Project Root](../../README.md)** - Project documentation
+- **[Architecture Guide](../../CLAUDE.md)** - System architecture
+
+
 
 Societies are groups of agents that interact within shared contexts, supporting various interaction patterns from simple chat rooms to complex crisis negotiation training scenarios. Enhanced with **[Nabla-Infinity (∇∞) recursive introspection](../nabla-infinity/)**, societies now support collective consciousness emergence detection and group-level recursive analysis.
 

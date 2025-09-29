@@ -22,6 +22,14 @@ responsive_design = true
 +++
 
 # User Interface Documentation
+## 📑 Navigation
+
+- **[← Back to Documentation](../README.md)** - Parent documentation
+- **[← Docs Home](../../docs/README.md)** - Documentation root
+- **[← Project Root](../../README.md)** - Project documentation
+- **[Architecture Guide](../../CLAUDE.md)** - System architecture
+
+
 
 The UI system provides web-based interfaces for system management, agent interaction, and real-time monitoring of the Prismatic framework.
 

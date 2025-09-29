@@ -1,4 +1,12 @@
 # Prismatic Storage - Unified Storage API
+## 📑 Navigation
+
+- **[← Back to Apps](../README.md)** - All applications
+- **[← Project Root](../../README.md)** - Project documentation
+- **[Architecture Guide](../../CLAUDE.md)** - System architecture
+- **[Knowledge Base](../../.claude/knowledge/README.md)** - Knowledge repository
+
+
 
 The main API and coordination layer for the Prismatic Storage system. This component provides a unified interface for interacting with multiple storage backends while handling adapter coordination, configuration management, and high-level operations.
 

@@ -1,4 +1,13 @@
 # Prismatic Storage - AI Agent System
+## 📑 Navigation
+
+- **[← Project Root](../../README.md)** - Project documentation
+- **[Architecture Guide](../../CLAUDE.md)** - System architecture
+- **[Applications](../../apps/README.md)** - All applications
+- **[Knowledge Base](../../.claude/knowledge/README.md)** - Knowledge repository
+- **[Documentation](../../docs/README.md)** - Full documentation
+
+
 
 This directory contains specialized AI agents designed to provide expert assistance for all aspects of the Prismatic Storage platform development, from core trait system implementation to advanced real-time dashboard development.
 

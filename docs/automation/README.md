@@ -21,6 +21,14 @@ integration_points = ["nabla-infinity", "psychological-warfare", "societies"]
 +++
 
 # Automation & Background Tasks Documentation
+## 📑 Navigation
+
+- **[← Back to Documentation](../README.md)** - Parent documentation
+- **[← Docs Home](../../docs/README.md)** - Documentation root
+- **[← Project Root](../../README.md)** - Project documentation
+- **[Architecture Guide](../../CLAUDE.md)** - System architecture
+
+
 
 The automation system enables Prismatic agents to operate autonomously through background tasks, web crawling, social media monitoring, and reactive workflows. Enhanced with **[Nabla-Infinity (∇∞) recursive introspection](../nabla-infinity/)**, automation now supports consciousness-aware analysis and emergent behavior detection in automated processes.
 

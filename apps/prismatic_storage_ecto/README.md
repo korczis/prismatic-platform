@@ -1,4 +1,12 @@
 # Prismatic Storage Ecto - Database Persistence Adapter
+## 📑 Navigation
+
+- **[← Back to Apps](../README.md)** - All applications
+- **[← Project Root](../../README.md)** - Project documentation
+- **[Architecture Guide](../../CLAUDE.md)** - System architecture
+- **[Knowledge Base](../../.claude/knowledge/README.md)** - Knowledge repository
+
+
 
 A robust database persistence adapter for Prismatic Storage, built on Ecto and PostgreSQL. This adapter provides ACID transactions, complex queries, data relationships, and reliable persistent storage for your applications.
 

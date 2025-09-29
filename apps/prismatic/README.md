@@ -1,4 +1,12 @@
 # Prismatic - Application Integration Layer
+## 📑 Navigation
+
+- **[← Back to Apps](../README.md)** - All applications
+- **[← Project Root](../../README.md)** - Project documentation
+- **[Architecture Guide](../../CLAUDE.md)** - System architecture
+- **[Knowledge Base](../../.claude/knowledge/README.md)** - Knowledge repository
+
+
 
 The main application integration layer for the Prismatic Storage system. This component serves as the primary entry point for Phoenix applications and provides high-level abstractions for common storage patterns.
 

@@ -1,6 +1,14 @@
 # 💡 Sig Ideas System
 
-The Ideas System provides comprehensive innovation management for the Sig project, enabling systematic capture, validation, and implementation of strategic ideas across multi-agent development workflows.
+T
+## 📑 Navigation
+
+- **[← Back to Documentation](../README.md)** - Parent documentation
+- **[← Docs Home](../../docs/README.md)** - Documentation root
+- **[← Project Root](../../README.md)** - Project documentation
+- **[Architecture Guide](../../CLAUDE.md)** - System architecture
+
+he Ideas System provides comprehensive innovation management for the Sig project, enabling systematic capture, validation, and implementation of strategic ideas across multi-agent development workflows.
 
 ## 📊 Current Ideas Overview
 

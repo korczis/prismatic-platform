@@ -1,4 +1,12 @@
 # Analytics Documentation
+## 📑 Navigation
+
+- **[← Back to Documentation](../README.md)** - Parent documentation
+- **[← Docs Home](../../docs/README.md)** - Documentation root
+- **[← Project Root](../../README.md)** - Project documentation
+- **[Architecture Guide](../../CLAUDE.md)** - System architecture
+
+
 
 The analytics system provides comprehensive data collection, analysis, and visualization capabilities for monitoring system performance, agent behavior, and society dynamics.
 

@@ -21,6 +21,14 @@ elixir_otp_integration = true
 +++
 
 # Distributed Operations Documentation
+## 📑 Navigation
+
+- **[← Back to Documentation](../README.md)** - Parent documentation
+- **[← Docs Home](../../docs/README.md)** - Documentation root
+- **[← Project Root](../../README.md)** - Project documentation
+- **[Architecture Guide](../../CLAUDE.md)** - System architecture
+
+
 
 The distributed system provides multi-node deployment, clustering, consensus mechanisms, and fault tolerance for scalable agent societies.
 

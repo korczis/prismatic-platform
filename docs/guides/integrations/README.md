@@ -1,4 +1,12 @@
 # Integration Documentation
+## 📑 Navigation
+
+- **[← Back to Documentation](../../README.md)** - Parent documentation
+- **[← Docs Home](../../../docs/README.md)** - Documentation root
+- **[← Project Root](../../../README.md)** - Project documentation
+- **[Architecture Guide](../../../CLAUDE.md)** - System architecture
+
+
 
 **🔗 Secure External Integrations** - Comprehensive security guidelines for external service integrations, API security, webhook handling, and third-party authentication in Phoenix/Elixir applications with LLM capabilities.
 
