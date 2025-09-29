@@ -495,6 +495,7 @@ defmodule PrismaticWeb.Components.Navigation do
         id={"#{@id}-button"}
         data-dropdown-toggle={@id}
         data-dropdown-placement="bottom-start"
+        phx-click={toggle_dropdown(@id)}
         class="flex items-center text-sm font-medium px-3 py-2.5 rounded-lg transition-all duration-200 text-gray-700 dark:text-gray-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-gray-50 dark:hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-400 focus:ring-offset-2 dark:focus:ring-offset-gray-900"
       >
         <span class="flex items-center">
@@ -1236,5 +1237,17 @@ defmodule PrismaticWeb.Components.Navigation do
       </ol>
     </nav>
     """
+  end
+
+  # Helper function for dropdown toggle using Phoenix.LiveView.JS
+  defp toggle_dropdown(dropdown_id) do
+    alias Phoenix.LiveView.JS
+
+    JS.toggle(
+      to: "##{dropdown_id}",
+      in: {"ease-out duration-100", "opacity-0 scale-95", "opacity-100 scale-100"},
+      out: {"ease-in duration-75", "opacity-100 scale-100", "opacity-0 scale-95"}
+    )
+    |> JS.toggle_class("hidden", to: "##{dropdown_id}")
   end
 end
