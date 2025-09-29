@@ -94,8 +94,30 @@ prismatic/                          # Root umbrella project
 │   ├── prismatic_storage_kuzudb/   # Graph database adapter
 │   └── prismatic_storage_redis/    # Redis caching adapter
 ├── config/                         # Configuration files
-└── docs/                          # Documentation and examples
+├── docs/                          # Documentation and examples
+└── .claude/                       # AI assistant configuration and knowledge base
 ```
+
+### Project Documentation Structure
+
+#### Core Documentation
+- **[Project Overview](./CLAUDE.md)** - Comprehensive system architecture and philosophy
+- **[Applications Guide](./apps/README.md)** - Overview of all umbrella applications
+- **[Knowledge Base](./.claude/knowledge/README.md)** - Structured knowledge repository
+- **[Documentation Index](./docs/README.md)** - Complete documentation hierarchy
+
+#### Application Documentation
+- **[Storage Core](./apps/prismatic_storage_core/README.md)** - Trait system foundation ([CLAUDE.md](./apps/prismatic_storage_core/CLAUDE.md))
+- **[Storage Layer](./apps/prismatic_storage/README.md)** - Unified storage API ([CLAUDE.md](./apps/prismatic_storage/CLAUDE.md))
+- **[Main Application](./apps/prismatic/README.md)** - Integration layer ([CLAUDE.md](./apps/prismatic/CLAUDE.md))
+- **[Web Interface](./apps/prismatic_web/README.md)** - Phoenix LiveView dashboards ([CLAUDE.md](./apps/prismatic_web/CLAUDE.md))
+
+#### Storage Adapters
+- **[ETS Adapter](./apps/prismatic_storage_ets/README.md)** - In-memory cache ([CLAUDE.md](./apps/prismatic_storage_ets/CLAUDE.md))
+- **[Ecto Adapter](./apps/prismatic_storage_ecto/README.md)** - PostgreSQL integration ([CLAUDE.md](./apps/prismatic_storage_ecto/CLAUDE.md))
+- **[Meilisearch Adapter](./apps/prismatic_storage_meilisearch/README.md)** - Full-text search ([CLAUDE.md](./apps/prismatic_storage_meilisearch/CLAUDE.md))
+- **[KuzuDB Adapter](./apps/prismatic_storage_kuzudb/README.md)** - Graph database ([CLAUDE.md](./apps/prismatic_storage_kuzudb/CLAUDE.md))
+- **[Redis Adapter](./apps/prismatic_storage_redis/README.md)** - Distributed cache ([CLAUDE.md](./apps/prismatic_storage_redis/CLAUDE.md))
 
 ## Available Adapters
 
@@ -295,10 +317,33 @@ PrismaticStorage.metrics()
 
 ## Documentation
 
-- **[API Documentation](https://hexdocs.pm/prismatic/)** - Complete API reference
-- **[Architecture Guide](./CLAUDE.md)** - Detailed system architecture
-- **[Adapter Development](./apps/prismatic_storage_core/CLAUDE.md)** - Building custom adapters
-- **[Migration Guide](./docs/migration.md)** - Migrating from other storage solutions
+### External Resources
+- **[API Documentation](https://hexdocs.pm/prismatic/)** - Complete API reference (HexDocs)
+- **[GitHub Repository](https://github.com/korczis/prismatic)** - Source code and issues
+- **[GitLab Repository](https://gitlab.com/korczis/prismatic-platform)** - Development repository
+
+### Core Guides
+- **[Architecture Guide](./CLAUDE.md)** - Detailed system architecture and philosophy
+- **[Adapter Development](./apps/prismatic_storage_core/CLAUDE.md)** - Building custom storage adapters
+- **[Migration Guide](./docs/guides/migration/README.md)** - Migrating from other storage solutions
+- **[Getting Started](./docs/guides/getting-started/README.md)** - Quick start and tutorials
+- **[Deployment Guide](./docs/guides/deployment/README.md)** - Production deployment strategies
+
+### Developer Resources
+- **[Development Workflow](./.claude/knowledge/01-core/workflow-standards.md)** - Development standards and practices
+- **[TODO Tracking System](./.claude/todos/README.md)** - Mandatory TODO tracking for all work
+- **[ADRs (Architecture Decision Records)](./docs/adrs/README.md)** - Architectural decisions
+- **[API Reference](./docs/api/README.md)** - Detailed API documentation
+- **[Troubleshooting Guide](./docs/guides/troubleshooting/README.md)** - Common issues and solutions
+
+### Knowledge Base
+- **[Core Concepts](./.claude/knowledge/01-core/README.md)** - Project vision, mission, identity
+- **[System Architecture](./.claude/knowledge/02-architecture/README.md)** - Architecture patterns and decisions
+- **[Documentation System](./.claude/knowledge/03-documentation-system/README.md)** - Documentation standards
+- **[Core System Implementation](./.claude/knowledge/04-core-system/README.md)** - Technical implementation details
+- **[CI/CD Pipeline](./.claude/knowledge/05-ci-cd/README.md)** - Continuous integration and deployment
+- **[OSINT Capabilities](./.claude/knowledge/06-osint/README.md)** - Intelligence gathering features
+- **[Application Domains](./.claude/knowledge/07-applications/README.md)** - Domain-specific applications
 
 ## Contributing
 

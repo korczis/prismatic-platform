@@ -2,6 +2,13 @@
 
 This directory contains all the umbrella applications that make up the Prismatic Platform. Each application serves a specific purpose within the overall architecture.
 
+## 📑 Navigation
+
+- **[← Back to Root](../README.md)** - Project root documentation
+- **[Project Overview](../CLAUDE.md)** - Comprehensive architecture guide
+- **[Knowledge Base](../.claude/knowledge/README.md)** - Structured knowledge repository
+- **[Documentation](../docs/README.md)** - Complete documentation hierarchy
+
 ## 🏗️ Application Architecture
 
 ```
@@ -288,11 +295,33 @@ end
 
 ## 📚 Documentation
 
-Each application maintains its own documentation:
+Each application maintains comprehensive documentation with both README and CLAUDE.md files:
 
-- **[prismatic/README.md](./prismatic/README.md)** - Main API documentation
-- **[prismatic_storage_core/README.md](./prismatic_storage_core/README.md)** - Core traits guide
-- **[prismatic_web/README.md](./prismatic_web/README.md)** - Web interface guide
+### Core Applications
+- **[prismatic](./prismatic/README.md)** - Main API and coordination layer
+  - **[Detailed Architecture](./prismatic/CLAUDE.md)** - In-depth implementation guide
+- **[prismatic_storage_core](./prismatic_storage_core/README.md)** - Foundation traits and protocols
+  - **[Trait System Guide](./prismatic_storage_core/CLAUDE.md)** - Trait implementation details
+- **[prismatic_web](./prismatic_web/README.md)** - Phoenix LiveView web interface
+  - **[Web Architecture](./prismatic_web/CLAUDE.md)** - Frontend and LiveView patterns
+
+### Storage Adapters
+- **[prismatic_storage_ets](./prismatic_storage_ets/README.md)** - In-memory ETS adapter
+  - **[ETS Implementation](./prismatic_storage_ets/CLAUDE.md)** - ETS-specific optimizations
+- **[prismatic_storage_ecto](./prismatic_storage_ecto/README.md)** - PostgreSQL database adapter
+  - **[Ecto Integration](./prismatic_storage_ecto/CLAUDE.md)** - Database patterns and queries
+- **[prismatic_storage_meilisearch](./prismatic_storage_meilisearch/README.md)** - Full-text search
+  - **[Search Implementation](./prismatic_storage_meilisearch/CLAUDE.md)** - Search optimization
+- **[prismatic_storage_kuzudb](./prismatic_storage_kuzudb/README.md)** - Graph database
+  - **[Graph Queries](./prismatic_storage_kuzudb/CLAUDE.md)** - Graph traversal and analysis
+- **[prismatic_storage_redis](./prismatic_storage_redis/README.md)** - Redis cache adapter
+  - **[Redis Patterns](./prismatic_storage_redis/CLAUDE.md)** - Caching strategies
+
+### Specialized Services
+- **[prismatic_crawler](./prismatic_crawler/README.md)** - OSINT data collection
+  - **[Crawler Architecture](./prismatic_crawler/CLAUDE.md)** - Crawling patterns and compliance
+- **[prismatic_property_intelligence](./prismatic_property_intelligence/README.md)** - Property intelligence
+  - **[Property Analysis](./prismatic_property_intelligence/CLAUDE.md)** - Real estate analysis
 
 ### API Documentation
 
