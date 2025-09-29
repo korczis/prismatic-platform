@@ -1,4 +1,6 @@
 defmodule Mix.Tasks.Demo.OsintReports do
+  @shortdoc "Demonstrates the persistent OSINT reports system"
+
   @moduledoc """
   Demo task for the persistent OSINT reports system.
 
@@ -21,10 +23,8 @@ defmodule Mix.Tasks.Demo.OsintReports do
   """
 
   use Mix.Task
-  alias PrismaticWeb.Contexts.OsintPersistent
-  
 
-  @shortdoc "Demonstrates the persistent OSINT reports system"
+  alias PrismaticWeb.Contexts.OsintPersistent
 
   def run(_args) do
     Mix.Task.run("app.start")
@@ -120,22 +120,23 @@ defmodule Mix.Tasks.Demo.OsintReports do
       }
     ]
 
-    created_reports = Enum.map(reports_data, fn attrs ->
-      case OsintPersistent.create_report(attrs) do
-        {:ok, report} ->
-          IO.puts("  ✅ Created: #{report.metadata.title}")
-          IO.puts("     ID: #{report.id}")
-          IO.puts("     Analyst: #{report.metadata.analyst}")
-          IO.puts("     Priority: #{report.metadata.priority}")
-          IO.puts("     Status: #{report.status.current_status}")
-          IO.puts("")
-          report
+    created_reports =
+      Enum.map(reports_data, fn attrs ->
+        case OsintPersistent.create_report(attrs) do
+          {:ok, report} ->
+            IO.puts("  ✅ Created: #{report.metadata.title}")
+            IO.puts("     ID: #{report.id}")
+            IO.puts("     Analyst: #{report.metadata.analyst}")
+            IO.puts("     Priority: #{report.metadata.priority}")
+            IO.puts("     Status: #{report.status.current_status}")
+            IO.puts("")
+            report
 
-        {:error, reason} ->
-          IO.puts("  ❌ Failed to create report: #{reason}")
-          nil
-      end
-    end)
+          {:error, reason} ->
+            IO.puts("  ❌ Failed to create report: #{reason}")
+            nil
+        end
+      end)
 
     IO.puts("📊 Created #{length(Enum.reject(created_reports, &is_nil/1))} reports successfully\n")
     created_reports
@@ -148,42 +149,52 @@ defmodule Mix.Tasks.Demo.OsintReports do
     # Demo basic search
     IO.puts("📋 All reports:")
     all_reports = OsintPersistent.list_reports()
+
     Enum.each(all_reports, fn report ->
       IO.puts("  • #{report.metadata.title} (#{report.status.current_status})")
     end)
+
     IO.puts("  Total: #{length(all_reports)} reports\n")
 
     # Demo text search
     IO.puts("🔎 Text search for 'malware':")
     malware_reports = OsintPersistent.search_reports("malware")
+
     Enum.each(malware_reports, fn report ->
       IO.puts("  • #{report.metadata.title}")
     end)
+
     IO.puts("  Found: #{length(malware_reports)} reports\n")
 
     # Demo filtering by analyst
     IO.puts("👤 Reports by security analyst:")
     security_reports = OsintPersistent.get_reports_by_analyst("security-analyst@corp.com")
+
     Enum.each(security_reports, fn report ->
       IO.puts("  • #{report.metadata.title} (Priority: #{report.metadata.priority})")
     end)
+
     IO.puts("  Found: #{length(security_reports)} reports\n")
 
     # Demo filtering by status
     IO.puts("📋 Draft reports:")
     draft_reports = OsintPersistent.get_reports_by_status(:draft)
+
     Enum.each(draft_reports, fn report ->
       IO.puts("  • #{report.metadata.title}")
     end)
+
     IO.puts("  Found: #{length(draft_reports)} draft reports\n")
 
     # Demo recent reports
     IO.puts("⏰ Recent reports (last 5):")
     recent_reports = OsintPersistent.get_recent_reports(5)
+
     Enum.each(recent_reports, fn report ->
       created_at = report.created_at |> DateTime.to_date() |> Date.to_string()
       IO.puts("  • #{report.metadata.title} (#{created_at})")
     end)
+
     IO.puts("")
   end
 
@@ -203,33 +214,41 @@ defmodule Mix.Tasks.Demo.OsintReports do
 
         # Add a finding
         IO.puts("➕ Adding investigation finding...")
-        case OsintPersistent.add_finding(report.id, %{
-          "category" => "Technical Analysis",
-          "title" => "Suspicious Network Communication",
-          "description" => "Detected outbound connections to known malicious IP addresses",
-          "confidence" => 0.92,
-          "severity" => "high",
-          "tags" => ["network", "communication", "malicious-ip"],
-          "evidence" => ["pcap-file-001.pcap", "network-logs-20240101.log"]
-        }, "demo-analyst") do
+
+        case OsintPersistent.add_finding(
+               report.id,
+               %{
+                 "category" => "Technical Analysis",
+                 "title" => "Suspicious Network Communication",
+                 "description" => "Detected outbound connections to known malicious IP addresses",
+                 "confidence" => 0.92,
+                 "severity" => "high",
+                 "tags" => ["network", "communication", "malicious-ip"],
+                 "evidence" => ["pcap-file-001.pcap", "network-logs-20240101.log"]
+               },
+               "demo-analyst"
+             ) do
           {:ok, updated_report} ->
             IO.puts("  ✅ Finding added successfully")
+
             IO.puts("  📊 Completion: #{Float.round(updated_report.status.completion_percentage, 1)}%")
 
             # Update status
             IO.puts("🔄 Updating report status to 'in_review'...")
+
             case OsintPersistent.update_status(report.id, :in_review, "lead-analyst") do
               {:ok, status_updated} ->
                 IO.puts("  ✅ Status updated: #{status_updated.status.current_status}")
 
                 # Create new version
                 IO.puts("📋 Creating new version...")
+
                 case OsintPersistent.create_version(
-                  report.id,
-                  "1.1.0",
-                  "Added technical analysis findings and moved to review",
-                  "demo-analyst"
-                ) do
+                       report.id,
+                       "1.1.0",
+                       "Added technical analysis findings and moved to review",
+                       "demo-analyst"
+                     ) do
                   {:ok, versioned_report} ->
                     IO.puts("  ✅ Version created: #{versioned_report.version.version}")
                     IO.puts("  📝 Change summary: #{versioned_report.version.change_summary}")
@@ -268,27 +287,35 @@ defmodule Mix.Tasks.Demo.OsintReports do
     IO.puts("")
 
     IO.puts("📊 By Status:")
+
     Enum.each(stats.by_status, fn {status, count} ->
       IO.puts("  #{status}: #{count} reports")
     end)
+
     IO.puts("")
 
     IO.puts("👥 By Analyst:")
+
     Enum.each(stats.by_analyst, fn {analyst, count} ->
       IO.puts("  #{analyst}: #{count} reports")
     end)
+
     IO.puts("")
 
     IO.puts("🎯 By Priority:")
+
     Enum.each(stats.by_priority, fn {priority, count} ->
       IO.puts("  #{priority}: #{count} reports")
     end)
+
     IO.puts("")
 
     IO.puts("🔒 By Classification:")
+
     Enum.each(stats.by_classification, fn {classification, count} ->
       IO.puts("  #{classification}: #{count} reports")
     end)
+
     IO.puts("")
   end
 
@@ -304,6 +331,7 @@ defmodule Mix.Tasks.Demo.OsintReports do
 
       # Demo JSON export
       IO.puts("📄 Exporting reports as JSON...")
+
       case OsintPersistent.export_reports(report_ids, "json") do
         {:ok, json_data} ->
           data_size = byte_size(json_data)
@@ -317,6 +345,7 @@ defmodule Mix.Tasks.Demo.OsintReports do
 
       # Demo CSV export
       IO.puts("📊 Exporting reports as CSV...")
+
       case OsintPersistent.export_reports(report_ids, "csv") do
         {:ok, csv_data} ->
           lines = String.split(csv_data, "\n")
@@ -342,7 +371,6 @@ defmodule Mix.Tasks.Demo.OsintReports do
             IO.puts("  ❌ Single report export failed: #{reason}")
         end
       end
-
     else
       IO.puts("  ⚠️  No reports available for export demo")
     end

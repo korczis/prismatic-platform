@@ -1,4 +1,6 @@
 defmodule Mix.Tasks.GenerateEuropeanPromptLibrary do
+  @shortdoc "Generate 27,000 European OSINT structured prompts"
+
   @moduledoc """
   Mix task to generate 27,000 structured European OSINT prompts.
 
@@ -33,13 +35,34 @@ defmodule Mix.Tasks.GenerateEuropeanPromptLibrary do
 
   use Mix.Task
 
-  @shortdoc "Generate 27,000 European OSINT structured prompts"
-
   @eu_countries [
-    :austria, :belgium, :bulgaria, :croatia, :cyprus, :czech_republic, :denmark,
-    :estonia, :finland, :france, :germany, :greece, :hungary, :ireland, :italy,
-    :latvia, :lithuania, :luxembourg, :malta, :netherlands, :poland, :portugal,
-    :romania, :slovakia, :slovenia, :spain, :sweden
+    :austria,
+    :belgium,
+    :bulgaria,
+    :croatia,
+    :cyprus,
+    :czech_republic,
+    :denmark,
+    :estonia,
+    :finland,
+    :france,
+    :germany,
+    :greece,
+    :hungary,
+    :ireland,
+    :italy,
+    :latvia,
+    :lithuania,
+    :luxembourg,
+    :malta,
+    :netherlands,
+    :poland,
+    :portugal,
+    :romania,
+    :slovakia,
+    :slovenia,
+    :spain,
+    :sweden
   ]
 
   @country_data %{
@@ -48,7 +71,13 @@ defmodule Mix.Tasks.GenerateEuropeanPromptLibrary do
     bulgaria: %{name: "Bulgaria", flag: "🇧🇬", code: "BG", language: "Bulgarian", tld: ".bg"},
     croatia: %{name: "Croatia", flag: "🇭🇷", code: "HR", language: "Croatian", tld: ".hr"},
     cyprus: %{name: "Cyprus", flag: "🇨🇾", code: "CY", language: "Greek/Turkish", tld: ".cy"},
-    czech_republic: %{name: "Czech Republic", flag: "🇨🇿", code: "CZ", language: "Czech", tld: ".cz"},
+    czech_republic: %{
+      name: "Czech Republic",
+      flag: "🇨🇿",
+      code: "CZ",
+      language: "Czech",
+      tld: ".cz"
+    },
     denmark: %{name: "Denmark", flag: "🇩🇰", code: "DK", language: "Danish", tld: ".dk"},
     estonia: %{name: "Estonia", flag: "🇪🇪", code: "EE", language: "Estonian", tld: ".ee"},
     finland: %{name: "Finland", flag: "🇫🇮", code: "FI", language: "Finnish", tld: ".fi"},
@@ -60,7 +89,13 @@ defmodule Mix.Tasks.GenerateEuropeanPromptLibrary do
     italy: %{name: "Italy", flag: "🇮🇹", code: "IT", language: "Italian", tld: ".it"},
     latvia: %{name: "Latvia", flag: "🇱🇻", code: "LV", language: "Latvian", tld: ".lv"},
     lithuania: %{name: "Lithuania", flag: "🇱🇹", code: "LT", language: "Lithuanian", tld: ".lt"},
-    luxembourg: %{name: "Luxembourg", flag: "🇱🇺", code: "LU", language: "Luxembourgish", tld: ".lu"},
+    luxembourg: %{
+      name: "Luxembourg",
+      flag: "🇱🇺",
+      code: "LU",
+      language: "Luxembourgish",
+      tld: ".lu"
+    },
     malta: %{name: "Malta", flag: "🇲🇹", code: "MT", language: "Maltese/English", tld: ".mt"},
     netherlands: %{name: "Netherlands", flag: "🇳🇱", code: "NL", language: "Dutch", tld: ".nl"},
     poland: %{name: "Poland", flag: "🇵🇱", code: "PL", language: "Polish", tld: ".pl"},
@@ -76,142 +111,213 @@ defmodule Mix.Tasks.GenerateEuropeanPromptLibrary do
     business_intelligence: %{
       name: "Business Intelligence",
       subcategories: [
-        :corporate_registry, :financial_analysis, :market_intelligence, :competitive_analysis,
-        :due_diligence, :ownership_mapping, :business_networks, :regulatory_compliance,
-        :risk_assessment, :industry_trends
+        :corporate_registry,
+        :financial_analysis,
+        :market_intelligence,
+        :competitive_analysis,
+        :due_diligence,
+        :ownership_mapping,
+        :business_networks,
+        :regulatory_compliance,
+        :risk_assessment,
+        :industry_trends
       ]
     },
     legal_intelligence: %{
       name: "Legal Intelligence",
       subcategories: [
-        :court_proceedings, :legal_cases, :regulatory_matters, :compliance_monitoring,
-        :litigation_risk, :intellectual_property, :administrative_decisions, :legal_precedents,
-        :contract_analysis, :legal_news
+        :court_proceedings,
+        :legal_cases,
+        :regulatory_matters,
+        :compliance_monitoring,
+        :litigation_risk,
+        :intellectual_property,
+        :administrative_decisions,
+        :legal_precedents,
+        :contract_analysis,
+        :legal_news
       ]
     },
     property_intelligence: %{
       name: "Property Intelligence",
       subcategories: [
-        :real_estate_market, :property_ownership, :cadastral_data, :property_valuation,
-        :development_projects, :land_use, :property_transactions, :zoning_compliance,
-        :construction_permits, :environmental_impact
+        :real_estate_market,
+        :property_ownership,
+        :cadastral_data,
+        :property_valuation,
+        :development_projects,
+        :land_use,
+        :property_transactions,
+        :zoning_compliance,
+        :construction_permits,
+        :environmental_impact
       ]
     },
     media_intelligence: %{
       name: "Media Intelligence",
       subcategories: [
-        :news_monitoring, :social_media, :reputation_analysis, :crisis_communication,
-        :sentiment_analysis, :influence_mapping, :digital_footprint, :public_opinion,
-        :brand_perception, :viral_content
+        :news_monitoring,
+        :social_media,
+        :reputation_analysis,
+        :crisis_communication,
+        :sentiment_analysis,
+        :influence_mapping,
+        :digital_footprint,
+        :public_opinion,
+        :brand_perception,
+        :viral_content
       ]
     },
     financial_intelligence: %{
       name: "Financial Intelligence",
       subcategories: [
-        :banking_analysis, :fraud_detection, :money_laundering, :credit_assessment,
-        :investment_analysis, :financial_crime, :economic_indicators, :transaction_patterns,
-        :market_manipulation, :financial_threats
+        :banking_analysis,
+        :fraud_detection,
+        :money_laundering,
+        :credit_assessment,
+        :investment_analysis,
+        :financial_crime,
+        :economic_indicators,
+        :transaction_patterns,
+        :market_manipulation,
+        :financial_threats
       ]
     },
     technology_intelligence: %{
       name: "Technology Intelligence",
       subcategories: [
-        :tech_trends, :patent_analysis, :innovation_tracking, :cybersecurity,
-        :digital_transformation, :startup_ecosystem, :research_development, :tech_transfer,
-        :digital_infrastructure, :emerging_technologies
+        :tech_trends,
+        :patent_analysis,
+        :innovation_tracking,
+        :cybersecurity,
+        :digital_transformation,
+        :startup_ecosystem,
+        :research_development,
+        :tech_transfer,
+        :digital_infrastructure,
+        :emerging_technologies
       ]
     },
     government_intelligence: %{
       name: "Government Intelligence",
       subcategories: [
-        :public_procurement, :policy_analysis, :regulatory_changes, :government_contracts,
-        :political_risk, :lobbying_activities, :public_spending, :administrative_processes,
-        :public_consultations, :policy_impact
+        :public_procurement,
+        :policy_analysis,
+        :regulatory_changes,
+        :government_contracts,
+        :political_risk,
+        :lobbying_activities,
+        :public_spending,
+        :administrative_processes,
+        :public_consultations,
+        :policy_impact
       ]
     },
     international_intelligence: %{
       name: "International Intelligence",
       subcategories: [
-        :diplomatic_relations, :trade_relationships, :cross_border_business, :foreign_investment,
-        :international_partnerships, :geopolitical_risk, :trade_compliance, :sanctions_monitoring,
-        :bilateral_agreements, :multilateral_organizations
+        :diplomatic_relations,
+        :trade_relationships,
+        :cross_border_business,
+        :foreign_investment,
+        :international_partnerships,
+        :geopolitical_risk,
+        :trade_compliance,
+        :sanctions_monitoring,
+        :bilateral_agreements,
+        :multilateral_organizations
       ]
     },
     cyber_intelligence: %{
       name: "Cyber Intelligence",
       subcategories: [
-        :threat_intelligence, :vulnerability_assessment, :attack_patterns, :cybercriminal_tracking,
-        :dark_web_monitoring, :security_incidents, :threat_actors, :cyber_risks,
-        :malicious_domains, :digital_forensics
+        :threat_intelligence,
+        :vulnerability_assessment,
+        :attack_patterns,
+        :cybercriminal_tracking,
+        :dark_web_monitoring,
+        :security_incidents,
+        :threat_actors,
+        :cyber_risks,
+        :malicious_domains,
+        :digital_forensics
       ]
     },
     academic_intelligence: %{
       name: "Academic Intelligence",
       subcategories: [
-        :research_publications, :funding_tracking, :university_intelligence, :scientific_collaboration,
-        :research_impact, :expert_identification, :academic_networks, :knowledge_transfer,
-        :research_misconduct, :citation_analysis
+        :research_publications,
+        :funding_tracking,
+        :university_intelligence,
+        :scientific_collaboration,
+        :research_impact,
+        :expert_identification,
+        :academic_networks,
+        :knowledge_transfer,
+        :research_misconduct,
+        :citation_analysis
       ]
     }
   }
 
   @prompt_template """
-# {{ prompt_title }}
+  # {{ prompt_title }}
 
-**Country**: {{ country_name }} {{ country_flag }}
-**Category**: {{ category_name }}
-**Subcategory**: {{ subcategory_name }}
-**Prompt ID**: {{ prompt_id }}
-**Language**: {{ language }}
+  **Country**: {{ country_name }} {{ country_flag }}
+  **Category**: {{ category_name }}
+  **Subcategory**: {{ subcategory_name }}
+  **Prompt ID**: {{ prompt_id }}
+  **Language**: {{ language }}
 
-## Prompt Description
-{{ prompt_description }}
+  ## Prompt Description
+  {{ prompt_description }}
 
-## Investigation Objective
-{{ investigation_objective }}
+  ## Investigation Objective
+  {{ investigation_objective }}
 
-## OSINT Sources
-{{ osint_sources }}
+  ## OSINT Sources
+  {{ osint_sources }}
 
-## Analysis Framework
-{{ analysis_framework }}
+  ## Analysis Framework
+  {{ analysis_framework }}
 
-## Expected Deliverables
-{{ expected_deliverables }}
+  ## Expected Deliverables
+  {{ expected_deliverables }}
 
-## Quality Criteria
-{{ quality_criteria }}
+  ## Quality Criteria
+  {{ quality_criteria }}
 
-## Country-Specific Context
-{{ country_context }}
+  ## Country-Specific Context
+  {{ country_context }}
 
-## Risk Considerations
-{{ risk_considerations }}
+  ## Risk Considerations
+  {{ risk_considerations }}
 
-## Automation Potential
-{{ automation_potential }}
+  ## Automation Potential
+  {{ automation_potential }}
 
-## Success Metrics
-{{ success_metrics }}
+  ## Success Metrics
+  {{ success_metrics }}
 
----
-**Generated**: {{ creation_date }}
-**Prompt Structure**: {{ country_code }}_{{ category }}_{{ subcategory }}_{{ prompt_number }}
-**Classification**: European OSINT Prompt Library
-"""
+  ---
+  **Generated**: {{ creation_date }}
+  **Prompt Structure**: {{ country_code }}_{{ category }}_{{ subcategory }}_{{ prompt_number }}
+  **Classification**: European OSINT Prompt Library
+  """
 
   @impl Mix.Task
   def run(args) do
     Mix.Task.run("app.start")
 
-    {options, _, _} = OptionParser.parse(args,
-      switches: [
-        country: :string,
-        category: :string,
-        dry_run: :boolean,
-        stats_only: :boolean
-      ]
-    )
+    {options, _, _} =
+      OptionParser.parse(args,
+        switches: [
+          country: :string,
+          category: :string,
+          dry_run: :boolean,
+          stats_only: :boolean
+        ]
+      )
 
     case options do
       [dry_run: true] -> show_generation_plan()
@@ -334,10 +440,10 @@ defmodule Mix.Tasks.GenerateEuropeanPromptLibrary do
 
     start_time = System.monotonic_time()
 
-    prompts = @eu_countries
-    |> Enum.flat_map(fn country ->
-      generate_prompts_for_category(country, category_atom)
-    end)
+    prompts =
+      Enum.flat_map(@eu_countries, fn country ->
+        generate_prompts_for_category(country, category_atom)
+      end)
 
     end_time = System.monotonic_time()
     duration = System.convert_time_unit(end_time - start_time, :native, :second)
@@ -362,14 +468,16 @@ defmodule Mix.Tasks.GenerateEuropeanPromptLibrary do
 
     start_time = System.monotonic_time()
 
-    total_prompts = @eu_countries
-    |> Enum.map(fn country ->
-      IO.puts("🔄 Processing #{@country_data[country].name} #{@country_data[country].flag} (1,000 prompts)")
-      prompts = generate_prompts_for_country(country)
-      save_country_prompts(Atom.to_string(country), prompts)
-      length(prompts)
-    end)
-    |> Enum.sum()
+    total_prompts =
+      @eu_countries
+      |> Enum.map(fn country ->
+        IO.puts("🔄 Processing #{@country_data[country].name} #{@country_data[country].flag} (1,000 prompts)")
+
+        prompts = generate_prompts_for_country(country)
+        save_country_prompts(Atom.to_string(country), prompts)
+        length(prompts)
+      end)
+      |> Enum.sum()
 
     end_time = System.monotonic_time()
     duration = System.convert_time_unit(end_time - start_time, :native, :second)
@@ -407,12 +515,9 @@ defmodule Mix.Tasks.GenerateEuropeanPromptLibrary do
   defp generate_prompts_for_country(country) do
     country_data = @country_data[country]
 
-    @categories
-    |> Enum.flat_map(fn {category, category_info} ->
-      category_info.subcategories
-      |> Enum.flat_map(fn subcategory ->
-        1..10
-        |> Enum.map(fn prompt_number ->
+    Enum.flat_map(@categories, fn {category, category_info} ->
+      Enum.flat_map(category_info.subcategories, fn subcategory ->
+        Enum.map(1..10, fn prompt_number ->
           generate_single_prompt(country, country_data, category, subcategory, prompt_number)
         end)
       end)
@@ -423,17 +528,16 @@ defmodule Mix.Tasks.GenerateEuropeanPromptLibrary do
     country_data = @country_data[country]
     category_info = @categories[category]
 
-    category_info.subcategories
-    |> Enum.flat_map(fn subcategory ->
-      1..10
-      |> Enum.map(fn prompt_number ->
+    Enum.flat_map(category_info.subcategories, fn subcategory ->
+      Enum.map(1..10, fn prompt_number ->
         generate_single_prompt(country, country_data, category, subcategory, prompt_number)
       end)
     end)
   end
 
   defp generate_single_prompt(country, country_data, category, subcategory, prompt_number) do
-    prompt_id = "#{country}_#{category}_#{subcategory}_#{String.pad_leading(to_string(prompt_number), 2, "0")}"
+    prompt_id =
+      "#{country}_#{category}_#{subcategory}_#{String.pad_leading(to_string(prompt_number), 2, "0")}"
 
     prompt_data = %{
       prompt_id: prompt_id,
@@ -458,7 +562,7 @@ defmodule Mix.Tasks.GenerateEuropeanPromptLibrary do
       risk_considerations: generate_risk_considerations(category, subcategory),
       automation_potential: generate_automation_potential(category, subcategory),
       success_metrics: generate_success_metrics(category, subcategory),
-      creation_date: Date.utc_today() |> Date.to_iso8601()
+      creation_date: Date.to_iso8601(Date.utc_today())
     }
 
     content = generate_prompt_content(prompt_data)
@@ -494,23 +598,53 @@ defmodule Mix.Tasks.GenerateEuropeanPromptLibrary do
       academic_intelligence: "Study academic intelligence networks and research developments in"
     }
 
-    subcategory_focus = case subcategory do
-      :corporate_registry -> "corporate registry data and business entity relationships"
-      :financial_analysis -> "financial performance metrics and economic indicators"
-      :market_intelligence -> "market dynamics, competitive positioning, and industry trends"
-      :court_proceedings -> "judicial proceedings, legal cases, and court decisions"
-      :regulatory_matters -> "regulatory compliance, policy changes, and administrative actions"
-      :real_estate_market -> "property markets, real estate transactions, and valuation trends"
-      :news_monitoring -> "news coverage, media narrative analysis, and information flow"
-      :social_media -> "social media presence, digital engagement, and online reputation"
-      :banking_analysis -> "banking sector developments, financial institution activities"
-      :tech_trends -> "technology adoption patterns, innovation ecosystems, and digital transformation"
-      :public_procurement -> "government procurement processes, public contract awards"
-      :diplomatic_relations -> "diplomatic activities, international cooperation, and bilateral relations"
-      :threat_intelligence -> "cybersecurity threats, attack vectors, and digital risk assessment"
-      :research_publications -> "academic research output, scientific publications, and knowledge production"
-      _ -> "specialized intelligence analysis and strategic assessment"
-    end
+    subcategory_focus =
+      case subcategory do
+        :corporate_registry ->
+          "corporate registry data and business entity relationships"
+
+        :financial_analysis ->
+          "financial performance metrics and economic indicators"
+
+        :market_intelligence ->
+          "market dynamics, competitive positioning, and industry trends"
+
+        :court_proceedings ->
+          "judicial proceedings, legal cases, and court decisions"
+
+        :regulatory_matters ->
+          "regulatory compliance, policy changes, and administrative actions"
+
+        :real_estate_market ->
+          "property markets, real estate transactions, and valuation trends"
+
+        :news_monitoring ->
+          "news coverage, media narrative analysis, and information flow"
+
+        :social_media ->
+          "social media presence, digital engagement, and online reputation"
+
+        :banking_analysis ->
+          "banking sector developments, financial institution activities"
+
+        :tech_trends ->
+          "technology adoption patterns, innovation ecosystems, and digital transformation"
+
+        :public_procurement ->
+          "government procurement processes, public contract awards"
+
+        :diplomatic_relations ->
+          "diplomatic activities, international cooperation, and bilateral relations"
+
+        :threat_intelligence ->
+          "cybersecurity threats, attack vectors, and digital risk assessment"
+
+        :research_publications ->
+          "academic research output, scientific publications, and knowledge production"
+
+        _ ->
+          "specialized intelligence analysis and strategic assessment"
+      end
 
     "#{base_descriptions[category]} #{subcategory_focus} within #{country_data.name}'s operational environment. This investigation focuses on systematic data collection, analysis, and intelligence synthesis to provide actionable insights for strategic decision-making."
   end
@@ -542,38 +676,45 @@ defmodule Mix.Tasks.GenerateEuropeanPromptLibrary do
       "International organization reports on #{country_data.name}"
     ]
 
-    category_sources = case category do
-      :business_intelligence -> [
-        "#{country_data.name} company registry and commercial databases",
-        "Financial reporting platforms and business directories",
-        "Industry analysis reports and market research publications",
-        "Trade association databases and membership directories"
-      ]
-      :legal_intelligence -> [
-        "#{country_data.name} court system databases and legal registries",
-        "Legal publication platforms and case law databases",
-        "Regulatory compliance monitoring services",
-        "Professional legal association resources"
-      ]
-      :property_intelligence -> [
-        "#{country_data.name} cadastral and land registry systems",
-        "Real estate transaction databases and property portals",
-        "Construction permit databases and planning authorities",
-        "Property valuation services and market analysis platforms"
-      ]
-      _ -> [
-        "Specialized #{category} databases and information systems",
-        "Professional networks and expert communities",
-        "Industry-specific publications and research platforms",
-        "International #{category} monitoring services"
-      ]
-    end
+    category_sources =
+      case category do
+        :business_intelligence ->
+          [
+            "#{country_data.name} company registry and commercial databases",
+            "Financial reporting platforms and business directories",
+            "Industry analysis reports and market research publications",
+            "Trade association databases and membership directories"
+          ]
+
+        :legal_intelligence ->
+          [
+            "#{country_data.name} court system databases and legal registries",
+            "Legal publication platforms and case law databases",
+            "Regulatory compliance monitoring services",
+            "Professional legal association resources"
+          ]
+
+        :property_intelligence ->
+          [
+            "#{country_data.name} cadastral and land registry systems",
+            "Real estate transaction databases and property portals",
+            "Construction permit databases and planning authorities",
+            "Property valuation services and market analysis platforms"
+          ]
+
+        _ ->
+          [
+            "Specialized #{category} databases and information systems",
+            "Professional networks and expert communities",
+            "Industry-specific publications and research platforms",
+            "International #{category} monitoring services"
+          ]
+      end
 
     (common_sources ++ category_sources)
     |> Enum.take(8)
     |> Enum.with_index(1)
-    |> Enum.map(fn {source, index} -> "#{index}. #{source}" end)
-    |> Enum.join("\n")
+    |> Enum.map_join("\n", fn {source, index} -> "#{index}. #{source}" end)
   end
 
   defp generate_analysis_framework(category, subcategory) do
@@ -589,29 +730,36 @@ defmodule Mix.Tasks.GenerateEuropeanPromptLibrary do
       "Source verification documentation and confidence ratings"
     ]
 
-    category_specific = case category do
-      :business_intelligence -> [
-        "Corporate structure analysis and ownership mapping",
-        "Financial performance assessment and trend analysis"
-      ]
-      :legal_intelligence -> [
-        "Legal risk assessment and compliance status report",
-        "Regulatory landscape analysis and impact evaluation"
-      ]
-      :property_intelligence -> [
-        "Property portfolio analysis and market valuation",
-        "Development pipeline assessment and zoning analysis"
-      ]
-      _ -> [
-        "#{@categories[category].name} specific analysis and insights",
-        "Strategic implications assessment for #{format_subcategory_name(subcategory)}"
-      ]
-    end
+    category_specific =
+      case category do
+        :business_intelligence ->
+          [
+            "Corporate structure analysis and ownership mapping",
+            "Financial performance assessment and trend analysis"
+          ]
+
+        :legal_intelligence ->
+          [
+            "Legal risk assessment and compliance status report",
+            "Regulatory landscape analysis and impact evaluation"
+          ]
+
+        :property_intelligence ->
+          [
+            "Property portfolio analysis and market valuation",
+            "Development pipeline assessment and zoning analysis"
+          ]
+
+        _ ->
+          [
+            "#{@categories[category].name} specific analysis and insights",
+            "Strategic implications assessment for #{format_subcategory_name(subcategory)}"
+          ]
+      end
 
     (base_deliverables ++ category_specific)
     |> Enum.with_index(1)
-    |> Enum.map(fn {deliverable, index} -> "#{index}. #{deliverable}" end)
-    |> Enum.join("\n")
+    |> Enum.map_join("\n", fn {deliverable, index} -> "#{index}. #{deliverable}" end)
   end
 
   defp generate_quality_criteria(category) do
@@ -641,6 +789,7 @@ defmodule Mix.Tasks.GenerateEuropeanPromptLibrary do
     }
 
     level = automation_levels[category]
+
     "**Automation Level**: #{level}\n\n**Automated Components**:\n- Data collection from structured sources\n- Pattern recognition and trend analysis\n- Alert generation for significant changes\n- Basic report template population\n- Quality control and verification checks\n\n**Manual Components**:\n- Expert analysis and interpretation\n- Strategic assessment and recommendations\n- Cultural context and nuance evaluation\n- Stakeholder communication and briefings"
   end
 
@@ -671,7 +820,10 @@ defmodule Mix.Tasks.GenerateEuropeanPromptLibrary do
     |> String.replace("{{ country_code }}", data.country_code)
     |> String.replace("{{ category }}", Atom.to_string(data.category))
     |> String.replace("{{ subcategory }}", Atom.to_string(data.subcategory))
-    |> String.replace("{{ prompt_number }}", String.pad_leading(to_string(data.prompt_number), 2, "0"))
+    |> String.replace(
+      "{{ prompt_number }}",
+      String.pad_leading(to_string(data.prompt_number), 2, "0")
+    )
   end
 
   defp save_country_prompts(country, prompts) do
@@ -680,17 +832,19 @@ defmodule Mix.Tasks.GenerateEuropeanPromptLibrary do
     File.mkdir_p!(country_dir)
 
     # Group prompts by category and subcategory using the tuple structure
-    prompts_by_category = Enum.group_by(prompts, fn {_prompt_id, _content, category, _subcategory} ->
-      Atom.to_string(category)
-    end)
+    prompts_by_category =
+      Enum.group_by(prompts, fn {_prompt_id, _content, category, _subcategory} ->
+        Atom.to_string(category)
+      end)
 
     Enum.each(prompts_by_category, fn {category, category_prompts} ->
       category_dir = Path.join(country_dir, category)
       File.mkdir_p!(category_dir)
 
-      prompts_by_subcategory = Enum.group_by(category_prompts, fn {_prompt_id, _content, _category, subcategory} ->
-        Atom.to_string(subcategory)
-      end)
+      prompts_by_subcategory =
+        Enum.group_by(category_prompts, fn {_prompt_id, _content, _category, subcategory} ->
+          Atom.to_string(subcategory)
+        end)
 
       Enum.each(prompts_by_subcategory, fn {subcategory, subcategory_prompts} ->
         subcategory_dir = Path.join(category_dir, subcategory)
@@ -708,15 +862,17 @@ defmodule Mix.Tasks.GenerateEuropeanPromptLibrary do
   defp save_category_prompts(_category, prompts) do
     _base_dir = ".claude/prompts/european_library"
 
-    prompts_by_country = Enum.group_by(prompts, fn {prompt_id, _content, _category, _subcategory} ->
-      parts = String.split(prompt_id, "_")
-      if length(parts) >= 1 do
-        [country | _rest] = parts
-        country
-      else
-        "unknown"
-      end
-    end)
+    prompts_by_country =
+      Enum.group_by(prompts, fn {prompt_id, _content, _category, _subcategory} ->
+        parts = String.split(prompt_id, "_")
+
+        if length(parts) >= 1 do
+          [country | _rest] = parts
+          country
+        else
+          "unknown"
+        end
+      end)
 
     Enum.each(prompts_by_country, fn {country, country_prompts} ->
       save_country_prompts(country, country_prompts)
@@ -729,8 +885,7 @@ defmodule Mix.Tasks.GenerateEuropeanPromptLibrary do
     |> String.graphemes()
     |> Enum.reverse()
     |> Enum.chunk_every(3)
-    |> Enum.map(&Enum.join/1)
-    |> Enum.join(",")
+    |> Enum.map_join(",", &Enum.join/1)
     |> String.reverse()
   end
 end

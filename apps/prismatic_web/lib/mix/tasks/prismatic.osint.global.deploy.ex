@@ -1,4 +1,6 @@
 defmodule Mix.Tasks.Prismatic.Osint.Global.Deploy do
+  @shortdoc "Deploy Global OSINT Source Coordinator network"
+
   @moduledoc """
   Deploy and activate the Global OSINT Source Coordinator network.
 
@@ -35,8 +37,6 @@ defmodule Mix.Tasks.Prismatic.Osint.Global.Deploy do
 
   use Mix.Task
 
-  @shortdoc "Deploy Global OSINT Source Coordinator network"
-
   @global_coordinators [
     {:search_intelligence, "Search Intelligence Platform Coordinator", 50},
     {:business_intelligence, "Business Corporate Intelligence Coordinator", 50},
@@ -48,34 +48,45 @@ defmodule Mix.Tasks.Prismatic.Osint.Global.Deploy do
   @hidden_gems_collection 500
 
   @domain_categories [
-    "Search & Discovery", "Business & Corporate", "Social Media & People",
-    "Cybersecurity & Threats", "Geospatial & Location", "Academic & Research",
-    "Government & Public Records", "Financial & Economic", "Technology & Innovation",
-    "Media & Communications", "Legal & Regulatory", "Health & Medical"
+    "Search & Discovery",
+    "Business & Corporate",
+    "Social Media & People",
+    "Cybersecurity & Threats",
+    "Geospatial & Location",
+    "Academic & Research",
+    "Government & Public Records",
+    "Financial & Economic",
+    "Technology & Innovation",
+    "Media & Communications",
+    "Legal & Regulatory",
+    "Health & Medical"
   ]
 
   def run(args) do
     # Start the application to access runtime services
     Mix.Task.run("app.start")
 
-    {opts, _, _} = OptionParser.parse(args,
-      switches: [
-        coordinators: :string,
-        domains: :string,
-        include_hidden_gems: :boolean,
-        dry_run: :boolean,
-        validate: :boolean,
-        monitor: :boolean
-      ]
-    )
+    {opts, _, _} =
+      OptionParser.parse(args,
+        switches: [
+          coordinators: :string,
+          domains: :string,
+          include_hidden_gems: :boolean,
+          dry_run: :boolean,
+          validate: :boolean,
+          monitor: :boolean
+        ]
+      )
 
     display_deployment_banner()
 
     cond do
       opts[:validate] ->
         validate_deployment()
+
       opts[:dry_run] ->
         show_deployment_plan(opts)
+
       true ->
         execute_deployment(opts)
     end
@@ -173,12 +184,16 @@ defmodule Mix.Tasks.Prismatic.Osint.Global.Deploy do
     case key do
       :search_intelligence ->
         deploy_search_intelligence_sources(domains)
+
       :business_intelligence ->
         deploy_business_intelligence_sources(domains)
+
       :social_intelligence ->
         deploy_social_intelligence_sources(domains)
+
       :cybersecurity_intelligence ->
         deploy_cybersecurity_intelligence_sources(domains)
+
       :geospatial_intelligence ->
         deploy_geospatial_intelligence_sources(domains)
     end
@@ -186,11 +201,18 @@ defmodule Mix.Tasks.Prismatic.Osint.Global.Deploy do
 
   defp deploy_search_intelligence_sources(_domains) do
     search_platforms = [
-      "Google Advanced Search", "Bing Intelligence", "DuckDuckGo Privacy",
-      "Yandex Global", "Baidu Chinese", "Shodan IoT Discovery",
-      "Censys Certificate Analysis", "VirusTotal Threat Intelligence",
-      "Have I Been Pwned", "Wayback Machine Archives",
-      "Common Crawl Data", "Internet Archive Collections"
+      "Google Advanced Search",
+      "Bing Intelligence",
+      "DuckDuckGo Privacy",
+      "Yandex Global",
+      "Baidu Chinese",
+      "Shodan IoT Discovery",
+      "Censys Certificate Analysis",
+      "VirusTotal Threat Intelligence",
+      "Have I Been Pwned",
+      "Wayback Machine Archives",
+      "Common Crawl Data",
+      "Internet Archive Collections"
     ]
 
     Enum.each(search_platforms, fn platform ->
@@ -200,10 +222,18 @@ defmodule Mix.Tasks.Prismatic.Osint.Global.Deploy do
 
   defp deploy_business_intelligence_sources(_domains) do
     business_platforms = [
-      "OpenCorporates Global", "Companies House UK", "SEC Edgar Database",
-      "Crunchbase Startups", "PitchBook Investments", "Bloomberg Terminal",
-      "Reuters Business", "D&B Business Directory", "Orbis Corporate Data",
-      "Bureau van Dijk", "Factiva News Archive", "LexisNexis Business"
+      "OpenCorporates Global",
+      "Companies House UK",
+      "SEC Edgar Database",
+      "Crunchbase Startups",
+      "PitchBook Investments",
+      "Bloomberg Terminal",
+      "Reuters Business",
+      "D&B Business Directory",
+      "Orbis Corporate Data",
+      "Bureau van Dijk",
+      "Factiva News Archive",
+      "LexisNexis Business"
     ]
 
     Enum.each(business_platforms, fn platform ->
@@ -213,10 +243,18 @@ defmodule Mix.Tasks.Prismatic.Osint.Global.Deploy do
 
   defp deploy_social_intelligence_sources(_domains) do
     social_platforms = [
-      "LinkedIn Professional", "Twitter/X Intelligence", "Facebook Meta",
-      "Instagram Visual", "TikTok Global", "YouTube Analytics",
-      "Reddit Communities", "Telegram Channels", "WhatsApp Business",
-      "Discord Communities", "Clubhouse Audio", "Snapchat Discover"
+      "LinkedIn Professional",
+      "Twitter/X Intelligence",
+      "Facebook Meta",
+      "Instagram Visual",
+      "TikTok Global",
+      "YouTube Analytics",
+      "Reddit Communities",
+      "Telegram Channels",
+      "WhatsApp Business",
+      "Discord Communities",
+      "Clubhouse Audio",
+      "Snapchat Discover"
     ]
 
     Enum.each(social_platforms, fn platform ->
@@ -226,10 +264,18 @@ defmodule Mix.Tasks.Prismatic.Osint.Global.Deploy do
 
   defp deploy_cybersecurity_intelligence_sources(_domains) do
     cyber_platforms = [
-      "MITRE ATT&CK Framework", "CVE Database", "NVD Vulnerability",
-      "ThreatCrowd Intelligence", "AlienVault OTX", "IBM X-Force",
-      "Recorded Future", "FireEye Intelligence", "CrowdStrike Falcon",
-      "Symantec DeepSight", "McAfee Threat Intelligence", "Kaspersky Threat"
+      "MITRE ATT&CK Framework",
+      "CVE Database",
+      "NVD Vulnerability",
+      "ThreatCrowd Intelligence",
+      "AlienVault OTX",
+      "IBM X-Force",
+      "Recorded Future",
+      "FireEye Intelligence",
+      "CrowdStrike Falcon",
+      "Symantec DeepSight",
+      "McAfee Threat Intelligence",
+      "Kaspersky Threat"
     ]
 
     Enum.each(cyber_platforms, fn platform ->
@@ -239,10 +285,18 @@ defmodule Mix.Tasks.Prismatic.Osint.Global.Deploy do
 
   defp deploy_geospatial_intelligence_sources(_domains) do
     geo_platforms = [
-      "Google Earth Engine", "Maxar Satellite", "Planet Labs Imagery",
-      "OpenStreetMap Global", "Wikimapia Collaborative", "GeoNames Database",
-      "FlightRadar24 Aviation", "MarineTraffic Shipping", "Windy Weather",
-      "USGS Earthquake", "NASA Earth Data", "ESA Copernicus"
+      "Google Earth Engine",
+      "Maxar Satellite",
+      "Planet Labs Imagery",
+      "OpenStreetMap Global",
+      "Wikimapia Collaborative",
+      "GeoNames Database",
+      "FlightRadar24 Aviation",
+      "MarineTraffic Shipping",
+      "Windy Weather",
+      "USGS Earthquake",
+      "NASA Earth Data",
+      "ESA Copernicus"
     ]
 
     Enum.each(geo_platforms, fn platform ->
@@ -270,16 +324,23 @@ defmodule Mix.Tasks.Prismatic.Osint.Global.Deploy do
     end
 
     hidden_gem_categories = [
-      "Academic Research Databases", "Government Open Data Portals",
-      "Industry-Specific Intelligence", "Regional Intelligence Platforms",
-      "Specialized Monitoring Tools", "Advanced Analytics Platforms",
-      "Niche Search Engines", "Professional Networks",
-      "Technical Documentation", "Regulatory Databases"
+      "Academic Research Databases",
+      "Government Open Data Portals",
+      "Industry-Specific Intelligence",
+      "Regional Intelligence Platforms",
+      "Specialized Monitoring Tools",
+      "Advanced Analytics Platforms",
+      "Niche Search Engines",
+      "Professional Networks",
+      "Technical Documentation",
+      "Regulatory Databases"
     ]
 
     IO.puts("  #{IO.ANSI.magenta()}💎#{IO.ANSI.reset()} Hidden Gems Categories:")
+
     Enum.each(hidden_gem_categories, fn category ->
-      gems_count = :rand.uniform(75) + 25  # 25-100 gems per category
+      # 25-100 gems per category
+      gems_count = :rand.uniform(75) + 25
       IO.puts("    • #{category}: #{gems_count} gems activated")
     end)
 
@@ -327,6 +388,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Global.Deploy do
     IO.puts("")
 
     IO.puts("Global Coordinators:")
+
     Enum.each(coordinators, fn {_key, name, sources} ->
       IO.puts("  • #{name}: #{sources}+ sources")
     end)
@@ -336,7 +398,10 @@ defmodule Mix.Tasks.Prismatic.Osint.Global.Deploy do
     end
 
     IO.puts("\nDomain Categories:")
-    Enum.chunk_every(domains, 3) |> Enum.each(fn chunk ->
+
+    domains
+    |> Enum.chunk_every(3)
+    |> Enum.each(fn chunk ->
       IO.puts("  #{Enum.join(chunk, " | ")}")
     end)
   end
@@ -391,14 +456,16 @@ defmodule Mix.Tasks.Prismatic.Osint.Global.Deploy do
   end
 
   defp parse_coordinators(nil), do: @global_coordinators
+
   defp parse_coordinators(list) do
-    requested = String.split(list, ",") |> Enum.map(&String.trim/1) |> Enum.map(&String.to_atom/1)
+    requested = list |> String.split(",") |> Enum.map(&String.trim/1) |> Enum.map(&String.to_atom/1)
     Enum.filter(@global_coordinators, fn {key, _, _} -> key in requested end)
   end
 
   defp parse_domains(nil), do: @domain_categories
+
   defp parse_domains(list) do
-    String.split(list, ",") |> Enum.map(&String.trim/1)
+    list |> String.split(",") |> Enum.map(&String.trim/1)
   end
 
   defp calculate_total_sources(coordinators) do

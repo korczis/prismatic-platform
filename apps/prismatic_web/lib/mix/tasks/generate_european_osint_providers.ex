@@ -1,4 +1,6 @@
 defmodule Mix.Tasks.GenerateEuropeanOsintProviders do
+  @shortdoc "Generate 27,000 European OSINT providers"
+
   @moduledoc """
   Mix task to generate 27,000 European OSINT providers.
 
@@ -38,20 +40,19 @@ defmodule Mix.Tasks.GenerateEuropeanOsintProviders do
 
   alias PrismaticWeb.Contexts.EuropeanOSINTProviderGenerator
 
-  @shortdoc "Generate 27,000 European OSINT providers"
-
   @impl Mix.Task
   def run(args) do
     Mix.Task.run("app.start")
 
-    {options, _, _} = OptionParser.parse(args,
-      switches: [
-        country: :string,
-        dry_run: :boolean,
-        stats_only: :boolean,
-        validate: :boolean
-      ]
-    )
+    {options, _, _} =
+      OptionParser.parse(args,
+        switches: [
+          country: :string,
+          dry_run: :boolean,
+          stats_only: :boolean,
+          validate: :boolean
+        ]
+      )
 
     case options do
       [dry_run: true] ->
@@ -71,7 +72,7 @@ defmodule Mix.Tasks.GenerateEuropeanOsintProviders do
     end
   end
 
-  defp show_generation_plan() do
+  defp show_generation_plan do
     IO.puts("""
     🌍 EUROPEAN OSINT PROVIDERS GENERATION PLAN
     ═══════════════════════════════════════════
@@ -133,7 +134,7 @@ defmodule Mix.Tasks.GenerateEuropeanOsintProviders do
     """)
   end
 
-  defp generate_statistics_only() do
+  defp generate_statistics_only do
     IO.puts("📊 GENERATING STATISTICS REPORT...")
 
     stats = %{
@@ -150,7 +151,7 @@ defmodule Mix.Tasks.GenerateEuropeanOsintProviders do
       estimated_capabilities: 270_000,
       estimated_sources: 135_000,
       languages_supported: 27,
-      generation_date: DateTime.utc_now() |> DateTime.to_iso8601()
+      generation_date: DateTime.to_iso8601(DateTime.utc_now())
     }
 
     IO.puts("""
@@ -189,7 +190,7 @@ defmodule Mix.Tasks.GenerateEuropeanOsintProviders do
     """)
   end
 
-  defp validate_existing_providers() do
+  defp validate_existing_providers do
     IO.puts("🔍 VALIDATING EXISTING PROVIDERS...")
 
     base_dir = ".claude/osint_providers/eu_countries"
@@ -198,24 +199,30 @@ defmodule Mix.Tasks.GenerateEuropeanOsintProviders do
       countries = File.ls!(base_dir)
       _total_providers = 0
 
-      validation_results = Enum.map(countries, fn country ->
-        country_dir = Path.join(base_dir, country)
-        if File.dir?(country_dir) do
-          categories = File.ls!(country_dir)
-          country_providers = Enum.reduce(categories, 0, fn category, acc ->
-            category_dir = Path.join(country_dir, category)
-            if File.dir?(category_dir) do
-              providers = File.ls!(category_dir) |> length()
-              acc + providers
-            else
-              acc
-            end
-          end)
-          {country, country_providers}
-        else
-          {country, 0}
-        end
-      end)
+      validation_results =
+        Enum.map(countries, fn country ->
+          country_dir = Path.join(base_dir, country)
+
+          if File.dir?(country_dir) do
+            categories = File.ls!(country_dir)
+
+            country_providers =
+              Enum.reduce(categories, 0, fn category, acc ->
+                category_dir = Path.join(country_dir, category)
+
+                if File.dir?(category_dir) do
+                  providers = category_dir |> File.ls!() |> length()
+                  acc + providers
+                else
+                  acc
+                end
+              end)
+
+            {country, country_providers}
+          else
+            {country, 0}
+          end
+        end)
 
       total_found = validation_results |> Enum.map(&elem(&1, 1)) |> Enum.sum()
 
@@ -259,7 +266,10 @@ defmodule Mix.Tasks.GenerateEuropeanOsintProviders do
 
     start_time = System.monotonic_time()
 
-    case EuropeanOSINTProviderGenerator.generate_country_providers(country_atom, get_country_data(country_atom)) do
+    case EuropeanOSINTProviderGenerator.generate_country_providers(
+           country_atom,
+           get_country_data(country_atom)
+         ) do
       providers when is_list(providers) ->
         end_time = System.monotonic_time()
         duration = System.convert_time_unit(end_time - start_time, :native, :second)
@@ -279,7 +289,7 @@ defmodule Mix.Tasks.GenerateEuropeanOsintProviders do
     end
   end
 
-  defp generate_all_providers() do
+  defp generate_all_providers do
     IO.puts("""
     🌍 STARTING EUROPEAN OSINT PROVIDER GENERATION
     ═══════════════════════════════════════════
@@ -334,21 +344,40 @@ defmodule Mix.Tasks.GenerateEuropeanOsintProviders do
 
   # Helper functions
 
-  defp format_country_list() do
+  defp format_country_list do
     countries = [
-      "🇦🇹 Austria", "🇧🇪 Belgium", "🇧🇬 Bulgaria", "🇭🇷 Croatia",
-      "🇨🇾 Cyprus", "🇨🇿 Czech Republic", "🇩🇰 Denmark", "🇪🇪 Estonia",
-      "🇫🇮 Finland", "🇫🇷 France", "🇩🇪 Germany", "🇬🇷 Greece",
-      "🇭🇺 Hungary", "🇮🇪 Ireland", "🇮🇹 Italy", "🇱🇻 Latvia",
-      "🇱🇹 Lithuania", "🇱🇺 Luxembourg", "🇲🇹 Malta", "🇳🇱 Netherlands",
-      "🇵🇱 Poland", "🇵🇹 Portugal", "🇷🇴 Romania", "🇸🇰 Slovakia",
-      "🇸🇮 Slovenia", "🇪🇸 Spain", "🇸🇪 Sweden"
+      "🇦🇹 Austria",
+      "🇧🇪 Belgium",
+      "🇧🇬 Bulgaria",
+      "🇭🇷 Croatia",
+      "🇨🇾 Cyprus",
+      "🇨🇿 Czech Republic",
+      "🇩🇰 Denmark",
+      "🇪🇪 Estonia",
+      "🇫🇮 Finland",
+      "🇫🇷 France",
+      "🇩🇪 Germany",
+      "🇬🇷 Greece",
+      "🇭🇺 Hungary",
+      "🇮🇪 Ireland",
+      "🇮🇹 Italy",
+      "🇱🇻 Latvia",
+      "🇱🇹 Lithuania",
+      "🇱🇺 Luxembourg",
+      "🇲🇹 Malta",
+      "🇳🇱 Netherlands",
+      "🇵🇱 Poland",
+      "🇵🇹 Portugal",
+      "🇷🇴 Romania",
+      "🇸🇰 Slovakia",
+      "🇸🇮 Slovenia",
+      "🇪🇸 Spain",
+      "🇸🇪 Sweden"
     ]
 
     countries
     |> Enum.chunk_every(3)
-    |> Enum.map(&Enum.join(&1, " | "))
-    |> Enum.join("\n    ")
+    |> Enum.map_join("\n    ", &Enum.join(&1, " | "))
   end
 
   defp format_number(number) do
@@ -357,19 +386,18 @@ defmodule Mix.Tasks.GenerateEuropeanOsintProviders do
     |> String.graphemes()
     |> Enum.reverse()
     |> Enum.chunk_every(3)
-    |> Enum.map(&Enum.join/1)
-    |> Enum.join(",")
+    |> Enum.map_join(",", &Enum.join/1)
     |> String.reverse()
   end
 
   defp format_validation_results(results) do
     results
     |> Enum.sort_by(&elem(&1, 0))
-    |> Enum.map(fn {country, count} ->
+    |> Enum.map_join("\n", fn {country, count} ->
       status = if count == 1000, do: "✅", else: "⚠️"
+
       "      #{status} #{String.pad_trailing(String.capitalize(country), 15)} #{format_number(count)} providers"
     end)
-    |> Enum.join("\n")
   end
 
   defp get_country_data(country_atom) do
@@ -394,9 +422,10 @@ defmodule Mix.Tasks.GenerateEuropeanOsintProviders do
     File.mkdir_p!(country_dir)
 
     # Group providers by category and save
-    providers_by_category = Enum.group_by(providers, fn {provider_id, _content} ->
-      provider_id |> String.split("_") |> Enum.at(1)
-    end)
+    providers_by_category =
+      Enum.group_by(providers, fn {provider_id, _content} ->
+        provider_id |> String.split("_") |> Enum.at(1)
+      end)
 
     Enum.each(providers_by_category, fn {category, category_providers} ->
       category_dir = Path.join(country_dir, category)

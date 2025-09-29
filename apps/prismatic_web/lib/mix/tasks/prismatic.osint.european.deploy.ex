@@ -1,4 +1,5 @@
 defmodule Mix.Tasks.Prismatic.Osint.European.Deploy do
+  @shortdoc "Deploy European OSINT Supreme Command ecosystem"
   @moduledoc """
   Deploy and activate the European OSINT Supreme Command ecosystem.
 
@@ -34,8 +35,6 @@ defmodule Mix.Tasks.Prismatic.Osint.European.Deploy do
 
   use Mix.Task
 
-  @shortdoc "Deploy European OSINT Supreme Command ecosystem"
-
   # Reuse existing European OSINT infrastructure
   alias Mix.Tasks.GenerateEuropeanOsintProviders
 
@@ -55,34 +54,62 @@ defmodule Mix.Tasks.Prismatic.Osint.European.Deploy do
   ]
 
   @eu_countries [
-    "Austria", "Belgium", "Bulgaria", "Croatia", "Cyprus", "Czech Republic",
-    "Denmark", "Estonia", "Finland", "France", "Germany", "Greece",
-    "Hungary", "Ireland", "Italy", "Latvia", "Lithuania", "Luxembourg",
-    "Malta", "Netherlands", "Poland", "Portugal", "Romania", "Slovakia",
-    "Slovenia", "Spain", "Sweden", "United Kingdom", "Norway", "Switzerland"
+    "Austria",
+    "Belgium",
+    "Bulgaria",
+    "Croatia",
+    "Cyprus",
+    "Czech Republic",
+    "Denmark",
+    "Estonia",
+    "Finland",
+    "France",
+    "Germany",
+    "Greece",
+    "Hungary",
+    "Ireland",
+    "Italy",
+    "Latvia",
+    "Lithuania",
+    "Luxembourg",
+    "Malta",
+    "Netherlands",
+    "Poland",
+    "Portugal",
+    "Romania",
+    "Slovakia",
+    "Slovenia",
+    "Spain",
+    "Sweden",
+    "United Kingdom",
+    "Norway",
+    "Switzerland"
   ]
 
   def run(args) do
     # Start the application to access runtime services
     Mix.Task.run("app.start")
 
-    {opts, _, _} = OptionParser.parse(args,
-      switches: [
-        meta_coordinators: :string,
-        countries: :string,
-        dry_run: :boolean,
-        validate: :boolean,
-        monitor: :boolean
-      ]
-    )
+    {opts, _, _} =
+      OptionParser.parse(args,
+        switches: [
+          meta_coordinators: :string,
+          countries: :string,
+          dry_run: :boolean,
+          validate: :boolean,
+          monitor: :boolean
+        ]
+      )
 
     display_deployment_banner()
 
     cond do
       opts[:validate] ->
         validate_deployment()
+
       opts[:dry_run] ->
         show_deployment_plan(opts)
+
       true ->
         execute_deployment(opts)
     end
@@ -169,26 +196,33 @@ defmodule Mix.Tasks.Prismatic.Osint.European.Deploy do
     case key do
       :european_periodicals ->
         deploy_european_periodicals(countries)
+
       :security_services ->
         deploy_security_services(countries)
+
       :eu_institutions ->
         deploy_eu_institutions()
+
       :national_sources ->
         deploy_national_sources(countries)
+
       _ ->
         deploy_generic_coordinator(key, sources, countries)
     end
   end
 
+  # Reuse existing European periodicals infrastructure
+  # This would integrate with the existing European OSINT provider generator
   defp deploy_european_periodicals(countries) do
-    # Reuse existing European periodicals infrastructure
-    try do
-      # This would integrate with the existing European OSINT provider generator
-      GenerateEuropeanOsintProviders.run(["--category", "periodicals", "--countries", Enum.join(countries, ",")])
-    rescue
-      _ ->
-        IO.puts("  📰 European Periodicals: Using simulated deployment")
-    end
+    GenerateEuropeanOsintProviders.run([
+      "--category",
+      "periodicals",
+      "--countries",
+      Enum.join(countries, ",")
+    ])
+  rescue
+    _ ->
+      IO.puts("  📰 European Periodicals: Using simulated deployment")
   end
 
   defp deploy_security_services(_countries) do
@@ -196,9 +230,13 @@ defmodule Mix.Tasks.Prismatic.Osint.European.Deploy do
     IO.puts("  🛡️ Activating European security services network...")
 
     security_services = [
-      "Europol Intelligence", "Interpol Networks", "National Intelligence Services",
-      "EU Counter-terrorism Coordinator", "European Monitoring Centre",
-      "CERT-EU Cybersecurity", "European Defence Agency"
+      "Europol Intelligence",
+      "Interpol Networks",
+      "National Intelligence Services",
+      "EU Counter-terrorism Coordinator",
+      "European Monitoring Centre",
+      "CERT-EU Cybersecurity",
+      "European Defence Agency"
     ]
 
     Enum.each(security_services, fn service ->
@@ -206,13 +244,16 @@ defmodule Mix.Tasks.Prismatic.Osint.European.Deploy do
     end)
   end
 
-  defp deploy_eu_institutions() do
+  defp deploy_eu_institutions do
     IO.puts("  🏛️ Deploying EU institutional intelligence...")
 
     institutions = [
-      "European Parliament Intelligence", "European Commission Data",
-      "Council of Europe Information", "European Court Records",
-      "European Central Bank Data", "EU Agency Networks"
+      "European Parliament Intelligence",
+      "European Commission Data",
+      "Council of Europe Information",
+      "European Court Records",
+      "European Central Bank Data",
+      "EU Agency Networks"
     ]
 
     Enum.each(institutions, fn institution ->
@@ -223,7 +264,9 @@ defmodule Mix.Tasks.Prismatic.Osint.European.Deploy do
   defp deploy_national_sources(countries) do
     IO.puts("  🇪🇺 Activating national intelligence sources...")
 
-    Enum.take(countries, 5) |> Enum.each(fn country ->
+    countries
+    |> Enum.take(5)
+    |> Enum.each(fn country ->
       IO.puts("    • #{country} National Intelligence: ACTIVE")
     end)
 
@@ -275,12 +318,16 @@ defmodule Mix.Tasks.Prismatic.Osint.European.Deploy do
     IO.puts("")
 
     IO.puts("Meta-Coordinators:")
+
     Enum.each(meta_coordinators, fn {_key, name, sources} ->
       IO.puts("  • #{name}: #{sources} sources")
     end)
 
     IO.puts("\nCountries:")
-    Enum.chunk_every(countries, 5) |> Enum.each(fn chunk ->
+
+    countries
+    |> Enum.chunk_every(5)
+    |> Enum.each(fn chunk ->
       IO.puts("  #{Enum.join(chunk, ", ")}")
     end)
   end
@@ -327,14 +374,16 @@ defmodule Mix.Tasks.Prismatic.Osint.European.Deploy do
   end
 
   defp parse_meta_coordinators(nil), do: @european_meta_coordinators
+
   defp parse_meta_coordinators(list) do
-    requested = String.split(list, ",") |> Enum.map(&String.trim/1) |> Enum.map(&String.to_atom/1)
+    requested = list |> String.split(",") |> Enum.map(&String.trim/1) |> Enum.map(&String.to_atom/1)
     Enum.filter(@european_meta_coordinators, fn {key, _, _} -> key in requested end)
   end
 
   defp parse_countries(nil), do: @eu_countries
+
   defp parse_countries(list) do
-    String.split(list, ",") |> Enum.map(&String.trim/1)
+    list |> String.split(",") |> Enum.map(&String.trim/1)
   end
 
   defp calculate_total_sources(meta_coordinators) do

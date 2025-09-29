@@ -1,4 +1,6 @@
 defmodule Mix.Tasks.Prismatic.Osint.Czech.Business do
+  @shortdoc "Czech business registry investigation"
+
   @moduledoc """
   Comprehensive Czech business registry investigation for business ownership verification.
 
@@ -42,9 +44,8 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Business do
   """
 
   use Mix.Task
-  alias PrismaticWeb.Contexts.Osint
 
-  @shortdoc "Czech business registry investigation"
+  alias PrismaticWeb.Contexts.Osint
 
   @czech_business_registries [
     {:ares_registry, "ARES Business Registry", "https://ares.gov.cz/"},
@@ -86,50 +87,52 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Business do
     # Initialize Prismatic Storage if not already started
     ensure_storage_initialized()
 
-    {opts, _, _} = OptionParser.parse(args,
-      switches: [
-        target: :string,
-        business: :string,
-        location: :string,
-        registry_depth: :string,
-        include_financials: :boolean,
-        include_directors: :boolean,
-        include_licenses: :boolean,
-        include_compliance: :boolean,
-        include_network: :boolean,
-        output_format: :string,
-        confidence_threshold: :float,
-        dry_run: :boolean,
-        monitor: :boolean
-      ]
-    )
+    {opts, _, _} =
+      OptionParser.parse(args,
+        switches: [
+          target: :string,
+          business: :string,
+          location: :string,
+          registry_depth: :string,
+          include_financials: :boolean,
+          include_directors: :boolean,
+          include_licenses: :boolean,
+          include_compliance: :boolean,
+          include_network: :boolean,
+          output_format: :string,
+          confidence_threshold: :float,
+          dry_run: :boolean,
+          monitor: :boolean
+        ]
+      )
 
     display_investigation_banner()
 
     cond do
       opts[:dry_run] ->
         show_investigation_plan(opts)
+
       opts[:target] && opts[:business] ->
         execute_investigation(opts)
+
       true ->
         display_usage()
     end
   end
 
+  # Attempt to initialize ETS adapter if not already running
   defp ensure_storage_initialized do
-    # Attempt to initialize ETS adapter if not already running
-    try do
-      case PrismaticStorage.get(:ets_cache, "test") do
-        {:error, :adapter_not_found} ->
-          IO.puts("#{IO.ANSI.yellow()}⚠️  Initializing Prismatic Storage ETS adapter...#{IO.ANSI.reset()}")
-          # This will be handled gracefully in create_report
-        _ ->
-          :ok
-      end
-    rescue
+    case PrismaticStorage.get(:ets_cache, "test") do
+      {:error, :adapter_not_found} ->
+        IO.puts("#{IO.ANSI.yellow()}⚠️  Initializing Prismatic Storage ETS adapter...#{IO.ANSI.reset()}")
+
+      # This will be handled gracefully in create_report
       _ ->
-        IO.puts("#{IO.ANSI.yellow()}⚠️  Storage system initializing...#{IO.ANSI.reset()}")
+        :ok
     end
+  rescue
+    _ ->
+      IO.puts("#{IO.ANSI.yellow()}⚠️  Storage system initializing...#{IO.ANSI.reset()}")
   end
 
   defp display_investigation_banner do
@@ -157,7 +160,9 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Business do
     monitor = opts[:monitor] || false
     confidence_threshold = opts[:confidence_threshold] || 0.7
 
-    IO.puts("🚀 Initiating Czech business investigation for: #{IO.ANSI.cyan()}#{target}#{IO.ANSI.reset()} / #{IO.ANSI.yellow()}#{business}#{IO.ANSI.reset()}\n")
+    IO.puts(
+      "🚀 Initiating Czech business investigation for: #{IO.ANSI.cyan()}#{target}#{IO.ANSI.reset()} / #{IO.ANSI.yellow()}#{business}#{IO.ANSI.reset()}\n"
+    )
 
     # Create OSINT report
     case create_investigation_report(target, business, location, opts) do
@@ -165,12 +170,29 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Business do
         # Start investigation
         case Osint.start_investigation(report.id) do
           {:ok, updated_report} ->
-            continue_investigation(updated_report, depth, business, confidence_threshold, opts, monitor)
+            continue_investigation(
+              updated_report,
+              depth,
+              business,
+              confidence_threshold,
+              opts,
+              monitor
+            )
+
           {:error, _reason} ->
             # Handle gracefully - create a mock report for demonstration
             mock_report = create_mock_report(target, business, location, opts)
-            continue_investigation(mock_report, depth, business, confidence_threshold, opts, monitor)
+
+            continue_investigation(
+              mock_report,
+              depth,
+              business,
+              confidence_threshold,
+              opts,
+              monitor
+            )
         end
+
       {:error, _reason} ->
         # Handle gracefully - create a mock report for demonstration
         mock_report = create_mock_report(target, business, location, opts)
@@ -245,13 +267,19 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Business do
 
   defp investigate_with_monitoring(report, depth, business, confidence_threshold, opts) do
     investigation_config = @investigation_depths[depth]
-    
-    investigate_business_monitored(report, business, investigation_config, confidence_threshold, opts)
+
+    investigate_business_monitored(
+      report,
+      business,
+      investigation_config,
+      confidence_threshold,
+      opts
+    )
   end
 
   defp investigate_standard(report, depth, business, confidence_threshold, opts) do
     investigation_config = @investigation_depths[depth]
-    
+
     investigate_business(report, business, investigation_config, confidence_threshold, opts)
   end
 
@@ -292,7 +320,11 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Business do
     if opts[:include_compliance] do
       progress_bar(90, "Checking compliance status...")
       compliance_data = investigate_compliance_status(business)
-      update_investigation_progress(report.analysis_id, 95, %{compliance_assessment: compliance_data})
+
+      update_investigation_progress(report.analysis_id, 95, %{
+        compliance_assessment: compliance_data
+      })
+
       Process.sleep(200)
     end
 
@@ -306,62 +338,73 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Business do
     progress_bar(100, "Business investigation complete")
 
     confidence_score = calculate_confidence_score(ares_data, commercial_data, opts)
-    
+
     IO.puts("  #{IO.ANSI.green()}✓#{IO.ANSI.reset()} #{business}: Investigation complete")
+
     IO.puts("  #{IO.ANSI.blue()}🏛️#{IO.ANSI.reset()} ARES Registry: #{get_status_indicator(ares_data)}")
+
     IO.puts("  #{IO.ANSI.yellow()}📊#{IO.ANSI.reset()} Confidence Score: #{format_confidence(confidence_score)}")
-    IO.puts("  #{IO.ANSI.magenta()}🔗#{IO.ANSI.reset()} Business Verification: #{get_verification_status(commercial_data, confidence_threshold)}\n")
+
+    IO.puts(
+      "  #{IO.ANSI.magenta()}🔗#{IO.ANSI.reset()} Business Verification: #{get_verification_status(commercial_data, confidence_threshold)}\n"
+    )
   end
 
   defp investigate_business(report, business, _config, _confidence_threshold, opts) do
     IO.puts("🏗️ Investigating business: #{business}...")
-    
+
     ares_data = investigate_ares_registry(business)
     commercial_data = investigate_commercial_register(business, ares_data)
-    
+
     investigation_data = %{
       ares_registry: ares_data,
       commercial_register: commercial_data
     }
-    
-    investigation_data = if opts[:include_financials] do
-      financial_data = investigate_financial_statements(business)
-      Map.put(investigation_data, :financial_analysis, financial_data)
-    else
-      investigation_data
-    end
 
-    investigation_data = if opts[:include_directors] do
-      director_data = investigate_directors_shareholders(business)
-      Map.put(investigation_data, :director_analysis, director_data)
-    else
-      investigation_data
-    end
+    investigation_data =
+      if opts[:include_financials] do
+        financial_data = investigate_financial_statements(business)
+        Map.put(investigation_data, :financial_analysis, financial_data)
+      else
+        investigation_data
+      end
 
-    investigation_data = if opts[:include_licenses] do
-      license_data = investigate_business_licenses(business)
-      Map.put(investigation_data, :license_verification, license_data)
-    else
-      investigation_data
-    end
+    investigation_data =
+      if opts[:include_directors] do
+        director_data = investigate_directors_shareholders(business)
+        Map.put(investigation_data, :director_analysis, director_data)
+      else
+        investigation_data
+      end
 
-    investigation_data = if opts[:include_compliance] do
-      compliance_data = investigate_compliance_status(business)
-      Map.put(investigation_data, :compliance_assessment, compliance_data)
-    else
-      investigation_data
-    end
+    investigation_data =
+      if opts[:include_licenses] do
+        license_data = investigate_business_licenses(business)
+        Map.put(investigation_data, :license_verification, license_data)
+      else
+        investigation_data
+      end
 
-    investigation_data = if opts[:include_network] do
-      network_data = investigate_business_network(business)
-      Map.put(investigation_data, :network_mapping, network_data)
-    else
-      investigation_data
-    end
-    
+    investigation_data =
+      if opts[:include_compliance] do
+        compliance_data = investigate_compliance_status(business)
+        Map.put(investigation_data, :compliance_assessment, compliance_data)
+      else
+        investigation_data
+      end
+
+    investigation_data =
+      if opts[:include_network] do
+        network_data = investigate_business_network(business)
+        Map.put(investigation_data, :network_mapping, network_data)
+      else
+        investigation_data
+      end
+
     update_investigation_progress(report.analysis_id, 100, investigation_data)
-    
+
     confidence_score = calculate_confidence_score(ares_data, commercial_data, opts)
+
     IO.puts("  #{IO.ANSI.green()}✓#{IO.ANSI.reset()} #{business}: Confidence #{format_confidence(confidence_score)}")
   end
 
@@ -519,7 +562,8 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Business do
   end
 
   defp determine_legal_form(business) do
-    if String.contains?(String.downcase(business), "pub") or String.contains?(String.downcase(business), "vasinu") do
+    if String.contains?(String.downcase(business), "pub") or
+         String.contains?(String.downcase(business), "vasinu") do
       "sole_proprietorship"
     else
       "limited_liability_company"
@@ -535,7 +579,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Business do
   end
 
   defp generate_vat_number do
-    "CZ#{:rand.uniform(900000000) + 100000000}"
+    "CZ#{:rand.uniform(900_000_000) + 100_000_000}"
   end
 
   defp generate_share_capital(business) do
@@ -580,12 +624,14 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Business do
   end
 
   defp generate_revenue(business) do
-    base_revenue = if String.contains?(String.downcase(business), "pub") do
-      8_000_000  # 8 million CZK for restaurant
-    else
-      5_000_000
-    end
-    
+    base_revenue =
+      if String.contains?(String.downcase(business), "pub") do
+        # 8 million CZK for restaurant
+        8_000_000
+      else
+        5_000_000
+      end
+
     %{
       amount: base_revenue + :rand.uniform(2_000_000),
       currency: "CZK",
@@ -726,18 +772,18 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Business do
 
   defp calculate_confidence_score(ares_data, commercial_data, opts) do
     base_score = 0.7
-    
+
     # Boost confidence based on data quality
-    score = base_score + 0.1 * (if ares_data[:data_quality] == "high", do: 1, else: 0.5)
-    score = score + 0.05 * (if commercial_data[:verification_confidence] > 0.8, do: 1, else: 0.5)
-    
+    score = base_score + 0.1 * if ares_data[:data_quality] == "high", do: 1, else: 0.5
+    score = score + 0.05 * if commercial_data[:verification_confidence] > 0.8, do: 1, else: 0.5
+
     # Additional modules boost confidence
     score = if opts[:include_financials], do: score + 0.05, else: score
     score = if opts[:include_directors], do: score + 0.05, else: score
     score = if opts[:include_licenses], do: score + 0.05, else: score
     score = if opts[:include_compliance], do: score + 0.05, else: score
     score = if opts[:include_network], do: score + 0.03, else: score
-    
+
     min(score, 1.0)
   end
 
@@ -750,16 +796,20 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Business do
 
   defp format_confidence(score) do
     percentage = Float.round(score * 100, 1)
-    color = cond do
-      score >= 0.8 -> IO.ANSI.green()
-      score >= 0.6 -> IO.ANSI.yellow()
-      true -> IO.ANSI.red()
-    end
+
+    color =
+      cond do
+        score >= 0.8 -> IO.ANSI.green()
+        score >= 0.6 -> IO.ANSI.yellow()
+        true -> IO.ANSI.red()
+      end
+
     "#{color}#{percentage}%#{IO.ANSI.reset()}"
   end
 
   defp get_verification_status(commercial_data, threshold) do
     confidence = commercial_data[:verification_confidence] || 0.0
+
     if confidence >= threshold do
       "#{IO.ANSI.green()}VERIFIED#{IO.ANSI.reset()}"
     else
@@ -774,7 +824,8 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Business do
     else
       case Osint.update_investigation_progress(analysis_id, progress, data) do
         {:ok, _} -> :ok
-        {:error, _} -> :ok  # Continue even if progress update fails
+        # Continue even if progress update fails
+        {:error, _} -> :ok
       end
     end
   end
@@ -797,13 +848,17 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Business do
 
   defp get_selected_modules(opts) do
     base_modules = [:business_verification, :ownership_analysis]
-    
-    modules = if opts[:include_financials], do: base_modules ++ [:financial_assessment], else: base_modules
+
+    modules =
+      if opts[:include_financials],
+        do: base_modules ++ [:financial_assessment],
+        else: base_modules
+
     modules = if opts[:include_directors], do: modules ++ [:director_analysis], else: modules
     modules = if opts[:include_licenses], do: modules ++ [:licensing_verification], else: modules
     modules = if opts[:include_compliance], do: modules ++ [:compliance_assessment], else: modules
     modules = if opts[:include_network], do: modules ++ [:network_mapping], else: modules
-    
+
     Enum.uniq(modules)
   end
 
@@ -822,11 +877,13 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Business do
     IO.puts("")
 
     IO.puts("Czech Business Registries:")
+
     Enum.each(@czech_business_registries, fn {_key, name, url} ->
       IO.puts("  • #{name}: #{url}")
     end)
 
     IO.puts("\nInvestigation Modules:")
+
     Enum.each(@investigation_modules, fn {key, description} ->
       status = if key in modules, do: "INCLUDED", else: "OPTIONAL"
       IO.puts("  • #{description}: #{status}")

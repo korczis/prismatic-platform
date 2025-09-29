@@ -1,4 +1,6 @@
 defmodule Mix.Tasks.Prismatic.Osint.Czech.Property do
+  @shortdoc "Czech property registry investigation"
+
   @moduledoc """
   Specialized Czech property registry investigation for comprehensive property verification.
 
@@ -41,9 +43,8 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Property do
   """
 
   use Mix.Task
-  alias PrismaticWeb.Contexts.Osint
 
-  @shortdoc "Czech property registry investigation"
+  alias PrismaticWeb.Contexts.Osint
 
   @czech_property_registries [
     {:cuzk_cadastral, "ČÚZK Cadastral Portal", "https://nahlizenidokn.cuzk.cz/"},
@@ -85,49 +86,51 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Property do
     # Initialize Prismatic Storage if not already started
     ensure_storage_initialized()
 
-    {opts, _, _} = OptionParser.parse(args,
-      switches: [
-        target: :string,
-        properties: :string,
-        property_types: :string,
-        registry_depth: :string,
-        include_transactions: :boolean,
-        include_valuations: :boolean,
-        include_liens: :boolean,
-        include_inheritance: :boolean,
-        output_format: :string,
-        confidence_threshold: :float,
-        dry_run: :boolean,
-        monitor: :boolean
-      ]
-    )
+    {opts, _, _} =
+      OptionParser.parse(args,
+        switches: [
+          target: :string,
+          properties: :string,
+          property_types: :string,
+          registry_depth: :string,
+          include_transactions: :boolean,
+          include_valuations: :boolean,
+          include_liens: :boolean,
+          include_inheritance: :boolean,
+          output_format: :string,
+          confidence_threshold: :float,
+          dry_run: :boolean,
+          monitor: :boolean
+        ]
+      )
 
     display_investigation_banner()
 
     cond do
       opts[:dry_run] ->
         show_investigation_plan(opts)
+
       opts[:target] ->
         execute_investigation(opts)
+
       true ->
         display_usage()
     end
   end
 
+  # Attempt to initialize ETS adapter if not already running
   defp ensure_storage_initialized do
-    # Attempt to initialize ETS adapter if not already running
-    try do
-      case PrismaticStorage.get(:ets_cache, "test") do
-        {:error, :adapter_not_found} ->
-          IO.puts("#{IO.ANSI.yellow()}⚠️  Initializing Prismatic Storage ETS adapter...#{IO.ANSI.reset()}")
-          # This will be handled gracefully in create_report
-        _ ->
-          :ok
-      end
-    rescue
+    case PrismaticStorage.get(:ets_cache, "test") do
+      {:error, :adapter_not_found} ->
+        IO.puts("#{IO.ANSI.yellow()}⚠️  Initializing Prismatic Storage ETS adapter...#{IO.ANSI.reset()}")
+
+      # This will be handled gracefully in create_report
       _ ->
-        IO.puts("#{IO.ANSI.yellow()}⚠️  Storage system initializing...#{IO.ANSI.reset()}")
+        :ok
     end
+  rescue
+    _ ->
+      IO.puts("#{IO.ANSI.yellow()}⚠️  Storage system initializing...#{IO.ANSI.reset()}")
   end
 
   defp display_investigation_banner do
@@ -162,16 +165,41 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Property do
         # Start investigation
         case Osint.start_investigation(report.id) do
           {:ok, updated_report} ->
-            continue_investigation(updated_report, depth, properties, confidence_threshold, opts, monitor)
+            continue_investigation(
+              updated_report,
+              depth,
+              properties,
+              confidence_threshold,
+              opts,
+              monitor
+            )
+
           {:error, _reason} ->
             # Handle gracefully - create a mock report for demonstration
             mock_report = create_mock_report(target, properties, opts)
-            continue_investigation(mock_report, depth, properties, confidence_threshold, opts, monitor)
+
+            continue_investigation(
+              mock_report,
+              depth,
+              properties,
+              confidence_threshold,
+              opts,
+              monitor
+            )
         end
+
       {:error, _reason} ->
         # Handle gracefully - create a mock report for demonstration
         mock_report = create_mock_report(target, properties, opts)
-        continue_investigation(mock_report, depth, properties, confidence_threshold, opts, monitor)
+
+        continue_investigation(
+          mock_report,
+          depth,
+          properties,
+          confidence_threshold,
+          opts,
+          monitor
+        )
     end
   end
 
@@ -243,13 +271,21 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Property do
     properties
     |> Enum.with_index(1)
     |> Enum.each(fn {property, index} ->
-      investigate_property_monitored(report, property, index, total_properties, investigation_config, confidence_threshold, opts)
+      investigate_property_monitored(
+        report,
+        property,
+        index,
+        total_properties,
+        investigation_config,
+        confidence_threshold,
+        opts
+      )
     end)
   end
 
   defp investigate_standard(report, depth, properties, confidence_threshold, opts) do
     investigation_config = @investigation_depths[depth]
-    
+
     Enum.each(properties, fn property ->
       investigate_property(report, property, investigation_config, confidence_threshold, opts)
     end)
@@ -265,20 +301,32 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Property do
 
     progress_bar(20, "Checking ownership records...")
     ownership_data = investigate_ownership_records(property, cuzk_data)
-    update_investigation_progress(report.analysis_id, 35, %{ownership_verification: ownership_data})
+
+    update_investigation_progress(report.analysis_id, 35, %{
+      ownership_verification: ownership_data
+    })
+
     Process.sleep(500)
 
     if opts[:include_transactions] do
       progress_bar(40, "Analyzing transaction history...")
       transaction_data = investigate_transaction_history(property)
-      update_investigation_progress(report.analysis_id, 55, %{transaction_history: transaction_data})
+
+      update_investigation_progress(report.analysis_id, 55, %{
+        transaction_history: transaction_data
+      })
+
       Process.sleep(400)
     end
 
     if opts[:include_valuations] do
       progress_bar(60, "Assessing property valuations...")
       valuation_data = investigate_property_valuations(property)
-      update_investigation_progress(report.analysis_id, 70, %{valuation_assessment: valuation_data})
+
+      update_investigation_progress(report.analysis_id, 70, %{
+        valuation_assessment: valuation_data
+      })
+
       Process.sleep(300)
     end
 
@@ -292,62 +340,76 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Property do
     if opts[:include_inheritance] do
       progress_bar(90, "Analyzing inheritance patterns...")
       inheritance_data = investigate_inheritance_patterns(property)
-      update_investigation_progress(report.analysis_id, 95, %{inheritance_analysis: inheritance_data})
+
+      update_investigation_progress(report.analysis_id, 95, %{
+        inheritance_analysis: inheritance_data
+      })
+
       Process.sleep(200)
     end
 
     progress_bar(100, "Property investigation complete")
 
     confidence_score = calculate_confidence_score(cuzk_data, ownership_data, opts)
-    
+
     IO.puts("  #{IO.ANSI.green()}✓#{IO.ANSI.reset()} #{property}: Investigation complete")
+
     IO.puts("  #{IO.ANSI.blue()}🏛️#{IO.ANSI.reset()} ČÚZK Registry: #{get_status_indicator(cuzk_data)}")
+
     IO.puts("  #{IO.ANSI.yellow()}📊#{IO.ANSI.reset()} Confidence Score: #{format_confidence(confidence_score)}")
-    IO.puts("  #{IO.ANSI.magenta()}🔗#{IO.ANSI.reset()} Ownership Verification: #{get_verification_status(ownership_data, confidence_threshold)}\n")
+
+    IO.puts(
+      "  #{IO.ANSI.magenta()}🔗#{IO.ANSI.reset()} Ownership Verification: #{get_verification_status(ownership_data, confidence_threshold)}\n"
+    )
   end
 
   defp investigate_property(report, property, _config, _confidence_threshold, opts) do
     IO.puts("🏗️ Investigating property: #{property}...")
-    
+
     cuzk_data = investigate_cuzk_cadastral(property)
     ownership_data = investigate_ownership_records(property, cuzk_data)
-    
+
     investigation_data = %{
       cuzk_cadastral: cuzk_data,
       ownership_verification: ownership_data
     }
-    
-    investigation_data = if opts[:include_transactions] do
-      transaction_data = investigate_transaction_history(property)
-      Map.put(investigation_data, :transaction_history, transaction_data)
-    else
-      investigation_data
-    end
 
-    investigation_data = if opts[:include_valuations] do
-      valuation_data = investigate_property_valuations(property)
-      Map.put(investigation_data, :valuation_assessment, valuation_data)
-    else
-      investigation_data
-    end
+    investigation_data =
+      if opts[:include_transactions] do
+        transaction_data = investigate_transaction_history(property)
+        Map.put(investigation_data, :transaction_history, transaction_data)
+      else
+        investigation_data
+      end
 
-    investigation_data = if opts[:include_liens] do
-      lien_data = investigate_liens_encumbrances(property)
-      Map.put(investigation_data, :lien_analysis, lien_data)
-    else
-      investigation_data
-    end
+    investigation_data =
+      if opts[:include_valuations] do
+        valuation_data = investigate_property_valuations(property)
+        Map.put(investigation_data, :valuation_assessment, valuation_data)
+      else
+        investigation_data
+      end
 
-    investigation_data = if opts[:include_inheritance] do
-      inheritance_data = investigate_inheritance_patterns(property)
-      Map.put(investigation_data, :inheritance_analysis, inheritance_data)
-    else
-      investigation_data
-    end
-    
+    investigation_data =
+      if opts[:include_liens] do
+        lien_data = investigate_liens_encumbrances(property)
+        Map.put(investigation_data, :lien_analysis, lien_data)
+      else
+        investigation_data
+      end
+
+    investigation_data =
+      if opts[:include_inheritance] do
+        inheritance_data = investigate_inheritance_patterns(property)
+        Map.put(investigation_data, :inheritance_analysis, inheritance_data)
+      else
+        investigation_data
+      end
+
     update_investigation_progress(report.analysis_id, 100, investigation_data)
-    
+
     confidence_score = calculate_confidence_score(cuzk_data, ownership_data, opts)
+
     IO.puts("  #{IO.ANSI.green()}✓#{IO.ANSI.reset()} #{property}: Confidence #{format_confidence(confidence_score)}")
   end
 
@@ -562,17 +624,19 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Property do
   end
 
   defp generate_last_transaction_date do
-    Date.add(Date.utc_today(), -(:rand.uniform(1000)))
+    Date.add(Date.utc_today(), -:rand.uniform(1000))
   end
 
   defp generate_current_valuation(property) do
-    base_value = case classify_property_type(property) do
-      "commercial" -> 8_000_000
-      "recreational" -> 3_500_000
-      _ -> 5_000_000
-    end
-    
+    base_value =
+      case classify_property_type(property) do
+        "commercial" -> 8_000_000
+        "recreational" -> 3_500_000
+        _ -> 5_000_000
+      end
+
     variation = :rand.uniform(1_000_000)
+
     %{
       amount: base_value + variation,
       currency: "CZK",
@@ -583,7 +647,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Property do
   defp generate_tax_assessment(_property) do
     %{
       assessed_value: (:rand.uniform(2000) + 1000) * 1000,
-      annual_tax: :rand.uniform(50000) + 10000,
+      annual_tax: :rand.uniform(50_000) + 10_000,
       currency: "CZK",
       assessment_year: 2024
     }
@@ -599,9 +663,9 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Property do
 
   defp calculate_price_per_sqm(property) do
     case classify_property_type(property) do
-      "commercial" -> :rand.uniform(50000) + 80000
-      "recreational" -> :rand.uniform(30000) + 40000
-      _ -> :rand.uniform(40000) + 60000
+      "commercial" -> :rand.uniform(50_000) + 80_000
+      "recreational" -> :rand.uniform(30_000) + 40_000
+      _ -> :rand.uniform(40_000) + 60_000
     end
   end
 
@@ -610,7 +674,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Property do
       %{
         address: "Comparable Property #{i}",
         price: (:rand.uniform(2000) + 1500) * 1000,
-        similarity_score: 0.7 + (:rand.uniform(20) / 100)
+        similarity_score: 0.7 + :rand.uniform(20) / 100
       }
     end)
   end
@@ -636,7 +700,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Property do
         lender: "Czech Bank",
         original_amount: (:rand.uniform(3000) + 1000) * 1000,
         remaining_balance: (:rand.uniform(1500) + 500) * 1000,
-        interest_rate: 3.5 + (:rand.uniform(20) / 10),
+        interest_rate: 3.5 + :rand.uniform(20) / 10,
         term_years: 20
       }
     ]
@@ -707,7 +771,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Property do
   end
 
   defp generate_inheritance_date do
-    Date.add(Date.utc_today(), -(:rand.uniform(3000)))
+    Date.add(Date.utc_today(), -:rand.uniform(3000))
   end
 
   defp generate_renovation_records do
@@ -725,17 +789,17 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Property do
 
   defp calculate_confidence_score(cuzk_data, ownership_data, opts) do
     base_score = 0.7
-    
+
     # Boost confidence based on data quality
-    score = base_score + 0.1 * (if cuzk_data[:data_quality] == "high", do: 1, else: 0.5)
-    score = score + 0.05 * (if ownership_data[:verification_confidence] > 0.8, do: 1, else: 0.5)
-    
+    score = base_score + 0.1 * if cuzk_data[:data_quality] == "high", do: 1, else: 0.5
+    score = score + 0.05 * if ownership_data[:verification_confidence] > 0.8, do: 1, else: 0.5
+
     # Additional modules boost confidence
     score = if opts[:include_transactions], do: score + 0.05, else: score
     score = if opts[:include_valuations], do: score + 0.05, else: score
     score = if opts[:include_liens], do: score + 0.05, else: score
     score = if opts[:include_inheritance], do: score + 0.05, else: score
-    
+
     min(score, 1.0)
   end
 
@@ -748,16 +812,20 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Property do
 
   defp format_confidence(score) do
     percentage = Float.round(score * 100, 1)
-    color = cond do
-      score >= 0.8 -> IO.ANSI.green()
-      score >= 0.6 -> IO.ANSI.yellow()
-      true -> IO.ANSI.red()
-    end
+
+    color =
+      cond do
+        score >= 0.8 -> IO.ANSI.green()
+        score >= 0.6 -> IO.ANSI.yellow()
+        true -> IO.ANSI.red()
+      end
+
     "#{color}#{percentage}%#{IO.ANSI.reset()}"
   end
 
   defp get_verification_status(ownership_data, threshold) do
     confidence = ownership_data[:verification_confidence] || 0.0
+
     if confidence >= threshold do
       "#{IO.ANSI.green()}VERIFIED#{IO.ANSI.reset()}"
     else
@@ -772,7 +840,8 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Property do
     else
       case Osint.update_investigation_progress(analysis_id, progress, data) do
         {:ok, _} -> :ok
-        {:error, _} -> :ok  # Continue even if progress update fails
+        # Continue even if progress update fails
+        {:error, _} -> :ok
       end
     end
   end
@@ -794,20 +863,26 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Property do
   end
 
   defp parse_properties(nil), do: ["Katlarska Street, Brno", "Nové Mlýny area"]
+
   defp parse_properties(properties_string) do
-    String.split(properties_string, ",") 
+    properties_string
+    |> String.split(",")
     |> Enum.map(&String.trim/1)
-    |> Enum.filter(& &1 != "")
+    |> Enum.filter(&(&1 != ""))
   end
 
   defp get_selected_modules(opts) do
     base_modules = [:property_ownership, :transaction_history]
-    
-    modules = if opts[:include_transactions], do: base_modules ++ [:transaction_history], else: base_modules
+
+    modules =
+      if opts[:include_transactions],
+        do: base_modules ++ [:transaction_history],
+        else: base_modules
+
     modules = if opts[:include_valuations], do: modules ++ [:valuation_assessment], else: modules
     modules = if opts[:include_liens], do: modules ++ [:lien_encumbrance], else: modules
     modules = if opts[:include_inheritance], do: modules ++ [:inheritance_patterns], else: modules
-    
+
     Enum.uniq(modules)
   end
 
@@ -826,16 +901,19 @@ defmodule Mix.Tasks.Prismatic.Osint.Czech.Property do
     IO.puts("")
 
     IO.puts("Target Properties:")
+
     Enum.each(properties, fn property ->
       IO.puts("  • #{property}")
     end)
 
     IO.puts("\nCzech Property Registries:")
+
     Enum.each(@czech_property_registries, fn {_key, name, url} ->
       IO.puts("  • #{name}: #{url}")
     end)
 
     IO.puts("\nInvestigation Modules:")
+
     Enum.each(@investigation_modules, fn {key, description} ->
       status = if key in modules, do: "INCLUDED", else: "OPTIONAL"
       IO.puts("  • #{description}: #{status}")

@@ -1,4 +1,6 @@
 defmodule Mix.Tasks.Prismatic.Osint.Email.Global do
+  @shortdoc "Execute global email OSINT investigation"
+
   @moduledoc """
   Execute global email OSINT investigation using the complete intelligence network.
 
@@ -34,8 +36,6 @@ defmodule Mix.Tasks.Prismatic.Osint.Email.Global do
 
   use Mix.Task
 
-  @shortdoc "Execute global email OSINT investigation"
-
   # Reuse existing slash command infrastructure
   # alias PrismaticWeb.Contexts.Osint  # Commented out - unused in current implementation
 
@@ -47,15 +47,16 @@ defmodule Mix.Tasks.Prismatic.Osint.Email.Global do
     # Start the application to access runtime services
     Mix.Task.run("app.start")
 
-    {opts, _, _} = OptionParser.parse(args,
-      switches: [
-        depth: :string,
-        sources: :string,
-        output: :string,
-        save_report: :boolean,
-        real_time: :boolean
-      ]
-    )
+    {opts, _, _} =
+      OptionParser.parse(args,
+        switches: [
+          depth: :string,
+          sources: :string,
+          output: :string,
+          save_report: :boolean,
+          real_time: :boolean
+        ]
+      )
 
     if valid_email?(target_email) do
       execute_investigation(target_email, opts)
@@ -78,6 +79,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Email.Global do
     if real_time do
       IO.puts("⚠️  Real-time mode requires full application stack, using enhanced batch mode...")
     end
+
     start_enhanced_batch_investigation(target_email, depth, sources, output_format, opts)
   end
 
@@ -159,6 +161,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Email.Global do
   end
 
   defp parse_sources(nil), do: ["all"]
+
   defp parse_sources(sources) do
     sources
     |> String.split(",")
@@ -185,7 +188,9 @@ defmodule Mix.Tasks.Prismatic.Osint.Email.Global do
     ]
 
     IO.puts("  #{IO.ANSI.blue()}[100%]#{IO.ANSI.reset()} Search intelligence phase complete")
+
     IO.puts("  #{IO.ANSI.green()}✓#{IO.ANSI.reset()} #{length(results)} search intelligence findings")
+
     IO.puts("")
     results
   end
@@ -209,7 +214,9 @@ defmodule Mix.Tasks.Prismatic.Osint.Email.Global do
     ]
 
     IO.puts("  #{IO.ANSI.blue()}[100%]#{IO.ANSI.reset()} Business intelligence phase complete")
+
     IO.puts("  #{IO.ANSI.green()}✓#{IO.ANSI.reset()} #{length(results)} business intelligence findings")
+
     IO.puts("")
     results
   end
@@ -233,7 +240,9 @@ defmodule Mix.Tasks.Prismatic.Osint.Email.Global do
     ]
 
     IO.puts("  #{IO.ANSI.blue()}[100%]#{IO.ANSI.reset()} Social intelligence phase complete")
+
     IO.puts("  #{IO.ANSI.green()}✓#{IO.ANSI.reset()} #{length(results)} social intelligence findings")
+
     IO.puts("")
     results
   end
@@ -257,7 +266,9 @@ defmodule Mix.Tasks.Prismatic.Osint.Email.Global do
     ]
 
     IO.puts("  #{IO.ANSI.blue()}[100%]#{IO.ANSI.reset()} Security intelligence phase complete")
+
     IO.puts("  #{IO.ANSI.green()}✓#{IO.ANSI.reset()} #{length(results)} security intelligence findings")
+
     IO.puts("")
     results
   end
@@ -281,7 +292,9 @@ defmodule Mix.Tasks.Prismatic.Osint.Email.Global do
     ]
 
     IO.puts("  #{IO.ANSI.blue()}[100%]#{IO.ANSI.reset()} Geospatial intelligence phase complete")
+
     IO.puts("  #{IO.ANSI.green()}✓#{IO.ANSI.reset()} #{length(results)} geospatial intelligence findings")
+
     IO.puts("")
     results
   end
@@ -311,10 +324,11 @@ defmodule Mix.Tasks.Prismatic.Osint.Email.Global do
   end
 
   defp display_enhanced_investigation_results(target_email, depth, results, _output_format, _opts) do
-    total_findings = results
-    |> Map.values()
-    |> Enum.map(&length/1)
-    |> Enum.sum()
+    total_findings =
+      results
+      |> Map.values()
+      |> Enum.map(&length/1)
+      |> Enum.sum()
 
     IO.puts("""
 
@@ -360,7 +374,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Email.Global do
 
     Target: #{target_email}
     Investigation Depth: #{String.upcase(depth)}
-    Generated: #{DateTime.utc_now() |> DateTime.to_string()}
+    Generated: #{DateTime.to_string(DateTime.utc_now())}
     Total Findings: #{total_findings} intelligence items
 
     📊 INVESTIGATION SUMMARY:

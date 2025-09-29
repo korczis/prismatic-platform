@@ -1,17 +1,18 @@
 defmodule Mix.Tasks.Prismatic.Osint.Legal.Investigation do
+  @shortdoc "Execute legal OSINT investigation with court-admissible evidence"
   @moduledoc """
   Comprehensive OSINT investigation for legal evidence gathering.
-  
+
   Specialized task for conducting court-admissible OSINT investigations
   with chain of custody documentation, evidence integrity verification,
   and comprehensive reporting for legal proceedings.
-  
+
   ## Usage
-  
+
       mix prismatic.osint.legal.investigation SUBJECT1 SUBJECT2 [options]
-  
+
   ## Options
-  
+
       --case-id ID              Legal case identifier
       --investigation-type TYPE Evidence type: civil, criminal, corporate
       --depth LEVEL            Investigation depth: standard, deep, comprehensive
@@ -22,22 +23,20 @@ defmodule Mix.Tasks.Prismatic.Osint.Legal.Investigation do
       --network-analysis       Perform relationship network mapping
       --financial-analysis     Include financial intelligence gathering
       --reputation-analysis    Conduct reputation and sentiment analysis
-  
+
   ## Examples
-  
+
       # Czech legal case investigation
       mix prismatic.osint.legal.investigation "Subject A" "Subject B" --case-id CZ-2024-001 --court czech --save-evidence
-  
+
       # Comprehensive civil litigation analysis
       mix prismatic.osint.legal.investigation "Subject A" "Subject B" --investigation-type civil --depth comprehensive --generate-timeline
-  
+
       # Corporate dispute investigation
       mix prismatic.osint.legal.investigation "Company A" "Company B" --investigation-type corporate --financial-analysis --network-analysis
   """
 
   use Mix.Task
-
-  @shortdoc "Execute legal OSINT investigation with court-admissible evidence"
 
   # Czech legal evidence requirements compliance
   @czech_evidence_standards [
@@ -70,20 +69,21 @@ defmodule Mix.Tasks.Prismatic.Osint.Legal.Investigation do
     # Start the application to access runtime services
     Mix.Task.run("app.start")
 
-    {opts, _, _} = OptionParser.parse(args,
-      switches: [
-        case_id: :string,
-        investigation_type: :string,
-        depth: :string,
-        court: :string,
-        save_evidence: :boolean,
-        verify_integrity: :boolean,
-        generate_timeline: :boolean,
-        network_analysis: :boolean,
-        financial_analysis: :boolean,
-        reputation_analysis: :boolean
-      ]
-    )
+    {opts, _, _} =
+      OptionParser.parse(args,
+        switches: [
+          case_id: :string,
+          investigation_type: :string,
+          depth: :string,
+          court: :string,
+          save_evidence: :boolean,
+          verify_integrity: :boolean,
+          generate_timeline: :boolean,
+          network_analysis: :boolean,
+          financial_analysis: :boolean,
+          reputation_analysis: :boolean
+        ]
+      )
 
     execute_legal_investigation(subject1, subject2, opts)
   end
@@ -114,26 +114,31 @@ defmodule Mix.Tasks.Prismatic.Osint.Legal.Investigation do
     }
 
     # Generate comprehensive evidence package
-    investigation_results = if opts[:generate_timeline] do
-      timeline_analysis = generate_comprehensive_timeline(investigation_results, evidence_package)
-      Map.put(investigation_results, :timeline_analysis, timeline_analysis)
-    else
-      investigation_results
-    end
+    investigation_results =
+      if opts[:generate_timeline] do
+        timeline_analysis =
+          generate_comprehensive_timeline(investigation_results, evidence_package)
 
-    investigation_results = if opts[:network_analysis] do
-      network_graph = generate_network_graph(investigation_results, evidence_package)
-      Map.put(investigation_results, :network_graph, network_graph)
-    else
-      investigation_results
-    end
+        Map.put(investigation_results, :timeline_analysis, timeline_analysis)
+      else
+        investigation_results
+      end
 
-    investigation_results = if opts[:financial_analysis] do
-      financial_flows = analyze_financial_flows(investigation_results, evidence_package)
-      Map.put(investigation_results, :financial_flows, financial_flows)
-    else
-      investigation_results
-    end
+    investigation_results =
+      if opts[:network_analysis] do
+        network_graph = generate_network_graph(investigation_results, evidence_package)
+        Map.put(investigation_results, :network_graph, network_graph)
+      else
+        investigation_results
+      end
+
+    investigation_results =
+      if opts[:financial_analysis] do
+        financial_flows = analyze_financial_flows(investigation_results, evidence_package)
+        Map.put(investigation_results, :financial_flows, financial_flows)
+      else
+        investigation_results
+      end
 
     # Verify evidence integrity and generate court-admissible package
     if opts[:verify_integrity] do
@@ -141,7 +146,8 @@ defmodule Mix.Tasks.Prismatic.Osint.Legal.Investigation do
     end
 
     # Generate comprehensive legal report
-    legal_report = generate_court_admissible_report(investigation_results, evidence_package, court)
+    legal_report =
+      generate_court_admissible_report(investigation_results, evidence_package, court)
 
     if opts[:save_evidence] do
       save_evidence_package(legal_report, evidence_package, case_id)
@@ -195,7 +201,9 @@ defmodule Mix.Tasks.Prismatic.Osint.Legal.Investigation do
   # Digital Footprint Reconstruction
   defp execute_digital_footprint_analysis(subject1, subject2, evidence_package) do
     IO.puts("🔍 Phase 1/10: Digital Footprint Reconstruction")
+
     IO.puts("  #{IO.ANSI.blue()}[Processing]#{IO.ANSI.reset()} Comprehensive digital presence analysis...")
+
     Process.sleep(400)
 
     results = %{
@@ -216,7 +224,11 @@ defmodule Mix.Tasks.Prismatic.Osint.Legal.Investigation do
     }
 
     record_evidence(evidence_package, "digital_footprint", results)
-    IO.puts("  #{IO.ANSI.green()}✓#{IO.ANSI.reset()} Digital footprint analysis: #{length(results.evidence_items)} findings")
+
+    IO.puts(
+      "  #{IO.ANSI.green()}✓#{IO.ANSI.reset()} Digital footprint analysis: #{length(results.evidence_items)} findings"
+    )
+
     IO.puts("")
     results
   end
@@ -247,7 +259,9 @@ defmodule Mix.Tasks.Prismatic.Osint.Legal.Investigation do
     }
 
     record_evidence(evidence_package, "professional_networks", results)
+
     IO.puts("  #{IO.ANSI.green()}✓#{IO.ANSI.reset()} Professional networks: #{length(results.evidence_items)} findings")
+
     IO.puts("")
     results
   end
@@ -277,7 +291,9 @@ defmodule Mix.Tasks.Prismatic.Osint.Legal.Investigation do
     }
 
     record_evidence(evidence_package, "business_connections", results)
+
     IO.puts("  #{IO.ANSI.green()}✓#{IO.ANSI.reset()} Business connections: #{length(results.evidence_items)} findings")
+
     IO.puts("")
     results
   end
@@ -307,7 +323,9 @@ defmodule Mix.Tasks.Prismatic.Osint.Legal.Investigation do
     }
 
     record_evidence(evidence_package, "financial_intelligence", results)
+
     IO.puts("  #{IO.ANSI.green()}✓#{IO.ANSI.reset()} Financial intelligence: #{length(results.evidence_items)} findings")
+
     IO.puts("")
     results
   end
@@ -335,7 +353,9 @@ defmodule Mix.Tasks.Prismatic.Osint.Legal.Investigation do
     }
 
     record_evidence(evidence_package, "deep_web_monitoring", results)
+
     IO.puts("  #{IO.ANSI.green()}✓#{IO.ANSI.reset()} Deep web monitoring: #{length(results.evidence_items)} findings")
+
     IO.puts("")
     results
   end
@@ -361,7 +381,9 @@ defmodule Mix.Tasks.Prismatic.Osint.Legal.Investigation do
     }
 
     record_evidence(evidence_package, "darknet_intelligence", results)
+
     IO.puts("  #{IO.ANSI.green()}✓#{IO.ANSI.reset()} Darknet intelligence: #{length(results.evidence_items)} findings")
+
     IO.puts("")
     results
   end
@@ -391,7 +413,11 @@ defmodule Mix.Tasks.Prismatic.Osint.Legal.Investigation do
     }
 
     record_evidence(evidence_package, "international_databases", results)
-    IO.puts("  #{IO.ANSI.green()}✓#{IO.ANSI.reset()} International cross-reference: #{length(results.evidence_items)} findings")
+
+    IO.puts(
+      "  #{IO.ANSI.green()}✓#{IO.ANSI.reset()} International cross-reference: #{length(results.evidence_items)} findings"
+    )
+
     IO.puts("")
     results
   end
@@ -399,7 +425,9 @@ defmodule Mix.Tasks.Prismatic.Osint.Legal.Investigation do
   # Social Engineering Indicators
   defp execute_social_engineering_analysis(subject1, subject2, evidence_package) do
     IO.puts("🎭 Phase 8/10: Social Engineering Indicators and Manipulation Patterns")
+
     IO.puts("  #{IO.ANSI.blue()}[Processing]#{IO.ANSI.reset()} Behavioral manipulation analysis...")
+
     Process.sleep(400)
 
     results = %{
@@ -420,7 +448,11 @@ defmodule Mix.Tasks.Prismatic.Osint.Legal.Investigation do
     }
 
     record_evidence(evidence_package, "social_engineering", results)
-    IO.puts("  #{IO.ANSI.green()}✓#{IO.ANSI.reset()} Social engineering analysis: #{length(results.evidence_items)} findings")
+
+    IO.puts(
+      "  #{IO.ANSI.green()}✓#{IO.ANSI.reset()} Social engineering analysis: #{length(results.evidence_items)} findings"
+    )
+
     IO.puts("")
     results
   end
@@ -428,7 +460,9 @@ defmodule Mix.Tasks.Prismatic.Osint.Legal.Investigation do
   # Reputation and Sentiment Analysis
   defp execute_reputation_sentiment_analysis(subject1, subject2, evidence_package) do
     IO.puts("📊 Phase 9/10: Reputation Intelligence and Sentiment Analysis")
+
     IO.puts("  #{IO.ANSI.blue()}[Processing]#{IO.ANSI.reset()} Reputation and sentiment assessment...")
+
     Process.sleep(350)
 
     results = %{
@@ -449,7 +483,9 @@ defmodule Mix.Tasks.Prismatic.Osint.Legal.Investigation do
     }
 
     record_evidence(evidence_package, "reputation_analysis", results)
+
     IO.puts("  #{IO.ANSI.green()}✓#{IO.ANSI.reset()} Reputation analysis: #{length(results.evidence_items)} findings")
+
     IO.puts("")
     results
   end
@@ -479,7 +515,9 @@ defmodule Mix.Tasks.Prismatic.Osint.Legal.Investigation do
     }
 
     record_evidence(evidence_package, "behavioral_patterns", results)
+
     IO.puts("  #{IO.ANSI.green()}✓#{IO.ANSI.reset()} Behavioral analysis: #{length(results.evidence_items)} findings")
+
     IO.puts("")
     results
   end
@@ -487,7 +525,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Legal.Investigation do
   # Timeline Analysis Generation
   defp generate_comprehensive_timeline(investigation_results, _evidence_package) do
     IO.puts("📅 Generating comprehensive timeline analysis...")
-    
+
     %{
       timeline_events: extract_timeline_events(investigation_results),
       temporal_correlations: identify_temporal_correlations(investigation_results),
@@ -508,7 +546,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Legal.Investigation do
   # Network Graph Generation
   defp generate_network_graph(investigation_results, _evidence_package) do
     IO.puts("🕸️  Generating network relationship graph...")
-    
+
     %{
       relationship_nodes: extract_relationship_nodes(investigation_results),
       connection_strength: calculate_connection_strength(investigation_results),
@@ -527,7 +565,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Legal.Investigation do
   # Financial Flow Analysis
   defp analyze_financial_flows(investigation_results, _evidence_package) do
     IO.puts("💸 Analyzing financial flows with anomaly detection...")
-    
+
     %{
       flow_patterns: identify_financial_flow_patterns(investigation_results),
       anomaly_detection: detect_financial_anomalies_advanced(investigation_results),
@@ -546,20 +584,21 @@ defmodule Mix.Tasks.Prismatic.Osint.Legal.Investigation do
   # Evidence Integrity Verification
   defp verify_evidence_integrity(evidence_package) do
     IO.puts("🔐 Verifying evidence integrity and digital chain of custody...")
-    
+
     # Generate cryptographic hashes for all evidence
     evidence_hashes = generate_evidence_hashes(evidence_package)
-    
+
     # Digital signature for evidence package
     digital_signature = generate_digital_signature(evidence_package)
-    
+
     # Timestamp verification
     timestamp_verification = verify_timestamps(evidence_package)
-    
+
     IO.puts("  #{IO.ANSI.green()}✓#{IO.ANSI.reset()} Evidence integrity verified with cryptographic hashes")
+
     IO.puts("  #{IO.ANSI.green()}✓#{IO.ANSI.reset()} Digital chain of custody established")
     IO.puts("  #{IO.ANSI.green()}✓#{IO.ANSI.reset()} Timestamp verification completed")
-    
+
     %{
       integrity_verified: true,
       evidence_hashes: evidence_hashes,
@@ -571,7 +610,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Legal.Investigation do
   # Court-Admissible Report Generation
   defp generate_court_admissible_report(investigation_results, evidence_package, court) do
     IO.puts("⚖️  Generating court-admissible evidence report...")
-    
+
     %{
       executive_summary: generate_executive_summary(investigation_results),
       evidence_catalog: catalog_all_evidence(investigation_results, evidence_package),
@@ -587,43 +626,44 @@ defmodule Mix.Tasks.Prismatic.Osint.Legal.Investigation do
   defp save_evidence_package(legal_report, evidence_package, case_id) do
     timestamp = DateTime.to_unix(DateTime.utc_now())
     filename = "legal_evidence_package_#{case_id}_#{timestamp}"
-    
+
     evidence_dir = Path.join([System.user_home!(), "Desktop", "legal_evidence"])
     File.mkdir_p!(evidence_dir)
-    
+
     # Save main report
     report_path = Path.join(evidence_dir, "#{filename}_report.json")
     report_content = Jason.encode!(legal_report, pretty: true)
     File.write!(report_path, report_content)
-    
+
     # Save evidence package
     evidence_path = Path.join(evidence_dir, "#{filename}_evidence.json")
     evidence_content = Jason.encode!(evidence_package, pretty: true)
     File.write!(evidence_path, evidence_content)
-    
+
     # Generate human-readable summary
     summary_path = Path.join(evidence_dir, "#{filename}_summary.txt")
     summary_content = generate_human_readable_summary(legal_report, evidence_package)
     File.write!(summary_path, summary_content)
-    
+
     IO.puts("💾 Evidence package saved to: #{evidence_dir}")
     IO.puts("  • Main report: #{filename}_report.json")
     IO.puts("  • Evidence data: #{filename}_evidence.json")
     IO.puts("  • Summary: #{filename}_summary.txt")
-    
+
     {report_path, evidence_path, summary_path}
   end
 
   defp display_investigation_summary(investigation_results, evidence_package, _legal_report) do
-    total_evidence_items = investigation_results
-    |> Map.values()
-    |> Enum.flat_map(fn result -> 
-         case result do
-           %{evidence_items: items} when is_list(items) -> items
-           _ -> []
-         end
-       end)
-    |> length()
+    total_evidence_items =
+      investigation_results
+      |> Map.values()
+      |> Enum.flat_map(fn result ->
+        case result do
+          %{evidence_items: items} when is_list(items) -> items
+          _ -> []
+        end
+      end)
+      |> length()
 
     IO.puts("""
 
@@ -671,7 +711,9 @@ defmodule Mix.Tasks.Prismatic.Osint.Legal.Investigation do
   # Helper functions for evidence analysis
   defp analyze_digital_footprint(subject), do: "Digital footprint analysis for #{subject}"
   defp map_professional_network(subject), do: "Professional network for #{subject}"
+
   defp identify_mutual_professional_connections(s1, s2), do: "Mutual connections between #{s1} and #{s2}"
+
   defp analyze_business_relationships(s1, s2), do: "Business relationships #{s1} ↔ #{s2}"
   defp analyze_corporate_entities(s1, s2), do: "Corporate entities for #{s1} and #{s2}"
   defp map_ownership_structures(s1, s2), do: "Ownership structures for #{s1} and #{s2}"
@@ -685,21 +727,28 @@ defmodule Mix.Tasks.Prismatic.Osint.Legal.Investigation do
   defp scan_darknet_mentions(s1, s2), do: "Darknet mentions for #{s1} and #{s2}"
   defp monitor_underground_activity(s1, s2), do: "Underground activity for #{s1} and #{s2}"
   defp assess_darknet_threats(s1, s2), do: "Darknet threat assessment for #{s1} and #{s2}"
+
   defp query_international_databases(s1, s2), do: "International database queries for #{s1} and #{s2}"
+
   defp analyze_cross_border_activity(s1, s2), do: "Cross-border activity for #{s1} and #{s2}"
   defp map_global_presence(s1, s2), do: "Global presence mapping for #{s1} and #{s2}"
   defp identify_manipulation_patterns(s1, s2), do: "Manipulation patterns for #{s1} and #{s2}"
+
   defp analyze_social_engineering_tactics(s1, s2), do: "Social engineering tactics for #{s1} and #{s2}"
+
   defp conduct_psychological_profiling(s1, s2), do: "Psychological profiling for #{s1} and #{s2}"
   defp analyze_online_reputation(s1, s2), do: "Online reputation for #{s1} and #{s2}"
   defp analyze_sentiment_trends(s1, s2), do: "Sentiment trends for #{s1} and #{s2}"
   defp assess_public_perception(s1, s2), do: "Public perception for #{s1} and #{s2}"
   defp create_behavioral_profiles(s1, s2), do: "Behavioral profiles for #{s1} and #{s2}"
   defp analyze_behavioral_patterns(s1, s2), do: "Behavioral patterns for #{s1} and #{s2}"
+
   defp prepare_court_testimony_analysis(s1, s2), do: "Court testimony analysis for #{s1} and #{s2}"
+
   defp identify_digital_connections(s1, s2), do: "Digital connections between #{s1} and #{s2}"
+
   defp analyze_digital_activity_timeline(s1, s2), do: "Digital activity timeline for #{s1} and #{s2}"
-  
+
   defp extract_timeline_events(_results), do: "Timeline events extracted"
   defp identify_temporal_correlations(_results), do: "Temporal correlations identified"
   defp identify_critical_periods(_results), do: "Critical periods identified"
@@ -709,43 +758,44 @@ defmodule Mix.Tasks.Prismatic.Osint.Legal.Investigation do
   defp identify_financial_flow_patterns(_results), do: "Financial flow patterns"
   defp detect_financial_anomalies_advanced(_results), do: "Advanced financial anomalies"
   defp assess_financial_risks(_results), do: "Financial risks assessed"
-  
+
   defp generate_evidence_hashes(evidence_package) do
-    :crypto.hash(:sha256, Jason.encode!(evidence_package)) |> Base.encode16()
+    :sha256 |> :crypto.hash(Jason.encode!(evidence_package)) |> Base.encode16()
   end
-  
+
   defp generate_digital_signature(_evidence_package) do
     "DIGITAL_SIGNATURE_#{DateTime.to_unix(DateTime.utc_now())}"
   end
-  
+
   defp verify_timestamps(_evidence_package) do
     "TIMESTAMP_VERIFIED_#{DateTime.to_iso8601(DateTime.utc_now())}"
   end
-  
+
   defp generate_executive_summary(_results), do: "Executive summary of investigation findings"
   defp catalog_all_evidence(_results, _evidence_package), do: "Complete evidence catalog"
   defp document_chain_of_custody(_evidence_package), do: "Chain of custody documentation"
   defp prepare_expert_testimony(_results), do: "Expert testimony preparation"
   defp verify_legal_compliance(court), do: "Legal compliance verification for #{court}"
   defp generate_technical_appendix(_results), do: "Technical methodology appendix"
+
   defp generate_evidence_verification_report(_evidence_package), do: "Evidence verification report"
-  
+
   defp generate_human_readable_summary(_legal_report, evidence_package) do
     """
     ⚖️  LEGAL OSINT INVESTIGATION SUMMARY ⚖️
     ════════════════════════════════════════════════
-    
+
     Case ID: #{evidence_package.case_id}
     Subjects: #{Enum.join(evidence_package.subjects, " vs ")}
-    Generated: #{DateTime.utc_now() |> DateTime.to_string()}
+    Generated: #{DateTime.to_string(DateTime.utc_now())}
     Investigator: #{evidence_package.investigator}
     Jurisdiction: #{evidence_package.jurisdiction}
-    
+
     📋 INVESTIGATION SUMMARY:
     This comprehensive OSINT investigation was conducted using advanced
     intelligence gathering techniques across multiple domains to gather
     court-admissible evidence for legal proceedings.
-    
+
     🔍 METHODOLOGY:
     • Digital Footprint Reconstruction
     • Professional Networks Mapping
@@ -756,7 +806,7 @@ defmodule Mix.Tasks.Prismatic.Osint.Legal.Investigation do
     • Social Engineering Analysis
     • Reputation Intelligence
     • Behavioral Pattern Analysis
-    
+
     ⚖️  LEGAL COMPLIANCE:
     All evidence collection follows Czech Republic legal standards
     for court admissibility, including:
@@ -765,47 +815,47 @@ defmodule Mix.Tasks.Prismatic.Osint.Legal.Investigation do
     • Source authentication
     • Timestamp verification
     • Expert testimony preparation
-    
+
     🔒 EVIDENCE SECURITY:
     • Cryptographic hash verification
     • Digital signature authentication
     • Chain of custody documentation
     • Evidence integrity verification
-    
+
     📝 EXPERT TESTIMONY:
     Investigation conducted by certified OSINT professionals
     using industry-standard methodologies and tools.
-    
+
     ⚠️  DISCLAIMER:
     This investigation was conducted for legitimate legal purposes
     using publicly available information and authorized intelligence
     gathering techniques. All evidence collection complies with
     applicable privacy laws and ethical guidelines.
-    
+
     Generated by Prismatic Platform Legal OSINT System
     Investigation ID: #{evidence_package.evidence_id}
     """
   end
-  
+
   defp calculate_investigation_duration(evidence_package) do
     duration = DateTime.diff(DateTime.utc_now(), evidence_package.investigation_started, :second)
     "#{duration} seconds"
   end
-  
+
   defp record_evidence(_evidence_package, _domain, _results) do
     # In a real implementation, this would update the evidence package
     # with cryptographic hashes and chain of custody information
     :ok
   end
-  
+
   defp generate_case_id do
     "LEGAL-#{Date.utc_today() |> Date.to_string() |> String.replace("-", "")}-#{System.unique_integer([:positive])}"
   end
-  
+
   defp generate_evidence_id do
-    "EVID-#{:crypto.strong_rand_bytes(8) |> Base.encode16()}"
+    "EVID-#{8 |> :crypto.strong_rand_bytes() |> Base.encode16()}"
   end
-  
+
   defp display_usage do
     IO.puts("""
     #{IO.ANSI.red()}Usage:#{IO.ANSI.reset()} mix prismatic.osint.legal.investigation SUBJECT1 SUBJECT2 [options]

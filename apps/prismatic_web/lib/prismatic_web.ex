@@ -23,10 +23,11 @@ defmodule PrismaticWeb do
     quote do
       use Phoenix.Router, helpers: false
 
-      # Import common connection and controller functions to use in pipelines
-      import Plug.Conn
       import Phoenix.Controller
       import Phoenix.LiveView.Router
+
+      # Import common connection and controller functions to use in pipelines
+      import Plug.Conn
     end
   end
 
@@ -39,7 +40,6 @@ defmodule PrismaticWeb do
   def controller do
     quote do
       use Phoenix.Controller, formats: [:html, :json]
-
       use Gettext, backend: PrismaticWeb.Gettext
 
       import Plug.Conn
@@ -85,10 +85,12 @@ defmodule PrismaticWeb do
 
       # HTML escaping functionality
       import Phoenix.HTML
+      import PrismaticWeb.Components.PageHeader
+      import PrismaticWeb.Components.TypographyComponents
+      import PrismaticWeb.Components.UIComponents
 
       # Core UI components and layouts
       import PrismaticWeb.CoreComponents
-      import PrismaticWeb.Components.PageHeader
 
       # Common modules used in templates
       alias Phoenix.LiveView.JS
