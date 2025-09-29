@@ -22,43 +22,68 @@ defmodule PrismaticWeb.Components.NavigationTest do
       assert html =~ "Dashboard"
     end
 
-    test "renders dropdown navigation menus" do
+    test "renders exactly 7 main dropdown navigation menus as required" do
       html =
         render_component(&main_navbar/1, %{
           current_page: :dashboard
         })
 
-      # Check for Storage Systems dropdown
-      assert html =~ "Storage Systems"
+      # Check for exactly 7 main dropdowns
+      # 1. Dashboard dropdown
+      assert html =~ "Dashboard"
+      assert html =~ "System Overview"
+      assert html =~ "Health Monitoring"
+      assert html =~ "Analytics"
+      assert html =~ "Blackboard"
+
+      # 2. Storage dropdown (consolidated)
+      assert html =~ "Storage"
       assert html =~ "ETS In-Memory"
       assert html =~ "PostgreSQL"
       assert html =~ "MeiliSearch"
       assert html =~ "KuzuDB"
       assert html =~ "Redis"
-
-      # Check for Adapters dropdown
-      assert html =~ "Adapters"
-      assert html =~ "Management"
-      assert html =~ "Creation"
+      assert html =~ "Adapters Management"
       assert html =~ "Health Status"
 
-      # Check for Nabla Analytics dropdown
-      assert html =~ "Nabla Analytics"
-      assert html =~ "Operations Analytics"
-      assert html =~ "Latency Analysis"
-      assert html =~ "ML Insights"
-
-      # Check for OSINT Intelligence dropdown
+      # 3. OSINT Intelligence dropdown
       assert html =~ "OSINT Intelligence"
+      assert html =~ "Intelligence Hub"
+      assert html =~ "EU OSINT Providers"
+      assert html =~ "Graph Visualization"
       assert html =~ "Analysis Hub"
       assert html =~ "Reports Center"
-      assert html =~ "Breach Detection"
+      assert html =~ "Email Investigation"
 
-      # Check for Operations dropdown
-      assert html =~ "Operations"
-      assert html =~ "DevOps Console"
-      assert html =~ "System Health"
-      assert html =~ "Performance Monitoring"
+      # 4. Enterprise dropdown
+      assert html =~ "Enterprise"
+      assert html =~ "Consolidation Dashboard"
+      assert html =~ "Financial Intelligence"
+      assert html =~ "Revenue Analytics"
+      assert html =~ "Risk Management"
+
+      # 5. Legal dropdown
+      assert html =~ "Legal"
+      assert html =~ "Performance Analytics"
+      assert html =~ "Case Management"
+      assert html =~ "Compliance Monitor"
+
+      # 6. Agents dropdown
+      assert html =~ "Agents"
+      assert html =~ "Agent Registry"
+      assert html =~ "Agent Management"
+      assert html =~ "Agent Coordination"
+
+      # 7. Settings dropdown
+      assert html =~ "Settings"
+      assert html =~ "System Configuration"
+      assert html =~ "User Management"
+      assert html =~ "Security Settings"
+      assert html =~ "Migration Tools"
+
+      # Verify old dropdowns are removed (should NOT find these)
+      refute html =~ "Nabla Analytics"
+      refute html =~ "Operations"
     end
 
     test "applies correct CSS classes for active navigation" do
@@ -148,17 +173,16 @@ defmodule PrismaticWeb.Components.NavigationTest do
       assert html =~ "Dashboard"
     end
 
-    test "generates correct breadcrumbs for adapters section" do
+    test "generates correct breadcrumbs for storage section" do
       html =
         render_component(&auto_breadcrumb/1, %{
-          current_page: :adapters,
+          current_page: :storage,
           current_path: "/adapters/ets",
           page_title: "ETS Adapter"
         })
 
       assert html =~ "Home"
-      assert html =~ "Adapters"
-      assert html =~ "Ets"
+      assert html =~ "ETS Adapter"
     end
 
     test "generates correct breadcrumbs for analytics section" do
@@ -237,19 +261,25 @@ defmodule PrismaticWeb.Components.NavigationTest do
       # Check that mobile navigation is included in the main navbar
       assert html =~ "drawer-navigation"
 
-      # Check section headers exist in the mobile navigation
-      assert html =~ "Storage Systems"
-      assert html =~ "Adapters"
-      assert html =~ "Nabla Analytics"
-      assert html =~ "OSINT Intelligence"
-      assert html =~ "Operations"
+      # Check for exactly 7 main sections in mobile navigation
+      assert html =~ "Dashboard"
+      assert html =~ "Storage"
+      assert html =~ "OSINT"
+      assert html =~ "Enterprise"
+      assert html =~ "Legal"
+      assert html =~ "Agents"
+      assert html =~ "Settings"
 
       # Check some navigation items
       assert html =~ "ETS In-Memory"
-      assert html =~ "Management"
-      assert html =~ "Operations Analytics"
+      assert html =~ "Adapters Management"
+      assert html =~ "System Overview"
       assert html =~ "Analysis Hub"
-      assert html =~ "System Health"
+      assert html =~ "Agent Registry"
+
+      # Verify old sections are removed
+      refute html =~ "Nabla Analytics"
+      refute html =~ "Operations"
     end
   end
 
