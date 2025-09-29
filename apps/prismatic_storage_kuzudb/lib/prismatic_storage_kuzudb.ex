@@ -59,7 +59,6 @@ defmodule PrismaticStorageKuzudb do
       PrismaticStorageCore.Traits.Transactional
     ]
 
-
   defstruct [
     :adapter_id,
     :client,
@@ -210,16 +209,17 @@ defmodule PrismaticStorageKuzudb do
   """
   @spec put(t(), key(), value(), opts()) :: :ok | {:error, term()}
   def put(%__MODULE__{client: client, config: config} = adapter, key, value, _opts \\ []) do
-    cypher = case Map.get(value, :type) do
-      "node" ->
-        build_node_creation_query(key, value)
+    cypher =
+      case Map.get(value, :type) do
+        "node" ->
+          build_node_creation_query(key, value)
 
-      "relationship" ->
-        build_relationship_creation_query(key, value)
+        "relationship" ->
+          build_relationship_creation_query(key, value)
 
-      _ ->
-        {:error, "Invalid graph element type. Must be 'node' or 'relationship'"}
-    end
+        _ ->
+          {:error, "Invalid graph element type. Must be 'node' or 'relationship'"}
+      end
 
     case cypher do
       {:error, _} = error ->
@@ -230,11 +230,13 @@ defmodule PrismaticStorageKuzudb do
         case execute_query(client, config, query, %{}) do
           {:ok, _result} ->
             update_metrics(adapter, :operation)
+
             if Map.get(value, :type) == "node" do
               update_metrics(adapter, :nodes_created)
             else
               update_metrics(adapter, :relationships_created)
             end
+
             :ok
 
           {:error, error} ->
@@ -296,7 +298,9 @@ defmodule PrismaticStorageKuzudb do
 
   """
   @spec validate_key(key()) :: :ok | {:error, :invalid_key}
-  def validate_key(key) when is_binary(key) and byte_size(key) > 0 and byte_size(key) <= 1024, do: :ok
+  def validate_key(key) when is_binary(key) and byte_size(key) > 0 and byte_size(key) <= 1024,
+    do: :ok
+
   def validate_key(_), do: {:error, :invalid_key}
 
   @doc """
@@ -344,11 +348,12 @@ defmodule PrismaticStorageKuzudb do
     limit = Keyword.get(opts, :limit, 1000)
 
     # Add LIMIT clause if not present
-    final_query = if String.contains?(cypher_query, "LIMIT") do
-      cypher_query
-    else
-      "#{cypher_query} LIMIT #{limit}"
-    end
+    final_query =
+      if String.contains?(cypher_query, "LIMIT") do
+        cypher_query
+      else
+        "#{cypher_query} LIMIT #{limit}"
+      end
 
     case execute_query(client, config, final_query, params) do
       {:ok, %{"results" => results}} ->
@@ -415,16 +420,20 @@ defmodule PrismaticStorageKuzudb do
   """
   @spec count(t(), term()) :: {:ok, non_neg_integer()} | {:error, term()}
   def count(%__MODULE__{client: client, config: config} = adapter, query_spec) do
-    cypher = case query_spec do
-      {:nodes, label} ->
-        "MATCH (n:#{label}) RETURN count(n) as count"
-      {:relationships, rel_type} ->
-        "MATCH ()-[r:#{rel_type}]-() RETURN count(r) as count"
-      :all ->
-        "MATCH (n) RETURN count(n) as nodes UNION ALL MATCH ()-[r]-() RETURN count(r) as relationships"
-      _ ->
-        "MATCH (n) RETURN count(n) as count"
-    end
+    cypher =
+      case query_spec do
+        {:nodes, label} ->
+          "MATCH (n:#{label}) RETURN count(n) as count"
+
+        {:relationships, rel_type} ->
+          "MATCH ()-[r:#{rel_type}]-() RETURN count(r) as count"
+
+        :all ->
+          "MATCH (n) RETURN count(n) as nodes UNION ALL MATCH ()-[r]-() RETURN count(r) as relationships"
+
+        _ ->
+          "MATCH (n) RETURN count(n) as count"
+      end
 
     case execute_query(client, config, cypher, %{}) do
       {:ok, %{"results" => [%{"count" => count}]}} ->
@@ -538,17 +547,18 @@ defmodule PrismaticStorageKuzudb do
   @spec get_metrics(t()) :: map()
   def get_metrics(%__MODULE__{metrics: metrics, client: client, config: config}) do
     # Try to get database statistics
-    db_stats = case execute_query(client, config, "CALL dbstat();", %{}) do
-      {:ok, %{"results" => stats}} ->
-        %{
-          database_size: extract_stat(stats, "database_size"),
-          num_nodes: extract_stat(stats, "num_nodes"),
-          num_relationships: extract_stat(stats, "num_relationships")
-        }
+    db_stats =
+      case execute_query(client, config, "CALL dbstat();", %{}) do
+        {:ok, %{"results" => stats}} ->
+          %{
+            database_size: extract_stat(stats, "database_size"),
+            num_nodes: extract_stat(stats, "num_nodes"),
+            num_relationships: extract_stat(stats, "num_relationships")
+          }
 
-      _ ->
-        %{}
-    end
+        _ ->
+          %{}
+      end
 
     Map.merge(metrics, db_stats)
   end
@@ -592,19 +602,22 @@ defmodule PrismaticStorageKuzudb do
     properties_with_key = Map.put(properties, :_key, key)
 
     # Convert properties to Cypher format
-    props_str = properties_with_key
-                |> Enum.map(fn {k, v} -> "#{k}: #{format_value(v)}" end)
-                |> Enum.join(", ")
+    props_str =
+      Enum.map_join(properties_with_key, ", ", fn {k, v} -> "#{k}: #{format_value(v)}" end)
 
     "CREATE (n:#{labels_str} {#{props_str}})"
   end
 
-  defp build_relationship_creation_query(key, %{rel_type: rel_type, from: from_key, to: to_key, properties: properties}) do
+  defp build_relationship_creation_query(key, %{
+         rel_type: rel_type,
+         from: from_key,
+         to: to_key,
+         properties: properties
+       }) do
     properties_with_key = Map.put(properties, :_key, key)
 
-    props_str = properties_with_key
-                |> Enum.map(fn {k, v} -> "#{k}: #{format_value(v)}" end)
-                |> Enum.join(", ")
+    props_str =
+      Enum.map_join(properties_with_key, ", ", fn {k, v} -> "#{k}: #{format_value(v)}" end)
 
     """
     MATCH (a {_key: '#{from_key}'}), (b {_key: '#{to_key}'})
@@ -662,10 +675,15 @@ defmodule PrismaticStorageKuzudb do
   end
 
   defp update_metrics(%__MODULE__{adapter_id: id}, metric_type) do
-    current = Process.get({:metrics, id}, %{
-      operations: 0, queries: 0, transactions: 0,
-      nodes_created: 0, relationships_created: 0, errors: 0
-    })
+    current =
+      Process.get({:metrics, id}, %{
+        operations: 0,
+        queries: 0,
+        transactions: 0,
+        nodes_created: 0,
+        relationships_created: 0,
+        errors: 0
+      })
 
     updated =
       case metric_type do

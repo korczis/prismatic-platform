@@ -151,11 +151,12 @@ defmodule PrismaticStorageEcto do
     timeout = Keyword.get(opts, :timeout, config.timeout)
 
     try do
-      query = from(s in storage_schema(config),
-        where: s.key == ^key,
-        select: s.value,
-        limit: 1
-      )
+      query =
+        from(s in storage_schema(config),
+          where: s.key == ^key,
+          select: s.value,
+          limit: 1
+        )
 
       case repo.one(query, timeout: timeout) do
         nil ->
@@ -262,7 +263,9 @@ defmodule PrismaticStorageEcto do
 
   """
   @spec validate_key(key()) :: :ok | {:error, :invalid_key}
-  def validate_key(key) when is_binary(key) and byte_size(key) > 0 and byte_size(key) <= 255, do: :ok
+  def validate_key(key) when is_binary(key) and byte_size(key) > 0 and byte_size(key) <= 255,
+    do: :ok
+
   def validate_key(_), do: {:error, :invalid_key}
 
   @doc """
@@ -309,10 +312,11 @@ defmodule PrismaticStorageEcto do
     limit = Keyword.get(opts, :limit, 1000)
 
     try do
-      query = from(s in storage_schema(config),
-        select: {s.key, s.value},
-        limit: ^limit
-      )
+      query =
+        from(s in storage_schema(config),
+          select: {s.key, s.value},
+          limit: ^limit
+        )
 
       results =
         repo.all(query, timeout: timeout)
@@ -329,15 +333,17 @@ defmodule PrismaticStorageEcto do
     end
   end
 
-  def query(%__MODULE__{repo: repo, config: config} = adapter, {:filter, conditions}, opts) when is_map(conditions) do
+  def query(%__MODULE__{repo: repo, config: config} = adapter, {:filter, conditions}, opts)
+      when is_map(conditions) do
     timeout = Keyword.get(opts, :timeout, config.timeout)
 
     try do
       # For JSON querying, we need to use database-specific JSON operators
       # This is a simplified version - in practice you'd want more sophisticated JSON querying
-      query = from(s in storage_schema(config),
-        select: {s.key, s.value}
-      )
+      query =
+        from(s in storage_schema(config),
+          select: {s.key, s.value}
+        )
 
       results =
         repo.all(query, timeout: timeout)
@@ -411,10 +417,11 @@ defmodule PrismaticStorageEcto do
     batch_size = Keyword.get(opts, :batch_size, 1000)
     timeout = Keyword.get(opts, :timeout, config.timeout)
 
-    query = from(s in storage_schema(config),
-      select: {s.key, s.value},
-      order_by: [asc: s.key]
-    )
+    query =
+      from(s in storage_schema(config),
+        select: {s.key, s.value},
+        order_by: [asc: s.key]
+      )
 
     repo.stream(query, timeout: timeout)
     |> Stream.chunk_every(batch_size)
@@ -468,15 +475,18 @@ defmodule PrismaticStorageEcto do
   @spec get_metrics(t()) :: map()
   def get_metrics(%__MODULE__{metrics: metrics, repo: repo, config: _config}) do
     # Get database connection pool stats if available
-    pool_stats = case repo.__pool__() do
-      pool when is_atom(pool) ->
-        %{
-          pool_size: Application.get_env(:prismatic_storage_ecto, :pool_size, 10),
-          checked_out: 0  # This would require DBConnection inspection
-        }
-      _ ->
-        %{}
-    end
+    pool_stats =
+      case repo.__pool__() do
+        pool when is_atom(pool) ->
+          %{
+            pool_size: Application.get_env(:prismatic_storage_ecto, :pool_size, 10),
+            # This would require DBConnection inspection
+            checked_out: 0
+          }
+
+        _ ->
+          %{}
+      end
 
     Map.merge(metrics, pool_stats)
   rescue
@@ -523,7 +533,8 @@ defmodule PrismaticStorageEcto do
   defp deserialize_value(serialized_value, serializer) do
     case serializer.decode(serialized_value) do
       {:ok, value} -> value
-      {:error, _reason} -> serialized_value  # Return as-is if deserialization fails
+      # Return as-is if deserialization fails
+      {:error, _reason} -> serialized_value
       value -> value
     end
   end
@@ -540,7 +551,8 @@ defmodule PrismaticStorageEcto do
   defp matches_conditions?(_, _), do: false
 
   defp update_metrics(%__MODULE__{adapter_id: id}, metric_type) do
-    current = Process.get({:metrics, id}, %{operations: 0, queries: 0, transactions: 0, errors: 0})
+    current =
+      Process.get({:metrics, id}, %{operations: 0, queries: 0, transactions: 0, errors: 0})
 
     updated =
       case metric_type do

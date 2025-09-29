@@ -14,26 +14,24 @@ defmodule PrismaticStorage.ChartData do
   """
   def get_realtime_data do
     # Try to collect real system metrics, fallback to mock data if telemetry unavailable
-    try do
-      Telemetry.collect_system_metrics()
-      vm_stats = Telemetry.get_vm_stats()
-      adapter_metrics = Telemetry.collect_adapter_metrics()
+    Telemetry.collect_system_metrics()
+    vm_stats = Telemetry.get_vm_stats()
+    adapter_metrics = Telemetry.collect_adapter_metrics()
 
-      %{
-        system_health: format_system_health_data(vm_stats),
-        adapter_performance: format_adapter_performance_data(adapter_metrics),
-        operations_analytics: format_operations_analytics(adapter_metrics),
-        latency_analytics: format_latency_analytics(adapter_metrics),
-        capacity_planning: format_capacity_data(vm_stats, adapter_metrics),
-        error_tracking: format_error_data(adapter_metrics),
-        migration_metrics: format_migration_data(),
-        timestamp: DateTime.utc_now() |> DateTime.to_unix()
-      }
-    rescue
-      error ->
-        Logger.warning("Telemetry system unavailable, using mock data: #{inspect(error)}")
-        get_mock_realtime_data()
-    end
+    %{
+      system_health: format_system_health_data(vm_stats),
+      adapter_performance: format_adapter_performance_data(adapter_metrics),
+      operations_analytics: format_operations_analytics(adapter_metrics),
+      latency_analytics: format_latency_analytics(adapter_metrics),
+      capacity_planning: format_capacity_data(vm_stats, adapter_metrics),
+      error_tracking: format_error_data(adapter_metrics),
+      migration_metrics: format_migration_data(),
+      timestamp: DateTime.utc_now() |> DateTime.to_unix()
+    }
+  rescue
+    error ->
+      Logger.warning("Telemetry system unavailable, using mock data: #{inspect(error)}")
+      get_mock_realtime_data()
   end
 
   @doc """
@@ -41,7 +39,7 @@ defmodule PrismaticStorage.ChartData do
   """
   def get_system_health_data(metric_type \\ :all) do
     vm_stats = Telemetry.get_vm_stats()
-    
+
     case metric_type do
       :cpu -> format_cpu_data(vm_stats)
       :memory -> format_memory_data(vm_stats)
@@ -55,9 +53,11 @@ defmodule PrismaticStorage.ChartData do
   """
   def get_adapter_performance_data(adapter_name \\ :all) do
     adapter_metrics = Telemetry.collect_adapter_metrics()
-    
+
     case adapter_name do
-      :all -> format_adapter_performance_data(adapter_metrics)
+      :all ->
+        format_adapter_performance_data(adapter_metrics)
+
       adapter when is_atom(adapter) ->
         case Map.get(adapter_metrics, adapter) do
           nil -> %{error: "Adapter not found"}
@@ -112,9 +112,9 @@ defmodule PrismaticStorage.ChartData do
   defp format_system_health_data(vm_stats) do
     %{
       cpu: %{
-        utilization: Float.round(vm_stats.cpu_utilization, 2),
+        utilization: safe_round(vm_stats.cpu_utilization, 2),
         schedulers: vm_stats.scheduler_count,
-        scheduler_utilization: Float.round(vm_stats.scheduler_utilization * 100, 2)
+        scheduler_utilization: safe_round(vm_stats.scheduler_utilization * 100, 2)
       },
       memory: %{
         total: vm_stats.memory_total,
@@ -122,7 +122,7 @@ defmodule PrismaticStorage.ChartData do
         processes: vm_stats.memory_processes,
         binary: vm_stats.memory_binary,
         ets: vm_stats.memory_ets,
-        utilization: Float.round((vm_stats.memory_used / vm_stats.memory_total) * 100, 2)
+        utilization: safe_round(vm_stats.memory_used / vm_stats.memory_total * 100, 2)
       },
       processes: %{
         count: vm_stats.process_count,
@@ -135,8 +135,8 @@ defmodule PrismaticStorage.ChartData do
 
   defp format_cpu_data(vm_stats) do
     %{
-      current_usage: Float.round(vm_stats.cpu_utilization, 2),
-      scheduler_utilization: Float.round(vm_stats.scheduler_utilization * 100, 2),
+      current_usage: safe_round(vm_stats.cpu_utilization, 2),
+      scheduler_utilization: safe_round(vm_stats.scheduler_utilization * 100, 2),
       scheduler_count: vm_stats.scheduler_count,
       load_average: calculate_load_average(vm_stats),
       status: determine_cpu_status(vm_stats.cpu_utilization),
@@ -147,12 +147,12 @@ defmodule PrismaticStorage.ChartData do
   defp format_memory_data(vm_stats) do
     total_mb = bytes_to_mb(vm_stats.memory_total)
     used_mb = bytes_to_mb(vm_stats.memory_used)
-    
+
     %{
       total_mb: total_mb,
       used_mb: used_mb,
       free_mb: total_mb - used_mb,
-      utilization_percent: Float.round((used_mb / total_mb) * 100, 2),
+      utilization_percent: safe_round(used_mb / total_mb * 100, 2),
       processes_mb: bytes_to_mb(vm_stats.memory_processes),
       binary_mb: bytes_to_mb(vm_stats.memory_binary),
       ets_mb: bytes_to_mb(vm_stats.memory_ets),
@@ -166,7 +166,7 @@ defmodule PrismaticStorage.ChartData do
     # Get storage information from adapters
     adapters = Telemetry.collect_adapter_metrics()
     storage_usage = calculate_storage_usage(adapters)
-    
+
     %{
       total_storage_mb: storage_usage.total_mb,
       used_storage_mb: storage_usage.used_mb,
@@ -180,24 +180,25 @@ defmodule PrismaticStorage.ChartData do
   end
 
   defp format_adapter_performance_data(adapter_metrics) do
-    adapters = for {name, metrics} <- adapter_metrics do
-      %{
-        name: name,
-        healthy: metrics.healthy,
-        response_time: metrics.response_time,
-        operations_per_second: metrics.operations,
-        error_rate: metrics.error_rate,
-        p95_latency: metrics.p95_latency,
-        p99_latency: metrics.p99_latency,
-        memory_usage_mb: bytes_to_mb(metrics.memory_usage),
-        connection_info: %{
-          pool_size: metrics.connection_pool_size,
-          active: metrics.active_connections
-        },
-        status: determine_adapter_status(metrics)
-      }
-    end
-    
+    adapters =
+      for {name, metrics} <- adapter_metrics do
+        %{
+          name: name,
+          healthy: metrics.healthy,
+          response_time: metrics.response_time,
+          operations_per_second: metrics.operations,
+          error_rate: metrics.error_rate || 0.0,
+          p95_latency: metrics.p95_latency || 0.0,
+          p99_latency: metrics.p99_latency || 0.0,
+          memory_usage_mb: bytes_to_mb(metrics.memory_usage),
+          connection_info: %{
+            pool_size: metrics.connection_pool_size || 0,
+            active: metrics.active_connections || 0
+          },
+          status: determine_adapter_status(metrics)
+        }
+      end
+
     %{
       adapters: adapters,
       summary: %{
@@ -216,9 +217,9 @@ defmodule PrismaticStorage.ChartData do
       performance: %{
         response_time: metrics.response_time,
         operations_per_second: metrics.operations,
-        error_rate: metrics.error_rate,
-        p95_latency: metrics.p95_latency,
-        p99_latency: metrics.p99_latency
+        error_rate: metrics.error_rate || 0.0,
+        p95_latency: metrics.p95_latency || 0.0,
+        p99_latency: metrics.p99_latency || 0.0
       },
       health: %{
         status: if(metrics.healthy, do: "healthy", else: "unhealthy"),
@@ -226,8 +227,8 @@ defmodule PrismaticStorage.ChartData do
       },
       resources: %{
         memory_usage_mb: bytes_to_mb(metrics.memory_usage),
-        connection_pool_size: metrics.connection_pool_size,
-        active_connections: metrics.active_connections
+        connection_pool_size: metrics.connection_pool_size || 0,
+        active_connections: metrics.active_connections || 0
       },
       trends: generate_adapter_trends(adapter_name)
     }
@@ -235,18 +236,23 @@ defmodule PrismaticStorage.ChartData do
 
   defp format_operations_analytics(adapter_metrics) do
     total_ops = Enum.sum(for {_name, metrics} <- adapter_metrics, do: metrics.operations || 0)
-    successful_ops = Enum.sum(for {_name, metrics} <- adapter_metrics do
-      ops = metrics.operations || 0
-      error_rate = (metrics.error_rate || 0) / 100
-      trunc(ops * (1 - error_rate))
-    end)
-    
+
+    successful_ops =
+      Enum.sum(
+        for {_name, metrics} <- adapter_metrics do
+          ops = metrics.operations || 0
+          error_rate = (metrics.error_rate || 0) / 100
+          trunc(ops * (1 - error_rate))
+        end
+      )
+
     %{
       current_ops_per_second: total_ops,
       successful_ops_per_second: successful_ops,
       peak_ops_today: total_ops + :rand.uniform(500),
       total_operations_today: :rand.uniform(1_000_000) + 2_000_000,
-      success_rate: if(total_ops > 0, do: Float.round((successful_ops / total_ops) * 100, 2), else: 100),
+      success_rate:
+        if(total_ops > 0, do: Float.round(successful_ops / total_ops * 100, 2), else: 100),
       adapter_breakdown: format_adapter_operations_breakdown(adapter_metrics),
       hourly_distribution: generate_hourly_operations_data(),
       operation_types: %{
@@ -255,15 +261,18 @@ defmodule PrismaticStorage.ChartData do
         deletes: trunc(total_ops * 0.1)
       },
       trending: %{
-        ops_growth_percent: :rand.uniform(20) - 10,  # -10% to +10%
-        efficiency_score: Float.round(:rand.uniform() * 0.3 + 0.7, 3)  # 0.7 to 1.0
+        # -10% to +10%
+        ops_growth_percent: :rand.uniform(20) - 10,
+        # 0.7 to 1.0
+        efficiency_score: Float.round(:rand.uniform() * 0.3 + 0.7, 3)
       }
     }
   end
 
   defp format_latency_analytics(adapter_metrics) do
-    latencies = for {_name, metrics} <- adapter_metrics, metrics.response_time, do: metrics.response_time
-    
+    latencies =
+      for {_name, metrics} <- adapter_metrics, metrics.response_time, do: metrics.response_time
+
     case latencies do
       [] ->
         %{
@@ -274,9 +283,10 @@ defmodule PrismaticStorage.ChartData do
           adapter_breakdown: [],
           latency_distribution: %{}
         }
+
       _ ->
         avg_latency = Float.round(Enum.sum(latencies) / length(latencies), 2)
-        
+
         %{
           current_latency: avg_latency,
           average_latency: avg_latency,
@@ -287,17 +297,19 @@ defmodule PrismaticStorage.ChartData do
           adapter_breakdown: format_adapter_latency_breakdown(adapter_metrics),
           latency_distribution: generate_latency_distribution(latencies),
           trending: %{
-            improvement_percent: :rand.uniform(10) - 5,  # -5% to +5%
-            sla_compliance: Float.round(:rand.uniform() * 0.1 + 0.9, 3)  # 90% to 100%
+            # -5% to +5%
+            improvement_percent: :rand.uniform(10) - 5,
+            # 90% to 100%
+            sla_compliance: Float.round(:rand.uniform() * 0.1 + 0.9, 3)
           }
         }
     end
   end
 
   defp format_capacity_data(vm_stats, adapter_metrics) do
-    memory_utilization = (vm_stats.memory_used / vm_stats.memory_total) * 100
+    memory_utilization = vm_stats.memory_used / vm_stats.memory_total * 100
     storage_utilization = calculate_storage_utilization(adapter_metrics)
-    
+
     %{
       memory: %{
         current_utilization: Float.round(memory_utilization, 2),
@@ -319,8 +331,8 @@ defmodule PrismaticStorage.ChartData do
   end
 
   defp format_error_data(adapter_metrics) do
-    total_errors = Enum.sum(for {_name, metrics} <- adapter_metrics, do: (metrics.error_rate || 0))
-    
+    total_errors = Enum.sum(for {_name, metrics} <- adapter_metrics, do: metrics.error_rate || 0)
+
     %{
       total_error_rate: Float.round(total_errors / max(map_size(adapter_metrics), 1), 3),
       adapter_errors: format_adapter_error_breakdown(adapter_metrics),
@@ -341,8 +353,10 @@ defmodule PrismaticStorage.ChartData do
       active_migrations: [],
       completed_today: :rand.uniform(5),
       success_rate: Float.round(:rand.uniform() * 0.1 + 0.9, 3),
-      average_duration: :rand.uniform(300) + 60,  # 1-6 minutes
-      data_volume_migrated: :rand.uniform(1000) + 500,  # GB
+      # 1-6 minutes
+      average_duration: :rand.uniform(300) + 60,
+      # GB
+      data_volume_migrated: :rand.uniform(1000) + 500,
       upcoming_migrations: generate_upcoming_migrations()
     }
   end
@@ -352,10 +366,17 @@ defmodule PrismaticStorage.ChartData do
   defp bytes_to_mb(bytes) when is_integer(bytes), do: Float.round(bytes / (1024 * 1024), 2)
   defp bytes_to_mb(_), do: 0.0
 
+  # Helper function to safely round numbers to floats
+  defp safe_round(value, precision) when is_number(value) do
+    Float.round(value / 1, precision)
+  end
+
+  defp safe_round(_, _), do: 0.0
+
   defp determine_system_health_status(vm_stats) do
     cpu_load = vm_stats.cpu_utilization
-    memory_usage = (vm_stats.memory_used / vm_stats.memory_total) * 100
-    
+    memory_usage = vm_stats.memory_used / vm_stats.memory_total * 100
+
     cond do
       cpu_load > 80 or memory_usage > 85 -> "critical"
       cpu_load > 60 or memory_usage > 75 -> "warning"
@@ -388,30 +409,34 @@ defmodule PrismaticStorage.ChartData do
   end
 
   defp determine_adapter_status(metrics) do
+    error_rate = metrics.error_rate || 0.0
+    response_time = metrics.response_time || 0.0
+
     cond do
       not metrics.healthy -> "unhealthy"
-      metrics.error_rate > 5 -> "critical"
-      metrics.error_rate > 1 or metrics.response_time > 100 -> "warning"
+      error_rate > 5 -> "critical"
+      error_rate > 1 or response_time > 100 -> "warning"
       true -> "healthy"
     end
   end
 
   defp calculate_load_average(vm_stats) do
     # Simplified load average calculation
-    Float.round(vm_stats.process_count / vm_stats.scheduler_count, 2)
+    safe_round(vm_stats.process_count / vm_stats.scheduler_count, 2)
   end
 
   defp calculate_storage_usage(adapter_metrics) do
     total_usage = Enum.sum(for {_name, metrics} <- adapter_metrics, do: metrics.memory_usage || 0)
     total_mb = bytes_to_mb(total_usage)
     # Assume total storage capacity (this would be configured in production)
-    total_capacity_mb = 10_000.0  # 10GB
-    
+    # 10GB
+    total_capacity_mb = 10_000.0
+
     %{
       total_mb: total_capacity_mb,
       used_mb: total_mb,
       free_mb: total_capacity_mb - total_mb,
-      utilization_percent: Float.round((total_mb / total_capacity_mb) * 100, 2),
+      utilization_percent: Float.round(total_mb / total_capacity_mb * 100, 2),
       adapter_breakdown: format_storage_breakdown(adapter_metrics)
     }
   end
@@ -421,14 +446,16 @@ defmodule PrismaticStorage.ChartData do
       %{
         adapter: name,
         usage_mb: bytes_to_mb(metrics.memory_usage || 0),
-        percentage: Float.round((:rand.uniform() * 30 + 10), 1)
+        percentage: Float.round(:rand.uniform() * 30 + 10, 1)
       }
     end
   end
 
   defp calculate_average_response_time(adapters) do
     case adapters do
-      [] -> 0.0
+      [] ->
+        0.0
+
       _ ->
         total = Enum.sum(Enum.map(adapters, & &1.response_time))
         Float.round(total / length(adapters), 2)
@@ -437,7 +464,9 @@ defmodule PrismaticStorage.ChartData do
 
   defp calculate_overall_error_rate(adapters) do
     case adapters do
-      [] -> 0.0
+      [] ->
+        0.0
+
       _ ->
         total = Enum.sum(Enum.map(adapters, & &1.error_rate))
         Float.round(total / length(adapters), 3)
@@ -449,7 +478,7 @@ defmodule PrismaticStorage.ChartData do
       %{
         name: name,
         operations: metrics.operations || 0,
-        percentage: Float.round((:rand.uniform() * 40 + 10), 1)
+        percentage: Float.round(:rand.uniform() * 40 + 10, 1)
       }
     end
   end
@@ -475,20 +504,22 @@ defmodule PrismaticStorage.ChartData do
 
   defp calculate_percentile(values, percentile) do
     sorted = Enum.sort(values)
-    index = trunc((percentile / 100) * length(sorted))
+    index = trunc(percentile / 100 * length(sorted))
     index = min(index, length(sorted) - 1)
     Float.round(Enum.at(sorted, index, 0), 2)
   end
 
   defp calculate_timeout_rate(adapter_metrics) do
     # Estimate timeout rate based on high response times
-    high_latency_count = Enum.count(adapter_metrics, fn {_name, metrics} -> 
-      (metrics.response_time || 0) > 1000
-    end)
-    
+    high_latency_count =
+      Enum.count(adapter_metrics, fn {_name, metrics} ->
+        (metrics.response_time || 0) > 1000
+      end)
+
     total_adapters = map_size(adapter_metrics)
+
     if total_adapters > 0 do
-      Float.round((high_latency_count / total_adapters) * 100, 3)
+      Float.round(high_latency_count / total_adapters * 100, 3)
     else
       0.0
     end
@@ -497,20 +528,25 @@ defmodule PrismaticStorage.ChartData do
   # Historical data generation functions
 
   defp generate_historical_data(metric_name, time_range) do
-    {data_points, interval} = case time_range do
-      :last_hour -> {60, 60}      # 60 points, 1 minute intervals
-      :last_day -> {24, 3600}     # 24 points, 1 hour intervals
-      :last_week -> {7, 86400}    # 7 points, 1 day intervals
-      :last_month -> {30, 86400}  # 30 points, 1 day intervals
-      _ -> {60, 60}
-    end
-    
+    {data_points, interval} =
+      case time_range do
+        # 60 points, 1 minute intervals
+        :last_hour -> {60, 60}
+        # 24 points, 1 hour intervals
+        :last_day -> {24, 3600}
+        # 7 points, 1 day intervals
+        :last_week -> {7, 86_400}
+        # 30 points, 1 day intervals
+        :last_month -> {30, 86_400}
+        _ -> {60, 60}
+      end
+
     now = DateTime.utc_now() |> DateTime.to_unix()
-    
-    for i <- (data_points-1)..0 do
-      timestamp = now - (i * interval)
+
+    for i <- (data_points - 1)..0 do
+      timestamp = now - i * interval
       value = generate_historical_value(metric_name, i, data_points)
-      
+
       %{
         timestamp: timestamp,
         value: value
@@ -520,21 +556,22 @@ defmodule PrismaticStorage.ChartData do
 
   defp generate_historical_value(metric_name, index, total_points) do
     # Generate realistic trending data
-    base_value = case metric_name do
-      :operations -> 500 + :rand.uniform(300)
-      :latency -> 20 + :rand.uniform(30)
-      :cpu_usage -> 30 + :rand.uniform(40)
-      :memory_usage -> 40 + :rand.uniform(30)
-      _ -> :rand.uniform(100)
-    end
-    
+    base_value =
+      case metric_name do
+        :operations -> 500 + :rand.uniform(300)
+        :latency -> 20 + :rand.uniform(30)
+        :cpu_usage -> 30 + :rand.uniform(40)
+        :memory_usage -> 40 + :rand.uniform(30)
+        _ -> :rand.uniform(100)
+      end
+
     # Add trend component
     trend_factor = (total_points - index) / total_points
     trend_value = base_value * (0.8 + 0.4 * trend_factor)
-    
+
     # Add noise
     noise = (:rand.uniform() - 0.5) * base_value * 0.1
-    
+
     Float.round(trend_value + noise, 2)
   end
 
@@ -543,7 +580,7 @@ defmodule PrismaticStorage.ChartData do
   defp generate_cpu_history do
     for i <- 19..0//-1 do
       %{
-        timestamp: (DateTime.utc_now() |> DateTime.to_unix()) - (i * 60),
+        timestamp: (DateTime.utc_now() |> DateTime.to_unix()) - i * 60,
         value: :rand.uniform(40) + 20
       }
     end
@@ -552,7 +589,7 @@ defmodule PrismaticStorage.ChartData do
   defp generate_memory_history do
     for i <- 19..0//-1 do
       %{
-        timestamp: (DateTime.utc_now() |> DateTime.to_unix()) - (i * 60),
+        timestamp: (DateTime.utc_now() |> DateTime.to_unix()) - i * 60,
         value: :rand.uniform(30) + 50
       }
     end
@@ -561,7 +598,7 @@ defmodule PrismaticStorage.ChartData do
   defp generate_storage_history do
     for i <- 19..0//-1 do
       %{
-        timestamp: (DateTime.utc_now() |> DateTime.to_unix()) - (i * 60),
+        timestamp: (DateTime.utc_now() |> DateTime.to_unix()) - i * 60,
         value: :rand.uniform(20) + 30
       }
     end
@@ -569,12 +606,16 @@ defmodule PrismaticStorage.ChartData do
 
   defp generate_hourly_operations_data do
     for hour <- 0..23 do
-      base_ops = case hour do
-        h when h in 9..17 -> 800 + :rand.uniform(400)  # Business hours
-        h when h in 18..22 -> 600 + :rand.uniform(300)  # Evening
-        _ -> 200 + :rand.uniform(200)  # Night/early morning
-      end
-      
+      base_ops =
+        case hour do
+          # Business hours
+          h when h in 9..17 -> 800 + :rand.uniform(400)
+          # Evening
+          h when h in 18..22 -> 600 + :rand.uniform(300)
+          # Night/early morning
+          _ -> 200 + :rand.uniform(200)
+        end
+
       %{
         hour: hour,
         operations: base_ops
@@ -585,19 +626,21 @@ defmodule PrismaticStorage.ChartData do
   defp generate_latency_distribution(latencies) do
     # Create latency buckets
     buckets = ["0-10ms", "10-50ms", "50-100ms", "100-500ms", "500ms+"]
-    
-    distribution = Enum.reduce(latencies, %{}, fn latency, acc ->
-      bucket = case latency do
-        l when l < 10 -> "0-10ms"
-        l when l < 50 -> "10-50ms"
-        l when l < 100 -> "50-100ms"
-        l when l < 500 -> "100-500ms"
-        _ -> "500ms+"
-      end
-      
-      Map.update(acc, bucket, 1, &(&1 + 1))
-    end)
-    
+
+    distribution =
+      Enum.reduce(latencies, %{}, fn latency, acc ->
+        bucket =
+          case latency do
+            l when l < 10 -> "0-10ms"
+            l when l < 50 -> "10-50ms"
+            l when l < 100 -> "50-100ms"
+            l when l < 500 -> "100-500ms"
+            _ -> "500ms+"
+          end
+
+        Map.update(acc, bucket, 1, &(&1 + 1))
+      end)
+
     for bucket <- buckets do
       %{
         bucket: bucket,
@@ -614,6 +657,7 @@ defmodule PrismaticStorage.ChartData do
           words_reclaimed: words_reclaimed,
           bytes_reclaimed: words_reclaimed * :erlang.system_info(:wordsize)
         }
+
       _ ->
         %{collections: 0, words_reclaimed: 0, bytes_reclaimed: 0}
     end
@@ -631,15 +675,21 @@ defmodule PrismaticStorage.ChartData do
 
   defp calculate_storage_utilization(adapter_metrics) do
     # Simple storage utilization calculation
-    total_usage = Enum.sum(for {_name, metrics} <- adapter_metrics, do: bytes_to_mb(metrics.memory_usage || 0))
-    estimated_capacity = 10000  # 10GB in MB
-    (total_usage / estimated_capacity) * 100
+    total_usage =
+      Enum.sum(
+        for {_name, metrics} <- adapter_metrics, do: bytes_to_mb(metrics.memory_usage || 0)
+      )
+
+    # 10GB in MB
+    estimated_capacity = 10_000
+    total_usage / estimated_capacity * 100
   end
 
   defp project_memory_usage(vm_stats) do
     current_mb = bytes_to_mb(vm_stats.memory_used)
-    growth_rate = 0.05  # 5% growth assumption
-    
+    # 5% growth assumption
+    growth_rate = 0.05
+
     %{
       next_hour: Float.round(current_mb * (1 + growth_rate), 2),
       next_day: Float.round(current_mb * (1 + growth_rate * 24), 2),
@@ -649,36 +699,43 @@ defmodule PrismaticStorage.ChartData do
 
   defp generate_memory_alerts(memory_utilization) do
     alerts = []
-    
-    alerts = if memory_utilization > 85 do
-      [%{level: "critical", message: "Memory usage is critically high"} | alerts]
-    else
-      alerts
-    end
-    
-    alerts = if memory_utilization > 75 do
-      [%{level: "warning", message: "Memory usage is approaching limits"} | alerts]
-    else
-      alerts
-    end
-    
+
+    alerts =
+      if memory_utilization > 85 do
+        [%{level: "critical", message: "Memory usage is critically high"} | alerts]
+      else
+        alerts
+      end
+
+    alerts =
+      if memory_utilization > 75 do
+        [%{level: "warning", message: "Memory usage is approaching limits"} | alerts]
+      else
+        alerts
+      end
+
     alerts
   end
 
   defp format_adapter_capacities(adapter_metrics) do
     for {name, metrics} <- adapter_metrics do
       usage_mb = bytes_to_mb(metrics.memory_usage || 0)
-      max_capacity = case name do
-        :ets_cache -> 500    # 500MB
-        :postgres_db -> 2000 # 2GB
-        _ -> 1000            # 1GB default
-      end
-      
+
+      max_capacity =
+        case name do
+          # 500MB
+          :ets_cache -> 500
+          # 2GB
+          :postgres_db -> 2000
+          # 1GB default
+          _ -> 1000
+        end
+
       %{
         adapter: name,
         usage_mb: usage_mb,
         capacity_mb: max_capacity,
-        utilization_percent: Float.round((usage_mb / max_capacity) * 100, 2)
+        utilization_percent: Float.round(usage_mb / max_capacity * 100, 2)
       }
     end
   end
@@ -695,7 +752,7 @@ defmodule PrismaticStorage.ChartData do
   defp calculate_cpu_efficiency(vm_stats) do
     # Simple efficiency calculation based on CPU usage vs process count
     if vm_stats.process_count > 0 do
-      efficiency = (vm_stats.cpu_utilization / vm_stats.process_count) * 100
+      efficiency = vm_stats.cpu_utilization / vm_stats.process_count * 100
       Float.round(min(efficiency, 100), 2)
     else
       100.0
@@ -704,35 +761,44 @@ defmodule PrismaticStorage.ChartData do
 
   defp generate_capacity_recommendations(vm_stats, adapter_metrics) do
     recommendations = []
-    
-    memory_usage = (vm_stats.memory_used / vm_stats.memory_total) * 100
-    
-    recommendations = if memory_usage > 80 do
-      [%{
-        type: "memory",
-        priority: "high",
-        message: "Consider increasing memory allocation or optimizing memory usage",
-        action: "Scale up memory resources"
-      } | recommendations]
-    else
-      recommendations
-    end
-    
-    high_error_adapters = Enum.filter(adapter_metrics, fn {_name, metrics} -> 
-      (metrics.error_rate || 0) > 5
-    end)
-    
-    recommendations = if length(high_error_adapters) > 0 do
-      [%{
-        type: "adapter",
-        priority: "medium",
-        message: "Some adapters have high error rates",
-        action: "Investigate adapter health and performance"
-      } | recommendations]
-    else
-      recommendations
-    end
-    
+
+    memory_usage = vm_stats.memory_used / vm_stats.memory_total * 100
+
+    recommendations =
+      if memory_usage > 80 do
+        [
+          %{
+            type: "memory",
+            priority: "high",
+            message: "Consider increasing memory allocation or optimizing memory usage",
+            action: "Scale up memory resources"
+          }
+          | recommendations
+        ]
+      else
+        recommendations
+      end
+
+    high_error_adapters =
+      Enum.filter(adapter_metrics, fn {_name, metrics} ->
+        (metrics.error_rate || 0) > 5
+      end)
+
+    recommendations =
+      if length(high_error_adapters) > 0 do
+        [
+          %{
+            type: "adapter",
+            priority: "medium",
+            message: "Some adapters have high error rates",
+            action: "Investigate adapter health and performance"
+          }
+          | recommendations
+        ]
+      else
+        recommendations
+      end
+
     recommendations
   end
 
@@ -749,12 +815,16 @@ defmodule PrismaticStorage.ChartData do
   defp generate_error_trends do
     # Generate 24 hours of error trend data
     for hour <- 0..23 do
-      error_rate = case hour do
-        h when h in 2..4 -> :rand.uniform() * 0.5    # Lower errors at night
-        h when h in 9..17 -> :rand.uniform() * 2.0   # Higher during business
-        _ -> :rand.uniform() * 1.0                   # Moderate otherwise
-      end
-      
+      error_rate =
+        case hour do
+          # Lower errors at night
+          h when h in 2..4 -> :rand.uniform() * 0.5
+          # Higher during business
+          h when h in 9..17 -> :rand.uniform() * 2.0
+          # Moderate otherwise
+          _ -> :rand.uniform() * 1.0
+        end
+
       %{
         hour: hour,
         error_rate: Float.round(error_rate, 3)
@@ -764,10 +834,10 @@ defmodule PrismaticStorage.ChartData do
 
   defp find_critical_adapters(adapter_metrics) do
     adapter_metrics
-    |> Enum.filter(fn {_name, metrics} -> 
+    |> Enum.filter(fn {_name, metrics} ->
       not metrics.healthy or (metrics.error_rate || 0) > 5
     end)
-    |> Enum.map(fn {name, metrics} -> 
+    |> Enum.map(fn {name, metrics} ->
       %{
         adapter: name,
         issues: determine_adapter_issues(metrics)
@@ -777,25 +847,28 @@ defmodule PrismaticStorage.ChartData do
 
   defp determine_adapter_issues(metrics) do
     issues = []
-    
-    issues = if not metrics.healthy do
-      ["unhealthy" | issues]
-    else
-      issues
-    end
-    
-    issues = if (metrics.error_rate || 0) > 5 do
-      ["high_error_rate" | issues]
-    else
-      issues
-    end
-    
-    issues = if (metrics.response_time || 0) > 500 do
-      ["high_latency" | issues]
-    else
-      issues
-    end
-    
+
+    issues =
+      if not metrics.healthy do
+        ["unhealthy" | issues]
+      else
+        issues
+      end
+
+    issues =
+      if (metrics.error_rate || 0) > 5 do
+        ["high_error_rate" | issues]
+      else
+        issues
+      end
+
+    issues =
+      if (metrics.response_time || 0) > 500 do
+        ["high_latency" | issues]
+      else
+        issues
+      end
+
     issues
   end
 
@@ -815,34 +888,43 @@ defmodule PrismaticStorage.ChartData do
   defp generate_adapter_trends(adapter_name) do
     # Generate 30 data points for trends
     now = DateTime.utc_now() |> DateTime.to_unix()
-    
+
     %{
-      response_time: generate_trend_data(now, 30, fn _i -> 
-        base = case adapter_name do
-          :ets_cache -> 2 + :rand.uniform(3)
-          :postgres_db -> 15 + :rand.uniform(10)
-          _ -> 20 + :rand.uniform(20)
-        end
-        base + :rand.uniform(5) - 2.5  # Add some noise
-      end),
-      operations: generate_trend_data(now, 30, fn _i -> 
-        base = case adapter_name do
-          :ets_cache -> 800 + :rand.uniform(400)
-          :postgres_db -> 200 + :rand.uniform(150)
-          _ -> 100 + :rand.uniform(100)
-        end
-        base
-      end),
-      error_rate: generate_trend_data(now, 30, fn _i -> 
-        Float.round(:rand.uniform() * 2.0, 3)
-      end)
+      response_time:
+        generate_trend_data(now, 30, fn _i ->
+          base =
+            case adapter_name do
+              :ets_cache -> 2 + :rand.uniform(3)
+              :postgres_db -> 15 + :rand.uniform(10)
+              _ -> 20 + :rand.uniform(20)
+            end
+
+          # Add some noise
+          base + :rand.uniform(5) - 2.5
+        end),
+      operations:
+        generate_trend_data(now, 30, fn _i ->
+          base =
+            case adapter_name do
+              :ets_cache -> 800 + :rand.uniform(400)
+              :postgres_db -> 200 + :rand.uniform(150)
+              _ -> 100 + :rand.uniform(100)
+            end
+
+          base
+        end),
+      error_rate:
+        generate_trend_data(now, 30, fn _i ->
+          Float.round(:rand.uniform() * 2.0, 3)
+        end)
     }
   end
 
   defp generate_trend_data(now, points, value_fn) do
-    for i <- (points-1)..0 do
+    for i <- (points - 1)..0 do
       %{
-        timestamp: now - (i * 120),  # 2-minute intervals
+        # 2-minute intervals
+        timestamp: now - i * 120,
         value: value_fn.(i)
       }
     end
@@ -854,11 +936,16 @@ defmodule PrismaticStorage.ChartData do
       cpu_utilization: :rand.uniform(40) + 20,
       scheduler_count: :erlang.system_info(:schedulers),
       scheduler_utilization: :rand.uniform() * 0.8 + 0.1,
-      memory_total: 8 * 1024 * 1024 * 1024,  # 8GB
-      memory_used: 2 * 1024 * 1024 * 1024,   # 2GB
-      memory_processes: 1024 * 1024 * 1024,   # 1GB
-      memory_binary: 256 * 1024 * 1024,       # 256MB
-      memory_ets: 128 * 1024 * 1024,          # 128MB
+      # 8GB
+      memory_total: 8 * 1024 * 1024 * 1024,
+      # 2GB
+      memory_used: 2 * 1024 * 1024 * 1024,
+      # 1GB
+      memory_processes: 1024 * 1024 * 1024,
+      # 256MB
+      memory_binary: 256 * 1024 * 1024,
+      # 128MB
+      memory_ets: 128 * 1024 * 1024,
       process_count: :erlang.system_info(:process_count),
       reductions: :erlang.statistics(:reductions) |> elem(0),
       uptime: :erlang.statistics(:wall_clock) |> elem(0)
@@ -912,7 +999,8 @@ defmodule PrismaticStorage.ChartData do
       error_tracking: format_error_data(mock_adapter_metrics),
       migration_metrics: format_migration_data(),
       timestamp: DateTime.utc_now() |> DateTime.to_unix(),
-      data_source: "mock"  # Indicates this is mock data
+      # Indicates this is mock data
+      data_source: "mock"
     }
   end
 end

@@ -180,6 +180,7 @@ defmodule PrismaticStorageCore.CanonicalMigration do
     case start_migration_worker(config) do
       {:ok, pid} ->
         GenServer.call(pid, :execute, :infinity)
+
       error ->
         error
     end
@@ -201,6 +202,7 @@ defmodule PrismaticStorageCore.CanonicalMigration do
     case Registry.lookup(MigrationRegistry, migration_id) do
       [{pid, _}] ->
         GenServer.call(pid, :get_progress)
+
       [] ->
         {:error, "Migration not found"}
     end
@@ -214,6 +216,7 @@ defmodule PrismaticStorageCore.CanonicalMigration do
     case Registry.lookup(MigrationRegistry, migration_id) do
       [{pid, _}] ->
         GenServer.call(pid, :pause)
+
       [] ->
         {:error, "Migration not found"}
     end
@@ -227,6 +230,7 @@ defmodule PrismaticStorageCore.CanonicalMigration do
     case Registry.lookup(MigrationRegistry, migration_id) do
       [{pid, _}] ->
         GenServer.call(pid, :resume)
+
       [] ->
         {:error, "Migration not found"}
     end
@@ -240,6 +244,7 @@ defmodule PrismaticStorageCore.CanonicalMigration do
     case Registry.lookup(MigrationRegistry, migration_id) do
       [{pid, _}] ->
         GenServer.call(pid, :cancel)
+
       [] ->
         {:error, "Migration not found"}
     end
@@ -262,6 +267,7 @@ defmodule PrismaticStorageCore.CanonicalMigration do
       [] ->
         warnings = validations |> Enum.flat_map(&extract_warnings/1)
         {:ok, warnings}
+
       errors ->
         error_messages = errors |> Enum.map(&elem(&1, 1))
         {:error, "Validation failed: #{Enum.join(error_messages, ", ")}"}
@@ -295,7 +301,6 @@ defmodule PrismaticStorageCore.CanonicalMigration do
 
     with {:ok, validated_config} <- pre_migration_validation(state.config),
          {:ok, updated_config} <- execute_migration(validated_config, state) do
-
       new_state = %{state | config: updated_config}
       {:reply, {:ok, updated_config}, new_state}
     else
@@ -338,10 +343,7 @@ defmodule PrismaticStorageCore.CanonicalMigration do
     # Gracefully stop all workers
     Enum.each(state.worker_pids, &Process.exit(&1, :shutdown))
 
-    updated_config = %{state.config |
-      status: :failed,
-      completed_at: DateTime.utc_now()
-    }
+    updated_config = %{state.config | status: :failed, completed_at: DateTime.utc_now()}
 
     new_state = %{state | config: updated_config, worker_pids: []}
     {:reply, :ok, new_state}
@@ -350,7 +352,7 @@ defmodule PrismaticStorageCore.CanonicalMigration do
   # Private Implementation Functions
 
   defp generate_migration_id do
-    "migration_#{:erlang.system_time(:millisecond)}_#{:rand.uniform(10000)}"
+    "migration_#{:erlang.system_time(:millisecond)}_#{:rand.uniform(10_000)}"
   end
 
   defp build_migration_options(opts) do
@@ -395,6 +397,7 @@ defmodule PrismaticStorageCore.CanonicalMigration do
     case validate(config) do
       {:ok, _warnings} ->
         {:ok, %{config | status: :validating}}
+
       {:error, reason} ->
         {:error, reason}
     end
@@ -417,20 +420,18 @@ defmodule PrismaticStorageCore.CanonicalMigration do
   defp count_entities(_source_adapter, _config) do
     # Count total entities to be migrated
     # This would use the actual adapter to count entities
-    {:ok, 10000}  # Placeholder
+    # Placeholder
+    {:ok, 10_000}
   end
 
   defp initialize_progress(config, entity_count) do
-    progress = %{config.progress |
-      total_entities: entity_count,
-      estimated_completion: estimate_completion_time(entity_count, config.options)
+    progress = %{
+      config.progress
+      | total_entities: entity_count,
+        estimated_completion: estimate_completion_time(entity_count, config.options)
     }
 
-    {:ok, %{config |
-      status: :running,
-      started_at: DateTime.utc_now(),
-      progress: progress
-    }}
+    {:ok, %{config | status: :running, started_at: DateTime.utc_now(), progress: progress}}
   end
 
   defp perform_migration(config, _state) do

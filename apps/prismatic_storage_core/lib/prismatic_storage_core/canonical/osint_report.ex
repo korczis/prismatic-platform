@@ -24,147 +24,171 @@ defmodule PrismaticStorageCore.Canonical.OsintReport do
   Source information for intelligence data.
   """
   @type source_info :: %{
-    type: String.t(),
-    url: String.t() | nil,
-    name: String.t(),
-    reliability: :high | :medium | :low | :unknown,
-    confidence: float(),
-    collected_at: DateTime.t(),
-    collection_method: String.t()
-  }
+          type: String.t(),
+          url: String.t() | nil,
+          name: String.t(),
+          reliability: :high | :medium | :low | :unknown,
+          confidence: float(),
+          collected_at: DateTime.t(),
+          collection_method: String.t()
+        }
 
   @typedoc """
   Intelligence finding with confidence and source tracking.
   """
   @type intelligence_finding :: %{
-    id: String.t(),
-    category: String.t(),
-    title: String.t(),
-    description: String.t(),
-    confidence: float(),
-    severity: :critical | :high | :medium | :low | :info,
-    tags: [String.t()],
-    sources: [source_info()],
-    evidence: [String.t()],
-    related_entities: [String.t()],
-    created_at: DateTime.t(),
-    updated_at: DateTime.t()
-  }
+          id: String.t(),
+          category: String.t(),
+          title: String.t(),
+          description: String.t(),
+          confidence: float(),
+          severity: :critical | :high | :medium | :low | :info,
+          tags: [String.t()],
+          sources: [source_info()],
+          evidence: [String.t()],
+          related_entities: [String.t()],
+          created_at: DateTime.t(),
+          updated_at: DateTime.t()
+        }
 
   @typedoc """
   Report metadata for organization and discoverability.
   """
   @type report_metadata :: %{
-    title: String.t(),
-    summary: String.t(),
-    classification: :unclassified | :restricted | :confidential | :secret,
-    target_entities: [String.t()],
-    investigation_type: String.t(),
-    analyst: String.t(),
-    organization: String.t(),
-    priority: :critical | :high | :medium | :low,
-    deadline: DateTime.t() | nil,
-    tags: [String.t()],
-    keywords: [String.t()],
-    geographical_scope: [String.t()],
-    temporal_scope: %{
-      start_date: Date.t() | nil,
-      end_date: Date.t() | nil
-    }
-  }
+          title: String.t(),
+          summary: String.t(),
+          classification: :unclassified | :restricted | :confidential | :secret,
+          target_entities: [String.t()],
+          investigation_type: String.t(),
+          analyst: String.t(),
+          organization: String.t(),
+          priority: :critical | :high | :medium | :low,
+          deadline: DateTime.t() | nil,
+          tags: [String.t()],
+          keywords: [String.t()],
+          geographical_scope: [String.t()],
+          temporal_scope: %{
+            start_date: Date.t() | nil,
+            end_date: Date.t() | nil
+          }
+        }
 
   @typedoc """
   Report status and lifecycle information.
   """
   @type report_status :: %{
-    current_status: :draft | :in_review | :active | :archived | :deleted,
-    completion_percentage: float(),
-    last_activity: DateTime.t(),
-    assigned_analysts: [String.t()],
-    reviewers: [String.t()],
-    approval_status: :pending | :approved | :rejected | :revision_required | nil,
-    retention_policy: String.t() | nil,
-    expiry_date: DateTime.t() | nil
-  }
+          current_status: :draft | :in_review | :active | :archived | :deleted,
+          completion_percentage: float(),
+          last_activity: DateTime.t(),
+          assigned_analysts: [String.t()],
+          reviewers: [String.t()],
+          approval_status: :pending | :approved | :rejected | :revision_required | nil,
+          retention_policy: String.t() | nil,
+          expiry_date: DateTime.t() | nil
+        }
 
   @typedoc """
   Version control information for report changes.
   """
   @type version_info :: %{
-    version: String.t(),
-    previous_version: String.t() | nil,
-    change_summary: String.t(),
-    changed_by: String.t(),
-    changed_at: DateTime.t(),
-    change_type: :major | :minor | :patch | :emergency,
-    approval_required: boolean()
-  }
+          version: String.t(),
+          previous_version: String.t() | nil,
+          change_summary: String.t(),
+          changed_by: String.t(),
+          changed_at: DateTime.t(),
+          change_type: :major | :minor | :patch | :emergency,
+          approval_required: boolean()
+        }
 
   @typedoc """
   Export and sharing configuration.
   """
   @type sharing_config :: %{
-    shareable: boolean(),
-    share_with: [String.t()],
-    export_formats: [String.t()],
-    redaction_level: :none | :partial | :full,
-    sharing_restrictions: String.t() | nil,
-    external_references: [String.t()]
-  }
+          shareable: boolean(),
+          share_with: [String.t()],
+          export_formats: [String.t()],
+          redaction_level: :none | :partial | :full,
+          sharing_restrictions: String.t() | nil,
+          external_references: [String.t()]
+        }
 
   @typedoc """
   Complete OSINT report structure.
   """
   @type t :: %__MODULE__{
-    # Core identification
-    id: String.t(),
-    report_number: String.t(),
-    canonical_id: String.t(),
+          # Core identification
+          id: String.t(),
+          report_number: String.t(),
+          canonical_id: String.t(),
 
-    # Report content
-    metadata: report_metadata(),
-    findings: [intelligence_finding()],
-    executive_summary: String.t(),
-    detailed_analysis: String.t(),
-    recommendations: [String.t()],
-    appendices: %{String.t() => String.t()},
+          # Report content
+          metadata: report_metadata(),
+          findings: [intelligence_finding()],
+          executive_summary: String.t(),
+          detailed_analysis: String.t(),
+          recommendations: [String.t()],
+          appendices: %{String.t() => String.t()},
 
-    # Status and lifecycle
-    status: report_status(),
-    version: version_info(),
-    sharing: sharing_config(),
+          # Status and lifecycle
+          status: report_status(),
+          version: version_info(),
+          sharing: sharing_config(),
 
-    # Audit trail
-    created_at: DateTime.t(),
-    updated_at: DateTime.t(),
-    created_by: String.t(),
-    last_modified_by: String.t(),
+          # Audit trail
+          created_at: DateTime.t(),
+          updated_at: DateTime.t(),
+          created_by: String.t(),
+          last_modified_by: String.t(),
 
-    # Search optimization
-    search_vectors: %{String.t() => [String.t()]},
-    full_text_content: String.t(),
+          # Search optimization
+          search_vectors: %{String.t() => [String.t()]},
+          full_text_content: String.t(),
 
-    # Storage metadata
-    storage_backend: String.t(),
-    storage_options: map(),
+          # Storage metadata
+          storage_backend: String.t(),
+          storage_options: map(),
 
-    # Relationships
-    related_reports: [String.t()],
-    source_intelligence: [String.t()],
-    derived_reports: [String.t()]
-  }
+          # Relationships
+          related_reports: [String.t()],
+          source_intelligence: [String.t()],
+          derived_reports: [String.t()]
+        }
 
   @enforce_keys [
-    :id, :report_number, :canonical_id, :metadata, :status, :version,
-    :created_at, :created_by
+    :id,
+    :report_number,
+    :canonical_id,
+    :metadata,
+    :status,
+    :version,
+    :created_at,
+    :created_by
   ]
 
   defstruct [
-    :id, :report_number, :canonical_id, :metadata, :findings, :executive_summary,
-    :detailed_analysis, :recommendations, :appendices, :status, :version, :sharing,
-    :created_at, :updated_at, :created_by, :last_modified_by, :search_vectors,
-    :full_text_content, :storage_backend, :storage_options, :related_reports,
-    :source_intelligence, :derived_reports
+    :id,
+    :report_number,
+    :canonical_id,
+    :metadata,
+    :findings,
+    :executive_summary,
+    :detailed_analysis,
+    :recommendations,
+    :appendices,
+    :status,
+    :version,
+    :sharing,
+    :created_at,
+    :updated_at,
+    :created_by,
+    :last_modified_by,
+    :search_vectors,
+    :full_text_content,
+    :storage_backend,
+    :storage_options,
+    :related_reports,
+    :source_intelligence,
+    :derived_reports
   ]
 
   @doc """
@@ -201,7 +225,6 @@ defmodule PrismaticStorageCore.Canonical.OsintReport do
       id: id,
       report_number: report_number,
       canonical_id: canonical_id,
-
       metadata: %{
         title: title,
         summary: Keyword.get(opts, :summary, ""),
@@ -220,13 +243,11 @@ defmodule PrismaticStorageCore.Canonical.OsintReport do
           end_date: Keyword.get(opts, :end_date)
         }
       },
-
       findings: [],
       executive_summary: "",
       detailed_analysis: "",
       recommendations: [],
       appendices: %{},
-
       status: %{
         current_status: :draft,
         completion_percentage: 0.0,
@@ -237,7 +258,6 @@ defmodule PrismaticStorageCore.Canonical.OsintReport do
         retention_policy: nil,
         expiry_date: nil
       },
-
       version: %{
         version: "1.0.0",
         previous_version: nil,
@@ -247,7 +267,6 @@ defmodule PrismaticStorageCore.Canonical.OsintReport do
         change_type: :major,
         approval_required: false
       },
-
       sharing: %{
         shareable: false,
         share_with: [],
@@ -256,22 +275,18 @@ defmodule PrismaticStorageCore.Canonical.OsintReport do
         sharing_restrictions: nil,
         external_references: []
       },
-
       created_at: now,
       updated_at: now,
       created_by: analyst,
       last_modified_by: analyst,
-
       search_vectors: %{
         "title" => String.split(title),
         "type" => [investigation_type],
         "analyst" => [analyst]
       },
       full_text_content: build_full_text_content(title, "", "", []),
-
       storage_backend: "ets",
       storage_options: %{},
-
       related_reports: [],
       source_intelligence: [],
       derived_reports: []
@@ -302,22 +317,27 @@ defmodule PrismaticStorageCore.Canonical.OsintReport do
     }
 
     updated_findings = [finding | report.findings]
-    completion = calculate_completion_percentage(updated_findings, report.executive_summary, report.detailed_analysis)
 
-    %{report |
-      findings: updated_findings,
-      updated_at: now,
-      status: %{report.status |
-        completion_percentage: completion,
-        last_activity: now
-      },
-      search_vectors: update_search_vectors(report.search_vectors, finding),
-      full_text_content: build_full_text_content(
-        report.metadata.title,
+    completion =
+      calculate_completion_percentage(
+        updated_findings,
         report.executive_summary,
-        report.detailed_analysis,
-        updated_findings
+        report.detailed_analysis
       )
+
+    %{
+      report
+      | findings: updated_findings,
+        updated_at: now,
+        status: %{report.status | completion_percentage: completion, last_activity: now},
+        search_vectors: update_search_vectors(report.search_vectors, finding),
+        full_text_content:
+          build_full_text_content(
+            report.metadata.title,
+            report.executive_summary,
+            report.detailed_analysis,
+            updated_findings
+          )
     }
   end
 
@@ -328,13 +348,11 @@ defmodule PrismaticStorageCore.Canonical.OsintReport do
   def update_status(report, new_status, modified_by) do
     now = DateTime.utc_now()
 
-    %{report |
-      status: %{report.status |
-        current_status: new_status,
-        last_activity: now
-      },
-      updated_at: now,
-      last_modified_by: modified_by
+    %{
+      report
+      | status: %{report.status | current_status: new_status, last_activity: now},
+        updated_at: now,
+        last_modified_by: modified_by
     }
   end
 
@@ -345,18 +363,19 @@ defmodule PrismaticStorageCore.Canonical.OsintReport do
   def create_version(report, new_version, change_summary, changed_by) do
     now = DateTime.utc_now()
 
-    %{report |
-      version: %{
-        version: new_version,
-        previous_version: report.version.version,
-        change_summary: change_summary,
-        changed_by: changed_by,
-        changed_at: now,
-        change_type: determine_change_type(report.version.version, new_version),
-        approval_required: requires_approval?(new_version)
-      },
-      updated_at: now,
-      last_modified_by: changed_by
+    %{
+      report
+      | version: %{
+          version: new_version,
+          previous_version: report.version.version,
+          change_summary: change_summary,
+          changed_by: changed_by,
+          changed_at: now,
+          change_type: determine_change_type(report.version.version, new_version),
+          approval_required: requires_approval?(new_version)
+        },
+        updated_at: now,
+        last_modified_by: changed_by
     }
   end
 
@@ -364,15 +383,15 @@ defmodule PrismaticStorageCore.Canonical.OsintReport do
   Searches for reports matching given criteria.
   """
   @spec search_criteria() :: %{
-    text: String.t() | nil,
-    status: atom() | nil,
-    analyst: String.t() | nil,
-    classification: atom() | nil,
-    priority: atom() | nil,
-    date_range: {Date.t(), Date.t()} | nil,
-    tags: [String.t()],
-    investigation_type: String.t() | nil
-  }
+          text: String.t() | nil,
+          status: atom() | nil,
+          analyst: String.t() | nil,
+          classification: atom() | nil,
+          priority: atom() | nil,
+          date_range: {Date.t(), Date.t()} | nil,
+          tags: [String.t()],
+          investigation_type: String.t() | nil
+        }
   def search_criteria do
     %{
       text: nil,
@@ -400,6 +419,7 @@ defmodule PrismaticStorageCore.Canonical.OsintReport do
 
   defp build_full_text_content(title, summary, analysis, findings) do
     findings_text = Enum.map_join(findings, " ", fn f -> "#{f.title} #{f.description}" end)
+
     "#{title} #{summary} #{analysis} #{findings_text}"
     |> String.downcase()
   end
@@ -413,10 +433,11 @@ defmodule PrismaticStorageCore.Canonical.OsintReport do
   end
 
   defp update_search_vectors(current_vectors, finding) do
-    %{current_vectors |
-      "findings" => [finding.title | Map.get(current_vectors, "findings", [])],
-      "categories" => [finding.category | Map.get(current_vectors, "categories", [])],
-      "tags" => finding.tags ++ Map.get(current_vectors, "tags", [])
+    %{
+      current_vectors
+      | "findings" => [finding.title | Map.get(current_vectors, "findings", [])],
+        "categories" => [finding.category | Map.get(current_vectors, "categories", [])],
+        "tags" => finding.tags ++ Map.get(current_vectors, "tags", [])
     }
   end
 

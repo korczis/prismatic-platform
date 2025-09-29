@@ -300,9 +300,8 @@ defmodule PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence do
   """
   @spec new(map()) :: {:ok, t()} | {:error, String.t()}
   def new(target_data) when is_map(target_data) do
-    with {:ok, normalized_data} <- normalize_enterprise_data(target_data),
-         {:ok, profile} <- build_enterprise_profile(normalized_data) do
-      {:ok, profile}
+    with {:ok, normalized_data} <- normalize_enterprise_data(target_data) do
+      build_enterprise_profile(normalized_data)
     end
   end
 
@@ -311,9 +310,8 @@ defmodule PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence do
   """
   @spec update(t(), map()) :: {:ok, t()} | {:error, String.t()}
   def update(%__MODULE__{} = profile, updates) do
-    with {:ok, normalized_updates} <- normalize_enterprise_data(updates),
-         {:ok, updated_profile} <- merge_intelligence_data(profile, normalized_updates) do
-      {:ok, updated_profile}
+    with {:ok, normalized_updates} <- normalize_enterprise_data(updates) do
+      merge_intelligence_data(profile, normalized_updates)
     end
   end
 
@@ -322,17 +320,19 @@ defmodule PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence do
   """
   @spec integrate_czech_government_data(t(), map()) :: {:ok, t()} | {:error, String.t()}
   def integrate_czech_government_data(%__MODULE__{} = profile, government_data) do
-    updated_government_data = merge_government_data(profile.czech_government_data, government_data)
-    
-    updated_profile = %{profile |
-      czech_government_data: updated_government_data,
-      updated_at: Canonical.new_timestamp(),
-      last_validated_at: Canonical.new_timestamp()
+    updated_government_data =
+      merge_government_data(profile.czech_government_data, government_data)
+
+    updated_profile = %{
+      profile
+      | czech_government_data: updated_government_data,
+        updated_at: Canonical.new_timestamp(),
+        last_validated_at: Canonical.new_timestamp()
     }
 
     # Recalculate consolidation metrics
     updated_profile = recalculate_consolidation_metrics(updated_profile)
-    
+
     {:ok, updated_profile}
   end
 
@@ -342,15 +342,16 @@ defmodule PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence do
   @spec consolidate_financial_intelligence(t(), map()) :: {:ok, t()} | {:error, String.t()}
   def consolidate_financial_intelligence(%__MODULE__{} = profile, financial_data) do
     updated_financial = merge_financial_data(profile.financial_intelligence, financial_data)
-    
-    updated_profile = %{profile |
-      financial_intelligence: updated_financial,
-      updated_at: Canonical.new_timestamp()
+
+    updated_profile = %{
+      profile
+      | financial_intelligence: updated_financial,
+        updated_at: Canonical.new_timestamp()
     }
 
     # Update risk assessment based on new financial data
     updated_profile = update_risk_assessment(updated_profile)
-    
+
     {:ok, updated_profile}
   end
 
@@ -360,15 +361,16 @@ defmodule PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence do
   @spec map_business_dependencies(t(), map()) :: {:ok, t()} | {:error, String.t()}
   def map_business_dependencies(%__MODULE__{} = profile, dependency_data) do
     updated_dependencies = merge_dependency_data(profile.dependency_mapping, dependency_data)
-    
-    updated_profile = %{profile |
-      dependency_mapping: updated_dependencies,
-      updated_at: Canonical.new_timestamp()
+
+    updated_profile = %{
+      profile
+      | dependency_mapping: updated_dependencies,
+        updated_at: Canonical.new_timestamp()
     }
 
     # Generate strategic insights based on dependency analysis
     updated_profile = generate_strategic_insights(updated_profile)
-    
+
     {:ok, updated_profile}
   end
 
@@ -384,9 +386,9 @@ defmodule PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence do
 
     # Weighted average of consolidation factors
     (data_completeness * 0.3 +
-     integration_quality * 0.3 +
-     verification_confidence * 0.2 +
-     reliability_score * 0.2)
+       integration_quality * 0.3 +
+       verification_confidence * 0.2 +
+       reliability_score * 0.2)
     |> Float.round(3)
   end
 
@@ -423,9 +425,10 @@ defmodule PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence do
       last_monitoring_cycle: Canonical.new_timestamp()
     }
 
-    updated_profile = %{profile |
-      monitoring_status: monitoring_status,
-      updated_at: Canonical.new_timestamp()
+    updated_profile = %{
+      profile
+      | monitoring_status: monitoring_status,
+        updated_at: Canonical.new_timestamp()
     }
 
     {:ok, updated_profile}
@@ -439,7 +442,8 @@ defmodule PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence do
   end
 
   defp build_enterprise_profile(normalized_data) do
-    canonical_id = Canonical.generate_canonical_id("czech_enterprise", get_enterprise_key(normalized_data))
+    canonical_id =
+      Canonical.generate_canonical_id("czech_enterprise", get_enterprise_key(normalized_data))
 
     profile = %__MODULE__{
       canonical_id: canonical_id,
@@ -510,7 +514,7 @@ defmodule PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence do
 
     # Calculate initial metrics
     profile = recalculate_consolidation_metrics(profile)
-    
+
     {:ok, profile}
   end
 
@@ -553,11 +557,12 @@ defmodule PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence do
   end
 
   defp recalculate_consolidation_metrics(profile) do
-    %{profile |
-      consolidation_score: calculate_consolidation_score(profile),
-      data_integration_completeness: calculate_data_completeness(profile),
-      verification_confidence: calculate_verification_confidence(profile),
-      intelligence_reliability: calculate_intelligence_reliability(profile)
+    %{
+      profile
+      | consolidation_score: calculate_consolidation_score(profile),
+        data_integration_completeness: calculate_data_completeness(profile),
+        verification_confidence: calculate_verification_confidence(profile),
+        intelligence_reliability: calculate_intelligence_reliability(profile)
     }
   end
 
@@ -573,8 +578,8 @@ defmodule PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence do
 
   defp get_enterprise_key(data) do
     Map.get(data, :primary_identifier) ||
-    Map.get(data, :entity_name) ||
-    "unknown_#{:erlang.system_time(:millisecond)}"
+      Map.get(data, :entity_name) ||
+      "unknown_#{:erlang.system_time(:millisecond)}"
   end
 
   defp get_alternate_enterprise_keys(data) do
@@ -600,18 +605,24 @@ defmodule PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence do
 
   defp build_enterprise_semantic_tags(data) do
     content = "#{Map.get(data, :entity_name, "")} #{Map.get(data, :classification, "")}"
-    categories = ["czech_enterprise", "business_intelligence", "consolidation"] ++ 
-                Map.get(data, :additional_categories, [])
+
+    categories =
+      ["czech_enterprise", "business_intelligence", "consolidation"] ++
+        Map.get(data, :additional_categories, [])
+
     Canonical.generate_semantic_tags(content, categories)
   end
 
   defp build_enterprise_storage_hints do
     %{
       hot_data: true,
-      cache_ttl: 1800, # 30 minutes for enterprise intelligence
+      # 30 minutes for enterprise intelligence
+      cache_ttl: 1800,
       search_priority: :critical,
-      compression_level: :none, # No compression for real-time access
-      replication_factor: 3, # High availability for critical intelligence
+      # No compression for real-time access
+      compression_level: :none,
+      # High availability for critical intelligence
+      replication_factor: 3,
       backup_frequency: :hourly
     }
   end
@@ -629,22 +640,26 @@ defmodule PrismaticStorageCore.Canonical.CzechEnterpriseIntelligence do
 
   defp calculate_data_completeness(_profile) do
     # Calculate percentage of data fields populated across all domains
-    0.75 # Placeholder implementation
+    # Placeholder implementation
+    0.75
   end
 
   defp calculate_integration_quality(_profile) do
     # Assess quality of cross-domain data integration
-    0.80 # Placeholder implementation
+    # Placeholder implementation
+    0.80
   end
 
   defp calculate_verification_confidence(_profile) do
     # Calculate confidence in data verification across sources
-    0.85 # Placeholder implementation
+    # Placeholder implementation
+    0.85
   end
 
   defp calculate_intelligence_reliability(_profile) do
     # Assess overall reliability of intelligence sources
-    0.82 # Placeholder implementation
+    # Placeholder implementation
+    0.82
   end
 
   # Report generation functions

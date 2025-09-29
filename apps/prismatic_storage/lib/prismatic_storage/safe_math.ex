@@ -34,7 +34,8 @@ defmodule PrismaticStorage.SafeMath do
   """
   def safe_divide(numerator, denominator, default \\ 0.0)
 
-  def safe_divide(numerator, denominator, default) when is_number(numerator) and is_number(denominator) do
+  def safe_divide(numerator, denominator, default)
+      when is_number(numerator) and is_number(denominator) do
     if denominator != 0 do
       numerator / denominator
     else
@@ -66,8 +67,10 @@ defmodule PrismaticStorage.SafeMath do
     cond do
       num >= 1_000_000 ->
         "#{safe_round(num / 1_000_000, 1)}M"
+
       num >= 1_000 ->
         "#{safe_round(num / 1_000, 1)}K"
+
       true ->
         "#{safe_round(num, 0)}"
     end

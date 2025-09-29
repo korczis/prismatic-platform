@@ -55,7 +55,6 @@ defmodule PrismaticStorageEts do
       PrismaticStorageCore.Traits.Streamable
     ]
 
-
   defstruct [
     :adapter_id,
     :table,
@@ -81,7 +80,8 @@ defmodule PrismaticStorageEts do
     table_type: :set,
     table_protection: :public,
     max_size: 1_000_000,
-    memory_limit: 100 * 1024 * 1024,  # 100MB
+    # 100MB
+    memory_limit: 100 * 1024 * 1024,
     default_ttl: :timer.hours(1),
     cleanup_interval: :timer.minutes(5),
     write_concurrency: true,
@@ -438,11 +438,13 @@ defmodule PrismaticStorageEts do
   end
 
   defp calculate_expiration(:infinity), do: :infinity
+
   defp calculate_expiration(ttl) when is_integer(ttl) do
     System.system_time(:millisecond) + ttl
   end
 
   defp expired?(:infinity), do: false
+
   defp expired?(expires_at) when is_integer(expires_at) do
     System.system_time(:millisecond) > expires_at
   end

@@ -60,7 +60,6 @@ defmodule PrismaticStorageMeilisearch do
       PrismaticStorageCore.Traits.Streamable
     ]
 
-
   defstruct [
     :adapter_id,
     :client,
@@ -276,7 +275,9 @@ defmodule PrismaticStorageMeilisearch do
 
   """
   @spec validate_key(key()) :: :ok | {:error, :invalid_key}
-  def validate_key(key) when is_binary(key) and byte_size(key) > 0 and byte_size(key) <= 512, do: :ok
+  def validate_key(key) when is_binary(key) and byte_size(key) > 0 and byte_size(key) <= 512,
+    do: :ok
+
   def validate_key(_), do: {:error, :invalid_key}
 
   @doc """
@@ -330,7 +331,10 @@ defmodule PrismaticStorageMeilisearch do
       attributesToHighlight: ["*"]
     }
 
-    search_params = if filters != [], do: Map.put(search_params, :filter, build_filter(filters)), else: search_params
+    search_params =
+      if filters != [],
+        do: Map.put(search_params, :filter, build_filter(filters)),
+        else: search_params
 
     url = build_url(client.base_url, config.index_name, "search")
 
@@ -419,16 +423,20 @@ defmodule PrismaticStorageMeilisearch do
   """
   @spec count(t(), term()) :: {:ok, non_neg_integer()} | {:error, term()}
   def count(%__MODULE__{client: client, config: config} = adapter, query_spec) do
-    search_params = case query_spec do
-      {:filter, conditions} ->
-        %{q: "", limit: 0, filter: build_filter(conditions)}
-      {:search, query_text} ->
-        %{q: query_text, limit: 0}
-      :all ->
-        %{q: "", limit: 0}
-      _ ->
-        %{q: "", limit: 0}
-    end
+    search_params =
+      case query_spec do
+        {:filter, conditions} ->
+          %{q: "", limit: 0, filter: build_filter(conditions)}
+
+        {:search, query_text} ->
+          %{q: query_text, limit: 0}
+
+        :all ->
+          %{q: "", limit: 0}
+
+        _ ->
+          %{q: "", limit: 0}
+      end
 
     url = build_url(client.base_url, config.index_name, "search")
 
@@ -513,9 +521,16 @@ defmodule PrismaticStorageMeilisearch do
       attributesToRetrieve: ["*"]
     }
 
-    search_params = if facets != [], do: Map.put(search_params, :facets, facets), else: search_params
-    search_params = if filters != [], do: Map.put(search_params, :filter, build_filter(filters)), else: search_params
-    search_params = if highlight, do: Map.put(search_params, :attributesToHighlight, ["*"]), else: search_params
+    search_params =
+      if facets != [], do: Map.put(search_params, :facets, facets), else: search_params
+
+    search_params =
+      if filters != [],
+        do: Map.put(search_params, :filter, build_filter(filters)),
+        else: search_params
+
+    search_params =
+      if highlight, do: Map.put(search_params, :attributesToHighlight, ["*"]), else: search_params
 
     url = build_url(client.base_url, config.index_name, "search")
 
@@ -550,17 +565,18 @@ defmodule PrismaticStorageMeilisearch do
     # Try to get index stats
     url = build_url(client.base_url, config.index_name, "stats")
 
-    index_stats = case make_request(client, :get, url) do
-      {:ok, %{status: 200, body: stats}} ->
-        %{
-          number_of_documents: Map.get(stats, "numberOfDocuments", 0),
-          is_indexing: Map.get(stats, "isIndexing", false),
-          field_distribution: Map.get(stats, "fieldDistribution", %{})
-        }
+    index_stats =
+      case make_request(client, :get, url) do
+        {:ok, %{status: 200, body: stats}} ->
+          %{
+            number_of_documents: Map.get(stats, "numberOfDocuments", 0),
+            is_indexing: Map.get(stats, "isIndexing", false),
+            field_distribution: Map.get(stats, "fieldDistribution", %{})
+          }
 
-      _ ->
-        %{}
-    end
+        _ ->
+          %{}
+      end
 
     Map.merge(metrics, index_stats)
   end
@@ -572,7 +588,9 @@ defmodule PrismaticStorageMeilisearch do
   end
 
   defp build_headers(nil), do: %{"Content-Type" => "application/json"}
-  defp build_headers(api_key), do: %{"Content-Type" => "application/json", "Authorization" => "Bearer #{api_key}"}
+
+  defp build_headers(api_key),
+    do: %{"Content-Type" => "application/json", "Authorization" => "Bearer #{api_key}"}
 
   defp build_url(base_url, index_name, path) do
     "#{base_url}/indexes/#{index_name}/#{path}"
@@ -580,12 +598,11 @@ defmodule PrismaticStorageMeilisearch do
 
   defp build_filter(conditions) when is_list(conditions) do
     conditions
-    |> Enum.map(fn
+    |> Enum.map_join(" AND ", fn
       {field, value} when is_binary(value) -> "#{field} = \"#{value}\""
       {field, value} -> "#{field} = #{value}"
       condition when is_binary(condition) -> condition
     end)
-    |> Enum.join(" AND ")
   end
 
   defp build_filter(condition) when is_binary(condition), do: condition
@@ -599,7 +616,9 @@ defmodule PrismaticStorageMeilisearch do
     ]
 
     request_opts = if body, do: Keyword.put(request_opts, :json, body), else: request_opts
-    request_opts = if params != %{}, do: Keyword.put(request_opts, :params, params), else: request_opts
+
+    request_opts =
+      if params != %{}, do: Keyword.put(request_opts, :params, params), else: request_opts
 
     case Req.request(request_opts) do
       {:ok, response} ->

@@ -22,7 +22,8 @@ defmodule PrismaticStorage.TelemetryTest do
       Telemetry.emit_health_check(:test_adapter, :healthy, %{details: true}, 1000)
 
       # Verify event was emitted
-      assert_receive {:telemetry_event, [:prismatic_storage, :adapter, :health_check], measurements, metadata, :test_config}
+      assert_receive {:telemetry_event, [:prismatic_storage, :adapter, :health_check],
+                      measurements, metadata, :test_config}
 
       assert measurements.duration == 1000
       assert measurements.healthy == true
@@ -50,7 +51,8 @@ defmodule PrismaticStorage.TelemetryTest do
       Telemetry.collect_system_metrics()
 
       # Verify event was emitted
-      assert_receive {:telemetry_event, [:prismatic_storage, :system, :metrics], measurements, metadata, :test_config}
+      assert_receive {:telemetry_event, [:prismatic_storage, :system, :metrics], measurements,
+                      metadata, :test_config}
 
       assert is_integer(measurements.total_adapters)
       assert is_integer(measurements.healthy_adapters)
@@ -80,24 +82,29 @@ defmodule PrismaticStorage.TelemetryTest do
       )
 
       # Execute instrumented operation
-      result = Telemetry.instrument_operation(:test_adapter, :get, "test_key", fn ->
-        # Simulate some work
-        Process.sleep(1)
-        {{:ok, "test_value"}, %{result: {:ok, "test_value"}}}
-      end)
+      result =
+        Telemetry.instrument_operation(:test_adapter, :get, "test_key", fn ->
+          # Simulate some work
+          Process.sleep(1)
+          {{:ok, "test_value"}, %{result: {:ok, "test_value"}}}
+        end)
 
       # Verify result
       assert {:ok, "test_value"} = result
 
       # Verify start event
-      assert_receive {:telemetry_event, [:prismatic_storage, :operation, :start], start_measurements, start_metadata, :test_config}
+      assert_receive {:telemetry_event, [:prismatic_storage, :operation, :start],
+                      start_measurements, start_metadata, :test_config}
+
       assert is_integer(start_measurements.system_time)
       assert start_metadata.adapter == :test_adapter
       assert start_metadata.operation == :get
       assert start_metadata.key == "test_key"
 
       # Verify stop event
-      assert_receive {:telemetry_event, [:prismatic_storage, :operation, :stop], stop_measurements, stop_metadata, :test_config}
+      assert_receive {:telemetry_event, [:prismatic_storage, :operation, :stop],
+                      stop_measurements, stop_metadata, :test_config}
+
       assert is_integer(stop_measurements.duration)
       # The span context merges metadata, so we check for the result we added
       assert stop_metadata.result == {:ok, "test_value"}
@@ -127,7 +134,9 @@ defmodule PrismaticStorage.TelemetryTest do
       end
 
       # Verify exception event
-      assert_receive {:telemetry_event, [:prismatic_storage, :operation, :exception], measurements, metadata, :test_config}
+      assert_receive {:telemetry_event, [:prismatic_storage, :operation, :exception],
+                      measurements, metadata, :test_config}
+
       assert is_integer(measurements.duration)
       # The span context may merge metadata, so check basic exception properties
       assert metadata.kind == :error

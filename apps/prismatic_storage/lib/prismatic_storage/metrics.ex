@@ -84,7 +84,10 @@ defmodule PrismaticStorage.Metrics do
     {:ok, all_metrics}
   rescue
     exception ->
-      Logger.error("Error getting metrics for adapter #{inspect(adapter.__struct__)}: #{inspect(exception)}")
+      Logger.error(
+        "Error getting metrics for adapter #{inspect(adapter.__struct__)}: #{inspect(exception)}"
+      )
+
       {:error, {:metrics_exception, exception}}
   end
 
@@ -124,11 +127,12 @@ defmodule PrismaticStorage.Metrics do
     # Calculate system-wide aggregates
     system_aggregates = calculate_system_aggregates(adapter_metrics)
 
-    system_metrics = Map.merge(system_aggregates, %{
-      adapter_count: map_size(adapter_metrics),
-      adapter_metrics: adapter_metrics,
-      last_updated: DateTime.utc_now()
-    })
+    system_metrics =
+      Map.merge(system_aggregates, %{
+        adapter_count: map_size(adapter_metrics),
+        adapter_metrics: adapter_metrics,
+        last_updated: DateTime.utc_now()
+      })
 
     {:ok, system_metrics}
   rescue
@@ -232,9 +236,11 @@ defmodule PrismaticStorage.Metrics do
           error_rate: system_metrics[:overall_error_rate] || 0.0,
           capacity_utilization: calculate_capacity_utilization(system_metrics)
         }
+
         {:ok, kpis}
 
-      error -> error
+      error ->
+        error
     end
   end
 
@@ -266,9 +272,11 @@ defmodule PrismaticStorage.Metrics do
           alerts: generate_metric_alerts(system_metrics),
           generated_at: DateTime.utc_now()
         }
+
         {:ok, report}
 
-      error -> error
+      error ->
+        error
     end
   end
 
@@ -348,12 +356,14 @@ defmodule PrismaticStorage.Metrics do
             max_size: 100_000,
             current_size: 85_000
           }
+
         PrismaticStorageEcto ->
           %{
             connection_pool_size: 10,
             active_connections: 7,
             query_cache_hit_ratio: 0.75
           }
+
         PrismaticStorageRedis ->
           %{
             memory_usage_mb: 512.0,
@@ -361,6 +371,7 @@ defmodule PrismaticStorage.Metrics do
             keyspace_hits: 1_500_000,
             keyspace_misses: 250_000
           }
+
         _ ->
           %{}
       end
@@ -380,14 +391,14 @@ defmodule PrismaticStorage.Metrics do
     metrics_list = Map.values(adapter_metrics)
     count = length(metrics_list)
 
-    total_ops_per_sec = Enum.sum(Enum.map(metrics_list, & &1[:operations_per_second] || 0.0))
-    avg_latency = Enum.sum(Enum.map(metrics_list, & &1[:average_latency] || 0.0)) / count
+    total_ops_per_sec = Enum.sum(Enum.map(metrics_list, &(&1[:operations_per_second] || 0.0)))
+    avg_latency = Enum.sum(Enum.map(metrics_list, &(&1[:average_latency] || 0.0))) / count
 
-    total_operations = Enum.sum(Enum.map(metrics_list, & &1[:total_operations] || 0))
-    total_failed = Enum.sum(Enum.map(metrics_list, & &1[:failed_operations] || 0))
+    total_operations = Enum.sum(Enum.map(metrics_list, &(&1[:total_operations] || 0)))
+    total_failed = Enum.sum(Enum.map(metrics_list, &(&1[:failed_operations] || 0)))
     overall_error_rate = if total_operations > 0, do: total_failed / total_operations, else: 0.0
 
-    total_uptime = Enum.sum(Enum.map(metrics_list, & &1[:uptime_seconds] || 0))
+    total_uptime = Enum.sum(Enum.map(metrics_list, &(&1[:uptime_seconds] || 0)))
 
     %{
       total_operations_per_second: total_ops_per_sec,
@@ -437,17 +448,22 @@ defmodule PrismaticStorage.Metrics do
     # capacity metrics from all adapters
     adapter_metrics = system_metrics[:adapter_metrics] || %{}
 
-    utilizations = Enum.map(adapter_metrics, fn {_name, metrics} ->
-      case metrics do
-        %{current_size: current, max_size: max} when max > 0 ->
-          current / max
-        %{memory_usage_mb: used} when used > 0 ->
-          # Assume some reasonable maximum for memory-based adapters
-          used / 1024.0  # Assuming 1GB max
-        _ ->
-          0.5  # Default moderate utilization
-      end
-    end)
+    utilizations =
+      Enum.map(adapter_metrics, fn {_name, metrics} ->
+        case metrics do
+          %{current_size: current, max_size: max} when max > 0 ->
+            current / max
+
+          %{memory_usage_mb: used} when used > 0 ->
+            # Assume some reasonable maximum for memory-based adapters
+            # Assuming 1GB max
+            used / 1024.0
+
+          _ ->
+            # Default moderate utilization
+            0.5
+        end
+      end)
 
     if length(utilizations) > 0 do
       Enum.sum(utilizations) / length(utilizations)
@@ -479,11 +495,12 @@ defmodule PrismaticStorage.Metrics do
   end
 
   defp generate_summary(system_metrics) do
-    status = cond do
-      system_metrics.overall_error_rate > 0.05 -> "critical"
-      system_metrics.overall_error_rate > 0.01 -> "warning"
-      true -> "operational"
-    end
+    status =
+      cond do
+        system_metrics.overall_error_rate > 0.05 -> "critical"
+        system_metrics.overall_error_rate > 0.01 -> "warning"
+        true -> "operational"
+      end
 
     %{
       status: status,
@@ -520,26 +537,44 @@ defmodule PrismaticStorage.Metrics do
     alerts = []
 
     # Check overall error rate
-    alerts = if system_metrics.overall_error_rate > 0.05 do
-      [%{type: "error_rate", severity: "critical", message: "High system error rate"} | alerts]
-    else
-      alerts
-    end
+    alerts =
+      if system_metrics.overall_error_rate > 0.05 do
+        [%{type: "error_rate", severity: "critical", message: "High system error rate"} | alerts]
+      else
+        alerts
+      end
 
     # Check average latency
-    alerts = if system_metrics.average_system_latency > 5.0 do
-      [%{type: "latency", severity: "warning", message: "High system latency"} | alerts]
-    else
-      alerts
-    end
+    alerts =
+      if system_metrics.average_system_latency > 5.0 do
+        [%{type: "latency", severity: "warning", message: "High system latency"} | alerts]
+      else
+        alerts
+      end
 
     # Check individual adapter health
     Enum.reduce(system_metrics.adapter_metrics, alerts, fn {adapter_name, metrics}, acc ->
       cond do
         metrics[:error_rate] > 0.1 ->
-          [%{type: "adapter_error", severity: "critical", message: "Adapter #{adapter_name} high error rate"} | acc]
+          [
+            %{
+              type: "adapter_error",
+              severity: "critical",
+              message: "Adapter #{adapter_name} high error rate"
+            }
+            | acc
+          ]
+
         metrics[:average_latency] > 10.0 ->
-          [%{type: "adapter_latency", severity: "warning", message: "Adapter #{adapter_name} high latency"} | acc]
+          [
+            %{
+              type: "adapter_latency",
+              severity: "warning",
+              message: "Adapter #{adapter_name} high latency"
+            }
+            | acc
+          ]
+
         true ->
           acc
       end

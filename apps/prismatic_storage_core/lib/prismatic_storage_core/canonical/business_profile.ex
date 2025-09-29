@@ -64,7 +64,9 @@ defmodule PrismaticStorageCore.Canonical.BusinessProfile do
           employee_count: non_neg_integer() | nil,
           employee_count_range: String.t() | nil,
           established_date: Date.t() | nil,
-          industry_codes: [%{code: String.t(), classification: String.t(), description: String.t()}],
+          industry_codes: [
+            %{code: String.t(), classification: String.t(), description: String.t()}
+          ],
           business_activities: [String.t()],
           certifications: [String.t()],
           licenses: [String.t()],
@@ -182,9 +184,8 @@ defmodule PrismaticStorageCore.Canonical.BusinessProfile do
   """
   @spec new(map()) :: {:ok, t()} | {:error, String.t()}
   def new(raw_data) when is_map(raw_data) do
-    with {:ok, normalized_data} <- normalize_business_data(raw_data),
-         {:ok, profile} <- build_profile(normalized_data) do
-      {:ok, profile}
+    with {:ok, normalized_data} <- normalize_business_data(raw_data) do
+      build_profile(normalized_data)
     end
   end
 
@@ -193,9 +194,8 @@ defmodule PrismaticStorageCore.Canonical.BusinessProfile do
   """
   @spec update(t(), map()) :: {:ok, t()} | {:error, String.t()}
   def update(%__MODULE__{} = profile, updates) do
-    with {:ok, normalized_updates} <- normalize_business_data(updates),
-         {:ok, updated_profile} <- merge_profile_data(profile, normalized_updates) do
-      {:ok, updated_profile}
+    with {:ok, normalized_updates} <- normalize_business_data(updates) do
+      merge_profile_data(profile, normalized_updates)
     end
   end
 
@@ -277,10 +277,11 @@ defmodule PrismaticStorageCore.Canonical.BusinessProfile do
     }
 
     # Calculate derived metrics
-    profile = %{profile |
-      intelligence_score: calculate_intelligence_score(profile),
-      data_completeness: calculate_completeness(profile),
-      quality_metrics: calculate_quality_metrics(profile)
+    profile = %{
+      profile
+      | intelligence_score: calculate_intelligence_score(profile),
+        data_completeness: calculate_completeness(profile),
+        quality_metrics: calculate_quality_metrics(profile)
     }
 
     {:ok, profile}
@@ -294,9 +295,9 @@ defmodule PrismaticStorageCore.Canonical.BusinessProfile do
 
   defp get_primary_key(data) do
     Map.get(data, :registration_number) ||
-    Map.get(data, :tax_id) ||
-    Map.get(data, :business_name) ||
-    "unknown_#{:erlang.system_time(:millisecond)}"
+      Map.get(data, :tax_id) ||
+      Map.get(data, :business_name) ||
+      "unknown_#{:erlang.system_time(:millisecond)}"
   end
 
   defp get_alternate_keys(data) do

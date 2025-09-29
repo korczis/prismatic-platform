@@ -166,7 +166,15 @@ defmodule PrismaticStorage.Router do
     retry_delay = Keyword.get(opts, :retry_delay, 100)
     backoff_factor = Keyword.get(opts, :backoff_factor, 2)
 
-    execute_with_retry_impl(adapter_name, operation, args, 0, max_retries, retry_delay, backoff_factor)
+    execute_with_retry_impl(
+      adapter_name,
+      operation,
+      args,
+      0,
+      max_retries,
+      retry_delay,
+      backoff_factor
+    )
   end
 
   @doc """
@@ -230,7 +238,15 @@ defmodule PrismaticStorage.Router do
     end
   end
 
-  defp execute_with_retry_impl(adapter_name, operation, args, attempt, max_retries, retry_delay, backoff_factor) do
+  defp execute_with_retry_impl(
+         adapter_name,
+         operation,
+         args,
+         attempt,
+         max_retries,
+         retry_delay,
+         backoff_factor
+       ) do
     case Registry.get_adapter(adapter_name) do
       {:ok, adapter} ->
         case apply(adapter.__struct__, operation, [adapter | args]) do
@@ -240,7 +256,16 @@ defmodule PrismaticStorage.Router do
           {:error, _reason} when attempt < max_retries ->
             Process.sleep(retry_delay)
             new_delay = retry_delay * backoff_factor
-            execute_with_retry_impl(adapter_name, operation, args, attempt + 1, max_retries, new_delay, backoff_factor)
+
+            execute_with_retry_impl(
+              adapter_name,
+              operation,
+              args,
+              attempt + 1,
+              max_retries,
+              new_delay,
+              backoff_factor
+            )
 
           {:error, reason} ->
             {:error, {:max_retries_exceeded, reason}}

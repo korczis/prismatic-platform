@@ -33,6 +33,7 @@ end
 
 defmodule PrismaticStorageEctoTest do
   use ExUnit.Case
+
   use PrismaticStorageCore.ContractTest,
     adapter_module: PrismaticStorageEcto,
     adapter_opts: [repo: TestRepo],

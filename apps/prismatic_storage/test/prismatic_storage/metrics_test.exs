@@ -15,12 +15,16 @@ defmodule PrismaticStorage.MetricsTest do
     end
 
     def get_metrics(%__MODULE__{metrics: metrics}) do
-      {:ok, Map.merge(%{
-        operations: 100,
-        errors: 5,
-        latency: 10.5,
-        last_updated: DateTime.utc_now()
-      }, metrics)}
+      {:ok,
+       Map.merge(
+         %{
+           operations: 100,
+           errors: 5,
+           latency: 10.5,
+           last_updated: DateTime.utc_now()
+         },
+         metrics
+       )}
     end
   end
 
@@ -82,11 +86,13 @@ defmodule PrismaticStorage.MetricsTest do
     end
 
     test "records metric with tags" do
-      result = Metrics.record_metric(
-        "test.latency",
-        8.0,
-        %{region: :us_west, env: :prod}
-      )
+      result =
+        Metrics.record_metric(
+          "test.latency",
+          8.0,
+          %{region: :us_west, env: :prod}
+        )
+
       assert result == :ok
     end
   end
@@ -145,19 +151,20 @@ defmodule PrismaticStorage.MetricsTest do
   describe "performance metrics" do
     test "handles multiple concurrent metric requests", %{adapter: adapter} do
       # Test concurrent access to metrics
-      tasks = for _i <- 1..10 do
-        Task.async(fn ->
-          Metrics.get_adapter_metrics(adapter)
-        end)
-      end
+      tasks =
+        for _i <- 1..10 do
+          Task.async(fn ->
+            Metrics.get_adapter_metrics(adapter)
+          end)
+        end
 
       results = Task.await_many(tasks, 5000)
 
       # All requests should succeed
       assert Enum.all?(results, fn
-        {:ok, metrics} when is_map(metrics) -> true
-        _ -> false
-      end)
+               {:ok, metrics} when is_map(metrics) -> true
+               _ -> false
+             end)
     end
   end
 
@@ -175,11 +182,14 @@ defmodule PrismaticStorage.MetricsTest do
       try do
         case Metrics.get_adapter_metrics(malformed_adapter) do
           {:ok, metrics} -> assert is_map(metrics)
-          {:error, _reason} -> assert true  # Error is also acceptable
+          # Error is also acceptable
+          {:error, _reason} -> assert true
         end
       rescue
-        KeyError -> assert true  # Exception is also acceptable for malformed input
-        _ -> assert true  # Other exceptions are also acceptable
+        # Exception is also acceptable for malformed input
+        KeyError -> assert true
+        # Other exceptions are also acceptable
+        _ -> assert true
       end
     end
   end

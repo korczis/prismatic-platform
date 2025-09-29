@@ -47,15 +47,17 @@ defmodule PrismaticStorageCore.Canonical.EmailIntelligence do
   Security breach associations and risk data.
   """
   @type breach_associations :: %{
-          known_breaches: [%{
-            breach_name: String.t(),
-            breach_date: Date.t() | nil,
-            breach_size: non_neg_integer() | nil,
-            data_types: [String.t()],
-            severity: :critical | :high | :medium | :low,
-            verified: boolean(),
-            source: String.t()
-          }],
+          known_breaches: [
+            %{
+              breach_name: String.t(),
+              breach_date: Date.t() | nil,
+              breach_size: non_neg_integer() | nil,
+              data_types: [String.t()],
+              severity: :critical | :high | :medium | :low,
+              verified: boolean(),
+              source: String.t()
+            }
+          ],
           total_breaches: non_neg_integer(),
           latest_breach_date: Date.t() | nil,
           risk_score: float(),
@@ -66,26 +68,32 @@ defmodule PrismaticStorageCore.Canonical.EmailIntelligence do
   Social media and online presence linkages.
   """
   @type online_presence :: %{
-          social_profiles: [%{
-            platform: String.t(),
-            username: String.t() | nil,
-            profile_url: String.t() | nil,
-            verified: boolean() | nil,
-            confidence: float(),
-            last_seen: Canonical.timestamp() | nil
-          }],
-          professional_profiles: [%{
-            platform: String.t(),
-            profile_url: String.t(),
-            company: String.t() | nil,
-            position: String.t() | nil,
-            confidence: float()
-          }],
-          websites: [%{
-            url: String.t(),
-            relationship: :owns | :associated | :mentioned,
-            confidence: float()
-          }]
+          social_profiles: [
+            %{
+              platform: String.t(),
+              username: String.t() | nil,
+              profile_url: String.t() | nil,
+              verified: boolean() | nil,
+              confidence: float(),
+              last_seen: Canonical.timestamp() | nil
+            }
+          ],
+          professional_profiles: [
+            %{
+              platform: String.t(),
+              profile_url: String.t(),
+              company: String.t() | nil,
+              position: String.t() | nil,
+              confidence: float()
+            }
+          ],
+          websites: [
+            %{
+              url: String.t(),
+              relationship: :owns | :associated | :mentioned,
+              confidence: float()
+            }
+          ]
         }
 
   @typedoc """
@@ -94,20 +102,24 @@ defmodule PrismaticStorageCore.Canonical.EmailIntelligence do
   @type demographic_insights :: %{
           estimated_age_range: String.t() | nil,
           estimated_gender: String.t() | nil,
-          estimated_location: %{
-            country: String.t() | nil,
-            region: String.t() | nil,
-            city: String.t() | nil,
-            confidence: float()
-          } | nil,
+          estimated_location:
+            %{
+              country: String.t() | nil,
+              region: String.t() | nil,
+              city: String.t() | nil,
+              confidence: float()
+            }
+            | nil,
           languages: [String.t()],
           interests: [String.t()],
           professional_categories: [String.t()],
-          activity_patterns: %{
-            active_hours: [String.t()],
-            timezone: String.t() | nil,
-            frequency: String.t() | nil
-          } | nil
+          activity_patterns:
+            %{
+              active_hours: [String.t()],
+              timezone: String.t() | nil,
+              frequency: String.t() | nil
+            }
+            | nil
         }
 
   @typedoc """
@@ -211,9 +223,8 @@ defmodule PrismaticStorageCore.Canonical.EmailIntelligence do
   @spec new(String.t(), map()) :: {:ok, t()} | {:error, String.t()}
   def new(email_address, opts \\ %{}) when is_binary(email_address) do
     with {:ok, normalized_email} <- normalize_email(email_address),
-         {:ok, parts} <- parse_email_parts(normalized_email),
-         {:ok, profile} <- build_profile(normalized_email, parts, opts) do
-      {:ok, profile}
+         {:ok, parts} <- parse_email_parts(normalized_email) do
+      build_profile(normalized_email, parts, opts)
     end
   end
 
@@ -222,9 +233,8 @@ defmodule PrismaticStorageCore.Canonical.EmailIntelligence do
   """
   @spec enrich(t(), map()) :: {:ok, t()} | {:error, String.t()}
   def enrich(%__MODULE__{} = profile, enrichment_data) do
-    with {:ok, updated_profile} <- merge_enrichment_data(profile, enrichment_data),
-         {:ok, scored_profile} <- recalculate_scores(updated_profile) do
-      {:ok, scored_profile}
+    with {:ok, updated_profile} <- merge_enrichment_data(profile, enrichment_data) do
+      recalculate_scores(updated_profile)
     end
   end
 
@@ -236,7 +246,6 @@ defmodule PrismaticStorageCore.Canonical.EmailIntelligence do
     with {:ok, normalized} <- normalize_email(email_address),
          {:ok, basic_validation} <- perform_basic_validation(normalized),
          {:ok, domain_validation} <- validate_domain(extract_domain(normalized)) do
-
       validation_info = %{
         is_valid: basic_validation.is_valid && domain_validation.has_mx,
         is_deliverable: domain_validation.smtp_reachable,
@@ -246,7 +255,8 @@ defmodule PrismaticStorageCore.Canonical.EmailIntelligence do
         mx_records: domain_validation.mx_records,
         smtp_validated: domain_validation.smtp_reachable,
         last_validated: Canonical.new_timestamp(),
-        validation_confidence: calculate_validation_confidence(basic_validation, domain_validation)
+        validation_confidence:
+          calculate_validation_confidence(basic_validation, domain_validation)
       }
 
       {:ok, validation_info}
@@ -289,9 +299,10 @@ defmodule PrismaticStorageCore.Canonical.EmailIntelligence do
   # Private implementation functions
 
   defp normalize_email(email) when is_binary(email) do
-    normalized = email
-    |> String.downcase()
-    |> String.trim()
+    normalized =
+      email
+      |> String.downcase()
+      |> String.trim()
 
     if Regex.match?(~r/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/, normalized) do
       {:ok, normalized}
@@ -304,6 +315,7 @@ defmodule PrismaticStorageCore.Canonical.EmailIntelligence do
     case String.split(email, "@") do
       [local_part, domain_part] ->
         {:ok, %{local_part: local_part, domain_part: domain_part}}
+
       _ ->
         {:error, "Invalid email structure"}
     end
@@ -353,11 +365,13 @@ defmodule PrismaticStorageCore.Canonical.EmailIntelligence do
   end
 
   defp recalculate_scores(profile) do
-    updated_profile = %{profile |
-      overall_risk_score: calculate_risk_score(profile),
-      intelligence_completeness: calculate_completeness(profile),
-      last_intelligence_update: Canonical.new_timestamp()
+    updated_profile = %{
+      profile
+      | overall_risk_score: calculate_risk_score(profile),
+        intelligence_completeness: calculate_completeness(profile),
+        last_intelligence_update: Canonical.new_timestamp()
     }
+
     {:ok, updated_profile}
   end
 

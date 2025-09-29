@@ -109,10 +109,12 @@ defmodule PrismaticStorage do
   @spec put(adapter_name(), key(), value(), opts()) :: :ok | {:error, error()}
   def put(adapter_name, key, value, opts \\ []) do
     PrismaticStorage.Telemetry.instrument_operation(adapter_name, :put, key, fn ->
-      result = with {:ok, adapter} <- PrismaticStorage.Registry.get_adapter(adapter_name),
-                    :ok <- validate_key(adapter, key) do
-                 adapter.__struct__.put(adapter, key, value, opts)
-               end
+      result =
+        with {:ok, adapter} <- PrismaticStorage.Registry.get_adapter(adapter_name),
+             :ok <- validate_key(adapter, key) do
+          adapter.__struct__.put(adapter, key, value, opts)
+        end
+
       {result, %{result: result, value_size: byte_size(inspect(value))}}
     end)
   end
@@ -132,10 +134,12 @@ defmodule PrismaticStorage do
   @spec get(adapter_name(), key(), opts()) :: {:ok, value()} | {:error, error()}
   def get(adapter_name, key, opts \\ []) do
     PrismaticStorage.Telemetry.instrument_operation(adapter_name, :get, key, fn ->
-      result = with {:ok, adapter} <- PrismaticStorage.Registry.get_adapter(adapter_name),
-                    :ok <- validate_key(adapter, key) do
-                 adapter.__struct__.get(adapter, key, opts)
-               end
+      result =
+        with {:ok, adapter} <- PrismaticStorage.Registry.get_adapter(adapter_name),
+             :ok <- validate_key(adapter, key) do
+          adapter.__struct__.get(adapter, key, opts)
+        end
+
       {result, %{result: result}}
     end)
   end
@@ -152,10 +156,12 @@ defmodule PrismaticStorage do
   @spec delete(adapter_name(), key(), opts()) :: :ok | {:error, error()}
   def delete(adapter_name, key, opts \\ []) do
     PrismaticStorage.Telemetry.instrument_operation(adapter_name, :delete, key, fn ->
-      result = with {:ok, adapter} <- PrismaticStorage.Registry.get_adapter(adapter_name),
-                    :ok <- validate_key(adapter, key) do
-                 adapter.__struct__.delete(adapter, key, opts)
-               end
+      result =
+        with {:ok, adapter} <- PrismaticStorage.Registry.get_adapter(adapter_name),
+             :ok <- validate_key(adapter, key) do
+          adapter.__struct__.delete(adapter, key, opts)
+        end
+
       {result, %{result: result}}
     end)
   end
@@ -261,7 +267,8 @@ defmodule PrismaticStorage do
       iex> [{"existing", {:ok, _}}, {"nonexistent", {:error, :not_found}}] = results
 
   """
-  @spec get_batch(adapter_name(), [key()], opts()) :: {:ok, [{key(), value()}]} | {:error, error()}
+  @spec get_batch(adapter_name(), [key()], opts()) ::
+          {:ok, [{key(), value()}]} | {:error, error()}
   def get_batch(adapter_name, keys, opts \\ []) do
     with {:ok, adapter} <- PrismaticStorage.Registry.get_adapter(adapter_name) do
       do_get_batch(adapter, adapter_name, keys, opts)
@@ -277,12 +284,10 @@ defmodule PrismaticStorage do
   end
 
   defp get_batch_fallback(adapter_name, keys, opts) do
-    try do
-      results = get_batch_items(adapter_name, keys, opts)
-      {:ok, results}
-    catch
-      {:error, error} -> {:error, error}
-    end
+    results = get_batch_items(adapter_name, keys, opts)
+    {:ok, results}
+  catch
+    {:error, error} -> {:error, error}
   end
 
   defp get_batch_items(adapter_name, keys, opts) do

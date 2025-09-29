@@ -25,7 +25,8 @@ defmodule PrismaticStorage.Analytics do
   ]
 
   # Default configuration
-  @default_collection_interval 2_000  # 2 seconds
+  # 2 seconds
+  @default_collection_interval 2_000
   # @max_timeseries_points 1000  # TODO: implement timeseries limits
   @histogram_buckets [1, 5, 10, 25, 50, 100, 250, 500, 1000, 2500, 5000]
 
@@ -88,25 +89,41 @@ defmodule PrismaticStorage.Analytics do
     collection_interval = Keyword.get(opts, :collection_interval, @default_collection_interval)
 
     # Create ETS tables for different types of analytics data
-    metrics_ets = :ets.new(:analytics_metrics, [
-      :set, :public, :named_table,
-      {:read_concurrency, true}, {:write_concurrency, true}
-    ])
+    metrics_ets =
+      :ets.new(:analytics_metrics, [
+        :set,
+        :public,
+        :named_table,
+        {:read_concurrency, true},
+        {:write_concurrency, true}
+      ])
 
-    timeseries_ets = :ets.new(:analytics_timeseries, [
-      :ordered_set, :public, :named_table,
-      {:read_concurrency, true}, {:write_concurrency, true}
-    ])
+    timeseries_ets =
+      :ets.new(:analytics_timeseries, [
+        :ordered_set,
+        :public,
+        :named_table,
+        {:read_concurrency, true},
+        {:write_concurrency, true}
+      ])
 
-    aggregates_ets = :ets.new(:analytics_aggregates, [
-      :set, :public, :named_table,
-      {:read_concurrency, true}, {:write_concurrency, true}
-    ])
+    aggregates_ets =
+      :ets.new(:analytics_aggregates, [
+        :set,
+        :public,
+        :named_table,
+        {:read_concurrency, true},
+        {:write_concurrency, true}
+      ])
 
-    histogram_ets = :ets.new(:analytics_histograms, [
-      :set, :public, :named_table,
-      {:read_concurrency, true}, {:write_concurrency, true}
-    ])
+    histogram_ets =
+      :ets.new(:analytics_histograms, [
+        :set,
+        :public,
+        :named_table,
+        {:read_concurrency, true},
+        {:write_concurrency, true}
+      ])
 
     # Attach telemetry handlers
     attach_telemetry_handlers()
@@ -297,7 +314,8 @@ defmodule PrismaticStorage.Analytics do
       {timestamp, :average_latency_ms, metrics.average_latency_ms},
       {timestamp, :error_rate_percent, metrics.error_rate_percent},
       {timestamp, :vm_cpu_utilization, metrics.vm_cpu_utilization},
-      {timestamp, :vm_memory_usage_percent, (metrics.vm_memory_used / metrics.vm_memory_total) * 100},
+      {timestamp, :vm_memory_usage_percent,
+       metrics.vm_memory_used / metrics.vm_memory_total * 100},
       {timestamp, :healthy_adapters, metrics.healthy_adapters}
     ]
 
@@ -311,7 +329,7 @@ defmodule PrismaticStorage.Analytics do
 
     # Query timeseries data
     pattern = {{metric_name, :"$1"}, :"$2"}
-    guard = [{:">", :"$1", start_time}]
+    guard = [{:>, :"$1", start_time}]
     select = [{{:"$1", :"$2"}}]
 
     :ets.select(state.timeseries_ets, [{pattern, guard, select}])
@@ -345,12 +363,13 @@ defmodule PrismaticStorage.Analytics do
 
   defp generate_latency_histogram_data(adapter) do
     # Generate realistic histogram data based on adapter type
-    base_distribution = case adapter do
-      :ets_cache -> [800, 150, 30, 15, 5, 0, 0, 0, 0, 0, 0]
-      :postgres_db -> [200, 300, 250, 150, 80, 15, 5, 0, 0, 0, 0]
-      :meilisearch -> [50, 100, 120, 100, 60, 40, 20, 8, 2, 0, 0]
-      _ -> [400, 200, 150, 100, 80, 50, 15, 5, 0, 0, 0]
-    end
+    base_distribution =
+      case adapter do
+        :ets_cache -> [800, 150, 30, 15, 5, 0, 0, 0, 0, 0, 0]
+        :postgres_db -> [200, 300, 250, 150, 80, 15, 5, 0, 0, 0, 0]
+        :meilisearch -> [50, 100, 120, 100, 60, 40, 20, 8, 2, 0, 0]
+        _ -> [400, 200, 150, 100, 80, 50, 15, 5, 0, 0, 0]
+      end
 
     # Add some variance
     Enum.map(base_distribution, fn count ->
@@ -443,10 +462,16 @@ defmodule PrismaticStorage.Analytics do
   end
 
   defp find_histogram_bucket(latency_ms) do
-    Enum.find(@histogram_buckets, fn bucket -> latency_ms <= bucket end) || List.last(@histogram_buckets)
+    Enum.find(@histogram_buckets, fn bucket -> latency_ms <= bucket end) ||
+      List.last(@histogram_buckets)
   end
 
-  defp process_telemetry_event(state, [:prismatic_storage, :operation, :stop], measurements, metadata) do
+  defp process_telemetry_event(
+         state,
+         [:prismatic_storage, :operation, :stop],
+         measurements,
+         metadata
+       ) do
     record_operation_metrics(
       state,
       metadata.adapter,
@@ -456,7 +481,12 @@ defmodule PrismaticStorage.Analytics do
     )
   end
 
-  defp process_telemetry_event(state, [:prismatic_storage, :operation, :exception], measurements, metadata) do
+  defp process_telemetry_event(
+         state,
+         [:prismatic_storage, :operation, :exception],
+         measurements,
+         metadata
+       ) do
     record_operation_metrics(
       state,
       metadata.adapter,
@@ -473,8 +503,10 @@ defmodule PrismaticStorage.Analytics do
 
   defp update_aggregates(state, timestamp, metrics) do
     # Store aggregate data for different time windows
-    hour_key = trunc(timestamp / (60 * 60 * 1000))  # Hour bucket
-    day_key = trunc(timestamp / (24 * 60 * 60 * 1000))  # Day bucket
+    # Hour bucket
+    hour_key = trunc(timestamp / (60 * 60 * 1000))
+    # Day bucket
+    day_key = trunc(timestamp / (24 * 60 * 60 * 1000))
 
     # Update hourly aggregates
     :ets.insert(state.aggregates_ets, {{:hourly, hour_key}, metrics})
@@ -485,16 +517,16 @@ defmodule PrismaticStorage.Analytics do
 
   defp cleanup_old_data(state, current_timestamp) do
     # Remove data older than 24 hours for timeseries
-    cutoff_time = current_timestamp - (24 * 60 * 60 * 1000)
+    cutoff_time = current_timestamp - 24 * 60 * 60 * 1000
 
     # Clean timeseries data
     :ets.select_delete(state.timeseries_ets, [
-      {{{:"$1", :"$2"}, :"$3"}, [{:"<", :"$2", cutoff_time}], [true]}
+      {{{:"$1", :"$2"}, :"$3"}, [{:<, :"$2", cutoff_time}], [true]}
     ])
 
     # Clean histogram data
     :ets.select_delete(state.histogram_ets, [
-      {{{:"$1", :"$2", :"$3"}, :"$4"}, [{:"<", :"$3", cutoff_time}], [true]}
+      {{{:"$1", :"$2", :"$3"}, :"$4"}, [{:<, :"$3", cutoff_time}], [true]}
     ])
   end
 
@@ -506,7 +538,8 @@ defmodule PrismaticStorage.Analytics do
       :last_hour -> {current_time - 60 * 60 * 1000, current_time}
       :last_day -> {current_time - 24 * 60 * 60 * 1000, current_time}
       :last_week -> {current_time - 7 * 24 * 60 * 60 * 1000, current_time}
-      _ -> {current_time - 60 * 60 * 1000, current_time}  # Default to last hour
+      # Default to last hour
+      _ -> {current_time - 60 * 60 * 1000, current_time}
     end
   end
 
@@ -514,11 +547,14 @@ defmodule PrismaticStorage.Analytics do
     sum = Enum.sum(for %{value: value} <- data, do: value)
     Float.round(sum / length(data), 2)
   end
+
   defp calculate_average(_), do: 0.0
 
   defp estimate_total_operations(operations_data) do
     if length(operations_data) > 1 do
-      time_span_seconds = (List.last(operations_data).timestamp - List.first(operations_data).timestamp) / 1000
+      time_span_seconds =
+        (List.last(operations_data).timestamp - List.first(operations_data).timestamp) / 1000
+
       avg_ops = calculate_average(operations_data)
       round(avg_ops * time_span_seconds)
     else

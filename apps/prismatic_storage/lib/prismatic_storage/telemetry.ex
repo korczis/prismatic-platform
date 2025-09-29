@@ -207,7 +207,8 @@ defmodule PrismaticStorage.Telemetry do
       },
       # Additional flat fields for backward compatibility
       memory_total: memory[:total],
-      memory_used: memory[:total], # In Erlang memory, total represents used memory
+      # In Erlang memory, total represents used memory
+      memory_used: memory[:total],
       memory_processes: memory[:processes],
       memory_binary: memory[:binary],
       memory_ets: memory[:ets],
@@ -233,6 +234,7 @@ defmodule PrismaticStorage.Telemetry do
         healthy: true,
         response_time: 0.2,
         operations: 1250,
+        error_rate: 0.1,
         memory_usage: 45_000_000,
         last_health_check: DateTime.utc_now()
       },
@@ -240,6 +242,7 @@ defmodule PrismaticStorage.Telemetry do
         healthy: true,
         response_time: 15.3,
         operations: 890,
+        error_rate: 0.3,
         memory_usage: 128_000_000,
         last_health_check: DateTime.utc_now()
       },
@@ -247,6 +250,7 @@ defmodule PrismaticStorage.Telemetry do
         healthy: true,
         response_time: 45.1,
         operations: 234,
+        error_rate: 0.2,
         memory_usage: 67_000_000,
         last_health_check: DateTime.utc_now()
       },
@@ -254,6 +258,7 @@ defmodule PrismaticStorage.Telemetry do
         healthy: false,
         response_time: nil,
         operations: 0,
+        error_rate: 0.0,
         memory_usage: 0,
         last_health_check: DateTime.utc_now()
       }
@@ -271,9 +276,12 @@ defmodule PrismaticStorage.Telemetry do
       [:prismatic_storage, :system, :metrics],
       %{
         total_adapters: map_size(adapter_metrics),
-        healthy_adapters: Enum.count(adapter_metrics, fn {_adapter, metrics} -> metrics.healthy end),
-        total_memory: Enum.sum(for {_adapter, metrics} <- adapter_metrics, do: metrics.memory_usage || 0),
-        total_operations: Enum.sum(for {_adapter, metrics} <- adapter_metrics, do: metrics.operations || 0)
+        healthy_adapters:
+          Enum.count(adapter_metrics, fn {_adapter, metrics} -> metrics.healthy end),
+        total_memory:
+          Enum.sum(for {_adapter, metrics} <- adapter_metrics, do: metrics.memory_usage || 0),
+        total_operations:
+          Enum.sum(for {_adapter, metrics} <- adapter_metrics, do: metrics.operations || 0)
       },
       %{
         adapters: adapter_metrics,
@@ -328,7 +336,12 @@ defmodule PrismaticStorage.Telemetry do
 
   # Public handler functions for telemetry
 
-  def handle_operation_event([:prismatic_storage, :operation, :stop], measurements, metadata, :console) do
+  def handle_operation_event(
+        [:prismatic_storage, :operation, :stop],
+        measurements,
+        metadata,
+        :console
+      ) do
     require Logger
 
     Logger.info("Storage operation completed",
@@ -339,7 +352,12 @@ defmodule PrismaticStorage.Telemetry do
     )
   end
 
-  def handle_operation_event([:prismatic_storage, :operation, :exception], measurements, metadata, :console) do
+  def handle_operation_event(
+        [:prismatic_storage, :operation, :exception],
+        measurements,
+        metadata,
+        :console
+      ) do
     require Logger
 
     Logger.error("Storage operation failed",
@@ -351,7 +369,12 @@ defmodule PrismaticStorage.Telemetry do
     )
   end
 
-  def handle_health_event([:prismatic_storage, :adapter, :health_check], measurements, metadata, :console) do
+  def handle_health_event(
+        [:prismatic_storage, :adapter, :health_check],
+        measurements,
+        metadata,
+        :console
+      ) do
     require Logger
 
     level = if measurements.healthy, do: :info, else: :warning
@@ -364,7 +387,12 @@ defmodule PrismaticStorage.Telemetry do
     )
   end
 
-  def handle_migration_event([:prismatic_storage, :migration, :start], _measurements, metadata, :console) do
+  def handle_migration_event(
+        [:prismatic_storage, :migration, :start],
+        _measurements,
+        metadata,
+        :console
+      ) do
     require Logger
 
     Logger.info("Migration started",
@@ -374,7 +402,12 @@ defmodule PrismaticStorage.Telemetry do
     )
   end
 
-  def handle_migration_event([:prismatic_storage, :migration, :stop], measurements, metadata, :console) do
+  def handle_migration_event(
+        [:prismatic_storage, :migration, :stop],
+        measurements,
+        metadata,
+        :console
+      ) do
     require Logger
 
     level = if metadata.success, do: :info, else: :error

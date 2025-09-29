@@ -1,5 +1,6 @@
 defmodule PrismaticStorageEtsTest do
   use ExUnit.Case
+
   use PrismaticStorageCore.ContractTest,
     adapter_module: PrismaticStorageEts,
     traits: [
@@ -149,17 +150,18 @@ defmodule PrismaticStorageEtsTest do
   describe "concurrent access" do
     test "concurrent reads and writes", %{adapter: adapter} do
       # Start multiple processes doing concurrent operations
-      tasks = for i <- 1..10 do
-        Task.async(fn ->
-          key = "concurrent_key_#{i}"
-          value = "concurrent_value_#{i}"
+      tasks =
+        for i <- 1..10 do
+          Task.async(fn ->
+            key = "concurrent_key_#{i}"
+            value = "concurrent_value_#{i}"
 
-          :ok = PrismaticStorageEts.put(adapter, key, value)
-          {:ok, ^value} = PrismaticStorageEts.get(adapter, key)
-          :ok = PrismaticStorageEts.delete(adapter, key)
-          {:error, :not_found} = PrismaticStorageEts.get(adapter, key)
-        end)
-      end
+            :ok = PrismaticStorageEts.put(adapter, key, value)
+            {:ok, ^value} = PrismaticStorageEts.get(adapter, key)
+            :ok = PrismaticStorageEts.delete(adapter, key)
+            {:error, :not_found} = PrismaticStorageEts.get(adapter, key)
+          end)
+        end
 
       # Wait for all tasks to complete
       Enum.each(tasks, &Task.await/1)

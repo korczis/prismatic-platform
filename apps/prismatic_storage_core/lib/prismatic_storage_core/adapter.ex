@@ -75,13 +75,14 @@ defmodule PrismaticStorageCore.Adapter do
     verify_at_compile_time = Keyword.get(opts, :verify_at_compile_time, true)
 
     quote do
-
       # Import all specified traits as behaviours
-      unquote_splicing(for trait <- traits do
-        quote do
-          @behaviour unquote(trait)
+      unquote_splicing(
+        for trait <- traits do
+          quote do
+            @behaviour unquote(trait)
+          end
         end
-      end)
+      )
 
       # The using module should define its own defstruct
       # This is just a placeholder for documentation

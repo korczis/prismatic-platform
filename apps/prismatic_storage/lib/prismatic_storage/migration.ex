@@ -81,28 +81,34 @@ defmodule PrismaticStorage.Migration do
         start_time: start_time
       }
 
-      result = if implements_trait?(source_adapter, Traits.Streamable) do
-        stream_migration(source_adapter, target_adapter, opts, migration_state)
-      else
-        batch_migration(source_adapter, target_adapter, opts, migration_state)
-      end
+      result =
+        if implements_trait?(source_adapter, Traits.Streamable) do
+          stream_migration(source_adapter, target_adapter, opts, migration_state)
+        else
+          batch_migration(source_adapter, target_adapter, opts, migration_state)
+        end
 
       case result do
         {:ok, final_state} ->
           duration_ms = System.monotonic_time(:millisecond) - start_time
           progress_callback.({:complete, final_state})
 
-          {:ok, %{
-            migrated: final_state.migrated,
-            errors: final_state.errors,
-            duration_ms: duration_ms
-          }}
+          {:ok,
+           %{
+             migrated: final_state.migrated,
+             errors: final_state.errors,
+             duration_ms: duration_ms
+           }}
 
         {:error, reason} when rollback_on_error ->
           Logger.warning("Migration failed, attempting rollback: #{inspect(reason)}")
+
           case rollback_migration(target_adapter, opts) do
-            :ok -> {:error, {:migration_failed_rolled_back, reason}}
-            rollback_error -> {:error, {:migration_failed_rollback_failed, reason, rollback_error}}
+            :ok ->
+              {:error, {:migration_failed_rolled_back, reason}}
+
+            rollback_error ->
+              {:error, {:migration_failed_rollback_failed, reason, rollback_error}}
           end
 
         error ->
@@ -139,28 +145,28 @@ defmodule PrismaticStorage.Migration do
     try do
       stream = source_adapter.__struct__.stream(source_adapter, batch_size: batch_size)
 
-      final_state = stream
-      |> Stream.chunk_every(batch_size)
-      |> Enum.reduce(initial_state, fn batch, state ->
-        case migrate_batch(batch, target_adapter, opts) do
-          {:ok, migrated_count} ->
-            new_state = %{state |
-              migrated: state.migrated + migrated_count,
-              batch_count: state.batch_count + 1
-            }
-            progress_callback.({:progress, new_state})
-            new_state
+      final_state =
+        stream
+        |> Stream.chunk_every(batch_size)
+        |> Enum.reduce(initial_state, fn batch, state ->
+          case migrate_batch(batch, target_adapter, opts) do
+            {:ok, migrated_count} ->
+              new_state = %{
+                state
+                | migrated: state.migrated + migrated_count,
+                  batch_count: state.batch_count + 1
+              }
 
-          {:error, reason} ->
-            Logger.warning("Batch migration error: #{inspect(reason)}")
-            new_state = %{state |
-              errors: state.errors + 1,
-              batch_count: state.batch_count + 1
-            }
-            progress_callback.({:error, reason, new_state})
-            new_state
-        end
-      end)
+              progress_callback.({:progress, new_state})
+              new_state
+
+            {:error, reason} ->
+              Logger.warning("Batch migration error: #{inspect(reason)}")
+              new_state = %{state | errors: state.errors + 1, batch_count: state.batch_count + 1}
+              progress_callback.({:error, reason, new_state})
+              new_state
+          end
+        end)
 
       {:ok, final_state}
     rescue
@@ -193,39 +199,40 @@ defmodule PrismaticStorage.Migration do
 
     try do
       # Get all data from source (or filtered data if queryable)
-      data = if implements_trait?(source_adapter, Traits.Queryable) do
-        case source_adapter.__struct__.query(source_adapter, filter, []) do
-          {:ok, results} -> results
-          {:error, :not_supported} -> get_all_data(source_adapter)
-          {:error, reason} -> throw({:query_error, reason})
+      data =
+        if implements_trait?(source_adapter, Traits.Queryable) do
+          case source_adapter.__struct__.query(source_adapter, filter, []) do
+            {:ok, results} -> results
+            {:error, :not_supported} -> get_all_data(source_adapter)
+            {:error, reason} -> throw({:query_error, reason})
+          end
+        else
+          get_all_data(source_adapter)
         end
-      else
-        get_all_data(source_adapter)
-      end
 
       # Process in batches
-      final_state = data
-      |> Stream.chunk_every(batch_size)
-      |> Enum.reduce(initial_state, fn batch, state ->
-        case migrate_batch(batch, target_adapter, opts) do
-          {:ok, migrated_count} ->
-            new_state = %{state |
-              migrated: state.migrated + migrated_count,
-              batch_count: state.batch_count + 1
-            }
-            progress_callback.({:progress, new_state})
-            new_state
+      final_state =
+        data
+        |> Stream.chunk_every(batch_size)
+        |> Enum.reduce(initial_state, fn batch, state ->
+          case migrate_batch(batch, target_adapter, opts) do
+            {:ok, migrated_count} ->
+              new_state = %{
+                state
+                | migrated: state.migrated + migrated_count,
+                  batch_count: state.batch_count + 1
+              }
 
-          {:error, reason} ->
-            Logger.warning("Batch migration error: #{inspect(reason)}")
-            new_state = %{state |
-              errors: state.errors + 1,
-              batch_count: state.batch_count + 1
-            }
-            progress_callback.({:error, reason, new_state})
-            new_state
-        end
-      end)
+              progress_callback.({:progress, new_state})
+              new_state
+
+            {:error, reason} ->
+              Logger.warning("Batch migration error: #{inspect(reason)}")
+              new_state = %{state | errors: state.errors + 1, batch_count: state.batch_count + 1}
+              progress_callback.({:error, reason, new_state})
+              new_state
+          end
+        end)
 
       {:ok, final_state}
     rescue
@@ -263,16 +270,19 @@ defmodule PrismaticStorage.Migration do
             else
               {:ok, length(batch)}
             end
-          error -> error
+
+          error ->
+            error
         end
       else
         # Fallback to individual puts
-        {successes, _failures} = Enum.reduce(batch, {0, []}, fn {key, value}, {success_count, failures} ->
-          case target_adapter.__struct__.put(target_adapter, key, value, []) do
-            :ok -> {success_count + 1, failures}
-            error -> {success_count, [error | failures]}
-          end
-        end)
+        {successes, _failures} =
+          Enum.reduce(batch, {0, []}, fn {key, value}, {success_count, failures} ->
+            case target_adapter.__struct__.put(target_adapter, key, value, []) do
+              :ok -> {success_count + 1, failures}
+              error -> {success_count, [error | failures]}
+            end
+          end)
 
         if verify do
           verify_batch(batch, target_adapter)
@@ -301,17 +311,24 @@ defmodule PrismaticStorage.Migration do
   """
   @spec verify_batch([{term(), term()}], adapter()) :: {:ok, non_neg_integer()} | {:error, term()}
   def verify_batch(batch, target_adapter) do
-    verified_count = Enum.reduce(batch, 0, fn {key, expected_value}, acc ->
-      case target_adapter.__struct__.get(target_adapter, key, []) do
-        {:ok, ^expected_value} -> acc + 1
-        {:ok, other_value} ->
-          Logger.warning("Verification failed for key #{inspect(key)}: expected #{inspect(expected_value)}, got #{inspect(other_value)}")
-          acc
-        {:error, reason} ->
-          Logger.warning("Verification failed for key #{inspect(key)}: #{inspect(reason)}")
-          acc
-      end
-    end)
+    verified_count =
+      Enum.reduce(batch, 0, fn {key, expected_value}, acc ->
+        case target_adapter.__struct__.get(target_adapter, key, []) do
+          {:ok, ^expected_value} ->
+            acc + 1
+
+          {:ok, other_value} ->
+            Logger.warning(
+              "Verification failed for key #{inspect(key)}: expected #{inspect(expected_value)}, got #{inspect(other_value)}"
+            )
+
+            acc
+
+          {:error, reason} ->
+            Logger.warning("Verification failed for key #{inspect(key)}: #{inspect(reason)}")
+            acc
+        end
+      end)
 
     if verified_count == length(batch) do
       {:ok, verified_count}
@@ -356,12 +373,17 @@ defmodule PrismaticStorage.Migration do
   defp get_all_data(_adapter) do
     # This is a simplified implementation - in production you might want
     # to implement a more sophisticated way to get all data
-    Logger.warning("Getting all data from adapter without streaming - this may use significant memory")
+    Logger.warning(
+      "Getting all data from adapter without streaming - this may use significant memory"
+    )
+
     []
   end
 
   defp default_progress_callback({:progress, state}) do
-    Logger.info("Migration progress: #{state.migrated} items migrated, #{state.errors} errors, batch #{state.batch_count}")
+    Logger.info(
+      "Migration progress: #{state.migrated} items migrated, #{state.errors} errors, batch #{state.batch_count}"
+    )
   end
 
   defp default_progress_callback({:complete, state}) do

@@ -29,30 +29,36 @@ defmodule TestAdapter do
   end
 
   def get_batch(%__MODULE__{} = adapter, keys, _opts \\ []) do
-    results = Enum.map(keys, fn key ->
-      {key, get(adapter, key)}
-    end)
+    results =
+      Enum.map(keys, fn key ->
+        {key, get(adapter, key)}
+      end)
+
     {:ok, results}
   end
 
   def health_check(%__MODULE__{}) do
     data_count = Process.get({__MODULE__, :data}, %{}) |> map_size()
-    {:ok, %{
-      status: :healthy,
-      data_count: data_count,
-      adapter_type: :test,
-      last_check: DateTime.utc_now()
-    }}
+
+    {:ok,
+     %{
+       status: :healthy,
+       data_count: data_count,
+       adapter_type: :test,
+       last_check: DateTime.utc_now()
+     }}
   end
 
   def get_metrics(%__MODULE__{}) do
     data_count = Process.get({__MODULE__, :data}, %{}) |> map_size()
-    {:ok, %{
-      total_keys: data_count,
-      operations: 0,
-      last_updated: DateTime.utc_now(),
-      adapter_type: :test
-    }}
+
+    {:ok,
+     %{
+       total_keys: data_count,
+       operations: 0,
+       last_updated: DateTime.utc_now(),
+       adapter_type: :test
+     }}
   end
 
   def validate_key(key) when is_binary(key) and byte_size(key) > 0, do: :ok
@@ -148,7 +154,7 @@ defmodule PrismaticStorageTest do
 
       # Since TestAdapter doesn't implement query, it should return error
       assert {:error, :not_supported} =
-        PrismaticStorage.query(adapter_name, {:filter, %{}})
+               PrismaticStorage.query(adapter_name, {:filter, %{}})
     end
   end
 
@@ -156,7 +162,7 @@ defmodule PrismaticStorageTest do
     test "stream operation", %{adapter_name: adapter_name} do
       # Since TestAdapter doesn't implement streaming, it should return error
       assert {:error, :not_supported} =
-        PrismaticStorage.stream(adapter_name)
+               PrismaticStorage.stream(adapter_name)
     end
   end
 
@@ -169,7 +175,7 @@ defmodule PrismaticStorageTest do
 
     test "health_check for non-existent adapter" do
       assert {:error, :adapter_not_found} =
-        PrismaticStorage.health_check(:nonexistent)
+               PrismaticStorage.health_check(:nonexistent)
     end
 
     test "metrics for registered adapter", %{adapter_name: adapter_name} do
@@ -179,30 +185,30 @@ defmodule PrismaticStorageTest do
 
     test "metrics for non-existent adapter" do
       assert {:error, :adapter_not_found} =
-        PrismaticStorage.metrics(:nonexistent)
+               PrismaticStorage.metrics(:nonexistent)
     end
   end
 
   describe "error handling" do
     test "operations on non-existent adapter" do
       assert {:error, :adapter_not_found} =
-        PrismaticStorage.get(:nonexistent, "key1")
+               PrismaticStorage.get(:nonexistent, "key1")
 
       assert {:error, :adapter_not_found} =
-        PrismaticStorage.put(:nonexistent, "key1", "value1")
+               PrismaticStorage.put(:nonexistent, "key1", "value1")
 
       assert {:error, :adapter_not_found} =
-        PrismaticStorage.delete(:nonexistent, "key1")
+               PrismaticStorage.delete(:nonexistent, "key1")
     end
 
     test "get_batch on non-existent adapter" do
       assert {:error, :adapter_not_found} =
-        PrismaticStorage.get_batch(:nonexistent, ["key1"])
+               PrismaticStorage.get_batch(:nonexistent, ["key1"])
     end
 
     test "get_from_any with non-existent adapters" do
       assert {:error, :adapter_not_found} =
-        PrismaticStorage.get_from_any([:nonexistent1, :nonexistent2], "key1")
+               PrismaticStorage.get_from_any([:nonexistent1, :nonexistent2], "key1")
     end
   end
 end

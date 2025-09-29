@@ -59,13 +59,13 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
   ]
 
   @type t :: %__MODULE__{
-    primary_backend: atom(),
-    cache_backend: atom(),
-    search_backend: atom(),
-    archive_backend: atom() | nil,
-    config: map(),
-    telemetry_config: map()
-  }
+          primary_backend: atom(),
+          cache_backend: atom(),
+          search_backend: atom(),
+          archive_backend: atom() | nil,
+          config: map(),
+          telemetry_config: map()
+        }
 
   @doc """
   Creates a new OSINT reports adapter with multi-backend configuration.
@@ -100,7 +100,6 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
          :ok <- store_primary(adapter, key, report),
          :ok <- update_cache(adapter, key, report),
          :ok <- update_search_index(adapter, key, report) do
-
       emit_telemetry(adapter, :put, %{key: key}, %{
         duration: System.monotonic_time() - start_time,
         report_size: byte_size(:erlang.term_to_binary(report))
@@ -112,6 +111,7 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
         emit_telemetry(adapter, :put_error, %{key: key, reason: reason}, %{
           duration: System.monotonic_time() - start_time
         })
+
         {:error, reason}
     end
   end
@@ -124,24 +124,25 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
   def get(%__MODULE__{} = adapter, key) do
     start_time = System.monotonic_time()
 
-    result = case get_from_cache(adapter, key) do
-      {:ok, report} ->
-        {:ok, report}
+    result =
+      case get_from_cache(adapter, key) do
+        {:ok, report} ->
+          {:ok, report}
 
-      {:error, :not_found} ->
-        case get_from_primary(adapter, key) do
-          {:ok, report} ->
-            # Update cache asynchronously
-            Task.start(fn -> update_cache(adapter, key, report) end)
-            {:ok, report}
+        {:error, :not_found} ->
+          case get_from_primary(adapter, key) do
+            {:ok, report} ->
+              # Update cache asynchronously
+              Task.start(fn -> update_cache(adapter, key, report) end)
+              {:ok, report}
 
-          error ->
-            error
-        end
+            error ->
+              error
+          end
 
-      error ->
-        error
-    end
+        error ->
+          error
+      end
 
     emit_telemetry(adapter, :get, %{key: key}, %{
       duration: System.monotonic_time() - start_time,
@@ -158,7 +159,6 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
     with :ok <- delete_from_primary(adapter, key),
          :ok <- delete_from_cache(adapter, key),
          :ok <- delete_from_search_index(adapter, key) do
-
       emit_telemetry(adapter, :delete, %{key: key}, %{
         duration: System.monotonic_time() - start_time
       })
@@ -169,6 +169,7 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
         emit_telemetry(adapter, :delete_error, %{key: key, reason: reason}, %{
           duration: System.monotonic_time() - start_time
         })
+
         {:error, reason}
     end
   end
@@ -188,38 +189,40 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
   def query(%__MODULE__{} = adapter, query_spec) do
     start_time = System.monotonic_time()
 
-    result = case query_spec do
-      :all ->
-        query_all_reports(adapter)
+    result =
+      case query_spec do
+        :all ->
+          query_all_reports(adapter)
 
-      {:filter, conditions} ->
-        query_with_filter(adapter, conditions)
+        {:filter, conditions} ->
+          query_with_filter(adapter, conditions)
 
-      {:search, criteria} ->
-        search_reports(adapter, criteria)
+        {:search, criteria} ->
+          search_reports(adapter, criteria)
 
-      {:by_analyst, analyst} ->
-        query_by_analyst(adapter, analyst)
+        {:by_analyst, analyst} ->
+          query_by_analyst(adapter, analyst)
 
-      {:by_status, status} ->
-        query_by_status(adapter, status)
+        {:by_status, status} ->
+          query_by_status(adapter, status)
 
-      {:by_date_range, start_date, end_date} ->
-        query_by_date_range(adapter, start_date, end_date)
+        {:by_date_range, start_date, end_date} ->
+          query_by_date_range(adapter, start_date, end_date)
 
-      {:advanced, query_map} ->
-        advanced_search(adapter, query_map)
+        {:advanced, query_map} ->
+          advanced_search(adapter, query_map)
 
-      _ ->
-        {:error, {:unsupported_query, query_spec}}
-    end
+        _ ->
+          {:error, {:unsupported_query, query_spec}}
+      end
 
     emit_telemetry(adapter, :query, %{query_type: extract_query_type(query_spec)}, %{
       duration: System.monotonic_time() - start_time,
-      result_count: case result do
-        {:ok, list} when is_list(list) -> length(list)
-        _ -> 0
-      end
+      result_count:
+        case result do
+          {:ok, list} when is_list(list) -> length(list)
+          _ -> 0
+        end
     })
 
     result
@@ -277,6 +280,7 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
   @impl Observable
   def emit_event(%__MODULE__{} = _adapter, event_type, data) do
     registry_key = {:osint_reports, [event_type]}
+
     Registry.dispatch(PrismaticStorage.PubSub, registry_key, fn subscribers ->
       for {pid, _} <- subscribers do
         send(pid, {event_type, data})
@@ -309,12 +313,12 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
   @doc """
   Updates an existing report with version control.
   """
-  @spec update_report(t(), String.t(), map(), String.t()) :: {:ok, OsintReport.t()} | {:error, term()}
+  @spec update_report(t(), String.t(), map(), String.t()) ::
+          {:ok, OsintReport.t()} | {:error, term()}
   def update_report(%__MODULE__{} = adapter, report_id, updates, modified_by) do
     with {:ok, current_report} <- get(adapter, report_id),
          {:ok, updated_report} <- apply_updates(current_report, updates, modified_by),
          :ok <- put(adapter, report_id, updated_report) do
-
       notify(adapter, :report_updated, %{
         report_id: report_id,
         modified_by: modified_by,
@@ -330,29 +334,39 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
   """
   @spec archive_report(t(), String.t(), String.t()) :: {:ok, OsintReport.t()} | {:error, term()}
   def archive_report(%__MODULE__{} = adapter, report_id, archived_by) do
-    update_report(adapter, report_id, %{
-      status: %{current_status: :archived},
-      archived_at: DateTime.utc_now(),
-      archived_by: archived_by
-    }, archived_by)
+    update_report(
+      adapter,
+      report_id,
+      %{
+        status: %{current_status: :archived},
+        archived_at: DateTime.utc_now(),
+        archived_by: archived_by
+      },
+      archived_by
+    )
   end
 
   @doc """
   Exports reports in various formats with redaction support.
   """
-  @spec export_reports(t(), [String.t()], String.t(), keyword()) :: {:ok, binary()} | {:error, term()}
+  @spec export_reports(t(), [String.t()], String.t(), keyword()) ::
+          {:ok, binary()} | {:error, term()}
   def export_reports(%__MODULE__{} = adapter, report_ids, format, opts \\ []) do
     redaction_level = Keyword.get(opts, :redaction_level, :none)
 
     with {:ok, reports} <- get_multiple_reports(adapter, report_ids),
          {:ok, redacted_reports} <- apply_redaction(reports, redaction_level),
          {:ok, exported_data} <- format_export(redacted_reports, format) do
-
-      emit_telemetry(adapter, :export, %{
-        format: format,
-        report_count: length(reports),
-        redaction_level: redaction_level
-      }, %{})
+      emit_telemetry(
+        adapter,
+        :export,
+        %{
+          format: format,
+          report_count: length(reports),
+          redaction_level: redaction_level
+        },
+        %{}
+      )
 
       {:ok, exported_data}
     end
@@ -366,24 +380,30 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
     start_time = System.monotonic_time()
 
     # Use search backend if available, otherwise fallback to primary
-    backend = if adapter.search_backend do
-      adapter.search_backend
-    else
-      adapter.primary_backend
-    end
+    backend =
+      if adapter.search_backend do
+        adapter.search_backend
+      else
+        adapter.primary_backend
+      end
 
     case perform_backend_search(backend, criteria) do
       {:ok, results} ->
         # Rank results by relevance
         ranked_results = rank_search_results(results, criteria)
 
-        emit_telemetry(adapter, :advanced_search, %{
-          criteria_count: map_size(criteria),
-          backend: backend
-        }, %{
-          duration: System.monotonic_time() - start_time,
-          result_count: length(ranked_results)
-        })
+        emit_telemetry(
+          adapter,
+          :advanced_search,
+          %{
+            criteria_count: map_size(criteria),
+            backend: backend
+          },
+          %{
+            duration: System.monotonic_time() - start_time,
+            result_count: length(ranked_results)
+          }
+        )
 
         {:ok, ranked_results}
 
@@ -419,6 +439,7 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
   end
 
   defp update_cache(%__MODULE__{cache_backend: nil}, _key, _report), do: :ok
+
   defp update_cache(%__MODULE__{cache_backend: _backend} = adapter, _key, _report) do
     case get_backend_adapter(adapter, :cache_backend) do
       {:ok, _backend_adapter} ->
@@ -432,6 +453,7 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
   end
 
   defp update_search_index(%__MODULE__{search_backend: nil}, _key, _report), do: :ok
+
   defp update_search_index(%__MODULE__{search_backend: _backend} = adapter, _key, report) do
     _search_document = convert_to_search_document(report)
 
@@ -447,6 +469,7 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
   end
 
   defp get_from_cache(%__MODULE__{cache_backend: nil}, _key), do: {:error, :not_found}
+
   defp get_from_cache(%__MODULE__{cache_backend: _backend} = adapter, _key) do
     case get_backend_adapter(adapter, :cache_backend) do
       {:ok, _backend_adapter} ->
@@ -481,6 +504,7 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
   end
 
   defp delete_from_cache(%__MODULE__{cache_backend: nil}, _key), do: :ok
+
   defp delete_from_cache(%__MODULE__{cache_backend: _backend} = adapter, _key) do
     case get_backend_adapter(adapter, :cache_backend) do
       {:ok, _backend_adapter} ->
@@ -493,6 +517,7 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
   end
 
   defp delete_from_search_index(%__MODULE__{search_backend: nil}, _key), do: :ok
+
   defp delete_from_search_index(%__MODULE__{search_backend: _backend} = adapter, _key) do
     case get_backend_adapter(adapter, :search_backend) do
       {:ok, _backend_adapter} ->
@@ -593,6 +618,7 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
   end
 
   defp match_text_criteria(_report, nil), do: true
+
   defp match_text_criteria(report, text) do
     search_text = String.downcase(text)
     content = String.downcase(report.full_text_content)
@@ -600,11 +626,13 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
   end
 
   defp match_status_criteria(_report, nil), do: true
+
   defp match_status_criteria(report, status) do
     report.status.current_status == status
   end
 
   defp match_analyst_criteria(_report, nil), do: true
+
   defp match_analyst_criteria(report, analyst) do
     report.metadata.analyst == analyst
   end
@@ -612,33 +640,33 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
   defp apply_updates(report, updates, modified_by) do
     now = DateTime.utc_now()
 
-    updated_report = %{report |
-      updated_at: now,
-      last_modified_by: modified_by
-    }
+    updated_report = %{report | updated_at: now, last_modified_by: modified_by}
 
     # Apply specific updates
-    updated_report = Enum.reduce(updates, updated_report, fn
-      {:metadata, metadata_updates}, acc ->
-        %{acc | metadata: Map.merge(acc.metadata, metadata_updates)}
+    updated_report =
+      Enum.reduce(updates, updated_report, fn
+        {:metadata, metadata_updates}, acc ->
+          %{acc | metadata: Map.merge(acc.metadata, metadata_updates)}
 
-      {:findings, new_findings}, acc ->
-        %{acc | findings: new_findings}
+        {:findings, new_findings}, acc ->
+          %{acc | findings: new_findings}
 
-      {:status, status_updates}, acc ->
-        %{acc | status: Map.merge(acc.status, status_updates)}
+        {:status, status_updates}, acc ->
+          %{acc | status: Map.merge(acc.status, status_updates)}
 
-      {field, value}, acc when field in [:executive_summary, :detailed_analysis, :recommendations] ->
-        Map.put(acc, field, value)
+        {field, value}, acc
+        when field in [:executive_summary, :detailed_analysis, :recommendations] ->
+          Map.put(acc, field, value)
 
-      _, acc ->
-        acc
-    end)
+        _, acc ->
+          acc
+      end)
 
     # Recalculate search vectors and completion
-    updated_report = %{updated_report |
-      search_vectors: build_search_vectors(updated_report),
-      full_text_content: build_full_text_content(updated_report)
+    updated_report = %{
+      updated_report
+      | search_vectors: build_search_vectors(updated_report),
+        full_text_content: build_full_text_content(updated_report)
     }
 
     {:ok, updated_report}
@@ -664,22 +692,28 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
   defp perform_aggregation(reports, aggregation) do
     case aggregation do
       :count_by_status ->
-        result = Enum.group_by(reports, fn r -> r.status.current_status end)
-                |> Enum.map(fn {status, list} -> {status, length(list)} end)
-                |> Enum.into(%{})
+        result =
+          Enum.group_by(reports, fn r -> r.status.current_status end)
+          |> Enum.map(fn {status, list} -> {status, length(list)} end)
+          |> Enum.into(%{})
+
         {:ok, result}
 
       :count_by_analyst ->
-        result = Enum.group_by(reports, fn r -> r.metadata.analyst end)
-                |> Enum.map(fn {analyst, list} -> {analyst, length(list)} end)
-                |> Enum.into(%{})
+        result =
+          Enum.group_by(reports, fn r -> r.metadata.analyst end)
+          |> Enum.map(fn {analyst, list} -> {analyst, length(list)} end)
+          |> Enum.into(%{})
+
         {:ok, result}
 
       :average_completion ->
-        avg = reports
-              |> Enum.map(fn r -> r.status.completion_percentage end)
-              |> Enum.sum()
-              |> Kernel./(length(reports))
+        avg =
+          reports
+          |> Enum.map(fn r -> r.status.completion_percentage end)
+          |> Enum.sum()
+          |> Kernel./(length(reports))
+
         {:ok, avg}
 
       _ ->
@@ -688,32 +722,31 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
   end
 
   defp get_multiple_reports(adapter, report_ids) do
-    results = Enum.map(report_ids, fn id ->
-      case get(adapter, id) do
-        {:ok, report} -> report
-        {:error, _} -> nil
-      end
-    end)
+    results =
+      Enum.map(report_ids, fn id ->
+        case get(adapter, id) do
+          {:ok, report} -> report
+          {:error, _} -> nil
+        end
+      end)
 
     reports = Enum.reject(results, &is_nil/1)
     {:ok, reports}
   end
 
   defp apply_redaction(reports, :none), do: {:ok, reports}
-  defp apply_redaction(reports, redaction_level) do
-    redacted = Enum.map(reports, fn report ->
-      case redaction_level do
-        :partial ->
-          %{report | detailed_analysis: "[REDACTED]"}
 
-        :full ->
-          %{report |
-            detailed_analysis: "[REDACTED]",
-            findings: [],
-            appendices: %{}
-          }
-      end
-    end)
+  defp apply_redaction(reports, redaction_level) do
+    redacted =
+      Enum.map(reports, fn report ->
+        case redaction_level do
+          :partial ->
+            %{report | detailed_analysis: "[REDACTED]"}
+
+          :full ->
+            %{report | detailed_analysis: "[REDACTED]", findings: [], appendices: %{}}
+        end
+      end)
 
     {:ok, redacted}
   end
@@ -725,9 +758,11 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
   defp format_export(reports, "csv") do
     # Simplified CSV export
     headers = "ID,Title,Analyst,Status,Created At\n"
-    rows = Enum.map_join(reports, "\n", fn r ->
-      "#{r.id},\"#{r.metadata.title}\",#{r.metadata.analyst},#{r.status.current_status},#{r.created_at}"
-    end)
+
+    rows =
+      Enum.map_join(reports, "\n", fn r ->
+        "#{r.id},\"#{r.metadata.title}\",#{r.metadata.analyst},#{r.status.current_status},#{r.created_at}"
+      end)
 
     {:ok, headers <> rows}
   end
@@ -760,7 +795,14 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
     end
   end
 
-  defp emit_telemetry(%__MODULE__{telemetry_config: %{emit_events: false}}, _event, _metadata, _measurements), do: :ok
+  defp emit_telemetry(
+         %__MODULE__{telemetry_config: %{emit_events: false}},
+         _event,
+         _metadata,
+         _measurements
+       ),
+       do: :ok
+
   defp emit_telemetry(%__MODULE__{telemetry_config: config}, event, metadata, measurements) do
     prefix = Map.get(config, :metrics_prefix, "osint_reports")
     :telemetry.execute([String.to_atom(prefix), event], measurements, metadata)
@@ -771,11 +813,13 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
   defp query_with_filter(adapter, conditions) do
     case query_all_reports(adapter) do
       {:ok, reports} ->
-        filtered = Enum.filter(reports, fn report ->
-          Enum.all?(conditions, fn {field, value} ->
-            check_condition(report, field, value)
+        filtered =
+          Enum.filter(reports, fn report ->
+            Enum.all?(conditions, fn {field, value} ->
+              check_condition(report, field, value)
+            end)
           end)
-        end)
+
         {:ok, filtered}
 
       error ->
@@ -784,21 +828,24 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
   end
 
   defp query_by_analyst(adapter, analyst) do
-    query_with_filter(adapter, [analyst: analyst])
+    query_with_filter(adapter, analyst: analyst)
   end
 
   defp query_by_status(adapter, status) do
-    query_with_filter(adapter, [status: status])
+    query_with_filter(adapter, status: status)
   end
 
   defp query_by_date_range(adapter, start_date, end_date) do
     case query_all_reports(adapter) do
       {:ok, reports} ->
-        filtered = Enum.filter(reports, fn report ->
-          report_date = DateTime.to_date(report.created_at)
-          Date.compare(report_date, start_date) != :lt and
-          Date.compare(report_date, end_date) != :gt
-        end)
+        filtered =
+          Enum.filter(reports, fn report ->
+            report_date = DateTime.to_date(report.created_at)
+
+            Date.compare(report_date, start_date) != :lt and
+              Date.compare(report_date, end_date) != :gt
+          end)
+
         {:ok, filtered}
 
       error ->

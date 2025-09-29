@@ -280,7 +280,8 @@ defmodule PrismaticStorageCore.ContractTest do
           case @adapter_module.query(adapter, {:filter, filter}) do
             {:ok, results} ->
               assert is_list(results)
-              # Additional filter-specific assertions could go here
+
+            # Additional filter-specific assertions could go here
 
             {:error, :not_supported} ->
               # Filtered queries not supported, skip test
@@ -311,7 +312,8 @@ defmodule PrismaticStorageCore.ContractTest do
           end
 
           stream = @adapter_module.stream(adapter)
-          results = Enum.take(stream, 10)  # Take up to 10 items
+          # Take up to 10 items
+          results = Enum.take(stream, 10)
 
           assert is_list(results)
         end
@@ -339,9 +341,10 @@ defmodule PrismaticStorageCore.ContractTest do
     quote do
       describe "Transactional trait contract" do
         test "transaction executes function and returns result", %{adapter: adapter} do
-          result = @adapter_module.transaction(adapter, fn _tx ->
-            "transaction_result"
-          end)
+          result =
+            @adapter_module.transaction(adapter, fn _tx ->
+              "transaction_result"
+            end)
 
           case result do
             {:ok, "transaction_result"} ->
@@ -359,10 +362,11 @@ defmodule PrismaticStorageCore.ContractTest do
         test "transaction rollback on error", %{adapter: adapter} do
           key = "transaction_test_#{System.unique_integer()}"
 
-          result = @adapter_module.transaction(adapter, fn tx ->
-            @adapter_module.put(tx, key, "should_be_rolled_back")
-            raise "intentional_error"
-          end)
+          result =
+            @adapter_module.transaction(adapter, fn tx ->
+              @adapter_module.put(tx, key, "should_be_rolled_back")
+              raise "intentional_error"
+            end)
 
           case result do
             {:error, _} ->

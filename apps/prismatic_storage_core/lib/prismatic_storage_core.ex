@@ -115,6 +115,7 @@ defmodule PrismaticStorageCore do
     case Code.ensure_loaded(adapter_module) do
       {:module, _} ->
         trait_module.associated_types(adapter_module)
+
       {:error, _} ->
         %{}
     end

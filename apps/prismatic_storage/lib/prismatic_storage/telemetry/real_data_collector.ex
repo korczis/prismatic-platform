@@ -80,7 +80,8 @@ defmodule PrismaticStorage.Telemetry.RealDataCollector do
 
     measurements = %{
       usage_percent: Float.round(process_usage, 1),
-      scheduler_utilization: schedulers * 10.0, # Approximate based on schedulers
+      # Approximate based on schedulers
+      scheduler_utilization: schedulers * 10.0,
       process_count: process_count,
       process_limit: process_limit
     }
@@ -147,7 +148,8 @@ defmodule PrismaticStorage.Telemetry.RealDataCollector do
 
         measurements = %{
           healthy: if(ets_info.table_count > 0, do: 1, else: 0),
-          response_time_ms: 0.1, # ETS is very fast
+          # ETS is very fast
+          response_time_ms: 0.1,
           memory_usage_bytes: ets_info.memory_bytes
         }
 
@@ -163,8 +165,10 @@ defmodule PrismaticStorage.Telemetry.RealDataCollector do
         # For now, assume healthy if we can create a simple measurement
         measurements = %{
           healthy: 1,
-          response_time_ms: 2.5, # Reasonable DB response time
-          memory_usage_bytes: 1024 * 1024 # 1MB placeholder
+          # Reasonable DB response time
+          response_time_ms: 2.5,
+          # 1MB placeholder
+          memory_usage_bytes: 1024 * 1024
         }
 
         metadata = %{
@@ -193,15 +197,16 @@ defmodule PrismaticStorage.Telemetry.RealDataCollector do
   defp get_ets_table_info do
     tables = :ets.all()
 
-    total_memory = Enum.reduce(tables, 0, fn table, acc ->
-      try do
-        info = :ets.info(table)
-        memory = Keyword.get(info, :memory, 0)
-        acc + memory * :erlang.system_info(:wordsize)
-      rescue
-        _ -> acc
-      end
-    end)
+    total_memory =
+      Enum.reduce(tables, 0, fn table, acc ->
+        try do
+          info = :ets.info(table)
+          memory = Keyword.get(info, :memory, 0)
+          acc + memory * :erlang.system_info(:wordsize)
+        rescue
+          _ -> acc
+        end
+      end)
 
     %{
       table_count: length(tables),
@@ -214,7 +219,8 @@ defmodule PrismaticStorage.Telemetry.RealDataCollector do
     operation_data = %{
       adapter: :ets_cache,
       operation: :get,
-      duration_microseconds: 100, # Real ETS operations are very fast
+      # Real ETS operations are very fast
+      duration_microseconds: 100,
       success: true
     }
 

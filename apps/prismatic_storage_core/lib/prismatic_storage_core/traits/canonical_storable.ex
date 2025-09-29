@@ -158,14 +158,16 @@ defmodule PrismaticStorageCore.Traits.CanonicalStorable do
   Queries relationships between canonical entities.
   """
   @callback query_relationships(adapter :: term(), query :: relationship_query()) ::
-              {:ok, [%{entity: Canonical.base_canonical(), metadata: map()}]} | {:error, String.t()}
+              {:ok, [%{entity: Canonical.base_canonical(), metadata: map()}]}
+              | {:error, String.t()}
 
   @doc """
   Performs batch operations for high-throughput scenarios.
   """
   @callback batch_operate(adapter :: term(), operation :: batch_operation()) ::
-              {:ok, %{success: non_neg_integer(), failed: non_neg_integer(), errors: [String.t()]}} |
-              {:error, String.t()}
+              {:ok,
+               %{success: non_neg_integer(), failed: non_neg_integer(), errors: [String.t()]}}
+              | {:error, String.t()}
 
   @doc """
   Updates relationships between canonical entities.
@@ -180,13 +182,15 @@ defmodule PrismaticStorageCore.Traits.CanonicalStorable do
   @doc """
   Performs intelligent caching based on access patterns and data characteristics.
   """
-  @callback optimize_cache(adapter :: term(), canonical_id :: String.t()) :: :ok | {:error, String.t()}
+  @callback optimize_cache(adapter :: term(), canonical_id :: String.t()) ::
+              :ok | {:error, String.t()}
 
   @doc """
   Migrates data to another storage backend while preserving semantic relationships.
   """
   @callback migrate_to(adapter :: term(), migration_spec :: migration_spec()) ::
-              {:ok, %{migrated: non_neg_integer(), failed: non_neg_integer()}} | {:error, String.t()}
+              {:ok, %{migrated: non_neg_integer(), failed: non_neg_integer()}}
+              | {:error, String.t()}
 
   @doc """
   Validates data integrity and semantic consistency.
@@ -210,12 +214,14 @@ defmodule PrismaticStorageCore.Traits.CanonicalStorable do
   Provides storage performance metrics and optimization suggestions.
   """
   @callback performance_metrics(adapter :: term()) ::
-              {:ok, %{
-                total_entities: non_neg_integer(),
-                storage_efficiency: float(),
-                query_performance: %{avg_response_time: float(), cache_hit_rate: float()},
-                optimization_suggestions: [String.t()]
-              }} | {:error, String.t()}
+              {:ok,
+               %{
+                 total_entities: non_neg_integer(),
+                 storage_efficiency: float(),
+                 query_performance: %{avg_response_time: float(), cache_hit_rate: float()},
+                 optimization_suggestions: [String.t()]
+               }}
+              | {:error, String.t()}
 
   # Default implementations for common functionality
 
@@ -224,9 +230,8 @@ defmodule PrismaticStorageCore.Traits.CanonicalStorable do
   This can be overridden by specific adapters for better performance.
   """
   def default_optimize_cache(adapter, canonical_id) do
-    with {:ok, entity} <- adapter.get_canonical(adapter, canonical_id, []),
-         :ok <- update_cache_hints(adapter, entity) do
-      :ok
+    with {:ok, entity} <- adapter.get_canonical(adapter, canonical_id, []) do
+      update_cache_hints(adapter, entity)
     end
   end
 

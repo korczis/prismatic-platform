@@ -11,8 +11,10 @@ defmodule PrismaticStorage.MetricsCollector do
   require Logger
   alias PrismaticStorage.ChartData
 
-  @default_collection_interval 2_000  # 2 seconds
-  @default_aggregation_window 60_000  # 1 minute
+  # 2 seconds
+  @default_collection_interval 2_000
+  # 1 minute
+  @default_aggregation_window 60_000
 
   defstruct [
     :collection_interval,
@@ -69,7 +71,7 @@ defmodule PrismaticStorage.MetricsCollector do
   @impl true
   def handle_call(:get_stats, _from, state) do
     uptime = DateTime.diff(DateTime.utc_now(), state.start_time, :second)
-    
+
     stats = %{
       uptime_seconds: uptime,
       collection_count: state.collection_count,
@@ -78,7 +80,7 @@ defmodule PrismaticStorage.MetricsCollector do
       metrics_history_size: length(state.metrics_history),
       collections_per_minute: if(uptime > 0, do: state.collection_count * 60 / uptime, else: 0)
     }
-    
+
     {:reply, stats, state}
   end
 
@@ -120,7 +122,7 @@ defmodule PrismaticStorage.MetricsCollector do
     try do
       # Collect comprehensive metrics
       chart_data = ChartData.get_realtime_data()
-      
+
       # Create metrics snapshot
       snapshot = %{
         timestamp: DateTime.utc_now(),
@@ -136,8 +138,9 @@ defmodule PrismaticStorage.MetricsCollector do
       }
 
       # Add to history
-      new_history = [snapshot | state.metrics_history]
-      |> Enum.take(trunc(state.aggregation_window / state.collection_interval))
+      new_history =
+        [snapshot | state.metrics_history]
+        |> Enum.take(trunc(state.aggregation_window / state.collection_interval))
 
       # Emit telemetry events for real-time updates
       emit_metrics_telemetry(snapshot, chart_data)
@@ -149,21 +152,18 @@ defmodule PrismaticStorage.MetricsCollector do
       derived_metrics = calculate_derived_metrics(new_history)
       emit_derived_metrics_telemetry(derived_metrics)
 
-      %{state |
-        metrics_history: new_history,
-        collection_count: state.collection_count + 1
-      }
+      %{state | metrics_history: new_history, collection_count: state.collection_count + 1}
     rescue
       error ->
         Logger.error("Error collecting metrics: #{inspect(error)}")
-        
+
         # Emit error telemetry
         :telemetry.execute(
           [:prismatic_storage, :metrics_collector, :error],
           %{error_count: 1},
           %{error: inspect(error), timestamp: DateTime.utc_now()}
         )
-        
+
         state
     end
   end
@@ -246,21 +246,21 @@ defmodule PrismaticStorage.MetricsCollector do
     operations_trend = calculate_trend(history, :operations_per_second)
     latency_trend = calculate_trend(history, :average_latency)
     error_trend = calculate_trend(history, :error_rate)
-    
+
     # Calculate averages over the window
     avg_operations = calculate_average(history, :operations_per_second)
     avg_latency = calculate_average(history, :average_latency)
     avg_error_rate = calculate_average(history, :error_rate)
-    
+
     # Calculate percentiles for latency
     latency_values = Enum.map(history, & &1.average_latency)
     p95_latency = calculate_percentile(latency_values, 95)
     p99_latency = calculate_percentile(latency_values, 99)
-    
+
     # Calculate stability metrics
     operations_stability = calculate_stability(history, :operations_per_second)
     latency_stability = calculate_stability(history, :average_latency)
-    
+
     %{
       operations_trend: operations_trend,
       latency_trend: latency_trend,
@@ -277,7 +277,8 @@ defmodule PrismaticStorage.MetricsCollector do
     }
   end
 
-  defp emit_derived_metrics_telemetry(derived_metrics) when map_size(derived_metrics) == 0, do: :ok
+  defp emit_derived_metrics_telemetry(derived_metrics) when map_size(derived_metrics) == 0,
+    do: :ok
 
   defp emit_derived_metrics_telemetry(derived_metrics) do
     :telemetry.execute(
@@ -306,12 +307,12 @@ defmodule PrismaticStorage.MetricsCollector do
     # Simple linear trend calculation
     values = Enum.map(history, &Map.get(&1, field, 0))
     n = length(values)
-    
+
     x_sum = Enum.sum(1..n)
     y_sum = Enum.sum(values)
     xy_sum = Enum.with_index(values, 1) |> Enum.map(fn {y, x} -> x * y end) |> Enum.sum()
     x2_sum = Enum.sum(Enum.map(1..n, &(&1 * &1)))
-    
+
     if n * x2_sum - x_sum * x_sum != 0 do
       slope = (n * xy_sum - x_sum * y_sum) / (n * x2_sum - x_sum * x_sum)
       Float.round(slope, 4)
@@ -322,17 +323,18 @@ defmodule PrismaticStorage.MetricsCollector do
 
   defp calculate_average(history, field) do
     values = Enum.map(history, &Map.get(&1, field, 0))
+
     case values do
       [] -> 0.0
       _ -> Float.round(Enum.sum(values) / length(values), 2)
     end
   end
 
-  defp calculate_percentile(values, _percentile) when length(values) == 0, do: 0.0
+  defp calculate_percentile(values, _percentile) when values == [], do: 0.0
 
   defp calculate_percentile(values, percentile) do
     sorted = Enum.sort(values)
-    index = trunc((percentile / 100) * length(sorted))
+    index = trunc(percentile / 100 * length(sorted))
     index = min(index, length(sorted) - 1)
     Float.round(Enum.at(sorted, index, 0), 2)
   end
@@ -342,7 +344,7 @@ defmodule PrismaticStorage.MetricsCollector do
   defp calculate_stability(history, field) do
     values = Enum.map(history, &Map.get(&1, field, 0))
     mean = Enum.sum(values) / length(values)
-    
+
     if mean > 0 do
       variance = Enum.sum(Enum.map(values, fn v -> (v - mean) * (v - mean) end)) / length(values)
       coefficient_of_variation = :math.sqrt(variance) / mean

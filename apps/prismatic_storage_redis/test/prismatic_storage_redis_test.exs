@@ -1,5 +1,6 @@
 defmodule PrismaticStorageRedisTest do
   use ExUnit.Case
+
   use PrismaticStorageCore.ContractTest,
     adapter_module: PrismaticStorageRedis,
     traits: [

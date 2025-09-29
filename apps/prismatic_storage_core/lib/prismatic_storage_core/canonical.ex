@@ -23,7 +23,6 @@ defmodule PrismaticStorageCore.Canonical do
   - Semantic tagging for AI processing
   """
 
-
   @typedoc """
   Universal timestamp with timezone information for accurate temporal tracking.
   """
@@ -112,19 +111,19 @@ defmodule PrismaticStorageCore.Canonical do
 
           # Storage optimization
           storage_hints: %{
-                           hot_data: boolean(),
-                           cache_ttl: non_neg_integer() | nil,
-                           search_priority: :high | :medium | :low,
-                           compression_level: :none | :light | :heavy
-                         },
+            hot_data: boolean(),
+            cache_ttl: non_neg_integer() | nil,
+            search_priority: :high | :medium | :low,
+            compression_level: :none | :light | :heavy
+          },
 
           # Quality metrics
           quality_metrics: %{
-                            completeness: float(),
-                            accuracy: float(),
-                            freshness: float(),
-                            consistency: float()
-                          }
+            completeness: float(),
+            accuracy: float(),
+            freshness: float(),
+            consistency: float()
+          }
         }
 
   @doc """
@@ -141,7 +140,9 @@ defmodule PrismaticStorageCore.Canonical do
   @spec generate_canonical_id(String.t(), String.t()) :: String.t()
   def generate_canonical_id(entity_type, primary_key) do
     # Use content-based hashing for stable IDs
-    hash = :crypto.hash(:sha256, primary_key) |> Base.encode16(case: :lower) |> String.slice(0, 16)
+    hash =
+      :crypto.hash(:sha256, primary_key) |> Base.encode16(case: :lower) |> String.slice(0, 16)
+
     "canonical:#{entity_type}:#{hash}"
   end
 
@@ -160,7 +161,8 @@ defmodule PrismaticStorageCore.Canonical do
   @doc """
   Creates a new version info structure.
   """
-  @spec new_version_info(non_neg_integer(), atom(), String.t() | nil, [String.t()]) :: version_info()
+  @spec new_version_info(non_neg_integer(), atom(), String.t() | nil, [String.t()]) ::
+          version_info()
   def new_version_info(version, change_type, summary \\ nil, changed_fields \\ []) do
     %{
       version: version,

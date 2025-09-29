@@ -19,7 +19,9 @@ defmodule PrismaticStorageCore.Canonical.DomainIntelligence do
   @type dns_analysis :: %{
           a_records: [%{ip: String.t(), ttl: non_neg_integer()}],
           aaaa_records: [%{ip: String.t(), ttl: non_neg_integer()}],
-          mx_records: [%{exchange: String.t(), priority: non_neg_integer(), ttl: non_neg_integer()}],
+          mx_records: [
+            %{exchange: String.t(), priority: non_neg_integer(), ttl: non_neg_integer()}
+          ],
           ns_records: [%{nameserver: String.t(), ttl: non_neg_integer()}],
           txt_records: [%{content: String.t(), ttl: non_neg_integer()}],
           cname_records: [%{alias: String.t(), canonical: String.t(), ttl: non_neg_integer()}],
@@ -34,21 +36,23 @@ defmodule PrismaticStorageCore.Canonical.DomainIntelligence do
   SSL/TLS certificate information.
   """
   @type ssl_analysis :: %{
-          certificates: [%{
-            issuer: String.t(),
-            subject: String.t(),
-            san_domains: [String.t()],
-            valid_from: DateTime.t(),
-            valid_to: DateTime.t(),
-            fingerprint: String.t(),
-            serial_number: String.t(),
-            signature_algorithm: String.t(),
-            key_size: non_neg_integer() | nil,
-            is_wildcard: boolean(),
-            is_self_signed: boolean(),
-            is_expired: boolean(),
-            chain_valid: boolean() | nil
-          }],
+          certificates: [
+            %{
+              issuer: String.t(),
+              subject: String.t(),
+              san_domains: [String.t()],
+              valid_from: DateTime.t(),
+              valid_to: DateTime.t(),
+              fingerprint: String.t(),
+              serial_number: String.t(),
+              signature_algorithm: String.t(),
+              key_size: non_neg_integer() | nil,
+              is_wildcard: boolean(),
+              is_self_signed: boolean(),
+              is_expired: boolean(),
+              chain_valid: boolean() | nil
+            }
+          ],
           ssl_grade: String.t() | nil,
           tls_versions: [String.t()],
           cipher_suites: [String.t()],
@@ -64,26 +68,32 @@ defmodule PrismaticStorageCore.Canonical.DomainIntelligence do
           hosting_provider: String.t() | nil,
           hosting_country: String.t() | nil,
           hosting_organization: String.t() | nil,
-          ip_addresses: [%{
-            ip: String.t(),
-            version: 4 | 6,
-            type: :ipv4 | :ipv6,
-            location: %{
-              country: String.t() | nil,
-              region: String.t() | nil,
-              city: String.t() | nil,
-              latitude: float() | nil,
-              longitude: float() | nil
-            } | nil,
-            asn: %{
-              number: non_neg_integer() | nil,
-              organization: String.t() | nil,
-              country: String.t() | nil
-            } | nil,
-            is_datacenter: boolean() | nil,
-            is_proxy: boolean() | nil,
-            is_tor: boolean() | nil
-          }],
+          ip_addresses: [
+            %{
+              ip: String.t(),
+              version: 4 | 6,
+              type: :ipv4 | :ipv6,
+              location:
+                %{
+                  country: String.t() | nil,
+                  region: String.t() | nil,
+                  city: String.t() | nil,
+                  latitude: float() | nil,
+                  longitude: float() | nil
+                }
+                | nil,
+              asn:
+                %{
+                  number: non_neg_integer() | nil,
+                  organization: String.t() | nil,
+                  country: String.t() | nil
+                }
+                | nil,
+              is_datacenter: boolean() | nil,
+              is_proxy: boolean() | nil,
+              is_tor: boolean() | nil
+            }
+          ],
           cdn_provider: String.t() | nil,
           cloud_provider: String.t() | nil,
           load_balancer: boolean() | nil,
@@ -98,12 +108,14 @@ defmodule PrismaticStorageCore.Canonical.DomainIntelligence do
           description: String.t() | nil,
           keywords: [String.t()],
           language: String.t() | nil,
-          technologies: [%{
-            name: String.t(),
-            version: String.t() | nil,
-            category: String.t(),
-            confidence: float()
-          }],
+          technologies: [
+            %{
+              name: String.t(),
+              version: String.t() | nil,
+              category: String.t(),
+              confidence: float()
+            }
+          ],
           cms_platform: String.t() | nil,
           analytics_platforms: [String.t()],
           advertising_networks: [String.t()],
@@ -124,25 +136,31 @@ defmodule PrismaticStorageCore.Canonical.DomainIntelligence do
   """
   @type whois_analysis :: %{
           registrar: String.t() | nil,
-          registrant: %{
-            name: String.t() | nil,
-            organization: String.t() | nil,
-            email: String.t() | nil,
-            phone: String.t() | nil,
-            country: String.t() | nil
-          } | nil,
-          admin_contact: %{
-            name: String.t() | nil,
-            organization: String.t() | nil,
-            email: String.t() | nil,
-            phone: String.t() | nil
-          } | nil,
-          tech_contact: %{
-            name: String.t() | nil,
-            organization: String.t() | nil,
-            email: String.t() | nil,
-            phone: String.t() | nil
-          } | nil,
+          registrant:
+            %{
+              name: String.t() | nil,
+              organization: String.t() | nil,
+              email: String.t() | nil,
+              phone: String.t() | nil,
+              country: String.t() | nil
+            }
+            | nil,
+          admin_contact:
+            %{
+              name: String.t() | nil,
+              organization: String.t() | nil,
+              email: String.t() | nil,
+              phone: String.t() | nil
+            }
+            | nil,
+          tech_contact:
+            %{
+              name: String.t() | nil,
+              organization: String.t() | nil,
+              email: String.t() | nil,
+              phone: String.t() | nil
+            }
+            | nil,
           created_date: DateTime.t() | nil,
           updated_date: DateTime.t() | nil,
           expires_date: DateTime.t() | nil,
@@ -158,28 +176,36 @@ defmodule PrismaticStorageCore.Canonical.DomainIntelligence do
   @type security_analysis :: %{
           reputation_score: float(),
           threat_categories: [String.t()],
-          malware_detections: [%{
-            vendor: String.t(),
-            detection_date: DateTime.t(),
-            threat_type: String.t(),
-            confidence: float()
-          }],
-          phishing_reports: [%{
-            source: String.t(),
-            report_date: DateTime.t(),
-            confidence: float()
-          }],
-          spam_reports: [%{
-            source: String.t(),
-            report_date: DateTime.t(),
-            confidence: float()
-          }],
-          blacklist_status: [%{
-            list_name: String.t(),
-            listed: boolean(),
-            reason: String.t() | nil,
-            last_checked: Canonical.timestamp()
-          }],
+          malware_detections: [
+            %{
+              vendor: String.t(),
+              detection_date: DateTime.t(),
+              threat_type: String.t(),
+              confidence: float()
+            }
+          ],
+          phishing_reports: [
+            %{
+              source: String.t(),
+              report_date: DateTime.t(),
+              confidence: float()
+            }
+          ],
+          spam_reports: [
+            %{
+              source: String.t(),
+              report_date: DateTime.t(),
+              confidence: float()
+            }
+          ],
+          blacklist_status: [
+            %{
+              list_name: String.t(),
+              listed: boolean(),
+              reason: String.t() | nil,
+              last_checked: Canonical.timestamp()
+            }
+          ],
           security_headers: %{
             csp: String.t() | nil,
             x_frame_options: String.t() | nil,
@@ -187,12 +213,14 @@ defmodule PrismaticStorageCore.Canonical.DomainIntelligence do
             x_xss_protection: String.t() | nil,
             referrer_policy: String.t() | nil
           },
-          vulnerability_reports: [%{
-            cve_id: String.t(),
-            severity: String.t(),
-            description: String.t(),
-            published_date: DateTime.t()
-          }]
+          vulnerability_reports: [
+            %{
+              cve_id: String.t(),
+              severity: String.t(),
+              description: String.t(),
+              published_date: DateTime.t()
+            }
+          ]
         }
 
   @typedoc """
@@ -294,9 +322,8 @@ defmodule PrismaticStorageCore.Canonical.DomainIntelligence do
   @spec new(String.t(), map()) :: {:ok, t()} | {:error, String.t()}
   def new(domain_name, opts \\ %{}) when is_binary(domain_name) do
     with {:ok, normalized_domain} <- normalize_domain(domain_name),
-         {:ok, domain_parts} <- parse_domain_parts(normalized_domain),
-         {:ok, profile} <- build_profile(normalized_domain, domain_parts, opts) do
-      {:ok, profile}
+         {:ok, domain_parts} <- parse_domain_parts(normalized_domain) do
+      build_profile(normalized_domain, domain_parts, opts)
     end
   end
 
@@ -311,16 +338,16 @@ defmodule PrismaticStorageCore.Canonical.DomainIntelligence do
          {:ok, website_results} <- perform_website_analysis(profile.domain_name),
          {:ok, whois_results} <- perform_whois_analysis(profile.domain_name),
          {:ok, security_results} <- perform_security_analysis(profile.domain_name) do
-
-      updated_profile = %{profile |
-        dns_analysis: dns_results,
-        ssl_analysis: ssl_results,
-        hosting_analysis: hosting_results,
-        website_analysis: website_results,
-        whois_analysis: whois_results,
-        security_analysis: security_results,
-        last_full_analysis: Canonical.new_timestamp(),
-        analysis_status: :complete
+      updated_profile = %{
+        profile
+        | dns_analysis: dns_results,
+          ssl_analysis: ssl_results,
+          hosting_analysis: hosting_results,
+          website_analysis: website_results,
+          whois_analysis: whois_results,
+          security_analysis: security_results,
+          last_full_analysis: Canonical.new_timestamp(),
+          analysis_status: :complete
       }
 
       # Recalculate all scores
@@ -381,13 +408,14 @@ defmodule PrismaticStorageCore.Canonical.DomainIntelligence do
   # Private implementation functions
 
   defp normalize_domain(domain) when is_binary(domain) do
-    normalized = domain
-    |> String.downcase()
-    |> String.trim()
-    |> String.replace(~r/^https?:\/\//, "")
-    |> String.replace(~r/^www\./, "")
-    |> String.split("/")
-    |> List.first()
+    normalized =
+      domain
+      |> String.downcase()
+      |> String.trim()
+      |> String.replace(~r/^https?:\/\//, "")
+      |> String.replace(~r/^www\./, "")
+      |> String.split("/")
+      |> List.first()
 
     if Regex.match?(~r/^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/, normalized) do
       {:ok, normalized}
@@ -452,12 +480,13 @@ defmodule PrismaticStorageCore.Canonical.DomainIntelligence do
   defp perform_security_analysis(_domain), do: {:ok, build_default_security_analysis()}
 
   defp recalculate_all_scores(profile) do
-    %{profile |
-      overall_risk_score: calculate_risk_score(profile),
-      reputation_score: calculate_reputation_score(profile),
-      infrastructure_score: calculate_infrastructure_score(profile),
-      security_score: calculate_security_score(profile),
-      intelligence_completeness: calculate_completeness(profile)
+    %{
+      profile
+      | overall_risk_score: calculate_risk_score(profile),
+        reputation_score: calculate_reputation_score(profile),
+        infrastructure_score: calculate_infrastructure_score(profile),
+        security_score: calculate_security_score(profile),
+        intelligence_completeness: calculate_completeness(profile)
     }
   end
 

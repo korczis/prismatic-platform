@@ -206,7 +206,8 @@ defmodule PrismaticStorageCore.Traits.Storable do
   def associated_constants(_adapter_module) do
     %{
       max_key_size: 255,
-      max_value_size: 16 * 1024 * 1024  # 16MB
+      # 16MB
+      max_value_size: 16 * 1024 * 1024
     }
   end
 end

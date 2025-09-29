@@ -60,7 +60,6 @@ defmodule PrismaticStorageRedis do
       PrismaticStorageCore.Traits.Observable
     ]
 
-
   defstruct [
     :adapter_id,
     :connection,
@@ -90,7 +89,8 @@ defmodule PrismaticStorageRedis do
     reconnection_delay: 1_000,
     serializer: Jason,
     key_prefix: "prismatic:",
-    default_ttl: nil  # No TTL by default
+    # No TTL by default
+    default_ttl: nil
   }
 
   @doc """
@@ -124,13 +124,15 @@ defmodule PrismaticStorageRedis do
     adapter_id = generate_adapter_id()
 
     # Start Redis connection
-    connection_opts = [
-      host: config.host,
-      port: config.port,
-      password: config.password,
-      database: config.database,
-      timeout: config.timeout
-    ] |> Enum.reject(fn {_k, v} -> is_nil(v) end)
+    connection_opts =
+      [
+        host: config.host,
+        port: config.port,
+        password: config.password,
+        database: config.database,
+        timeout: config.timeout
+      ]
+      |> Enum.reject(fn {_k, v} -> is_nil(v) end)
 
     {:ok, conn} = Redix.start_link(connection_opts)
 
@@ -265,7 +267,9 @@ defmodule PrismaticStorageRedis do
 
   """
   @spec validate_key(key()) :: :ok | {:error, :invalid_key}
-  def validate_key(key) when is_binary(key) and byte_size(key) > 0 and byte_size(key) <= 512, do: :ok
+  def validate_key(key) when is_binary(key) and byte_size(key) > 0 and byte_size(key) <= 512,
+    do: :ok
+
   def validate_key(_), do: {:error, :invalid_key}
 
   @doc """
@@ -315,15 +319,16 @@ defmodule PrismaticStorageRedis do
     case Redix.command(conn, ["SCAN", cursor, "MATCH", redis_pattern, "COUNT", count]) do
       {:ok, [_new_cursor, keys]} ->
         # Remove prefix from keys and get values
-        results = keys
-                  |> Enum.map(&remove_key_prefix(&1, config))
-                  |> Enum.map(fn key ->
-                    case get(adapter, key) do
-                      {:ok, value} -> {key, value}
-                      _ -> nil
-                    end
-                  end)
-                  |> Enum.reject(&is_nil/1)
+        results =
+          keys
+          |> Enum.map(&remove_key_prefix(&1, config))
+          |> Enum.map(fn key ->
+            case get(adapter, key) do
+              {:ok, value} -> {key, value}
+              _ -> nil
+            end
+          end)
+          |> Enum.reject(&is_nil/1)
 
         update_metrics(adapter, :query)
         {:ok, results}
@@ -339,15 +344,16 @@ defmodule PrismaticStorageRedis do
 
     case Redix.command(conn, ["KEYS", redis_pattern]) do
       {:ok, keys} ->
-        results = keys
-                  |> Enum.map(&remove_key_prefix(&1, config))
-                  |> Enum.map(fn key ->
-                    case get(adapter, key) do
-                      {:ok, value} -> {key, value}
-                      _ -> nil
-                    end
-                  end)
-                  |> Enum.reject(&is_nil/1)
+        results =
+          keys
+          |> Enum.map(&remove_key_prefix(&1, config))
+          |> Enum.map(fn key ->
+            case get(adapter, key) do
+              {:ok, value} -> {key, value}
+              _ -> nil
+            end
+          end)
+          |> Enum.reject(&is_nil/1)
 
         update_metrics(adapter, :query)
         {:ok, results}
@@ -371,7 +377,8 @@ defmodule PrismaticStorageRedis do
     end
   end
 
-  def query(%__MODULE__{connection: conn} = adapter, {:command, command}, _opts) when is_list(command) do
+  def query(%__MODULE__{connection: conn} = adapter, {:command, command}, _opts)
+      when is_list(command) do
     case Redix.command(conn, command) do
       {:ok, result} ->
         update_metrics(adapter, :query)
@@ -442,21 +449,30 @@ defmodule PrismaticStorageRedis do
 
     Stream.unfold("0", fn cursor ->
       case cursor do
-        "0" when cursor != "0" ->  # End of scan
+        # End of scan
+        "0" when cursor != "0" ->
           nil
 
         current_cursor ->
-          case Redix.command(conn, ["SCAN", current_cursor, "MATCH", redis_pattern, "COUNT", batch_size]) do
+          case Redix.command(conn, [
+                 "SCAN",
+                 current_cursor,
+                 "MATCH",
+                 redis_pattern,
+                 "COUNT",
+                 batch_size
+               ]) do
             {:ok, [new_cursor, [_ | _] = keys]} ->
-              results = keys
-                        |> Enum.map(&remove_key_prefix(&1, config))
-                        |> Enum.map(fn key ->
-                          case get(%__MODULE__{connection: conn, config: config}, key) do
-                            {:ok, value} -> {key, value}
-                            _ -> nil
-                          end
-                        end)
-                        |> Enum.reject(&is_nil/1)
+              results =
+                keys
+                |> Enum.map(&remove_key_prefix(&1, config))
+                |> Enum.map(fn key ->
+                  case get(%__MODULE__{connection: conn, config: config}, key) do
+                    {:ok, value} -> {key, value}
+                    _ -> nil
+                  end
+                end)
+                |> Enum.reject(&is_nil/1)
 
               if new_cursor == "0" do
                 {results, nil}
@@ -487,12 +503,14 @@ defmodule PrismaticStorageRedis do
   @spec subscribe(t(), String.t(), function()) :: :ok | {:error, term()}
   def subscribe(%__MODULE__{config: config} = adapter, channel, callback) do
     # Start a separate connection for pub/sub
-    connection_opts = [
-      host: config.host,
-      port: config.port,
-      password: config.password,
-      database: config.database
-    ] |> Enum.reject(fn {_k, v} -> is_nil(v) end)
+    connection_opts =
+      [
+        host: config.host,
+        port: config.port,
+        password: config.password,
+        database: config.database
+      ]
+      |> Enum.reject(fn {_k, v} -> is_nil(v) end)
 
     case Redix.PubSub.start_link(connection_opts) do
       {:ok, pubsub} ->
@@ -571,13 +589,14 @@ defmodule PrismaticStorageRedis do
   @spec get_metrics(t()) :: map()
   def get_metrics(%__MODULE__{metrics: metrics, connection: conn}) do
     # Get Redis info for additional metrics
-    redis_info = case Redix.command(conn, ["INFO", "memory"]) do
-      {:ok, info_string} ->
-        parse_info_string(info_string)
+    redis_info =
+      case Redix.command(conn, ["INFO", "memory"]) do
+        {:ok, info_string} ->
+          parse_info_string(info_string)
 
-      _ ->
-        %{}
-    end
+        _ ->
+          %{}
+      end
 
     Map.merge(metrics, redis_info)
   end
@@ -600,10 +619,11 @@ defmodule PrismaticStorageRedis do
     base_command = ["SET", key, value]
 
     # Add TTL if specified
-    command_with_ttl = case Keyword.get(opts, :ttl, config.default_ttl) do
-      nil -> base_command
-      ttl when is_integer(ttl) -> base_command ++ ["EX", ttl]
-    end
+    command_with_ttl =
+      case Keyword.get(opts, :ttl, config.default_ttl) do
+        nil -> base_command
+        ttl when is_integer(ttl) -> base_command ++ ["EX", ttl]
+      end
 
     # Add conditional flags
     case {Keyword.get(opts, :nx), Keyword.get(opts, :xx)} do
@@ -624,7 +644,8 @@ defmodule PrismaticStorageRedis do
   defp deserialize_value(serialized_value, serializer) do
     case serializer.decode(serialized_value) do
       {:ok, value} -> value
-      {:error, _} -> serialized_value  # Return as-is if deserialization fails
+      # Return as-is if deserialization fails
+      {:error, _} -> serialized_value
       value -> value
     end
   end
@@ -632,15 +653,16 @@ defmodule PrismaticStorageRedis do
   defp parse_info_string(info_string) do
     info_string
     |> String.split("\r\n")
-    |> Enum.reject(&String.starts_with?(&1, "#"))
-    |> Enum.reject(&(&1 == ""))
+    |> Enum.reject(&(String.starts_with?(&1, "#") or &1 == ""))
     |> Enum.map(&String.split(&1, ":"))
     |> Enum.filter(&(length(&1) == 2))
     |> Enum.into(%{}, fn [key, value] ->
-      parsed_value = case Integer.parse(value) do
-        {int_val, ""} -> int_val
-        _ -> value
-      end
+      parsed_value =
+        case Integer.parse(value) do
+          {int_val, ""} -> int_val
+          _ -> value
+        end
+
       {key, parsed_value}
     end)
   end
@@ -664,10 +686,14 @@ defmodule PrismaticStorageRedis do
   end
 
   defp update_metrics(%__MODULE__{adapter_id: id}, metric_type) do
-    current = Process.get({:metrics, id}, %{
-      operations: 0, cache_hits: 0, cache_misses: 0,
-      pub_sub_messages: 0, errors: 0
-    })
+    current =
+      Process.get({:metrics, id}, %{
+        operations: 0,
+        cache_hits: 0,
+        cache_misses: 0,
+        pub_sub_messages: 0,
+        errors: 0
+      })
 
     updated =
       case metric_type do

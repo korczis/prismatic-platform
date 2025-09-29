@@ -74,23 +74,21 @@ defmodule PrismaticStorage.Config do
   """
   @spec get_config() :: config_result()
   def get_config do
-    try do
-      # Get configuration from application environment
-      app_config = Application.get_env(:prismatic_storage, PrismaticStorage, %{})
+    # Get configuration from application environment
+    app_config = Application.get_env(:prismatic_storage, PrismaticStorage, %{})
 
-      # Merge with defaults
-      config = deep_merge(@default_config, app_config)
+    # Merge with defaults
+    config = deep_merge(@default_config, app_config)
 
-      # Validate the configuration
-      case validate_config(config) do
-        :ok -> {:ok, config}
-        {:error, reason} -> {:error, {:invalid_config, reason}}
-      end
-    rescue
-      exception ->
-        Logger.error("Error getting configuration: #{inspect(exception)}")
-        {:error, {:config_exception, exception}}
+    # Validate the configuration
+    case validate_config(config) do
+      :ok -> {:ok, config}
+      {:error, reason} -> {:error, {:invalid_config, reason}}
     end
+  rescue
+    exception ->
+      Logger.error("Error getting configuration: #{inspect(exception)}")
+      {:error, {:config_exception, exception}}
   end
 
   @doc """
@@ -110,12 +108,14 @@ defmodule PrismaticStorage.Config do
     case get_config() do
       {:ok, config} ->
         adapters = config[:adapters] || []
+
         case Keyword.get(adapters, adapter_name) do
           nil -> {:error, :adapter_not_configured}
           adapter_config -> {:ok, adapter_config}
         end
 
-      error -> error
+      error ->
+        error
     end
   end
 
@@ -143,7 +143,8 @@ defmodule PrismaticStorage.Config do
           :error -> {:error, :config_key_not_found}
         end
 
-      error -> error
+      error ->
+        error
     end
   end
 
@@ -182,10 +183,12 @@ defmodule PrismaticStorage.Config do
 
             :ok
 
-          error -> error
+          error ->
+            error
         end
 
-      error -> error
+      error ->
+        error
     end
   end
 
@@ -201,7 +204,8 @@ defmodule PrismaticStorage.Config do
       :ok
 
   """
-  @spec update_config_value(config_key() | [config_key()], config_value()) :: :ok | {:error, term()}
+  @spec update_config_value(config_key() | [config_key()], config_value()) ::
+          :ok | {:error, term()}
   def update_config_value(key_path, new_value) when is_list(key_path) do
     case get_config() do
       {:ok, current_config} ->
@@ -220,13 +224,16 @@ defmodule PrismaticStorage.Config do
 
                 :ok
 
-              error -> error
+              error ->
+                error
             end
 
-          error -> error
+          error ->
+            error
         end
 
-      error -> error
+      error ->
+        error
     end
   end
 
@@ -291,9 +298,8 @@ defmodule PrismaticStorage.Config do
     with :ok <- validate_adapters_config(config[:adapters]),
          :ok <- validate_default_adapter(config[:default_adapter], config[:adapters]),
          :ok <- validate_routing_config(config[:routing]),
-         :ok <- validate_monitoring_config(config[:monitoring]),
-         :ok <- validate_timeouts_config(config[:timeouts]) do
-      :ok
+         :ok <- validate_monitoring_config(config[:monitoring]) do
+      validate_timeouts_config(config[:timeouts])
     end
   end
 
@@ -399,19 +405,25 @@ defmodule PrismaticStorage.Config do
       :production ->
         %{
           adapters: [
-            cache: {PrismaticStorageRedis, [
-              host: {:system, "REDIS_HOST"},
-              port: {:system, "REDIS_PORT", type: :integer},
-              database: 0
-            ]},
-            database: {PrismaticStorageEcto, [
-              repo: MyApp.Repo,
-              pool_size: 20
-            ]},
-            search: {PrismaticStorageMeilisearch, [
-              host: {:system, "MEILISEARCH_HOST"},
-              api_key: {:system, "MEILISEARCH_API_KEY"}
-            ]}
+            cache:
+              {PrismaticStorageRedis,
+               [
+                 host: {:system, "REDIS_HOST"},
+                 port: {:system, "REDIS_PORT", type: :integer},
+                 database: 0
+               ]},
+            database:
+              {PrismaticStorageEcto,
+               [
+                 repo: MyApp.Repo,
+                 pool_size: 20
+               ]},
+            search:
+              {PrismaticStorageMeilisearch,
+               [
+                 host: {:system, "MEILISEARCH_HOST"},
+                 api_key: {:system, "MEILISEARCH_API_KEY"}
+               ]}
           ],
           default_adapter: :cache,
           routing: %{
@@ -439,6 +451,7 @@ defmodule PrismaticStorage.Config do
   # Private functions
 
   defp validate_adapters_config(nil), do: :ok
+
   defp validate_adapters_config(adapters) when is_list(adapters) do
     Enum.reduce_while(adapters, :ok, fn {name, config}, _acc ->
       case validate_adapter_config(name, config) do
@@ -447,9 +460,11 @@ defmodule PrismaticStorage.Config do
       end
     end)
   end
+
   defp validate_adapters_config(_), do: {:error, :adapters_must_be_list}
 
   defp validate_default_adapter(nil, _adapters), do: :ok
+
   defp validate_default_adapter(default_adapter, adapters) when is_list(adapters) do
     if Keyword.has_key?(adapters, default_adapter) do
       :ok
@@ -457,9 +472,11 @@ defmodule PrismaticStorage.Config do
       {:error, :default_adapter_not_in_adapters_list}
     end
   end
+
   defp validate_default_adapter(_default_adapter, _adapters), do: :ok
 
   defp validate_routing_config(nil), do: :ok
+
   defp validate_routing_config(routing) when is_map(routing) do
     # Validate routing configuration structure
     valid_keys = [:read_preference, :write_targets, :consistency]
@@ -471,9 +488,11 @@ defmodule PrismaticStorage.Config do
       :ok
     end
   end
+
   defp validate_routing_config(_), do: {:error, :routing_must_be_map}
 
   defp validate_monitoring_config(nil), do: :ok
+
   defp validate_monitoring_config(monitoring) when is_map(monitoring) do
     # Validate monitoring configuration
     valid_keys = [:telemetry, :health_check_interval, :metrics_collection_interval]
@@ -485,9 +504,11 @@ defmodule PrismaticStorage.Config do
       :ok
     end
   end
+
   defp validate_monitoring_config(_), do: {:error, :monitoring_must_be_map}
 
   defp validate_timeouts_config(nil), do: :ok
+
   defp validate_timeouts_config(timeouts) when is_map(timeouts) do
     # Validate timeouts configuration
     valid_keys = [:default_timeout, :health_check_timeout, :migration_timeout]
@@ -499,6 +520,7 @@ defmodule PrismaticStorage.Config do
       :ok
     end
   end
+
   defp validate_timeouts_config(_), do: {:error, :timeouts_must_be_map}
 
   defp validate_adapter_specific_config(adapter_module, opts) do
@@ -514,8 +536,12 @@ defmodule PrismaticStorage.Config do
     end
   rescue
     exception ->
-      Logger.warning("Error validating adapter config for #{adapter_module}: #{inspect(exception)}")
-      :ok  # Don't fail validation for adapter-specific validation errors
+      Logger.warning(
+        "Error validating adapter config for #{adapter_module}: #{inspect(exception)}"
+      )
+
+      # Don't fail validation for adapter-specific validation errors
+      :ok
   end
 
   defp get_nested_value(map, [key]) when is_map(map) do
@@ -546,12 +572,14 @@ defmodule PrismaticStorage.Config do
           {:ok, updated_nested} -> {:ok, Map.put(map, key, updated_nested)}
           error -> error
         end
+
       nil ->
         # Create nested structure
         case create_nested_structure(rest, value) do
           {:ok, nested_structure} -> {:ok, Map.put(map, key, nested_structure)}
           error -> error
         end
+
       _ ->
         {:error, :cannot_update_non_map_value}
     end

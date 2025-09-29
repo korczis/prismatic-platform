@@ -1,5 +1,6 @@
 defmodule PrismaticStorageMeilisearchTest do
   use ExUnit.Case
+
   use PrismaticStorageCore.ContractTest,
     adapter_module: PrismaticStorageMeilisearch,
     traits: [

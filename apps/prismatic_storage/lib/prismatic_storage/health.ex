@@ -98,12 +98,25 @@ defmodule PrismaticStorage.Health do
       error_rate = get_error_rate(adapter)
 
       # Determine overall health status
-      status = determine_health_status(connectivity_result, response_time, error_rate, max_response_time, max_error_rate)
+      status =
+        determine_health_status(
+          connectivity_result,
+          response_time,
+          error_rate,
+          max_response_time,
+          max_error_rate
+        )
 
       # Collect additional details
       details = %{connectivity: connectivity_result}
-      details = if include_capacity, do: Map.put(details, :capacity, get_capacity_info(adapter)), else: details
-      details = add_health_warnings(details, response_time, error_rate, max_response_time, max_error_rate)
+
+      details =
+        if include_capacity,
+          do: Map.put(details, :capacity, get_capacity_info(adapter)),
+          else: details
+
+      details =
+        add_health_warnings(details, response_time, error_rate, max_response_time, max_error_rate)
 
       health_result = %{
         status: status,
@@ -116,6 +129,7 @@ defmodule PrismaticStorage.Health do
 
       # Emit telemetry event
       duration_microseconds = System.monotonic_time(:microsecond) - start_time
+
       PrismaticStorage.Telemetry.emit_health_check(
         adapter.__struct__,
         status,
@@ -127,7 +141,10 @@ defmodule PrismaticStorage.Health do
     rescue
       exception ->
         duration_microseconds = System.monotonic_time(:microsecond) - start_time
-        Logger.error("Health check exception for #{inspect(adapter.__struct__)}: #{inspect(exception)}")
+
+        Logger.error(
+          "Health check exception for #{inspect(adapter.__struct__)}: #{inspect(exception)}"
+        )
 
         # Emit telemetry event for failed health check
         PrismaticStorage.Telemetry.emit_health_check(
@@ -185,41 +202,45 @@ defmodule PrismaticStorage.Health do
       adapters = PrismaticStorage.Registry.list_adapters()
 
       # Perform health checks on all adapters
-      adapter_results = Enum.reduce(adapters, %{}, fn adapter_name, acc ->
-        case PrismaticStorage.Registry.get_adapter(adapter_name) do
-          {:ok, adapter} ->
-            case check_adapter(adapter, opts) do
-              {:ok, health_info} ->
-                Map.put(acc, adapter_name, health_info)
-              {:error, reason} ->
-                Map.put(acc, adapter_name, %{
-                  status: :unhealthy,
-                  error: reason,
-                  last_check: DateTime.utc_now()
-                })
-            end
-          {:error, _reason} ->
-            Map.put(acc, adapter_name, %{
-              status: :unhealthy,
-              error: :adapter_not_found,
-              last_check: DateTime.utc_now()
-            })
-        end
-      end)
+      adapter_results =
+        Enum.reduce(adapters, %{}, fn adapter_name, acc ->
+          case PrismaticStorage.Registry.get_adapter(adapter_name) do
+            {:ok, adapter} ->
+              case check_adapter(adapter, opts) do
+                {:ok, health_info} ->
+                  Map.put(acc, adapter_name, health_info)
+
+                {:error, reason} ->
+                  Map.put(acc, adapter_name, %{
+                    status: :unhealthy,
+                    error: reason,
+                    last_check: DateTime.utc_now()
+                  })
+              end
+
+            {:error, _reason} ->
+              Map.put(acc, adapter_name, %{
+                status: :unhealthy,
+                error: :adapter_not_found,
+                last_check: DateTime.utc_now()
+              })
+          end
+        end)
 
       # Calculate overall system health
       {healthy_count, degraded_count, unhealthy_count} = count_adapter_statuses(adapter_results)
       overall_status = determine_overall_status(healthy_count, degraded_count, unhealthy_count)
 
-      {:ok, %{
-        overall_status: overall_status,
-        adapter_count: map_size(adapter_results),
-        healthy_adapters: healthy_count,
-        degraded_adapters: degraded_count,
-        unhealthy_adapters: unhealthy_count,
-        adapters: adapter_results,
-        last_check: DateTime.utc_now()
-      }}
+      {:ok,
+       %{
+         overall_status: overall_status,
+         adapter_count: map_size(adapter_results),
+         healthy_adapters: healthy_count,
+         degraded_adapters: degraded_count,
+         unhealthy_adapters: unhealthy_count,
+         adapters: adapter_results,
+         last_check: DateTime.utc_now()
+       }}
     rescue
       exception ->
         Logger.error("Error checking all adapters: #{inspect(exception)}")
@@ -251,6 +272,7 @@ defmodule PrismaticStorage.Health do
           adapter_count: health_report.adapter_count,
           issues: extract_health_issues(health_report.adapters)
         }
+
         {:ok, summary}
 
       error ->
@@ -307,24 +329,33 @@ defmodule PrismaticStorage.Health do
 
   defp test_connectivity(adapter, timeout) do
     # Test basic connectivity with a simple operation
-    test_key = "health_check_" <> :crypto.strong_rand_bytes(8) |> Base.encode64() |> binary_part(0, 8)
+    test_key =
+      ("health_check_" <> :crypto.strong_rand_bytes(8)) |> Base.encode64() |> binary_part(0, 8)
+
     test_value = "health_check_value"
 
-    task = Task.async(fn ->
-      # Try a simple put and get operation
-      case adapter.__struct__.put(adapter, test_key, test_value, []) do
-        :ok ->
-          case adapter.__struct__.get(adapter, test_key, []) do
-            {:ok, ^test_value} ->
-              # Clean up test data
-              adapter.__struct__.delete(adapter, test_key, [])
-              :ok
-            {:ok, _other} -> :data_corruption
-            {:error, _reason} -> :read_failed
-          end
-        {:error, _reason} -> :write_failed
-      end
-    end)
+    task =
+      Task.async(fn ->
+        # Try a simple put and get operation
+        case adapter.__struct__.put(adapter, test_key, test_value, []) do
+          :ok ->
+            case adapter.__struct__.get(adapter, test_key, []) do
+              {:ok, ^test_value} ->
+                # Clean up test data
+                adapter.__struct__.delete(adapter, test_key, [])
+                :ok
+
+              {:ok, _other} ->
+                :data_corruption
+
+              {:error, _reason} ->
+                :read_failed
+            end
+
+          {:error, _reason} ->
+            :write_failed
+        end
+      end)
 
     case Task.yield(task, timeout) || Task.shutdown(task) do
       {:ok, result} -> result
@@ -356,7 +387,13 @@ defmodule PrismaticStorage.Health do
     end
   end
 
-  defp determine_health_status(connectivity, response_time, error_rate, max_response_time, max_error_rate) do
+  defp determine_health_status(
+         connectivity,
+         response_time,
+         error_rate,
+         max_response_time,
+         max_error_rate
+       ) do
     cond do
       connectivity != :ok -> :unhealthy
       error_rate > max_error_rate -> :unhealthy
@@ -370,17 +407,19 @@ defmodule PrismaticStorage.Health do
   defp add_health_warnings(details, response_time, error_rate, max_response_time, max_error_rate) do
     warnings = []
 
-    warnings = if response_time > max_response_time do
-      ["High response time (#{Float.round(response_time, 1)}ms)" | warnings]
-    else
-      warnings
-    end
+    warnings =
+      if response_time > max_response_time do
+        ["High response time (#{Float.round(response_time, 1)}ms)" | warnings]
+      else
+        warnings
+      end
 
-    warnings = if error_rate > max_error_rate / 2 do
-      ["Elevated error rate (#{Float.round(error_rate * 100, 2)}%)" | warnings]
-    else
-      warnings
-    end
+    warnings =
+      if error_rate > max_error_rate / 2 do
+        ["Elevated error rate (#{Float.round(error_rate * 100, 2)}%)" | warnings]
+      else
+        warnings
+      end
 
     if length(warnings) > 0 do
       Map.put(details, :warnings, warnings)
@@ -390,7 +429,8 @@ defmodule PrismaticStorage.Health do
   end
 
   defp count_adapter_statuses(adapter_results) do
-    Enum.reduce(adapter_results, {0, 0, 0}, fn {_name, health_info}, {healthy, degraded, unhealthy} ->
+    Enum.reduce(adapter_results, {0, 0, 0}, fn {_name, health_info},
+                                               {healthy, degraded, unhealthy} ->
       case health_info.status do
         :healthy -> {healthy + 1, degraded, unhealthy}
         :degraded -> {healthy, degraded + 1, unhealthy}
@@ -422,11 +462,15 @@ defmodule PrismaticStorage.Health do
   defp extract_health_issues(adapters) do
     Enum.reduce(adapters, [], fn {adapter_name, health_info}, issues ->
       case health_info do
-        %{status: :healthy} -> issues
+        %{status: :healthy} ->
+          issues
+
         %{status: status, error: error} ->
           [%{adapter: adapter_name, status: status, error: error} | issues]
+
         %{status: status, details: %{warnings: warnings}} ->
           [%{adapter: adapter_name, status: status, warnings: warnings} | issues]
+
         %{status: status} ->
           [%{adapter: adapter_name, status: status} | issues]
       end
@@ -442,6 +486,7 @@ defmodule PrismaticStorage.Health do
         if health_state_changed?(last_health_state, current_health) do
           alert_callback.(current_health)
         end
+
         health_monitor_loop(check_interval, alert_callback, current_health)
 
       {:error, reason} ->
@@ -452,19 +497,27 @@ defmodule PrismaticStorage.Health do
   end
 
   defp health_state_changed?(nil, _current), do: true
+
   defp health_state_changed?(previous, current) do
     previous.overall_status != current.overall_status ||
-    previous.unhealthy_adapters != current.unhealthy_adapters
+      previous.unhealthy_adapters != current.unhealthy_adapters
   end
 
   defp default_alert_callback(health_state) do
     case health_state do
       {:error, reason} ->
         Logger.error("Health monitoring failed: #{inspect(reason)}")
+
       %{overall_status: :unhealthy} = state ->
-        Logger.error("CRITICAL: Storage system is unhealthy - #{state.unhealthy_adapters} adapters down")
+        Logger.error(
+          "CRITICAL: Storage system is unhealthy - #{state.unhealthy_adapters} adapters down"
+        )
+
       %{overall_status: :degraded} = state ->
-        Logger.warning("WARNING: Storage system performance degraded - #{state.degraded_adapters} adapters affected")
+        Logger.warning(
+          "WARNING: Storage system performance degraded - #{state.degraded_adapters} adapters affected"
+        )
+
       %{overall_status: :healthy} ->
         Logger.info("Storage system health restored - all adapters operational")
     end

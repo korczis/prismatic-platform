@@ -198,7 +198,8 @@ defmodule PrismaticStorageCore.Traits.Transactional do
   def associated_constants(_adapter_module) do
     %{
       isolation_level: :read_committed,
-      timeout: 30_000,  # 30 seconds
+      # 30 seconds
+      timeout: 30_000,
       supports_nested: false
     }
   end

@@ -1,14 +1,14 @@
 defmodule PrismaticStorage.TelemetryCoordinator do
   @moduledoc """
   Centralized coordinator for all telemetry collection and dashboard integration.
-  
+
   This module provides a unified interface for accessing telemetry data from all
   collectors, aggregating metrics for dashboard consumption, and managing the
   overall telemetry system. It serves as the primary integration point between
   the telemetry collection system and the Phoenix web interface.
-  
+
   ## Features
-  
+
   - **Unified API** - Single interface for all telemetry data
   - **Dashboard Integration** - Real-time data feeds for LiveView charts
   - **Data Aggregation** - Cross-collector metric aggregation
@@ -16,9 +16,9 @@ defmodule PrismaticStorage.TelemetryCoordinator do
   - **Health Monitoring** - Overall system health assessment
   - **Alert Coordination** - Centralized alert management
   - **Export Capabilities** - Data export for external monitoring systems
-  
+
   ## Usage
-  
+
       # Get comprehensive dashboard data
       dashboard_data = PrismaticStorage.TelemetryCoordinator.get_dashboard_data()
       
@@ -28,11 +28,11 @@ defmodule PrismaticStorage.TelemetryCoordinator do
       
       # Subscribe to real-time updates
       PrismaticStorage.TelemetryCoordinator.subscribe_to_updates()
-  
+
   ## Dashboard Data Structure
-  
+
   The coordinator provides structured data optimized for dashboard consumption:
-  
+
       %{
         timestamp: DateTime.t(),
         overall_health: %{
@@ -66,12 +66,12 @@ defmodule PrismaticStorage.TelemetryCoordinator do
         }]
       }
   """
-  
+
   require Logger
-  
+
   @doc """
   Gets comprehensive data for the main dashboard.
-  
+
   This function aggregates data from all telemetry collectors to provide
   a complete view of system health and performance.
   """
@@ -82,7 +82,7 @@ defmodule PrismaticStorage.TelemetryCoordinator do
       operation_metrics = get_operation_metrics()
       adapter_metrics = get_adapter_metrics()
       health_data = get_health_data()
-      
+
       # Build comprehensive dashboard data
       %{
         timestamp: DateTime.utc_now(),
@@ -99,7 +99,7 @@ defmodule PrismaticStorage.TelemetryCoordinator do
         get_fallback_dashboard_data()
     end
   end
-  
+
   @doc """
   Gets real-time operations metrics for charts.
   """
@@ -108,10 +108,13 @@ defmodule PrismaticStorage.TelemetryCoordinator do
       case Process.whereis(PrismaticStorage.Telemetry.OperationCollector) do
         nil ->
           generate_mock_operations_metrics()
+
         _pid ->
           metrics = PrismaticStorage.Telemetry.OperationCollector.get_metrics()
-          throughput_history = PrismaticStorage.Telemetry.OperationCollector.get_throughput_history(20)
-          
+
+          throughput_history =
+            PrismaticStorage.Telemetry.OperationCollector.get_throughput_history(20)
+
           %{
             current_operations_per_second: metrics.operations_per_second,
             total_operations: metrics.total_operations,
@@ -126,24 +129,26 @@ defmodule PrismaticStorage.TelemetryCoordinator do
         generate_mock_operations_metrics()
     end
   end
-  
+
   @doc """
   Gets system health and resource utilization.
   """
   def get_system_health do
     try do
       # Get data from system collector
-      system_data = case Process.whereis(PrismaticStorage.Telemetry.SystemCollector) do
-        nil -> generate_mock_system_data()
-        _pid -> PrismaticStorage.Telemetry.SystemCollector.get_current_metrics()
-      end
-      
+      system_data =
+        case Process.whereis(PrismaticStorage.Telemetry.SystemCollector) do
+          nil -> generate_mock_system_data()
+          _pid -> PrismaticStorage.Telemetry.SystemCollector.get_current_metrics()
+        end
+
       # Get health score from health collector
-      health_score = case Process.whereis(PrismaticStorage.Telemetry.HealthCollector) do
-        nil -> 85.0
-        _pid -> PrismaticStorage.Telemetry.HealthCollector.get_overall_health()
-      end
-      
+      health_score =
+        case Process.whereis(PrismaticStorage.Telemetry.HealthCollector) do
+          nil -> 85.0
+          _pid -> PrismaticStorage.Telemetry.HealthCollector.get_overall_health()
+        end
+
       %{
         overall_health_score: health_score,
         cpu_usage: system_data.cpu.usage_percent,
@@ -161,7 +166,7 @@ defmodule PrismaticStorage.TelemetryCoordinator do
         generate_mock_system_health()
     end
   end
-  
+
   @doc """
   Gets latency metrics and distribution.
   """
@@ -170,10 +175,11 @@ defmodule PrismaticStorage.TelemetryCoordinator do
       case Process.whereis(PrismaticStorage.Telemetry.OperationCollector) do
         nil ->
           generate_mock_latency_metrics()
+
         _pid ->
           metrics = PrismaticStorage.Telemetry.OperationCollector.get_metrics()
           latency_history = PrismaticStorage.Telemetry.OperationCollector.get_latency_history(20)
-          
+
           %{
             avg_latency_ms: metrics.avg_latency_ms,
             p50_latency_ms: metrics.latency_percentiles.p50,
@@ -188,7 +194,7 @@ defmodule PrismaticStorage.TelemetryCoordinator do
         generate_mock_latency_metrics()
     end
   end
-  
+
   @doc """
   Gets error rate metrics and trends.
   """
@@ -197,9 +203,10 @@ defmodule PrismaticStorage.TelemetryCoordinator do
       case Process.whereis(PrismaticStorage.Telemetry.OperationCollector) do
         nil ->
           generate_mock_error_metrics()
+
         _pid ->
           error_data = PrismaticStorage.Telemetry.OperationCollector.get_error_metrics()
-          
+
           %{
             current_error_rate: error_data.error_rate,
             total_errors: error_data.total_errors,
@@ -214,45 +221,49 @@ defmodule PrismaticStorage.TelemetryCoordinator do
         generate_mock_error_metrics()
     end
   end
-  
+
   @doc """
   Gets adapter-specific performance metrics.
   """
   def get_adapter_performance do
     try do
       adapters = get_registered_adapters()
-      
-      adapter_data = Enum.map(adapters, fn adapter ->
-        # Get health data
-        health_data = case Process.whereis(PrismaticStorage.Telemetry.AdapterMonitor) do
-          nil -> generate_mock_adapter_health(adapter)
-          _pid -> PrismaticStorage.Telemetry.AdapterMonitor.get_adapter_health(adapter)
-        end
-        
-        # Get performance data
-        performance_data = case Process.whereis(PrismaticStorage.Telemetry.AdapterMonitor) do
-          nil -> generate_mock_adapter_performance(adapter)
-          _pid -> PrismaticStorage.Telemetry.AdapterMonitor.get_adapter_performance(adapter)
-        end
-        
-        # Get operation data
-        operation_data = case Process.whereis(PrismaticStorage.Telemetry.OperationCollector) do
-          nil -> %{}
-          _pid -> PrismaticStorage.Telemetry.OperationCollector.get_adapter_metrics(adapter)
-        end
-        
-        %{
-          name: to_string(adapter),
-          healthy: health_data.healthy || false,
-          status: determine_adapter_status(health_data, performance_data),
-          operations_per_second: operation_data[:operations_per_second] || 0.0,
-          avg_latency_ms: performance_data[:avg_response_time] || 0.0,
-          error_rate_percent: operation_data[:error_rate] || 0.0,
-          availability_percent: performance_data[:availability_percent] || 0.0,
-          last_check: health_data[:timestamp] || DateTime.utc_now()
-        }
-      end)
-      
+
+      adapter_data =
+        Enum.map(adapters, fn adapter ->
+          # Get health data
+          health_data =
+            case Process.whereis(PrismaticStorage.Telemetry.AdapterMonitor) do
+              nil -> generate_mock_adapter_health(adapter)
+              _pid -> PrismaticStorage.Telemetry.AdapterMonitor.get_adapter_health(adapter)
+            end
+
+          # Get performance data
+          performance_data =
+            case Process.whereis(PrismaticStorage.Telemetry.AdapterMonitor) do
+              nil -> generate_mock_adapter_performance(adapter)
+              _pid -> PrismaticStorage.Telemetry.AdapterMonitor.get_adapter_performance(adapter)
+            end
+
+          # Get operation data
+          operation_data =
+            case Process.whereis(PrismaticStorage.Telemetry.OperationCollector) do
+              nil -> %{}
+              _pid -> PrismaticStorage.Telemetry.OperationCollector.get_adapter_metrics(adapter)
+            end
+
+          %{
+            name: to_string(adapter),
+            healthy: health_data.healthy || false,
+            status: determine_adapter_status(health_data, performance_data),
+            operations_per_second: operation_data[:operations_per_second] || 0.0,
+            avg_latency_ms: performance_data[:avg_response_time] || 0.0,
+            error_rate_percent: operation_data[:error_rate] || 0.0,
+            availability_percent: performance_data[:availability_percent] || 0.0,
+            last_check: health_data[:timestamp] || DateTime.utc_now()
+          }
+        end)
+
       adapter_data
     rescue
       exception ->
@@ -260,7 +271,7 @@ defmodule PrismaticStorage.TelemetryCoordinator do
         generate_mock_adapter_data()
     end
   end
-  
+
   @doc """
   Gets comprehensive health report.
   """
@@ -269,6 +280,7 @@ defmodule PrismaticStorage.TelemetryCoordinator do
       case Process.whereis(PrismaticStorage.Telemetry.HealthCollector) do
         nil ->
           generate_mock_health_report()
+
         _pid ->
           PrismaticStorage.Telemetry.HealthCollector.get_health_report()
       end
@@ -278,26 +290,28 @@ defmodule PrismaticStorage.TelemetryCoordinator do
         generate_mock_health_report()
     end
   end
-  
+
   @doc """
   Gets active alerts across all systems.
   """
   def get_active_alerts do
     try do
       # Collect alerts from all sources
-      health_alerts = case Process.whereis(PrismaticStorage.Telemetry.HealthCollector) do
-        nil -> []
-        _pid -> PrismaticStorage.Telemetry.HealthCollector.get_active_alerts()
-      end
-      
-      adapter_alerts = case Process.whereis(PrismaticStorage.Telemetry.AdapterMonitor) do
-        nil -> []
-        _pid -> PrismaticStorage.Telemetry.AdapterMonitor.get_active_alerts()
-      end
-      
+      health_alerts =
+        case Process.whereis(PrismaticStorage.Telemetry.HealthCollector) do
+          nil -> []
+          _pid -> PrismaticStorage.Telemetry.HealthCollector.get_active_alerts()
+        end
+
+      adapter_alerts =
+        case Process.whereis(PrismaticStorage.Telemetry.AdapterMonitor) do
+          nil -> []
+          _pid -> PrismaticStorage.Telemetry.AdapterMonitor.get_active_alerts()
+        end
+
       # Combine and format alerts
       all_alerts = health_alerts ++ adapter_alerts
-      
+
       Enum.map(all_alerts, fn alert ->
         %{
           id: alert.id || generate_alert_id(),
@@ -314,7 +328,7 @@ defmodule PrismaticStorage.TelemetryCoordinator do
         []
     end
   end
-  
+
   @doc """
   Subscribes to real-time telemetry updates via Phoenix PubSub.
   """
@@ -325,7 +339,7 @@ defmodule PrismaticStorage.TelemetryCoordinator do
     Phoenix.PubSub.subscribe(Prismatic.PubSub, "metrics:adapters")
     Phoenix.PubSub.subscribe(Prismatic.PubSub, "metrics:alerts")
   end
-  
+
   @doc """
   Gets telemetry system status and statistics.
   """
@@ -338,118 +352,145 @@ defmodule PrismaticStorage.TelemetryCoordinator do
       {:stream_aggregator, PrismaticStorage.Telemetry.StreamAggregator},
       {:real_data_collector, PrismaticStorage.Telemetry.RealDataCollector}
     ]
-    
-    collector_status = Enum.map(collectors, fn {name, module} ->
-      status = case Process.whereis(module) do
-        nil -> :not_running
-        pid when is_pid(pid) -> :running
-      end
-      
-      stats = if status == :running do
-        try do
-          case name do
-            :system_collector -> %{}
-            :operation_collector -> PrismaticStorage.Telemetry.OperationCollector.get_metrics()
-            :adapter_monitor -> PrismaticStorage.Telemetry.AdapterMonitor.get_performance_summary()
-            :health_collector -> %{overall_health: PrismaticStorage.Telemetry.HealthCollector.get_overall_health()}
-            :stream_aggregator -> PrismaticStorage.Telemetry.StreamAggregator.get_processing_stats()
-            :real_data_collector -> PrismaticStorage.Telemetry.RealDataCollector.get_stats()
+
+    collector_status =
+      Enum.map(collectors, fn {name, module} ->
+        status =
+          case Process.whereis(module) do
+            nil -> :not_running
+            pid when is_pid(pid) -> :running
           end
-        rescue
-          _ -> %{}
-        end
-      else
-        %{}
-      end
-      
-      %{
-        name: name,
-        module: module,
-        status: status,
-        stats: stats
-      }
-    end)
-    
+
+        stats =
+          if status == :running do
+            try do
+              case name do
+                :system_collector ->
+                  %{}
+
+                :operation_collector ->
+                  PrismaticStorage.Telemetry.OperationCollector.get_metrics()
+
+                :adapter_monitor ->
+                  PrismaticStorage.Telemetry.AdapterMonitor.get_performance_summary()
+
+                :health_collector ->
+                  %{
+                    overall_health:
+                      PrismaticStorage.Telemetry.HealthCollector.get_overall_health()
+                  }
+
+                :stream_aggregator ->
+                  PrismaticStorage.Telemetry.StreamAggregator.get_processing_stats()
+
+                :real_data_collector ->
+                  PrismaticStorage.Telemetry.RealDataCollector.get_stats()
+              end
+            rescue
+              _ -> %{}
+            end
+          else
+            %{}
+          end
+
+        %{
+          name: name,
+          module: module,
+          status: status,
+          stats: stats
+        }
+      end)
+
     %{
       collectors: collector_status,
-      overall_status: if(Enum.all?(collector_status, & &1.status == :running), do: :healthy, else: :degraded),
+      overall_status:
+        if(Enum.all?(collector_status, &(&1.status == :running)), do: :healthy, else: :degraded),
       timestamp: DateTime.utc_now()
     }
   end
-  
+
   ## Private Functions - Data Aggregation
-  
+
   defp get_system_metrics do
     case Process.whereis(PrismaticStorage.Telemetry.SystemCollector) do
       nil -> generate_mock_system_data()
       _pid -> PrismaticStorage.Telemetry.SystemCollector.get_current_metrics()
     end
   end
-  
+
   defp get_operation_metrics do
     case Process.whereis(PrismaticStorage.Telemetry.OperationCollector) do
       nil -> generate_mock_operations_data()
       _pid -> PrismaticStorage.Telemetry.OperationCollector.get_metrics()
     end
   end
-  
+
   defp get_adapter_metrics do
     case Process.whereis(PrismaticStorage.Telemetry.AdapterMonitor) do
       nil -> generate_mock_adapter_summary()
       _pid -> PrismaticStorage.Telemetry.AdapterMonitor.get_performance_summary()
     end
   end
-  
+
   defp get_health_data do
     case Process.whereis(PrismaticStorage.Telemetry.HealthCollector) do
-      nil -> generate_mock_health_data()
-      _pid -> 
+      nil ->
+        generate_mock_health_data()
+
+      _pid ->
         %{
           overall_health: PrismaticStorage.Telemetry.HealthCollector.get_overall_health(),
-          health_by_dimension: PrismaticStorage.Telemetry.HealthCollector.get_health_by_dimension(),
+          health_by_dimension:
+            PrismaticStorage.Telemetry.HealthCollector.get_health_by_dimension(),
           sla_compliance: PrismaticStorage.Telemetry.HealthCollector.get_sla_compliance()
         }
     end
   end
-  
+
   defp get_trend_data do
     # Get historical data for trend analysis
     try do
       case Process.whereis(PrismaticStorage.Telemetry.StreamAggregator) do
         nil ->
           generate_mock_trend_data()
+
         _pid ->
           %{
-            operations: PrismaticStorage.Telemetry.StreamAggregator.get_historical_data(:operations, 20),
-            latency: PrismaticStorage.Telemetry.StreamAggregator.get_historical_data(:latency, 20),
+            operations:
+              PrismaticStorage.Telemetry.StreamAggregator.get_historical_data(:operations, 20),
+            latency:
+              PrismaticStorage.Telemetry.StreamAggregator.get_historical_data(:latency, 20),
             errors: PrismaticStorage.Telemetry.StreamAggregator.get_historical_data(:errors, 20),
-            system_health: PrismaticStorage.Telemetry.StreamAggregator.get_historical_data(:system_health, 20)
+            system_health:
+              PrismaticStorage.Telemetry.StreamAggregator.get_historical_data(:system_health, 20)
           }
       end
     rescue
       _ -> generate_mock_trend_data()
     end
   end
-  
+
   ## Private Functions - Data Formatting
-  
+
   defp build_overall_health(health_data, _system_metrics) do
     health_score = health_data[:overall_health] || 85.0
-    
-    status = cond do
-      health_score >= 90 -> :excellent
-      health_score >= 75 -> :good
-      health_score >= 50 -> :fair
-      true -> :poor
-    end
-    
+
+    status =
+      cond do
+        health_score >= 90 -> :excellent
+        health_score >= 75 -> :good
+        health_score >= 50 -> :fair
+        true -> :poor
+      end
+
     # Determine trend (simplified)
-    trend = cond do
-      health_score > 85 -> :stable
-      health_score > 70 -> :stable
-      true -> :degrading
-    end
-    
+    trend =
+      cond do
+        health_score > 85 -> :stable
+        health_score > 70 -> :stable
+        true -> :degrading
+      end
+
     %{
       score: health_score,
       status: status,
@@ -458,7 +499,7 @@ defmodule PrismaticStorage.TelemetryCoordinator do
       sla_compliance: health_data[:sla_compliance] || %{}
     }
   end
-  
+
   defp build_performance_summary(operation_metrics) do
     %{
       operations_per_second: operation_metrics[:operations_per_second] || 0.0,
@@ -468,7 +509,7 @@ defmodule PrismaticStorage.TelemetryCoordinator do
       throughput_trend: get_trend_data()[:operations] || []
     }
   end
-  
+
   defp build_system_summary(system_metrics) do
     %{
       cpu_usage: system_metrics.cpu.usage_percent,
@@ -480,12 +521,12 @@ defmodule PrismaticStorage.TelemetryCoordinator do
       uptime_hours: Float.round(system_metrics.uptime / 3600, 1)
     }
   end
-  
+
   defp build_adapter_summary(_adapter_metrics) do
     # This would be populated from adapter monitor data
     get_adapter_performance()
   end
-  
+
   defp format_history_for_charts(history) do
     Enum.map(history, fn entry ->
       %{
@@ -494,7 +535,7 @@ defmodule PrismaticStorage.TelemetryCoordinator do
       }
     end)
   end
-  
+
   defp extract_value_from_history_entry(entry) do
     cond do
       Map.has_key?(entry, :operations_per_second) -> entry.operations_per_second
@@ -504,9 +545,9 @@ defmodule PrismaticStorage.TelemetryCoordinator do
       true -> 0.0
     end
   end
-  
+
   ## Private Functions - Utilities
-  
+
   defp get_registered_adapters do
     try do
       PrismaticStorage.Registry.list_adapters()
@@ -514,7 +555,7 @@ defmodule PrismaticStorage.TelemetryCoordinator do
       _ -> [:ets_cache, :postgres_db, :meilisearch, :redis_cache]
     end
   end
-  
+
   defp determine_adapter_status(health_data, performance_data) do
     cond do
       not (health_data.healthy || false) -> "error"
@@ -523,7 +564,7 @@ defmodule PrismaticStorage.TelemetryCoordinator do
       true -> "healthy"
     end
   end
-  
+
   defp determine_alert_source(alert) do
     cond do
       Map.has_key?(alert, :dimension) -> "health_collector"
@@ -531,13 +572,13 @@ defmodule PrismaticStorage.TelemetryCoordinator do
       true -> "unknown"
     end
   end
-  
+
   defp generate_alert_id do
     :crypto.strong_rand_bytes(4) |> Base.encode16(case: :lower)
   end
-  
+
   ## Private Functions - Fallback Data
-  
+
   defp get_fallback_dashboard_data do
     %{
       timestamp: DateTime.utc_now(),
@@ -563,13 +604,13 @@ defmodule PrismaticStorage.TelemetryCoordinator do
       trends: %{}
     }
   end
-  
+
   ## Private Functions - Mock Data Generators
-  
+
   defp generate_mock_operations_metrics do
     %{
       current_operations_per_second: :rand.uniform(1000) + 500,
-      total_operations: :rand.uniform(100000) + 50000,
+      total_operations: :rand.uniform(100_000) + 50_000,
       operations_by_type: %{
         get: :rand.uniform(5000) + 2000,
         put: :rand.uniform(2000) + 1000,
@@ -584,37 +625,38 @@ defmodule PrismaticStorage.TelemetryCoordinator do
       throughput_history: []
     }
   end
-  
+
   defp generate_mock_system_data do
     %{
       cpu: %{usage_percent: :rand.uniform(40) + 20},
       memory: %{system_usage_percent: :rand.uniform(30) + 30},
       disk: %{usage_percent: :rand.uniform(20) + 40},
       network: %{
-        rx_bytes_per_sec: :rand.uniform(1000000) + 500000,
-        tx_bytes_per_sec: :rand.uniform(800000) + 400000
+        rx_bytes_per_sec: :rand.uniform(1_000_000) + 500_000,
+        tx_bytes_per_sec: :rand.uniform(800_000) + 400_000
       },
       vm: %{process_count: :rand.uniform(200) + 100},
-      uptime: :rand.uniform(604800) + 86400
+      uptime: :rand.uniform(604_800) + 86_400
     }
   end
-  
+
   defp generate_mock_system_health do
     %{
       overall_health_score: :rand.uniform(20) + 75,
       cpu_usage: :rand.uniform(40) + 20,
       memory_usage: :rand.uniform(30) + 30,
       disk_usage: :rand.uniform(20) + 40,
-      network_rx: :rand.uniform(1000000) + 500000,
-      network_tx: :rand.uniform(800000) + 400000,
+      network_rx: :rand.uniform(1_000_000) + 500_000,
+      network_tx: :rand.uniform(800_000) + 400_000,
       vm_processes: :rand.uniform(200) + 100,
-      vm_memory: :rand.uniform(1000000000) + 500000000,
-      uptime_seconds: :rand.uniform(604800) + 86400
+      vm_memory: :rand.uniform(1_000_000_000) + 500_000_000,
+      uptime_seconds: :rand.uniform(604_800) + 86_400
     }
   end
-  
+
   defp generate_mock_latency_metrics do
     base_latency = :rand.uniform(30) + 10
+
     %{
       avg_latency_ms: base_latency,
       p50_latency_ms: base_latency * 0.8,
@@ -623,7 +665,7 @@ defmodule PrismaticStorage.TelemetryCoordinator do
       latency_history: []
     }
   end
-  
+
   defp generate_mock_error_metrics do
     %{
       current_error_rate: :rand.uniform() * 2,
@@ -642,24 +684,24 @@ defmodule PrismaticStorage.TelemetryCoordinator do
       error_rate_history: []
     }
   end
-  
+
   defp generate_mock_adapter_health(_adapter) do
     %{
       healthy: :rand.uniform() > 0.1,
       timestamp: DateTime.utc_now()
     }
   end
-  
+
   defp generate_mock_adapter_performance(_adapter) do
     %{
       avg_response_time: :rand.uniform(50) + 10,
       availability_percent: :rand.uniform(5) + 95
     }
   end
-  
+
   defp generate_mock_adapter_data do
     adapters = [:ets_cache, :postgres_db, :meilisearch, :redis_cache]
-    
+
     Enum.map(adapters, fn adapter ->
       %{
         name: to_string(adapter),
@@ -673,7 +715,7 @@ defmodule PrismaticStorage.TelemetryCoordinator do
       }
     end)
   end
-  
+
   defp generate_mock_health_report do
     %{
       overall_health: %{
@@ -697,16 +739,16 @@ defmodule PrismaticStorage.TelemetryCoordinator do
       ]
     }
   end
-  
+
   defp generate_mock_operations_data do
     %{
       operations_per_second: :rand.uniform(1000) + 500,
-      total_operations: :rand.uniform(100000) + 50000,
+      total_operations: :rand.uniform(100_000) + 50_000,
       avg_latency_ms: :rand.uniform(30) + 10,
       error_rate: :rand.uniform() * 2
     }
   end
-  
+
   defp generate_mock_adapter_summary do
     %{
       total_adapters: 4,
@@ -714,7 +756,7 @@ defmodule PrismaticStorage.TelemetryCoordinator do
       avg_response_time: :rand.uniform(30) + 15
     }
   end
-  
+
   defp generate_mock_health_data do
     %{
       overall_health: :rand.uniform(20) + 75,
@@ -729,35 +771,39 @@ defmodule PrismaticStorage.TelemetryCoordinator do
       }
     }
   end
-  
+
   defp generate_mock_trend_data do
     now = DateTime.utc_now()
-    
+
     %{
-      operations: Enum.map(1..10, fn i ->
-        %{
-          timestamp: DateTime.add(now, -i * 300, :second),
-          operations_per_second: :rand.uniform(500) + 300
-        }
-      end),
-      latency: Enum.map(1..10, fn i ->
-        %{
-          timestamp: DateTime.add(now, -i * 300, :second),
-          avg_latency: :rand.uniform(30) + 10
-        }
-      end),
-      errors: Enum.map(1..10, fn i ->
-        %{
-          timestamp: DateTime.add(now, -i * 300, :second),
-          error_rate: :rand.uniform() * 2
-        }
-      end),
-      system_health: Enum.map(1..10, fn i ->
-        %{
-          timestamp: DateTime.add(now, -i * 300, :second),
-          health_score: :rand.uniform(20) + 75
-        }
-      end)
+      operations:
+        Enum.map(1..10, fn i ->
+          %{
+            timestamp: DateTime.add(now, -i * 300, :second),
+            operations_per_second: :rand.uniform(500) + 300
+          }
+        end),
+      latency:
+        Enum.map(1..10, fn i ->
+          %{
+            timestamp: DateTime.add(now, -i * 300, :second),
+            avg_latency: :rand.uniform(30) + 10
+          }
+        end),
+      errors:
+        Enum.map(1..10, fn i ->
+          %{
+            timestamp: DateTime.add(now, -i * 300, :second),
+            error_rate: :rand.uniform() * 2
+          }
+        end),
+      system_health:
+        Enum.map(1..10, fn i ->
+          %{
+            timestamp: DateTime.add(now, -i * 300, :second),
+            health_score: :rand.uniform(20) + 75
+          }
+        end)
     }
   end
 end
