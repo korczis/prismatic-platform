@@ -112,8 +112,11 @@ html {
               0 10px 10px -5px rgba(0, 0, 0, 0.04);
 }
 
-/* Smooth color transitions */
-* {
+/* Landing page transitions - scoped to prevent global performance impact */
+/* This ensures transitions only apply to landing page elements, not the entire application */
+.landing-page-wrapper *,
+.landing-page-wrapper *::before,
+.landing-page-wrapper *::after {
   transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   transition-duration: 150ms;
