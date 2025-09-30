@@ -57,6 +57,9 @@ defmodule Prismatic.Umbrella.MixProject do
       # Required to run "mix format" on ~H/.heex files from the umbrella root
       {:phoenix_live_view, ">= 0.0.0"},
 
+      # HTTP client for LLM provider integrations
+      {:req, "~> 0.5"},
+
       # Development and quality tools
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
       {:styler, "~> 1.0", only: [:dev, :test], runtime: false},

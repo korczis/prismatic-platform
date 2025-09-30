@@ -17,6 +17,8 @@ defmodule PrismaticWeb.Application do
       PrismaticWeb.CrossDomainCoordinator,
       # Link Analysis Case Store
       Prismatic.LinkAnalysis.CaseStore.DevImpl,
+      # OSINT Sources Initializer - loads 27K+ sources into Meilisearch at startup
+      PrismaticWeb.OSINT.SourcesInitializer,
       # Start to serve requests, typically the last entry
       PrismaticWeb.Endpoint
     ]

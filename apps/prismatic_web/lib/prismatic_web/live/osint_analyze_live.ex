@@ -480,7 +480,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
               "Social graph simulation"
             ]}
             href={~p"/osint/analyze/email"}
-            color="bg-blue-600"
+            color="from-blue-600 to-blue-700"
           />
 
           <.analysis_card
@@ -495,7 +495,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
               "Risk assessment"
             ]}
             href={~p"/osint/analyze/domain"}
-            color="bg-green-600"
+            color="from-green-600 to-green-700"
           />
 
           <.analysis_card
@@ -510,7 +510,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
               "Social correlation"
             ]}
             href={~p"/osint/analyze/ip"}
-            color="bg-indigo-600"
+            color="from-indigo-600 to-indigo-700"
           />
 
           <.analysis_card
@@ -525,7 +525,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
               "Narrative reconstruction"
             ]}
             href={~p"/osint/analyze/text"}
-            color="bg-yellow-600"
+            color="from-yellow-500 to-yellow-600"
           />
 
           <.analysis_card
@@ -540,7 +540,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
               "Communication mapping"
             ]}
             href={~p"/osint/analyze/phone"}
-            color="bg-red-600"
+            color="from-red-600 to-red-700"
           />
 
           <.analysis_card
@@ -555,7 +555,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
               "Cognitive bias analysis"
             ]}
             href={~p"/osint/analyze/social"}
-            color="bg-indigo-600"
+            color="from-purple-600 to-purple-700"
           />
 
           <.analysis_card
@@ -570,7 +570,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
               "Behavioral clustering"
             ]}
             href={~p"/osint/analyze/bulk"}
-            color="bg-gray-600"
+            color="from-gray-600 to-gray-700"
           />
         </div>
         
@@ -703,30 +703,30 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
   end
 
   defp analysis_card(assigns) do
-    assigns = assign_new(assigns, :color, fn -> "bg-blue-600" end)
+    assigns = assign_new(assigns, :color, fn -> "from-blue-600 to-blue-700" end)
 
     ~H"""
     <.link
       navigate={@href}
-      class="block p-6 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow hover:shadow-lg transition-all group hover:border-gray-300 dark:hover:border-gray-600"
+      class="block p-6 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow hover:shadow-xl transition-all duration-200 group hover:border-blue-300 dark:hover:border-blue-600 hover:scale-[1.02]"
     >
       <div class="flex items-center mb-4">
-        <div class={"w-12 h-12 rounded-lg bg-gradient-to-br #{@color} flex items-center justify-center mr-4 shadow-sm"}>
-          <.icon name={@icon} class="w-6 h-6 text-white" />
+        <div class={"w-12 h-12 rounded-lg bg-gradient-to-br #{@color} flex items-center justify-center mr-4 shadow-md group-hover:shadow-lg transition-shadow duration-200"}>
+          <.icon name={"hero-#{@icon}"} class="w-6 h-6 text-white" />
         </div>
-        <div>
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+        <div class="flex-1">
+          <h3 class="text-lg font-semibold text-gray-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-200">
             {@title}
           </h3>
         </div>
       </div>
-      <p class="text-gray-600 dark:text-gray-300 text-sm mb-4 leading-relaxed">
+      <p class="text-gray-600 dark:text-gray-400 text-sm mb-4 leading-relaxed">
         {@description}
       </p>
       <ul class="space-y-2">
         <%= for feature <- @features do %>
-          <li class="flex items-center text-sm text-gray-600 dark:text-gray-300">
-            <.icon name="check" class="w-4 h-4 text-green-500 mr-3 flex-shrink-0" />
+          <li class="flex items-center text-sm text-gray-600 dark:text-gray-400">
+            <.icon name="hero-check-circle" class="w-4 h-4 text-green-500 dark:text-green-400 mr-3 flex-shrink-0" />
             <span class="leading-relaxed">{feature}</span>
           </li>
         <% end %>

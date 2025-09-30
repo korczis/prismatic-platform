@@ -33,9 +33,10 @@ defmodule PrismaticWeb.LLM.PromptLibrary do
   import Ecto.Query
 
   alias PrismaticWeb.Repo
+  alias PrismaticWeb.Schemas.LlmPromptAnalytics
   alias PrismaticWeb.Schemas.LlmPrompts
+  alias PrismaticWeb.Schemas.LlmPromptUsage
   alias PrismaticWeb.Schemas.LlmTurns
-  # alias PrismaticWeb.Schemas.LlmRuns  # Unused alias
 
   require Logger
 
@@ -142,37 +143,40 @@ defmodule PrismaticWeb.LLM.PromptLibrary do
   """
   @spec record_usage!(String.t(), String.t()) :: :ok | {:error, term()}
   def record_usage!(prompt_id, turn_id) do
-    # Create a run record to track this usage
-    _run_attrs = %{
-      prompt_id: prompt_id,
-      turn_id: turn_id,
-      recorded_at: DateTime.utc_now()
-    }
-
-    # TODO: Implement proper run creation with agent context
-    # For now, we'll track usage in the turn's tool_calls field
+    # Get the turn to extract metadata
     case Repo.get(LlmTurns, turn_id) do
       nil ->
         {:error, :turn_not_found}
 
       turn ->
-        tool_calls = turn.tool_calls || %{}
+        # Create usage tracking record
+        usage_attrs = %{
+          prompt_id: prompt_id,
+          conversation_id: turn.thread_id,  # Assuming thread_id is the conversation
+          turn_id: turn_id,
+          # Extract metadata from turn
+          tokens_used: get_tokens_from_usage(turn.usage),
+          response_time_ms: turn.latency_ms,
+          success: is_nil(turn.error),
+          error_message: turn.error,
+          cost: turn.cost,
+          # These will be filled by middleware/caller if available
+          agent_id: nil,
+          agent_name: nil,
+          context: nil,
+          rendered_prompt: nil
+        }
 
-        updated_tool_calls =
-          Map.update(tool_calls, "prompt_usage", [prompt_id], fn existing ->
-            Enum.uniq([prompt_id | existing])
-          end)
+        changeset = LlmPromptUsage.changeset(%LlmPromptUsage{}, usage_attrs)
 
-        changeset = Ecto.Changeset.change(turn, tool_calls: updated_tool_calls)
-
-        case Repo.update(changeset) do
-          {:ok, _turn} ->
+        case Repo.insert(changeset) do
+          {:ok, _usage} ->
             Logger.debug("Recorded prompt usage: #{prompt_id} in turn #{turn_id}")
             :ok
 
           {:error, error} ->
             Logger.error("Failed to record prompt usage: #{inspect(error)}")
-            {:error, :update_failed}
+            {:error, :insert_failed}
         end
     end
   rescue
@@ -180,6 +184,17 @@ defmodule PrismaticWeb.LLM.PromptLibrary do
       Logger.error("Failed to record prompt usage: #{inspect(error)}")
       {:error, :database_error}
   end
+
+  # Helper to extract total tokens from usage map
+  defp get_tokens_from_usage(nil), do: nil
+
+  defp get_tokens_from_usage(usage) when is_map(usage) do
+    input = Map.get(usage, "input_tokens", 0)
+    output = Map.get(usage, "output_tokens", 0)
+    input + output
+  end
+
+  defp get_tokens_from_usage(_), do: nil
 
   @doc """
   Creates a new prompt or a new version of an existing prompt.
@@ -269,24 +284,60 @@ defmodule PrismaticWeb.LLM.PromptLibrary do
   - top_agents: Most frequent agent users
   """
   @spec get_usage_stats(String.t()) :: {:ok, map()} | {:error, term()}
-  def get_usage_stats(_prompt_id) do
-    _thirty_days_ago = DateTime.add(DateTime.utc_now(), -30, :day)
+  def get_usage_stats(prompt_id) do
+    thirty_days_ago = DateTime.add(DateTime.utc_now(), -30, :day)
 
-    # TODO: Implement proper usage statistics once run tracking is complete
-    # For now, return mock statistics
+    # Get total usage count
+    total_query =
+      from(u in LlmPromptUsage,
+        where: u.prompt_id == ^prompt_id,
+        select: count(u.id)
+      )
+
+    total_uses = Repo.one(total_query) || 0
+
+    # Get recent usage count (last 30 days)
+    recent_query =
+      from(u in LlmPromptUsage,
+        where: u.prompt_id == ^prompt_id and u.inserted_at >= ^thirty_days_ago,
+        select: count(u.id)
+      )
+
+    recent_uses = Repo.one(recent_query) || 0
+
+    # Get top agents by usage
+    top_agents_query =
+      from(u in LlmPromptUsage,
+        where: u.prompt_id == ^prompt_id and not is_nil(u.agent_name),
+        group_by: u.agent_name,
+        select: %{agent_name: u.agent_name, uses: count(u.id)},
+        order_by: [desc: count(u.id)],
+        limit: 5
+      )
+
+    top_agents = Repo.all(top_agents_query)
+
+    # Get last used timestamp
+    last_used_query =
+      from(u in LlmPromptUsage,
+        where: u.prompt_id == ^prompt_id,
+        select: u.inserted_at,
+        order_by: [desc: u.inserted_at],
+        limit: 1
+      )
+
+    last_used = Repo.one(last_used_query)
+
     {:ok,
      %{
-       total_uses: Enum.random(10..100),
-       recent_uses: Enum.random(1..20),
-       top_agents: [
-         %{agent_name: "Assistant", uses: Enum.random(5..25)},
-         %{agent_name: "Analyst", uses: Enum.random(2..15)}
-       ],
-       last_used: DateTime.add(DateTime.utc_now(), -Enum.random(1..7), :day)
+       total_uses: total_uses,
+       recent_uses: recent_uses,
+       top_agents: top_agents,
+       last_used: last_used
      }}
   rescue
     error ->
-      Logger.error("Failed to get usage stats: #{inspect(error)}")
+      Logger.error("Failed to get usage stats for #{prompt_id}: #{inspect(error)}")
       {:error, :stats_failed}
   end
 
@@ -396,5 +447,165 @@ defmodule PrismaticWeb.LLM.PromptLibrary do
       refs when is_list(refs) -> :ok
       _ -> {:error, "ADR refs must be a list"}
     end
+  end
+
+  @doc """
+  Calculates and stores daily analytics for a prompt on a given date.
+
+  This function aggregates usage data from llm_prompt_usage for the specified
+  date and upserts a record in llm_prompt_analytics.
+
+  ## Parameters
+  - `prompt_id`: The prompt to calculate analytics for
+  - `date`: The date to calculate analytics for (defaults to yesterday)
+
+  ## Returns
+  - `{:ok, analytics}` on success
+  - `{:error, reason}` on failure
+
+  ## Examples
+
+      {:ok, analytics} = PromptLibrary.calculate_daily_analytics(prompt_id)
+      {:ok, analytics} = PromptLibrary.calculate_daily_analytics(prompt_id, ~D[2025-09-29])
+  """
+  @spec calculate_daily_analytics(String.t(), Date.t() | nil) ::
+          {:ok, LlmPromptAnalytics.t()} | {:error, term()}
+  def calculate_daily_analytics(prompt_id, date \\ nil) do
+    date = date || Date.add(Date.utc_today(), -1)
+
+    # Calculate start and end of day in UTC
+    start_of_day = DateTime.new!(date, ~T[00:00:00], "Etc/UTC")
+    end_of_day = DateTime.new!(date, ~T[23:59:59], "Etc/UTC")
+
+    # Query to aggregate all metrics for the day
+    analytics_query =
+      from(u in LlmPromptUsage,
+        where: u.prompt_id == ^prompt_id,
+        where: u.inserted_at >= ^start_of_day,
+        where: u.inserted_at <= ^end_of_day,
+        select: %{
+          total_uses: count(u.id),
+          successful_uses: filter(count(u.id), u.success == true),
+          failed_uses: filter(count(u.id), u.success == false),
+          avg_tokens: avg(u.tokens_used),
+          avg_response_time_ms: avg(u.response_time_ms),
+          total_cost: sum(u.cost),
+          avg_rating: avg(u.rating),
+          total_ratings: filter(count(u.id), not is_nil(u.rating))
+        }
+      )
+
+    case Repo.one(analytics_query) do
+      nil ->
+        {:error, :no_usage_data}
+
+      stats ->
+        # Build analytics record
+        analytics_attrs = %{
+          prompt_id: prompt_id,
+          date: date,
+          total_uses: stats.total_uses || 0,
+          successful_uses: stats.successful_uses || 0,
+          failed_uses: stats.failed_uses || 0,
+          avg_tokens: stats.avg_tokens,
+          avg_response_time_ms:
+            if(stats.avg_response_time_ms,
+              do: round(Decimal.to_float(stats.avg_response_time_ms)),
+              else: nil
+            ),
+          total_cost: stats.total_cost || Decimal.new("0"),
+          avg_rating: stats.avg_rating,
+          total_ratings: stats.total_ratings || 0
+        }
+
+        # Upsert (insert or update if exists)
+        changeset = LlmPromptAnalytics.changeset(%LlmPromptAnalytics{}, analytics_attrs)
+
+        case Repo.insert(changeset,
+               on_conflict: {:replace_all_except, [:id, :inserted_at]},
+               conflict_target: [:prompt_id, :date]
+             ) do
+          {:ok, analytics} ->
+            Logger.info(
+              "Calculated daily analytics for prompt #{prompt_id} on #{date}: #{stats.total_uses} uses"
+            )
+
+            {:ok, analytics}
+
+          {:error, error} ->
+            Logger.error(
+              "Failed to save analytics for prompt #{prompt_id} on #{date}: #{inspect(error)}"
+            )
+
+            {:error, :save_failed}
+        end
+    end
+  rescue
+    error ->
+      Logger.error(
+        "Failed to calculate analytics for prompt #{prompt_id} on #{date}: #{inspect(error)}"
+      )
+
+      {:error, :calculation_failed}
+  end
+
+  @doc """
+  Calculates daily analytics for all prompts that had activity on the given date.
+
+  This is typically called by a background job (Oban) to process analytics
+  for all prompts once per day.
+
+  ## Parameters
+  - `date`: The date to calculate analytics for (defaults to yesterday)
+
+  ## Returns
+  - `{:ok, count}` where count is the number of prompts processed
+  - `{:error, reason}` on failure
+
+  ## Examples
+
+      {:ok, 25} = PromptLibrary.calculate_all_daily_analytics()
+  """
+  @spec calculate_all_daily_analytics(Date.t() | nil) :: {:ok, non_neg_integer()} | {:error, term()}
+  def calculate_all_daily_analytics(date \\ nil) do
+    date = date || Date.add(Date.utc_today(), -1)
+
+    # Calculate start and end of day
+    start_of_day = DateTime.new!(date, ~T[00:00:00], "Etc/UTC")
+    end_of_day = DateTime.new!(date, ~T[23:59:59], "Etc/UTC")
+
+    # Get all prompts that had activity on this date
+    prompt_ids_query =
+      from(u in LlmPromptUsage,
+        where: u.inserted_at >= ^start_of_day,
+        where: u.inserted_at <= ^end_of_day,
+        where: not is_nil(u.prompt_id),
+        distinct: u.prompt_id,
+        select: u.prompt_id
+      )
+
+    prompt_ids = Repo.all(prompt_ids_query)
+
+    # Calculate analytics for each prompt
+    results =
+      Enum.map(prompt_ids, fn prompt_id ->
+        calculate_daily_analytics(prompt_id, date)
+      end)
+
+    # Count successes
+    success_count = Enum.count(results, fn {status, _} -> status == :ok end)
+    error_count = Enum.count(results, fn {status, _} -> status == :error end)
+
+    if error_count > 0 do
+      Logger.warning(
+        "Analytics calculation completed with #{error_count} errors, #{success_count} successes"
+      )
+    end
+
+    {:ok, success_count}
+  rescue
+    error ->
+      Logger.error("Failed to calculate all daily analytics: #{inspect(error)}")
+      {:error, :batch_calculation_failed}
   end
 end
