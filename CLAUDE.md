@@ -4,6 +4,62 @@
 
 **Prismatic Storage** is a unified, trait-based storage abstraction layer for Elixir/Phoenix applications, inspired by Rust's trait system. It provides a consistent API across multiple storage backends while maintaining compile-time safety and performance optimization capabilities.
 
+## ⚠️ CRITICAL: MANDATORY AGENT USAGE REQUIREMENT
+
+**THIS IS A STRICTLY ENFORCED, AUTOMATED, MANDATORY REQUIREMENT FOR ALL DEVELOPMENT WORK**
+
+### Agent Usage Policy
+
+**ALWAYS use ALL available required agents for EVERY task.** This is not optional. This is automatically enforced.
+
+#### Mandatory Agent Deployment Process:
+
+1. **ALWAYS start with Supreme Coordinators:**
+   - `/supreme_coordinator` - For cross-domain orchestration
+   - `/prismatic_supreme_commander` - For platform-wide decisions
+   - `/strategic_command` - For architectural decisions
+   - `/tactical_command` - For implementation coordination
+
+2. **ALWAYS deploy specialized agents for specific domains:**
+   - **Phoenix LiveView Specialist** - For all LiveView work
+   - **Database Core Specialist** - For all database operations
+   - **Elixir Core Specialist** - For core Elixir patterns
+   - **QA Testing Specialist** - For comprehensive testing
+   - **QA Review Specialist** - For code review and quality
+   - **Performance Optimization Conductor** - For performance work
+   - **UI/UX Specialists** - For frontend work
+
+3. **NEVER work without proper agent coordination:**
+   - ❌ FORBIDDEN: Direct implementation without agent deployment
+   - ✅ REQUIRED: Supreme Coordinator → Specialized Agents → Implementation
+   - ✅ REQUIRED: Comprehensive agent-based planning before execution
+   - ✅ REQUIRED: Cross-domain integration through coordination agents
+
+4. **Agent Selection Criteria:**
+   - Identify the supreme coordinator for the domain
+   - Deploy all specialized agents related to the task
+   - Ensure cross-functional agent collaboration
+   - Always use the "best selection of agents to achieve best possible results"
+
+5. **Enforcement:**
+   - This requirement applies to ALL sessions automatically
+   - No exceptions allowed
+   - Must be followed even for new sessions without explicit reminder
+   - Violations indicate system failure and must be corrected immediately
+
+### Agent Ecosystem Overview
+
+The Prismatic Platform has **38+ specialized agents** organized hierarchically:
+
+- **Supreme Command**: Ultimate authority (ARCHER Supreme, Supreme Commander)
+- **Strategic/Tactical Command**: Multi-domain coordination
+- **Domain Specialists**: Storage, Web, Analytics, LLM, OSINT
+- **Elite Commandos**: Tactical operations (Hit-and-run, Search-and-destroy)
+- **Tactical Squads**: Alpha (Critical Ops), Bravo (Intelligence)
+- **Czech Intelligence**: Market-specific operations
+
+See `.claude/AGENT_REGISTRY.md` and `.claude/agents/registry.md` for complete agent specifications.
+
 ## Analysis Context
 
 For comprehensive project context and findings, refer to:

@@ -1,5 +1,17 @@
 # 🗂️ AGENT REGISTRY - CZECH INTELLIGENCE OPERATIONS
 
+## ⚠️ CRITICAL: MANDATORY AGENT USAGE REQUIREMENT
+
+**STRICTLY ENFORCED - AUTOMATICALLY APPLIED TO ALL SESSIONS**
+
+**ALWAYS use ALL available required agents for EVERY task. This applies to Czech Intelligence operations and all other work.**
+
+When working on Czech-specific intelligence operations, you MUST use the specialized Czech agents described in this registry in coordination with supreme coordinators and other platform specialists.
+
+See main `CLAUDE.md` and `.claude/AGENT_REGISTRY.md` for complete mandatory usage policy.
+
+---
+
 ## Agent Classification System
 
 ### Primary Agents (Tier 1)
