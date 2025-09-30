@@ -37,18 +37,18 @@ window.liveSocket = liveSocket;
 
 // Close dropdowns when clicking outside (this is safe and doesn't interfere with phx-click)
 document.addEventListener('click', (e) => {
-  const isDropdownButton = e.target.closest('[data-dropdown-toggle]');
-  const isDropdownMenu = e.target.closest('[id$="-dropdown"], [id*="dropdown"]');
+  const clickedDropdownButton = e.target.closest('[data-dropdown-toggle]');
+  const clickedDropdownMenu = e.target.closest('[id$="-dropdown"], [id*="dropdown"]');
 
-  if (!isDropdownButton && !isDropdownMenu) {
-    document.querySelectorAll('[id$="-dropdown"], [id*="dropdown"]').forEach((dropdown) => {
-      if (!dropdown.classList.contains('hidden')) {
-        dropdown.classList.add('hidden');
+  // Only close dropdowns if clicking completely outside any dropdown UI
+  if (!clickedDropdownButton && !clickedDropdownMenu) {
+    // Find only OPEN dropdowns (not hidden)
+    document.querySelectorAll('[id$="-dropdown"]:not(.hidden), [id*="dropdown"]:not(.hidden)').forEach((dropdown) => {
+      dropdown.classList.add('hidden');
 
-        const button = document.querySelector(`[data-dropdown-toggle="${dropdown.id}"]`);
-        if (button) {
-          button.setAttribute('aria-expanded', 'false');
-        }
+      const button = document.querySelector(`[data-dropdown-toggle="${dropdown.id}"]`);
+      if (button) {
+        button.setAttribute('aria-expanded', 'false');
       }
     });
   }
