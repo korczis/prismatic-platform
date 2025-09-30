@@ -13,6 +13,8 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsLive do
 
   use PrismaticWeb, :live_view
 
+  import PrismaticWeb.Components.Navigation
+
   require Logger
 
   @impl true

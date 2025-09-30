@@ -467,7 +467,7 @@ defmodule Mix.Tasks.Blackboard.Frame.List do
   defp limit_results(frames, nil), do: frames
   defp limit_results(frames, limit), do: Enum.take(frames, limit)
 
-  defp display_frames_table(frames, opts) do
+  defp display_frames_table(frames, _opts) do
     if Enum.empty?(frames) do
       Mix.shell().info("No frames found matching the criteria.")
       :ok
@@ -485,9 +485,12 @@ defmodule Mix.Tasks.Blackboard.Frame.List do
       # Show content preview
       content_preview = Jason.encode!(frame.slots) |> String.slice(0, 100)
 
-      if String.length(Jason.encode!(frame.slots)) > 100 do
-        content_preview = content_preview <> "..."
-      end
+      content_preview =
+        if String.length(Jason.encode!(frame.slots)) > 100 do
+          content_preview <> "..."
+        else
+          content_preview
+        end
 
       Mix.shell().info("Content: #{content_preview}")
       Mix.shell().info(String.duplicate("-", 80))

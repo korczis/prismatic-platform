@@ -226,7 +226,7 @@ defmodule Mix.Tasks.Blackboard.Debug do
   defp get_scheduler_usage do
     :erlang.statistics(:scheduler_wall_time)
     |> case do
-      undefined ->
+      :undefined ->
         :erlang.system_flag(:scheduler_wall_time, true)
         %{enabled: false, note: "Scheduler wall time tracking was disabled"}
 
@@ -779,15 +779,18 @@ defmodule Mix.Tasks.Blackboard.Validate do
       {:backup_integrity, &check_backup_integrity/1}
     ]
 
-    if config.deep do
-      deep_checks = [
-        {:cross_adapter_consistency, &check_cross_adapter_consistency/1},
-        {:storage_performance, &check_storage_performance/1},
-        {:data_corruption_scan, &check_data_corruption/1}
-      ]
+    checks =
+      if config.deep do
+        deep_checks = [
+          {:cross_adapter_consistency, &check_cross_adapter_consistency/1},
+          {:storage_performance, &check_storage_performance/1},
+          {:data_corruption_scan, &check_data_corruption/1}
+        ]
 
-      checks = checks ++ deep_checks
-    end
+        checks ++ deep_checks
+      else
+        checks
+      end
 
     run_validation_checks(checks, config)
   end
@@ -801,15 +804,18 @@ defmodule Mix.Tasks.Blackboard.Validate do
       {:salience_consistency, &check_salience_consistency/1}
     ]
 
-    if config.deep do
-      deep_checks = [
-        {:ks_performance_baselines, &check_ks_performance_baselines/1},
-        {:precondition_coverage, &check_precondition_coverage/1},
-        {:ks_resource_usage, &check_ks_resource_usage/1}
-      ]
+    checks =
+      if config.deep do
+        deep_checks = [
+          {:ks_performance_baselines, &check_ks_performance_baselines/1},
+          {:precondition_coverage, &check_precondition_coverage/1},
+          {:ks_resource_usage, &check_ks_resource_usage/1}
+        ]
 
-      checks = checks ++ deep_checks
-    end
+        checks ++ deep_checks
+      else
+        checks
+      end
 
     run_validation_checks(checks, config)
   end
@@ -822,14 +828,17 @@ defmodule Mix.Tasks.Blackboard.Validate do
       {:data_types_validity, &check_data_types_validity/1}
     ]
 
-    if config.deep do
-      deep_checks = [
-        {:data_quality_metrics, &check_data_quality_metrics/1},
-        {:historical_data_integrity, &check_historical_data_integrity/1}
-      ]
+    checks =
+      if config.deep do
+        deep_checks = [
+          {:data_quality_metrics, &check_data_quality_metrics/1},
+          {:historical_data_integrity, &check_historical_data_integrity/1}
+        ]
 
-      checks = checks ++ deep_checks
-    end
+        checks ++ deep_checks
+      else
+        checks
+      end
 
     run_validation_checks(checks, config)
   end
@@ -853,14 +862,17 @@ defmodule Mix.Tasks.Blackboard.Validate do
       {:memory_usage_patterns, &check_memory_usage_patterns/1}
     ]
 
-    if config.deep do
-      deep_checks = [
-        {:performance_regression, &check_performance_regression/1},
-        {:scalability_limits, &check_scalability_limits/1}
-      ]
+    checks =
+      if config.deep do
+        deep_checks = [
+          {:performance_regression, &check_performance_regression/1},
+          {:scalability_limits, &check_scalability_limits/1}
+        ]
 
-      checks = checks ++ deep_checks
-    end
+        checks ++ deep_checks
+      else
+        checks
+      end
 
     run_validation_checks(checks, config)
   end
@@ -873,14 +885,17 @@ defmodule Mix.Tasks.Blackboard.Validate do
       {:audit_trail_integrity, &check_audit_trail_integrity/1}
     ]
 
-    if config.deep do
-      deep_checks = [
-        {:security_vulnerabilities, &check_security_vulnerabilities/1},
-        {:encryption_standards, &check_encryption_standards/1}
-      ]
+    checks =
+      if config.deep do
+        deep_checks = [
+          {:security_vulnerabilities, &check_security_vulnerabilities/1},
+          {:encryption_standards, &check_encryption_standards/1}
+        ]
 
-      checks = checks ++ deep_checks
-    end
+        checks ++ deep_checks
+      else
+        checks
+      end
 
     run_validation_checks(checks, config)
   end

@@ -20,7 +20,7 @@ defmodule PrismaticWeb.Router do
     # Health check endpoint for deployment monitoring
     get "/health", ApiController, :health
 
-    live "/", LandingLiveV2, :index
+    live "/", LandingLive, :index
     live "/dashboard", DashboardLive, :index
 
     # Cross-Domain Integration Dashboard - Ultimate Platform Oversight

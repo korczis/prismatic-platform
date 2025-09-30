@@ -884,7 +884,10 @@ defmodule Mix.Tasks.Blackboard.Backup do
           {:ok, content} ->
             case Jason.decode(content) do
               {:ok, metadata} ->
-                {DateTime.from_iso8601!(metadata["created_at"]), file}
+                case DateTime.from_iso8601(metadata["created_at"]) do
+                  {:ok, datetime, _offset} -> {datetime, file}
+                  _ -> nil
+                end
 
               _ ->
                 nil
@@ -1099,7 +1102,7 @@ defmodule Mix.Tasks.Blackboard.Restore do
 
   defp restore_specific_backup(backup_filename, backup_dir, opts) do
     backup_file =
-      if Path.absname?(backup_filename) do
+      if Path.type(backup_filename) == :absolute do
         backup_filename
       else
         Path.join(backup_dir, backup_filename)
