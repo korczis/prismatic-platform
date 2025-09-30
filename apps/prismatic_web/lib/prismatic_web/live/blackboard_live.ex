@@ -176,12 +176,15 @@ defmodule PrismaticWeb.BlackboardLive do
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <.page_header
-        title="🧠 Blackboard Dashboard"
-        subtitle="Real-time monitoring and management of the Prismatic Blackboard system"
-      />
-      
-    <!-- Navigation Tabs -->
+      <!-- Page Header - Constrained to standard width -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <.page_header
+          title="🧠 Blackboard Dashboard"
+          subtitle="Real-time monitoring and management of the Prismatic Blackboard system"
+        />
+      </div>
+
+      <!-- Navigation Tabs - Constrained to standard width -->
       <div class="bg-white dark:bg-gray-800 shadow">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav class="flex space-x-8" aria-label="Tabs">
@@ -199,8 +202,8 @@ defmodule PrismaticWeb.BlackboardLive do
           </nav>
         </div>
       </div>
-      
-    <!-- Main Content -->
+
+      <!-- Main Content -->
       <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
         <%= if @loading do %>
           <.loading_spinner />
