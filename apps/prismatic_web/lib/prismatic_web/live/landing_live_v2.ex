@@ -38,19 +38,19 @@ defmodule PrismaticWeb.LandingLiveV2 do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-white dark:bg-gray-950 antialiased">
+    <div class="landing-page-wrapper min-h-screen bg-white dark:bg-gray-950 antialiased">
       <!-- Ultra-Modern Hero Section -->
-      <section class="relative min-h-screen flex items-center justify-center overflow-hidden bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
+      <section class="relative min-h-screen flex items-center justify-center overflow-hidden bg-slate-900 dark:bg-slate-950 isolate">
         <!-- Animated mesh gradient background -->
-        <div class="absolute inset-0 bg-[linear-gradient(to_right,#4f4f4f2e_1px,transparent_1px),linear-gradient(to_bottom,#4f4f4f2e_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_110%)]">
+        <div class="absolute inset-0 z-0 bg-[linear-gradient(to_right,#4f4f4f2e_1px,transparent_1px),linear-gradient(to_bottom,#4f4f4f2e_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_110%)]">
         </div>
 
-        <!-- Floating gradient orbs -->
-        <div class="absolute top-0 -left-4 w-96 h-96 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob">
+        <!-- Floating gradient orbs - constrained within hero section -->
+        <div class="absolute top-0 -left-4 w-96 h-96 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob z-1 pointer-events-none">
         </div>
-        <div class="absolute top-0 -right-4 w-96 h-96 bg-yellow-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-2000">
+        <div class="absolute top-0 -right-4 w-96 h-96 bg-yellow-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-2000 z-1 pointer-events-none">
         </div>
-        <div class="absolute -bottom-8 left-20 w-96 h-96 bg-pink-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-4000">
+        <div class="absolute -bottom-8 left-20 w-96 h-96 bg-pink-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-4000 z-1 pointer-events-none">
         </div>
 
         <!-- Hero content -->
@@ -58,9 +58,9 @@ defmodule PrismaticWeb.LandingLiveV2 do
           <!-- Logo/Icon -->
           <div class="inline-flex items-center justify-center mb-8 animate-fade-in">
             <div class="relative">
-              <div class="absolute inset-0 bg-gradient-to-r from-purple-600 to-pink-600 rounded-3xl blur-2xl opacity-50 animate-pulse">
+              <div class="absolute inset-0 bg-purple-600 rounded-3xl blur-2xl opacity-50 animate-pulse">
               </div>
-              <div class="relative w-24 h-24 bg-gradient-to-br from-purple-600 to-pink-600 rounded-3xl flex items-center justify-center shadow-2xl">
+              <div class="relative w-24 h-24 bg-purple-600 rounded-3xl flex items-center justify-center shadow-2xl">
                 <svg class="w-12 h-12 text-white" fill="currentColor" viewBox="0 0 24 24">
                   <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
                 </svg>
@@ -71,7 +71,7 @@ defmodule PrismaticWeb.LandingLiveV2 do
           <!-- Heading -->
           <h1 class="text-6xl md:text-8xl font-black text-white mb-6 tracking-tight animate-fade-in-up">
             Intelligence
-            <span class="block bg-gradient-to-r from-purple-400 via-pink-400 to-cyan-400 bg-clip-text text-transparent animate-gradient">
+            <span class="block text-purple-400">
               Reimagined
             </span>
           </h1>
@@ -86,26 +86,22 @@ defmodule PrismaticWeb.LandingLiveV2 do
           <div class="flex flex-col sm:flex-row gap-4 justify-center items-center mb-16 animate-fade-in-up animation-delay-400">
             <.link
               navigate="/dashboard"
-              class="group relative inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-white overflow-hidden rounded-2xl transition-all duration-300 hover:scale-105"
+              class="group inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded-2xl transition-all duration-300 hover:scale-105"
             >
-              <span class="absolute inset-0 w-full h-full bg-gradient-to-br from-purple-600 to-pink-600 group-hover:from-purple-500 group-hover:to-pink-500 transition-all duration-300">
-              </span>
-              <span class="relative flex items-center">
-                <svg
-                  class="w-5 h-5 mr-2 group-hover:rotate-12 transition-transform"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"
-                  />
-                </svg>
-                Start Exploring
-              </span>
+              <svg
+                class="w-5 h-5 mr-2 group-hover:rotate-12 transition-transform"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"
+                />
+              </svg>
+              Start Exploring
             </.link>
 
             <.link
@@ -150,7 +146,7 @@ defmodule PrismaticWeb.LandingLiveV2 do
         </div>
       </section>
       <!-- Feature Showcase -->
-      <section class="py-32 bg-white dark:bg-gray-950">
+      <section class="relative py-32 bg-white dark:bg-gray-950 z-10">
         <div class="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
           <!-- Section header -->
           <div class="text-center mb-20 animate-fade-in-up">
@@ -208,7 +204,7 @@ defmodule PrismaticWeb.LandingLiveV2 do
       </section>
 
       <!-- Enterprise Features -->
-      <section class="py-32 bg-gradient-to-br from-gray-50 to-purple-50 dark:from-gray-900 dark:to-purple-950">
+      <section class="relative py-32 bg-gray-50 dark:bg-gray-900 z-10">
         <div class="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
           <div class="text-center mb-20">
             <h2 class="text-5xl md:text-6xl font-black text-gray-900 dark:text-white mb-6">
@@ -264,7 +260,7 @@ defmodule PrismaticWeb.LandingLiveV2 do
         </div>
       </section>
       <!-- Final CTA -->
-      <section class="py-32 bg-gradient-to-br from-purple-900 via-indigo-900 to-slate-900">
+      <section class="relative py-32 bg-indigo-900 dark:bg-indigo-950 z-10">
         <div class="max-w-4xl mx-auto px-6 sm:px-8 lg:px-12 text-center">
           <h2 class="text-5xl md:text-6xl font-black text-white mb-6">
             Ready to Transform Your Intelligence Operations?
@@ -315,21 +311,24 @@ defmodule PrismaticWeb.LandingLiveV2 do
   defp feature_card(assigns) do
     color_classes = %{
       "emerald" => %{
-        bg: "from-emerald-50 to-teal-50 dark:from-emerald-950 dark:to-teal-950",
-        icon_bg: "from-emerald-600 to-teal-600",
-        text: "text-emerald-700 dark:text-emerald-300",
+        card_bg: "bg-emerald-50 dark:bg-emerald-950",
+        icon_bg: "bg-emerald-600",
+        text: "text-emerald-800 dark:text-emerald-300",
+        border: "border-emerald-200 dark:border-emerald-800",
         hover: "hover:bg-emerald-100 dark:hover:bg-emerald-900"
       },
       "indigo" => %{
-        bg: "from-indigo-50 to-purple-50 dark:from-indigo-950 dark:to-purple-950",
-        icon_bg: "from-indigo-600 to-purple-600",
-        text: "text-indigo-700 dark:text-indigo-300",
+        card_bg: "bg-indigo-50 dark:bg-indigo-950",
+        icon_bg: "bg-indigo-600",
+        text: "text-indigo-800 dark:text-indigo-300",
+        border: "border-indigo-200 dark:border-indigo-800",
         hover: "hover:bg-indigo-100 dark:hover:bg-indigo-900"
       },
       "cyan" => %{
-        bg: "from-cyan-50 to-blue-50 dark:from-cyan-950 dark:to-blue-950",
-        icon_bg: "from-cyan-600 to-blue-600",
-        text: "text-cyan-700 dark:text-cyan-300",
+        card_bg: "bg-cyan-50 dark:bg-cyan-950",
+        icon_bg: "bg-cyan-600",
+        text: "text-cyan-800 dark:text-cyan-300",
+        border: "border-cyan-200 dark:border-cyan-800",
         hover: "hover:bg-cyan-100 dark:hover:bg-cyan-900"
       }
     }
@@ -339,9 +338,9 @@ defmodule PrismaticWeb.LandingLiveV2 do
     assigns = assign(assigns, :classes, classes)
 
     ~H"""
-    <div class={"group relative bg-gradient-to-br #{@classes.bg} rounded-3xl p-8 border border-gray-200 dark:border-gray-800 shadow-xl hover:shadow-2xl transition-all duration-500 hover:-translate-y-2"}>
+    <div class={"group relative #{@classes.card_bg} rounded-3xl p-8 border #{@classes.border} shadow-xl hover:shadow-2xl transition-all duration-500 hover:-translate-y-2"}>
       <!-- Icon -->
-      <div class={"w-16 h-16 bg-gradient-to-br #{@classes.icon_bg} rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300"}>
+      <div class={"w-16 h-16 #{@classes.icon_bg} text-white rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300"}>
         <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 24 24">
           <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
         </svg>
