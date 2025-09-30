@@ -212,7 +212,7 @@ defmodule PrismaticWeb.OsintLive do
   @impl true
   def render(%{live_action: :breach} = assigns) do
     ~H"""
-    <div class="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 dark:from-gray-900 dark:via-slate-800 dark:to-indigo-900">
+    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <!-- Header -->
         <div class="bg-white dark:bg-gray-900 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700 p-6 mb-8">
@@ -353,7 +353,7 @@ defmodule PrismaticWeb.OsintLive do
 
   def render(%{live_action: :darkweb} = assigns) do
     ~H"""
-    <div class="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 dark:from-gray-900 dark:via-slate-800 dark:to-indigo-900">
+    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <!-- Header -->
         <div class="bg-white dark:bg-gray-800 shadow-lg rounded-xl border border-gray-200 dark:border-gray-700 p-6 mb-8">
@@ -589,7 +589,7 @@ defmodule PrismaticWeb.OsintLive do
 
   def render(%{live_action: :email} = assigns) do
     ~H"""
-    <div class="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 dark:from-gray-900 dark:via-slate-800 dark:to-indigo-900 font-sans">
+    <div class="min-h-screen bg-gray-50 dark:bg-gray-900 font-sans">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <!-- Header -->
         <div class="bg-white dark:bg-gray-900 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700 p-6 mb-8">
@@ -864,11 +864,11 @@ defmodule PrismaticWeb.OsintLive do
   defp financial_intelligence_card(assigns) do
     ~H"""
     <div
-      class="block p-6 bg-gradient-to-br from-yellow-50 to-orange-50 dark:from-yellow-900/20 dark:to-orange-900/20 border border-yellow-200 dark:border-yellow-700 rounded-lg shadow hover:shadow-lg transition-all duration-200 group cursor-pointer"
+      class="block p-6 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-700 rounded-lg shadow hover:shadow-lg transition-all duration-200 group cursor-pointer"
       id="financial-intelligence-launcher"
     >
       <div class="flex items-center mb-3">
-        <div class="w-10 h-10 rounded-lg flex items-center justify-center bg-gradient-to-r from-yellow-600 to-orange-600">
+        <div class="w-10 h-10 rounded-lg flex items-center justify-center bg-yellow-600">
           <.icon name="currency-dollar" class="w-6 h-6 text-white" />
         </div>
       </div>
@@ -897,7 +897,7 @@ defmodule PrismaticWeb.OsintLive do
           />
           <button
             type="submit"
-            class="absolute right-1 top-1 inline-flex items-center px-3 py-1 border border-transparent text-xs font-medium rounded-md text-white bg-gradient-to-r from-yellow-600 to-orange-600 hover:from-yellow-700 hover:to-orange-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-500 transition-all duration-200"
+            class="absolute right-1 top-1 inline-flex items-center px-3 py-1 border border-transparent text-xs font-medium rounded-md text-white bg-yellow-600 hover:bg-yellow-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-500 transition-all duration-200"
           >
             🎯 Deploy
           </button>
@@ -943,7 +943,7 @@ defmodule PrismaticWeb.OsintLive do
         <div>
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 border-l-4 border-blue-500">
             <div class="flex items-center mb-6">
-              <div class="w-10 h-10 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-lg flex items-center justify-center mr-4">
+              <div class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center mr-4">
                 <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path
                     stroke-linecap="round"
@@ -1065,7 +1065,7 @@ defmodule PrismaticWeb.OsintLive do
               </div>
               
     <!-- Advanced Options -->
-              <div class="bg-gray-50 dark:from-gray-800 dark:to-gray-700 p-4 rounded-lg border border-gray-200 dark:border-gray-600">
+              <div class="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-600">
                 <div class="flex items-center mb-3">
                   <svg
                     class="w-5 h-5 text-gray-600 dark:text-gray-400 mr-2"
@@ -1300,7 +1300,7 @@ defmodule PrismaticWeb.OsintLive do
 
   defp investigation_capabilities_panel(assigns) do
     ~H"""
-    <div class="bg-white dark:from-gray-800 dark:to-gray-700 rounded-lg shadow p-6 border border-gray-200 dark:border-gray-600">
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 border border-gray-200 dark:border-gray-600">
       <div class="flex items-center mb-6">
         <div class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center mr-3">
           <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">

@@ -491,16 +491,17 @@ defmodule PrismaticWeb.Components.Navigation do
 
   def nav_dropdown(assigns) do
     ~H"""
-    <div class="relative" id={"#{@id}-root"}>
+    <div class="relative">
       <button type="button"
-              id={"#{@id}-btn"}
+              id={"#{@id}-button"}
+              data-dropdown-toggle={@id}
               aria-haspopup="true"
               aria-expanded="false"
-              aria-controls={"#{@id}-menu"}
-              phx-click={toggle_dropdown("#{@id}-menu")}
-              phx-click-away={JS.hide(to: "##{@id}-menu")}
-              phx-keydown={JS.hide(to: "##{@id}-menu")}
-              phx-window-keydown={JS.hide(to: "##{@id}-menu")}
+              aria-controls={@id}
+              phx-click={toggle_dropdown(@id)}
+              phx-click-away={JS.hide(to: "##{@id}")}
+              phx-keydown={JS.hide(to: "##{@id}")}
+              phx-window-keydown={JS.hide(to: "##{@id}")}
               class="flex items-center text-sm font-medium px-3 py-2.5 rounded-lg transition-all duration-200 text-gray-700 dark:text-gray-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-gray-50 dark:hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-400 focus:ring-offset-2 dark:focus:ring-offset-gray-900"
               tabindex="0"
       >
@@ -509,10 +510,11 @@ defmodule PrismaticWeb.Components.Navigation do
         </span>
         <svg class="w-4 h-4 ml-1 text-gray-400 dark:text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
       </button>
-      <div id={"#{@id}-menu"}
-           class="absolute left-0 z-40 mt-2 w-80 origin-top-left rounded-xl shadow-xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 transition-all duration-150 ease-in-out scale-95 opacity-0 pointer-events-none hidden"
+      <div id={@id}
+           data-dropdown-placement="bottom-start"
+           class="absolute left-0 z-20 mt-2 w-80 origin-top-left rounded-xl shadow-xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 transition-all duration-150 ease-in-out scale-95 opacity-0 pointer-events-none hidden"
            role="menu"
-           aria-labelledby={"#{@id}-btn"}
+           aria-labelledby={"#{@id}-button"}
            tabindex="-1"
       >
         <div class="py-2 text-sm text-gray-700 dark:text-gray-200">

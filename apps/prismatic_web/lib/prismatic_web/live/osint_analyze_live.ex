@@ -475,7 +475,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
               "Social graph simulation"
             ]}
             href={~p"/osint/analyze/email"}
-            color="from-blue-600 to-indigo-600"
+            color="bg-blue-600"
           />
 
           <.analysis_card
@@ -490,7 +490,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
               "Risk assessment"
             ]}
             href={~p"/osint/analyze/domain"}
-            color="from-green-600 to-emerald-600"
+            color="bg-green-600"
           />
 
           <.analysis_card
@@ -505,7 +505,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
               "Social correlation"
             ]}
             href={~p"/osint/analyze/ip"}
-            color="from-purple-600 to-violet-600"
+            color="bg-indigo-600"
           />
 
           <.analysis_card
@@ -520,7 +520,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
               "Narrative reconstruction"
             ]}
             href={~p"/osint/analyze/text"}
-            color="from-yellow-600 to-orange-600"
+            color="bg-yellow-600"
           />
 
           <.analysis_card
@@ -535,7 +535,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
               "Communication mapping"
             ]}
             href={~p"/osint/analyze/phone"}
-            color="from-pink-600 to-rose-600"
+            color="bg-red-600"
           />
 
           <.analysis_card
@@ -550,7 +550,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
               "Cognitive bias analysis"
             ]}
             href={~p"/osint/analyze/social"}
-            color="from-indigo-600 to-purple-600"
+            color="bg-indigo-600"
           />
 
           <.analysis_card
@@ -565,7 +565,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
               "Behavioral clustering"
             ]}
             href={~p"/osint/analyze/bulk"}
-            color="from-gray-600 to-slate-600"
+            color="bg-gray-600"
           />
         </div>
         
@@ -698,7 +698,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
   end
 
   defp analysis_card(assigns) do
-    assigns = assign_new(assigns, :color, fn -> "from-blue-600 to-indigo-600" end)
+    assigns = assign_new(assigns, :color, fn -> "bg-blue-600" end)
 
     ~H"""
     <.link
@@ -1602,7 +1602,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     ~H"""
     <div class="space-y-6">
       <!-- Operation Status Header -->
-      <div class="bg-gradient-to-r from-blue-600 to-purple-600 rounded-lg shadow p-6 text-white">
+      <div class="bg-indigo-600 rounded-lg shadow p-6 text-white">
         <div class="flex items-center justify-between">
           <div>
             <h2 class="text-2xl font-bold mb-2">🎯 OSINT Operation Active</h2>
@@ -1853,11 +1853,11 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
           </div>
           <div class="w-full bg-gray-200 rounded-full h-3 dark:bg-gray-700">
             <div
-              class="bg-gradient-to-r from-blue-500 to-blue-600 h-3 rounded-full transition-all duration-500 relative overflow-hidden"
+              class="bg-blue-600 h-3 rounded-full transition-all duration-500 relative overflow-hidden"
               style={"width: #{@progress}%"}
             >
               <!-- Animated shimmer effect -->
-              <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white to-transparent opacity-20 animate-pulse">
+              <div class="absolute inset-0 bg-white opacity-10 animate-pulse">
               </div>
             </div>
           </div>
@@ -2769,7 +2769,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     ~H"""
     <div class="space-y-6">
       <!-- Operation Status Header -->
-      <div class="bg-gradient-to-r from-blue-600 to-indigo-600 rounded-lg shadow p-6 text-white">
+      <div class="bg-blue-600 rounded-lg shadow p-6 text-white">
         <div class="flex items-center justify-between">
           <div>
             <h2 class="text-2xl font-bold mb-2">🏗️ Domain Intelligence Active</h2>

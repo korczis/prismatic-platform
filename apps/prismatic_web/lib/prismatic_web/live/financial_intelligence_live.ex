@@ -183,7 +183,7 @@ defmodule PrismaticWeb.FinancialIntelligenceLive do
   def render(assigns) do
     ~H"""
     <!-- Financial Intelligence Command Center Header -->
-    <div class="bg-gradient-to-r from-blue-900 via-indigo-800 to-purple-900 shadow-xl rounded-lg p-6 mb-8 text-white">
+    <div class="bg-indigo-900 shadow-xl rounded-lg p-6 mb-8 text-white">
       <div class="flex items-center justify-between">
         <div>
           <.auto_breadcrumb
@@ -254,7 +254,7 @@ defmodule PrismaticWeb.FinancialIntelligenceLive do
           </div>
           <div class="w-full bg-blue-800 rounded-full h-2">
             <div
-              class="bg-gradient-to-r from-yellow-400 to-orange-500 h-2 rounded-full transition-all duration-500"
+              class="bg-yellow-500 h-2 rounded-full transition-all duration-500"
               style={"width: #{@operation_progress}%"}
             >
             </div>

@@ -46,11 +46,11 @@ defmodule PrismaticWeb.LandingLiveV2 do
         </div>
 
         <!-- Floating gradient orbs - constrained within hero section -->
-        <div class="absolute top-0 -left-4 w-96 h-96 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob z-1 pointer-events-none">
+        <div class="absolute top-0 -left-4 w-96 h-96 bg-indigo-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob z-1 pointer-events-none">
         </div>
         <div class="absolute top-0 -right-4 w-96 h-96 bg-yellow-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-2000 z-1 pointer-events-none">
         </div>
-        <div class="absolute -bottom-8 left-20 w-96 h-96 bg-pink-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-4000 z-1 pointer-events-none">
+        <div class="absolute -bottom-8 left-20 w-96 h-96 bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-4000 z-1 pointer-events-none">
         </div>
 
         <!-- Hero content -->
@@ -58,9 +58,9 @@ defmodule PrismaticWeb.LandingLiveV2 do
           <!-- Logo/Icon -->
           <div class="inline-flex items-center justify-center mb-8 animate-fade-in">
             <div class="relative">
-              <div class="absolute inset-0 bg-purple-600 rounded-3xl blur-2xl opacity-50 animate-pulse">
+              <div class="absolute inset-0 bg-indigo-600 rounded-3xl blur-2xl opacity-50 animate-pulse">
               </div>
-              <div class="relative w-24 h-24 bg-purple-600 rounded-3xl flex items-center justify-center shadow-2xl">
+              <div class="relative w-24 h-24 bg-indigo-600 rounded-3xl flex items-center justify-center shadow-2xl">
                 <svg class="w-12 h-12 text-white" fill="currentColor" viewBox="0 0 24 24">
                   <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
                 </svg>
@@ -71,7 +71,7 @@ defmodule PrismaticWeb.LandingLiveV2 do
           <!-- Heading -->
           <h1 class="text-6xl md:text-8xl font-black text-white mb-6 tracking-tight animate-fade-in-up">
             Intelligence
-            <span class="block text-purple-400">
+            <span class="block text-indigo-400">
               Reimagined
             </span>
           </h1>
@@ -86,7 +86,7 @@ defmodule PrismaticWeb.LandingLiveV2 do
           <div class="flex flex-col sm:flex-row gap-4 justify-center items-center mb-16 animate-fade-in-up animation-delay-400">
             <.link
               navigate="/dashboard"
-              class="group inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded-2xl transition-all duration-300 hover:scale-105"
+              class="group inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-2xl transition-all duration-300 hover:scale-105"
             >
               <svg
                 class="w-5 h-5 mr-2 group-hover:rotate-12 transition-transform"
@@ -270,7 +270,7 @@ defmodule PrismaticWeb.LandingLiveV2 do
           </p>
           <.link
             navigate="/dashboard"
-            class="inline-flex items-center justify-center px-12 py-5 text-xl font-bold text-purple-900 bg-white hover:bg-gray-100 rounded-2xl shadow-2xl transition-all duration-300 hover:scale-105"
+            class="inline-flex items-center justify-center px-12 py-5 text-xl font-bold text-indigo-900 bg-white hover:bg-gray-100 rounded-2xl shadow-2xl transition-all duration-300 hover:scale-105"
           >
             Get Started Now
             <svg
@@ -311,11 +311,11 @@ defmodule PrismaticWeb.LandingLiveV2 do
   defp feature_card(assigns) do
     color_classes = %{
       "emerald" => %{
-        card_bg: "bg-emerald-50 dark:bg-emerald-950",
-        icon_bg: "bg-emerald-600",
-        text: "text-emerald-800 dark:text-emerald-300",
-        border: "border-emerald-200 dark:border-emerald-800",
-        hover: "hover:bg-emerald-100 dark:hover:bg-emerald-900"
+        card_bg: "bg-green-50 dark:bg-green-950",
+        icon_bg: "bg-green-600",
+        text: "text-green-800 dark:text-green-300",
+        border: "border-green-200 dark:border-green-800",
+        hover: "hover:bg-green-100 dark:hover:bg-green-900"
       },
       "indigo" => %{
         card_bg: "bg-indigo-50 dark:bg-indigo-950",
@@ -325,11 +325,11 @@ defmodule PrismaticWeb.LandingLiveV2 do
         hover: "hover:bg-indigo-100 dark:hover:bg-indigo-900"
       },
       "cyan" => %{
-        card_bg: "bg-cyan-50 dark:bg-cyan-950",
-        icon_bg: "bg-cyan-600",
-        text: "text-cyan-800 dark:text-cyan-300",
-        border: "border-cyan-200 dark:border-cyan-800",
-        hover: "hover:bg-cyan-100 dark:hover:bg-cyan-900"
+        card_bg: "bg-blue-50 dark:bg-blue-950",
+        icon_bg: "bg-blue-600",
+        text: "text-blue-800 dark:text-blue-300",
+        border: "border-blue-200 dark:border-blue-800",
+        hover: "hover:bg-blue-100 dark:hover:bg-blue-900"
       }
     }
 
