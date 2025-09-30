@@ -135,18 +135,28 @@ defmodule PrismaticWeb.DashboardLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <.auto_breadcrumb
-      current_page={:dashboard}
-      current_path="/dashboard"
-      page_title="System Overview"
-    />
-    <.page_header
-      title="📊 System Overview"
-      subtitle="Real-time monitoring and performance metrics for Prismatic Storage"
-    />
+    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+      <!-- 1. BREADCRUMBS -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <.auto_breadcrumb
+          current_page={:dashboard}
+          current_path="/dashboard"
+          page_title="System Overview"
+        />
+      </div>
 
-    <!-- Action Bar -->
-    <div class="bg-white dark:bg-gray-900 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700 p-4 mb-8">
+      <!-- 2. PAGE HEADER -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <.page_header
+          title="📊 System Overview"
+          subtitle="Real-time monitoring and performance metrics for Prismatic Storage"
+        />
+      </div>
+
+      <!-- 3. MAIN CONTENT -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+        <!-- Action Bar -->
+        <div class="bg-white dark:bg-gray-900 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700 p-4 mb-8">
       <div class="flex items-center justify-between">
         <div></div>
         <div class="flex items-center space-x-4">
@@ -187,8 +197,8 @@ defmodule PrismaticWeb.DashboardLive do
         </div>
       </div>
     </div>
-    <!-- System Overview Cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <!-- System Overview Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
       <!-- Active Adapters Card -->
       <div class="bg-white border border-gray-200 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
         <div class="flex items-center">
@@ -230,9 +240,9 @@ defmodule PrismaticWeb.DashboardLive do
       <div class="bg-white border border-gray-200 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
         <div class="flex items-center">
           <div class="flex-shrink-0">
-            <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-emerald-100 border border-emerald-200">
+            <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-green-100 border border-green-200">
               <svg
-                class="w-6 h-6 text-emerald-600"
+                class="w-6 h-6 text-green-600"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -247,7 +257,7 @@ defmodule PrismaticWeb.DashboardLive do
             <p class="text-2xl font-bold text-gray-900" id="ops-per-sec-value">
               {@metrics[:ops_per_sec] || 0}
             </p>
-            <p class="text-xs font-medium text-emerald-600 flex items-center">
+            <p class="text-xs font-medium text-green-600 flex items-center">
               <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
                 <path
                   fill-rule="evenodd"
@@ -265,9 +275,9 @@ defmodule PrismaticWeb.DashboardLive do
       <div class="bg-white border border-gray-200 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
         <div class="flex items-center">
           <div class="flex-shrink-0">
-            <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-amber-100 border border-amber-200">
+            <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-yellow-100 border border-yellow-200">
               <svg
-                class="w-6 h-6 text-amber-600"
+                class="w-6 h-6 text-yellow-600"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -323,7 +333,7 @@ defmodule PrismaticWeb.DashboardLive do
           <div class="ml-4">
             <p class="text-sm font-medium text-gray-600">Error Rate</p>
             <p class="text-2xl font-bold text-gray-900">{@metrics[:error_rate] || "0.02%"}</p>
-            <p class="text-xs font-medium text-emerald-600 flex items-center">
+            <p class="text-xs font-medium text-green-600 flex items-center">
               <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
                 <path
                   fill-rule="evenodd"
@@ -917,7 +927,7 @@ defmodule PrismaticWeb.DashboardLive do
                   do: "bg-red-100 text-red-700",
                   else:
                     if(disk_usage > 70,
-                      do: "bg-orange-100 text-orange-700",
+                      do: "bg-yellow-100 text-yellow-700",
                       else: "bg-gray-100 text-gray-700"
                     )
                 )
@@ -933,7 +943,7 @@ defmodule PrismaticWeb.DashboardLive do
                     do: "bg-red-500",
                     else:
                       if(disk_usage > 70,
-                        do: "bg-orange-500",
+                        do: "bg-yellow-500",
                         else: "bg-gray-500"
                       )
                   )
@@ -1012,7 +1022,7 @@ defmodule PrismaticWeb.DashboardLive do
                       case index do
                         0 -> "bg-yellow-100 text-yellow-800"
                         1 -> "bg-gray-100 text-gray-800"
-                        2 -> "bg-orange-100 text-orange-800"
+                        2 -> "bg-yellow-100 text-yellow-800"
                         _ -> "bg-gray-100 text-gray-600"
                       end
                     ]}>
@@ -1022,7 +1032,7 @@ defmodule PrismaticWeb.DashboardLive do
                       "w-3 h-3 rounded-full mr-3",
                       if adapter.healthy do
                         case adapter.type do
-                          "ets" -> "bg-emerald-500"
+                          "ets" -> "bg-green-500"
                           "postgresql" -> "bg-blue-500"
                           "meilisearch" -> "bg-purple-500"
                           "redis" -> "bg-red-500"
@@ -1259,6 +1269,8 @@ defmodule PrismaticWeb.DashboardLive do
         </div>
       </div>
     <% end %>
+      </div>
+    </div>
     """
   end
 

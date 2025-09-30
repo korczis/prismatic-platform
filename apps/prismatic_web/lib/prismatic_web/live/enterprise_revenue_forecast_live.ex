@@ -6,6 +6,7 @@ defmodule PrismaticWeb.EnterpriseRevenueForecastLive do
   accuracy metrics, scenario analysis, and predictive insights.
   """
   use PrismaticWeb, :live_view
+  import PrismaticWeb.Components.Navigation
 
   @impl true
   def mount(%{"model_id" => model_id}, _session, socket) do
@@ -348,5 +349,38 @@ defmodule PrismaticWeb.EnterpriseRevenueForecastLive do
         %{model: "Neural Network", mae: 92_000, rmse: 135_000, mape: 3.0}
       ]
     }
+  end
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+      <!-- 1. BREADCRUMBS -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <.auto_breadcrumb
+          current_page={:enterprise_revenue_forecast}
+          current_path={~p"/enterprise/revenue/forecast/#{@model_id}"}
+          page_title={@page_title}
+        />
+      </div>
+
+      <!-- 2. PAGE HEADER -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <.page_header
+          title={@model_data.name}
+          subtitle="Comprehensive forecasting model analytics with scenarios and predictions"
+        />
+      </div>
+
+      <!-- 3. MAIN CONTENT -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+          <p class="text-gray-600 dark:text-gray-400">
+            Revenue forecast model analytics - Full implementation pending
+          </p>
+        </div>
+      </div>
+    </div>
+    """
   end
 end

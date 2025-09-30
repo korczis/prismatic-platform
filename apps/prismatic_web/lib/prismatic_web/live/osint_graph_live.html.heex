@@ -1,16 +1,42 @@
-<div class="h-full bg-gray-50 dark:bg-gray-900 relative overflow-hidden">
-  <!-- Loading Overlay -->
-  <div
-    :if={@loading_state.visible}
-    class="absolute inset-0 bg-gray-900/50 backdrop-blur-sm z-50 flex items-center justify-center"
-  >
-    <div class="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-xl flex items-center space-x-3">
-      <div class="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600"></div>
-      <span class="text-gray-900 dark:text-white font-medium">{@loading_state.message}</span>
+<div class="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col">
+  <!-- 1. BREADCRUMBS & HEADER BAR -->
+  <div class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2">
+      <.auto_breadcrumb
+        current_page={:osint}
+        current_path="/osint/graph"
+        page_title="OSINT Intelligence Graph"
+      />
+    </div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 border-t border-gray-100 dark:border-gray-700">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-xl font-bold text-gray-900 dark:text-white">🕸️ Intelligence Graph</h1>
+          <p class="text-sm text-gray-600 dark:text-gray-400">Interactive entity relationship visualization</p>
+        </div>
+        <div class="flex items-center space-x-2 text-xs text-gray-500 dark:text-gray-400">
+          <span>Layout: <span class="font-medium text-gray-900 dark:text-white">{String.capitalize(@graph_layout)}</span></span>
+          <span>•</span>
+          <span>Nodes: <span class="font-medium text-gray-900 dark:text-white">{length(@graph_nodes)}</span></span>
+        </div>
+      </div>
     </div>
   </div>
-  
-<!-- Graph Toolbar -->
+
+  <!-- 2. GRAPH CONTENT (Full-screen) -->
+  <div class="flex-1 relative overflow-hidden">
+    <!-- Loading Overlay -->
+    <div
+      :if={@loading_state.visible}
+      class="absolute inset-0 bg-gray-900/50 backdrop-blur-sm z-50 flex items-center justify-center"
+    >
+      <div class="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-xl flex items-center space-x-3">
+        <div class="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600"></div>
+        <span class="text-gray-900 dark:text-white font-medium">{@loading_state.message}</span>
+      </div>
+    </div>
+
+    <!-- Graph Toolbar -->
   <div class="absolute top-4 left-4 z-40 flex items-center space-x-2">
     <!-- Layout Controls -->
     <div class="relative">
@@ -570,5 +596,6 @@
         </button>
       </div>
     </div>
+  </div>
   </div>
 </div>

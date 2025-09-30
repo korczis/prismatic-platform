@@ -5,7 +5,7 @@ defmodule PrismaticWeb.EnterpriseRiskLive do
   Follows Flowbite design system patterns for consistent UI/UX.
   """
   use PrismaticWeb, :live_view
-  # import PrismaticWeb.Components.Navigation  # Unused - removed
+  import PrismaticWeb.Components.Navigation
   require Logger
 
   @impl true
@@ -304,5 +304,38 @@ defmodule PrismaticWeb.EnterpriseRiskLive do
       "error" -> "bg-red-500"
       _ -> "bg-blue-500"
     end
+  end
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+      <!-- 1. BREADCRUMBS -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <.auto_breadcrumb
+          current_page={:enterprise_risk}
+          current_path={~p"/enterprise/risk/#{@selected_tab}"}
+          page_title="Enterprise Risk Assessment"
+        />
+      </div>
+
+      <!-- 2. PAGE HEADER -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <.page_header
+          title="Enterprise Risk Assessment"
+          subtitle="Comprehensive multi-dimensional risk analysis with real-time monitoring"
+        />
+      </div>
+
+      <!-- 3. MAIN CONTENT -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+          <p class="text-gray-600 dark:text-gray-400">
+            Risk assessment dashboard - Full implementation pending
+          </p>
+        </div>
+      </div>
+    </div>
+    """
   end
 end

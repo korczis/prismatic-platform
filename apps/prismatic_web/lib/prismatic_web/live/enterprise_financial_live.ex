@@ -16,6 +16,8 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
 
   use PrismaticWeb, :live_view
 
+  import PrismaticWeb.Components.Navigation
+
   require Logger
 
   # 30 seconds for financial data updates
@@ -120,104 +122,92 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <!-- Breadcrumb Navigation -->
-      <PrismaticWeb.Components.Navigation.auto_breadcrumb
-        current_page={:enterprise}
-        current_path="/enterprise/financial"
-        page_title={@page_title}
-      />
-      
-    <!-- Main Header -->
-      <div class="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div class="py-6">
-            <div class="flex items-center justify-between">
-              <div>
-                <div class="flex items-center space-x-3">
-                  <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-green-100 dark:bg-green-900/20">
-                    <.icon name="currency-dollar" class="w-6 h-6 text-green-600 dark:text-green-400" />
-                  </div>
-                  <div>
-                    <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
-                      Enterprise Financial Intelligence
-                    </h1>
-                    <p class="mt-1 text-lg text-gray-600 dark:text-gray-300">
-                      Real-time Financial Analytics & Performance Monitoring
-                    </p>
-                  </div>
-                </div>
+      <!-- 1. BREADCRUMBS -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <.auto_breadcrumb
+          current_page={:enterprise_financial}
+          current_path="/enterprise/financial"
+          page_title="Enterprise Financial Intelligence"
+        />
+      </div>
 
-                <div class="mt-4 flex items-center space-x-6 text-sm text-gray-500 dark:text-gray-400">
-                  <span class="flex items-center">
-                    <.icon name="chart-bar" class="w-4 h-4 mr-2" /> Live Financial Data
-                  </span>
-                  <span class="flex items-center">
-                    <.icon name="clock" class="w-4 h-4 mr-2" />
-                    Last Updated: {DateTime.utc_now() |> DateTime.to_time() |> Time.to_string()}
-                  </span>
-                  <span class="flex items-center">
-                    <.icon name="shield-check" class="w-4 h-4 mr-2" /> Enterprise Security
-                  </span>
-                </div>
-              </div>
+      <!-- 2. PAGE HEADER -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <.page_header
+          title="Enterprise Financial Intelligence"
+          subtitle="Real-time Financial Analytics & Performance Monitoring"
+        />
 
-              <div class="flex space-x-3">
-                <button
-                  phx-click="refresh_data"
-                  disabled={@loading}
-                  class="inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 text-sm font-medium rounded-lg text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  <.icon name="arrow-path" class={"w-4 h-4 mr-2 #{if @loading, do: "animate-spin"}"} />
-                  {if @loading, do: "Refreshing...", else: "Refresh Data"}
-                </button>
+        <!-- Supplementary content: status badges and buttons -->
+        <div class="mt-4 flex items-center justify-between">
+          <div class="flex items-center space-x-6 text-sm text-gray-600 dark:text-gray-400">
+            <span class="flex items-center">
+              <.icon name="chart-bar" class="w-4 h-4 mr-2" /> Live Financial Data
+            </span>
+            <span class="flex items-center">
+              <.icon name="clock" class="w-4 h-4 mr-2" />
+              Last Updated: {DateTime.utc_now() |> DateTime.to_time() |> Time.to_string()}
+            </span>
+            <span class="flex items-center">
+              <.icon name="shield-check" class="w-4 h-4 mr-2" /> Enterprise Security
+            </span>
+          </div>
 
-                <div class="relative" x-data="{ open: false }">
+          <div class="flex space-x-3">
+            <button
+              phx-click="refresh_data"
+              disabled={@loading}
+              class="inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 text-sm font-medium rounded-lg text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <.icon name="arrow-path" class={"w-4 h-4 mr-2 #{if @loading, do: "animate-spin"}"} />
+              {if @loading, do: "Refreshing...", else: "Refresh Data"}
+            </button>
+
+            <div class="relative" x-data="{ open: false }">
+              <button
+                @click="open = !open"
+                class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg text-white bg-green-600 hover:bg-green-700"
+              >
+                <.icon name="document-arrow-down" class="w-4 h-4 mr-2" /> Export Financial Report
+                <.icon name="chevron-down" class="w-4 h-4 ml-2" />
+              </button>
+
+              <div
+                x-show="open"
+                @click.away="open = false"
+                class="absolute right-0 mt-2 w-56 bg-white dark:bg-gray-700 rounded-lg shadow-lg border border-gray-200 dark:border-gray-600 z-10"
+              >
+                <div class="py-1">
                   <button
-                    @click="open = !open"
-                    class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg text-white bg-green-600 hover:bg-green-700"
+                    phx-click="export_financial_report"
+                    phx-value-format="pdf"
+                    class="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-600"
                   >
-                    <.icon name="document-arrow-down" class="w-4 h-4 mr-2" /> Export Financial Report
-                    <.icon name="chevron-down" class="w-4 h-4 ml-2" />
+                    <.icon name="document" class="w-4 h-4 mr-2 inline" /> Financial PDF Report
                   </button>
-
-                  <div
-                    x-show="open"
-                    @click.away="open = false"
-                    class="absolute right-0 mt-2 w-56 bg-white dark:bg-gray-700 rounded-lg shadow-lg border border-gray-200 dark:border-gray-600 z-10"
+                  <button
+                    phx-click="export_financial_report"
+                    phx-value-format="csv"
+                    class="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-600"
                   >
-                    <div class="py-1">
-                      <button
-                        phx-click="export_financial_report"
-                        phx-value-format="pdf"
-                        class="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-600"
-                      >
-                        <.icon name="document" class="w-4 h-4 mr-2 inline" /> Financial PDF Report
-                      </button>
-                      <button
-                        phx-click="export_financial_report"
-                        phx-value-format="csv"
-                        class="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-600"
-                      >
-                        <.icon name="table-cells" class="w-4 h-4 mr-2 inline" /> Financial CSV Data
-                      </button>
-                      <button
-                        phx-click="export_financial_report"
-                        phx-value-format="excel"
-                        class="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-600"
-                      >
-                        <.icon name="chart-bar-square" class="w-4 h-4 mr-2 inline" />
-                        Financial Excel Workbook
-                      </button>
-                    </div>
-                  </div>
+                    <.icon name="table-cells" class="w-4 h-4 mr-2 inline" /> Financial CSV Data
+                  </button>
+                  <button
+                    phx-click="export_financial_report"
+                    phx-value-format="excel"
+                    class="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-600"
+                  >
+                    <.icon name="chart-bar-square" class="w-4 h-4 mr-2 inline" />
+                    Financial Excel Workbook
+                  </button>
                 </div>
               </div>
             </div>
           </div>
         </div>
       </div>
-      
-    <!-- Main Content Area -->
+
+      <!-- 3. MAIN CONTENT -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <!-- Financial Overview Cards -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
@@ -262,8 +252,8 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
             <div class="flex items-center">
               <div class="flex-shrink-0">
-                <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-purple-100 dark:bg-purple-900/20">
-                  <.icon name="currency-dollar" class="w-6 h-6 text-purple-600 dark:text-purple-400" />
+                <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-indigo-100 dark:bg-indigo-900/20">
+                  <.icon name="currency-dollar" class="w-6 h-6 text-indigo-600 dark:text-indigo-400" />
                 </div>
               </div>
               <div class="ml-4">

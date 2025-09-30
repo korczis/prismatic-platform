@@ -2,6 +2,8 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
   @moduledoc false
   use PrismaticWeb, :live_view
 
+  import PrismaticWeb.Components.Navigation
+
   alias PrismaticWeb.Contexts.Osint
 
   @impl true
@@ -433,33 +435,36 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
   def render(%{live_action: :index} = assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <!-- Header -->
-      <div class="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div class="py-6">
-            <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
-              🧠 Cognitive Intelligence Analysis
-            </h1>
-            <p class="mt-2 text-lg text-gray-600 dark:text-gray-300 mb-6">
-              Prismatic's agentic simulation platform for mind-driven intelligence analysis
-            </p>
-            <div class="flex items-center space-x-4 text-sm text-gray-500 dark:text-gray-400">
-              <span class="flex items-center">
-                <.icon name="cpu-chip" class="w-4 h-4 mr-1" /> Agent-Based Analysis
-              </span>
-              <span class="flex items-center">
-                <.icon name="brain" class="w-4 h-4 mr-1" /> Cognitive Simulation
-              </span>
-              <span class="flex items-center">
-                <.icon name="chart-bar" class="w-4 h-4 mr-1" /> Epistemic Modeling
-              </span>
-            </div>
-          </div>
+      <!-- 1. BREADCRUMBS -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <.auto_breadcrumb
+          current_page={:osint}
+          current_path="/osint/analyze"
+          page_title="Intelligence Analysis"
+        />
+      </div>
+      
+    <!-- 2. PAGE HEADER -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <.page_header
+          title="🧠 Cognitive Intelligence Analysis"
+          subtitle="Prismatic's agentic simulation platform for mind-driven intelligence analysis"
+        />
+        <div class="flex items-center space-x-4 text-sm text-gray-500 dark:text-gray-400 mt-4">
+          <span class="flex items-center">
+            <.icon name="hero-cpu-chip" class="w-4 h-4 mr-1" /> Agent-Based Analysis
+          </span>
+          <span class="flex items-center">
+            <.icon name="hero-light-bulb" class="w-4 h-4 mr-1" /> Cognitive Simulation
+          </span>
+          <span class="flex items-center">
+            <.icon name="hero-chart-bar" class="w-4 h-4 mr-1" /> Epistemic Modeling
+          </span>
         </div>
       </div>
       
-    <!-- Main Content -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- 3. MAIN CONTENT -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         
     <!-- Analysis Type Cards -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -1857,8 +1862,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
               style={"width: #{@progress}%"}
             >
               <!-- Animated shimmer effect -->
-              <div class="absolute inset-0 bg-white opacity-10 animate-pulse">
-              </div>
+              <div class="absolute inset-0 bg-white opacity-10 animate-pulse"></div>
             </div>
           </div>
           <div class="flex justify-between text-xs text-gray-500 dark:text-gray-400 mt-1">

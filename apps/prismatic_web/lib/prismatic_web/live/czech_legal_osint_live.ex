@@ -13,6 +13,8 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
 
   use PrismaticWeb, :live_view
 
+  import PrismaticWeb.Components.Navigation
+
   alias PrismaticWeb.Contexts.CzechLegalOsint
 
   require Logger

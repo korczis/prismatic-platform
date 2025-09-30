@@ -8,6 +8,7 @@ defmodule PrismaticWeb.EnterpriseMarketLive do
   use PrismaticWeb, :live_view
 
   import PrismaticWeb.Components.Enterprise
+  import PrismaticWeb.Components.Navigation
 
   @impl true
   def mount(params, _session, socket) do
@@ -962,5 +963,42 @@ defmodule PrismaticWeb.EnterpriseMarketLive do
       String.contains?(analysis_type, "positioning") -> "positioning"
       true -> "overview"
     end
+  end
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+      <!-- 1. BREADCRUMBS -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <.auto_breadcrumb
+          current_page={:enterprise_market}
+          current_path="/enterprise/market"
+          page_title="Enterprise Market Intelligence"
+        />
+      </div>
+
+      <!-- 2. PAGE HEADER -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <.page_header
+          title="Enterprise Market Intelligence"
+          subtitle="Advanced market analysis, competitive intelligence, and positioning"
+        />
+      </div>
+
+      <!-- 3. MAIN CONTENT -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+        <%= if @detail_view do %>
+          <%= render_detail_view(assigns) %>
+        <% else %>
+          <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+            <p class="text-gray-600 dark:text-gray-400">
+              Market intelligence dashboard - Full implementation pending
+            </p>
+          </div>
+        <% end %>
+      </div>
+    </div>
+    """
   end
 end

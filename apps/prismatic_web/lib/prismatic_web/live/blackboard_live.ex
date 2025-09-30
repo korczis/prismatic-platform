@@ -22,12 +22,13 @@ defmodule PrismaticWeb.BlackboardLive do
 
   use PrismaticWeb, :live_view
 
+  import PrismaticWeb.Components.Navigation
+
   alias Prismatic.Blackboard
 
   require Logger
 
   # alias Prismatic.Blackboard.Types.{Frame, Activation}  # Unused
-  # alias PrismaticWeb.Components.{PageHeader, Navigation}  # Unused
 
   @impl true
   def mount(_params, _session, socket) do
@@ -176,7 +177,16 @@ defmodule PrismaticWeb.BlackboardLive do
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <!-- Page Header - Constrained to standard width -->
+      <!-- 1. BREADCRUMBS -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <.auto_breadcrumb
+          current_page={:blackboard}
+          current_path="/blackboard"
+          page_title="Blackboard Dashboard"
+        />
+      </div>
+
+      <!-- 2. PAGE HEADER -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <.page_header
           title="🧠 Blackboard Dashboard"
@@ -268,21 +278,21 @@ defmodule PrismaticWeb.BlackboardLive do
         <.status_card
           title="Active Frames"
           value={@frame_count}
-          subtitle="#{@recent_frames |> length()} recent"
+          subtitle={"#{@recent_frames |> length()} recent"}
           icon="📄"
           color="blue"
         />
         <.status_card
           title="Knowledge Sources"
           value={@knowledge_sources |> length()}
-          subtitle="#{@knowledge_sources |> Enum.count(& &1.status == :active)} active"
+          subtitle={"#{@knowledge_sources |> Enum.count(& &1.status == :active)} active"}
           icon="🧩"
-          color="purple"
+          color="indigo"
         />
         <.status_card
           title="Activations"
           value={@completed_activations + @failed_activations}
-          subtitle="#{@failed_activations} failed"
+          subtitle={"#{@failed_activations} failed"}
           icon="⚡"
           color="yellow"
         />

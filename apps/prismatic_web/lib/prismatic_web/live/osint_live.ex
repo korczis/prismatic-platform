@@ -2,6 +2,8 @@ defmodule PrismaticWeb.OsintLive do
   @moduledoc false
   use PrismaticWeb, :live_view
 
+  import PrismaticWeb.Components.Navigation
+
   alias PrismaticWeb.Contexts.Osint
   alias PrismaticWeb.Contexts.OsintEmailAnalysis
 
@@ -619,19 +621,28 @@ defmodule PrismaticWeb.OsintLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="p-6">
-      <!-- Header -->
-      <div class="mb-8">
-        <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
-          OSINT Intelligence Hub
-        </h1>
-        <p class="mt-2 text-gray-600 dark:text-gray-300">
-          Comprehensive Open Source Intelligence gathering and analysis platform
-        </p>
+    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+      <!-- 1. BREADCRUMBS -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <.auto_breadcrumb
+          current_page={:osint}
+          current_path="/osint"
+          page_title="OSINT Intelligence Hub"
+        />
       </div>
-      
-    <!-- Quick Actions -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mb-8">
+
+      <!-- 2. PAGE HEADER -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <.page_header
+          title="🔍 OSINT Intelligence Hub"
+          subtitle="Comprehensive Open Source Intelligence gathering and analysis platform"
+        />
+      </div>
+
+      <!-- 3. MAIN CONTENT -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+        <!-- Quick Actions -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mb-8">
         <.action_card
           title="Email Analysis"
           description="Profile intelligence from email addresses"
@@ -828,6 +839,7 @@ defmodule PrismaticWeb.OsintLive do
             </div>
           <% end %>
         </div>
+      </div>
       </div>
     </div>
     """

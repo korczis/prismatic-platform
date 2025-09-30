@@ -11,57 +11,24 @@
   role="main"
   aria-label="EU OSINT Providers Directory"
 >
-  <!-- 🔝 Page Header with Breadcrumbs -->
-  <div class="bg-white shadow-sm border-b border-gray-200 dark:bg-gray-800 dark:border-gray-700">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <!-- Breadcrumb Navigation -->
-      <nav class="flex py-4" aria-label="Breadcrumb">
-        <ol class="inline-flex items-center space-x-1 md:space-x-3">
-          <li class="inline-flex items-center">
-            <.link
-              navigate={~p"/"}
-              class="inline-flex items-center text-sm font-medium text-gray-700 hover:text-indigo-600 dark:text-gray-300 dark:hover:text-white"
-              aria-label="Navigate to home page"
-            >
-              <.icon name="hero-home" class="w-4 h-4 mr-2" /> Home
-            </.link>
-          </li>
-          <li>
-            <div class="flex items-center">
-              <.icon name="hero-chevron-right" class="w-4 h-4 text-gray-400" />
-              <.link
-                navigate={~p"/osint"}
-                class="ml-1 text-sm font-medium text-gray-700 hover:text-indigo-600 md:ml-2 dark:text-gray-300 dark:hover:text-white"
-              >
-                OSINT
-              </.link>
-            </div>
-          </li>
-          <li>
-            <div class="flex items-center">
-              <.icon name="hero-chevron-right" class="w-4 h-4 text-gray-400" />
-              <span
-                class="ml-1 text-sm font-medium text-gray-500 md:ml-2 dark:text-gray-400"
-                aria-current="page"
-              >
-                EU Providers
-              </span>
-            </div>
-          </li>
-        </ol>
-      </nav>
-      
-<!-- Page Title & Description -->
-      <div class="pb-6">
-        <div class="md:flex md:items-center md:justify-between">
-          <div class="min-w-0 flex-1">
-            <h1 class="text-3xl font-bold tracking-tight text-gray-900 dark:text-white">
-              European OSINT Providers
-            </h1>
-            <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
-              Comprehensive directory of {format_number(@total_count)} intelligence sources across 27 EU countries
-            </p>
-          </div>
+  <!-- 1. BREADCRUMBS -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+    <.auto_breadcrumb
+      current_page={:osint}
+      current_path="/osint/eu/providers"
+      page_title="EU OSINT Providers"
+    />
+  </div>
+
+  <!-- 2. PAGE HEADER -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div class="md:flex md:items-center md:justify-between">
+      <div class="min-w-0 flex-1">
+        <.page_header
+          title="🇪🇺 European OSINT Providers"
+          subtitle={"Comprehensive directory of #{format_number(@total_count)} intelligence sources across 27 EU countries"}
+        />
+      </div>
           <div class="mt-4 flex md:ml-4 md:mt-0">
             <!-- View Toggle -->
             <div class="inline-flex shadow-sm rounded-lg" role="group" aria-label="View options">
@@ -101,13 +68,11 @@
               </button>
             </div>
           </div>
-        </div>
-      </div>
     </div>
   </div>
-  
-<!-- 📊 Quick Stats Dashboard -->
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+  <!-- 3. MAIN CONTENT -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
     <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
       <div class="bg-white shadow-lg rounded-lg border border-gray-200 dark:bg-gray-800 dark:border-gray-700">
         <div class="p-6">
@@ -134,7 +99,7 @@
             <div class="flex-shrink-0">
               <.icon
                 name="hero-check-circle"
-                class="h-8 w-8 text-emerald-600 dark:text-emerald-400"
+                class="h-8 w-8 text-green-600 dark:text-green-400"
               />
             </div>
             <div class="ml-4">
@@ -168,7 +133,7 @@
         <div class="p-6">
           <div class="flex items-center">
             <div class="flex-shrink-0">
-              <.icon name="hero-cpu-chip" class="h-8 w-8 text-purple-600 dark:text-purple-400" />
+              <.icon name="hero-cpu-chip" class="h-8 w-8 text-indigo-600 dark:text-indigo-400" />
             </div>
             <div class="ml-4">
               <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Categories</p>
@@ -425,7 +390,7 @@
                 <div class="flex items-start justify-between mb-4">
                   <div class="flex items-center space-x-3">
                     <div class="flex-shrink-0">
-                      <div class="w-10 h-10 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg flex items-center justify-center">
+                      <div class="w-10 h-10 bg-indigo-600 rounded-lg flex items-center justify-center">
                         <span class="text-white font-semibold text-sm">
                           {String.upcase(String.slice(provider.name, 0, 2))}
                         </span>
@@ -556,7 +521,7 @@
                     <td class="px-6 py-4 whitespace-nowrap">
                       <div class="flex items-center">
                         <div class="flex-shrink-0 h-8 w-8">
-                          <div class="h-8 w-8 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-full flex items-center justify-center">
+                          <div class="h-8 w-8 bg-indigo-600 rounded-full flex items-center justify-center">
                             <span class="text-white font-semibold text-xs">
                               {String.upcase(String.slice(provider.name, 0, 2))}
                             </span>
@@ -710,5 +675,5 @@
         </button>
       </div>
     </div>
-  </div>
-</div>
+  </div> <!-- Close main content -->
+</div> <!-- Close outer container -->

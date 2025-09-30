@@ -12,9 +12,8 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
   """
 
   use PrismaticWeb, :live_view
-  # import PrismaticWeb.Components.Navigation  # Unused
+  import PrismaticWeb.Components.Navigation
   import PrismaticWeb.Components.Enterprise
-  # alias PrismaticWeb.Contexts.Osint  # Unused
   require Logger
 
   # 5 seconds for real-time updates
@@ -329,5 +328,38 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
     |> String.replace("_", " ")
     |> String.split(" ")
     |> Enum.map_join(" ", &String.capitalize/1)
+  end
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+      <!-- 1. BREADCRUMBS -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <.auto_breadcrumb
+          current_page={:enterprise_consolidation}
+          current_path="/enterprise/consolidation"
+          page_title="Enterprise Consolidation Platform"
+        />
+      </div>
+
+      <!-- 2. PAGE HEADER -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <.page_header
+          title="Enterprise Consolidation Platform"
+          subtitle="Comprehensive business intelligence platform with real-time analytics"
+        />
+      </div>
+
+      <!-- 3. MAIN CONTENT -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+          <p class="text-gray-600 dark:text-gray-400">
+            Enterprise consolidation dashboard - Full implementation pending
+          </p>
+        </div>
+      </div>
+    </div>
+    """
   end
 end

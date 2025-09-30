@@ -8,6 +8,8 @@ defmodule PrismaticWeb.AgentRegistryLive do
 
   use PrismaticWeb, :live_view
 
+  import PrismaticWeb.Components.Navigation
+
   alias PrismaticWeb.Contexts.AgentRegistry
 
   @impl true
@@ -145,47 +147,49 @@ defmodule PrismaticWeb.AgentRegistryLive do
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <!-- Header -->
-      <div class="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div class="py-6">
-            <div class="flex items-center justify-between">
-              <div>
-                <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
-                  🤖 Agent Registry
-                </h1>
-                <p class="mt-2 text-gray-600 dark:text-gray-400">
-                  Comprehensive directory of all Prismatic Platform agents
-                </p>
-              </div>
-              
-    <!-- Stats Overview -->
-              <div class="flex space-x-6">
-                <div class="text-center">
-                  <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
-                    {@stats.total}
-                  </div>
-                  <div class="text-sm text-gray-500 dark:text-gray-400">Total Agents</div>
-                </div>
-                <div class="text-center">
-                  <div class="text-2xl font-bold text-green-600 dark:text-green-400">
-                    {@stats.by_status["ACTIVE"] || 0}
-                  </div>
-                  <div class="text-sm text-gray-500 dark:text-gray-400">Active</div>
-                </div>
-                <div class="text-center">
-                  <div class="text-2xl font-bold text-purple-600 dark:text-purple-400">
-                    {map_size(@stats.by_classification)}
-                  </div>
-                  <div class="text-sm text-gray-500 dark:text-gray-400">Classifications</div>
-                </div>
-              </div>
+      <!-- Breadcrumbs -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <.auto_breadcrumb
+          current_page={:agents}
+          current_path="/agents"
+          page_title="Agent Registry"
+        />
+      </div>
+
+      <!-- Page Header -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <.page_header
+          title="🤖 Agent Registry"
+          subtitle="Comprehensive directory of all Prismatic Platform agents"
+        />
+      </div>
+
+      <!-- Stats Overview -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
+        <div class="flex space-x-6">
+          <div class="text-center">
+            <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
+              {@stats.total}
             </div>
+            <div class="text-sm text-gray-500 dark:text-gray-400">Total Agents</div>
+          </div>
+          <div class="text-center">
+            <div class="text-2xl font-bold text-green-600 dark:text-green-400">
+              {@stats.by_status["ACTIVE"] || 0}
+            </div>
+            <div class="text-sm text-gray-500 dark:text-gray-400">Active</div>
+          </div>
+          <div class="text-center">
+            <div class="text-2xl font-bold text-indigo-600 dark:text-indigo-400">
+              {map_size(@stats.by_classification)}
+            </div>
+            <div class="text-sm text-gray-500 dark:text-gray-400">Classifications</div>
           </div>
         </div>
       </div>
 
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <!-- Main Content Area -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <!-- Search and Filters -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6 mb-8">
           <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">

@@ -222,17 +222,17 @@ defmodule PrismaticWeb.BlackboardDocsLive do
       <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
         <%= case @current_tab do %>
           <% "overview" -> %>
-            <.render_overview assigns />
+            <.render_overview {assigns} />
           <% "documentation" -> %>
-            <.render_documentation assigns />
+            <.render_documentation {assigns} />
           <% "tests" -> %>
-            <.render_test_results assigns />
+            <.render_test_results {assigns} />
           <% "coverage" -> %>
-            <.render_coverage assigns />
+            <.render_coverage {assigns} />
           <% "benchmarks" -> %>
-            <.render_benchmarks assigns />
+            <.render_benchmarks {assigns} />
           <% "api" -> %>
-            <.render_api_docs assigns />
+            <.render_api_docs {assigns} />
         <% end %>
       </div>
     </div>

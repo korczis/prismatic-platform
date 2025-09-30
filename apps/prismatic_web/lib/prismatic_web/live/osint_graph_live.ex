@@ -12,6 +12,8 @@ defmodule PrismaticWeb.OsintGraphLive do
 
   use PrismaticWeb, :live_view
 
+  import PrismaticWeb.Components.Navigation
+
   alias PrismaticWeb.Contexts.Osint
 
   require Logger

@@ -190,89 +190,96 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <!-- Financial Intelligence Command Center Header -->
-    <div class="bg-indigo-900 shadow-xl rounded-lg p-6 mb-8 text-white">
-      <div class="flex items-center justify-between">
-        <div>
-          <.auto_breadcrumb
-            current_page={:financial_intelligence}
-            current_path="/financial-intelligence"
-            page_title="Financial Intelligence"
-          />
-          <h1 class="text-3xl font-bold leading-tight tracking-tight flex items-center">
-            <svg class="w-8 h-8 mr-3 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
-              <path d="M4 4a2 2 0 00-2 2v4a2 2 0 002 2V6h10a2 2 0 00-2-2H4zm2 6a2 2 0 012-2h8a2 2 0 012 2v4a2 2 0 01-2 2H8a2 2 0 01-2-2v-4zm6 4a2 2 0 100-4 2 2 0 000 4z" />
-            </svg>
-            Financial Intelligence Command Center
-          </h1>
-          <p class="mt-2 text-blue-100">
-            Advanced financial analytics and business intelligence operations
-          </p>
-          <div class="mt-3 flex items-center text-sm text-blue-200">
-            <span class="font-semibold">Target:</span>
-            <span class="ml-2 px-2 py-1 bg-blue-800 rounded">{@target_name}</span>
-            <%= if @operation_id do %>
-              <span class="ml-4 font-semibold">Operation ID:</span>
-              <span class="ml-2 font-mono text-yellow-300">{@operation_id}</span>
-            <% end %>
-          </div>
-        </div>
-        <div class="flex items-center space-x-4">
-          <div class={[
-            "flex items-center px-3 py-2 rounded-lg text-sm font-medium",
-            case @operation_status do
-              :ready -> "bg-gray-700 text-gray-200"
-              :active -> "bg-green-600 text-white animate-pulse"
-              :completed -> "bg-green-500 text-white"
-              :cancelled -> "bg-red-600 text-white"
-            end
-          ]}>
-            <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
-              <path
-                fill-rule="evenodd"
-                d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                clip-rule="evenodd"
-              />
-            </svg>
-            {String.capitalize(to_string(@operation_status))}
-          </div>
-          <button
-            phx-click="refresh_charts"
-            class="inline-flex items-center text-white bg-indigo-600 hover:bg-indigo-700 focus:ring-4 focus:ring-indigo-200 font-medium rounded-lg text-sm px-4 py-2 transition-all duration-200"
-          >
-            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
-              />
-            </svg>
-            Refresh Analytics
-          </button>
-        </div>
+    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+      <!-- 1. BREADCRUMBS -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <.auto_breadcrumb
+          current_page={:enterprise_intelligence}
+          current_path="/enterprise/intelligence"
+          page_title="Enterprise Intelligence"
+        />
       </div>
-      
-    <!-- Operation Progress Bar -->
-      <%= if @operation_status == :active do %>
-        <div class="mt-6">
-          <div class="flex items-center justify-between text-sm text-blue-100 mb-2">
-            <span>Operation Progress</span>
-            <span>{@operation_progress}%</span>
-          </div>
-          <div class="w-full bg-blue-800 rounded-full h-2">
-            <div
-              class="bg-yellow-500 h-2 rounded-full transition-all duration-500"
-              style={"width: #{@operation_progress}%"}
-            >
+
+      <!-- 2. PAGE HEADER -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div class="md:flex md:items-center md:justify-between">
+          <.page_header
+            title="💼 Enterprise Intelligence Command Center"
+            subtitle="Advanced financial analytics and business intelligence operations"
+          />
+          <div class="flex items-center space-x-4 mt-4 md:mt-0">
+            <div class={[
+              "flex items-center px-3 py-2 rounded-lg text-sm font-medium",
+              case @operation_status do
+                :ready -> "bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-200"
+                :active -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200 animate-pulse"
+                :completed -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+                :cancelled -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+              end
+            ]}>
+              <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                <path
+                  fill-rule="evenodd"
+                  d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                  clip-rule="evenodd"
+                />
+              </svg>
+              {String.capitalize(to_string(@operation_status))}
             </div>
+            <button
+              phx-click="refresh_charts"
+              class="inline-flex items-center text-white bg-indigo-600 hover:bg-indigo-700 focus:ring-4 focus:ring-indigo-300 font-medium rounded-lg text-sm px-4 py-2 transition-all duration-200 dark:bg-indigo-600 dark:hover:bg-indigo-700 dark:focus:ring-indigo-800"
+            >
+              <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                />
+              </svg>
+              Refresh Analytics
+            </button>
           </div>
-          <%= if assigns[:current_stage] do %>
-            <p class="mt-2 text-xs text-blue-200">{@current_stage}</p>
+        </div>
+
+        <!-- Target and Operation Info -->
+        <div class="mt-4 flex items-center flex-wrap gap-4 text-sm text-gray-600 dark:text-gray-400">
+          <div class="flex items-center">
+            <span class="font-semibold mr-2">Target:</span>
+            <span class="px-2 py-1 bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 rounded">{@target_name}</span>
+          </div>
+          <%= if @operation_id do %>
+            <div class="flex items-center">
+              <span class="font-semibold mr-2">Operation ID:</span>
+              <span class="font-mono text-indigo-600 dark:text-indigo-400">{@operation_id}</span>
+            </div>
           <% end %>
         </div>
-      <% end %>
-    </div>
+
+        <!-- Operation Progress Bar -->
+        <%= if @operation_status == :active do %>
+          <div class="mt-6">
+            <div class="flex items-center justify-between text-sm text-gray-600 dark:text-gray-400 mb-2">
+              <span>Operation Progress</span>
+              <span>{@operation_progress}%</span>
+            </div>
+            <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+              <div
+                class="bg-indigo-600 dark:bg-indigo-500 h-2 rounded-full transition-all duration-500"
+                style={"width: #{@operation_progress}%"}
+              >
+              </div>
+            </div>
+            <%= if assigns[:current_stage] do %>
+              <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">Current Stage: {@current_stage}</p>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+
+      <!-- 3. MAIN CONTENT -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
 
     <!-- Financial Intelligence Operational Control Panel -->
     <%= if @operation_status in [:ready, :cancelled] do %>
@@ -637,6 +644,8 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
         </div>
       </div>
     <% end %>
+      </div> <!-- Close main content -->
+    </div> <!-- Close outer container -->
     """
   end
 

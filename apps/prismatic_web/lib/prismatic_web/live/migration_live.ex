@@ -139,31 +139,38 @@ defmodule PrismaticWeb.MigrationLive do
 
   defp render_index(assigns) do
     ~H"""
-    <.auto_breadcrumb
-      current_page={:migrations}
-      current_path="/migrations"
-      page_title="Data Migrations"
-    />
-
-    <!-- Page Header -->
-    <div class="bg-white shadow rounded-lg p-6 mb-8">
-      <div class="flex justify-between items-center">
-        <div>
-          <h1 class="text-2xl font-bold text-gray-900">Data Migrations</h1>
-          <p class="text-sm text-gray-500">Manage data migrations between storage adapters</p>
-        </div>
-        <button
-          type="button"
-          phx-click="show_new_migration"
-          class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center inline-flex items-center"
-        >
-          <svg class="w-3.5 h-3.5 me-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-          </svg>
-          New Migration
-        </button>
+    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+      <!-- 1. BREADCRUMBS -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <.auto_breadcrumb
+          current_page={:migrations}
+          current_path="/migrations"
+          page_title="Data Migrations"
+        />
       </div>
-    </div>
+
+      <!-- 2. PAGE HEADER -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div class="md:flex md:items-center md:justify-between">
+          <.page_header
+            title="🔄 Data Migrations"
+            subtitle="Manage data migrations between storage adapters"
+          />
+          <button
+            type="button"
+            phx-click="show_new_migration"
+            class="mt-4 md:mt-0 text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center inline-flex items-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
+          >
+            <svg class="w-3.5 h-3.5 me-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+            </svg>
+            New Migration
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. MAIN CONTENT -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
     <!-- Active Migrations -->
     <div class="bg-white shadow rounded-lg mb-8">
       <div class="px-4 py-5 sm:px-6">
@@ -462,24 +469,29 @@ defmodule PrismaticWeb.MigrationLive do
         </div>
       </div>
     <% end %>
+      </div> <!-- Close main content -->
+    </div> <!-- Close outer container -->
     """
   end
 
   defp render_show(assigns) do
     ~H"""
-    <.auto_breadcrumb
-      current_page={:migrations}
-      current_path={"/migrations/#{@migration_id}"}
-      page_title={"Migration #{@migration_id}"}
-    />
+    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+      <!-- 1. BREADCRUMBS -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <.auto_breadcrumb
+          current_page={:migrations}
+          current_path={"/migrations/#{@migration_id}"}
+          page_title={"Migration #{@migration_id}"}
+        />
+      </div>
 
-    <!-- Page Header -->
-    <div class="bg-white shadow rounded-lg p-6 mb-8">
-      <div class="flex justify-between items-center">
-        <div>
+      <!-- 2. PAGE HEADER -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div class="flex items-center space-x-4 mb-4">
           <.link
             patch={~p"/migrations"}
-            class="text-blue-700 hover:text-blue-800 text-sm font-medium mb-2 inline-flex items-center"
+            class="text-blue-700 hover:text-blue-800 text-sm font-medium inline-flex items-center dark:text-blue-400 dark:hover:text-blue-300"
           >
             <svg class="w-4 h-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path
@@ -491,11 +503,15 @@ defmodule PrismaticWeb.MigrationLive do
             </svg>
             Back to Migrations
           </.link>
-          <h1 class="text-2xl font-bold text-gray-900">Migration Details</h1>
-          <p class="text-sm text-gray-500">Real-time migration monitoring and control</p>
         </div>
+        <.page_header
+          title="🔄 Migration Details"
+          subtitle="Real-time migration monitoring and control"
+        />
       </div>
-    </div>
+
+      <!-- 3. MAIN CONTENT -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
     <!-- Migration Overview -->
     <div class="bg-white shadow rounded-lg mb-8">
       <div class="px-4 py-5 sm:px-6">
@@ -591,6 +607,8 @@ defmodule PrismaticWeb.MigrationLive do
         </div>
       </div>
     </div>
+      </div> <!-- Close main content -->
+    </div> <!-- Close outer container -->
     """
   end
 

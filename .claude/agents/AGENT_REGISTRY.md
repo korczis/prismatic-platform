@@ -14,7 +14,7 @@ This document serves as the definitive registry for all agents in the Prismatic 
 - **Tactical Squads**: 4 specialized units
 - **Elite Commandos**: 6 rapid response units
 - **Workflow Orchestrators**: 2 coordination agents
-- **Core Specialists**: 19 technical specialists
+- **Core Specialists**: 21 technical specialists
 - **Legacy Agents**: Preserved in legacy directory
 
 ---
@@ -97,6 +97,8 @@ This document serves as the definitive registry for all agents in the Prismatic 
 | `qa-testing-specialist` | Testing strategies | Quality |
 | `repository-analysis-expert` | Code analysis and archaeology | Analysis |
 | `storage-architecture-expert` | Storage system architecture | Storage |
+| `typography-ux-specialist` | Typography and design systems | Interface |
+| `ui-consistency-coordinator` | UI/UX consistency enforcement | Interface |
 | `ui-flowbite-specialist` | Flowbite UI components | Interface |
 
 ---

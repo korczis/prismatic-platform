@@ -6,6 +6,7 @@ defmodule PrismaticWeb.EnterpriseRevenueCohortLive do
   retention analysis, and cohort-based optimization strategies.
   """
   use PrismaticWeb, :live_view
+  import PrismaticWeb.Components.Navigation
 
   def __live__, do: %{layout: {PrismaticWeb.Layouts, :app}}
 
@@ -53,12 +54,25 @@ defmodule PrismaticWeb.EnterpriseRevenueCohortLive do
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <.page_header
-        title={@page_title}
-        subtitle="Detailed cohort analytics for revenue performance and customer lifetime value analysis"
-      />
+      <!-- 1. BREADCRUMBS -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <.auto_breadcrumb
+          current_page={:enterprise_revenue_cohort}
+          current_path={~p"/enterprise/revenue/cohort/#{@cohort_id}"}
+          page_title={@page_title}
+        />
+      </div>
 
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <!-- 2. PAGE HEADER -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <.page_header
+          title={@page_title}
+          subtitle="Detailed cohort analytics for revenue performance and customer lifetime value analysis"
+        />
+      </div>
+
+      <!-- 3. MAIN CONTENT -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <!-- Cohort Overview -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 mb-8">
           <div class="flex items-center justify-between mb-6">
@@ -69,6 +83,13 @@ defmodule PrismaticWeb.EnterpriseRevenueCohortLive do
               phx-click="refresh_cohort_data"
               class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700"
             >
+              <svg class="w-4 h-4 mr-2 -ml-1" fill="currentColor" viewBox="0 0 20 20">
+                <path
+                  fill-rule="evenodd"
+                  d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z"
+                  clip-rule="evenodd"
+                />
+              </svg>
               Refresh Data
             </button>
           </div>

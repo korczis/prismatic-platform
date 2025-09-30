@@ -170,29 +170,26 @@ defmodule PrismaticWeb.SystemHealthLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50">
-      <!-- Header with consistent padding -->
-      <div class="bg-white border-b border-gray-200">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <.auto_breadcrumb
-            current_page={:system}
-            current_path={"/system/#{@system_type}"}
-            page_title={@page_title}
-          />
-
-          <div class="py-6">
-            <h1 class="text-3xl font-bold text-gray-900">
-              {@page_title}
-            </h1>
-            <p class="mt-2 text-gray-600">
-              Real-time monitoring and detailed analysis of {String.replace(@system_type, "_", " ")} metrics
-            </p>
-          </div>
-        </div>
+    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+      <!-- 1. BREADCRUMBS -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <.auto_breadcrumb
+          current_page={:system}
+          current_path={"/system/#{@system_type}"}
+          page_title={@page_title}
+        />
       </div>
-      
-    <!-- Main content with consistent container -->
+
+      <!-- 2. PAGE HEADER -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <.page_header
+          title={@page_title}
+          subtitle={"Real-time monitoring and detailed analysis of #{String.replace(@system_type, "_", " ")} metrics"}
+        />
+      </div>
+
+      <!-- 3. MAIN CONTENT -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <!-- Quick actions -->
         <div class="mb-6 flex justify-between items-center">
           <div class="flex space-x-4">

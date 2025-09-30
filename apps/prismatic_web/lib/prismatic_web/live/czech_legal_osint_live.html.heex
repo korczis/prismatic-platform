@@ -1,42 +1,31 @@
-<div class="min-h-screen bg-gray-900">
-  <!-- ARCHER Supreme Header -->
-  <div class="bg-slate-800/50 backdrop-blur-sm border-b border-slate-700/50">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-      <div class="flex items-center justify-between">
-        <div class="flex items-center space-x-4">
-          <div class="p-3 bg-amber-500/20 rounded-lg border border-amber-500/30">
-            <svg
-              class="w-8 h-8 text-amber-400"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
-              />
-            </svg>
-          </div>
-          <div>
-            <h1 class="text-2xl font-bold text-white">ARCHER SUPREME</h1>
-            <p class="text-slate-300">Czech Legal Intelligence Investigation</p>
-          </div>
-        </div>
-        <div class="flex items-center space-x-2">
-          <span class="px-3 py-1 bg-green-500/20 text-green-400 rounded-full text-sm border border-green-500/30">
-            Elite Tactical Authority
-          </span>
-          <span class="px-3 py-1 bg-amber-500/20 text-amber-400 rounded-full text-sm border border-amber-500/30">
-            Justice.cz Penetration
-          </span>
-        </div>
-      </div>
+<div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+  <!-- 1. BREADCRUMBS -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+    <.auto_breadcrumb
+      current_page={:osint}
+      current_path="/osint/czech-legal"
+      page_title="Czech Legal OSINT"
+    />
+  </div>
+
+  <!-- 2. PAGE HEADER -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <.page_header
+      title="🏹 ARCHER - Czech Legal Intelligence"
+      subtitle="Comprehensive justice.cz database investigation platform"
+    />
+    <div class="flex items-center space-x-2 mt-4">
+      <span class="px-3 py-1 bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200 rounded-full text-sm border border-green-300 dark:border-green-700">
+        Elite Tactical Authority
+      </span>
+      <span class="px-3 py-1 bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200 rounded-full text-sm border border-yellow-300 dark:border-yellow-700">
+        Justice.cz Penetration
+      </span>
     </div>
   </div>
 
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+  <!-- 3. MAIN CONTENT -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
     <!-- Investigation Form -->
     <%= if not @investigation_running do %>
       <div class="bg-slate-800/50 backdrop-blur-sm rounded-xl border border-slate-700/50 p-6 mb-8">
@@ -236,9 +225,9 @@
       <div class="bg-slate-800/50 backdrop-blur-sm rounded-xl border border-slate-700/50 p-6 mb-8">
         <div class="flex items-center justify-between mb-6">
           <div class="flex items-center space-x-3">
-            <div class="p-2 bg-amber-500/20 rounded-lg border border-amber-500/30">
+            <div class="p-2 bg-yellow-500/20 rounded-lg border border-yellow-500/30">
               <svg
-                class="w-6 h-6 text-amber-400 animate-spin"
+                class="w-6 h-6 text-yellow-400 animate-spin"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -269,7 +258,7 @@
         <div class="space-y-2">
           <div class="flex justify-between text-sm">
             <span class="text-slate-300">Investigation Progress</span>
-            <span class="text-amber-400 font-medium">{@investigation_progress}%</span>
+            <span class="text-yellow-400 font-medium">{@investigation_progress}%</span>
           </div>
           <div class="w-full bg-slate-700 rounded-full h-3">
             <div
@@ -334,9 +323,9 @@
 <!-- ARCHER Assessment Card -->
         <div class="lg:col-span-2 bg-slate-800/50 backdrop-blur-sm rounded-xl border border-slate-700/50 p-6">
           <div class="flex items-center space-x-3 mb-4">
-            <div class="p-2 bg-amber-500/20 rounded-lg border border-amber-500/30">
+            <div class="p-2 bg-yellow-500/20 rounded-lg border border-yellow-500/30">
               <svg
-                class="w-6 h-6 text-amber-400"
+                class="w-6 h-6 text-yellow-400"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -381,7 +370,7 @@
       <div class="bg-slate-800/50 backdrop-blur-sm rounded-xl border border-slate-700/50 overflow-hidden">
         <div class="border-b border-slate-700">
           <nav class="flex space-x-8 px-6" aria-label="Tabs">
-            <button class="border-b-2 border-amber-500 py-4 px-1 text-sm font-medium text-amber-400">
+            <button class="border-b-2 border-amber-500 py-4 px-1 text-sm font-medium text-yellow-400">
               Commercial Register
             </button>
             <button class="border-b-2 border-transparent py-4 px-1 text-sm font-medium text-slate-400 hover:text-slate-300">
@@ -558,7 +547,7 @@
 <!-- Debt Exposure Assessment -->
               <%= if debt_analysis.financial_exposure_assessment do %>
                 <div class="bg-slate-800/40 rounded-lg p-4 mb-6 border border-slate-700/50">
-                  <h4 class="text-lg font-semibold text-amber-400 mb-3">
+                  <h4 class="text-lg font-semibold text-yellow-400 mb-3">
                     💰 Financial Exposure Assessment
                   </h4>
                   <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -594,7 +583,7 @@
 <!-- Gastronomy Sector Analysis -->
               <%= if debt_analysis.gastronomy_sector_analysis do %>
                 <div class="bg-slate-800/40 rounded-lg p-4 mb-6 border border-slate-700/50">
-                  <h4 class="text-lg font-semibold text-orange-400 mb-3">
+                  <h4 class="text-lg font-semibold text-yellow-400 mb-3">
                     🍽️ Gastronomy Sector Debt Patterns
                   </h4>
                   <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -610,7 +599,7 @@
                       <div class="space-y-1">
                         <%= for pattern <- debt_analysis.gastronomy_sector_analysis.common_debt_patterns do %>
                           <div class="flex items-center space-x-2">
-                            <div class="w-2 h-2 bg-orange-400 rounded-full"></div>
+                            <div class="w-2 h-2 bg-yellow-400 rounded-full"></div>
                             <span class="text-sm text-slate-300">{pattern}</span>
                           </div>
                         <% end %>
@@ -704,7 +693,7 @@
                       </div>
                       <div>
                         <p class="text-sm font-medium text-slate-300 mb-1">Optimal Timing:</p>
-                        <p class="text-sm text-amber-400 bg-slate-700/50 rounded p-2">
+                        <p class="text-sm text-yellow-400 bg-slate-700/50 rounded p-2">
                           {debt_analysis.recovery_probability.optimal_timing}
                         </p>
                       </div>
@@ -722,11 +711,11 @@
       <%= if @legal_results.court_cases != [] and length(@legal_results.court_cases) > 0 do %>
         <%= case Enum.at(@legal_results.court_cases, 0) do %>
           <% %{debt_category: _} = _debt_case -> %>
-            <div class="mt-6 bg-indigo-900/30 backdrop-blur-sm rounded-xl border border-purple-700/50 p-6">
+            <div class="mt-6 bg-indigo-900/30 backdrop-blur-sm rounded-xl border border-indigo-700/50 p-6">
               <div class="flex items-center space-x-3 mb-6">
-                <div class="p-3 bg-purple-500/20 rounded-lg border border-purple-500/30">
+                <div class="p-3 bg-indigo-500/20 rounded-lg border border-indigo-500/30">
                   <svg
-                    class="w-8 h-8 text-purple-400"
+                    class="w-8 h-8 text-indigo-400"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -754,7 +743,7 @@
                         <p class="text-sm text-slate-300">{court_case.court}</p>
                       </div>
                       <div class="text-right">
-                        <span class="px-3 py-1 bg-purple-500/20 text-purple-400 rounded-full text-sm border border-purple-500/30">
+                        <span class="px-3 py-1 bg-purple-500/20 text-indigo-400 rounded-full text-sm border border-purple-500/30">
                           {court_case.debt_category}
                         </span>
                       </div>
@@ -771,7 +760,7 @@
                           </p>
                           <p class="text-sm text-slate-300">
                             Amount:
-                            <span class="text-amber-400 font-semibold">{court_case.amount}</span>
+                            <span class="text-yellow-400 font-semibold">{court_case.amount}</span>
                           </p>
                           <p class="text-sm text-slate-300">
                             Status:
@@ -803,7 +792,7 @@
                           </p>
                           <p class="text-sm text-slate-300">
                             Enforcement:
-                            <span class="text-amber-400">{court_case.enforcement_status}</span>
+                            <span class="text-yellow-400">{court_case.enforcement_status}</span>
                           </p>
                         </div>
                       </div>
@@ -908,7 +897,7 @@
                             <p class="text-xs text-slate-400 mt-2">
                               Location: {proceeding.location}
                             </p>
-                            <p class="text-xs text-amber-400">Next: {proceeding.next_action}</p>
+                            <p class="text-xs text-yellow-400">Next: {proceeding.next_action}</p>
                           <% end %>
                           <%= if Map.has_key?(proceeding, :garnishment_rate) do %>
                             <p class="text-sm text-slate-300">
@@ -932,7 +921,7 @@
         <% end %>
       <% end %>
     <% end %>
-  </div>
+  </div> <!-- Close main content wrapper -->
 </div>
 
 <script>
@@ -947,7 +936,7 @@
             // Remove active state from all tabs
             tabButtons.forEach(tab => {
               if (tab && tab.classList) {
-                tab.classList.remove('border-amber-500', 'text-amber-400');
+                tab.classList.remove('border-amber-500', 'text-yellow-400');
                 tab.classList.add('border-transparent', 'text-slate-400');
               }
             });
@@ -955,7 +944,7 @@
             // Add active state to clicked tab
             if (this.classList) {
               this.classList.remove('border-transparent', 'text-slate-400');
-              this.classList.add('border-amber-500', 'text-amber-400');
+              this.classList.add('border-amber-500', 'text-yellow-400');
             }
 
             // Show corresponding content (would need LiveView events for dynamic content)
