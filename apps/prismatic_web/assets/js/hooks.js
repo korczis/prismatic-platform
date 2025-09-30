@@ -148,8 +148,141 @@ const Hooks = {
     /* ... */
   }, // unchanged
   PerformanceChart: {
-    /* ... */
-  }, // unchanged
+    mounted() {
+      this.initChart();
+      this.handleEvent('update-charts', (payload) => {
+        this.updateChart(payload.metrics);
+      });
+    },
+    initChart() {
+      const ctx = this.el;
+      this.chart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: [],
+          datasets: [
+            {
+              label: 'Case Strength',
+              data: [],
+              borderColor: 'rgb(59, 130, 246)',
+              backgroundColor: 'rgba(59, 130, 246, 0.1)',
+              tension: 0.4,
+              fill: true
+            },
+            {
+              label: 'Time Efficiency',
+              data: [],
+              borderColor: 'rgb(34, 197, 94)',
+              backgroundColor: 'rgba(34, 197, 94, 0.1)',
+              tension: 0.4,
+              fill: true
+            },
+            {
+              label: 'Cost Effectiveness',
+              data: [],
+              borderColor: 'rgb(251, 191, 36)',
+              backgroundColor: 'rgba(251, 191, 36, 0.1)',
+              tension: 0.4,
+              fill: true
+            },
+            {
+              label: 'Settlement Probability',
+              data: [],
+              borderColor: 'rgb(168, 85, 247)',
+              backgroundColor: 'rgba(168, 85, 247, 0.1)',
+              tension: 0.4,
+              fill: true
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: {
+                color: getComputedStyle(document.documentElement)
+                  .getPropertyValue('--text-color') || '#1f2937',
+                font: {
+                  family: 'Inter, sans-serif'
+                }
+              }
+            },
+            tooltip: {
+              mode: 'index',
+              intersect: false,
+              callbacks: {
+                label: function(context) {
+                  return context.dataset.label + ': ' + context.parsed.y.toFixed(1) + '%';
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: {
+                color: 'rgba(156, 163, 175, 0.1)'
+              },
+              ticks: {
+                color: getComputedStyle(document.documentElement)
+                  .getPropertyValue('--text-color') || '#6b7280'
+              }
+            },
+            y: {
+              min: 0,
+              max: 100,
+              grid: {
+                color: 'rgba(156, 163, 175, 0.1)'
+              },
+              ticks: {
+                color: getComputedStyle(document.documentElement)
+                  .getPropertyValue('--text-color') || '#6b7280',
+                callback: function(value) {
+                  return value + '%';
+                }
+              }
+            }
+          },
+          interaction: {
+            mode: 'nearest',
+            axis: 'x',
+            intersect: false
+          }
+        }
+      });
+
+      // Initialize with current time
+      this.startTime = Date.now();
+      this.maxDataPoints = 20;
+    },
+    updateChart(metrics) {
+      if (!this.chart) return;
+
+      const now = new Date();
+      const timeLabel = now.toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+      // Add new data point
+      this.chart.data.labels.push(timeLabel);
+      this.chart.data.datasets[0].data.push(metrics.case_strength);
+      this.chart.data.datasets[1].data.push(metrics.time_efficiency);
+      this.chart.data.datasets[2].data.push(metrics.cost_effectiveness);
+      this.chart.data.datasets[3].data.push(metrics.settlement_probability);
+
+      // Keep only last N data points
+      if (this.chart.data.labels.length > this.maxDataPoints) {
+        this.chart.data.labels.shift();
+        this.chart.data.datasets.forEach(dataset => dataset.data.shift());
+      }
+
+      this.chart.update('none'); // Update without animation for smoothness
+    },
+    destroyed() {
+      if (this.chart) {
+        this.chart.destroy();
+      }
+    }
+  },
   FinancialChart: {
     /* ... */
   }, // unchanged
