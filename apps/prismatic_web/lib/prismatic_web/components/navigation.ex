@@ -111,7 +111,7 @@ defmodule PrismaticWeb.Components.Navigation do
         </div>
         
     <!-- Desktop Navigation with Dropdown Categories -->
-        <div class="hidden lg:flex lg:items-center lg:gap-x-1">
+        <div class="lg:flex lg:items-center lg:gap-x-1">
           <!-- Individual links removed - now accessible through dropdown menus -->
 
           <!-- EXACTLY 8 MAIN DROPDOWNS INCLUDING LLM -->
@@ -123,11 +123,12 @@ defmodule PrismaticWeb.Components.Navigation do
             current_page={@current_page}
             items={[
               %{label: "System Overview", href: "/dashboard", description: "Main system dashboard"},
-              %{
-                label: "Cross-Domain Integration",
-                href: "/cross-domain",
-                description: "Ultimate platform oversight and coordination"
-              },
+              # TODO: Re-enable when CrossDomainDashboardLive infrastructure is ready
+              # %{
+              #   label: "Cross-Domain Integration",
+              #   href: "/cross-domain",
+              #   description: "Ultimate platform oversight and coordination"
+              # },
               %{
                 label: "Health Monitoring",
                 href: "/system/cpu",
@@ -402,8 +403,9 @@ defmodule PrismaticWeb.Components.Navigation do
                 href: "/operations/health",
                 description: "Infrastructure health"
               },
-              %{label: "AI Assistant", href: "/flowbite-ai", description: "Intelligent assistance"},
-              %{label: "Preferences", href: "/settings/preferences", description: "User preferences"}
+              %{label: "AI Assistant", href: "/flowbite-ai", description: "Intelligent assistance"}
+              # TODO: Add Preferences when SettingsPreferencesLive is implemented
+              # %{label: "Preferences", href: "/settings/preferences", description: "User preferences"}
             ]}
           />
         </div>
@@ -489,48 +491,44 @@ defmodule PrismaticWeb.Components.Navigation do
 
   def nav_dropdown(assigns) do
     ~H"""
-    <div class="relative" id={"#{@id}-container"}>
-      <button
-        type="button"
-        id={"#{@id}-button"}
-        data-dropdown-toggle={@id}
-        data-dropdown-placement="bottom-start"
-        phx-click={toggle_dropdown(@id)}
-        class="flex items-center text-sm font-medium px-3 py-2.5 rounded-lg transition-all duration-200 text-gray-700 dark:text-gray-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-gray-50 dark:hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-400 focus:ring-offset-2 dark:focus:ring-offset-gray-900"
+    <div class="relative" id={"#{@id}-root"}>
+      <button type="button"
+              id={"#{@id}-btn"}
+              aria-haspopup="true"
+              aria-expanded="false"
+              aria-controls={"#{@id}-menu"}
+              phx-click={toggle_dropdown("#{@id}-menu")}
+              phx-click-away={JS.hide(to: "##{@id}-menu")}
+              phx-keydown={JS.hide(to: "##{@id}-menu")}
+              phx-window-keydown={JS.hide(to: "##{@id}-menu")}
+              class="flex items-center text-sm font-medium px-3 py-2.5 rounded-lg transition-all duration-200 text-gray-700 dark:text-gray-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-gray-50 dark:hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-400 focus:ring-offset-2 dark:focus:ring-offset-gray-900"
+              tabindex="0"
       >
         <span class="flex items-center">
-          <.dropdown_icon icon={@icon} />
-          {@label}
+          <.dropdown_icon icon={@icon} /> {@label}
         </span>
-        <svg
-          class="w-4 h-4 ml-1 text-gray-400 dark:text-gray-500"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-        >
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-        </svg>
+        <svg class="w-4 h-4 ml-1 text-gray-400 dark:text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
       </button>
-      
-    <!-- Enhanced Dropdown menu -->
-      <div
-        id={@id}
-        class="z-20 hidden bg-white divide-y divide-gray-100 rounded-xl shadow-xl w-80 dark:bg-gray-800 dark:divide-gray-600 border border-gray-200 dark:border-gray-600 mt-2"
-        data-popper-placement="bottom-start"
+      <div id={"#{@id}-menu"}
+           class="absolute left-0 z-40 mt-2 w-80 origin-top-left rounded-xl shadow-xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 transition-all duration-150 ease-in-out scale-95 opacity-0 pointer-events-none hidden"
+           role="menu"
+           aria-labelledby={"#{@id}-btn"}
+           tabindex="-1"
       >
         <div class="py-2 text-sm text-gray-700 dark:text-gray-200">
           <%= for item <- @items do %>
             <.link
               navigate={item.href}
-              class="block px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-200 group rounded-lg mx-2 first:mt-0 last:mb-0"
+              class={[
+                "block px-4 py-3 rounded-lg mx-2 first:mt-0 last:mb-0 group transition-colors duration-200 hover:bg-gray-50 dark:hover:bg-gray-700",
+                if(@current_page == item[:page], do: "bg-indigo-50 dark:bg-indigo-950 font-semibold", else: "")
+              ]}
+              role="menuitem"
+              tabindex="-1"
             >
               <div class="flex flex-col">
-                <span class="font-semibold text-gray-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors duration-200">
-                  {item.label}
-                </span>
-                <span class="text-xs text-gray-500 dark:text-gray-400 mt-1 group-hover:text-gray-600 dark:group-hover:text-gray-300">
-                  {item.description}
-                </span>
+                <span class="font-semibold text-gray-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors duration-200">{item.label}</span>
+                <span class="text-xs text-gray-500 dark:text-gray-400 mt-1 group-hover:text-gray-600 dark:group-hover:text-gray-300">{item.description}</span>
               </div>
             </.link>
           <% end %>
@@ -1242,12 +1240,8 @@ defmodule PrismaticWeb.Components.Navigation do
   # Helper function for dropdown toggle using Phoenix.LiveView.JS
   defp toggle_dropdown(dropdown_id) do
     alias Phoenix.LiveView.JS
-
-    JS.toggle(
-      to: "##{dropdown_id}",
-      in: {"ease-out duration-100", "opacity-0 scale-95", "opacity-100 scale-100"},
-      out: {"ease-in duration-75", "opacity-100 scale-100", "opacity-0 scale-95"}
-    )
-    |> JS.toggle_class("hidden", to: "##{dropdown_id}")
+    JS.show(to: "##{dropdown_id}")
+    |> JS.remove_class("hidden pointer-events-none opacity-0 scale-95", to: "##{dropdown_id}")
+    |> JS.add_class("opacity-100 scale-100 pointer-events-auto", to: "##{dropdown_id}")
   end
 end
