@@ -595,6 +595,25 @@ This prevents accumulating errors, breaking existing functionality, running in c
 
 This is **STRICTLY ENFORCED** for all development work, AI agent operations, and project management. No exceptions.
 
+### Granular TODO Workflow (MANDATORY)
+
+**ALWAYS maintain granular, actionable TODO lists with continuous refinement:**
+
+1. **Each TODO ≤30 minutes** - Break down larger tasks immediately
+2. **Include exact file/function names** - Specify precisely what to change
+3. **After EACH completion**:
+   - Mark as completed ✅
+   - Refine remaining TODOs
+   - Create timestamped file in `.claude/todos/YYYY/MM/DD/`
+   - Show brief progress update (1-2 lines)
+   - Continue automatically to next TODO
+4. **NO batching** - Update after each single TODO completion
+5. **NO waiting** - Continue automatically without user input
+
+**Example**: ❌ "Implement OpenAI provider" → ✅ "Install req library", "Create adapter skeleton", "Add API key config", etc.
+
+See `.claude/todos/README.md` for complete granular TODO workflow specification.
+
 **Hierarchical Structure:**
 ```
 .claude/todos/%Y/%m/%d/%Y-%m-%d-%H-%M-slug.md
