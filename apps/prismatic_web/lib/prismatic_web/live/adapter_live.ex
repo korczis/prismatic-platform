@@ -110,7 +110,8 @@ defmodule PrismaticWeb.AdapterLive do
      |> assign(:configuration, %{})
      |> assign(:connection_status, %{})
      |> assign(:show_adapter_specific, true)
-     |> load_adapter_specific_details(adapter_type)}
+     |> load_adapter_specific_details(adapter_type)
+    }
   end
 
   defp mount_adapter_index(socket) do
@@ -162,9 +163,17 @@ defmodule PrismaticWeb.AdapterLive do
   def handle_info(:update_adapter_data, socket) do
     Process.send_after(self(), :update_adapter_data, 5000)
 
+    socket =
+      if socket.assigns[:adapter_type] do
+        # For adapter-specific pages (e.g., :meilisearch, :ets)
+        load_adapter_specific_details(socket, socket.assigns.adapter_type)
+      else
+        # For show page with adapter_id
+        load_adapter_details(socket, socket.assigns.adapter_id)
+      end
+
     {:noreply,
      socket
-     |> load_adapter_details(socket.assigns.adapter_id)
      |> load_recent_operations()
      |> load_health_history()}
   end
