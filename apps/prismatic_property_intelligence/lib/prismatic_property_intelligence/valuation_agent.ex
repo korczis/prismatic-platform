@@ -402,7 +402,7 @@ defmodule PrismaticPropertyIntelligence.ValuationAgent do
   end
 
   defp calculate_cma_valuation(property_data, comparable_properties) do
-    if length(comparable_properties) == 0 do
+    if Enum.empty?(comparable_properties) do
       0
     else
       # Weight comparables by similarity

@@ -252,7 +252,7 @@ defmodule Mix.Tasks.ValidateRoutes do
       end)
     end
 
-    if length(invalid) == 0 and length(commented) == 0 do
+    if Enum.empty?(invalid) and Enum.empty?(commented) do
       Mix.shell().info("\n✅ All routes are valid!")
     end
   end
@@ -276,7 +276,7 @@ defmodule Mix.Tasks.ValidateRoutes do
   defp output_ci(valid, invalid, commented) do
     total = length(valid) + length(invalid) + length(commented)
 
-    if length(invalid) == 0 and length(commented) == 0 do
+    if Enum.empty?(invalid) and Enum.empty?(commented) do
       Mix.shell().info("✅ PASS: All #{total} routes are valid")
       :ok
     else

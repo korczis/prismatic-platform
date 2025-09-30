@@ -74,13 +74,19 @@ defmodule Mix.Tasks.Context.Chatgpt do
       current_size = copy_configuration(context_dir, current_size, max_size_bytes, verbose)
       current_size = copy_analysis_context(context_dir, current_size, max_size_bytes, verbose)
 
-      if include_tests do
-        current_size = copy_test_files(context_dir, current_size, max_size_bytes, verbose)
-      end
+      current_size =
+        if include_tests do
+          copy_test_files(context_dir, current_size, max_size_bytes, verbose)
+        else
+          current_size
+        end
 
-      if include_deps do
-        current_size = copy_key_dependencies(context_dir, current_size, max_size_bytes, verbose)
-      end
+      _current_size =
+        if include_deps do
+          copy_key_dependencies(context_dir, current_size, max_size_bytes, verbose)
+        else
+          current_size
+        end
 
       # Create the comprehensive summary
       create_comprehensive_summary(context_dir, verbose)

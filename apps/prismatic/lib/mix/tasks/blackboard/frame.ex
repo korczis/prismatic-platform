@@ -928,24 +928,37 @@ defmodule Mix.Tasks.Blackboard.Frame.Export do
     filters =
       if opts[:level], do: Map.put(filters, :level, String.to_atom(opts[:level])), else: filters
 
-    if opts[:tags] do
-      tags = opts[:tags] |> String.split(",") |> Enum.map(&String.to_atom(String.trim(&1)))
-      filters = Map.put(filters, :tags, tags)
-    end
-
-    if opts[:since] do
-      case Date.from_iso8601(opts[:since]) do
-        {:ok, date} -> filters = Map.put(filters, :since, date)
-        {:error, _} -> Mix.shell().error("Invalid date format for --since: #{opts[:since]}")
+    filters =
+      if opts[:tags] do
+        tags = opts[:tags] |> String.split(",") |> Enum.map(&String.to_atom(String.trim(&1)))
+        Map.put(filters, :tags, tags)
+      else
+        filters
       end
-    end
 
-    if opts[:until] do
-      case Date.from_iso8601(opts[:until]) do
-        {:ok, date} -> filters = Map.put(filters, :until, date)
-        {:error, _} -> Mix.shell().error("Invalid date format for --until: #{opts[:until]}")
+    filters =
+      if opts[:since] do
+        case Date.from_iso8601(opts[:since]) do
+          {:ok, date} -> Map.put(filters, :since, date)
+          {:error, _} ->
+            Mix.shell().error("Invalid date format for --since: #{opts[:since]}")
+            filters
+        end
+      else
+        filters
       end
-    end
+
+    filters =
+      if opts[:until] do
+        case Date.from_iso8601(opts[:until]) do
+          {:ok, date} -> Map.put(filters, :until, date)
+          {:error, _} ->
+            Mix.shell().error("Invalid date format for --until: #{opts[:until]}")
+            filters
+        end
+      else
+        filters
+      end
 
     filters
   end

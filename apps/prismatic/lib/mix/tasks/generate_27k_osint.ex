@@ -597,7 +597,7 @@ defmodule Mix.Tasks.Generate27kOsint do
     ])
   end
 
-  defp generate_data_categories(category_id, subcategory_id) do
+  defp generate_data_categories(category_id, _subcategory_id) do
     # Generate relevant data categories based on category and subcategory
     """
     ### Available Data

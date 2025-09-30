@@ -148,15 +148,21 @@ defmodule Mix.Tasks.Blackboard.Ks.List do
   defp build_ks_filters(opts) do
     filters = %{}
 
-    if opts[:status] do
-      status = String.to_atom(opts[:status])
-      filters = Map.put(filters, :status, status)
-    end
+    filters =
+      if opts[:status] do
+        status = String.to_atom(opts[:status])
+        Map.put(filters, :status, status)
+      else
+        filters
+      end
 
-    if opts[:sort] do
-      sort = String.to_atom(opts[:sort])
-      filters = Map.put(filters, :sort, sort)
-    end
+    filters =
+      if opts[:sort] do
+        sort = String.to_atom(opts[:sort])
+        Map.put(filters, :sort, sort)
+      else
+        filters
+      end
 
     filters
   end
