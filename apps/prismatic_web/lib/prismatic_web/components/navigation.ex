@@ -1242,8 +1242,14 @@ defmodule PrismaticWeb.Components.Navigation do
   # Helper function for dropdown toggle using Phoenix.LiveView.JS
   defp toggle_dropdown(dropdown_id) do
     alias Phoenix.LiveView.JS
-    JS.show(to: "##{dropdown_id}")
-    |> JS.remove_class("hidden pointer-events-none opacity-0 scale-95", to: "##{dropdown_id}")
-    |> JS.add_class("opacity-100 scale-100 pointer-events-auto", to: "##{dropdown_id}")
+
+    # Toggle logic: if hidden class exists, show it; otherwise hide it
+    JS.toggle(
+      to: "##{dropdown_id}",
+      in: {"ease-out duration-150", "opacity-0 scale-95", "opacity-100 scale-100"},
+      out: {"ease-in duration-150", "opacity-100 scale-100", "opacity-0 scale-95"}
+    )
+    |> JS.toggle_class("hidden", to: "##{dropdown_id}")
+    |> JS.toggle_class("pointer-events-none", to: "##{dropdown_id}")
   end
 end
