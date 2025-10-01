@@ -31,10 +31,11 @@ defmodule PrismaticBrowser.MixProject do
 
   defp deps do
     [
-      # Browser automation
-      {:playwright, "~> 1.44"},
+      # Browser automation - Using Wallaby (mature, production-ready)
+      {:wallaby, "~> 0.30", runtime: false},
+      {:web_driver_client, "~> 0.2.0"},
 
-      # HTTP client for fallback
+      # HTTP client for direct API access
       {:req, "~> 0.5"},
 
       # JSON parsing

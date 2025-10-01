@@ -45,12 +45,17 @@ defmodule Prismatic.MixProject do
       {:phoenix_pubsub, "~> 2.1"},
       {:ecto_sql, "~> 3.13"},
       {:postgrex, ">= 0.0.0"},
+      {:geo_postgis, "~> 3.4"},
 
       # Serialization and HTTP
       {:jason, "~> 1.2"},
       {:swoosh, "~> 1.16"},
       {:req, "~> 0.5"},
       {:floki, ">= 0.36.0"},
+
+      # Streaming and parallel processing
+      {:flow, "~> 1.2"},
+      {:gen_stage, "~> 1.2"},
 
       # LLM Provider Libraries
       {:openai, "~> 0.6.2"},
