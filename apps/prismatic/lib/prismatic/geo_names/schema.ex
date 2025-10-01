@@ -68,8 +68,8 @@ defmodule Prismatic.GeoNames.Schema do
     field :ascii_name, :string
     field :alternate_names, {:array, :string}, default: []
 
-    # Spatial data (PostGIS geography point)
-    field :location, Geo.PostGIS.Geography
+    # Spatial data (PostGIS geometry point)
+    field :location, Geo.PostGIS.Geometry
     field :latitude, :float, virtual: true
     field :longitude, :float, virtual: true
 

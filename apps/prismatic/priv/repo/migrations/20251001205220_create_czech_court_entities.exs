@@ -12,7 +12,7 @@ defmodule Prismatic.Repo.Migrations.CreateCzechCourtEntities do
 
       # Names
       add :primary_name, :string, null: false, size: 500
-      add :alternative_names, :map, default: []
+      add :alternative_names, :map, default: %{}
       add :name_normalized, :string, size: 500
 
       # Person-specific fields
@@ -38,13 +38,13 @@ defmodule Prismatic.Repo.Migrations.CreateCzechCourtEntities do
       add :phone, :string, size: 50
 
       # Roles and attributes
-      add :roles, :map, default: []
+      add :roles, :map, default: %{}
       add :attributes, :map, default: %{}
 
       # Verification and confidence
       add :verification_status, :string, default: "unverified", size: 20
       add :confidence_score, :decimal, precision: 3, scale: 2
-      add :data_sources, :map, default: []
+      add :data_sources, :map, default: %{}
 
       # Statistics
       add :case_count, :integer, default: 0
@@ -83,7 +83,7 @@ defmodule Prismatic.Repo.Migrations.CreateCzechCourtEntities do
     # Full-text search index
     execute """
     CREATE INDEX idx_czech_court_entities_search ON czech_court_entities
-    USING GIN(to_tsvector('czech',
+    USING GIN(to_tsvector('simple',
       coalesce(primary_name, '') || ' ' ||
       coalesce(ico, '') || ' ' ||
       coalesce(city, '')

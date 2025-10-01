@@ -45,7 +45,7 @@ defmodule Prismatic.Repo.Migrations.CreateCzechParseJobs do
 
       # Results
       add :extracted_text_length, :integer
-      add :extracted_entities, :map, default: []
+      add :extracted_entities, :map, default: %{}
       add :result_summary, :map, default: %{}
       add :log_file_path, :string, size: 500
 

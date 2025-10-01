@@ -183,7 +183,7 @@ defmodule Prismatic.Repo.Migrations.CreateIpGeolocationTables do
     create table(:ip_lookup_cache, primary_key: false) do
       add :id, :uuid, primary_key: true, default: fragment("gen_random_uuid()")
       add :ip_address, :inet, null: false
-      add :allocation_id, references(:ip_allocations, type: :uuid, on_delete: :cascade)
+      add :allocation_id, references(:ip_allocations, type: :uuid, on_delete: :delete_all)
       add :country_code, :string, size: 2
       add :organization_name, :string
       add :lookup_count, :integer, default: 1
@@ -201,7 +201,7 @@ defmodule Prismatic.Repo.Migrations.CreateIpGeolocationTables do
     # Statistics table for data quality monitoring
     create table(:ip_allocation_stats, primary_key: false) do
       add :id, :uuid, primary_key: true, default: fragment("gen_random_uuid()")
-      add :rir_id, references(:rir_registries, type: :uuid, on_delete: :cascade), null: false
+      add :rir_id, references(:rir_registries, type: :uuid, on_delete: :delete_all), null: false
       add :allocation_type, :string, null: false
       add :country_code, :string, size: 2
       add :total_allocations, :bigint, default: 0

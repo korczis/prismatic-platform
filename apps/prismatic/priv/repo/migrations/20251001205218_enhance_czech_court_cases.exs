@@ -2,6 +2,9 @@ defmodule Prismatic.Repo.Migrations.EnhanceCzechCourtCases do
   use Ecto.Migration
 
   def up do
+    # Enable pgcrypto for digest functions
+    execute "CREATE EXTENSION IF NOT EXISTS pgcrypto"
+
     # Add new columns to existing czech_court_cases table
     alter table(:czech_court_cases) do
       add_if_not_exists :court_id, references(:czech_courts, type: :uuid, on_delete: :nilify_all)
@@ -12,7 +15,7 @@ defmodule Prismatic.Repo.Migrations.EnhanceCzechCourtCases do
       add_if_not_exists :hearing_count, :integer, default: 0
       add_if_not_exists :document_count, :integer, default: 0
       add_if_not_exists :entity_count, :integer, default: 0
-      add_if_not_exists :tags, :map, default: []
+      add_if_not_exists :tags, :map, default: %{}
       add_if_not_exists :priority, :integer, default: 0
       add_if_not_exists :notes, :text
     end
@@ -32,7 +35,7 @@ defmodule Prismatic.Repo.Migrations.EnhanceCzechCourtCases do
     # Create full-text search index
     execute """
     CREATE INDEX idx_czech_court_cases_search ON czech_court_cases
-    USING GIN(to_tsvector('czech',
+    USING GIN(to_tsvector('simple',
       coalesce(case_number, '') || ' ' ||
       coalesce(plaintiff, '') || ' ' ||
       coalesce(defendant, '') || ' ' ||

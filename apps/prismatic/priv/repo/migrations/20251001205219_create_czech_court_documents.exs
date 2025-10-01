@@ -30,7 +30,7 @@ defmodule Prismatic.Repo.Migrations.CreateCzechCourtDocuments do
       add :content_text, :text
       add :content_html, :text
       add :summary, :text
-      add :key_points, :map, default: []
+      add :key_points, :map, default: %{}
 
       # File storage
       add :file_path, :string, size: 500
@@ -56,13 +56,13 @@ defmodule Prismatic.Repo.Migrations.CreateCzechCourtDocuments do
 
       # Entities and relationships
       add :entity_count, :integer, default: 0
-      add :mentioned_entities, :map, default: []
+      add :mentioned_entities, :map, default: %{}
 
       # Security and privacy
       add :is_public, :boolean, default: true
       add :is_redacted, :boolean, default: false
       add :redaction_level, :string, default: "none", size: 20
-      add :access_restrictions, :map, default: []
+      add :access_restrictions, :map, default: %{}
 
       # Raw data and metadata
       add :raw_metadata, :map, default: %{}
@@ -90,7 +90,7 @@ defmodule Prismatic.Repo.Migrations.CreateCzechCourtDocuments do
     # Full-text search index
     execute """
     CREATE INDEX idx_czech_court_documents_search ON czech_court_documents
-    USING GIN(to_tsvector('czech',
+    USING GIN(to_tsvector('simple',
       coalesce(title, '') || ' ' ||
       coalesce(document_number, '') || ' ' ||
       coalesce(content_text, '')

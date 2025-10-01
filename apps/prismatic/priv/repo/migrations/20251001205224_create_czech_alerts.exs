@@ -32,8 +32,8 @@ defmodule Prismatic.Repo.Migrations.CreateCzechAlerts do
       add :result_message, :text
 
       # Notification settings
-      add :notification_channels, :map, default: []
-      add :notification_recipients, :map, default: []
+      add :notification_channels, :map, default: %{}
+      add :notification_recipients, :map, default: %{}
       add :notified_at, :utc_datetime_usec
 
       # Scheduling

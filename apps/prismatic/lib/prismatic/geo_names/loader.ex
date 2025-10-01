@@ -36,6 +36,7 @@ defmodule Prismatic.GeoNames.Loader do
   """
 
   require Logger
+  import Ecto.Query
   alias Prismatic.Repo
   alias Prismatic.GeoNames.Schema
 
@@ -68,8 +69,8 @@ defmodule Prismatic.GeoNames.Loader do
   @spec load_file(Path.t(), keyword()) :: {:ok, map()} | {:error, term()}
   def load_file(file_path, opts \\ []) do
     unless File.exists?(file_path) do
-      return {:error, :file_not_found}
-    end
+      {:error, :file_not_found}
+    else
 
     batch_size = Keyword.get(opts, :batch_size, @default_batch_size)
     stages = Keyword.get(opts, :parallel_stages, @default_stages)
@@ -138,6 +139,7 @@ defmodule Prismatic.GeoNames.Loader do
         emit_telemetry(:error, %{}, %{error: error})
         {:error, error}
     end
+    end
   end
 
   @doc """
@@ -145,25 +147,25 @@ defmodule Prismatic.GeoNames.Loader do
   """
   @spec validate_file(Path.t()) :: {:ok, map()} | {:error, term()}
   def validate_file(file_path) do
-    unless File.exists?(file_path) do
-      return {:error, :file_not_found}
-    end
+    if File.exists?(file_path) do
+      # Read first 10 lines to validate format
+      sample_lines = file_path |> File.stream!() |> Enum.take(10)
 
-    # Read first 10 lines to validate format
-    sample_lines = file_path |> File.stream!() |> Enum.take(10)
+      with :ok <- validate_format(sample_lines),
+           {:ok, file_stats} <- File.stat(file_path) do
+        # Estimate records from file size (avg ~200 bytes per record)
+        estimated_records = div(file_stats.size, 200)
 
-    with :ok <- validate_format(sample_lines),
-         {:ok, file_stats} <- File.stat(file_path) do
-      # Estimate records from file size (avg ~200 bytes per record)
-      estimated_records = div(file_stats.size, 200)
-
-      {:ok,
-       %{
-         format: :nga_geonames,
-         version: "1.0",
-         estimated_records: estimated_records,
-         file_size_mb: Float.round(file_stats.size / 1_048_576, 2)
-       }}
+        {:ok,
+         %{
+           format: :nga_geonames,
+           version: "1.0",
+           estimated_records: estimated_records,
+           file_size_mb: Float.round(file_stats.size / 1_048_576, 2)
+         }}
+      end
+    else
+      {:error, :file_not_found}
     end
   end
 

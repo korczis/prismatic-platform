@@ -52,7 +52,7 @@ defmodule Prismatic.Repo.Migrations.CreateCzechCourts do
       # Raw data and metadata
       add :metadata, :map, default: %{}
       add :source_url, :string, size: 500
-      add :api_endpoints, :map, default: []
+      add :api_endpoints, :map, default: %{}
 
       timestamps(type: :utc_datetime_usec)
     end
@@ -69,7 +69,7 @@ defmodule Prismatic.Repo.Migrations.CreateCzechCourts do
     # Create full-text search index (will be populated by trigger)
     execute """
     CREATE INDEX idx_czech_courts_search ON czech_courts
-    USING GIN(to_tsvector('czech', coalesce(name, '') || ' ' || coalesce(city, '') || ' ' || coalesce(region, '')))
+    USING GIN(to_tsvector('simple', coalesce(name, '') || ' ' || coalesce(city, '') || ' ' || coalesce(region, '')))
     """
 
     # Create constraints
