@@ -26,6 +26,9 @@ defmodule SocialCore.MixProject do
   # Run "mix help deps" to learn about dependencies.
   defp deps do
     [
+      # Database
+      {:ecto_sql, "~> 3.12"},
+
       # State machine for orchestrator FSM
       {:gen_state_machine, "~> 3.0"},
 

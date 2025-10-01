@@ -25,6 +25,12 @@ defmodule SocialFb.MixProject do
   # Run "mix help deps" to learn about dependencies.
   defp deps do
     [
+      # HTTP client
+      {:req, "~> 0.5"},
+
+      # JSON encoding/decoding
+      {:jason, "~> 1.4"},
+
       # Core behaviors and protocols
       {:social_core, in_umbrella: true},
 

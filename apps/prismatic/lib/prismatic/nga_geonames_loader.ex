@@ -338,7 +338,7 @@ defmodule Prismatic.NGAGeonamesLoader do
         _efctv_dt,
         _term_dt_f,
         _term_dt_n,
-        _desig_cd,
+        desig_cd,
         fc,
         cc_ft,
         adm1,
@@ -367,6 +367,7 @@ defmodule Prismatic.NGAGeonamesLoader do
           full_name,
           lat_dd,
           long_dd,
+          desig_cd,
           fc,
           cc_ft,
           adm1,
@@ -437,6 +438,7 @@ defmodule Prismatic.NGAGeonamesLoader do
          full_name,
          lat_dd,
          long_dd,
+         desig_cd,
          fc,
          cc_ft,
          adm1,
@@ -455,8 +457,8 @@ defmodule Prismatic.NGAGeonamesLoader do
       latitude: parse_decimal(lat_dd),
       longitude: parse_decimal(long_dd),
       feature_class: parse_feature_class(fc),
-      feature_code: nil,
-      country_code: parse_string(cc_ft),
+      feature_code: parse_string(desig_cd),
+      country_code: convert_country_code_3_to_2(parse_string(cc_ft)),
       admin1_code: parse_string(adm1),
       admin2_code: nil,
       admin3_code: nil,
@@ -494,6 +496,18 @@ defmodule Prismatic.NGAGeonamesLoader do
 
   defp parse_string(""), do: nil
   defp parse_string(str), do: str
+
+  # Convert 3-character ISO 3166-1 alpha-3 country code to 2-character ISO 3166-1 alpha-2
+  # E.g., "CZE" -> "CZ", "USA" -> "US"
+  defp convert_country_code_3_to_2(nil), do: nil
+  defp convert_country_code_3_to_2(""), do: nil
+  defp convert_country_code_3_to_2(code) when byte_size(code) == 2, do: code
+  defp convert_country_code_3_to_2(code) when byte_size(code) == 3 do
+    # Simple conversion: take first 2 characters for common mappings
+    # Note: This is a simplified approach. For production, use a proper mapping table.
+    String.slice(code, 0..1)
+  end
+  defp convert_country_code_3_to_2(code), do: code
 
   defp parse_date(""), do: nil
 

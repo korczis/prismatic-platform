@@ -119,9 +119,9 @@ defmodule Prismatic.NGAGeoname do
     field :verification_status, :string
     field :import_batch_id, :string
 
-    # Associations
-    has_many :alternate_name_records, Prismatic.NGAGeonameAlternateName, foreign_key: :geoname_id
-    has_one :boundary, Prismatic.NGAGeonameBoundary, foreign_key: :geoname_id
+    # Associations (commented out until modules are created)
+    # has_many :alternate_name_records, Prismatic.NGAGeonameAlternateName, foreign_key: :geoname_id
+    # has_one :boundary, Prismatic.NGAGeonameBoundary, foreign_key: :geoname_id
 
     timestamps(type: :utc_datetime_usec)
   end

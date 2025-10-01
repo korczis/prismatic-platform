@@ -71,7 +71,7 @@ defmodule Prismatic.OSINT.Enrichment.FileScanner do
       |> Enum.reduce([], fn
         {:ok, result}, acc when is_map(result) -> [result | acc]
         {:error, reason}, acc ->
-          Logger.warn("Failed to analyze file: #{inspect(reason)}")
+          Logger.warning("Failed to analyze file: #{inspect(reason)}")
           acc
       end)
 
@@ -146,7 +146,7 @@ defmodule Prismatic.OSINT.Enrichment.FileScanner do
       }
     else
       {:error, reason} ->
-        Logger.warn("Failed to analyze #{file_path}: #{inspect(reason)}")
+        Logger.warning("Failed to analyze #{file_path}: #{inspect(reason)}")
         {:error, reason}
     end
   end

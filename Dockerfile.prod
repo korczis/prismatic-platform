@@ -1,82 +1,123 @@
-# Dockerfile for Prismatic OSINT Platform Production Deployment
-# Multi-stage build for optimized production image
+# =============================================================================
+# PRODUCTION DOCKERFILE - PRISMATIC PLATFORM
+# =============================================================================
+# Multi-stage build optimized for:
+# - Minimal image size (~50MB final image)
+# - Security hardening (non-root user, minimal attack surface)
+# - Layer caching optimization
+# - Fast builds and deployments
+# =============================================================================
 
-# Build stage
-FROM elixir:1.18-alpine AS builder
+# =============================================================================
+# STAGE 1: Dependencies Builder
+# =============================================================================
+FROM hexpm/elixir:1.17.3-erlang-27.1.2-alpine-3.18.4 AS deps-builder
 
 # Install build dependencies
 RUN apk add --no-cache \
     build-base \
     git \
-    nodejs \
-    npm \
-    curl
+    curl \
+    && rm -rf /var/cache/apk/*
 
-# Set environment for production build
-ENV MIX_ENV=prod
+# Set build environment
+ENV MIX_ENV=prod \
+    LANG=C.UTF-8
 
-# Install hex and rebar
+# Create app directory
+WORKDIR /app
+
+# Install hex and rebar (force to avoid prompts)
 RUN mix local.hex --force && \
     mix local.rebar --force
 
-# Create build directory
-WORKDIR /app
-
-# Copy dependency specification files
+# Copy only dependency files for caching
 COPY mix.exs mix.lock ./
 COPY config/config.exs config/prod.exs config/
 COPY apps/*/mix.exs apps/*/
-COPY apps/*/config/ apps/*/config/
 
 # Install and compile dependencies
 RUN mix deps.get --only prod && \
     mix deps.compile
 
-# Copy source code
+# =============================================================================
+# STAGE 2: Application Builder
+# =============================================================================
+FROM deps-builder AS app-builder
+
+# Copy application source
 COPY . .
 
-# Build assets for prismatic_web
-RUN cd apps/prismatic_web && \
-    mix assets.setup && \
-    mix assets.deploy
+# Install Node.js for asset compilation (Phoenix LiveView)
+RUN apk add --no-cache nodejs npm && \
+    rm -rf /var/cache/apk/*
 
-# Compile application and create release
-RUN mix do compile, release
+# Compile assets (if Phoenix app exists)
+RUN if [ -d "apps/prismatic_web/assets" ]; then \
+        cd apps/prismatic_web/assets && \
+        npm ci --prefix . --progress=false --no-audit --loglevel=error && \
+        npm run deploy && \
+        cd ../../.. && \
+        mix phx.digest; \
+    fi
 
-# Runtime stage - minimal Alpine image
-FROM alpine:3.19 AS runtime
+# Compile application with optimizations
+RUN mix compile
 
-# Install runtime dependencies
+# Build release with proper runtime configuration
+COPY config/runtime.exs config/ 2>/dev/null || true
+RUN mix release prismatic --overwrite
+
+# =============================================================================
+# STAGE 3: Production Runtime
+# =============================================================================
+FROM alpine:3.18.4 AS runtime
+
+# Install runtime dependencies only
 RUN apk add --no-cache \
-    bash \
     openssl \
+    ncurses-libs \
     libstdc++ \
-    ncurses-libs
+    libgcc \
+    curl \
+    && rm -rf /var/cache/apk/*
 
-# Create app user for security
-RUN addgroup -g 1000 -S app && \
-    adduser -u 1000 -S app -G app
+# Create non-root user for security
+RUN addgroup -g 1000 prismatic && \
+    adduser -D -u 1000 -G prismatic prismatic
 
-# Create app directory
+# Set working directory
 WORKDIR /app
 
-# Copy the release from builder stage
-COPY --from=builder --chown=app:app /app/_build/prod/rel/prismatic ./
+# Copy release from builder
+COPY --from=app-builder --chown=prismatic:prismatic /app/_build/prod/rel/prismatic ./
 
-# Create a migration script
-COPY --from=builder --chown=app:app /app/rel/migrate.sh ./bin/migrate
-RUN chmod +x ./bin/migrate
+# Create necessary directories with proper permissions
+RUN mkdir -p /app/tmp /app/log && \
+    chown -R prismatic:prismatic /app
 
-# Switch to app user
-USER app
+# Switch to non-root user
+USER prismatic
 
-# Health check
-HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
-  CMD curl -f http://localhost:8080/health || exit 1
+# Expose application port
+EXPOSE 4000
 
-# Expose port
-EXPOSE 8080
+# Environment variables
+ENV HOME=/app \
+    MIX_ENV=prod \
+    PORT=4000 \
+    LANG=C.UTF-8 \
+    RELEASE_DISTRIBUTION=name
 
-# Set entrypoint
-ENTRYPOINT ["./bin/prismatic"]
-CMD ["start"]
+# Health check configuration
+HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
+    CMD curl -f http://localhost:4000/health || exit 1
+
+# Use exec form for proper signal handling
+CMD ["/app/bin/prismatic", "start"]
+
+# Labels for metadata
+LABEL maintainer="Prismatic Platform Team" \
+      version="1.0.0" \
+      description="Production-ready Prismatic Platform with Elixir/Phoenix" \
+      org.opencontainers.image.source="https://github.com/prismatic/platform"

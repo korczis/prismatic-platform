@@ -128,7 +128,7 @@ defmodule Prismatic.OSINT.Enrichment.Orchestrator do
         enrich_all(resume: true)
 
       {:error, :not_found} ->
-        Logger.warn("No checkpoint found, starting fresh enrichment")
+        Logger.warning("No checkpoint found, starting fresh enrichment")
         enrich_all(resume: false)
 
       {:error, reason} ->

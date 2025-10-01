@@ -122,7 +122,7 @@ defmodule Prismatic.OSINT.Enrichment.ClaudeClient do
       {:ok, %HTTPoison.Response{status_code: 429} = response} ->
         if attempt < @max_retries do
           wait_time = calculate_backoff(attempt)
-          Logger.warn("Rate limited, retrying in #{wait_time}ms (attempt #{attempt})")
+          Logger.warning("Rate limited, retrying in #{wait_time}ms (attempt #{attempt})")
           Process.sleep(wait_time)
           make_request_with_retry(url, headers, body, timeout, attempt + 1)
         else
@@ -132,7 +132,7 @@ defmodule Prismatic.OSINT.Enrichment.ClaudeClient do
       {:ok, %HTTPoison.Response{status_code: status_code} = response} when status_code >= 500 ->
         if attempt < @max_retries do
           wait_time = calculate_backoff(attempt)
-          Logger.warn("Server error #{status_code}, retrying in #{wait_time}ms (attempt #{attempt})")
+          Logger.warning("Server error #{status_code}, retrying in #{wait_time}ms (attempt #{attempt})")
           Process.sleep(wait_time)
           make_request_with_retry(url, headers, body, timeout, attempt + 1)
         else
@@ -145,7 +145,7 @@ defmodule Prismatic.OSINT.Enrichment.ClaudeClient do
       {:error, %HTTPoison.Error{reason: reason}} ->
         if attempt < @max_retries do
           wait_time = calculate_backoff(attempt)
-          Logger.warn("HTTP error: #{inspect(reason)}, retrying in #{wait_time}ms")
+          Logger.warning("HTTP error: #{inspect(reason)}, retrying in #{wait_time}ms")
           Process.sleep(wait_time)
           make_request_with_retry(url, headers, body, timeout, attempt + 1)
         else
