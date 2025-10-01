@@ -268,4 +268,26 @@ Multi-Engine OSINT Operations Status:
     └── Network bandwidth utilization
 ```
 
+## Integration with Universal Investigation Command
+
+**For automated multi-engine investigation routing, use the universal investigation command:**
+
+```bash
+# Automatic subject detection with multi-engine intelligence
+/investigate target-subject comprehensive
+
+# Specialized multi-engine investigation (this command)
+/osint-engines target-subject comprehensive intelligence-gathering
+```
+
+The `/investigate` command automatically coordinates multi-engine searches when comprehensive coverage is needed, while this specialized command provides granular control over specific engine categories and operation types.
+
+**Related Commands**:
+- `/investigate` - Universal investigation command with intelligent engine selection
+- `/ghost-recon` - Multi-engine stealth operations
+- `/delta-force` - Precision multi-engine search
+- `/email-osint` - Email-focused engine orchestration
+
+---
+
 Engaging Multi-Engine OSINT Specialist for comprehensive cross-platform intelligence operations with advanced orchestration and correlation...

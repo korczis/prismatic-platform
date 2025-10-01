@@ -297,4 +297,26 @@ Interactive Feedback Collection:
 └── "Anti-detection needed?" → Stealth configuration upgrade
 ```
 
+## Integration with Universal Investigation Command
+
+**For automated email investigation routing, use the universal investigation command:**
+
+```bash
+# Automatic email investigation via universal command
+/investigate korczis@gmail.com comprehensive
+
+# Specialized email investigation (this command)
+/email-osint korczis@gmail.com comprehensive
+```
+
+The `/investigate` command automatically detects email addresses and routes to this specialized email intelligence workflow, while providing additional multi-agent coordination and cross-domain correlation.
+
+**Related Commands**:
+- `/investigate` - Universal investigation command with intelligent routing
+- `/ghost-recon` - Maximum stealth email investigation
+- `/delta-force` - Precision email intelligence extraction
+- `/osint-engines` - Multi-engine email-focused search
+
+---
+
 Engaging Email Intelligence Specialist for comprehensive digital profile construction with continuous mesh expansion and supervised learning integration...

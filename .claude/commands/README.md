@@ -13,17 +13,31 @@ This directory contains comprehensive development commands and CLI utilities spe
 
 ## 📦 Command Categories
 
+### **Intelligence Operations Commands**
+Advanced OSINT and investigation commands:
+
+- **[`/investigate`](investigate.md)** - 🔍 **Universal Investigation Command** - Central hub for investigating any subject with intelligent routing
+- **[`/email-osint`](email-osint.md)** - Email-to-profile intelligence construction
+- **[`/ghost-recon`](ghost-recon.md)** - Maximum stealth reconnaissance operations
+- **[`/delta-force`](delta-force.md)** - Precision intelligence operations
+- **[`/osint-engines`](osint-engines.md)** - Multi-engine intelligence operations
+
 ### **Development Commands**
-Daily development workflow automation and utilities.
+Daily development workflow automation and utilities:
 
-### **Testing Commands**
-Comprehensive testing and quality assurance commands.
+- **[`/commit`](commit.md)** - Atomic commit coordination with comprehensive messages
 
-### **Deployment Commands**
-Production deployment and infrastructure management.
+### **Platform Integration Commands**
+System integration and management:
 
-### **Monitoring Commands**
-System monitoring, health checks, and observability.
+- **[`/connect`](connect.md)** - Live system connection and monitoring
+- **[`/livebook`](livebook.md)** - Interactive development environment management
+
+### **Strategic Commands**
+Ultimate authority operations:
+
+- **[`/archer-supreme`](archer-supreme.md)** - Ultimate authority for impossible missions
+- **[`/operation-order`](operation-order.md)** - Detailed operation planning
 
 ### **Migration Commands**
 Data migration and system consolidation utilities.

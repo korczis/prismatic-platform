@@ -102,4 +102,26 @@ Initiating Delta Force precision operation against target: **$1** with surgical 
 | **Operation Speed** | Rapid Execution |
 | **Security Compromise** | None |
 
+## Integration with Universal Investigation Command
+
+**For automated precision investigation routing, use the universal investigation command:**
+
+```bash
+# Automatic subject detection with precision protocols
+/investigate target-subject comprehensive
+
+# Specialized precision investigation (this command)
+/delta-force target-subject surgical-precision
+```
+
+The `/investigate` command automatically applies precision protocols when surgical accuracy is required, while this specialized command provides maximum precision capabilities for targeted intelligence extraction.
+
+**Related Commands**:
+- `/investigate` - Universal investigation command with precision routing
+- `/ghost-recon` - Maximum stealth operations
+- `/email-osint` - Email intelligence with precision options
+- `/osint-engines` - Multi-engine precision search
+
+---
+
 Engaging Intel OSINT Specialist with Elixir Core Specialist for maximum precision effectiveness...

@@ -15,6 +15,14 @@ This directory contains specialized AI agents designed to provide expert assista
 
 ### Agent Categories
 
+#### **Investigation Intelligence Specialists**
+Elite intelligence and investigation agents:
+
+- **[Investigation Intelligence Commander](specialists/tier-1/investigation-intelligence-commander.md)**: Supreme coordination for multi-domain investigations
+- **[OSINT Intelligence Operative](specialists/osint-intelligence-operative.md)**: Elite OSINT specialist for comprehensive intelligence operations
+- **[Email Intelligence Specialist](domain/email-intelligence-specialist.md)**: Email-to-profile intelligence construction
+- **[Czech Business Intelligence Specialist](czech-business-intelligence-specialist.md)**: Czech corporate investigation expert
+
 #### **Project Core Experts**
 Agents with deep knowledge of the Prismatic Storage platform and related ecosystem:
 
