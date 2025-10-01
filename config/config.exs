@@ -48,6 +48,9 @@ config :logger, :default_formatter,
     :reason,
     :url,
     :description,
+    # OSINT Enrichment metadata
+    :agent,
+    :enrichment_status,
     :provider,
     :temperature,
     :correlation_id,
@@ -206,5 +209,28 @@ config :horde,
   delta_crdt_options: [sync_interval: 100],
   # Horde will automatically handle node membership
   members: :auto
+
+# Configure OSINT Enrichment System
+config :prismatic, Prismatic.OSINT.Enrichment,
+  # Base directory for OSINT sources
+  base_dir: Path.join([File.cwd!(), ".claude", "knowledge", "06-osint", "27k-sources"]),
+  # Checkpoint file location
+  checkpoint_file: "priv/enrichment/checkpoint.json",
+  # Batch processing settings
+  batch_size: 5,
+  delay_between_batches: 2_000,
+  max_retries: 3,
+  # Claude API settings
+  claude_api_key: System.get_env("ANTHROPIC_API_KEY"),
+  claude_model: "claude-sonnet-4-20250514",
+  # Agent-specific configurations
+  enrichment_agent_configs: %{
+    coordinator: %{model: "claude-sonnet-4-20250514", max_tokens: 4000, temperature: 0.3},
+    researcher: %{model: "claude-sonnet-4-20250514", max_tokens: 8000, temperature: 0.5},
+    technical: %{model: "claude-sonnet-4-20250514", max_tokens: 8000, temperature: 0.2},
+    legal: %{model: "claude-sonnet-4-20250514", max_tokens: 6000, temperature: 0.4},
+    use_case: %{model: "claude-sonnet-4-20250514", max_tokens: 8000, temperature: 0.5},
+    validator: %{model: "claude-sonnet-4-20250514", max_tokens: 4000, temperature: 0.1}
+  }
 
 import_config "#{config_env()}.exs"

@@ -273,12 +273,16 @@ defmodule Prismatic.OSINT.CzechLegal.InvestigationOrchestrator do
 
   @impl true
   def handle_call({:start_investigation, entity_id, opts}, _from, state) do
-    investigation_id = generate_investigation_id()
+    # Fix #5: Check for existing in-progress investigation to prevent duplicates
+    case Repo.get_by(Investigation, entity_id: entity_id, status: "running") do
+      nil ->
+        # No existing investigation, proceed
+        investigation_id = generate_investigation_id()
 
-    Logger.info("Starting investigation #{investigation_id} for entity: #{entity_id}")
+        Logger.info("Starting investigation #{investigation_id} for entity: #{entity_id}")
 
-    # Create investigation record in database
-    case create_investigation_record(investigation_id, entity_id, opts) do
+        # Create investigation record in database
+        case create_investigation_record(investigation_id, entity_id, opts) do
       {:ok, investigation} ->
         # Initialize investigation state
         investigation_state = %{
@@ -290,6 +294,7 @@ defmodule Prismatic.OSINT.CzechLegal.InvestigationOrchestrator do
           completed_agents: [],
           current_agent: nil,
           started_at: DateTime.utc_now(),
+          sequence_number: 0,
           db_investigation: investigation
         }
 
@@ -316,9 +321,15 @@ defmodule Prismatic.OSINT.CzechLegal.InvestigationOrchestrator do
 
         {:reply, {:ok, investigation_id}, new_state}
 
-      {:error, reason} ->
-        Logger.error("Failed to create investigation record: #{inspect(reason)}")
-        {:reply, {:error, reason}, state}
+        {:error, reason} ->
+          Logger.error("Failed to create investigation record: #{inspect(reason)}")
+          {:reply, {:error, reason}, state}
+        end
+
+      existing ->
+        # Investigation already in progress for this entity
+        Logger.warning("Investigation already in progress for entity #{entity_id}: #{existing.investigation_id}")
+        {:reply, {:error, :investigation_in_progress, existing.investigation_id}, state}
     end
   end
 
@@ -453,6 +464,46 @@ defmodule Prismatic.OSINT.CzechLegal.InvestigationOrchestrator do
     {:noreply, state}
   end
 
+  @impl true
+  def terminate(reason, state) do
+    Logger.warning("InvestigationOrchestrator terminating: #{inspect(reason)}")
+
+    # Cleanup all in-progress investigations
+    Enum.each(state.investigations, fn {investigation_id, investigation_state} ->
+      if investigation_state.state in [:initializing, :in_progress, :aggregating, :persisting] do
+        Logger.error("Investigation #{investigation_id} orphaned due to process termination")
+
+        # Broadcast failure event
+        Phoenix.PubSub.broadcast(
+          PrismaticWeb.PubSub,
+          "investigation:#{investigation_id}",
+          {:investigation_failed, %{
+            sequence: investigation_state.sequence_number + 1,
+            investigation_id: investigation_id,
+            reason: :process_terminated,
+            details: inspect(reason)
+          }}
+        )
+
+        # Update database
+        try do
+          investigation_state.db_investigation
+          |> Investigation.status_changeset(%{
+            status: "failed",
+            error_message: "Process terminated: #{inspect(reason)}",
+            completed_at: DateTime.utc_now()
+          })
+          |> Repo.update()
+        rescue
+          e ->
+            Logger.error("Failed to update investigation #{investigation_id} on termination: #{inspect(e)}")
+        end
+      end
+    end)
+
+    :ok
+  end
+
   # Private Functions
 
   defp run_investigation(investigation_state) do
@@ -492,9 +543,11 @@ defmodule Prismatic.OSINT.CzechLegal.InvestigationOrchestrator do
           update_investigation_status(investigation_state.db_investigation, :completed, aggregated)
 
           {:investigation_completed, investigation_id, %{
+            results: aggregated,
             risk_score: aggregated.risk_assessment,
             sources_completed: Map.keys(results),
-            total_duration_ms: duration_ms
+            total_duration_ms: duration_ms,
+          completed_at: DateTime.utc_now()
           }}
 
         {:partial, results, failed_agents} ->
@@ -512,10 +565,12 @@ defmodule Prismatic.OSINT.CzechLegal.InvestigationOrchestrator do
           update_investigation_status(investigation_state.db_investigation, :completed, aggregated)
 
           {:investigation_completed, investigation_id, %{
+            results: aggregated,
             risk_score: aggregated.risk_assessment,
             sources_completed: Map.keys(results),
             partial: true,
-            failed_agents: failed_agents
+            failed_agents: failed_agents,
+          completed_at: DateTime.utc_now()
           }}
 
         {:error, :all_failed} ->
@@ -544,6 +599,13 @@ defmodule Prismatic.OSINT.CzechLegal.InvestigationOrchestrator do
         fn {agent_key, agent_module, task_params} ->
           Logger.info("Starting agent: #{agent_key} for investigation: #{investigation_id}")
 
+          # Broadcast agent started event
+          Phoenix.PubSub.broadcast(
+            PrismaticWeb.PubSub,
+            "investigation:#{investigation_id}",
+            {:agent_started, %{agent: agent_key, investigation_id: investigation_id}}
+          )
+
           :telemetry.execute(
             [:prismatic_osint, :investigation, :agent_started],
             %{system_time: System.system_time()},
@@ -551,6 +613,23 @@ defmodule Prismatic.OSINT.CzechLegal.InvestigationOrchestrator do
           )
 
           result = agent_module.execute_task(task_params)
+
+          # Broadcast agent completed/failed event
+          case result do
+            {:ok, data} ->
+              Phoenix.PubSub.broadcast(
+                PrismaticWeb.PubSub,
+                "investigation:#{investigation_id}",
+                {:agent_completed, %{agent: agent_key, investigation_id: investigation_id, results: data}}
+              )
+
+            {:error, reason} ->
+              Phoenix.PubSub.broadcast(
+                PrismaticWeb.PubSub,
+                "investigation:#{investigation_id}",
+                {:agent_failed, %{agent: agent_key, investigation_id: investigation_id, error: reason}}
+              )
+          end
 
           :telemetry.execute(
             [:prismatic_osint, :investigation, :agent_completed],
@@ -746,8 +825,12 @@ defmodule Prismatic.OSINT.CzechLegal.InvestigationOrchestrator do
     # Broadcast state change
     broadcast_state_change(investigation_id, old_state, new_state)
 
-    # Broadcast progress
-    updated_state = %{investigation_state | state: new_state, progress: progress}
+    # Broadcast progress with incremented sequence number
+    updated_state = %{investigation_state |
+      state: new_state,
+      progress: progress,
+      sequence_number: investigation_state.sequence_number + 1
+    }
     broadcast_progress(investigation_id, updated_state, message)
 
     # Emit telemetry
@@ -762,15 +845,15 @@ defmodule Prismatic.OSINT.CzechLegal.InvestigationOrchestrator do
     Phoenix.PubSub.broadcast(
       PrismaticWeb.PubSub,
       "investigation:#{investigation_id}",
-      %{
-        type: :progress,
+      {:progress, %{
+        sequence: investigation_state.sequence_number,
         investigation_id: investigation_id,
         state: investigation_state.state,
         progress_percentage: investigation_state.progress,
         current_agent: investigation_state.current_agent,
         completed_agents: investigation_state.completed_agents,
         message: message
-      }
+      }}
     )
   end
 
@@ -792,11 +875,12 @@ defmodule Prismatic.OSINT.CzechLegal.InvestigationOrchestrator do
     Phoenix.PubSub.broadcast(
       PrismaticWeb.PubSub,
       "investigation:#{investigation_id}",
-      %{
-        type: :completed,
+      {:investigation_completed, %{
         investigation_id: investigation_id,
-        results: results
-      }
+        results: results.results,
+        risk_score: results.risk_score,
+        completed_at: results.completed_at
+      }}
     )
 
     :telemetry.execute(
