@@ -13,6 +13,10 @@ defmodule Prismatic.Application do
       {DNSCluster, query: Application.get_env(:prismatic, :dns_cluster_query) || :ignore},
       {Phoenix.PubSub, name: Prismatic.PubSub},
 
+      # Reference Data - Country metadata, IP geolocation, etc.
+      Prismatic.ReferenceData.Cache,
+      Prismatic.ReferenceData.Loader,
+
       # OSINT Sources Initializer - loads 27K+ sources into Meilisearch at startup
       # CORE BUSINESS LOGIC: Belongs in Prismatic app, NOT PrismaticWeb
       Prismatic.OSINT.SourcesInitializer,

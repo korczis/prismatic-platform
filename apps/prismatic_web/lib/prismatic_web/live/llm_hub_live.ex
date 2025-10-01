@@ -862,12 +862,12 @@ defmodule PrismaticWeb.LlmHubLive do
                 Societies
               </h3>
               <div class="space-y-1">
-                {#if Enum.empty?(@societies)}
+                <%= if Enum.empty?(@societies) do %>
                   <div class="text-sm text-gray-500 dark:text-gray-400 italic py-2">
                     No societies found
                   </div>
-                {#else}
-                  {#for society <- @societies}
+                <% else %>
+                  <%= for society <- @societies do %>
                     <button
                       type="button"
                       phx-click="select_society"
@@ -889,24 +889,24 @@ defmodule PrismaticWeb.LlmHubLive do
                         </span>
                       </div>
                     </button>
-                  {/for}
-                {/if}
+                  <% end %>
+                <% end %>
               </div>
             </div>
 
             <!-- Agents Section -->
-            {#if @current_society}
+            <%= if @current_society do %>
               <div class="border-t border-gray-200 dark:border-gray-700 pt-4">
                 <h3 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
-                  Agents in {@@current_society.name}
+                  Agents in {@current_society.name}
                 </h3>
                 <div class="space-y-1">
-                  {#if Enum.empty?(@agents)}
+                  <%= if Enum.empty?(@agents) do %>
                     <div class="text-sm text-gray-500 dark:text-gray-400 italic py-2">
                       No agents in this society
                     </div>
-                  {#else}
-                    {#for agent <- @agents}
+                  <% else %>
+                    <%= for agent <- @agents do %>
                       <button
                         type="button"
                         phx-click="select_agent"
@@ -926,25 +926,25 @@ defmodule PrismaticWeb.LlmHubLive do
                           {agent.provider} · {agent.model}
                         </div>
                       </button>
-                    {/for}
-                  {/if}
+                    <% end %>
+                  <% end %>
                 </div>
               </div>
-            {/if}
+            <% end %>
 
             <!-- Conversations Section -->
-            {#if @current_agent}
+            <%= if @current_agent do %>
               <div class="border-t border-gray-200 dark:border-gray-700 pt-4">
                 <h3 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
                   Conversations
                 </h3>
                 <div class="space-y-1">
-                  {#if Enum.empty?(@conversations)}
+                  <%= if Enum.empty?(@conversations) do %>
                     <div class="text-sm text-gray-500 dark:text-gray-400 italic py-2">
                       No conversations yet
                     </div>
-                  {#else}
-                    {#for conversation <- @conversations}
+                  <% else %>
+                    <%= for conversation <- @conversations do %>
                       <button
                         type="button"
                         phx-click="select_conversation"
@@ -964,20 +964,20 @@ defmodule PrismaticWeb.LlmHubLive do
                           {Calendar.strftime(conversation.updated_at, "%b %d, %H:%M")}
                         </div>
                       </button>
-                    {/for}
-                  {/if}
+                    <% end %>
+                  <% end %>
                 </div>
               </div>
-            {/if}
+            <% end %>
           </div>
         </div>
 
         <!-- CENTER: Chat Interface (50%) -->
         <div class="flex-1 flex flex-col bg-gray-50 dark:bg-gray-900">
-          {#if @current_conversation}
+          <%= if @current_conversation do %>
             <!-- Messages Area -->
             <div class="flex-1 overflow-y-auto p-6 space-y-4" id="messages-container">
-              {#if Enum.empty?(@turns)}
+              <%= if Enum.empty?(@turns) do %>
                 <div class="flex items-center justify-center h-full">
                   <div class="text-center">
                     <.icon
@@ -988,12 +988,12 @@ defmodule PrismaticWeb.LlmHubLive do
                       Start a conversation
                     </h3>
                     <p class="text-sm text-gray-500 dark:text-gray-400">
-                      Send a message to begin chatting with {@@current_agent.name}
+                      Send a message to begin chatting with {@current_agent.name}
                     </p>
                   </div>
                 </div>
-              {#else}
-                {#for turn <- @turns}
+              <% else %>
+                <%= for turn <- @turns do %>
                   <div class={[
                     "flex",
                     if(turn.role == :user, do: "justify-end", else: "justify-start")
@@ -1009,15 +1009,15 @@ defmodule PrismaticWeb.LlmHubLive do
                     ]}>
                       <div class="flex items-start space-x-3">
                         <div class="flex-shrink-0">
-                          {#if turn.role == :user}
+                          <%= if turn.role == :user do %>
                             <div class="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center text-white text-sm font-medium">
                               U
                             </div>
-                          {#else}
+                          <% else %>
                             <div class="w-8 h-8 rounded-full bg-green-500 flex items-center justify-center text-white text-sm font-medium">
                               A
                             </div>
-                          {/if}
+                          <% end %>
                         </div>
                         <div class="flex-1 min-w-0">
                           <div class={[
@@ -1026,24 +1026,24 @@ defmodule PrismaticWeb.LlmHubLive do
                           ]}>
                             {turn.content}
                           </div>
-                          {#if turn.role == :assistant && turn.usage}
+                          <%= if turn.role == :assistant && turn.usage do %>
                             <div class="mt-2 text-xs opacity-75">
                               <span>
                                 {turn.usage["input_tokens"] || 0} in · {turn.usage["output_tokens"] || 0} out
                               </span>
-                              {#if turn.latency_ms}
+                              <%= if turn.latency_ms do %>
                                 <span class="ml-2">· {turn.latency_ms}ms</span>
-                              {/if}
+                              <% end %>
                             </div>
-                          {/if}
+                          <% end %>
                         </div>
                       </div>
                     </div>
                   </div>
-                {/for}
-              {/if}
+                <% end %>
+              <% end %>
 
-              {#if @status == :thinking}
+              <%= if @status == :thinking do %>
                 <div class="flex justify-start">
                   <div class="max-w-3xl rounded-lg px-4 py-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
                     <div class="flex items-center space-x-3">
@@ -1058,7 +1058,7 @@ defmodule PrismaticWeb.LlmHubLive do
                     </div>
                   </div>
                 </div>
-              {/if}
+              <% end %>
             </div>
 
             <!-- Input Area -->
@@ -1081,7 +1081,7 @@ defmodule PrismaticWeb.LlmHubLive do
                 </button>
               </form>
             </div>
-          {#else}
+          <% else %>
             <div class="flex items-center justify-center h-full">
               <div class="text-center">
                 <.icon
@@ -1094,7 +1094,7 @@ defmodule PrismaticWeb.LlmHubLive do
                 <p class="text-gray-500 dark:text-gray-400 mb-6 max-w-md mx-auto">
                   Select a conversation from the left panel or create a new one to start chatting
                 </p>
-                {#if @current_agent}
+                <%= if @current_agent do %>
                   <button
                     type="button"
                     phx-click="new_conversation"
@@ -1103,17 +1103,17 @@ defmodule PrismaticWeb.LlmHubLive do
                     <.icon name="hero-plus" class="w-4 h-4 mr-2" />
                     New Conversation
                   </button>
-                {/if}
+                <% end %>
               </div>
             </div>
-          {/if}
+          <% end %>
         </div>
 
         <!-- RIGHT: Stats & Info (25%) -->
         <div class="w-1/4 border-l border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 overflow-y-auto">
           <div class="p-4 space-y-6">
             <!-- Agent Info -->
-            {#if @current_agent}
+            <%= if @current_agent do %>
               <div>
                 <h3 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">
                   Agent Details
@@ -1124,7 +1124,7 @@ defmodule PrismaticWeb.LlmHubLive do
                       Name
                     </dt>
                     <dd class="mt-1 text-sm font-medium text-gray-900 dark:text-white">
-                      {@@current_agent.name}
+                      {@current_agent.name}
                     </dd>
                   </div>
                   <div>
@@ -1132,7 +1132,7 @@ defmodule PrismaticWeb.LlmHubLive do
                       Provider
                     </dt>
                     <dd class="mt-1 text-sm text-gray-900 dark:text-white">
-                      {@@current_agent.provider}
+                      {@current_agent.provider}
                     </dd>
                   </div>
                   <div>
@@ -1140,15 +1140,15 @@ defmodule PrismaticWeb.LlmHubLive do
                       Model
                     </dt>
                     <dd class="mt-1 text-sm text-gray-900 dark:text-white font-mono">
-                      {@@current_agent.model}
+                      {@current_agent.model}
                     </dd>
                   </div>
                 </div>
               </div>
-            {/if}
+            <% end %>
 
             <!-- Conversation Stats -->
-            {#if @current_conversation}
+            <%= if @current_conversation do %>
               <div class="border-t border-gray-200 dark:border-gray-700 pt-6">
                 <h3 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">
                   Conversation Stats
@@ -1167,7 +1167,7 @@ defmodule PrismaticWeb.LlmHubLive do
                       Total Tokens
                     </dt>
                     <dd class="mt-1 text-2xl font-semibold text-gray-900 dark:text-white">
-                      {@@conversation_stats.total_tokens}
+                      {@conversation_stats.total_tokens}
                     </dd>
                   </div>
                   <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-3">
@@ -1175,7 +1175,7 @@ defmodule PrismaticWeb.LlmHubLive do
                       Total Cost
                     </dt>
                     <dd class="mt-1 text-2xl font-semibold text-gray-900 dark:text-white">
-                      ${Decimal.to_string(Decimal.from_float(@@conversation_stats.total_cost))}
+                      ${Decimal.to_string(Decimal.from_float(@conversation_stats.total_cost))}
                     </dd>
                   </div>
                   <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-3">
@@ -1183,12 +1183,12 @@ defmodule PrismaticWeb.LlmHubLive do
                       Avg Response
                     </dt>
                     <dd class="mt-1 text-2xl font-semibold text-gray-900 dark:text-white">
-                      {@@conversation_stats.avg_response_time}ms
+                      {@conversation_stats.avg_response_time}ms
                     </dd>
                   </div>
                 </div>
               </div>
-            {/if}
+            <% end %>
 
             <!-- Memory Stats -->
             <div class="border-t border-gray-200 dark:border-gray-700 pt-6">
@@ -1199,38 +1199,38 @@ defmodule PrismaticWeb.LlmHubLive do
                 <div class="flex justify-between items-center">
                   <span class="text-sm text-gray-600 dark:text-gray-400">Short-term</span>
                   <span class="text-sm font-medium text-gray-900 dark:text-white">
-                    {@@memory_stats.short_term}
+                    {@memory_stats.short_term}
                   </span>
                 </div>
                 <div class="flex justify-between items-center">
                   <span class="text-sm text-gray-600 dark:text-gray-400">Long-term</span>
                   <span class="text-sm font-medium text-gray-900 dark:text-white">
-                    {@@memory_stats.long_term}
+                    {@memory_stats.long_term}
                   </span>
                 </div>
                 <div class="flex justify-between items-center">
                   <span class="text-sm text-gray-600 dark:text-gray-400">Vector</span>
                   <span class="text-sm font-medium text-gray-900 dark:text-white">
-                    {@@memory_stats.vector}
+                    {@memory_stats.vector}
                   </span>
                 </div>
                 <div class="flex justify-between items-center">
                   <span class="text-sm text-gray-600 dark:text-gray-400">Episodic</span>
                   <span class="text-sm font-medium text-gray-900 dark:text-white">
-                    {@@memory_stats.episodic}
+                    {@memory_stats.episodic}
                   </span>
                 </div>
               </div>
             </div>
 
             <!-- Prompts Library -->
-            {#if !Enum.empty?(@prompts)}
+            <%= if !Enum.empty?(@prompts) do %>
               <div class="border-t border-gray-200 dark:border-gray-700 pt-6">
                 <h3 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">
                   Quick Prompts
                 </h3>
                 <div class="space-y-2">
-                  {#for prompt <- Enum.take(@prompts, 5)}
+                  <%= for prompt <- Enum.take(@prompts, 5) do %>
                     <button
                       type="button"
                       phx-click="apply_prompt"
@@ -1242,10 +1242,10 @@ defmodule PrismaticWeb.LlmHubLive do
                         {prompt.category}
                       </div>
                     </button>
-                  {/for}
+                  <% end %>
                 </div>
               </div>
-            {/if}
+            <% end %>
           </div>
         </div>
       </div>
