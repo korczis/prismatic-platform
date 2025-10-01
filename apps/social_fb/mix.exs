@@ -1,0 +1,38 @@
+defmodule SocialFb.MixProject do
+  use Mix.Project
+
+  def project do
+    [
+      app: :social_fb,
+      version: "0.1.0",
+      build_path: "../../_build",
+      config_path: "../../config/config.exs",
+      deps_path: "../../deps",
+      lockfile: "../../mix.lock",
+      elixir: "~> 1.18",
+      start_permanent: Mix.env() == :prod,
+      deps: deps()
+    ]
+  end
+
+  # Run "mix help compile.app" to learn about applications.
+  def application do
+    [
+      extra_applications: [:logger]
+    ]
+  end
+
+  # Run "mix help deps" to learn about dependencies.
+  defp deps do
+    [
+      # Core behaviors and protocols
+      {:social_core, in_umbrella: true},
+
+      # Browser automation driver
+      {:social_driver, in_umbrella: true},
+
+      # Testing
+      {:mox, "~> 1.0", only: :test}
+    ]
+  end
+end

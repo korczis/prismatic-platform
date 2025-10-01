@@ -1,0 +1,42 @@
+defmodule SocialTestSupport.MixProject do
+  use Mix.Project
+
+  def project do
+    [
+      app: :social_test_support,
+      version: "0.1.0",
+      build_path: "../../_build",
+      config_path: "../../config/config.exs",
+      deps_path: "../../deps",
+      lockfile: "../../mix.lock",
+      elixir: "~> 1.18",
+      start_permanent: Mix.env() == :prod,
+      deps: deps()
+    ]
+  end
+
+  # Run "mix help compile.app" to learn about applications.
+  def application do
+    [
+      extra_applications: [:logger]
+    ]
+  end
+
+  # Run "mix help deps" to learn about dependencies.
+  defp deps do
+    [
+      # Mocking library for contract tests
+      {:mox, "~> 1.0"},
+
+      # Property-based testing
+      {:stream_data, "~> 1.0", only: :test},
+
+      # All social apps for testing
+      {:social_core, in_umbrella: true},
+      {:social_driver, in_umbrella: true},
+      {:social_vault, in_umbrella: true},
+      {:social_agents, in_umbrella: true},
+      {:social_fb, in_umbrella: true}
+    ]
+  end
+end
