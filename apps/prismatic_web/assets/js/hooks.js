@@ -207,25 +207,27 @@ const Hooks = {
               beginAtZero: true,
               max: 100,
               ticks: {
-                callback: function(value) {
+                callback: function (value) {
                   return value + '%';
-                }
-              }
+                },
+              },
             },
             x: {
               display: true,
-            }
+            },
           },
           interaction: {
             mode: 'nearest',
             axis: 'x',
-            intersect: false
-          }
+            intersect: false,
+          },
         },
       });
     },
     updateChart(metrics) {
-      if (!this.chart) return;
+      if (!this.chart) {
+        return;
+      }
 
       const now = new Date().toLocaleTimeString();
 
@@ -238,7 +240,7 @@ const Hooks = {
       // Keep only last 20 data points
       if (this.chart.data.labels.length > 20) {
         this.chart.data.labels.shift();
-        this.chart.data.datasets.forEach(dataset => dataset.data.shift());
+        this.chart.data.datasets.forEach((dataset) => dataset.data.shift());
       }
 
       this.chart.update('none'); // Update without animation for smoother real-time
@@ -264,7 +266,7 @@ const Hooks = {
               borderColor: 'rgb(59, 130, 246)',
               backgroundColor: 'rgba(59, 130, 246, 0.1)',
               tension: 0.4,
-              fill: true
+              fill: true,
             },
             {
               label: 'Time Efficiency',
@@ -272,7 +274,7 @@ const Hooks = {
               borderColor: 'rgb(34, 197, 94)',
               backgroundColor: 'rgba(34, 197, 94, 0.1)',
               tension: 0.4,
-              fill: true
+              fill: true,
             },
             {
               label: 'Cost Effectiveness',
@@ -280,7 +282,7 @@ const Hooks = {
               borderColor: 'rgb(251, 191, 36)',
               backgroundColor: 'rgba(251, 191, 36, 0.1)',
               tension: 0.4,
-              fill: true
+              fill: true,
             },
             {
               label: 'Settlement Probability',
@@ -288,9 +290,9 @@ const Hooks = {
               borderColor: 'rgb(168, 85, 247)',
               backgroundColor: 'rgba(168, 85, 247, 0.1)',
               tension: 0.4,
-              fill: true
-            }
-          ]
+              fill: true,
+            },
+          ],
         },
         options: {
           responsive: true,
@@ -299,54 +301,57 @@ const Hooks = {
             legend: {
               position: 'top',
               labels: {
-                color: getComputedStyle(document.documentElement)
-                  .getPropertyValue('--text-color') || '#1f2937',
+                color:
+                  getComputedStyle(document.documentElement).getPropertyValue('--text-color') ||
+                  '#1f2937',
                 font: {
-                  family: 'Inter, sans-serif'
-                }
-              }
+                  family: 'Inter, sans-serif',
+                },
+              },
             },
             tooltip: {
               mode: 'index',
               intersect: false,
               callbacks: {
-                label: function(context) {
+                label: function (context) {
                   return context.dataset.label + ': ' + context.parsed.y.toFixed(1) + '%';
-                }
-              }
-            }
+                },
+              },
+            },
           },
           scales: {
             x: {
               grid: {
-                color: 'rgba(156, 163, 175, 0.1)'
+                color: 'rgba(156, 163, 175, 0.1)',
               },
               ticks: {
-                color: getComputedStyle(document.documentElement)
-                  .getPropertyValue('--text-color') || '#6b7280'
-              }
+                color:
+                  getComputedStyle(document.documentElement).getPropertyValue('--text-color') ||
+                  '#6b7280',
+              },
             },
             y: {
               min: 0,
               max: 100,
               grid: {
-                color: 'rgba(156, 163, 175, 0.1)'
+                color: 'rgba(156, 163, 175, 0.1)',
               },
               ticks: {
-                color: getComputedStyle(document.documentElement)
-                  .getPropertyValue('--text-color') || '#6b7280',
-                callback: function(value) {
+                color:
+                  getComputedStyle(document.documentElement).getPropertyValue('--text-color') ||
+                  '#6b7280',
+                callback: function (value) {
                   return value + '%';
-                }
-              }
-            }
+                },
+              },
+            },
           },
           interaction: {
             mode: 'nearest',
             axis: 'x',
-            intersect: false
-          }
-        }
+            intersect: false,
+          },
+        },
       });
 
       // Initialize with current time
@@ -354,10 +359,16 @@ const Hooks = {
       this.maxDataPoints = 20;
     },
     updateChart(metrics) {
-      if (!this.chart) return;
+      if (!this.chart) {
+        return;
+      }
 
       const now = new Date();
-      const timeLabel = now.toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const timeLabel = now.toLocaleTimeString('cs-CZ', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+      });
 
       // Add new data point
       this.chart.data.labels.push(timeLabel);
@@ -369,7 +380,7 @@ const Hooks = {
       // Keep only last N data points
       if (this.chart.data.labels.length > this.maxDataPoints) {
         this.chart.data.labels.shift();
-        this.chart.data.datasets.forEach(dataset => dataset.data.shift());
+        this.chart.data.datasets.forEach((dataset) => dataset.data.shift());
       }
 
       this.chart.update('none'); // Update without animation for smoothness
@@ -378,7 +389,7 @@ const Hooks = {
       if (this.chart) {
         this.chart.destroy();
       }
-    }
+    },
   },
   FinancialChart: {
     /* ... */

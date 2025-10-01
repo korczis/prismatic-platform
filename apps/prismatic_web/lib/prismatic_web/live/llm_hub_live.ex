@@ -814,47 +814,440 @@ defmodule PrismaticWeb.LlmHubLive do
   def render(assigns) do
     ~H"""
     <div class="h-screen flex flex-col bg-gray-50 dark:bg-gray-900">
-      <!-- Top Toolbar -->
-      <.llm_toolbar
-        current_society={@current_society}
-        current_agent={@current_agent}
-        status={@status}
-        on_new_conversation={JS.push("new_conversation")}
-        on_toggle_left_panel={JS.push("toggle_left_panel")}
-        on_toggle_right_panel={JS.push("toggle_right_panel")}
-        show_left_panel={@left_panel_open}
-        show_right_panel={@right_panel_open}
-      />
-      
-    <!-- Main Content Area -->
+      <!-- Breadcrumb -->
+      <PrismaticWeb.Components.Navigation.auto_breadcrumb />
+
+      <!-- Professional Dense Header with Stats -->
+      <div class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+        <div class="px-6 py-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-4">
+              <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
+                <.icon name="hero-cpu-chip" class="w-6 h-6 inline-block mr-2 text-blue-600 dark:text-blue-400" />
+                LLM Hub
+              </h1>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+                {length(@societies)} Societies
+              </span>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+                {length(@agents)} Agents
+              </span>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200">
+                {length(@conversations)} Conversations
+              </span>
+            </div>
+
+            <div class="flex items-center space-x-2">
+              <button
+                type="button"
+                phx-click="new_conversation"
+                class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 dark:focus:ring-offset-gray-800"
+              >
+                <.icon name="hero-plus" class="w-4 h-4 mr-2" />
+                New Conversation
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main 3-Column Layout -->
       <div class="flex-1 flex overflow-hidden">
-        <!-- Left Panel: Societies/Agents/Conversations -->
-        <.left_panel
-          societies={@societies}
-          agents={@agents}
-          conversations={@conversations}
-          current_society={@current_society}
-          current_agent={@current_agent}
-          current_conversation={@current_conversation}
-          show={@left_panel_open}
-        />
-        
-    <!-- Center: Chat Interface -->
-        <.chat_interface
-          messages={@turns}
-          current_agent={@current_agent}
-          streaming_message={@streaming_message}
-          typing={@status == :thinking}
-        />
-        
-    <!-- Right Panel: Inspector -->
-        <.right_panel
-          active_tab={@right_panel_tab}
-          memory_stats={@memory_stats}
-          search_results={@search_results}
-          conversation_stats={@conversation_stats}
-          show={@right_panel_open}
-        />
+        <!-- LEFT: Societies & Agents Tree (25%) -->
+        <div class="w-1/4 border-r border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 overflow-y-auto">
+          <div class="p-4 space-y-4">
+            <!-- Societies Section -->
+            <div>
+              <h3 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
+                Societies
+              </h3>
+              <div class="space-y-1">
+                {#if Enum.empty?(@societies)}
+                  <div class="text-sm text-gray-500 dark:text-gray-400 italic py-2">
+                    No societies found
+                  </div>
+                {#else}
+                  {#for society <- @societies}
+                    <button
+                      type="button"
+                      phx-click="select_society"
+                      phx-value-id={society.id}
+                      class={[
+                        "w-full text-left px-3 py-2 rounded-lg text-sm font-medium transition-colors",
+                        if(@current_society && @current_society.id == society.id,
+                          do:
+                            "bg-blue-50 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300",
+                          else:
+                            "text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
+                        )
+                      ]}
+                    >
+                      <div class="flex items-center justify-between">
+                        <span class="truncate">{society.name}</span>
+                        <span class="ml-2 inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300">
+                          {length(society.agents || [])}
+                        </span>
+                      </div>
+                    </button>
+                  {/for}
+                {/if}
+              </div>
+            </div>
+
+            <!-- Agents Section -->
+            {#if @current_society}
+              <div class="border-t border-gray-200 dark:border-gray-700 pt-4">
+                <h3 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
+                  Agents in {@@current_society.name}
+                </h3>
+                <div class="space-y-1">
+                  {#if Enum.empty?(@agents)}
+                    <div class="text-sm text-gray-500 dark:text-gray-400 italic py-2">
+                      No agents in this society
+                    </div>
+                  {#else}
+                    {#for agent <- @agents}
+                      <button
+                        type="button"
+                        phx-click="select_agent"
+                        phx-value-id={agent.id}
+                        class={[
+                          "w-full text-left px-3 py-2 rounded-lg text-sm transition-colors",
+                          if(@current_agent && @current_agent.id == agent.id,
+                            do:
+                              "bg-green-50 text-green-700 dark:bg-green-900/50 dark:text-green-300",
+                            else:
+                              "text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
+                          )
+                        ]}
+                      >
+                        <div class="font-medium truncate">{agent.name}</div>
+                        <div class="text-xs text-gray-500 dark:text-gray-400 truncate">
+                          {agent.provider} · {agent.model}
+                        </div>
+                      </button>
+                    {/for}
+                  {/if}
+                </div>
+              </div>
+            {/if}
+
+            <!-- Conversations Section -->
+            {#if @current_agent}
+              <div class="border-t border-gray-200 dark:border-gray-700 pt-4">
+                <h3 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
+                  Conversations
+                </h3>
+                <div class="space-y-1">
+                  {#if Enum.empty?(@conversations)}
+                    <div class="text-sm text-gray-500 dark:text-gray-400 italic py-2">
+                      No conversations yet
+                    </div>
+                  {#else}
+                    {#for conversation <- @conversations}
+                      <button
+                        type="button"
+                        phx-click="select_conversation"
+                        phx-value-id={conversation.id}
+                        class={[
+                          "w-full text-left px-3 py-2 rounded-lg text-sm transition-colors",
+                          if(@current_conversation && @current_conversation.id == conversation.id,
+                            do:
+                              "bg-purple-50 text-purple-700 dark:bg-purple-900/50 dark:text-purple-300",
+                            else:
+                              "text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
+                          )
+                        ]}
+                      >
+                        <div class="font-medium truncate">{conversation.title}</div>
+                        <div class="text-xs text-gray-500 dark:text-gray-400">
+                          {Calendar.strftime(conversation.updated_at, "%b %d, %H:%M")}
+                        </div>
+                      </button>
+                    {/for}
+                  {/if}
+                </div>
+              </div>
+            {/if}
+          </div>
+        </div>
+
+        <!-- CENTER: Chat Interface (50%) -->
+        <div class="flex-1 flex flex-col bg-gray-50 dark:bg-gray-900">
+          {#if @current_conversation}
+            <!-- Messages Area -->
+            <div class="flex-1 overflow-y-auto p-6 space-y-4" id="messages-container">
+              {#if Enum.empty?(@turns)}
+                <div class="flex items-center justify-center h-full">
+                  <div class="text-center">
+                    <.icon
+                      name="hero-chat-bubble-left-right"
+                      class="w-16 h-16 mx-auto text-gray-300 dark:text-gray-600 mb-4"
+                    />
+                    <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-2">
+                      Start a conversation
+                    </h3>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">
+                      Send a message to begin chatting with {@@current_agent.name}
+                    </p>
+                  </div>
+                </div>
+              {#else}
+                {#for turn <- @turns}
+                  <div class={[
+                    "flex",
+                    if(turn.role == :user, do: "justify-end", else: "justify-start")
+                  ]}>
+                    <div class={[
+                      "max-w-3xl rounded-lg px-4 py-3",
+                      if(turn.role == :user,
+                        do:
+                          "bg-blue-600 text-white",
+                        else:
+                          "bg-white dark:bg-gray-800 text-gray-900 dark:text-white border border-gray-200 dark:border-gray-700"
+                      )
+                    ]}>
+                      <div class="flex items-start space-x-3">
+                        <div class="flex-shrink-0">
+                          {#if turn.role == :user}
+                            <div class="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center text-white text-sm font-medium">
+                              U
+                            </div>
+                          {#else}
+                            <div class="w-8 h-8 rounded-full bg-green-500 flex items-center justify-center text-white text-sm font-medium">
+                              A
+                            </div>
+                          {/if}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                          <div class={[
+                            "text-sm",
+                            if(turn.role == :user, do: "text-white", else: "text-gray-900 dark:text-white")
+                          ]}>
+                            {turn.content}
+                          </div>
+                          {#if turn.role == :assistant && turn.usage}
+                            <div class="mt-2 text-xs opacity-75">
+                              <span>
+                                {turn.usage["input_tokens"] || 0} in · {turn.usage["output_tokens"] || 0} out
+                              </span>
+                              {#if turn.latency_ms}
+                                <span class="ml-2">· {turn.latency_ms}ms</span>
+                              {/if}
+                            </div>
+                          {/if}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                {/for}
+              {/if}
+
+              {#if @status == :thinking}
+                <div class="flex justify-start">
+                  <div class="max-w-3xl rounded-lg px-4 py-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
+                    <div class="flex items-center space-x-3">
+                      <div class="w-8 h-8 rounded-full bg-green-500 flex items-center justify-center text-white text-sm font-medium">
+                        A
+                      </div>
+                      <div class="flex space-x-1">
+                        <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
+                        <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce delay-100"></div>
+                        <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce delay-200"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              {/if}
+            </div>
+
+            <!-- Input Area -->
+            <div class="border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-4">
+              <form phx-submit="send_message" class="flex space-x-2">
+                <input
+                  type="text"
+                  name="message"
+                  value={@chat_input}
+                  placeholder="Type your message..."
+                  class="flex-1 block w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                  disabled={@status == :thinking}
+                />
+                <button
+                  type="submit"
+                  disabled={@status == :thinking}
+                  class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <.icon name="hero-paper-airplane" class="w-5 h-5" />
+                </button>
+              </form>
+            </div>
+          {#else}
+            <div class="flex items-center justify-center h-full">
+              <div class="text-center">
+                <.icon
+                  name="hero-chat-bubble-left-right"
+                  class="w-24 h-24 mx-auto text-gray-300 dark:text-gray-600 mb-4"
+                />
+                <h3 class="text-xl font-medium text-gray-900 dark:text-white mb-2">
+                  No Conversation Selected
+                </h3>
+                <p class="text-gray-500 dark:text-gray-400 mb-6 max-w-md mx-auto">
+                  Select a conversation from the left panel or create a new one to start chatting
+                </p>
+                {#if @current_agent}
+                  <button
+                    type="button"
+                    phx-click="new_conversation"
+                    class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                  >
+                    <.icon name="hero-plus" class="w-4 h-4 mr-2" />
+                    New Conversation
+                  </button>
+                {/if}
+              </div>
+            </div>
+          {/if}
+        </div>
+
+        <!-- RIGHT: Stats & Info (25%) -->
+        <div class="w-1/4 border-l border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 overflow-y-auto">
+          <div class="p-4 space-y-6">
+            <!-- Agent Info -->
+            {#if @current_agent}
+              <div>
+                <h3 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">
+                  Agent Details
+                </h3>
+                <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4 space-y-3">
+                  <div>
+                    <dt class="text-xs font-medium text-gray-500 dark:text-gray-400">
+                      Name
+                    </dt>
+                    <dd class="mt-1 text-sm font-medium text-gray-900 dark:text-white">
+                      {@@current_agent.name}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="text-xs font-medium text-gray-500 dark:text-gray-400">
+                      Provider
+                    </dt>
+                    <dd class="mt-1 text-sm text-gray-900 dark:text-white">
+                      {@@current_agent.provider}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="text-xs font-medium text-gray-500 dark:text-gray-400">
+                      Model
+                    </dt>
+                    <dd class="mt-1 text-sm text-gray-900 dark:text-white font-mono">
+                      {@@current_agent.model}
+                    </dd>
+                  </div>
+                </div>
+              </div>
+            {/if}
+
+            <!-- Conversation Stats -->
+            {#if @current_conversation}
+              <div class="border-t border-gray-200 dark:border-gray-700 pt-6">
+                <h3 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">
+                  Conversation Stats
+                </h3>
+                <div class="grid grid-cols-2 gap-3">
+                  <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-3">
+                    <dt class="text-xs font-medium text-gray-500 dark:text-gray-400">
+                      Messages
+                    </dt>
+                    <dd class="mt-1 text-2xl font-semibold text-gray-900 dark:text-white">
+                      {length(@turns)}
+                    </dd>
+                  </div>
+                  <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-3">
+                    <dt class="text-xs font-medium text-gray-500 dark:text-gray-400">
+                      Total Tokens
+                    </dt>
+                    <dd class="mt-1 text-2xl font-semibold text-gray-900 dark:text-white">
+                      {@@conversation_stats.total_tokens}
+                    </dd>
+                  </div>
+                  <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-3">
+                    <dt class="text-xs font-medium text-gray-500 dark:text-gray-400">
+                      Total Cost
+                    </dt>
+                    <dd class="mt-1 text-2xl font-semibold text-gray-900 dark:text-white">
+                      ${Decimal.to_string(Decimal.from_float(@@conversation_stats.total_cost))}
+                    </dd>
+                  </div>
+                  <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-3">
+                    <dt class="text-xs font-medium text-gray-500 dark:text-gray-400">
+                      Avg Response
+                    </dt>
+                    <dd class="mt-1 text-2xl font-semibold text-gray-900 dark:text-white">
+                      {@@conversation_stats.avg_response_time}ms
+                    </dd>
+                  </div>
+                </div>
+              </div>
+            {/if}
+
+            <!-- Memory Stats -->
+            <div class="border-t border-gray-200 dark:border-gray-700 pt-6">
+              <h3 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">
+                Memory Stats
+              </h3>
+              <div class="space-y-2">
+                <div class="flex justify-between items-center">
+                  <span class="text-sm text-gray-600 dark:text-gray-400">Short-term</span>
+                  <span class="text-sm font-medium text-gray-900 dark:text-white">
+                    {@@memory_stats.short_term}
+                  </span>
+                </div>
+                <div class="flex justify-between items-center">
+                  <span class="text-sm text-gray-600 dark:text-gray-400">Long-term</span>
+                  <span class="text-sm font-medium text-gray-900 dark:text-white">
+                    {@@memory_stats.long_term}
+                  </span>
+                </div>
+                <div class="flex justify-between items-center">
+                  <span class="text-sm text-gray-600 dark:text-gray-400">Vector</span>
+                  <span class="text-sm font-medium text-gray-900 dark:text-white">
+                    {@@memory_stats.vector}
+                  </span>
+                </div>
+                <div class="flex justify-between items-center">
+                  <span class="text-sm text-gray-600 dark:text-gray-400">Episodic</span>
+                  <span class="text-sm font-medium text-gray-900 dark:text-white">
+                    {@@memory_stats.episodic}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Prompts Library -->
+            {#if !Enum.empty?(@prompts)}
+              <div class="border-t border-gray-200 dark:border-gray-700 pt-6">
+                <h3 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">
+                  Quick Prompts
+                </h3>
+                <div class="space-y-2">
+                  {#for prompt <- Enum.take(@prompts, 5)}
+                    <button
+                      type="button"
+                      phx-click="apply_prompt"
+                      phx-value-prompt_id={prompt.slug}
+                      class="w-full text-left px-3 py-2 rounded-lg text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700 transition-colors"
+                    >
+                      <div class="font-medium truncate">{prompt.title}</div>
+                      <div class="text-xs text-gray-500 dark:text-gray-400 truncate">
+                        {prompt.category}
+                      </div>
+                    </button>
+                  {/for}
+                </div>
+              </div>
+            {/if}
+          </div>
+        </div>
       </div>
     </div>
     """

@@ -43,13 +43,15 @@ document.addEventListener('click', (e) => {
   // Only close dropdowns if clicking completely outside any dropdown UI
   if (!clickedDropdownButton && !clickedDropdownMenu) {
     // Find only OPEN dropdowns (not hidden)
-    document.querySelectorAll('[id$="-dropdown"]:not(.hidden), [id*="dropdown"]:not(.hidden)').forEach((dropdown) => {
-      dropdown.classList.add('hidden');
+    document
+      .querySelectorAll('[id$="-dropdown"]:not(.hidden), [id*="dropdown"]:not(.hidden)')
+      .forEach((dropdown) => {
+        dropdown.classList.add('hidden');
 
-      const button = document.querySelector(`[data-dropdown-toggle="${dropdown.id}"]`);
-      if (button) {
-        button.setAttribute('aria-expanded', 'false');
-      }
-    });
+        const button = document.querySelector(`[data-dropdown-toggle="${dropdown.id}"]`);
+        if (button) {
+          button.setAttribute('aria-expanded', 'false');
+        }
+      });
   }
 });
