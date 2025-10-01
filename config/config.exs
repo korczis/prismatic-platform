@@ -233,4 +233,7 @@ config :prismatic, Prismatic.OSINT.Enrichment,
     validator: %{model: "claude-sonnet-4-20250514", max_tokens: 4000, temperature: 0.1}
   }
 
+# Import reference data configuration
+import_config "reference_data.exs"
+
 import_config "#{config_env()}.exs"
