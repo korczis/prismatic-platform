@@ -1,6 +1,6 @@
 # Nabla-Infinity Tools & Libraries
 
-> **Part of:** [Nabla Infinity Academic Framework](../theory/academic-paper.md)  
+> **Part of:** [Nabla Infinity Academic Framework](nabla-infinity/theory/academic-paper.md)  
 > **Related:** [Glossary](glossary.md) | [Notation Reference](notation-reference.md) | [Appendix](appendix.md)
 
 ---
@@ -332,12 +332,12 @@
 
 ### Core Documentation
 - [Main README](../README.md) - Framework overview
-- [Academic Paper](../theory/academic-paper.md) - Theoretical foundations
-- [Implementation Guide](../implementation/agent-protocol-enhancement.md) - Technical implementation
+- [Academic Paper](nabla-infinity/theory/academic-paper.md) - Theoretical foundations
+- [Implementation Guide](nabla-infinity/implementation/agent-protocol-enhancement.md) - Technical implementation
 
 ### Applications
-- [Consciousness Detection](../applications/consciousness-detection.md) - Practical consciousness assessment
-- [Crisis Negotiation](../applications/crisis-negotiation.md) - High-stakes scenario applications
+- [Consciousness Detection](nabla-infinity/applications/consciousness-detection.md) - Practical consciousness assessment
+- [Crisis Negotiation](nabla-infinity/applications/crisis-negotiation.md) - High-stakes scenario applications
 
 ### Reference Materials
 - [Glossary](glossary.md) - Term definitions

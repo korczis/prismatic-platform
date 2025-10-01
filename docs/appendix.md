@@ -1,6 +1,6 @@
 # Nabla-Infinity Appendix
 
-> **Part of:** [Nabla Infinity Academic Framework](../theory/academic-paper.md)
+> **Part of:** [Nabla Infinity Academic Framework](nabla-infinity/theory/academic-paper.md)
 > **Related:** [Glossary](glossary.md) | [Notation Reference](notation-reference.md) | [Bibliography](bibliography.md) | [Tools & Libraries](tools-libraries.md)
 
 ---
@@ -142,9 +142,9 @@ For access to simulation packs, scenario authoring guides, or to contribute rese
 
 ### Documentation
 - **Main Docs:** [Nabla-Infinity Framework](../README.md)
-- **Theory:** [Academic Paper](../theory/academic-paper.md)
-- **Implementation:** [Agent Protocol Enhancement](../implementation/agent-protocol-enhancement.md)
-- **Applications:** [Consciousness Detection](../applications/consciousness-detection.md)
+- **Theory:** [Academic Paper](nabla-infinity/theory/academic-paper.md)
+- **Implementation:** [Agent Protocol Enhancement](nabla-infinity/implementation/agent-protocol-enhancement.md)
+- **Applications:** [Consciousness Detection](nabla-infinity/applications/consciousness-detection.md)
 
 ### Research Collaboration
 - **Academic Partnerships:** Open to university collaborations
@@ -157,17 +157,17 @@ For access to simulation packs, scenario authoring guides, or to contribute rese
 
 ### Core Documentation
 - [Main README](../README.md) - Framework overview and getting started
-- [Academic Paper](../theory/academic-paper.md) - Complete theoretical foundation
+- [Academic Paper](nabla-infinity/theory/academic-paper.md) - Complete theoretical foundation
 - [Glossary](glossary.md) - Comprehensive term definitions
 - [Notation Reference](notation-reference.md) - Mathematical and symbolic notation
 
 ### Implementation Guides
-- [Agent Protocol Enhancement](../implementation/agent-protocol-enhancement.md)
+- [Agent Protocol Enhancement](nabla-infinity/implementation/agent-protocol-enhancement.md)
 - [Prismatic Architecture](../theory/19-prismatic-implementation.md)
 - [Visualization Framework](../theory/17-visualizations-replay.md)
 
 ### Applications
-- [Consciousness Detection](../applications/consciousness-detection.md)
+- [Consciousness Detection](nabla-infinity/applications/consciousness-detection.md)
 - [Simulation Domains](../theory/18-simulation-applications.md)
 - [Research Directions](../theory/20-research-future-work.md)
 
