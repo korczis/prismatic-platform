@@ -63,6 +63,7 @@ defmodule PrismaticTest.DatabaseHelpers do
   Useful for integration tests or cleanup after failed tests.
   """
   def reset_database do
-    Prismatic.Repo.delete_all(Ecto.Query.from(t in "storage_data", select: t), [])
+    import Ecto.Query
+    Prismatic.Repo.delete_all(from(t in "storage_data"))
   end
 end
