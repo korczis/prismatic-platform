@@ -1,0 +1,61 @@
+defmodule PrismaticCzechCourts.MixProject do
+  use Mix.Project
+
+  def project do
+    [
+      app: :prismatic_czech_courts,
+      version: "0.1.0",
+      build_path: "../../_build",
+      config_path: "../../config/config.exs",
+      deps_path: "../../deps",
+      lockfile: "../../mix.lock",
+      elixir: "~> 1.18",
+      start_permanent: Mix.env() == :prod,
+      deps: deps()
+    ]
+  end
+
+  # Run "mix help compile.app" to learn about applications.
+  def application do
+    [
+      extra_applications: [:logger],
+      mod: {PrismaticCzechCourts.Application, []}
+    ]
+  end
+
+  # Run "mix help deps" to learn about dependencies.
+  defp deps do
+    [
+      # HTTP Clients
+      {:req, "~> 0.4"},
+      {:tesla, "~> 1.8"},
+      {:finch, "~> 0.18"},
+
+      # Parsing
+      {:floki, "~> 0.35"},
+      {:jason, "~> 1.4"},
+
+      # Job Processing
+      {:oban, "~> 2.17"},
+
+      # Database
+      {:ecto_sql, "~> 3.10"},
+      {:postgrex, ">= 0.0.0"},
+
+      # Telemetry
+      {:telemetry, "~> 1.2"},
+      {:telemetry_metrics, "~> 1.0"},
+
+      # Umbrella deps
+      {:prismatic, in_umbrella: true},
+      {:prismatic_storage_core, in_umbrella: true},
+
+      # Testing
+      {:ex_machina, "~> 2.7", only: :test},
+      {:mox, "~> 1.1", only: :test}
+
+      # TODO: Add meilisearch when httpoison conflict is resolved
+      # {:meilisearch, "~> 0.20"},
+    ]
+  end
+end

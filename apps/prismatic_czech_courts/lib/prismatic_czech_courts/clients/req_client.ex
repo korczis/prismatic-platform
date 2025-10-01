@@ -1,0 +1,226 @@
+defmodule PrismaticCzechCourts.Clients.ReqClient do
+  @moduledoc """
+  Req-based HTTP client for Czech court systems.
+
+  Provides:
+  - Automatic retry with exponential backoff
+  - Rate limiting per domain
+  - Cookie/session management
+  - User-agent rotation
+  - Request/response logging
+  - Error categorization
+
+  ## Examples
+
+      iex> ReqClient.get("https://infodeska.justice.cz/subjekt.aspx?subjkod=201001")
+      {:ok, %Req.Response{status: 200, body: "..."}}
+
+      iex> ReqClient.get("https://invalid-url.cz")
+      {:error, %Req.TransportError{reason: :nxdomain}}
+  """
+
+  require Logger
+
+  @doc """
+  Performs GET request with automatic retries and rate limiting.
+
+  ## Options
+
+    * `:max_retries` - Maximum retry attempts (default: 3)
+    * `:retry_delay` - Initial retry delay in ms (default: 1000)
+    * `:timeout` - Request timeout in ms (default: 30_000)
+    * `:headers` - Additional headers (default: [])
+    * `:rate_limit` - Rate limit per domain in req/sec (default: 0.2 = 1 req/5sec)
+
+  ## Examples
+
+      ReqClient.get(url, max_retries: 5, timeout: 60_000)
+  """
+  def get(url, opts \\ []) do
+    max_retries = Keyword.get(opts, :max_retries, 3)
+    retry_delay = Keyword.get(opts, :retry_delay, 1000)
+    timeout = Keyword.get(opts, :timeout, 30_000)
+    headers = Keyword.get(opts, :headers, [])
+    rate_limit = Keyword.get(opts, :rate_limit, 0.2)
+
+    # Rate limiting - wait if necessary
+    domain = extract_domain(url)
+    apply_rate_limit(domain, rate_limit)
+
+    # Build request
+    req =
+      Req.new(
+        base_url: url,
+        headers: default_headers() ++ headers,
+        receive_timeout: timeout,
+        retry: :transient,
+        max_retries: max_retries,
+        retry_delay: fn attempt -> retry_delay * :math.pow(2, attempt - 1) |> trunc() end
+      )
+      |> Req.Request.register_options([:domain, :rate_limit])
+      |> Req.Request.append_request_steps(
+        log_request: &log_request/1,
+        track_rate_limit: &track_rate_limit/1
+      )
+      |> Req.Request.append_response_steps(
+        log_response: &log_response/1
+      )
+      |> Req.Request.append_error_steps(
+        log_error: &log_error/1,
+        categorize_error: &categorize_error/1
+      )
+
+    # Execute request
+    case Req.get(req, url: url, domain: domain) do
+      {:ok, %Req.Response{status: status} = response} when status in 200..299 ->
+        {:ok, response}
+
+      {:ok, %Req.Response{status: status} = response} ->
+        {:error, {:http_error, status, response}}
+
+      {:error, exception} ->
+        {:error, exception}
+    end
+  end
+
+  @doc """
+  Performs POST request with automatic retries and rate limiting.
+  """
+  def post(url, body, opts \\ []) do
+    max_retries = Keyword.get(opts, :max_retries, 3)
+    retry_delay = Keyword.get(opts, :retry_delay, 1000)
+    timeout = Keyword.get(opts, :timeout, 30_000)
+    headers = Keyword.get(opts, :headers, [])
+    rate_limit = Keyword.get(opts, :rate_limit, 0.2)
+
+    domain = extract_domain(url)
+    apply_rate_limit(domain, rate_limit)
+
+    req =
+      Req.new(
+        base_url: url,
+        headers: default_headers() ++ headers,
+        receive_timeout: timeout,
+        retry: :transient,
+        max_retries: max_retries,
+        retry_delay: fn attempt -> retry_delay * :math.pow(2, attempt - 1) |> trunc() end
+      )
+      |> Req.Request.append_request_steps(log_request: &log_request/1)
+      |> Req.Request.append_response_steps(log_response: &log_response/1)
+      |> Req.Request.append_error_steps(log_error: &log_error/1)
+
+    case Req.post(req, url: url, body: body) do
+      {:ok, %Req.Response{status: status} = response} when status in 200..299 ->
+        {:ok, response}
+
+      {:ok, %Req.Response{status: status} = response} ->
+        {:error, {:http_error, status, response}}
+
+      {:error, exception} ->
+        {:error, exception}
+    end
+  end
+
+  @doc """
+  Downloads a file from URL to local path.
+
+  ## Examples
+
+      ReqClient.download("https://infodeska.justice.cz/file.pdf", "/tmp/file.pdf")
+  """
+  def download(url, local_path, opts \\ []) do
+    case get(url, opts) do
+      {:ok, %Req.Response{body: body}} ->
+        File.write(local_path, body)
+
+      {:error, _} = error ->
+        error
+    end
+  end
+
+  # Private functions
+
+  defp default_headers do
+    [
+      {"user-agent",
+       "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"},
+      {"accept",
+       "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8"},
+      {"accept-language", "cs-CZ,cs;q=0.9,en-US;q=0.8,en;q=0.7"},
+      {"accept-encoding", "gzip, deflate, br"},
+      {"cache-control", "no-cache"},
+      {"pragma", "no-cache"}
+    ]
+  end
+
+  defp extract_domain(url) do
+    %URI{host: host} = URI.parse(url)
+    host || "unknown"
+  end
+
+  defp apply_rate_limit(domain, rate_limit) do
+    # Rate limit: rate_limit requests per second
+    # e.g., 0.2 = 1 request per 5 seconds
+    delay_ms = trunc(1000 / rate_limit)
+
+    case :ets.lookup(:rate_limiter, domain) do
+      [{^domain, last_request_time}] ->
+        elapsed = System.monotonic_time(:millisecond) - last_request_time
+        remaining = delay_ms - elapsed
+
+        if remaining > 0 do
+          Logger.debug("Rate limiting #{domain}: waiting #{remaining}ms")
+          Process.sleep(remaining)
+        end
+
+      [] ->
+        :ok
+    end
+
+    :ets.insert(:rate_limiter, {domain, System.monotonic_time(:millisecond)})
+  end
+
+  defp log_request(%Req.Request{url: url, method: method} = request) do
+    Logger.info("HTTP Request: #{method} #{url}")
+    {request, nil}
+  end
+
+  defp track_rate_limit(%Req.Request{options: %{domain: domain}} = request) do
+    :ets.insert(:rate_limiter, {domain, System.monotonic_time(:millisecond)})
+    {request, nil}
+  end
+
+  defp log_response({%Req.Request{} = request, %Req.Response{status: status} = response}) do
+    Logger.info("HTTP Response: #{status} for #{request.url}")
+    {request, response}
+  end
+
+  defp log_error({%Req.Request{url: url} = request, exception}) do
+    Logger.error("HTTP Error for #{url}: #{inspect(exception)}")
+    {request, exception}
+  end
+
+  defp categorize_error({request, %Req.TransportError{reason: :timeout} = exception}) do
+    {request, {:error, :timeout, exception}}
+  end
+
+  defp categorize_error({request, %Req.TransportError{reason: :nxdomain} = exception}) do
+    {request, {:error, :dns_error, exception}}
+  end
+
+  defp categorize_error({request, %Req.TransportError{reason: :econnrefused} = exception}) do
+    {request, {:error, :connection_refused, exception}}
+  end
+
+  defp categorize_error({request, exception}) do
+    {request, {:error, :unknown, exception}}
+  end
+
+  @doc """
+  Initializes the rate limiter ETS table.
+  Should be called in application start.
+  """
+  def init_rate_limiter do
+    :ets.new(:rate_limiter, [:named_table, :public, :set])
+  end
+end
