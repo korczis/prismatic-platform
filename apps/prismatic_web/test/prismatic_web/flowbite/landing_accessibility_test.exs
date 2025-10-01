@@ -15,7 +15,7 @@ defmodule PrismaticWeb.Flowbite.LandingAccessibilityTest do
       {:ok, _view, html} = live(conn, "/")
 
       # Check for h1 tag (should be unique)
-      h1_count = html |> String.split("<h1") |> (length() - 1)
+      h1_count = (html |> String.split("<h1") |> length()) - 1
       assert h1_count == 1
 
       # Verify heading content
@@ -75,7 +75,7 @@ defmodule PrismaticWeb.Flowbite.LandingAccessibilityTest do
       assert html =~ "<h3"
 
       # Verify main content structure
-      section_count = html |> String.split("<section") |> (length() - 1)
+      section_count = (html |> String.split("<section") |> length()) - 1
       # Hero, Features, Technology, CTA sections
       assert section_count >= 3
     end

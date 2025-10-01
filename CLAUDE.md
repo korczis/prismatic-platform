@@ -438,6 +438,7 @@ Each application in this umbrella project has its own CLAUDE.md file with specif
 - **[prismatic/CLAUDE.md](apps/prismatic/CLAUDE.md)** - Main API and coordination layer
 - **[prismatic_web/CLAUDE.md](apps/prismatic_web/CLAUDE.md)** - Phoenix web interface and user interactions
 - **[prismatic_storage_ets/CLAUDE.md](apps/prismatic_storage_ets/CLAUDE.md)** - In-memory ETS adapter implementation
+- **[prismatic_agents/CLAUDE.md](apps/prismatic_agents/CLAUDE.md)** - Agent runtime, registry, coordination, and performance monitoring (100+ agents)
 
 ## Contributing
 

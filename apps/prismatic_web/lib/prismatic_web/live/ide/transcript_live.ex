@@ -300,6 +300,8 @@ defmodule PrismaticWeb.IdeLive.Transcript do
     "event-#{System.unique_integer([:positive])}"
   end
 
+  # NOTE: Reserved for future live event streaming feature (see render TODO)
+  @doc false
   defp get_event_icon(type) do
     case type do
       "stream_started" -> "▶"
@@ -315,6 +317,8 @@ defmodule PrismaticWeb.IdeLive.Transcript do
     end
   end
 
+  # NOTE: Reserved for future live event streaming feature (see render TODO)
+  @doc false
   defp get_event_color_class(type) do
     case type do
       "stream_started" -> "text-blue-600 dark:text-blue-400"
@@ -330,6 +334,8 @@ defmodule PrismaticWeb.IdeLive.Transcript do
     end
   end
 
+  # NOTE: Reserved for future live event streaming feature (see render TODO)
+  @doc false
   defp format_timestamp(timestamp) do
     timestamp
     |> DateTime.to_time()

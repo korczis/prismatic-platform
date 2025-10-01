@@ -112,8 +112,8 @@ defmodule PrismaticWeb.EuOsintProvidersLiveBasicTest do
           health_status: "healthy"
         )
 
-      assert html =~ "bg-emerald-100"
-      assert html =~ "text-emerald-800"
+      assert html =~ "bg-green-100"
+      assert html =~ "text-green-800"
       assert html =~ "Healthy"
     end
 
@@ -126,7 +126,7 @@ defmodule PrismaticWeb.EuOsintProvidersLiveBasicTest do
           tiers: tiers
         )
 
-      assert html =~ "bg-emerald-100"
+      assert html =~ "bg-green-100"
       assert html =~ "Tier 1"
     end
   end

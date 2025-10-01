@@ -150,6 +150,18 @@ config :prismatic_web, :rate_limiting,
   requests_per_minute: 1000,
   burst_allowance: 100
 
+# Meilisearch configuration (CORE BUSINESS LOGIC - belongs in :prismatic app)
+config :prismatic, :meilisearch,
+  host: System.get_env("MEILISEARCH_HOST") || "http://localhost:7700",
+  api_key: System.get_env("MEILISEARCH_MASTER_KEY")
+
+# OSINT Sources Initializer (CORE BUSINESS LOGIC - belongs in :prismatic app)
+config :prismatic, Prismatic.OSINT.SourcesInitializer,
+  auto_load: true,           # Automatically load sources at startup
+  force_reload: false,       # Skip reload if index already exists
+  batch_size: 100,          # Index 100 documents per batch
+  startup_delay: 2000       # Wait 2 seconds after app start before loading
+
 # Enable dev routes for dashboard and mailbox
 config :prismatic_web, dev_routes: true
 

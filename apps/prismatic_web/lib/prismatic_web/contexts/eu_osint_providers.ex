@@ -17,7 +17,9 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
 
   require Logger
 
-  # alias PrismaticWeb.Telemetry  # Unused alias
+  # Meilisearch configuration
+  @meilisearch_config Application.compile_env(:prismatic, :meilisearch)
+  @index_name "eu_osint_providers"
 
   # EU Countries (27 member states)
   @eu_countries [
@@ -113,6 +115,165 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
   def get_categories, do: @provider_categories
   def get_health_statuses, do: @health_statuses
 
+  @doc """
+  Real-time search using Meilisearch with instant results.
+
+  ## Parameters
+    - `query` - Search query string
+    - `filters` - Map of filters (country, tier, category, health)
+    - `opts` - Options including pagination (offset, limit)
+
+  ## Examples
+
+      iex> search("business", %{country: "AT"}, limit: 10)
+      {:ok, %{hits: [...], total: 42, offset: 0, limit: 10, processing_time_ms: 3}}
+
+      iex> search("", %{tier: "tier_1", health: "healthy"}, offset: 20, limit: 10)
+      {:ok, %{hits: [...], total: 150, offset: 20, limit: 10, processing_time_ms: 2}}
+  """
+  @spec search(String.t(), map(), keyword()) :: {:ok, map()} | {:error, term()}
+  def search(query, filters \\ %{}, opts \\ []) do
+    start_time = System.monotonic_time()
+
+    with {:ok, client} <- get_meilisearch_client(),
+         search_params <- build_search_params(query, filters, opts),
+         {:ok, results} <- http_post(client, "/indexes/#{@index_name}/search", search_params) do
+      emit_telemetry(
+        :search_completed,
+        %{
+          query: query,
+          filters: filters,
+          hits: length(results["hits"] || []),
+          total: results["estimatedTotalHits"] || 0,
+          processing_time: results["processingTimeMs"] || 0
+        },
+        start_time
+      )
+
+      {:ok,
+       %{
+         hits: results["hits"] || [],
+         total: results["estimatedTotalHits"] || 0,
+         offset: results["offset"] || 0,
+         limit: results["limit"] || 20,
+         processing_time_ms: results["processingTimeMs"] || 0,
+         query: query,
+         filters: filters
+       }}
+    else
+      {:error, reason} = error ->
+        Logger.error("Meilisearch search failed: #{inspect(reason)}")
+        emit_telemetry(:search_error, %{query: query, reason: reason}, start_time)
+        error
+    end
+  end
+
+  @doc """
+  Index all EU OSINT providers in Meilisearch.
+
+  This function creates the index (if it doesn't exist) and indexes all providers
+  with optimized searchable attributes and filters.
+
+  ## Examples
+
+      iex> index_providers()
+      {:ok, %{indexed: 27000, index_name: "eu_osint_providers"}}
+  """
+  @spec index_providers() :: {:ok, map()} | {:error, term()}
+  def index_providers do
+    start_time = System.monotonic_time()
+    Logger.info("Starting EU OSINT providers indexing...")
+
+    with {:ok, client} <- get_meilisearch_client(),
+         {:ok, _index} <- ensure_index_exists(client),
+         {:ok, providers} <- get_all_providers_for_indexing(),
+         {:ok, task} <- index_documents(client, providers),
+         {:ok, _} <- configure_index_settings(client) do
+      count = length(providers)
+
+      emit_telemetry(
+        :indexing_completed,
+        %{provider_count: count, task_uid: task["taskUid"]},
+        start_time
+      )
+
+      Logger.info("Successfully indexed #{count} providers (task UID: #{task["taskUid"]})")
+      {:ok, %{indexed: count, index_name: @index_name, task_uid: task["taskUid"]}}
+    else
+      {:error, reason} = error ->
+        Logger.error("Provider indexing failed: #{inspect(reason)}")
+        emit_telemetry(:indexing_error, %{reason: reason}, start_time)
+        error
+    end
+  end
+
+  @doc """
+  Update a single provider in the Meilisearch index.
+
+  ## Parameters
+    - `provider_id` - ID of the provider to update
+
+  ## Examples
+
+      iex> update_provider_index("at_tier1_business_registry_1")
+      {:ok, %{task_uid: 42}}
+  """
+  @spec update_provider_index(String.t()) :: {:ok, map()} | {:error, term()}
+  def update_provider_index(provider_id) do
+    start_time = System.monotonic_time()
+
+    with {:ok, provider} <- get_provider(provider_id),
+         {:ok, client} <- get_meilisearch_client(),
+         document <- prepare_document_for_indexing(provider),
+         {:ok, task} <- http_post(client, "/indexes/#{@index_name}/documents", [document]) do
+      emit_telemetry(
+        :provider_updated,
+        %{provider_id: provider_id, task_uid: task["taskUid"]},
+        start_time
+      )
+
+      {:ok, %{task_uid: task["taskUid"]}}
+    else
+      {:error, reason} = error ->
+        Logger.error("Failed to update provider #{provider_id}: #{inspect(reason)}")
+        emit_telemetry(:provider_update_error, %{provider_id: provider_id, reason: reason}, start_time)
+        error
+    end
+  end
+
+  @doc """
+  Get search suggestions (autocomplete) for provider search.
+
+  ## Parameters
+    - `query` - Partial search query
+    - `limit` - Maximum number of suggestions (default: 5)
+
+  ## Examples
+
+      iex> get_search_suggestions("bus", 5)
+      {:ok, ["business registry", "business intelligence", "business licenses"]}
+  """
+  @spec get_search_suggestions(String.t(), integer()) :: {:ok, list(String.t())} | {:error, term()}
+  def get_search_suggestions(query, limit \\ 5) when is_binary(query) and byte_size(query) > 0 do
+    # Use Meilisearch's search to get top matches and extract unique categories/names
+    case search(query, %{}, limit: limit * 3) do
+      {:ok, %{hits: hits}} ->
+        suggestions =
+          hits
+          |> Enum.flat_map(fn hit ->
+            [hit["name"], hit["category"], hit["tier_name"]]
+          end)
+          |> Enum.filter(&(&1 != nil))
+          |> Enum.uniq()
+          |> Enum.take(limit)
+
+        {:ok, suggestions}
+
+      error ->
+        error
+    end
+  end
+
   def list_providers(filters \\ %{}, opts \\ []) do
     start_time = System.monotonic_time()
 
@@ -120,24 +281,42 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
       page = Keyword.get(opts, :page, 1)
       per_page = Keyword.get(opts, :per_page, 50)
 
-      providers = get_filtered_providers(filters)
-      total_count = length(providers)
+      # Use Meilisearch if search query is present, otherwise use ETS
+      result = case Map.get(filters, :search) do
+        query when is_binary(query) and byte_size(query) > 0 ->
+          # Use Meilisearch for real-time search
+          search_filters = Map.delete(filters, :search)
+          offset = (page - 1) * per_page
 
-      paginated_providers =
-        providers
-        |> Enum.drop((page - 1) * per_page)
-        |> Enum.take(per_page)
+          case search(query, search_filters, offset: offset, limit: per_page) do
+            {:ok, search_result} ->
+              %{
+                providers: search_result.hits,
+                total_count: search_result.total,
+                page: page,
+                per_page: per_page,
+                total_pages: div(search_result.total + per_page - 1, per_page),
+                processing_time_ms: search_result.processing_time_ms,
+                search_backend: :meilisearch
+              }
 
-      result = %{
-        providers: paginated_providers,
-        total_count: total_count,
-        page: page,
-        per_page: per_page,
-        total_pages: div(total_count + per_page - 1, per_page)
-      }
+            {:error, reason} ->
+              # Fallback to ETS if Meilisearch fails
+              Logger.warning("Meilisearch search failed (#{inspect(reason)}), falling back to ETS")
+              list_providers_ets(filters, page, per_page)
+          end
+
+        _ ->
+          # No search query, use ETS for filtering
+          list_providers_ets(filters, page, per_page)
+      end
 
       # Emit telemetry
-      emit_telemetry(:list_providers, %{count: total_count, page: page}, start_time)
+      emit_telemetry(:list_providers, %{
+        count: result.total_count,
+        page: page,
+        backend: Map.get(result, :search_backend, :ets)
+      }, start_time)
 
       {:ok, result}
     rescue
@@ -145,6 +324,25 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
         emit_telemetry(:list_providers_error, %{error: inspect(error)}, start_time)
         {:error, error}
     end
+  end
+
+  defp list_providers_ets(filters, page, per_page) do
+    providers = get_filtered_providers(filters)
+    total_count = length(providers)
+
+    paginated_providers =
+      providers
+      |> Enum.drop((page - 1) * per_page)
+      |> Enum.take(per_page)
+
+    %{
+      providers: paginated_providers,
+      total_count: total_count,
+      page: page,
+      per_page: per_page,
+      total_pages: div(total_count + per_page - 1, per_page),
+      search_backend: :ets
+    }
   end
 
   def get_provider(provider_id) do
@@ -667,5 +865,294 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
       end
 
     :telemetry.execute([:prismatic_web, :eu_osint_providers, event], %{count: 1}, metadata)
+  end
+
+  # Meilisearch helper functions
+
+  defp get_meilisearch_client do
+    host = @meilisearch_config[:host] || "http://localhost:7700"
+    api_key = @meilisearch_config[:api_key]
+
+    client = %{
+      host: String.trim_trailing(host, "/"),
+      api_key: api_key,
+      headers: build_headers(api_key)
+    }
+
+    {:ok, client}
+  end
+
+  defp build_headers(nil), do: [{"content-type", "application/json"}]
+
+  defp build_headers(api_key) do
+    [
+      {"content-type", "application/json"},
+      {"authorization", "Bearer #{api_key}"}
+    ]
+  end
+
+  defp ensure_index_exists(client) do
+    # Try to get the index
+    case http_get(client, "/indexes/#{@index_name}") do
+      {:ok, index} ->
+        {:ok, index}
+
+      {:error, %{status: 404}} ->
+        # Index doesn't exist, create it
+        case http_post(client, "/indexes", %{
+               uid: @index_name,
+               primaryKey: "id"
+             }) do
+          {:ok, _task} ->
+            # Wait for index creation to complete
+            Process.sleep(1000)
+            http_get(client, "/indexes/#{@index_name}")
+
+          error ->
+            error
+        end
+
+      error ->
+        error
+    end
+  end
+
+  defp get_all_providers_for_indexing do
+    # Get all providers from ETS
+    providers = :ets.match_object(@table_name, {:_, :_})
+    |> Enum.map(fn {_key, provider} -> provider end)
+    |> Enum.map(&prepare_document_for_indexing/1)
+
+    {:ok, providers}
+  end
+
+  defp prepare_document_for_indexing(provider) do
+    %{
+      "id" => provider.id,
+      "name" => provider.name,
+      "description" => provider.description,
+      "country_code" => provider.country_code,
+      "country_name" => provider.country_name,
+      "country_flag" => provider.country_flag,
+      "tier" => provider.tier,
+      "tier_name" => provider.tier_name,
+      "tier_color" => provider.tier_color,
+      "categories" => provider.categories,
+      "category_names" => provider.category_names,
+      "health_status" => provider.health_status,
+      "response_time_ms" => provider.response_time_ms,
+      "success_rate" => provider.success_rate,
+      "uptime_percentage" => provider.uptime_percentage,
+      "languages" => provider.languages,
+      "capabilities" => provider.capabilities,
+      "authentication" => get_in(provider.metadata, [:authentication]),
+      "data_format" => get_in(provider.metadata, [:data_format]),
+      "api_version" => get_in(provider.metadata, [:api_version]),
+      "rate_limit" => get_in(provider.metadata, [:rate_limit]),
+      "created_at" => DateTime.to_unix(provider.created_at),
+      "updated_at" => DateTime.to_unix(provider.updated_at),
+      "last_seen" => DateTime.to_unix(provider.last_seen)
+    }
+  end
+
+  defp index_documents(client, documents) do
+    # Index in batches for better performance
+    batch_size = 1000
+
+    documents
+    |> Enum.chunk_every(batch_size)
+    |> Enum.reduce_while({:ok, nil}, fn batch, _acc ->
+      case http_post(client, "/indexes/#{@index_name}/documents", batch) do
+        {:ok, task} = result ->
+          {:cont, result}
+
+        error ->
+          {:halt, error}
+      end
+    end)
+  end
+
+  defp configure_index_settings(client) do
+    settings = %{
+      searchableAttributes: [
+        "name",
+        "description",
+        "country_name",
+        "category_names",
+        "tier_name",
+        "capabilities"
+      ],
+      filterableAttributes: [
+        "country_code",
+        "tier",
+        "categories",
+        "health_status",
+        "authentication",
+        "languages"
+      ],
+      sortableAttributes: [
+        "response_time_ms",
+        "success_rate",
+        "uptime_percentage",
+        "created_at",
+        "updated_at",
+        "last_seen"
+      ],
+      rankingRules: [
+        "words",
+        "typo",
+        "proximity",
+        "attribute",
+        "sort",
+        "exactness"
+      ],
+      displayedAttributes: [
+        "id",
+        "name",
+        "description",
+        "country_code",
+        "country_name",
+        "country_flag",
+        "tier",
+        "tier_name",
+        "tier_color",
+        "categories",
+        "category_names",
+        "health_status",
+        "response_time_ms",
+        "success_rate",
+        "uptime_percentage",
+        "languages",
+        "capabilities"
+      ]
+    }
+
+    case http_patch(client, "/indexes/#{@index_name}/settings", settings) do
+      {:ok, _task} -> {:ok, :configured}
+      error -> error
+    end
+  end
+
+  defp build_search_params(query, filters, opts) do
+    offset = Keyword.get(opts, :offset, 0)
+    limit = Keyword.get(opts, :limit, 20)
+
+    base_params = %{
+      q: query,
+      offset: offset,
+      limit: limit,
+      attributesToRetrieve: ["*"],
+      attributesToHighlight: ["name", "description"],
+      highlightPreTag: "<mark>",
+      highlightPostTag: "</mark>"
+    }
+
+    # Add filters
+    filter_string = build_filter_string(filters)
+
+    if filter_string != "" do
+      Map.put(base_params, :filter, filter_string)
+    else
+      base_params
+    end
+  end
+
+  defp build_filter_string(filters) when map_size(filters) == 0, do: ""
+
+  defp build_filter_string(filters) do
+    filters
+    |> Enum.map(&build_single_filter/1)
+    |> Enum.filter(&(&1 != nil))
+    |> Enum.join(" AND ")
+  end
+
+  defp build_single_filter({:country, country_code}) when is_binary(country_code) do
+    "country_code = #{Jason.encode!(country_code)}"
+  end
+
+  defp build_single_filter({:tier, tier}) when is_binary(tier) do
+    "tier = #{Jason.encode!(tier)}"
+  end
+
+  defp build_single_filter({:category, category}) when is_binary(category) do
+    "categories = #{Jason.encode!(category)}"
+  end
+
+  defp build_single_filter({:health, health_status}) when is_binary(health_status) do
+    "health_status = #{Jason.encode!(health_status)}"
+  end
+
+  defp build_single_filter({:authentication_required, value}) when is_boolean(value) do
+    "authentication_required = #{value}"
+  end
+
+  defp build_single_filter(_), do: nil
+
+  defp get_country_name(country_code) do
+    case Enum.find(@eu_countries, fn c -> c.code == country_code end) do
+      %{name: name} -> name
+      _ -> country_code
+    end
+  end
+
+  defp get_tier_name(tier) do
+    case Enum.find(@provider_tiers, fn t -> t.id == tier end) do
+      %{name: name} -> name
+      _ -> tier
+    end
+  end
+
+  defp get_category_name(category) do
+    case Enum.find(@provider_categories, fn c -> c.id == category end) do
+      %{name: name} -> name
+      _ -> category
+    end
+  end
+
+  # HTTP helper functions for Meilisearch API
+
+  defp http_get(client, path) do
+    url = "#{client.host}#{path}"
+
+    case Req.get(url, headers: client.headers) do
+      {:ok, %Req.Response{status: status, body: body}} when status in 200..299 ->
+        {:ok, body}
+
+      {:ok, %Req.Response{status: status, body: body}} ->
+        {:error, %{status: status, body: body}}
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
+
+  defp http_post(client, path, data) do
+    url = "#{client.host}#{path}"
+
+    case Req.post(url, headers: client.headers, json: data) do
+      {:ok, %Req.Response{status: status, body: body}} when status in 200..299 ->
+        {:ok, body}
+
+      {:ok, %Req.Response{status: status, body: body}} ->
+        {:error, %{status: status, body: body}}
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
+
+  defp http_patch(client, path, data) do
+    url = "#{client.host}#{path}"
+
+    case Req.patch(url, headers: client.headers, json: data) do
+      {:ok, %Req.Response{status: status, body: body}} when status in 200..299 ->
+        {:ok, body}
+
+      {:ok, %Req.Response{status: status, body: body}} ->
+        {:error, %{status: status, body: body}}
+
+      {:error, reason} ->
+        {:error, reason}
+    end
   end
 end

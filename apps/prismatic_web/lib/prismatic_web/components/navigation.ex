@@ -121,36 +121,38 @@ defmodule PrismaticWeb.Components.Navigation do
             label="Dashboard"
             icon="chart-bar"
             current_page={@current_page}
-            items={[
-              %{label: "System Overview", href: "/dashboard", description: "Main system dashboard"},
-              # TODO: Re-enable when CrossDomainDashboardLive infrastructure is ready
-              # %{
-              #   label: "Cross-Domain Integration",
-              #   href: "/cross-domain",
-              #   description: "Ultimate platform oversight and coordination"
-              # },
-              %{
-                label: "Health Monitoring",
-                href: "/system/cpu",
-                description: "System health monitoring"
-              },
-              %{
-                label: "Analytics",
-                href: "/analytics/operations",
-                description: "Performance analytics"
-              },
-              %{
-                label: "Real-time Metrics",
-                href: "/analytics/latency",
-                description: "Live system metrics"
-              },
-              %{label: "Blackboard", href: "/blackboard", description: "Knowledge system"},
-              %{
-                label: "Documentation & Testing",
-                href: "/blackboard/docs",
-                description: "Ex_docs, test results, coverage reports"
-              }
-            ]}
+            items={
+              [
+                %{label: "System Overview", href: "/dashboard", description: "Main system dashboard"},
+                # TODO: Re-enable when CrossDomainDashboardLive infrastructure is ready
+                # %{
+                #   label: "Cross-Domain Integration",
+                #   href: "/cross-domain",
+                #   description: "Ultimate platform oversight and coordination"
+                # },
+                %{
+                  label: "Health Monitoring",
+                  href: "/system/cpu",
+                  description: "System health monitoring"
+                },
+                %{
+                  label: "Analytics",
+                  href: "/analytics/operations",
+                  description: "Performance analytics"
+                },
+                %{
+                  label: "Real-time Metrics",
+                  href: "/analytics/latency",
+                  description: "Live system metrics"
+                },
+                %{label: "Blackboard", href: "/blackboard", description: "Knowledge system"},
+                %{
+                  label: "Documentation & Testing",
+                  href: "/blackboard/docs",
+                  description: "Ex_docs, test results, coverage reports"
+                }
+              ]
+            }
           />
           
     <!-- 2. LLM Hub Dropdown -->
@@ -160,26 +162,76 @@ defmodule PrismaticWeb.Components.Navigation do
             icon="cpu-chip"
             current_page={@current_page}
             items={[
-              %{label: "LLM", href: "/llm", description: "Main LLM management interface"},
-              %{label: "Societies", href: "/llm", description: "Manage LLM societies and groups"},
-              %{label: "Agents", href: "/llm", description: "Configure and manage LLM agents"},
-              %{label: "Conversations", href: "/llm", description: "Chat interface and history"},
-              %{label: "Memory Management", href: "/llm", description: "Agent memory and learning"},
               %{
                 label: "Prompt Library",
                 href: "/llm",
-                description: "Prompt templates and versioning"
+                description: "Browse and execute 27k+ prompts"
               },
-              %{label: "Cost Tracking", href: "/llm", description: "Usage analytics and billing"},
+              %{label: "LLM Hub", href: "/llm/hub", description: "Main LLM management interface"},
+              %{
+                label: "Societies",
+                href: "/llm/hub?view=societies",
+                description: "Manage LLM societies and groups"
+              },
+              %{
+                label: "Agents",
+                href: "/llm/hub?view=agents",
+                description: "Configure and manage LLM agents"
+              },
+              %{
+                label: "Conversations",
+                href: "/llm/hub?view=conversations",
+                description: "Chat interface and history"
+              },
+              %{
+                label: "Memory Management",
+                href: "/llm/hub?panel=memory",
+                description: "Agent memory and learning"
+              },
+              %{
+                label: "Cost Tracking",
+                href: "/llm/hub?panel=inspector&tab=costs",
+                description: "Usage analytics and billing"
+              },
               %{
                 label: "Provider Settings",
-                href: "/llm",
+                href: "/llm/hub?panel=inspector&tab=providers",
                 description: "OpenAI, Anthropic, Ollama, LM Studio"
               }
             ]}
           />
-          
-    <!-- 3. Storage Systems Dropdown -->
+
+    <!-- 3. Agent System Dropdown -->
+          <.nav_dropdown
+            id="agents-dropdown"
+            label="Agents"
+            icon="users"
+            current_page={@current_page}
+            items={[
+              %{
+                label: "Agent Monitoring",
+                href: "/agents",
+                description: "Real-time agent system dashboard"
+              },
+              %{
+                label: "Agent Management",
+                href: "/agents/management",
+                description: "Create, configure, and manage agents"
+              },
+              %{
+                label: "Coordination & Workflows",
+                href: "/agents/coordination",
+                description: "Multi-agent task routing and orchestration"
+              },
+              %{
+                label: "Performance Analytics",
+                href: "/agents/performance",
+                description: "Advanced performance metrics and insights"
+              }
+            ]}
+          />
+
+    <!-- 4. Storage Systems Dropdown -->
           <.nav_dropdown
             id="storage-dropdown"
             label="Storage"
@@ -219,7 +271,7 @@ defmodule PrismaticWeb.Components.Navigation do
 
           <!-- REMOVED: Analytics consolidated into Dashboard dropdown -->
 
-          <!-- 4. OSINT Intelligence Dropdown -->
+          <!-- 5. OSINT Intelligence Dropdown -->
           <.nav_dropdown
             id="osint-dropdown"
             label="OSINT"
@@ -278,8 +330,8 @@ defmodule PrismaticWeb.Components.Navigation do
               }
             ]}
           />
-          
-    <!-- 5. Enterprise Dropdown -->
+
+    <!-- 6. Enterprise Dropdown -->
           <.nav_dropdown
             id="enterprise-dropdown"
             label="Enterprise"
@@ -344,69 +396,41 @@ defmodule PrismaticWeb.Components.Navigation do
               }
             ]}
           />
-          
-    <!-- 7. Agents Dropdown -->
-          <.nav_dropdown
-            id="agents-dropdown"
-            label="Agents"
-            icon="users"
-            current_page={@current_page}
-            items={[
-              %{
-                label: "Agent Registry",
-                href: "/agents",
-                description: "Comprehensive agent registry"
-              },
-              %{
-                label: "Agent Management",
-                href: "/agents/management",
-                description: "Manage agent lifecycle"
-              },
-              %{
-                label: "Agent Coordination",
-                href: "/agents/coordination",
-                description: "Multi-agent coordination"
-              },
-              %{
-                label: "Agent Performance",
-                href: "/agents/performance",
-                description: "Agent performance metrics"
-              }
-            ]}
-          />
-          
-    <!-- 8. Settings Dropdown -->
+
+    <!-- 7. Settings Dropdown -->
           <.nav_dropdown
             id="operations-dropdown"
             label="Settings"
             icon="cog"
             current_page={@current_page}
-            items={[
-              %{
-                label: "System Configuration",
-                href: "/settings/system",
-                description: "System-wide settings"
-              },
-              %{
-                label: "User Management",
-                href: "/settings/users",
-                description: "User accounts and roles"
-              },
-              %{
-                label: "Security Settings",
-                href: "/settings/security",
-                description: "Security configuration"
-              },
-              %{label: "Migration Tools", href: "/migrations", description: "Data migrations"},
-              %{
-                label: "Health Checks",
-                href: "/operations/health",
-                description: "Infrastructure health"
-              },
-              %{label: "AI Assistant", href: "/flowbite-ai", description: "Intelligent assistance"}
-              # TODO: Add Preferences when SettingsPreferencesLive is implemented
-              # %{label: "Preferences", href: "/settings/preferences", description: "User preferences"}
-            ]}
+            items={
+              [
+                %{
+                  label: "System Configuration",
+                  href: "/settings/system",
+                  description: "System-wide settings"
+                },
+                %{
+                  label: "User Management",
+                  href: "/settings/users",
+                  description: "User accounts and roles"
+                },
+                %{
+                  label: "Security Settings",
+                  href: "/settings/security",
+                  description: "Security configuration"
+                },
+                %{label: "Migration Tools", href: "/migrations", description: "Data migrations"},
+                %{
+                  label: "Health Checks",
+                  href: "/operations/health",
+                  description: "Infrastructure health"
+                },
+                %{label: "AI Assistant", href: "/flowbite-ai", description: "Intelligent assistance"}
+                # TODO: Add Preferences when SettingsPreferencesLive is implemented
+                # %{label: "Preferences", href: "/settings/preferences", description: "User preferences"}
+              ]
+            }
           />
         </div>
         
@@ -492,30 +516,39 @@ defmodule PrismaticWeb.Components.Navigation do
   def nav_dropdown(assigns) do
     ~H"""
     <div class="relative">
-      <button type="button"
-              id={"#{@id}-button"}
-              data-dropdown-toggle={@id}
-              aria-haspopup="true"
-              aria-expanded="false"
-              aria-controls={@id}
-              phx-click={toggle_dropdown(@id)}
-              phx-click-away={JS.hide(to: "##{@id}")}
-              phx-keydown={JS.hide(to: "##{@id}")}
-              phx-window-keydown={JS.hide(to: "##{@id}")}
-              class="flex items-center text-sm font-medium px-3 py-2.5 rounded-lg transition-all duration-200 text-gray-700 dark:text-gray-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-gray-50 dark:hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-400 focus:ring-offset-2 dark:focus:ring-offset-gray-900"
-              tabindex="0"
+      <button
+        type="button"
+        id={"#{@id}-button"}
+        data-dropdown-toggle={@id}
+        aria-haspopup="true"
+        aria-expanded="false"
+        aria-controls={@id}
+        phx-click={toggle_dropdown(@id)}
+        phx-click-away={JS.hide(to: "##{@id}")}
+        phx-keydown={JS.hide(to: "##{@id}")}
+        phx-window-keydown={JS.hide(to: "##{@id}")}
+        class="flex items-center text-sm font-medium px-3 py-2.5 rounded-lg transition-all duration-200 text-gray-700 dark:text-gray-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-gray-50 dark:hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-400 focus:ring-offset-2 dark:focus:ring-offset-gray-900"
+        tabindex="0"
       >
         <span class="flex items-center">
           <.dropdown_icon icon={@icon} /> {@label}
         </span>
-        <svg class="w-4 h-4 ml-1 text-gray-400 dark:text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+        <svg
+          class="w-4 h-4 ml-1 text-gray-400 dark:text-gray-500"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+        </svg>
       </button>
-      <div id={@id}
-           data-dropdown-placement="bottom-start"
-           class="absolute left-0 z-20 mt-2 w-80 origin-top-left rounded-xl shadow-xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 transition-all duration-150 ease-in-out scale-95 opacity-0 pointer-events-none hidden"
-           role="menu"
-           aria-labelledby={"#{@id}-button"}
-           tabindex="-1"
+      <div
+        id={@id}
+        data-dropdown-placement="bottom-start"
+        class="absolute left-0 z-20 mt-2 w-80 origin-top-left rounded-xl shadow-xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 transition-all duration-150 ease-in-out scale-95 opacity-0 pointer-events-none hidden"
+        role="menu"
+        aria-labelledby={"#{@id}-button"}
+        tabindex="-1"
       >
         <div class="py-2 text-sm text-gray-700 dark:text-gray-200">
           <%= for item <- @items do %>
@@ -523,14 +556,21 @@ defmodule PrismaticWeb.Components.Navigation do
               navigate={item.href}
               class={[
                 "block px-4 py-3 rounded-lg mx-2 first:mt-0 last:mb-0 group transition-colors duration-200 hover:bg-gray-50 dark:hover:bg-gray-700",
-                if(@current_page == item[:page], do: "bg-indigo-50 dark:bg-indigo-950 font-semibold", else: "")
+                if(@current_page == item[:page],
+                  do: "bg-indigo-50 dark:bg-indigo-950 font-semibold",
+                  else: ""
+                )
               ]}
               role="menuitem"
               tabindex="-1"
             >
               <div class="flex flex-col">
-                <span class="font-semibold text-gray-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors duration-200">{item.label}</span>
-                <span class="text-xs text-gray-500 dark:text-gray-400 mt-1 group-hover:text-gray-600 dark:group-hover:text-gray-300">{item.description}</span>
+                <span class="font-semibold text-gray-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors duration-200">
+                  {item.label}
+                </span>
+                <span class="text-xs text-gray-500 dark:text-gray-400 mt-1 group-hover:text-gray-600 dark:group-hover:text-gray-300">
+                  {item.description}
+                </span>
               </div>
             </.link>
           <% end %>
@@ -657,7 +697,7 @@ defmodule PrismaticWeb.Components.Navigation do
   defp dropdown_icon(%{icon: "shield-check"} = assigns) do
     ~H"""
     <svg
-      class="w-4 h-4 mr-2 text-emerald-500 dark:text-emerald-400"
+      class="w-4 h-4 mr-2 text-green-500 dark:text-green-400"
       fill="none"
       viewBox="0 0 24 24"
       stroke="currentColor"
@@ -1244,11 +1284,12 @@ defmodule PrismaticWeb.Components.Navigation do
     alias Phoenix.LiveView.JS
 
     # Toggle logic: if hidden class exists, show it; otherwise hide it
-    JS.toggle(
+    [
       to: "##{dropdown_id}",
       in: {"ease-out duration-150", "opacity-0 scale-95", "opacity-100 scale-100"},
       out: {"ease-in duration-150", "opacity-100 scale-100", "opacity-0 scale-95"}
-    )
+    ]
+    |> JS.toggle()
     |> JS.toggle_class("hidden", to: "##{dropdown_id}")
     |> JS.toggle_class("pointer-events-none", to: "##{dropdown_id}")
   end

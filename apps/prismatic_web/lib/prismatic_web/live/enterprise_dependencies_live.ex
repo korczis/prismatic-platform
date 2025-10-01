@@ -7,18 +7,22 @@ defmodule PrismaticWeb.EnterpriseDependenciesLive do
   """
   use PrismaticWeb, :live_view
 
-  import PrismaticWeb.Components.Enterprise
   import PrismaticWeb.Components.Navigation
+
+  alias PrismaticWeb.Contexts.EnterpriseAgents
 
   @impl true
   def mount(_params, _session, socket) do
+    # Load real agent dependencies mapping data
+    dependencies_mapping = EnterpriseAgents.get_dependencies_mapping()
+
     socket =
       socket
       |> assign(:page_title, "Enterprise Dependencies")
       |> assign(:active_tab, "overview")
-      |> assign(:dependency_data, get_dependency_data())
-      |> assign(:risk_analysis, get_risk_analysis())
-      |> assign(:critical_paths, get_critical_paths())
+      |> assign(:dependency_data, extract_dependency_data(dependencies_mapping))
+      |> assign(:risk_analysis, extract_risk_analysis(dependencies_mapping))
+      |> assign(:critical_paths, extract_critical_paths(dependencies_mapping))
       |> assign(:analysis_running, false)
 
     {:ok, socket}
@@ -30,11 +34,14 @@ defmodule PrismaticWeb.EnterpriseDependenciesLive do
   end
 
   def handle_event("refresh_dependencies", _params, socket) do
+    # Reload real agent dependencies mapping data
+    dependencies_mapping = EnterpriseAgents.get_dependencies_mapping()
+
     socket =
       socket
-      |> assign(:dependency_data, get_dependency_data())
-      |> assign(:risk_analysis, get_risk_analysis())
-      |> assign(:critical_paths, get_critical_paths())
+      |> assign(:dependency_data, extract_dependency_data(dependencies_mapping))
+      |> assign(:risk_analysis, extract_risk_analysis(dependencies_mapping))
+      |> assign(:critical_paths, extract_critical_paths(dependencies_mapping))
 
     {:noreply, socket}
   end
@@ -55,122 +62,121 @@ defmodule PrismaticWeb.EnterpriseDependenciesLive do
 
   @impl true
   def handle_info({:analysis_complete, _dependency_id}, socket) do
+    # Reload analysis with fresh agent data
+    dependencies_mapping = EnterpriseAgents.get_dependencies_mapping()
+
     socket =
       socket
       |> assign(:analysis_running, false)
-      |> assign(:risk_analysis, get_risk_analysis())
+      |> assign(:risk_analysis, extract_risk_analysis(dependencies_mapping))
 
     {:noreply, socket}
   end
 
-  # Private helper functions
-  defp get_dependency_data do
+  # Data Extraction Functions (from real agent dependencies mapping)
+
+  defp extract_dependency_data(dependencies_mapping) do
+    dependencies = Map.get(dependencies_mapping, :dependencies, [])
+    categories = Map.get(dependencies_mapping, :categories, [])
+
     %{
-      total_dependencies: 1247,
-      critical_dependencies: 23,
-      high_risk_dependencies: 67,
-      outdated_dependencies: 156,
-      categories: [
-        %{name: "System Dependencies", count: 342, risk_level: "medium"},
-        %{name: "API Dependencies", count: 298, risk_level: "high"},
-        %{name: "Database Dependencies", count: 187, risk_level: "low"},
-        %{name: "External Services", count: 234, risk_level: "high"},
-        %{name: "Infrastructure", count: 186, risk_level: "medium"}
-      ],
-      recent_changes: [
-        %{
-          name: "Payment Gateway API",
-          change: "Updated",
-          timestamp: "2 hours ago",
-          impact: "medium"
-        },
-        %{
-          name: "Authentication Service",
-          change: "Deprecated",
-          timestamp: "1 day ago",
-          impact: "high"
-        },
-        %{
-          name: "Logging Framework",
-          change: "Security Patch",
-          timestamp: "3 days ago",
-          impact: "low"
-        }
-      ]
+      total_dependencies: length(dependencies),
+      critical_dependencies: count_critical_dependencies(dependencies),
+      high_risk_dependencies: count_high_risk_dependencies(dependencies),
+      outdated_dependencies: count_outdated_dependencies(dependencies),
+      categories: Enum.map(categories, &format_category/1),
+      recent_changes: extract_recent_changes(dependencies)
     }
   end
 
-  defp get_risk_analysis do
-    [
-      %{
-        name: "Payment Gateway API",
-        type: "External Service",
-        risk_level: "high",
-        business_impact: "critical",
-        failure_probability: 15,
-        last_incident: "30 days ago",
-        sla: "99.9%",
-        mitigation_status: "in_progress",
-        dependencies: ["Order Processing", "Invoice Generation", "Refund System"]
-      },
-      %{
-        name: "Authentication Service",
-        type: "Internal Service",
-        risk_level: "medium",
-        business_impact: "high",
-        failure_probability: 8,
-        last_incident: "90 days ago",
-        sla: "99.95%",
-        mitigation_status: "completed",
-        dependencies: ["User Management", "Access Control", "Session Management"]
-      },
-      %{
-        name: "Data Analytics Platform",
-        type: "Infrastructure",
-        risk_level: "low",
-        business_impact: "medium",
-        failure_probability: 3,
-        last_incident: "180 days ago",
-        sla: "99.5%",
-        mitigation_status: "monitored",
-        dependencies: ["Reporting", "Business Intelligence", "Performance Metrics"]
-      }
-    ]
+  defp count_critical_dependencies(dependencies) do
+    Enum.count(dependencies, &(&1.criticality == "critical"))
   end
 
-  defp get_critical_paths do
-    [
-      %{
-        name: "Customer Onboarding Flow",
-        dependencies: [
-          "Identity Verification",
-          "Payment Setup",
-          "Account Creation",
-          "Welcome Email"
-        ],
-        risk_score: 85,
-        estimated_impact: "$250K/hour",
-        last_test: "7 days ago",
-        status: "healthy"
-      },
-      %{
-        name: "Order Processing Pipeline",
-        dependencies: ["Inventory Check", "Payment Processing", "Fulfillment", "Shipping"],
-        risk_score: 72,
-        estimated_impact: "$180K/hour",
-        last_test: "3 days ago",
-        status: "warning"
-      },
-      %{
-        name: "Financial Reporting Chain",
-        dependencies: ["Data Collection", "Aggregation", "Validation", "Report Generation"],
-        risk_score: 45,
-        estimated_impact: "$50K/day",
-        last_test: "1 day ago",
-        status: "healthy"
-      }
-    ]
+  defp count_high_risk_dependencies(dependencies) do
+    Enum.count(dependencies, &(&1.risk_level == "high"))
   end
+
+  defp count_outdated_dependencies(dependencies) do
+    Enum.count(dependencies, &Map.get(&1, :is_outdated, false))
+  end
+
+  defp format_category(category) do
+    %{
+      name: Map.get(category, :name, "Unknown"),
+      count: Map.get(category, :count, 0),
+      risk_level: Map.get(category, :risk_level, "medium")
+    }
+  end
+
+  defp extract_recent_changes(dependencies) do
+    dependencies
+    |> Enum.filter(&Map.has_key?(&1, :last_change))
+    |> Enum.sort_by(& &1.last_change, {:desc, DateTime})
+    |> Enum.take(10)
+    |> Enum.map(fn dep ->
+      %{
+        name: Map.get(dep, :name, "Unknown"),
+        change: Map.get(dep, :change_type, "Updated"),
+        timestamp: format_timestamp(Map.get(dep, :last_change)),
+        impact: Map.get(dep, :impact_level, "medium")
+      }
+    end)
+  end
+
+  defp format_timestamp(nil), do: "Unknown"
+  defp format_timestamp(%DateTime{} = dt) do
+    seconds_ago = DateTime.diff(DateTime.utc_now(), dt)
+    cond do
+      seconds_ago < 3600 -> "#{div(seconds_ago, 60)} minutes ago"
+      seconds_ago < 86400 -> "#{div(seconds_ago, 3600)} hours ago"
+      true -> "#{div(seconds_ago, 86400)} days ago"
+    end
+  end
+  defp format_timestamp(_), do: "Unknown"
+
+  defp extract_risk_analysis(dependencies_mapping) do
+    Map.get(dependencies_mapping, :risk_analysis, [])
+    |> Enum.take(10)
+    |> Enum.map(fn risk ->
+      %{
+        name: Map.get(risk, :dependency_name, "Unknown"),
+        type: Map.get(risk, :dependency_type, "Unknown"),
+        risk_level: Map.get(risk, :risk_level, "medium"),
+        business_impact: Map.get(risk, :business_impact, "medium"),
+        failure_probability: trunc(Map.get(risk, :failure_probability, 0.0) * 100),
+        last_incident: format_timestamp(Map.get(risk, :last_incident)),
+        sla: "#{Map.get(risk, :sla_percentage, 99.0)}%",
+        mitigation_status: Map.get(risk, :mitigation_status, "monitored"),
+        dependencies: Map.get(risk, :affected_systems, [])
+      }
+    end)
+  end
+
+  defp extract_critical_paths(dependencies_mapping) do
+    Map.get(dependencies_mapping, :critical_paths, [])
+    |> Enum.take(10)
+    |> Enum.map(fn path ->
+      %{
+        name: Map.get(path, :name, "Unknown Path"),
+        dependencies: Map.get(path, :dependency_chain, []),
+        risk_score: trunc(Map.get(path, :risk_score, 0.0) * 100),
+        estimated_impact: format_impact(Map.get(path, :estimated_impact)),
+        last_test: format_timestamp(Map.get(path, :last_tested)),
+        status: Map.get(path, :health_status, "unknown")
+      }
+    end)
+  end
+
+  defp format_impact(nil), do: "Unknown"
+  defp format_impact(impact) when is_number(impact) do
+    cond do
+      impact >= 1_000_000 -> "$#{Float.round(impact / 1_000_000, 1)}M/hour"
+      impact >= 1_000 -> "$#{Float.round(impact / 1_000, 1)}K/hour"
+      true -> "$#{impact}/hour"
+    end
+  end
+  defp format_impact(impact) when is_binary(impact), do: impact
 
   @impl true
   def render(assigns) do

@@ -305,14 +305,14 @@ defmodule PrismaticWeb.Components.UIComponents do
       />
 
       <%= if @help_text && @errors == [] do %>
-        <.caption color="muted" class="mt-1">
+        <.caption color={:muted} class="mt-1">
           {@help_text}
         </.caption>
       <% end %>
 
       <%= if @errors != [] do %>
         <%= for error <- @errors do %>
-          <.caption color="accent" class="mt-1 text-red-600 dark:text-red-400">
+          <.caption color={:accent} class="mt-1 text-red-600 dark:text-red-400">
             {error}
           </.caption>
         <% end %>
@@ -355,10 +355,10 @@ defmodule PrismaticWeb.Components.UIComponents do
     type_classes =
       case assigns.type do
         :success ->
-          "border-emerald-300 text-emerald-800 bg-emerald-50 dark:bg-emerald-900 dark:text-emerald-300 dark:border-emerald-800"
+          "border-green-300 text-green-800 bg-green-50 dark:bg-green-900 dark:text-green-300 dark:border-green-800"
 
         :warning ->
-          "border-amber-300 text-amber-800 bg-amber-50 dark:bg-amber-900 dark:text-amber-300 dark:border-amber-800"
+          "border-yellow-300 text-yellow-800 bg-yellow-50 dark:bg-yellow-900 dark:text-yellow-300 dark:border-yellow-800"
 
         :error ->
           "border-red-300 text-red-800 bg-red-50 dark:bg-red-900 dark:text-red-300 dark:border-red-800"
@@ -431,10 +431,10 @@ defmodule PrismaticWeb.Components.UIComponents do
       "text-gray-900 bg-white border border-gray-300 hover:bg-gray-100 focus:ring-gray-100 dark:bg-gray-800 dark:text-white dark:border-gray-600 dark:hover:bg-gray-700 dark:focus:ring-gray-700"
 
   defp variant_classes(:success),
-    do: "text-white bg-emerald-600 hover:bg-emerald-700 focus:ring-emerald-100 dark:focus:ring-emerald-900"
+    do: "text-white bg-green-600 hover:bg-green-700 focus:ring-green-100 dark:focus:ring-green-900"
 
   defp variant_classes(:warning),
-    do: "text-white bg-amber-600 hover:bg-amber-700 focus:ring-amber-100 dark:focus:ring-amber-900"
+    do: "text-white bg-yellow-600 hover:bg-yellow-700 focus:ring-yellow-100 dark:focus:ring-yellow-900"
 
   defp variant_classes(:error), do: "text-white bg-red-600 hover:bg-red-700 focus:ring-red-100 dark:focus:ring-red-900"
 

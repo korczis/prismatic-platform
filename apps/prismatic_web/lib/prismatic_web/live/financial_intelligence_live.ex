@@ -634,7 +634,7 @@ defmodule PrismaticWeb.FinancialIntelligenceLive do
 
   ## Private Functions - Financial Intelligence Operations
 
-  defp execute_comprehensive_financial_analysis(operation_id, financial_profile, live_view_pid) do
+  defp execute_comprehensive_financial_analysis(_operation_id, financial_profile, live_view_pid) do
     Logger.info("🎯 ANALYTICS INTELLIGENCE: Starting comprehensive financial analysis")
 
     results = %{
@@ -790,7 +790,7 @@ defmodule PrismaticWeb.FinancialIntelligenceLive do
     end
   end
 
-  defp analyze_investment_sources(financial_profile, financial_timeline) do
+  defp analyze_investment_sources(_financial_profile, financial_timeline) do
     # Calculate required capital for restaurant venture
     restaurant_investment =
       financial_timeline
@@ -851,7 +851,7 @@ defmodule PrismaticWeb.FinancialIntelligenceLive do
     }
   end
 
-  defp analyze_business_transition(financial_profile, investment_analysis) do
+  defp analyze_business_transition(_financial_profile, _investment_analysis) do
     %{
       transition_score: "87%",
       transition_type: "Financial Services → Hospitality",
@@ -898,7 +898,7 @@ defmodule PrismaticWeb.FinancialIntelligenceLive do
     }
   end
 
-  defp integrate_czech_registry_data(financial_profile) do
+  defp integrate_czech_registry_data(_financial_profile) do
     %{
       entities_found: 2,
       primary_entity: %{
@@ -931,7 +931,7 @@ defmodule PrismaticWeb.FinancialIntelligenceLive do
     }
   end
 
-  defp perform_correlation_analysis(results) do
+  defp perform_correlation_analysis(_results) do
     %{
       cross_source_verification: %{
         timeline_consistency: "95%",
@@ -956,7 +956,7 @@ defmodule PrismaticWeb.FinancialIntelligenceLive do
     }
   end
 
-  defp generate_comprehensive_risk_assessment(results, financial_profile) do
+  defp generate_comprehensive_risk_assessment(_results, _financial_profile) do
     %{
       overall_risk: "Medium",
       # Out of 100
@@ -1013,7 +1013,7 @@ defmodule PrismaticWeb.FinancialIntelligenceLive do
     }
   end
 
-  defp generate_ml_insights(results, financial_profile) do
+  defp generate_ml_insights(_results, _financial_profile) do
     %{
       predictive_analytics: %{
         revenue_forecast: %{
@@ -1087,7 +1087,7 @@ defmodule PrismaticWeb.FinancialIntelligenceLive do
 
   defp generate_investment_timeline_data(results) do
     # Generate investment timeline chart data
-    investment_analysis = results.investment_analysis || %{}
+    _investment_analysis = results.investment_analysis || %{}
 
     [
       %{period: "2015-2020", source: "OVB Employment", amount: 2_700_000},
@@ -1120,7 +1120,7 @@ defmodule PrismaticWeb.FinancialIntelligenceLive do
 
   defp generate_revenue_projection_data(results) do
     # Generate revenue projection chart data
-    ml_insights = results.ml_insights || %{}
+    _ml_insights = results.ml_insights || %{}
 
     # Create monthly projections for next 12 months
     base_date = Date.utc_today()

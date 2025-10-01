@@ -17,24 +17,38 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsLive do
 
   require Logger
 
+  alias PrismaticWeb.Contexts.LegalCaseManagement
+
+  # Valid tab names for input validation
+  @valid_tabs ~w(overview benchmarks strategies timeline roi load_testing scalability)
+
   @impl true
   def mount(_params, _session, socket) do
-    # Initialize case performance data
-    case_data = initialize_case_analysis()
+    # Use sample case ID - Phase 2.1 will add case selection
+    case_id = "SAMPLE_CASE_2024"
+
+    # Load data from Context module with Prismatic Storage integration
+    {:ok, case_data} = LegalCaseManagement.get_case(case_id)
+    {:ok, performance_metrics} = LegalCaseManagement.calculate_performance_metrics(case_id)
+    {:ok, benchmark_data} = LegalCaseManagement.get_benchmark_cases("damage_claims")
+    {:ok, strategy_analysis} = LegalCaseManagement.analyze_strategies(case_id)
+    {:ok, roi_analysis} = LegalCaseManagement.calculate_roi(case_id)
 
     socket =
       socket
       |> assign(:page_title, "Legal Performance Analytics")
+      |> assign(:case_id, case_id)
       |> assign(:case_data, case_data)
-      |> assign(:performance_metrics, calculate_performance_metrics(case_data))
-      |> assign(:benchmark_data, load_benchmark_cases())
-      |> assign(:strategy_analysis, analyze_legal_strategies())
+      |> assign(:performance_metrics, performance_metrics)
+      |> assign(:benchmark_data, benchmark_data)
+      |> assign(:strategy_analysis, strategy_analysis)
       |> assign(:timeline_performance, analyze_timeline_performance())
-      |> assign(:roi_analysis, calculate_legal_roi())
+      |> assign(:roi_analysis, roi_analysis)
       |> assign(:load_test_results, simulate_argument_load_testing())
       |> assign(:scalability_assessment, assess_argument_scalability())
       |> assign(:selected_tab, "overview")
       |> assign(:real_time_updates, true)
+      |> assign(:last_refresh, nil)
 
     # Start performance monitoring
     if connected?(socket) do
@@ -45,25 +59,49 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsLive do
   end
 
   @impl true
-  def handle_event("switch_tab", %{"tab" => tab}, socket) do
+  def handle_event("switch_tab", %{"tab" => tab}, socket) when tab in @valid_tabs do
+    Logger.debug("Tab switched to: #{tab}")
     {:noreply, assign(socket, :selected_tab, tab)}
   end
 
+  def handle_event("switch_tab", %{"tab" => invalid_tab}, socket) do
+    Logger.warning("Invalid tab selection attempt: #{inspect(invalid_tab)}")
+    {:noreply, put_flash(socket, :error, "Invalid tab selection")}
+  end
+
   def handle_event("refresh_analysis", _params, socket) do
-    case_data = initialize_case_analysis()
+    # Rate limiting check
+    if can_refresh?(socket) do
+      Logger.info("Performance analysis refresh initiated")
+      case_id = socket.assigns.case_id
 
-    socket =
-      socket
-      |> assign(:case_data, case_data)
-      |> assign(:performance_metrics, calculate_performance_metrics(case_data))
-      |> put_flash(:info, "Performance analysis refreshed")
+      # Force refresh from Context module (bypass cache)
+      {:ok, case_data} = LegalCaseManagement.get_case(case_id)
+      {:ok, performance_metrics} = LegalCaseManagement.calculate_performance_metrics(case_id, refresh: true)
 
-    {:noreply, socket}
+      socket =
+        socket
+        |> assign(:case_data, case_data)
+        |> assign(:performance_metrics, performance_metrics)
+        |> assign(:last_refresh, DateTime.utc_now())
+        |> put_flash(:info, "Performance analysis refreshed")
+
+      {:noreply, socket}
+    else
+      Logger.warning("Refresh rate limit exceeded")
+      {:noreply, put_flash(socket, :error, "Please wait 5 seconds before refreshing again")}
+    end
   end
 
   def handle_event("export_metrics", _params, socket) do
     # Simulate export functionality
     {:noreply, put_flash(socket, :success, "Performance metrics exported to CSV")}
+  end
+
+  # Catch-all handler for invalid events
+  def handle_event(event_name, _params, socket) do
+    Logger.warning("Unknown event received: #{inspect(event_name)}")
+    {:noreply, socket}
   end
 
   @impl true
@@ -451,6 +489,17 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsLive do
         future_capacity: "Ready for 2x case complexity without major changes"
       }
     }
+  end
+
+  ## Rate Limiting Helper
+
+  defp can_refresh?(socket) do
+    case socket.assigns[:last_refresh] do
+      nil ->
+        true
+      last_time ->
+        DateTime.diff(DateTime.utc_now(), last_time, :second) >= 5
+    end
   end
 
   ## Performance Calculation Functions

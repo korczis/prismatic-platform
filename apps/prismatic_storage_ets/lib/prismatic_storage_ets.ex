@@ -144,7 +144,6 @@ defmodule PrismaticStorageEts do
       iex> PrismaticStorageEts.put(adapter, "key1", "value1")
       iex> PrismaticStorageEts.get(adapter, "key1")
       {:ok, "value1"}
-
       iex> PrismaticStorageEts.get(adapter, "nonexistent")
       {:error, :not_found}
 
@@ -180,7 +179,6 @@ defmodule PrismaticStorageEts do
       iex> adapter = PrismaticStorageEts.new()
       iex> PrismaticStorageEts.put(adapter, "key1", "value1")
       :ok
-
       iex> PrismaticStorageEts.put(adapter, "key2", "value2", ttl: 1000)
       :ok
 

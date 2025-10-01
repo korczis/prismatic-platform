@@ -20,10 +20,10 @@ defmodule PrismaticWeb.SystemHealthLive do
   end
 
   @impl true
-  def handle_params(params, _uri, socket) do
-    # Check for live_action first (comes from router)
+  def handle_params(_params, _uri, socket) do
+    # Check for live_action from assigns (comes from router as third parameter to live/3)
     {system_type, page_title} =
-      case Map.get(params, "live_action") do
+      case socket.assigns[:live_action] do
         :cpu ->
           {"cpu", "CPU Usage Dashboard"}
 

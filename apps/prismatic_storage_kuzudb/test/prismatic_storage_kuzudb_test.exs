@@ -3,6 +3,7 @@ defmodule PrismaticStorageKuzudbTest do
 
   use PrismaticStorageCore.ContractTest,
     adapter_module: PrismaticStorageKuzudb,
+    adapter_opts: [database_path: "/tmp/test_kuzudb"],
     traits: [
       PrismaticStorageCore.Traits.Storable,
       PrismaticStorageCore.Traits.Identifiable,
@@ -10,7 +11,9 @@ defmodule PrismaticStorageKuzudbTest do
       PrismaticStorageCore.Traits.Streamable
     ]
 
-  doctest PrismaticStorageKuzudb
+  # NOTE: Doctests skipped - require running KuzuDB instance
+  # TODO: Add integration tests with test KuzuDB instance in Phase 2
+  # doctest PrismaticStorageKuzudb
 
   describe "kuzudb specific functionality" do
     @tag :skip

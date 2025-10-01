@@ -350,7 +350,7 @@ defmodule PrismaticWeb.EuOsintProvidersLiveComprehensiveTest do
           health_status: "healthy"
         )
 
-      assert health_badge_html =~ "bg-emerald-100 text-emerald-800"
+      assert health_badge_html =~ "bg-green-100 text-green-800"
       assert health_badge_html =~ "hero-check-circle"
       assert health_badge_html =~ "Healthy"
 
@@ -360,7 +360,7 @@ defmodule PrismaticWeb.EuOsintProvidersLiveComprehensiveTest do
           health_status: "warning"
         )
 
-      assert warning_badge_html =~ "bg-amber-100 text-amber-800"
+      assert warning_badge_html =~ "bg-yellow-100 text-yellow-800"
       assert warning_badge_html =~ "hero-exclamation-triangle"
     end
 
@@ -376,7 +376,7 @@ defmodule PrismaticWeb.EuOsintProvidersLiveComprehensiveTest do
           tiers: tiers
         )
 
-      assert tier_badge_html =~ "bg-emerald-100 text-emerald-800"
+      assert tier_badge_html =~ "bg-green-100 text-green-800"
       assert tier_badge_html =~ "Tier 1"
     end
 
@@ -449,7 +449,7 @@ defmodule PrismaticWeb.EuOsintProvidersLiveComprehensiveTest do
 
       # Verify status indicators have sufficient contrast
       # Dark text on light background
-      assert html =~ "text-emerald-800"
+      assert html =~ "text-green-800"
       # Dark text on light background
       assert html =~ "text-red-800"
     end

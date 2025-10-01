@@ -105,11 +105,18 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
     filters = extract_filters_from_params(params)
     page = String.to_integer(params["page"] || "1")
 
-    socket =
+    # Check if filters or pagination actually changed to avoid unnecessary reload
+    filters_changed = socket.assigns.filters != filters
+    page_changed = socket.assigns.pagination.page != page
+
+    socket = if filters_changed or page_changed do
       socket
       |> assign(:filters, filters)
       |> assign(:pagination, Map.put(socket.assigns.pagination, :page, page))
       |> load_providers()
+    else
+      socket
+    end
 
     {:noreply, socket}
   end
@@ -117,7 +124,45 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
   @impl true
   def handle_event("filter_change", %{"_target" => [field]} = params, socket) do
     Logger.info("[FLOWBITE-LLM] Filter change event: #{field} = #{inspect(params[field])}")
-    filters = Map.put(socket.assigns.filters, String.to_atom(field), params[field])
+
+    # Handle empty string as nil for filters
+    value = case params[field] do
+      "" -> nil
+      v -> v
+    end
+
+    filters = if value do
+      Map.put(socket.assigns.filters, String.to_atom(field), value)
+    else
+      Map.delete(socket.assigns.filters, String.to_atom(field))
+    end
+
+    # Reset to page 1 when filters change
+    pagination = Map.put(socket.assigns.pagination, :page, 1)
+
+    socket =
+      socket
+      |> assign(:filters, filters)
+      |> assign(:pagination, pagination)
+      |> load_providers()
+      |> push_patch(to: build_path(filters, pagination))
+
+    {:noreply, socket}
+  end
+
+  # Fallback for filter_change without _target (older form events)
+  @impl true
+  def handle_event("filter_change", params, socket) when is_map(params) do
+    Logger.info("[FLOWBITE-LLM] Filter change event (no target): #{inspect(params)}")
+
+    # Extract the first non-internal key as the filter field
+    {field, value} = Enum.find(params, fn {k, _v} -> !String.starts_with?(k, "_") end) || {"search", ""}
+
+    filters = if value != "" do
+      Map.put(socket.assigns.filters, String.to_atom(field), value)
+    else
+      Map.delete(socket.assigns.filters, String.to_atom(field))
+    end
 
     # Reset to page 1 when filters change
     pagination = Map.put(socket.assigns.pagination, :page, 1)
@@ -146,9 +191,15 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
     {:noreply, socket}
   end
 
+  # NOTE: Pagination uses .link patch navigation, so page changes are handled by handle_params
+  # This handler is kept for backward compatibility or manual page change events
   @impl true
   def handle_event("change_page", %{"page" => page}, socket) do
-    page = String.to_integer(page)
+    page = case page do
+      p when is_binary(p) -> String.to_integer(p)
+      p when is_integer(p) -> p
+    end
+
     pagination = Map.put(socket.assigns.pagination, :page, page)
 
     socket =

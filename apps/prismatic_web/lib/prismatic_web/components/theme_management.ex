@@ -383,7 +383,7 @@ defmodule PrismaticWeb.Components.ThemeManagement do
         "indigo" -> "bg-indigo-500"
         "blue" -> "bg-blue-500"
         "purple" -> "bg-purple-500"
-        "emerald" -> "bg-emerald-500"
+        "emerald" -> "bg-green-500"
         "orange" -> "bg-orange-500"
         "red" -> "bg-red-500"
         _ -> "bg-gray-500"

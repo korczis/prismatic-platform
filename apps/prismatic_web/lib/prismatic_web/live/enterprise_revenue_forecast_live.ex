@@ -359,7 +359,7 @@ defmodule PrismaticWeb.EnterpriseRevenueForecastLive do
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
         <.auto_breadcrumb
           current_page={:enterprise_revenue_forecast}
-          current_path={~p"/enterprise/revenue/forecast/#{@model_id}"}
+          current_path={~p"/enterprise/revenue/forecasts/#{@model_id}"}
           page_title={@page_title}
         />
       </div>

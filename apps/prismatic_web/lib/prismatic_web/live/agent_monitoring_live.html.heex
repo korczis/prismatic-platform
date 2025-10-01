@@ -1,0 +1,479 @@
+<div class="p-6 space-y-6">
+  <!-- Header -->
+  <div class="flex justify-between items-center">
+    <div>
+      <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Agent System Monitor</h1>
+      <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+        Real-time monitoring and management of the agent system
+      </p>
+    </div>
+    <div class="flex gap-2">
+      <button
+        type="button"
+        phx-click="refresh_data"
+        class="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 focus:ring-4 focus:ring-blue-300 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
+      >
+        <span class="flex items-center gap-2">
+          <svg
+            class="w-4 h-4"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+            >
+            </path>
+          </svg>
+          Refresh
+        </span>
+      </button>
+      <span class="text-xs text-gray-500 dark:text-gray-400 flex items-center">
+        Last updated: <%= format_datetime(@last_updated) %>
+      </span>
+    </div>
+  </div>
+  <!-- System Health Overview Cards -->
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+    <!-- Total Agents -->
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Total Agents</p>
+          <p class="text-3xl font-bold text-gray-900 dark:text-white">
+            <%= @metrics.total_agents %>
+          </p>
+        </div>
+        <div class="p-3 bg-blue-100 dark:bg-blue-900 rounded-full">
+          <svg
+            class="w-8 h-8 text-blue-600 dark:text-blue-400"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
+            >
+            </path>
+          </svg>
+        </div>
+      </div>
+      <div class="mt-4 flex gap-2 text-xs">
+        <span class="text-green-600 dark:text-green-400">
+          <%= @metrics.idle_count %> idle
+        </span>
+        <span class="text-blue-600 dark:text-blue-400">
+          <%= @metrics.busy_count %> busy
+        </span>
+        <span class="text-red-600 dark:text-red-400">
+          <%= @metrics.error_count %> error
+        </span>
+      </div>
+    </div>
+    <!-- System Health -->
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm font-medium text-gray-600 dark:text-gray-400">System Health</p>
+          <p class={
+            "text-2xl font-bold #{health_status_color(@system_health.overall_status)}"
+          }>
+            <%= @system_health.overall_status |> to_string() |> String.capitalize() %>
+          </p>
+        </div>
+        <div class={
+          "p-3 rounded-full #{if @system_health.overall_status == :healthy, do: "bg-green-100 dark:bg-green-900", else: "bg-red-100 dark:bg-red-900"}"
+        }>
+          <svg
+            class={
+              "w-8 h-8 #{health_status_color(@system_health.overall_status)}"
+            }
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+            >
+            </path>
+          </svg>
+        </div>
+      </div>
+      <div class="mt-4 text-xs text-gray-600 dark:text-gray-400">
+        <div>Healthy: <%= @system_health.healthy_agents %></div>
+        <div>Degraded: <%= @system_health.degraded_agents %></div>
+        <div>Unhealthy: <%= @system_health.unhealthy_agents %></div>
+      </div>
+    </div>
+    <!-- Total Tasks -->
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Total Tasks</p>
+          <p class="text-3xl font-bold text-gray-900 dark:text-white">
+            <%= @metrics.total_tasks %>
+          </p>
+        </div>
+        <div class="p-3 bg-purple-100 dark:bg-purple-900 rounded-full">
+          <svg
+            class="w-8 h-8 text-purple-600 dark:text-purple-400"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
+            >
+            </path>
+          </svg>
+        </div>
+      </div>
+      <div class="mt-4 text-xs text-gray-600 dark:text-gray-400">
+        Avg per agent: <%= @metrics.avg_tasks_per_agent %>
+      </div>
+    </div>
+    <!-- Utilization Rate -->
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Utilization</p>
+          <p class="text-3xl font-bold text-gray-900 dark:text-white">
+            <%= format_percentage(@metrics.utilization_rate) %>
+          </p>
+        </div>
+        <div class="p-3 bg-yellow-100 dark:bg-yellow-900 rounded-full">
+          <svg
+            class="w-8 h-8 text-yellow-600 dark:text-yellow-400"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M13 10V3L4 14h7v7l9-11h-7z"
+            >
+            </path>
+          </svg>
+        </div>
+      </div>
+      <div class="mt-4">
+        <div class="w-full bg-gray-200 rounded-full h-2 dark:bg-gray-700">
+          <div
+            class="bg-yellow-600 h-2 rounded-full"
+            style={"width: #{@metrics.utilization_rate}%"}
+          >
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- Tabs -->
+  <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
+    <div class="border-b border-gray-200 dark:border-gray-700">
+      <nav class="flex -mb-px" aria-label="Tabs">
+        <button
+          phx-click="switch_tab"
+          phx-value-tab="overview"
+          class={
+            "w-1/4 py-4 px-1 text-center border-b-2 font-medium text-sm #{if @selected_tab == "overview", do: "border-blue-600 text-blue-600 dark:border-blue-500 dark:text-blue-500", else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"}"
+          }
+        >
+          Overview
+        </button>
+        <button
+          phx-click="switch_tab"
+          phx-value-tab="agents"
+          class={
+            "w-1/4 py-4 px-1 text-center border-b-2 font-medium text-sm #{if @selected_tab == "agents", do: "border-blue-600 text-blue-600 dark:border-blue-500 dark:text-blue-500", else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"}"
+          }
+        >
+          Agents
+        </button>
+        <button
+          phx-click="switch_tab"
+          phx-value-tab="performance"
+          class={
+            "w-1/4 py-4 px-1 text-center border-b-2 font-medium text-sm #{if @selected_tab == "performance", do: "border-blue-600 text-blue-600 dark:border-blue-500 dark:text-blue-500", else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"}"
+          }
+        >
+          Performance
+        </button>
+        <button
+          phx-click="switch_tab"
+          phx-value-tab="details"
+          class={
+            "w-1/4 py-4 px-1 text-center border-b-2 font-medium text-sm #{if @selected_tab == "details", do: "border-blue-600 text-blue-600 dark:border-blue-500 dark:text-blue-500", else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"}"
+          }
+        >
+          Details
+        </button>
+      </nav>
+    </div>
+    <!-- Tab Content -->
+    <div class="p-6">
+      <%= if @selected_tab == "overview" do %>
+        <!-- Overview Tab -->
+        <div class="space-y-6">
+          <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+            Most Active Agents
+          </h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
+              <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+                <tr>
+                  <th scope="col" class="px-6 py-3">Agent ID</th>
+                  <th scope="col" class="px-6 py-3">Type</th>
+                  <th scope="col" class="px-6 py-3">Status</th>
+                  <th scope="col" class="px-6 py-3">Task Count</th>
+                  <th scope="col" class="px-6 py-3">Registered At</th>
+                </tr>
+              </thead>
+              <tbody>
+                <%= for agent <- @metrics.most_active_agents do %>
+                  <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
+                    <td class="px-6 py-4 font-medium text-gray-900 dark:text-white">
+                      <button
+                        phx-click="select_agent"
+                        phx-value-agent_id={agent.id}
+                        class="text-blue-600 hover:underline dark:text-blue-500"
+                      >
+                        <%= agent.id %>
+                      </button>
+                    </td>
+                    <td class="px-6 py-4"><%= agent.type %></td>
+                    <td class="px-6 py-4">
+                      <span class={status_badge_class(agent.status)}>
+                        <%= agent.status %>
+                      </span>
+                    </td>
+                    <td class="px-6 py-4"><%= agent.task_count %></td>
+                    <td class="px-6 py-4"><%= format_datetime(agent.registered_at) %></td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      <% end %>
+      <%= if @selected_tab == "agents" do %>
+        <!-- Agents Tab -->
+        <div class="space-y-4">
+          <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+            All Agents (<%= length(@agents) %>)
+          </h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
+              <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+                <tr>
+                  <th scope="col" class="px-6 py-3">Agent ID</th>
+                  <th scope="col" class="px-6 py-3">Type</th>
+                  <th scope="col" class="px-6 py-3">Capabilities</th>
+                  <th scope="col" class="px-6 py-3">Status</th>
+                  <th scope="col" class="px-6 py-3">Tasks</th>
+                  <th scope="col" class="px-6 py-3">Last Heartbeat</th>
+                  <th scope="col" class="px-6 py-3">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <%= for agent <- @agents do %>
+                  <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
+                    <td class="px-6 py-4 font-medium text-gray-900 dark:text-white">
+                      <button
+                        phx-click="select_agent"
+                        phx-value-agent_id={agent.id}
+                        class="text-blue-600 hover:underline dark:text-blue-500"
+                      >
+                        <%= agent.id %>
+                      </button>
+                    </td>
+                    <td class="px-6 py-4"><%= agent.type %></td>
+                    <td class="px-6 py-4">
+                      <div class="flex flex-wrap gap-1">
+                        <%= for cap <- Enum.take(agent.capabilities, 3) do %>
+                          <span class="text-xs bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded">
+                            <%= cap %>
+                          </span>
+                        <% end %>
+                        <%= if length(agent.capabilities) > 3 do %>
+                          <span class="text-xs text-gray-500">
+                            +<%= length(agent.capabilities) - 3 %>
+                          </span>
+                        <% end %>
+                      </div>
+                    </td>
+                    <td class="px-6 py-4">
+                      <span class={status_badge_class(agent.status)}>
+                        <%= agent.status %>
+                      </span>
+                    </td>
+                    <td class="px-6 py-4"><%= agent.task_count %></td>
+                    <td class="px-6 py-4"><%= format_datetime(agent.last_heartbeat) %></td>
+                    <td class="px-6 py-4">
+                      <button
+                        phx-click="stop_agent"
+                        phx-value-agent_id={agent.id}
+                        class="text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-600"
+                      >
+                        Stop
+                      </button>
+                    </td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      <% end %>
+      <%= if @selected_tab == "performance" do %>
+        <!-- Performance Tab -->
+        <div class="space-y-6">
+          <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+            Performance Metrics
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+              <p class="text-sm text-gray-600 dark:text-gray-400">Total Tasks Executed</p>
+              <p class="text-2xl font-bold text-gray-900 dark:text-white">
+                <%= @performance.total_tasks_executed %>
+              </p>
+            </div>
+            <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+              <p class="text-sm text-gray-600 dark:text-gray-400">Average Tasks/Agent</p>
+              <p class="text-2xl font-bold text-gray-900 dark:text-white">
+                <%= Float.round(@performance.average_tasks_per_agent, 2) %>
+              </p>
+            </div>
+            <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+              <p class="text-sm text-gray-600 dark:text-gray-400">Active Agents</p>
+              <p class="text-2xl font-bold text-gray-900 dark:text-white">
+                <%= @performance.total_agents %>
+              </p>
+            </div>
+          </div>
+          <!-- Agents by Type -->
+          <div class="mt-6">
+            <h4 class="text-md font-semibold text-gray-900 dark:text-white mb-4">
+              Agents by Type
+            </h4>
+            <div class="space-y-2">
+              <%= for {type, count} <- @performance.agents_by_type do %>
+                <div class="flex items-center justify-between">
+                  <span class="text-sm text-gray-700 dark:text-gray-300"><%= type %></span>
+                  <span class="text-sm font-medium text-gray-900 dark:text-white">
+                    <%= count %>
+                  </span>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      <% end %>
+      <%= if @selected_tab == "details" && @selected_agent do %>
+        <!-- Agent Details Tab -->
+        <%= if assigns[:agent_details] do %>
+          <div class="space-y-6">
+            <div class="flex justify-between items-center">
+              <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+                Agent: <%= @agent_details.id %>
+              </h3>
+              <span class={status_badge_class(@agent_details.status)}>
+                <%= @agent_details.status %>
+              </span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <!-- Basic Info -->
+              <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4 space-y-3">
+                <h4 class="font-semibold text-gray-900 dark:text-white">Basic Information</h4>
+                <div class="space-y-2 text-sm">
+                  <div class="flex justify-between">
+                    <span class="text-gray-600 dark:text-gray-400">Type:</span>
+                    <span class="text-gray-900 dark:text-white"><%= @agent_details.type %></span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-gray-600 dark:text-gray-400">Registered:</span>
+                    <span class="text-gray-900 dark:text-white">
+                      <%= format_datetime(@agent_details.registered_at) %>
+                    </span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-gray-600 dark:text-gray-400">Task Count:</span>
+                    <span class="text-gray-900 dark:text-white">
+                      <%= @agent_details.task_count %>
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <!-- Health Info -->
+              <%= if assigns[:agent_health] do %>
+                <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4 space-y-3">
+                  <h4 class="font-semibold text-gray-900 dark:text-white">Health Status</h4>
+                  <div class="space-y-2 text-sm">
+                    <div class="flex justify-between">
+                      <span class="text-gray-600 dark:text-gray-400">Status:</span>
+                      <span class={health_status_color(@agent_health.status)}>
+                        <%= @agent_health.status %>
+                      </span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span class="text-gray-600 dark:text-gray-400">Uptime:</span>
+                      <span class="text-gray-900 dark:text-white">
+                        <%= format_uptime(@agent_health.uptime) %>
+                      </span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span class="text-gray-600 dark:text-gray-400">Success Rate:</span>
+                      <span class="text-gray-900 dark:text-white">
+                        <%= format_percentage(@agent_health.success_rate) %>
+                      </span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span class="text-gray-600 dark:text-gray-400">Avg Duration:</span>
+                      <span class="text-gray-900 dark:text-white">
+                        <%= format_duration(@agent_health.average_duration) %>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+            <!-- Capabilities -->
+            <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+              <h4 class="font-semibold text-gray-900 dark:text-white mb-3">Capabilities</h4>
+              <div class="flex flex-wrap gap-2">
+                <%= for capability <- @agent_details.capabilities do %>
+                  <span class="bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-300 text-sm font-medium px-3 py-1 rounded">
+                    <%= capability %>
+                  </span>
+                <% end %>
+              </div>
+            </div>
+          </div>
+        <% else %>
+          <div class="text-center py-12">
+            <p class="text-gray-500 dark:text-gray-400">Select an agent to view details</p>
+          </div>
+        <% end %>
+      <% end %>
+      <%= if @selected_tab == "details" && !@selected_agent do %>
+        <div class="text-center py-12">
+          <p class="text-gray-500 dark:text-gray-400">Select an agent to view details</p>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

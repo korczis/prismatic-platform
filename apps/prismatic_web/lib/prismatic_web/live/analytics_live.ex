@@ -370,13 +370,13 @@ defmodule PrismaticWeb.AnalyticsLive do
               <div class="flex items-center justify-between">
                 <div>
                   <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Success Rate</p>
-                  <p class="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
+                  <p class="text-2xl font-bold text-green-600 dark:text-green-400">
                     {@metrics[:success_rate] || 0}%
                   </p>
                 </div>
                 <.icon
                   name="hero-check-circle"
-                  class="w-8 h-8 text-emerald-500 dark:text-emerald-400"
+                  class="w-8 h-8 text-green-500 dark:text-green-400"
                 />
               </div>
             </div>

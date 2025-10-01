@@ -44,8 +44,17 @@ defmodule PrismaticStorage.MixProject do
       # GenStage for streaming operations
       {:gen_stage, "~> 1.2"},
 
+      # Fault tolerance libraries
+      {:retry, "~> 0.19"},
+      {:fuse, "~> 2.5"},
+
+      # Distributed systems support
+      {:horde, "~> 0.9.0"},
+      {:libcluster, "~> 3.4"},
+
       # Development and testing
-      {:ex_doc, "~> 0.31", only: :dev, runtime: false}
+      {:ex_doc, "~> 0.31", only: :dev, runtime: false},
+      {:propcheck, "~> 1.4", only: :test}
     ]
   end
 end

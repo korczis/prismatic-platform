@@ -1,295 +1,93 @@
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-  <!-- Page Header -->
-  <div class="mb-8">
-    <h1 class="text-3xl font-bold text-gray-900">Agent Management</h1>
-    <p class="mt-2 text-sm text-gray-600">
-      Monitor and manage all platform agents in real-time
-    </p>
-  </div>
-  
-<!-- Performance Metrics Overview -->
-  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-    <!-- Total Agents -->
-    <div class="bg-white shadow-lg rounded-lg border border-gray-200 p-6">
-      <div class="flex items-center">
-        <div class="flex-shrink-0">
-          <div class="w-8 h-8 bg-blue-500 rounded-md flex items-center justify-center">
-            <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
-              <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-          </div>
-        </div>
-        <div class="ml-4">
-          <dt class="text-sm font-medium text-gray-500 truncate">Total Agents</dt>
-          <dd class="text-2xl font-semibold text-gray-900">{@agent_performance.total_agents}</dd>
-        </div>
-      </div>
+<div class="p-6 space-y-6">
+  <div class="flex justify-between items-center">
+    <div>
+      <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Agent Management</h1>
+      <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Create, configure, and manage agents</p>
     </div>
-    
-<!-- Active Agents -->
-    <div class="bg-white shadow-lg rounded-lg border border-gray-200 p-6">
-      <div class="flex items-center">
-        <div class="flex-shrink-0">
-          <div class="w-8 h-8 bg-emerald-500 rounded-md flex items-center justify-center">
-            <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
-              <path
-                fill-rule="evenodd"
-                d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-              />
-            </svg>
-          </div>
-        </div>
-        <div class="ml-4">
-          <dt class="text-sm font-medium text-gray-500 truncate">Active Agents</dt>
-          <dd class="text-2xl font-semibold text-emerald-600">
-            {@agent_performance.active_agents}
-          </dd>
-        </div>
-      </div>
-    </div>
-    
-<!-- Success Rate -->
-    <div class="bg-white shadow-lg rounded-lg border border-gray-200 p-6">
-      <div class="flex items-center">
-        <div class="flex-shrink-0">
-          <div class="w-8 h-8 bg-indigo-500 rounded-md flex items-center justify-center">
-            <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
-              <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-            </svg>
-          </div>
-        </div>
-        <div class="ml-4">
-          <dt class="text-sm font-medium text-gray-500 truncate">Success Rate</dt>
-          <dd class="text-2xl font-semibold text-indigo-600">
-            {@agent_performance.success_rate}%
-          </dd>
-        </div>
-      </div>
-    </div>
-    
-<!-- Response Time -->
-    <div class="bg-white shadow-lg rounded-lg border border-gray-200 p-6">
-      <div class="flex items-center">
-        <div class="flex-shrink-0">
-          <div class="w-8 h-8 bg-amber-500 rounded-md flex items-center justify-center">
-            <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
-              <path
-                fill-rule="evenodd"
-                d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z"
-              />
-            </svg>
-          </div>
-        </div>
-        <div class="ml-4">
-          <dt class="text-sm font-medium text-gray-500 truncate">Avg Response</dt>
-          <dd class="text-2xl font-semibold text-amber-600">
-            {@agent_performance.avg_response_time}s
-          </dd>
-        </div>
-      </div>
+    <div class="flex gap-2">
+      <button phx-click="show_create_form" class="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700">
+        Create New Agent
+      </button>
+      <button phx-click="refresh_agents" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700">
+        Refresh
+      </button>
     </div>
   </div>
-  
-<!-- Coordination Status -->
-  <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
-    <!-- Active Agents List -->
-    <div class="bg-white shadow-lg rounded-lg border border-gray-200">
-      <div class="px-6 py-4 border-b border-gray-200">
-        <h3 class="text-lg font-semibold text-gray-900">Active Agents</h3>
-        <p class="text-sm text-gray-600">Currently running agents and their status</p>
-      </div>
-      <div class="p-6">
-        <div class="space-y-4">
-          <%= for agent <- @active_agents do %>
-            <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
-              <div class="flex items-center space-x-4">
-                <div class={[
-                  "w-3 h-3 rounded-full",
-                  case agent.health do
-                    "healthy" -> "bg-emerald-500"
-                    "warning" -> "bg-amber-500"
-                    "error" -> "bg-red-500"
-                    _ -> "bg-gray-400"
-                  end
-                ]}>
-                </div>
-                <div>
-                  <h4 class="text-sm font-medium text-gray-900">{agent.name}</h4>
-                  <p class="text-xs text-gray-500">
-                    Score: {agent.performance_score}% |
-                    Tasks: {agent.tasks_completed}
-                  </p>
-                  <p class="text-xs text-gray-600 mt-1">{agent.current_task}</p>
-                </div>
-              </div>
-              <div class="flex space-x-2">
-                <button
-                  phx-click="pause_agent"
-                  phx-value-agent_id={agent.id}
-                  class="px-3 py-1 text-xs font-medium text-amber-800 bg-amber-100 rounded-md hover:bg-amber-200"
-                >
-                  Pause
-                </button>
-                <button
-                  phx-click="restart_agent"
-                  phx-value-agent_id={agent.id}
-                  class="px-3 py-1 text-xs font-medium text-blue-800 bg-blue-100 rounded-md hover:bg-blue-200"
-                >
-                  Restart
-                </button>
-              </div>
-            </div>
+
+  <%= if @show_create_form do %>
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+      <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Create New Agent</h2>
+      <form phx-submit="create_agent" class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Agent ID</label>
+          <input type="text" name="id" placeholder="my_agent_123" class="w-full px-3 py-2 border border-gray-300 rounded-lg dark:bg-gray-700 dark:border-gray-600 dark:text-white" required />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Type</label>
+          <input type="text" name="type" placeholder="intelligence" class="w-full px-3 py-2 border border-gray-300 rounded-lg dark:bg-gray-700 dark:border-gray-600 dark:text-white" required />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Capabilities (comma-separated)</label>
+          <input type="text" name="capabilities" placeholder="osint, data_analysis" class="w-full px-3 py-2 border border-gray-300 rounded-lg dark:bg-gray-700 dark:border-gray-600 dark:text-white" required />
+        </div>
+        <%= if @form_errors != %{} do %>
+          <div class="text-red-600 dark:text-red-400 text-sm"><%= inspect(@form_errors) %></div>
+        <% end %>
+        <div class="flex gap-2">
+          <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-green-600 rounded-lg hover:bg-green-700">Create Agent</button>
+          <button type="button" phx-click="hide_create_form" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-300">Cancel</button>
+        </div>
+      </form>
+    </div>
+  <% end %>
+
+  <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
+    <div class="p-4 border-b border-gray-200 dark:border-gray-700">
+      <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Active Agents (<%= length(@agents) %>)</h2>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
+        <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+          <tr>
+            <th class="px-6 py-3">Agent ID</th>
+            <th class="px-6 py-3">Type</th>
+            <th class="px-6 py-3">Status</th>
+            <th class="px-6 py-3">Tasks</th>
+            <th class="px-6 py-3">Registered</th>
+            <th class="px-6 py-3">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <%= for agent <- @agents do %>
+            <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700">
+              <td class="px-6 py-4 font-medium text-gray-900 dark:text-white"><%= agent.id %></td>
+              <td class="px-6 py-4"><%= agent.type %></td>
+              <td class="px-6 py-4"><span class={status_badge_class(agent.status)}><%= agent.status %></span></td>
+              <td class="px-6 py-4"><%= agent.task_count %></td>
+              <td class="px-6 py-4"><%= format_datetime(agent.registered_at) %></td>
+              <td class="px-6 py-4">
+                <button phx-click="stop_agent" phx-value-agent_id={agent.id} class="text-red-600 hover:text-red-800 dark:text-red-400">Stop</button>
+              </td>
+            </tr>
           <% end %>
-        </div>
-      </div>
-    </div>
-    
-<!-- Coordination Metrics -->
-    <div class="bg-white shadow-lg rounded-lg border border-gray-200">
-      <div class="px-6 py-4 border-b border-gray-200">
-        <h3 class="text-lg font-semibold text-gray-900">Coordination Status</h3>
-        <p class="text-sm text-gray-600">Inter-agent collaboration metrics</p>
-      </div>
-      <div class="p-6">
-        <div class="space-y-6">
-          <!-- Active Collaborations -->
-          <div class="flex items-center justify-between">
-            <div>
-              <h4 class="text-sm font-medium text-gray-900">Active Collaborations</h4>
-              <p class="text-xs text-gray-500">Agents working together</p>
-            </div>
-            <div class="text-2xl font-semibold text-indigo-600">
-              {@coordination_status.active_collaborations}
-            </div>
-          </div>
-          
-<!-- Pending Handoffs -->
-          <div class="flex items-center justify-between">
-            <div>
-              <h4 class="text-sm font-medium text-gray-900">Pending Handoffs</h4>
-              <p class="text-xs text-gray-500">Tasks being transferred</p>
-            </div>
-            <div class="text-2xl font-semibold text-amber-600">
-              {@coordination_status.pending_handoffs}
-            </div>
-          </div>
-          
-<!-- Coordination Efficiency -->
-          <div class="flex items-center justify-between">
-            <div>
-              <h4 class="text-sm font-medium text-gray-900">Efficiency</h4>
-              <p class="text-xs text-gray-500">Coordination success rate</p>
-            </div>
-            <div class="text-2xl font-semibold text-emerald-600">
-              {@coordination_status.coordination_efficiency}%
-            </div>
-          </div>
-          
-<!-- Cross-Domain Tasks -->
-          <div class="flex items-center justify-between">
-            <div>
-              <h4 class="text-sm font-medium text-gray-900">Cross-Domain Tasks</h4>
-              <p class="text-xs text-gray-500">Multi-specialist operations</p>
-            </div>
-            <div class="text-2xl font-semibold text-purple-600">
-              {@coordination_status.cross_domain_tasks}
-            </div>
-          </div>
-          
-<!-- Escalations Today -->
-          <div class="flex items-center justify-between">
-            <div>
-              <h4 class="text-sm font-medium text-gray-900">Escalations Today</h4>
-              <p class="text-xs text-gray-500">Issues requiring attention</p>
-            </div>
-            <div class={[
-              "text-2xl font-semibold",
-              if(@coordination_status.escalations_today > 5,
-                do: "text-red-600",
-                else: "text-gray-600"
-              )
-            ]}>
-              {@coordination_status.escalations_today}
-            </div>
-          </div>
-        </div>
-      </div>
+        </tbody>
+      </table>
     </div>
   </div>
-  
-<!-- Agent Status Distribution -->
-  <div class="bg-white shadow-lg rounded-lg border border-gray-200">
-    <div class="px-6 py-4 border-b border-gray-200">
-      <h3 class="text-lg font-semibold text-gray-900">Agent Status Distribution</h3>
-      <p class="text-sm text-gray-600">Overview of all agent states</p>
+
+  <!-- Agent Statistics -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
+      <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400">Total Agents</h3>
+      <p class="text-2xl font-bold text-gray-900 dark:text-white"><%= @stats.total_agents || 0 %></p>
     </div>
-    <div class="p-6">
-      <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
-        <!-- Active -->
-        <div class="text-center">
-          <div class="text-2xl font-bold text-emerald-600">
-            {@agent_performance.active_agents}
-          </div>
-          <div class="text-sm text-gray-500">Active</div>
-          <div class="w-full bg-gray-200 rounded-full h-2 mt-2">
-            <div
-              class="bg-emerald-500 h-2 rounded-full"
-              style={"width: #{(@agent_performance.active_agents / @agent_performance.total_agents * 100)}%"}
-            >
-            </div>
-          </div>
-        </div>
-        
-<!-- Idle -->
-        <div class="text-center">
-          <div class="text-2xl font-bold text-blue-600">{@agent_performance.idle_agents}</div>
-          <div class="text-sm text-gray-500">Idle</div>
-          <div class="w-full bg-gray-200 rounded-full h-2 mt-2">
-            <div
-              class="bg-blue-500 h-2 rounded-full"
-              style={"width: #{(@agent_performance.idle_agents / @agent_performance.total_agents * 100)}%"}
-            >
-            </div>
-          </div>
-        </div>
-        
-<!-- Error -->
-        <div class="text-center">
-          <div class="text-2xl font-bold text-red-600">{@agent_performance.error_agents}</div>
-          <div class="text-sm text-gray-500">Error</div>
-          <div class="w-full bg-gray-200 rounded-full h-2 mt-2">
-            <div
-              class="bg-red-500 h-2 rounded-full"
-              style={"width: #{(@agent_performance.error_agents / @agent_performance.total_agents * 100)}%"}
-            >
-            </div>
-          </div>
-        </div>
-        
-<!-- Offline -->
-        <div class="text-center">
-          <div class="text-2xl font-bold text-gray-600">{@agent_performance.offline_agents}</div>
-          <div class="text-sm text-gray-500">Offline</div>
-          <div class="w-full bg-gray-200 rounded-full h-2 mt-2">
-            <div
-              class="bg-gray-500 h-2 rounded-full"
-              style={"width: #{(@agent_performance.offline_agents / @agent_performance.total_agents * 100)}%"}
-            >
-            </div>
-          </div>
-        </div>
-        
-<!-- Total Operations -->
-        <div class="text-center md:col-span-1">
-          <div class="text-2xl font-bold text-indigo-600">
-            {@agent_performance.total_operations}
-          </div>
-          <div class="text-sm text-gray-500">Total Ops</div>
-          <div class="w-full bg-gray-200 rounded-full h-2 mt-2">
-            <div class="bg-indigo-500 h-2 rounded-full" style="width: 100%"></div>
-          </div>
-        </div>
-      </div>
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
+      <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400">Active Tasks</h3>
+      <p class="text-2xl font-bold text-gray-900 dark:text-white"><%= @stats.active_tasks || 0 %></p>
+    </div>
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
+      <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400">Completed Tasks</h3>
+      <p class="text-2xl font-bold text-gray-900 dark:text-white"><%= @stats.completed_tasks || 0 %></p>
     </div>
   </div>
 </div>

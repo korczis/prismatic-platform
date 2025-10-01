@@ -20,7 +20,6 @@ defmodule PrismaticWeb.IdeLive.Inspector do
   use PrismaticWeb, :live_component
 
   alias Prismatic.LLM.MemoryManager
-  alias Prismatic.LLM.PromptLibrary
 
   require Logger
 
@@ -419,7 +418,7 @@ defmodule PrismaticWeb.IdeLive.Inspector do
     """
   end
 
-  defp save_prompt_version(prompt_id, content, front_matter) do
+  defp save_prompt_version(_prompt_id, _content, _front_matter) do
     # TODO: Implement prompt saving via PromptLibrary
     {:ok, %{semver: "1.3.0", id: "version-new"}}
   end

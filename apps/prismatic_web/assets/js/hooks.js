@@ -147,6 +147,103 @@ const Hooks = {
   FlashMessage: {
     /* ... */
   }, // unchanged
+  LegalPerformanceChart: {
+    mounted() {
+      this.initChart();
+      this.handleEvent('update-charts', (payload) => {
+        this.updateChart(payload.metrics);
+      });
+    },
+    destroyed() {
+      if (this.chart) {
+        this.chart.destroy();
+      }
+    },
+    initChart() {
+      const ctx = this.el.getContext('2d');
+      this.chart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: [],
+          datasets: [
+            {
+              label: 'Case Strength',
+              data: [],
+              borderColor: 'rgb(34, 197, 94)',
+              backgroundColor: 'rgba(34, 197, 94, 0.1)',
+              tension: 0.4,
+            },
+            {
+              label: 'Time Efficiency',
+              data: [],
+              borderColor: 'rgb(59, 130, 246)',
+              backgroundColor: 'rgba(59, 130, 246, 0.1)',
+              tension: 0.4,
+            },
+            {
+              label: 'Settlement Probability',
+              data: [],
+              borderColor: 'rgb(168, 85, 247)',
+              backgroundColor: 'rgba(168, 85, 247, 0.1)',
+              tension: 0.4,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: true,
+              position: 'top',
+            },
+            tooltip: {
+              mode: 'index',
+              intersect: false,
+            },
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 100,
+              ticks: {
+                callback: function(value) {
+                  return value + '%';
+                }
+              }
+            },
+            x: {
+              display: true,
+            }
+          },
+          interaction: {
+            mode: 'nearest',
+            axis: 'x',
+            intersect: false
+          }
+        },
+      });
+    },
+    updateChart(metrics) {
+      if (!this.chart) return;
+
+      const now = new Date().toLocaleTimeString();
+
+      // Add new data point
+      this.chart.data.labels.push(now);
+      this.chart.data.datasets[0].data.push(metrics.case_strength);
+      this.chart.data.datasets[1].data.push(metrics.time_efficiency);
+      this.chart.data.datasets[2].data.push(metrics.settlement_probability);
+
+      // Keep only last 20 data points
+      if (this.chart.data.labels.length > 20) {
+        this.chart.data.labels.shift();
+        this.chart.data.datasets.forEach(dataset => dataset.data.shift());
+      }
+
+      this.chart.update('none'); // Update without animation for smoother real-time
+    },
+  },
   PerformanceChart: {
     mounted() {
       this.initChart();

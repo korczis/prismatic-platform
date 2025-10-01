@@ -397,22 +397,22 @@ defmodule PrismaticWeb.SettingsSystemLive do
     {:noreply, assign(socket, :active_tab, tab)}
   end
 
-  def handle_event("save_general_settings", params, socket) do
+  def handle_event("save_general_settings", _params, socket) do
     # Implement save logic for general settings
     {:noreply, put_flash(socket, :info, "General settings saved successfully")}
   end
 
-  def handle_event("save_storage_settings", params, socket) do
+  def handle_event("save_storage_settings", _params, socket) do
     # Implement save logic for storage settings
     {:noreply, put_flash(socket, :info, "Storage settings saved successfully")}
   end
 
-  def handle_event("save_performance_settings", params, socket) do
+  def handle_event("save_performance_settings", _params, socket) do
     # Implement save logic for performance settings
     {:noreply, put_flash(socket, :info, "Performance settings saved successfully")}
   end
 
-  def handle_event("save_logging_settings", params, socket) do
+  def handle_event("save_logging_settings", _params, socket) do
     # Implement save logic for logging settings
     {:noreply, put_flash(socket, :info, "Logging settings saved successfully")}
   end

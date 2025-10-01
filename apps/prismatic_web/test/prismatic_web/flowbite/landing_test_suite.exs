@@ -257,7 +257,7 @@ defmodule PrismaticWeb.Flowbite.LandingTestSuite do
   defp run_compliance_tests(html) do
     tests = [
       {"Flowbite design system", html =~ "bg-indigo-" and html =~ "rounded-xl" and html =~ "shadow-lg"},
-      {"Consistent color scheme", html =~ "text-indigo-" and html =~ "text-emerald-" and html =~ "text-purple-"},
+      {"Consistent color scheme", html =~ "text-indigo-" and html =~ "text-green-" and html =~ "text-purple-"},
       {"Proper spacing", html =~ "py-20" and html =~ "px-6 lg:px-8" and html =~ "mb-4"},
       {"Typography hierarchy", html =~ "font-bold" and html =~ "font-semibold" and html =~ "font-medium"},
       {"Transition effects", html =~ "transition-all duration-200" and html =~ "hover:shadow-xl"},

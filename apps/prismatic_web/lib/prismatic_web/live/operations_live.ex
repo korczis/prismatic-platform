@@ -16,17 +16,10 @@ defmodule PrismaticWeb.OperationsLive do
   end
 
   @impl true
-  def handle_params(%{"action" => action}, _url, socket) do
-    action_atom = String.to_existing_atom(action)
-    {:noreply, assign(socket, :action, action_atom)}
-  rescue
-    ArgumentError ->
-      {:noreply, assign(socket, :action, :devops)}
-  end
-
-  @impl true
   def handle_params(_params, _url, socket) do
-    {:noreply, assign(socket, :action, :devops)}
+    # Get action from LiveView's live_action (set by router)
+    action = Map.get(socket.assigns, :live_action, :devops)
+    {:noreply, assign(socket, :action, action)}
   end
 
   @impl true
@@ -35,7 +28,7 @@ defmodule PrismaticWeb.OperationsLive do
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
       <.auto_breadcrumb
         current_page={@current_page}
-        current_path={@socket.request_path}
+        current_path={"/operations/#{@action}"}
         page_title={get_page_title(@action)}
       />
 

@@ -524,17 +524,17 @@ defmodule PrismaticWeb.SettingsSecurityLive do
     {:noreply, assign(socket, :active_tab, tab)}
   end
 
-  def handle_event("save_authentication_settings", params, socket) do
+  def handle_event("save_authentication_settings", _params, socket) do
     # Implement save logic for authentication settings
     {:noreply, put_flash(socket, :info, "Authentication settings saved successfully")}
   end
 
-  def handle_event("save_encryption_settings", params, socket) do
+  def handle_event("save_encryption_settings", _params, socket) do
     # Implement save logic for encryption settings
     {:noreply, put_flash(socket, :info, "Encryption settings saved successfully")}
   end
 
-  def handle_event("save_audit_settings", params, socket) do
+  def handle_event("save_audit_settings", _params, socket) do
     # Implement save logic for audit settings
     {:noreply, put_flash(socket, :info, "Audit settings saved successfully")}
   end

@@ -182,8 +182,8 @@ defmodule PrismaticWeb.LandingLive do
     <!-- Capability Cards Grid -->
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             <!-- OSINT Intelligence Hub -->
-            <div class="group bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-gray-800 dark:to-emerald-900 rounded-2xl p-8 border border-gray-200 dark:border-gray-700 shadow-lg hover:shadow-2xl transform hover:-translate-y-2 transition-all duration-300">
-              <div class="w-16 h-16 bg-gradient-to-br from-emerald-600 to-teal-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+            <div class="group bg-gradient-to-br from-green-50 to-teal-50 dark:from-gray-800 dark:to-green-900 rounded-2xl p-8 border border-gray-200 dark:border-gray-700 shadow-lg hover:shadow-2xl transform hover:-translate-y-2 transition-all duration-300">
+              <div class="w-16 h-16 bg-gradient-to-br from-green-600 to-teal-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
                 <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
                   <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
@@ -200,7 +200,7 @@ defmodule PrismaticWeb.LandingLive do
                 <button
                   phx-click="navigate_to"
                   phx-value-path="/osint"
-                  class="w-full text-left px-3 py-2 text-sm text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-800 rounded-lg transition-colors flex items-center justify-between"
+                  class="w-full text-left px-3 py-2 text-sm text-green-700 dark:text-green-300 hover:bg-green-100 dark:hover:bg-green-800 rounded-lg transition-colors flex items-center justify-between"
                 >
                   <span>🔍 Intelligence Hub</span>
                   <span class="text-xs">Main operations center</span>
@@ -208,7 +208,7 @@ defmodule PrismaticWeb.LandingLive do
                 <button
                   phx-click="navigate_to"
                   phx-value-path="/osint/eu/providers"
-                  class="w-full text-left px-3 py-2 text-sm text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-800 rounded-lg transition-colors flex items-center justify-between"
+                  class="w-full text-left px-3 py-2 text-sm text-green-700 dark:text-green-300 hover:bg-green-100 dark:hover:bg-green-800 rounded-lg transition-colors flex items-center justify-between"
                 >
                   <span>🇪🇺 EU OSINT Providers</span>
                   <span class="text-xs">27k European sources</span>
@@ -216,7 +216,7 @@ defmodule PrismaticWeb.LandingLive do
                 <button
                   phx-click="navigate_to"
                   phx-value-path="/osint/graph"
-                  class="w-full text-left px-3 py-2 text-sm text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-800 rounded-lg transition-colors flex items-center justify-between"
+                  class="w-full text-left px-3 py-2 text-sm text-green-700 dark:text-green-300 hover:bg-green-100 dark:hover:bg-green-800 rounded-lg transition-colors flex items-center justify-between"
                 >
                   <span>📊 Graph Visualization</span>
                   <span class="text-xs">Maltego-style graphs</span>
@@ -224,7 +224,7 @@ defmodule PrismaticWeb.LandingLive do
                 <button
                   phx-click="navigate_to"
                   phx-value-path="/osint/analyze"
-                  class="w-full text-left px-3 py-2 text-sm text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-800 rounded-lg transition-colors flex items-center justify-between"
+                  class="w-full text-left px-3 py-2 text-sm text-green-700 dark:text-green-300 hover:bg-green-100 dark:hover:bg-green-800 rounded-lg transition-colors flex items-center justify-between"
                 >
                   <span>⚡ Analysis Hub</span>
                   <span class="text-xs">Intelligence analysis tools</span>
@@ -232,7 +232,7 @@ defmodule PrismaticWeb.LandingLive do
                 <button
                   phx-click="navigate_to"
                   phx-value-path="/osint/reports"
-                  class="w-full text-left px-3 py-2 text-sm text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-800 rounded-lg transition-colors flex items-center justify-between"
+                  class="w-full text-left px-3 py-2 text-sm text-green-700 dark:text-green-300 hover:bg-green-100 dark:hover:bg-green-800 rounded-lg transition-colors flex items-center justify-between"
                 >
                   <span>📋 Reports Center</span>
                   <span class="text-xs">Comprehensive reports</span>
@@ -240,7 +240,7 @@ defmodule PrismaticWeb.LandingLive do
                 <button
                   phx-click="navigate_to"
                   phx-value-path="/osint/email"
-                  class="w-full text-left px-3 py-2 text-sm text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-800 rounded-lg transition-colors flex items-center justify-between"
+                  class="w-full text-left px-3 py-2 text-sm text-green-700 dark:text-green-300 hover:bg-green-100 dark:hover:bg-green-800 rounded-lg transition-colors flex items-center justify-between"
                 >
                   <span>✉️ Email Investigation</span>
                   <span class="text-xs">Email-to-profile analysis</span>
@@ -248,7 +248,7 @@ defmodule PrismaticWeb.LandingLive do
                 <button
                   phx-click="navigate_to"
                   phx-value-path="/osint/darkweb"
-                  class="w-full text-left px-3 py-2 text-sm text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-800 rounded-lg transition-colors flex items-center justify-between"
+                  class="w-full text-left px-3 py-2 text-sm text-green-700 dark:text-green-300 hover:bg-green-100 dark:hover:bg-green-800 rounded-lg transition-colors flex items-center justify-between"
                 >
                   <span>🕸️ Dark Web Monitoring</span>
                   <span class="text-xs">Dark web intelligence</span>
@@ -256,7 +256,7 @@ defmodule PrismaticWeb.LandingLive do
                 <button
                   phx-click="navigate_to"
                   phx-value-path="/osint/czech-legal"
-                  class="w-full text-left px-3 py-2 text-sm text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-800 rounded-lg transition-colors flex items-center justify-between"
+                  class="w-full text-left px-3 py-2 text-sm text-green-700 dark:text-green-300 hover:bg-green-100 dark:hover:bg-green-800 rounded-lg transition-colors flex items-center justify-between"
                 >
                   <span>⚖️ Czech Legal OSINT</span>
                   <span class="text-xs">Czech Republic legal intelligence</span>
@@ -264,7 +264,7 @@ defmodule PrismaticWeb.LandingLive do
                 <button
                   phx-click="navigate_to"
                   phx-value-path="/osint/breach"
-                  class="w-full text-left px-3 py-2 text-sm text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-800 rounded-lg transition-colors flex items-center justify-between"
+                  class="w-full text-left px-3 py-2 text-sm text-green-700 dark:text-green-300 hover:bg-green-100 dark:hover:bg-green-800 rounded-lg transition-colors flex items-center justify-between"
                 >
                   <span>🚨 Breach Detection</span>
                   <span class="text-xs">Security breach analysis</span>
@@ -272,7 +272,7 @@ defmodule PrismaticWeb.LandingLive do
                 <button
                   phx-click="navigate_to"
                   phx-value-path="/osint/social"
-                  class="w-full text-left px-3 py-2 text-sm text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-800 rounded-lg transition-colors flex items-center justify-between"
+                  class="w-full text-left px-3 py-2 text-sm text-green-700 dark:text-green-300 hover:bg-green-100 dark:hover:bg-green-800 rounded-lg transition-colors flex items-center justify-between"
                 >
                   <span>📱 Social Intelligence</span>
                   <span class="text-xs">Social media OSINT</span>
@@ -282,7 +282,7 @@ defmodule PrismaticWeb.LandingLive do
               <button
                 phx-click="navigate_to"
                 phx-value-path="/osint"
-                class="inline-flex items-center text-emerald-600 dark:text-emerald-400 font-semibold hover:text-emerald-800 dark:hover:text-emerald-300 transition-colors"
+                class="inline-flex items-center text-green-600 dark:text-green-400 font-semibold hover:text-green-800 dark:hover:text-green-300 transition-colors"
               >
                 Explore All OSINT Features
                 <svg class="w-4 h-4 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -741,7 +741,7 @@ defmodule PrismaticWeb.LandingLive do
             </div>
 
             <div class="text-center">
-              <div class="w-20 h-20 bg-gradient-to-br from-emerald-600 to-teal-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
+              <div class="w-20 h-20 bg-gradient-to-br from-green-600 to-teal-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
                 <svg class="w-10 h-10 text-white" fill="currentColor" viewBox="0 0 20 20">
                   <path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3z" />
                 </svg>
@@ -792,7 +792,7 @@ defmodule PrismaticWeb.LandingLive do
             </div>
 
             <div class="bg-white dark:bg-gray-800 rounded-2xl p-8 border border-gray-200 dark:border-gray-700 shadow-lg">
-              <div class="w-12 h-12 bg-gradient-to-br from-emerald-600 to-teal-600 rounded-xl flex items-center justify-center mb-6">
+              <div class="w-12 h-12 bg-gradient-to-br from-green-600 to-teal-600 rounded-xl flex items-center justify-center mb-6">
                 <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
                   <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>

@@ -7,7 +7,6 @@ defmodule PrismaticWeb.EnterpriseRevenueLive do
   """
   use PrismaticWeb, :live_view
 
-  import PrismaticWeb.Components.Enterprise
   import PrismaticWeb.Components.Navigation
 
   @impl true

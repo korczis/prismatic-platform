@@ -60,6 +60,12 @@ defmodule Prismatic.Umbrella.MixProject do
       # HTTP client for LLM provider integrations
       {:req, "~> 0.5"},
 
+      # Fault tolerance libraries
+      {:retry, "~> 0.19"},
+      # Exponential backoff for retries
+      {:fuse, "~> 2.5"},
+      # Circuit breakers for fault isolation
+
       # Development and quality tools
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
       {:styler, "~> 1.0", only: [:dev, :test], runtime: false},
@@ -145,7 +151,8 @@ defmodule Prismatic.Umbrella.MixProject do
         applications: [
           prismatic: :permanent,
           prismatic_web: :permanent,
-          prismatic_crawler: :permanent
+          prismatic_crawler: :permanent,
+          prismatic_agents: :permanent
         ],
         version: "0.1.0",
         steps: [:assemble, &copy_bin_files/1]

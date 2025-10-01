@@ -1,0 +1,343 @@
+defmodule Prismatic.OSINT.CzechLegal.Clients.RateLimiter do
+  @moduledoc """
+  Token bucket rate limiter with adaptive learning for Czech legal OSINT clients.
+
+  Features:
+  - Per-client rate limits with configurable token refill rates
+  - Adaptive limit reduction on 429 (Too Many Requests) responses
+  - ETS-based token storage for high-performance concurrent access
+  - Telemetry integration for monitoring and alerting
+  - Automatic token refill via GenServer
+
+  ## Usage
+
+      # Check if request is allowed
+      case RateLimiter.check_rate(MyClient, {2, :second}) do
+        :ok ->
+          # Make request
+          case do_request() do
+            {:error, :rate_limited} ->
+              RateLimiter.handle_rate_limit_hit(MyClient)
+            result -> result
+          end
+        {:error, :rate_limited} ->
+          # Wait before retrying
+          Process.sleep(1000)
+      end
+
+  ## Token Bucket Algorithm
+
+  Each client has a bucket with a maximum capacity of tokens. Operations consume tokens.
+  Tokens are refilled at a constant rate. If the bucket is empty, requests are denied.
+
+  ## Adaptive Learning
+
+  When a 429 response is received, the rate limit is reduced by 20% to prevent
+  further rate limit violations. The system learns from the server's feedback.
+
+  ## Telemetry Events
+
+  - `[:prismatic_osint, :rate_limit, :check]` - Emitted on every rate check
+  - `[:prismatic_osint, :rate_limit, :allowed]` - Request allowed
+  - `[:prismatic_osint, :rate_limit, :denied]` - Request denied
+  - `[:prismatic_osint, :rate_limit, :adjusted]` - Rate limit adjusted after 429
+  """
+
+  use GenServer
+  require Logger
+
+  @table_name :osint_rate_limits
+  @default_bucket_size 10
+  @refill_interval 1000  # 1 second
+  @adaptive_reduction_factor 0.8  # Reduce by 20% on 429
+
+  # Client API
+
+  @doc """
+  Start the rate limiter GenServer.
+  """
+  def start_link(opts \\ []) do
+    GenServer.start_link(__MODULE__, opts, name: __MODULE__)
+  end
+
+  @doc """
+  Check if a rate-limited operation is allowed for the given client.
+
+  Returns `:ok` if allowed, `{:error, :rate_limited}` if denied.
+
+  ## Parameters
+
+  - `client_module` - The module name of the client (e.g., `MyClient`)
+  - `rate` - Tuple of `{requests, :second | :minute}` (e.g., `{2, :second}`)
+
+  ## Examples
+
+      iex> RateLimiter.check_rate(MyClient, {2, :second})
+      :ok
+
+      iex> RateLimiter.check_rate(MyClient, {2, :second})
+      {:error, :rate_limited}
+  """
+  @spec check_rate(module(), {pos_integer(), :second | :minute}) :: :ok | {:error, :rate_limited}
+  def check_rate(client_module, {requests, unit}) do
+    client_key = client_to_key(client_module)
+    cost = 1  # Each operation costs 1 token
+
+    start_time = System.monotonic_time(:microsecond)
+
+    result = case :ets.lookup(@table_name, client_key) do
+      [{^client_key, tokens, _max_tokens, _refill_rate}] when tokens >= cost ->
+        # Consume token
+        :ets.update_element(@table_name, client_key, {2, tokens - cost})
+        :ok
+
+      [{^client_key, _tokens, _max_tokens, _refill_rate}] ->
+        # Not enough tokens
+        {:error, :rate_limited}
+
+      [] ->
+        # First request for this client - initialize bucket
+        initialize_client(client_module, {requests, unit})
+        :ok
+    end
+
+    duration = System.monotonic_time(:microsecond) - start_time
+
+    # Emit telemetry
+    :telemetry.execute(
+      [:prismatic_osint, :rate_limit, :check],
+      %{duration: duration},
+      %{client: client_module, result: elem(result, 0)}
+    )
+
+    case result do
+      :ok ->
+        :telemetry.execute(
+          [:prismatic_osint, :rate_limit, :allowed],
+          %{tokens_consumed: cost},
+          %{client: client_module}
+        )
+
+      {:error, :rate_limited} ->
+        :telemetry.execute(
+          [:prismatic_osint, :rate_limit, :denied],
+          %{},
+          %{client: client_module}
+        )
+    end
+
+    result
+  end
+
+  @doc """
+  Get statistics for a specific client's rate limiting.
+
+  Returns current token count, max tokens, and refill rate.
+
+  ## Examples
+
+      iex> RateLimiter.get_stats(MyClient)
+      {:ok, %{
+        tokens: 8,
+        max_tokens: 10,
+        refill_rate: 2,
+        refill_unit: :second
+      }}
+  """
+  @spec get_stats(module()) :: {:ok, map()} | {:error, :not_found}
+  def get_stats(client_module) do
+    client_key = client_to_key(client_module)
+
+    case :ets.lookup(@table_name, client_key) do
+      [{^client_key, tokens, max_tokens, refill_rate}] ->
+        {:ok, %{
+          tokens: tokens,
+          max_tokens: max_tokens,
+          refill_rate: refill_rate,
+          refill_unit: :second
+        }}
+
+      [] ->
+        {:error, :not_found}
+    end
+  end
+
+  @doc """
+  Configure rate limiting for a specific client.
+
+  ## Options
+
+  - `:rate` - Tuple of `{requests, :second | :minute}` (required)
+  - `:bucket_size` - Maximum token capacity (default: 10)
+
+  ## Examples
+
+      iex> RateLimiter.configure(MyClient, rate: {5, :second}, bucket_size: 20)
+      :ok
+  """
+  @spec configure(module(), keyword()) :: :ok
+  def configure(client_module, opts) do
+    GenServer.call(__MODULE__, {:configure, client_module, opts})
+  end
+
+  @doc """
+  Handle a rate limit hit (429 response) by reducing the client's rate limit.
+
+  This implements adaptive learning - when the server tells us we're going too fast,
+  we automatically reduce our rate by 20% to prevent future violations.
+
+  ## Examples
+
+      iex> RateLimiter.handle_rate_limit_hit(MyClient)
+      :ok
+  """
+  @spec handle_rate_limit_hit(module()) :: :ok
+  def handle_rate_limit_hit(client_module) do
+    GenServer.cast(__MODULE__, {:rate_limit_hit, client_module})
+  end
+
+  @doc """
+  Reset rate limit for a client to its configured maximum.
+
+  Useful for testing or manual intervention.
+  """
+  @spec reset(module()) :: :ok
+  def reset(client_module) do
+    GenServer.call(__MODULE__, {:reset, client_module})
+  end
+
+  # Server Callbacks
+
+  @impl true
+  def init(_opts) do
+    # Create ETS table for token storage
+    :ets.new(@table_name, [
+      :named_table,
+      :public,
+      :set,
+      {:read_concurrency, true},
+      {:write_concurrency, true},
+      {:decentralized_counters, true}
+    ])
+
+    # Schedule periodic token refill
+    schedule_refill()
+
+    Logger.info("Rate limiter started with table #{@table_name}")
+
+    {:ok, %{}}
+  end
+
+  @impl true
+  def handle_call({:configure, client_module, opts}, _from, state) do
+    rate = Keyword.fetch!(opts, :rate)
+    bucket_size = Keyword.get(opts, :bucket_size, @default_bucket_size)
+
+    initialize_client(client_module, rate, bucket_size)
+
+    {:reply, :ok, state}
+  end
+
+  @impl true
+  def handle_call({:reset, client_module}, _from, state) do
+    client_key = client_to_key(client_module)
+
+    case :ets.lookup(@table_name, client_key) do
+      [{^client_key, _tokens, max_tokens, refill_rate}] ->
+        :ets.insert(@table_name, {client_key, max_tokens, max_tokens, refill_rate})
+        Logger.info("Reset rate limit for #{client_module} to #{max_tokens} tokens")
+
+      [] ->
+        Logger.warning("Cannot reset rate limit for #{client_module} - not configured")
+    end
+
+    {:reply, :ok, state}
+  end
+
+  @impl true
+  def handle_cast({:rate_limit_hit, client_module}, state) do
+    client_key = client_to_key(client_module)
+
+    case :ets.lookup(@table_name, client_key) do
+      [{^client_key, tokens, max_tokens, refill_rate}] ->
+        # Reduce rate by 20%
+        new_refill_rate = max(1, trunc(refill_rate * @adaptive_reduction_factor))
+        new_max_tokens = max(1, trunc(max_tokens * @adaptive_reduction_factor))
+
+        :ets.insert(@table_name, {client_key, tokens, new_max_tokens, new_refill_rate})
+
+        Logger.warning(
+          "Rate limit hit for #{client_module} - reducing rate from #{refill_rate}/s to #{new_refill_rate}/s, " <>
+          "max tokens from #{max_tokens} to #{new_max_tokens}"
+        )
+
+        :telemetry.execute(
+          [:prismatic_osint, :rate_limit, :adjusted],
+          %{
+            old_rate: refill_rate,
+            new_rate: new_refill_rate,
+            old_max: max_tokens,
+            new_max: new_max_tokens
+          },
+          %{client: client_module}
+        )
+
+      [] ->
+        Logger.warning("Rate limit hit for #{client_module} but no config found")
+    end
+
+    {:noreply, state}
+  end
+
+  @impl true
+  def handle_info(:refill_tokens, state) do
+    # Refill tokens for all clients
+    refill_all_tokens()
+
+    # Schedule next refill
+    schedule_refill()
+
+    {:noreply, state}
+  end
+
+  # Private Functions
+
+  defp client_to_key(client_module) when is_atom(client_module) do
+    client_module
+  end
+
+  defp initialize_client(client_module, {requests, unit}, bucket_size \\ @default_bucket_size) do
+    # Convert rate to tokens per second
+    refill_rate = case unit do
+      :second -> requests
+      :minute -> div(requests, 60)
+    end
+
+    client_key = client_to_key(client_module)
+
+    # Initialize with full bucket
+    :ets.insert(@table_name, {client_key, bucket_size, bucket_size, refill_rate})
+
+    Logger.debug(
+      "Initialized rate limiter for #{client_module}: " <>
+      "#{bucket_size} tokens, refill #{refill_rate}/second"
+    )
+  end
+
+  defp schedule_refill do
+    Process.send_after(self(), :refill_tokens, @refill_interval)
+  end
+
+  defp refill_all_tokens do
+    # Iterate through all clients and refill tokens
+    :ets.foldl(fn {client_key, tokens, max_tokens, refill_rate}, acc ->
+      new_tokens = min(max_tokens, tokens + refill_rate)
+
+      if new_tokens != tokens do
+        :ets.update_element(@table_name, client_key, {2, new_tokens})
+      end
+
+      acc
+    end, nil, @table_name)
+  end
+end

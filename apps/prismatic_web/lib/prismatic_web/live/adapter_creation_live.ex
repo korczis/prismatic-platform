@@ -1875,10 +1875,10 @@ defmodule PrismaticWeb.AdapterCreationLive do
       </div>
       
     <!-- Warning Box -->
-      <div class="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg p-4">
+      <div class="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4">
         <div class="flex items-start">
           <svg
-            class="w-5 h-5 text-amber-400 mt-0.5 mr-3 flex-shrink-0"
+            class="w-5 h-5 text-yellow-400 mt-0.5 mr-3 flex-shrink-0"
             fill="currentColor"
             viewBox="0 0 20 20"
           >
@@ -1889,10 +1889,10 @@ defmodule PrismaticWeb.AdapterCreationLive do
             />
           </svg>
           <div>
-            <h4 class="text-sm font-medium text-amber-800 dark:text-amber-200 mb-1">
+            <h4 class="text-sm font-medium text-yellow-800 dark:text-yellow-200 mb-1">
               Custom Adapter Requirements
             </h4>
-            <ul class="text-sm text-amber-700 dark:text-amber-300 space-y-1">
+            <ul class="text-sm text-yellow-700 dark:text-yellow-300 space-y-1">
               <li>• Module must implement the PrismaticStorage.Adapter behavior</li>
               <li>• Module must be available in the application's code path</li>
               <li>• Configuration will be passed as options to the adapter's start/1 function</li>

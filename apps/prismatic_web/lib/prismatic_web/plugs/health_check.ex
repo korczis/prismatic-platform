@@ -209,7 +209,7 @@ defmodule PrismaticWeb.Plugs.HealthCheck do
     # Get disk usage for the current working directory
     case :os.type() do
       {:unix, _} ->
-        {output, 0} = System.cmd("df", ["-k", System.cwd!()])
+        {output, 0} = System.cmd("df", ["-k", File.cwd!()])
         parse_df_output(output)
 
       _ ->

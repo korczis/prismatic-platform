@@ -267,7 +267,7 @@ defmodule PrismaticWeb.EnterpriseRevenueMetricLive do
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
         <.auto_breadcrumb
           current_page={:enterprise_revenue_metric}
-          current_path={~p"/enterprise/revenue/metric/#{@metric_id}"}
+          current_path={~p"/enterprise/revenue/metrics/#{@metric_id}"}
           page_title={@page_title}
         />
       </div>

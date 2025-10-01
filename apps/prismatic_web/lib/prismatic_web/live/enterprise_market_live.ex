@@ -10,15 +10,20 @@ defmodule PrismaticWeb.EnterpriseMarketLive do
   import PrismaticWeb.Components.Enterprise
   import PrismaticWeb.Components.Navigation
 
+  alias PrismaticWeb.Contexts.EnterpriseAgents
+
   @impl true
   def mount(params, _session, socket) do
+    # Load real agent market intelligence data
+    market_intelligence = EnterpriseAgents.get_market_intelligence()
+
     socket =
       socket
       |> assign(:page_title, "Enterprise Market Intelligence")
       |> assign(:active_tab, "overview")
-      |> assign(:market_data, get_market_data())
-      |> assign(:competitive_analysis, get_competitive_analysis())
-      |> assign(:market_trends, get_market_trends())
+      |> assign(:market_data, extract_market_data(market_intelligence))
+      |> assign(:competitive_analysis, extract_competitive_analysis(market_intelligence))
+      |> assign(:market_trends, extract_market_trends(market_intelligence))
       |> assign(:analysis_running, false)
       |> assign(:current_params, params)
 
@@ -36,11 +41,14 @@ defmodule PrismaticWeb.EnterpriseMarketLive do
   end
 
   def handle_event("refresh_market_data", _params, socket) do
+    # Reload real agent market intelligence data
+    market_intelligence = EnterpriseAgents.get_market_intelligence()
+
     socket =
       socket
-      |> assign(:market_data, get_market_data())
-      |> assign(:competitive_analysis, get_competitive_analysis())
-      |> assign(:market_trends, get_market_trends())
+      |> assign(:market_data, extract_market_data(market_intelligence))
+      |> assign(:competitive_analysis, extract_competitive_analysis(market_intelligence))
+      |> assign(:market_trends, extract_market_trends(market_intelligence))
 
     {:noreply, socket}
   end
@@ -83,10 +91,13 @@ defmodule PrismaticWeb.EnterpriseMarketLive do
 
   @impl true
   def handle_info({:analysis_complete, _analysis_type}, socket) do
+    # Reload analysis with fresh agent data
+    market_intelligence = EnterpriseAgents.get_market_intelligence()
+
     socket =
       socket
       |> assign(:analysis_running, false)
-      |> assign(:competitive_analysis, get_competitive_analysis())
+      |> assign(:competitive_analysis, extract_competitive_analysis(market_intelligence))
 
     {:noreply, socket}
   end
@@ -149,96 +160,78 @@ defmodule PrismaticWeb.EnterpriseMarketLive do
     |> assign(:active_tab, determine_tab_for_analysis(analysis_type))
   end
 
-  # Private helper functions
-  defp get_market_data do
+  # Data Extraction Functions (from real agent market intelligence)
+
+  defp extract_market_data(market_intelligence) do
     %{
-      market_size: 45_600_000_000,
-      growth_rate: 8.7,
-      market_share: 12.3,
-      addressable_market: 15_200_000_000,
-      segments: [
-        %{name: "Enterprise", size: 18_240_000_000, growth: 12.5, share: 40},
-        %{name: "Mid-Market", size: 13_680_000_000, growth: 8.3, share: 30},
-        %{name: "SMB", size: 9_120_000_000, growth: 6.1, share: 20},
-        %{name: "Emerging", size: 4_560_000_000, growth: 15.2, share: 10}
-      ],
-      regional_data: [
-        %{region: "North America", size: 20_520_000_000, growth: 7.2, share: 45},
-        %{region: "Europe", size: 13_680_000_000, growth: 9.1, share: 30},
-        %{region: "Asia Pacific", size: 9_120_000_000, growth: 12.8, share: 20},
-        %{region: "Other", size: 2_280_000_000, growth: 6.5, share: 5}
-      ]
+      market_size: Map.get(market_intelligence, :total_market_size, 0),
+      growth_rate: Map.get(market_intelligence, :growth_rate, 0.0),
+      market_share: Map.get(market_intelligence, :our_market_share, 0.0),
+      addressable_market: Map.get(market_intelligence, :addressable_market, 0),
+      segments: extract_market_segments(market_intelligence),
+      regional_data: extract_regional_data(market_intelligence)
     }
   end
 
-  defp get_competitive_analysis do
-    [
+  defp extract_market_segments(market_intelligence) do
+    Map.get(market_intelligence, :market_segments, [])
+    |> Enum.map(fn segment ->
       %{
-        name: "Market Leader A",
-        market_share: 28.5,
-        revenue: 13_000_000_000,
-        growth_rate: 6.8,
-        strengths: ["Brand recognition", "Global presence", "R&D investment"],
-        weaknesses: ["High pricing", "Legacy technology", "Slow innovation"],
-        threat_level: "high"
-      },
-      %{
-        name: "Competitor B",
-        market_share: 18.2,
-        revenue: 8_300_000_000,
-        growth_rate: 12.4,
-        strengths: ["Innovation", "Pricing", "Customer service"],
-        weaknesses: ["Limited market presence", "Brand awareness"],
-        threat_level: "medium"
-      },
-      %{
-        name: "Emerging Player C",
-        market_share: 7.8,
-        revenue: 3_600_000_000,
-        growth_rate: 24.1,
-        strengths: ["Technology", "Agility", "Digital-first"],
-        weaknesses: ["Market presence", "Resource constraints"],
-        threat_level: "emerging"
+        name: Map.get(segment, :name, "Unknown"),
+        size: Map.get(segment, :size, 0),
+        growth: Map.get(segment, :growth_rate, 0.0),
+        share: Map.get(segment, :share_percentage, 0)
       }
-    ]
+    end)
   end
 
-  defp get_market_trends do
-    [
+  defp extract_regional_data(market_intelligence) do
+    Map.get(market_intelligence, :regional_breakdown, [])
+    |> Enum.map(fn region ->
       %{
-        trend: "AI Integration",
-        impact: "high",
-        timeline: "6-12 months",
-        adoption_rate: 67,
-        description: "Increasing adoption of AI-powered solutions across all market segments"
-      },
-      %{
-        trend: "Cloud Migration",
-        impact: "high",
-        timeline: "12-18 months",
-        adoption_rate: 78,
-        description: "Accelerated migration to cloud-based platforms and services"
-      },
-      %{
-        trend: "Sustainability Focus",
-        impact: "medium",
-        timeline: "18-24 months",
-        adoption_rate: 45,
-        description: "Growing emphasis on sustainable and environmentally conscious solutions"
-      },
-      %{
-        trend: "Remote Work Solutions",
-        impact: "medium",
-        timeline: "3-6 months",
-        adoption_rate: 89,
-        description: "Continued demand for remote and hybrid work enabling technologies"
+        region: Map.get(region, :region_name, "Unknown"),
+        size: Map.get(region, :market_size, 0),
+        growth: Map.get(region, :growth_rate, 0.0),
+        share: Map.get(region, :share_percentage, 0)
       }
-    ]
+    end)
   end
+
+  defp extract_competitive_analysis(market_intelligence) do
+    Map.get(market_intelligence, :competitor_analysis, [])
+    |> Enum.map(fn competitor ->
+      %{
+        name: Map.get(competitor, :name, "Unknown Competitor"),
+        market_share: Map.get(competitor, :market_share, 0.0),
+        revenue: Map.get(competitor, :estimated_revenue, 0),
+        growth_rate: Map.get(competitor, :growth_rate, 0.0),
+        strengths: Map.get(competitor, :strengths, []),
+        weaknesses: Map.get(competitor, :weaknesses, []),
+        threat_level: Map.get(competitor, :threat_level, "medium")
+      }
+    end)
+  end
+
+  defp extract_market_trends(market_intelligence) do
+    Map.get(market_intelligence, :market_trends, [])
+    |> Enum.map(fn trend ->
+      %{
+        trend: Map.get(trend, :name, "Unknown Trend"),
+        impact: Map.get(trend, :impact_level, "medium"),
+        timeline: Map.get(trend, :expected_timeline, "12-18 months"),
+        adoption_rate: trunc(Map.get(trend, :adoption_rate, 0.0) * 100),
+        description: Map.get(trend, :description, "")
+      }
+    end)
+  end
+
+  # Private helper functions for detail views
 
   # Detail data functions for clickable navigation
   defp get_segment_detail(segment_slug) do
-    segments = get_market_data().segments
+    market_intelligence = EnterpriseAgents.get_market_intelligence()
+    market_data = extract_market_data(market_intelligence)
+    segments = market_data.segments
 
     segment_name =
       segment_slug
@@ -261,7 +254,8 @@ defmodule PrismaticWeb.EnterpriseMarketLive do
   end
 
   defp get_competitor_detail(competitor_slug) do
-    competitors = get_competitive_analysis()
+    market_intelligence = EnterpriseAgents.get_market_intelligence()
+    competitors = extract_competitive_analysis(market_intelligence)
 
     competitor_name =
       competitor_slug
@@ -297,7 +291,8 @@ defmodule PrismaticWeb.EnterpriseMarketLive do
   end
 
   defp get_trend_detail(trend_slug) do
-    trends = get_market_trends()
+    market_intelligence = EnterpriseAgents.get_market_intelligence()
+    trends = extract_market_trends(market_intelligence)
 
     trend_name =
       trend_slug
@@ -326,7 +321,9 @@ defmodule PrismaticWeb.EnterpriseMarketLive do
   end
 
   defp get_region_detail(region_slug) do
-    regions = get_market_data().regional_data
+    market_intelligence = EnterpriseAgents.get_market_intelligence()
+    market_data = extract_market_data(market_intelligence)
+    regions = market_data.regional_data
 
     region_name =
       region_slug

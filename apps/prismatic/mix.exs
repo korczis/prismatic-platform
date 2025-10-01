@@ -38,6 +38,7 @@ defmodule Prismatic.MixProject do
     [
       # Storage system
       {:prismatic_storage, in_umbrella: true},
+      {:prismatic_storage_meilisearch, in_umbrella: true},
 
       # Database and messaging
       {:dns_cluster, "~> 0.2.0"},
@@ -51,8 +52,17 @@ defmodule Prismatic.MixProject do
       {:req, "~> 0.5"},
       {:floki, ">= 0.36.0"},
 
+      # LLM Provider Libraries
+      {:openai, "~> 0.6.2"},
+      {:anthropix, "~> 0.6.2"},
+
+      # Distributed systems support
+      {:horde, "~> 0.9.0"},
+      {:libcluster, "~> 3.4"},
+
       # Development and testing
-      {:ex_doc, "~> 0.31", only: :dev, runtime: false}
+      {:ex_doc, "~> 0.31", only: :dev, runtime: false},
+      {:stream_data, "~> 1.0", only: :test}
     ]
   end
 

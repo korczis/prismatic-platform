@@ -161,7 +161,6 @@ defmodule PrismaticStorageRedis do
       iex> PrismaticStorageRedis.put(adapter, "key1", "value1")
       iex> PrismaticStorageRedis.get(adapter, "key1")
       {:ok, "value1"}
-
       iex> PrismaticStorageRedis.get(adapter, "nonexistent")
       {:error, :not_found}
 
@@ -199,7 +198,6 @@ defmodule PrismaticStorageRedis do
       iex> adapter = PrismaticStorageRedis.new()
       iex> PrismaticStorageRedis.put(adapter, "key1", "value1")
       :ok
-
       iex> PrismaticStorageRedis.put(adapter, "key2", %{name: "John"}, ttl: 3600)
       :ok
 

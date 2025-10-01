@@ -821,7 +821,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
   defp direction_comparator(:asc), do: :asc
   defp direction_comparator(:desc), do: :desc
 
-  defp count_total_reports("", filters) do
+  defp count_total_reports("", _filters) do
     length(OsintPersistent.list_reports())
   end
 
@@ -1066,15 +1066,15 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
     Enum.to_list(start_page..end_page)
   end
 
-  defp render_modal("report_details", assigns) do
+  defp render_modal("report_details", _assigns) do
     "<!-- Report details modal placeholder -->"
   end
 
-  defp render_modal("new_report", assigns) do
+  defp render_modal("new_report", _assigns) do
     "<!-- New report modal placeholder -->"
   end
 
-  defp render_modal("edit_report", assigns) do
+  defp render_modal("edit_report", _assigns) do
     "<!-- Edit report modal placeholder -->"
   end
 

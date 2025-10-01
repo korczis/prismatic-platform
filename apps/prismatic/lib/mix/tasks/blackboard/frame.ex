@@ -146,14 +146,10 @@ defmodule Mix.Tasks.Blackboard.Frame.Create do
     try do
       frame_params = build_frame_params(opts)
 
-      case create_frame(frame_params) do
-        {:ok, frame} ->
-          Mix.shell().info("✅ Frame created successfully: #{frame.id}")
-          display_frame_summary(frame)
-
-        {:error, reason} ->
-          Mix.shell().error("❌ Failed to create frame: #{inspect(reason)}")
-      end
+      # create_frame always returns {:ok, frame} in current mock implementation
+      {:ok, frame} = create_frame(frame_params)
+      Mix.shell().info("✅ Frame created successfully: #{frame.id}")
+      display_frame_summary(frame)
     rescue
       error ->
         Mix.shell().error("❌ Error creating frame: #{inspect(error)}")
@@ -1378,11 +1374,13 @@ defmodule Mix.Tasks.Blackboard.Frame.Search do
       Mix.shell().info("   Score: #{Float.round(frame.relevance_score, 2)}")
 
       # Show content preview
-      content_preview = Jason.encode!(frame.slots) |> String.slice(0, 120)
-
-      if String.length(Jason.encode!(frame.slots)) > 120 do
-        content_preview = content_preview <> "..."
-      end
+      encoded_slots = Jason.encode!(frame.slots)
+      content_preview =
+        if String.length(encoded_slots) > 120 do
+          String.slice(encoded_slots, 0, 120) <> "..."
+        else
+          encoded_slots
+        end
 
       Mix.shell().info("   Content: #{content_preview}")
       Mix.shell().info("   Created: #{format_timestamp(frame.meta.created_at)}")

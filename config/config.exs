@@ -177,4 +177,34 @@ config :tailwind,
     cd: Path.expand("../apps/prismatic_web", __DIR__)
   ]
 
+# Configure libcluster for automatic node discovery
+config :libcluster,
+  topologies: [
+    prismatic_cluster: [
+      # Gossip strategy for local development (works across multiple iex sessions)
+      strategy: Cluster.Strategy.Gossip,
+      config: [
+        # Port for gossip protocol
+        port: 45892,
+        # Multicast address for node discovery
+        multicast_addr: "230.1.1.251",
+        # Network interface (0.0.0.0 for all interfaces)
+        multicast_if: "0.0.0.0",
+        # Gossip broadcast interval
+        broadcast_every: 5_000,
+        # Consider node down after
+        node_ttl: 60_000,
+        # Gossip cleanup interval
+        cleanup_every: 10_000
+      ]
+    ]
+  ]
+
+# Configure Horde for distributed registry and supervisor
+config :horde,
+  # Use delta-CRDTs for distributed state
+  delta_crdt_options: [sync_interval: 100],
+  # Horde will automatically handle node membership
+  members: :auto
+
 import_config "#{config_env()}.exs"

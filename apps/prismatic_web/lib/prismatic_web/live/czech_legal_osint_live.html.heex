@@ -370,7 +370,7 @@
       <div class="bg-slate-800/50 backdrop-blur-sm rounded-xl border border-slate-700/50 overflow-hidden">
         <div class="border-b border-slate-700">
           <nav class="flex space-x-8 px-6" aria-label="Tabs">
-            <button class="border-b-2 border-amber-500 py-4 px-1 text-sm font-medium text-yellow-400">
+            <button class="border-b-2 border-yellow-500 py-4 px-1 text-sm font-medium text-yellow-400">
               Commercial Register
             </button>
             <button class="border-b-2 border-transparent py-4 px-1 text-sm font-medium text-slate-400 hover:text-slate-300">
@@ -936,7 +936,7 @@
             // Remove active state from all tabs
             tabButtons.forEach(tab => {
               if (tab && tab.classList) {
-                tab.classList.remove('border-amber-500', 'text-yellow-400');
+                tab.classList.remove('border-yellow-500', 'text-yellow-400');
                 tab.classList.add('border-transparent', 'text-slate-400');
               }
             });
@@ -944,7 +944,7 @@
             // Add active state to clicked tab
             if (this.classList) {
               this.classList.remove('border-transparent', 'text-slate-400');
-              this.classList.add('border-amber-500', 'text-yellow-400');
+              this.classList.add('border-yellow-500', 'text-yellow-400');
             }
 
             // Show corresponding content (would need LiveView events for dynamic content)

@@ -28,6 +28,13 @@ defmodule PrismaticWeb.BlackboardLive do
 
   require Logger
 
+  # Whitelist of allowed Knowledge Source modules for security
+  @allowed_ks_modules [
+    "Prismatic.Blackboard.KnowledgeSources.Example",
+    "Prismatic.Blackboard.KnowledgeSources.TestKS"
+    # Add more allowed modules here as needed
+  ]
+
   # alias Prismatic.Blackboard.Types.{Frame, Activation}  # Unused
 
   @impl true
@@ -78,23 +85,32 @@ defmodule PrismaticWeb.BlackboardLive do
 
   @impl true
   def handle_event("register_ks", %{"ks_module" => module_name}, socket) do
-    module = String.to_existing_atom("Elixir.#{module_name}")
+    # Security: Validate module_name against whitelist
+    cond do
+      module_name not in @allowed_ks_modules ->
+        {:noreply, put_flash(socket, :error, "Module not in allowed whitelist: #{module_name}")}
 
-    case Blackboard.register_ks(module) do
-      :ok ->
-        socket =
-          socket
-          |> put_flash(:info, "Knowledge Source registered: #{module_name}")
-          |> load_knowledge_sources()
+      true ->
+        try do
+          module = String.to_existing_atom("Elixir.#{module_name}")
 
-        {:noreply, socket}
+          case Blackboard.register_ks(module) do
+            {:ok, registration_info} ->
+              socket =
+                socket
+                |> put_flash(:info, "Knowledge Source registered: #{module_name} at #{registration_info.registered_at}")
+                |> load_knowledge_sources()
 
-      {:error, reason} ->
-        {:noreply, put_flash(socket, :error, "Failed to register KS: #{inspect(reason)}")}
+              {:noreply, socket}
+
+            {:error, reason} ->
+              {:noreply, put_flash(socket, :error, "Failed to register KS: #{inspect(reason)}")}
+          end
+        rescue
+          ArgumentError ->
+            {:noreply, put_flash(socket, :error, "Invalid module name: #{module_name}")}
+        end
     end
-  rescue
-    ArgumentError ->
-      {:noreply, put_flash(socket, :error, "Invalid module name: #{module_name}")}
   end
 
   @impl true
@@ -102,10 +118,10 @@ defmodule PrismaticWeb.BlackboardLive do
     ks_atom = String.to_existing_atom(ks_id)
 
     case Blackboard.unregister_ks(ks_atom) do
-      :ok ->
+      {:ok, unregistration_info} ->
         socket =
           socket
-          |> put_flash(:info, "Knowledge Source unregistered: #{ks_id}")
+          |> put_flash(:info, "Knowledge Source unregistered: #{ks_id} at #{unregistration_info.unregistered_at}")
           |> load_knowledge_sources()
 
         {:noreply, socket}

@@ -311,7 +311,7 @@ defmodule PrismaticWeb.Components.TypographyComponents do
       <% end %>
 
       <%= if @description do %>
-        <.caption color="muted">{@description}</.caption>
+        <.caption color={:muted}>{@description}</.caption>
       <% end %>
     </div>
     """
@@ -344,8 +344,8 @@ defmodule PrismaticWeb.Components.TypographyComponents do
 
     status_classes =
       case assigns.status do
-        :success -> "text-emerald-600 dark:text-emerald-400"
-        :warning -> "text-amber-600 dark:text-amber-400"
+        :success -> "text-green-600 dark:text-green-400"
+        :warning -> "text-yellow-600 dark:text-yellow-400"
         :error -> "text-red-600 dark:text-red-400"
         :info -> "text-indigo-600 dark:text-indigo-400"
         nil -> "text-gray-900 dark:text-white"
@@ -353,7 +353,7 @@ defmodule PrismaticWeb.Components.TypographyComponents do
 
     trend_classes =
       case assigns.trend do
-        :up -> "text-emerald-600 dark:text-emerald-400"
+        :up -> "text-green-600 dark:text-green-400"
         :down -> "text-red-600 dark:text-red-400"
         :neutral -> "text-gray-600 dark:text-gray-400"
         nil -> ""
@@ -417,8 +417,8 @@ defmodule PrismaticWeb.Components.TypographyComponents do
 
     status_classes =
       case assigns.status do
-        :success -> "bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-300"
-        :warning -> "bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-300"
+        :success -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+        :warning -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
         :error -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
         :info -> "bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-300"
         :neutral -> "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"

@@ -298,11 +298,13 @@ defmodule PrismaticWeb.SettingsUsersLive do
   end
 
   def handle_event("invite_user", _params, socket) do
-    {:noreply, push_navigate(socket, to: ~p"/settings/users/invite")}
+    # TODO: Route not yet implemented - add to router
+    {:noreply, put_flash(socket, :info, "User invitation feature coming soon")}
   end
 
   def handle_event("edit_user", %{"id" => user_id}, socket) do
-    {:noreply, push_navigate(socket, to: ~p"/settings/users/#{user_id}/edit")}
+    # TODO: Route not yet implemented - add to router
+    {:noreply, put_flash(socket, :info, "User editing feature coming soon")}
   end
 
   def handle_event("activate_user", %{"id" => user_id}, socket) do

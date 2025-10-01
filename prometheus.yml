@@ -1,0 +1,57 @@
+# Prometheus Configuration for Prismatic Storage
+# This file configures Prometheus to scrape metrics from the Prismatic Platform
+
+global:
+  scrape_interval: 15s      # Scrape metrics every 15 seconds
+  evaluation_interval: 15s  # Evaluate rules every 15 seconds
+  scrape_timeout: 10s       # Timeout after 10 seconds
+
+  # Attach these labels to all time series or alerts
+  external_labels:
+    cluster: 'prismatic-platform'
+    environment: 'development'
+
+# Alertmanager configuration (optional)
+# alerting:
+#   alertmanagers:
+#     - static_configs:
+#         - targets: ['localhost:9093']
+
+# Load rules once and periodically evaluate them
+# rule_files:
+#   - "alerts.yml"
+
+# Scrape configuration
+scrape_configs:
+  # Prismatic Storage telemetry metrics
+  - job_name: 'prismatic_storage'
+    metrics_path: '/metrics'
+    scrape_interval: 15s
+    scrape_timeout: 10s
+
+    static_configs:
+      # Use localhost when running Prometheus locally
+      # Use host.docker.internal when running Prometheus in Docker
+      - targets: ['localhost:4000']
+        labels:
+          service: 'prismatic_storage'
+          component: 'storage_system'
+
+  # Prometheus itself
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+        labels:
+          service: 'prometheus'
+          component: 'monitoring'
+
+# Example multi-instance configuration (if running multiple Prismatic instances)
+#   - job_name: 'prismatic_storage_cluster'
+#     metrics_path: '/metrics'
+#     static_configs:
+#       - targets:
+#           - 'node1:4000'
+#           - 'node2:4000'
+#           - 'node3:4000'
+#         labels:
+#           cluster: 'production'

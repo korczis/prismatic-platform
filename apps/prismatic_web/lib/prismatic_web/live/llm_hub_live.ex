@@ -86,6 +86,7 @@ defmodule PrismaticWeb.LlmHubLive do
       |> assign(:status, :idle)
       |> assign(:streaming_message, nil)
       |> assign(:right_panel_tab, :memory)
+      |> assign(:inspector_subtab, :overview)
       |> assign(:memory_stats, %{
         short_term: 0,
         long_term: 0,
@@ -108,16 +109,143 @@ defmodule PrismaticWeb.LlmHubLive do
 
   @impl true
   def handle_params(params, _url, socket) do
-    conversation_id = Map.get(params, "conversation_id")
-
     socket =
-      if conversation_id do
-        load_conversation(socket, conversation_id)
-      else
-        socket
-      end
+      socket
+      |> handle_conversation_param(params)
+      |> handle_view_param(params)
+      |> handle_panel_param(params)
+      |> handle_tab_param(params)
 
     {:noreply, socket}
+  end
+
+  # Handle conversation_id parameter for direct conversation linking
+  defp handle_conversation_param(socket, %{"conversation_id" => conversation_id}) do
+    load_conversation(socket, conversation_id)
+  end
+
+  defp handle_conversation_param(socket, _params), do: socket
+
+  # Handle view parameter (societies, agents, conversations focus)
+  defp handle_view_param(socket, %{"view" => view}) do
+    case view do
+      "societies" ->
+        # Focus on societies list, expand left panel
+        socket
+        |> assign(:left_panel_open, true)
+        |> assign(:active_view, :societies)
+        |> maybe_select_first_society()
+
+      "agents" ->
+        # Focus on agents list, expand left panel
+        socket
+        |> assign(:left_panel_open, true)
+        |> assign(:active_view, :agents)
+        |> maybe_select_first_agent()
+
+      "conversations" ->
+        # Focus on conversations list, expand left panel
+        socket
+        |> assign(:left_panel_open, true)
+        |> assign(:active_view, :conversations)
+        |> maybe_select_first_conversation()
+
+      _ ->
+        socket
+    end
+  end
+
+  defp handle_view_param(socket, _params), do: socket
+
+  # Handle panel parameter (left, right panel visibility, or specific right panel)
+  defp handle_panel_param(socket, %{"panel" => panel}) do
+    case panel do
+      "memory" ->
+        socket
+        |> assign(:right_panel_open, true)
+        |> assign(:right_panel_tab, :memory)
+
+      "search" ->
+        socket
+        |> assign(:right_panel_open, true)
+        |> assign(:right_panel_tab, :search)
+
+      "inspector" ->
+        socket
+        |> assign(:right_panel_open, true)
+        |> assign(:right_panel_tab, :inspector)
+
+      _ ->
+        socket
+    end
+  end
+
+  defp handle_panel_param(socket, _params), do: socket
+
+  # Handle tab parameter (specific inspector tab)
+  defp handle_tab_param(socket, %{"tab" => tab}) do
+    case tab do
+      "costs" ->
+        socket
+        |> assign(:right_panel_open, true)
+        |> assign(:right_panel_tab, :inspector)
+        |> assign(:inspector_subtab, :costs)
+
+      "providers" ->
+        socket
+        |> assign(:right_panel_open, true)
+        |> assign(:right_panel_tab, :inspector)
+        |> assign(:inspector_subtab, :providers)
+
+      "memory" ->
+        socket
+        |> assign(:right_panel_open, true)
+        |> assign(:right_panel_tab, :inspector)
+        |> assign(:inspector_subtab, :memory)
+
+      _ ->
+        socket
+    end
+  end
+
+  defp handle_tab_param(socket, _params), do: socket
+
+  # Helper: Select first society if none selected
+  defp maybe_select_first_society(socket) do
+    if socket.assigns.current_society == nil and length(socket.assigns.societies) > 0 do
+      [first_society | _] = socket.assigns.societies
+      agents = load_agents_for_society(first_society.id)
+
+      socket
+      |> assign(:current_society, first_society)
+      |> assign(:agents, agents)
+    else
+      socket
+    end
+  end
+
+  # Helper: Select first agent if none selected
+  defp maybe_select_first_agent(socket) do
+    if socket.assigns.current_agent == nil and length(socket.assigns.agents) > 0 do
+      [first_agent | _] = socket.assigns.agents
+      conversations = load_conversations_for_agent(first_agent.id)
+
+      socket
+      |> assign(:current_agent, first_agent)
+      |> assign(:conversations, conversations)
+    else
+      socket
+    end
+  end
+
+  # Helper: Select first conversation if none selected
+  defp maybe_select_first_conversation(socket) do
+    if socket.assigns.current_conversation == nil and length(socket.assigns.conversations) > 0 do
+      [first_conversation | _] = socket.assigns.conversations
+      load_conversation(socket, first_conversation.id)
+    else
+      socket
+    end
   end
 
   @impl true
@@ -273,14 +401,6 @@ defmodule PrismaticWeb.LlmHubLive do
         # TODO: Implement export functionality
         {:noreply, put_flash(socket, :info, "Export started (#{format})")}
     end
-  end
-
-  def handle_event("toggle_left_panel", _params, socket) do
-    {:noreply, assign(socket, :left_panel_open, !socket.assigns.left_panel_open)}
-  end
-
-  def handle_event("toggle_right_panel", _params, socket) do
-    {:noreply, assign(socket, :right_panel_open, !socket.assigns.right_panel_open)}
   end
 
   def handle_event("new_conversation", _params, socket) do

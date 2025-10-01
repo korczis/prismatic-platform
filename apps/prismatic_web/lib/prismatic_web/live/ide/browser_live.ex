@@ -412,6 +412,8 @@ defmodule PrismaticWeb.IdeLive.Browser do
     socket
   end
 
+  # NOTE: Reserved for future UI enhancements with custom SVG icons
+  @doc false
   defp get_icon_svg(icon_name) do
     case icon_name do
       "user-group" ->

@@ -146,7 +146,67 @@ defmodule PrismaticStorage.Registry do
 
   @impl true
   def init(_opts) do
-    {:ok, %{}}
+    # State Recovery: Re-register adapters from application configuration on restart
+    # This ensures the Registry recovers its state after supervisor restart
+    adapters = recover_adapters_from_config()
+
+    # Emit telemetry for state recovery
+    :telemetry.execute(
+      [:prismatic_storage, :registry, :init],
+      %{adapter_count: map_size(adapters)},
+      %{recovered: true}
+    )
+
+    {:ok, adapters}
+  end
+
+  # State Recovery: Load adapter configurations and instantiate them
+  defp recover_adapters_from_config do
+    case Application.get_env(:prismatic_storage, :adapters, []) do
+      [] ->
+        # No configured adapters - start with empty registry
+        %{}
+
+      adapter_configs ->
+        # Re-register each configured adapter
+        Enum.reduce(adapter_configs, %{}, fn {name, config}, acc ->
+          case instantiate_adapter(name, config) do
+            {:ok, adapter} ->
+              Map.put(acc, name, adapter)
+
+            {:error, reason} ->
+              require Logger
+
+              Logger.warning(
+                "Failed to recover adapter #{inspect(name)} from config: #{inspect(reason)}"
+              )
+
+              acc
+          end
+        end)
+    end
+  end
+
+  # Instantiate adapter from configuration tuple {module, opts}
+  defp instantiate_adapter(_name, {module, opts}) when is_atom(module) do
+    try do
+      # Call adapter's new/1 or new/0 function
+      adapter =
+        if function_exported?(module, :new, 1) do
+          apply(module, :new, [opts])
+        else
+          apply(module, :new, [])
+        end
+
+      {:ok, adapter}
+    rescue
+      error ->
+        {:error, {:instantiation_failed, error}}
+    end
+  end
+
+  defp instantiate_adapter(_name, invalid_config) do
+    {:error, {:invalid_config, invalid_config}}
   end
 
   @impl true

@@ -425,10 +425,12 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   Gets completion metrics for the dashboard.
   """
   def get_completion_metrics do
-    case PrismaticStorage.aggregate(@reports_adapter, :all, :average_completion) do
-      {:ok, avg_completion} -> %{average_completion: avg_completion}
-      {:error, _reason} -> %{average_completion: 0.0}
-    end
+    # TODO: Implement PrismaticStorage.aggregate/3 function
+    # case PrismaticStorage.aggregate(@reports_adapter, :all, :average_completion) do
+    #   {:ok, avg_completion} -> %{average_completion: avg_completion}
+    #   {:error, _reason} -> %{average_completion: 0.0}
+    # end
+    %{average_completion: 0.0}
   end
 
   ## Investigation Management

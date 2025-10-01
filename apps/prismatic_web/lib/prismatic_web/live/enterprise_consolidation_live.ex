@@ -13,8 +13,9 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
 
   use PrismaticWeb, :live_view
   import PrismaticWeb.Components.Navigation
-  import PrismaticWeb.Components.Enterprise
   require Logger
+
+  alias PrismaticWeb.Contexts.EnterpriseAgents
 
   # 5 seconds for real-time updates
   @update_interval 5_000
@@ -30,6 +31,14 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
       :timer.send_interval(@update_interval, self(), :update_enterprise_metrics)
     end
 
+    # Load real agent data from EnterpriseAgents context
+    consolidation_metrics = EnterpriseAgents.get_consolidation_metrics()
+    financial_intelligence = EnterpriseAgents.get_financial_intelligence()
+    revenue_analytics = EnterpriseAgents.get_revenue_analytics()
+    risk_assessment = EnterpriseAgents.get_risk_assessment()
+    market_intelligence = EnterpriseAgents.get_market_intelligence()
+    dependencies_mapping = EnterpriseAgents.get_dependencies_mapping()
+
     socket =
       socket
       |> assign(:page_title, "Enterprise Consolidation Platform")
@@ -39,15 +48,15 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
       |> assign(:consolidation_progress, 0)
       |> assign(:consolidation_id, nil)
       |> assign(:current_phase, "Ready")
-      |> assign_enterprise_overview()
-      |> assign_financial_intelligence()
-      |> assign_revenue_analytics()
-      |> assign_risk_assessment()
-      |> assign_market_intelligence()
-      |> assign_dependencies_mapping()
-      |> assign_chart_data()
-      |> assign(:system_metrics, get_consolidation_metrics())
-      |> assign(:active_integrations, get_active_integrations())
+      |> assign(:enterprise_overview, consolidation_metrics)
+      |> assign(:financial_intelligence, financial_intelligence)
+      |> assign(:revenue_analytics, revenue_analytics)
+      |> assign(:risk_assessment, risk_assessment)
+      |> assign(:market_intelligence, market_intelligence)
+      |> assign(:dependencies_mapping, dependencies_mapping)
+      |> assign(:system_metrics, consolidation_metrics)
+      |> assign(:active_integrations, EnterpriseAgents.get_active_agents(5))
+      |> assign_chart_data(consolidation_metrics, revenue_analytics, risk_assessment, dependencies_mapping)
 
     {:ok, socket}
   end
@@ -93,129 +102,14 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
     |> assign(:active_tab, :dependencies)
   end
 
-  ## Enterprise Data Assignment Functions
-  defp assign_enterprise_overview(socket) do
-    overview = %{
-      total_revenue: "$12.4M",
-      profit_margin: 18.7,
-      growth_rate: 15.3,
-      market_share: 8.9,
-      risk_score: 23,
-      efficiency_rating: 87.4,
-      dependencies_mapped: 156,
-      integration_status: "Active"
-    }
+  ## Enterprise Data Assignment Functions (using real agent data)
 
-    assign(socket, :enterprise_overview, overview)
-  end
-
-  defp assign_financial_intelligence(socket) do
-    financial = %{
-      revenue_streams: [
-        %{source: "Core Products", amount: "$8.2M", percentage: 66},
-        %{source: "Services", amount: "$3.1M", percentage: 25},
-        %{source: "Partnerships", amount: "$1.1M", percentage: 9}
-      ],
-      cost_structure: %{
-        operational: "$7.8M",
-        personnel: "$2.1M",
-        infrastructure: "$1.5M",
-        marketing: "$1.0M"
-      },
-      financial_health_score: 87.3,
-      cash_flow_status: "Positive",
-      investment_grade: "A-"
-    }
-
-    assign(socket, :financial_intelligence, financial)
-  end
-
-  defp assign_revenue_analytics(socket) do
-    revenue = %{
-      quarterly_growth: [12.4, 15.7, 18.2, 22.1],
-      market_segments: [
-        %{segment: "Enterprise", revenue: "$6.8M", growth: 18.5},
-        %{segment: "SMB", revenue: "$3.2M", growth: 15.2},
-        %{segment: "Government", revenue: "$2.4M", growth: 12.8}
-      ],
-      forecasting: %{
-        next_quarter: "$15.8M",
-        confidence: 94.2,
-        growth_trajectory: "Strong"
-      }
-    }
-
-    assign(socket, :revenue_analytics, revenue)
-  end
-
-  defp assign_risk_assessment(socket) do
-    risks = %{
-      # Lower is better
-      overall_score: 23,
-      critical_risks: [
-        %{type: "Market Volatility", score: 35, mitigation: "Diversification Strategy"},
-        %{type: "Technology Debt", score: 28, mitigation: "Modernization Program"},
-        %{type: "Regulatory Changes", score: 22, mitigation: "Compliance Monitoring"}
-      ],
-      risk_trends: %{
-        improving: 67,
-        stable: 25,
-        deteriorating: 8
-      }
-    }
-
-    assign(socket, :risk_assessment, risks)
-  end
-
-  defp assign_market_intelligence(socket) do
-    market = %{
-      market_position: "Strong #3",
-      competitive_advantage: "Technology Leadership",
-      market_share_trend: "+2.3%",
-      competitive_analysis: [
-        %{competitor: "Market Leader", share: "32%", trend: "stable"},
-        %{competitor: "Major Rival", share: "18%", trend: "declining"},
-        %{competitor: "Our Position", share: "15%", trend: "growing"}
-      ],
-      opportunities: [
-        "Emerging Markets Expansion",
-        "AI/ML Integration Services",
-        "Strategic Partnerships"
-      ]
-    }
-
-    assign(socket, :market_intelligence, market)
-  end
-
-  defp assign_dependencies_mapping(socket) do
-    dependencies = %{
-      total_mapped: 156,
-      critical_dependencies: 23,
-      health_status: "Stable",
-      dependency_categories: [
-        %{category: "Core Infrastructure", count: 45, health: "Excellent"},
-        %{category: "External APIs", count: 32, health: "Good"},
-        %{category: "Data Sources", count: 28, health: "Good"},
-        %{category: "Third-party Services", count: 24, health: "Fair"},
-        %{category: "Legacy Systems", count: 18, health: "Needs Attention"},
-        %{category: "Partner Integrations", count: 9, health: "Excellent"}
-      ],
-      modernization_priority: [
-        "Legacy System Migration",
-        "API Standardization",
-        "Data Pipeline Optimization"
-      ]
-    }
-
-    assign(socket, :dependencies_mapping, dependencies)
-  end
-
-  defp assign_chart_data(socket) do
+  defp assign_chart_data(socket, consolidation_metrics, revenue_analytics, risk_assessment, dependencies_mapping) do
     chart_data = %{
-      revenue_trend: generate_revenue_trend_data(),
-      risk_matrix: generate_risk_matrix_data(),
-      market_position: generate_market_position_data(),
-      dependency_health: generate_dependency_health_data()
+      revenue_trend: generate_revenue_trend_data(revenue_analytics),
+      risk_matrix: generate_risk_matrix_data(risk_assessment),
+      market_position: generate_market_position_data(consolidation_metrics),
+      dependency_health: generate_dependency_health_data(dependencies_mapping)
     }
 
     assign(socket, :chart_data, chart_data)
@@ -229,15 +123,25 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
   end
 
   def handle_event("refresh_enterprise_data", _params, socket) do
+    # Reload all data from EnterpriseAgents context
+    consolidation_metrics = EnterpriseAgents.get_consolidation_metrics()
+    financial_intelligence = EnterpriseAgents.get_financial_intelligence()
+    revenue_analytics = EnterpriseAgents.get_revenue_analytics()
+    risk_assessment = EnterpriseAgents.get_risk_assessment()
+    market_intelligence = EnterpriseAgents.get_market_intelligence()
+    dependencies_mapping = EnterpriseAgents.get_dependencies_mapping()
+
     socket =
       socket
-      |> assign_enterprise_overview()
-      |> assign_financial_intelligence()
-      |> assign_revenue_analytics()
-      |> assign_risk_assessment()
-      |> assign_market_intelligence()
-      |> assign_dependencies_mapping()
-      |> assign_chart_data()
+      |> assign(:enterprise_overview, consolidation_metrics)
+      |> assign(:financial_intelligence, financial_intelligence)
+      |> assign(:revenue_analytics, revenue_analytics)
+      |> assign(:risk_assessment, risk_assessment)
+      |> assign(:market_intelligence, market_intelligence)
+      |> assign(:dependencies_mapping, dependencies_mapping)
+      |> assign(:system_metrics, consolidation_metrics)
+      |> assign(:active_integrations, EnterpriseAgents.get_active_agents(5))
+      |> assign_chart_data(consolidation_metrics, revenue_analytics, risk_assessment, dependencies_mapping)
 
     {:noreply, put_flash(socket, :info, "Enterprise data refreshed")}
   end
@@ -254,65 +158,86 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
 
   @impl true
   def handle_info(:update_enterprise_metrics, socket) do
+    # Periodic real-time update from agent data
+    consolidation_metrics = EnterpriseAgents.get_consolidation_metrics()
+    revenue_analytics = EnterpriseAgents.get_revenue_analytics()
+    risk_assessment = EnterpriseAgents.get_risk_assessment()
+    dependencies_mapping = EnterpriseAgents.get_dependencies_mapping()
+
     socket =
       socket
-      |> assign(:system_metrics, get_consolidation_metrics())
-      |> assign(:active_integrations, get_active_integrations())
-      |> assign_chart_data()
+      |> assign(:system_metrics, consolidation_metrics)
+      |> assign(:enterprise_overview, consolidation_metrics)
+      |> assign(:active_integrations, EnterpriseAgents.get_active_agents(5))
+      |> assign_chart_data(consolidation_metrics, revenue_analytics, risk_assessment, dependencies_mapping)
 
     {:noreply, socket}
   end
 
-  # Data Generation Functions
-  defp get_consolidation_metrics do
+  # Chart Data Generation Functions (from real agent data)
+
+  defp generate_revenue_trend_data(revenue_analytics) do
+    # Extract revenue trend from agent analytics
+    trend = Map.get(revenue_analytics, :revenue_trend, [])
+
+    if Enum.empty?(trend) do
+      %{labels: [], data: []}
+    else
+      %{
+        labels: Enum.map(trend, & &1.period),
+        data: Enum.map(trend, & &1.amount)
+      }
+    end
+  end
+
+  defp generate_risk_matrix_data(risk_assessment) do
+    # Extract risk categories from agent assessment
+    categories = Map.get(risk_assessment, :risk_categories, [])
+
+    Enum.reduce(categories, %{}, fn category, acc ->
+      key = risk_category_key(category.impact, category.probability)
+      Map.update(acc, key, 1, &(&1 + 1))
+    end)
+    |> Map.merge(%{
+      high_impact_high_probability: 0,
+      high_impact_low_probability: 0,
+      low_impact_high_probability: 0,
+      low_impact_low_probability: 0
+    })
+  end
+
+  defp risk_category_key(impact, probability) when impact >= 0.7 and probability >= 0.7,
+    do: :high_impact_high_probability
+
+  defp risk_category_key(impact, probability) when impact >= 0.7,
+    do: :high_impact_low_probability
+
+  defp risk_category_key(_impact, probability) when probability >= 0.7,
+    do: :low_impact_high_probability
+
+  defp risk_category_key(_impact, _probability), do: :low_impact_low_probability
+
+  defp generate_market_position_data(consolidation_metrics) do
+    # Extract market position from consolidation metrics
+    agents_by_type = Map.get(consolidation_metrics, :agents_by_type, [])
+
     %{
-      total_systems: 147,
-      integrated_systems: 134,
-      pending_integration: 13,
-      health_score: 94.2,
-      uptime: "99.97%",
-      last_updated: DateTime.utc_now() |> DateTime.to_time() |> Time.to_string()
+      labels: Enum.map(agents_by_type, & &1.type),
+      data: Enum.map(agents_by_type, & &1.count)
     }
   end
 
-  defp get_active_integrations do
-    [
-      %{name: "CRM System", status: "healthy", last_sync: "2 minutes ago"},
-      %{name: "Financial ERP", status: "healthy", last_sync: "5 minutes ago"},
-      %{name: "Analytics Platform", status: "syncing", last_sync: "1 minute ago"},
-      %{name: "Customer Support", status: "healthy", last_sync: "3 minutes ago"},
-      %{name: "Marketing Automation", status: "healthy", last_sync: "7 minutes ago"}
-    ]
-  end
+  defp generate_dependency_health_data(dependencies_mapping) do
+    # Extract dependency health distribution
+    dependencies = Map.get(dependencies_mapping, :dependencies, [])
 
-  defp generate_revenue_trend_data do
-    months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"]
-    data = [9.8, 10.2, 11.1, 11.8, 12.0, 12.4]
-    %{labels: months, data: data}
-  end
-
-  defp generate_risk_matrix_data do
-    %{
-      high_impact_high_probability: 2,
-      high_impact_low_probability: 5,
-      low_impact_high_probability: 8,
-      low_impact_low_probability: 12
-    }
-  end
-
-  defp generate_market_position_data do
-    %{
-      labels: ["Our Company", "Competitor A", "Competitor B", "Others"],
-      data: [15, 32, 18, 35]
-    }
-  end
-
-  defp generate_dependency_health_data do
-    %{
-      healthy: 89,
-      warning: 7,
-      critical: 4
-    }
+    Enum.reduce(dependencies, %{healthy: 0, warning: 0, critical: 0}, fn dep, acc ->
+      case dep.health_score do
+        score when score >= 0.8 -> Map.update!(acc, :healthy, &(&1 + 1))
+        score when score >= 0.5 -> Map.update!(acc, :warning, &(&1 + 1))
+        _ -> Map.update!(acc, :critical, &(&1 + 1))
+      end
+    end)
   end
 
   ## Report Generation Functions
@@ -320,15 +245,16 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
   defp generate_enterprise_csv_report(_assigns), do: :ok
   defp generate_enterprise_excel_report(_assigns), do: :ok
 
-  # Helper function for humanizing strings
-  defp humanize(atom) when is_atom(atom), do: humanize(Atom.to_string(atom))
+  # NOTE: Helper function reserved for future template humanization features
+  # @doc false
+  # defp humanize(atom) when is_atom(atom), do: humanize(Atom.to_string(atom))
 
-  defp humanize(string) when is_binary(string) do
-    string
-    |> String.replace("_", " ")
-    |> String.split(" ")
-    |> Enum.map_join(" ", &String.capitalize/1)
-  end
+  # defp humanize(string) when is_binary(string) do
+  #   string
+  #   |> String.replace("_", " ")
+  #   |> String.split(" ")
+  #   |> Enum.map_join(" ", &String.capitalize/1)
+  # end
 
   @impl true
   def render(assigns) do

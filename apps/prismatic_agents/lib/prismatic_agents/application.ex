@@ -1,0 +1,98 @@
+defmodule PrismaticAgents.Application do
+  @moduledoc """
+  OTP Application for the Prismatic Agents system.
+
+  Starts the supervision tree with:
+  - Agent Registry (Elixir Registry)
+  - Dynamic Supervisor for agent processes
+  - Health Monitor GenServer
+  - Telemetry event handlers
+  - PubSub for agent coordination
+
+  ## Supervision Tree
+
+  ```
+  PrismaticAgents.Supervisor
+  ├── Registry (PrismaticAgents.Registry)
+  ├── DynamicSupervisor (PrismaticAgents.DynamicSupervisor)
+  ├── Health.Monitor
+  ├── Coordination.TaskRouter
+  └── Phoenix.PubSub (Prismatic.AgentPubSub)
+  ```
+  """
+
+  use Application
+
+  require Logger
+
+  @impl true
+  def start(_type, _args) do
+    Logger.info("Starting Prismatic Agents system...")
+
+    children = [
+      # Registry for agent process lookup
+      {Registry, keys: :unique, name: PrismaticAgents.Registry},
+
+      # DynamicSupervisor for spawning agent processes
+      {DynamicSupervisor, name: PrismaticAgents.DynamicSupervisor, strategy: :one_for_one},
+
+      # PubSub for agent coordination
+      {Phoenix.PubSub, name: Prismatic.AgentPubSub},
+
+      # Health monitoring system
+      PrismaticAgents.Health.Monitor,
+
+      # Task coordination and routing
+      PrismaticAgents.Coordination.TaskRouter,
+
+      # Telemetry setup
+      {Task, fn -> setup_telemetry() end}
+    ]
+
+    opts = [strategy: :one_for_one, name: PrismaticAgents.Supervisor]
+
+    case Supervisor.start_link(children, opts) do
+      {:ok, pid} ->
+        Logger.info("Prismatic Agents system started successfully")
+        {:ok, pid}
+
+      {:error, reason} ->
+        Logger.error("Failed to start Prismatic Agents system: #{inspect(reason)}")
+        {:error, reason}
+    end
+  end
+
+  @impl true
+  def stop(_state) do
+    Logger.info("Stopping Prismatic Agents system...")
+    :ok
+  end
+
+  defp setup_telemetry do
+    # Attach telemetry handlers for agent events
+    :telemetry.attach_many(
+      "prismatic-agents-telemetry",
+      [
+        [:prismatic_agents, :agent, :started],
+        [:prismatic_agents, :agent, :stopped],
+        [:prismatic_agents, :task, :executed],
+        [:prismatic_agents, :task, :failed],
+        [:prismatic_agents, :heartbeat],
+        [:prismatic_agents, :health_check]
+      ],
+      &handle_telemetry_event/4,
+      nil
+    )
+
+    Logger.info("Telemetry handlers attached for agent system")
+  end
+
+  defp handle_telemetry_event(event_name, measurements, metadata, _config) do
+    # Log telemetry events (can be extended for metrics collection)
+    Logger.debug(
+      "Telemetry event: #{inspect(event_name)} | " <>
+      "Measurements: #{inspect(measurements)} | " <>
+      "Metadata: #{inspect(metadata)}"
+    )
+  end
+end

@@ -600,16 +600,9 @@ defmodule Mix.Tasks.Blackboard.Ks.Unregister do
       end
     end
 
-    case perform_unregister_by_id(ks_id) do
-      :ok ->
-        Mix.shell().info("✅ Unregistered Knowledge Source '#{ks_id}'")
-
-      {:error, :not_found} ->
-        Mix.shell().error("❌ Knowledge Source '#{ks_id}' not found")
-
-      {:error, reason} ->
-        Mix.shell().error("❌ Failed to unregister: #{inspect(reason)}")
-    end
+    # Currently perform_unregister_by_id always returns :ok (mock implementation)
+    :ok = perform_unregister_by_id(ks_id)
+    Mix.shell().info("✅ Unregistered Knowledge Source '#{ks_id}'")
   end
 
   defp unregister_by_module(modules, opts) do
@@ -640,7 +633,13 @@ defmodule Mix.Tasks.Blackboard.Ks.Unregister do
 
   defp count_ks_by_status(_status), do: :rand.uniform(5) + 1
   defp perform_unregister_by_status(_status), do: :rand.uniform(5) + 1
-  defp perform_unregister_by_id(_id), do: :ok
+
+  defp perform_unregister_by_id(_id) do
+    # Mock implementation - in production would check if ID exists
+    # For now, return :ok to simulate successful unregister
+    :ok
+  end
+
   defp perform_unregister_by_module(_module), do: :ok
 end
 
@@ -830,9 +829,9 @@ defmodule Mix.Tasks.Blackboard.Ks.Test do
     end
   end
 
-  defp execute_ks_test(ks_id, test_input, opts) do
+  defp execute_ks_test(ks_id, _test_input, opts) do
     # Mock execution - in real implementation would call actual KS
-    timeout = (opts[:timeout] || 10) * 1000
+    _timeout = (opts[:timeout] || 10) * 1000
 
     # Simulate processing time
     Process.sleep(:rand.uniform(500) + 100)

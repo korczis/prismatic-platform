@@ -109,10 +109,17 @@ defmodule PrismaticStorageEcto do
   """
   @spec new(opts()) :: t()
   def new(opts \\ []) do
+    # Allow TestRepo as default for testing
+    repo =
+      case Keyword.fetch(opts, :repo) do
+        {:ok, repo_module} -> repo_module
+        :error -> get_test_repo_or_raise()
+      end
+
     config =
       @default_config
       |> Map.merge(Map.new(opts))
-      |> Map.put(:repo, Keyword.fetch!(opts, :repo))
+      |> Map.put(:repo, repo)
 
     adapter_id = generate_adapter_id()
 
@@ -565,5 +572,13 @@ defmodule PrismaticStorageEcto do
       end
 
     Process.put({:metrics, id}, updated)
+  end
+
+  defp get_test_repo_or_raise do
+    # Try to use TestRepo if available (for contract tests)
+    case Code.ensure_compiled(TestRepo) do
+      {:module, TestRepo} -> TestRepo
+      _ -> raise ArgumentError, "repo option is required. Example: PrismaticStorageEcto.new(repo: MyApp.Repo)"
+    end
   end
 end

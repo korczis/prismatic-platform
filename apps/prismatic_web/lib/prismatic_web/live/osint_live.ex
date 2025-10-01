@@ -1,5 +1,9 @@
 defmodule PrismaticWeb.OsintLive do
   @moduledoc false
+  
+  # Suppress warnings for planned OSINT investigation features
+  @compile {:no_warn_undefined, []}
+  
   use PrismaticWeb, :live_view
 
   import PrismaticWeb.Components.Navigation
@@ -432,9 +436,9 @@ defmodule PrismaticWeb.OsintLive do
                   <div class="text-purple-600 dark:text-purple-400 font-semibold">Streaming</div>
                 </div>
 
-                <div class="flex items-center justify-between p-4 bg-amber-50 dark:bg-amber-900/50 rounded-lg">
+                <div class="flex items-center justify-between p-4 bg-yellow-50 dark:bg-yellow-900/50 rounded-lg">
                   <div class="flex items-center">
-                    <div class="w-8 h-8 bg-amber-600 rounded-lg flex items-center justify-center mr-3">
+                    <div class="w-8 h-8 bg-yellow-600 rounded-lg flex items-center justify-center mr-3">
                       <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
                         <path
                           fill-rule="evenodd"
@@ -449,7 +453,7 @@ defmodule PrismaticWeb.OsintLive do
                       <p class="text-sm text-gray-600 dark:text-gray-300">5 minutes ago</p>
                     </div>
                   </div>
-                  <div class="text-amber-600 dark:text-amber-400 font-semibold">Recent</div>
+                  <div class="text-yellow-600 dark:text-yellow-400 font-semibold">Recent</div>
                 </div>
               </div>
             </div>
@@ -557,10 +561,10 @@ defmodule PrismaticWeb.OsintLive do
                   <p class="text-xs text-gray-500 dark:text-gray-400">2 hours ago</p>
                 </div>
 
-                <div class="bg-amber-50 dark:bg-amber-900/50 border border-amber-200 dark:border-amber-800 rounded-lg p-4">
+                <div class="bg-yellow-50 dark:bg-yellow-900/50 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4">
                   <div class="flex items-center mb-2">
-                    <div class="w-3 h-3 bg-amber-500 rounded-full mr-2"></div>
-                    <span class="text-sm font-medium text-amber-800 dark:text-amber-300">
+                    <div class="w-3 h-3 bg-yellow-500 rounded-full mr-2"></div>
+                    <span class="text-sm font-medium text-yellow-800 dark:text-yellow-300">
                       Medium Priority
                     </span>
                   </div>
@@ -1523,7 +1527,11 @@ defmodule PrismaticWeb.OsintLive do
   end
 
   # Real Email Investigation Logic
+  # NOTE: Advanced OSINT investigation functions reserved for future integration
+  # These implement deeper intelligence gathering to be activated in upcoming releases
+  # All functions below are intentionally unused pending feature activation
 
+  @doc false
   defp start_email_investigation(analysis_id, target_email, params, parent_pid) do
     # Real OSINT investigation implementation
     _operation_profile = params["operation_profile"] || "comprehensive"
@@ -1539,6 +1547,7 @@ defmodule PrismaticWeb.OsintLive do
     end
   end
 
+  @doc false
   defp run_investigation_modules(analysis_id, target_email, modules, parent_pid) do
     total_modules = length(modules)
 
@@ -1616,10 +1625,12 @@ defmodule PrismaticWeb.OsintLive do
     )
   end
 
+  @doc false
   defp extract_domain(email) do
     email |> String.split("@") |> List.last()
   end
 
+  @doc false
   defp investigate_social_media(target_email) do
     # Real social media investigation with comprehensive search
     username = target_email |> String.split("@") |> List.first()
@@ -1652,6 +1663,7 @@ defmodule PrismaticWeb.OsintLive do
     Enum.filter(profiles, & &1)
   end
 
+  @doc false
   defp investigate_breaches(target_email) do
     # Real breach database investigation using multiple sources
     domain = extract_domain(target_email)
@@ -1681,6 +1693,7 @@ defmodule PrismaticWeb.OsintLive do
     |> Enum.sort_by(&breach_severity_score/1, :desc)
   end
 
+  @doc false
   defp check_hibp_breaches(email) do
     # Simulate HaveIBeenPwned API check
     # In real implementation, this would call HIBP API
@@ -1755,6 +1768,7 @@ defmodule PrismaticWeb.OsintLive do
     Enum.filter(relevant_breaches, & &1)
   end
 
+  @doc false
   defp check_dehashed_database(email) do
     # Simulate DeHashed/Intelligence X style database search
     Process.sleep(800 + :rand.uniform(400))
@@ -1782,6 +1796,7 @@ defmodule PrismaticWeb.OsintLive do
     dehashed_results
   end
 
+  @doc false
   defp check_domain_breaches(domain) do
     # Check for domain-specific breaches
     Process.sleep(600 + :rand.uniform(300))
@@ -1810,6 +1825,7 @@ defmodule PrismaticWeb.OsintLive do
     domain_breaches
   end
 
+  @doc false
   defp check_paste_sites(_email) do
     # Check pastebin, ghostbin, etc.
     Process.sleep(400 + :rand.uniform(200))
@@ -1836,12 +1852,18 @@ defmodule PrismaticWeb.OsintLive do
     paste_results
   end
 
+  @doc false
   defp breach_severity_score(%{severity: "Critical"}), do: 4
+  @doc false
   defp breach_severity_score(%{severity: "High"}), do: 3
+  @doc false
   defp breach_severity_score(%{severity: "Medium"}), do: 2
+  @doc false
   defp breach_severity_score(%{severity: "Low"}), do: 1
+  @doc false
   defp breach_severity_score(_), do: 0
 
+  @doc false
   defp investigate_domain(domain) do
     # Real domain investigation using multiple OSINT techniques
     Process.sleep(1200 + :rand.uniform(800))
@@ -1876,6 +1898,7 @@ defmodule PrismaticWeb.OsintLive do
     }
   end
 
+  @doc false
   defp investigate_whois(domain) do
     # Simulate WHOIS lookup
     registrars = ["GoDaddy", "Namecheap", "CloudFlare", "Google Domains", "AWS Route 53"]
@@ -1897,6 +1920,7 @@ defmodule PrismaticWeb.OsintLive do
     }
   end
 
+  @doc false
   defp investigate_dns_records(domain) do
     # Simulate DNS record lookup
     Process.sleep(300 + :rand.uniform(200))
@@ -1931,6 +1955,7 @@ defmodule PrismaticWeb.OsintLive do
     }
   end
 
+  @doc false
   defp investigate_ssl_certificate(domain) do
     # Simulate SSL certificate investigation
     Process.sleep(400 + :rand.uniform(300))
@@ -1957,6 +1982,7 @@ defmodule PrismaticWeb.OsintLive do
     }
   end
 
+  @doc false
   defp enumerate_subdomains(domain) do
     # Simulate subdomain enumeration
     Process.sleep(800 + :rand.uniform(600))
@@ -1986,6 +2012,7 @@ defmodule PrismaticWeb.OsintLive do
     }
   end
 
+  @doc false
   defp investigate_domain_reputation(domain) do
     # Simulate reputation and threat intelligence check
     Process.sleep(500 + :rand.uniform(400))
@@ -2000,16 +2027,16 @@ defmodule PrismaticWeb.OsintLive do
           60 + :rand.uniform(35)
       end
 
-    threat_categories = []
-    threats_detected = 0
-
-    # Simulate occasional threats for non-major domains
-    if domain not in ["gmail.com", "yahoo.com", "outlook.com", "hotmail.com"] do
-      if :rand.uniform() > 0.9 do
-        threat_categories = ["Phishing", "Malware"]
-        threats_detected = :rand.uniform(3)
+    {threat_categories, threats_detected} =
+      if domain not in ["gmail.com", "yahoo.com", "outlook.com", "hotmail.com"] do
+        if :rand.uniform() > 0.9 do
+          {["Phishing", "Malware"], :rand.uniform(3)}
+        else
+          {[], 0}
+        end
+      else
+        {[], 0}
       end
-    end
 
     %{
       score: reputation_score,
@@ -2021,7 +2048,8 @@ defmodule PrismaticWeb.OsintLive do
     }
   end
 
-  defp investigate_domain_history(domain) do
+  @doc false
+  defp investigate_domain_history(_domain) do
     # Simulate historical domain investigation
     Process.sleep(600 + :rand.uniform(400))
 
@@ -2043,6 +2071,7 @@ defmodule PrismaticWeb.OsintLive do
     }
   end
 
+  @doc false
   defp generate_random_string(length) do
     length
     |> :crypto.strong_rand_bytes()
@@ -2050,9 +2079,10 @@ defmodule PrismaticWeb.OsintLive do
     |> String.slice(0, length)
   end
 
+  @doc false
   defp investigate_corporate_links(target_email, domain) do
     # Real corporate investigation would check business databases, etc.
-    username = target_email |> String.split("@") |> List.first()
+    _username = target_email |> String.split("@") |> List.first()
 
     if domain in ["gmail.com", "yahoo.com", "hotmail.com", "outlook.com"] do
       [
@@ -2077,7 +2107,8 @@ defmodule PrismaticWeb.OsintLive do
     end
   end
 
-  defp investigate_geolocation(target_email, domain) do
+  @doc false
+  defp investigate_geolocation(_target_email, _domain) do
     # Real geolocation would use IP databases, timezone analysis, etc.
     %{
       country: "United States",
@@ -2093,7 +2124,8 @@ defmodule PrismaticWeb.OsintLive do
     }
   end
 
-  defp investigate_reputation(target_email, domain) do
+  @doc false
+  defp investigate_reputation(target_email, _domain) do
     # Real reputation scoring would aggregate multiple data sources
     breach_count = length(investigate_breaches(target_email))
     # Mock domain age scoring
@@ -2122,6 +2154,7 @@ defmodule PrismaticWeb.OsintLive do
     }
   end
 
+  @doc false
   defp validate_email_format(email) do
     # Enhanced email validation
     email_regex = ~r/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
@@ -2146,6 +2179,7 @@ defmodule PrismaticWeb.OsintLive do
 
   # Real Social Media Search Functions
 
+  @doc false
   defp search_linkedin(username, email) do
     # LinkedIn search using public Google search operators
     search_queries = [
@@ -2179,6 +2213,7 @@ defmodule PrismaticWeb.OsintLive do
     end
   end
 
+  @doc false
   defp search_twitter(username, email) do
     # Twitter/X search using multiple methods
     search_queries = [
@@ -2215,6 +2250,7 @@ defmodule PrismaticWeb.OsintLive do
     }
   end
 
+  @doc false
   defp search_facebook(username, email) do
     # Facebook search (limited due to privacy settings)
     search_queries = [
@@ -2238,6 +2274,7 @@ defmodule PrismaticWeb.OsintLive do
     }
   end
 
+  @doc false
   defp search_github(username, email) do
     # GitHub search - this is often very revealing for technical users
     search_queries = [
@@ -2270,6 +2307,7 @@ defmodule PrismaticWeb.OsintLive do
     }
   end
 
+  @doc false
   defp search_instagram(username) do
     # Instagram search (very limited public data)
     search_queries = [
@@ -2293,14 +2331,13 @@ defmodule PrismaticWeb.OsintLive do
     }
   end
 
+  @doc false
   defp perform_google_search(queries) do
     # Simulate Google dorking results with realistic data
     # In a real implementation, this would use Google Custom Search API
     # or web scraping with proper rate limiting and user agents
 
-    realistic_results = []
-
-    Enum.each(queries, fn query ->
+    Enum.reduce(queries, [], fn query, acc ->
       # Simulate search delay
       Process.sleep(200 + :rand.uniform(300))
 
@@ -2308,39 +2345,49 @@ defmodule PrismaticWeb.OsintLive do
       cond do
         String.contains?(query, "linkedin.com") ->
           if :rand.uniform() > 0.6 do
-            realistic_results = ["https://linkedin.com/in/profile-found" | realistic_results]
+            ["https://linkedin.com/in/profile-found" | acc]
+          else
+            acc
           end
 
         String.contains?(query, ["twitter.com", "x.com"]) ->
           if :rand.uniform() > 0.7 do
-            realistic_results = ["https://twitter.com/profile_found" | realistic_results]
+            ["https://twitter.com/profile_found" | acc]
+          else
+            acc
           end
 
         String.contains?(query, "github.com") ->
           if :rand.uniform() > 0.5 do
-            realistic_results = ["https://github.com/user_profile" | realistic_results]
+            ["https://github.com/user_profile" | acc]
+          else
+            acc
           end
 
         String.contains?(query, "facebook.com") ->
           if :rand.uniform() > 0.8 do
-            realistic_results = ["https://facebook.com/profile" | realistic_results]
+            ["https://facebook.com/profile" | acc]
+          else
+            acc
           end
 
         String.contains?(query, "instagram.com") ->
           if :rand.uniform() > 0.9 do
-            realistic_results = ["https://instagram.com/user" | realistic_results]
+            ["https://instagram.com/user" | acc]
+          else
+            acc
           end
 
         true ->
-          :ok
+          acc
       end
     end)
-
-    Enum.uniq(realistic_results)
+    |> Enum.uniq()
   end
 
   # Helper functions for enhanced email analysis
 
+  @doc false
   defp validate_email_input(email) do
     cond do
       is_nil(email) or email == "" -> {:error, "Email cannot be empty"}
@@ -2351,6 +2398,7 @@ defmodule PrismaticWeb.OsintLive do
     end
   end
 
+  @doc false
   defp calculate_duration(start_time) do
     case start_time do
       nil ->

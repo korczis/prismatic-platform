@@ -263,7 +263,7 @@ defmodule PrismaticWeb.Components.ChatInput do
           for new line
         </p>
         <%= if !@current_agent do %>
-          <p class="text-amber-600 dark:text-amber-400">
+          <p class="text-yellow-600 dark:text-yellow-400">
             Select an agent from the sidebar to start chatting
           </p>
         <% end %>

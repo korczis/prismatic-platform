@@ -727,7 +727,7 @@ defmodule PrismaticWeb.DashboardLive do
             <div class="text-center">
               <div class={[
                 "text-lg font-semibold flex items-center justify-center",
-                if(trend_direction == :down, do: "text-green-600", else: "text-amber-600")
+                if(trend_direction == :down, do: "text-green-600", else: "text-yellow-600")
               ]}>
                 <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
                   <path

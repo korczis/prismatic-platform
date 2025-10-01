@@ -258,15 +258,18 @@ defmodule PrismaticWeb.LegalDocumentsLive do
   end
 
   def handle_event("upload_document", _params, socket) do
-    {:noreply, push_navigate(socket, to: ~p"/legal/documents/upload")}
+    # TODO: Route not yet implemented - add to router
+    {:noreply, put_flash(socket, :info, "Upload feature coming soon")}
   end
 
   def handle_event("create_template", _params, socket) do
-    {:noreply, push_navigate(socket, to: ~p"/legal/documents/templates/new")}
+    # TODO: Route not yet implemented - add to router
+    {:noreply, put_flash(socket, :info, "Template creation coming soon")}
   end
 
   def handle_event("preview_document", %{"id" => doc_id}, socket) do
-    {:noreply, push_navigate(socket, to: ~p"/legal/documents/#{doc_id}/preview")}
+    # TODO: Route not yet implemented - add to router
+    {:noreply, put_flash(socket, :info, "Preview feature coming soon")}
   end
 
   def handle_event("download_document", %{"id" => doc_id}, socket) do

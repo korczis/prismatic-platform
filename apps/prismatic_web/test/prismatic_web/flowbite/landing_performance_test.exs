@@ -265,12 +265,12 @@ defmodule PrismaticWeb.Flowbite.LandingPerformanceTest do
       {:ok, _view, html} = live(conn, "/")
 
       # Count major content sections
-      section_count = html |> String.split("<section") |> (length() - 1)
+      section_count = html |> String.split("<section") |> length() |> Kernel.-(1)
       # Hero, Features, Technology, CTA
       assert section_count >= 3
 
       # Count feature cards
-      feature_cards = html |> String.split("Storage Ecosystem") |> (length() - 1)
+      feature_cards = html |> String.split("Storage Ecosystem") |> length() |> Kernel.-(1)
       assert feature_cards >= 1
 
       # Verify structure can handle current feature set efficiently

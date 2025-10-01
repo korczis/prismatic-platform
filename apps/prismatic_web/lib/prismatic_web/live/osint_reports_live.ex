@@ -670,44 +670,53 @@ defmodule PrismaticWeb.OsintReportsLive do
     findings = []
 
     # Add breach findings
-    if report.breach_records && length(Map.get(report.breach_records, :breaches, [])) > 0 do
-      breach_count = length(report.breach_records.breaches)
+    findings =
+      if report.breach_records && length(Map.get(report.breach_records, :breaches, [])) > 0 do
+        breach_count = length(report.breach_records.breaches)
 
-      findings = [
-        %{
-          title: "Data Breach Exposure",
-          description: "Email found in #{breach_count} data breach(es)",
-          severity: if(breach_count > 2, do: "high", else: "medium")
-        }
-        | findings
-      ]
-    end
+        [
+          %{
+            title: "Data Breach Exposure",
+            description: "Email found in #{breach_count} data breach(es)",
+            severity: if(breach_count > 2, do: "high", else: "medium")
+          }
+          | findings
+        ]
+      else
+        findings
+      end
 
     # Add social media findings
-    if report.social_profiles && length(Map.get(report.social_profiles, :profiles, [])) > 0 do
-      social_count = length(report.social_profiles.profiles)
+    findings =
+      if report.social_profiles && length(Map.get(report.social_profiles, :profiles, [])) > 0 do
+        social_count = length(report.social_profiles.profiles)
 
-      findings = [
-        %{
-          title: "Social Media Presence",
-          description: "Found #{social_count} social media profile(s)",
-          severity: "low"
-        }
-        | findings
-      ]
-    end
+        [
+          %{
+            title: "Social Media Presence",
+            description: "Found #{social_count} social media profile(s)",
+            severity: "low"
+          }
+          | findings
+        ]
+      else
+        findings
+      end
 
     # Add domain findings
-    if report.domain_info && map_size(report.domain_info) > 0 do
-      findings = [
-        %{
-          title: "Domain Intelligence",
-          description: "Comprehensive domain analysis completed",
-          severity: "low"
-        }
-        | findings
-      ]
-    end
+    findings =
+      if report.domain_info && map_size(report.domain_info) > 0 do
+        [
+          %{
+            title: "Domain Intelligence",
+            description: "Comprehensive domain analysis completed",
+            severity: "low"
+          }
+          | findings
+        ]
+      else
+        findings
+      end
 
     if findings == [] do
       [

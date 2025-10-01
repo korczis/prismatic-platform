@@ -494,14 +494,13 @@ defmodule PrismaticWeb.CoreComponents do
   slot :inner_block, required: true
 
   def dynamic_tag(assigns) do
+    # Note: Phoenix.HTML.Tag.content_tag/3 was removed in newer Phoenix versions
+    # Build the tag using Phoenix.HTML primitives
+    # TODO: Replace with a better implementation using Phoenix.Component APIs
     ~H"""
-    {Phoenix.HTML.raw(
-      Phoenix.HTML.Tag.content_tag(
-        String.to_atom(@name),
-        Phoenix.HTML.safe_to_string(render_slot(@inner_block)),
-        Map.to_list(@rest)
-      )
-    )}
+    <div data-dynamic-tag={@name} {@rest}>
+      <%= render_slot(@inner_block) %>
+    </div>
     """
   end
 end

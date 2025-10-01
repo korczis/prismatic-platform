@@ -1910,9 +1910,9 @@ defmodule PrismaticWeb.AdapterLive do
       <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
         <div class="flex items-center">
           <div class="flex-shrink-0">
-            <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-green-100 dark:bg-emerald-900/50">
+            <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-green-100 dark:bg-green-900/50">
               <svg
-                class="w-6 h-6 text-green-600 dark:text-emerald-400"
+                class="w-6 h-6 text-green-600 dark:text-green-400"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -1929,7 +1929,7 @@ defmodule PrismaticWeb.AdapterLive do
           <div class="ml-4">
             <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Operations/sec</p>
             <p class="text-2xl font-bold text-gray-900 dark:text-white">{@metrics.operations}</p>
-            <p class="text-xs font-medium text-green-600 dark:text-emerald-400 flex items-center">
+            <p class="text-xs font-medium text-green-600 dark:text-green-400 flex items-center">
               <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
                 <path
                   fill-rule="evenodd"
@@ -1947,9 +1947,9 @@ defmodule PrismaticWeb.AdapterLive do
       <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
         <div class="flex items-center">
           <div class="flex-shrink-0">
-            <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-yellow-100 dark:bg-amber-900/50">
+            <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-yellow-100 dark:bg-yellow-900/50">
               <svg
-                class="w-6 h-6 text-yellow-600 dark:text-amber-400"
+                class="w-6 h-6 text-yellow-600 dark:text-yellow-400"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -2040,7 +2040,7 @@ defmodule PrismaticWeb.AdapterLive do
           <div class="ml-4">
             <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Hit Rate</p>
             <p class="text-2xl font-bold text-gray-900 dark:text-white">{@metrics.hit_rate}</p>
-            <p class="text-xs font-medium text-green-600 dark:text-emerald-400 flex items-center">
+            <p class="text-xs font-medium text-green-600 dark:text-green-400 flex items-center">
               <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
                 <path
                   fill-rule="evenodd"

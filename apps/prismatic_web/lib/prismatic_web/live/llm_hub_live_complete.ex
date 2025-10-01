@@ -615,7 +615,7 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
                   </svg>
                 </div>
                 <!-- Floating animation dots -->
-                <div class="absolute -top-2 -right-2 w-4 h-4 bg-emerald-400 rounded-full animate-bounce">
+                <div class="absolute -top-2 -right-2 w-4 h-4 bg-green-400 rounded-full animate-bounce">
                 </div>
                 <div class="absolute -bottom-2 -left-2 w-3 h-3 bg-purple-400 rounded-full animate-pulse">
                 </div>

@@ -1,0 +1,148 @@
+defmodule Prismatic.OSINT.CzechLegal.Clients.Base do
+  @moduledoc """
+  Base HTTP client for Czech legal data sources.
+
+  Provides shared functionality for API requests, error handling,
+  rate limiting, and response parsing.
+  """
+
+  require Logger
+
+  @default_timeout 30_000
+  @default_retry_attempts 3
+  @default_retry_delay 1_000
+
+  @doc """
+  Make HTTP GET request with retry logic and error handling.
+  """
+  def get(url, opts \\ []) do
+    headers = build_headers(opts[:headers] || [])
+    params = opts[:params] || []
+    timeout = opts[:timeout] || @default_timeout
+    retry_attempts = opts[:retry_attempts] || @default_retry_attempts
+
+    request = Req.new(
+      url: url,
+      headers: headers,
+      params: params,
+      receive_timeout: timeout,
+      retry: :transient,
+      max_retries: retry_attempts,
+      retry_delay: fn attempt -> @default_retry_delay * :math.pow(2, attempt - 1) |> trunc() end
+    )
+
+    Logger.debug("Czech OSINT API request: #{url}")
+
+    case Req.get(request) do
+      {:ok, %Req.Response{status: 200, body: body}} ->
+        {:ok, body}
+
+      {:ok, %Req.Response{status: 404}} ->
+        {:error, :not_found}
+
+      {:ok, %Req.Response{status: 429}} ->
+        {:error, :rate_limited}
+
+      {:ok, %Req.Response{status: status, body: body}} ->
+        Logger.warning("Czech OSINT API unexpected status #{status}: #{inspect(body)}")
+        {:error, {:http_error, status, body}}
+
+      {:error, %Req.TransportError{reason: reason}} ->
+        Logger.error("Czech OSINT API transport error: #{inspect(reason)}")
+        {:error, {:transport_error, reason}}
+
+      {:error, reason} ->
+        Logger.error("Czech OSINT API error: #{inspect(reason)}")
+        {:error, reason}
+    end
+  end
+
+  @doc """
+  Make HTTP POST request with retry logic and error handling.
+  """
+  def post(url, body, opts \\ []) do
+    headers = build_headers(opts[:headers] || [])
+    timeout = opts[:timeout] || @default_timeout
+    retry_attempts = opts[:retry_attempts] || @default_retry_attempts
+
+    request = Req.new(
+      url: url,
+      headers: headers,
+      json: body,
+      receive_timeout: timeout,
+      retry: :transient,
+      max_retries: retry_attempts,
+      retry_delay: fn attempt -> @default_retry_delay * :math.pow(2, attempt - 1) |> trunc() end
+    )
+
+    Logger.debug("Czech OSINT API POST request: #{url}")
+
+    case Req.post(request) do
+      {:ok, %Req.Response{status: status, body: response_body}} when status in [200, 201] ->
+        {:ok, response_body}
+
+      {:ok, %Req.Response{status: 404}} ->
+        {:error, :not_found}
+
+      {:ok, %Req.Response{status: 429}} ->
+        {:error, :rate_limited}
+
+      {:ok, %Req.Response{status: status, body: response_body}} ->
+        Logger.warning("Czech OSINT API unexpected status #{status}: #{inspect(response_body)}")
+        {:error, {:http_error, status, response_body}}
+
+      {:error, reason} ->
+        Logger.error("Czech OSINT API POST error: #{inspect(reason)}")
+        {:error, reason}
+    end
+  end
+
+  @doc """
+  Parse HTML response using Floki (if available).
+  Falls back to simple string extraction if Floki is not available.
+  """
+  def parse_html(html) when is_binary(html) do
+    # Simple text extraction for now
+    # TODO: Add Floki dependency for proper HTML parsing
+    {:ok, html}
+  end
+
+  @doc """
+  Extract text content from HTML element.
+  """
+  def extract_text(html, _selector) when is_binary(html) do
+    # Simple implementation - will be enhanced with Floki
+    String.trim(html)
+  end
+
+  @doc """
+  Build request headers with User-Agent and Accept headers.
+  """
+  defp build_headers(custom_headers) do
+    default_headers = [
+      {"User-Agent", "PrismaticPlatform/1.0 (Legal Research)"},
+      {"Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"},
+      {"Accept-Language", "cs,en;q=0.9"},
+      {"Accept-Encoding", "gzip, deflate"}
+    ]
+
+    Keyword.merge(default_headers, custom_headers)
+  end
+
+  @doc """
+  Rate limit requests to avoid overwhelming Czech government servers.
+  """
+  def rate_limit(delay_ms \\ 1000) do
+    Process.sleep(delay_ms)
+  end
+
+  @doc """
+  Sanitize search query for Czech legal databases.
+  """
+  def sanitize_query(query) when is_binary(query) do
+    query
+    |> String.trim()
+    |> String.replace(~r/[^\p{L}\p{N}\s\-]/u, "")
+    |> String.slice(0, 255)
+  end
+end

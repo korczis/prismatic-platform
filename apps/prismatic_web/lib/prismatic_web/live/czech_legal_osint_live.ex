@@ -15,8 +15,6 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
 
   import PrismaticWeb.Components.Navigation
 
-  alias PrismaticWeb.Contexts.CzechLegalOsint
-
   require Logger
 
   @impl true

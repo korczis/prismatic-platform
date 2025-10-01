@@ -55,6 +55,7 @@ defmodule PrismaticWeb.MixProject do
       {:gettext, "~> 0.26"},
       {:prismatic, in_umbrella: true},
       {:prismatic_crawler, in_umbrella: true},
+      {:prismatic_agents, in_umbrella: true},
       {:jason, "~> 1.2"},
       {:bandit, "~> 1.5"},
       {:error_tracker, "~> 0.4.0"},

@@ -58,7 +58,7 @@ defmodule PrismaticWeb.EnterpriseRevenueChannelLive do
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
         <.auto_breadcrumb
           current_page={:enterprise_revenue_channel}
-          current_path={~p"/enterprise/revenue/channel/#{@channel_id}"}
+          current_path={~p"/enterprise/revenue/channels/#{@channel_id}"}
           page_title={@page_title}
         />
       </div>
@@ -139,14 +139,14 @@ defmodule PrismaticWeb.EnterpriseRevenueChannelLive do
             </h3>
             <div class="space-y-4">
               <%= for recommendation <- @optimization_recommendations do %>
-                <div class="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-lg p-4">
-                  <h4 class="font-medium text-amber-800 dark:text-amber-200">
+                <div class="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-700 rounded-lg p-4">
+                  <h4 class="font-medium text-yellow-800 dark:text-yellow-200">
                     {recommendation.title}
                   </h4>
-                  <p class="text-sm text-amber-700 dark:text-amber-300 mt-1">
+                  <p class="text-sm text-yellow-700 dark:text-yellow-300 mt-1">
                     {recommendation.description}
                   </p>
-                  <p class="text-sm font-medium text-amber-800 dark:text-amber-200 mt-2">
+                  <p class="text-sm font-medium text-yellow-800 dark:text-yellow-200 mt-2">
                     Expected Impact: {recommendation.expected_impact}
                   </p>
                 </div>

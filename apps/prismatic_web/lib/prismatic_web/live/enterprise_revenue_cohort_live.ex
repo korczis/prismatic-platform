@@ -58,7 +58,7 @@ defmodule PrismaticWeb.EnterpriseRevenueCohortLive do
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
         <.auto_breadcrumb
           current_page={:enterprise_revenue_cohort}
-          current_path={~p"/enterprise/revenue/cohort/#{@cohort_id}"}
+          current_path={~p"/enterprise/revenue/cohorts/#{@cohort_id}"}
           page_title={@page_title}
         />
       </div>

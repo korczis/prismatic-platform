@@ -201,7 +201,7 @@ const AutoExpandTextarea = {
         if (length > 2000) {
           counter.classList.add('text-red-500');
         } else if (length > 1000) {
-          counter.classList.add('text-amber-500');
+          counter.classList.add('text-yellow-500');
         } else {
           counter.classList.add('text-gray-400', 'dark:text-gray-500');
         }
@@ -439,11 +439,11 @@ const SyntaxHighlighter = {
     // String highlighting
     html = html.replace(
       /"([^"]*)"/g,
-      '<span class="text-emerald-600 dark:text-emerald-400">"$1"</span>'
+      '<span class="text-green-600 dark:text-green-400">"$1"</span>'
     );
     html = html.replace(
       /'([^']*)'/g,
-      '<span class="text-emerald-600 dark:text-emerald-400">\'$1\'</span>'
+      '<span class="text-green-600 dark:text-green-400">\'$1\'</span>'
     );
 
     block.innerHTML = html;
@@ -470,7 +470,7 @@ const SyntaxHighlighter = {
         const code = block.querySelector('code').textContent;
         navigator.clipboard.writeText(code).then(() => {
           button.innerHTML = `
-            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg class="w-4 h-4 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
             </svg>
           `;
@@ -725,10 +725,10 @@ const LLMHubInterface = {
 
     const typeConfig = {
       success: {
-        bg: 'bg-emerald-50 dark:bg-emerald-900/20',
-        border: 'border-emerald-200 dark:border-emerald-700',
-        text: 'text-emerald-800 dark:text-emerald-300',
-        icon: `<svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        bg: 'bg-green-50 dark:bg-green-900/20',
+        border: 'border-green-200 dark:border-green-700',
+        text: 'text-green-800 dark:text-green-300',
+        icon: `<svg class="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
         </svg>`,
       },
@@ -741,10 +741,10 @@ const LLMHubInterface = {
         </svg>`,
       },
       warning: {
-        bg: 'bg-amber-50 dark:bg-amber-900/20',
-        border: 'border-amber-200 dark:border-amber-700',
-        text: 'text-amber-800 dark:text-amber-300',
-        icon: `<svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        bg: 'bg-yellow-50 dark:bg-yellow-900/20',
+        border: 'border-yellow-200 dark:border-yellow-700',
+        text: 'text-yellow-800 dark:text-yellow-300',
+        icon: `<svg class="w-5 h-5 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"/>
         </svg>`,
       },

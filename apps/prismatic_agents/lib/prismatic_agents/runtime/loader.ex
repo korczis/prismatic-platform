@@ -1,0 +1,321 @@
+defmodule PrismaticAgents.Runtime.Loader do
+  @moduledoc """
+  Loads agent specifications from `.claude/agents/` directory.
+
+  Parses agent markdown files and registers them in the system.
+  Supports:
+  - Automatic agent discovery from filesystem
+  - Markdown-based agent specifications
+  - Agent hierarchy and relationships
+  - Dynamic agent registration
+
+  ## Agent Specification Format
+
+  Agent specs are defined in `.claude/agents/*.md` files with metadata:
+
+  ```markdown
+  ---
+  id: osint_specialist
+  type: intelligence
+  capabilities: [osint, data_analysis, web_scraping]
+  config:
+    max_concurrent_tasks: 5
+    timeout: 300000
+  ---
+
+  # OSINT Specialist
+
+  Expert agent for open source intelligence gathering...
+  ```
+
+  ## Examples
+
+      # Load all agent specs
+      {:ok, count} = Loader.load_all_agents()
+
+      # Load specific agent
+      {:ok, spec} = Loader.load_agent_spec("osint_specialist")
+
+      # Parse agent file
+      {:ok, spec} = Loader.parse_agent_file("path/to/agent.md")
+  """
+
+  require Logger
+
+  @agents_directory ".claude/agents"
+  @agent_file_pattern "*.md"
+
+  ## Public API
+
+  @doc """
+  Loads all agent specifications from the `.claude/agents/` directory.
+
+  Returns the count of successfully loaded agents.
+
+  ## Examples
+
+      iex> {:ok, count} = Loader.load_all_agents()
+      iex> count > 100
+      true
+  """
+  @spec load_all_agents() :: {:ok, non_neg_integer()} | {:error, term()}
+  def load_all_agents do
+    Logger.info("Loading agent specifications from #{@agents_directory}")
+
+    case find_agent_files() do
+      {:ok, files} ->
+        results =
+          files
+          |> Enum.map(&load_and_register_agent/1)
+          |> Enum.filter(&match?({:ok, _}, &1))
+
+        success_count = length(results)
+
+        Logger.info("Successfully loaded #{success_count} agent specifications")
+        {:ok, success_count}
+
+      {:error, reason} ->
+        Logger.error("Failed to find agent files: #{inspect(reason)}")
+        {:error, reason}
+    end
+  end
+
+  @doc """
+  Loads a specific agent specification by ID.
+
+  ## Examples
+
+      iex> {:ok, spec} = Loader.load_agent_spec("osint_specialist")
+      iex> spec.id
+      "osint_specialist"
+  """
+  @spec load_agent_spec(String.t()) :: {:ok, map()} | {:error, term()}
+  def load_agent_spec(agent_id) do
+    case find_agent_file(agent_id) do
+      {:ok, file_path} ->
+        parse_agent_file(file_path)
+
+      {:error, :not_found} ->
+        {:error, {:agent_not_found, agent_id}}
+    end
+  end
+
+  @doc """
+  Parses an agent markdown file and returns the specification.
+
+  ## Examples
+
+      iex> {:ok, spec} = Loader.parse_agent_file(".claude/agents/osint.md")
+      iex> spec.type
+      "intelligence"
+  """
+  @spec parse_agent_file(String.t()) :: {:ok, map()} | {:error, term()}
+  def parse_agent_file(file_path) do
+    case File.read(file_path) do
+      {:ok, content} ->
+        parse_agent_content(content, file_path)
+
+      {:error, reason} ->
+        {:error, {:file_read_error, reason}}
+    end
+  end
+
+  @doc """
+  Reloads all agent specifications.
+
+  Useful for development when agent specs are updated.
+
+  ## Examples
+
+      iex> {:ok, count} = Loader.reload_all_agents()
+  """
+  @spec reload_all_agents() :: {:ok, non_neg_integer()} | {:error, term()}
+  def reload_all_agents do
+    Logger.info("Reloading all agent specifications")
+    load_all_agents()
+  end
+
+  ## Private Functions
+
+  defp find_agent_files do
+    agents_path = Path.join(File.cwd!(), @agents_directory)
+
+    case File.dir?(agents_path) do
+      true ->
+        files =
+          Path.join(agents_path, @agent_file_pattern)
+          |> Path.wildcard()
+          |> Enum.filter(&File.regular?/1)
+
+        {:ok, files}
+
+      false ->
+        Logger.warning("Agents directory not found: #{agents_path}")
+        {:error, :agents_directory_not_found}
+    end
+  end
+
+  defp find_agent_file(agent_id) do
+    {:ok, files} = find_agent_files()
+
+    # Try to find file matching agent_id
+    matching_file =
+      Enum.find(files, fn file ->
+        # Extract filename without extension
+        filename =
+          Path.basename(file, ".md")
+          |> String.downcase()
+          |> String.replace(~r/[^a-z0-9_]/, "_")
+
+        agent_id_normalized =
+          agent_id
+          |> String.downcase()
+          |> String.replace(~r/[^a-z0-9_]/, "_")
+
+        filename == agent_id_normalized or
+          String.contains?(filename, agent_id_normalized)
+      end)
+
+    case matching_file do
+      nil -> {:error, :not_found}
+      file -> {:ok, file}
+    end
+  end
+
+  defp load_and_register_agent(file_path) do
+    case parse_agent_file(file_path) do
+      {:ok, spec} ->
+        # For now, just return success
+        # In full implementation, would start agent process
+        Logger.debug("Loaded agent spec: #{spec.id}")
+        {:ok, spec}
+
+      {:error, reason} ->
+        Logger.warning("Failed to load agent from #{file_path}: #{inspect(reason)}")
+        {:error, reason}
+    end
+  end
+
+  defp parse_agent_content(content, file_path) do
+    # Parse YAML frontmatter if present
+    case extract_frontmatter(content) do
+      {:ok, metadata, _body} ->
+        # Build agent spec from metadata
+        spec = build_agent_spec(metadata, file_path)
+        {:ok, spec}
+
+      {:error, :no_frontmatter} ->
+        # Try to infer spec from filename
+        spec = infer_spec_from_filename(file_path)
+        {:ok, spec}
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
+
+  defp extract_frontmatter(content) do
+    # Check for YAML frontmatter (--- at start)
+    case String.split(content, ~r/^---\s*$/m, parts: 3) do
+      ["", yaml_content, body] ->
+        # Parse YAML metadata
+        case parse_yaml(yaml_content) do
+          {:ok, metadata} -> {:ok, metadata, body}
+          {:error, reason} -> {:error, reason}
+        end
+
+      _other ->
+        {:error, :no_frontmatter}
+    end
+  end
+
+  defp parse_yaml(yaml_content) do
+    # Simple YAML parsing for agent metadata
+    # In production, would use a proper YAML library like :yamerl or :yaml_elixir
+    # For now, use simple key: value parsing
+
+    try do
+      metadata =
+        yaml_content
+        |> String.split("\n")
+        |> Enum.reduce(%{}, fn line, acc ->
+          case String.split(line, ":", parts: 2) do
+            [key, value] ->
+              key = String.trim(key)
+              value = String.trim(value)
+              Map.put(acc, String.to_atom(key), parse_yaml_value(value))
+
+            _ ->
+              acc
+          end
+        end)
+
+      {:ok, metadata}
+    rescue
+      error -> {:error, {:yaml_parse_error, error}}
+    end
+  end
+
+  defp parse_yaml_value(value) do
+    cond do
+      # Check if it's a list: [item1, item2, item3]
+      String.starts_with?(value, "[") and String.ends_with?(value, "]") ->
+        value
+        |> String.trim_leading("[")
+        |> String.trim_trailing("]")
+        |> String.split(",")
+        |> Enum.map(&String.trim/1)
+
+      # Check if it's a number
+      Regex.match?(~r/^\d+$/, value) ->
+        String.to_integer(value)
+
+      # Check if it's a boolean
+      value in ["true", "false"] ->
+        value == "true"
+
+      # Otherwise, keep as string
+      true ->
+        value
+    end
+  end
+
+  defp build_agent_spec(metadata, _file_path) do
+    %{
+      id: Map.get(metadata, :id, generate_id_from_metadata(metadata)),
+      type: Map.get(metadata, :type, "general"),
+      capabilities: Map.get(metadata, :capabilities, []),
+      config: Map.get(metadata, :config, %{}),
+      metadata: Map.drop(metadata, [:id, :type, :capabilities, :config])
+    }
+  end
+
+  defp generate_id_from_metadata(metadata) do
+    # Generate ID from name or other metadata
+    case Map.get(metadata, :name) do
+      nil ->
+        "agent_#{:rand.uniform(1000000)}"
+
+      name ->
+        name
+        |> String.downcase()
+        |> String.replace(~r/[^a-z0-9_]/, "_")
+    end
+  end
+
+  defp infer_spec_from_filename(file_path) do
+    # Extract agent ID from filename
+    agent_id =
+      Path.basename(file_path, ".md")
+      |> String.downcase()
+      |> String.replace(~r/[^a-z0-9_]/, "_")
+
+    %{
+      id: agent_id,
+      type: "general",
+      capabilities: [],
+      config: %{},
+      metadata: %{source_file: file_path}
+    }
+  end
+end

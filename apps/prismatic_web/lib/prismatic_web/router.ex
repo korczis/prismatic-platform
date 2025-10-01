@@ -20,6 +20,9 @@ defmodule PrismaticWeb.Router do
     # Health check endpoint for deployment monitoring
     get "/health", ApiController, :health
 
+    # Prometheus metrics endpoint for monitoring
+    get "/metrics", MetricsController, :index
+
     live "/", LandingLive, :index
     live "/dashboard", DashboardLive, :index
 
@@ -35,7 +38,9 @@ defmodule PrismaticWeb.Router do
     live "/blackboard/docs", BlackboardDocsLive, :index
 
     # LLM - Comprehensive LLM management and chat interface
-    live "/llm", LlmHubLive, :index
+    live "/llm", LlmPromptLibraryLive, :index
+    live "/llm/prompts", LlmPromptLibraryLive, :prompts
+    live "/llm/hub", LlmHubLive, :hub
     live "/llm/society/:society_id", LlmHubLive, :society
     live "/llm/agent/:agent_id", LlmHubLive, :agent
     live "/llm/conversation/:conversation_id", LlmHubLive, :conversation
@@ -89,6 +94,12 @@ defmodule PrismaticWeb.Router do
     live "/operations/devops", OperationsLive, :devops
     live "/operations/performance", OperationsLive, :performance
     live "/operations/health", OperationsLive, :health
+
+    # Agent System Monitoring
+    live "/agents", AgentMonitoringLive, :index
+    live "/agents/management", AgentManagementLive, :index
+    live "/agents/coordination", AgentCoordinationLive, :index
+    live "/agents/performance", AgentPerformanceLive, :index
 
     # OSINT Intelligence Hub routes
     live "/osint", OsintLive, :index

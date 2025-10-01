@@ -26,9 +26,9 @@ defmodule PrismaticWeb.Repo.Migrations.CreateLlmPromptAnalytics do
       timestamps(type: :utc_datetime)
     end
 
-    # NOTE: Unique constraint and indexes are created AFTER hypertable conversion
-    # See migration 20250930215050_enable_timescaledb_and_convert_analytics.exs
-    # TimescaleDB requires unique indexes to include partitioning column and be created after hypertable
+    # CRITICAL: Create unique index BEFORE hypertable conversion
+    # TimescaleDB requires partition column (date) to be FIRST in unique indexes
+    create unique_index(:llm_prompt_analytics, [:date, :prompt_id])
 
     # Core indexes (non-unique, created before hypertable)
     create index(:llm_prompt_analytics, [:date])

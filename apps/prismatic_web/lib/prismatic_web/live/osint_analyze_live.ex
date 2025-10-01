@@ -1970,7 +1970,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     _ -> {:ok, :mock_adapter}
   end
 
-  defp coordinate_archer_agents(analysis_id, target_email, operation_profile, modules) do
+  defp coordinate_archer_agents(analysis_id, target_email, operation_profile, _modules) do
     # Coordinate with ARCHER agent system for ultimate authority
     spawn(fn ->
       # Simulate ARCHER coordination
@@ -2077,7 +2077,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     )
   end
 
-  defp simulate_corporate_analysis(analysis_id, target_email) do
+  defp simulate_corporate_analysis(analysis_id, _target_email) do
     Process.sleep(5000)
 
     send(
@@ -2097,7 +2097,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     )
   end
 
-  defp simulate_geolocation_analysis(analysis_id, target_email) do
+  defp simulate_geolocation_analysis(analysis_id, _target_email) do
     Process.sleep(6000)
 
     send(
@@ -2120,7 +2120,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     )
   end
 
-  defp simulate_reputation_analysis(analysis_id, target_email) do
+  defp simulate_reputation_analysis(analysis_id, _target_email) do
     Process.sleep(7000)
 
     send(
@@ -2250,7 +2250,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     end)
   end
 
-  defp simulate_dns_analysis(analysis_id, domain) do
+  defp simulate_dns_analysis(analysis_id, _domain) do
     Process.sleep(1500)
 
     send(
@@ -2306,7 +2306,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     )
   end
 
-  defp simulate_security_analysis(analysis_id, domain) do
+  defp simulate_security_analysis(analysis_id, _domain) do
     Process.sleep(3000)
 
     send(
@@ -2327,7 +2327,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     )
   end
 
-  defp simulate_threat_intelligence(analysis_id, domain) do
+  defp simulate_threat_intelligence(analysis_id, _domain) do
     Process.sleep(3500)
 
     send(

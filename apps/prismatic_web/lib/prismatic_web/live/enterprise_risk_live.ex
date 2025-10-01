@@ -8,22 +8,27 @@ defmodule PrismaticWeb.EnterpriseRiskLive do
   import PrismaticWeb.Components.Navigation
   require Logger
 
+  alias PrismaticWeb.Contexts.EnterpriseAgents
+
   @impl true
   def mount(_params, _session, socket) do
     if connected?(socket) do
       Process.send_after(self(), :update_risk_metrics, 1000)
     end
 
+    # Load real agent risk assessment data
+    risk_assessment = EnterpriseAgents.get_risk_assessment()
+
     {:ok,
      socket
      |> assign(:current_page, :enterprise_risk)
      |> assign(:page_title, "Enterprise Risk Assessment")
      |> assign(:selected_tab, "overview")
-     |> assign(:risk_metrics, get_risk_metrics())
-     |> assign(:threat_analysis, get_threat_analysis())
-     |> assign(:compliance_status, get_compliance_status())
-     |> assign(:risk_timeline, get_risk_timeline())
-     |> assign(:mitigation_strategies, get_mitigation_strategies())}
+     |> assign(:risk_metrics, extract_risk_metrics(risk_assessment))
+     |> assign(:threat_analysis, extract_threat_analysis(risk_assessment))
+     |> assign(:compliance_status, extract_compliance_status(risk_assessment))
+     |> assign(:risk_timeline, extract_risk_timeline(risk_assessment))
+     |> assign(:mitigation_strategies, extract_mitigation_strategies(risk_assessment))}
   end
 
   @impl true
@@ -43,11 +48,16 @@ defmodule PrismaticWeb.EnterpriseRiskLive do
   end
 
   def handle_event("refresh_assessment", _params, socket) do
+    # Reload real agent risk assessment data
+    risk_assessment = EnterpriseAgents.get_risk_assessment()
+
     socket =
       socket
-      |> assign(:risk_metrics, get_risk_metrics())
-      |> assign(:threat_analysis, get_threat_analysis())
-      |> assign(:compliance_status, get_compliance_status())
+      |> assign(:risk_metrics, extract_risk_metrics(risk_assessment))
+      |> assign(:threat_analysis, extract_threat_analysis(risk_assessment))
+      |> assign(:compliance_status, extract_compliance_status(risk_assessment))
+      |> assign(:risk_timeline, extract_risk_timeline(risk_assessment))
+      |> assign(:mitigation_strategies, extract_mitigation_strategies(risk_assessment))
       |> put_flash(:info, "Risk assessment data refreshed")
 
     {:noreply, socket}
@@ -60,210 +70,98 @@ defmodule PrismaticWeb.EnterpriseRiskLive do
 
   @impl true
   def handle_info(:update_risk_metrics, socket) do
-    # Update every 30 seconds
+    # Update every 30 seconds with real agent data
     Process.send_after(self(), :update_risk_metrics, 30_000)
-    {:noreply, assign(socket, :risk_metrics, get_risk_metrics())}
+    risk_assessment = EnterpriseAgents.get_risk_assessment()
+    {:noreply, assign(socket, :risk_metrics, extract_risk_metrics(risk_assessment))}
   end
 
-  # Data Functions
-  defp get_risk_metrics do
+  # Data Extraction Functions (from real agent risk assessment data)
+
+  defp extract_risk_metrics(risk_assessment) do
     %{
-      overall_risk_score: 7.2,
-      risk_level: "Medium",
-      last_assessment: DateTime.utc_now(),
-      trend: "stable",
-      financial_risk: %{
-        score: 6.8,
-        status: "Medium",
-        trend: "decreasing",
-        factors: [
-          "Revenue concentration risk",
-          "Market dependency",
-          "Cash flow volatility"
-        ]
-      },
-      operational_risk: %{
-        score: 7.5,
-        status: "High",
-        trend: "increasing",
-        factors: [
-          "Key person dependency",
-          "Legacy system vulnerabilities",
-          "Process automation gaps"
-        ]
-      },
-      compliance_risk: %{
-        score: 4.2,
-        status: "Low",
-        trend: "stable",
-        factors: [
-          "GDPR compliance verified",
-          "Czech legal compliance strong",
-          "Minor documentation gaps"
-        ]
-      },
-      strategic_risk: %{
-        score: 8.1,
-        status: "High",
-        trend: "increasing",
-        factors: [
-          "Market competition increase",
-          "Technology disruption risk",
-          "Regulatory changes"
-        ]
+      overall_risk_score: Map.get(risk_assessment, :overall_risk_score, 0.0),
+      risk_level: determine_risk_level(Map.get(risk_assessment, :overall_risk_score, 0.0)),
+      last_assessment: Map.get(risk_assessment, :last_updated, DateTime.utc_now()),
+      trend: Map.get(risk_assessment, :trend, "stable"),
+      financial_risk: extract_category_risk(risk_assessment, "financial"),
+      operational_risk: extract_category_risk(risk_assessment, "operational"),
+      compliance_risk: extract_category_risk(risk_assessment, "compliance"),
+      strategic_risk: extract_category_risk(risk_assessment, "strategic")
+    }
+  end
+
+  defp extract_category_risk(risk_assessment, category) do
+    categories = Map.get(risk_assessment, :risk_categories, [])
+    category_data = Enum.find(categories, &(&1.category == category)) || %{}
+
+    %{
+      score: Map.get(category_data, :score, 0.0),
+      status: determine_risk_level(Map.get(category_data, :score, 0.0)),
+      trend: Map.get(category_data, :trend, "stable"),
+      factors: Map.get(category_data, :factors, [])
+    }
+  end
+
+  defp determine_risk_level(score) when score >= 8.0, do: "High"
+  defp determine_risk_level(score) when score >= 5.0, do: "Medium"
+  defp determine_risk_level(_score), do: "Low"
+
+  defp extract_threat_analysis(risk_assessment) do
+    active_threats = Map.get(risk_assessment, :active_threats, [])
+    {external, internal} = Enum.split_with(active_threats, &(&1.threat_type == "external"))
+
+    %{
+      external_threats: Enum.map(external, &format_threat/1),
+      internal_threats: Enum.map(internal, &format_threat/1)
+    }
+  end
+
+  defp format_threat(threat) do
+    %{
+      id: Map.get(threat, :id),
+      name: Map.get(threat, :name, "Unknown Threat"),
+      probability: trunc(Map.get(threat, :probability, 0.0) * 100),
+      impact: trunc(Map.get(threat, :impact, 0.0) * 100),
+      risk_score: Map.get(threat, :risk_score, 0.0),
+      status: Map.get(threat, :status, "Unknown"),
+      mitigation: Map.get(threat, :mitigation_strategy, "None"),
+      timeline: Map.get(threat, :timeline, "Unknown")
+    }
+  end
+
+  defp extract_compliance_status(risk_assessment) do
+    compliance_data = Map.get(risk_assessment, :compliance_status, %{})
+
+    %{
+      overall_score: Map.get(compliance_data, :overall_score, 0),
+      last_audit: format_date(Map.get(compliance_data, :last_audit)),
+      next_audit: format_date(Map.get(compliance_data, :next_audit)),
+      categories: Map.get(compliance_data, :categories, [])
+    }
+  end
+
+  defp extract_risk_timeline(risk_assessment) do
+    Map.get(risk_assessment, :timeline_events, [])
+    |> Enum.take(10)
+    |> Enum.map(fn event ->
+      %{
+        date: format_date(Map.get(event, :timestamp)),
+        event: Map.get(event, :description, "No description"),
+        severity: Map.get(event, :severity, "info")
       }
-    }
+    end)
   end
 
-  defp get_threat_analysis do
-    %{
-      external_threats: [
-        %{
-          id: 1,
-          name: "Market Competition",
-          probability: 75,
-          impact: 85,
-          risk_score: 8.2,
-          status: "Active",
-          mitigation: "Diversification strategy",
-          timeline: "Ongoing"
-        },
-        %{
-          id: 2,
-          name: "Regulatory Changes",
-          probability: 65,
-          impact: 70,
-          risk_score: 7.1,
-          status: "Monitoring",
-          mitigation: "Compliance monitoring",
-          timeline: "Q2 2024"
-        },
-        %{
-          id: 3,
-          name: "Economic Downturn",
-          probability: 45,
-          impact: 90,
-          risk_score: 6.8,
-          status: "Watch",
-          mitigation: "Cash reserves",
-          timeline: "Unknown"
-        }
-      ],
-      internal_threats: [
-        %{
-          id: 4,
-          name: "Key Person Risk",
-          probability: 80,
-          impact: 95,
-          risk_score: 9.0,
-          status: "Critical",
-          mitigation: "Succession planning",
-          timeline: "Immediate"
-        },
-        %{
-          id: 5,
-          name: "System Failures",
-          probability: 35,
-          impact: 75,
-          risk_score: 5.5,
-          status: "Managed",
-          mitigation: "Backup systems",
-          timeline: "Q3 2024"
-        },
-        %{
-          id: 6,
-          name: "Data Breach",
-          probability: 25,
-          impact: 85,
-          risk_score: 4.8,
-          status: "Controlled",
-          mitigation: "Security protocols",
-          timeline: "Ongoing"
-        }
-      ]
-    }
+  defp extract_mitigation_strategies(risk_assessment) do
+    Map.get(risk_assessment, :mitigation_strategies, [])
+    |> Enum.take(10)
   end
 
-  defp get_compliance_status do
-    %{
-      overall_score: 92,
-      last_audit: "2024-03-15",
-      next_audit: "2024-06-15",
-      categories: [
-        %{
-          name: "Data Protection (GDPR)",
-          score: 95,
-          status: "Compliant",
-          last_audit: "2024-01-15",
-          findings: 2,
-          critical_issues: 0
-        },
-        %{
-          name: "Financial Regulations",
-          score: 88,
-          status: "Compliant",
-          last_audit: "2024-02-20",
-          findings: 4,
-          critical_issues: 0
-        },
-        %{
-          name: "Employment Law",
-          score: 93,
-          status: "Compliant",
-          last_audit: "2024-01-30",
-          findings: 1,
-          critical_issues: 0
-        },
-        %{
-          name: "Business Licensing",
-          score: 100,
-          status: "Compliant",
-          last_audit: "2024-03-01",
-          findings: 0,
-          critical_issues: 0
-        }
-      ]
-    }
-  end
-
-  defp get_risk_timeline do
-    [
-      %{date: "2024-03-20", event: "Quarterly risk assessment completed", severity: "info"},
-      %{date: "2024-03-15", event: "GDPR compliance audit passed", severity: "success"},
-      %{date: "2024-03-10", event: "New market competitor identified", severity: "warning"},
-      %{date: "2024-03-05", event: "Key person succession plan updated", severity: "info"},
-      %{date: "2024-02-28", event: "Security vulnerability patched", severity: "success"}
-    ]
-  end
-
-  defp get_mitigation_strategies do
-    [
-      %{
-        risk: "Key Person Dependency",
-        strategy: "Comprehensive succession planning and knowledge transfer",
-        priority: "Critical",
-        progress: 65,
-        owner: "HR Department",
-        deadline: "2024-05-31"
-      },
-      %{
-        risk: "Market Competition",
-        strategy: "Product diversification and customer retention programs",
-        priority: "High",
-        progress: 40,
-        owner: "Marketing Team",
-        deadline: "2024-07-15"
-      },
-      %{
-        risk: "System Vulnerabilities",
-        strategy: "Legacy system modernization and security upgrades",
-        priority: "High",
-        progress: 80,
-        owner: "IT Department",
-        deadline: "2024-04-30"
-      }
-    ]
-  end
+  defp format_date(nil), do: Date.utc_today() |> Date.to_string()
+  defp format_date(%DateTime{} = dt), do: DateTime.to_date(dt) |> Date.to_string()
+  defp format_date(%Date{} = d), do: Date.to_string(d)
+  defp format_date(str) when is_binary(str), do: str
 
   # Helper functions for status styling
   def risk_status_color(status) do

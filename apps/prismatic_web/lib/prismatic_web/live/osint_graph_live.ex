@@ -343,6 +343,16 @@ defmodule PrismaticWeb.OsintGraphLive do
     {:noreply, socket}
   end
 
+  def handle_event("close_keyboard_shortcuts", _params, socket) do
+    {:noreply, assign(socket, :keyboard_shortcuts_visible, false)}
+  end
+
+  def handle_event("stop_propagation", _params, socket) do
+    # This event is used to stop propagation in the modal
+    # Just ignore it and return the socket unchanged
+    {:noreply, socket}
+  end
+
   def handle_event("add_entity", %{"entity" => entity_params}, socket) do
     Logger.info("OSINT Graph: Adding entity - #{inspect(entity_params)}")
 
@@ -411,7 +421,7 @@ defmodule PrismaticWeb.OsintGraphLive do
     assign(socket, :donut_rings, rings)
   end
 
-  defp get_metric_actions(node) do
+  defp get_metric_actions(_node) do
     [
       %{id: "risk_analysis", label: "Risk Analysis", icon: "shield-exclamation"},
       %{id: "confidence_score", label: "Confidence", icon: "academic-cap"},
@@ -420,7 +430,7 @@ defmodule PrismaticWeb.OsintGraphLive do
     ]
   end
 
-  defp get_topology_actions(node) do
+  defp get_topology_actions(_node) do
     [
       %{id: "expand_neighbors", label: "Expand", icon: "plus-circle"},
       %{id: "shortest_path", label: "Path Analysis", icon: "map"},

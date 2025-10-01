@@ -235,7 +235,11 @@ defmodule PrismaticStorage.Telemetry do
         response_time: 0.2,
         operations: 1250,
         error_rate: 0.1,
+        p95_latency: 0.3,
+        p99_latency: 0.5,
         memory_usage: 45_000_000,
+        connection_pool_size: 10,
+        active_connections: 5,
         last_health_check: DateTime.utc_now()
       },
       postgres_db: %{
@@ -243,7 +247,11 @@ defmodule PrismaticStorage.Telemetry do
         response_time: 15.3,
         operations: 890,
         error_rate: 0.3,
+        p95_latency: 20.5,
+        p99_latency: 35.8,
         memory_usage: 128_000_000,
+        connection_pool_size: 20,
+        active_connections: 12,
         last_health_check: DateTime.utc_now()
       },
       meilisearch: %{
@@ -251,7 +259,11 @@ defmodule PrismaticStorage.Telemetry do
         response_time: 45.1,
         operations: 234,
         error_rate: 0.2,
+        p95_latency: 68.3,
+        p99_latency: 95.7,
         memory_usage: 67_000_000,
+        connection_pool_size: 5,
+        active_connections: 3,
         last_health_check: DateTime.utc_now()
       },
       redis_cache: %{
@@ -259,7 +271,11 @@ defmodule PrismaticStorage.Telemetry do
         response_time: nil,
         operations: 0,
         error_rate: 0.0,
+        p95_latency: 0.0,
+        p99_latency: 0.0,
         memory_usage: 0,
+        connection_pool_size: 0,
+        active_connections: 0,
         last_health_check: DateTime.utc_now()
       }
     }

@@ -122,7 +122,7 @@ defmodule PrismaticStorage.ChartData do
         processes: vm_stats.memory_processes,
         binary: vm_stats.memory_binary,
         ets: vm_stats.memory_ets,
-        utilization: safe_round(vm_stats.memory_used / vm_stats.memory_total * 100, 2)
+        utilization: safe_percentage(vm_stats.memory_used, vm_stats.memory_total, 2)
       },
       processes: %{
         count: vm_stats.process_count,
@@ -152,11 +152,11 @@ defmodule PrismaticStorage.ChartData do
       total_mb: total_mb,
       used_mb: used_mb,
       free_mb: total_mb - used_mb,
-      utilization_percent: safe_round(used_mb / total_mb * 100, 2),
+      utilization_percent: safe_percentage(used_mb, total_mb, 2),
       processes_mb: bytes_to_mb(vm_stats.memory_processes),
       binary_mb: bytes_to_mb(vm_stats.memory_binary),
       ets_mb: bytes_to_mb(vm_stats.memory_ets),
-      status: determine_memory_status(used_mb / total_mb),
+      status: determine_memory_status(if total_mb > 0, do: used_mb / total_mb, else: 0),
       gc_info: get_garbage_collection_info(),
       historical_points: generate_memory_history()
     }
@@ -286,11 +286,13 @@ defmodule PrismaticStorage.ChartData do
 
       _ ->
         avg_latency = Float.round(Enum.sum(latencies) / length(latencies), 2)
+        min_latency = Enum.min(latencies)
+        best_latency = if is_number(min_latency), do: safe_round(min_latency, 2), else: 0.0
 
         %{
           current_latency: avg_latency,
           average_latency: avg_latency,
-          best_latency_today: Float.round(Enum.min(latencies), 2),
+          best_latency_today: best_latency,
           p95_latency: calculate_percentile(latencies, 95),
           p99_latency: calculate_percentile(latencies, 99),
           timeout_rate: calculate_timeout_rate(adapter_metrics),
@@ -307,22 +309,22 @@ defmodule PrismaticStorage.ChartData do
   end
 
   defp format_capacity_data(vm_stats, adapter_metrics) do
-    memory_utilization = vm_stats.memory_used / vm_stats.memory_total * 100
+    memory_utilization = safe_percentage(vm_stats.memory_used, vm_stats.memory_total, 2)
     storage_utilization = calculate_storage_utilization(adapter_metrics)
 
     %{
       memory: %{
-        current_utilization: Float.round(memory_utilization, 2),
+        current_utilization: safe_round(memory_utilization, 2),
         projected_usage: project_memory_usage(vm_stats),
         capacity_alerts: generate_memory_alerts(memory_utilization)
       },
       storage: %{
-        current_utilization: Float.round(storage_utilization, 2),
+        current_utilization: safe_round(storage_utilization, 2),
         adapter_capacities: format_adapter_capacities(adapter_metrics),
         growth_trend: calculate_storage_growth_trend()
       },
       cpu: %{
-        current_utilization: Float.round(vm_stats.cpu_utilization, 2),
+        current_utilization: safe_round(vm_stats.cpu_utilization, 2),
         peak_utilization: vm_stats.cpu_utilization + :rand.uniform(20),
         efficiency_score: calculate_cpu_efficiency(vm_stats)
       },
@@ -366,16 +368,29 @@ defmodule PrismaticStorage.ChartData do
   defp bytes_to_mb(bytes) when is_integer(bytes), do: Float.round(bytes / (1024 * 1024), 2)
   defp bytes_to_mb(_), do: 0.0
 
+  # Helper function to safely calculate percentage
+  defp safe_percentage(numerator, denominator, precision)
+       when is_number(numerator) and is_number(denominator) and denominator != 0 do
+    safe_round(numerator / denominator * 100, precision)
+  end
+
+  # Handle all error cases: nil, 0, non-numeric values
+  defp safe_percentage(_numerator, _denominator, _precision), do: 0.0
+
   # Helper function to safely round numbers to floats
-  defp safe_round(value, precision) when is_number(value) do
-    Float.round(value / 1, precision)
+  defp safe_round(value, precision) when is_float(value) do
+    Float.round(value, precision)
+  end
+
+  defp safe_round(value, precision) when is_integer(value) do
+    Float.round(value * 1.0, precision)
   end
 
   defp safe_round(_, _), do: 0.0
 
   defp determine_system_health_status(vm_stats) do
     cpu_load = vm_stats.cpu_utilization
-    memory_usage = vm_stats.memory_used / vm_stats.memory_total * 100
+    memory_usage = safe_percentage(vm_stats.memory_used, vm_stats.memory_total, 2)
 
     cond do
       cpu_load > 80 or memory_usage > 85 -> "critical"
@@ -506,7 +521,8 @@ defmodule PrismaticStorage.ChartData do
     sorted = Enum.sort(values)
     index = trunc(percentile / 100 * length(sorted))
     index = min(index, length(sorted) - 1)
-    Float.round(Enum.at(sorted, index, 0), 2)
+    value = Enum.at(sorted, index, 0)
+    safe_round(value, 2)
   end
 
   defp calculate_timeout_rate(adapter_metrics) do
@@ -762,7 +778,7 @@ defmodule PrismaticStorage.ChartData do
   defp generate_capacity_recommendations(vm_stats, adapter_metrics) do
     recommendations = []
 
-    memory_usage = vm_stats.memory_used / vm_stats.memory_total * 100
+    memory_usage = safe_percentage(vm_stats.memory_used, vm_stats.memory_total, 2)
 
     recommendations =
       if memory_usage > 80 do
