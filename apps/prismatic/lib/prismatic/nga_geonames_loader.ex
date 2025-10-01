@@ -320,11 +320,13 @@ defmodule Prismatic.NGAGeonamesLoader do
   - And many others...
   """
   def parse_nga_line(line, import_batch_id \\ nil, data_source \\ :nga_geonames) do
-    line
-    |> String.trim()
-    |> String.split("\t")
-    |> case do
-      # NGA GNS format (33 fields)
+    fields =
+      line
+      |> String.trim_trailing()
+      |> String.split("\t")
+
+    case fields do
+      # NGA GNS format (32 or 33 fields - trailing empty field may be trimmed)
       [
         _rk,
         ufi,
@@ -357,9 +359,9 @@ defmodule Prismatic.NGAGeonamesLoader do
         mod_dt_ft,
         _mod_dt_nm,
         _dialect_cd,
-        _display,
-        _gis_notes
-      ] ->
+        _display | _rest
+      ]
+      when length(fields) >= 32 and length(fields) <= 33 ->
         parse_nga_gns_record(
           ufi,
           full_name,
@@ -472,10 +474,23 @@ defmodule Prismatic.NGAGeonamesLoader do
   end
 
   defp parse_integer(""), do: nil
-  defp parse_integer(str), do: String.to_integer(str)
+
+  defp parse_integer(str) do
+    case Integer.parse(str) do
+      {num, ""} -> num
+      _ -> nil
+    end
+  end
 
   defp parse_decimal(""), do: nil
-  defp parse_decimal(str), do: Decimal.new(str)
+
+  defp parse_decimal(str) do
+    case Decimal.parse(str) do
+      {decimal, ""} -> decimal
+      :error -> nil
+      _ -> nil
+    end
+  end
 
   defp parse_string(""), do: nil
   defp parse_string(str), do: str
@@ -510,7 +525,9 @@ defmodule Prismatic.NGAGeonamesLoader do
   defp parse_feature_class("V"), do: :V
   defp parse_feature_class(_), do: :P
 
-  defp is_comment?(line), do: String.starts_with?(line, "#")
+  defp is_comment?(line) do
+    String.starts_with?(line, "#") or String.starts_with?(line, "rk\t")
+  end
 
   ## Changeset Building
 

@@ -81,7 +81,14 @@ defmodule Prismatic.ReferenceData.Cache do
   @spec put(atom(), term(), term(), keyword()) :: :ok
   def put(table, key, value, opts \\ []) do
     ttl = Keyword.get(opts, :ttl, @default_ttl)
-    expire_at = System.monotonic_time(:millisecond) + ttl
+
+    expire_at =
+      case ttl do
+        :infinity -> :infinity
+        ttl when is_integer(ttl) -> System.monotonic_time(:millisecond) + ttl
+        _ -> System.monotonic_time(:millisecond) + @default_ttl
+      end
+
     tbl = table_name(table)
 
     :ets.insert(tbl, {key, value, expire_at})
