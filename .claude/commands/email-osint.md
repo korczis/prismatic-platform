@@ -1,7 +1,7 @@
 ---
 description: Comprehensive email-to-profile OSINT investigation with mesh expansion
 argument-hint: [target-email] [investigation-depth]
-model: claude-3-5-sonnet-20250114
+model: claude-sonnet-4-20250514
 allowed-tools: Task, WebFetch, Read, Write, Edit, Bash
 ---
 

@@ -1,7 +1,7 @@
 ---
 description: Advanced Google Hacking (Google Dorking) for comprehensive OSINT operations
 argument-hint: [target] [operation-type] [intensity]
-model: claude-3-5-sonnet-20250114
+model: claude-sonnet-4-20250514
 allowed-tools: Task, WebFetch, Bash, Read, Write
 ---
 

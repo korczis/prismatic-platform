@@ -1,7 +1,7 @@
 ---
 description: Multi-engine OSINT operations with specialized search platforms
 argument-hint: [target] [engine-category] [operation-type]
-model: claude-3-5-sonnet-20250114
+model: claude-sonnet-4-20250514
 allowed-tools: Task, WebFetch, Read, Write, Edit, Bash
 ---
 

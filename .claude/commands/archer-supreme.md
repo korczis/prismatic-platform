@@ -1,7 +1,7 @@
 ---
 description: Ultimate authority intelligence operation for impossible missions
 argument-hint: [impossible-mission] [unlimited-resources]
-model: claude-3-5-sonnet-20250114
+model: claude-sonnet-4-20250514
 allowed-tools: Task, WebFetch, Bash, Grep, Glob, Read, Edit, Write
 ---
 

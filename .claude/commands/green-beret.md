@@ -1,7 +1,7 @@
 ---
 description: Unconventional OSINT warfare and irregular intelligence operations
 argument-hint: [unconventional-target] [irregular-tactics]
-model: claude-3-5-sonnet-20250114
+model: claude-sonnet-4-20250514
 allowed-tools: Task, WebFetch, Bash, Grep, Glob, Read
 ---
 

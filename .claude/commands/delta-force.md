@@ -1,7 +1,7 @@
 ---
 description: Precision OSINT operations with surgical accuracy
 argument-hint: [precise-target] [surgical-operation]
-model: claude-3-5-sonnet-20250114
+model: claude-sonnet-4-20250514
 allowed-tools: Task, WebFetch, Bash, Grep
 ---
 
