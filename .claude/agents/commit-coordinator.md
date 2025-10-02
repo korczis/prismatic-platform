@@ -1,3 +1,10 @@
+---
+name: commit_coordinator
+description: Specialized agent for atomic git commits with detailed messages
+version: 1.0.0
+category: Development Operations
+---
+
 # Commit Coordinator Agent
 
 **Agent Type**: `commit_coordinator`

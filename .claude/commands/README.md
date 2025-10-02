@@ -39,6 +39,13 @@ Ultimate authority operations:
 - **[`/archer-supreme`](archer-supreme.md)** - Ultimate authority for impossible missions
 - **[`/operation-order`](operation-order.md)** - Detailed operation planning
 
+### **Intelligent Agent Discovery Commands**
+Advanced multi-agent coordination with dynamic team building:
+
+- **[`/brainstorm`](brainstorm.json)** - 💡 **Interactive Brainstorming** - Intelligent agent discovery for creative problem-solving with user interaction loop
+- **[`/code`](code.json)** - ⚡ **Hands-On Implementation** - Skill-based agent matching for coding tasks with testing and quality gates
+- **[`/orchestrate`](orchestrate.json)** - 🎭 **Multi-Agent Orchestration** - Hierarchical coordination for complex cross-domain workflows
+
 ### **Migration Commands**
 Data migration and system consolidation utilities.
 
