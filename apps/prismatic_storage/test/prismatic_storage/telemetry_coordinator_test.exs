@@ -31,9 +31,9 @@ defmodule PrismaticStorage.TelemetryCoordinatorTest do
     test "get_adapter_performance returns performance metrics" do
       stats = TelemetryCoordinator.get_adapter_performance()
 
-      assert is_map(stats)
-      # Performance stats should be available
-      assert map_size(stats) >= 0
+      assert is_list(stats)
+      # Performance stats should be a list of adapter metrics
+      assert length(stats) >= 0
     end
 
     test "get_operations_metrics returns operation metrics" do
@@ -103,11 +103,12 @@ defmodule PrismaticStorage.TelemetryCoordinatorTest do
 
     test "concurrent metric requests are handled safely" do
       # Spawn multiple tasks requesting metrics simultaneously
-      tasks = for _ <- 1..20 do
-        Task.async(fn ->
-          TelemetryCoordinator.get_dashboard_data()
-        end)
-      end
+      tasks =
+        for _ <- 1..20 do
+          Task.async(fn ->
+            TelemetryCoordinator.get_dashboard_data()
+          end)
+        end
 
       results = Task.await_many(tasks)
 
