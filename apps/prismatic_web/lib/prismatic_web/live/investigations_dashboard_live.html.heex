@@ -1,0 +1,266 @@
+<div class="space-y-6">
+  <%= if @view == :index do %>
+    <!-- Investigation Dashboard Index View -->
+    <div class="mb-6">
+      <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Investigation Reports</h1>
+      <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+        Triple-verified OSINT investigations with comprehensive source attribution
+      </p>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+        <div class="flex items-center">
+          <div class="flex-shrink-0">
+            <svg class="h-8 w-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+          </div>
+          <div class="ml-4">
+            <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Total Investigations</p>
+            <p class="text-2xl font-bold text-gray-900 dark:text-white"><%= @stats.total %></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+        <div class="flex items-center">
+          <div class="flex-shrink-0">
+            <svg class="h-8 w-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div class="ml-4">
+            <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Verified</p>
+            <p class="text-2xl font-bold text-gray-900 dark:text-white"><%= @stats.verified %></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+        <div class="flex items-center">
+          <div class="flex-shrink-0">
+            <svg class="h-8 w-8 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div class="ml-4">
+            <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Total Sources</p>
+            <p class="text-2xl font-bold text-gray-900 dark:text-white"><%= @stats.total_sources %></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+        <div class="flex items-center">
+          <div class="flex-shrink-0">
+            <svg class="h-8 w-8 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div class="ml-4">
+            <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Avg. Sources/Case</p>
+            <p class="text-2xl font-bold text-gray-900 dark:text-white"><%= Float.round(@stats.avg_sources, 1) %></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 mb-6">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+            Investigation Type
+          </label>
+          <select
+            phx-change="filter_type"
+            name="type"
+            class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+          >
+            <option value="all" selected={@filter_type == "all"}>All Types</option>
+            <option value="person" selected={@filter_type == "person"}>Person Investigation</option>
+            <option value="legal" selected={@filter_type == "legal"}>Legal Cases</option>
+            <option value="business" selected={@filter_type == "business"}>Business Intelligence</option>
+            <option value="email" selected={@filter_type == "email"}>Email OSINT</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+            Verification Status
+          </label>
+          <select
+            phx-change="filter_status"
+            name="status"
+            class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+          >
+            <option value="all" selected={@filter_status == "all"}>All Status</option>
+            <option value="verified" selected={@filter_status == "verified"}>✅ Triple Verified</option>
+            <option value="partial" selected={@filter_status == "partial"}>⚠️ Partial Verification</option>
+            <option value="pending" selected={@filter_status == "pending"}>🔄 Pending Verification</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+            Sort By
+          </label>
+          <select
+            phx-change="sort_by"
+            name="sort"
+            class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+          >
+            <option value="date" selected={@sort_by == "date"}>Date (Newest First)</option>
+            <option value="sources" selected={@sort_by == "sources"}>Source Count</option>
+            <option value="title" selected={@sort_by == "title"}>Title (A-Z)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Investigations Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <%= for investigation <- @investigations do %>
+        <.link
+          navigate={~p"/investigations/#{investigation.id}"}
+          class="block bg-white dark:bg-gray-800 rounded-lg shadow hover:shadow-lg transition-shadow p-6"
+        >
+          <div class="flex items-start justify-between mb-4">
+            <div>
+              <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+                <%= investigation.title %>
+              </h3>
+              <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                <%= Calendar.strftime(investigation.date, "%B %d, %Y") %>
+              </p>
+            </div>
+            <span class={[
+              "px-3 py-1 rounded-full text-xs font-medium",
+              case investigation.verification_status do
+                :verified -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+                :partial -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+                _ -> "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+              end
+            ]}>
+              <%= case investigation.verification_status do %>
+                <% :verified -> %>✅ Verified
+                <% :partial -> %>⚠️ Partial
+                <% _ -> %>🔄 Pending
+              <% end %>
+            </span>
+          </div>
+
+          <p class="text-sm text-gray-600 dark:text-gray-400 mb-4 line-clamp-3">
+            <%= investigation.summary %>
+          </p>
+
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-4 text-sm text-gray-500 dark:text-gray-400">
+              <span class="flex items-center">
+                <svg class="h-4 w-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                <%= investigation.source_count %> sources
+              </span>
+              <span class="flex items-center">
+                <svg class="h-4 w-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+                </svg>
+                <%= investigation.type %>
+              </span>
+            </div>
+            <span class="text-blue-600 dark:text-blue-400 text-sm font-medium hover:underline">
+              View Report →
+            </span>
+          </div>
+        </.link>
+      <% end %>
+    </div>
+
+    <%= if Enum.empty?(@investigations) do %>
+      <div class="text-center py-12">
+        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+        <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-white">No investigations found</h3>
+        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+          Try adjusting your filters or create a new investigation
+        </p>
+      </div>
+    <% end %>
+
+  <% else %>
+    <!-- Investigation Detail View -->
+    <div class="mb-6">
+      <.link navigate={~p"/investigations"} class="text-sm text-blue-600 dark:text-blue-400 hover:underline mb-4 inline-block">
+        ← Back to Investigations
+      </.link>
+      <h1 class="text-3xl font-bold text-gray-900 dark:text-white"><%= @investigation.title %></h1>
+      <div class="flex items-center space-x-4 mt-2 text-sm text-gray-500 dark:text-gray-400">
+        <span><%= Calendar.strftime(@investigation.date, "%B %d, %Y") %></span>
+        <span>•</span>
+        <span><%= @investigation.source_count %> verified sources</span>
+        <span>•</span>
+        <span class={[
+          "px-2 py-1 rounded text-xs font-medium",
+          case @investigation.verification_status do
+            :verified -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+            :partial -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+            _ -> "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+          end
+        ]}>
+          <%= case @investigation.verification_status do %>
+            <% :verified -> %>✅ Triple Verified
+            <% :partial -> %>⚠️ Partial Verification
+            <% _ -> %>🔄 Pending Verification
+          <% end %>
+        </span>
+      </div>
+    </div>
+
+    <!-- Investigation Content -->
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 mb-6">
+      <div class="prose dark:prose-invert max-w-none">
+        <%= raw Earmark.as_html!(@investigation.content) %>
+      </div>
+    </div>
+
+    <!-- Sources Section -->
+    <%= if @investigation.source_count > 0 do %>
+      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+        <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-4">
+          Verified Sources (<%= @investigation.source_count %>)
+        </h2>
+        <div class="space-y-3">
+          <%= for source <- @investigation.sources do %>
+            <div class="flex items-start space-x-3 p-3 rounded-lg bg-gray-50 dark:bg-gray-700">
+              <svg class="h-5 w-5 text-green-600 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+              </svg>
+              <div class="flex-1 min-w-0">
+                <p class="text-sm font-medium text-gray-900 dark:text-white">
+                  <%= source.title %>
+                </p>
+                <a
+                  href={source.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-sm text-blue-600 dark:text-blue-400 hover:underline break-all"
+                >
+                  <%= source.url %>
+                </a>
+                <%= if Map.has_key?(source, :tier) do %>
+                  <span class="ml-2 px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+                    Tier <%= source.tier %>
+                  </span>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  <% end %>
+</div>
