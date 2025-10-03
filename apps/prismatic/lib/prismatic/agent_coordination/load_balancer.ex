@@ -250,7 +250,7 @@ defmodule Prismatic.AgentCoordination.LoadBalancer do
 
     # Remove stale capacity reports (older than 5 minutes)
     current_time = System.monotonic_time(:millisecond)
-    stale_threshold = current_time - (5 * 60 * 1000)
+    stale_threshold = current_time - 5 * 60 * 1000
 
     updated_loads =
       state.agent_loads
@@ -346,7 +346,8 @@ defmodule Prismatic.AgentCoordination.LoadBalancer do
     # Filter out overloaded or unhealthy agents
     Enum.filter(candidates, fn agent_id ->
       case Map.get(state.agent_loads, agent_id) do
-        nil -> true  # No capacity info, assume available
+        # No capacity info, assume available
+        nil -> true
         capacity_info -> not is_overloaded?(capacity_info)
       end
     end)
@@ -363,7 +364,8 @@ defmodule Prismatic.AgentCoordination.LoadBalancer do
     agent_id =
       Enum.min_by(agents, fn agent_id ->
         case Map.get(state.agent_loads, agent_id) do
-          nil -> 0  # No load info, assume free
+          # No load info, assume free
+          nil -> 0
           capacity_info -> get_current_load(capacity_info)
         end
       end)
@@ -398,7 +400,7 @@ defmodule Prismatic.AgentCoordination.LoadBalancer do
     {:ok, agent_id}
   end
 
-  defp select_by_capability(agents, action, state) do
+  defp select_by_capability(agents, _action, state) do
     # Select agent with best match for required capability
     # For now, delegate to least_loaded (can be enhanced with capability scoring)
     select_least_loaded(agents, state)
@@ -423,7 +425,7 @@ defmodule Prismatic.AgentCoordination.LoadBalancer do
     # Calculate a score from 0.0 to 1.0, where higher is better
     # Lower scores mean less available capacity
 
-    task_capacity = 1.0 - (metrics.current_tasks / max(metrics.max_tasks, 1))
+    task_capacity = 1.0 - metrics.current_tasks / max(metrics.max_tasks, 1)
     cpu_capacity = 1.0 - metrics.cpu_usage
     memory_capacity = 1.0 - metrics.memory_usage
 
@@ -432,10 +434,10 @@ defmodule Prismatic.AgentCoordination.LoadBalancer do
 
     # Weighted average
     score =
-      (task_capacity * 0.4 +
-         cpu_capacity * 0.2 +
-         memory_capacity * 0.2 +
-         error_penalty * 0.2)
+      task_capacity * 0.4 +
+        cpu_capacity * 0.2 +
+        memory_capacity * 0.2 +
+        error_penalty * 0.2
 
     max(0.0, min(1.0, score))
   end
@@ -454,7 +456,8 @@ defmodule Prismatic.AgentCoordination.LoadBalancer do
 
   defp is_overloaded?(capacity_info) do
     load = get_current_load(capacity_info)
-    load > 0.9  # Consider overloaded if >90% capacity
+    # Consider overloaded if >90% capacity
+    load > 0.9
   end
 
   defp agent_in_pool?(agent_id, pool) when is_binary(pool) do
@@ -473,9 +476,10 @@ defmodule Prismatic.AgentCoordination.LoadBalancer do
         Map.update(selections, agent_id, 1, &(&1 + 1))
       end)
 
-    updated_state = %{state |
-      metrics: updated_metrics,
-      round_robin_index: state.round_robin_index + 1
+    updated_state = %{
+      state
+      | metrics: updated_metrics,
+        round_robin_index: state.round_robin_index + 1
     }
 
     updated_state

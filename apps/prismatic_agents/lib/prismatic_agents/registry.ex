@@ -323,14 +323,24 @@ defmodule PrismaticAgents.Registry do
 
     agents = :ets.tab2list(@metadata_table) |> Enum.map(fn {_id, meta} -> meta end)
 
+    # Calculate task counts by status
+    busy_agents = Enum.filter(agents, & &1.status == :busy)
+    active_tasks = Enum.sum(Enum.map(busy_agents, & &1.task_count))
+
+    # Calculate completed tasks (approximation based on total tasks - active tasks)
+    total_tasks = Enum.sum(Enum.map(agents, & &1.task_count))
+    completed_tasks = if total_tasks > active_tasks, do: total_tasks - active_tasks, else: 0
+
     %{
       total_agents: length(agents),
       by_status: count_by_status(agents),
       by_type: count_by_type(agents),
-      total_tasks: Enum.sum(Enum.map(agents, & &1.task_count)),
+      total_tasks: total_tasks,
+      active_tasks: active_tasks,
+      completed_tasks: completed_tasks,
       average_tasks_per_agent:
         if(length(agents) > 0,
-          do: Enum.sum(Enum.map(agents, & &1.task_count)) / length(agents),
+          do: total_tasks / length(agents),
           else: 0
         )
     }

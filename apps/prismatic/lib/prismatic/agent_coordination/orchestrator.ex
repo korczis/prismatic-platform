@@ -40,7 +40,7 @@ defmodule Prismatic.AgentCoordination.Orchestrator do
 
   require Logger
 
-  alias Prismatic.AgentCoordination.{Protocol, Registry, LoadBalancer}
+  alias Prismatic.AgentCoordination.{Protocol, LoadBalancer}
   alias Prismatic.AgentCoordination.Workflow
 
   @type workflow_id :: String.t()
@@ -294,7 +294,11 @@ defmodule Prismatic.AgentCoordination.Orchestrator do
     case Map.fetch(state.workflows, workflow_id) do
       {:ok, workflow} ->
         updated_workflow = Workflow.cancel(workflow)
-        updated_state = %{state | workflows: Map.put(state.workflows, workflow_id, updated_workflow)}
+
+        updated_state = %{
+          state
+          | workflows: Map.put(state.workflows, workflow_id, updated_workflow)
+        }
 
         {:reply, :ok, updated_state}
 
@@ -308,7 +312,11 @@ defmodule Prismatic.AgentCoordination.Orchestrator do
     case Map.fetch(state.workflows, workflow_id) do
       {:ok, workflow} ->
         updated_workflow = Workflow.pause(workflow)
-        updated_state = %{state | workflows: Map.put(state.workflows, workflow_id, updated_workflow)}
+
+        updated_state = %{
+          state
+          | workflows: Map.put(state.workflows, workflow_id, updated_workflow)
+        }
 
         {:reply, :ok, updated_state}
 
@@ -322,7 +330,11 @@ defmodule Prismatic.AgentCoordination.Orchestrator do
     case Map.fetch(state.workflows, workflow_id) do
       {:ok, workflow} ->
         updated_workflow = Workflow.resume(workflow)
-        updated_state = %{state | workflows: Map.put(state.workflows, workflow_id, updated_workflow)}
+
+        updated_state = %{
+          state
+          | workflows: Map.put(state.workflows, workflow_id, updated_workflow)
+        }
 
         # Resume execution
         send(self(), {:execute_workflow, workflow_id})
@@ -340,9 +352,10 @@ defmodule Prismatic.AgentCoordination.Orchestrator do
     case LoadBalancer.select_agent_for_task(action, opts) do
       {:ok, agent_id} ->
         # Execute task asynchronously
-        task = Task.async(fn ->
-          execute_delegated_task(agent_id, action, params, opts)
-        end)
+        task =
+          Task.async(fn ->
+            execute_delegated_task(agent_id, action, params, opts)
+          end)
 
         # Store task reference for tracking
         state = track_delegated_task(state, task, from)
@@ -355,23 +368,24 @@ defmodule Prismatic.AgentCoordination.Orchestrator do
   end
 
   @impl true
-  def handle_call({:map_reduce, input_data, opts}, from, state) do
+  def handle_call({:map_reduce, input_data, opts}, _from, state) do
     # Start map-reduce workflow
     map_fn = Keyword.fetch!(opts, :map_fn)
     reduce_fn = Keyword.fetch!(opts, :reduce_fn)
     agent_pool = Keyword.get(opts, :agent_pool)
 
     # Create map tasks
-    map_tasks = Enum.map(input_data, fn item ->
-      {action, task_params} = map_fn.(item)
+    map_tasks =
+      Enum.map(input_data, fn item ->
+        {action, task_params} = map_fn.(item)
 
-      %{
-        id: generate_task_id(),
-        action: action,
-        params: task_params,
-        agent_pool: agent_pool
-      }
-    end)
+        %{
+          id: generate_task_id(),
+          action: action,
+          params: task_params,
+          agent_pool: agent_pool
+        }
+      end)
 
     # Execute map phase in parallel
     map_results = execute_parallel_tasks(map_tasks, state)
@@ -389,11 +403,15 @@ defmodule Prismatic.AgentCoordination.Orchestrator do
         {updated_workflow, new_tasks} = Workflow.get_next_tasks(workflow)
 
         # Submit tasks for execution
-        state = Enum.reduce(new_tasks, state, fn task, acc_state ->
-          submit_task_for_execution(task, workflow_id, acc_state)
-        end)
+        state =
+          Enum.reduce(new_tasks, state, fn task, acc_state ->
+            submit_task_for_execution(task, workflow_id, acc_state)
+          end)
 
-        updated_state = %{state | workflows: Map.put(state.workflows, workflow_id, updated_workflow)}
+        updated_state = %{
+          state
+          | workflows: Map.put(state.workflows, workflow_id, updated_workflow)
+        }
 
         # Schedule next iteration if workflow is still running
         if Workflow.running?(updated_workflow) do
@@ -412,7 +430,11 @@ defmodule Prismatic.AgentCoordination.Orchestrator do
     case Map.fetch(state.workflows, workflow_id) do
       {:ok, workflow} ->
         updated_workflow = Workflow.mark_task_completed(workflow, task_id, result)
-        updated_state = %{state | workflows: Map.put(state.workflows, workflow_id, updated_workflow)}
+
+        updated_state = %{
+          state
+          | workflows: Map.put(state.workflows, workflow_id, updated_workflow)
+        }
 
         # Check if workflow is complete
         if Workflow.completed?(updated_workflow) do
@@ -436,14 +458,22 @@ defmodule Prismatic.AgentCoordination.Orchestrator do
         case should_retry_task?(workflow, task_id) do
           true ->
             updated_workflow = Workflow.retry_task(workflow, task_id)
-            updated_state = %{state | workflows: Map.put(state.workflows, workflow_id, updated_workflow)}
+
+            updated_state = %{
+              state
+              | workflows: Map.put(state.workflows, workflow_id, updated_workflow)
+            }
 
             send(self(), {:execute_workflow, workflow_id})
             {:noreply, updated_state}
 
           false ->
             updated_workflow = Workflow.fail(workflow, task_id, error)
-            updated_state = %{state | workflows: Map.put(state.workflows, workflow_id, updated_workflow)}
+
+            updated_state = %{
+              state
+              | workflows: Map.put(state.workflows, workflow_id, updated_workflow)
+            }
 
             handle_workflow_failure(workflow_id, updated_workflow, error, updated_state)
         end
@@ -529,19 +559,20 @@ defmodule Prismatic.AgentCoordination.Orchestrator do
       not is_list(workflow_def.tasks) ->
         {:error, :invalid_tasks_format}
 
-      has_circular_dependencies?(workflow_def.tasks) ->
-        {:error, :circular_dependencies}
+      # TODO: Re-enable when has_circular_dependencies? is implemented
+      # has_circular_dependencies?(workflow_def.tasks) ->
+      #   {:error, :circular_dependencies}
 
       true ->
         :ok
     end
   end
 
-  defp has_circular_dependencies?(_tasks) do
-    # Implement cycle detection in task dependency graph
-    # Using depth-first search
-    false
-  end
+  # TODO: Implement cycle detection in task dependency graph
+  # defp has_circular_dependencies?(_tasks) do
+  #   # Using depth-first search
+  #   false
+  # end
 
   defp submit_task_for_execution(task, workflow_id, state) do
     # Execute task in worker pool
@@ -664,7 +695,8 @@ defmodule Prismatic.AgentCoordination.Orchestrator do
     %{
       active_workflows: map_size(state.workflows),
       queue_depth: :queue.len(state.task_queue),
-      pool_utilization: (state.execution_pool.size - state.execution_pool.available) / state.execution_pool.size
+      pool_utilization:
+        (state.execution_pool.size - state.execution_pool.available) / state.execution_pool.size
     }
   end
 

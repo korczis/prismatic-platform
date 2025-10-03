@@ -135,10 +135,11 @@ defmodule Prismatic.AgentCoordination.Workflow do
 
     updated_workflow =
       if length(next_tasks) > 0 do
-        %{workflow |
-          running_tasks: workflow.running_tasks ++ Enum.map(next_tasks, & &1.id),
-          state: if(workflow.state == :pending, do: :running, else: workflow.state),
-          started_at: workflow.started_at || DateTime.utc_now()
+        %{
+          workflow
+          | running_tasks: workflow.running_tasks ++ Enum.map(next_tasks, & &1.id),
+            state: if(workflow.state == :pending, do: :running, else: workflow.state),
+            started_at: workflow.started_at || DateTime.utc_now()
         }
       else
         workflow
@@ -155,11 +156,12 @@ defmodule Prismatic.AgentCoordination.Workflow do
     task = get_task(workflow, task_id)
     updated_task = Map.put(task, :result, result)
 
-    %{workflow |
-      tasks: update_task_in_list(workflow.tasks, task_id, updated_task),
-      completed_tasks: [task_id | workflow.completed_tasks],
-      running_tasks: List.delete(workflow.running_tasks, task_id),
-      metrics: update_task_metrics(workflow.metrics, task_id, :completed)
+    %{
+      workflow
+      | tasks: update_task_in_list(workflow.tasks, task_id, updated_task),
+        completed_tasks: [task_id | workflow.completed_tasks],
+        running_tasks: List.delete(workflow.running_tasks, task_id),
+        metrics: update_task_metrics(workflow.metrics, task_id, :completed)
     }
     |> check_workflow_completion()
   end
@@ -172,11 +174,12 @@ defmodule Prismatic.AgentCoordination.Workflow do
     task = get_task(workflow, task_id)
     updated_task = Map.put(task, :error, error)
 
-    %{workflow |
-      tasks: update_task_in_list(workflow.tasks, task_id, updated_task),
-      failed_tasks: [task_id | workflow.failed_tasks],
-      running_tasks: List.delete(workflow.running_tasks, task_id),
-      metrics: update_task_metrics(workflow.metrics, task_id, :failed)
+    %{
+      workflow
+      | tasks: update_task_in_list(workflow.tasks, task_id, updated_task),
+        failed_tasks: [task_id | workflow.failed_tasks],
+        running_tasks: List.delete(workflow.running_tasks, task_id),
+        metrics: update_task_metrics(workflow.metrics, task_id, :failed)
     }
   end
 
@@ -189,10 +192,11 @@ defmodule Prismatic.AgentCoordination.Workflow do
     retry_count = Map.get(task, :retry_count, 0) + 1
     updated_task = Map.put(task, :retry_count, retry_count)
 
-    %{workflow |
-      tasks: update_task_in_list(workflow.tasks, task_id, updated_task),
-      failed_tasks: List.delete(workflow.failed_tasks, task_id),
-      metrics: update_task_metrics(workflow.metrics, task_id, :retried)
+    %{
+      workflow
+      | tasks: update_task_in_list(workflow.tasks, task_id, updated_task),
+        failed_tasks: List.delete(workflow.failed_tasks, task_id),
+        metrics: update_task_metrics(workflow.metrics, task_id, :retried)
     }
   end
 
@@ -201,10 +205,7 @@ defmodule Prismatic.AgentCoordination.Workflow do
   """
   @spec cancel(t()) :: t()
   def cancel(workflow) do
-    %{workflow |
-      state: :cancelled,
-      completed_at: DateTime.utc_now()
-    }
+    %{workflow | state: :cancelled, completed_at: DateTime.utc_now()}
   end
 
   @doc """
@@ -301,9 +302,14 @@ defmodule Prismatic.AgentCoordination.Workflow do
 
     cond do
       # Already running or completed
-      task_id in workflow.running_tasks -> false
-      task_id in workflow.completed_tasks -> false
-      task_id in workflow.failed_tasks -> false
+      task_id in workflow.running_tasks ->
+        false
+
+      task_id in workflow.completed_tasks ->
+        false
+
+      task_id in workflow.failed_tasks ->
+        false
 
       # Check dependencies
       true ->
@@ -325,16 +331,10 @@ defmodule Prismatic.AgentCoordination.Workflow do
 
     cond do
       completed == total_tasks ->
-        %{workflow |
-          state: :completed,
-          completed_at: DateTime.utc_now()
-        }
+        %{workflow | state: :completed, completed_at: DateTime.utc_now()}
 
       failed > 0 and completed + failed == total_tasks ->
-        %{workflow |
-          state: :failed,
-          completed_at: DateTime.utc_now()
-        }
+        %{workflow | state: :failed, completed_at: DateTime.utc_now()}
 
       true ->
         workflow
