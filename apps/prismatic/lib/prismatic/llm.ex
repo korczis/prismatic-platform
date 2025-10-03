@@ -453,7 +453,7 @@ defmodule Prismatic.LLM do
             {:error, {:provider_error, provider, reason}}
         end
 
-      {:error, reason} when enable_failover ->
+      {:error, _reason} when enable_failover ->
         Logger.warning("[LLM] Provider #{provider} unavailable, attempting failover")
         attempt_failover(provider, messages, opts)
 
@@ -565,7 +565,8 @@ defmodule Prismatic.LLM do
 
   # Get configured fallback providers
   defp get_fallback_providers do
-    Application.get_env(:prismatic, __MODULE__)[:fallback_providers] || @default_failover_providers
+    Application.get_env(:prismatic, __MODULE__)[:fallback_providers] ||
+      @default_failover_providers
   end
 
   # Get all configured providers

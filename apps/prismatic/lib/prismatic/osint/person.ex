@@ -46,7 +46,7 @@ defmodule Prismatic.OSINT.Person do
   import Ecto.Changeset
   import Ecto.Query
 
-  alias Prismatic.OSINT.{Investigation, Organization, Relationship, Event, Document, Property}
+  alias Prismatic.OSINT.{Investigation, Relationship, Event, Property}
 
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id

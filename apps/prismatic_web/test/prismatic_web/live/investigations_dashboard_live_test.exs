@@ -4,9 +4,7 @@ defmodule PrismaticWeb.InvestigationsDashboardLiveTest do
   alias Prismatic.OSINT.Investigations
 
   # NOTE: Tests for database-backed investigations dashboard
-  # TODO: Create migration for osint_investigations table before enabling tests
   @moduletag :live_view_test
-  @moduletag :skip  # Skip until osint_investigations table migration is created
 
   describe "investigations dashboard index" do
     test "displays investigation list from real data directory", %{conn: conn} do

@@ -52,7 +52,6 @@ defmodule Mix.Tasks.GoogleDorks.Load do
   require Logger
 
   alias Prismatic.OSINT.GoogleDorksLoader
-  alias Prismatic.Repo
 
   @shortdoc "Load Google Dorks from markdown files"
 

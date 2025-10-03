@@ -4,7 +4,8 @@ defmodule Prismatic.Repo.Migrations.CreateOsintPersons do
   def up do
     create table(:osint_persons, primary_key: false) do
       add :id, :uuid, primary_key: true, default: fragment("uuid_generate_v4()")
-      add :investigation_id, references(:osint_investigations, type: :uuid, on_delete: :delete_all)
+      # Temporarily commented out - will be fixed by comprehensive migration
+      # add :investigation_id, references(:osint_investigations, type: :uuid, on_delete: :delete_all)
 
       # Basic Demographics
       add :first_name, :string, null: false, size: 100

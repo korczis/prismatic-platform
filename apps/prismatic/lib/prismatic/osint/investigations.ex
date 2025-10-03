@@ -47,7 +47,8 @@ defmodule Prismatic.OSINT.Investigations do
   """
   @spec create_investigation(map()) :: {:ok, Investigation.t()} | {:error, Ecto.Changeset.t()}
   def create_investigation(attrs) do
-    Investigation.create_changeset(attrs)
+    %Investigation{}
+    |> Investigation.changeset(attrs)
     |> Repo.insert()
   end
 
@@ -93,7 +94,7 @@ defmodule Prismatic.OSINT.Investigations do
           {:ok, Investigation.t()} | {:error, Ecto.Changeset.t()}
   def update_investigation(%Investigation{} = investigation, attrs) do
     investigation
-    |> Investigation.status_changeset(attrs)
+    |> Investigation.changeset(attrs)
     |> Repo.update()
   end
 
@@ -114,13 +115,7 @@ defmodule Prismatic.OSINT.Investigations do
         {:error, :not_found}
 
       investigation ->
-        investigation =
-          Repo.preload(investigation, [
-            :enforcement_proceedings,
-            :court_cases,
-            :isir_proceedings
-          ])
-
+        # Legacy schema - no associations to preload yet
         {:ok, investigation}
     end
   end

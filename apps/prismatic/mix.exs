@@ -66,6 +66,7 @@ defmodule Prismatic.MixProject do
 
       # Caching
       {:ets, "~> 0.9.0"},
+      {:cachex, "~> 3.6"},
 
       # LLM Provider Libraries
       {:openai, "~> 0.6.2"},

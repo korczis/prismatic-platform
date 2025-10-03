@@ -55,7 +55,6 @@ defmodule Prismatic.GeoNames do
   """
 
   require Logger
-  alias Prismatic.Repo
   alias Prismatic.GeoNames.{Loader, Query, Enrichment, Schema}
 
   @type coordinates :: {latitude :: float(), longitude :: float()}
@@ -183,7 +182,8 @@ defmodule Prismatic.GeoNames do
       )
       # => {:ok, 885.4}
   """
-  @spec calculate_distance(coordinates(), coordinates()) :: {:ok, distance_km()} | {:error, term()}
+  @spec calculate_distance(coordinates(), coordinates()) ::
+          {:ok, distance_km()} | {:error, term()}
   def calculate_distance({lat1, lon1}, {lat2, lon2})
       when is_float(lat1) and is_float(lon1) and is_float(lat2) and is_float(lon2) do
     Query.calculate_distance(lat1, lon1, lat2, lon2)

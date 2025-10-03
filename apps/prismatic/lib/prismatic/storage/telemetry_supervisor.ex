@@ -73,9 +73,7 @@ defmodule Prismatic.Storage.TelemetrySupervisor do
   def init(opts) do
     collection_interval = Keyword.get(opts, :collection_interval, 5000)
 
-    Logger.info(
-      "Starting Telemetry Supervisor (collection_interval: #{collection_interval}ms)"
-    )
+    Logger.info("Starting Telemetry Supervisor (collection_interval: #{collection_interval}ms)")
 
     # Emit telemetry for supervisor initialization
     :telemetry.execute(

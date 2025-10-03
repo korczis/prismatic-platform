@@ -466,6 +466,20 @@
         "/chronic --knowledge",
         "/chronic --verify"
       ]
+    },
+    "svihadlo": {
+      "description": "Rapid visible feature implementation - from concept to working UI in 5-15 minutes",
+      "usage": "/svihadlo [feature-description]",
+      "classification": "RAPID_DEPLOYMENT",
+      "file": "svihadlo.md",
+      "agents": "svihadlo-rapid-specialist",
+      "workflow": "rapid-visible-implementation-workflow",
+      "philosophy": "If it's not in UI, it doesn't exist",
+      "examples": [
+        "/svihadlo dashboard pro system monitoring",
+        "/svihadlo seznam investigaci s tabulkou",
+        "/svihadlo formular pro vytvoreni investigace"
+      ]
     }
   },
   "workflows": {
@@ -590,6 +604,19 @@
         "audit-report-generation"
       ],
       "coordination": "chronic-documentation-specialist-autonomous"
+    },
+    "rapid-visible-implementation-workflow": {
+      "description": "Ultra-fast visible feature implementation with minimum viable quality",
+      "phases": [
+        "rapid-feature-analysis",
+        "parallel-speed-implementation",
+        "integration-sprint",
+        "rapid-validation",
+        "instant-delivery"
+      ],
+      "coordination": "svihadlo-rapid-specialist-led",
+      "time_target": "5-15 minutes",
+      "philosophy": "Speed + Visibility + Minimum Viable Quality"
     }
   },
   "agent_coordination": {
@@ -625,6 +652,12 @@
         "authority": "database-optimization",
         "coordination_scope": "data-layer",
         "specialization": "query-performance"
+      },
+      "svihadlo-rapid-specialist": {
+        "authority": "rapid-visible-implementation",
+        "coordination_scope": "speed-optimized-delivery",
+        "specialization": "ui-feature-visibility",
+        "philosophy": "speed-plus-visibility-plus-minimum-viable-quality"
       }
     },
     "integration_specialists": {
