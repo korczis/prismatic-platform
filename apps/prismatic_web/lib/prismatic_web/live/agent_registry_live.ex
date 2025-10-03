@@ -155,16 +155,16 @@ defmodule PrismaticWeb.AgentRegistryLive do
           page_title="Agent Registry"
         />
       </div>
-
-      <!-- Page Header -->
+      
+    <!-- Page Header -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <.page_header
           title="🤖 Agent Registry"
           subtitle="Comprehensive directory of all Prismatic Platform agents"
         />
       </div>
-
-      <!-- Stats Overview -->
+      
+    <!-- Stats Overview -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
         <div class="flex space-x-6">
           <div class="text-center">
@@ -187,8 +187,8 @@ defmodule PrismaticWeb.AgentRegistryLive do
           </div>
         </div>
       </div>
-
-      <!-- Main Content Area -->
+      
+    <!-- Main Content Area -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <!-- Search and Filters -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6 mb-8">

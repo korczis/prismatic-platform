@@ -1,1 +1,19 @@
-<div class="p-6"><h1 class="text-3xl font-bold text-gray-900 dark:text-white">Agent Performance</h1><div class="grid grid-cols-3 gap-4 mt-6"><div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6"><p class="text-sm text-gray-600 dark:text-gray-400">Total Tasks</p><p class="text-3xl font-bold"><%= @total_tasks %></p></div><div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6"><p class="text-sm text-gray-600 dark:text-gray-400">Total Agents</p><p class="text-3xl font-bold text-blue-600"><%= @performance.total_agents %></p></div><div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6"><p class="text-sm text-gray-600 dark:text-gray-400">Avg Tasks/Agent</p><p class="text-3xl font-bold text-purple-600"><%= :erlang.float_to_binary(@performance.average_tasks_per_agent * 1.0, decimals: 2) %></p></div></div></div>
+<div class="p-6">
+  <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Agent Performance</h1>
+  <div class="grid grid-cols-3 gap-4 mt-6">
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+      <p class="text-sm text-gray-600 dark:text-gray-400">Total Tasks</p>
+      <p class="text-3xl font-bold">{@total_tasks}</p>
+    </div>
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+      <p class="text-sm text-gray-600 dark:text-gray-400">Total Agents</p>
+      <p class="text-3xl font-bold text-blue-600">{@performance.total_agents}</p>
+    </div>
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+      <p class="text-sm text-gray-600 dark:text-gray-400">Avg Tasks/Agent</p>
+      <p class="text-3xl font-bold text-purple-600">
+        {:erlang.float_to_binary(@performance.average_tasks_per_agent * 1.0, decimals: 2)}
+      </p>
+    </div>
+  </div>
+</div>

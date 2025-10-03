@@ -1,4 +1,6 @@
 defmodule Mix.Tasks.ValidateRoutes do
+  @shortdoc "Validates navigation routes against router definitions"
+
   @moduledoc """
   Validates that all navigation routes exist in router.ex
 
@@ -40,8 +42,6 @@ defmodule Mix.Tasks.ValidateRoutes do
 
   use Mix.Task
 
-  @shortdoc "Validates navigation routes against router definitions"
-
   @navigation_file "apps/prismatic_web/lib/prismatic_web/components/navigation.ex"
   @router_file "apps/prismatic_web/lib/prismatic_web/router.ex"
 
@@ -52,10 +52,11 @@ defmodule Mix.Tasks.ValidateRoutes do
 
   @impl Mix.Task
   def run(args) do
-    {opts, _, _} = OptionParser.parse(args,
-      switches: [verbose: :boolean, format: :string, fail_on_missing: :boolean],
-      aliases: [v: :verbose, f: :format]
-    )
+    {opts, _, _} =
+      OptionParser.parse(args,
+        switches: [verbose: :boolean, format: :string, fail_on_missing: :boolean],
+        aliases: [v: :verbose, f: :format]
+      )
 
     format = Keyword.get(opts, :format, "text")
     verbose = Keyword.get(opts, :verbose, false)
@@ -89,7 +90,8 @@ defmodule Mix.Tasks.ValidateRoutes do
         lines = String.split(content, "\n")
 
         # Extract all href: "..." patterns
-        Regex.scan(~r/href:\s*"([^"]+)"/, content)
+        ~r/href:\s*"([^"]+)"/
+        |> Regex.scan(content)
         |> Enum.map(fn [_, path] ->
           line_num = find_line_number(lines, path)
           context = extract_context(lines, line_num)
@@ -117,11 +119,15 @@ defmodule Mix.Tasks.ValidateRoutes do
     case File.read(@router_file) do
       {:ok, content} ->
         # Extract live and get routes
-        live_routes = Regex.scan(~r/live\s+"([^"]+)"/, content)
-                     |> Enum.map(fn [_, path] -> {path, :live} end)
+        live_routes =
+          ~r/live\s+"([^"]+)"/
+          |> Regex.scan(content)
+          |> Enum.map(fn [_, path] -> {path, :live} end)
 
-        get_routes = Regex.scan(~r/get\s+"([^"]+)"/, content)
-                    |> Enum.map(fn [_, path] -> {path, :get} end)
+        get_routes =
+          ~r/get\s+"([^"]+)"/
+          |> Regex.scan(content)
+          |> Enum.map(fn [_, path] -> {path, :get} end)
 
         (live_routes ++ get_routes)
         |> Enum.uniq_by(fn {path, _} -> path end)
@@ -140,9 +146,10 @@ defmodule Mix.Tasks.ValidateRoutes do
     # Split into valid, invalid, and commented
     {commented, active} = Enum.split_with(nav_routes, &(&1.status == :commented))
 
-    {valid, invalid} = Enum.split_with(active, fn route ->
-      Enum.any?(router_paths, &routes_match?(route.path, &1))
-    end)
+    {valid, invalid} =
+      Enum.split_with(active, fn route ->
+        Enum.any?(router_paths, &routes_match?(route.path, &1))
+      end)
 
     {valid, invalid, commented}
   end
@@ -215,11 +222,14 @@ defmodule Mix.Tasks.ValidateRoutes do
 
     if length(invalid) > 0 do
       Mix.shell().info("\n❌ Invalid Routes (not found in router):")
+
       Enum.each(invalid, fn route ->
         Mix.shell().error("  #{route.path}")
+
         if verbose and route.label != "" do
           Mix.shell().error("    Label: #{route.label}")
         end
+
         if verbose and route.line_number > 0 do
           Mix.shell().error("    Line: #{route.line_number}")
         end
@@ -228,8 +238,10 @@ defmodule Mix.Tasks.ValidateRoutes do
 
     if length(commented) > 0 do
       Mix.shell().info("\n⚠️  Commented Routes (disabled):")
+
       Enum.each(commented, fn route ->
         Mix.shell().info("  #{route.path}")
+
         if verbose and route.label != "" do
           Mix.shell().info("    Label: #{route.label}")
         end
@@ -238,13 +250,16 @@ defmodule Mix.Tasks.ValidateRoutes do
 
     if verbose and length(valid) > 0 do
       Mix.shell().info("\n✅ Valid Routes by Category:")
+
       valid
       |> Enum.group_by(& &1.category)
       |> Enum.sort()
       |> Enum.each(fn {category, routes} ->
         Mix.shell().info("\n  #{String.upcase(category)} (#{length(routes)} routes):")
+
         Enum.each(routes, fn route ->
           Mix.shell().info("    ✓ #{route.path}")
+
           if route.label != "" do
             Mix.shell().info("      #{route.label}")
           end
@@ -287,6 +302,7 @@ defmodule Mix.Tasks.ValidateRoutes do
 
       if length(invalid) > 0 do
         Mix.shell().error("\nInvalid routes:")
+
         Enum.each(invalid, fn route ->
           Mix.shell().error("  - #{route.path}")
         end)

@@ -34,8 +34,15 @@ defmodule PrismaticWeb.Router do
 
     # Blackboard System routes
     live "/blackboard", BlackboardLive, :index
+    # Specific routes must come before parameterized routes
     live "/blackboard/frames", BlackboardFramesLive, :index
     live "/blackboard/docs", BlackboardDocsLive, :index
+    live "/blackboard/knowledge_sources", BlackboardLive, :knowledge_sources
+    live "/blackboard/activations", BlackboardLive, :activations
+    live "/blackboard/performance", BlackboardLive, :performance
+    live "/blackboard/playground", BlackboardLive, :playground
+    # Generic tab route (must be last)
+    live "/blackboard/:tab", BlackboardLive, :tab
 
     # LLM - Comprehensive LLM management and chat interface
     live "/llm", LlmPromptLibraryLive, :index
@@ -110,6 +117,17 @@ defmodule PrismaticWeb.Router do
     live "/osint/link-analysis", LinkAnalysisLive, :index
     live "/osint/link-analysis/:case_id", LinkAnalysisLive, :case
 
+    # OSINT Investigation routes - Comprehensive person intelligence
+    live "/osint/investigate", OsintInvestigateLive, :index
+    live "/osint/investigate/:id", OsintInvestigateLive, :show
+    live "/osint/person/:id", OsintPersonProfileLive, :show
+    live "/osint/relationships/:id", OsintRelationshipsLive, :show
+    live "/osint/timeline/:id", OsintTimelineLive, :show
+
+    # Investigations Dashboard - Triple-verified investigation reports (Filesystem-based V1)
+    live "/investigations", InvestigationsDashboardLive, :index
+    live "/investigations/:investigation_id", InvestigationsDashboardLive, :show
+
     live "/osint/analyze", OsintAnalyzeLive, :index
     live "/osint/analyze/email", OsintAnalyzeLive, :email
     live "/osint/analyze/domain", OsintAnalyzeLive, :domain
@@ -139,9 +157,14 @@ defmodule PrismaticWeb.Router do
     # ARCHER Supreme Czech Legal OSINT routes
     live "/osint/czech-legal", CzechLegalOsintLive, :index
 
+    # Google Dorks - Advanced Google search queries for OSINT
+    live "/osint/google-dorks", GoogleDorksLive, :index
+    live "/osint/google-dorks/:slug", GoogleDorkLive, :show
+
     # EU OSINT Providers - Comprehensive 27k provider registry
     live "/osint/eu/providers", EuOsintProvidersLive, :index
     live "/osint/eu/providers/:id", EuOsintProviderShowLive, :show
+    live "/osint/eu/providers/*path", EuOsintProvidersLive, :hierarchical
 
     # ENTERPRISE CONSOLIDATION PLATFORM - Comprehensive Business Intelligence
     live "/enterprise", EnterpriseConsolidationLive, :index

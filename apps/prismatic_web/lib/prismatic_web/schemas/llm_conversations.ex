@@ -44,7 +44,7 @@ defmodule PrismaticWeb.Schemas.LlmConversations do
     belongs_to(:society, LlmSocieties)
     has_many(:threads, LlmThreads, foreign_key: :conversation_id)
 
-    timestamps()
+    timestamps(type: :utc_datetime_usec)
   end
 
   @doc """

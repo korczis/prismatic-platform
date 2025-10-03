@@ -18,7 +18,7 @@ defmodule PrismaticWeb.SocialIntelligenceLive do
   """
 
   use PrismaticWeb, :live_view
-  import PrismaticWeb.Components.Navigation
+
 
   @impl true
   def mount(_params, _session, socket) do
@@ -131,8 +131,8 @@ defmodule PrismaticWeb.SocialIntelligenceLive do
                   <option value="30d" selected={@time_range == "30d"}>Last 30 Days</option>
                 </select>
               </div>
-
-              <!-- Refresh Button -->
+              
+    <!-- Refresh Button -->
               <button
                 phx-click="refresh"
                 type="button"
@@ -150,8 +150,8 @@ defmodule PrismaticWeb.SocialIntelligenceLive do
               </button>
             </div>
           </div>
-
-          <!-- Search Bar -->
+          
+    <!-- Search Bar -->
           <div class="mt-6">
             <form phx-submit="search" class="max-w-2xl">
               <div class="relative">
@@ -182,8 +182,8 @@ defmodule PrismaticWeb.SocialIntelligenceLive do
           </div>
         </div>
       </div>
-
-      <!-- Tab Navigation -->
+      
+    <!-- Tab Navigation -->
       <div class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav class="flex space-x-8" aria-label="Tabs">
@@ -221,8 +221,8 @@ defmodule PrismaticWeb.SocialIntelligenceLive do
           </nav>
         </div>
       </div>
-
-      <!-- Main Content -->
+      
+    <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <%= case @active_tab do %>
           <% "overview" -> %>
@@ -252,8 +252,7 @@ defmodule PrismaticWeb.SocialIntelligenceLive do
       class={[
         "group inline-flex items-center py-4 px-1 border-b-2 font-medium text-sm transition-all duration-200",
         if(@active_tab == @tab,
-          do:
-            "border-indigo-500 text-indigo-600 dark:text-indigo-400",
+          do: "border-indigo-500 text-indigo-600 dark:text-indigo-400",
           else:
             "border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300 dark:hover:border-gray-600"
         )
@@ -264,7 +263,8 @@ defmodule PrismaticWeb.SocialIntelligenceLive do
           "mr-2 h-5 w-5",
           if(@active_tab == @tab,
             do: "text-indigo-500 dark:text-indigo-400",
-            else: "text-gray-400 dark:text-gray-500 group-hover:text-gray-500 dark:group-hover:text-gray-400"
+            else:
+              "text-gray-400 dark:text-gray-500 group-hover:text-gray-500 dark:group-hover:text-gray-400"
           )
         ]}
         fill="none"
@@ -309,10 +309,10 @@ defmodule PrismaticWeb.SocialIntelligenceLive do
             />
         <% end %>
       </svg>
-      <span><%= @label %></span>
+      <span>{@label}</span>
       <%= if Map.get(assigns, :badge) do %>
         <span class="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300">
-          <%= @badge %>
+          {@badge}
         </span>
       <% end %>
     </button>
@@ -354,8 +354,8 @@ defmodule PrismaticWeb.SocialIntelligenceLive do
           icon="bell"
         />
       </div>
-
-      <!-- Activity Timeline Chart -->
+      
+    <!-- Activity Timeline Chart -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
           Activity Timeline
@@ -368,8 +368,8 @@ defmodule PrismaticWeb.SocialIntelligenceLive do
         >
         </div>
       </div>
-
-      <!-- Engagement Metrics Chart -->
+      
+    <!-- Engagement Metrics Chart -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
           Engagement Metrics
@@ -382,8 +382,8 @@ defmodule PrismaticWeb.SocialIntelligenceLive do
         >
         </div>
       </div>
-
-      <!-- Recent Discoveries -->
+      
+    <!-- Recent Discoveries -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
           Recent Discoveries
@@ -554,11 +554,11 @@ defmodule PrismaticWeb.SocialIntelligenceLive do
           <div class="ml-5 w-0 flex-1">
             <dl>
               <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
-                <%= @title %>
+                {@title}
               </dt>
               <dd class="flex items-baseline">
                 <div class="text-2xl font-semibold text-gray-900 dark:text-white">
-                  <%= @value %>
+                  {@value}
                 </div>
                 <div class={[
                   "ml-2 flex items-baseline text-sm font-semibold",
@@ -567,7 +567,7 @@ defmodule PrismaticWeb.SocialIntelligenceLive do
                     else: "text-red-600 dark:text-red-400"
                   )
                 ]}>
-                  <%= @change %>
+                  {@change}
                 </div>
               </dd>
             </dl>
@@ -584,19 +584,19 @@ defmodule PrismaticWeb.SocialIntelligenceLive do
       <div class="flex-shrink-0">
         <div class="h-10 w-10 rounded-full bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center">
           <span class="text-lg font-medium text-indigo-600 dark:text-indigo-400">
-            <%= String.first(@discovery.name) %>
+            {String.first(@discovery.name)}
           </span>
         </div>
       </div>
       <div class="flex-1 min-w-0">
         <p class="text-sm font-medium text-gray-900 dark:text-white">
-          <%= @discovery.name %>
+          {@discovery.name}
         </p>
         <p class="text-sm text-gray-500 dark:text-gray-400">
-          <%= @discovery.description %>
+          {@discovery.description}
         </p>
         <p class="mt-1 text-xs text-gray-400 dark:text-gray-500">
-          <%= @discovery.timestamp %>
+          {@discovery.timestamp}
         </p>
       </div>
     </div>
@@ -611,13 +611,13 @@ defmodule PrismaticWeb.SocialIntelligenceLive do
       </div>
       <div class="flex-1">
         <p class="text-sm font-medium text-gray-900 dark:text-white">
-          <%= @event.title %>
+          {@event.title}
         </p>
         <p class="text-sm text-gray-500 dark:text-gray-400">
-          <%= @event.description %>
+          {@event.description}
         </p>
         <p class="mt-1 text-xs text-gray-400 dark:text-gray-500">
-          <%= @event.timestamp %>
+          {@event.timestamp}
         </p>
       </div>
     </div>
@@ -671,7 +671,7 @@ defmodule PrismaticWeb.SocialIntelligenceLive do
               _ -> "text-blue-800 dark:text-blue-300"
             end
           ]}>
-            <%= @alert.title %>
+            {@alert.title}
           </h3>
           <div class={[
             "mt-2 text-sm",
@@ -681,10 +681,10 @@ defmodule PrismaticWeb.SocialIntelligenceLive do
               _ -> "text-blue-700 dark:text-blue-400"
             end
           ]}>
-            <p><%= @alert.message %></p>
+            <p>{@alert.message}</p>
           </div>
           <p class="mt-2 text-xs text-gray-500 dark:text-gray-400">
-            <%= @alert.timestamp %>
+            {@alert.timestamp}
           </p>
         </div>
       </div>
@@ -779,7 +779,8 @@ defmodule PrismaticWeb.SocialIntelligenceLive do
 
     labels =
       Enum.map(0..23, fn h ->
-        DateTime.from_unix!(now - (23 - h) * 3600)
+        (now - (23 - h) * 3600)
+        |> DateTime.from_unix!()
         |> Calendar.strftime("%H:%M")
       end)
 

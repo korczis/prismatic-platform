@@ -306,16 +306,16 @@ defmodule PrismaticWeb.AnalyticsLive do
           page_title={@page_title}
         />
       </div>
-
-      <!-- 2. PAGE HEADER -->
+      
+    <!-- 2. PAGE HEADER -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <.page_header
           title={@page_title}
           subtitle={"Detailed analytics and performance insights for #{String.replace(@analytics_type, "_", " ")}"}
         />
       </div>
-
-      <!-- 3. MAIN CONTENT -->
+      
+    <!-- 3. MAIN CONTENT -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <!-- Quick actions -->
         <div class="mb-6 flex justify-between items-center">
@@ -476,7 +476,9 @@ defmodule PrismaticWeb.AnalyticsLive do
             <!-- Top Adapters -->
             <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-md hover:shadow-lg transition-all duration-200">
               <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Top Performing Adapters</h3>
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+                  Top Performing Adapters
+                </h3>
               </div>
               <div class="p-6">
                 <div class="space-y-4">
@@ -487,12 +489,18 @@ defmodule PrismaticWeb.AnalyticsLive do
                           {index + 1}
                         </div>
                         <div>
-                          <p class="text-sm font-medium text-gray-900 dark:text-white">{adapter.name}</p>
-                          <p class="text-xs text-gray-500 dark:text-gray-400">{adapter.operations} ops/sec</p>
+                          <p class="text-sm font-medium text-gray-900 dark:text-white">
+                            {adapter.name}
+                          </p>
+                          <p class="text-xs text-gray-500 dark:text-gray-400">
+                            {adapter.operations} ops/sec
+                          </p>
                         </div>
                       </div>
                       <div class="text-right">
-                        <p class="text-sm font-medium text-gray-900 dark:text-white">{adapter.percentage}%</p>
+                        <p class="text-sm font-medium text-gray-900 dark:text-white">
+                          {adapter.percentage}%
+                        </p>
                         <div class="w-20 bg-gray-200 dark:bg-gray-700 rounded-full h-2 mt-1">
                           <div
                             class="bg-indigo-600 dark:bg-indigo-500 h-2 rounded-full"
@@ -519,11 +527,15 @@ defmodule PrismaticWeb.AnalyticsLive do
                   <%= for adapter <- @metrics[:adapter_latencies] || [] do %>
                     <div class="flex items-center justify-between py-3 border-b border-gray-100 dark:border-gray-800 last:border-0">
                       <div>
-                        <p class="text-sm font-medium text-gray-900 dark:text-white">{adapter.name}</p>
+                        <p class="text-sm font-medium text-gray-900 dark:text-white">
+                          {adapter.name}
+                        </p>
                         <p class="text-xs text-gray-500 dark:text-gray-400">Current latency</p>
                       </div>
                       <div class="text-right flex items-center space-x-3">
-                        <span class="text-sm font-medium text-gray-900 dark:text-white">{adapter.latency}ms</span>
+                        <span class="text-sm font-medium text-gray-900 dark:text-white">
+                          {adapter.latency}ms
+                        </span>
                         <span class={"inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium #{get_status_badge(adapter.status)}"}>
                           {String.capitalize(adapter.status)}
                         </span>
@@ -534,7 +546,7 @@ defmodule PrismaticWeb.AnalyticsLive do
               </div>
             </div>
           <% end %>
-
+          
     <!-- Performance Summary -->
           <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-md hover:shadow-lg transition-all duration-200">
             <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
@@ -544,15 +556,25 @@ defmodule PrismaticWeb.AnalyticsLive do
               <div class="space-y-4">
                 <%= if @analytics_type == "operations" do %>
                   <div class="flex justify-between items-center py-2 border-b border-gray-100 dark:border-gray-800">
-                    <span class="text-sm font-medium text-gray-600 dark:text-gray-400">Average Ops/sec</span>
-                    <span class="text-sm text-gray-900 dark:text-white">{@metrics[:average_value] || 0}</span>
+                    <span class="text-sm font-medium text-gray-600 dark:text-gray-400">
+                      Average Ops/sec
+                    </span>
+                    <span class="text-sm text-gray-900 dark:text-white">
+                      {@metrics[:average_value] || 0}
+                    </span>
                   </div>
                   <div class="flex justify-between items-center py-2 border-b border-gray-100 dark:border-gray-800">
-                    <span class="text-sm font-medium text-gray-600 dark:text-gray-400">Error Rate</span>
-                    <span class="text-sm text-red-600 dark:text-red-400">{@metrics[:error_rate] || 0}%</span>
+                    <span class="text-sm font-medium text-gray-600 dark:text-gray-400">
+                      Error Rate
+                    </span>
+                    <span class="text-sm text-red-600 dark:text-red-400">
+                      {@metrics[:error_rate] || 0}%
+                    </span>
                   </div>
                   <div class="flex justify-between items-center py-2">
-                    <span class="text-sm font-medium text-gray-600 dark:text-gray-400">Total Operations Today</span>
+                    <span class="text-sm font-medium text-gray-600 dark:text-gray-400">
+                      Total Operations Today
+                    </span>
                     <span class="text-sm text-gray-900 dark:text-white">
                       {format_number(@metrics[:total_today] || 0)}
                     </span>
@@ -561,16 +583,28 @@ defmodule PrismaticWeb.AnalyticsLive do
 
                 <%= if @analytics_type == "latency" do %>
                   <div class="flex justify-between items-center py-2 border-b border-gray-100 dark:border-gray-800">
-                    <span class="text-sm font-medium text-gray-600 dark:text-gray-400">Average Latency</span>
-                    <span class="text-sm text-gray-900 dark:text-white">{@metrics[:average_value] || 0}ms</span>
+                    <span class="text-sm font-medium text-gray-600 dark:text-gray-400">
+                      Average Latency
+                    </span>
+                    <span class="text-sm text-gray-900 dark:text-white">
+                      {@metrics[:average_value] || 0}ms
+                    </span>
                   </div>
                   <div class="flex justify-between items-center py-2 border-b border-gray-100 dark:border-gray-800">
-                    <span class="text-sm font-medium text-gray-600 dark:text-gray-400">Timeout Rate</span>
-                    <span class="text-sm text-red-600 dark:text-red-400">{@metrics[:timeout_rate] || 0}%</span>
+                    <span class="text-sm font-medium text-gray-600 dark:text-gray-400">
+                      Timeout Rate
+                    </span>
+                    <span class="text-sm text-red-600 dark:text-red-400">
+                      {@metrics[:timeout_rate] || 0}%
+                    </span>
                   </div>
                   <div class="flex justify-between items-center py-2">
-                    <span class="text-sm font-medium text-gray-600 dark:text-gray-400">Best Latency Today</span>
-                    <span class="text-sm text-green-600 dark:text-green-400">{@metrics[:best_value] || 0}ms</span>
+                    <span class="text-sm font-medium text-gray-600 dark:text-gray-400">
+                      Best Latency Today
+                    </span>
+                    <span class="text-sm text-green-600 dark:text-green-400">
+                      {@metrics[:best_value] || 0}ms
+                    </span>
                   </div>
                 <% end %>
               </div>

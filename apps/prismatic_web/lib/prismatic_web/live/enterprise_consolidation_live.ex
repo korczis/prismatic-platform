@@ -12,10 +12,12 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
   """
 
   use PrismaticWeb, :live_view
+
   import PrismaticWeb.Components.Navigation
-  require Logger
 
   alias PrismaticWeb.Contexts.EnterpriseAgents
+
+  require Logger
 
   # 5 seconds for real-time updates
   @update_interval 5_000
@@ -194,7 +196,8 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
     # Extract risk categories from agent assessment
     categories = Map.get(risk_assessment, :risk_categories, [])
 
-    Enum.reduce(categories, %{}, fn category, acc ->
+    categories
+    |> Enum.reduce(%{}, fn category, acc ->
       key = risk_category_key(category.impact, category.probability)
       Map.update(acc, key, 1, &(&1 + 1))
     end)
@@ -206,14 +209,11 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
     })
   end
 
-  defp risk_category_key(impact, probability) when impact >= 0.7 and probability >= 0.7,
-    do: :high_impact_high_probability
+  defp risk_category_key(impact, probability) when impact >= 0.7 and probability >= 0.7, do: :high_impact_high_probability
 
-  defp risk_category_key(impact, probability) when impact >= 0.7,
-    do: :high_impact_low_probability
+  defp risk_category_key(impact, _probability) when impact >= 0.7, do: :high_impact_low_probability
 
-  defp risk_category_key(_impact, probability) when probability >= 0.7,
-    do: :low_impact_high_probability
+  defp risk_category_key(_impact, probability) when probability >= 0.7, do: :low_impact_high_probability
 
   defp risk_category_key(_impact, _probability), do: :low_impact_low_probability
 
@@ -268,16 +268,16 @@ defmodule PrismaticWeb.EnterpriseConsolidationLive do
           page_title="Enterprise Consolidation Platform"
         />
       </div>
-
-      <!-- 2. PAGE HEADER -->
+      
+    <!-- 2. PAGE HEADER -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <.page_header
           title="Enterprise Consolidation Platform"
           subtitle="Comprehensive business intelligence platform with real-time analytics"
         />
       </div>
-
-      <!-- 3. MAIN CONTENT -->
+      
+    <!-- 3. MAIN CONTENT -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
           <p class="text-gray-600 dark:text-gray-400">

@@ -17,11 +17,7 @@ defmodule PrismaticWeb.IdeLive.Browser do
   use PrismaticWeb, :live_component
 
   alias PrismaticWeb.Repo
-  alias PrismaticWeb.Schemas.LlmAgents
-  alias PrismaticWeb.Schemas.LlmConversations
   alias PrismaticWeb.Schemas.LlmSocieties
-  alias PrismaticWeb.Schemas.LlmThreads
-  alias PrismaticWeb.Schemas.LlmTurns
 
   require Logger
 

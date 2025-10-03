@@ -44,16 +44,16 @@ defmodule PrismaticWeb.LandingLiveV2 do
         <!-- Animated mesh gradient background -->
         <div class="absolute inset-0 z-0 bg-[linear-gradient(to_right,#4f4f4f2e_1px,transparent_1px),linear-gradient(to_bottom,#4f4f4f2e_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_110%)]">
         </div>
-
-        <!-- Floating gradient orbs - constrained within hero section -->
+        
+    <!-- Floating gradient orbs - constrained within hero section -->
         <div class="absolute top-0 -left-4 w-96 h-96 bg-indigo-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob z-1 pointer-events-none">
         </div>
         <div class="absolute top-0 -right-4 w-96 h-96 bg-yellow-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-2000 z-1 pointer-events-none">
         </div>
         <div class="absolute -bottom-8 left-20 w-96 h-96 bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-4000 z-1 pointer-events-none">
         </div>
-
-        <!-- Hero content -->
+        
+    <!-- Hero content -->
         <div class="relative z-10 max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 py-32 text-center">
           <!-- Logo/Icon -->
           <div class="inline-flex items-center justify-center mb-8 animate-fade-in">
@@ -67,22 +67,22 @@ defmodule PrismaticWeb.LandingLiveV2 do
               </div>
             </div>
           </div>
-
-          <!-- Heading -->
+          
+    <!-- Heading -->
           <h1 class="text-6xl md:text-8xl font-black text-white mb-6 tracking-tight animate-fade-in-up">
             Intelligence
             <span class="block text-indigo-400">
               Reimagined
             </span>
           </h1>
-
-          <!-- Subheading -->
+          
+    <!-- Subheading -->
           <p class="text-xl md:text-2xl text-gray-300 mb-12 max-w-3xl mx-auto font-light leading-relaxed animate-fade-in-up animation-delay-200">
             The only platform you need for unified storage, OSINT intelligence,
             enterprise analytics, and AI-powered automation.
           </p>
-
-          <!-- CTA Buttons -->
+          
+    <!-- CTA Buttons -->
           <div class="flex flex-col sm:flex-row gap-4 justify-center items-center mb-16 animate-fade-in-up animation-delay-400">
             <.link
               navigate="/dashboard"
@@ -118,16 +118,16 @@ defmodule PrismaticWeb.LandingLiveV2 do
               OSINT Intelligence
             </.link>
           </div>
-
-          <!-- Stats -->
+          
+    <!-- Stats -->
           <div class="grid grid-cols-2 md:grid-cols-4 gap-8 max-w-4xl mx-auto animate-fade-in-up animation-delay-600">
-            <.stat_card number="6+" label="Storage Backends" />
-            <.stat_card number="27K+" label="OSINT Sources" />
-            <.stat_card number="15+" label="AI Agents" />
-            <.stat_card number="99.9%" label="Uptime SLA" />
+            <.landing_stat_card number="6+" label="Storage Backends" />
+            <.landing_stat_card number="27K+" label="OSINT Sources" />
+            <.landing_stat_card number="15+" label="AI Agents" />
+            <.landing_stat_card number="99.9%" label="Uptime SLA" />
           </div>
-
-          <!-- Scroll indicator -->
+          
+    <!-- Scroll indicator -->
           <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce">
             <svg
               class="w-6 h-6 text-white/40"
@@ -157,8 +157,8 @@ defmodule PrismaticWeb.LandingLiveV2 do
               Everything you need from storage to intelligence, analytics to automation.
             </p>
           </div>
-
-          <!-- Feature grid -->
+          
+    <!-- Feature grid -->
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <!-- OSINT Card -->
             <.feature_card
@@ -202,8 +202,8 @@ defmodule PrismaticWeb.LandingLiveV2 do
           </div>
         </div>
       </section>
-
-      <!-- Enterprise Features -->
+      
+    <!-- Enterprise Features -->
       <section class="relative py-32 bg-gray-50 dark:bg-gray-900 z-10">
         <div class="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
           <div class="text-center mb-20">
@@ -295,7 +295,7 @@ defmodule PrismaticWeb.LandingLiveV2 do
 
   # Components
 
-  defp stat_card(assigns) do
+  defp landing_stat_card(assigns) do
     ~H"""
     <div class="text-center">
       <div class="text-4xl md:text-5xl font-black text-white mb-2">
@@ -345,16 +345,16 @@ defmodule PrismaticWeb.LandingLiveV2 do
           <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
         </svg>
       </div>
-
-      <!-- Content -->
+      
+    <!-- Content -->
       <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-3">
         {@title}
       </h3>
       <p class="text-gray-600 dark:text-gray-400 mb-6">
         {@description}
       </p>
-
-      <!-- Links -->
+      
+    <!-- Links -->
       <div class="space-y-2 mb-6">
         <%= for {label, path, desc} <- @links do %>
           <.link

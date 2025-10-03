@@ -8,6 +8,7 @@ defmodule PrismaticWeb.Components.PageHeader do
   use Phoenix.Component
 
   import PrismaticWeb.Components.TypographyComponents
+  import PrismaticWeb.Components.SyncButton
 
   @doc """
   Renders a standardized Flowbite page header.
@@ -22,11 +23,29 @@ defmodule PrismaticWeb.Components.PageHeader do
         title="🛡️ System Health"
         subtitle="Real-time monitoring and performance metrics"
         class="mb-6" />
+
+      <.page_header
+        title="EU OSINT Providers"
+        subtitle="27,000+ European intelligence sources"
+        show_sync={true}
+        syncing={@syncing}
+        sync_progress={@sync_progress} />
+
+      <.page_header subtitle="Manage your agents">
+        <:title_content>
+          <.icon name="hero-cpu-chip" class="w-6 h-6 inline-block mr-2" /> LLM Hub
+        </:title_content>
+      </.page_header>
   """
-  attr :title, :string, required: true, doc: "the page title with optional emoji/icon"
+  attr :title, :string, default: nil, doc: "the page title with optional emoji/icon (use :title_content slot for components)"
   attr :subtitle, :string, default: nil, doc: "the page subtitle/description"
+  attr :show_sync, :boolean, default: false, doc: "show sync button in header"
+  attr :syncing, :boolean, default: false, doc: "whether sync is in progress"
+  attr :sync_progress, :map, default: nil, doc: "sync progress data"
   attr :class, :string, default: "mb-8", doc: "additional CSS classes for the container"
   attr :rest, :global, doc: "additional HTML attributes"
+
+  slot :title_content, doc: "optional slot for title with HEEx markup (overrides title attribute)"
 
   def page_header(assigns) do
     ~H"""
@@ -37,12 +56,28 @@ defmodule PrismaticWeb.Components.PageHeader do
       ]}
       {@rest}
     >
-      <.heading level={1} class="mb-2">
-        {@title}
-      </.heading>
-      <.body_text :if={@subtitle} color={:secondary} class="mt-0">
-        {@subtitle}
-      </.body_text>
+      <div class="flex items-start justify-between">
+        <div class="flex-1">
+          <.heading level={1} class="mb-2">
+            <%= if @title_content != [] do %>
+              <%= render_slot(@title_content) %>
+            <% else %>
+              {@title}
+            <% end %>
+          </.heading>
+          <.body_text :if={@subtitle} color={:secondary} class="mt-0">
+            {@subtitle}
+          </.body_text>
+        </div>
+
+        <.sync_button
+          :if={@show_sync}
+          syncing={@syncing}
+          progress={@sync_progress}
+          on_click="start_sync"
+          class="ml-4"
+        />
+      </div>
     </div>
     """
   end

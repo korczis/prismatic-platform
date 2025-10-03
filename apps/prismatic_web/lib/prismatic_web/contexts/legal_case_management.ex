@@ -29,7 +29,7 @@ defmodule PrismaticWeb.Contexts.LegalCaseManagement do
   require Logger
 
   @ets_table :legal_case_cache
-  @cache_ttl :timer.hours(1)
+  @cache_ttl to_timeout(hour: 1)
 
   ## Public API
 
@@ -115,7 +115,7 @@ defmodule PrismaticWeb.Contexts.LegalCaseManagement do
 
       {:error, :not_found} ->
         benchmarks = load_benchmark_data()
-        store_in_cache(cache_key, benchmarks, :timer.hours(24))
+        store_in_cache(cache_key, benchmarks, to_timeout(day: 1))
         {:ok, benchmarks}
     end
   end
@@ -193,9 +193,9 @@ defmodule PrismaticWeb.Contexts.LegalCaseManagement do
         ensure_ets_table()
 
         case :ets.lookup(@ets_table, key) do
-          [{^key, value, _expiry}] ->
+          [{^key, value, expiry}] ->
             # Check if expired
-            if :erlang.system_time(:millisecond) < _expiry do
+            if :erlang.system_time(:millisecond) < expiry do
               {:ok, value}
             else
               :ets.delete(@ets_table, key)

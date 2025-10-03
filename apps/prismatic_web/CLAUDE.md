@@ -253,6 +253,11 @@ Prismatic Web Interface
 │   ├── Active - Currently running migrations
 │   ├── History - Past migration records
 │   └── Planner - Create new migrations
+├── Investigations (/investigations) - Triple-verified investigation reports
+│   ├── Dashboard - List view with statistics, filtering, sorting
+│   ├── Detail View - Full investigation report with sources
+│   ├── Filters - By type (legal/comprehensive/profile/email) and status
+│   └── Triple-Verification Status - Visual indicators (✅/⚠️)
 └── Flowbite AI (/flowbite-ai) - AI assistant integration
 ```
 

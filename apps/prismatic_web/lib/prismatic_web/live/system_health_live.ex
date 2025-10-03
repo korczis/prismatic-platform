@@ -179,16 +179,16 @@ defmodule PrismaticWeb.SystemHealthLive do
           page_title={@page_title}
         />
       </div>
-
-      <!-- 2. PAGE HEADER -->
+      
+    <!-- 2. PAGE HEADER -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <.page_header
           title={@page_title}
           subtitle={"Real-time monitoring and detailed analysis of #{String.replace(@system_type, "_", " ")} metrics"}
         />
       </div>
-
-      <!-- 3. MAIN CONTENT -->
+      
+    <!-- 3. MAIN CONTENT -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <!-- Quick actions -->
         <div class="mb-6 flex justify-between items-center">

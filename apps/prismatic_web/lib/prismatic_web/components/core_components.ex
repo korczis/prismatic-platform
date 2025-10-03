@@ -499,8 +499,69 @@ defmodule PrismaticWeb.CoreComponents do
     # TODO: Replace with a better implementation using Phoenix.Component APIs
     ~H"""
     <div data-dynamic-tag={@name} {@rest}>
-      <%= render_slot(@inner_block) %>
+      {render_slot(@inner_block)}
     </div>
     """
   end
+
+  @doc """
+  Renders a stat card with icon and value.
+
+  Styled according to Flowbite best practices with proper spacing, padding,
+  and dark mode support.
+
+  ## Examples
+
+      <.stat_card icon="hero-check-circle" label="Healthy" value="5" icon_color="green" />
+      <.stat_card icon="hero-exclamation-triangle" label="Warnings" value="2" icon_color="yellow" />
+      <.stat_card icon="hero-x-circle" label="Failed" value="1" icon_color="red" />
+  """
+  attr :icon, :string, required: true, doc: "Heroicon name (e.g., 'hero-check-circle')"
+  attr :icon_color, :string, default: "blue", doc: "Color for icon (blue, green, yellow, red, purple, gray)"
+  attr :label, :string, required: true, doc: "Card label text"
+  attr :value, :string, required: true, doc: "Main value to display"
+  attr :class, :string, default: "", doc: "Additional CSS classes"
+
+  def stat_card(assigns) do
+    ~H"""
+    <div class={[
+      "bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700",
+      "rounded-lg shadow-sm p-6",
+      @class
+    ]}>
+      <div class="flex items-center">
+        <div class="flex-shrink-0">
+          <div class={[
+            "flex items-center justify-center w-12 h-12 rounded-lg",
+            icon_bg_class(@icon_color)
+          ]}>
+            <.icon name={@icon} class={"w-6 h-6 #{icon_color_class(@icon_color)}"} />
+          </div>
+        </div>
+        <div class="ml-6">
+          <p class="text-sm font-medium text-gray-600 dark:text-gray-400">{@label}</p>
+          <p class="text-2xl font-bold text-gray-900 dark:text-white">{@value}</p>
+        </div>
+      </div>
+    </div>
+    """
+  end
+
+  # Helper function for icon background classes
+  defp icon_bg_class("blue"), do: "bg-blue-100 dark:bg-blue-900/50"
+  defp icon_bg_class("green"), do: "bg-green-100 dark:bg-green-900/50"
+  defp icon_bg_class("yellow"), do: "bg-yellow-100 dark:bg-yellow-900/50"
+  defp icon_bg_class("red"), do: "bg-red-100 dark:bg-red-900/50"
+  defp icon_bg_class("purple"), do: "bg-purple-100 dark:bg-purple-900/50"
+  defp icon_bg_class("gray"), do: "bg-gray-100 dark:bg-gray-900/50"
+  defp icon_bg_class(_), do: "bg-blue-100 dark:bg-blue-900/50"
+
+  # Helper function for icon text color classes
+  defp icon_color_class("blue"), do: "text-blue-600 dark:text-blue-400"
+  defp icon_color_class("green"), do: "text-green-600 dark:text-green-400"
+  defp icon_color_class("yellow"), do: "text-yellow-600 dark:text-yellow-400"
+  defp icon_color_class("red"), do: "text-red-600 dark:text-red-400"
+  defp icon_color_class("purple"), do: "text-purple-600 dark:text-purple-400"
+  defp icon_color_class("gray"), do: "text-gray-600 dark:text-gray-400"
+  defp icon_color_class(_), do: "text-blue-600 dark:text-blue-400"
 end

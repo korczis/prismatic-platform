@@ -32,10 +32,10 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
       Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "enterprise_financial")
       Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "financial_metrics")
 
-      # Schedule periodic updates for financial data
-      :timer.send_interval(@update_interval, self(), :update_financial_data)
-      # Schedule frequent chart updates for smooth animations
-      :timer.send_interval(@chart_update_interval, self(), :update_charts)
+      # Schedule single periodic update - PERFORMANCE FIX: Use Process.send_after instead of :timer.send_interval
+      # to prevent memory leaks and allow proper cleanup
+      schedule_financial_update()
+      schedule_chart_update()
 
       Logger.info("Enterprise Financial LiveView connected")
     end
@@ -63,12 +63,34 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
   end
 
   @impl true
-  def handle_info(:update_charts, socket) do
+  def handle_info(:update_financial_data, socket) do
+    # Reschedule next update - PERFORMANCE FIX
+    schedule_financial_update()
+
     entity_id = socket.assigns[:entity_id] || "demo"
 
     socket =
       socket
+      |> assign_financial_overview()
+      |> assign_revenue_metrics()
+      |> assign_cost_analysis()
+      |> assign_profitability_metrics()
+      |> assign_cash_flow_data()
+      |> assign_financial_health_score()
       |> update_financial_metrics(entity_id)
+
+    {:noreply, socket}
+  end
+
+  def handle_info(:update_charts, socket) do
+    # Reschedule next chart update - PERFORMANCE FIX
+    schedule_chart_update()
+
+    entity_id = socket.assigns[:entity_id] || "demo"
+
+    socket =
+      socket
+      |> assign_chart_data()
       |> update_chart_data(entity_id)
 
     {:noreply, socket}
@@ -130,15 +152,15 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
           page_title="Enterprise Financial Intelligence"
         />
       </div>
-
-      <!-- 2. PAGE HEADER -->
+      
+    <!-- 2. PAGE HEADER -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <.page_header
           title="Enterprise Financial Intelligence"
           subtitle="Real-time Financial Analytics & Performance Monitoring"
         />
-
-        <!-- Supplementary content: status badges and buttons -->
+        
+    <!-- Supplementary content: status badges and buttons -->
         <div class="mt-4 flex items-center justify-between">
           <div class="flex items-center space-x-6 text-sm text-gray-600 dark:text-gray-400">
             <span class="flex items-center">
@@ -206,8 +228,8 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
           </div>
         </div>
       </div>
-
-      <!-- 3. MAIN CONTENT -->
+      
+    <!-- 3. MAIN CONTENT -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <!-- Financial Overview Cards -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
@@ -741,5 +763,16 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
     Logger.info("Generating financial Excel report with data: #{inspect(Map.keys(assigns))}")
     # Excel generation logic would go here
     :ok
+  end
+
+  # PERFORMANCE FIX: Scheduling helpers to prevent memory leaks
+  # Use Process.send_after instead of :timer.send_interval for proper cleanup
+
+  defp schedule_financial_update do
+    Process.send_after(self(), :update_financial_data, @update_interval)
+  end
+
+  defp schedule_chart_update do
+    Process.send_after(self(), :update_charts, @chart_update_interval)
   end
 end

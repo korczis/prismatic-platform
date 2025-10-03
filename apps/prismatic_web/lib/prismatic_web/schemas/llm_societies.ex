@@ -37,7 +37,7 @@ defmodule PrismaticWeb.Schemas.LlmSocieties do
 
     has_many(:agents, LlmAgents, foreign_key: :society_id)
 
-    timestamps()
+    timestamps(type: :utc_datetime_usec)
   end
 
   @doc """

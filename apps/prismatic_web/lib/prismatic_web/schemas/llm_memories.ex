@@ -36,7 +36,7 @@ defmodule PrismaticWeb.Schemas.LlmMemories do
     field(:score, :float)
     field(:ttl, :integer)
 
-    timestamps()
+    timestamps(type: :utc_datetime_usec)
   end
 
   @doc """

@@ -12,12 +12,11 @@ defmodule PrismaticWeb.AgentMonitoringLive do
 
   use PrismaticWeb, :live_view
 
-  alias PrismaticAgents
-  alias PrismaticAgents.{Registry, Health}
+  alias PrismaticAgents.Registry
 
   require Logger
 
-  @refresh_interval :timer.seconds(5)
+  @refresh_interval to_timeout(second: 5)
 
   ## LiveView Callbacks
 
@@ -165,7 +164,7 @@ defmodule PrismaticWeb.AgentMonitoringLive do
     end
   end
 
-  defp calculate_dashboard_metrics(agents, stats) do
+  defp calculate_dashboard_metrics(agents, _stats) do
     total_agents = length(agents)
 
     idle_count = Enum.count(agents, &(&1.status == :idle))
@@ -210,6 +209,7 @@ defmodule PrismaticWeb.AgentMonitoringLive do
   end
 
   defp status_color(:idle), do: "text-green-600 dark:text-green-400"
+  @doc false
   defp status_color(:busy), do: "text-blue-600 dark:text-blue-400"
   defp status_color(:error), do: "text-red-600 dark:text-red-400"
   defp status_color(:stopped), do: "text-gray-600 dark:text-gray-400"
@@ -224,24 +224,19 @@ defmodule PrismaticWeb.AgentMonitoringLive do
   defp health_status_color(_), do: "text-gray-600 dark:text-gray-400"
 
   defp status_badge_class(:idle),
-    do:
-      "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300 text-xs font-medium px-2.5 py-0.5 rounded"
+    do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300 text-xs font-medium px-2.5 py-0.5 rounded"
 
   defp status_badge_class(:busy),
-    do:
-      "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300 text-xs font-medium px-2.5 py-0.5 rounded"
+    do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300 text-xs font-medium px-2.5 py-0.5 rounded"
 
   defp status_badge_class(:error),
-    do:
-      "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300 text-xs font-medium px-2.5 py-0.5 rounded"
+    do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300 text-xs font-medium px-2.5 py-0.5 rounded"
 
   defp status_badge_class(:stopped),
-    do:
-      "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300 text-xs font-medium px-2.5 py-0.5 rounded"
+    do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300 text-xs font-medium px-2.5 py-0.5 rounded"
 
   defp status_badge_class(_),
-    do:
-      "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300 text-xs font-medium px-2.5 py-0.5 rounded"
+    do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300 text-xs font-medium px-2.5 py-0.5 rounded"
 
   defp format_datetime(nil), do: "N/A"
 

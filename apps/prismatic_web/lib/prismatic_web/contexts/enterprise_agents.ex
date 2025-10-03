@@ -21,13 +21,16 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
   """
 
   import Ecto.Query
+
+  alias Prismatic.Agents.Schema.AgentExecution
+  alias Prismatic.Agents.Schema.AgentRegistry
   alias Prismatic.Repo
-  alias Prismatic.Agents.Schema.{AgentRegistry, AgentExecution, AgentMetric}
   alias PrismaticWeb.Contexts.AgentRegistry, as: FileAgentRegistry
 
   require Logger
 
-  @cache_ttl 30_000  # 30 seconds cache
+  # 30 seconds cache
+  @cache_ttl 30_000
 
   ## Consolidation Page Functions
 
@@ -214,10 +217,12 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
   Gets real-time status of all active agents.
   """
   def get_active_agents_status do
-    query = from a in AgentRegistry,
-      where: a.status in [:active, :busy],
-      preload: [:executions],
-      order_by: [desc: a.last_execution_at]
+    query =
+      from(a in AgentRegistry,
+        where: a.status in [:active, :busy],
+        preload: [:executions],
+        order_by: [desc: a.last_execution_at]
+      )
 
     agents = Repo.all(query)
 
@@ -241,11 +246,13 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
   Gets top N active agents sorted by recent activity.
   """
   def get_active_agents(limit \\ 10) do
-    query = from a in AgentRegistry,
-      where: a.status in [:active, :busy],
-      preload: [:executions],
-      order_by: [desc: a.last_execution_at],
-      limit: ^limit
+    query =
+      from(a in AgentRegistry,
+        where: a.status in [:active, :busy],
+        preload: [:executions],
+        order_by: [desc: a.last_execution_at],
+        limit: ^limit
+      )
 
     agents = Repo.all(query)
 
@@ -259,13 +266,15 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
   end
 
   defp format_last_sync(nil), do: "Never"
+
   defp format_last_sync(datetime) do
     seconds_ago = DateTime.diff(DateTime.utc_now(), datetime)
+
     cond do
       seconds_ago < 60 -> "#{seconds_ago} seconds ago"
       seconds_ago < 3600 -> "#{div(seconds_ago, 60)} minutes ago"
-      seconds_ago < 86400 -> "#{div(seconds_ago, 3600)} hours ago"
-      true -> "#{div(seconds_ago, 86400)} days ago"
+      seconds_ago < 86_400 -> "#{div(seconds_ago, 3600)} hours ago"
+      true -> "#{div(seconds_ago, 86_400)} days ago"
     end
   end
 
@@ -273,10 +282,12 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
   Gets execution history for a specific agent.
   """
   def get_agent_execution_history(agent_id, limit \\ 50) do
-    query = from e in AgentExecution,
-      where: e.agent_id == ^agent_id,
-      order_by: [desc: e.started_at],
-      limit: ^limit
+    query =
+      from(e in AgentExecution,
+        where: e.agent_id == ^agent_id,
+        order_by: [desc: e.started_at],
+        limit: ^limit
+      )
 
     executions = Repo.all(query)
 
@@ -300,8 +311,10 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
   end
 
   defp count_active_agents do
-    query = from a in AgentRegistry,
-      where: a.status == :active
+    query =
+      from(a in AgentRegistry,
+        where: a.status == :active
+      )
 
     Repo.aggregate(query, :count, :id)
   end
@@ -309,87 +322,107 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
   defp count_executions_today do
     today_start = DateTime.utc_now() |> DateTime.to_date() |> DateTime.new!(~T[00:00:00])
 
-    query = from e in AgentExecution,
-      where: e.started_at >= ^today_start
+    query =
+      from(e in AgentExecution,
+        where: e.started_at >= ^today_start
+      )
 
     Repo.aggregate(query, :count, :id)
   end
 
   defp get_avg_response_time do
-    query = from a in AgentRegistry,
-      where: not is_nil(a.avg_execution_time_ms),
-      select: avg(a.avg_execution_time_ms)
+    query =
+      from(a in AgentRegistry,
+        where: not is_nil(a.avg_execution_time_ms),
+        select: avg(a.avg_execution_time_ms)
+      )
 
     Repo.one(query) || 0.0
   end
 
   defp calculate_success_rate do
-    query = from a in AgentRegistry,
-      where: a.total_executions > 0,
-      select: %{
-        total: sum(a.total_executions),
-        successful: sum(a.successful_executions)
-      }
+    query =
+      from(a in AgentRegistry,
+        where: a.total_executions > 0,
+        select: %{
+          total: sum(a.total_executions),
+          successful: sum(a.successful_executions)
+        }
+      )
 
     case Repo.one(query) do
       %{total: total, successful: successful} when total > 0 ->
         Float.round(successful / total * 100, 2)
+
       _ ->
         100.0
     end
   end
 
   defp get_agents_by_type_count do
-    query = from a in AgentRegistry,
-      group_by: a.type,
-      select: {a.type, count(a.id)}
+    query =
+      from(a in AgentRegistry,
+        group_by: a.type,
+        select: {a.type, count(a.id)}
+      )
 
-    Repo.all(query) |> Map.new()
+    query |> Repo.all() |> Map.new()
   end
 
   defp get_top_performing_agents(limit) do
     query = AgentRegistry.top_performers(limit)
 
-    Repo.all(query)
+    query
+    |> Repo.all()
     |> Enum.map(&format_agent_summary/1)
   end
 
   defp get_recent_executions(limit) do
-    query = from e in AgentExecution,
-      join: a in AgentRegistry, on: e.agent_id == a.id,
-      order_by: [desc: e.started_at],
-      limit: ^limit,
-      select: %{
-        execution_id: e.execution_id,
-        agent_name: a.name,
-        task_type: e.task_type,
-        status: e.status,
-        duration_ms: e.duration_ms,
-        started_at: e.started_at
-      }
+    query =
+      from(e in AgentExecution,
+        join: a in AgentRegistry,
+        on: e.agent_id == a.id,
+        order_by: [desc: e.started_at],
+        limit: ^limit,
+        select: %{
+          execution_id: e.execution_id,
+          agent_name: a.name,
+          task_type: e.task_type,
+          status: e.status,
+          duration_ms: e.duration_ms,
+          started_at: e.started_at
+        }
+      )
 
     Repo.all(query)
   end
 
   defp calculate_overall_health do
-    query = from a in AgentRegistry,
-      where: not is_nil(a.health_score),
-      select: avg(a.health_score)
+    query =
+      from(a in AgentRegistry,
+        where: not is_nil(a.health_score),
+        select: avg(a.health_score)
+      )
 
-    (Repo.one(query) || 1.0) * 100 |> Float.round(1)
+    Float.round((Repo.one(query) || 1.0) * 100, 1)
   end
 
   defp get_agents_by_domain(domain) do
-    query = from a in AgentRegistry,
-      where: ilike(a.specialization_domain, ^"%#{domain}%") or
-             ilike(fragment("?::text", a.capabilities), ^"%#{domain}%")
+    query =
+      from(a in AgentRegistry,
+        where:
+          ilike(a.specialization_domain, ^"%#{domain}%") or
+            ilike(fragment("?::text", a.capabilities), ^"%#{domain}%")
+      )
 
     Repo.all(query)
   end
 
   defp get_agents_by_specialization(specialization) do
-    query = from a in AgentRegistry,
-      where: ilike(a.specialization_domain, ^"%#{specialization}%")
+    query =
+      from(a in AgentRegistry,
+        where: ilike(a.specialization_domain, ^"%#{specialization}%")
+      )
 
     Repo.all(query)
   end
@@ -397,10 +430,9 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
   defp get_osint_intelligence_agents do
     file_agents = FileAgentRegistry.list_agents()
 
-    file_agents
-    |> Enum.filter(fn agent ->
+    Enum.filter(file_agents, fn agent ->
       agent.classification in ["INTELLIGENCE_COMMANDER", "OSINT_SOURCE_AGENT"] or
-      String.contains?(String.downcase(agent.specialization || ""), "osint")
+        String.contains?(String.downcase(agent.specialization || ""), "osint")
     end)
   end
 
@@ -428,11 +460,13 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
   defp get_latest_execution(agents) when is_list(agents) do
     agent_ids = Enum.map(agents, & &1.id)
 
-    query = from e in AgentExecution,
-      where: e.agent_id in ^agent_ids,
-      order_by: [desc: e.started_at],
-      limit: 1,
-      select: e.started_at
+    query =
+      from(e in AgentExecution,
+        where: e.agent_id in ^agent_ids,
+        order_by: [desc: e.started_at],
+        limit: 1,
+        select: e.started_at
+      )
 
     Repo.one(query)
   end
@@ -440,8 +474,10 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
   defp count_agent_executions_today(agent_id) do
     today_start = DateTime.utc_now() |> DateTime.to_date() |> DateTime.new!(~T[00:00:00])
 
-    query = from e in AgentExecution,
-      where: e.agent_id == ^agent_id and e.started_at >= ^today_start
+    query =
+      from(e in AgentExecution,
+        where: e.agent_id == ^agent_id and e.started_at >= ^today_start
+      )
 
     Repo.aggregate(query, :count, :id)
   end
@@ -519,7 +555,7 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
     try do
       case :ets.lookup(:enterprise_agents_cache_table, cache_key) do
         [{^cache_key, value, expires_at}] ->
-          if DateTime.compare(DateTime.utc_now(), expires_at) == :lt do
+          if DateTime.before?(DateTime.utc_now(), expires_at) do
             value
           else
             refresh_cache(cache_key, fun)

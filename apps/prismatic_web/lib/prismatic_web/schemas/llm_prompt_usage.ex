@@ -46,8 +46,7 @@ defmodule PrismaticWeb.Schemas.LlmPromptUsage do
           updated_at: NaiveDateTime.t()
         }
 
-  @derive {Jason.Encoder,
-           except: [:__meta__, :prompt, :conversation, :turn, :agent]}
+  @derive {Jason.Encoder, except: [:__meta__, :prompt, :conversation, :turn, :agent]}
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id
 
@@ -78,7 +77,7 @@ defmodule PrismaticWeb.Schemas.LlmPromptUsage do
     field(:rating, :integer)
     field(:feedback, :string)
 
-    timestamps()
+    timestamps(type: :utc_datetime_usec)
   end
 
   @doc """

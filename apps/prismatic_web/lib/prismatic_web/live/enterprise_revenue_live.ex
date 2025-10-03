@@ -167,16 +167,16 @@ defmodule PrismaticWeb.EnterpriseRevenueLive do
           page_title="Enterprise Revenue Analytics"
         />
       </div>
-
-      <!-- 2. PAGE HEADER -->
+      
+    <!-- 2. PAGE HEADER -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <.page_header
           title="Enterprise Revenue Analytics"
           subtitle="Advanced revenue analysis, forecasting, and performance monitoring"
         />
       </div>
-
-      <!-- 3. MAIN CONTENT -->
+      
+    <!-- 3. MAIN CONTENT -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
           <p class="text-gray-600 dark:text-gray-400">

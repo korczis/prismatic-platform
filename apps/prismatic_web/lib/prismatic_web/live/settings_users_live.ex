@@ -302,7 +302,7 @@ defmodule PrismaticWeb.SettingsUsersLive do
     {:noreply, put_flash(socket, :info, "User invitation feature coming soon")}
   end
 
-  def handle_event("edit_user", %{"id" => user_id}, socket) do
+  def handle_event("edit_user", %{"id" => _user_id}, socket) do
     # TODO: Route not yet implemented - add to router
     {:noreply, put_flash(socket, :info, "User editing feature coming soon")}
   end

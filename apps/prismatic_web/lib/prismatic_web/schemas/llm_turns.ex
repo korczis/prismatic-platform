@@ -57,7 +57,7 @@ defmodule PrismaticWeb.Schemas.LlmTurns do
     has_many(:costs, LlmCosts, foreign_key: :turn_id)
     has_many(:telemetry_events, LlmTelemetryEvents, foreign_key: :turn_id)
 
-    timestamps()
+    timestamps(type: :utc_datetime_usec)
   end
 
   @doc """

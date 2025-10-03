@@ -6,6 +6,7 @@ defmodule PrismaticWeb.EnterpriseRevenueMetricLive do
   trend analysis, benchmark comparisons, and actionable insights.
   """
   use PrismaticWeb, :live_view
+
   import PrismaticWeb.Components.Navigation
 
   @impl true
@@ -271,16 +272,16 @@ defmodule PrismaticWeb.EnterpriseRevenueMetricLive do
           page_title={@page_title}
         />
       </div>
-
-      <!-- 2. PAGE HEADER -->
+      
+    <!-- 2. PAGE HEADER -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <.page_header
           title={@metric_data.name}
           subtitle="Deep-dive analytics with trend analysis, benchmarks, and insights"
         />
       </div>
-
-      <!-- 3. MAIN CONTENT -->
+      
+    <!-- 3. MAIN CONTENT -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
           <p class="text-gray-600 dark:text-gray-400">

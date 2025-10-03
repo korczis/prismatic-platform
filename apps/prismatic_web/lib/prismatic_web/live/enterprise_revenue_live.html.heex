@@ -1,0 +1,285 @@
+<div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+  <!-- 1. BREADCRUMBS -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+    <.auto_breadcrumb
+      current_page={:enterprise_revenue}
+      current_path={~p"/enterprise/revenue/#{@active_tab}"}
+      page_title="Enterprise Revenue Analytics"
+    />
+  </div>
+
+  <!-- 2. PAGE HEADER -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <.page_header
+      title="Enterprise Revenue Analytics"
+      subtitle="Advanced revenue analysis, forecasting, and performance monitoring"
+    >
+      <:actions>
+        <button
+          type="button"
+          phx-click="refresh_revenue_data"
+          class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+        >
+          <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" />
+          Refresh
+        </button>
+        <button
+          type="button"
+          phx-click="export_revenue_report"
+          class="inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 text-sm font-medium rounded-md text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+        >
+          <.icon name="hero-document-arrow-down" class="w-4 h-4 mr-2" />
+          Export Report
+        </button>
+      </:actions>
+    </.page_header>
+  </div>
+
+  <!-- 3. TAB NAVIGATION -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
+    <div class="border-b border-gray-200 dark:border-gray-700">
+      <nav class="-mb-px flex space-x-8" aria-label="Tabs">
+        <%= for tab <- ["overview", "trends", "forecasting", "performance", "analytics"] do %>
+          <button
+            type="button"
+            phx-click="switch_tab"
+            phx-value-tab={tab}
+            class={[
+              @active_tab == tab && "border-blue-500 text-blue-600 dark:text-blue-400",
+              @active_tab != tab &&
+                "border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300",
+              "whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm capitalize"
+            ]}
+          >
+            <%= tab %>
+          </button>
+        <% end %>
+      </nav>
+    </div>
+  </div>
+
+  <!-- 4. MAIN CONTENT -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+    <%= case @active_tab do %>
+      <% "overview" -> %>
+        <!-- Revenue Overview -->
+        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 mb-6">
+          <!-- Total Revenue -->
+          <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg border border-gray-200 dark:border-gray-700">
+            <div class="p-5">
+              <div class="flex items-center">
+                <div class="flex-shrink-0">
+                  <.icon
+                    name="hero-currency-dollar"
+                    class="h-6 w-6 text-green-600 dark:text-green-400"
+                  />
+                </div>
+                <div class="ml-5 w-0 flex-1">
+                  <dl>
+                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
+                      Total Revenue
+                    </dt>
+                    <dd>
+                      <div class="text-2xl font-semibold text-gray-900 dark:text-white">
+                        $<%= @revenue_data.total_revenue |> Number.Delimit.number_to_delimited(
+                          precision: 0
+                        ) %>
+                      </div>
+                    </dd>
+                  </dl>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Monthly Growth -->
+          <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg border border-gray-200 dark:border-gray-700">
+            <div class="p-5">
+              <div class="flex items-center">
+                <div class="flex-shrink-0">
+                  <.icon
+                    name="hero-arrow-trending-up"
+                    class="h-6 w-6 text-blue-600 dark:text-blue-400"
+                  />
+                </div>
+                <div class="ml-5 w-0 flex-1">
+                  <dl>
+                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
+                      Monthly Growth
+                    </dt>
+                    <dd>
+                      <div class="text-2xl font-semibold text-gray-900 dark:text-white">
+                        <%= @revenue_data.monthly_growth %>%
+                      </div>
+                    </dd>
+                  </dl>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Quarterly Revenue -->
+          <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg border border-gray-200 dark:border-gray-700">
+            <div class="p-5">
+              <div class="flex items-center">
+                <div class="flex-shrink-0">
+                  <.icon name="hero-chart-bar" class="h-6 w-6 text-purple-600 dark:text-purple-400" />
+                </div>
+                <div class="ml-5 w-0 flex-1">
+                  <dl>
+                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
+                      Quarterly Revenue
+                    </dt>
+                    <dd>
+                      <div class="text-2xl font-semibold text-gray-900 dark:text-white">
+                        $<%= @revenue_data.quarterly_revenue |> Number.Delimit.number_to_delimited(
+                          precision: 0
+                        ) %>
+                      </div>
+                    </dd>
+                  </dl>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Annual Projection -->
+          <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg border border-gray-200 dark:border-gray-700">
+            <div class="p-5">
+              <div class="flex items-center">
+                <div class="flex-shrink-0">
+                  <.icon
+                    name="hero-light-bulb"
+                    class="h-6 w-6 text-yellow-600 dark:text-yellow-400"
+                  />
+                </div>
+                <div class="ml-5 w-0 flex-1">
+                  <dl>
+                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
+                      Annual Projection
+                    </dt>
+                    <dd>
+                      <div class="text-2xl font-semibold text-gray-900 dark:text-white">
+                        $<%= @revenue_data.annual_projection |> Number.Delimit.number_to_delimited(
+                          precision: 0
+                        ) %>
+                      </div>
+                    </dd>
+                  </dl>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Revenue Streams -->
+        <div class="bg-white dark:bg-gray-800 shadow rounded-lg border border-gray-200 dark:border-gray-700 p-6 mb-6">
+          <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Revenue Streams</h3>
+          <div class="space-y-4">
+            <%= for stream <- @revenue_data.revenue_streams do %>
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                    <%= stream.name %>
+                  </span>
+                  <span class="text-sm font-medium text-gray-900 dark:text-white">
+                    $<%= stream.amount |> Number.Delimit.number_to_delimited(precision: 0) %> (<%= stream.percentage %>%)
+                  </span>
+                </div>
+                <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2.5">
+                  <div
+                    class="bg-blue-600 h-2.5 rounded-full"
+                    style={"width: #{stream.percentage}%"}
+                  >
+                  </div>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      <% "trends" -> %>
+        <!-- Revenue Trends Tab -->
+        <div class="bg-white dark:bg-gray-800 shadow rounded-lg border border-gray-200 dark:border-gray-700 p-6">
+          <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+            Revenue Trends Analysis
+          </h3>
+          <p class="text-gray-600 dark:text-gray-400">
+            Detailed revenue trends analysis - Implementation in progress
+          </p>
+        </div>
+      <% "forecasting" -> %>
+        <!-- Forecasting Tab -->
+        <div class="bg-white dark:bg-gray-800 shadow rounded-lg border border-gray-200 dark:border-gray-700 p-6">
+          <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+            Revenue Forecasting Models
+          </h3>
+          <%= if @analysis_running do %>
+            <div class="flex items-center justify-center py-8">
+              <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+              <span class="ml-3 text-gray-600 dark:text-gray-400">
+                Running forecasting model...
+              </span>
+            </div>
+          <% else %>
+            <div class="space-y-4">
+              <%= for model <- @forecasting_models do %>
+                <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-4">
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <h4 class="text-sm font-medium text-gray-900 dark:text-white">
+                        <%= model.name %>
+                      </h4>
+                      <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                        <%= model.description %>
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      phx-click="run_forecasting_model"
+                      phx-value-model={model.type}
+                      class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-blue-700 dark:text-blue-300 bg-blue-100 dark:bg-blue-900 hover:bg-blue-200 dark:hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                    >
+                      Run Model
+                    </button>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+      <% "performance" -> %>
+        <!-- Performance Tab -->
+        <div class="bg-white dark:bg-gray-800 shadow rounded-lg border border-gray-200 dark:border-gray-700 p-6">
+          <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+            Performance Metrics
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <%= for metric <- @performance_metrics do %>
+              <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-4">
+                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
+                  <%= metric.name %>
+                </dt>
+                <dd class="mt-1 text-2xl font-semibold text-gray-900 dark:text-white">
+                  <%= metric.value %>
+                </dd>
+                <dd class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                  <%= metric.trend %>
+                </dd>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      <% "analytics" -> %>
+        <!-- Analytics Tab -->
+        <div class="bg-white dark:bg-gray-800 shadow rounded-lg border border-gray-200 dark:border-gray-700 p-6">
+          <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+            Advanced Analytics
+          </h3>
+          <p class="text-gray-600 dark:text-gray-400">
+            Advanced revenue analytics - Implementation in progress
+          </p>
+        </div>
+      <% _ -> %>
+        <!-- Default/Fallback -->
+        <div class="bg-white dark:bg-gray-800 shadow rounded-lg border border-gray-200 dark:border-gray-700 p-6">
+          <p class="text-gray-600 dark:text-gray-400">Select a tab to view analytics</p>
+        </div>
+    <% end %>
+  </div>
+</div>

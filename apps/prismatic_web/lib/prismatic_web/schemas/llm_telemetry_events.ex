@@ -34,7 +34,7 @@ defmodule PrismaticWeb.Schemas.LlmTelemetryEvents do
 
     belongs_to(:turn, LlmTurns)
 
-    timestamps()
+    timestamps(type: :utc_datetime_usec)
   end
 
   @doc """

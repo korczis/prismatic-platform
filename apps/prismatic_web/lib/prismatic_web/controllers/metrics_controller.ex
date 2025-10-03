@@ -1,8 +1,4 @@
 defmodule PrismaticWeb.MetricsController do
-  use PrismaticWeb, :controller
-
-  alias PrismaticStorage.Telemetry.PrometheusExporter
-
   @moduledoc """
   Metrics controller for Prometheus scraping endpoint.
 
@@ -34,6 +30,10 @@ defmodule PrismaticWeb.MetricsController do
           metrics_path: '/metrics'
           scrape_interval: 15s
   """
+
+  use PrismaticWeb, :controller
+
+  alias PrismaticStorage.Telemetry.PrometheusExporter
 
   @doc """
   Exports telemetry metrics in Prometheus text format.

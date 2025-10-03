@@ -7,21 +7,26 @@
       page_title="Legal Performance Analytics"
     />
   </div>
-
-  <!-- 2. PAGE HEADER -->
+  
+<!-- 2. PAGE HEADER -->
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
     <div class="md:flex md:items-center md:justify-between">
       <.page_header
         title="📊 Legal Performance Analytics"
         subtitle="Comprehensive legal case performance dashboard with benchmark analysis"
       />
-      <div class="mt-4 md:mt-0 md:ml-4 flex space-x-3">
+      <div class="mt-4 md:mt-0 md:ml-4 flex flex-wrap gap-3 items-center">
         <button
           phx-click="refresh_analysis"
           class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-green-600 hover:bg-green-700 dark:bg-green-700 dark:hover:bg-green-600 rounded-lg transition-colors"
         >
           <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+            />
           </svg>
           Refresh Analysis
         </button>
@@ -30,128 +35,139 @@
           class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-700 dark:hover:bg-indigo-600 rounded-lg transition-colors"
         >
           <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+            />
           </svg>
           Export Metrics
         </button>
       </div>
     </div>
   </div>
-
-
-  <!-- 3. TAB NAVIGATION -->
-  <div class="bg-white dark:bg-gray-800 shadow">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <nav class="flex space-x-8" aria-label="Tabs">
+  
+<!-- 3. TAB NAVIGATION - Clean OSINT Design (Fixed: Background inside container for alignment) -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+      <nav class="flex gap-x-6 -mb-px" aria-label="Tabs">
         <button
           type="button"
           phx-click="switch_tab"
           phx-value-tab="overview"
           class={[
-            "border-b-2 py-4 px-1 text-sm font-medium transition-all duration-200 whitespace-nowrap",
+            "border-b-2 py-3 px-1 text-sm font-medium transition-colors whitespace-nowrap",
             if(@selected_tab == "overview",
               do: "border-indigo-600 text-indigo-600 dark:border-indigo-400 dark:text-indigo-400",
-              else: "border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
+              else:
+                "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
             )
           ]}
           aria-current={if @selected_tab == "overview", do: "page", else: false}
         >
-          Performance Overview
+          Performance
         </button>
         <button
           type="button"
           phx-click="switch_tab"
           phx-value-tab="benchmarks"
           class={[
-            "border-b-2 py-4 px-1 text-sm font-medium transition-all duration-200 whitespace-nowrap",
+            "border-b-2 py-3 px-1 text-sm font-medium transition-colors whitespace-nowrap",
             if(@selected_tab == "benchmarks",
               do: "border-indigo-600 text-indigo-600 dark:border-indigo-400 dark:text-indigo-400",
-              else: "border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
+              else:
+                "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
             )
           ]}
           aria-current={if @selected_tab == "benchmarks", do: "page", else: false}
         >
-          Benchmark Analysis
+          Benchmark
         </button>
         <button
           type="button"
           phx-click="switch_tab"
           phx-value-tab="strategies"
           class={[
-            "border-b-2 py-4 px-1 text-sm font-medium transition-all duration-200 whitespace-nowrap",
+            "border-b-2 py-3 px-1 text-sm font-medium transition-colors whitespace-nowrap",
             if(@selected_tab == "strategies",
               do: "border-indigo-600 text-indigo-600 dark:border-indigo-400 dark:text-indigo-400",
-              else: "border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
+              else:
+                "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
             )
           ]}
           aria-current={if @selected_tab == "strategies", do: "page", else: false}
         >
-          Strategy Performance
+          Strategy
         </button>
         <button
           type="button"
           phx-click="switch_tab"
           phx-value-tab="timeline"
           class={[
-            "border-b-2 py-4 px-1 text-sm font-medium transition-all duration-200 whitespace-nowrap",
+            "border-b-2 py-3 px-1 text-sm font-medium transition-colors whitespace-nowrap",
             if(@selected_tab == "timeline",
               do: "border-indigo-600 text-indigo-600 dark:border-indigo-400 dark:text-indigo-400",
-              else: "border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
+              else:
+                "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
             )
           ]}
           aria-current={if @selected_tab == "timeline", do: "page", else: false}
         >
-          Timeline Analysis
+          Timeline
         </button>
         <button
           type="button"
           phx-click="switch_tab"
           phx-value-tab="roi"
           class={[
-            "border-b-2 py-4 px-1 text-sm font-medium transition-all duration-200 whitespace-nowrap",
+            "border-b-2 py-3 px-1 text-sm font-medium transition-colors whitespace-nowrap",
             if(@selected_tab == "roi",
               do: "border-indigo-600 text-indigo-600 dark:border-indigo-400 dark:text-indigo-400",
-              else: "border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
+              else:
+                "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
             )
           ]}
           aria-current={if @selected_tab == "roi", do: "page", else: false}
         >
-          ROI Analysis
+          ROI
         </button>
         <button
           type="button"
           phx-click="switch_tab"
           phx-value-tab="load_testing"
           class={[
-            "border-b-2 py-4 px-1 text-sm font-medium transition-all duration-200 whitespace-nowrap",
+            "border-b-2 py-3 px-1 text-sm font-medium transition-colors whitespace-nowrap",
             if(@selected_tab == "load_testing",
               do: "border-indigo-600 text-indigo-600 dark:border-indigo-400 dark:text-indigo-400",
-              else: "border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
+              else:
+                "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
             )
           ]}
           aria-current={if @selected_tab == "load_testing", do: "page", else: false}
         >
-          Load Testing
+          Load
         </button>
         <button
           type="button"
           phx-click="switch_tab"
           phx-value-tab="scalability"
           class={[
-            "border-b-2 py-4 px-1 text-sm font-medium transition-all duration-200 whitespace-nowrap",
+            "border-b-2 py-3 px-1 text-sm font-medium transition-colors whitespace-nowrap",
             if(@selected_tab == "scalability",
               do: "border-indigo-600 text-indigo-600 dark:border-indigo-400 dark:text-indigo-400",
-              else: "border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
+              else:
+                "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
             )
           ]}
           aria-current={if @selected_tab == "scalability", do: "page", else: false}
         >
-          Scalability Assessment
+          Scalability
         </button>
       </nav>
     </div>
   </div>
-  
+
 <!-- Main Content -->
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
     
@@ -186,14 +202,14 @@
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
           <div class="flex items-center justify-between">
             <h3 class="text-lg font-medium text-gray-900 dark:text-white">Time Efficiency</h3>
-            <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
+            <div class="text-2xl font-bold text-indigo-600 dark:text-indigo-400">
               {:erlang.float_to_binary(@performance_metrics.time_efficiency * 100, decimals: 1)}%
             </div>
           </div>
           <div class="mt-4">
             <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
               <div
-                class="bg-blue-600 h-2 rounded-full"
+                class="bg-indigo-600 h-2 rounded-full"
                 style={"width: #{min(@performance_metrics.time_efficiency * 100, 100)}%"}
               >
               </div>
@@ -334,7 +350,7 @@
             Settlement Analysis
           </h3>
           <div class="text-center">
-            <div class="text-4xl font-bold text-blue-600 dark:text-blue-400 mb-2">
+            <div class="text-4xl font-bold text-indigo-600 dark:text-indigo-400 mb-2">
               {:erlang.float_to_binary(@performance_metrics.settlement_probability * 100,
                 decimals: 0
               )}%
@@ -342,7 +358,7 @@
             <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">Settlement Probability</p>
             <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
               <div
-                class="bg-blue-600 h-3 rounded-full"
+                class="bg-indigo-600 h-3 rounded-full"
                 style={"width: #{@performance_metrics.settlement_probability * 100}%"}
               >
               </div>
@@ -406,8 +422,8 @@
           <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
             Real-time Performance Metrics
           </h3>
-          <div class="h-64">
-            <canvas id="legal-performance-chart" phx-hook="LegalPerformanceChart"></canvas>
+          <div class="w-full h-64 md:h-80 lg:h-96">
+            <canvas id="legal-performance-chart" phx-hook="LegalPerformanceChart" class="w-full h-full"></canvas>
           </div>
         </div>
       </div>
@@ -481,7 +497,7 @@
 <!-- Court Statistics -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 text-center">
-            <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
+            <div class="text-2xl font-bold text-indigo-600 dark:text-indigo-400">
               {@benchmark_data.court_statistics.avg_case_duration}
             </div>
             <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">Average Duration</div>
@@ -651,7 +667,7 @@
             </div>
             <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
               <div
-                class="bg-blue-600 h-2 rounded-full"
+                class="bg-indigo-600 h-2 rounded-full"
                 style={"width: #{@timeline_performance.phase_efficiency * 100}%"}
               >
               </div>
@@ -771,7 +787,7 @@
               <div class="text-sm text-gray-600 dark:text-gray-400">Expected Recovery</div>
             </div>
             <div class="text-center">
-              <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
+              <div class="text-2xl font-bold text-indigo-600 dark:text-indigo-400">
                 {:erlang.float_to_binary(@roi_analysis.investment_analysis.net_roi, decimals: 2)}x
               </div>
               <div class="text-sm text-gray-600 dark:text-gray-400">Net ROI</div>
@@ -833,7 +849,7 @@
                       <div class="flex items-center">
                         <div class="w-16 bg-gray-200 dark:bg-gray-700 rounded-full h-2 mr-2">
                           <div
-                            class="bg-blue-600 h-2 rounded-full"
+                            class="bg-indigo-600 h-2 rounded-full"
                             style={"width: #{scenario.probability * 100}%"}
                           >
                           </div>
@@ -990,7 +1006,7 @@
           </h3>
           <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
             <div class="text-center">
-              <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
+              <div class="text-2xl font-bold text-indigo-600 dark:text-indigo-400">
                 {@load_test_results.throughput_analysis.arguments_per_hearing}
               </div>
               <div class="text-sm text-gray-600 dark:text-gray-400">Arguments per Hearing</div>
@@ -1061,7 +1077,7 @@
                     </div>
                     <div>
                       <span class="text-sm text-gray-600 dark:text-gray-400">Optimization:</span>
-                      <div class="text-sm font-medium text-blue-600 dark:text-blue-400">
+                      <div class="text-sm font-medium text-indigo-600 dark:text-indigo-400">
                         {factor.optimization}
                       </div>
                     </div>
@@ -1154,7 +1170,7 @@
               <ul class="space-y-1">
                 <%= for opportunity <- @scalability_assessment.architecture_assessment.modernization_opportunities do %>
                   <li class="flex items-center space-x-2 text-sm">
-                    <svg class="w-4 h-4 text-blue-400" fill="currentColor" viewBox="0 0 20 20">
+                    <svg class="w-4 h-4 text-indigo-400" fill="currentColor" viewBox="0 0 20 20">
                       <path
                         fill-rule="evenodd"
                         d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
@@ -1165,8 +1181,8 @@
                   </li>
                 <% end %>
               </ul>
-              <div class="mt-4 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-lg">
-                <p class="text-sm text-blue-800 dark:text-blue-200">
+              <div class="mt-4 p-3 bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-700 rounded-lg">
+                <p class="text-sm text-indigo-800 dark:text-indigo-200">
                   <strong>Future Capacity:</strong> {@scalability_assessment.architecture_assessment.future_capacity}
                 </p>
               </div>

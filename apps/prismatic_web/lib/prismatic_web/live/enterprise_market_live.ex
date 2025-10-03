@@ -174,7 +174,8 @@ defmodule PrismaticWeb.EnterpriseMarketLive do
   end
 
   defp extract_market_segments(market_intelligence) do
-    Map.get(market_intelligence, :market_segments, [])
+    market_intelligence
+    |> Map.get(:market_segments, [])
     |> Enum.map(fn segment ->
       %{
         name: Map.get(segment, :name, "Unknown"),
@@ -186,7 +187,8 @@ defmodule PrismaticWeb.EnterpriseMarketLive do
   end
 
   defp extract_regional_data(market_intelligence) do
-    Map.get(market_intelligence, :regional_breakdown, [])
+    market_intelligence
+    |> Map.get(:regional_breakdown, [])
     |> Enum.map(fn region ->
       %{
         region: Map.get(region, :region_name, "Unknown"),
@@ -198,7 +200,8 @@ defmodule PrismaticWeb.EnterpriseMarketLive do
   end
 
   defp extract_competitive_analysis(market_intelligence) do
-    Map.get(market_intelligence, :competitor_analysis, [])
+    market_intelligence
+    |> Map.get(:competitor_analysis, [])
     |> Enum.map(fn competitor ->
       %{
         name: Map.get(competitor, :name, "Unknown Competitor"),
@@ -213,7 +216,8 @@ defmodule PrismaticWeb.EnterpriseMarketLive do
   end
 
   defp extract_market_trends(market_intelligence) do
-    Map.get(market_intelligence, :market_trends, [])
+    market_intelligence
+    |> Map.get(:market_trends, [])
     |> Enum.map(fn trend ->
       %{
         trend: Map.get(trend, :name, "Unknown Trend"),
@@ -974,19 +978,19 @@ defmodule PrismaticWeb.EnterpriseMarketLive do
           page_title="Enterprise Market Intelligence"
         />
       </div>
-
-      <!-- 2. PAGE HEADER -->
+      
+    <!-- 2. PAGE HEADER -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <.page_header
           title="Enterprise Market Intelligence"
           subtitle="Advanced market analysis, competitive intelligence, and positioning"
         />
       </div>
-
-      <!-- 3. MAIN CONTENT -->
+      
+    <!-- 3. MAIN CONTENT -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <%= if @detail_view do %>
-          <%= render_detail_view(assigns) %>
+          {render_detail_view(assigns)}
         <% else %>
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
             <p class="text-gray-600 dark:text-gray-400">

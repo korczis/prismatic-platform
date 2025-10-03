@@ -84,7 +84,7 @@ defmodule PrismaticWeb.Components.Navigation do
             </div>
           </.link>
         </div>
-        
+
     <!-- Mobile menu button -->
         <div class="flex lg:hidden">
           <button
@@ -109,12 +109,10 @@ defmodule PrismaticWeb.Components.Navigation do
             </svg>
           </button>
         </div>
-        
+
     <!-- Desktop Navigation with Dropdown Categories -->
         <div class="lg:flex lg:items-center lg:gap-x-1">
-          <!-- Individual links removed - now accessible through dropdown menus -->
-
-          <!-- EXACTLY 8 MAIN DROPDOWNS INCLUDING LLM -->
+          <!-- EXACTLY 7 MAIN DROPDOWNS (7±2 Principle) -->
           <!-- 1. Dashboard Dropdown -->
           <.nav_dropdown
             id="dashboard-dropdown"
@@ -131,19 +129,49 @@ defmodule PrismaticWeb.Components.Navigation do
                 #   description: "Ultimate platform oversight and coordination"
                 # },
                 %{
-                  label: "Health Monitoring",
+                  label: "CPU Monitoring",
                   href: "/system/cpu",
-                  description: "System health monitoring"
+                  description: "Processor usage and performance"
                 },
                 %{
-                  label: "Analytics",
+                  label: "Memory Monitoring",
+                  href: "/system/memory",
+                  description: "RAM usage and allocation"
+                },
+                %{
+                  label: "Storage Monitoring",
+                  href: "/system/storage",
+                  description: "Disk usage and I/O"
+                },
+                %{
+                  label: "Operations Analytics",
                   href: "/analytics/operations",
-                  description: "Performance analytics"
+                  description: "Throughput analysis"
                 },
                 %{
-                  label: "Real-time Metrics",
+                  label: "Latency Analytics",
                   href: "/analytics/latency",
-                  description: "Live system metrics"
+                  description: "Response time distribution"
+                },
+                %{
+                  label: "ML Analytics",
+                  href: "/analytics/ml",
+                  description: "Machine Learning metrics"
+                },
+                %{
+                  label: "Data Science",
+                  href: "/analytics/datascience",
+                  description: "Data science workflows"
+                },
+                %{
+                  label: "Predictive Analytics",
+                  href: "/analytics/predictive",
+                  description: "Predictive modeling"
+                },
+                %{
+                  label: "BI Dashboard",
+                  href: "/analytics/bi",
+                  description: "Business Intelligence"
                 },
                 %{label: "Blackboard", href: "/blackboard", description: "Knowledge system"},
                 %{
@@ -154,139 +182,30 @@ defmodule PrismaticWeb.Components.Navigation do
               ]
             }
           />
-          
-    <!-- 2. LLM Hub Dropdown -->
-          <.nav_dropdown
-            id="llm-dropdown"
-            label="LLM"
-            icon="cpu-chip"
-            current_page={@current_page}
-            items={[
-              %{
-                label: "Prompt Library",
-                href: "/llm",
-                description: "Browse and execute 27k+ prompts"
-              },
-              %{label: "LLM Hub", href: "/llm/hub", description: "Main LLM management interface"},
-              %{
-                label: "Societies",
-                href: "/llm/hub?view=societies",
-                description: "Manage LLM societies and groups"
-              },
-              %{
-                label: "Agents",
-                href: "/llm/hub?view=agents",
-                description: "Configure and manage LLM agents"
-              },
-              %{
-                label: "Conversations",
-                href: "/llm/hub?view=conversations",
-                description: "Chat interface and history"
-              },
-              %{
-                label: "Memory Management",
-                href: "/llm/hub?panel=memory",
-                description: "Agent memory and learning"
-              },
-              %{
-                label: "Cost Tracking",
-                href: "/llm/hub?panel=inspector&tab=costs",
-                description: "Usage analytics and billing"
-              },
-              %{
-                label: "Provider Settings",
-                href: "/llm/hub?panel=inspector&tab=providers",
-                description: "OpenAI, Anthropic, Ollama, LM Studio"
-              }
-            ]}
-          />
 
-    <!-- 3. Agent System Dropdown -->
+    <!-- 2. Intelligence (OSINT) Dropdown -->
           <.nav_dropdown
-            id="agents-dropdown"
-            label="Agents"
-            icon="users"
-            current_page={@current_page}
-            items={[
-              %{
-                label: "Agent Monitoring",
-                href: "/agents",
-                description: "Real-time agent system dashboard"
-              },
-              %{
-                label: "Agent Management",
-                href: "/agents/management",
-                description: "Create, configure, and manage agents"
-              },
-              %{
-                label: "Coordination & Workflows",
-                href: "/agents/coordination",
-                description: "Multi-agent task routing and orchestration"
-              },
-              %{
-                label: "Performance Analytics",
-                href: "/agents/performance",
-                description: "Advanced performance metrics and insights"
-              }
-            ]}
-          />
-
-    <!-- 4. Storage Systems Dropdown -->
-          <.nav_dropdown
-            id="storage-dropdown"
-            label="Storage"
-            icon="database"
-            current_page={@current_page}
-            items={[
-              %{label: "Adapters Management", href: "/adapters", description: "Manage all adapters"},
-              %{
-                label: "ETS In-Memory",
-                href: "/adapters/ets",
-                description: "High-performance caching"
-              },
-              %{
-                label: "PostgreSQL",
-                href: "/adapters/postgresql",
-                description: "Relational database"
-              },
-              %{label: "MeiliSearch", href: "/adapters/meilisearch", description: "Full-text search"},
-              %{label: "KuzuDB", href: "/adapters/kuzudb", description: "Graph database"},
-              %{label: "Redis", href: "/adapters/redis", description: "Distributed cache"},
-              %{
-                label: "Health Status",
-                href: "/adapters/health",
-                description: "Monitor adapter health"
-              },
-              %{label: "Performance", href: "/adapters/status", description: "Performance metrics"},
-              %{label: "Testing Suite", href: "/adapters/test", description: "Adapter testing"},
-              %{
-                label: "Configurations",
-                href: "/adapters/new",
-                description: "Create and deploy configs"
-              }
-            ]}
-          />
-          
-    <!-- REMOVED: Adapters consolidated into Storage dropdown -->
-
-          <!-- REMOVED: Analytics consolidated into Dashboard dropdown -->
-
-          <!-- 5. OSINT Intelligence Dropdown -->
-          <.nav_dropdown
-            id="osint-dropdown"
-            label="OSINT"
+            id="intelligence-dropdown"
+            label="Intelligence"
             icon="search-circle"
             current_page={@current_page}
+            badge="27k"
+            badge_color="red"
             items={[
+              %{
+                label: "Investigations Dashboard ⭐ NEW",
+                href: "/investigations",
+                description: "Triple-verified investigation reports"
+              },
+              %{
+                label: "Start Investigation",
+                href: "/osint/investigate",
+                description: "Begin new person investigation"
+              },
               %{
                 label: "Intelligence Hub",
                 href: "/osint",
                 description: "Main OSINT operations center"
-              },
-              %{
-                label: "EU OSINT Providers",
-                href: "/osint/eu/providers",
-                description: "27k European intelligence sources"
               },
               %{
                 label: "Graph Visualization",
@@ -294,24 +213,9 @@ defmodule PrismaticWeb.Components.Navigation do
                 description: "Maltego-style entity graph"
               },
               %{
-                label: "Analysis Hub",
-                href: "/osint/analyze",
-                description: "Intelligence analysis tools"
-              },
-              %{
-                label: "Reports Center",
-                href: "/osint/reports",
-                description: "Comprehensive reports"
-              },
-              %{
-                label: "Email Investigation",
-                href: "/osint/email",
-                description: "Email-to-profile analysis"
-              },
-              %{
-                label: "Dark Web Monitoring",
-                href: "/osint/darkweb",
-                description: "Dark web intelligence"
+                label: "Link Analysis",
+                href: "/osint/link-analysis",
+                description: "Maltego-grade graph visualization"
               },
               %{
                 label: "Czech Legal OSINT",
@@ -319,19 +223,80 @@ defmodule PrismaticWeb.Components.Navigation do
                 description: "Czech Republic legal intelligence"
               },
               %{
-                label: "Breach Detection",
-                href: "/osint/breach",
-                description: "Security breach analysis"
+                label: "Email Analysis",
+                href: "/osint/analyze/email",
+                description: "Email-to-profile intelligence"
               },
               %{
-                label: "Social Intelligence",
-                href: "/osint/social",
-                description: "Social media OSINT"
+                label: "Domain Analysis",
+                href: "/osint/analyze/domain",
+                description: "Domain intelligence and research"
+              },
+              %{
+                label: "IP Analysis",
+                href: "/osint/analyze/ip",
+                description: "IP address intelligence"
+              },
+              %{
+                label: "Social Media Analysis",
+                href: "/osint/analyze/social",
+                description: "Social media intelligence"
+              },
+              %{
+                label: "Bulk Analysis",
+                href: "/osint/analyze/bulk",
+                description: "Batch intelligence operations"
+              },
+              %{
+                label: "Google Dorks",
+                href: "/osint/google-dorks",
+                description: "Advanced Google search queries"
+              },
+              %{
+                label: "EU OSINT Providers",
+                href: "/osint/eu/providers",
+                description: "27k European intelligence sources"
+              },
+              %{
+                label: "Reports Center",
+                href: "/osint/reports",
+                description: "Comprehensive intelligence reports"
+              },
+              %{
+                label: "Dark Web Intelligence",
+                href: "/osint/darkweb",
+                description: "Dark web monitoring and threats"
               }
             ]}
           />
 
-    <!-- 6. Enterprise Dropdown -->
+    <!-- 3. Legal Dropdown -->
+          <.nav_dropdown
+            id="legal-dropdown"
+            label="Legal"
+            icon="shield-check"
+            current_page={@current_page}
+            items={[
+              %{
+                label: "Performance Analytics",
+                href: "/legal/performance",
+                description: "Legal performance dashboards"
+              },
+              %{label: "Case Management", href: "/legal/cases", description: "Legal case tracking"},
+              %{
+                label: "Compliance Monitor",
+                href: "/legal/compliance",
+                description: "Compliance monitoring"
+              },
+              %{
+                label: "Document Analysis",
+                href: "/legal/documents",
+                description: "Legal document processing"
+              }
+            ]}
+          />
+
+    <!-- 4. Enterprise Dropdown -->
           <.nav_dropdown
             id="enterprise-dropdown"
             label="Enterprise"
@@ -370,36 +335,104 @@ defmodule PrismaticWeb.Components.Navigation do
               }
             ]}
           />
-          
-    <!-- 6. Legal Dropdown -->
+
+    <!-- 5. AI Systems Dropdown -->
           <.nav_dropdown
-            id="legal-dropdown"
-            label="Legal"
-            icon="shield-check"
+            id="ai-systems-dropdown"
+            label="AI"
+            icon="cpu-chip"
             current_page={@current_page}
+            badge="27k+"
+            badge_color="indigo"
             items={[
               %{
-                label: "Performance Analytics",
-                href: "/legal/performance",
-                description: "Legal performance dashboards"
+                label: "Prompt Library",
+                href: "/llm",
+                description: "Browse and execute 27k+ prompts"
               },
-              %{label: "Case Management", href: "/legal/cases", description: "Legal case tracking"},
+              %{label: "LLM Hub", href: "/llm/hub", description: "Main LLM management interface"},
               %{
-                label: "Compliance Monitor",
-                href: "/legal/compliance",
-                description: "Compliance monitoring"
+                label: "Conversations",
+                href: "/llm/hub?view=conversations",
+                description: "Chat interface and history"
               },
               %{
-                label: "Document Analysis",
-                href: "/legal/documents",
-                description: "Legal document processing"
+                label: "Agent Registry",
+                href: "/agents",
+                description: "Real-time agent system dashboard"
+              },
+              %{
+                label: "Agent Management",
+                href: "/agents/management",
+                description: "Create, configure, and manage agents"
+              },
+              %{
+                label: "Agent Coordination",
+                href: "/agents/coordination",
+                description: "Multi-agent task routing and orchestration"
+              },
+              %{
+                label: "Agent Performance",
+                href: "/agents/performance",
+                description: "Advanced performance metrics and insights"
+              },
+              %{
+                label: "IDE Workspace",
+                href: "/ide",
+                description: "Smalltalk-like IDE workspace"
+              },
+              %{label: "Blackboard System", href: "/blackboard", description: "Knowledge system"},
+              %{
+                label: "Blackboard Frames",
+                href: "/blackboard/frames",
+                description: "Frame-based knowledge representation"
+              }
+            ]}
+          />
+
+    <!-- 6. Platform Dropdown -->
+          <.nav_dropdown
+            id="platform-dropdown"
+            label="Platform"
+            icon="database"
+            current_page={@current_page}
+            items={[
+              %{label: "Storage Adapters", href: "/adapters", description: "Manage all adapters"},
+              %{
+                label: "ETS In-Memory",
+                href: "/adapters/ets",
+                description: "High-performance caching"
+              },
+              %{
+                label: "PostgreSQL",
+                href: "/adapters/postgresql",
+                description: "Relational database"
+              },
+              %{label: "MeiliSearch", href: "/adapters/meilisearch", description: "Full-text search"},
+              %{label: "KuzuDB", href: "/adapters/kuzudb", description: "Graph database"},
+              %{label: "Redis", href: "/adapters/redis", description: "Distributed cache"},
+              %{label: "Migration Tools", href: "/migrations", description: "Data migrations"},
+              %{
+                label: "DevOps",
+                href: "/operations/devops",
+                description: "DevOps operations"
+              },
+              %{
+                label: "Performance",
+                href: "/operations/performance",
+                description: "Performance monitoring"
+              },
+              %{
+                label: "Health Checks",
+                href: "/operations/health",
+                description: "Infrastructure health"
               }
             ]}
           />
 
     <!-- 7. Settings Dropdown -->
           <.nav_dropdown
-            id="operations-dropdown"
+            id="settings-dropdown"
             label="Settings"
             icon="cog"
             current_page={@current_page}
@@ -433,7 +466,7 @@ defmodule PrismaticWeb.Components.Navigation do
             }
           />
         </div>
-        
+
     <!-- Right side actions -->
         <div class="hidden lg:flex lg:flex-1 lg:justify-end lg:items-center lg:gap-x-2">
           <!-- Advanced Theme Management -->
@@ -441,15 +474,15 @@ defmodule PrismaticWeb.Components.Navigation do
             id="main-nav-theme-toggle"
             size={:md}
           />
-          
+
     <!-- Notifications -->
           <.notification_button id_prefix="main-nav" />
-          
+
     <!-- Profile Dropdown -->
           <.profile_dropdown id_prefix="main-nav" />
         </div>
       </nav>
-      
+
     <!-- Mobile Drawer Navigation -->
       <.mobile_drawer current_page={@current_page} />
     </header>
@@ -512,6 +545,8 @@ defmodule PrismaticWeb.Components.Navigation do
   attr :icon, :string, required: true
   attr :current_page, :atom, default: nil
   attr :items, :list, required: true
+  attr :badge, :string, default: nil
+  attr :badge_color, :string, default: "blue"
 
   def nav_dropdown(assigns) do
     ~H"""
@@ -532,6 +567,11 @@ defmodule PrismaticWeb.Components.Navigation do
       >
         <span class="flex items-center">
           <.dropdown_icon icon={@icon} /> {@label}
+          <%= if @badge do %>
+            <span class={"inline-flex items-center justify-center px-2 py-0.5 ms-2 text-xs font-medium text-#{@badge_color}-800 bg-#{@badge_color}-100 rounded dark:bg-#{@badge_color}-900 dark:text-#{@badge_color}-200"}>
+              {@badge}
+            </span>
+          <% end %>
         </span>
         <svg
           class="w-4 h-4 ml-1 text-gray-400 dark:text-gray-500"
@@ -829,7 +869,7 @@ defmodule PrismaticWeb.Components.Navigation do
           <span class="text-sm font-bold text-white">A</span>
         </div>
       </button>
-      
+
     <!-- Enhanced Dropdown menu -->
       <div
         id={@dropdown_id}
@@ -1023,7 +1063,7 @@ defmodule PrismaticWeb.Components.Navigation do
           </svg>
         </button>
       </div>
-      
+
     <!-- Mobile Advanced Theme Toggle -->
       <div class="mb-4 p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
         <div class="flex items-center justify-between">
@@ -1048,7 +1088,7 @@ defmodule PrismaticWeb.Components.Navigation do
             🤖 LLM Hub
           </.mobile_nav_link>
         </div>
-        
+
     <!-- OSINT Intelligence -->
         <div class="mb-4">
           <h3 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
@@ -1075,7 +1115,7 @@ defmodule PrismaticWeb.Components.Navigation do
             🕸️ Dark Web Intel
           </.mobile_nav_link>
         </div>
-        
+
     <!-- Storage & Enterprise -->
         <div class="mb-4">
           <h3 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
@@ -1095,7 +1135,7 @@ defmodule PrismaticWeb.Components.Navigation do
             ⚖️ Legal Performance
           </.mobile_nav_link>
         </div>
-        
+
     <!-- Analytics & System -->
         <div class="mb-4">
           <h3 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">

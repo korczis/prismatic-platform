@@ -107,7 +107,20 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
   def init do
     ensure_table()
     seed_providers()
-    :ok
+
+    # Index providers to Meilisearch for instant search
+    case index_providers() do
+      {:ok, result} ->
+        Logger.info(
+          "✅ Successfully indexed #{result.indexed} EU OSINT providers to Meilisearch (task: #{result.task_uid})"
+        )
+
+        :ok
+
+      {:error, reason} ->
+        Logger.warning("⚠️  Failed to index providers to Meilisearch: #{inspect(reason)}. Search will fall back to ETS.")
+        :ok
+    end
   end
 
   def get_countries, do: @eu_countries
@@ -136,7 +149,7 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
     start_time = System.monotonic_time()
 
     with {:ok, client} <- get_meilisearch_client(),
-         search_params <- build_search_params(query, filters, opts),
+         search_params = build_search_params(query, filters, opts),
          {:ok, results} <- http_post(client, "/indexes/#{@index_name}/search", search_params) do
       emit_telemetry(
         :search_completed,
@@ -224,7 +237,7 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
 
     with {:ok, provider} <- get_provider(provider_id),
          {:ok, client} <- get_meilisearch_client(),
-         document <- prepare_document_for_indexing(provider),
+         document = prepare_document_for_indexing(provider),
          {:ok, task} <- http_post(client, "/indexes/#{@index_name}/documents", [document]) do
       emit_telemetry(
         :provider_updated,
@@ -282,41 +295,46 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
       per_page = Keyword.get(opts, :per_page, 50)
 
       # Use Meilisearch if search query is present, otherwise use ETS
-      result = case Map.get(filters, :search) do
-        query when is_binary(query) and byte_size(query) > 0 ->
-          # Use Meilisearch for real-time search
-          search_filters = Map.delete(filters, :search)
-          offset = (page - 1) * per_page
+      result =
+        case Map.get(filters, :search) do
+          query when is_binary(query) and byte_size(query) > 0 ->
+            # Use Meilisearch for real-time search
+            search_filters = Map.delete(filters, :search)
+            offset = (page - 1) * per_page
 
-          case search(query, search_filters, offset: offset, limit: per_page) do
-            {:ok, search_result} ->
-              %{
-                providers: search_result.hits,
-                total_count: search_result.total,
-                page: page,
-                per_page: per_page,
-                total_pages: div(search_result.total + per_page - 1, per_page),
-                processing_time_ms: search_result.processing_time_ms,
-                search_backend: :meilisearch
-              }
+            case search(query, search_filters, offset: offset, limit: per_page) do
+              {:ok, search_result} ->
+                %{
+                  providers: normalize_search_results(search_result.hits),
+                  total_count: search_result.total,
+                  page: page,
+                  per_page: per_page,
+                  total_pages: div(search_result.total + per_page - 1, per_page),
+                  processing_time_ms: search_result.processing_time_ms,
+                  search_backend: :meilisearch
+                }
 
-            {:error, reason} ->
-              # Fallback to ETS if Meilisearch fails
-              Logger.warning("Meilisearch search failed (#{inspect(reason)}), falling back to ETS")
-              list_providers_ets(filters, page, per_page)
-          end
+              {:error, reason} ->
+                # Fallback to ETS if Meilisearch fails
+                Logger.warning("Meilisearch search failed (#{inspect(reason)}), falling back to ETS")
+                list_providers_ets(filters, page, per_page)
+            end
 
-        _ ->
-          # No search query, use ETS for filtering
-          list_providers_ets(filters, page, per_page)
-      end
+          _ ->
+            # No search query, use ETS for filtering
+            list_providers_ets(filters, page, per_page)
+        end
 
       # Emit telemetry
-      emit_telemetry(:list_providers, %{
-        count: result.total_count,
-        page: page,
-        backend: Map.get(result, :search_backend, :ets)
-      }, start_time)
+      emit_telemetry(
+        :list_providers,
+        %{
+          count: result.total_count,
+          page: page,
+          backend: Map.get(result, :search_backend, :ets)
+        },
+        start_time
+      )
 
       {:ok, result}
     rescue
@@ -919,9 +937,11 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
 
   defp get_all_providers_for_indexing do
     # Get all providers from ETS
-    providers = :ets.match_object(@table_name, {:_, :_})
-    |> Enum.map(fn {_key, provider} -> provider end)
-    |> Enum.map(&prepare_document_for_indexing/1)
+    providers =
+      @table_name
+      |> :ets.match_object({:_, :_})
+      |> Enum.map(fn {_key, provider} -> provider end)
+      |> Enum.map(&prepare_document_for_indexing/1)
 
     {:ok, providers}
   end
@@ -963,7 +983,7 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
     |> Enum.chunk_every(batch_size)
     |> Enum.reduce_while({:ok, nil}, fn batch, _acc ->
       case http_post(client, "/indexes/#{@index_name}/documents", batch) do
-        {:ok, task} = result ->
+        {:ok, _task} = result ->
           {:cont, result}
 
         error ->
@@ -1050,10 +1070,10 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
     # Add filters
     filter_string = build_filter_string(filters)
 
-    if filter_string != "" do
-      Map.put(base_params, :filter, filter_string)
-    else
+    if filter_string == "" do
       base_params
+    else
+      Map.put(base_params, :filter, filter_string)
     end
   end
 
@@ -1088,21 +1108,21 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
 
   defp build_single_filter(_), do: nil
 
-  defp get_country_name(country_code) do
+  defp _get_country_name(country_code) do
     case Enum.find(@eu_countries, fn c -> c.code == country_code end) do
       %{name: name} -> name
       _ -> country_code
     end
   end
 
-  defp get_tier_name(tier) do
+  defp _get_tier_name(tier) do
     case Enum.find(@provider_tiers, fn t -> t.id == tier end) do
       %{name: name} -> name
       _ -> tier
     end
   end
 
-  defp get_category_name(category) do
+  defp _get_category_name(category) do
     case Enum.find(@provider_categories, fn c -> c.id == category end) do
       %{name: name} -> name
       _ -> category
@@ -1155,4 +1175,44 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
         {:error, reason}
     end
   end
+
+  # Helper function to normalize Meilisearch search results (string keys) to match ETS format (atom keys)
+  defp normalize_search_results(hits) when is_list(hits) do
+    Enum.map(hits, &normalize_provider_document/1)
+  end
+
+  defp normalize_provider_document(doc) when is_map(doc) do
+    %{
+      id: Map.get(doc, "id"),
+      name: Map.get(doc, "name"),
+      description: Map.get(doc, "description"),
+      country_code: Map.get(doc, "country_code"),
+      country_name: Map.get(doc, "country_name"),
+      country_flag: Map.get(doc, "country_flag"),
+      tier: Map.get(doc, "tier"),
+      tier_name: Map.get(doc, "tier_name"),
+      tier_color: Map.get(doc, "tier_color"),
+      categories: Map.get(doc, "categories", []),
+      category_names: Map.get(doc, "category_names", []),
+      health_status: Map.get(doc, "health_status", "unknown"),
+      response_time_ms: Map.get(doc, "response_time_ms", 0),
+      success_rate: Map.get(doc, "success_rate", 0.0),
+      uptime_percentage: Map.get(doc, "uptime_percentage", 0.0),
+      languages: Map.get(doc, "languages", []),
+      capabilities: Map.get(doc, "capabilities", []),
+      metadata: %{
+        authentication: Map.get(doc, "authentication"),
+        data_format: Map.get(doc, "data_format"),
+        api_version: Map.get(doc, "api_version"),
+        rate_limit: Map.get(doc, "rate_limit")
+      },
+      created_at: unix_to_datetime(Map.get(doc, "created_at")),
+      updated_at: unix_to_datetime(Map.get(doc, "updated_at")),
+      last_seen: unix_to_datetime(Map.get(doc, "last_seen"))
+    }
+  end
+
+  defp unix_to_datetime(nil), do: DateTime.utc_now()
+  defp unix_to_datetime(unix) when is_integer(unix), do: DateTime.from_unix!(unix)
+  defp unix_to_datetime(_), do: DateTime.utc_now()
 end

@@ -59,20 +59,20 @@ defmodule PrismaticWeb.LandingLive do
     <div class="min-h-screen bg-white dark:bg-gray-950">
       <!-- Modern Hero Section -->
       <.hero_section />
-
-      <!-- Platform Capabilities -->
+      
+    <!-- Platform Capabilities -->
       <.capabilities_section features={@features} />
-
-      <!-- Performance Stats -->
+      
+    <!-- Performance Stats -->
       <.stats_section stats={@platform_stats} animated={@stats_animated} />
-
-      <!-- Enterprise Benefits -->
+      
+    <!-- Enterprise Benefits -->
       <.benefits_section benefits={@enterprise_benefits} />
-
-      <!-- Technology Stack -->
+      
+    <!-- Technology Stack -->
       <.technology_section />
-
-      <!-- Final CTA -->
+      
+    <!-- Final CTA -->
       <.cta_section />
     </div>
     """
@@ -89,14 +89,14 @@ defmodule PrismaticWeb.LandingLive do
       <div class="absolute inset-0 bg-gradient-to-br from-indigo-600 via-purple-700 to-blue-800">
         <div class="absolute inset-0 bg-black/20"></div>
       </div>
-
-      <!-- Floating Gradient Orbs for Visual Interest -->
+      
+    <!-- Floating Gradient Orbs for Visual Interest -->
       <div class="absolute top-20 left-20 w-72 h-72 bg-white/10 rounded-full blur-3xl animate-pulse pointer-events-none">
       </div>
       <div class="absolute bottom-20 right-20 w-96 h-96 bg-purple-500/20 rounded-full blur-3xl animate-pulse pointer-events-none">
       </div>
-
-      <!-- Hero Content -->
+      
+    <!-- Hero Content -->
       <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-32 text-center">
         <!-- Logo Icon -->
         <div class="inline-flex items-center justify-center mb-8 animate-fade-in">
@@ -121,22 +121,22 @@ defmodule PrismaticWeb.LandingLive do
             </div>
           </div>
         </div>
-
-        <!-- Hero Title -->
+        
+    <!-- Hero Title -->
         <h1 class="text-6xl sm:text-7xl lg:text-8xl font-black text-white mb-6 leading-tight tracking-tight">
           Prismatic
           <span class="block bg-gradient-to-r from-cyan-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
             Platform
           </span>
         </h1>
-
-        <!-- Hero Subtitle -->
+        
+    <!-- Hero Subtitle -->
         <p class="text-xl sm:text-2xl md:text-3xl text-white/90 mb-12 max-w-4xl mx-auto leading-relaxed font-light">
           Next-generation intelligence platform combining unified storage, OSINT capabilities,
           enterprise analytics, and AI-powered automation in one powerful ecosystem.
         </p>
-
-        <!-- CTA Buttons -->
+        
+    <!-- CTA Buttons -->
         <div class="flex flex-col sm:flex-row gap-6 justify-center items-center mb-16">
           <.link
             navigate="/dashboard"
@@ -178,8 +178,8 @@ defmodule PrismaticWeb.LandingLive do
             Start Investigation
           </.link>
         </div>
-
-        <!-- Quick Stats -->
+        
+    <!-- Quick Stats -->
         <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-white/80 text-sm">
           <.quick_stat icon="database" label="6+ Storage Backends" />
           <.quick_stat icon="search" label="27k+ OSINT Sources" />
@@ -187,8 +187,8 @@ defmodule PrismaticWeb.LandingLive do
           <.quick_stat icon="chart" label="Real-time Analytics" />
         </div>
       </div>
-
-      <!-- Scroll Indicator -->
+      
+    <!-- Scroll Indicator -->
       <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce pointer-events-none">
         <svg
           class="w-6 h-6 text-white/60"
@@ -204,8 +204,8 @@ defmodule PrismaticWeb.LandingLive do
           />
         </svg>
       </div>
-
-      <!-- Decorative Wave -->
+      
+    <!-- Decorative Wave -->
       <div class="absolute bottom-0 left-0 right-0">
         <svg
           viewBox="0 0 1440 120"
@@ -243,8 +243,8 @@ defmodule PrismaticWeb.LandingLive do
             everything you need in one unified platform.
           </p>
         </div>
-
-        <!-- Feature Cards Grid -->
+        
+    <!-- Feature Cards Grid -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           <%= for feature <- @features do %>
             <.feature_card feature={feature} />
@@ -266,20 +266,20 @@ defmodule PrismaticWeb.LandingLive do
     <div class={"group relative rounded-2xl p-8 border shadow-lg hover:shadow-2xl transform hover:-translate-y-2 transition-all duration-300 #{@feature.bg_class} #{@feature.border_class}"}>
       <!-- Icon with Gradient Background -->
       <div class={"w-16 h-16 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform #{@feature.icon_bg}"}>
-        <%= raw(@feature.icon_svg) %>
+        {raw(@feature.icon_svg)}
       </div>
-
-      <!-- Feature Title -->
+      
+    <!-- Feature Title -->
       <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">
-        <%= @feature.title %>
+        {@feature.title}
       </h3>
-
-      <!-- Feature Description -->
+      
+    <!-- Feature Description -->
       <p class="text-gray-600 dark:text-gray-300 mb-6 leading-relaxed">
-        <%= @feature.description %>
+        {@feature.description}
       </p>
-
-      <!-- Feature Links -->
+      
+    <!-- Feature Links -->
       <div class="space-y-2 mb-6">
         <%= for link <- @feature.links do %>
           <button
@@ -287,19 +287,19 @@ defmodule PrismaticWeb.LandingLive do
             phx-value-path={link.path}
             class={"w-full text-left px-3 py-2 text-sm rounded-lg transition-colors flex items-center justify-between #{@feature.link_class}"}
           >
-            <span><%= link.icon %> <%= link.label %></span>
-            <span class="text-xs opacity-60"><%= link.description %></span>
+            <span>{link.icon} {link.label}</span>
+            <span class="text-xs opacity-60">{link.description}</span>
           </button>
         <% end %>
       </div>
-
-      <!-- Call to Action -->
+      
+    <!-- Call to Action -->
       <button
         phx-click="navigate_to"
         phx-value-path={@feature.main_path}
         class={"inline-flex items-center font-semibold transition-colors #{@feature.cta_class}"}
       >
-        <%= @feature.cta_text %>
+        {@feature.cta_text}
         <svg
           class="w-4 h-4 ml-2"
           fill="none"
@@ -339,31 +339,31 @@ defmodule PrismaticWeb.LandingLive do
             Proven at scale with production-ready reliability, security, and performance metrics.
           </p>
         </div>
-
-        <!-- Stats Grid -->
+        
+    <!-- Stats Grid -->
         <div class="grid grid-cols-2 md:grid-cols-4 gap-8 mb-16">
-          <.stat_card
+          <.landing_stat_card
             number={@stats.uptime}
             label="Uptime"
             icon="chart-bar"
             color="indigo"
             animated={@animated}
           />
-          <.stat_card
+          <.landing_stat_card
             number={@stats.sources}
             label="OSINT Sources"
             icon="shield"
             color="green"
             animated={@animated}
           />
-          <.stat_card
+          <.landing_stat_card
             number={@stats.adapters}
             label="Storage Adapters"
             icon="database"
             color="orange"
             animated={@animated}
           />
-          <.stat_card
+          <.landing_stat_card
             number={@stats.agents}
             label="AI Agents"
             icon="sparkles"
@@ -371,8 +371,8 @@ defmodule PrismaticWeb.LandingLive do
             animated={@animated}
           />
         </div>
-
-        <!-- Architecture Benefits -->
+        
+    <!-- Architecture Benefits -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
           <.benefit_card
             icon="layers"
@@ -411,15 +411,14 @@ defmodule PrismaticWeb.LandingLive do
         <!-- Section Header -->
         <div class="text-center mb-20">
           <h2 class="text-4xl sm:text-5xl lg:text-6xl font-bold text-gray-900 dark:text-white mb-6">
-            Enterprise
-            <span class="block text-indigo-600 dark:text-indigo-400">Advantages</span>
+            Enterprise <span class="block text-indigo-600 dark:text-indigo-400">Advantages</span>
           </h2>
           <p class="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
             Built for organizations that demand the highest standards of security, compliance, and performance.
           </p>
         </div>
-
-        <!-- Benefits Grid -->
+        
+    <!-- Benefits Grid -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
           <%= for benefit <- @benefits do %>
             <.enterprise_benefit_card benefit={benefit} />
@@ -441,15 +440,14 @@ defmodule PrismaticWeb.LandingLive do
         <!-- Section Header -->
         <div class="text-center mb-20">
           <h2 class="text-4xl sm:text-5xl lg:text-6xl font-bold text-gray-900 dark:text-white mb-6">
-            Modern Technology
-            <span class="block text-indigo-600 dark:text-indigo-400">Stack</span>
+            Modern Technology <span class="block text-indigo-600 dark:text-indigo-400">Stack</span>
           </h2>
           <p class="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
             Built with cutting-edge technologies for maximum performance, scalability, and developer experience.
           </p>
         </div>
-
-        <!-- Technology Grid -->
+        
+    <!-- Technology Grid -->
         <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
           <.tech_badge name="Elixir" description="Concurrent, fault-tolerant" />
           <.tech_badge name="Phoenix" description="Real-time web framework" />
@@ -542,9 +540,9 @@ defmodule PrismaticWeb.LandingLive do
     ~H"""
     <div class="flex flex-col items-center space-y-2">
       <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-md">
-        <%= raw(get_icon(@icon)) %>
+        {raw(get_icon(@icon))}
       </div>
-      <span class="font-medium text-center"><%= @label %></span>
+      <span class="font-medium text-center">{@label}</span>
     </div>
     """
   end
@@ -555,16 +553,16 @@ defmodule PrismaticWeb.LandingLive do
   attr :color, :string, required: true
   attr :animated, :boolean, default: false
 
-  defp stat_card(assigns) do
+  defp landing_stat_card(assigns) do
     ~H"""
     <div class="text-center">
       <div class={"w-20 h-20 rounded-2xl flex items-center justify-center mx-auto mb-4 #{get_color_class(@color, "bg")}"}>
-        <%= raw(get_icon(@icon, "w-10 h-10 text-white")) %>
+        {raw(get_icon(@icon, "w-10 h-10 text-white"))}
       </div>
       <div class={"text-5xl sm:text-6xl font-black mb-2 #{get_color_class(@color, "text")}"}>
-        <%= @number %>
+        {@number}
       </div>
-      <div class="text-gray-600 dark:text-gray-300 font-medium"><%= @label %></div>
+      <div class="text-gray-600 dark:text-gray-300 font-medium">{@label}</div>
     </div>
     """
   end
@@ -578,13 +576,13 @@ defmodule PrismaticWeb.LandingLive do
     ~H"""
     <div class="bg-white dark:bg-gray-800 rounded-2xl p-8 border border-gray-200 dark:border-gray-700 shadow-lg">
       <div class={"w-12 h-12 rounded-xl flex items-center justify-center mb-6 #{get_color_class(@color, "bg")}"}>
-        <%= raw(get_icon(@icon, "w-6 h-6 text-white")) %>
+        {raw(get_icon(@icon, "w-6 h-6 text-white"))}
       </div>
       <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-4">
-        <%= @title %>
+        {@title}
       </h3>
       <p class="text-gray-600 dark:text-gray-300">
-        <%= @description %>
+        {@description}
       </p>
     </div>
     """
@@ -597,20 +595,20 @@ defmodule PrismaticWeb.LandingLive do
     <div class={"rounded-2xl p-8 border shadow-lg hover:shadow-xl transition-all duration-300 #{@benefit.bg_class} #{@benefit.border_class}"}>
       <!-- Icon -->
       <div class={"w-12 h-12 rounded-lg flex items-center justify-center mb-6 #{@benefit.icon_bg}"}>
-        <%= raw(@benefit.icon_svg) %>
+        {raw(@benefit.icon_svg)}
       </div>
-
-      <!-- Title -->
+      
+    <!-- Title -->
       <h3 class="text-2xl font-semibold text-gray-900 dark:text-white mb-4">
-        <%= @benefit.title %>
+        {@benefit.title}
       </h3>
-
-      <!-- Description -->
+      
+    <!-- Description -->
       <p class="text-gray-700 dark:text-gray-300 mb-6">
-        <%= @benefit.description %>
+        {@benefit.description}
       </p>
-
-      <!-- Features List -->
+      
+    <!-- Features List -->
       <ul class="space-y-2">
         <%= for feature <- @benefit.features do %>
           <li class="flex items-start">
@@ -627,7 +625,7 @@ defmodule PrismaticWeb.LandingLive do
                 d="M5 13l4 4L19 7"
               />
             </svg>
-            <span class="text-gray-700 dark:text-gray-300"><%= feature %></span>
+            <span class="text-gray-700 dark:text-gray-300">{feature}</span>
           </li>
         <% end %>
       </ul>
@@ -642,10 +640,10 @@ defmodule PrismaticWeb.LandingLive do
     ~H"""
     <div class="bg-white dark:bg-gray-800 rounded-xl p-4 border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-lg transition-all duration-200 text-center">
       <div class="text-lg font-bold text-gray-900 dark:text-white mb-1">
-        <%= @name %>
+        {@name}
       </div>
       <div class="text-xs text-gray-600 dark:text-gray-400">
-        <%= @description %>
+        {@description}
       </div>
     </div>
     """
@@ -674,8 +672,7 @@ defmodule PrismaticWeb.LandingLive do
         border_class: "border-gray-200 dark:border-gray-700",
         icon_bg: "bg-gradient-to-br from-green-600 to-teal-600",
         icon_svg: get_icon("shield-check", "w-8 h-8 text-white"),
-        link_class:
-          "text-green-700 dark:text-green-300 hover:bg-green-100 dark:hover:bg-green-800",
+        link_class: "text-green-700 dark:text-green-300 hover:bg-green-100 dark:hover:bg-green-800",
         cta_class: "text-green-600 dark:text-green-400 hover:text-green-800 dark:hover:text-green-300",
         cta_text: "Explore All OSINT Features",
         main_path: "/osint",
@@ -714,8 +711,7 @@ defmodule PrismaticWeb.LandingLive do
         border_class: "border-gray-200 dark:border-gray-700",
         icon_bg: "bg-gradient-to-br from-indigo-600 to-purple-600",
         icon_svg: get_icon("database", "w-8 h-8 text-white"),
-        link_class:
-          "text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-800",
+        link_class: "text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-800",
         cta_class: "text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300",
         cta_text: "Explore Adapters",
         main_path: "/adapters",
@@ -744,8 +740,7 @@ defmodule PrismaticWeb.LandingLive do
         border_class: "border-gray-200 dark:border-gray-700",
         icon_bg: "bg-gradient-to-br from-orange-600 to-red-600",
         icon_svg: get_icon("chart-bar", "w-8 h-8 text-white"),
-        link_class:
-          "text-orange-700 dark:text-orange-300 hover:bg-orange-100 dark:hover:bg-orange-800",
+        link_class: "text-orange-700 dark:text-orange-300 hover:bg-orange-100 dark:hover:bg-orange-800",
         cta_class: "text-orange-600 dark:text-orange-400 hover:text-orange-800 dark:hover:text-orange-300",
         cta_text: "View Analytics",
         main_path: "/enterprise",
@@ -773,14 +768,12 @@ defmodule PrismaticWeb.LandingLive do
       },
       %{
         title: "Legal Performance",
-        description:
-          "Advanced case management, compliance monitoring, document analysis, and legal workflow automation.",
+        description: "Advanced case management, compliance monitoring, document analysis, and legal workflow automation.",
         bg_class: "bg-gradient-to-br from-purple-50 to-pink-50 dark:from-gray-800 dark:to-purple-900",
         border_class: "border-gray-200 dark:border-gray-700",
         icon_bg: "bg-gradient-to-br from-purple-600 to-pink-600",
         icon_svg: get_icon("scale", "w-8 h-8 text-white"),
-        link_class:
-          "text-purple-700 dark:text-purple-300 hover:bg-purple-100 dark:hover:bg-purple-800",
+        link_class: "text-purple-700 dark:text-purple-300 hover:bg-purple-100 dark:hover:bg-purple-800",
         cta_class: "text-purple-600 dark:text-purple-400 hover:text-purple-800 dark:hover:text-purple-300",
         cta_text: "Legal Dashboard",
         main_path: "/legal/performance",
@@ -856,8 +849,7 @@ defmodule PrismaticWeb.LandingLive do
     [
       %{
         title: "Intelligence & Insights",
-        description:
-          "Advanced OSINT capabilities with 27k+ sources, real-time analysis, and comprehensive reporting.",
+        description: "Advanced OSINT capabilities with 27k+ sources, real-time analysis, and comprehensive reporting.",
         bg_class: "bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-gray-800 dark:to-blue-900",
         border_class: "border-blue-200 dark:border-blue-900",
         icon_bg: "bg-blue-500 dark:bg-blue-600",
@@ -888,8 +880,7 @@ defmodule PrismaticWeb.LandingLive do
       },
       %{
         title: "Security & Compliance",
-        description:
-          "Enterprise security with encryption, audit logs, GDPR compliance, and role-based access control.",
+        description: "Enterprise security with encryption, audit logs, GDPR compliance, and role-based access control.",
         bg_class: "bg-gradient-to-br from-green-50 to-teal-50 dark:from-gray-800 dark:to-green-900",
         border_class: "border-green-200 dark:border-green-900",
         icon_bg: "bg-green-500 dark:bg-green-600",
@@ -904,8 +895,7 @@ defmodule PrismaticWeb.LandingLive do
       },
       %{
         title: "Integration & Extensibility",
-        description:
-          "Seamless integration with existing systems through REST APIs, webhooks, and custom adapters.",
+        description: "Seamless integration with existing systems through REST APIs, webhooks, and custom adapters.",
         bg_class: "bg-gradient-to-br from-orange-50 to-red-50 dark:from-gray-800 dark:to-orange-900",
         border_class: "border-orange-200 dark:border-orange-900",
         icon_bg: "bg-orange-500 dark:bg-orange-600",

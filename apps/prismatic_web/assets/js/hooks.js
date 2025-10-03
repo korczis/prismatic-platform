@@ -20,6 +20,7 @@ import {
   ConnectionStatus,
 } from './llm-hooks.js';
 import ThemeManagementHooks from './theme-management.js';
+import OSINTGraph from './osint-graph.js';
 
 const {
   ChatInterface,
@@ -34,6 +35,293 @@ const Hooks = {
   // REMOVED: NavigationDropdown hook - it was interfering with LiveView phx-click events
   // Navigation dropdowns are now handled entirely by LiveView JS commands
   // See apps/prismatic_web/lib/prismatic_web/components/navigation.ex for implementation
+
+  // Relationship Graph Visualization Hook
+  RelationshipGraph: {
+    mounted() {
+      this.initializeGraph();
+      this.handleEvent('update_graph', (data) => {
+        this.updateGraph(data);
+      });
+      this.handleEvent('toggle_temporal_view', ({ enabled }) => {
+        this.toggleTemporalView(enabled);
+      });
+    },
+
+    initializeGraph() {
+      const graphData = JSON.parse(this.el.dataset.graph);
+      const canvas = this.el;
+
+      // Simple D3-like force-directed graph using Canvas API
+      const ctx = canvas.getContext('2d');
+      const width = canvas.clientWidth;
+      const height = canvas.clientHeight;
+
+      canvas.width = width;
+      canvas.height = height;
+
+      // Physics simulation
+      const nodes = graphData.nodes.map((node, i) => ({
+        ...node,
+        x: width / 2 + (Math.random() - 0.5) * 200,
+        y: height / 2 + (Math.random() - 0.5) * 200,
+        vx: 0,
+        vy: 0,
+        radius: node.is_central ? 30 : 20
+      }));
+
+      const edges = graphData.edges;
+
+      // Animation loop
+      const animate = () => {
+        ctx.clearRect(0, 0, width, height);
+
+        // Apply forces
+        nodes.forEach(node => {
+          // Center force
+          node.vx += (width / 2 - node.x) * 0.001;
+          node.vy += (height / 2 - node.y) * 0.001;
+
+          // Apply velocity
+          node.x += node.vx;
+          node.y += node.vy;
+
+          // Damping
+          node.vx *= 0.95;
+          node.vy *= 0.95;
+        });
+
+        // Repulsion between nodes
+        for (let i = 0; i < nodes.length; i++) {
+          for (let j = i + 1; j < nodes.length; j++) {
+            const dx = nodes[j].x - nodes[i].x;
+            const dy = nodes[j].y - nodes[i].y;
+            const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+            const force = 100 / (dist * dist);
+            nodes[i].vx -= (dx / dist) * force;
+            nodes[i].vy -= (dy / dist) * force;
+            nodes[j].vx += (dx / dist) * force;
+            nodes[j].vy += (dy / dist) * force;
+          }
+        }
+
+        // Draw edges
+        edges.forEach(edge => {
+          const source = nodes.find(n => n.id === edge.source);
+          const target = nodes.find(n => n.id === edge.target);
+          if (source && target) {
+            ctx.beginPath();
+            ctx.moveTo(source.x, source.y);
+            ctx.lineTo(target.x, target.y);
+            ctx.strokeStyle = this.getEdgeColor(edge.type);
+            ctx.lineWidth = edge.strength * 3;
+            ctx.stroke();
+
+            // Draw edge label
+            const midX = (source.x + target.x) / 2;
+            const midY = (source.y + target.y) / 2;
+            ctx.fillStyle = '#666';
+            ctx.font = '10px sans-serif';
+            ctx.fillText(edge.label, midX, midY);
+          }
+        });
+
+        // Draw nodes
+        nodes.forEach(node => {
+          ctx.beginPath();
+          ctx.arc(node.x, node.y, node.radius, 0, 2 * Math.PI);
+          ctx.fillStyle = this.getNodeColor(node.type, node.is_central);
+          ctx.fill();
+          ctx.strokeStyle = '#fff';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          // Draw label
+          ctx.fillStyle = '#000';
+          ctx.font = node.is_central ? 'bold 12px sans-serif' : '11px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(node.label, node.x, node.y + node.radius + 15);
+        });
+
+        requestAnimationFrame(animate);
+      };
+
+      animate();
+
+      // Handle clicks
+      canvas.addEventListener('click', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        nodes.forEach(node => {
+          const dist = Math.sqrt((x - node.x) ** 2 + (y - node.y) ** 2);
+          if (dist < node.radius) {
+            this.pushEvent('select_node', { id: node.id });
+          }
+        });
+      });
+
+      this.nodes = nodes;
+      this.edges = edges;
+      this.ctx = ctx;
+      this.canvas = canvas;
+    },
+
+    updateGraph(data) {
+      // Re-initialize with new data
+      this.el.dataset.graph = JSON.stringify(data);
+      this.initializeGraph();
+    },
+
+    toggleTemporalView(enabled) {
+      // Add temporal visualization overlay
+      if (enabled) {
+        // Show timeline slider or temporal controls
+        console.log('Temporal view enabled');
+      }
+    },
+
+    getNodeColor(type, isCentral) {
+      if (isCentral) return '#3B82F6'; // Blue for central node
+      switch (type) {
+        case 'person': return '#10B981'; // Green
+        case 'company': return '#6366F1'; // Indigo
+        case 'organization': return '#8B5CF6'; // Purple
+        default: return '#6B7280'; // Gray
+      }
+    },
+
+    getEdgeColor(type) {
+      switch (type) {
+        case 'family': return '#A78BFA'; // Purple
+        case 'business': return '#60A5FA'; // Blue
+        case 'political': return '#F87171'; // Red
+        case 'social': return '#34D399'; // Green
+        default: return '#9CA3AF'; // Gray
+      }
+    }
+  },
+
+  // OSINT Graph Visualization Hook (Cytoscape.js)
+  OSINTGraph: {
+    mounted() {
+      console.log('🚀 Mounting OSINTGraph hook');
+
+      // Parse data from LiveView
+      const nodes = JSON.parse(this.el.dataset.nodes || '[]');
+      const edges = JSON.parse(this.el.dataset.edges || '[]');
+      const layout = this.el.dataset.layout || 'cola';
+      const performanceMode = this.el.dataset.performanceMode === 'true';
+      const accessibilityMode = this.el.dataset.accessibilityMode === 'true';
+
+      console.log(`📊 Graph data: ${nodes.length} nodes, ${edges.length} edges, layout: ${layout}`);
+
+      // Initialize OSINT Graph
+      this.graph = new OSINTGraph(this.el, {
+        performanceMode: performanceMode,
+        accessibilityMode: accessibilityMode
+      });
+
+      // Load initial data
+      this.graph.loadData(nodes, edges);
+
+      // Apply layout
+      this.graph.applyLayout(layout);
+
+      // Event bridges to LiveView
+      this.graph.on('nodeSelect', ({ nodeId, position }) => {
+        console.log(`📍 Node selected: ${nodeId}`, position);
+        this.pushEvent('node_selected', {
+          node_id: nodeId,
+          position: { x: position.x, y: position.y }
+        });
+      });
+
+      this.graph.on('nodeDeselect', ({ nodeId }) => {
+        console.log(`📍 Node deselected: ${nodeId}`);
+        this.pushEvent('node_deselected', { node_id: nodeId });
+      });
+
+      this.graph.on('graphUpdate', ({ loadTime }) => {
+        console.log(`⚡ Graph updated in ${loadTime.toFixed(2)}ms`);
+        this.pushEvent('graph_updated', { load_time: loadTime });
+      });
+
+      this.graph.on('layoutComplete', ({ layoutTime }) => {
+        console.log(`🎯 Layout completed in ${layoutTime.toFixed(2)}ms`);
+        this.pushEvent('layout_completed', { layout_time: layoutTime });
+      });
+
+      // Handle LiveView events
+      this.handleEvent('update_graph', ({ nodes, edges }) => {
+        console.log('🔄 Updating graph from LiveView');
+        this.graph.loadData(nodes, edges);
+      });
+
+      this.handleEvent('change_layout', ({ layout, options }) => {
+        console.log(`🎯 Changing layout to: ${layout}`);
+        this.graph.applyLayout(layout, options || {});
+      });
+
+      this.handleEvent('toggle_performance_mode', ({ enabled }) => {
+        console.log(`⚡ Performance mode: ${enabled ? 'enabled' : 'disabled'}`);
+        this.graph.setPerformanceMode(enabled);
+      });
+
+      this.handleEvent('toggle_accessibility_mode', ({ enabled }) => {
+        console.log(`♿ Accessibility mode: ${enabled ? 'enabled' : 'disabled'}`);
+        this.graph.setAccessibilityMode(enabled);
+      });
+
+      this.handleEvent('fit_graph', () => {
+        console.log('🔍 Fitting graph to view');
+        this.graph.fitGraph();
+      });
+
+      this.handleEvent('select_all_nodes', () => {
+        console.log('📋 Selecting all nodes');
+        this.graph.selectAllNodes();
+      });
+
+      this.handleEvent('clear_selection', () => {
+        console.log('🗑️ Clearing all selections');
+        this.graph.clearSelection();
+      });
+
+      console.log('✅ OSINTGraph hook mounted successfully');
+    },
+
+    updated() {
+      console.log('🔄 OSINTGraph hook updated');
+
+      // Re-read data attributes in case they changed
+      const nodes = JSON.parse(this.el.dataset.nodes || '[]');
+      const edges = JSON.parse(this.el.dataset.edges || '[]');
+      const layout = this.el.dataset.layout || 'cola';
+
+      if (this.graph) {
+        // Update graph data
+        this.graph.loadData(nodes, edges);
+
+        // Apply layout if it changed
+        const currentLayout = this.graph.cytoscape?.layout()?.options?.name;
+        if (currentLayout !== layout) {
+          this.graph.applyLayout(layout);
+        }
+      }
+    },
+
+    destroyed() {
+      console.log('🧹 Destroying OSINTGraph hook');
+
+      if (this.graph) {
+        this.graph.destroy();
+        this.graph = null;
+      }
+    }
+  },
+
   AdapterCreationForm: {
     mounted() {
       this.initializeWizard();
@@ -228,6 +516,9 @@ const Hooks = {
       if (!this.chart) {
         return;
       }
+
+      // Ensure chart respects container size before update
+      this.chart.resize();
 
       const now = new Date().toLocaleTimeString();
 

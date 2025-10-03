@@ -27,9 +27,7 @@ defmodule PrismaticWeb.LlmHubLive do
   use PrismaticWeb, :live_view
 
   import Ecto.Query
-  import PrismaticWeb.Components.LlmComponents
 
-  alias Phoenix.LiveView.JS
   alias Prismatic.Repo
   alias PrismaticWeb.LLM.BlackboardBridge
   alias PrismaticWeb.LLM.Graph.KuzuBridge
@@ -815,43 +813,42 @@ defmodule PrismaticWeb.LlmHubLive do
     ~H"""
     <div class="h-screen flex flex-col bg-gray-50 dark:bg-gray-900">
       <!-- Breadcrumb -->
-      <PrismaticWeb.Components.Navigation.auto_breadcrumb />
+      <PrismaticWeb.Components.Navigation.auto_breadcrumb
+        current_page={:llm_hub}
+        current_path="/llm/hub"
+        page_title="LLM Hub"
+      />
 
-      <!-- Professional Dense Header with Stats -->
-      <div class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
-        <div class="px-6 py-4">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center space-x-4">
-              <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
-                <.icon name="hero-cpu-chip" class="w-6 h-6 inline-block mr-2 text-blue-600 dark:text-blue-400" />
-                LLM Hub
-              </h1>
-              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
-                {length(@societies)} Societies
-              </span>
-              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
-                {length(@agents)} Agents
-              </span>
-              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200">
-                {length(@conversations)} Conversations
-              </span>
-            </div>
-
-            <div class="flex items-center space-x-2">
-              <button
-                type="button"
-                phx-click="new_conversation"
-                class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 dark:focus:ring-offset-gray-800"
-              >
-                <.icon name="hero-plus" class="w-4 h-4 mr-2" />
-                New Conversation
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Main 3-Column Layout -->
+    <div class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <.page_header subtitle="Central hub for agent societies, LLM chat, prompt management, and intelligent automation">
+      <:title_content>
+        <.icon name="hero-cpu-chip" class="w-6 h-6 inline-block mr-2 text-blue-600 dark:text-blue-400" /> LLM Hub
+      </:title_content>
+    </.page_header>
+    <div class="mt-4 flex items-center space-x-4">
+      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+        {length(@societies)} Societies
+      </span>
+      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+        {length(@agents)} Agents
+      </span>
+      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200">
+        {length(@conversations)} Conversations
+      </span>
+      <div class="flex-1"></div>
+      <button
+        type="button"
+        phx-click="new_conversation"
+        class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 dark:focus:ring-offset-gray-800"
+      >
+        <.icon name="hero-plus" class="w-4 h-4 mr-2" /> New Conversation
+      </button>
+    </div>
+  </div>
+</div>
+      
+    <!-- Main 3-Column Layout -->
       <div class="flex-1 flex overflow-hidden">
         <!-- LEFT: Societies & Agents Tree (25%) -->
         <div class="w-1/4 border-r border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 overflow-y-auto">
@@ -875,8 +872,7 @@ defmodule PrismaticWeb.LlmHubLive do
                       class={[
                         "w-full text-left px-3 py-2 rounded-lg text-sm font-medium transition-colors",
                         if(@current_society && @current_society.id == society.id,
-                          do:
-                            "bg-blue-50 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300",
+                          do: "bg-blue-50 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300",
                           else:
                             "text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
                         )
@@ -893,8 +889,8 @@ defmodule PrismaticWeb.LlmHubLive do
                 <% end %>
               </div>
             </div>
-
-            <!-- Agents Section -->
+            
+    <!-- Agents Section -->
             <%= if @current_society do %>
               <div class="border-t border-gray-200 dark:border-gray-700 pt-4">
                 <h3 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
@@ -914,8 +910,7 @@ defmodule PrismaticWeb.LlmHubLive do
                         class={[
                           "w-full text-left px-3 py-2 rounded-lg text-sm transition-colors",
                           if(@current_agent && @current_agent.id == agent.id,
-                            do:
-                              "bg-green-50 text-green-700 dark:bg-green-900/50 dark:text-green-300",
+                            do: "bg-green-50 text-green-700 dark:bg-green-900/50 dark:text-green-300",
                             else:
                               "text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
                           )
@@ -931,8 +926,8 @@ defmodule PrismaticWeb.LlmHubLive do
                 </div>
               </div>
             <% end %>
-
-            <!-- Conversations Section -->
+            
+    <!-- Conversations Section -->
             <%= if @current_agent do %>
               <div class="border-t border-gray-200 dark:border-gray-700 pt-4">
                 <h3 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
@@ -971,8 +966,8 @@ defmodule PrismaticWeb.LlmHubLive do
             <% end %>
           </div>
         </div>
-
-        <!-- CENTER: Chat Interface (50%) -->
+        
+    <!-- CENTER: Chat Interface (50%) -->
         <div class="flex-1 flex flex-col bg-gray-50 dark:bg-gray-900">
           <%= if @current_conversation do %>
             <!-- Messages Area -->
@@ -1001,8 +996,7 @@ defmodule PrismaticWeb.LlmHubLive do
                     <div class={[
                       "max-w-3xl rounded-lg px-4 py-3",
                       if(turn.role == :user,
-                        do:
-                          "bg-blue-600 text-white",
+                        do: "bg-blue-600 text-white",
                         else:
                           "bg-white dark:bg-gray-800 text-gray-900 dark:text-white border border-gray-200 dark:border-gray-700"
                       )
@@ -1022,14 +1016,18 @@ defmodule PrismaticWeb.LlmHubLive do
                         <div class="flex-1 min-w-0">
                           <div class={[
                             "text-sm",
-                            if(turn.role == :user, do: "text-white", else: "text-gray-900 dark:text-white")
+                            if(turn.role == :user,
+                              do: "text-white",
+                              else: "text-gray-900 dark:text-white"
+                            )
                           ]}>
                             {turn.content}
                           </div>
                           <%= if turn.role == :assistant && turn.usage do %>
                             <div class="mt-2 text-xs opacity-75">
                               <span>
-                                {turn.usage["input_tokens"] || 0} in · {turn.usage["output_tokens"] || 0} out
+                                {turn.usage["input_tokens"] || 0} in · {turn.usage["output_tokens"] ||
+                                  0} out
                               </span>
                               <%= if turn.latency_ms do %>
                                 <span class="ml-2">· {turn.latency_ms}ms</span>
@@ -1060,8 +1058,8 @@ defmodule PrismaticWeb.LlmHubLive do
                 </div>
               <% end %>
             </div>
-
-            <!-- Input Area -->
+            
+    <!-- Input Area -->
             <div class="border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-4">
               <form phx-submit="send_message" class="flex space-x-2">
                 <input
@@ -1100,16 +1098,15 @@ defmodule PrismaticWeb.LlmHubLive do
                     phx-click="new_conversation"
                     class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
                   >
-                    <.icon name="hero-plus" class="w-4 h-4 mr-2" />
-                    New Conversation
+                    <.icon name="hero-plus" class="w-4 h-4 mr-2" /> New Conversation
                   </button>
                 <% end %>
               </div>
             </div>
           <% end %>
         </div>
-
-        <!-- RIGHT: Stats & Info (25%) -->
+        
+    <!-- RIGHT: Stats & Info (25%) -->
         <div class="w-1/4 border-l border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 overflow-y-auto">
           <div class="p-4 space-y-6">
             <!-- Agent Info -->
@@ -1146,8 +1143,8 @@ defmodule PrismaticWeb.LlmHubLive do
                 </div>
               </div>
             <% end %>
-
-            <!-- Conversation Stats -->
+            
+    <!-- Conversation Stats -->
             <%= if @current_conversation do %>
               <div class="border-t border-gray-200 dark:border-gray-700 pt-6">
                 <h3 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">
@@ -1189,8 +1186,8 @@ defmodule PrismaticWeb.LlmHubLive do
                 </div>
               </div>
             <% end %>
-
-            <!-- Memory Stats -->
+            
+    <!-- Memory Stats -->
             <div class="border-t border-gray-200 dark:border-gray-700 pt-6">
               <h3 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">
                 Memory Stats
@@ -1222,8 +1219,8 @@ defmodule PrismaticWeb.LlmHubLive do
                 </div>
               </div>
             </div>
-
-            <!-- Prompts Library -->
+            
+    <!-- Prompts Library -->
             <%= if !Enum.empty?(@prompts) do %>
               <div class="border-t border-gray-200 dark:border-gray-700 pt-6">
                 <h3 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">

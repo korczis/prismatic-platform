@@ -43,7 +43,7 @@ defmodule PrismaticWeb.Schemas.LlmPrompts do
     has_many(:agents, LlmAgents, foreign_key: :system_prompt_id)
     has_many(:runs, LlmRuns, foreign_key: :prompt_id)
 
-    timestamps()
+    timestamps(type: :utc_datetime_usec)
   end
 
   @doc """

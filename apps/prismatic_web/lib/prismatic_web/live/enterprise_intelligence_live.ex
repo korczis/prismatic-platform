@@ -199,8 +199,8 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
           page_title="Enterprise Intelligence"
         />
       </div>
-
-      <!-- 2. PAGE HEADER -->
+      
+    <!-- 2. PAGE HEADER -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div class="md:flex md:items-center md:justify-between">
           <.page_header
@@ -211,10 +211,17 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
             <div class={[
               "flex items-center px-3 py-2 rounded-lg text-sm font-medium",
               case @operation_status do
-                :ready -> "bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-200"
-                :active -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200 animate-pulse"
-                :completed -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-                :cancelled -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+                :ready ->
+                  "bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-200"
+
+                :active ->
+                  "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200 animate-pulse"
+
+                :completed ->
+                  "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+
+                :cancelled ->
+                  "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
               end
             ]}>
               <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
@@ -242,12 +249,14 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
             </button>
           </div>
         </div>
-
-        <!-- Target and Operation Info -->
+        
+    <!-- Target and Operation Info -->
         <div class="mt-4 flex items-center flex-wrap gap-4 text-sm text-gray-600 dark:text-gray-400">
           <div class="flex items-center">
             <span class="font-semibold mr-2">Target:</span>
-            <span class="px-2 py-1 bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 rounded">{@target_name}</span>
+            <span class="px-2 py-1 bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 rounded">
+              {@target_name}
+            </span>
           </div>
           <%= if @operation_id do %>
             <div class="flex items-center">
@@ -256,8 +265,8 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
             </div>
           <% end %>
         </div>
-
-        <!-- Operation Progress Bar -->
+        
+    <!-- Operation Progress Bar -->
         <%= if @operation_status == :active do %>
           <div class="mt-6">
             <div class="flex items-center justify-between text-sm text-gray-600 dark:text-gray-400 mb-2">
@@ -272,380 +281,392 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
               </div>
             </div>
             <%= if assigns[:current_stage] do %>
-              <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">Current Stage: {@current_stage}</p>
+              <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+                Current Stage: {@current_stage}
+              </p>
             <% end %>
           </div>
         <% end %>
       </div>
-
-      <!-- 3. MAIN CONTENT -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
-
-    <!-- Financial Intelligence Operational Control Panel -->
-    <%= if @operation_status in [:ready, :cancelled] do %>
-      <div class="bg-white shadow-lg rounded-lg border border-gray-200 p-6 mb-8">
-        <h3 class="text-lg font-semibold text-gray-900 mb-4">
-          Deploy Financial Intelligence Operation
-        </h3>
-        <form phx-submit="start_financial_intelligence" class="space-y-4">
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label for="target_name" class="block text-sm font-medium text-gray-700 mb-1">
-                Target Name
-              </label>
-              <input
-                type="text"
-                id="target_name"
-                name="financial[target_name]"
-                value={@target_name}
-                class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
-                placeholder="e.g., Vít Kalvoda"
-                required
-              />
-            </div>
-            <div>
-              <label for="analysis_scope" class="block text-sm font-medium text-gray-700 mb-1">
-                Analysis Scope
-              </label>
-              <select
-                id="analysis_scope"
-                name="financial[analysis_scope]"
-                class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
-              >
-                <option value="comprehensive">Comprehensive Analysis</option>
-                <option value="standard">Standard Analysis</option>
-                <option value="focused">Focused Analysis</option>
-              </select>
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">Intelligence Modules</label>
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-              <label class="flex items-center">
-                <input
-                  type="checkbox"
-                  name="financial[modules][]"
-                  value="financial_timeline"
-                  checked
-                  class="mr-2"
-                />
-                <span class="text-sm">Financial Timeline</span>
-              </label>
-              <label class="flex items-center">
-                <input
-                  type="checkbox"
-                  name="financial[modules][]"
-                  value="investment_analysis"
-                  checked
-                  class="mr-2"
-                />
-                <span class="text-sm">Investment Analysis</span>
-              </label>
-              <label class="flex items-center">
-                <input
-                  type="checkbox"
-                  name="financial[modules][]"
-                  value="business_transition"
-                  checked
-                  class="mr-2"
-                />
-                <span class="text-sm">Business Transition</span>
-              </label>
-              <label class="flex items-center">
-                <input
-                  type="checkbox"
-                  name="financial[modules][]"
-                  value="czech_registry"
-                  checked
-                  class="mr-2"
-                />
-                <span class="text-sm">Czech Registry</span>
-              </label>
-              <label class="flex items-center">
-                <input
-                  type="checkbox"
-                  name="financial[modules][]"
-                  value="risk_assessment"
-                  checked
-                  class="mr-2"
-                />
-                <span class="text-sm">Risk Assessment</span>
-              </label>
-              <label class="flex items-center">
-                <input
-                  type="checkbox"
-                  name="financial[modules][]"
-                  value="correlation_engine"
-                  checked
-                  class="mr-2"
-                />
-                <span class="text-sm">Correlation Engine</span>
-              </label>
-              <label class="flex items-center">
-                <input
-                  type="checkbox"
-                  name="financial[modules][]"
-                  value="ml_insights"
-                  checked
-                  class="mr-2"
-                />
-                <span class="text-sm">ML Insights</span>
-              </label>
-              <label class="flex items-center">
-                <input
-                  type="checkbox"
-                  name="financial[modules][]"
-                  value="chart_visualization"
-                  checked
-                  class="mr-2"
-                />
-                <span class="text-sm">Chart Visualization</span>
-              </label>
-            </div>
-          </div>
-
-          <div class="flex justify-end space-x-3">
-            <button
-              type="submit"
-              class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200"
-            >
-              <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M13 10V3L4 14h7v7l9-11h-7z"
-                />
-              </svg>
-              Deploy Financial Intelligence
-            </button>
-          </div>
-        </form>
-      </div>
-    <% end %>
-
-    <!-- Real-time Financial Analytics Dashboard -->
-    <%= if @operation_status == :completed do %>
-      <!-- Financial Intelligence Summary Cards -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        <!-- Investment Analysis Card -->
-        <div class="bg-white border border-gray-200 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
-          <div class="flex items-center">
-            <div class="flex-shrink-0">
-              <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-green-100 border border-green-200">
-                <svg
-                  class="w-6 h-6 text-green-600"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  stroke-width="2"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"
-                  />
-                </svg>
-              </div>
-            </div>
-            <div class="ml-4">
-              <p class="text-sm font-medium text-gray-600">Capital Sources</p>
-              <p class="text-2xl font-bold text-gray-900">
-                {get_in(@intelligence_results, [:investment_analysis, :identified_sources]) || 3}
-              </p>
-              <p class="text-xs font-medium text-green-600">Verified Sources</p>
-            </div>
-          </div>
-        </div>
-        
-    <!-- Business Transition Card -->
-        <div class="bg-white border border-gray-200 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
-          <div class="flex items-center">
-            <div class="flex-shrink-0">
-              <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-blue-100 border border-blue-200">
-                <svg
-                  class="w-6 h-6 text-blue-600"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  stroke-width="2"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
-                  />
-                </svg>
-              </div>
-            </div>
-            <div class="ml-4">
-              <p class="text-sm font-medium text-gray-600">Transition Score</p>
-              <p class="text-2xl font-bold text-gray-900">
-                {get_in(@intelligence_results, [:business_transition, :transition_score]) || "87%"}
-              </p>
-              <p class="text-xs font-medium text-blue-600">OVB → Restaurant</p>
-            </div>
-          </div>
-        </div>
-        
-    <!-- Risk Assessment Card -->
-        <div class="bg-white border border-gray-200 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
-          <div class="flex items-center">
-            <div class="flex-shrink-0">
-              <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-yellow-100 border border-yellow-200">
-                <svg
-                  class="w-6 h-6 text-yellow-600"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  stroke-width="2"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.864-.833-2.634 0L4.168 14.5c-.77.833.192 2.5 1.732 2.5z"
-                  />
-                </svg>
-              </div>
-            </div>
-            <div class="ml-4">
-              <p class="text-sm font-medium text-gray-600">Risk Level</p>
-              <p class="text-2xl font-bold text-gray-900">
-                {get_in(@intelligence_results, [:risk_assessment, :overall_risk]) || "Medium"}
-              </p>
-              <p class="text-xs font-medium text-yellow-600">Financial Profile</p>
-            </div>
-          </div>
-        </div>
-        
-    <!-- Czech Registry Card -->
-        <div class="bg-white border border-gray-200 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
-          <div class="flex items-center">
-            <div class="flex-shrink-0">
-              <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-purple-100 border border-purple-200">
-                <svg
-                  class="w-6 h-6 text-purple-600"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  stroke-width="2"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
-                  />
-                </svg>
-              </div>
-            </div>
-            <div class="ml-4">
-              <p class="text-sm font-medium text-gray-600">Registry Entities</p>
-              <p class="text-2xl font-bold text-gray-900">
-                {get_in(@intelligence_results, [:czech_registry_data, :entities_found]) || 2}
-              </p>
-              <p class="text-xs font-medium text-purple-600">ARES Database</p>
-            </div>
-          </div>
-        </div>
-      </div>
       
-    <!-- Real-time Financial Charts Dashboard -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-        <!-- Financial Timeline Chart -->
-        <div class="bg-white shadow-lg rounded-lg border border-gray-200">
-          <div class="px-6 py-4 border-b border-gray-200">
-            <h3 class="text-lg font-semibold text-gray-900">Financial Timeline Analysis</h3>
-            <p class="text-sm text-gray-600">OVB employment to restaurant ownership transition</p>
-          </div>
-          <div class="p-6">
-            <div class="h-64" id="financial-timeline-chart" phx-hook="FinancialTimelineChart">
-              <!-- Chart will be rendered here by JavaScript hook -->
-            </div>
-          </div>
-        </div>
+    <!-- 3. MAIN CONTENT -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         
-    <!-- Investment Flow Chart -->
-        <div class="bg-white shadow-lg rounded-lg border border-gray-200">
-          <div class="px-6 py-4 border-b border-gray-200">
-            <h3 class="text-lg font-semibold text-gray-900">Investment Flow Analysis</h3>
-            <p class="text-sm text-gray-600">Capital sources and deployment patterns</p>
-          </div>
-          <div class="p-6">
-            <div class="h-64" id="investment-flow-chart" phx-hook="InvestmentFlowChart">
-              <!-- Chart will be rendered here by JavaScript hook -->
-            </div>
-          </div>
-        </div>
-        
-    <!-- Risk Assessment Radar -->
-        <div class="bg-white shadow-lg rounded-lg border border-gray-200">
-          <div class="px-6 py-4 border-b border-gray-200">
-            <h3 class="text-lg font-semibold text-gray-900">Risk Assessment Matrix</h3>
-            <p class="text-sm text-gray-600">Multi-dimensional risk analysis</p>
-          </div>
-          <div class="p-6">
-            <div class="h-64" id="risk-assessment-chart" phx-hook="RiskAssessmentChart">
-              <!-- Chart will be rendered here by JavaScript hook -->
-            </div>
-          </div>
-        </div>
-        
-    <!-- Business Performance Projection -->
-        <div class="bg-white shadow-lg rounded-lg border border-gray-200">
-          <div class="px-6 py-4 border-b border-gray-200">
-            <h3 class="text-lg font-semibold text-gray-900">Business Performance Projection</h3>
-            <p class="text-sm text-gray-600">Revenue forecasting and trend analysis</p>
-          </div>
-          <div class="p-6">
-            <div class="h-64" id="performance-projection-chart" phx-hook="PerformanceProjectionChart">
-              <!-- Chart will be rendered here by JavaScript hook -->
-            </div>
-          </div>
-        </div>
-      </div>
-    <% end %>
+    <!-- Financial Intelligence Operational Control Panel -->
+        <%= if @operation_status in [:ready, :cancelled] do %>
+          <div class="bg-white shadow-lg rounded-lg border border-gray-200 p-6 mb-8">
+            <h3 class="text-lg font-semibold text-gray-900 mb-4">
+              Deploy Financial Intelligence Operation
+            </h3>
+            <form phx-submit="start_financial_intelligence" class="space-y-4">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label for="target_name" class="block text-sm font-medium text-gray-700 mb-1">
+                    Target Name
+                  </label>
+                  <input
+                    type="text"
+                    id="target_name"
+                    name="financial[target_name]"
+                    value={@target_name}
+                    class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                    placeholder="e.g., Vít Kalvoda"
+                    required
+                  />
+                </div>
+                <div>
+                  <label for="analysis_scope" class="block text-sm font-medium text-gray-700 mb-1">
+                    Analysis Scope
+                  </label>
+                  <select
+                    id="analysis_scope"
+                    name="financial[analysis_scope]"
+                    class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                  >
+                    <option value="comprehensive">Comprehensive Analysis</option>
+                    <option value="standard">Standard Analysis</option>
+                    <option value="focused">Focused Analysis</option>
+                  </select>
+                </div>
+              </div>
 
-    <!-- Active Operation Monitoring Panel -->
-    <%= if @operation_status == :active do %>
-      <div class="bg-white shadow-lg rounded-lg border border-gray-200 p-6 mb-8">
-        <div class="flex items-center justify-between mb-4">
-          <h3 class="text-lg font-semibold text-gray-900">Active Financial Intelligence Operation</h3>
-          <button
-            phx-click="cancel_operation"
-            class="inline-flex items-center px-3 py-2 border border-red-300 shadow-sm text-sm leading-4 font-medium rounded-md text-red-700 bg-red-50 hover:bg-red-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
-          >
-            Cancel Operation
-          </button>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div class="col-span-2">
-            <h4 class="text-sm font-medium text-gray-700 mb-2">Operation Status</h4>
-            <div class="bg-gray-50 rounded-lg p-4">
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">
+                  Intelligence Modules
+                </label>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                  <label class="flex items-center">
+                    <input
+                      type="checkbox"
+                      name="financial[modules][]"
+                      value="financial_timeline"
+                      checked
+                      class="mr-2"
+                    />
+                    <span class="text-sm">Financial Timeline</span>
+                  </label>
+                  <label class="flex items-center">
+                    <input
+                      type="checkbox"
+                      name="financial[modules][]"
+                      value="investment_analysis"
+                      checked
+                      class="mr-2"
+                    />
+                    <span class="text-sm">Investment Analysis</span>
+                  </label>
+                  <label class="flex items-center">
+                    <input
+                      type="checkbox"
+                      name="financial[modules][]"
+                      value="business_transition"
+                      checked
+                      class="mr-2"
+                    />
+                    <span class="text-sm">Business Transition</span>
+                  </label>
+                  <label class="flex items-center">
+                    <input
+                      type="checkbox"
+                      name="financial[modules][]"
+                      value="czech_registry"
+                      checked
+                      class="mr-2"
+                    />
+                    <span class="text-sm">Czech Registry</span>
+                  </label>
+                  <label class="flex items-center">
+                    <input
+                      type="checkbox"
+                      name="financial[modules][]"
+                      value="risk_assessment"
+                      checked
+                      class="mr-2"
+                    />
+                    <span class="text-sm">Risk Assessment</span>
+                  </label>
+                  <label class="flex items-center">
+                    <input
+                      type="checkbox"
+                      name="financial[modules][]"
+                      value="correlation_engine"
+                      checked
+                      class="mr-2"
+                    />
+                    <span class="text-sm">Correlation Engine</span>
+                  </label>
+                  <label class="flex items-center">
+                    <input
+                      type="checkbox"
+                      name="financial[modules][]"
+                      value="ml_insights"
+                      checked
+                      class="mr-2"
+                    />
+                    <span class="text-sm">ML Insights</span>
+                  </label>
+                  <label class="flex items-center">
+                    <input
+                      type="checkbox"
+                      name="financial[modules][]"
+                      value="chart_visualization"
+                      checked
+                      class="mr-2"
+                    />
+                    <span class="text-sm">Chart Visualization</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="flex justify-end space-x-3">
+                <button
+                  type="submit"
+                  class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200"
+                >
+                  <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M13 10V3L4 14h7v7l9-11h-7z"
+                    />
+                  </svg>
+                  Deploy Financial Intelligence
+                </button>
+              </div>
+            </form>
+          </div>
+        <% end %>
+        
+    <!-- Real-time Financial Analytics Dashboard -->
+        <%= if @operation_status == :completed do %>
+          <!-- Financial Intelligence Summary Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <!-- Investment Analysis Card -->
+            <div class="bg-white border border-gray-200 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
               <div class="flex items-center">
-                <div class="flex-shrink-0 w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-                <span class="ml-3 text-sm text-gray-900">
-                  {assigns[:current_stage] || "Initializing financial intelligence modules..."}
-                </span>
+                <div class="flex-shrink-0">
+                  <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-green-100 border border-green-200">
+                    <svg
+                      class="w-6 h-6 text-green-600"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"
+                      />
+                    </svg>
+                  </div>
+                </div>
+                <div class="ml-4">
+                  <p class="text-sm font-medium text-gray-600">Capital Sources</p>
+                  <p class="text-2xl font-bold text-gray-900">
+                    {get_in(@intelligence_results, [:investment_analysis, :identified_sources]) || 3}
+                  </p>
+                  <p class="text-xs font-medium text-green-600">Verified Sources</p>
+                </div>
+              </div>
+            </div>
+            
+    <!-- Business Transition Card -->
+            <div class="bg-white border border-gray-200 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
+              <div class="flex items-center">
+                <div class="flex-shrink-0">
+                  <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-blue-100 border border-blue-200">
+                    <svg
+                      class="w-6 h-6 text-blue-600"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
+                      />
+                    </svg>
+                  </div>
+                </div>
+                <div class="ml-4">
+                  <p class="text-sm font-medium text-gray-600">Transition Score</p>
+                  <p class="text-2xl font-bold text-gray-900">
+                    {get_in(@intelligence_results, [:business_transition, :transition_score]) || "87%"}
+                  </p>
+                  <p class="text-xs font-medium text-blue-600">OVB → Restaurant</p>
+                </div>
+              </div>
+            </div>
+            
+    <!-- Risk Assessment Card -->
+            <div class="bg-white border border-gray-200 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
+              <div class="flex items-center">
+                <div class="flex-shrink-0">
+                  <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-yellow-100 border border-yellow-200">
+                    <svg
+                      class="w-6 h-6 text-yellow-600"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.864-.833-2.634 0L4.168 14.5c-.77.833.192 2.5 1.732 2.5z"
+                      />
+                    </svg>
+                  </div>
+                </div>
+                <div class="ml-4">
+                  <p class="text-sm font-medium text-gray-600">Risk Level</p>
+                  <p class="text-2xl font-bold text-gray-900">
+                    {get_in(@intelligence_results, [:risk_assessment, :overall_risk]) || "Medium"}
+                  </p>
+                  <p class="text-xs font-medium text-yellow-600">Financial Profile</p>
+                </div>
+              </div>
+            </div>
+            
+    <!-- Czech Registry Card -->
+            <div class="bg-white border border-gray-200 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
+              <div class="flex items-center">
+                <div class="flex-shrink-0">
+                  <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-purple-100 border border-purple-200">
+                    <svg
+                      class="w-6 h-6 text-purple-600"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
+                      />
+                    </svg>
+                  </div>
+                </div>
+                <div class="ml-4">
+                  <p class="text-sm font-medium text-gray-600">Registry Entities</p>
+                  <p class="text-2xl font-bold text-gray-900">
+                    {get_in(@intelligence_results, [:czech_registry_data, :entities_found]) || 2}
+                  </p>
+                  <p class="text-xs font-medium text-purple-600">ARES Database</p>
+                </div>
               </div>
             </div>
           </div>
-          <div>
-            <h4 class="text-sm font-medium text-gray-700 mb-2">Progress</h4>
-            <div class="text-3xl font-bold text-indigo-600">{@operation_progress}%</div>
-            <div class="w-full bg-gray-200 rounded-full h-2 mt-2">
-              <div
-                class="bg-indigo-600 h-2 rounded-full transition-all duration-500"
-                style={"width: #{@operation_progress}%"}
+          
+    <!-- Real-time Financial Charts Dashboard -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <!-- Financial Timeline Chart -->
+            <div class="bg-white shadow-lg rounded-lg border border-gray-200">
+              <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg font-semibold text-gray-900">Financial Timeline Analysis</h3>
+                <p class="text-sm text-gray-600">OVB employment to restaurant ownership transition</p>
+              </div>
+              <div class="p-6">
+                <div class="h-64" id="financial-timeline-chart" phx-hook="FinancialTimelineChart">
+                  <!-- Chart will be rendered here by JavaScript hook -->
+                </div>
+              </div>
+            </div>
+            
+    <!-- Investment Flow Chart -->
+            <div class="bg-white shadow-lg rounded-lg border border-gray-200">
+              <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg font-semibold text-gray-900">Investment Flow Analysis</h3>
+                <p class="text-sm text-gray-600">Capital sources and deployment patterns</p>
+              </div>
+              <div class="p-6">
+                <div class="h-64" id="investment-flow-chart" phx-hook="InvestmentFlowChart">
+                  <!-- Chart will be rendered here by JavaScript hook -->
+                </div>
+              </div>
+            </div>
+            
+    <!-- Risk Assessment Radar -->
+            <div class="bg-white shadow-lg rounded-lg border border-gray-200">
+              <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg font-semibold text-gray-900">Risk Assessment Matrix</h3>
+                <p class="text-sm text-gray-600">Multi-dimensional risk analysis</p>
+              </div>
+              <div class="p-6">
+                <div class="h-64" id="risk-assessment-chart" phx-hook="RiskAssessmentChart">
+                  <!-- Chart will be rendered here by JavaScript hook -->
+                </div>
+              </div>
+            </div>
+            
+    <!-- Business Performance Projection -->
+            <div class="bg-white shadow-lg rounded-lg border border-gray-200">
+              <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg font-semibold text-gray-900">Business Performance Projection</h3>
+                <p class="text-sm text-gray-600">Revenue forecasting and trend analysis</p>
+              </div>
+              <div class="p-6">
+                <div
+                  class="h-64"
+                  id="performance-projection-chart"
+                  phx-hook="PerformanceProjectionChart"
+                >
+                  <!-- Chart will be rendered here by JavaScript hook -->
+                </div>
+              </div>
+            </div>
+          </div>
+        <% end %>
+        
+    <!-- Active Operation Monitoring Panel -->
+        <%= if @operation_status == :active do %>
+          <div class="bg-white shadow-lg rounded-lg border border-gray-200 p-6 mb-8">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-lg font-semibold text-gray-900">
+                Active Financial Intelligence Operation
+              </h3>
+              <button
+                phx-click="cancel_operation"
+                class="inline-flex items-center px-3 py-2 border border-red-300 shadow-sm text-sm leading-4 font-medium rounded-md text-red-700 bg-red-50 hover:bg-red-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
               >
+                Cancel Operation
+              </button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div class="col-span-2">
+                <h4 class="text-sm font-medium text-gray-700 mb-2">Operation Status</h4>
+                <div class="bg-gray-50 rounded-lg p-4">
+                  <div class="flex items-center">
+                    <div class="flex-shrink-0 w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                    <span class="ml-3 text-sm text-gray-900">
+                      {assigns[:current_stage] || "Initializing financial intelligence modules..."}
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <h4 class="text-sm font-medium text-gray-700 mb-2">Progress</h4>
+                <div class="text-3xl font-bold text-indigo-600">{@operation_progress}%</div>
+                <div class="w-full bg-gray-200 rounded-full h-2 mt-2">
+                  <div
+                    class="bg-indigo-600 h-2 rounded-full transition-all duration-500"
+                    style={"width: #{@operation_progress}%"}
+                  >
+                  </div>
+                </div>
               </div>
             </div>
           </div>
-        </div>
+        <% end %>
       </div>
-    <% end %>
-      </div> <!-- Close main content -->
-    </div> <!-- Close outer container -->
+      <!-- Close main content -->
+    </div>
+    <!-- Close outer container -->
     """
   end
 

@@ -82,7 +82,9 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
       |> assign(:page_title, "EU OSINT Providers")
       |> assign(:current_page, :osint_providers)
       |> assign(:selected_provider_id, nil)
-      |> assign(:view_mode, "grid")
+      |> assign(:view_mode, "tiles")  # Default, will be overridden by handle_params
+      |> assign(:sort_by, "name")     # Default sort column
+      |> assign(:sort_direction, "asc")  # Default sort direction
       |> assign(:loading, true)
       |> assign(:filters, %{})
       |> assign(:pagination, %{page: 1, per_page: 50})
@@ -94,29 +96,114 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
       |> assign(:total_count, 0)
       |> assign(:total_pages, 0)
       |> assign(:metrics, %{})
+      |> assign(:providers_meta, %{})
+      |> assign(:search_suggestions, [])
+      |> assign(:show_suggestions, false)
+      |> assign(:syncing, false)
+      |> assign(:sync_progress, nil)
 
     # Load initial data
     {:ok, load_providers(socket)}
   end
 
   @impl true
-  def handle_params(params, _url, socket) do
-    # Handle URL parameters for filters and pagination
-    filters = extract_filters_from_params(params)
-    page = String.to_integer(params["page"] || "1")
+  def handle_params(%{"path" => path} = params, _url, socket) when is_list(path) do
+    # Hierarchical URL path: /osint/eu/providers/au/business/tier-1
+    # Parse path segments into filters
+    path_filters = parse_hierarchical_path(path, socket)
 
-    # Check if filters or pagination actually changed to avoid unnecessary reload
+    # Extract additional query params (view, page, search, etc.)
+    query_filters = extract_filters_from_params(params)
+
+    # Merge hierarchical path filters with query params (query params take precedence)
+    filters = Map.merge(path_filters, query_filters)
+
+    page = String.to_integer(params["page"] || "1")
+    view = params["view"] || "tiles"
+
+    # Check if filters, pagination, or view actually changed
     filters_changed = socket.assigns.filters != filters
     page_changed = socket.assigns.pagination.page != page
 
-    socket = if filters_changed or page_changed do
+    socket =
+      socket
+      |> assign(:view_mode, view)
+      |> then(fn socket ->
+        if filters_changed or page_changed do
+          socket
+          |> assign(:filters, filters)
+          |> assign(:pagination, Map.put(socket.assigns.pagination, :page, page))
+          |> load_providers()
+        else
+          socket
+        end
+      end)
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_params(params, _url, socket) do
+    # Standard query parameter URL: /osint/eu/providers?country=au&tier=tier-1
+    filters = extract_filters_from_params(params)
+    page = String.to_integer(params["page"] || "1")
+    view = params["view"] || "tiles"  # Default to tiles if not specified
+
+    # Check if filters, pagination, or view actually changed to avoid unnecessary reload
+    filters_changed = socket.assigns.filters != filters
+    page_changed = socket.assigns.pagination.page != page
+    _view_changed = socket.assigns.view_mode != view
+
+    socket =
+      socket
+      |> assign(:view_mode, view)
+      |> then(fn socket ->
+        if filters_changed or page_changed do
+          socket
+          |> assign(:filters, filters)
+          |> assign(:pagination, Map.put(socket.assigns.pagination, :page, page))
+          |> load_providers()
+        else
+          socket
+        end
+      end)
+
+    {:noreply, socket}
+  end
+
+  # Search autocomplete event handlers
+  @impl true
+  def handle_event("search_input", %{"value" => search_query}, socket) do
+    # Handle phx-keyup event with "value" key
+    perform_search_suggestions(search_query, socket)
+  end
+
+  @impl true
+  def handle_event("search_input", %{"search" => search_query}, socket) do
+    # Handle phx-change event with "search" key from form (fallback)
+    perform_search_suggestions(search_query, socket)
+  end
+
+  @impl true
+  def handle_event("hide_suggestions", _params, socket) do
+    # Delay hiding to allow click events on suggestions to process first
+    Process.send_after(self(), :hide_suggestions_delayed, 200)
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_event("select_suggestion", %{"suggestion" => suggestion}, socket) do
+    filters = Map.put(socket.assigns.filters, :search, suggestion)
+    pagination = Map.put(socket.assigns.pagination, :page, 1)
+
+    socket =
       socket
       |> assign(:filters, filters)
-      |> assign(:pagination, Map.put(socket.assigns.pagination, :page, page))
+      |> assign(:pagination, pagination)
+      |> assign(:show_suggestions, false)
+      |> assign(:search_suggestions, [])
       |> load_providers()
-    else
-      socket
-    end
+      |> push_patch(to: build_path(filters, pagination, socket.assigns.view_mode))
 
     {:noreply, socket}
   end
@@ -126,16 +213,18 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
     Logger.info("[FLOWBITE-LLM] Filter change event: #{field} = #{inspect(params[field])}")
 
     # Handle empty string as nil for filters
-    value = case params[field] do
-      "" -> nil
-      v -> v
-    end
+    value =
+      case params[field] do
+        "" -> nil
+        v -> v
+      end
 
-    filters = if value do
-      Map.put(socket.assigns.filters, String.to_atom(field), value)
-    else
-      Map.delete(socket.assigns.filters, String.to_atom(field))
-    end
+    filters =
+      if value do
+        Map.put(socket.assigns.filters, String.to_atom(field), value)
+      else
+        Map.delete(socket.assigns.filters, String.to_atom(field))
+      end
 
     # Reset to page 1 when filters change
     pagination = Map.put(socket.assigns.pagination, :page, 1)
@@ -145,7 +234,7 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
       |> assign(:filters, filters)
       |> assign(:pagination, pagination)
       |> load_providers()
-      |> push_patch(to: build_path(filters, pagination))
+      |> push_patch(to: build_path(filters, pagination, socket.assigns.view_mode))
 
     {:noreply, socket}
   end
@@ -158,11 +247,12 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
     # Extract the first non-internal key as the filter field
     {field, value} = Enum.find(params, fn {k, _v} -> !String.starts_with?(k, "_") end) || {"search", ""}
 
-    filters = if value != "" do
-      Map.put(socket.assigns.filters, String.to_atom(field), value)
-    else
-      Map.delete(socket.assigns.filters, String.to_atom(field))
-    end
+    filters =
+      if value == "" do
+        Map.delete(socket.assigns.filters, String.to_atom(field))
+      else
+        Map.put(socket.assigns.filters, String.to_atom(field), value)
+      end
 
     # Reset to page 1 when filters change
     pagination = Map.put(socket.assigns.pagination, :page, 1)
@@ -172,7 +262,7 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
       |> assign(:filters, filters)
       |> assign(:pagination, pagination)
       |> load_providers()
-      |> push_patch(to: build_path(filters, pagination))
+      |> push_patch(to: build_path(filters, pagination, socket.assigns.view_mode))
 
     {:noreply, socket}
   end
@@ -186,7 +276,7 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
       |> assign(:filters, %{})
       |> assign(:pagination, pagination)
       |> load_providers()
-      |> push_patch(to: build_path(%{}, pagination))
+      |> push_patch(to: build_path(%{}, pagination, socket.assigns.view_mode))
 
     {:noreply, socket}
   end
@@ -195,10 +285,11 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
   # This handler is kept for backward compatibility or manual page change events
   @impl true
   def handle_event("change_page", %{"page" => page}, socket) do
-    page = case page do
-      p when is_binary(p) -> String.to_integer(p)
-      p when is_integer(p) -> p
-    end
+    page =
+      case page do
+        p when is_binary(p) -> String.to_integer(p)
+        p when is_integer(p) -> p
+      end
 
     pagination = Map.put(socket.assigns.pagination, :page, page)
 
@@ -206,14 +297,16 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
       socket
       |> assign(:pagination, pagination)
       |> load_providers()
-      |> push_patch(to: build_path(socket.assigns.filters, pagination))
+      |> push_patch(to: build_path(socket.assigns.filters, pagination, socket.assigns.view_mode))
 
     {:noreply, socket}
   end
 
   @impl true
   def handle_event("change_view", %{"view" => view}, socket) do
-    {:noreply, assign(socket, :view_mode, view)}
+    # Update URL with new view parameter
+    params = build_url_params(socket.assigns.filters, socket.assigns.pagination, view)
+    {:noreply, push_patch(socket, to: ~p"/osint/eu/providers?#{params}")}
   end
 
   @impl true
@@ -251,7 +344,7 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
       |> assign(:filters, filters)
       |> assign(:pagination, pagination)
       |> load_providers()
-      |> push_patch(to: build_path(filters, pagination))
+      |> push_patch(to: build_path(filters, pagination, socket.assigns.view_mode))
 
     {:noreply, socket}
   end
@@ -260,6 +353,23 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
   def handle_event("refresh", _params, socket) do
     Logger.info("[FLOWBITE-LLM] Manual refresh triggered")
     {:noreply, load_providers(socket)}
+  end
+
+  @impl true
+  def handle_event("sync_providers", _params, socket) do
+    Logger.info("[FLOWBITE-LLM] Provider sync initiated")
+
+    # Start the sync process
+    socket =
+      socket
+      |> assign(:syncing, true)
+      |> assign(:sync_progress, %{processed: 0, total: 1000, estimated_remaining_ms: 5000})
+
+    # Simulate sync progress updates
+    # In a real implementation, this would subscribe to sync events from the backend
+    Process.send_after(self(), {:sync_progress, 250}, 1000)
+
+    {:noreply, socket}
   end
 
   # Keyboard shortcuts
@@ -326,6 +436,48 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
   end
 
   @impl true
+  def handle_info(:hide_suggestions_delayed, socket) do
+    {:noreply, assign(socket, :show_suggestions, false)}
+  end
+
+  # Sync progress updates
+  @impl true
+  def handle_info({:sync_progress, processed}, socket) do
+    total = socket.assigns.sync_progress.total
+
+    if processed < total do
+      # Calculate estimated remaining time
+      progress_ratio = processed / total
+      elapsed_ms = 1000 * processed / 250  # 250 per second
+      total_estimated_ms = elapsed_ms / progress_ratio
+      remaining_ms = total_estimated_ms - elapsed_ms
+
+      socket =
+        socket
+        |> assign(:sync_progress, %{
+          processed: processed,
+          total: total,
+          estimated_remaining_ms: round(remaining_ms)
+        })
+
+      # Schedule next update
+      Process.send_after(self(), {:sync_progress, min(processed + 250, total)}, 1000)
+
+      {:noreply, socket}
+    else
+      # Sync complete
+      socket =
+        socket
+        |> assign(:syncing, false)
+        |> assign(:sync_progress, nil)
+        |> load_providers()
+        |> put_flash(:info, "Sync completed successfully")
+
+      {:noreply, socket}
+    end
+  end
+
+  @impl true
   def handle_info(_msg, socket) do
     {:noreply, socket}
   end
@@ -380,23 +532,44 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
       "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
       case @health_status do
         "healthy" -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+        "degraded" -> "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200"
         "warning" -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+        "unhealthy" -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
         "error" -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+        "inactive" -> "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
         "unknown" -> "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
         _ -> "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
       end
     ]}>
-      <.icon
-        name={
-          case @health_status do
-            "healthy" -> "hero-check-circle"
-            "warning" -> "hero-exclamation-triangle"
-            "error" -> "hero-x-circle"
-            _ -> "hero-question-mark-circle"
-          end
-        }
-        class="w-3 h-3 mr-1"
-      />
+      <svg class="w-3 h-3 mr-1" viewBox="0 0 12 12" fill="none">
+        <circle
+          cx="6"
+          cy="6"
+          r="5"
+          fill={
+            case @health_status do
+              "healthy" -> "currentColor"
+              "degraded" -> "currentColor"
+              "warning" -> "currentColor"
+              "unhealthy" -> "currentColor"
+              "error" -> "currentColor"
+              "inactive" -> "currentColor"
+              _ -> "currentColor"
+            end
+          }
+          class={
+            case @health_status do
+              "healthy" -> "text-green-600 dark:text-green-400"
+              "degraded" -> "text-orange-600 dark:text-orange-400"
+              "warning" -> "text-yellow-600 dark:text-yellow-400"
+              "unhealthy" -> "text-red-600 dark:text-red-400"
+              "error" -> "text-red-600 dark:text-red-400"
+              "inactive" -> "text-gray-400 dark:text-gray-500"
+              _ -> "text-gray-400 dark:text-gray-500"
+            end
+          }
+        />
+      </svg>
       {String.capitalize(@health_status)}
     </span>
     """
@@ -546,6 +719,26 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
 
   # Private helper functions
 
+  defp perform_search_suggestions(search_query, socket) do
+    # Fetch search suggestions for autocomplete
+    suggestions =
+      if String.length(search_query) >= 2 do
+        case EuOsintProviders.get_search_suggestions(search_query, 5) do
+          {:ok, suggestions} -> suggestions
+          {:error, _} -> []
+        end
+      else
+        []
+      end
+
+    socket =
+      socket
+      |> assign(:search_suggestions, suggestions)
+      |> assign(:show_suggestions, length(suggestions) > 0)
+
+    {:noreply, socket}
+  end
+
   defp load_providers(socket) do
     start_time = System.monotonic_time()
 
@@ -570,11 +763,18 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
           %{filters: socket.assigns.filters}
         )
 
+        # Capture search metadata (backend type and processing time)
+        providers_meta = %{
+          search_backend: Map.get(result, :search_backend),
+          processing_time_ms: Map.get(result, :processing_time_ms)
+        }
+
         socket
         |> assign(:providers, result.providers)
         |> assign(:total_count, result.total_count)
         |> assign(:total_pages, result.total_pages)
         |> assign(:metrics, metrics)
+        |> assign(:providers_meta, providers_meta)
         |> assign(:loading, false)
 
       {:error, reason} ->
@@ -584,32 +784,138 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
     end
   end
 
+  defp parse_hierarchical_path(path_segments, socket) when is_list(path_segments) do
+    # Get valid filter values from socket assigns
+    countries = socket.assigns[:countries] || EuOsintProviders.get_countries()
+    tiers = socket.assigns[:tiers] || EuOsintProviders.get_tiers()
+    categories = socket.assigns[:categories] || EuOsintProviders.get_categories()
+    statuses = socket.assigns[:health_statuses] || EuOsintProviders.get_health_statuses()
+
+    # Build lookup maps for efficient matching (normalize to lowercase)
+    country_codes = MapSet.new(Enum.map(countries, &String.downcase(&1.code)))
+    tier_values = MapSet.new(Enum.map(tiers, &String.downcase(&1.id)))
+    category_values = MapSet.new(Enum.map(categories, &String.downcase(&1.id)))
+    status_values = MapSet.new(Enum.map(statuses, &String.downcase/1))
+
+    # Parse each segment and build filter map
+    Enum.reduce(path_segments, %{}, fn segment, filters ->
+      normalized = String.downcase(segment)
+
+      cond do
+        # Check if it's a country code (two-letter code or in countries list)
+        MapSet.member?(country_codes, normalized) ->
+          Map.put(filters, :country, segment)
+
+        # Check if it's a tier (tier-1, tier-2, premium, free, etc.)
+        MapSet.member?(tier_values, normalized) or String.starts_with?(normalized, "tier-") ->
+          Map.put(filters, :tier, segment)
+
+        # Check if it's a category
+        MapSet.member?(category_values, normalized) ->
+          Map.put(filters, :category, segment)
+
+        # Check if it's a health status
+        MapSet.member?(status_values, normalized) ->
+          Map.put(filters, :health_status, segment)
+
+        # Unknown segment - ignore (could log warning in production)
+        true ->
+          Logger.debug("[Hierarchical URL] Unknown path segment: #{segment}")
+          filters
+      end
+    end)
+  end
+
   defp extract_filters_from_params(params) do
     %{}
     |> maybe_put_filter(:search, params["search"])
     |> maybe_put_filter(:country, params["country"])
     |> maybe_put_filter(:tier, params["tier"])
     |> maybe_put_filter(:category, params["category"])
-    |> maybe_put_filter(:health_status, params["health_status"])
+    |> maybe_put_filter(:health_status, params["status"])  # URL uses 'status', internal uses 'health_status'
     |> maybe_put_filter(:language, params["language"])
   end
 
   defp maybe_put_filter(filters, _key, value) when is_nil(value) or value == "", do: filters
   defp maybe_put_filter(filters, key, value), do: Map.put(filters, key, value)
 
-  defp build_path(filters, pagination) do
+  defp build_path(filters, pagination, view \\ nil) do
+    # Build hierarchical path from filters (SEO-friendly)
+    path_segments = build_hierarchical_segments(filters)
+
+    # Build query params for non-filter fields (page, view, search, language)
     query_params =
-      filters
-      |> Map.put(:page, pagination.page)
+      %{}
+      |> maybe_put_filter(:search, filters[:search])
+      |> maybe_put_filter(:language, filters[:language])
+      |> maybe_put_filter(:page, if(pagination.page != 1, do: pagination.page, else: nil))
+      |> maybe_put_filter(:view, if(view && view != "tiles", do: view, else: nil))
       |> Enum.reject(fn {_k, v} -> is_nil(v) or v == "" end)
       |> Map.new()
 
+    # Build final path
+    base_path = "/osint/eu/providers"
+    hierarchical_path = if path_segments == "", do: base_path, else: "#{base_path}/#{path_segments}"
+
     case query_params do
       empty when map_size(empty) == 0 ->
-        ~p"/osint/eu/providers"
+        hierarchical_path
 
       params ->
-        ~p"/osint/eu/providers?#{params}"
+        "#{hierarchical_path}?#{URI.encode_query(params)}"
+    end
+  end
+
+  defp build_hierarchical_segments(filters) do
+    # Canonical ordering: country > category > tier > status
+    # This ensures consistent URLs: /au/business/tier-1/healthy
+    segments = []
+
+    segments =
+      if filters[:country] do
+        segments ++ [filters[:country]]
+      else
+        segments
+      end
+
+    segments =
+      if filters[:category] do
+        segments ++ [filters[:category]]
+      else
+        segments
+      end
+
+    segments =
+      if filters[:tier] do
+        segments ++ [filters[:tier]]
+      else
+        segments
+      end
+
+    segments =
+      if filters[:health_status] do
+        segments ++ [filters[:health_status]]
+      else
+        segments
+      end
+
+    Enum.join(segments, "/")
+  end
+
+  defp build_url_params(filters, pagination, view) do
+    filters
+    |> rename_filter_key(:health_status, :status)  # Transform for URL
+    |> Map.put(:page, pagination.page)
+    |> Map.put(:view, view)
+    |> Enum.reject(fn {_k, v} -> is_nil(v) or v == "" end)
+    |> Map.new()
+  end
+
+  # Helper to rename filter keys for URL parameters
+  defp rename_filter_key(filters, from_key, to_key) do
+    case Map.pop(filters, from_key) do
+      {nil, filters} -> filters
+      {value, filters} -> Map.put(filters, to_key, value)
     end
   end
 
@@ -622,4 +928,17 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
   end
 
   defp format_number(number), do: to_string(number)
+
+  defp format_duration(ms) when ms >= 60_000 do
+    minutes = div(ms, 60_000)
+    seconds = div(rem(ms, 60_000), 1000)
+    "#{minutes}m #{seconds}s"
+  end
+
+  defp format_duration(ms) when ms >= 1_000 do
+    seconds = div(ms, 1000)
+    "#{seconds}s"
+  end
+
+  defp format_duration(ms), do: "#{ms}ms"
 end

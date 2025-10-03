@@ -152,7 +152,8 @@ defmodule PrismaticWeb.LLM.PromptLibrary do
         # Create usage tracking record
         usage_attrs = %{
           prompt_id: prompt_id,
-          conversation_id: turn.thread_id,  # Assuming thread_id is the conversation
+          # Assuming thread_id is the conversation
+          conversation_id: turn.thread_id,
           turn_id: turn_id,
           # Extract metadata from turn
           tokens_used: get_tokens_from_usage(turn.usage),
@@ -510,8 +511,7 @@ defmodule PrismaticWeb.LLM.PromptLibrary do
           avg_tokens: stats.avg_tokens,
           avg_response_time_ms:
             if(stats.avg_response_time_ms,
-              do: round(Decimal.to_float(stats.avg_response_time_ms)),
-              else: nil
+              do: round(Decimal.to_float(stats.avg_response_time_ms))
             ),
           total_cost: stats.total_cost || Decimal.new("0"),
           avg_rating: stats.avg_rating,
@@ -526,25 +526,19 @@ defmodule PrismaticWeb.LLM.PromptLibrary do
                conflict_target: [:prompt_id, :date]
              ) do
           {:ok, analytics} ->
-            Logger.info(
-              "Calculated daily analytics for prompt #{prompt_id} on #{date}: #{stats.total_uses} uses"
-            )
+            Logger.info("Calculated daily analytics for prompt #{prompt_id} on #{date}: #{stats.total_uses} uses")
 
             {:ok, analytics}
 
           {:error, error} ->
-            Logger.error(
-              "Failed to save analytics for prompt #{prompt_id} on #{date}: #{inspect(error)}"
-            )
+            Logger.error("Failed to save analytics for prompt #{prompt_id} on #{date}: #{inspect(error)}")
 
             {:error, :save_failed}
         end
     end
   rescue
     error ->
-      Logger.error(
-        "Failed to calculate analytics for prompt #{prompt_id} on #{date}: #{inspect(error)}"
-      )
+      Logger.error("Failed to calculate analytics for prompt #{prompt_id} on #{date}: #{inspect(error)}")
 
       {:error, :calculation_failed}
   end
@@ -597,9 +591,7 @@ defmodule PrismaticWeb.LLM.PromptLibrary do
     error_count = Enum.count(results, fn {status, _} -> status == :error end)
 
     if error_count > 0 do
-      Logger.warning(
-        "Analytics calculation completed with #{error_count} errors, #{success_count} successes"
-      )
+      Logger.warning("Analytics calculation completed with #{error_count} errors, #{success_count} successes")
     end
 
     {:ok, success_count}

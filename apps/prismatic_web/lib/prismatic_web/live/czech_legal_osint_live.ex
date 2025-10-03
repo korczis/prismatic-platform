@@ -17,10 +17,10 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
 
   import PrismaticWeb.Components.Navigation
 
-  require Logger
-
-  alias Prismatic.OSINT.{Investigations, Investigation}
   alias Prismatic.OSINT.CzechLegal.InvestigationOrchestrator
+  alias Prismatic.OSINT.Investigations
+
+  require Logger
 
   @impl true
   def mount(_params, _session, socket) do
@@ -28,7 +28,8 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
       socket
       |> assign(:page_title, "ARCHER - Czech Legal Intelligence")
       |> assign(:investigation_state, :idle)
-      |> assign(:investigation_running, false)  # Backward compatibility
+      # Backward compatibility
+      |> assign(:investigation_running, false)
       |> assign(:investigation_id, nil)
       |> assign(:investigation_progress, 0)
       |> assign(:progress_message, "Ready to investigate")
@@ -41,7 +42,8 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
       |> assign(:partial_results, %{})
       |> assign(:agent_errors, %{})
       |> assign(:results, nil)
-      |> assign(:legal_results, default_legal_results())  # Backward compatibility
+      # Backward compatibility
+      |> assign(:legal_results, default_legal_results())
       |> assign(:risk_score, nil)
       |> assign(:entity_id, nil)
       |> assign(:entity_type, :ico)
@@ -51,39 +53,93 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
   end
 
   @impl true
+  def handle_event("start_czech_legal_investigation", %{"czech_legal" => params}, socket) do
+    # Extract investigation parameters
+    target_name = Map.get(params, "target_name", "")
+    known_companies = Map.get(params, "known_companies", "")
+
+    # Use ICO if provided, otherwise use target name
+    entity_id = if known_companies != "" do
+      String.trim(known_companies)
+    else
+      target_name
+    end
+
+    # Start investigation with provided parameters
+    case Investigations.investigation_in_progress?(entity_id) do
+      {:ok, existing_id} ->
+        Logger.warning("Investigation already in progress: #{existing_id}")
+
+        {:noreply,
+         socket
+         |> put_flash(:warning, "Investigation already in progress for this entity")
+         |> subscribe_to_investigation(existing_id, entity_id)}
+
+      {:error, :none} ->
+        # Start new investigation with comprehensive parameters
+        case InvestigationOrchestrator.start_investigation(entity_id, %{
+               entity_type: socket.assigns.entity_type,
+               investigation_type: :comprehensive,
+               target_name: target_name,
+               target_location: Map.get(params, "target_location", ""),
+               known_companies: known_companies,
+               operation_depth: Map.get(params, "operation_depth", "standard"),
+               modules: Map.get(params, "modules", [])
+             }) do
+          {:ok, investigation_id} ->
+            Logger.info("🏹 ARCHER: Started investigation #{investigation_id} for entity #{entity_id}")
+
+            {:noreply,
+             socket
+             |> subscribe_to_investigation(investigation_id, entity_id)
+             |> put_flash(:info, "🏹 ARCHER: Investigation deployed")}
+
+          {:error, reason} ->
+            Logger.error("Failed to start investigation: #{inspect(reason)}")
+
+            {:noreply,
+             socket
+             |> put_flash(:error, "Failed to start investigation: #{inspect(reason)}")}
+        end
+    end
+  end
+
+  @impl true
   def handle_event("start_investigation", %{"entity_id" => entity_id}, socket) do
     # Check for existing investigation
     case Investigations.investigation_in_progress?(entity_id) do
       {:ok, existing_id} ->
         Logger.warning("Investigation already in progress: #{existing_id}")
 
-        {:noreply, socket
-          |> put_flash(:warning, "Investigation already in progress for this entity")
-          |> subscribe_to_investigation(existing_id, entity_id)}
+        {:noreply,
+         socket
+         |> put_flash(:warning, "Investigation already in progress for this entity")
+         |> subscribe_to_investigation(existing_id, entity_id)}
 
       {:error, :none} ->
         # Start new investigation
         case InvestigationOrchestrator.start_investigation(entity_id, %{
-          entity_type: socket.assigns.entity_type,
-          investigation_type: :comprehensive
-        }) do
+               entity_type: socket.assigns.entity_type,
+               investigation_type: :comprehensive
+             }) do
           {:ok, investigation_id} ->
             Logger.info("🏹 ARCHER: Started investigation #{investigation_id} for entity #{entity_id}")
 
-            {:noreply, socket
-              |> subscribe_to_investigation(investigation_id, entity_id)
-              |> put_flash(:info, "🏹 ARCHER: Investigation deployed")}
+            {:noreply,
+             socket
+             |> subscribe_to_investigation(investigation_id, entity_id)
+             |> put_flash(:info, "🏹 ARCHER: Investigation deployed")}
 
           {:error, :investigation_in_progress, existing_id} ->
-            {:noreply, socket
-              |> put_flash(:warning, "Investigation already in progress")
-              |> subscribe_to_investigation(existing_id, entity_id)}
+            {:noreply,
+             socket
+             |> put_flash(:warning, "Investigation already in progress")
+             |> subscribe_to_investigation(existing_id, entity_id)}
 
           {:error, reason} ->
             Logger.error("Failed to start investigation: #{inspect(reason)}")
 
-            {:noreply, socket
-              |> put_flash(:error, "Failed to start investigation: #{inspect(reason)}")}
+            {:noreply, put_flash(socket, :error, "Failed to start investigation: #{inspect(reason)}")}
         end
     end
   end
@@ -93,10 +149,11 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
       :ok ->
         Phoenix.PubSub.unsubscribe(PrismaticWeb.PubSub, "investigation:#{id}")
 
-        {:noreply, socket
-          |> assign(:investigation_state, :cancelled)
-          |> assign(:investigation_id, nil)
-          |> put_flash(:info, "Investigation cancelled")}
+        {:noreply,
+         socket
+         |> assign(:investigation_state, :cancelled)
+         |> assign(:investigation_id, nil)
+         |> put_flash(:info, "Investigation cancelled")}
 
       {:error, reason} ->
         {:noreply, put_flash(socket, :error, "Failed to cancel: #{inspect(reason)}")}
@@ -110,15 +167,16 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
         entity_id = investigation.metadata["entity_id"]
 
         case InvestigationOrchestrator.start_investigation(entity_id, %{
-          entity_type: String.to_atom(investigation.metadata["entity_type"] || "ico"),
-          investigation_type: :comprehensive
-        }) do
+               entity_type: String.to_atom(investigation.metadata["entity_type"] || "ico"),
+               investigation_type: :comprehensive
+             }) do
           {:ok, new_id} ->
-            {:noreply, socket
-              |> subscribe_to_investigation(new_id, entity_id)
-              |> assign(:investigation_state, :in_progress)
-              |> assign(:error, nil)
-              |> put_flash(:info, "Investigation restarted")}
+            {:noreply,
+             socket
+             |> subscribe_to_investigation(new_id, entity_id)
+             |> assign(:investigation_state, :in_progress)
+             |> assign(:error, nil)
+             |> put_flash(:info, "Investigation restarted")}
 
           {:error, reason} ->
             {:noreply, put_flash(socket, :error, "Retry failed: #{inspect(reason)}")}
@@ -132,11 +190,12 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
   @impl true
   def handle_info({:progress, %{sequence: seq, percentage: pct} = event}, socket) do
     if seq > socket.assigns.last_sequence do
-      {:noreply, socket
-        |> assign(:investigation_progress, pct)
-        |> assign(:progress_message, Map.get(event, :message, "Processing..."))
-        |> assign(:last_sequence, seq)
-        |> push_event("progress-update", %{percentage: pct, message: event[:message]})}
+      {:noreply,
+       socket
+       |> assign(:investigation_progress, pct)
+       |> assign(:progress_message, Map.get(event, :message, "Processing..."))
+       |> assign(:last_sequence, seq)
+       |> push_event("progress-update", %{percentage: pct, message: event[:message]})}
     else
       {:noreply, socket}
     end
@@ -144,9 +203,10 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
 
   def handle_info({:agent_started, %{sequence: seq, agent: agent}}, socket) do
     if seq > socket.assigns.last_sequence do
-      {:noreply, socket
-        |> update(:agent_status, &Map.put(&1, agent, :in_progress))
-        |> assign(:last_sequence, seq)}
+      {:noreply,
+       socket
+       |> update(:agent_status, &Map.put(&1, agent, :in_progress))
+       |> assign(:last_sequence, seq)}
     else
       {:noreply, socket}
     end
@@ -154,10 +214,11 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
 
   def handle_info({:agent_completed, %{sequence: seq, agent: agent, results: results}}, socket) do
     if seq > socket.assigns.last_sequence do
-      {:noreply, socket
-        |> update(:agent_status, &Map.put(&1, agent, :completed))
-        |> update(:partial_results, &Map.put(&1, agent, results))
-        |> assign(:last_sequence, seq)}
+      {:noreply,
+       socket
+       |> update(:agent_status, &Map.put(&1, agent, :completed))
+       |> update(:partial_results, &Map.put(&1, agent, results))
+       |> assign(:last_sequence, seq)}
     else
       {:noreply, socket}
     end
@@ -165,11 +226,12 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
 
   def handle_info({:agent_failed, %{sequence: seq, agent: agent, error: error}}, socket) do
     if seq > socket.assigns.last_sequence do
-      {:noreply, socket
-        |> update(:agent_status, &Map.put(&1, agent, :failed))
-        |> update(:agent_errors, &Map.put(&1, agent, error))
-        |> assign(:last_sequence, seq)
-        |> put_flash(:warning, "Agent #{agent} failed: #{inspect(error)}")}
+      {:noreply,
+       socket
+       |> update(:agent_status, &Map.put(&1, agent, :failed))
+       |> update(:agent_errors, &Map.put(&1, agent, error))
+       |> assign(:last_sequence, seq)
+       |> put_flash(:warning, "Agent #{agent} failed: #{inspect(error)}")}
     else
       {:noreply, socket}
     end
@@ -182,16 +244,19 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
       # Transform results to legacy format for template compatibility
       legacy_results = transform_to_legacy_format(results, risk)
 
-      {:noreply, socket
-        |> assign(:investigation_state, :completed)
-        |> assign(:investigation_running, false)  # Backward compatibility
-        |> assign(:results, results)
-        |> assign(:legal_results, legacy_results)  # Backward compatibility
-        |> assign(:risk_score, risk)
-        |> assign(:investigation_progress, 100)
-        |> assign(:last_sequence, seq)
-        |> load_recent_investigations()
-        |> put_flash(:success, "🎯 ARCHER SUPREME: Investigation completed with tactical excellence")}
+      {:noreply,
+       socket
+       |> assign(:investigation_state, :completed)
+       # Backward compatibility
+       |> assign(:investigation_running, false)
+       |> assign(:results, results)
+       # Backward compatibility
+       |> assign(:legal_results, legacy_results)
+       |> assign(:risk_score, risk)
+       |> assign(:investigation_progress, 100)
+       |> assign(:last_sequence, seq)
+       |> load_recent_investigations()
+       |> put_flash(:success, "🎯 ARCHER SUPREME: Investigation completed with tactical excellence")}
     else
       {:noreply, socket}
     end
@@ -201,11 +266,12 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
     if seq > socket.assigns.last_sequence do
       Logger.error("Investigation failed: #{inspect(reason)}")
 
-      {:noreply, socket
-        |> assign(:investigation_state, :failed)
-        |> assign(:error, reason)
-        |> assign(:last_sequence, seq)
-        |> put_flash(:error, "Investigation failed: #{inspect(reason)}")}
+      {:noreply,
+       socket
+       |> assign(:investigation_state, :failed)
+       |> assign(:error, reason)
+       |> assign(:last_sequence, seq)
+       |> put_flash(:error, "Investigation failed: #{inspect(reason)}")}
     else
       {:noreply, socket}
     end
@@ -220,7 +286,8 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
     |> assign(:investigation_id, investigation_id)
     |> assign(:entity_id, entity_id)
     |> assign(:investigation_state, :in_progress)
-    |> assign(:investigation_running, true)  # Backward compatibility
+    # Backward compatibility
+    |> assign(:investigation_running, true)
     |> assign(:investigation_progress, 0)
     |> assign(:last_sequence, 0)
     |> assign(:agent_status, %{
@@ -236,7 +303,9 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
 
   defp load_recent_investigations(socket) do
     case socket.assigns.entity_id do
-      nil -> socket
+      nil ->
+        socket
+
       entity_id ->
         recent = Investigations.get_recent_investigations(entity_id, 5)
         assign(socket, :recent_investigations, recent)
@@ -278,12 +347,16 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
     case String.downcase(status) do
       status when status in ["critical issues", "major violations", "severe"] ->
         "text-red-600"
+
       status when status in ["issues found", "violations", "concerns"] ->
         "text-orange-600"
+
       status when status in ["minor issues", "warnings"] ->
         "text-yellow-600"
+
       status when status in ["no issues found", "compliant", "good"] ->
         "text-green-600"
+
       _ ->
         "text-gray-600"
     end
@@ -333,7 +406,8 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
   defp transform_to_legacy_format(results, risk_score) do
     %{
       commercial_register: %{
-        companies: []  # Would be populated from real results
+        # Would be populated from real results
+        companies: []
       },
       sbírka_listin: [],
       isir_proceedings: Map.get(results, :isir_proceedings, []),
@@ -361,21 +435,23 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
 
   defp calculate_total_obligations(results) do
     # Sum up obligations from enforcement proceedings
-    total = results
-    |> Map.get(:enforcement_proceedings, [])
-    |> Enum.reduce(0, fn proc, acc ->
-      case Map.get(proc, :amount) do
-        nil -> acc
-        amount when is_number(amount) -> acc + amount
-        _ -> acc
-      end
-    end)
+    total =
+      results
+      |> Map.get(:enforcement_proceedings, [])
+      |> Enum.reduce(0, fn proc, acc ->
+        case Map.get(proc, :amount) do
+          nil -> acc
+          amount when is_number(amount) -> acc + amount
+          _ -> acc
+        end
+      end)
 
     "#{total} CZK"
   end
 
   defp assess_credit_exposure(results) do
     count = length(Map.get(results, :enforcement_proceedings, []))
+
     cond do
       count >= 5 -> "High exposure"
       count >= 3 -> "Moderate exposure"

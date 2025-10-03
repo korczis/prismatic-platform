@@ -267,7 +267,7 @@ defmodule PrismaticWeb.LegalDocumentsLive do
     {:noreply, put_flash(socket, :info, "Template creation coming soon")}
   end
 
-  def handle_event("preview_document", %{"id" => doc_id}, socket) do
+  def handle_event("preview_document", %{"id" => _doc_id}, socket) do
     # TODO: Route not yet implemented - add to router
     {:noreply, put_flash(socket, :info, "Preview feature coming soon")}
   end

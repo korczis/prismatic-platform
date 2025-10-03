@@ -125,18 +125,22 @@ defmodule PrismaticWeb.EnterpriseDependenciesLive do
   end
 
   defp format_timestamp(nil), do: "Unknown"
+
   defp format_timestamp(%DateTime{} = dt) do
     seconds_ago = DateTime.diff(DateTime.utc_now(), dt)
+
     cond do
       seconds_ago < 3600 -> "#{div(seconds_ago, 60)} minutes ago"
-      seconds_ago < 86400 -> "#{div(seconds_ago, 3600)} hours ago"
-      true -> "#{div(seconds_ago, 86400)} days ago"
+      seconds_ago < 86_400 -> "#{div(seconds_ago, 3600)} hours ago"
+      true -> "#{div(seconds_ago, 86_400)} days ago"
     end
   end
+
   defp format_timestamp(_), do: "Unknown"
 
   defp extract_risk_analysis(dependencies_mapping) do
-    Map.get(dependencies_mapping, :risk_analysis, [])
+    dependencies_mapping
+    |> Map.get(:risk_analysis, [])
     |> Enum.take(10)
     |> Enum.map(fn risk ->
       %{
@@ -154,7 +158,8 @@ defmodule PrismaticWeb.EnterpriseDependenciesLive do
   end
 
   defp extract_critical_paths(dependencies_mapping) do
-    Map.get(dependencies_mapping, :critical_paths, [])
+    dependencies_mapping
+    |> Map.get(:critical_paths, [])
     |> Enum.take(10)
     |> Enum.map(fn path ->
       %{
@@ -169,6 +174,7 @@ defmodule PrismaticWeb.EnterpriseDependenciesLive do
   end
 
   defp format_impact(nil), do: "Unknown"
+
   defp format_impact(impact) when is_number(impact) do
     cond do
       impact >= 1_000_000 -> "$#{Float.round(impact / 1_000_000, 1)}M/hour"
@@ -176,6 +182,7 @@ defmodule PrismaticWeb.EnterpriseDependenciesLive do
       true -> "$#{impact}/hour"
     end
   end
+
   defp format_impact(impact) when is_binary(impact), do: impact
 
   @impl true
@@ -190,16 +197,16 @@ defmodule PrismaticWeb.EnterpriseDependenciesLive do
           page_title="Enterprise Dependencies"
         />
       </div>
-
-      <!-- 2. PAGE HEADER -->
+      
+    <!-- 2. PAGE HEADER -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <.page_header
           title="Enterprise Dependencies Management"
           subtitle="Comprehensive dependency mapping, risk assessment, and relationship analysis"
         />
       </div>
-
-      <!-- 3. MAIN CONTENT -->
+      
+    <!-- 3. MAIN CONTENT -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
           <p class="text-gray-600 dark:text-gray-400">

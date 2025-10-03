@@ -20,7 +20,7 @@ defmodule PrismaticWeb.FacebookIntelligenceLive do
   """
 
   use PrismaticWeb, :live_view
-  import PrismaticWeb.Components.Navigation
+
 
   @impl true
   def mount(_params, _session, socket) do
@@ -60,8 +60,7 @@ defmodule PrismaticWeb.FacebookIntelligenceLive do
 
   @impl true
   def handle_event("select_profile", %{"id" => id}, socket) do
-    {:noreply,
-     push_patch(socket, to: ~p"/osint/social/facebook?section=profiles&profile_id=#{id}")}
+    {:noreply, push_patch(socket, to: ~p"/osint/social/facebook?section=profiles&profile_id=#{id}")}
   end
 
   @impl true
@@ -134,8 +133,7 @@ defmodule PrismaticWeb.FacebookIntelligenceLive do
               </.link>
               <div>
                 <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
-                  <span class="text-blue-600 dark:text-blue-400">Facebook</span>
-                  Intelligence
+                  <span class="text-blue-600 dark:text-blue-400">Facebook</span> Intelligence
                 </h1>
                 <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
                   Deep profile and page analysis
@@ -173,8 +171,8 @@ defmodule PrismaticWeb.FacebookIntelligenceLive do
               </button>
             </div>
           </div>
-
-          <!-- Search Bar -->
+          
+    <!-- Search Bar -->
           <div class="mt-6">
             <form phx-submit="search" class="max-w-2xl">
               <div class="relative">
@@ -186,7 +184,12 @@ defmodule PrismaticWeb.FacebookIntelligenceLive do
                   class="block w-full pl-10 pr-3 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
                 />
                 <div class="absolute inset-y-0 left-0 pl-3 flex items-center">
-                  <svg class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg
+                    class="h-5 w-5 text-gray-400"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
                     <path
                       stroke-linecap="round"
                       stroke-linejoin="round"
@@ -200,8 +203,8 @@ defmodule PrismaticWeb.FacebookIntelligenceLive do
           </div>
         </div>
       </div>
-
-      <!-- Section Navigation -->
+      
+    <!-- Section Navigation -->
       <div class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav class="flex space-x-8" aria-label="Sections">
@@ -213,8 +216,8 @@ defmodule PrismaticWeb.FacebookIntelligenceLive do
           </nav>
         </div>
       </div>
-
-      <!-- Main Content -->
+      
+    <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <%= case @active_section do %>
           <% "profiles" -> %>
@@ -256,7 +259,7 @@ defmodule PrismaticWeb.FacebookIntelligenceLive do
         )
       ]}
     >
-      <%= @label %>
+      {@label}
     </button>
     """
   end
@@ -274,8 +277,8 @@ defmodule PrismaticWeb.FacebookIntelligenceLive do
           <.profile_card profile={profile} selected={@selected_profile == profile.id} />
         <% end %>
       </div>
-
-      <!-- Profile Details -->
+      
+    <!-- Profile Details -->
       <div class="lg:col-span-2">
         <%= if @selected_profile do %>
           <.profile_details profile={@selected_profile} />
@@ -313,8 +316,7 @@ defmodule PrismaticWeb.FacebookIntelligenceLive do
       class={[
         "w-full text-left p-4 rounded-lg border transition-all duration-200",
         if(@selected,
-          do:
-            "bg-indigo-50 dark:bg-indigo-900/20 border-indigo-500 shadow-md",
+          do: "bg-indigo-50 dark:bg-indigo-900/20 border-indigo-500 shadow-md",
           else:
             "bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 hover:border-indigo-300 dark:hover:border-indigo-600 hover:shadow-sm"
         )
@@ -323,22 +325,22 @@ defmodule PrismaticWeb.FacebookIntelligenceLive do
       <div class="flex items-start space-x-3">
         <div class="flex-shrink-0">
           <div class="h-12 w-12 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-semibold">
-            <%= String.first(@profile.name) %>
+            {String.first(@profile.name)}
           </div>
         </div>
         <div class="flex-1 min-w-0">
           <p class="text-sm font-medium text-gray-900 dark:text-white truncate">
-            <%= @profile.name %>
+            {@profile.name}
           </p>
           <p class="text-xs text-gray-500 dark:text-gray-400">
-            <%= @profile.username %>
+            {@profile.username}
           </p>
           <div class="mt-2 flex items-center space-x-2">
             <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300">
               Active
             </span>
             <span class="text-xs text-gray-500 dark:text-gray-400">
-              <%= @profile.activity_count %> activities
+              {@profile.activity_count} activities
             </span>
           </div>
         </div>
@@ -356,18 +358,18 @@ defmodule PrismaticWeb.FacebookIntelligenceLive do
         <div class="flex items-start justify-between">
           <div class="flex items-start space-x-4">
             <div class="h-20 w-20 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-2xl font-bold">
-              <%= String.first(@profile.name) %>
+              {String.first(@profile.name)}
             </div>
             <div>
               <h2 class="text-2xl font-bold text-gray-900 dark:text-white">
-                <%= @profile.name %>
+                {@profile.name}
               </h2>
               <p class="text-sm text-gray-500 dark:text-gray-400">
-                @<%= @profile.username %>
+                @{@profile.username}
               </p>
               <div class="mt-2 flex items-center space-x-4 text-sm text-gray-600 dark:text-gray-400">
-                <span><strong><%= @profile.friends_count %></strong> friends</span>
-                <span><strong><%= @profile.followers_count %></strong> followers</span>
+                <span><strong>{@profile.friends_count}</strong> friends</span>
+                <span><strong>{@profile.followers_count}</strong> followers</span>
               </div>
             </div>
           </div>
@@ -388,8 +390,8 @@ defmodule PrismaticWeb.FacebookIntelligenceLive do
           </button>
         </div>
       </div>
-
-      <!-- Engagement Timeline Chart -->
+      
+    <!-- Engagement Timeline Chart -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
           Engagement Timeline
@@ -402,8 +404,8 @@ defmodule PrismaticWeb.FacebookIntelligenceLive do
         >
         </div>
       </div>
-
-      <!-- Post Metrics -->
+      
+    <!-- Post Metrics -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Post Metrics</h3>
         <div
@@ -414,8 +416,8 @@ defmodule PrismaticWeb.FacebookIntelligenceLive do
         >
         </div>
       </div>
-
-      <!-- Recent Activity -->
+      
+    <!-- Recent Activity -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Recent Activity</h3>
         <div class="space-y-4">
@@ -449,18 +451,18 @@ defmodule PrismaticWeb.FacebookIntelligenceLive do
       <div class="flex items-start space-x-3">
         <div class="flex-shrink-0">
           <div class="h-12 w-12 rounded-lg bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-semibold">
-            <%= String.first(@page.name) %>
+            {String.first(@page.name)}
           </div>
         </div>
         <div class="flex-1 min-w-0">
           <p class="text-sm font-medium text-gray-900 dark:text-white truncate">
-            <%= @page.name %>
+            {@page.name}
           </p>
           <p class="text-xs text-gray-500 dark:text-gray-400">
-            <%= @page.category %>
+            {@page.category}
           </p>
           <p class="mt-1 text-xs text-gray-600 dark:text-gray-400">
-            <strong><%= @page.likes_count %></strong> likes
+            <strong>{@page.likes_count}</strong> likes
           </p>
         </div>
       </div>
@@ -517,13 +519,13 @@ defmodule PrismaticWeb.FacebookIntelligenceLive do
       </div>
       <div class="flex-1">
         <p class="text-sm font-medium text-gray-900 dark:text-white">
-          <%= @activity.type %>
+          {@activity.type}
         </p>
         <p class="text-sm text-gray-600 dark:text-gray-400">
-          <%= @activity.description %>
+          {@activity.description}
         </p>
         <p class="mt-1 text-xs text-gray-400 dark:text-gray-500">
-          <%= @activity.timestamp %>
+          {@activity.timestamp}
         </p>
       </div>
     </div>
@@ -538,13 +540,13 @@ defmodule PrismaticWeb.FacebookIntelligenceLive do
       </div>
       <div class="flex-1">
         <p class="text-sm font-medium text-gray-900 dark:text-white">
-          <%= @event.title %>
+          {@event.title}
         </p>
         <p class="text-sm text-gray-500 dark:text-gray-400">
-          <%= @event.description %>
+          {@event.description}
         </p>
         <p class="mt-1 text-xs text-gray-400 dark:text-gray-500">
-          <%= @event.timestamp %>
+          {@event.timestamp}
         </p>
       </div>
     </div>
@@ -597,7 +599,7 @@ defmodule PrismaticWeb.FacebookIntelligenceLive do
           id: "1",
           name: "Tech Company Inc",
           category: "Technology",
-          likes_count: 12534
+          likes_count: 12_534
         },
         %{
           id: "2",
@@ -642,7 +644,8 @@ defmodule PrismaticWeb.FacebookIntelligenceLive do
 
     labels =
       Enum.map(0..23, fn h ->
-        DateTime.from_unix!(now - (23 - h) * 3600)
+        (now - (23 - h) * 3600)
+        |> DateTime.from_unix!()
         |> Calendar.strftime("%H:%M")
       end)
 

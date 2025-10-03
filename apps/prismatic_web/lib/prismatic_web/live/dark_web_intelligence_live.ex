@@ -18,7 +18,6 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
 
   use PrismaticWeb, :live_view
 
-  import PrismaticWeb.Components.Navigation
   import PrismaticWeb.Components.PageHeader
 
   require Logger
@@ -998,19 +997,19 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         <.metric_card
           title="Tracked Actors"
-          value={@threat_actors.tracked_actors}
+          value={Map.get(@threat_actors, :tracked_actors, 0)}
           icon="👤"
           color="blue"
         />
         <.metric_card
           title="Active Campaigns"
-          value={@threat_actors.active_campaigns}
+          value={Map.get(@threat_actors, :active_campaigns, 0)}
           icon="🎯"
           color="red"
         />
         <.metric_card
           title="New Actors (24h)"
-          value={@threat_actors.new_actors_detected}
+          value={Map.get(@threat_actors, :new_actors_detected, 0)}
           icon="🆕"
           color="amber"
         />
@@ -1049,7 +1048,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
                 </tr>
               </thead>
               <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-600">
-                <%= for actor <- @threat_actors.actor_profiles do %>
+                <%= for actor <- Map.get(@threat_actors, :actor_profiles, []) do %>
                   <tr>
                     <td class="px-6 py-4 whitespace-nowrap">
                       <div class="text-sm font-medium text-gray-900 dark:text-white">
@@ -1143,25 +1142,25 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
       <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
         <.metric_card
           title="Monitored Markets"
-          value={@marketplace_intelligence.monitored_marketplaces}
+          value={Map.get(@marketplace_intelligence, :monitored_marketplaces, 0)}
           icon="🏪"
           color="blue"
         />
         <.metric_card
           title="New Listings (24h)"
-          value={@marketplace_intelligence.new_listings_24h}
+          value={Map.get(@marketplace_intelligence, :new_listings_24h, 0)}
           icon="📦"
           color="green"
         />
         <.metric_card
           title="Suspicious Vendors"
-          value={@marketplace_intelligence.suspicious_vendors}
+          value={Map.get(@marketplace_intelligence, :suspicious_vendors, 0)}
           icon="⚠️"
           color="red"
         />
         <.metric_card
           title="Market Health"
-          value={"#{@marketplace_intelligence.market_health.active_markets}/#{@marketplace_intelligence.market_health.total_markets}"}
+          value={Map.get(@marketplace_intelligence, :market_health, %{}) |> (fn mh -> "#{Map.get(mh, :active_markets, 0)}/#{Map.get(mh, :total_markets, 0)}" end).()}
           icon="❤️"
           color="green"
         />
@@ -1192,7 +1191,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
           </div>
           <div class="p-6">
             <div class="space-y-4">
-              <%= for trend <- @marketplace_intelligence.price_trends do %>
+              <%= for trend <- Map.get(@marketplace_intelligence, :price_trends, []) do %>
                 <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
                   <div>
                     <p class="font-medium text-gray-900 dark:text-white">{trend.category}</p>
@@ -1248,7 +1247,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
                 </tr>
               </thead>
               <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-600">
-                <%= for vendor <- @marketplace_intelligence.vendor_activity do %>
+                <%= for vendor <- Map.get(@marketplace_intelligence, :vendor_activity, []) do %>
                   <tr>
                     <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">
                       {vendor.vendor}
@@ -1306,25 +1305,25 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
       <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
         <.metric_card
           title="Total Leaked Accounts"
-          value={Number.Delimit.number_to_delimited(@credential_leaks.total_leaked_accounts)}
+          value={Number.Delimit.number_to_delimited(Map.get(@credential_leaks, :total_leaked_accounts, 0))}
           icon="🔐"
           color="red"
         />
         <.metric_card
           title="New Leaks (24h)"
-          value={Number.Delimit.number_to_delimited(@credential_leaks.new_leaks_24h)}
+          value={Number.Delimit.number_to_delimited(Map.get(@credential_leaks, :new_leaks_24h, 0))}
           icon="🆕"
           color="amber"
         />
         <.metric_card
           title="Affected Domains"
-          value={@credential_leaks.affected_domains}
+          value={Map.get(@credential_leaks, :affected_domains, 0)}
           icon="🌐"
           color="blue"
         />
         <.metric_card
           title="Breach Sources"
-          value={@credential_leaks.breach_sources}
+          value={Map.get(@credential_leaks, :breach_sources, 0)}
           icon="💥"
           color="purple"
         />
@@ -1357,7 +1356,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
           </div>
           <div class="p-6">
             <div class="space-y-4">
-              <%= for type <- @credential_leaks.credential_types do %>
+              <%= for type <- Map.get(@credential_leaks, :credential_types, []) do %>
                 <div class="flex items-center justify-between">
                   <div class="flex items-center space-x-3">
                     <div class="w-4 h-4 bg-indigo-500 rounded"></div>
@@ -1391,7 +1390,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
         </div>
         <div class="p-6">
           <div class="space-y-4">
-            <%= for breach <- @credential_leaks.recent_breaches do %>
+            <%= for breach <- Map.get(@credential_leaks, :recent_breaches, []) do %>
               <div class="flex items-center justify-between p-4 border border-gray-200 dark:border-gray-600 rounded-lg">
                 <div class="flex items-center space-x-4">
                   <div class={[
@@ -1466,7 +1465,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
                 </tr>
               </thead>
               <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-600">
-                <%= for domain <- @credential_leaks.domain_impact do %>
+                <%= for domain <- Map.get(@credential_leaks, :domain_impact, []) do %>
                   <tr>
                     <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">
                       {domain.domain}
@@ -1506,25 +1505,25 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
       <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
         <.metric_card
           title="Monitored Forums"
-          value={@forum_intelligence.monitored_forums}
+          value={Map.get(@forum_intelligence, :monitored_forums, 0)}
           icon="💬"
           color="blue"
         />
         <.metric_card
           title="Active Discussions"
-          value={@forum_intelligence.active_discussions}
+          value={Map.get(@forum_intelligence, :active_discussions, 0)}
           icon="🗣️"
           color="green"
         />
         <.metric_card
           title="Threat Mentions"
-          value={@forum_intelligence.threat_mentions}
+          value={Map.get(@forum_intelligence, :threat_mentions, 0)}
           icon="⚠️"
           color="red"
         />
         <.metric_card
           title="Intelligence Posts"
-          value={@forum_intelligence.intelligence_posts}
+          value={Map.get(@forum_intelligence, :intelligence_posts, 0)}
           icon="🎯"
           color="purple"
         />
@@ -1539,7 +1538,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
           </div>
           <div class="p-6">
             <div class="space-y-4">
-              <%= for forum <- @forum_intelligence.forum_activity do %>
+              <%= for forum <- Map.get(@forum_intelligence, :forum_activity, []) do %>
                 <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
                   <div>
                     <p class="font-medium text-gray-900 dark:text-white">{forum.forum}</p>
@@ -1578,7 +1577,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
           </div>
           <div class="p-6">
             <div class="space-y-4">
-              <%= for topic <- @forum_intelligence.trending_topics do %>
+              <%= for topic <- Map.get(@forum_intelligence, :trending_topics, []) do %>
                 <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
                   <div>
                     <p class="font-medium text-gray-900 dark:text-white">{topic.topic}</p>
@@ -1638,7 +1637,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
           </div>
           <div class="p-6">
             <div class="space-y-4">
-              <%= for actor <- @forum_intelligence.key_actors do %>
+              <%= for actor <- Map.get(@forum_intelligence, :key_actors, []) do %>
                 <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
                   <div>
                     <p class="font-medium text-gray-900 dark:text-white">{actor.actor}</p>

@@ -42,7 +42,7 @@ defmodule PrismaticWeb.Schemas.LlmRuns do
     belongs_to(:agent, LlmAgents)
     belongs_to(:prompt, LlmPrompts)
 
-    timestamps()
+    timestamps(type: :utc_datetime_usec)
   end
 
   @doc """

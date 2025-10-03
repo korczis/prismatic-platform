@@ -6,6 +6,7 @@ defmodule PrismaticWeb.EnterpriseRevenueCohortLive do
   retention analysis, and cohort-based optimization strategies.
   """
   use PrismaticWeb, :live_view
+
   import PrismaticWeb.Components.Navigation
 
   def __live__, do: %{layout: {PrismaticWeb.Layouts, :app}}
@@ -62,16 +63,16 @@ defmodule PrismaticWeb.EnterpriseRevenueCohortLive do
           page_title={@page_title}
         />
       </div>
-
-      <!-- 2. PAGE HEADER -->
+      
+    <!-- 2. PAGE HEADER -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <.page_header
           title={@page_title}
           subtitle="Detailed cohort analytics for revenue performance and customer lifetime value analysis"
         />
       </div>
-
-      <!-- 3. MAIN CONTENT -->
+      
+    <!-- 3. MAIN CONTENT -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <!-- Cohort Overview -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 mb-8">

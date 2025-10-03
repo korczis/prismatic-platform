@@ -5,10 +5,12 @@ defmodule PrismaticWeb.EnterpriseRiskLive do
   Follows Flowbite design system patterns for consistent UI/UX.
   """
   use PrismaticWeb, :live_view
+
   import PrismaticWeb.Components.Navigation
-  require Logger
 
   alias PrismaticWeb.Contexts.EnterpriseAgents
+
+  require Logger
 
   @impl true
   def mount(_params, _session, socket) do
@@ -142,7 +144,8 @@ defmodule PrismaticWeb.EnterpriseRiskLive do
   end
 
   defp extract_risk_timeline(risk_assessment) do
-    Map.get(risk_assessment, :timeline_events, [])
+    risk_assessment
+    |> Map.get(:timeline_events, [])
     |> Enum.take(10)
     |> Enum.map(fn event ->
       %{
@@ -154,12 +157,13 @@ defmodule PrismaticWeb.EnterpriseRiskLive do
   end
 
   defp extract_mitigation_strategies(risk_assessment) do
-    Map.get(risk_assessment, :mitigation_strategies, [])
+    risk_assessment
+    |> Map.get(:mitigation_strategies, [])
     |> Enum.take(10)
   end
 
-  defp format_date(nil), do: Date.utc_today() |> Date.to_string()
-  defp format_date(%DateTime{} = dt), do: DateTime.to_date(dt) |> Date.to_string()
+  defp format_date(nil), do: Date.to_string(Date.utc_today())
+  defp format_date(%DateTime{} = dt), do: dt |> DateTime.to_date() |> Date.to_string()
   defp format_date(%Date{} = d), do: Date.to_string(d)
   defp format_date(str) when is_binary(str), do: str
 
@@ -216,16 +220,16 @@ defmodule PrismaticWeb.EnterpriseRiskLive do
           page_title="Enterprise Risk Assessment"
         />
       </div>
-
-      <!-- 2. PAGE HEADER -->
+      
+    <!-- 2. PAGE HEADER -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <.page_header
           title="Enterprise Risk Assessment"
           subtitle="Comprehensive multi-dimensional risk analysis with real-time monitoring"
         />
       </div>
-
-      <!-- 3. MAIN CONTENT -->
+      
+    <!-- 3. MAIN CONTENT -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
           <p class="text-gray-600 dark:text-gray-400">

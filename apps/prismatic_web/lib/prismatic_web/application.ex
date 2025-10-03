@@ -11,6 +11,8 @@ defmodule PrismaticWeb.Application do
       PrismaticWeb.Telemetry,
       PrismaticWeb.Repo,
       {Phoenix.PubSub, name: PrismaticWeb.PubSub},
+      # Sync Manager for synchronization operations
+      PrismaticWeb.SyncManager,
       # Cross-Domain Integration Components
       # PrismaticWeb.CrossDomainTelemetry,
       PrismaticWeb.CrossDomainPubSub,

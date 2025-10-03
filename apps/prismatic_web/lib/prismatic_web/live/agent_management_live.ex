@@ -12,12 +12,11 @@ defmodule PrismaticWeb.AgentManagementLive do
 
   use PrismaticWeb, :live_view
 
-  alias PrismaticAgents
   alias PrismaticAgents.Registry
 
   require Logger
 
-  @refresh_interval :timer.seconds(10)
+  @refresh_interval to_timeout(second: 10)
 
   ## LiveView Callbacks
 
@@ -199,7 +198,7 @@ defmodule PrismaticWeb.AgentManagementLive do
       if capabilities_str == "" do
         []
       else
-        String.split(capabilities_str, ",") |> Enum.map(&String.trim/1)
+        capabilities_str |> String.split(",") |> Enum.map(&String.trim/1)
       end
 
     cond do
@@ -228,6 +227,7 @@ defmodule PrismaticWeb.AgentManagementLive do
     Process.send_after(self(), :refresh, @refresh_interval)
   end
 
+  @doc false
   defp status_color(:idle), do: "text-green-600 dark:text-green-400"
   defp status_color(:busy), do: "text-blue-600 dark:text-blue-400"
   defp status_color(:error), do: "text-red-600 dark:text-red-400"
@@ -235,20 +235,16 @@ defmodule PrismaticWeb.AgentManagementLive do
   defp status_color(_), do: "text-gray-600 dark:text-gray-400"
 
   defp status_badge_class(:idle),
-    do:
-      "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300 text-xs font-medium px-2.5 py-0.5 rounded"
+    do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300 text-xs font-medium px-2.5 py-0.5 rounded"
 
   defp status_badge_class(:busy),
-    do:
-      "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300 text-xs font-medium px-2.5 py-0.5 rounded"
+    do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300 text-xs font-medium px-2.5 py-0.5 rounded"
 
   defp status_badge_class(:error),
-    do:
-      "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300 text-xs font-medium px-2.5 py-0.5 rounded"
+    do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300 text-xs font-medium px-2.5 py-0.5 rounded"
 
   defp status_badge_class(_),
-    do:
-      "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300 text-xs font-medium px-2.5 py-0.5 rounded"
+    do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300 text-xs font-medium px-2.5 py-0.5 rounded"
 
   defp format_datetime(nil), do: "N/A"
 

@@ -46,7 +46,6 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsLive do
       |> assign(:roi_analysis, roi_analysis)
       |> assign(:load_test_results, simulate_argument_load_testing())
       |> assign(:scalability_assessment, assess_argument_scalability())
-      |> assign(:selected_tab, "overview")
       |> assign(:real_time_updates, true)
       |> assign(:last_refresh, nil)
 
@@ -59,9 +58,22 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsLive do
   end
 
   @impl true
+  def handle_params(params, _url, socket) do
+    # Extract tab from URL params, default to "overview" if not present or invalid
+    tab = Map.get(params, "tab", "overview")
+    selected_tab = if tab in @valid_tabs, do: tab, else: "overview"
+
+    Logger.debug("Tab from URL params: #{selected_tab}")
+
+    {:noreply, assign(socket, :selected_tab, selected_tab)}
+  end
+
+  @impl true
   def handle_event("switch_tab", %{"tab" => tab}, socket) when tab in @valid_tabs do
     Logger.debug("Tab switched to: #{tab}")
-    {:noreply, assign(socket, :selected_tab, tab)}
+    # Use push_patch to update URL without page reload
+    # This will trigger handle_params/3 which will update the selected_tab assign
+    {:noreply, push_patch(socket, to: ~p"/legal/performance?tab=#{tab}")}
   end
 
   def handle_event("switch_tab", %{"tab" => invalid_tab}, socket) do

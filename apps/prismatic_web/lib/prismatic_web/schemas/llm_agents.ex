@@ -51,7 +51,7 @@ defmodule PrismaticWeb.Schemas.LlmAgents do
     belongs_to(:society, LlmSocieties)
     belongs_to(:system_prompt_template, LlmPrompts, foreign_key: :system_prompt_id)
 
-    timestamps()
+    timestamps(type: :utc_datetime_usec)
   end
 
   @doc """

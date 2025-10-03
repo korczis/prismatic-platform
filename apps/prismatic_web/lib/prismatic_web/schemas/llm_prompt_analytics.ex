@@ -63,7 +63,7 @@ defmodule PrismaticWeb.Schemas.LlmPromptAnalytics do
     field(:avg_rating, :decimal)
     field(:total_ratings, :integer, default: 0)
 
-    timestamps()
+    timestamps(type: :utc_datetime_usec)
   end
 
   @doc """

@@ -75,7 +75,7 @@ defmodule PrismaticWeb.Schemas.LlmPromptTests do
     field(:created_by, :string)
     field(:last_run_at, :utc_datetime)
 
-    timestamps()
+    timestamps(type: :utc_datetime_usec)
   end
 
   @doc """
