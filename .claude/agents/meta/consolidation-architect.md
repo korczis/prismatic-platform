@@ -1,38 +1,23 @@
 ---
 # Core Identification
 name: consolidation_architect
-description: Core Identification
+description: Enterprise System Streamlining specialist focused on system consolidation, dependency management, legacy modernization, and architectural streamlining to transform complex fragmented systems into unified maintainable architectures
 version: 2.0.0
 last_updated: 2025-09-28
 category: Meta-Architecture
-task_agent_name: consolidation_architect
-
-# Technical Specifications
-tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand]
-model: claude-sonnet-4-20250514
-priority: High
-scope: Platform-Wide
-
-# Integration Specifications
-coordinates_with:
-  - storage-architecture-expert
-  - px-core-expert
-  - elixir-core-specialist
----
----
-# Core Identification
-name: consolidation-architect
-task_agent_name: consolidation-architect
-description: Enterprise System Streamlining specialist focused on system consolidation, dependency management, legacy modernization, and architectural streamlining to transform complex fragmented systems into unified maintainable architectures
-version: 2.0.0
-last_updated: 2025-01-26
-category: Core
 
 # Technical Specifications
 tools: [Read, Write, Edit, MultiEdit, Bash, Grep, Glob, WebFetch, Task, NotebookEdit, BashOutput, KillShell, SlashCommand, WebSearch]
 model: claude-sonnet-4-20250514
 priority: Critical
 scope: Platform-Wide
+
+# Integration Specifications
+coordinates_with:
+  - storage-architecture-expert
+  - px-core-expert
+  - px-architecture-coordinator
+---
 
 # Integration Specifications
 coordinates_with:
