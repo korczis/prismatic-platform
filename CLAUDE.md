@@ -60,6 +60,100 @@ The Prismatic Platform has **38+ specialized agents** organized hierarchically:
 
 See `.claude/AGENT_REGISTRY.md` and `.claude/agents/registry.md` for complete agent specifications.
 
+## Intelligent Slash Commands
+
+The platform provides powerful AI-assisted development commands with **automatic agent discovery** and **iterative query refinement**:
+
+### 🧠 `/brainstorm [problem]` - Strategic Ideation Command
+
+Intelligent brainstorming with multi-agent collaboration:
+
+- **Agent Discovery**: Auto-discovers 6-8 relevant agents from 150+ specialists
+- **Query Refinement**: Multi-stage requirement analysis and expansion
+- **Interactive Loop**: User chooses Continue/Refine/Adjust/Proceed at each stage
+- **Output**: Comprehensive brainstorm report with ranked recommendations
+
+**Example**:
+```bash
+/brainstorm "Design multi-tenant data isolation for Prismatic Storage"
+→ Discovers: storage-core-architect, database-core-specialist, backend-performance-engineer
+→ Refines: isolation strategies, performance trade-offs, security implications
+→ Delivers: ADR with 3-5 architecture options, implementation roadmap
+```
+
+### ⚡ `/code [task]` - Implementation Command with QA
+
+Hands-on coding with mandatory quality gates:
+
+- **Skill-Based Discovery**: Assembles team based on technical requirements
+- **Implementation**: Generates complete, tested code
+- **Quality Gates**: Code review + testing (≥80% coverage) + static analysis + performance
+- **Output**: Commit-ready code package with comprehensive tests and docs
+
+**Example**:
+```bash
+/code "Add Redis caching layer to storage adapters"
+→ Discovers: storage + Elixir + performance experts + QA specialists
+→ Generates: Source + tests + docs
+→ Validates: 94% coverage, 9.2/10 review score, all gates pass ✅
+```
+
+### 🎭 `/orchestrate [complex-workflow]` - Multi-Agent Orchestration
+
+Hierarchical coordination for complex cross-domain operations:
+
+- **Strategic Planning**: Supreme command coordinates overall architecture
+- **Tactical Execution**: Domain specialists execute in parallel
+- **Integration Validation**: Cross-domain testing and quality gates
+- **Output**: Execution plan with timelines, resource allocation, risk management
+
+**Example**:
+```bash
+/orchestrate "Implement complete OSINT intelligence platform"
+→ Supreme Command: Overall strategy and architecture
+→ Domain Specialists: Storage, Analytics, Web interfaces (parallel)
+→ Integration: Cross-domain coordination and testing
+→ Delivers: 5-week plan, quality gates, coordinated delivery
+```
+
+### Command Infrastructure
+
+**Auto-Update Mechanism**:
+- Monitors `.claude/agents/**/*.md` for changes (file watcher)
+- Rebuilds searchable agent index when registry updates
+- Notifies user of new agents available for discovery
+- Cache TTL: 180 seconds (hot-reload support)
+
+**Agent Selection Algorithm**:
+```
+Score = Domain_Match(40%) + Capability_Match(30%) +
+        Authority_Level(15%) + Coordination_Fit(10%) + Availability(5%)
+```
+
+**See Also**: `.claude/commands/` for all available commands including `/investigate`, `/commit`, `/google-hacking`, `/email-osint`, and 20+ specialized operations.
+
+### Developer Experience (DX) Commands
+
+**10 additional commands** that dramatically improve developer productivity:
+
+1. **`/explain [pattern]`** - Instant code understanding with multi-agent analysis
+2. **`/quickstart [type] [name]`** - Feature scaffolding (10x faster development)
+3. **`/fix [issue]`** - Smart debugging with root cause analysis
+4. **`/doc [component]`** - Auto-documentation generation
+5. **`/test [scope]`** - AI test generation (≥90% coverage)
+6. **`/refactor [target]`** - Safe refactoring with migration plans
+7. **`/ui-enhance [component]`** - UX improvements (Flowbite compliance)
+8. **`/security-audit [scope]`** - OWASP compliance & vulnerability assessment
+9. **`/perf-profile [component]`** - Performance profiling with flame graphs
+
+**Complete DX Workflow**:
+```bash
+/explain "pattern" → /quickstart "feature" → /code "task" →
+/test "scope" → /perf-profile → /security-audit → /doc
+```
+
+Each DX command uses intelligent agent discovery to assemble the perfect expert team for the task.
+
 ## Analysis Context
 
 For comprehensive project context and findings, refer to:
@@ -693,3 +787,4 @@ This ensures project continuity, semantic change tracking, and comprehensive con
 ---
 
 _This documentation is maintained by Claude (Anthropic's AI assistant) and represents the architectural vision and implementation details for the Prismatic Storage project._
+- replace :ets with cachex

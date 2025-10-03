@@ -79,6 +79,122 @@ open http://localhost:4000
 - `/adapters` - Adapter management interface
 - `/migrations` - Data migration console
 
+## Intelligent Slash Commands
+
+Prismatic includes powerful AI-assisted slash commands with **intelligent agent discovery** and **query refinement**:
+
+### 🧠 `/brainstorm [problem]` - Strategic Ideation
+**Auto-discovers** relevant agents from 150+ specialists to help with creative problem-solving.
+
+```bash
+/brainstorm "How to improve real-time analytics performance?"
+```
+
+**Workflow**:
+1. **Agent Discovery**: Automatically selects optimal agents based on problem domain
+2. **Query Refinement**: Multi-agent analysis refines your requirements
+3. **Interactive Loop**: Choose Continue/Refine/Adjust/Proceed
+4. **Deliverable**: Comprehensive brainstorm report with ranked recommendations
+
+**Example Output**: Architecture options, implementation roadmap, risk assessment
+
+---
+
+### ⚡ `/code [task]` - Implementation with QA
+**Skill-based discovery** assembles the perfect team for your coding task.
+
+```bash
+/code "Implement Redis caching layer for storage adapters"
+```
+
+**Workflow**:
+1. **Team Assembly**: Discovers agents with matching technical skills
+2. **Implementation**: Generates complete, tested code
+3. **Quality Gates**: Mandatory code review + testing + static analysis
+4. **Validation**: Ensures ≥80% coverage, all tests passing
+
+**Example Output**: Source code + tests + docs, commit-ready with 9.2/10 review score
+
+---
+
+### 🎭 `/orchestrate [complex-workflow]` - Multi-Domain Coordination
+**Hierarchical coordination** manages complex cross-domain operations.
+
+```bash
+/orchestrate "Implement complete OSINT platform"
+```
+
+**Workflow**:
+1. **Strategic Planning**: Supreme command coordinates overall strategy
+2. **Tactical Execution**: Domain specialists execute in parallel
+3. **Integration**: Cross-domain coordination and testing
+4. **Monitoring**: Real-time progress dashboard
+
+**Example Output**: 5-week execution plan, quality gates, coordinated delivery
+
+---
+
+### Command Features
+
+**Auto-Update Mechanism**:
+- Monitors `.claude/agents/**/*.md` for changes
+- Rebuilds agent index when new agents added
+- Updates recommendations automatically
+- Cache TTL: 3 minutes
+
+**Agent Selection** Algorithm:
+- Domain matching (40%)
+- Capability alignment (30%)
+- Authority level (15%)
+- Coordination fit (10%)
+- Availability (5%)
+
+**All Commands Available**: `/help` to see full list including specialized commands like `/investigate`, `/commit`, `/google-hacking`, `/email-osint`, and more.
+
+---
+
+## Developer Experience (DX) Commands
+
+Prismatic includes **10 additional DX-improving commands** that make development faster, easier, and more enjoyable:
+
+### 🔍 `/explain [pattern]` - Instant Code Understanding
+Multi-agent code explanation with visual diagrams. Understand complex patterns in seconds.
+
+### 🚀 `/quickstart [type] [name]` - Feature Scaffolding
+Generate complete boilerplate with tests + docs + best practices. 10x faster development.
+
+### 🔧 `/fix [issue]` - Smart Debugging
+AI-powered root cause analysis with ranked solutions. Reduces debugging time dramatically.
+
+### 📚 `/doc [component]` - Auto-Documentation
+Generates comprehensive docs from code automatically. API docs, examples, diagrams.
+
+### 🧪 `/test [scope]` - Test Generation
+AI-generated tests with ≥90% coverage. Unit + integration + property tests.
+
+### 🔄 `/refactor [target]` - Safe Refactoring
+Multi-agent refactoring with safety guarantees. Zero-downtime migration plans.
+
+### 🎨 `/ui-enhance [component]` - UX Improvement
+Flowbite-compliant UI enhancements. Accessibility + mobile optimization.
+
+### 🔐 `/security-audit [scope]` - Security Analysis
+OWASP compliance check with vulnerability assessment. Prioritized remediation.
+
+### 📈 `/perf-profile [component]` - Performance Profiling
+Bottleneck identification with flame graphs. Actionable optimization recommendations.
+
+**Example DX Workflow**:
+```bash
+/explain "storage trait system"          # Understand it
+→ /quickstart "storage-adapter Redis"    # Scaffold it
+→ /code "implement Redis caching"        # Build it
+→ /test "Redis adapter"                  # Test it
+→ /perf-profile "Redis queries"          # Optimize it
+→ /security-audit "Redis connection"     # Secure it
+→ /doc "RedisAdapter"                    # Document it
+```
+
 ## Architecture
 
 ```
