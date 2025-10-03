@@ -161,11 +161,7 @@ defmodule Prismatic.ReferenceData.Cache do
         {:ok, _pid} =
           Cachex.start_link(cache_name,
             limit: 10_000,
-            stats: true,
-            expiration: [
-              default: @default_ttl,
-              interval: :timer.minutes(1)
-            ]
+            stats: true
           )
 
         Logger.debug("Started Cachex cache: #{inspect(cache_name)}")

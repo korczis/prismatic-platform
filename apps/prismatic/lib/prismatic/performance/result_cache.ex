@@ -1,16 +1,17 @@
 defmodule Prismatic.Performance.ResultCache do
   @moduledoc """
-  High-performance investigation result caching with ETS + optional Redis.
+  High-performance investigation result caching with Cachex LRU + optional Redis.
 
   Implements multi-tier caching strategy:
-  1. **L1 Cache**: ETS for sub-millisecond local access
+  1. **L1 Cache**: Cachex with O(1) LRU eviction for sub-millisecond local access
   2. **L2 Cache**: Redis for distributed caching (optional)
-  3. **TTL Management**: Automatic expiration and cleanup
-  4. **LRU Eviction**: Least-recently-used eviction when cache is full
+  3. **TTL Management**: Automatic expiration via Cachex
+  4. **LRU Eviction**: Efficient least-recently-used eviction when cache is full
 
   ## Performance Characteristics
 
-  - L1 (ETS) lookup: <0.1ms
+  - L1 (Cachex) lookup: <0.1ms
+  - L1 LRU eviction: O(1) (vs O(n) with ETS)
   - L2 (Redis) lookup: <5ms
   - Cache size: Configurable, default 10,000 entries
   - Hit rate target: >90%
@@ -34,9 +35,9 @@ defmodule Prismatic.Performance.ResultCache do
   use GenServer
   require Logger
 
+  @cache_name :investigation_result_cache
   @default_max_size 10_000
   @default_ttl :timer.hours(1)
-  @cleanup_interval :timer.minutes(5)
 
   @type cache_key :: String.t()
   @type cache_value :: term()
@@ -131,43 +132,28 @@ defmodule Prismatic.Performance.ResultCache do
     default_ttl = Keyword.get(opts, :default_ttl, @default_ttl)
     enable_redis = Keyword.get(opts, :enable_redis, false)
 
-    # Create ETS tables
-    cache_table =
-      :ets.new(:investigation_result_cache, [
-        :set,
-        :public,
-        :named_table,
-        read_concurrency: true,
-        write_concurrency: true
-      ])
-
-    metadata_table =
-      :ets.new(:investigation_cache_metadata, [
-        :set,
-        :public,
-        :named_table,
-        read_concurrency: true
-      ])
-
-    # Schedule periodic cleanup
-    schedule_cleanup()
+    # Start Cachex with LRU eviction
+    {:ok, _pid} =
+      Cachex.start_link(@cache_name,
+        limit: max_size,
+        policy: Cachex.Policy.LRU,
+        stats: true,
+        expiration: [
+          default: default_ttl,
+          interval: :timer.minutes(1)
+        ]
+      )
 
     # Initialize Redis connection if enabled
     redis_conn = if enable_redis, do: init_redis(), else: nil
 
     state = %{
-      cache_table: cache_table,
-      metadata_table: metadata_table,
-      max_size: max_size,
       default_ttl: default_ttl,
-      redis_conn: redis_conn,
-      hit_count: 0,
-      miss_count: 0,
-      eviction_count: 0
+      redis_conn: redis_conn
     }
 
     Logger.info(
-      "Investigation result cache initialized (max_size: #{max_size}, redis: #{enable_redis})"
+      "Investigation result cache initialized (Cachex LRU, max_size: #{max_size}, redis: #{enable_redis})"
     )
 
     {:ok, state}
@@ -175,22 +161,32 @@ defmodule Prismatic.Performance.ResultCache do
 
   @impl true
   def handle_call({:get, key}, _from, state) do
-    case lookup_cache(key, state) do
-      {:ok, value} ->
-        new_state = %{state | hit_count: state.hit_count + 1}
-        update_access_time(key, state)
-        {:reply, {:ok, value}, new_state}
+    case Cachex.get(@cache_name, key) do
+      {:ok, nil} ->
+        # Check Redis L2 if available
+        redis_result = if state.redis_conn, do: lookup_redis(state.redis_conn, key, state), else: :miss
 
-      :miss ->
-        new_state = %{state | miss_count: state.miss_count + 1}
-        {:reply, :miss, new_state}
+        case redis_result do
+          {:ok, value} ->
+            # Warm L1 cache
+            Cachex.put(@cache_name, key, value, ttl: state.default_ttl)
+            {:reply, {:ok, value}, state}
+
+          :miss ->
+            {:reply, :miss, state}
+        end
+
+      {:ok, value} ->
+        {:reply, {:ok, value}, state}
+
+      {:error, _} ->
+        {:reply, :miss, state}
     end
   end
 
   @impl true
   def handle_call(:clear_all, _from, state) do
-    :ets.delete_all_objects(state.cache_table)
-    :ets.delete_all_objects(state.metadata_table)
+    Cachex.clear(@cache_name)
 
     if state.redis_conn do
       clear_redis_cache(state.redis_conn)
@@ -202,62 +198,54 @@ defmodule Prismatic.Performance.ResultCache do
 
   @impl true
   def handle_call(:stats, _from, state) do
-    cache_size = :ets.info(state.cache_table, :size)
-    cache_memory = :ets.info(state.cache_table, :memory) * :erlang.system_info(:wordsize)
+    case Cachex.stats(@cache_name) do
+      {:ok, cachex_stats} ->
+        stats = %{
+          size: Map.get(cachex_stats, :count, 0),
+          memory_bytes: Map.get(cachex_stats, :memory, 0),
+          hit_count: Map.get(cachex_stats, :hits, 0),
+          miss_count: Map.get(cachex_stats, :misses, 0),
+          hit_rate: calculate_hit_rate(cachex_stats),
+          eviction_count: Map.get(cachex_stats, :evictions, 0)
+        }
 
-    total_requests = state.hit_count + state.miss_count
-    hit_rate = if total_requests > 0, do: state.hit_count / total_requests * 100, else: 0.0
+        {:reply, {:ok, stats}, state}
 
-    stats = %{
-      size: cache_size,
-      max_size: state.max_size,
-      hit_count: state.hit_count,
-      miss_count: state.miss_count,
-      hit_rate: Float.round(hit_rate, 2),
-      memory_bytes: cache_memory,
-      eviction_count: state.eviction_count,
-      utilization: Float.round(cache_size / state.max_size * 100, 2)
-    }
+      {:error, _} ->
+        {:reply, {:ok, %{size: 0, memory_bytes: 0, hit_count: 0, miss_count: 0}}, state}
+    end
+  end
 
-    {:reply, {:ok, stats}, state}
+  defp calculate_hit_rate(stats) do
+    hits = Map.get(stats, :hits, 0)
+    misses = Map.get(stats, :misses, 0)
+    total = hits + misses
+
+    if total > 0 do
+      Float.round(hits / total * 100, 2)
+    else
+      0.0
+    end
   end
 
   @impl true
   def handle_cast({:put, key, value, opts}, state) do
     ttl = Keyword.get(opts, :ttl, state.default_ttl)
-    priority = Keyword.get(opts, :priority, :normal)
 
-    new_state = ensure_capacity(state)
+    # Store in Cachex (LRU handles eviction automatically)
+    Cachex.put(@cache_name, key, value, ttl: ttl)
 
-    expire_at = System.monotonic_time(:millisecond) + ttl
-    now = System.monotonic_time(:millisecond)
-
-    # Store in ETS
-    :ets.insert(state.cache_table, {key, value, expire_at})
-
-    :ets.insert(
-      state.metadata_table,
-      {key,
-       %{
-         created_at: now,
-         last_accessed: now,
-         priority: priority,
-         size_bytes: estimate_size(value)
-       }}
-    )
-
-    # Store in Redis if available
+    # Store in Redis L2 if available
     if state.redis_conn do
       store_in_redis(state.redis_conn, key, value, ttl)
     end
 
-    {:noreply, new_state}
+    {:noreply, state}
   end
 
   @impl true
   def handle_cast({:delete, key}, state) do
-    :ets.delete(state.cache_table, key)
-    :ets.delete(state.metadata_table, key)
+    Cachex.del(@cache_name, key)
 
     if state.redis_conn do
       delete_from_redis(state.redis_conn, key)
@@ -277,112 +265,11 @@ defmodule Prismatic.Performance.ResultCache do
   end
 
   @impl true
-  def handle_info(:cleanup, state) do
-    expired_count = cleanup_expired(state)
-
-    if expired_count > 0 do
-      Logger.debug("Cleaned up #{expired_count} expired cache entries")
-    end
-
-    schedule_cleanup()
-    {:noreply, state}
-  end
-
-  @impl true
   def handle_info(_msg, state) do
     {:noreply, state}
   end
 
   ## Private Functions
-
-  defp lookup_cache(key, state) do
-    case :ets.lookup(state.cache_table, key) do
-      [{^key, value, expire_at}] ->
-        if System.monotonic_time(:millisecond) < expire_at do
-          {:ok, value}
-        else
-          # Expired, remove from cache
-          :ets.delete(state.cache_table, key)
-          :ets.delete(state.metadata_table, key)
-          :miss
-        end
-
-      [] ->
-        # Try Redis if available
-        if state.redis_conn do
-          lookup_redis(state.redis_conn, key, state)
-        else
-          :miss
-        end
-    end
-  end
-
-  defp ensure_capacity(state) do
-    cache_size = :ets.info(state.cache_table, :size)
-
-    if cache_size >= state.max_size do
-      # Evict LRU entry
-      evict_lru(state)
-      %{state | eviction_count: state.eviction_count + 1}
-    else
-      state
-    end
-  end
-
-  defp evict_lru(state) do
-    # Find least recently used entry
-    lru_key =
-      state.metadata_table
-      |> :ets.tab2list()
-      |> Enum.min_by(fn {_key, meta} -> meta.last_accessed end, fn -> nil end)
-      |> case do
-        {key, _meta} -> key
-        nil -> nil
-      end
-
-    if lru_key do
-      :ets.delete(state.cache_table, lru_key)
-      :ets.delete(state.metadata_table, lru_key)
-      Logger.debug("Evicted LRU cache entry: #{lru_key}")
-    end
-  end
-
-  defp update_access_time(key, state) do
-    case :ets.lookup(state.metadata_table, key) do
-      [{^key, meta}] ->
-        updated_meta = %{meta | last_accessed: System.monotonic_time(:millisecond)}
-        :ets.insert(state.metadata_table, {key, updated_meta})
-
-      [] ->
-        :ok
-    end
-  end
-
-  defp cleanup_expired(state) do
-    now = System.monotonic_time(:millisecond)
-
-    expired_keys =
-      state.cache_table
-      |> :ets.tab2list()
-      |> Enum.filter(fn {_key, _value, expire_at} -> now >= expire_at end)
-      |> Enum.map(fn {key, _value, _expire_at} -> key end)
-
-    Enum.each(expired_keys, fn key ->
-      :ets.delete(state.cache_table, key)
-      :ets.delete(state.metadata_table, key)
-    end)
-
-    length(expired_keys)
-  end
-
-  defp schedule_cleanup do
-    Process.send_after(self(), :cleanup, @cleanup_interval)
-  end
-
-  defp estimate_size(value) do
-    # Rough estimate using :erlang.term_to_binary
-    byte_size(:erlang.term_to_binary(value))
-  end
 
   # Redis Integration (placeholder - implement if Redis is available)
 

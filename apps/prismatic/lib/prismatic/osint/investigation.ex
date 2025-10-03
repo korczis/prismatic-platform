@@ -1,6 +1,6 @@
 defmodule Prismatic.OSINT.Investigation do
   @moduledoc """
-  Temporary legacy Investigation schema to match existing osint_investigations table.
+  Temporary legacy Investigation schema to match existing investigations table.
   This allows tests to run while we work on the full implementation.
   """
 
@@ -10,7 +10,7 @@ defmodule Prismatic.OSINT.Investigation do
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id
 
-  schema "osint_investigations" do
+  schema "investigations" do
     field :investigation_id, :string
     field :target_name, :string
     field :target_location, :string

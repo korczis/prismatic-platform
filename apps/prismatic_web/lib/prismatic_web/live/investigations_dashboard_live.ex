@@ -26,20 +26,30 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
   @impl true
   def mount(%{"investigation_id" => investigation_id}, _session, socket) do
     # Show specific investigation detail
-    case Investigations.get_investigation(investigation_id) do
-      {:ok, investigation} ->
+    try do
+      case Investigations.get_investigation(investigation_id) do
+        {:ok, investigation} ->
+          socket =
+            socket
+            |> assign(:page_title, "Investigation: #{investigation.case_number}")
+            |> assign(:view, :show)
+            |> assign(:investigation, investigation)
+
+          {:ok, socket}
+
+        {:error, _} ->
+          socket =
+            socket
+            |> put_flash(:error, "Investigation not found")
+            |> push_navigate(to: ~p"/investigations")
+
+          {:ok, socket}
+      end
+    rescue
+      Ecto.Query.CastError ->
         socket =
           socket
-          |> assign(:page_title, "Investigation: #{investigation.case_number}")
-          |> assign(:view, :show)
-          |> assign(:investigation, investigation)
-
-        {:ok, socket}
-
-      {:error, _} ->
-        socket =
-          socket
-          |> put_flash(:error, "Investigation not found")
+          |> put_flash(:error, "Invalid investigation ID format")
           |> push_navigate(to: ~p"/investigations")
 
         {:ok, socket}
@@ -791,8 +801,7 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
   defp inv_filter_by_target_type(investigations, "all"), do: investigations
 
   defp inv_filter_by_target_type(investigations, target_type) do
-    target_type_atom = String.to_existing_atom(target_type)
-    Enum.filter(investigations, &(&1.target_type == target_type_atom))
+    Enum.filter(investigations, &(&1.target_type == target_type))
   end
 
   defp inv_sort_investigations(investigations, sort_by, direction) do

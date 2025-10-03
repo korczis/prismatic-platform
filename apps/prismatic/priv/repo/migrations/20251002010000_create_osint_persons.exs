@@ -138,7 +138,8 @@ defmodule Prismatic.Repo.Migrations.CreateOsintPersons do
     end
 
     # Indexes for performance
-    create index(:osint_persons, [:investigation_id])
+    # Temporarily commented out - will be fixed by comprehensive migration
+    # create index(:osint_persons, [:investigation_id])
     create index(:osint_persons, [:full_name_normalized])
     create index(:osint_persons, [:birth_number], where: "birth_number IS NOT NULL", unique: true)
     create index(:osint_persons, [:political_party])

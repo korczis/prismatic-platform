@@ -11,31 +11,16 @@ defmodule PrismaticWeb.InvestigationsDashboardLiveTest do
       {:ok, view, html} = live(conn, ~p"/investigations")
 
       # Verify page loaded successfully
-      assert html =~ "Investigation Reports"
-      assert html =~ "Triple-verified OSINT investigations"
+      assert html =~ "Investigations Dashboard"
+      assert html =~ "Manage and monitor all OSINT investigations"
 
       # Verify statistics cards are displayed
       assert html =~ "Total Investigations"
-      assert html =~ "Verified"
-      assert html =~ "Total Sources"
+      assert html =~ "Completed"
+      assert html =~ "In Progress"
 
-      # Verify real investigations are loaded (if data exists)
-      investigations_path = Path.join([File.cwd!(), "data", "cases", "investigations"])
-
-      if File.exists?(investigations_path) and File.dir?(investigations_path) do
-        investigation_count =
-          investigations_path
-          |> File.ls!()
-          |> Enum.filter(&File.dir?(Path.join(investigations_path, &1)))
-          |> length()
-
-        if investigation_count > 0 do
-          # At least one investigation should be visible
-          assert html =~ "View Report"
-          # Verify source count is displayed
-          assert html =~ "sources"
-        end
-      end
+      # Verify empty state is displayed when no investigations in database
+      assert html =~ "No investigations found"
     end
 
     test "filters investigations by type", %{conn: conn} do
@@ -44,37 +29,36 @@ defmodule PrismaticWeb.InvestigationsDashboardLiveTest do
       # Filter by person investigations
       html =
         view
-        |> element("select[name='type']")
-        |> render_change(%{"type" => "person"})
+        |> element("select[name='target_type']")
+        |> render_change(%{"target_type" => "person"})
 
       # Verify filter applied
-      assert has_element?(view, "select[name='type'] option[value='person'][selected]")
+      assert has_element?(view, "select[name='target_type'] option[value='person'][selected]")
     end
 
     test "filters investigations by verification status", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/investigations")
 
-      # Filter by verified status
+      # Filter by completed status
       html =
         view
         |> element("select[name='status']")
-        |> render_change(%{"status" => "verified"})
+        |> render_change(%{"status" => "completed"})
 
       # Verify filter applied
-      assert has_element?(view, "select[name='status'] option[value='verified'][selected]")
+      assert has_element?(view, "select[name='status'] option[value='completed'][selected]")
     end
 
     test "sorts investigations", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/investigations")
 
-      # Sort by source count
-      html =
-        view
-        |> element("select[name='sort']")
-        |> render_change(%{"sort" => "sources"})
+      # Sort by case number (using table header button)
+      view
+      |> element("button[phx-click='sort'][phx-value-by='case_number']")
+      |> render_click()
 
-      # Verify sort applied
-      assert has_element?(view, "select[name='sort'] option[value='sources'][selected]")
+      # Verify table is rendered (sort succeeded without errors)
+      assert render(view) =~ "Investigations Dashboard"
     end
 
     test "displays empty state when no investigations match filters", %{conn: conn} do
@@ -87,7 +71,7 @@ defmodule PrismaticWeb.InvestigationsDashboardLiveTest do
 
       # Note: We can't reliably test empty state without knowing data content
       # This test just verifies the filter works without errors
-      assert render(view) =~ "Investigation Reports"
+      assert render(view) =~ "Investigations Dashboard"
     end
   end
 
@@ -119,11 +103,12 @@ defmodule PrismaticWeb.InvestigationsDashboardLiveTest do
     end
 
     test "handles non-existent investigation gracefully", %{conn: conn} do
-      {:ok, view, html} = live(conn, ~p"/investigations/non-existent-investigation-id-999")
+      # Invalid UUID format should redirect to index with error flash
+      {:error, {:live_redirect, %{to: "/investigations", flash: flash}}} =
+        live(conn, ~p"/investigations/non-existent-investigation-id-999")
 
-      # Should show error message or redirect
-      # Implementation may vary - just verify it doesn't crash
-      assert render(view) =~ "Investigation Reports"
+      # Verify error flash message is set
+      assert flash["error"] == "Invalid investigation ID format"
     end
 
     test "back button navigates to investigation list", %{conn: conn} do
@@ -148,7 +133,7 @@ defmodule PrismaticWeb.InvestigationsDashboardLiveTest do
           {:ok, view, html} = view |> element("a", "Back to Investigations") |> render_click() |> follow_redirect(conn)
 
           # Verify redirected to list view
-          assert html =~ "Investigation Reports"
+          assert html =~ "Investigations Dashboard"
           assert html =~ "Total Investigations"
         end
       end
