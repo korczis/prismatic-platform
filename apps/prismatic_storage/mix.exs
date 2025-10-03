@@ -26,6 +26,9 @@ defmodule PrismaticStorage.MixProject do
   # Run "mix help deps" to learn about dependencies.
   defp deps do
     [
+      # Core shared functionality
+      {:prismatic_core, in_umbrella: true},
+
       # Core storage traits and protocols
       {:prismatic_storage_core, in_umbrella: true},
 

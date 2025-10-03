@@ -577,8 +577,12 @@ defmodule PrismaticStorageEcto do
   defp get_test_repo_or_raise do
     # Try to use TestRepo if available (for contract tests)
     case Code.ensure_compiled(TestRepo) do
-      {:module, TestRepo} -> TestRepo
-      _ -> raise ArgumentError, "repo option is required. Example: PrismaticStorageEcto.new(repo: MyApp.Repo)"
+      {:module, TestRepo} ->
+        TestRepo
+
+      _ ->
+        raise ArgumentError,
+              "repo option is required. Example: PrismaticStorageEcto.new(repo: MyApp.Repo)"
     end
   end
 end

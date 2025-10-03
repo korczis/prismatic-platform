@@ -22,7 +22,7 @@ defmodule PrismaticStorage.Telemetry.RealDataCollector do
   def init(opts) do
     interval = Keyword.get(opts, :interval, 1_000)
     Logger.info("Starting RealDataCollector (interval: #{interval}ms)")
-    
+
     state = %__MODULE__{interval: interval}
     Process.send_after(self(), :collect_snapshot, interval)
     {:ok, state}
@@ -43,7 +43,7 @@ defmodule PrismaticStorage.Telemetry.RealDataCollector do
   def handle_info(:collect_snapshot, state) do
     snapshot = collect_current_snapshot()
     emit_snapshot(snapshot)
-    
+
     Process.send_after(self(), :collect_snapshot, state.interval)
     {:noreply, %{state | last_snapshot: snapshot, collection_count: state.collection_count + 1}}
   end

@@ -36,9 +36,15 @@ defmodule Prismatic.MixProject do
   # Type `mix help deps` for examples and options.
   defp deps do
     [
+      # Core shared functionality
+      {:prismatic_core, in_umbrella: true},
+
       # Storage system
       {:prismatic_storage, in_umbrella: true},
       {:prismatic_storage_meilisearch, in_umbrella: true},
+
+      # Agent system
+      {:prismatic_agents, in_umbrella: true},
 
       # Database and messaging
       {:dns_cluster, "~> 0.2.0"},
@@ -52,10 +58,14 @@ defmodule Prismatic.MixProject do
       {:swoosh, "~> 1.16"},
       {:req, "~> 0.5"},
       {:floki, ">= 0.36.0"},
+      {:yaml_elixir, "~> 2.9"},
 
       # Streaming and parallel processing
       {:flow, "~> 1.2"},
       {:gen_stage, "~> 1.2"},
+
+      # Caching
+      {:ets, "~> 0.9.0"},
 
       # LLM Provider Libraries
       {:openai, "~> 0.6.2"},

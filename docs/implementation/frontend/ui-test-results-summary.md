@@ -100,7 +100,7 @@ mix ecto.migrate
 
 ### Comprehensive Test Suite Created
 
-**File:** `test_ui_comprehensive.exs`
+**File:** `escript/testing/ui/test_ui_comprehensive.exs`
 - Automated testing of all 58 routes
 - Detailed status code analysis
 - Categorized results reporting
@@ -113,7 +113,7 @@ mix ecto.migrate
 PORT=4001 mix phx.server
 
 # Run comprehensive UI tests
-elixir test_ui_comprehensive.exs
+mix run escript/testing/ui/test_ui_comprehensive.exs
 ```
 
 ## Navigation Structure Analysis

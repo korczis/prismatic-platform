@@ -24,7 +24,7 @@ defmodule PrismaticStorage.Telemetry.HealthCollector do
   def init(opts) do
     interval = Keyword.get(opts, :interval, 10_000)
     Logger.info("Starting HealthCollector (interval: #{interval}ms)")
-    
+
     state = %__MODULE__{interval: interval}
     Process.send_after(self(), :check_health, interval)
     {:ok, state}
@@ -45,9 +45,11 @@ defmodule PrismaticStorage.Telemetry.HealthCollector do
   def handle_info(:check_health, state) do
     adapter_health = check_all_adapters()
     emit_health_metrics(adapter_health)
-    
+
     Process.send_after(self(), :check_health, state.interval)
-    {:noreply, %{state | adapter_health: adapter_health, collection_count: state.collection_count + 1}}
+
+    {:noreply,
+     %{state | adapter_health: adapter_health, collection_count: state.collection_count + 1}}
   end
 
   @impl true
@@ -63,7 +65,7 @@ defmodule PrismaticStorage.Telemetry.HealthCollector do
 
   defp check_all_adapters do
     adapters = [:meilisearch, :kuzudb, :external_api]
-    
+
     Enum.reduce(adapters, %{}, fn adapter_name, acc ->
       health = check_adapter(adapter_name)
       Map.put(acc, adapter_name, health)
@@ -72,7 +74,7 @@ defmodule PrismaticStorage.Telemetry.HealthCollector do
 
   defp check_adapter(adapter_name) do
     status = CircuitBreaker.status(adapter_name)
-    
+
     %{
       adapter_name: adapter_name,
       status: if(status == :ok, do: :healthy, else: :unhealthy),
@@ -83,7 +85,7 @@ defmodule PrismaticStorage.Telemetry.HealthCollector do
 
   defp emit_health_metrics(adapter_health) do
     healthy = Enum.count(adapter_health, fn {_, h} -> h.status == :healthy end)
-    
+
     :telemetry.execute(
       [:prismatic_storage, :health, :check],
       %{adapters_total: map_size(adapter_health), adapters_healthy: healthy},

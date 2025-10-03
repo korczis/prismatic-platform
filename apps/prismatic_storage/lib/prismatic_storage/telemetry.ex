@@ -189,38 +189,74 @@ defmodule PrismaticStorage.Telemetry do
 
   @doc """
   Gets current VM statistics including memory and process information.
+
+  All values are guaranteed to be non-nil numbers to prevent arithmetic errors
+  in downstream consumers.
   """
   def get_vm_stats do
     memory = :erlang.memory()
     process_count = :erlang.system_info(:process_count)
     run_queue = :erlang.statistics(:run_queue)
+    {uptime, _} = :erlang.statistics(:wall_clock)
 
     %{
       memory: %{
-        total: memory[:total],
-        atom: memory[:atom],
-        binary: memory[:binary],
-        code: memory[:code],
-        ets: memory[:ets],
-        processes: memory[:processes],
-        system: memory[:system]
+        total: memory[:total] || 0,
+        atom: memory[:atom] || 0,
+        binary: memory[:binary] || 0,
+        code: memory[:code] || 0,
+        ets: memory[:ets] || 0,
+        processes: memory[:processes] || 0,
+        system: memory[:system] || 0
       },
-      # Additional flat fields for backward compatibility
-      memory_total: memory[:total],
+      # Additional flat fields for backward compatibility (guaranteed non-nil)
+      memory_total: memory[:total] || 0,
       # In Erlang memory, total represents used memory
-      memory_used: memory[:total],
-      memory_processes: memory[:processes],
-      memory_binary: memory[:binary],
-      memory_ets: memory[:ets],
-      process_count: process_count,
-      run_queue: run_queue,
-      uptime: :erlang.statistics(:wall_clock) |> elem(0),
-      # Mock additional fields expected by chart_data
+      memory_used: memory[:total] || 0,
+      memory_processes: memory[:processes] || 0,
+      memory_binary: memory[:binary] || 0,
+      memory_ets: memory[:ets] || 0,
+      process_count: process_count || 0,
+      run_queue: run_queue || 0,
+      uptime: uptime || 0,
+      # Mock additional fields expected by chart_data (guaranteed non-nil)
       cpu_utilization: 0.0,
-      scheduler_count: :erlang.system_info(:schedulers),
+      scheduler_count: :erlang.system_info(:schedulers) || 1,
       scheduler_utilization: 0.0,
       reductions: 0
     }
+  rescue
+    error ->
+      require Logger
+
+      Logger.warning(
+        "Failed to get VM stats, returning safe defaults: #{inspect(error)}"
+      )
+
+      # Return safe defaults to prevent downstream errors
+      %{
+        memory: %{
+          total: 0,
+          atom: 0,
+          binary: 0,
+          code: 0,
+          ets: 0,
+          processes: 0,
+          system: 0
+        },
+        memory_total: 0,
+        memory_used: 0,
+        memory_processes: 0,
+        memory_binary: 0,
+        memory_ets: 0,
+        process_count: 0,
+        run_queue: 0,
+        uptime: 0,
+        cpu_utilization: 0.0,
+        scheduler_count: 1,
+        scheduler_utilization: 0.0,
+        reductions: 0
+      }
   end
 
   @doc """

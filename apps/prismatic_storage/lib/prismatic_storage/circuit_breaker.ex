@@ -58,7 +58,7 @@ defmodule PrismaticStorage.CircuitBreaker do
 
   @type circuit_name :: atom()
   @type result :: {:ok, term()} | {:error, term()}
-  @type circuit_fun :: (() -> result())
+  @type circuit_fun :: (-> result())
 
   @default_config %{
     failure_threshold: 5,

@@ -97,14 +97,23 @@ defmodule PrismaticStorage.Telemetry.PrometheusExporter do
 
     Enum.flat_map(adapter_metrics, fn {adapter_name, metrics} ->
       [
-        {{:adapter_healthy, adapter_name}, {if(metrics.healthy, do: 1, else: 0), :gauge, "Adapter health status (1=healthy, 0=unhealthy)"}},
-        {{:adapter_response_time, adapter_name}, {metrics.response_time || 0, :gauge, "Adapter response time in milliseconds"}},
-        {{:adapter_operations, adapter_name}, {metrics.operations || 0, :counter, "Total operations performed by adapter"}},
-        {{:adapter_error_rate, adapter_name}, {metrics.error_rate || 0, :gauge, "Adapter error rate (0-1)"}},
-        {{:adapter_p95_latency, adapter_name}, {metrics.p95_latency || 0, :gauge, "Adapter 95th percentile latency in milliseconds"}},
-        {{:adapter_p99_latency, adapter_name}, {metrics.p99_latency || 0, :gauge, "Adapter 99th percentile latency in milliseconds"}},
-        {{:adapter_memory_usage, adapter_name}, {metrics.memory_usage || 0, :gauge, "Adapter memory usage in bytes"}},
-        {{:adapter_active_connections, adapter_name}, {metrics.active_connections || 0, :gauge, "Number of active connections"}}
+        {{:adapter_healthy, adapter_name},
+         {if(metrics.healthy, do: 1, else: 0), :gauge,
+          "Adapter health status (1=healthy, 0=unhealthy)"}},
+        {{:adapter_response_time, adapter_name},
+         {metrics.response_time || 0, :gauge, "Adapter response time in milliseconds"}},
+        {{:adapter_operations, adapter_name},
+         {metrics.operations || 0, :counter, "Total operations performed by adapter"}},
+        {{:adapter_error_rate, adapter_name},
+         {metrics.error_rate || 0, :gauge, "Adapter error rate (0-1)"}},
+        {{:adapter_p95_latency, adapter_name},
+         {metrics.p95_latency || 0, :gauge, "Adapter 95th percentile latency in milliseconds"}},
+        {{:adapter_p99_latency, adapter_name},
+         {metrics.p99_latency || 0, :gauge, "Adapter 99th percentile latency in milliseconds"}},
+        {{:adapter_memory_usage, adapter_name},
+         {metrics.memory_usage || 0, :gauge, "Adapter memory usage in bytes"}},
+        {{:adapter_active_connections, adapter_name},
+         {metrics.active_connections || 0, :gauge, "Number of active connections"}}
       ]
     end)
     |> Map.new()
@@ -114,9 +123,14 @@ defmodule PrismaticStorage.Telemetry.PrometheusExporter do
     operations_data = TelemetryCoordinator.get_operations_metrics()
 
     %{
-      operations_total: {Map.get(operations_data, :total_operations, 0), :counter, "Total number of storage operations"},
-      operations_success: {Map.get(operations_data, :successful_operations, 0), :counter, "Number of successful operations"},
-      operations_failed: {Map.get(operations_data, :failed_operations, 0), :counter, "Number of failed operations"}
+      operations_total:
+        {Map.get(operations_data, :total_operations, 0), :counter,
+         "Total number of storage operations"},
+      operations_success:
+        {Map.get(operations_data, :successful_operations, 0), :counter,
+         "Number of successful operations"},
+      operations_failed:
+        {Map.get(operations_data, :failed_operations, 0), :counter, "Number of failed operations"}
     }
   end
 
@@ -124,9 +138,12 @@ defmodule PrismaticStorage.Telemetry.PrometheusExporter do
     latency_data = TelemetryCoordinator.get_latency_metrics()
 
     %{
-      latency_p50: {Map.get(latency_data, :p50, 0), :gauge, "50th percentile latency in milliseconds"},
-      latency_p95: {Map.get(latency_data, :p95, 0), :gauge, "95th percentile latency in milliseconds"},
-      latency_p99: {Map.get(latency_data, :p99, 0), :gauge, "99th percentile latency in milliseconds"},
+      latency_p50:
+        {Map.get(latency_data, :p50, 0), :gauge, "50th percentile latency in milliseconds"},
+      latency_p95:
+        {Map.get(latency_data, :p95, 0), :gauge, "95th percentile latency in milliseconds"},
+      latency_p99:
+        {Map.get(latency_data, :p99, 0), :gauge, "99th percentile latency in milliseconds"},
       latency_max: {Map.get(latency_data, :max, 0), :gauge, "Maximum latency in milliseconds"},
       latency_avg: {Map.get(latency_data, :avg, 0), :gauge, "Average latency in milliseconds"}
     }
@@ -138,18 +155,20 @@ defmodule PrismaticStorage.Telemetry.PrometheusExporter do
     total_adapters = map_size(health_report)
 
     # Health report values can be either maps with :status key or atoms directly
-    healthy_adapters = Enum.count(health_report, fn {_name, h} ->
-      case h do
-        %{status: status} -> status == :healthy
-        :healthy -> true
-        _ -> false
-      end
-    end)
+    healthy_adapters =
+      Enum.count(health_report, fn {_name, h} ->
+        case h do
+          %{status: status} -> status == :healthy
+          :healthy -> true
+          _ -> false
+        end
+      end)
 
     %{
       health_total_adapters: {total_adapters, :gauge, "Total number of adapters"},
       health_healthy_adapters: {healthy_adapters, :gauge, "Number of healthy adapters"},
-      health_unhealthy_adapters: {total_adapters - healthy_adapters, :gauge, "Number of unhealthy adapters"}
+      health_unhealthy_adapters:
+        {total_adapters - healthy_adapters, :gauge, "Number of unhealthy adapters"}
     }
   end
 
@@ -166,7 +185,16 @@ defmodule PrismaticStorage.Telemetry.PrometheusExporter do
     metrics
     |> Enum.flat_map(fn
       {{metric_name, label}, {value, type, help}} ->
-        format_metric_with_label(category, metric_name, label, value, type, help, timestamp, include_help)
+        format_metric_with_label(
+          category,
+          metric_name,
+          label,
+          value,
+          type,
+          help,
+          timestamp,
+          include_help
+        )
 
       {metric_name, {value, type, help}} ->
         format_metric(category, metric_name, value, type, help, timestamp, include_help)
@@ -176,30 +204,41 @@ defmodule PrismaticStorage.Telemetry.PrometheusExporter do
   defp format_metric(category, metric_name, value, type, help, timestamp, include_help) do
     metric_full_name = "prismatic_storage_#{category}_#{metric_name}"
 
-    lines = if include_help do
-      [
-        "# HELP #{metric_full_name} #{help}",
-        "# TYPE #{metric_full_name} #{type}"
-      ]
-    else
-      []
-    end
+    lines =
+      if include_help do
+        [
+          "# HELP #{metric_full_name} #{help}",
+          "# TYPE #{metric_full_name} #{type}"
+        ]
+      else
+        []
+      end
 
     metric_line = "#{metric_full_name} #{format_value(value)} #{timestamp}"
     lines ++ [metric_line]
   end
 
-  defp format_metric_with_label(category, metric_name, label, value, type, help, timestamp, include_help) do
+  defp format_metric_with_label(
+         category,
+         metric_name,
+         label,
+         value,
+         type,
+         help,
+         timestamp,
+         include_help
+       ) do
     metric_full_name = "prismatic_storage_#{category}_#{metric_name}"
 
-    lines = if include_help do
-      [
-        "# HELP #{metric_full_name} #{help}",
-        "# TYPE #{metric_full_name} #{type}"
-      ]
-    else
-      []
-    end
+    lines =
+      if include_help do
+        [
+          "# HELP #{metric_full_name} #{help}",
+          "# TYPE #{metric_full_name} #{type}"
+        ]
+      else
+        []
+      end
 
     metric_line = "#{metric_full_name}{adapter=\"#{label}\"} #{format_value(value)} #{timestamp}"
     lines ++ [metric_line]

@@ -113,22 +113,23 @@ defmodule PrismaticStorage.ChartData do
     %{
       cpu: %{
         utilization: safe_round(vm_stats.cpu_utilization, 2),
-        schedulers: vm_stats.scheduler_count,
-        scheduler_utilization: safe_round(vm_stats.scheduler_utilization * 100, 2)
+        schedulers: vm_stats.scheduler_count || 0,
+        # Fix: multiply inside safe_round to prevent nil arithmetic
+        scheduler_utilization: safe_percentage(vm_stats.scheduler_utilization, 1, 2)
       },
       memory: %{
-        total: vm_stats.memory_total,
-        used: vm_stats.memory_used,
-        processes: vm_stats.memory_processes,
-        binary: vm_stats.memory_binary,
-        ets: vm_stats.memory_ets,
+        total: vm_stats.memory_total || 0,
+        used: vm_stats.memory_used || 0,
+        processes: vm_stats.memory_processes || 0,
+        binary: vm_stats.memory_binary || 0,
+        ets: vm_stats.memory_ets || 0,
         utilization: safe_percentage(vm_stats.memory_used, vm_stats.memory_total, 2)
       },
       processes: %{
-        count: vm_stats.process_count,
-        reductions: vm_stats.reductions
+        count: vm_stats.process_count || 0,
+        reductions: vm_stats.reductions || 0
       },
-      uptime: vm_stats.uptime,
+      uptime: vm_stats.uptime || 0,
       health_status: determine_system_health_status(vm_stats)
     }
   end
@@ -136,10 +137,11 @@ defmodule PrismaticStorage.ChartData do
   defp format_cpu_data(vm_stats) do
     %{
       current_usage: safe_round(vm_stats.cpu_utilization, 2),
-      scheduler_utilization: safe_round(vm_stats.scheduler_utilization * 100, 2),
-      scheduler_count: vm_stats.scheduler_count,
+      # Fix: use safe_percentage to handle nil values
+      scheduler_utilization: safe_percentage(vm_stats.scheduler_utilization, 1, 2),
+      scheduler_count: vm_stats.scheduler_count || 0,
       load_average: calculate_load_average(vm_stats),
-      status: determine_cpu_status(vm_stats.cpu_utilization),
+      status: determine_cpu_status(vm_stats.cpu_utilization || 0),
       historical_points: generate_cpu_history()
     }
   end
@@ -151,12 +153,14 @@ defmodule PrismaticStorage.ChartData do
     %{
       total_mb: total_mb,
       used_mb: used_mb,
-      free_mb: total_mb - used_mb,
+      # Fix: protect arithmetic with safe helpers
+      free_mb: safe_subtract(total_mb, used_mb),
       utilization_percent: safe_percentage(used_mb, total_mb, 2),
       processes_mb: bytes_to_mb(vm_stats.memory_processes),
       binary_mb: bytes_to_mb(vm_stats.memory_binary),
       ets_mb: bytes_to_mb(vm_stats.memory_ets),
-      status: determine_memory_status(if total_mb > 0, do: used_mb / total_mb, else: 0),
+      # Fix: use safe_divide instead of raw division
+      status: determine_memory_status(safe_divide(used_mb, total_mb)),
       gc_info: get_garbage_collection_info(),
       historical_points: generate_memory_history()
     }
@@ -241,8 +245,14 @@ defmodule PrismaticStorage.ChartData do
       Enum.sum(
         for {_name, metrics} <- adapter_metrics do
           ops = metrics.operations || 0
-          error_rate = (metrics.error_rate || 0) / 100
-          trunc(ops * (1 - error_rate))
+          # Fix: normalize error_rate to 0-1 range, handle both percentage and decimal formats
+          raw_error_rate = metrics.error_rate || 0
+          # If error_rate is > 1, assume it's a percentage
+          error_rate = if raw_error_rate > 1, do: raw_error_rate / 100, else: raw_error_rate
+          # Ensure error_rate is numeric and calculate successful ops safely
+          error_rate = if is_number(error_rate), do: error_rate, else: 0
+          success_rate = max(0, min(1, 1 - error_rate))
+          trunc(ops * success_rate)
         end
       )
 
@@ -252,7 +262,7 @@ defmodule PrismaticStorage.ChartData do
       peak_ops_today: total_ops + :rand.uniform(500),
       total_operations_today: :rand.uniform(1_000_000) + 2_000_000,
       success_rate:
-        if(total_ops > 0, do: Float.round(successful_ops / total_ops * 100, 2), else: 100),
+        if(total_ops > 0, do: safe_percentage(successful_ops, total_ops, 2), else: 100),
       adapter_breakdown: format_adapter_operations_breakdown(adapter_metrics),
       hourly_distribution: generate_hourly_operations_data(),
       operation_types: %{
@@ -368,6 +378,22 @@ defmodule PrismaticStorage.ChartData do
   defp bytes_to_mb(bytes) when is_integer(bytes), do: Float.round(bytes / (1024 * 1024), 2)
   defp bytes_to_mb(_), do: 0.0
 
+  # Helper function to safely subtract numbers
+  defp safe_subtract(a, b) when is_number(a) and is_number(b), do: a - b
+  defp safe_subtract(a, _b) when is_number(a), do: a
+  defp safe_subtract(_a, b) when is_number(b), do: -b
+  defp safe_subtract(_a, _b), do: 0.0
+
+  # Helper function to safely divide numbers
+  defp safe_divide(numerator, denominator, default \\ 0.0)
+
+  defp safe_divide(numerator, denominator, _default)
+       when is_number(numerator) and is_number(denominator) and denominator != 0 do
+    numerator / denominator
+  end
+
+  defp safe_divide(_numerator, _denominator, default), do: default
+
   # Helper function to safely calculate percentage
   defp safe_percentage(numerator, denominator, precision)
        when is_number(numerator) and is_number(denominator) and denominator != 0 do
@@ -389,7 +415,7 @@ defmodule PrismaticStorage.ChartData do
   defp safe_round(_, _), do: 0.0
 
   defp determine_system_health_status(vm_stats) do
-    cpu_load = vm_stats.cpu_utilization
+    cpu_load = vm_stats.cpu_utilization || 0
     memory_usage = safe_percentage(vm_stats.memory_used, vm_stats.memory_total, 2)
 
     cond do
@@ -436,8 +462,8 @@ defmodule PrismaticStorage.ChartData do
   end
 
   defp calculate_load_average(vm_stats) do
-    # Simplified load average calculation
-    safe_round(vm_stats.process_count / vm_stats.scheduler_count, 2)
+    # Simplified load average calculation with safe division
+    safe_round(safe_divide(vm_stats.process_count || 0, vm_stats.scheduler_count || 1), 2)
   end
 
   defp calculate_storage_usage(adapter_metrics) do
@@ -450,8 +476,8 @@ defmodule PrismaticStorage.ChartData do
     %{
       total_mb: total_capacity_mb,
       used_mb: total_mb,
-      free_mb: total_capacity_mb - total_mb,
-      utilization_percent: Float.round(total_mb / total_capacity_mb * 100, 2),
+      free_mb: safe_subtract(total_capacity_mb, total_mb),
+      utilization_percent: safe_percentage(total_mb, total_capacity_mb, 2),
       adapter_breakdown: format_storage_breakdown(adapter_metrics)
     }
   end
@@ -472,8 +498,9 @@ defmodule PrismaticStorage.ChartData do
         0.0
 
       _ ->
-        total = Enum.sum(Enum.map(adapters, & &1.response_time))
-        Float.round(total / length(adapters), 2)
+        # Fix: handle nil response_time values
+        total = Enum.sum(Enum.map(adapters, &(&1.response_time || 0)))
+        safe_round(safe_divide(total, length(adapters)), 2)
     end
   end
 
@@ -483,8 +510,9 @@ defmodule PrismaticStorage.ChartData do
         0.0
 
       _ ->
-        total = Enum.sum(Enum.map(adapters, & &1.error_rate))
-        Float.round(total / length(adapters), 3)
+        # Fix: handle nil error_rate values
+        total = Enum.sum(Enum.map(adapters, &(&1.error_rate || 0)))
+        safe_round(safe_divide(total, length(adapters)), 3)
     end
   end
 
@@ -519,8 +547,10 @@ defmodule PrismaticStorage.ChartData do
 
   defp calculate_percentile(values, percentile) do
     sorted = Enum.sort(values)
-    index = trunc(percentile / 100 * length(sorted))
-    index = min(index, length(sorted) - 1)
+    # Fix: use safe_divide for percentile calculation
+    list_length = length(sorted)
+    index = trunc(safe_divide(percentile, 100) * list_length)
+    index = min(index, max(list_length - 1, 0))
     value = Enum.at(sorted, index, 0)
     safe_round(value, 2)
   end
@@ -534,11 +564,8 @@ defmodule PrismaticStorage.ChartData do
 
     total_adapters = map_size(adapter_metrics)
 
-    if total_adapters > 0 do
-      Float.round(high_latency_count / total_adapters * 100, 3)
-    else
-      0.0
-    end
+    # Fix: use safe_percentage for safer arithmetic
+    safe_percentage(high_latency_count, total_adapters, 3)
   end
 
   # Historical data generation functions
@@ -698,7 +725,8 @@ defmodule PrismaticStorage.ChartData do
 
     # 10GB in MB
     estimated_capacity = 10_000
-    total_usage / estimated_capacity * 100
+    # Fix: use safe_percentage for safer arithmetic
+    safe_percentage(total_usage, estimated_capacity, 2)
   end
 
   defp project_memory_usage(vm_stats) do
@@ -751,7 +779,8 @@ defmodule PrismaticStorage.ChartData do
         adapter: name,
         usage_mb: usage_mb,
         capacity_mb: max_capacity,
-        utilization_percent: Float.round(usage_mb / max_capacity * 100, 2)
+        # Fix: use safe_percentage for safer arithmetic
+        utilization_percent: safe_percentage(usage_mb, max_capacity, 2)
       }
     end
   end
@@ -767,8 +796,12 @@ defmodule PrismaticStorage.ChartData do
 
   defp calculate_cpu_efficiency(vm_stats) do
     # Simple efficiency calculation based on CPU usage vs process count
-    if vm_stats.process_count > 0 do
-      efficiency = vm_stats.cpu_utilization / vm_stats.process_count * 100
+    process_count = vm_stats.process_count || 0
+    cpu_utilization = vm_stats.cpu_utilization || 0
+
+    if process_count > 0 do
+      # Fix: use safe_divide to prevent arithmetic errors
+      efficiency = safe_divide(cpu_utilization, process_count) * 100
       Float.round(min(efficiency, 100), 2)
     else
       100.0
@@ -970,11 +1003,13 @@ defmodule PrismaticStorage.ChartData do
     mock_adapter_metrics = %{
       ets_cache: %{
         healthy: true,
-        response_time: :rand.uniform(5),
+        # Ensure float values to prevent arithmetic issues
+        response_time: :rand.uniform(5) * 1.0,
         operations: :rand.uniform(100) + 200,
-        error_rate: :rand.uniform() * 0.5,
-        p95_latency: :rand.uniform(8) + 2,
-        p99_latency: :rand.uniform(15) + 5,
+        # Error rate as decimal (0.0 to 0.5)
+        error_rate: Float.round(:rand.uniform() * 0.5, 3),
+        p95_latency: :rand.uniform(8) + 2.0,
+        p99_latency: :rand.uniform(15) + 5.0,
         memory_usage: :rand.uniform(100) * 1024 * 1024,
         connection_pool_size: 10,
         active_connections: :rand.uniform(5) + 1,
@@ -982,11 +1017,11 @@ defmodule PrismaticStorage.ChartData do
       },
       postgres_db: %{
         healthy: true,
-        response_time: :rand.uniform(20) + 10,
+        response_time: (:rand.uniform(20) + 10) * 1.0,
         operations: :rand.uniform(50) + 100,
-        error_rate: :rand.uniform() * 1.0,
-        p95_latency: :rand.uniform(30) + 20,
-        p99_latency: :rand.uniform(50) + 40,
+        error_rate: Float.round(:rand.uniform() * 1.0, 3),
+        p95_latency: (:rand.uniform(30) + 20) * 1.0,
+        p99_latency: (:rand.uniform(50) + 40) * 1.0,
         memory_usage: :rand.uniform(200) * 1024 * 1024,
         connection_pool_size: 20,
         active_connections: :rand.uniform(10) + 2,
@@ -994,11 +1029,11 @@ defmodule PrismaticStorage.ChartData do
       },
       meilisearch: %{
         healthy: true,
-        response_time: :rand.uniform(30) + 20,
+        response_time: (:rand.uniform(30) + 20) * 1.0,
         operations: :rand.uniform(30) + 50,
-        error_rate: :rand.uniform() * 0.8,
-        p95_latency: :rand.uniform(50) + 30,
-        p99_latency: :rand.uniform(80) + 60,
+        error_rate: Float.round(:rand.uniform() * 0.8, 3),
+        p95_latency: (:rand.uniform(50) + 30) * 1.0,
+        p99_latency: (:rand.uniform(80) + 60) * 1.0,
         memory_usage: :rand.uniform(150) * 1024 * 1024,
         connection_pool_size: 5,
         active_connections: :rand.uniform(3) + 1,

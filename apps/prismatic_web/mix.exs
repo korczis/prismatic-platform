@@ -53,6 +53,7 @@ defmodule PrismaticWeb.MixProject do
       {:telemetry_metrics, "~> 1.0"},
       {:telemetry_poller, "~> 1.0"},
       {:gettext, "~> 0.26"},
+      {:prismatic_core, in_umbrella: true},
       {:prismatic, in_umbrella: true},
       {:prismatic_crawler, in_umbrella: true},
       {:prismatic_agents, in_umbrella: true},
@@ -62,7 +63,8 @@ defmodule PrismaticWeb.MixProject do
       {:timex, "~> 3.7"},
       {:req, "~> 0.5.0"},
       {:floki, "~> 0.38.0"},
-      {:number, "~> 1.0"}
+      {:number, "~> 1.0"},
+      {:earmark, "~> 1.4"}
     ]
   end
 

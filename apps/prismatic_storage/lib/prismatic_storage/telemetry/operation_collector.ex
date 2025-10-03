@@ -22,7 +22,7 @@ defmodule PrismaticStorage.Telemetry.OperationCollector do
   def init(opts) do
     interval = Keyword.get(opts, :interval, 5_000)
     Logger.info("Starting OperationCollector (interval: #{interval}ms)")
-    
+
     :telemetry.attach_many(
       "operation-collector",
       [
@@ -33,7 +33,7 @@ defmodule PrismaticStorage.Telemetry.OperationCollector do
       &__MODULE__.handle_telemetry_event/4,
       %{}
     )
-    
+
     state = %__MODULE__{interval: interval}
     Process.send_after(self(), :aggregate_metrics, interval)
     {:ok, state}
@@ -45,6 +45,7 @@ defmodule PrismaticStorage.Telemetry.OperationCollector do
       operation_counts: state.operation_counts,
       collection_count: state.collection_count
     }
+
     {:reply, metrics, state}
   end
 
@@ -57,7 +58,7 @@ defmodule PrismaticStorage.Telemetry.OperationCollector do
   @impl true
   def handle_info(:aggregate_metrics, state) do
     emit_operation_metrics(state)
-    
+
     Process.send_after(self(), :aggregate_metrics, state.interval)
     {:noreply, %{state | collection_count: state.collection_count + 1}}
   end
@@ -73,16 +74,22 @@ defmodule PrismaticStorage.Telemetry.OperationCollector do
     {:noreply, %{state | paused: false}}
   end
 
-  def handle_telemetry_event([:prismatic_storage, :operation, event], _measurements, metadata, _config) do
+  def handle_telemetry_event(
+        [:prismatic_storage, :operation, event],
+        _measurements,
+        metadata,
+        _config
+      ) do
     if event == :exception do
       Logger.warning("Operation exception: #{inspect(metadata)}")
     end
   end
 
   defp emit_operation_metrics(state) do
-    total_ops = state.operation_counts
-    |> Map.values()
-    |> Enum.sum()
+    total_ops =
+      state.operation_counts
+      |> Map.values()
+      |> Enum.sum()
 
     :telemetry.execute(
       [:prismatic_storage, :operations, :summary],

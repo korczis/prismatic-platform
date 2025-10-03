@@ -145,7 +145,9 @@ defmodule PrismaticStorage.TelemetryCoordinator do
       # Get health score from health collector
       health_score =
         case Process.whereis(PrismaticStorage.Telemetry.HealthCollector) do
-          nil -> 85.0
+          nil ->
+            85.0
+
           _pid ->
             health = PrismaticStorage.Telemetry.HealthCollector.get_health()
             # Calculate overall health score from adapter health
@@ -246,7 +248,9 @@ defmodule PrismaticStorage.TelemetryCoordinator do
           # Get health data
           health_data =
             case Process.whereis(PrismaticStorage.Telemetry.AdapterMonitor) do
-              nil -> generate_mock_adapter_health(adapter)
+              nil ->
+                generate_mock_adapter_health(adapter)
+
               _pid ->
                 # TODO: Implement get_adapter_health in AdapterMonitor
                 %{healthy: true, error_rate: 0.0, response_time: 0.1}
@@ -255,7 +259,9 @@ defmodule PrismaticStorage.TelemetryCoordinator do
           # Get performance data
           performance_data =
             case Process.whereis(PrismaticStorage.Telemetry.AdapterMonitor) do
-              nil -> generate_mock_adapter_performance(adapter)
+              nil ->
+                generate_mock_adapter_performance(adapter)
+
               _pid ->
                 # TODO: Implement get_adapter_performance in AdapterMonitor
                 # For now, return mock data
@@ -278,7 +284,7 @@ defmodule PrismaticStorage.TelemetryCoordinator do
 
           %{
             name: to_string(adapter),
-            healthy: health_data.healthy || false,
+            healthy: Map.get(health_data, :healthy, false),
             status: determine_adapter_status(health_data, performance_data),
             operations_per_second: operation_data[:operations_per_second] || 0.0,
             avg_latency_ms: performance_data[:avg_response_time] || 0.0,
@@ -309,7 +315,11 @@ defmodule PrismaticStorage.TelemetryCoordinator do
           health = PrismaticStorage.Telemetry.HealthCollector.get_health()
           # Transform health data into report format
           %{
-            overall_status: if(Map.values(health) |> Enum.all?(&(&1 == :healthy)), do: :healthy, else: :degraded),
+            overall_status:
+              if(Map.values(health) |> Enum.all?(&(&1 == :healthy)),
+                do: :healthy,
+                else: :degraded
+              ),
             components: health,
             timestamp: DateTime.utc_now()
           }
@@ -435,6 +445,7 @@ defmodule PrismaticStorage.TelemetryCoordinator do
                   # TODO: Implement get_performance_summary in AdapterMonitor
                   # For now, return alerts as performance indicator
                   alerts = PrismaticStorage.Telemetry.AdapterMonitor.get_alerts()
+
                   %{
                     alerts: alerts,
                     alert_count: length(alerts),
@@ -443,6 +454,7 @@ defmodule PrismaticStorage.TelemetryCoordinator do
 
                 :health_collector ->
                   health = PrismaticStorage.Telemetry.HealthCollector.get_health()
+
                   %{
                     overall_health: calculate_overall_health_score(health)
                   }
@@ -518,6 +530,7 @@ defmodule PrismaticStorage.TelemetryCoordinator do
 
       _pid ->
         health = PrismaticStorage.Telemetry.HealthCollector.get_health()
+
         %{
           overall_health: calculate_overall_health_score(health),
           health_by_dimension: health,
@@ -637,7 +650,7 @@ defmodule PrismaticStorage.TelemetryCoordinator do
 
   defp determine_adapter_status(health_data, performance_data) do
     cond do
-      not (health_data.healthy || false) -> "error"
+      not Map.get(health_data, :healthy, false) -> "error"
       (performance_data[:avg_response_time] || 0) > 1000 -> "warning"
       (performance_data[:availability_percent] || 100) < 95 -> "warning"
       true -> "healthy"
@@ -894,7 +907,7 @@ defmodule PrismaticStorage.TelemetryCoordinator do
     else
       healthy_count = Enum.count(health_map, fn {_name, h} -> h.status == :healthy end)
       total_count = map_size(health_map)
-      (healthy_count / total_count * 100.0)
+      healthy_count / total_count * 100.0
     end
   end
 

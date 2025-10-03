@@ -22,7 +22,7 @@ defmodule PrismaticStorage.Telemetry.AdapterMonitor do
   def init(opts) do
     interval = Keyword.get(opts, :interval, 30_000)
     Logger.info("Starting AdapterMonitor (interval: #{interval}ms)")
-    
+
     state = %__MODULE__{interval: interval}
     Process.send_after(self(), :check_adapters, interval)
     {:ok, state}
@@ -45,7 +45,13 @@ defmodule PrismaticStorage.Telemetry.AdapterMonitor do
     alerts = []
 
     Process.send_after(self(), :check_adapters, state.interval)
-    {:noreply, %{state | alert_history: alerts ++ state.alert_history, collection_count: state.collection_count + 1}}
+
+    {:noreply,
+     %{
+       state
+       | alert_history: alerts ++ state.alert_history,
+         collection_count: state.collection_count + 1
+     }}
   end
 
   @impl true

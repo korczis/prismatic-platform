@@ -221,10 +221,7 @@ defmodule PrismaticStorage.Telemetry.SystemCollector do
     schedule_collection(state.interval)
 
     # Update state
-    new_state = %{state |
-      last_metrics: metrics,
-      collection_count: state.collection_count + 1
-    }
+    new_state = %{state | last_metrics: metrics, collection_count: state.collection_count + 1}
 
     {:noreply, new_state}
   end
@@ -258,11 +255,12 @@ defmodule PrismaticStorage.Telemetry.SystemCollector do
   end
 
   defp collect_cpu_metrics(metrics, state) do
-    cpu_data = if state.os_mon_enabled do
-      collect_cpu_from_os_mon()
-    else
-      collect_cpu_from_scheduler()
-    end
+    cpu_data =
+      if state.os_mon_enabled do
+        collect_cpu_from_os_mon()
+      else
+        collect_cpu_from_scheduler()
+      end
 
     Map.merge(metrics, cpu_data)
   end
@@ -305,11 +303,12 @@ defmodule PrismaticStorage.Telemetry.SystemCollector do
     mem = :erlang.memory()
 
     # Get system memory if available
-    system_mem = try do
-      :memsup.get_system_memory_data()
-    rescue
-      _error -> []
-    end
+    system_mem =
+      try do
+        :memsup.get_system_memory_data()
+      rescue
+        _error -> []
+      end
 
     total_memory = Keyword.get(system_mem, :total_memory, 0)
     free_memory = Keyword.get(system_mem, :free_memory, 0)
@@ -348,11 +347,12 @@ defmodule PrismaticStorage.Telemetry.SystemCollector do
   end
 
   defp collect_disk_metrics(metrics, state) do
-    disk_data = if state.os_mon_enabled do
-      collect_disk_from_os_mon()
-    else
-      %{}
-    end
+    disk_data =
+      if state.os_mon_enabled do
+        collect_disk_from_os_mon()
+      else
+        %{}
+      end
 
     Map.merge(metrics, disk_data)
   end
@@ -363,13 +363,15 @@ defmodule PrismaticStorage.Telemetry.SystemCollector do
       disks = :disksup.get_disk_data()
 
       # Calculate total and used space across all disks
-      {total, _used} = Enum.reduce(disks, {0, 0}, fn {_id, capacity, _percent}, {total_acc, used_acc} ->
-        # capacity is in kB
-        total_bytes = capacity * 1024
-        _used_bytes = total_bytes  # We'll need percent to calculate actual usage
+      {total, _used} =
+        Enum.reduce(disks, {0, 0}, fn {_id, capacity, _percent}, {total_acc, used_acc} ->
+          # capacity is in kB
+          total_bytes = capacity * 1024
+          # We'll need percent to calculate actual usage
+          _used_bytes = total_bytes
 
-        {total_acc + total_bytes, used_acc}
-      end)
+          {total_acc + total_bytes, used_acc}
+        end)
 
       %{
         disk_total_bytes: total,

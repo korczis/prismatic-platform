@@ -57,7 +57,7 @@ defmodule PrismaticStorage.RetryHelper do
   alias Retry.DelayStreams
 
   @type result :: {:ok, term()} | {:error, term()}
-  @type retry_fun :: (() -> result())
+  @type retry_fun :: (-> result())
   @type retry_opts :: [
           max_attempts: pos_integer(),
           base_delay_ms: pos_integer(),
@@ -113,10 +113,11 @@ defmodule PrismaticStorage.RetryHelper do
     config = get_config(opts)
     start_time = System.monotonic_time(:microsecond)
 
-    retry with: DelayStreams.exponential_backoff(config.base_delay_ms)
-                |> DelayStreams.randomize()
-                |> DelayStreams.cap(config.max_delay_ms)
-                |> Stream.take(config.max_attempts - 1),
+    retry with:
+            DelayStreams.exponential_backoff(config.base_delay_ms)
+            |> DelayStreams.randomize()
+            |> DelayStreams.cap(config.max_delay_ms)
+            |> Stream.take(config.max_attempts - 1),
           atoms: config.retryable_errors do
       execute_with_telemetry(fun, config, start_time)
     after
@@ -198,7 +199,7 @@ defmodule PrismaticStorage.RetryHelper do
     max_delay = Keyword.get(opts, :max, 5_000)
 
     # Exponential backoff: base_delay * 2^(attempt-1)
-    delay = base_delay * :math.pow(2, attempt - 1) |> round()
+    delay = (base_delay * :math.pow(2, attempt - 1)) |> round()
 
     # Cap at max delay
     capped_delay = min(delay, max_delay)
