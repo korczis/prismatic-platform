@@ -1,6 +1,9 @@
 defmodule Prismatic.Umbrella.MixProject do
   use Mix.Project
 
+  # Load shared helpers for configuration consistency
+  Code.require_file("escript/build/mix_helpers.exs", __DIR__)
+
   def project do
     [
       apps_path: "apps",
@@ -11,8 +14,26 @@ defmodule Prismatic.Umbrella.MixProject do
       listeners: [Phoenix.CodeReloader],
       releases: releases(),
 
-      # Test coverage configuration
-      test_coverage: [tool: ExCoveralls],
+      # ✨ NEW: Compiler options for maximum strictness and developer experience
+      elixirc_options: elixirc_options(Mix.env()),
+
+      # ✨ NEW: Consolidate protocols for production performance
+      consolidate_protocols: Mix.env() != :dev,
+
+      # ✨ NEW: Enable SASL reports for better error tracking
+      extra_applications: [:logger, :sasl],
+
+      # Enhanced test coverage configuration
+      test_coverage: [
+        tool: ExCoveralls,
+        summary: [threshold: 80],
+        ignore_modules: [
+          ~r/\.Repo$/,
+          ~r/\.Endpoint$/,
+          ~r/\.Application$/,
+          ~r/\.Migrations\./
+        ]
+      ],
       preferred_cli_env: [
         coveralls: :test,
         "coveralls.detail": :test,
@@ -21,6 +42,7 @@ defmodule Prismatic.Umbrella.MixProject do
         "coveralls.json": :test,
         "coveralls.xml": :test,
         "coveralls.github": :test,
+        "coveralls.lcov": :test,
         "test.all": :test,
         "test.unit": :test,
         "test.integration": :test,
@@ -28,9 +50,18 @@ defmodule Prismatic.Umbrella.MixProject do
         "test.property": :test,
         "test.contract": :test,
         "test.performance": :test,
+        "test.watch": :test,
+        "quick.check": :dev,
+        "quick.fix": :dev,
         ci: :test,
         "ci.full": :test
-      ]
+      ],
+
+      # ✨ NEW: Dialyzer configuration for static analysis
+      dialyzer: dialyzer_config(),
+
+      # ✨ NEW: Documentation generation
+      docs: docs_config()
     ]
   end
 
@@ -81,7 +112,112 @@ defmodule Prismatic.Umbrella.MixProject do
 
       # Security audit
       {:mix_audit, "~> 2.1", only: [:dev, :test], runtime: false},
-      {:sobelow, "~> 0.13", only: [:dev, :test], runtime: false}
+      {:sobelow, "~> 0.13", only: [:dev, :test], runtime: false},
+
+      # ✨ NEW: Performance monitoring and profiling
+      {:benchee, "~> 1.3", only: :dev, runtime: false},
+      {:benchee_html, "~> 1.0", only: :dev, runtime: false},
+      {:benchee_json, "~> 1.0", only: :dev, runtime: false},
+
+      # ✨ NEW: Profiling tools
+      {:eflame, "~> 1.0", only: [:dev, :test]},
+      {:exprof, "~> 0.2", only: [:dev, :test]},
+
+      # ✨ NEW: Memory profiling and debugging
+      {:recon, "~> 2.5", only: [:dev, :test]},
+
+      # ✨ NEW: Test watching and notifications
+      {:mix_test_watch, "~> 1.1", only: [:dev, :test], runtime: false},
+      {:ex_unit_notifier, "~> 1.3", only: :test, runtime: false}
+    ]
+  end
+
+  # ✨ NEW: Environment-specific compiler options
+  defp elixirc_options(:dev) do
+    [
+      # Maximum warnings - catch everything early
+      # Don't block compilation
+      warnings_as_errors: false,
+      all_warnings: true,
+      ignore_module_conflict: false,
+      debug_info: true,
+
+      # Long deprecation warnings for better context
+      no_warn_undefined: [],
+
+      # Parser options
+      columns: true,
+      relative_paths: true
+    ]
+  end
+
+  defp elixirc_options(:test) do
+    [
+      # Strict warnings but allow compilation
+      warnings_as_errors: false,
+      all_warnings: true,
+      debug_info: true,
+      columns: true,
+      relative_paths: true
+    ]
+  end
+
+  defp elixirc_options(:prod) do
+    [
+      # Production - warnings as errors
+      warnings_as_errors: true,
+      all_warnings: true,
+      # Smaller releases
+      debug_info: false,
+      columns: true,
+      relative_paths: false
+    ]
+  end
+
+  defp elixirc_options(_), do: elixirc_options(:dev)
+
+  # ✨ NEW: Dialyzer configuration
+  defp dialyzer_config do
+    [
+      plt_file: {:no_warn, "priv/plts/dialyzer.plt"},
+      plt_add_apps: [:mix, :ex_unit],
+      plt_core_path: "priv/plts",
+      plt_local_path: "priv/plts",
+
+      # Dialyzer flags
+      flags: [
+        :error_handling,
+        :underspecs,
+        :unmatched_returns,
+        :unknown
+      ],
+
+      # Ignore warnings from dependencies
+      ignore_warnings: ".dialyzer_ignore.exs"
+    ]
+  end
+
+  # ✨ NEW: Documentation configuration
+  defp docs_config do
+    [
+      main: "readme",
+      name: "Prismatic Platform",
+      source_url: "https://github.com/your-org/prismatic-platform",
+      homepage_url: "https://github.com/your-org/prismatic-platform",
+      extras: [
+        "README.md",
+        "CLAUDE.md",
+        "CHANGELOG.md"
+      ],
+      groups_for_modules: [
+        "Storage Core": ~r/PrismaticStorageCore/,
+        "Storage Adapters": ~r/PrismaticStorage(Ets|Ecto|Meilisearch|Redis|KuzuDB)/,
+        "LLM & Agents": ~r/Prismatic(Agents|LLM)/,
+        "OSINT Intelligence": ~r/Prismatic.*OSINT/,
+        "Web Interface": ~r/PrismaticWeb/,
+        "Czech Legal": ~r/Prismatic.*Czech/,
+        "Property Intelligence": ~r/PrismaticProperty/
+      ]
     ]
   end
 
@@ -98,25 +234,56 @@ defmodule Prismatic.Umbrella.MixProject do
     [
       # run `mix setup` in all child apps
       setup: ["cmd mix setup"],
+
+      # ✨ Enhanced precommit with stricter checks
       precommit: [
-        "compile --warning-as-errors",
+        "compile --warnings-as-errors",
         "deps.unlock --unused",
         "format",
         "credo --strict",
+        "dialyzer --quiet",
         "test"
       ],
       docs: ["docs", "cmd mix docs"],
       quality: ["format", "credo --strict", "dialyzer"],
       "docs.serve": ["docs", "cmd --app prismatic_web mix phx.server"],
 
-      # Testing aliases
+      # ✨ NEW: Development workflow improvements
+      "dev.reset": ["cmd mix ecto.reset", "cmd mix run priv/repo/seeds.exs"],
+      "dev.check": ["format --check-formatted", "credo --strict", "dialyzer --quiet"],
+      "dev.fix": ["format", "credo --strict --fix"],
+
+      # ✨ NEW: Quick quality checks (fast feedback)
+      "quick.check": ["compile --warnings-as-errors", "format --check-formatted"],
+      "quick.fix": ["format"],
+
+      # ✨ NEW: Dependency management
+      "deps.clean": ["deps.clean --unused --unlock"],
+      "deps.update": ["deps.update --all"],
+      "deps.audit": ["hex.audit", "deps.unlock --check-unused", "deps.tree"],
+      "deps.outdated": ["hex.outdated"],
+      "deps.update.check": ["deps.outdated", "deps.audit"],
+
+      # ✨ NEW: Release management
+      "release.check": ["quality", "test.all", "dialyzer"],
+      "release.build": ["release.check", "release"],
+
+      # ✨ NEW: Documentation
+      "docs.local": ["docs", "cmd open doc/index.html"],
+      "docs.all": ["docs", "cmd --app prismatic_web mix docs"],
+
+      # Enhanced testing aliases
       "test.all": ["test --cover"],
-      "test.unit": ["test test/**/schemas/ test/**/llm/"],
-      "test.integration": ["test test/**/integration/ --timeout 120000"],
-      "test.e2e": ["test test/**/end_to_end/ --timeout 300000"],
+      "test.unit": ["test --only unit --trace"],
+      "test.integration": ["test --only integration --timeout 120000"],
+      "test.e2e": ["test --only e2e --timeout 300000 --max-cases 1"],
       "test.property": ["test test/**/property_test.exs --max-failures 1"],
       "test.contract": ["test test/**/contract_test.exs"],
       "test.performance": ["test test/**/performance/ --timeout 600000"],
+      "test.fast": ["test --only fast"],
+      "test.slow": ["test --only slow --timeout 300000"],
+      "test.failed": ["test --failed"],
+      "test.stale": ["test --stale"],
 
       # Coverage aliases
       coverage: ["coveralls"],

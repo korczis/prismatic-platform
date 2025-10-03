@@ -25,7 +25,41 @@ config :esbuild,
     env: %{"NODE_PATH" => [Path.expand("../deps", __DIR__), Mix.Project.build_path()]}
   ]
 
-# Configures Elixir's Logger
+# Configure Horde for distributed registry and supervisor
+config :horde,
+  # Use delta-CRDTs for distributed state
+  delta_crdt_options: [sync_interval: 100],
+  # Horde will automatically handle node membership
+  members: :auto
+
+# Configure libcluster for automatic node discovery
+config :libcluster,
+  topologies: [
+    prismatic_cluster: [
+      # Gossip strategy for local development (works across multiple iex sessions)
+      strategy: Cluster.Strategy.Gossip,
+      config: [
+        # Port for gossip protocol
+        port: 45_892,
+        # Multicast address for node discovery
+        multicast_addr: "230.1.1.251",
+        # Network interface (0.0.0.0 for all interfaces)
+        multicast_if: "0.0.0.0",
+        # Gossip broadcast interval
+        broadcast_every: 5_000,
+        # Consider node down after
+        node_ttl: 60_000,
+        # Gossip cleanup interval
+        cleanup_every: 10_000
+      ]
+    ]
+  ]
+
+# Configures Elixir's Logger with file backend for error tracking
+config :logger,
+  backends: [:console, PrismaticWeb.Logger.FileBackend],
+  level: :debug
+
 config :logger, :default_formatter,
   format: "$time $metadata[$level] $message\n",
   metadata: [
@@ -68,7 +102,37 @@ config :logger, :default_formatter,
     :config,
     :error_type,
     :recovery_action,
-    :total_memory_gb
+    :total_memory_gb,
+    # Error tracking metadata
+    :application,
+    :module,
+    :function,
+    :file,
+    :line,
+    :pid,
+    :crash_reason,
+    :initial_call,
+    :registered_name
+  ]
+
+# File backend configuration for organized error logging
+config :logger, PrismaticWeb.Logger.FileBackend,
+  path: "logs",
+  level: :warning,
+  format: "$time [$level] $metadata$message\n",
+  metadata: [
+    :application,
+    :module,
+    :function,
+    :file,
+    :line,
+    :pid,
+    :crash_reason,
+    :initial_call,
+    :registered_name,
+    :request_id,
+    :error,
+    :reason
   ]
 
 # Use Jason for JSON parsing in Phoenix
@@ -82,6 +146,35 @@ config :phoenix, :json_library, Jason
 # For production it's recommended to configure a different adapter
 # at the `config/runtime.exs`.
 config :prismatic, Prismatic.Mailer, adapter: Swoosh.Adapters.Local
+
+# Configure OSINT Enrichment System
+config :prismatic, Prismatic.OSINT.Enrichment,
+  # Base directory for OSINT sources
+  base_dir: Path.join([File.cwd!(), ".claude", "knowledge", "06-osint", "27k-sources"]),
+  # Checkpoint file location
+  checkpoint_file: "priv/enrichment/checkpoint.json",
+  # Batch processing settings
+  batch_size: 5,
+  delay_between_batches: 2_000,
+  max_retries: 3,
+  # Claude API settings
+  claude_api_key: System.get_env("ANTHROPIC_API_KEY"),
+  claude_model: "claude-sonnet-4-20250514",
+  # Agent-specific configurations
+  enrichment_agent_configs: %{
+    coordinator: %{model: "claude-sonnet-4-20250514", max_tokens: 4000, temperature: 0.3},
+    researcher: %{model: "claude-sonnet-4-20250514", max_tokens: 8000, temperature: 0.5},
+    technical: %{model: "claude-sonnet-4-20250514", max_tokens: 8000, temperature: 0.2},
+    legal: %{model: "claude-sonnet-4-20250514", max_tokens: 6000, temperature: 0.4},
+    use_case: %{model: "claude-sonnet-4-20250514", max_tokens: 8000, temperature: 0.5},
+    validator: %{model: "claude-sonnet-4-20250514", max_tokens: 4000, temperature: 0.1}
+  }
+
+# Configure Ecto global settings for binary_id and microsecond timestamps
+config :prismatic, Prismatic.Repo,
+  migration_primary_key: [name: :id, type: :binary_id],
+  migration_foreign_key: [column: :id, type: :binary_id],
+  migration_timestamps: [type: :utc_datetime_usec]
 
 # Configure Mix tasks and generators
 config :prismatic,
@@ -146,7 +239,7 @@ config :prismatic,
 config :prismatic_storage,
   adapters: [
     ets_cache: {PrismaticStorageEts, [table_name: :osint_data, options: [:named_table, :public]]},
-    database: {PrismaticStorageEcto, []},
+    database: {PrismaticStorageEcto, [repo: Prismatic.Repo]},
     search: {PrismaticStorageMeilisearch, []},
     graph: {PrismaticStorageKuzudb, []}
   ],
@@ -163,13 +256,20 @@ config :prismatic_web, PrismaticWeb.Endpoint,
   pubsub_server: Prismatic.PubSub,
   live_view: [signing_salt: "ilo7Cqhy"]
 
+config :prismatic_web, PrismaticWeb.Repo,
+  migration_primary_key: [name: :id, type: :binary_id],
+  migration_foreign_key: [column: :id, type: :binary_id],
+  migration_timestamps: [type: :utc_datetime_usec]
+
 config :prismatic_web,
   ecto_repos: [Prismatic.Repo, PrismaticWeb.Repo],
-  generators: [context_app: :prismatic, binary_id: true]
+  generators: [context_app: :prismatic, binary_id: true, timestamp_type: :utc_datetime_usec]
 
 # Configure tailwind (the version is required)
 config :tailwind,
   version: "3.4.13",
+
+  # Import reference data configuration
   # Import environment specific config. This must remain at the bottom
   # of this file so it overrides the configuration defined above.
   prismatic_web: [
@@ -180,60 +280,6 @@ config :tailwind,
     cd: Path.expand("../apps/prismatic_web", __DIR__)
   ]
 
-# Configure libcluster for automatic node discovery
-config :libcluster,
-  topologies: [
-    prismatic_cluster: [
-      # Gossip strategy for local development (works across multiple iex sessions)
-      strategy: Cluster.Strategy.Gossip,
-      config: [
-        # Port for gossip protocol
-        port: 45892,
-        # Multicast address for node discovery
-        multicast_addr: "230.1.1.251",
-        # Network interface (0.0.0.0 for all interfaces)
-        multicast_if: "0.0.0.0",
-        # Gossip broadcast interval
-        broadcast_every: 5_000,
-        # Consider node down after
-        node_ttl: 60_000,
-        # Gossip cleanup interval
-        cleanup_every: 10_000
-      ]
-    ]
-  ]
-
-# Configure Horde for distributed registry and supervisor
-config :horde,
-  # Use delta-CRDTs for distributed state
-  delta_crdt_options: [sync_interval: 100],
-  # Horde will automatically handle node membership
-  members: :auto
-
-# Configure OSINT Enrichment System
-config :prismatic, Prismatic.OSINT.Enrichment,
-  # Base directory for OSINT sources
-  base_dir: Path.join([File.cwd!(), ".claude", "knowledge", "06-osint", "27k-sources"]),
-  # Checkpoint file location
-  checkpoint_file: "priv/enrichment/checkpoint.json",
-  # Batch processing settings
-  batch_size: 5,
-  delay_between_batches: 2_000,
-  max_retries: 3,
-  # Claude API settings
-  claude_api_key: System.get_env("ANTHROPIC_API_KEY"),
-  claude_model: "claude-sonnet-4-20250514",
-  # Agent-specific configurations
-  enrichment_agent_configs: %{
-    coordinator: %{model: "claude-sonnet-4-20250514", max_tokens: 4000, temperature: 0.3},
-    researcher: %{model: "claude-sonnet-4-20250514", max_tokens: 8000, temperature: 0.5},
-    technical: %{model: "claude-sonnet-4-20250514", max_tokens: 8000, temperature: 0.2},
-    legal: %{model: "claude-sonnet-4-20250514", max_tokens: 6000, temperature: 0.4},
-    use_case: %{model: "claude-sonnet-4-20250514", max_tokens: 8000, temperature: 0.5},
-    validator: %{model: "claude-sonnet-4-20250514", max_tokens: 4000, temperature: 0.1}
-  }
-
-# Import reference data configuration
 import_config "reference_data.exs"
 
 import_config "#{config_env()}.exs"

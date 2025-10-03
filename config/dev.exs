@@ -1,7 +1,36 @@
 import Config
 
-# Do not include metadata nor timestamps in development logs
-config :logger, :default_formatter, format: "[$level] $message\n"
+# ✨ Console backend configuration with rich metadata
+config :logger, :default_formatter,
+  format: "[$level] $message $metadata\n",
+  metadata: [
+    :application,
+    :module,
+    :function,
+    :file,
+    :line,
+    :pid,
+    :crash_reason,
+    :initial_call,
+    :registered_name,
+    :request_id,
+    :user_id
+  ],
+  colors: [
+    debug: :cyan,
+    info: :normal,
+    warn: :yellow,
+    error: :red
+  ]
+
+# ✨ Enhanced development logging for better debugging
+config :logger,
+  level: :debug,
+  # Don't truncate log messages
+  truncate: :infinity,
+  compile_time_purge_matching: [
+    [level_lower_than: :debug]
+  ]
 
 # Initialize plugs at runtime for faster development compilation
 config :phoenix, :plug_init_mode, :runtime
@@ -15,12 +44,23 @@ config :phoenix_live_view,
   # Changing this configuration will require mix clean and a full recompile.
   debug_heex_annotations: true,
   debug_attributes: true,
-  # Enable helpful, but potentially expensive runtime checks (disabled for performance)
-  enable_expensive_runtime_checks: false,
+  # ✨ Enable expensive runtime checks in development for better debugging
+  enable_expensive_runtime_checks: true,
   # Enterprise LiveView optimizations
   signing_salt: "prismatic_live_view_salt",
   # Optimize for real-time performance
   live_socket_id: &"live_socket:#{&1}"
+
+# OSINT Sources Initializer (CORE BUSINESS LOGIC - belongs in :prismatic app)
+config :prismatic, Prismatic.OSINT.SourcesInitializer,
+  # Automatically load sources at startup
+  auto_load: true,
+  # Skip reload if index already exists
+  force_reload: false,
+  # Index 100 documents per batch
+  batch_size: 100,
+  # Wait 2 seconds after app start before loading
+  startup_delay: 2000
 
 # Enterprise-optimized database configuration
 config :prismatic, Prismatic.Repo,
@@ -30,6 +70,8 @@ config :prismatic, Prismatic.Repo,
   database: "prismatic_dev",
   stacktrace: true,
   show_sensitive_data_on_connection_error: true,
+  # ✨ Enhanced SQL logging for development debugging
+  log: :debug,
   # Optimized connection pool for enterprise load
   # Scale with CPU cores
   pool_size: System.schedulers_online() * 2,
@@ -50,6 +92,11 @@ config :prismatic, Prismatic.Repo,
     tcp_keepalives_interval: "30",
     tcp_keepalives_count: "3"
   ]
+
+# Meilisearch configuration (CORE BUSINESS LOGIC - belongs in :prismatic app)
+config :prismatic, :meilisearch,
+  host: System.get_env("MEILISEARCH_HOST") || "http://localhost:7700",
+  api_key: System.get_env("MEILISEARCH_MASTER_KEY")
 
 # For development, we disable any cache and enable
 # debugging and code reloading.
@@ -114,6 +161,8 @@ config :prismatic_web, PrismaticWeb.Repo,
   database: "prismatic_web_dev",
   stacktrace: true,
   show_sensitive_data_on_connection_error: true,
+  # ✨ Enhanced SQL logging for development debugging
+  log: :debug,
   # Optimized connection pool for enterprise load
   # Scale with CPU cores
   pool_size: System.schedulers_online() * 2,
@@ -150,20 +199,13 @@ config :prismatic_web, :rate_limiting,
   requests_per_minute: 1000,
   burst_allowance: 100
 
-# Meilisearch configuration (CORE BUSINESS LOGIC - belongs in :prismatic app)
-config :prismatic, :meilisearch,
-  host: System.get_env("MEILISEARCH_HOST") || "http://localhost:7700",
-  api_key: System.get_env("MEILISEARCH_MASTER_KEY")
-
-# OSINT Sources Initializer (CORE BUSINESS LOGIC - belongs in :prismatic app)
-config :prismatic, Prismatic.OSINT.SourcesInitializer,
-  auto_load: true,           # Automatically load sources at startup
-  force_reload: false,       # Skip reload if index already exists
-  batch_size: 100,          # Index 100 documents per batch
-  startup_delay: 2000       # Wait 2 seconds after app start before loading
-
 # Enable dev routes for dashboard and mailbox
 config :prismatic_web, dev_routes: true
+
+# ✨ SASL reports for OTP supervision tree debugging
+config :sasl,
+  sasl_error_logger: :tty,
+  errlog_type: :all
 
 # Disable swoosh api client as it is only required for production adapters.
 config :swoosh, :api_client, false
