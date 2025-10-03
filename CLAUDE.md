@@ -787,3 +787,12 @@ This ensures project continuity, semantic change tracking, and comprehensive con
 ---
 
 _This documentation is maintained by Claude (Anthropic's AI assistant) and represents the architectural vision and implementation details for the Prismatic Storage project._
+
+## Additional Documentation
+
+For comprehensive project documentation, see:
+- **[.claude/KNOWLEDGE_INDEX.md](.claude/KNOWLEDGE_INDEX.md)** - Master cross-reference index (835+ documents)
+- **[.claude/README.md](.claude/README.md)** - .claude directory overview
+- **[.claude/COMMAND_REGISTRY.md](.claude/COMMAND_REGISTRY.md)** - All slash commands
+- **[.claude/AGENT_REGISTRY.md](.claude/AGENT_REGISTRY.md)** - All agents (180+)
+- **[.claude/audits/README.md](.claude/audits/README.md)** - Development audits

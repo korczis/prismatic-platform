@@ -45,6 +45,7 @@ Advanced multi-agent coordination with dynamic team building:
 - **[`/brainstorm`](brainstorm.json)** - 💡 **Interactive Brainstorming** - Intelligent agent discovery for creative problem-solving with user interaction loop
 - **[`/code`](code.json)** - ⚡ **Hands-On Implementation** - Skill-based agent matching for coding tasks with testing and quality gates
 - **[`/orchestrate`](orchestrate.json)** - 🎭 **Multi-Agent Orchestration** - Hierarchical coordination for complex cross-domain workflows
+- **[`/svihadlo`](svihadlo.json)** - ⚡ **RAPID UI Implementation** - Ultra-fast visible feature implementation in 5-15 minutes with philosophy "If not in UI, doesn't exist"
 
 ### **Migration Commands**
 Data migration and system consolidation utilities.

@@ -266,6 +266,28 @@
         "/perf-profile osint-enrichment-batch"
       ]
     },
+    "fofr": {
+      "description": "Rapid low-hanging fruit implementation - identifies and delivers quick wins with maximum velocity",
+      "usage": "/fofr [scope] [constraints]",
+      "classification": "PRODUCTIVITY",
+      "file": "fofr.md",
+      "agents": ["fofr-supreme", "fofr-commando", "fofr-scout", "fofr-executor", "fofr-validator"],
+      "workflow": "rapid-delivery-workflow",
+      "philosophy": "80/20 rule - 20% effort for 80% value through rapid iteration",
+      "velocity_targets": {
+        "time_to_first_win": "< 10 minutes",
+        "avg_implementation_time": "15-25 minutes",
+        "session_duration": "30-90 minutes",
+        "wins_per_session": "3-7"
+      },
+      "examples": [
+        "/fofr backend time:60m count:5 impact:high",
+        "/fofr frontend time:45m count:4",
+        "/fofr tests time:90m difficulty:easy",
+        "/fofr docs time:30m count:10",
+        "/fofr performance time:120m count:10"
+      ]
+    },
     "investigate": {
       "description": "Comprehensive multi-domain investigation command - Central investigation hub for any subject type",
       "usage": "/investigate [subject] [investigation-depth]",
@@ -617,6 +639,19 @@
       "coordination": "svihadlo-rapid-specialist-led",
       "time_target": "5-15 minutes",
       "philosophy": "Speed + Visibility + Minimum Viable Quality"
+    },
+    "rapid-delivery-workflow": {
+      "description": "Low-hanging fruit identification and rapid implementation for quick wins",
+      "phases": [
+        "discovery-scan",
+        "prioritization-scoring",
+        "parallel-implementation",
+        "quality-validation",
+        "impact-reporting"
+      ],
+      "coordination": "fofr-supreme-led",
+      "time_target": "30-90 minutes",
+      "philosophy": "80/20 rule - maximum value with minimum effort"
     }
   },
   "agent_coordination": {
@@ -658,6 +693,27 @@
         "coordination_scope": "speed-optimized-delivery",
         "specialization": "ui-feature-visibility",
         "philosophy": "speed-plus-visibility-plus-minimum-viable-quality"
+      },
+      "fofr-supreme": {
+        "authority": "rapid-delivery-coordination",
+        "coordination_scope": "quick-win-orchestration",
+        "specialization": "low-hanging-fruit-prioritization",
+        "philosophy": "80-20-rule-maximum-velocity"
+      },
+      "fofr-commando": {
+        "authority": "tactical-implementation-coordination",
+        "coordination_scope": "parallel-execution-management",
+        "specialization": "quality-speed-balance"
+      },
+      "fofr-scout": {
+        "authority": "opportunity-identification",
+        "coordination_scope": "codebase-analysis",
+        "specialization": "impact-effort-scoring"
+      },
+      "fofr-executor": {
+        "authority": "rapid-implementation",
+        "coordination_scope": "pattern-application",
+        "specialization": "fast-code-delivery"
       }
     },
     "integration_specialists": {
