@@ -56,7 +56,6 @@ defmodule Prismatic.GeoNames.Schema do
 
   use Ecto.Schema
   import Ecto.Changeset
-  import Geo.PostGIS
 
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id

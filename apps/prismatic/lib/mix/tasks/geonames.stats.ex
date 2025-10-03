@@ -130,7 +130,9 @@ defmodule Mix.Tasks.GeoNames.Stats do
     Mix.shell().info("Populated places: #{format_number(stats.populated_places)}")
 
     if stats.total_population do
-      Mix.shell().info("Total population: #{format_number(Decimal.to_integer(stats.total_population))}")
+      Mix.shell().info(
+        "Total population: #{format_number(Decimal.to_integer(stats.total_population))}"
+      )
     end
 
     Mix.shell().info("")

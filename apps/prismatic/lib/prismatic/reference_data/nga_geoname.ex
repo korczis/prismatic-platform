@@ -58,7 +58,6 @@ defmodule Prismatic.ReferenceData.NgaGeoname do
   use Ecto.Schema
   import Ecto.Changeset
   import Ecto.Query
-  import Geo.PostGIS
 
   alias Prismatic.Repo
   alias Prismatic.ReferenceData.NgaGeoname
@@ -187,7 +186,15 @@ defmodule Prismatic.ReferenceData.NgaGeoname do
       :verification_status,
       :import_batch_id
     ])
-    |> validate_required([:feature_id, :name, :latitude, :longitude, :country_code, :feature_class, :feature_code])
+    |> validate_required([
+      :feature_id,
+      :name,
+      :latitude,
+      :longitude,
+      :country_code,
+      :feature_class,
+      :feature_code
+    ])
     |> validate_number(:latitude, greater_than_or_equal_to: -90, less_than_or_equal_to: 90)
     |> validate_number(:longitude, greater_than_or_equal_to: -180, less_than_or_equal_to: 180)
     |> validate_number(:population, greater_than_or_equal_to: 0)
@@ -231,7 +238,8 @@ defmodule Prismatic.ReferenceData.NgaGeoname do
   @doc """
   Filter by feature class (administrative, populated place, etc.).
   """
-  def by_feature_class(query \\ base_query(), feature_class) when feature_class in @feature_classes do
+  def by_feature_class(query \\ base_query(), feature_class)
+      when feature_class in @feature_classes do
     from g in query,
       where: g.feature_class == ^feature_class
   end
@@ -330,12 +338,13 @@ defmodule Prismatic.ReferenceData.NgaGeoname do
 
     query =
       from g in base_query(),
-        where: fragment(
-          "ST_DWithin(?::geography, ?::geography, ?)",
-          g.location,
-          ^search_point,
-          ^(max_distance_km * 1000)
-        ),
+        where:
+          fragment(
+            "ST_DWithin(?::geography, ?::geography, ?)",
+            g.location,
+            ^search_point,
+            ^(max_distance_km * 1000)
+          ),
         order_by: fragment("? <-> ?", g.location, ^search_point),
         limit: ^limit_count,
         select: %{
@@ -392,7 +401,8 @@ defmodule Prismatic.ReferenceData.NgaGeoname do
     limit_count = Keyword.get(opts, :limit, 1000)
 
     # Create bounding box geometry
-    bbox = "SRID=4326;POLYGON((#{min_lon} #{min_lat}, #{max_lon} #{min_lat}, #{max_lon} #{max_lat}, #{min_lon} #{max_lat}, #{min_lon} #{min_lat}))"
+    bbox =
+      "SRID=4326;POLYGON((#{min_lon} #{min_lat}, #{max_lon} #{min_lat}, #{max_lon} #{max_lat}, #{min_lon} #{max_lat}, #{min_lon} #{min_lat}))"
 
     query =
       from g in base_query(),
@@ -458,12 +468,13 @@ defmodule Prismatic.ReferenceData.NgaGeoname do
 
     query =
       from g in base_query(),
-        where: fragment(
-          "ST_DWithin(?::geography, ?::geography, ?)",
-          g.location,
-          ^search_point,
-          ^(radius_km * 1000)
-        ),
+        where:
+          fragment(
+            "ST_DWithin(?::geography, ?::geography, ?)",
+            g.location,
+            ^search_point,
+            ^(radius_km * 1000)
+          ),
         order_by: [desc_nulls_last: g.population],
         select: %{
           id: g.id,

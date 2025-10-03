@@ -111,7 +111,14 @@ defmodule Prismatic.OSINT.CzechLegal.EnforcementProceeding do
       :source_url,
       :fetched_at
     ])
-    |> validate_required([:investigation_id, :proceeding_number, :executor_name, :creditor_name, :debtor_name, :status])
+    |> validate_required([
+      :investigation_id,
+      :proceeding_number,
+      :executor_name,
+      :creditor_name,
+      :debtor_name,
+      :status
+    ])
     |> validate_inclusion(:enforcement_type, [
       "wage_garnishment",
       "asset_seizure",

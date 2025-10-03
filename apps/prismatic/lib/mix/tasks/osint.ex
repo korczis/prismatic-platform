@@ -64,7 +64,8 @@ defmodule Mix.Tasks.Osint do
           batch_size: batch_size
         )
 
-      duration_ms = System.convert_time_unit(System.monotonic_time() - start_time, :native, :millisecond)
+      duration_ms =
+        System.convert_time_unit(System.monotonic_time() - start_time, :native, :millisecond)
 
       case result do
         {:ok, stats} ->
@@ -75,9 +76,14 @@ defmodule Mix.Tasks.Osint do
             Mix.shell().info("   Indexed: #{stats.indexed}")
             Mix.shell().info("   Failed: #{stats.failed}")
             Mix.shell().info("   Duration: #{Float.round(duration_ms / 1000, 2)}s")
-            Mix.shell().info("   Rate: #{Float.round(stats.indexed / (duration_ms / 1000), 2)} sources/sec")
+
+            Mix.shell().info(
+              "   Rate: #{Float.round(stats.indexed / (duration_ms / 1000), 2)} sources/sec"
+            )
           else
-            Mix.shell().info("✅ Indexed #{stats.indexed}/#{stats.total_sources} sources in #{Float.round(duration_ms / 1000, 2)}s")
+            Mix.shell().info(
+              "✅ Indexed #{stats.indexed}/#{stats.total_sources} sources in #{Float.round(duration_ms / 1000, 2)}s"
+            )
           end
 
         {:error, reason} ->
@@ -176,7 +182,11 @@ defmodule Mix.Tasks.Osint do
             Mix.shell().info("   Status: #{format_status(full_report.status)}")
             Mix.shell().info("   Matches: #{full_report.validation.matches}")
             Mix.shell().info("   Mismatches: #{full_report.validation.mismatches}")
-            Mix.shell().info("   Missing in Meilisearch: #{length(full_report.validation.missing_in_meilisearch)}")
+
+            Mix.shell().info(
+              "   Missing in Meilisearch: #{length(full_report.validation.missing_in_meilisearch)}"
+            )
+
             Mix.shell().info("   Duplicates: #{length(full_report.validation.duplicates)}")
             Mix.shell().info("   Duration: #{full_report.duration_ms}ms")
             Mix.shell().info("")
@@ -208,8 +218,15 @@ defmodule Mix.Tasks.Osint do
 
             Mix.shell().info("")
             Mix.shell().info("✅ #{action}:")
-            Mix.shell().info("   Documents to add: #{length(repair_report.to_add_to_meilisearch)}")
-            Mix.shell().info("   Documents to remove: #{length(repair_report.to_remove_from_meilisearch)}")
+
+            Mix.shell().info(
+              "   Documents to add: #{length(repair_report.to_add_to_meilisearch)}"
+            )
+
+            Mix.shell().info(
+              "   Documents to remove: #{length(repair_report.to_remove_from_meilisearch)}"
+            )
+
             Mix.shell().info("")
 
             if dry_run do

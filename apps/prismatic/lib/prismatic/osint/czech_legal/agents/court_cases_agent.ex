@@ -35,11 +35,12 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.CourtCasesAgent do
   use GenServer
   require Logger
 
-  alias Prismatic.OSINT.CzechLegal.Clients.{CourtCases, RateLimiter}
-  alias Prismatic.OSINT.CzechLegal.CourtCase
+  alias Prismatic.OSINT.CzechLegal.Clients.CourtCases
 
-  @rate_limit {1, :second}  # Very conservative for scraping
-  @timeout 45_000  # 45 seconds (longer for HTML parsing)
+  # Very conservative for scraping (reserved for future use)
+  # @rate_limit {1, :second}
+  # 45 seconds (longer for HTML parsing)
+  @timeout 45_000
 
   # Client API
 
@@ -54,6 +55,40 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.CourtCasesAgent do
   def start_link(opts \\ []) do
     name = Keyword.get(opts, :name, __MODULE__)
     GenServer.start_link(__MODULE__, opts, name: name)
+  end
+
+  @doc """
+  Search for court cases by entity ID and optional entity name.
+
+  This is a simplified interface used by parallel coordinator.
+  Wraps execute_task/1 with a simpler API.
+
+  ## Parameters
+
+  - `entity_id` - Entity identifier (IČO or name)
+  - `entity_name` - Optional entity name for enhanced search (can be nil)
+
+  ## Returns
+
+  - `{:ok, result}` - Search successful with data
+  - `{:error, reason}` - Search failed
+
+  ## Examples
+
+      iex> CourtCasesAgent.search("12345678", "ACME Corporation")
+      {:ok, %{source: :court_cases, data: %{civil: [...], ...}}}
+  """
+  @spec search(String.t(), String.t() | nil) :: {:ok, map()} | {:error, term()}
+  def search(entity_id, entity_name \\ nil) when is_binary(entity_id) do
+    # Use entity_name if provided, otherwise use entity_id
+    search_identifier = entity_name || entity_id
+
+    execute_task(%{
+      investigation_id: "parallel_#{System.unique_integer([:positive])}",
+      entity_id: search_identifier,
+      # Default to company, can be enhanced later
+      entity_type: :company
+    })
   end
 
   @doc """
@@ -153,35 +188,37 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.CourtCasesAgent do
       %{agent: __MODULE__, investigation_id: investigation_id}
     )
 
-    result = case execute_search(task_params) do
-      {:ok, data} ->
-        duration = System.monotonic_time(:microsecond) - start_time
+    result =
+      case execute_search(task_params) do
+        {:ok, data} ->
+          duration = System.monotonic_time(:microsecond) - start_time
 
-        :telemetry.execute(
-          [:prismatic_osint, :agent, :completed],
-          %{duration: duration, result_count: data.total_cases},
-          %{agent: __MODULE__, investigation_id: investigation_id}
-        )
+          :telemetry.execute(
+            [:prismatic_osint, :agent, :completed],
+            %{duration: duration, result_count: data.total_cases},
+            %{agent: __MODULE__, investigation_id: investigation_id}
+          )
 
-        {:ok, %{
-          source: :court_cases,
-          data: data
-        }}
+          {:ok,
+           %{
+             source: :court_cases,
+             data: data
+           }}
 
-      {:error, reason} = error ->
-        :telemetry.execute(
-          [:prismatic_osint, :agent, :failed],
-          %{system_time: System.system_time()},
-          %{agent: __MODULE__, error: reason, investigation_id: investigation_id}
-        )
+        {:error, reason} = error ->
+          :telemetry.execute(
+            [:prismatic_osint, :agent, :failed],
+            %{system_time: System.system_time()},
+            %{agent: __MODULE__, error: reason, investigation_id: investigation_id}
+          )
 
-        error
-    end
+          error
+      end
 
     new_state = %{
-      state |
-      tasks_processed: state.tasks_processed + 1,
-      last_task_at: DateTime.utc_now()
+      state
+      | tasks_processed: state.tasks_processed + 1,
+        last_task_at: DateTime.utc_now()
     }
 
     {:reply, result, new_state}
@@ -189,18 +226,20 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.CourtCasesAgent do
 
   @impl true
   def handle_call(:health_check, _from, state) do
-    client_health = case CourtCases.health_check() do
-      {:ok, :healthy} -> :healthy
-      {:error, _} -> :unhealthy
-    end
+    client_health =
+      case CourtCases.health_check() do
+        {:ok, :healthy} -> :healthy
+        {:error, _} -> :unhealthy
+      end
 
     agent_health = if Process.alive?(self()), do: :healthy, else: :unhealthy
 
-    overall_status = if agent_health == :healthy and client_health == :healthy do
-      :healthy
-    else
-      :unhealthy
-    end
+    overall_status =
+      if agent_health == :healthy and client_health == :healthy do
+        :healthy
+      else
+        :unhealthy
+      end
 
     health_data = %{
       status: overall_status,
@@ -226,17 +265,17 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.CourtCasesAgent do
     with {:ok, civil_cases} <- CourtCases.search_civil(entity_id),
          {:ok, criminal_cases} <- CourtCases.search_criminal(entity_id),
          {:ok, admin_cases} <- CourtCases.search_administrative(entity_id) do
-
       total_cases = length(civil_cases) + length(criminal_cases) + length(admin_cases)
 
-      {:ok, %{
-        civil: parse_cases(civil_cases, :civil),
-        criminal: parse_cases(criminal_cases, :criminal),
-        administrative: parse_cases(admin_cases, :administrative),
-        total_cases: total_cases,
-        retrieved_at: DateTime.utc_now(),
-        note: "HTML parsing not implemented - data may be incomplete"
-      }}
+      {:ok,
+       %{
+         civil: parse_cases(civil_cases, :civil),
+         criminal: parse_cases(criminal_cases, :criminal),
+         administrative: parse_cases(admin_cases, :administrative),
+         total_cases: total_cases,
+         retrieved_at: DateTime.utc_now(),
+         note: "HTML parsing not implemented - data may be incomplete"
+       }}
     else
       {:error, reason} ->
         Logger.error("CourtCasesAgent search failed: #{inspect(reason)}")
@@ -264,5 +303,6 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.CourtCasesAgent do
       retrieved_at: DateTime.utc_now()
     }
   end
-  defp parse_case(_,_ ), do: nil
+
+  defp parse_case(_, _), do: nil
 end

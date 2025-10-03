@@ -15,9 +15,10 @@ defmodule PrismaticBrowser.Sources.JusticeCz do
 
   require Logger
 
-  alias PrismaticBrowser.{Telemetry, Evidence}
+  alias PrismaticBrowser.Telemetry
 
   @base_url "https://or.justice.cz/ias/ui"
+  _ = @base_url  # Used in implementation comments
 
   @doc """
   Search for company in Commercial Register.
@@ -55,8 +56,7 @@ defmodule PrismaticBrowser.Sources.JusticeCz do
 
       results_count =
         case result do
-          {:ok, data} when is_map(data) -> 1
-          {:ok, data} when is_list(data) -> length(data)
+          {:ok, _data} -> 1
           _ -> 0
         end
 
@@ -146,7 +146,7 @@ defmodule PrismaticBrowser.Sources.JusticeCz do
 
       JusticeCz.download_financial_statements(session, "06853919", years: 3)
   """
-  def download_financial_statements(session, ico, opts \\ []) do
+  def download_financial_statements(_session, ico, opts \\ []) do
     years = Keyword.get(opts, :years, 3)
 
     Logger.info("Downloading financial statements for IČO #{ico} (#{years} years)")

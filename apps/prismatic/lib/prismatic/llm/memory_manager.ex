@@ -65,7 +65,8 @@ defmodule Prismatic.LLM.MemoryManager do
   - Implement different retrieval strategies
   - Add memory filtering by mode
   """
-  @spec get_relevant_memories(String.t() | integer(), atom()) :: {:ok, list(map())} | {:error, term()}
+  @spec get_relevant_memories(String.t() | integer(), atom()) ::
+          {:ok, list(map())} | {:error, term()}
   def get_relevant_memories(entity_id, mode) when is_atom(mode) do
     Logger.warning(
       "MemoryManager.get_relevant_memories/2 called with #{inspect(entity_id)}, #{mode} - stub implementation"
@@ -124,7 +125,9 @@ defmodule Prismatic.LLM.MemoryManager do
   """
   @spec delete_memory(String.t() | integer()) :: :ok | {:error, term()}
   def delete_memory(memory_id) do
-    Logger.warning("MemoryManager.delete_memory/1 called with #{inspect(memory_id)} - stub implementation")
+    Logger.warning(
+      "MemoryManager.delete_memory/1 called with #{inspect(memory_id)} - stub implementation"
+    )
 
     # TODO: Implement actual memory deletion
     :ok

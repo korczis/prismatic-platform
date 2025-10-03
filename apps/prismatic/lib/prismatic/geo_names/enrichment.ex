@@ -90,7 +90,7 @@ defmodule Prismatic.GeoNames.Enrichment do
       })
   """
   @spec enrich(location_input()) :: {:ok, enriched_location()} | {:error, term()}
-  def enrich(%{coordinates: {lat, lon}} = input) do
+  def enrich(%{coordinates: {lat, lon}} = _input) do
     with {:ok, nearest} <- Query.find_nearest(lat, lon, limit: 1),
          [primary | _] <- nearest do
       enrich_from_feature(primary, {lat, lon})
@@ -355,7 +355,7 @@ defmodule Prismatic.GeoNames.Enrichment do
   defp find_largest_city(features) do
     features
     |> Enum.filter(&(&1.feature_class == "P"))
-    |> Enum.max_by(& &1.population || 0, fn -> nil end)
+    |> Enum.max_by(&(&1.population || 0), fn -> nil end)
     |> case do
       nil -> nil
       city -> %{name: city.name, population: city.population}

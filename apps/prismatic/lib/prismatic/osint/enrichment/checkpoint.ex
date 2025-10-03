@@ -59,7 +59,10 @@ defmodule Prismatic.OSINT.Enrichment.Checkpoint do
       {:ok, json} ->
         case File.write(file_path, json) do
           :ok ->
-            Logger.info("Checkpoint saved: #{state.processed}/#{state.total_files} files processed")
+            Logger.info(
+              "Checkpoint saved: #{state.processed}/#{state.total_files} files processed"
+            )
+
             :ok
 
           {:error, reason} ->
@@ -105,7 +108,10 @@ defmodule Prismatic.OSINT.Enrichment.Checkpoint do
                 metrics: data.metrics || %{}
               }
 
-              Logger.info("Checkpoint loaded: #{checkpoint.processed}/#{checkpoint.total_files} files processed")
+              Logger.info(
+                "Checkpoint loaded: #{checkpoint.processed}/#{checkpoint.total_files} files processed"
+              )
+
               {:ok, checkpoint}
 
             {:error, reason} ->
@@ -197,15 +203,25 @@ defmodule Prismatic.OSINT.Enrichment.Checkpoint do
   @spec get_stats(checkpoint()) :: map()
   def get_stats(checkpoint) do
     elapsed_time = DateTime.diff(checkpoint.last_update, checkpoint.started_at, :second)
-    progress_percent = if checkpoint.total_files > 0, do: checkpoint.processed / checkpoint.total_files * 100, else: 0
-    success_rate = if checkpoint.processed > 0, do: checkpoint.enriched / checkpoint.processed * 100, else: 0
+
+    progress_percent =
+      if checkpoint.total_files > 0,
+        do: checkpoint.processed / checkpoint.total_files * 100,
+        else: 0
+
+    success_rate =
+      if checkpoint.processed > 0, do: checkpoint.enriched / checkpoint.processed * 100, else: 0
 
     %{
       elapsed_time_seconds: elapsed_time,
       elapsed_time_human: format_duration(elapsed_time),
       progress_percent: Float.round(progress_percent, 2),
       success_rate: Float.round(success_rate, 2),
-      files_per_minute: if(elapsed_time > 0, do: Float.round(checkpoint.processed / (elapsed_time / 60), 2), else: 0),
+      files_per_minute:
+        if(elapsed_time > 0,
+          do: Float.round(checkpoint.processed / (elapsed_time / 60), 2),
+          else: 0
+        ),
       estimated_remaining_seconds: estimate_remaining_time(checkpoint, elapsed_time),
       total_tokens: get_in(checkpoint, [:metrics, :total_tokens]) || 0,
       estimated_cost: get_in(checkpoint, [:metrics, :estimated_cost]) || 0.0
@@ -219,20 +235,24 @@ defmodule Prismatic.OSINT.Enrichment.Checkpoint do
   end
 
   defp parse_datetime(nil), do: DateTime.utc_now()
+
   defp parse_datetime(datetime) when is_binary(datetime) do
     case DateTime.from_iso8601(datetime) do
       {:ok, dt, _offset} -> dt
       {:error, _} -> DateTime.utc_now()
     end
   end
+
   defp parse_datetime(%DateTime{} = dt), do: dt
 
   defp format_duration(seconds) when seconds < 60, do: "#{seconds}s"
+
   defp format_duration(seconds) when seconds < 3600 do
     minutes = div(seconds, 60)
     secs = rem(seconds, 60)
     "#{minutes}m #{secs}s"
   end
+
   defp format_duration(seconds) do
     hours = div(seconds, 3600)
     minutes = div(rem(seconds, 3600), 60)

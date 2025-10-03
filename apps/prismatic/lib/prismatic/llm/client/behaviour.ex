@@ -155,11 +155,12 @@ defmodule Prismatic.LLM.Client.Behaviour do
           name: String.t(),
           context_window: non_neg_integer(),
           capabilities: [atom()],
-          pricing: %{
-            prompt_tokens: float(),
-            completion_tokens: float()
-          }
-          | nil
+          pricing:
+            %{
+              prompt_tokens: float(),
+              completion_tokens: float()
+            }
+            | nil
         }
 
   @typedoc """

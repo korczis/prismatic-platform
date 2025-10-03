@@ -167,7 +167,7 @@ defmodule Prismatic.LLM.Client.Anthropic do
     # Anthropic's tokenizer would require Claude-specific binding
     # For now, use a reasonable approximation: ~3.5 chars per token for English
     # (Claude is slightly more efficient than GPT)
-    approximate_tokens = String.length(text) / 3.5 |> ceil()
+    approximate_tokens = (String.length(text) / 3.5) |> ceil()
 
     Logger.debug(
       "[Anthropic] Token count approximation for #{model}: #{approximate_tokens} tokens"
@@ -236,7 +236,8 @@ defmodule Prismatic.LLM.Client.Anthropic do
   def get_config(_opts \\ []) do
     config = %{
       default_model: @default_chat_model,
-      default_embedding_model: nil,  # No embedding support
+      # No embedding support
+      default_embedding_model: nil,
       capabilities: [:chat, :streaming, :vision],
       provider: :anthropic,
       library: "anthropix 0.6.2",
@@ -287,14 +288,16 @@ defmodule Prismatic.LLM.Client.Anthropic do
 
   # Claude supports both text and structured content (for vision)
   defp normalize_content(content) when is_binary(content), do: content
-  defp normalize_content(content) when is_list(content), do: content  # Already structured for vision
+  # Already structured for vision
+  defp normalize_content(content) when is_list(content), do: content
 
   # Build Anthropic-specific options from our generic options
   defp build_chat_opts(messages, system, opts) do
     anthropix_opts = [
       model: Keyword.get(opts, :model, @default_chat_model),
       messages: messages,
-      max_tokens: Keyword.get(opts, :max_tokens, 4096)  # Required by Anthropic
+      # Required by Anthropic
+      max_tokens: Keyword.get(opts, :max_tokens, 4096)
     ]
 
     anthropix_opts =

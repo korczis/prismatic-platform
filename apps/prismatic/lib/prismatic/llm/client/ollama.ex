@@ -120,7 +120,8 @@ defmodule Prismatic.LLM.Client.Ollama do
   # Default Ollama configuration
   @default_base_url "http://localhost:11434"
   @default_model "llama2"
-  @default_timeout 120_000  # 2 minutes for local inference
+  # 2 minutes for local inference
+  @default_timeout 120_000
 
   ## Public API - Client.Behaviour Implementation
 
@@ -138,7 +139,8 @@ defmodule Prismatic.LLM.Client.Ollama do
   @impl Behaviour
   def stream_chat(messages, opts \\ []) do
     with {:ok, normalized_messages} <- normalize_messages(messages),
-         {:ok, request_body} <- build_chat_request(normalized_messages, Keyword.put(opts, :stream, true)) do
+         {:ok, request_body} <-
+           build_chat_request(normalized_messages, Keyword.put(opts, :stream, true)) do
       case post_stream("/api/chat", request_body, opts) do
         {:ok, stream} -> {:ok, parse_stream_response(stream)}
         {:error, reason} -> {:error, reason}
@@ -171,7 +173,9 @@ defmodule Prismatic.LLM.Client.Ollama do
 
     case embeddings do
       {:ok, vectors} ->
-        result = if single_input, do: List.first(Enum.reverse(vectors)), else: Enum.reverse(vectors)
+        result =
+          if single_input, do: List.first(Enum.reverse(vectors)), else: Enum.reverse(vectors)
+
         {:ok, result}
 
       {:error, reason} ->
@@ -180,10 +184,10 @@ defmodule Prismatic.LLM.Client.Ollama do
   end
 
   @impl Behaviour
-  def count_tokens(text, opts \\ []) do
+  def count_tokens(text, _opts \\ []) do
     # Ollama doesn't provide a token counting endpoint
     # Use approximation: ~4 characters per token
-    approximate_tokens = String.length(text) / 4 |> ceil()
+    approximate_tokens = (String.length(text) / 4) |> ceil()
 
     Logger.debug("[Ollama] Token count approximation: #{approximate_tokens} tokens")
     {:ok, approximate_tokens}
@@ -371,17 +375,19 @@ defmodule Prismatic.LLM.Client.Ollama do
 
     case Req.post(req_opts) do
       {:ok, %{status: 200}} ->
-        stream = Stream.resource(
-          fn -> ref end,
-          fn ref ->
-            receive do
-              {^ref, data} -> {[data], ref}
-            after
-              timeout -> {:halt, ref}
-            end
-          end,
-          fn _ref -> :ok end
-        )
+        stream =
+          Stream.resource(
+            fn -> ref end,
+            fn ref ->
+              receive do
+                {^ref, data} -> {[data], ref}
+              after
+                timeout -> {:halt, ref}
+              end
+            end,
+            fn _ref -> :ok end
+          )
+
         {:ok, stream}
 
       {:ok, %{status: 404}} ->
@@ -465,7 +471,8 @@ defmodule Prismatic.LLM.Client.Ollama do
           name: model["name"],
           context_window: get_context_window(model["name"]),
           capabilities: [:chat, :embeddings],
-          pricing: nil,  # Local models have no API cost
+          # Local models have no API cost
+          pricing: nil,
           size: format_size(model["size"]),
           modified_at: model["modified_at"]
         }

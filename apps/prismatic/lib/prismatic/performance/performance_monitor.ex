@@ -52,7 +52,6 @@ defmodule Prismatic.Performance.PerformanceMonitor do
   require Logger
 
   @metrics_window :timer.minutes(10)
-  @percentiles [50, 95, 99]
 
   ## Client API
 
@@ -111,26 +110,29 @@ defmodule Prismatic.Performance.PerformanceMonitor do
     attach_telemetry_handlers()
 
     # Create ETS tables for metrics storage
-    investigations_table = :ets.new(:performance_investigations, [
-      :ordered_set,
-      :public,
-      :named_table,
-      write_concurrency: true
-    ])
+    investigations_table =
+      :ets.new(:performance_investigations, [
+        :ordered_set,
+        :public,
+        :named_table,
+        write_concurrency: true
+      ])
 
-    agents_table = :ets.new(:performance_agents, [
-      :bag,
-      :public,
-      :named_table,
-      write_concurrency: true
-    ])
+    agents_table =
+      :ets.new(:performance_agents, [
+        :bag,
+        :public,
+        :named_table,
+        write_concurrency: true
+      ])
 
-    queries_table = :ets.new(:performance_queries, [
-      :ordered_set,
-      :public,
-      :named_table,
-      write_concurrency: true
-    ])
+    queries_table =
+      :ets.new(:performance_queries, [
+        :ordered_set,
+        :public,
+        :named_table,
+        write_concurrency: true
+      ])
 
     state = %{
       investigations_table: investigations_table,
@@ -195,8 +197,9 @@ defmodule Prismatic.Performance.PerformanceMonitor do
 
   @impl true
   def handle_call(:get_prometheus_metrics, _from, state) do
-    {:ok, metrics} = handle_call(:get_metrics, nil, state)
-    |> elem(1)
+    {:ok, metrics} =
+      handle_call(:get_metrics, nil, state)
+      |> elem(1)
 
     prometheus_format = format_prometheus_metrics(metrics)
     {:reply, {:ok, prometheus_format}, state}
@@ -209,11 +212,11 @@ defmodule Prismatic.Performance.PerformanceMonitor do
     :ets.delete_all_objects(state.queries_table)
 
     new_state = %{
-      state |
-      start_time: System.monotonic_time(:millisecond),
-      investigation_count: 0,
-      agent_count: 0,
-      query_count: 0
+      state
+      | start_time: System.monotonic_time(:millisecond),
+        investigation_count: 0,
+        agent_count: 0,
+        query_count: 0
     }
 
     {:reply, :ok, new_state}
@@ -235,17 +238,20 @@ defmodule Prismatic.Performance.PerformanceMonitor do
         success_rate: 0.0
       }
     else
-      durations = Enum.map(investigations, fn {_ts, _id, duration, _cached, _success} ->
-        duration
-      end)
+      durations =
+        Enum.map(investigations, fn {_ts, _id, duration, _cached, _success} ->
+          duration
+        end)
 
-      cached_count = Enum.count(investigations, fn {_ts, _id, _dur, cached, _success} ->
-        cached
-      end)
+      cached_count =
+        Enum.count(investigations, fn {_ts, _id, _dur, cached, _success} ->
+          cached
+        end)
 
-      successful_count = Enum.count(investigations, fn {_ts, _id, _dur, _cached, success} ->
-        success
-      end)
+      successful_count =
+        Enum.count(investigations, fn {_ts, _id, _dur, _cached, success} ->
+          success
+        end)
 
       %{
         total: length(investigations),
@@ -265,17 +271,24 @@ defmodule Prismatic.Performance.PerformanceMonitor do
     # Group by agent name
     agent_groups = Enum.group_by(agents, fn {name, _ts, _dur, _success} -> name end)
 
-    agent_stats = Enum.map(agent_groups, fn {agent_name, executions} ->
-      durations = Enum.map(executions, fn {_name, _ts, duration, _success} -> duration end)
-      successes = Enum.count(executions, fn {_name, _ts, _dur, success} -> success end)
+    agent_stats =
+      Enum.map(agent_groups, fn {agent_name, executions} ->
+        durations = Enum.map(executions, fn {_name, _ts, duration, _success} -> duration end)
+        successes = Enum.count(executions, fn {_name, _ts, _dur, success} -> success end)
 
-      {agent_name, %{
-        executions: length(executions),
-        avg_duration: if(length(durations) > 0, do: trunc(Enum.sum(durations) / length(durations)), else: 0),
-        p95: calculate_percentile(durations, 95),
-        success_rate: Float.round(successes / length(executions) * 100, 2)
-      }}
-    end) |> Map.new()
+        {agent_name,
+         %{
+           executions: length(executions),
+           avg_duration:
+             if(length(durations) > 0,
+               do: trunc(Enum.sum(durations) / length(durations)),
+               else: 0
+             ),
+           p95: calculate_percentile(durations, 95),
+           success_rate: Float.round(successes / length(executions) * 100, 2)
+         }}
+      end)
+      |> Map.new()
 
     %{
       total_executions: length(agents),
@@ -306,6 +319,7 @@ defmodule Prismatic.Performance.PerformanceMonitor do
     index = trunc(length(sorted) * percentile / 100)
     Enum.at(sorted, index, 0)
   end
+
   defp calculate_percentile(_values, _percentile), do: 0
 
   defp cleanup_old_metrics(table, current_timestamp) do
@@ -332,7 +346,12 @@ defmodule Prismatic.Performance.PerformanceMonitor do
     Logger.debug("Attached telemetry handlers for performance monitoring")
   end
 
-  defp handle_telemetry_event([:prismatic, :performance, :investigation, :complete], measurements, metadata, _config) do
+  defp handle_telemetry_event(
+         [:prismatic, :performance, :investigation, :complete],
+         measurements,
+         metadata,
+         _config
+       ) do
     record_investigation(%{
       investigation_id: metadata[:investigation_id],
       duration: measurements[:duration],
@@ -341,14 +360,24 @@ defmodule Prismatic.Performance.PerformanceMonitor do
     })
   end
 
-  defp handle_telemetry_event([:prismatic, :performance, :agent, :complete], measurements, metadata, _config) do
+  defp handle_telemetry_event(
+         [:prismatic, :performance, :agent, :complete],
+         measurements,
+         metadata,
+         _config
+       ) do
     record_agent(metadata[:agent], %{
       duration: measurements[:duration],
       success: metadata[:success]
     })
   end
 
-  defp handle_telemetry_event([:prismatic, :performance, :query, :execute], measurements, metadata, _config) do
+  defp handle_telemetry_event(
+         [:prismatic, :performance, :query, :execute],
+         measurements,
+         _metadata,
+         _config
+       ) do
     # Query metrics handled by QueryOptimizer directly
     Logger.debug("Query executed in #{measurements[:duration]}ms")
   end

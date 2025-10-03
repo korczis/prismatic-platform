@@ -50,7 +50,8 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.AggregatorAgent do
   use GenServer
   require Logger
 
-  @timeout 30_000  # 30 seconds
+  # 30 seconds
+  @timeout 30_000
 
   # Client API
 
@@ -181,35 +182,29 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.AggregatorAgent do
     :telemetry.execute(
       [:prismatic_osint, :agent, :aggregation_started],
       %{system_time: System.system_time()},
-      %{agent: __MODULE__, investigation_id: investigation_id, source_count: length(source_results)}
+      %{
+        agent: __MODULE__,
+        investigation_id: investigation_id,
+        source_count: length(source_results)
+      }
     )
 
-    result = case perform_aggregation(investigation_id, source_results) do
-      {:ok, aggregated_data} ->
-        duration = System.monotonic_time(:microsecond) - start_time
+    # perform_aggregation always returns {:ok, ...} - no error handling needed
+    {:ok, aggregated_data} = perform_aggregation(investigation_id, source_results)
+    duration = System.monotonic_time(:microsecond) - start_time
 
-        :telemetry.execute(
-          [:prismatic_osint, :agent, :completed],
-          %{duration: duration, sources_processed: length(source_results)},
-          %{agent: __MODULE__, investigation_id: investigation_id}
-        )
+    :telemetry.execute(
+      [:prismatic_osint, :agent, :completed],
+      %{duration: duration, sources_processed: length(source_results)},
+      %{agent: __MODULE__, investigation_id: investigation_id}
+    )
 
-        {:ok, aggregated_data}
-
-      {:error, reason} = error ->
-        :telemetry.execute(
-          [:prismatic_osint, :agent, :failed],
-          %{system_time: System.system_time()},
-          %{agent: __MODULE__, error: reason, investigation_id: investigation_id}
-        )
-
-        error
-    end
+    result = {:ok, aggregated_data}
 
     new_state = %{
-      state |
-      aggregations_processed: state.aggregations_processed + 1,
-      last_aggregation_at: DateTime.utc_now()
+      state
+      | aggregations_processed: state.aggregations_processed + 1,
+        last_aggregation_at: DateTime.utc_now()
     }
 
     {:reply, result, new_state}
@@ -238,8 +233,9 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.AggregatorAgent do
 
   defp perform_aggregation(investigation_id, source_results) do
     # Normalize data from all sources
-    normalized_data = source_results
-    |> Enum.into(%{}, fn {source, data} -> {source, data} end)
+    normalized_data =
+      source_results
+      |> Enum.into(%{}, fn {source, data} -> {source, data} end)
 
     # Extract key metrics
     entity_profile = build_entity_profile(normalized_data)
@@ -247,15 +243,16 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.AggregatorAgent do
     summary = build_summary(normalized_data, risk_assessment)
     sources_checked = Enum.map(source_results, fn {source, _} -> source end)
 
-    {:ok, %{
-      investigation_id: investigation_id,
-      entity_profile: entity_profile,
-      risk_assessment: risk_assessment,
-      sources_checked: sources_checked,
-      summary: summary,
-      raw_data: normalized_data,
-      aggregated_at: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       investigation_id: investigation_id,
+       entity_profile: entity_profile,
+       risk_assessment: risk_assessment,
+       sources_checked: sources_checked,
+       summary: summary,
+       raw_data: normalized_data,
+       aggregated_at: DateTime.utc_now()
+     }}
   end
 
   defp build_entity_profile(data) do
@@ -286,7 +283,7 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.AggregatorAgent do
 
   defp extract_ico(data) do
     get_in(data, [:commercial_register, :ico]) ||
-    get_in(data, [:executors, :proceedings]) |> List.first() |> get_in([:debtor_ico])
+      get_in(data, [:executors, :proceedings]) |> List.first() |> get_in([:debtor_ico])
   end
 
   defp compute_risk_score(data) do
@@ -314,11 +311,12 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.AggregatorAgent do
     score = score + debt_score
 
     # Determine risk level
-    risk_level = cond do
-      score >= 61 -> :high
-      score >= 31 -> :medium
-      true -> :low
-    end
+    risk_level =
+      cond do
+        score >= 61 -> :high
+        score >= 31 -> :medium
+        true -> :low
+      end
 
     %{
       overall_score: score,
@@ -354,43 +352,52 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.AggregatorAgent do
     flags = []
 
     # High risk flags
-    flags = if risk_assessment.insolvency_risk == :high do
-      ["HIGH_RISK" | flags]
-    else
-      flags
-    end
+    flags =
+      if risk_assessment.insolvency_risk == :high do
+        ["HIGH_RISK" | flags]
+      else
+        flags
+      end
 
     # Active insolvency
     isir_data = get_in(data, [:isir]) || %{}
-    flags = if Map.get(isir_data, :active_count, 0) > 0 do
-      ["ACTIVE_INSOLVENCY" | flags]
-    else
-      flags
-    end
+
+    flags =
+      if Map.get(isir_data, :active_count, 0) > 0 do
+        ["ACTIVE_INSOLVENCY" | flags]
+      else
+        flags
+      end
 
     # Active enforcements
     executors_data = get_in(data, [:executors]) || %{}
-    flags = if Map.get(executors_data, :active_count, 0) > 0 do
-      ["ACTIVE_ENFORCEMENT" | flags]
-    else
-      flags
-    end
+
+    flags =
+      if Map.get(executors_data, :active_count, 0) > 0 do
+        ["ACTIVE_ENFORCEMENT" | flags]
+      else
+        flags
+      end
 
     # High debt
     total_debt = get_in(executors_data, [:total_debt]) || 0
-    flags = if compare_debt(total_debt, 1_000_000) == :gt do
-      ["HIGH_DEBT" | flags]
-    else
-      flags
-    end
+
+    flags =
+      if compare_debt(total_debt, 1_000_000) == :gt do
+        ["HIGH_DEBT" | flags]
+      else
+        flags
+      end
 
     # Multiple court cases
     court_data = get_in(data, [:court_cases]) || %{}
-    flags = if Map.get(court_data, :total_cases, 0) > 5 do
-      ["FREQUENT_LITIGATION" | flags]
-    else
-      flags
-    end
+
+    flags =
+      if Map.get(court_data, :total_cases, 0) > 5 do
+        ["FREQUENT_LITIGATION" | flags]
+      else
+        flags
+      end
 
     flags
   end
@@ -402,8 +409,10 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.AggregatorAgent do
       true -> :eq
     end
   end
+
   defp compare_debt(%{__struct__: Decimal} = debt, threshold) do
     Decimal.compare(debt, Decimal.new(threshold))
   end
+
   defp compare_debt(_, _), do: :lt
 end

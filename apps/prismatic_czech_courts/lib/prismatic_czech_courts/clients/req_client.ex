@@ -55,16 +55,14 @@ defmodule PrismaticCzechCourts.Clients.ReqClient do
         receive_timeout: timeout,
         retry: :transient,
         max_retries: max_retries,
-        retry_delay: fn attempt -> retry_delay * :math.pow(2, attempt - 1) |> trunc() end
+        retry_delay: fn attempt -> (retry_delay * :math.pow(2, attempt - 1)) |> trunc() end
       )
       |> Req.Request.register_options([:domain, :rate_limit])
       |> Req.Request.append_request_steps(
         log_request: &log_request/1,
         track_rate_limit: &track_rate_limit/1
       )
-      |> Req.Request.append_response_steps(
-        log_response: &log_response/1
-      )
+      |> Req.Request.append_response_steps(log_response: &log_response/1)
       |> Req.Request.append_error_steps(
         log_error: &log_error/1,
         categorize_error: &categorize_error/1
@@ -103,7 +101,7 @@ defmodule PrismaticCzechCourts.Clients.ReqClient do
         receive_timeout: timeout,
         retry: :transient,
         max_retries: max_retries,
-        retry_delay: fn attempt -> retry_delay * :math.pow(2, attempt - 1) |> trunc() end
+        retry_delay: fn attempt -> (retry_delay * :math.pow(2, attempt - 1)) |> trunc() end
       )
       |> Req.Request.append_request_steps(log_request: &log_request/1)
       |> Req.Request.append_response_steps(log_response: &log_response/1)

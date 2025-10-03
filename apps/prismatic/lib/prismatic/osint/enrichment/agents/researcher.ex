@@ -5,7 +5,6 @@ defmodule Prismatic.OSINT.Enrichment.Agents.Researcher do
 
   use Prismatic.OSINT.Enrichment.Agents.BaseAgent
 
-  @impl true
   def get_agent_config do
     %{
       model: "claude-sonnet-4-20250514",

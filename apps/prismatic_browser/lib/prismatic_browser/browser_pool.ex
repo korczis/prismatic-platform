@@ -222,7 +222,7 @@ defmodule PrismaticBrowser.BrowserPool do
 
   # Private Functions
 
-  defp checkout_session(%{pool: []} = state) do
+  defp checkout_session(%{pool: []} = _state) do
     {:error, :pool_empty}
   end
 

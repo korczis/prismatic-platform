@@ -49,7 +49,8 @@ defmodule Prismatic.Agents.Schema.AgentExecution do
     field :duration_ms, :integer
 
     # Status and error handling
-    field :status, :string  # "running", "completed", "failed", "timeout"
+    # "running", "completed", "failed", "timeout"
+    field :status, :string
     field :error_message, :string
     field :error_stacktrace, :string
 
@@ -254,9 +255,12 @@ defmodule Prismatic.Agents.Schema.AgentExecution do
         failed: filter(count(e.id), e.status == "failed"),
         timeout: filter(count(e.id), e.status == "timeout"),
         avg_duration_ms: avg(e.duration_ms),
-        p50_duration_ms: fragment("PERCENTILE_CONT(0.50) WITHIN GROUP (ORDER BY ?)", e.duration_ms),
-        p95_duration_ms: fragment("PERCENTILE_CONT(0.95) WITHIN GROUP (ORDER BY ?)", e.duration_ms),
-        p99_duration_ms: fragment("PERCENTILE_CONT(0.99) WITHIN GROUP (ORDER BY ?)", e.duration_ms)
+        p50_duration_ms:
+          fragment("PERCENTILE_CONT(0.50) WITHIN GROUP (ORDER BY ?)", e.duration_ms),
+        p95_duration_ms:
+          fragment("PERCENTILE_CONT(0.95) WITHIN GROUP (ORDER BY ?)", e.duration_ms),
+        p99_duration_ms:
+          fragment("PERCENTILE_CONT(0.99) WITHIN GROUP (ORDER BY ?)", e.duration_ms)
       }
   end
 

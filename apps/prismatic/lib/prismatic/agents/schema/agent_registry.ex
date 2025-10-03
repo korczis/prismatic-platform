@@ -40,6 +40,7 @@ defmodule Prismatic.Agents.Schema.AgentRegistry do
   schema "agent_registry" do
     field :agent_key, :string
     field :name, :string
+
     field :type, Ecto.Enum,
       values: [
         :supreme_coordinator,
@@ -50,9 +51,11 @@ defmodule Prismatic.Agents.Schema.AgentRegistry do
         :tactical_squad,
         :intelligence_unit
       ]
+
     field :status, Ecto.Enum,
       values: [:active, :idle, :busy, :failed, :maintenance, :deprecated],
       default: :idle
+
     field :version, :string, default: "1.0.0"
 
     # Capabilities and configuration
@@ -79,8 +82,12 @@ defmodule Prismatic.Agents.Schema.AgentRegistry do
 
     # Associations
     has_many :executions, Prismatic.Agents.Schema.AgentExecution, foreign_key: :agent_id
-    has_many :source_relationships, Prismatic.Agents.Schema.AgentRelationship, foreign_key: :source_agent_id
-    has_many :target_relationships, Prismatic.Agents.Schema.AgentRelationship, foreign_key: :target_agent_id
+
+    has_many :source_relationships, Prismatic.Agents.Schema.AgentRelationship,
+      foreign_key: :source_agent_id
+
+    has_many :target_relationships, Prismatic.Agents.Schema.AgentRelationship,
+      foreign_key: :target_agent_id
 
     timestamps(type: :utc_datetime_usec)
   end
@@ -222,6 +229,7 @@ defmodule Prismatic.Agents.Schema.AgentRegistry do
   @spec search(String.t()) :: Ecto.Query.t()
   def search(term) do
     search_pattern = "%#{term}%"
+
     from a in __MODULE__,
       where: ilike(a.name, ^search_pattern) or ilike(a.agent_key, ^search_pattern)
   end
@@ -233,8 +241,10 @@ defmodule Prismatic.Agents.Schema.AgentRegistry do
   def top_performers(limit \\ 10) do
     from a in __MODULE__,
       where: a.total_executions > 0,
-      order_by: [desc: fragment("CAST(? AS FLOAT) / NULLIF(?, 0)",
-                                a.successful_executions, a.total_executions)],
+      order_by: [
+        desc:
+          fragment("CAST(? AS FLOAT) / NULLIF(?, 0)", a.successful_executions, a.total_executions)
+      ],
       limit: ^limit
   end
 
@@ -244,8 +254,10 @@ defmodule Prismatic.Agents.Schema.AgentRegistry do
     case get_field(changeset, :capabilities) do
       nil ->
         changeset
+
       capabilities when is_map(capabilities) ->
         changeset
+
       _ ->
         add_error(changeset, :capabilities, "must be a map")
     end

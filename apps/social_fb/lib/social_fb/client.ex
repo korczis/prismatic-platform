@@ -239,8 +239,11 @@ defmodule SocialFb.Client do
 
       {:ok, %{status: status, body: body}} when status in 500..599 ->
         if retry_count < client.max_retries do
-          Logger.warning("Facebook API server error, retrying... (#{retry_count + 1}/#{client.max_retries})")
-          :timer.sleep(:math.pow(2, retry_count) * 1000 |> round())
+          Logger.warning(
+            "Facebook API server error, retrying... (#{retry_count + 1}/#{client.max_retries})"
+          )
+
+          :timer.sleep((:math.pow(2, retry_count) * 1000) |> round())
           do_request(client, method, url, params, retry_count + 1)
         else
           handle_error(body)
@@ -248,8 +251,11 @@ defmodule SocialFb.Client do
 
       {:error, reason} ->
         if retry_count < client.max_retries do
-          Logger.warning("Facebook API request failed, retrying... (#{retry_count + 1}/#{client.max_retries})")
-          :timer.sleep(:math.pow(2, retry_count) * 1000 |> round())
+          Logger.warning(
+            "Facebook API request failed, retrying... (#{retry_count + 1}/#{client.max_retries})"
+          )
+
+          :timer.sleep((:math.pow(2, retry_count) * 1000) |> round())
           do_request(client, method, url, params, retry_count + 1)
         else
           {:error, reason}
@@ -278,8 +284,11 @@ defmodule SocialFb.Client do
 
       {:ok, %{status: status, body: body}} when status in 500..599 ->
         if retry_count < client.max_retries do
-          Logger.warning("Facebook API server error, retrying... (#{retry_count + 1}/#{client.max_retries})")
-          :timer.sleep(:math.pow(2, retry_count) * 1000 |> round())
+          Logger.warning(
+            "Facebook API server error, retrying... (#{retry_count + 1}/#{client.max_retries})"
+          )
+
+          :timer.sleep((:math.pow(2, retry_count) * 1000) |> round())
           do_request_url(client, method, url, retry_count + 1)
         else
           handle_error(body)
@@ -287,8 +296,11 @@ defmodule SocialFb.Client do
 
       {:error, reason} ->
         if retry_count < client.max_retries do
-          Logger.warning("Facebook API request failed, retrying... (#{retry_count + 1}/#{client.max_retries})")
-          :timer.sleep(:math.pow(2, retry_count) * 1000 |> round())
+          Logger.warning(
+            "Facebook API request failed, retrying... (#{retry_count + 1}/#{client.max_retries})"
+          )
+
+          :timer.sleep((:math.pow(2, retry_count) * 1000) |> round())
           do_request_url(client, method, url, retry_count + 1)
         else
           {:error, reason}

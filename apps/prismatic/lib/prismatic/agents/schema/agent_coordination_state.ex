@@ -34,13 +34,16 @@ defmodule Prismatic.Agents.Schema.AgentCoordinationState do
 
   schema "agent_coordination_state" do
     field :coordination_id, :binary_id
+
     belongs_to :coordinator_agent, Prismatic.Agents.Schema.AgentRegistry,
       foreign_key: :coordinator_agent_id
 
     # Coordination details
     field :objective, :string
-    field :strategy, :string  # "parallel", "sequential", "adaptive"
-    field :status, :string, default: "planning"  # "planning", "executing", "completed", "failed"
+    # "parallel", "sequential", "adaptive"
+    field :strategy, :string
+    # "planning", "executing", "completed", "failed"
+    field :status, :string, default: "planning"
 
     # Participating agents
     # [{agent_id, role, status, result}]

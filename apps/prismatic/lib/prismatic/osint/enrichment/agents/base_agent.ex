@@ -103,7 +103,11 @@ defmodule Prismatic.OSINT.Enrichment.Agents.BaseAgent do
       end
 
       # Allow overriding
-      defoverridable build_prompt: 1, call_claude: 2, parse_response: 1, get_template_name: 0, get_agent_config: 0
+      defoverridable build_prompt: 1,
+                     call_claude: 2,
+                     parse_response: 1,
+                     get_template_name: 0,
+                     get_agent_config: 0
     end
   end
 end

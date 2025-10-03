@@ -71,74 +71,74 @@ defmodule Prismatic.GeoNames.Loader do
     unless File.exists?(file_path) do
       {:error, :file_not_found}
     else
+      batch_size = Keyword.get(opts, :batch_size, @default_batch_size)
+      stages = Keyword.get(opts, :parallel_stages, @default_stages)
+      skip_existing = Keyword.get(opts, :skip_existing, true)
+      validate = Keyword.get(opts, :validate, true)
+      on_progress = Keyword.get(opts, :on_progress)
+      resume_from = Keyword.get(opts, :resume_from, 0)
 
-    batch_size = Keyword.get(opts, :batch_size, @default_batch_size)
-    stages = Keyword.get(opts, :parallel_stages, @default_stages)
-    skip_existing = Keyword.get(opts, :skip_existing, true)
-    validate = Keyword.get(opts, :validate, true)
-    on_progress = Keyword.get(opts, :on_progress)
-    resume_from = Keyword.get(opts, :resume_from, 0)
-
-    Logger.info("Starting GeoNames data load from #{file_path}",
-      batch_size: batch_size,
-      stages: stages
-    )
-
-    start_time = System.monotonic_time()
-
-    emit_telemetry(:start, %{}, %{file_path: file_path, opts: opts})
-
-    # Initialize statistics accumulator
-    stats = %{
-      total: 0,
-      inserted: 0,
-      updated: 0,
-      skipped: 0,
-      errors: 0,
-      error_details: [],
-      start_time: start_time
-    }
-
-    try do
-      final_stats =
-        file_path
-        |> stream_file()
-        |> Stream.drop(resume_from)
-        |> Flow.from_enumerable(stages: stages)
-        |> Flow.map(&parse_line/1)
-        |> Flow.reject(&is_nil/1)
-        |> Flow.map(&build_attrs/1)
-        |> Flow.partition(stages: stages)
-        |> Flow.reduce(fn -> [] end, fn item, acc -> [item | acc] end)
-        |> Flow.on_trigger(fn batch ->
-          result = process_batch(batch, skip_existing, validate)
-          if on_progress, do: on_progress.(result)
-          {[result], []}
-        end)
-        |> Enum.reduce(stats, &merge_stats/2)
-
-      duration_ms = System.convert_time_unit(
-        System.monotonic_time() - start_time,
-        :native,
-        :millisecond
+      Logger.info("Starting GeoNames data load from #{file_path}",
+        batch_size: batch_size,
+        stages: stages
       )
 
-      final_stats = Map.put(final_stats, :duration_ms, duration_ms)
+      start_time = System.monotonic_time()
 
-      emit_telemetry(:complete, final_stats, %{})
+      emit_telemetry(:start, %{}, %{file_path: file_path, opts: opts})
 
-      Logger.info("GeoNames data load complete",
-        total: final_stats.total,
-        inserted: final_stats.inserted,
-        duration_ms: duration_ms
-      )
+      # Initialize statistics accumulator
+      stats = %{
+        total: 0,
+        inserted: 0,
+        updated: 0,
+        skipped: 0,
+        errors: 0,
+        error_details: [],
+        start_time: start_time
+      }
 
-      {:ok, final_stats}
-    rescue
-      error ->
-        emit_telemetry(:error, %{}, %{error: error})
-        {:error, error}
-    end
+      try do
+        final_stats =
+          file_path
+          |> stream_file()
+          |> Stream.drop(resume_from)
+          |> Flow.from_enumerable(stages: stages)
+          |> Flow.map(&parse_line/1)
+          |> Flow.reject(&is_nil/1)
+          |> Flow.map(&build_attrs/1)
+          |> Flow.partition(stages: stages)
+          |> Flow.reduce(fn -> [] end, fn item, acc -> [item | acc] end)
+          |> Flow.on_trigger(fn batch ->
+            result = process_batch(batch, skip_existing, validate)
+            if on_progress, do: on_progress.(result)
+            {[result], []}
+          end)
+          |> Enum.reduce(stats, &merge_stats/2)
+
+        duration_ms =
+          System.convert_time_unit(
+            System.monotonic_time() - start_time,
+            :native,
+            :millisecond
+          )
+
+        final_stats = Map.put(final_stats, :duration_ms, duration_ms)
+
+        emit_telemetry(:complete, final_stats, %{})
+
+        Logger.info("GeoNames data load complete",
+          total: final_stats.total,
+          inserted: final_stats.inserted,
+          duration_ms: duration_ms
+        )
+
+        {:ok, final_stats}
+      rescue
+        error ->
+          emit_telemetry(:error, %{}, %{error: error})
+          {:error, error}
+      end
     end
   end
 
@@ -320,6 +320,7 @@ defmodule Prismatic.GeoNames.Loader do
   # Parsing helpers
 
   defp parse_integer(""), do: nil
+
   defp parse_integer(str) do
     case Integer.parse(str) do
       {int, _} -> int
@@ -328,6 +329,7 @@ defmodule Prismatic.GeoNames.Loader do
   end
 
   defp parse_float(""), do: nil
+
   defp parse_float(str) do
     case Float.parse(str) do
       {float, _} -> float
@@ -339,16 +341,19 @@ defmodule Prismatic.GeoNames.Loader do
   defp parse_optional(str), do: str
 
   defp parse_alternate_names(""), do: []
+
   defp parse_alternate_names(str) do
     str |> String.split(",") |> Enum.map(&String.trim/1)
   end
 
   defp parse_alternate_codes(""), do: []
+
   defp parse_alternate_codes(str) do
     str |> String.split(",") |> Enum.map(&String.trim/1)
   end
 
   defp parse_date(""), do: nil
+
   defp parse_date(str) do
     case Date.from_iso8601(str) do
       {:ok, date} -> date

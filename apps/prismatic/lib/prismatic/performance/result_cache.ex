@@ -132,20 +132,22 @@ defmodule Prismatic.Performance.ResultCache do
     enable_redis = Keyword.get(opts, :enable_redis, false)
 
     # Create ETS tables
-    cache_table = :ets.new(:investigation_result_cache, [
-      :set,
-      :public,
-      :named_table,
-      read_concurrency: true,
-      write_concurrency: true
-    ])
+    cache_table =
+      :ets.new(:investigation_result_cache, [
+        :set,
+        :public,
+        :named_table,
+        read_concurrency: true,
+        write_concurrency: true
+      ])
 
-    metadata_table = :ets.new(:investigation_cache_metadata, [
-      :set,
-      :public,
-      :named_table,
-      read_concurrency: true
-    ])
+    metadata_table =
+      :ets.new(:investigation_cache_metadata, [
+        :set,
+        :public,
+        :named_table,
+        read_concurrency: true
+      ])
 
     # Schedule periodic cleanup
     schedule_cleanup()
@@ -164,7 +166,9 @@ defmodule Prismatic.Performance.ResultCache do
       eviction_count: 0
     }
 
-    Logger.info("Investigation result cache initialized (max_size: #{max_size}, redis: #{enable_redis})")
+    Logger.info(
+      "Investigation result cache initialized (max_size: #{max_size}, redis: #{enable_redis})"
+    )
 
     {:ok, state}
   end
@@ -230,12 +234,17 @@ defmodule Prismatic.Performance.ResultCache do
 
     # Store in ETS
     :ets.insert(state.cache_table, {key, value, expire_at})
-    :ets.insert(state.metadata_table, {key, %{
-      created_at: now,
-      last_accessed: now,
-      priority: priority,
-      size_bytes: estimate_size(value)
-    }})
+
+    :ets.insert(
+      state.metadata_table,
+      {key,
+       %{
+         created_at: now,
+         last_accessed: now,
+         priority: priority,
+         size_bytes: estimate_size(value)
+       }}
+    )
 
     # Store in Redis if available
     if state.redis_conn do
@@ -322,13 +331,14 @@ defmodule Prismatic.Performance.ResultCache do
 
   defp evict_lru(state) do
     # Find least recently used entry
-    lru_key = state.metadata_table
-    |> :ets.tab2list()
-    |> Enum.min_by(fn {_key, meta} -> meta.last_accessed end, fn -> nil end)
-    |> case do
-      {key, _meta} -> key
-      nil -> nil
-    end
+    lru_key =
+      state.metadata_table
+      |> :ets.tab2list()
+      |> Enum.min_by(fn {_key, meta} -> meta.last_accessed end, fn -> nil end)
+      |> case do
+        {key, _meta} -> key
+        nil -> nil
+      end
 
     if lru_key do
       :ets.delete(state.cache_table, lru_key)
@@ -342,6 +352,7 @@ defmodule Prismatic.Performance.ResultCache do
       [{^key, meta}] ->
         updated_meta = %{meta | last_accessed: System.monotonic_time(:millisecond)}
         :ets.insert(state.metadata_table, {key, updated_meta})
+
       [] ->
         :ok
     end
@@ -350,10 +361,11 @@ defmodule Prismatic.Performance.ResultCache do
   defp cleanup_expired(state) do
     now = System.monotonic_time(:millisecond)
 
-    expired_keys = state.cache_table
-    |> :ets.tab2list()
-    |> Enum.filter(fn {_key, _value, expire_at} -> now >= expire_at end)
-    |> Enum.map(fn {key, _value, _expire_at} -> key end)
+    expired_keys =
+      state.cache_table
+      |> :ets.tab2list()
+      |> Enum.filter(fn {_key, _value, expire_at} -> now >= expire_at end)
+      |> Enum.map(fn {key, _value, _expire_at} -> key end)
 
     Enum.each(expired_keys, fn key ->
       :ets.delete(state.cache_table, key)

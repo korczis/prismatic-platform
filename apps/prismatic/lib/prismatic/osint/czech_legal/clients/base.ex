@@ -21,15 +21,18 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Base do
     timeout = opts[:timeout] || @default_timeout
     retry_attempts = opts[:retry_attempts] || @default_retry_attempts
 
-    request = Req.new(
-      url: url,
-      headers: headers,
-      params: params,
-      receive_timeout: timeout,
-      retry: :transient,
-      max_retries: retry_attempts,
-      retry_delay: fn attempt -> @default_retry_delay * :math.pow(2, attempt - 1) |> trunc() end
-    )
+    request =
+      Req.new(
+        url: url,
+        headers: headers,
+        params: params,
+        receive_timeout: timeout,
+        retry: :transient,
+        max_retries: retry_attempts,
+        retry_delay: fn attempt ->
+          (@default_retry_delay * :math.pow(2, attempt - 1)) |> trunc()
+        end
+      )
 
     Logger.debug("Czech OSINT API request: #{url}")
 
@@ -65,15 +68,18 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Base do
     timeout = opts[:timeout] || @default_timeout
     retry_attempts = opts[:retry_attempts] || @default_retry_attempts
 
-    request = Req.new(
-      url: url,
-      headers: headers,
-      json: body,
-      receive_timeout: timeout,
-      retry: :transient,
-      max_retries: retry_attempts,
-      retry_delay: fn attempt -> @default_retry_delay * :math.pow(2, attempt - 1) |> trunc() end
-    )
+    request =
+      Req.new(
+        url: url,
+        headers: headers,
+        json: body,
+        receive_timeout: timeout,
+        retry: :transient,
+        max_retries: retry_attempts,
+        retry_delay: fn attempt ->
+          (@default_retry_delay * :math.pow(2, attempt - 1)) |> trunc()
+        end
+      )
 
     Logger.debug("Czech OSINT API POST request: #{url}")
 
@@ -115,9 +121,7 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Base do
     String.trim(html)
   end
 
-  @doc """
-  Build request headers with User-Agent and Accept headers.
-  """
+  # Build request headers with User-Agent and Accept headers.
   defp build_headers(custom_headers) do
     default_headers = [
       {"User-Agent", "PrismaticPlatform/1.0 (Legal Research)"},

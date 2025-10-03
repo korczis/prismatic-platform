@@ -223,7 +223,12 @@ defmodule Prismatic.OSINT.SourcesInitializer do
     }
   end
 
-  defp build_status(%{state: :loaded, load_result: result, started_at: started_at, completed_at: completed_at}) do
+  defp build_status(%{
+         state: :loaded,
+         load_result: result,
+         started_at: started_at,
+         completed_at: completed_at
+       }) do
     %{
       state: :loaded,
       message: "OSINT sources successfully loaded",

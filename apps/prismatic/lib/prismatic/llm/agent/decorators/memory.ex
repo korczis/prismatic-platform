@@ -194,11 +194,12 @@ defmodule Prismatic.LLM.Agent.Decorators.Memory do
         context_window: context_window
     }
 
-    updated_agent_state = put_in(
-      agent_state,
-      [:conversations, conversation_id],
-      updated_conversation
-    )
+    updated_agent_state =
+      put_in(
+        agent_state,
+        [:conversations, conversation_id],
+        updated_conversation
+      )
 
     Logger.debug(
       "[Memory] Window strategy: Kept #{length(recent_turns)} of #{length(conversation.turns)} turns"
@@ -212,14 +213,12 @@ defmodule Prismatic.LLM.Agent.Decorators.Memory do
 
     # TODO: Implement actual summarization using LLM
     # For now, just log that we would summarize
-    Logger.info(
-      "[Memory] Summary strategy: Would summarize #{length(conversation.turns)} turns"
-    )
+    Logger.info("[Memory] Summary strategy: Would summarize #{length(conversation.turns)} turns")
 
     {:ok, agent_state, decorator_state}
   end
 
-  defp manage_rag_memory(conversation_id, agent_state, decorator_state) do
+  defp manage_rag_memory(_conversation_id, agent_state, decorator_state) do
     # TODO: Implement RAG with vector embeddings
     # For now, just log
     Logger.info("[Memory] RAG strategy: Would embed and retrieve relevant messages")

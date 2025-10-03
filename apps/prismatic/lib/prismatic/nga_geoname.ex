@@ -99,8 +99,7 @@ defmodule Prismatic.NGAGeoname do
     field :admin4_code, :string
 
     # Feature classification
-    field :feature_class, Ecto.Enum,
-      values: [:A, :H, :L, :P, :R, :S, :T, :U, :V]
+    field :feature_class, Ecto.Enum, values: [:A, :H, :L, :P, :R, :S, :T, :U, :V]
 
     field :feature_code, :string
     field :feature_description, :string
@@ -339,7 +338,9 @@ defmodule Prismatic.NGAGeoname do
         }
 
     query = if min_population, do: where(query, [g], g.population >= ^min_population), else: query
-    query = if feature_class, do: where(query, [g], g.feature_class == ^feature_class), else: query
+
+    query =
+      if feature_class, do: where(query, [g], g.feature_class == ^feature_class), else: query
 
     Repo.all(query)
   end
@@ -385,7 +386,9 @@ defmodule Prismatic.NGAGeoname do
         }
 
     query = if country_code, do: where(query, [g], g.country_code == ^country_code), else: query
-    query = if feature_class, do: where(query, [g], g.feature_class == ^feature_class), else: query
+
+    query =
+      if feature_class, do: where(query, [g], g.feature_class == ^feature_class), else: query
 
     Repo.all(query)
   end
@@ -414,7 +417,8 @@ defmodule Prismatic.NGAGeoname do
         order_by: [desc: g.population],
         limit: ^limit
 
-    query = if feature_class, do: where(query, [g], g.feature_class == ^feature_class), else: query
+    query =
+      if feature_class, do: where(query, [g], g.feature_class == ^feature_class), else: query
 
     Repo.all(query)
   end

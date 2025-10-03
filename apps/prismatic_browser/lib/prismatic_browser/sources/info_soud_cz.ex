@@ -14,6 +14,7 @@ defmodule PrismaticBrowser.Sources.InfoSoudCz do
   alias PrismaticBrowser.Telemetry
 
   @base_url "https://infosoud.justice.cz"
+  _ = @base_url  # Used in implementation comments
 
   @doc """
   Search for legal proceedings.

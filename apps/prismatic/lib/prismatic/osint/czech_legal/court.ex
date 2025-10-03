@@ -126,8 +126,7 @@ defmodule Prismatic.OSINT.CzechLegal.Court do
     field :short_name, :string
 
     # Court classification
-    field :court_type, Ecto.Enum,
-      values: [:district, :regional, :high, :supreme, :constitutional]
+    field :court_type, Ecto.Enum, values: [:district, :regional, :high, :supreme, :constitutional]
 
     field :jurisdiction, :string
     field :level, :integer
@@ -251,11 +250,8 @@ defmodule Prismatic.OSINT.CzechLegal.Court do
     |> validate_closed_date()
   end
 
-  @doc """
-  Normalize court name for search.
-
-  Converts to lowercase and removes diacritics for fuzzy matching.
-  """
+  # Normalize court name for search.
+  # Converts to lowercase and removes diacritics for fuzzy matching.
   @spec normalize_name(Ecto.Changeset.t()) :: Ecto.Changeset.t()
   defp normalize_name(changeset) do
     case get_change(changeset, :name) do
@@ -273,17 +269,20 @@ defmodule Prismatic.OSINT.CzechLegal.Court do
     end
   end
 
-  @doc """
-  Validate that closed_date is after opened_date if both present.
-  """
+  # Validate that closed_date is after opened_date if both present.
   @spec validate_closed_date(Ecto.Changeset.t()) :: Ecto.Changeset.t()
   defp validate_closed_date(changeset) do
     opened = get_field(changeset, :opened_date)
     closed = get_field(changeset, :closed_date)
 
     case {opened, closed} do
-      {%Date{} = o, %Date{} = c} when o > c ->
-        add_error(changeset, :closed_date, "must be after opened_date")
+      {%Date{} = o, %Date{} = c} ->
+        # Use Date.compare/2 for semantic date comparison
+        if Date.compare(o, c) == :gt do
+          add_error(changeset, :closed_date, "must be after opened_date")
+        else
+          changeset
+        end
 
       _ ->
         changeset

@@ -21,7 +21,7 @@ defmodule Mix.Tasks.OsintEnrich.Validate do
       --fix              Attempt to fix validation issues
   """
 
-  alias Prismatic.OSINT.Enrichment.{FileScanner, Orchestrator}
+  alias Prismatic.OSINT.Enrichment.Orchestrator
 
   @impl Mix.Task
   def run(args) do
@@ -84,6 +84,7 @@ defmodule Mix.Tasks.OsintEnrich.Validate do
   end
 
   defp apply_country_filter(files, nil), do: files
+
   defp apply_country_filter(files, country) do
     Enum.filter(files, &(&1.country == country))
   end
@@ -117,7 +118,8 @@ defmodule Mix.Tasks.OsintEnrich.Validate do
     %{
       name: "Has Overview Section",
       passed: String.contains?(content, "## Overview"),
-      message: if(String.contains?(content, "## Overview"), do: "✓", else: "Missing Overview section")
+      message:
+        if(String.contains?(content, "## Overview"), do: "✓", else: "Missing Overview section")
     }
   end
 
@@ -125,7 +127,11 @@ defmodule Mix.Tasks.OsintEnrich.Validate do
     %{
       name: "Has Access Information",
       passed: String.contains?(content, "## Access Information"),
-      message: if(String.contains?(content, "## Access Information"), do: "✓", else: "Missing Access Information")
+      message:
+        if(String.contains?(content, "## Access Information"),
+          do: "✓",
+          else: "Missing Access Information"
+        )
     }
   end
 
@@ -133,7 +139,11 @@ defmodule Mix.Tasks.OsintEnrich.Validate do
     %{
       name: "Has Data Structure",
       passed: String.contains?(content, "## Data Structure"),
-      message: if(String.contains?(content, "## Data Structure"), do: "✓", else: "Missing Data Structure")
+      message:
+        if(String.contains?(content, "## Data Structure"),
+          do: "✓",
+          else: "Missing Data Structure"
+        )
     }
   end
 
@@ -141,7 +151,11 @@ defmodule Mix.Tasks.OsintEnrich.Validate do
     %{
       name: "Has Use Cases",
       passed: String.contains?(content, ["## Use Cases", "## Practical Use Cases"]),
-      message: if(String.contains?(content, ["## Use Cases", "## Practical Use Cases"]), do: "✓", else: "Missing Use Cases")
+      message:
+        if(String.contains?(content, ["## Use Cases", "## Practical Use Cases"]),
+          do: "✓",
+          else: "Missing Use Cases"
+        )
     }
   end
 
@@ -149,7 +163,8 @@ defmodule Mix.Tasks.OsintEnrich.Validate do
     %{
       name: "Has Code Examples",
       passed: String.contains?(content, "```elixir"),
-      message: if(String.contains?(content, "```elixir"), do: "✓", else: "Missing Elixir code examples")
+      message:
+        if(String.contains?(content, "```elixir"), do: "✓", else: "Missing Elixir code examples")
     }
   end
 
@@ -170,7 +185,8 @@ defmodule Mix.Tasks.OsintEnrich.Validate do
     %{
       name: "Minimum Length (2000 chars)",
       passed: length >= 2000,
-      message: if(length >= 2000, do: "✓ #{length} chars", else: "Only #{length} chars (need 2000+)")
+      message:
+        if(length >= 2000, do: "✓ #{length} chars", else: "Only #{length} chars (need 2000+)")
     }
   end
 
@@ -178,7 +194,11 @@ defmodule Mix.Tasks.OsintEnrich.Validate do
     %{
       name: "Has Legal/Compliance Info",
       passed: String.contains?(content, ["## Legal", "## Compliance", "GDPR"]),
-      message: if(String.contains?(content, ["## Legal", "## Compliance", "GDPR"]), do: "✓", else: "Missing Legal section")
+      message:
+        if(String.contains?(content, ["## Legal", "## Compliance", "GDPR"]),
+          do: "✓",
+          else: "Missing Legal section"
+        )
     }
   end
 

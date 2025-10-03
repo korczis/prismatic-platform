@@ -222,6 +222,7 @@ defmodule Mix.Tasks.Generate27kOsint do
     Mix.shell().info("\nGeneration complete!")
     Mix.shell().info("Files created: #{length(files_created)}")
     Mix.shell().info("Time elapsed: #{Float.round(time_seconds, 2)} seconds")
+
     Mix.shell().info(
       "Average: #{Float.round(length(files_created) / time_seconds, 2)} files/second"
     )
@@ -767,8 +768,25 @@ defmodule Mix.Tasks.Generate27kOsint do
   end
 
   defp is_gdpr_compliant?(country_code) do
-    if country_code in ["CZ", "DE", "FR", "PL", "SK", "AT", "NL", "BE", "CH", "IT", "ES", "SE",
-                        "NO", "DK", "FI", "GB", "EU"] do
+    if country_code in [
+         "CZ",
+         "DE",
+         "FR",
+         "PL",
+         "SK",
+         "AT",
+         "NL",
+         "BE",
+         "CH",
+         "IT",
+         "ES",
+         "SE",
+         "NO",
+         "DK",
+         "FI",
+         "GB",
+         "EU"
+       ] do
       "Yes (EU/EEA)"
     else
       "No (Non-EU jurisdiction)"

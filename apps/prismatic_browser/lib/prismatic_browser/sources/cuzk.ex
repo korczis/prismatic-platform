@@ -14,6 +14,7 @@ defmodule PrismaticBrowser.Sources.CUZK do
   alias PrismaticBrowser.Telemetry
 
   @base_url "https://nahlizenidokn.cuzk.cz"
+  _ = @base_url  # Used in implementation comments
 
   @doc """
   Search for properties owned by person or company.

@@ -54,7 +54,7 @@ defmodule Prismatic.LLM.Agent.Decorators.Archive do
       field :assistant_message, :map
       field :tokens_used, :map
       field :duration_ms, :integer
-      timestamps()
+      timestamps(type: :utc_datetime_usec)
     end
   end
   ```
@@ -136,9 +136,9 @@ defmodule Prismatic.LLM.Agent.Decorators.Archive do
   end
 
   @impl true
-  def before_turn(_message, agent_state, decorator_state) do
+  def before_turn(message, agent_state, decorator_state) do
     # No action before turn
-    {:ok, _message, agent_state, decorator_state}
+    {:ok, message, agent_state, decorator_state}
   end
 
   @impl true
@@ -200,27 +200,44 @@ defmodule Prismatic.LLM.Agent.Decorators.Archive do
       :ecto ->
         save_to_ecto(turn, agent_state)
 
+        updated_decorator_state = %{
+          decorator_state
+          | turns_saved: decorator_state.turns_saved + 1
+        }
+
+        {:ok, updated_decorator_state}
+
       :blackboard ->
         save_to_blackboard(turn, agent_state)
+
+        updated_decorator_state = %{
+          decorator_state
+          | turns_saved: decorator_state.turns_saved + 1
+        }
+
+        {:ok, updated_decorator_state}
 
       :file ->
         save_to_file(turn, agent_state)
 
+        updated_decorator_state = %{
+          decorator_state
+          | turns_saved: decorator_state.turns_saved + 1
+        }
+
+        {:ok, updated_decorator_state}
+
       _ ->
         {:error, :unknown_storage}
     end
-
-    updated_decorator_state = %{
-      decorator_state
-      | turns_saved: decorator_state.turns_saved + 1
-    }
-
-    {:ok, updated_decorator_state}
   end
 
   defp save_to_ecto(turn, agent_state) do
     # TODO: Implement Ecto persistence
-    Logger.debug("[Archive] Would save to Ecto: agent=#{agent_state.agent_id}, turn=#{turn.turn_id}")
+    Logger.debug(
+      "[Archive] Would save to Ecto: agent=#{agent_state.agent_id}, turn=#{turn.turn_id}"
+    )
+
     :ok
   end
 

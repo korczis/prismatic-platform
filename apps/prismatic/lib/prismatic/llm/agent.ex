@@ -258,7 +258,8 @@ defmodule Prismatic.LLM.Agent do
     start_time = System.monotonic_time(:millisecond)
 
     # Get or create conversation
-    conversation = Map.get(state.conversations, conversation_id, new_conversation(conversation_id))
+    conversation =
+      Map.get(state.conversations, conversation_id, new_conversation(conversation_id))
 
     # Build message structure
     user_message = %{
@@ -331,7 +332,8 @@ defmodule Prismatic.LLM.Agent do
             # Update state with conversation and stats
             state_with_updates = %{
               updated_state
-              | conversations: Map.put(updated_state.conversations, conversation_id, updated_conversation),
+              | conversations:
+                  Map.put(updated_state.conversations, conversation_id, updated_conversation),
                 stats: updated_stats
             }
 
@@ -355,7 +357,8 @@ defmodule Prismatic.LLM.Agent do
   @impl true
   def handle_call({:stream_message, conversation_id, message, opts}, _from, state) do
     # Get or create conversation
-    conversation = Map.get(state.conversations, conversation_id, new_conversation(conversation_id))
+    conversation =
+      Map.get(state.conversations, conversation_id, new_conversation(conversation_id))
 
     # Build message structure
     user_message = %{role: :user, content: message, name: nil, function_call: nil}
@@ -426,7 +429,10 @@ defmodule Prismatic.LLM.Agent do
 
       conversation ->
         cleared_conversation = %{conversation | turns: [], context_window: [], summary: nil}
-        updated_conversations = Map.put(state.conversations, conversation_id, cleared_conversation)
+
+        updated_conversations =
+          Map.put(state.conversations, conversation_id, cleared_conversation)
+
         {:reply, :ok, %{state | conversations: updated_conversations}}
     end
   end
@@ -553,7 +559,9 @@ defmodule Prismatic.LLM.Agent do
       decorators ->
         Enum.map(decorators, &init_decorator/1)
         |> Enum.filter(fn
-          {_module, {:ok, _state}} -> true
+          {_module, {:ok, _state}} ->
+            true
+
           {module, {:error, reason}} ->
             Logger.error("[Agent] Failed to initialize decorator #{module}: #{inspect(reason)}")
             false
@@ -577,7 +585,7 @@ defmodule Prismatic.LLM.Agent do
 
   defp run_before_turn_hooks(message, state) do
     Enum.reduce_while(state.decorators, {message, state}, fn {module, {:ok, decorator_state}},
-                                                               {msg, agent_state} ->
+                                                             {msg, agent_state} ->
       case module.before_turn(msg, agent_state, decorator_state) do
         {:ok, updated_message, updated_agent_state, updated_decorator_state} ->
           # Update decorator state in agent state
@@ -590,9 +598,7 @@ defmodule Prismatic.LLM.Agent do
           {:cont, {updated_message, %{updated_agent_state | decorators: updated_decorators}}}
 
         {:error, reason} ->
-          Logger.error(
-            "[Agent] Decorator #{module}.before_turn failed: #{inspect(reason)}"
-          )
+          Logger.error("[Agent] Decorator #{module}.before_turn failed: #{inspect(reason)}")
 
           # Abort turn on before_turn error
           {:halt, {:error, {:decorator_error, module, reason}}}
@@ -607,7 +613,7 @@ defmodule Prismatic.LLM.Agent do
   defp run_after_turn_hooks(turn, state) do
     {updated_state, _conversation} =
       Enum.reduce(state.decorators, {state, nil}, fn {module, {:ok, decorator_state}},
-                                                      {agent_state, _conv} ->
+                                                     {agent_state, _conv} ->
         case module.after_turn(turn, agent_state, decorator_state) do
           {:ok, updated_agent_state, updated_decorator_state} ->
             # Update decorator state in agent state
@@ -620,9 +626,7 @@ defmodule Prismatic.LLM.Agent do
             {%{updated_agent_state | decorators: updated_decorators}, nil}
 
           {:error, reason} ->
-            Logger.error(
-              "[Agent] Decorator #{module}.after_turn failed: #{inspect(reason)}"
-            )
+            Logger.error("[Agent] Decorator #{module}.after_turn failed: #{inspect(reason)}")
 
             # Continue with other decorators even if one fails
             {agent_state, nil}
@@ -649,9 +653,7 @@ defmodule Prismatic.LLM.Agent do
             {module, {:ok, updated_decorator_state}}
 
           {:error, reason} ->
-            Logger.error(
-              "[Agent] Decorator #{module}.on_error failed: #{inspect(reason)}"
-            )
+            Logger.error("[Agent] Decorator #{module}.on_error failed: #{inspect(reason)}")
 
             # Keep old state on error
             {module, {:ok, decorator_state}}
@@ -667,9 +669,7 @@ defmodule Prismatic.LLM.Agent do
         module.terminate(reason, decorator_state)
       rescue
         e ->
-          Logger.error(
-            "[Agent] Decorator #{module}.terminate failed: #{inspect(e)}"
-          )
+          Logger.error("[Agent] Decorator #{module}.terminate failed: #{inspect(e)}")
       end
     end)
 

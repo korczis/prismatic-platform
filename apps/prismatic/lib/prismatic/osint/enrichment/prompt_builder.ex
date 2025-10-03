@@ -112,7 +112,9 @@ defmodule Prismatic.OSINT.Enrichment.PromptBuilder do
   """
   def include(fragment_name, assigns) do
     case render(fragment_name, assigns) do
-      {:ok, content} -> content
+      {:ok, content} ->
+        content
+
       {:error, reason} ->
         Logger.warning("Failed to include fragment #{fragment_name}: #{inspect(reason)}")
         ""

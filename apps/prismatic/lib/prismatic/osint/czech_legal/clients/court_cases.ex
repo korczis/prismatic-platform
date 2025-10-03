@@ -62,11 +62,14 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.CourtCases do
   @search_endpoint "#{@base_url}/InfoSoud/public/search.do"
   @detail_endpoint "#{@base_url}/InfoSoud/public/detail.do"
 
-  @rate_limit {1, :second}  # VERY conservative - 1 request per second
-  @request_timeout 15_000   # 15 seconds (HTML parsing can be slow)
+  # VERY conservative - 1 request per second
+  @rate_limit {1, :second}
+  # 15 seconds (HTML parsing can be slow)
+  @request_timeout 15_000
   @max_retries 3
   @circuit_breaker_threshold 3
-  @circuit_breaker_timeout 60_000  # 60 seconds
+  # 60 seconds
+  @circuit_breaker_timeout 60_000
 
   # Circuit breaker state
   @circuit_breaker_key :court_cases_circuit_breaker
@@ -287,14 +290,15 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.CourtCases do
     start_time = System.monotonic_time(:microsecond)
 
     # InfoSoud requires POST with form data
-    result = Base.post(@search_endpoint, form_params,
-      timeout: @request_timeout,
-      retry_attempts: @max_retries,
-      headers: [
-        {"Content-Type", "application/x-www-form-urlencoded"},
-        {"Accept", "text/html,application/xhtml+xml"}
-      ]
-    )
+    result =
+      Base.post(@search_endpoint, form_params,
+        timeout: @request_timeout,
+        retry_attempts: @max_retries,
+        headers: [
+          {"Content-Type", "application/x-www-form-urlencoded"},
+          {"Accept", "text/html,application/xhtml+xml"}
+        ]
+      )
 
     duration = System.monotonic_time(:microsecond) - start_time
 
@@ -328,10 +332,11 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.CourtCases do
 
     start_time = System.monotonic_time(:microsecond)
 
-    result = Base.get(detail_url,
-      timeout: @request_timeout,
-      retry_attempts: @max_retries
-    )
+    result =
+      Base.get(detail_url,
+        timeout: @request_timeout,
+        retry_attempts: @max_retries
+      )
 
     duration = System.monotonic_time(:microsecond) - start_time
 
@@ -400,7 +405,9 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.CourtCases do
 
     # Log that we received data but can't parse it yet
     if byte_size(html) > 1000 do
-      Logger.info("CourtCases received substantial HTML response (#{byte_size(html)} bytes) but parsing not implemented")
+      Logger.info(
+        "CourtCases received substantial HTML response (#{byte_size(html)} bytes) but parsing not implemented"
+      )
     end
 
     {:ok, cases}
@@ -467,7 +474,17 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.CourtCases do
 
   defp generate_czech_name do
     first_names = ["Petr", "Jan", "Pavel", "Martin", "Tomáš", "Jiří", "Miroslav", "Vlastimil"]
-    last_names = ["Novák", "Svoboda", "Novotný", "Dvořák", "Černý", "REDACTED", "Kučera", "Veselý"]
+
+    last_names = [
+      "Novák",
+      "Svoboda",
+      "Novotný",
+      "Dvořák",
+      "Černý",
+      "REDACTED",
+      "Kučera",
+      "Veselý"
+    ]
 
     "#{Enum.random(first_names)} #{Enum.random(last_names)}"
   end
@@ -519,15 +536,16 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.CourtCases do
   # Telemetry
 
   defp emit_telemetry(operation, result, metadata) do
-    status = case result do
-      {:ok, _} -> :success
-      {:error, :rate_limited} -> :rate_limited
-      {:error, :circuit_open} -> :circuit_open
-      {:error, :timeout} -> :timeout
-      {:error, {:http_error, _}} -> :http_error
-      {:error, {:parse_error, _}} -> :parse_error
-      {:error, _} -> :error
-    end
+    status =
+      case result do
+        {:ok, _} -> :success
+        {:error, :rate_limited} -> :rate_limited
+        {:error, :circuit_open} -> :circuit_open
+        {:error, :timeout} -> :timeout
+        {:error, {:http_error, _}} -> :http_error
+        {:error, {:parse_error, _}} -> :parse_error
+        {:error, _} -> :error
+      end
 
     :telemetry.execute(
       [:prismatic_osint, :api, :request],

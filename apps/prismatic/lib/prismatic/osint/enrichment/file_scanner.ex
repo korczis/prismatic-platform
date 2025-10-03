@@ -69,7 +69,9 @@ defmodule Prismatic.OSINT.Enrichment.FileScanner do
         ordered: false
       )
       |> Enum.reduce([], fn
-        {:ok, result}, acc when is_map(result) -> [result | acc]
+        {:ok, result}, acc when is_map(result) ->
+          [result | acc]
+
         {:error, reason}, acc ->
           Logger.warning("Failed to analyze file: #{inspect(reason)}")
           acc
@@ -151,7 +153,7 @@ defmodule Prismatic.OSINT.Enrichment.FileScanner do
     end
   end
 
-  defp categorize_quality(content, char_count) when char_count < 500, do: :stub
+  defp categorize_quality(_content, char_count) when char_count < 500, do: :stub
 
   defp categorize_quality(content, char_count)
        when char_count > 5000 and byte_size(content) > 0 do

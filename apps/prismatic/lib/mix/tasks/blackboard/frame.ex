@@ -935,7 +935,9 @@ defmodule Mix.Tasks.Blackboard.Frame.Export do
     filters =
       if opts[:since] do
         case Date.from_iso8601(opts[:since]) do
-          {:ok, date} -> Map.put(filters, :since, date)
+          {:ok, date} ->
+            Map.put(filters, :since, date)
+
           {:error, _} ->
             Mix.shell().error("Invalid date format for --since: #{opts[:since]}")
             filters
@@ -947,7 +949,9 @@ defmodule Mix.Tasks.Blackboard.Frame.Export do
     filters =
       if opts[:until] do
         case Date.from_iso8601(opts[:until]) do
-          {:ok, date} -> Map.put(filters, :until, date)
+          {:ok, date} ->
+            Map.put(filters, :until, date)
+
           {:error, _} ->
             Mix.shell().error("Invalid date format for --until: #{opts[:until]}")
             filters
@@ -1375,6 +1379,7 @@ defmodule Mix.Tasks.Blackboard.Frame.Search do
 
       # Show content preview
       encoded_slots = Jason.encode!(frame.slots)
+
       content_preview =
         if String.length(encoded_slots) > 120 do
           String.slice(encoded_slots, 0, 120) <> "..."

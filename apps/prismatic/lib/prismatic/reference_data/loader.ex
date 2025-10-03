@@ -25,7 +25,8 @@ defmodule Prismatic.ReferenceData.Loader do
   alias Prismatic.ReferenceData.Loaders.CountryDataLoader
 
   @preload_datasets [:country_info]
-  @lazy_datasets [:ip_delegations, :country_statistics, :language_dicts]
+  # Reserved for future lazy loading implementation
+  # @lazy_datasets [:ip_delegations, :country_statistics, :language_dicts]
 
   # Client API
 
@@ -197,19 +198,19 @@ defmodule Prismatic.ReferenceData.Loader do
     end
   end
 
-  defp do_load_dataset(:ip_delegations, state) do
+  defp do_load_dataset(:ip_delegations, _state) do
     # TODO: Implement IP delegations loader
     Logger.warning("IP delegations loader not yet implemented")
     {:error, :not_implemented}
   end
 
-  defp do_load_dataset(:country_statistics, state) do
+  defp do_load_dataset(:country_statistics, _state) do
     # TODO: Implement country statistics loader
     Logger.warning("Country statistics loader not yet implemented")
     {:error, :not_implemented}
   end
 
-  defp do_load_dataset(:language_dicts, state) do
+  defp do_load_dataset(:language_dicts, _state) do
     # TODO: Implement language dictionaries loader (lazy - 183MB)
     Logger.warning("Language dictionaries loader not yet implemented")
     {:error, :not_implemented}

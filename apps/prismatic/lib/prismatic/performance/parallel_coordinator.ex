@@ -45,12 +45,10 @@ defmodule Prismatic.Performance.ParallelCoordinator do
   use GenServer
   require Logger
 
-  alias Prismatic.OSINT.CzechLegal.{
-    InvestigationOrchestrator,
+  alias Prismatic.OSINT.CzechLegal.Agents.{
     ExecutorsAgent,
     CourtCasesAgent,
-    ISIRAgent,
-    AggregatorAgent
+    ISIRAgent
   }
 
   alias Prismatic.Performance.PerformanceMonitor
@@ -121,21 +119,22 @@ defmodule Prismatic.Performance.ParallelCoordinator do
 
     Logger.info("Starting parallel investigation execution: #{execution_id}")
 
-    result = case execute_parallel_investigation(entity_id, context, opts) do
-      {:ok, investigation_id} = success ->
-        duration = System.monotonic_time(:millisecond) - start_time
-        record_success(state, execution_id, duration)
+    result =
+      case execute_parallel_investigation(entity_id, context, opts) do
+        {:ok, investigation_id} = success ->
+          duration = System.monotonic_time(:millisecond) - start_time
+          record_success(state, execution_id, duration)
 
-        Logger.info("Parallel investigation completed in #{duration}ms: #{investigation_id}")
-        success
+          Logger.info("Parallel investigation completed in #{duration}ms: #{investigation_id}")
+          success
 
-      {:error, reason} = error ->
-        duration = System.monotonic_time(:millisecond) - start_time
-        record_failure(state, execution_id, duration, reason)
+        {:error, reason} = error ->
+          duration = System.monotonic_time(:millisecond) - start_time
+          record_failure(state, execution_id, duration, reason)
 
-        Logger.error("Parallel investigation failed after #{duration}ms: #{inspect(reason)}")
-        error
-    end
+          Logger.error("Parallel investigation failed after #{duration}ms: #{inspect(reason)}")
+          error
+      end
 
     new_state = %{state | total_executions: state.total_executions + 1}
     {:reply, result, new_state}
@@ -171,7 +170,8 @@ defmodule Prismatic.Performance.ParallelCoordinator do
       started_at: DateTime.utc_now()
     }
 
-    {:ok, investigation} = Prismatic.OSINT.Investigations.create_investigation(investigation_params)
+    {:ok, investigation} =
+      Prismatic.OSINT.Investigations.create_investigation(investigation_params)
 
     # Define agent execution tasks
     agents = [
@@ -182,28 +182,31 @@ defmodule Prismatic.Performance.ParallelCoordinator do
     ]
 
     # Execute agents in parallel with Task.async_stream
-    agent_results = agents
-    |> Task.async_stream(
-      fn {agent_name, agent_fn} ->
-        execute_agent_with_monitoring(agent_name, agent_fn, timeout)
-      end,
-      max_concurrency: parallel_degree,
-      timeout: timeout + 5_000,
-      on_timeout: :kill_task
-    )
-    |> Enum.to_list()
-    |> Enum.map(fn
-      {:ok, result} -> result
-      {:exit, reason} -> {:error, {:agent_timeout, reason}}
-    end)
+    agent_results =
+      agents
+      |> Task.async_stream(
+        fn {agent_name, agent_fn} ->
+          execute_agent_with_monitoring(agent_name, agent_fn, timeout)
+        end,
+        max_concurrency: parallel_degree,
+        timeout: timeout + 5_000,
+        on_timeout: :kill_task
+      )
+      |> Enum.to_list()
+      |> Enum.map(fn
+        {:ok, result} -> result
+        {:exit, reason} -> {:error, {:agent_timeout, reason}}
+      end)
 
     # Calculate progress based on completed agents
-    completed_count = Enum.count(agent_results, fn
-      {:ok, _name, _result} -> true
-      _ -> false
-    end)
+    completed_count =
+      Enum.count(agent_results, fn
+        {:ok, _name, _result} -> true
+        _ -> false
+      end)
 
     progress_percentage = trunc(completed_count / length(agents) * 70)
+
     progress_callback.(%{
       stage: :agents_completed,
       progress: progress_percentage,
@@ -248,17 +251,18 @@ defmodule Prismatic.Performance.ParallelCoordinator do
 
     Logger.debug("Starting agent: #{agent_name}")
 
-    result = try do
-      agent_fn.(timeout)
-    rescue
-      e ->
-        Logger.error("Agent #{agent_name} crashed: #{inspect(e)}")
-        {:error, {:agent_crash, e}}
-    catch
-      :exit, reason ->
-        Logger.error("Agent #{agent_name} exited: #{inspect(reason)}")
-        {:error, {:agent_exit, reason}}
-    end
+    result =
+      try do
+        agent_fn.(timeout)
+      rescue
+        e ->
+          Logger.error("Agent #{agent_name} crashed: #{inspect(e)}")
+          {:error, {:agent_crash, e}}
+      catch
+        :exit, reason ->
+          Logger.error("Agent #{agent_name} exited: #{inspect(reason)}")
+          {:error, {:agent_exit, reason}}
+      end
 
     duration = System.monotonic_time(:millisecond) - start_time
 
@@ -281,9 +285,10 @@ defmodule Prismatic.Performance.ParallelCoordinator do
 
   defp execute_executors_agent(entity_id, _context, timeout) do
     # Execute ExecutorsAgent with timeout
-    task = Task.async(fn ->
-      ExecutorsAgent.search(entity_id)
-    end)
+    task =
+      Task.async(fn ->
+        ExecutorsAgent.search(entity_id)
+      end)
 
     case Task.yield(task, timeout) || Task.shutdown(task) do
       {:ok, result} -> result
@@ -292,9 +297,10 @@ defmodule Prismatic.Performance.ParallelCoordinator do
   end
 
   defp execute_court_cases_agent(entity_id, context, timeout) do
-    task = Task.async(fn ->
-      CourtCasesAgent.search(entity_id, context[:entity_name])
-    end)
+    task =
+      Task.async(fn ->
+        CourtCasesAgent.search(entity_id, context[:entity_name])
+      end)
 
     case Task.yield(task, timeout) || Task.shutdown(task) do
       {:ok, result} -> result
@@ -303,9 +309,10 @@ defmodule Prismatic.Performance.ParallelCoordinator do
   end
 
   defp execute_isir_agent(entity_id, _context, timeout) do
-    task = Task.async(fn ->
-      ISIRAgent.search(entity_id)
-    end)
+    task =
+      Task.async(fn ->
+        ISIRAgent.search(entity_id)
+      end)
 
     case Task.yield(task, timeout) || Task.shutdown(task) do
       {:ok, result} -> result
@@ -313,11 +320,12 @@ defmodule Prismatic.Performance.ParallelCoordinator do
     end
   end
 
-  defp execute_commercial_register_agent(entity_id, _context, timeout) do
-    task = Task.async(fn ->
-      # Placeholder for commercial register agent
-      {:ok, %{source: :commercial_register, data: %{}}}
-    end)
+  defp execute_commercial_register_agent(_entity_id, _context, timeout) do
+    task =
+      Task.async(fn ->
+        # Placeholder for commercial register agent
+        {:ok, %{source: :commercial_register, data: %{}}}
+      end)
 
     case Task.yield(task, timeout) || Task.shutdown(task) do
       {:ok, result} -> result
@@ -327,25 +335,28 @@ defmodule Prismatic.Performance.ParallelCoordinator do
 
   # Result aggregation
 
-  defp aggregate_results(agent_results, investigation_id, progress_callback) do
+  defp aggregate_results(agent_results, _investigation_id, progress_callback) do
     progress_callback.(%{
       stage: :aggregating,
       progress: 75
     })
 
     # Separate successful and failed results
-    {successful, failed} = Enum.split_with(agent_results, fn
-      {:ok, _name, _result} -> true
-      _ -> false
-    end)
+    {successful, failed} =
+      Enum.split_with(agent_results, fn
+        {:ok, _name, _result} -> true
+        _ -> false
+      end)
 
     if Enum.empty?(successful) do
       {:error, {:all_agents_failed, failed}}
     else
       # Extract data from successful agents
-      agent_data = Enum.map(successful, fn {:ok, name, data} ->
-        {name, data}
-      end) |> Map.new()
+      agent_data =
+        Enum.map(successful, fn {:ok, name, data} ->
+          {name, data}
+        end)
+        |> Map.new()
 
       # Aggregate and normalize
       aggregated = %{
@@ -353,9 +364,10 @@ defmodule Prismatic.Performance.ParallelCoordinator do
         court_cases: Map.get(agent_data, :court_cases, %{}),
         isir: Map.get(agent_data, :isir, %{}),
         commercial_register: Map.get(agent_data, :commercial_register, %{}),
-        failed_agents: Enum.map(failed, fn {:error, name, reason} ->
-          %{agent: name, reason: reason}
-        end),
+        failed_agents:
+          Enum.map(failed, fn {:error, name, reason} ->
+            %{agent: name, reason: reason}
+          end),
         aggregated_at: DateTime.utc_now()
       }
 
@@ -363,7 +375,7 @@ defmodule Prismatic.Performance.ParallelCoordinator do
     end
   end
 
-  defp persist_results(investigation_id, aggregated, progress_callback) do
+  defp persist_results(investigation_id, _aggregated, progress_callback) do
     progress_callback.(%{
       stage: :persisting,
       progress: 90
@@ -378,7 +390,7 @@ defmodule Prismatic.Performance.ParallelCoordinator do
 
   # Monitoring and metrics
 
-  defp record_success(state, _execution_id, duration) do
+  defp record_success(_state, _execution_id, duration) do
     PerformanceMonitor.record_investigation(%{
       type: :parallel_execution,
       duration: duration,
@@ -386,7 +398,7 @@ defmodule Prismatic.Performance.ParallelCoordinator do
     })
   end
 
-  defp record_failure(state, _execution_id, duration, reason) do
+  defp record_failure(_state, _execution_id, duration, reason) do
     PerformanceMonitor.record_investigation(%{
       type: :parallel_execution,
       duration: duration,
@@ -397,6 +409,7 @@ defmodule Prismatic.Performance.ParallelCoordinator do
 
   defp calculate_success_rate(state) do
     total = state.total_executions
+
     if total > 0 do
       Float.round(state.successful_executions / total * 100, 2)
     else

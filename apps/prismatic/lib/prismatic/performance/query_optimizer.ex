@@ -39,7 +39,6 @@ defmodule Prismatic.Performance.QueryOptimizer do
   alias Prismatic.Repo
 
   @query_cache_ttl :timer.minutes(5)
-  @prepared_statement_cache_size 1000
 
   ## Client API
 
@@ -91,27 +90,30 @@ defmodule Prismatic.Performance.QueryOptimizer do
   @impl true
   def init(_opts) do
     # Create ETS tables for query caching
-    query_cache = :ets.new(:query_result_cache, [
-      :set,
-      :public,
-      :named_table,
-      read_concurrency: true,
-      write_concurrency: true
-    ])
+    query_cache =
+      :ets.new(:query_result_cache, [
+        :set,
+        :public,
+        :named_table,
+        read_concurrency: true,
+        write_concurrency: true
+      ])
 
-    prepared_cache = :ets.new(:prepared_statement_cache, [
-      :set,
-      :public,
-      :named_table,
-      read_concurrency: true
-    ])
+    prepared_cache =
+      :ets.new(:prepared_statement_cache, [
+        :set,
+        :public,
+        :named_table,
+        read_concurrency: true
+      ])
 
-    stats_table = :ets.new(:query_stats, [
-      :set,
-      :public,
-      :named_table,
-      write_concurrency: true
-    ])
+    stats_table =
+      :ets.new(:query_stats, [
+        :set,
+        :public,
+        :named_table,
+        write_concurrency: true
+      ])
 
     state = %{
       query_cache: query_cache,
@@ -131,29 +133,32 @@ defmodule Prismatic.Performance.QueryOptimizer do
   def handle_call({:execute, query, params}, _from, state) do
     cache_key = generate_cache_key(query, params)
 
-    result = case lookup_cache(cache_key, state) do
-      {:ok, cached_result} ->
-        new_state = %{state | cache_hits: state.cache_hits + 1}
-        {:ok, cached_result, new_state}
+    result =
+      case lookup_cache(cache_key, state) do
+        {:ok, cached_result} ->
+          new_state = %{state | cache_hits: state.cache_hits + 1}
+          {:ok, cached_result, new_state}
 
-      :miss ->
-        # Execute query with monitoring
-        case execute_with_monitoring(query, params, state) do
-          {:ok, result} = success ->
-            # Cache successful result
-            store_cache(cache_key, result, state)
-            new_state = %{
-              state |
-              cache_misses: state.cache_misses + 1,
-              total_queries: state.total_queries + 1
-            }
-            {:ok, result, new_state}
+        :miss ->
+          # Execute query with monitoring
+          case execute_with_monitoring(query, params, state) do
+            {:ok, result} = _success ->
+              # Cache successful result
+              store_cache(cache_key, result, state)
 
-          {:error, _reason} = error ->
-            new_state = %{state | total_queries: state.total_queries + 1}
-            {error, new_state}
-        end
-    end
+              new_state = %{
+                state
+                | cache_misses: state.cache_misses + 1,
+                  total_queries: state.total_queries + 1
+              }
+
+              {:ok, result, new_state}
+
+            {:error, _reason} = error ->
+              new_state = %{state | total_queries: state.total_queries + 1}
+              {error, new_state}
+          end
+      end
 
     case result do
       {:ok, data, new_state} -> {:reply, {:ok, data}, new_state}
@@ -166,19 +171,20 @@ defmodule Prismatic.Performance.QueryOptimizer do
     start_time = System.monotonic_time(:millisecond)
 
     # Execute queries in parallel with Task.async_stream
-    results = queries
-    |> Task.async_stream(
-      fn {query, params} ->
-        execute_with_monitoring(query, params, state)
-      end,
-      max_concurrency: 10,
-      timeout: 30_000
-    )
-    |> Enum.to_list()
-    |> Enum.map(fn
-      {:ok, result} -> result
-      {:exit, reason} -> {:error, {:query_timeout, reason}}
-    end)
+    results =
+      queries
+      |> Task.async_stream(
+        fn {query, params} ->
+          execute_with_monitoring(query, params, state)
+        end,
+        max_concurrency: 10,
+        timeout: 30_000
+      )
+      |> Enum.to_list()
+      |> Enum.map(fn
+        {:ok, result} -> result
+        {:exit, reason} -> {:error, {:query_timeout, reason}}
+      end)
 
     duration = System.monotonic_time(:millisecond) - start_time
 
@@ -217,21 +223,22 @@ defmodule Prismatic.Performance.QueryOptimizer do
 
   @impl true
   def handle_call({:analyze, query}, _from, state) do
-    analysis = case analyze_query_plan(query) do
-      {:ok, plan} ->
-        %{
-          query: query,
-          plan: plan,
-          recommendations: generate_recommendations(plan),
-          estimated_cost: extract_cost(plan)
-        }
+    analysis =
+      case analyze_query_plan(query) do
+        {:ok, plan} ->
+          %{
+            query: query,
+            plan: plan,
+            recommendations: generate_recommendations(plan),
+            estimated_cost: extract_cost(plan)
+          }
 
-      {:error, reason} ->
-        %{
-          query: query,
-          error: reason
-        }
-    end
+        {:error, reason} ->
+          %{
+            query: query,
+            error: reason
+          }
+      end
 
     {:reply, {:ok, analysis}, state}
   end
@@ -241,13 +248,14 @@ defmodule Prismatic.Performance.QueryOptimizer do
   defp execute_with_monitoring(query, params, state) do
     start_time = System.monotonic_time(:millisecond)
 
-    result = try do
-      Repo.query(query, params)
-    rescue
-      e ->
-        Logger.error("Query failed: #{inspect(e)}")
-        {:error, {:query_error, e}}
-    end
+    result =
+      try do
+        Repo.query(query, params)
+      rescue
+        e ->
+          Logger.error("Query failed: #{inspect(e)}")
+          {:error, {:query_error, e}}
+      end
 
     duration = System.monotonic_time(:millisecond) - start_time
 
@@ -308,38 +316,44 @@ defmodule Prismatic.Performance.QueryOptimizer do
     recommendations = []
 
     # Check for sequential scans
-    recommendations = if has_seq_scan?(plan) do
-      ["Consider adding indexes to avoid sequential scans" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if has_seq_scan?(plan) do
+        ["Consider adding indexes to avoid sequential scans" | recommendations]
+      else
+        recommendations
+      end
 
     # Check for high row estimates
-    recommendations = if high_row_estimate?(plan) do
-      ["Consider adding WHERE clauses to filter results" | recommendations]
-    else
-      recommendations
-    end
+    recommendations =
+      if high_row_estimate?(plan) do
+        ["Consider adding WHERE clauses to filter results" | recommendations]
+      else
+        recommendations
+      end
 
     recommendations
   end
 
   defp has_seq_scan?(plan) when is_map(plan) do
     node_type = Map.get(plan, "Node Type", "")
+
     node_type == "Seq Scan" or
       Enum.any?(Map.get(plan, "Plans", []), &has_seq_scan?/1)
   end
+
   defp has_seq_scan?(_), do: false
 
   defp high_row_estimate?(plan) when is_map(plan) do
     rows = Map.get(plan, "Plan Rows", 0)
     rows > 10_000
   end
+
   defp high_row_estimate?(_), do: false
 
   defp extract_cost(plan) when is_map(plan) do
     Map.get(plan, "Total Cost", 0.0)
   end
+
   defp extract_cost(_), do: 0.0
 
   defp record_slow_query(query, duration, _state) do

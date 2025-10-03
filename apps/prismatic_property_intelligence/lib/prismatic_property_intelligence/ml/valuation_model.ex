@@ -152,7 +152,7 @@ defmodule PrismaticPropertyIntelligence.ML.ValuationModel do
 
     loss_fn = fn y_true, y_pred ->
       # Mean Squared Error
-      Nx.mean(Nx.power(Nx.subtract(y_true, y_pred), 2))
+      Nx.mean(Nx.pow(Nx.subtract(y_true, y_pred), 2))
     end
 
     trained_model_state =

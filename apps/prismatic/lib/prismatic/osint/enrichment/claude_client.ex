@@ -132,7 +132,11 @@ defmodule Prismatic.OSINT.Enrichment.ClaudeClient do
       {:ok, %HTTPoison.Response{status_code: status_code} = response} when status_code >= 500 ->
         if attempt < @max_retries do
           wait_time = calculate_backoff(attempt)
-          Logger.warning("Server error #{status_code}, retrying in #{wait_time}ms (attempt #{attempt})")
+
+          Logger.warning(
+            "Server error #{status_code}, retrying in #{wait_time}ms (attempt #{attempt})"
+          )
+
           Process.sleep(wait_time)
           make_request_with_retry(url, headers, body, timeout, attempt + 1)
         else
@@ -156,7 +160,7 @@ defmodule Prismatic.OSINT.Enrichment.ClaudeClient do
 
   defp calculate_backoff(attempt) do
     # Exponential backoff: 2^attempt * 1000ms
-    :math.pow(2, attempt) * 1000 |> round()
+    (:math.pow(2, attempt) * 1000) |> round()
   end
 
   defp parse_response(response) do

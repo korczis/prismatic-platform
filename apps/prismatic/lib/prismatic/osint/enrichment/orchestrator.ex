@@ -124,7 +124,10 @@ defmodule Prismatic.OSINT.Enrichment.Orchestrator do
   def resume do
     case Checkpoint.load() do
       {:ok, checkpoint} ->
-        Logger.info("Resuming from checkpoint: #{checkpoint.processed}/#{checkpoint.total_files} processed")
+        Logger.info(
+          "Resuming from checkpoint: #{checkpoint.processed}/#{checkpoint.total_files} processed"
+        )
+
         enrich_all(resume: true)
 
       {:error, :not_found} ->
@@ -188,19 +191,21 @@ defmodule Prismatic.OSINT.Enrichment.Orchestrator do
     # Aggregate results
     Enum.reduce(results, state, fn
       {:ok, {:ok, file_path}}, acc ->
-        %{acc |
-          processed: acc.processed + 1,
-          enriched: acc.enriched + 1,
-          processed_files: [file_path | acc.processed_files]
+        %{
+          acc
+          | processed: acc.processed + 1,
+            enriched: acc.enriched + 1,
+            processed_files: [file_path | acc.processed_files]
         }
 
       {:ok, {:error, file_path, reason}}, acc ->
         failed_entry = %{file: file_path, error: inspect(reason), attempts: 1}
 
-        %{acc |
-          processed: acc.processed + 1,
-          failed: acc.failed + 1,
-          failed_files: [failed_entry | acc.failed_files]
+        %{
+          acc
+          | processed: acc.processed + 1,
+            failed: acc.failed + 1,
+            failed_files: [failed_entry | acc.failed_files]
         }
 
       {:exit, :timeout}, acc ->
@@ -235,11 +240,23 @@ defmodule Prismatic.OSINT.Enrichment.Orchestrator do
     }
 
     with {:ok, coordinator_output} <- Agents.Coordinator.process(context),
-         {:ok, researcher_output} <- Agents.Researcher.process(Map.put(context, :plan, coordinator_output)),
-         {:ok, technical_output} <- Agents.Technical.process(Map.put(context, :research, researcher_output)),
-         {:ok, legal_output} <- Agents.Legal.process(Map.put(context, :research, researcher_output)),
-         {:ok, usecase_output} <- Agents.UseCase.process(Map.put(context, :research, researcher_output)),
-         {:ok, document} <- DocumentBuilder.build(metadata, coordinator_output, researcher_output, technical_output, legal_output, usecase_output),
+         {:ok, researcher_output} <-
+           Agents.Researcher.process(Map.put(context, :plan, coordinator_output)),
+         {:ok, technical_output} <-
+           Agents.Technical.process(Map.put(context, :research, researcher_output)),
+         {:ok, legal_output} <-
+           Agents.Legal.process(Map.put(context, :research, researcher_output)),
+         {:ok, usecase_output} <-
+           Agents.UseCase.process(Map.put(context, :research, researcher_output)),
+         {:ok, document} <-
+           DocumentBuilder.build(
+             metadata,
+             coordinator_output,
+             researcher_output,
+             technical_output,
+             legal_output,
+             usecase_output
+           ),
          {:ok, validation} <- Agents.Validator.process(Map.put(context, :document, document)),
          :ok <- save_enriched_document(file_path, document) do
       {:ok, %{file: file_path, validation: validation}}

@@ -502,11 +502,13 @@ defmodule Prismatic.NGAGeonamesLoader do
   defp convert_country_code_3_to_2(nil), do: nil
   defp convert_country_code_3_to_2(""), do: nil
   defp convert_country_code_3_to_2(code) when byte_size(code) == 2, do: code
+
   defp convert_country_code_3_to_2(code) when byte_size(code) == 3 do
     # Simple conversion: take first 2 characters for common mappings
     # Note: This is a simplified approach. For production, use a proper mapping table.
     String.slice(code, 0..1)
   end
+
   defp convert_country_code_3_to_2(code), do: code
 
   defp parse_date(""), do: nil

@@ -48,8 +48,10 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.RateLimiter do
 
   @table_name :osint_rate_limits
   @default_bucket_size 10
-  @refill_interval 1000  # 1 second
-  @adaptive_reduction_factor 0.8  # Reduce by 20% on 429
+  # 1 second
+  @refill_interval 1000
+  # Reduce by 20% on 429
+  @adaptive_reduction_factor 0.8
 
   # Client API
 
@@ -81,25 +83,27 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.RateLimiter do
   @spec check_rate(module(), {pos_integer(), :second | :minute}) :: :ok | {:error, :rate_limited}
   def check_rate(client_module, {requests, unit}) do
     client_key = client_to_key(client_module)
-    cost = 1  # Each operation costs 1 token
+    # Each operation costs 1 token
+    cost = 1
 
     start_time = System.monotonic_time(:microsecond)
 
-    result = case :ets.lookup(@table_name, client_key) do
-      [{^client_key, tokens, _max_tokens, _refill_rate}] when tokens >= cost ->
-        # Consume token
-        :ets.update_element(@table_name, client_key, {2, tokens - cost})
-        :ok
+    result =
+      case :ets.lookup(@table_name, client_key) do
+        [{^client_key, tokens, _max_tokens, _refill_rate}] when tokens >= cost ->
+          # Consume token
+          :ets.update_element(@table_name, client_key, {2, tokens - cost})
+          :ok
 
-      [{^client_key, _tokens, _max_tokens, _refill_rate}] ->
-        # Not enough tokens
-        {:error, :rate_limited}
+        [{^client_key, _tokens, _max_tokens, _refill_rate}] ->
+          # Not enough tokens
+          {:error, :rate_limited}
 
-      [] ->
-        # First request for this client - initialize bucket
-        initialize_client(client_module, {requests, unit})
-        :ok
-    end
+        [] ->
+          # First request for this client - initialize bucket
+          initialize_client(client_module, {requests, unit})
+          :ok
+      end
 
     duration = System.monotonic_time(:microsecond) - start_time
 
@@ -150,12 +154,13 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.RateLimiter do
 
     case :ets.lookup(@table_name, client_key) do
       [{^client_key, tokens, max_tokens, refill_rate}] ->
-        {:ok, %{
-          tokens: tokens,
-          max_tokens: max_tokens,
-          refill_rate: refill_rate,
-          refill_unit: :second
-        }}
+        {:ok,
+         %{
+           tokens: tokens,
+           max_tokens: max_tokens,
+           refill_rate: refill_rate,
+           refill_unit: :second
+         }}
 
       [] ->
         {:error, :not_found}
@@ -268,7 +273,7 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.RateLimiter do
 
         Logger.warning(
           "Rate limit hit for #{client_module} - reducing rate from #{refill_rate}/s to #{new_refill_rate}/s, " <>
-          "max tokens from #{max_tokens} to #{new_max_tokens}"
+            "max tokens from #{max_tokens} to #{new_max_tokens}"
         )
 
         :telemetry.execute(
@@ -308,10 +313,11 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.RateLimiter do
 
   defp initialize_client(client_module, {requests, unit}, bucket_size \\ @default_bucket_size) do
     # Convert rate to tokens per second
-    refill_rate = case unit do
-      :second -> requests
-      :minute -> div(requests, 60)
-    end
+    refill_rate =
+      case unit do
+        :second -> requests
+        :minute -> div(requests, 60)
+      end
 
     client_key = client_to_key(client_module)
 
@@ -320,7 +326,7 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.RateLimiter do
 
     Logger.debug(
       "Initialized rate limiter for #{client_module}: " <>
-      "#{bucket_size} tokens, refill #{refill_rate}/second"
+        "#{bucket_size} tokens, refill #{refill_rate}/second"
     )
   end
 
@@ -330,14 +336,18 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.RateLimiter do
 
   defp refill_all_tokens do
     # Iterate through all clients and refill tokens
-    :ets.foldl(fn {client_key, tokens, max_tokens, refill_rate}, acc ->
-      new_tokens = min(max_tokens, tokens + refill_rate)
+    :ets.foldl(
+      fn {client_key, tokens, max_tokens, refill_rate}, acc ->
+        new_tokens = min(max_tokens, tokens + refill_rate)
 
-      if new_tokens != tokens do
-        :ets.update_element(@table_name, client_key, {2, new_tokens})
-      end
+        if new_tokens != tokens do
+          :ets.update_element(@table_name, client_key, {2, new_tokens})
+        end
 
-      acc
-    end, nil, @table_name)
+        acc
+      end,
+      nil,
+      @table_name
+    )
   end
 end

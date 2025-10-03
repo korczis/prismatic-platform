@@ -164,16 +164,18 @@ defmodule Prismatic.LLM.Client.Mock do
     # Split response into chunks for streaming
     chunks = split_into_chunks(response_content, 10)
 
-    stream = Stream.map(chunks, fn {chunk, is_last} ->
-      %{
-        content: chunk,
-        finish_reason: if(is_last, do: :stop, else: nil),
-        metadata: %{
-          mock: true,
-          chunk_number: elem(Enum.find(Enum.with_index(chunks), fn {{c, _}, _} -> c == chunk end), 1)
+    stream =
+      Stream.map(chunks, fn {chunk, is_last} ->
+        %{
+          content: chunk,
+          finish_reason: if(is_last, do: :stop, else: nil),
+          metadata: %{
+            mock: true,
+            chunk_number:
+              elem(Enum.find(Enum.with_index(chunks), fn {{c, _}, _} -> c == chunk end), 1)
+          }
         }
-      }
-    end)
+      end)
 
     Logger.debug("[Mock] Streaming response with #{length(chunks)} chunks")
     {:ok, stream}
@@ -210,7 +212,7 @@ defmodule Prismatic.LLM.Client.Mock do
   @impl Behaviour
   def count_tokens(text, _opts \\ []) do
     # Simple approximation: ~4 characters per token
-    tokens = String.length(text) / 4 |> ceil()
+    tokens = (String.length(text) / 4) |> ceil()
     Logger.debug("[Mock] Token count: #{tokens}")
     {:ok, tokens}
   end
@@ -294,7 +296,9 @@ defmodule Prismatic.LLM.Client.Mock do
   defp get_mock_tokens(messages, response, opts) do
     case Keyword.get(opts, :mock_tokens) do
       nil ->
-        prompt_tokens = messages |> Enum.map(& &1.content) |> Enum.join() |> String.length() |> div(4)
+        prompt_tokens =
+          messages |> Enum.map(& &1.content) |> Enum.join() |> String.length() |> div(4)
+
         completion_tokens = String.length(response) |> div(4)
 
         %{

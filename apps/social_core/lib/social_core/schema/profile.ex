@@ -66,23 +66,23 @@ defmodule SocialCore.Schema.Profile do
   @foreign_key_type :binary_id
 
   schema "social_profiles" do
-    field :platform, :string
-    field :platform_id, :string
-    field :username, :string
-    field :display_name, :string
-    field :bio, :string
-    field :avatar_url, :string
-    field :cover_url, :string
-    field :location, :string
-    field :website, :string
-    field :verified, :boolean, default: false
-    field :follower_count, :integer
-    field :following_count, :integer
-    field :post_count, :integer
-    field :metadata, :map, default: %{}
-    field :first_seen_at, :utc_datetime_usec
-    field :last_seen_at, :utc_datetime_usec
-    field :last_updated_at, :utc_datetime_usec
+    field(:platform, :string)
+    field(:platform_id, :string)
+    field(:username, :string)
+    field(:display_name, :string)
+    field(:bio, :string)
+    field(:avatar_url, :string)
+    field(:cover_url, :string)
+    field(:location, :string)
+    field(:website, :string)
+    field(:verified, :boolean, default: false)
+    field(:follower_count, :integer)
+    field(:following_count, :integer)
+    field(:post_count, :integer)
+    field(:metadata, :map, default: %{})
+    field(:first_seen_at, :utc_datetime_usec)
+    field(:last_seen_at, :utc_datetime_usec)
+    field(:last_updated_at, :utc_datetime_usec)
 
     timestamps(type: :utc_datetime_usec)
   end
@@ -114,7 +114,6 @@ defmodule SocialCore.Schema.Profile do
     |> unique_constraint([:platform, :platform_id],
       name: :social_profiles_platform_platform_id_index
     )
-    |> set_timestamps()
   end
 
   @doc """

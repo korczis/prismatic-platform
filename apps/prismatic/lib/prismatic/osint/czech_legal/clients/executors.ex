@@ -60,11 +60,14 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Executors do
   @detail_endpoint "#{@base_url}/detail"
   @offices_endpoint "#{@base_url}/exekutorske-urady"
 
-  @rate_limit {2, :second}  # 2 requests per second
-  @request_timeout 10_000   # 10 seconds
+  # 2 requests per second
+  @rate_limit {2, :second}
+  # 10 seconds
+  @request_timeout 10_000
   @max_retries 3
   @circuit_breaker_threshold 5
-  @circuit_breaker_timeout 60_000  # 60 seconds
+  # 60 seconds
+  @circuit_breaker_timeout 60_000
 
   # Circuit breaker state
   @circuit_breaker_key :executors_circuit_breaker
@@ -249,11 +252,12 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Executors do
 
     start_time = System.monotonic_time(:microsecond)
 
-    result = Base.get(@search_endpoint,
-      params: params,
-      timeout: @request_timeout,
-      retry_attempts: @max_retries
-    )
+    result =
+      Base.get(@search_endpoint,
+        params: params,
+        timeout: @request_timeout,
+        retry_attempts: @max_retries
+      )
 
     duration = System.monotonic_time(:microsecond) - start_time
 
@@ -281,10 +285,11 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Executors do
 
     start_time = System.monotonic_time(:microsecond)
 
-    result = Base.get(detail_url,
-      timeout: @request_timeout,
-      retry_attempts: @max_retries
-    )
+    result =
+      Base.get(detail_url,
+        timeout: @request_timeout,
+        retry_attempts: @max_retries
+      )
 
     duration = System.monotonic_time(:microsecond) - start_time
 
@@ -310,10 +315,11 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Executors do
   defp do_offices_request do
     start_time = System.monotonic_time(:microsecond)
 
-    result = Base.get(@offices_endpoint,
-      timeout: @request_timeout,
-      retry_attempts: @max_retries
-    )
+    result =
+      Base.get(@offices_endpoint,
+        timeout: @request_timeout,
+        retry_attempts: @max_retries
+      )
 
     duration = System.monotonic_time(:microsecond) - start_time
 
@@ -341,23 +347,24 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Executors do
     Logger.debug("Parsing Executors search results (placeholder)")
 
     # Simulate realistic data based on random chance
-    proceedings = if :rand.uniform(10) > 3 do
-      [
-        %{
-          case_number: "EX#{:rand.uniform(99999)}/#{Date.utc_today().year}",
-          debtor_name: "PLACEHOLDER_DEBTOR",
-          debtor_ico: nil,
-          executor_office: Enum.random(["Praha 1", "Brno-město", "Ostrava", "Plzeň"]),
-          executor_name: "JUDr. #{generate_czech_name()}",
-          amount_owed: Decimal.new("#{:rand.uniform(5000)}000"),
-          start_date: Date.add(Date.utc_today(), -:rand.uniform(730)),
-          status: Enum.random(["active", "concluded", "suspended"]),
-          source_url: @search_endpoint
-        }
-      ]
-    else
-      []
-    end
+    proceedings =
+      if :rand.uniform(10) > 3 do
+        [
+          %{
+            case_number: "EX#{:rand.uniform(99999)}/#{Date.utc_today().year}",
+            debtor_name: "PLACEHOLDER_DEBTOR",
+            debtor_ico: nil,
+            executor_office: Enum.random(["Praha 1", "Brno-město", "Ostrava", "Plzeň"]),
+            executor_name: "JUDr. #{generate_czech_name()}",
+            amount_owed: Decimal.new("#{:rand.uniform(5000)}000"),
+            start_date: Date.add(Date.utc_today(), -:rand.uniform(730)),
+            status: Enum.random(["active", "concluded", "suspended"]),
+            source_url: @search_endpoint
+          }
+        ]
+      else
+        []
+      end
 
     {:ok, proceedings}
   end
@@ -366,9 +373,10 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Executors do
     # Handle JSON response
     Logger.debug("Parsing Executors JSON search results")
 
-    proceedings = json
-    |> Map.get("results", [])
-    |> Enum.map(&map_json_to_proceeding/1)
+    proceedings =
+      json
+      |> Map.get("results", [])
+      |> Enum.map(&map_json_to_proceeding/1)
 
     {:ok, proceedings}
   end
@@ -380,7 +388,8 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Executors do
     details = %{
       case_number: case_number,
       debtor_name: "PLACEHOLDER_DEBTOR",
-      debtor_birth_number: "#{:rand.uniform(99)}#{:rand.uniform(12) |> Integer.to_string() |> String.pad_leading(2, "0")}01/#{:rand.uniform(9999)}",
+      debtor_birth_number:
+        "#{:rand.uniform(99)}#{:rand.uniform(12) |> Integer.to_string() |> String.pad_leading(2, "0")}01/#{:rand.uniform(9999)}",
       debtor_address: "Praha, Czech Republic",
       executor_office: Enum.random(["Praha 1", "Brno-město", "Ostrava", "Plzeň"]),
       executor_name: "JUDr. #{generate_czech_name()}",
@@ -389,7 +398,8 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Executors do
       creditor_name: "PLACEHOLDER_CREDITOR",
       reason: "Unpaid debt from contractual obligations",
       start_date: Date.add(Date.utc_today(), -:rand.uniform(730)),
-      end_date: if(:rand.uniform(10) > 7, do: Date.add(Date.utc_today(), -:rand.uniform(365)), else: nil),
+      end_date:
+        if(:rand.uniform(10) > 7, do: Date.add(Date.utc_today(), -:rand.uniform(365)), else: nil),
       status: Enum.random(["active", "concluded", "suspended"]),
       phase: Enum.random(["investigation", "execution", "distribution", "concluded"]),
       fetched_at: DateTime.utc_now(),
@@ -404,9 +414,10 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Executors do
     # Handle JSON response
     Logger.debug("Parsing Executors JSON proceeding details")
 
-    details = json
-    |> Map.put("case_number", case_number)
-    |> map_json_to_details()
+    details =
+      json
+      |> Map.put("case_number", case_number)
+      |> map_json_to_details()
 
     {:ok, details}
   end
@@ -441,9 +452,10 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Executors do
 
   defp parse_offices_list(json) when is_map(json) do
     # Handle JSON response
-    offices = json
-    |> Map.get("offices", [])
-    |> Enum.map(&map_json_to_office/1)
+    offices =
+      json
+      |> Map.get("offices", [])
+      |> Enum.map(&map_json_to_office/1)
 
     {:ok, offices}
   end
@@ -504,6 +516,7 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Executors do
   defp parse_decimal(value) when is_number(value), do: Decimal.new(value)
 
   defp parse_date(nil), do: nil
+
   defp parse_date(value) when is_binary(value) do
     case Date.from_iso8601(value) do
       {:ok, date} -> date
@@ -560,12 +573,13 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.Executors do
   # Telemetry
 
   defp emit_telemetry(operation, result, metadata) do
-    status = case result do
-      {:ok, _} -> :success
-      {:error, :rate_limited} -> :rate_limited
-      {:error, :circuit_open} -> :circuit_open
-      {:error, _} -> :error
-    end
+    status =
+      case result do
+        {:ok, _} -> :success
+        {:error, :rate_limited} -> :rate_limited
+        {:error, :circuit_open} -> :circuit_open
+        {:error, _} -> :error
+      end
 
     :telemetry.execute(
       [:prismatic_osint, :api, :request],

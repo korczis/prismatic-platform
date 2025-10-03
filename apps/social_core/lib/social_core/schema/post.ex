@@ -70,25 +70,25 @@ defmodule SocialCore.Schema.Post do
   @foreign_key_type :binary_id
 
   schema "social_posts" do
-    belongs_to :profile, Profile
+    belongs_to(:profile, Profile)
 
-    field :platform, :string
-    field :platform_id, :string
-    field :post_type, :string
-    field :content, :string
-    field :media_urls, {:array, :string}, default: []
-    field :link_url, :string
-    field :hashtags, {:array, :string}, default: []
-    field :mentions, {:array, :string}, default: []
-    field :like_count, :integer
-    field :comment_count, :integer
-    field :share_count, :integer
-    field :view_count, :integer
-    field :engagement_score, :float
-    field :metadata, :map, default: %{}
-    field :published_at, :utc_datetime_usec
-    field :captured_at, :utc_datetime_usec
-    field :deleted_at, :utc_datetime_usec
+    field(:platform, :string)
+    field(:platform_id, :string)
+    field(:post_type, :string)
+    field(:content, :string)
+    field(:media_urls, {:array, :string}, default: [])
+    field(:link_url, :string)
+    field(:hashtags, {:array, :string}, default: [])
+    field(:mentions, {:array, :string}, default: [])
+    field(:like_count, :integer)
+    field(:comment_count, :integer)
+    field(:share_count, :integer)
+    field(:view_count, :integer)
+    field(:engagement_score, :float)
+    field(:metadata, :map, default: %{})
+    field(:published_at, :utc_datetime_usec)
+    field(:captured_at, :utc_datetime_usec)
+    field(:deleted_at, :utc_datetime_usec)
 
     timestamps(type: :utc_datetime_usec)
   end

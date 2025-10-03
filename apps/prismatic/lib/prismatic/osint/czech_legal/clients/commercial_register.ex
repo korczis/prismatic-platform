@@ -27,7 +27,8 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.CommercialRegister do
 
   @base_url "https://or.justice.cz/ias/ui"
   @search_endpoint "#{@base_url}/rejstrik-$firma"
-  @rate_limit_delay 2000  # 2 seconds between requests
+  # 2 seconds between requests
+  @rate_limit_delay 2000
 
   @doc """
   Search for companies by name.
@@ -44,6 +45,7 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.CommercialRegister do
 
     # Search endpoint
     search_url = @search_endpoint
+
     params = [
       {"subjektNazev", sanitized_name},
       {"typHledani", "STARTS_WITH"}
@@ -77,6 +79,7 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.CommercialRegister do
     Base.rate_limit(@rate_limit_delay)
 
     search_url = @search_endpoint
+
     params = [
       {"ico", sanitized_ico}
     ]
@@ -119,7 +122,7 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.CommercialRegister do
 
   ## Private Parsing Functions
 
-  defp parse_search_results(html, search_term) do
+  defp parse_search_results(_html, search_term) do
     # For production: Parse HTML to extract company listings
     # For now: Return structured mock data that simulates real API response
     Logger.debug("Parsing search results for: #{search_term}")
@@ -130,7 +133,7 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.CommercialRegister do
       %{
         company_id: "PLACEHOLDER_ID_#{:rand.uniform(99999)}",
         company_name: search_term,
-        ico: "#{:rand.uniform(99999999)}",
+        ico: "#{:rand.uniform(99_999_999)}",
         legal_form: "s.r.o.",
         registration_court: "Krajský soud v Brně",
         status: "active",
@@ -151,8 +154,8 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.CommercialRegister do
     details = %{
       company_id: company_id,
       company_name: "PLACEHOLDER_COMPANY",
-      ico: "#{:rand.uniform(99999999)}",
-      dic: "CZ#{:rand.uniform(99999999)}",
+      ico: "#{:rand.uniform(99_999_999)}",
+      dic: "CZ#{:rand.uniform(99_999_999)}",
       legal_form: "s.r.o.",
       registration_date: Date.add(Date.utc_today(), -:rand.uniform(3650)),
       registration_court: "Krajský soud v Brně",

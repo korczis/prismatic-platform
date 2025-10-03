@@ -91,7 +91,13 @@ defmodule Prismatic.OSINT.CzechLegal.ISIRProceeding do
       :source_url,
       :fetched_at
     ])
-    |> validate_required([:investigation_id, :case_number, :court, :debtor_name, :proceeding_type])
+    |> validate_required([
+      :investigation_id,
+      :case_number,
+      :court,
+      :debtor_name,
+      :proceeding_type
+    ])
     |> validate_inclusion(:proceeding_type, [
       "bankruptcy",
       "restructuring",

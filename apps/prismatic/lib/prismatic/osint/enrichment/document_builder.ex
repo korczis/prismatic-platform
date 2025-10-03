@@ -126,15 +126,13 @@ defmodule Prismatic.OSINT.Enrichment.DocumentBuilder do
     """
     ## Data Structure
 
-    #{Enum.map_join(data_types, "\n", fn dt ->
-      """
+    #{Enum.map_join(data_types, "\n", fn dt -> """
       ### #{Map.get(dt, "type", "Unknown Type")}
 
       **Available Fields**: #{(Map.get(dt, "fields", []) || []) |> Enum.join(", ")}
       **Format**: #{Map.get(dt, "format", "Unknown")}
       **Update Frequency**: #{Map.get(dt, "update_frequency", "Unknown")}
-      """
-    end)}
+      """ end)}
     """
   end
 
@@ -166,8 +164,7 @@ defmodule Prismatic.OSINT.Enrichment.DocumentBuilder do
     """
     ## Practical Use Cases
 
-    #{Enum.map_join(cases, "\n\n", fn uc ->
-      """
+    #{Enum.map_join(cases, "\n\n", fn uc -> """
       ### #{Map.get(uc, "title", "Use Case")}
 
       **Scenario**: #{Map.get(uc, "scenario", "")}
@@ -178,8 +175,7 @@ defmodule Prismatic.OSINT.Enrichment.DocumentBuilder do
       ```
 
       **Expected Results**: #{Map.get(uc, "expected_results", "")}
-      """
-    end)}
+      """ end)}
     """
   end
 
@@ -219,12 +215,11 @@ defmodule Prismatic.OSINT.Enrichment.DocumentBuilder do
     """
   end
 
-  defp build_examples(technical, usecase) do
+  defp build_examples(_technical, usecase) do
     """
     ## Examples
 
-    #{Enum.map_join(get_in(usecase, ["examples"]) || [], "\n\n", fn example ->
-      """
+    #{Enum.map_join(get_in(usecase, ["examples"]) || [], "\n\n", fn example -> """
       ### Example: #{Map.get(example, "title", "Untitled")}
 
       #{Map.get(example, "description", "")}
@@ -237,8 +232,7 @@ defmodule Prismatic.OSINT.Enrichment.DocumentBuilder do
       ```
       #{Map.get(example, "output", "")}
       ```
-      """
-    end)}
+      """ end)}
     """
   end
 

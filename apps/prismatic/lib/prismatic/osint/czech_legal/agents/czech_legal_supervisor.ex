@@ -80,12 +80,13 @@ defmodule Prismatic.OSINT.CzechLegal.Supervisor do
       aggregator: safe_health_check(AggregatorAgent)
     }
 
-    overall_healthy = health_checks
-    |> Map.values()
-    |> Enum.all?(fn
-      {:ok, %{status: :healthy}} -> true
-      _ -> false
-    end)
+    overall_healthy =
+      health_checks
+      |> Map.values()
+      |> Enum.all?(fn
+        {:ok, %{status: :healthy}} -> true
+        _ -> false
+      end)
 
     status = %{
       overall_status: if(overall_healthy, do: :healthy, else: :degraded),
@@ -160,6 +161,7 @@ defmodule Prismatic.OSINT.CzechLegal.Supervisor do
     catch
       :exit, reason ->
         {:error, {:agent_not_responding, reason}}
+
       kind, reason ->
         {:error, {kind, reason}}
     end

@@ -180,7 +180,7 @@ defmodule Prismatic.Performance.Optimizer do
     end
   end
 
-  defp execute_investigation(entity_id, context, {:cached, result}, _opts) do
+  defp execute_investigation(_entity_id, _context, {:cached, result}, _opts) do
     # Return cached investigation ID
     {:ok, result.investigation_id}
   end
@@ -191,11 +191,15 @@ defmodule Prismatic.Performance.Optimizer do
       {:ok, investigation_id} = result ->
         # Cache successful result
         if opts[:enable_cache] do
-          ResultCache.put(entity_id, %{
-            investigation_id: investigation_id,
-            timestamp: DateTime.utc_now(),
-            context: context
-          }, ttl: opts[:cache_ttl])
+          ResultCache.put(
+            entity_id,
+            %{
+              investigation_id: investigation_id,
+              timestamp: DateTime.utc_now(),
+              context: context
+            },
+            ttl: opts[:cache_ttl]
+          )
         end
 
         result

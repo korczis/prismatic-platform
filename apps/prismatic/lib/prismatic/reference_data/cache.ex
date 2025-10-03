@@ -1,6 +1,6 @@
 defmodule Prismatic.ReferenceData.Cache do
   @moduledoc """
-  ETS-based caching layer for reference data.
+  ETS-based caching layer for reference data using the ETS package.
 
   Provides fast in-memory lookups with TTL support for frequently accessed data.
 
@@ -9,6 +9,7 @@ defmodule Prismatic.ReferenceData.Cache do
   - `:reference_country_info` - Country metadata (ISO codes, capitals, etc.)
   - `:reference_ip_geolocation` - IP address geolocation results
   - `:reference_statistics` - Country statistics from Factbook
+  - `:reference_metadata` - Internal metadata
 
   ## Examples
 
@@ -28,12 +29,13 @@ defmodule Prismatic.ReferenceData.Cache do
   @default_ttl :timer.hours(1)
   @cleanup_interval :timer.minutes(15)
 
-  @tables [
-    {:reference_country_info, [:set, :public, read_concurrency: true]},
-    {:reference_ip_geolocation, [:set, :public, read_concurrency: true]},
-    {:reference_statistics, [:set, :public, read_concurrency: true]},
-    {:reference_metadata, [:set, :protected]}
-  ]
+  # Logical table names map to physical ETS table names with 'reference_' prefix
+  @tables %{
+    country_info: :reference_country_info,
+    ip_geolocation: :reference_ip_geolocation,
+    statistics: :reference_statistics,
+    metadata: :reference_metadata
+  }
 
   # Client API
 
@@ -51,24 +53,25 @@ defmodule Prismatic.ReferenceData.Cache do
   """
   @spec get(atom(), term()) :: {:ok, term()} | :miss
   def get(table, key) do
-    tbl = table_name(table)
+    tbl_name = table_name(table)
+    tbl = ETS.Set.wrap_existing!(tbl_name)
 
-    case :ets.lookup(tbl, key) do
-      [{^key, value, expire_at}] ->
+    case ETS.Set.get(tbl, key) do
+      {:ok, {^key, value, expire_at}} ->
         if expired?(expire_at) do
-          :ets.delete(tbl, key)
+          ETS.Set.delete(tbl, key)
           :miss
         else
           {:ok, value}
         end
 
-      [] ->
+      {:error, :key_not_found} ->
+        :miss
+
+      {:error, reason} ->
+        Logger.warning("Cache table lookup failed: #{inspect(table)}, reason: #{inspect(reason)}")
         :miss
     end
-  rescue
-    ArgumentError ->
-      Logger.warning("Cache table #{inspect(table)} not found")
-      :miss
   end
 
   @doc """
@@ -89,14 +92,20 @@ defmodule Prismatic.ReferenceData.Cache do
         _ -> System.monotonic_time(:millisecond) + @default_ttl
       end
 
-    tbl = table_name(table)
+    tbl_name = table_name(table)
+    tbl = ETS.Set.wrap_existing!(tbl_name)
 
-    :ets.insert(tbl, {key, value, expire_at})
-    :ok
-  rescue
-    ArgumentError ->
-      Logger.error("Failed to insert into cache table #{inspect(table)}")
-      :ok
+    case ETS.Set.put(tbl, {key, value, expire_at}) do
+      {:ok, _} ->
+        :ok
+
+      {:error, reason} ->
+        Logger.error(
+          "Failed to insert into cache table #{inspect(table)}, reason: #{inspect(reason)}"
+        )
+
+        :ok
+    end
   end
 
   @doc """
@@ -104,11 +113,10 @@ defmodule Prismatic.ReferenceData.Cache do
   """
   @spec delete(atom(), term()) :: :ok
   def delete(table, key) do
-    tbl = table_name(table)
-    :ets.delete(tbl, key)
+    tbl_name = table_name(table)
+    tbl = ETS.Set.wrap_existing!(tbl_name)
+    ETS.Set.delete(tbl, key)
     :ok
-  rescue
-    ArgumentError -> :ok
   end
 
   @doc """
@@ -116,11 +124,13 @@ defmodule Prismatic.ReferenceData.Cache do
   """
   @spec clear(atom()) :: :ok
   def clear(table) do
-    tbl = table_name(table)
-    :ets.delete_all_objects(tbl)
-    :ok
-  rescue
-    ArgumentError -> :ok
+    tbl_name = table_name(table)
+    tbl = ETS.Set.wrap_existing!(tbl_name)
+
+    case ETS.Set.delete_all(tbl) do
+      {:ok, _} -> :ok
+      {:error, _} -> :ok
+    end
   end
 
   @doc """
@@ -134,12 +144,14 @@ defmodule Prismatic.ReferenceData.Cache do
   def stats(table) do
     tbl = table_name(table)
 
-    %{
-      size: :ets.info(tbl, :size),
-      memory: :ets.info(tbl, :memory) * :erlang.system_info(:wordsize)
-    }
-  rescue
-    ArgumentError -> %{size: 0, memory: 0}
+    # Use raw :ets.info for stats as ETS package doesn't provide a wrapper
+    try do
+      size = :ets.info(tbl, :size) || 0
+      memory = (:ets.info(tbl, :memory) || 0) * :erlang.system_info(:wordsize)
+      %{size: size, memory: memory}
+    rescue
+      ArgumentError -> %{size: 0, memory: 0}
+    end
   end
 
   @doc """
@@ -148,7 +160,7 @@ defmodule Prismatic.ReferenceData.Cache do
   @spec all_stats() :: map()
   def all_stats do
     @tables
-    |> Enum.map(fn {table, _opts} -> {table, stats(table)} end)
+    |> Enum.map(fn {logical_name, _physical_name} -> {logical_name, stats(logical_name)} end)
     |> Map.new()
   end
 
@@ -156,20 +168,38 @@ defmodule Prismatic.ReferenceData.Cache do
 
   @impl true
   def init(_opts) do
-    # Create ETS tables
+    # Create ETS tables using ETS package
     tables =
       @tables
-      |> Enum.map(fn {name, opts} ->
-        full_name = table_name(name)
-        :ets.new(full_name, [:named_table | opts])
-        {name, full_name}
+      |> Enum.map(fn {logical_name, physical_name} ->
+        # Create table with read_concurrency for better performance
+        case ETS.Set.new(
+               name: physical_name,
+               read_concurrency: true,
+               protection: :public
+             ) do
+          {:ok, _set} ->
+            {logical_name, physical_name}
+
+          {:error, reason} ->
+            Logger.error(
+              "Failed to create cache table #{inspect(physical_name)}: #{inspect(reason)}"
+            )
+
+            raise "Failed to initialize cache table #{inspect(physical_name)}"
+        end
       end)
       |> Map.new()
+
+    # Validate all tables were created successfully
+    validate_tables!(tables)
 
     # Schedule periodic cleanup
     schedule_cleanup()
 
-    Logger.info("Reference data cache initialized with #{map_size(tables)} tables")
+    Logger.info(
+      "Reference data cache initialized with #{map_size(tables)} tables: #{inspect(Map.keys(tables))}"
+    )
 
     {:ok,
      %{
@@ -186,7 +216,7 @@ defmodule Prismatic.ReferenceData.Cache do
 
     expired_count =
       @tables
-      |> Enum.map(fn {table, _} -> cleanup_expired(table) end)
+      |> Enum.map(fn {logical_name, _physical_name} -> cleanup_expired(logical_name) end)
       |> Enum.sum()
 
     schedule_cleanup()
@@ -211,7 +241,30 @@ defmodule Prismatic.ReferenceData.Cache do
   # Private Functions
 
   defp table_name(table) when is_atom(table) do
-    :"#{table}"
+    Map.get(@tables, table, :"reference_#{table}")
+  end
+
+  defp validate_tables!(tables) do
+    Enum.each(tables, fn {logical_name, physical_name} ->
+      # Verify table exists by attempting a simple operation
+      tbl = ETS.Set.wrap_existing!(physical_name)
+
+      case ETS.Set.to_list(tbl) do
+        {:ok, _list} ->
+          Logger.debug(
+            "Cache table #{inspect(logical_name)} (#{inspect(physical_name)}) validated successfully"
+          )
+
+        {:error, reason} ->
+          Logger.error(
+            "Cache table validation failed for #{inspect(logical_name)} (#{inspect(physical_name)}): #{inspect(reason)}"
+          )
+
+          raise "Cache table validation failed for #{inspect(logical_name)}"
+      end
+    end)
+
+    :ok
   end
 
   defp expired?(expire_at) do
@@ -219,24 +272,30 @@ defmodule Prismatic.ReferenceData.Cache do
   end
 
   defp cleanup_expired(table) do
-    tbl = table_name(table)
+    tbl_name = table_name(table)
+    tbl = ETS.Set.wrap_existing!(tbl_name)
     now = System.monotonic_time(:millisecond)
 
-    # Select all expired entries
-    match_spec = [
-      {{:"$1", :"$2", :"$3"}, [{:<, :"$3", now}], [:"$1"]}
-    ]
+    # Get all entries and filter expired ones
+    case ETS.Set.to_list(tbl) do
+      {:ok, entries} ->
+        expired_keys =
+          entries
+          |> Enum.filter(fn {_key, _value, expire_at} ->
+            expire_at != :infinity and expire_at < now
+          end)
+          |> Enum.map(fn {key, _value, _expire_at} -> key end)
 
-    expired_keys = :ets.select(tbl, match_spec)
+        # Delete expired entries
+        Enum.each(expired_keys, fn key ->
+          ETS.Set.delete(tbl, key)
+        end)
 
-    # Delete them
-    Enum.each(expired_keys, fn key ->
-      :ets.delete(tbl, key)
-    end)
+        length(expired_keys)
 
-    length(expired_keys)
-  rescue
-    ArgumentError -> 0
+      {:error, _reason} ->
+        0
+    end
   end
 
   defp schedule_cleanup do

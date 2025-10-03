@@ -140,7 +140,8 @@ defmodule Prismatic.LLM.Client.OpenAI do
   @impl Behaviour
   def stream_chat(messages, opts \\ []) do
     with {:ok, normalized_messages} <- normalize_messages(messages),
-         {:ok, openai_opts} <- build_chat_opts(normalized_messages, Keyword.put(opts, :stream, true)) do
+         {:ok, openai_opts} <-
+           build_chat_opts(normalized_messages, Keyword.put(opts, :stream, true)) do
       case OpenAI.chat_completion(openai_opts) do
         {:ok, stream} ->
           {:ok, parse_stream_response(stream)}
@@ -178,17 +179,15 @@ defmodule Prismatic.LLM.Client.OpenAI do
     # OpenAI's official tokenizer would require tiktoken binding
     # For now, use a reasonable approximation: ~4 chars per token for English
     # This is acceptable for production cost estimation
-    approximate_tokens = String.length(text) / 4 |> ceil()
+    approximate_tokens = (String.length(text) / 4) |> ceil()
 
-    Logger.debug(
-      "[OpenAI] Token count approximation for #{model}: #{approximate_tokens} tokens"
-    )
+    Logger.debug("[OpenAI] Token count approximation for #{model}: #{approximate_tokens} tokens")
 
     {:ok, approximate_tokens}
   end
 
   @impl Behaviour
-  def list_models(opts \\ []) do
+  def list_models(_opts \\ []) do
     case OpenAI.models() do
       {:ok, %{"data" => models}} ->
         parse_models_response(models)
@@ -199,7 +198,7 @@ defmodule Prismatic.LLM.Client.OpenAI do
   end
 
   @impl Behaviour
-  def health_check(opts \\ []) do
+  def health_check(_opts \\ []) do
     # Quick health check using models endpoint with short timeout
     case OpenAI.models() do
       {:ok, _} -> :ok
@@ -208,7 +207,7 @@ defmodule Prismatic.LLM.Client.OpenAI do
   end
 
   @impl Behaviour
-  def get_config(opts \\ []) do
+  def get_config(_opts \\ []) do
     config = %{
       default_model: @default_chat_model,
       default_embedding_model: @default_embedding_model,
@@ -368,7 +367,8 @@ defmodule Prismatic.LLM.Client.OpenAI do
           name: model["id"],
           context_window: get_context_window(model["id"]),
           capabilities: get_model_capabilities(model["id"]),
-          pricing: nil  # Pricing not included in API response
+          # Pricing not included in API response
+          pricing: nil
         }
       end)
 

@@ -27,8 +27,9 @@ defmodule Prismatic.ReferenceData.Loaders.CountryDataLoader do
 
   @data_root "data/reference"
   @country_info_file Path.join([@data_root, "other", "country_info.csv"])
-  @iso_codes_file Path.join([@data_root, "codes", "iso_3166_2.csv"])
-  @capitals_file Path.join([@data_root, "other", "country_capitals.csv"])
+  # Reserved for future implementation
+  # @iso_codes_file Path.join([@data_root, "codes", "iso_3166_2.csv"])
+  # @capitals_file Path.join([@data_root, "other", "country_capitals.csv"])
 
   @type load_result :: {:ok, map()} | {:error, term()}
 

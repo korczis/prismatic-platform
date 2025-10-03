@@ -14,6 +14,7 @@ defmodule PrismaticBrowser.Sources.RZP do
   alias PrismaticBrowser.Telemetry
 
   @base_url "https://rzp.gov.cz"
+  _ = @base_url  # Used in implementation comments
 
   @doc """
   Search trade register by IČO.

@@ -39,11 +39,10 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.ExecutorsAgent do
   use GenServer
   require Logger
 
-  alias Prismatic.OSINT.CzechLegal.Clients.{Executors, RateLimiter}
-  alias Prismatic.OSINT.CzechLegal.EnforcementProceeding
+  alias Prismatic.OSINT.CzechLegal.Clients.Executors
 
-  @rate_limit {2, :second}
-  @timeout 30_000  # 30 seconds
+  # 30 seconds
+  @timeout 30_000
 
   # Client API
 
@@ -58,6 +57,36 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.ExecutorsAgent do
   def start_link(opts \\ []) do
     name = Keyword.get(opts, :name, __MODULE__)
     GenServer.start_link(__MODULE__, opts, name: name)
+  end
+
+  @doc """
+  Search for enforcement proceedings by entity ID.
+
+  This is a simplified interface used by parallel coordinator.
+  Wraps execute_task/1 with a simpler API.
+
+  ## Parameters
+
+  - `entity_id` - Entity identifier (IČO or name)
+
+  ## Returns
+
+  - `{:ok, result}` - Search successful with data
+  - `{:error, reason}` - Search failed
+
+  ## Examples
+
+      iex> ExecutorsAgent.search("12345678")
+      {:ok, %{source: :executors, data: %{proceedings: [...], ...}}}
+  """
+  @spec search(String.t()) :: {:ok, map()} | {:error, term()}
+  def search(entity_id) when is_binary(entity_id) do
+    execute_task(%{
+      investigation_id: "parallel_#{System.unique_integer([:positive])}",
+      entity_id: entity_id,
+      # Default to company, can be enhanced later
+      entity_type: :company
+    })
   end
 
   @doc """
@@ -156,35 +185,37 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.ExecutorsAgent do
       %{agent: __MODULE__, investigation_id: investigation_id}
     )
 
-    result = case execute_search(task_params) do
-      {:ok, data} ->
-        duration = System.monotonic_time(:microsecond) - start_time
+    result =
+      case execute_search(task_params) do
+        {:ok, data} ->
+          duration = System.monotonic_time(:microsecond) - start_time
 
-        :telemetry.execute(
-          [:prismatic_osint, :agent, :completed],
-          %{duration: duration, result_count: length(data.proceedings)},
-          %{agent: __MODULE__, investigation_id: investigation_id}
-        )
+          :telemetry.execute(
+            [:prismatic_osint, :agent, :completed],
+            %{duration: duration, result_count: length(data.proceedings)},
+            %{agent: __MODULE__, investigation_id: investigation_id}
+          )
 
-        {:ok, %{
-          source: :executors,
-          data: data
-        }}
+          {:ok,
+           %{
+             source: :executors,
+             data: data
+           }}
 
-      {:error, reason} = error ->
-        :telemetry.execute(
-          [:prismatic_osint, :agent, :failed],
-          %{system_time: System.system_time()},
-          %{agent: __MODULE__, error: reason, investigation_id: investigation_id}
-        )
+        {:error, reason} = error ->
+          :telemetry.execute(
+            [:prismatic_osint, :agent, :failed],
+            %{system_time: System.system_time()},
+            %{agent: __MODULE__, error: reason, investigation_id: investigation_id}
+          )
 
-        error
-    end
+          error
+      end
 
     new_state = %{
-      state |
-      tasks_processed: state.tasks_processed + 1,
-      last_task_at: DateTime.utc_now()
+      state
+      | tasks_processed: state.tasks_processed + 1,
+        last_task_at: DateTime.utc_now()
     }
 
     {:reply, result, new_state}
@@ -192,18 +223,20 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.ExecutorsAgent do
 
   @impl true
   def handle_call(:health_check, _from, state) do
-    client_health = case Executors.health_check() do
-      {:ok, :healthy} -> :healthy
-      {:error, _} -> :unhealthy
-    end
+    client_health =
+      case Executors.health_check() do
+        {:ok, :healthy} -> :healthy
+        {:error, _} -> :unhealthy
+      end
 
     agent_health = if Process.alive?(self()), do: :healthy, else: :unhealthy
 
-    overall_status = if agent_health == :healthy and client_health == :healthy do
-      :healthy
-    else
-      :unhealthy
-    end
+    overall_status =
+      if agent_health == :healthy and client_health == :healthy do
+        :healthy
+      else
+        :unhealthy
+      end
 
     health_data = %{
       status: overall_status,
@@ -218,7 +251,7 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.ExecutorsAgent do
 
   # Private Functions
 
-  defp execute_search(%{entity_id: entity_id, entity_type: entity_type} = _params) do
+  defp execute_search(%{entity_id: entity_id, entity_type: _entity_type} = _params) do
     # For now, use entity_id as debtor name
     # In production, this would need to differentiate between ICO and name searches
     debtor_identifier = entity_id
@@ -229,12 +262,13 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.ExecutorsAgent do
         active_count = count_active_proceedings(proceedings)
         total_debt = calculate_total_debt(proceedings)
 
-        {:ok, %{
-          proceedings: proceedings,
-          active_count: active_count,
-          total_debt: total_debt,
-          retrieved_at: DateTime.utc_now()
-        }}
+        {:ok,
+         %{
+           proceedings: proceedings,
+           active_count: active_count,
+           total_debt: total_debt,
+           retrieved_at: DateTime.utc_now()
+         }}
 
       {:error, reason} ->
         Logger.error("ExecutorsAgent search failed: #{inspect(reason)}")
@@ -261,6 +295,7 @@ defmodule Prismatic.OSINT.CzechLegal.Agents.ExecutorsAgent do
       retrieved_at: DateTime.utc_now()
     }
   end
+
   defp parse_proceeding(_), do: nil
 
   defp count_active_proceedings(proceedings) do

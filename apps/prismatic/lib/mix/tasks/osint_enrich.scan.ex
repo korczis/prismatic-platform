@@ -63,12 +63,14 @@ defmodule Mix.Tasks.OsintEnrich.Scan do
   end
 
   defp apply_quality_filter(files, nil), do: files
+
   defp apply_quality_filter(files, quality) do
     quality_atom = String.to_existing_atom(quality)
     Enum.filter(files, &(&1.quality == quality_atom))
   end
 
   defp apply_country_filter(files, nil), do: files
+
   defp apply_country_filter(files, country) do
     Enum.filter(files, &(&1.country == country))
   end

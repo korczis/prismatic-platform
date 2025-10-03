@@ -86,13 +86,19 @@ defmodule Prismatic.OSINT.SyncValidator do
     with {:ok, pg_stats} <- get_postgresql_stats(sample_size),
          {:ok, meili_stats} <- get_meilisearch_stats(sample_size),
          {:ok, validation} <- validate_sync(pg_stats, meili_stats, detailed) do
-      duration = System.convert_time_unit(System.monotonic_time() - start_time, :native, :millisecond)
+      duration =
+        System.convert_time_unit(System.monotonic_time() - start_time, :native, :millisecond)
 
       status =
         cond do
-          validation.mismatches > 0 -> :error
-          validation.missing_in_meilisearch != [] or validation.missing_in_postgresql != [] -> :warning
-          true -> :ok
+          validation.mismatches > 0 ->
+            :error
+
+          validation.missing_in_meilisearch != [] or validation.missing_in_postgresql != [] ->
+            :warning
+
+          true ->
+            :ok
         end
 
       report = %{
@@ -240,7 +246,8 @@ defmodule Prismatic.OSINT.SyncValidator do
         {:ok,
          %{
            count: count,
-           sample_ids: []  # TODO: Implement when query interface is available
+           # TODO: Implement when query interface is available
+           sample_ids: []
          }}
 
       {:error, reason} ->
@@ -279,7 +286,8 @@ defmodule Prismatic.OSINT.SyncValidator do
   defp validate_single_document(uuid) do
     # Note: PostgreSQL OSINT table not yet implemented
     # For now, only check Meilisearch existence
-    pg_exists = false  # TODO: Implement when PostgreSQL OSINT table exists
+    # TODO: Implement when PostgreSQL OSINT table exists
+    pg_exists = false
     meili_exists = document_exists_in_meilisearch?(uuid)
 
     # Since pg_exists is always false currently, status will be :mismatch if document only in Meilisearch
@@ -301,11 +309,13 @@ defmodule Prismatic.OSINT.SyncValidator do
   end
 
   defp get_meilisearch_adapter do
-    adapter = PrismaticStorageMeilisearch.new(
-      host: Application.get_env(:prismatic_storage_meilisearch, :host, "http://localhost:7700"),
-      api_key: Application.get_env(:prismatic_storage_meilisearch, :api_key),
-      index_name: @index_name
-    )
+    adapter =
+      PrismaticStorageMeilisearch.new(
+        host: Application.get_env(:prismatic_storage_meilisearch, :host, "http://localhost:7700"),
+        api_key: Application.get_env(:prismatic_storage_meilisearch, :api_key),
+        index_name: @index_name
+      )
+
     {:ok, adapter}
   end
 end

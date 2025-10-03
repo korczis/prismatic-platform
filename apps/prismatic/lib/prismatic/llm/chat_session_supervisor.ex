@@ -134,7 +134,9 @@ defmodule Prismatic.LLM.ChatSessionSupervisor do
   def start_chat_session(conversation_id, opts \\ []) do
     child_spec = %{
       id: PrismaticWeb.LLM.ChatSession,
-      start: {PrismaticWeb.LLM.ChatSession, :start_link, [[{:conversation_id, conversation_id} | opts]]},
+      start:
+        {PrismaticWeb.LLM.ChatSession, :start_link,
+         [[{:conversation_id, conversation_id} | opts]]},
       restart: :temporary,
       # Session processes don't need to be restarted
       shutdown: 5000,
@@ -143,7 +145,9 @@ defmodule Prismatic.LLM.ChatSessionSupervisor do
 
     case DynamicSupervisor.start_child(__MODULE__, child_spec) do
       {:ok, pid} = result ->
-        Logger.info("Started ChatSession for conversation #{conversation_id} (pid: #{inspect(pid)})")
+        Logger.info(
+          "Started ChatSession for conversation #{conversation_id} (pid: #{inspect(pid)})"
+        )
 
         # Emit telemetry
         :telemetry.execute(

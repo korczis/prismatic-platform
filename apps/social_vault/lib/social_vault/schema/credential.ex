@@ -68,29 +68,29 @@ defmodule SocialVault.Schema.Credential do
   @foreign_key_type :binary_id
 
   schema "social_vault_credentials" do
-    field :platform, :string
-    field :account_identifier, :string
-    field :credential_type, :string
+    field(:platform, :string)
+    field(:account_identifier, :string)
+    field(:credential_type, :string)
 
     # OAuth2 fields - encrypted
-    field :access_token, SocialVault.Encrypted.Binary
-    field :refresh_token, SocialVault.Encrypted.Binary
-    field :token_expires_at, :utc_datetime_usec
+    field(:access_token, SocialVault.Encrypted.Binary)
+    field(:refresh_token, SocialVault.Encrypted.Binary)
+    field(:token_expires_at, :utc_datetime_usec)
 
     # API Key fields - encrypted
-    field :api_key, SocialVault.Encrypted.Binary
-    field :api_secret, SocialVault.Encrypted.Binary
+    field(:api_key, SocialVault.Encrypted.Binary)
+    field(:api_secret, SocialVault.Encrypted.Binary)
 
     # Password auth fields - encrypted
-    field :username, SocialVault.Encrypted.Binary
-    field :password, SocialVault.Encrypted.Binary
+    field(:username, SocialVault.Encrypted.Binary)
+    field(:password, SocialVault.Encrypted.Binary)
 
     # Metadata and tracking
-    field :metadata, :map, default: %{}
-    field :last_used_at, :utc_datetime_usec
-    field :last_refreshed_at, :utc_datetime_usec
-    field :status, :string, default: "active"
-    field :rotation_required_at, :utc_datetime_usec
+    field(:metadata, :map, default: %{})
+    field(:last_used_at, :utc_datetime_usec)
+    field(:last_refreshed_at, :utc_datetime_usec)
+    field(:status, :string, default: "active")
+    field(:rotation_required_at, :utc_datetime_usec)
 
     timestamps(type: :utc_datetime_usec)
   end
@@ -148,7 +148,13 @@ defmodule SocialVault.Schema.Credential do
         attrs
       end
 
-    cast(credential, attrs, [:access_token, :refresh_token, :token_expires_at, :last_refreshed_at, :status])
+    cast(credential, attrs, [
+      :access_token,
+      :refresh_token,
+      :token_expires_at,
+      :last_refreshed_at,
+      :status
+    ])
   end
 
   @doc """

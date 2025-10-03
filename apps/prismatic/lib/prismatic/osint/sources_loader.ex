@@ -91,7 +91,8 @@ defmodule Prismatic.OSINT.SourcesLoader do
          {:ok, _} <- maybe_create_index(adapter, force_reload),
          {:ok, sources} <- load_sources_from_filesystem(show_progress),
          {:ok, stats} <- index_sources(adapter, sources, batch_size, show_progress) do
-      duration = System.convert_time_unit(System.monotonic_time() - start_time, :native, :millisecond)
+      duration =
+        System.convert_time_unit(System.monotonic_time() - start_time, :native, :millisecond)
 
       result = %{
         total_sources: stats.total,
@@ -215,7 +216,13 @@ defmodule Prismatic.OSINT.SourcesLoader do
         api_key: Keyword.get(config, :api_key),
         index_name: @index_name,
         primary_key: "id",
-        searchable_attributes: ["source_name", "category_name", "subcategory_name", "country_name", "content"],
+        searchable_attributes: [
+          "source_name",
+          "category_name",
+          "subcategory_name",
+          "country_name",
+          "content"
+        ],
         filterable_attributes: [
           "country_code",
           "category_id",
@@ -338,10 +345,14 @@ defmodule Prismatic.OSINT.SourcesLoader do
         uuid = DeterministicUUID.from_osint_path(relative_path)
 
         %{
-          id: uuid,  # Primary UUID for PostgreSQL and Meilisearch
-          readable_id: readable_id,  # Human-readable ID for display
-          file_path: relative_path,  # Relative path for reference
-          absolute_file_path: file_path,  # Absolute path for loading
+          # Primary UUID for PostgreSQL and Meilisearch
+          id: uuid,
+          # Human-readable ID for display
+          readable_id: readable_id,
+          # Relative path for reference
+          file_path: relative_path,
+          # Absolute path for loading
+          absolute_file_path: file_path,
           country_code: country_code,
           country_name: Map.get(metadata, "Country", country_code),
           category_id: extract_id(category_dir),

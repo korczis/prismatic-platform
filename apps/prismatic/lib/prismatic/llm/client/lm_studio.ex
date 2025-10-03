@@ -124,7 +124,8 @@ defmodule Prismatic.LLM.Client.LMStudio do
   # Default LM Studio configuration
   @default_base_url "http://localhost:1234"
   @default_model "local-model"
-  @default_timeout 120_000  # 2 minutes for local inference
+  # 2 minutes for local inference
+  @default_timeout 120_000
 
   ## Public API - Client.Behaviour Implementation
 
@@ -142,7 +143,8 @@ defmodule Prismatic.LLM.Client.LMStudio do
   @impl Behaviour
   def stream_chat(messages, opts \\ []) do
     with {:ok, normalized_messages} <- normalize_messages(messages),
-         {:ok, request_body} <- build_chat_request(normalized_messages, Keyword.put(opts, :stream, true)) do
+         {:ok, request_body} <-
+           build_chat_request(normalized_messages, Keyword.put(opts, :stream, true)) do
       case post_stream("/v1/chat/completions", request_body, opts) do
         {:ok, stream} -> {:ok, parse_stream_response(stream)}
         {:error, reason} -> {:error, reason}
@@ -171,7 +173,7 @@ defmodule Prismatic.LLM.Client.LMStudio do
   def count_tokens(text, _opts \\ []) do
     # LM Studio doesn't provide token counting endpoint
     # Use approximation: ~4 characters per token
-    approximate_tokens = String.length(text) / 4 |> ceil()
+    approximate_tokens = (String.length(text) / 4) |> ceil()
 
     Logger.debug("[LM Studio] Token count approximation: #{approximate_tokens} tokens")
     {:ok, approximate_tokens}
@@ -367,17 +369,19 @@ defmodule Prismatic.LLM.Client.LMStudio do
 
     case Req.post(req_opts) do
       {:ok, %{status: 200}} ->
-        stream = Stream.resource(
-          fn -> ref end,
-          fn ref ->
-            receive do
-              {^ref, data} -> {[data], ref}
-            after
-              timeout -> {:halt, ref}
-            end
-          end,
-          fn _ref -> :ok end
-        )
+        stream =
+          Stream.resource(
+            fn -> ref end,
+            fn ref ->
+              receive do
+                {^ref, data} -> {[data], ref}
+              after
+                timeout -> {:halt, ref}
+              end
+            end,
+            fn _ref -> :ok end
+          )
+
         {:ok, stream}
 
       {:ok, %{status: 503}} ->
@@ -490,7 +494,8 @@ defmodule Prismatic.LLM.Client.LMStudio do
         %{
           id: model["id"],
           name: model["id"],
-          context_window: 4096,  # LM Studio doesn't expose this, use default
+          # LM Studio doesn't expose this, use default
+          context_window: 4096,
           capabilities: [:chat, :embeddings],
           pricing: nil
         }

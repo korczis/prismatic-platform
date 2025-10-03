@@ -116,11 +116,13 @@ defmodule Mix.Tasks.OsintEnrich.Stats do
   end
 
   defp format_duration(seconds) when seconds < 60, do: "#{seconds}s"
+
   defp format_duration(seconds) when seconds < 3600 do
     minutes = div(seconds, 60)
     secs = rem(seconds, 60)
     "#{minutes}m #{secs}s"
   end
+
   defp format_duration(seconds) do
     hours = div(seconds, 3600)
     minutes = div(rem(seconds, 3600), 60)

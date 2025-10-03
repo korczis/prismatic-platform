@@ -57,15 +57,15 @@ defmodule SocialCore.Schema.Relationship do
   @foreign_key_type :binary_id
 
   schema "social_relationships" do
-    belongs_to :source_profile, Profile, foreign_key: :source_profile_id
-    belongs_to :target_profile, Profile, foreign_key: :target_profile_id
+    belongs_to(:source_profile, Profile, foreign_key: :source_profile_id)
+    belongs_to(:target_profile, Profile, foreign_key: :target_profile_id)
 
-    field :relationship_type, :string
-    field :platform, :string
-    field :metadata, :map, default: %{}
-    field :first_seen_at, :utc_datetime_usec
-    field :last_seen_at, :utc_datetime_usec
-    field :ended_at, :utc_datetime_usec
+    field(:relationship_type, :string)
+    field(:platform, :string)
+    field(:metadata, :map, default: %{})
+    field(:first_seen_at, :utc_datetime_usec)
+    field(:last_seen_at, :utc_datetime_usec)
+    field(:ended_at, :utc_datetime_usec)
 
     timestamps(type: :utc_datetime_usec)
   end
@@ -89,7 +89,6 @@ defmodule SocialCore.Schema.Relationship do
     |> unique_constraint([:source_profile_id, :target_profile_id, :relationship_type, :platform],
       name: :social_relationships_unique_index
     )
-    |> set_timestamps()
   end
 
   @doc """

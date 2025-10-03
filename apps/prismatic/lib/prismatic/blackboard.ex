@@ -36,7 +36,9 @@ defmodule Prismatic.Blackboard do
   """
   @spec register_ks(module()) :: {:ok, map()} | {:error, term()}
   def register_ks(module) when is_atom(module) do
-    Logger.warning("Blackboard.register_ks/1 called with #{inspect(module)} - stub implementation")
+    Logger.warning(
+      "Blackboard.register_ks/1 called with #{inspect(module)} - stub implementation"
+    )
 
     # TODO: Implement actual registration
     # - Validate module implements required callbacks
@@ -64,7 +66,9 @@ defmodule Prismatic.Blackboard do
   """
   @spec unregister_ks(atom()) :: {:ok, map()} | {:error, term()}
   def unregister_ks(ks_atom) when is_atom(ks_atom) do
-    Logger.warning("Blackboard.unregister_ks/1 called with #{inspect(ks_atom)} - stub implementation")
+    Logger.warning(
+      "Blackboard.unregister_ks/1 called with #{inspect(ks_atom)} - stub implementation"
+    )
 
     # TODO: Implement actual unregistration
     # - Stop knowledge source process

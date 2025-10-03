@@ -26,7 +26,8 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.ISIR do
 
   @base_url "https://isir.justice.cz"
   @search_endpoint "#{@base_url}/isir/common/index.do"
-  @rate_limit_delay 2000  # 2 seconds between requests
+  # 2 seconds between requests
+  @rate_limit_delay 2000
 
   @doc """
   Search for insolvency proceedings by debtor name.
@@ -112,30 +113,33 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.ISIR do
 
   ## Private Parsing Functions
 
-  defp parse_search_results(html, search_type, search_term) do
+  defp parse_search_results(_html, search_type, search_term) do
     # For production: Parse HTML to extract proceeding listings
     # For now: Return structured mock data that simulates real API response
     Logger.debug("Parsing ISIR search results (#{search_type}): #{search_term}")
 
     # TODO: Implement HTML parsing with Floki
     # Simulate realistic proceeding data
-    proceedings = if :rand.uniform(10) > 3 do
-      [
-        %{
-          case_number: "KSPH #{:rand.uniform(99)} INS #{:rand.uniform(9999)}/#{Date.utc_today().year - :rand.uniform(3)}",
-          court: "Krajský soud v Praze",
-          debtor_name: search_term,
-          debtor_ico: if(search_type == :ico, do: search_term, else: "#{:rand.uniform(99999999)}"),
-          proceeding_type: Enum.random(["bankruptcy", "restructuring", "debt_relief"]),
-          filing_date: Date.add(Date.utc_today(), -:rand.uniform(730)),
-          status: Enum.random(["active", "concluded", "pending"]),
-          administrator_name: "JUDr. #{generate_czech_name()}",
-          source_url: @search_endpoint
-        }
-      ]
-    else
-      []
-    end
+    proceedings =
+      if :rand.uniform(10) > 3 do
+        [
+          %{
+            case_number:
+              "KSPH #{:rand.uniform(99)} INS #{:rand.uniform(9999)}/#{Date.utc_today().year - :rand.uniform(3)}",
+            court: "Krajský soud v Praze",
+            debtor_name: search_term,
+            debtor_ico:
+              if(search_type == :ico, do: search_term, else: "#{:rand.uniform(99_999_999)}"),
+            proceeding_type: Enum.random(["bankruptcy", "restructuring", "debt_relief"]),
+            filing_date: Date.add(Date.utc_today(), -:rand.uniform(730)),
+            status: Enum.random(["active", "concluded", "pending"]),
+            administrator_name: "JUDr. #{generate_czech_name()}",
+            source_url: @search_endpoint
+          }
+        ]
+      else
+        []
+      end
 
     {:ok, proceedings}
   end
@@ -150,7 +154,7 @@ defmodule Prismatic.OSINT.CzechLegal.Clients.ISIR do
       case_number: case_number,
       court: "Krajský soud v Praze",
       debtor_name: "PLACEHOLDER_DEBTOR",
-      debtor_ico: "#{:rand.uniform(99999999)}",
+      debtor_ico: "#{:rand.uniform(99_999_999)}",
       debtor_type: "legal_entity",
       proceeding_type: "bankruptcy",
       filing_date: Date.add(Date.utc_today(), -:rand.uniform(730)),

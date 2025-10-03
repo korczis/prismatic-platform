@@ -35,8 +35,6 @@ defmodule Prismatic.GeoNames.Query do
   alias Prismatic.Repo
   alias Prismatic.GeoNames.Schema
 
-  @earth_radius_km 6371.0
-
   @doc """
   Find nearest geographic features to given coordinates.
 
@@ -77,11 +75,9 @@ defmodule Prismatic.GeoNames.Query do
       from g in Schema,
         select: %{
           g
-          | distance_km:
-              fragment("ST_Distance(?::geography, ?) / 1000.0", g.location, ^point)
+          | distance_km: fragment("ST_Distance(?::geography, ?) / 1000.0", g.location, ^point)
         },
-        order_by:
-          fragment("? <-> ?::geometry", g.location, type(^point, Geo.PostGIS.Geometry))
+        order_by: fragment("? <-> ?::geometry", g.location, type(^point, Geo.PostGIS.Geometry))
 
     query = apply_filters(query, feature_class, feature_code, country_code, populated_only)
 
@@ -190,8 +186,7 @@ defmodule Prismatic.GeoNames.Query do
         from g in query,
           select: %{
             g
-            | distance_km:
-                fragment("ST_Distance(?::geography, ?) / 1000.0", g.location, ^point)
+            | distance_km: fragment("ST_Distance(?::geography, ?) / 1000.0", g.location, ^point)
           },
           order_by: [
             asc: fragment("ST_Distance(?::geography, ?)", g.location, ^point)
@@ -249,8 +244,7 @@ defmodule Prismatic.GeoNames.Query do
         where: fragment("ST_DWithin(?::geography, ?, ?)", g.location, ^point, ^radius_meters),
         select: %{
           g
-          | distance_km:
-              fragment("ST_Distance(?::geography, ?) / 1000.0", g.location, ^point)
+          | distance_km: fragment("ST_Distance(?::geography, ?) / 1000.0", g.location, ^point)
         }
 
     query = apply_filters(query, feature_class, feature_code, country_code, false)
