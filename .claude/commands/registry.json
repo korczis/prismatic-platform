@@ -109,6 +109,363 @@
         "/emergency performance-degradation database-layer",
         "/emergency migration-failure rollback-required"
       ]
+    },
+    "brainstorm": {
+      "description": "Interactive brainstorming with intelligent agent discovery for creative problem-solving",
+      "usage": "/brainstorm [problem-statement] [optional: domain-hint]",
+      "classification": "STRATEGIC",
+      "file": "brainstorm.json",
+      "agents": "dynamic-discovery",
+      "workflow": "interactive-brainstorming-workflow",
+      "examples": [
+        "/brainstorm optimize storage adapter performance for high-volume writes",
+        "/brainstorm migration strategy from legacy cognitive models to modern AI",
+        "/brainstorm real-time dashboard design for OSINT operations monitoring"
+      ]
+    },
+    "code": {
+      "description": "Hands-on coding workflow with intelligent agent discovery for implementation tasks",
+      "usage": "/code [task-description] [optional: language-hint]",
+      "classification": "TACTICAL",
+      "file": "code.json",
+      "agents": "skill-based-discovery",
+      "workflow": "practical-coding-workflow",
+      "examples": [
+        "/code implement ETS storage adapter get operation in Elixir",
+        "/code fix LiveView navigation dropdown click handlers",
+        "/code optimize database queries for high-volume analytics dashboard"
+      ]
+    },
+    "orchestrate": {
+      "description": "Multi-agent orchestration for complex cross-domain workflows and system integration",
+      "usage": "/orchestrate [complex-workflow-description] [optional: priority-level]",
+      "classification": "STRATEGIC_OPERATIONAL",
+      "file": "orchestrate.json",
+      "agents": "hierarchical-coordination-discovery",
+      "workflow": "multi-agent-orchestration-workflow",
+      "examples": [
+        "/orchestrate implement complete OSINT investigation platform with storage, analytics, and web dashboard",
+        "/orchestrate migrate legacy personality-driven analytics to unified behaviour-based storage system",
+        "/orchestrate optimize platform performance across all domains with 10x improvement target"
+      ]
+    },
+    "explain": {
+      "description": "Intelligent code explanation with multi-agent pattern analysis and visual diagrams",
+      "usage": "/explain [code-pattern or component]",
+      "classification": "DEVELOPER_EXPERIENCE",
+      "file": "explain.md",
+      "agents": "expert-discovery",
+      "workflow": "code-understanding-workflow",
+      "examples": [
+        "/explain How does the trait system work?",
+        "/explain Storage adapter architecture",
+        "/explain LiveView navigation system"
+      ]
+    },
+    "quickstart": {
+      "description": "Intelligent feature scaffolding with best practices and complete boilerplate",
+      "usage": "/quickstart [feature-type] [name]",
+      "classification": "DEVELOPER_PRODUCTIVITY",
+      "file": "quickstart.md",
+      "agents": "template-expert-discovery",
+      "workflow": "scaffolding-workflow",
+      "examples": [
+        "/quickstart storage-adapter Redis",
+        "/quickstart liveview-dashboard Analytics",
+        "/quickstart osint-integration Twitter"
+      ]
+    },
+    "fix": {
+      "description": "Smart debugging with multi-agent root cause analysis and solution generation",
+      "usage": "/fix [error or issue]",
+      "classification": "DEVELOPER_EXPERIENCE",
+      "file": "fix.md",
+      "agents": "debugging-expert-discovery",
+      "workflow": "debugging-workflow",
+      "examples": [
+        "/fix ETS adapter timeout on large queries",
+        "/fix LiveView mount error on dashboard",
+        "/fix Compilation warnings in storage core"
+      ]
+    },
+    "doc": {
+      "description": "Auto-documentation generation from code analysis with examples and diagrams",
+      "usage": "/doc [component or module]",
+      "classification": "DEVELOPER_PRODUCTIVITY",
+      "file": "doc.md",
+      "agents": "documentation-expert-discovery",
+      "workflow": "documentation-generation-workflow",
+      "examples": [
+        "/doc apps/prismatic_storage_ets",
+        "/doc PrismaticWeb.DashboardLive",
+        "/doc Prismatic.OSINT.Enrichment"
+      ]
+    },
+    "test": {
+      "description": "Intelligent test generation with high coverage and edge case detection",
+      "usage": "/test [scope]",
+      "classification": "QUALITY_ASSURANCE",
+      "file": "test.md",
+      "agents": "qa-expert-discovery",
+      "workflow": "test-generation-workflow",
+      "examples": [
+        "/test storage adapters",
+        "/test LiveView components",
+        "/test OSINT enrichment pipeline"
+      ]
+    },
+    "refactor": {
+      "description": "Safe refactoring with multi-agent analysis and zero-downtime migration",
+      "usage": "/refactor [target] [goal]",
+      "classification": "CODE_QUALITY",
+      "file": "refactor.md",
+      "agents": "refactoring-expert-discovery",
+      "workflow": "safe-refactoring-workflow",
+      "examples": [
+        "/refactor storage-adapter-interface simplify",
+        "/refactor navigation-components extract-shared",
+        "/refactor osint-pipeline performance"
+      ]
+    },
+    "ui-enhance": {
+      "description": "UX improvement with Flowbite design system and accessibility compliance",
+      "usage": "/ui-enhance [component]",
+      "classification": "USER_EXPERIENCE",
+      "file": "ui-enhance.md",
+      "agents": "ux-expert-discovery",
+      "workflow": "ux-enhancement-workflow",
+      "examples": [
+        "/ui-enhance dashboard navigation",
+        "/ui-enhance form validation feedback",
+        "/ui-enhance mobile responsiveness"
+      ]
+    },
+    "security-audit": {
+      "description": "Multi-agent security review with OWASP compliance and vulnerability assessment",
+      "usage": "/security-audit [scope]",
+      "classification": "SECURITY",
+      "file": "security-audit.md",
+      "agents": "security-expert-discovery",
+      "workflow": "security-audit-workflow",
+      "examples": [
+        "/security-audit authentication-flow",
+        "/security-audit osint-data-handling",
+        "/security-audit api-endpoints"
+      ]
+    },
+    "perf-profile": {
+      "description": "Deep performance profiling with bottleneck identification and optimization recommendations",
+      "usage": "/perf-profile [component]",
+      "classification": "PERFORMANCE",
+      "file": "perf-profile.md",
+      "agents": "performance-expert-discovery",
+      "workflow": "performance-profiling-workflow",
+      "examples": [
+        "/perf-profile storage-query-pipeline",
+        "/perf-profile liveview-render-cycle",
+        "/perf-profile osint-enrichment-batch"
+      ]
+    },
+    "investigate": {
+      "description": "Comprehensive multi-domain investigation command - Central investigation hub for any subject type",
+      "usage": "/investigate [subject] [investigation-depth]",
+      "classification": "OSINT_OPERATIONS",
+      "file": "investigate.md",
+      "agents": "investigation-intelligence-commander",
+      "workflow": "multi-domain-investigation-workflow",
+      "examples": [
+        "/investigate person@example.com deep",
+        "/investigate Company-Name comprehensive",
+        "/investigate domain.com infrastructure"
+      ]
+    },
+    "email-osint": {
+      "description": "Comprehensive email-to-profile OSINT investigation with mesh expansion",
+      "usage": "/email-osint [target-email] [investigation-depth]",
+      "classification": "OSINT_OPERATIONS",
+      "file": "email-osint.md",
+      "agents": "email-intelligence-specialist",
+      "workflow": "email-profile-construction-workflow",
+      "examples": [
+        "/email-osint target@example.com deep",
+        "/email-osint suspect@domain.com comprehensive"
+      ]
+    },
+    "google-hacking": {
+      "description": "Advanced Google Hacking (Google Dorking) for comprehensive OSINT operations",
+      "usage": "/google-hacking [target] [operation-type] [intensity]",
+      "classification": "OSINT_OPERATIONS",
+      "file": "google-hacking.md",
+      "agents": "google-hacking-specialist",
+      "workflow": "google-dorking-workflow",
+      "examples": [
+        "/google-hacking example.com exposure-detection high",
+        "/google-hacking target.com infrastructure-mapping medium"
+      ]
+    },
+    "osint-engines": {
+      "description": "Multi-engine OSINT operations with specialized search platforms",
+      "usage": "/osint-engines [target] [engine-category] [operation-type]",
+      "classification": "OSINT_OPERATIONS",
+      "file": "osint-engines.md",
+      "agents": "multi-engine-osint-specialist",
+      "workflow": "multi-platform-osint-workflow",
+      "examples": [
+        "/osint-engines target@example.com email comprehensive",
+        "/osint-engines company.com business intelligence"
+      ]
+    },
+    "web-crawler": {
+      "description": "Assisted web crawler development with AI-powered analysis",
+      "usage": "/web-crawler [target-url] [analysis-type]",
+      "classification": "OSINT_OPERATIONS",
+      "file": "web-crawler.md",
+      "agents": "crawler-development-specialist",
+      "workflow": "intelligent-scraper-workflow",
+      "examples": [
+        "/web-crawler https://example.com structure-analysis",
+        "/web-crawler https://target.com data-extraction"
+      ]
+    },
+    "commit": {
+      "description": "Atomic commit coordinator for granular version control",
+      "usage": "/commit [description]",
+      "classification": "DEVELOPMENT_OPERATIONS",
+      "file": "commit.md",
+      "agents": "commit-coordinator",
+      "workflow": "atomic-commit-workflow",
+      "examples": [
+        "/commit Add OSINT Czech legal integration",
+        "/commit Fix navigation dropdown handlers"
+      ]
+    },
+    "connect": {
+      "description": "Connect to live Elixir/Phoenix systems for tactical operations",
+      "usage": "/connect [system] [connection-type]",
+      "classification": "DEVELOPMENT_OPERATIONS",
+      "file": "connect.md",
+      "agents": "devops-operations-engineer",
+      "workflow": "live-system-connection-workflow",
+      "examples": [
+        "/connect local observer",
+        "/connect staging remote_console"
+      ]
+    },
+    "livebook": {
+      "description": "Launch and manage Livebook development environment",
+      "usage": "/livebook [action] [livebook-name]",
+      "classification": "DEVELOPMENT_OPERATIONS",
+      "file": "livebook.md",
+      "agents": "devops-operations-engineer",
+      "workflow": "livebook-management-workflow",
+      "examples": [
+        "/livebook start",
+        "/livebook create my-analysis"
+      ]
+    },
+    "archer-supreme": {
+      "description": "Ultimate authority intelligence operation for impossible missions",
+      "usage": "/archer-supreme [impossible-mission] [unlimited-resources]",
+      "classification": "SPECIAL_OPERATIONS",
+      "file": "archer-supreme.md",
+      "agents": "prismatic-supreme-commander",
+      "workflow": "supreme-authority-workflow",
+      "examples": [
+        "/archer-supreme investigate-impossible-target unlimited"
+      ]
+    },
+    "navy-seal": {
+      "description": "Deep-water OSINT operations in hostile digital environments",
+      "usage": "/navy-seal [deep-target] [aquatic-operation]",
+      "classification": "SPECIAL_OPERATIONS",
+      "file": "navy-seal.md",
+      "agents": "intel-osint-specialist",
+      "workflow": "deep-environment-intel-workflow",
+      "examples": [
+        "/navy-seal deep-web-target stealth-penetration"
+      ]
+    },
+    "delta-force": {
+      "description": "Precision OSINT operations with surgical accuracy",
+      "usage": "/delta-force [precise-target] [surgical-operation]",
+      "classification": "SPECIAL_OPERATIONS",
+      "file": "delta-force.md",
+      "agents": "intel-osint-specialist",
+      "workflow": "precision-intel-workflow",
+      "examples": [
+        "/delta-force high-value-target surgical-extraction"
+      ]
+    },
+    "ghost-recon": {
+      "description": "Stealth OSINT reconnaissance with maximum operational security",
+      "usage": "/ghost-recon [target] [stealth-level]",
+      "classification": "SPECIAL_OPERATIONS",
+      "file": "ghost-recon.md",
+      "agents": "intel-osint-specialist",
+      "workflow": "stealth-reconnaissance-workflow",
+      "examples": [
+        "/ghost-recon sensitive-target maximum-stealth"
+      ]
+    },
+    "green-beret": {
+      "description": "Unconventional OSINT warfare and irregular intelligence operations",
+      "usage": "/green-beret [unconventional-target] [irregular-tactics]",
+      "classification": "SPECIAL_OPERATIONS",
+      "file": "green-beret.md",
+      "agents": "intel-osint-specialist",
+      "workflow": "unconventional-warfare-workflow",
+      "examples": [
+        "/green-beret asymmetric-target irregular-approach"
+      ]
+    },
+    "falcon-strike": {
+      "description": "Rapid multi-vector intelligence assault on high-value targets",
+      "usage": "/falcon-strike [target-list] [assault-type]",
+      "classification": "SPECIAL_OPERATIONS",
+      "file": "falcon-strike.md",
+      "agents": "intel-osint-specialist",
+      "workflow": "rapid-assault-workflow",
+      "examples": [
+        "/falcon-strike multiple-targets blitz-penetration"
+      ]
+    },
+    "siege-master": {
+      "description": "Long-term intelligence siege with systematic target analysis",
+      "usage": "/siege-master [fortress-target] [siege-duration]",
+      "classification": "SPECIAL_OPERATIONS",
+      "file": "siege-master.md",
+      "agents": "migration-orchestration-specialist",
+      "workflow": "long-term-siege-workflow",
+      "examples": [
+        "/siege-master hardened-target long-term"
+      ]
+    },
+    "operation-order": {
+      "description": "Generate detailed operation orders for special operations",
+      "usage": "/operation-order [mission-type] [complexity-level]",
+      "classification": "SPECIAL_OPERATIONS",
+      "file": "operation-order.md",
+      "agents": "prismatic-guru",
+      "workflow": "operation-planning-workflow",
+      "examples": [
+        "/operation-order intelligence-gathering complex",
+        "/operation-order tactical-assault high-risk"
+      ]
+    },
+    "chronic": {
+      "description": "Documentation maintenance and synchronization - keeps .claude/ content current",
+      "usage": "/chronic [options]",
+      "classification": "DOCUMENTATION_MAINTENANCE",
+      "file": "chronic.md",
+      "agents": "chronic-documentation-specialist",
+      "workflow": "documentation-maintenance-workflow",
+      "examples": [
+        "/chronic",
+        "/chronic --quick",
+        "/chronic --agents",
+        "/chronic --knowledge",
+        "/chronic --verify"
+      ]
     }
   },
   "workflows": {
@@ -221,6 +578,18 @@
         "post-crisis-analysis-and-prevention"
       ],
       "coordination": "prismatic-supreme-commander-led"
+    },
+    "documentation-maintenance-workflow": {
+      "description": "Systematic documentation update and synchronization",
+      "phases": [
+        "git-commit-analysis",
+        "documentation-audit",
+        "content-update-planning",
+        "structured-file-updates",
+        "link-validation",
+        "audit-report-generation"
+      ],
+      "coordination": "chronic-documentation-specialist-autonomous"
     }
   },
   "agent_coordination": {
