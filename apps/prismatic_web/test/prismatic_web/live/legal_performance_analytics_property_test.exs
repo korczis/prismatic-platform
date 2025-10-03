@@ -13,25 +13,25 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsPropertyTest do
 
   # Property generators
   defp probability_generator do
-    gen all value <- float(min: 0.0, max: 1.0) do
+    gen all(value <- float(min: 0.0, max: 1.0)) do
       Float.round(value, 2)
     end
   end
 
   defp positive_integer_generator do
-    gen all value <- positive_integer() do
+    gen all(value <- positive_integer()) do
       value
     end
   end
 
   defp duration_months_generator do
-    gen all months <- integer(1..120) do
+    gen all(months <- integer(1..120)) do
       months
     end
   end
 
   defp currency_amount_generator do
-    gen all amount <- integer(0..100_000_000) do
+    gen all(amount <- integer(0..100_000_000)) do
       "#{amount} CZK"
     end
   end
@@ -50,18 +50,22 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsPropertyTest do
   end
 
   defp date_generator do
-    gen all year <- integer(2020..2025),
-            month <- integer(1..12),
-            day <- integer(1..28) do
+    gen all(
+          year <- integer(2020..2025),
+          month <- integer(1..12),
+          day <- integer(1..28)
+        ) do
       Date.new!(year, month, day)
     end
   end
 
   describe "Property tests - probability calculations" do
     property "success probabilities sum to approximately 1.0", %{conn: conn} do
-      check all plaintiff_prob <- probability_generator(),
-                defendant_prob <- probability_generator(),
-                abs(plaintiff_prob + defendant_prob - 1.0) < 0.15 do
+      check all(
+              plaintiff_prob <- probability_generator(),
+              defendant_prob <- probability_generator(),
+              abs(plaintiff_prob + defendant_prob - 1.0) < 0.15
+            ) do
         {:ok, view, _html} = live(conn, ~p"/legal/performance")
 
         # Verify case data has valid probabilities
@@ -73,7 +77,7 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsPropertyTest do
     end
 
     property "all probability values are within valid range [0, 1]", %{conn: conn} do
-      check all _count <- integer(1..10) do
+      check all(_count <- integer(1..10)) do
         {:ok, view, _html} = live(conn, ~p"/legal/performance")
 
         metrics = view.assigns.performance_metrics
@@ -90,7 +94,7 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsPropertyTest do
 
   describe "Property tests - metric calculations" do
     property "case strength score is always non-negative", %{conn: conn} do
-      check all _count <- integer(1..20) do
+      check all(_count <- integer(1..20)) do
         {:ok, view, _html} = live(conn, ~p"/legal/performance")
 
         metrics = view.assigns.performance_metrics
@@ -101,7 +105,7 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsPropertyTest do
     end
 
     property "time efficiency is within valid percentage range", %{conn: conn} do
-      check all _count <- integer(1..20) do
+      check all(_count <- integer(1..20)) do
         {:ok, view, _html} = live(conn, ~p"/legal/performance")
 
         metrics = view.assigns.performance_metrics
@@ -112,7 +116,7 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsPropertyTest do
     end
 
     property "cost effectiveness is a valid numeric value", %{conn: conn} do
-      check all _count <- integer(1..20) do
+      check all(_count <- integer(1..20)) do
         {:ok, view, _html} = live(conn, ~p"/legal/performance")
 
         metrics = view.assigns.performance_metrics
@@ -123,7 +127,7 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsPropertyTest do
     end
 
     property "evidence quality score is within valid range", %{conn: conn} do
-      check all _count <- integer(1..20) do
+      check all(_count <- integer(1..20)) do
         {:ok, view, _html} = live(conn, ~p"/legal/performance")
 
         metrics = view.assigns.performance_metrics
@@ -136,7 +140,7 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsPropertyTest do
 
   describe "Property tests - ROI analysis" do
     property "ROI scenarios maintain consistency", %{conn: conn} do
-      check all _count <- integer(1..10) do
+      check all(_count <- integer(1..10)) do
         {:ok, view, _html} = live(conn, ~p"/legal/performance")
 
         roi = view.assigns.roi_analysis
@@ -155,7 +159,7 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsPropertyTest do
     end
 
     property "expected outcomes are logically consistent", %{conn: conn} do
-      check all _count <- integer(1..10) do
+      check all(_count <- integer(1..10)) do
         {:ok, view, _html} = live(conn, ~p"/legal/performance")
 
         roi = view.assigns.roi_analysis
@@ -175,7 +179,7 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsPropertyTest do
 
   describe "Property tests - timeline performance" do
     property "milestone sequences are chronologically ordered", %{conn: conn} do
-      check all _count <- integer(1..10) do
+      check all(_count <- integer(1..10)) do
         {:ok, view, _html} = live(conn, ~p"/legal/performance")
 
         timeline = view.assigns.timeline_performance
@@ -192,7 +196,7 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsPropertyTest do
     end
 
     property "duration estimates are positive and reasonable", %{conn: conn} do
-      check all _count <- integer(1..20) do
+      check all(_count <- integer(1..20)) do
         {:ok, view, _html} = live(conn, ~p"/legal/performance")
 
         timeline = view.assigns.timeline_performance
@@ -209,7 +213,7 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsPropertyTest do
 
   describe "Property tests - benchmark data" do
     property "similar cases have consistent structure", %{conn: conn} do
-      check all _count <- integer(1..10) do
+      check all(_count <- integer(1..10)) do
         {:ok, view, _html} = live(conn, ~p"/legal/performance")
 
         benchmark = view.assigns.benchmark_data
@@ -227,7 +231,7 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsPropertyTest do
     end
 
     property "court statistics are within valid ranges", %{conn: conn} do
-      check all _count <- integer(1..20) do
+      check all(_count <- integer(1..20)) do
         {:ok, view, _html} = live(conn, ~p"/legal/performance")
 
         stats = view.assigns.benchmark_data.court_statistics
@@ -245,7 +249,7 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsPropertyTest do
 
   describe "Property tests - load testing results" do
     property "load test metrics are non-negative", %{conn: conn} do
-      check all _count <- integer(1..20) do
+      check all(_count <- integer(1..20)) do
         {:ok, view, _html} = live(conn, ~p"/legal/performance")
 
         load_test = view.assigns.load_test_results
@@ -263,7 +267,7 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsPropertyTest do
     end
 
     property "stress test points show expected patterns", %{conn: conn} do
-      check all _count <- integer(1..10) do
+      check all(_count <- integer(1..10)) do
         {:ok, view, _html} = live(conn, ~p"/legal/performance")
 
         load_test = view.assigns.load_test_results
@@ -283,7 +287,7 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsPropertyTest do
 
   describe "Property tests - scalability assessment" do
     property "complexity scaling is monotonic", %{conn: conn} do
-      check all _count <- integer(1..10) do
+      check all(_count <- integer(1..10)) do
         {:ok, view, _html} = live(conn, ~p"/legal/performance")
 
         scalability = view.assigns.scalability_assessment
@@ -300,7 +304,7 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsPropertyTest do
     end
 
     property "resource utilization is within bounds", %{conn: conn} do
-      check all _count <- integer(1..20) do
+      check all(_count <- integer(1..20)) do
         {:ok, view, _html} = live(conn, ~p"/legal/performance")
 
         scalability = view.assigns.scalability_assessment
@@ -316,11 +320,14 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsPropertyTest do
 
   describe "Property tests - tab switching stability" do
     property "tab switching maintains data integrity", %{conn: conn} do
-      check all tabs <- list_of(
+      check all(
+              tabs <-
+                list_of(
                   member_of(["overview", "benchmark", "strategy", "timeline", "roi", "load_test", "scalability"]),
                   min_length: 5,
                   max_length: 20
-                ) do
+                )
+            ) do
         {:ok, view, _html} = live(conn, ~p"/legal/performance")
 
         initial_case_data = view.assigns.case_data
@@ -332,16 +339,23 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsPropertyTest do
 
         # Case data should remain consistent
         assert view.assigns.case_data.case_id == initial_case_data.case_id
+
         assert view.assigns.selected_tab in [
-          "overview", "benchmark", "strategy", "timeline", "roi", "load_test", "scalability"
-        ]
+                 "overview",
+                 "benchmark",
+                 "strategy",
+                 "timeline",
+                 "roi",
+                 "load_test",
+                 "scalability"
+               ]
       end
     end
   end
 
   describe "Property tests - real-time updates" do
     property "multiple updates maintain metric consistency", %{conn: conn} do
-      check all update_count <- integer(1..20) do
+      check all(update_count <- integer(1..20)) do
         {:ok, view, _html} = live(conn, ~p"/legal/performance")
 
         initial_metrics = view.assigns.performance_metrics
@@ -366,7 +380,7 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsPropertyTest do
 
   describe "Property tests - data validation" do
     property "all numeric fields contain valid numbers", %{conn: conn} do
-      check all _count <- integer(1..20) do
+      check all(_count <- integer(1..20)) do
         {:ok, view, _html} = live(conn, ~p"/legal/performance")
 
         metrics = view.assigns.performance_metrics
@@ -385,7 +399,7 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsPropertyTest do
     end
 
     property "string fields contain non-empty strings", %{conn: conn} do
-      check all _count <- integer(1..20) do
+      check all(_count <- integer(1..20)) do
         {:ok, view, _html} = live(conn, ~p"/legal/performance")
 
         case_data = view.assigns.case_data
@@ -401,7 +415,7 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsPropertyTest do
     end
 
     property "date fields contain valid Date structs", %{conn: conn} do
-      check all _count <- integer(1..20) do
+      check all(_count <- integer(1..20)) do
         {:ok, view, _html} = live(conn, ~p"/legal/performance")
 
         case_data = view.assigns.case_data
@@ -416,7 +430,7 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsPropertyTest do
 
   describe "Property tests - edge cases" do
     property "handles zero probabilities gracefully", %{conn: conn} do
-      check all _count <- integer(1..10) do
+      check all(_count <- integer(1..10)) do
         {:ok, view, _html} = live(conn, ~p"/legal/performance")
 
         # System should handle edge case probabilities
@@ -429,7 +443,7 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsPropertyTest do
     end
 
     property "handles maximum duration values", %{conn: conn} do
-      check all _count <- integer(1..10) do
+      check all(_count <- integer(1..10)) do
         {:ok, view, _html} = live(conn, ~p"/legal/performance")
 
         benchmark = view.assigns.benchmark_data
@@ -437,13 +451,14 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsPropertyTest do
         # Should handle long durations (up to 120 months / 10 years)
         Enum.each(benchmark.similar_damage_claims, fn case_ref ->
           assert case_ref.duration_months > 0
-          assert case_ref.duration_months < 200  # Reasonable upper bound
+          # Reasonable upper bound
+          assert case_ref.duration_months < 200
         end)
       end
     end
 
     property "handles empty or minimal data sets", %{conn: conn} do
-      check all _count <- integer(1..10) do
+      check all(_count <- integer(1..10)) do
         {:ok, view, _html} = live(conn, ~p"/legal/performance")
 
         # Even with minimal data, should not crash
@@ -458,7 +473,7 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsPropertyTest do
 
   describe "Property tests - stress scenarios" do
     property "rapid refresh cycles maintain stability", %{conn: conn} do
-      check all refresh_count <- integer(5..50) do
+      check all(refresh_count <- integer(5..50)) do
         {:ok, view, _html} = live(conn, ~p"/legal/performance")
 
         # Rapidly refresh analysis
@@ -477,7 +492,7 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsPropertyTest do
     end
 
     property "concurrent tab switches and refreshes", %{conn: conn} do
-      check all operation_count <- integer(10..30) do
+      check all(operation_count <- integer(10..30)) do
         {:ok, view, _html} = live(conn, ~p"/legal/performance")
 
         tabs = ["overview", "benchmark", "strategy", "timeline", "roi"]

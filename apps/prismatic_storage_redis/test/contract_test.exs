@@ -95,8 +95,9 @@ defmodule PrismaticStorageRedis.ContractTest do
         {"nil", nil},
         {"list", [1, 2, 3, "four"]},
         {"map", %{key: "value", nested: %{deep: "data"}}},
-        {"tuple", {"tuple", "data"}},  # Will be serialized as list
-        {"datetime", DateTime.utc_now()},
+        # Will be serialized as list
+        {"tuple", {"tuple", "data"}},
+        {"datetime", DateTime.utc_now()}
       ]
 
       for {key, value} <- test_cases do
@@ -124,9 +125,10 @@ defmodule PrismaticStorageRedis.ContractTest do
       ]
 
       # Store items using pipeline
-      commands = Enum.map(items, fn {key, value} ->
-        ["SET", adapter.config.key_prefix <> key, Jason.encode!(value)]
-      end)
+      commands =
+        Enum.map(items, fn {key, value} ->
+          ["SET", adapter.config.key_prefix <> key, Jason.encode!(value)]
+        end)
 
       assert {:ok, results} = PrismaticStorageRedis.pipeline(adapter, commands)
       assert Enum.all?(results, &(&1 == "OK"))
@@ -203,6 +205,7 @@ defmodule PrismaticStorageRedis.ContractTest do
       key = "test:set:members"
 
       members = ["alice", "bob", "charlie"]
+
       for member <- members do
         PrismaticStorageRedis.set_add(adapter, key, member)
       end
@@ -339,9 +342,10 @@ defmodule PrismaticStorageRedis.ContractTest do
       test_pid = self()
 
       # Subscribe to channel
-      {:ok, _subscription} = PrismaticStorageRedis.subscribe(adapter, channel, fn message ->
-        send(test_pid, {:received, message})
-      end)
+      {:ok, _subscription} =
+        PrismaticStorageRedis.subscribe(adapter, channel, fn message ->
+          send(test_pid, {:received, message})
+        end)
 
       # Small delay for subscription to establish
       Process.sleep(100)
@@ -361,12 +365,13 @@ defmodule PrismaticStorageRedis.ContractTest do
       test_pid = self()
 
       # Subscribe to pattern
-      {:ok, _subscription} = PrismaticStorageRedis.subscribe(
-        adapter,
-        "test:events:*",
-        fn message -> send(test_pid, {:pattern_received, message}) end,
-        pattern: true
-      )
+      {:ok, _subscription} =
+        PrismaticStorageRedis.subscribe(
+          adapter,
+          "test:events:*",
+          fn message -> send(test_pid, {:pattern_received, message}) end,
+          pattern: true
+        )
 
       Process.sleep(100)
 
@@ -432,11 +437,12 @@ defmodule PrismaticStorageRedis.ContractTest do
     end
 
     test "supports different serializers" do
-      adapter = PrismaticStorageRedis.new(
-        database: 15,
-        key_prefix: "test:",
-        serializer: Jason
-      )
+      adapter =
+        PrismaticStorageRedis.new(
+          database: 15,
+          key_prefix: "test:",
+          serializer: Jason
+        )
 
       assert adapter.config.serializer == Jason
     end

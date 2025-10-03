@@ -165,7 +165,8 @@ defmodule Prismatic.OSINT.SourcesLoaderTest do
 
       # All UUIDs should be unique (no collisions)
       assert length(uuids) == length(unique_uuids)
-      assert length(uuids) == 2500  # 5 countries * 10 categories * 10 subcategories * 5 files
+      # 5 countries * 10 categories * 10 subcategories * 5 files
+      assert length(uuids) == 2500
     end
   end
 

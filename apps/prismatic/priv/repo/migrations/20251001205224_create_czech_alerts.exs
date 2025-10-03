@@ -4,7 +4,10 @@ defmodule Prismatic.Repo.Migrations.CreateCzechAlerts do
   def up do
     create table(:czech_alerts, primary_key: false) do
       add :id, :uuid, primary_key: true, default: fragment("uuid_generate_v4()")
-      add :investigation_id, references(:osint_investigations, type: :uuid, on_delete: :delete_all), null: false
+
+      add :investigation_id,
+          references(:osint_investigations, type: :uuid, on_delete: :delete_all),
+          null: false
 
       # Alert configuration
       add :alert_type, :string, null: false, size: 50
@@ -56,11 +59,13 @@ defmodule Prismatic.Repo.Migrations.CreateCzechAlerts do
 
     # Create constraints
     create constraint(:czech_alerts, :valid_alert_type,
-      check: "alert_type IN ('new_case', 'case_update', 'document_filed', 'entity_mentioned', 'deadline', 'custom')"
-    )
+             check:
+               "alert_type IN ('new_case', 'case_update', 'document_filed', 'entity_mentioned', 'deadline', 'custom')"
+           )
+
     create constraint(:czech_alerts, :valid_priority,
-      check: "priority IN ('low', 'normal', 'high', 'critical')"
-    )
+             check: "priority IN ('low', 'normal', 'high', 'critical')"
+           )
 
     # Create update trigger
     execute """

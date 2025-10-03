@@ -4,18 +4,25 @@ defmodule Prismatic.Repo.Migrations.CreateCzechCourtCases do
   def change do
     create table(:czech_court_cases, primary_key: false) do
       add :id, :uuid, primary_key: true, default: fragment("gen_random_uuid()")
-      add :investigation_id, references(:osint_investigations, type: :uuid, on_delete: :delete_all), null: false
+
+      add :investigation_id,
+          references(:osint_investigations, type: :uuid, on_delete: :delete_all),
+          null: false
 
       # Case identification
       add :case_number, :string, null: false
       add :court_name, :string, null: false
       add :file_reference, :string
-      add :senate, :string  # senát
+      # senát
+      add :senate, :string
 
       # Case type and classification
-      add :case_type, :string, null: false  # civil, commercial, administrative, criminal
-      add :proceeding_type, :string  # náhrada škody, obchodní spor, pracovněprávní, etc.
-      add :legal_area, :string  # občanské právo, obchodní právo, pracovní právo, etc.
+      # civil, commercial, administrative, criminal
+      add :case_type, :string, null: false
+      # náhrada škody, obchodní spor, pracovněprávní, etc.
+      add :proceeding_type, :string
+      # občanské právo, obchodní právo, pracovní právo, etc.
+      add :legal_area, :string
 
       # Dates
       add :filing_date, :date
@@ -26,7 +33,8 @@ defmodule Prismatic.Repo.Migrations.CreateCzechCourtCases do
       # Parties
       add :plaintiff, :string
       add :defendant, :string
-      add :parties, {:array, :map}, default: []  # all parties with roles
+      # all parties with roles
+      add :parties, {:array, :map}, default: []
 
       # Subject matter
       add :subject, :text
@@ -34,8 +42,10 @@ defmodule Prismatic.Repo.Migrations.CreateCzechCourtCases do
       add :currency, :string, default: "CZK"
 
       # Status and outcome
-      add :status, :string  # pending, decided, appealed, concluded
-      add :outcome, :string  # granted, partially_granted, dismissed, withdrawn
+      # pending, decided, appealed, concluded
+      add :status, :string
+      # granted, partially_granted, dismissed, withdrawn
+      add :outcome, :string
       add :decision_summary, :text
 
       # Appeals

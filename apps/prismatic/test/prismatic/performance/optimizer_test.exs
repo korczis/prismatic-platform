@@ -172,7 +172,8 @@ defmodule Prismatic.Performance.OptimizerTest do
   end
 
   describe "optimization integration" do
-    @tag :skip  # Requires full investigation setup
+    # Requires full investigation setup
+    @tag :skip
     test "optimizes investigation execution" do
       entity_id = "12345678"
       context = %{entity_type: :company, entity_name: "Test Company"}
@@ -199,24 +200,28 @@ defmodule Prismatic.Performance.OptimizerTest do
       value = %{data: "benchmark value"}
 
       # Measure write performance
-      write_times = for _i <- 1..1000 do
-        start = System.monotonic_time(:microsecond)
-        ResultCache.put(key, value, ttl: 5000)
-        System.monotonic_time(:microsecond) - start
-      end
+      write_times =
+        for _i <- 1..1000 do
+          start = System.monotonic_time(:microsecond)
+          ResultCache.put(key, value, ttl: 5000)
+          System.monotonic_time(:microsecond) - start
+        end
 
       avg_write_time = Enum.sum(write_times) / length(write_times)
-      assert avg_write_time < 100  # Should be sub-100 microseconds
+      # Should be sub-100 microseconds
+      assert avg_write_time < 100
 
       # Measure read performance
-      read_times = for _i <- 1..1000 do
-        start = System.monotonic_time(:microsecond)
-        ResultCache.get(key)
-        System.monotonic_time(:microsecond) - start
-      end
+      read_times =
+        for _i <- 1..1000 do
+          start = System.monotonic_time(:microsecond)
+          ResultCache.get(key)
+          System.monotonic_time(:microsecond) - start
+        end
 
       avg_read_time = Enum.sum(read_times) / length(read_times)
-      assert avg_read_time < 50  # Should be sub-50 microseconds
+      # Should be sub-50 microseconds
+      assert avg_read_time < 50
     end
 
     test "measures concurrent cache access" do
@@ -226,13 +231,14 @@ defmodule Prismatic.Performance.OptimizerTest do
       ResultCache.put(key, value, ttl: 5000)
 
       # Spawn multiple concurrent readers
-      tasks = for _i <- 1..100 do
-        Task.async(fn ->
-          start = System.monotonic_time(:microsecond)
-          {:ok, _} = ResultCache.get(key)
-          System.monotonic_time(:microsecond) - start
-        end)
-      end
+      tasks =
+        for _i <- 1..100 do
+          Task.async(fn ->
+            start = System.monotonic_time(:microsecond)
+            {:ok, _} = ResultCache.get(key)
+            System.monotonic_time(:microsecond) - start
+          end)
+        end
 
       durations = Task.await_many(tasks, 5000)
       avg_duration = Enum.sum(durations) / length(durations)

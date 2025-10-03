@@ -4,7 +4,10 @@ defmodule Prismatic.Repo.Migrations.CreateCzechCrawlJobs do
   def up do
     create table(:czech_crawl_jobs, primary_key: false) do
       add :id, :uuid, primary_key: true, default: fragment("uuid_generate_v4()")
-      add :investigation_id, references(:osint_investigations, type: :uuid, on_delete: :delete_all)
+
+      add :investigation_id,
+          references(:osint_investigations, type: :uuid, on_delete: :delete_all)
+
       add :court_id, references(:czech_courts, type: :uuid, on_delete: :nilify_all)
 
       # Job configuration
@@ -69,8 +72,9 @@ defmodule Prismatic.Repo.Migrations.CreateCzechCrawlJobs do
 
     # Create constraints
     create constraint(:czech_crawl_jobs, :valid_status,
-      check: "status IN ('pending', 'running', 'completed', 'failed', 'cancelled', 'retrying')"
-    )
+             check:
+               "status IN ('pending', 'running', 'completed', 'failed', 'cancelled', 'retrying')"
+           )
 
     # Create update trigger
     execute """

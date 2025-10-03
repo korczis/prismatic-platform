@@ -12,7 +12,9 @@ defmodule PrismaticStorage.Telemetry.HealthCollectorTest do
     end
 
     test "starts successfully with custom interval" do
-      {:ok, pid} = HealthCollector.start_link(name: :test_health_collector_custom, interval: 10_000)
+      {:ok, pid} =
+        HealthCollector.start_link(name: :test_health_collector_custom, interval: 10_000)
+
       assert Process.alive?(pid)
       GenServer.stop(pid)
     end
@@ -71,10 +73,11 @@ defmodule PrismaticStorage.Telemetry.HealthCollectorTest do
       forall interval <- pos_integer() do
         constrained_interval = max(100, min(interval, 10_000))
 
-        {:ok, pid} = HealthCollector.start_link(
-          name: :"test_health_collector_#{:erlang.unique_integer()}",
-          interval: constrained_interval
-        )
+        {:ok, pid} =
+          HealthCollector.start_link(
+            name: :"test_health_collector_#{:erlang.unique_integer()}",
+            interval: constrained_interval
+          )
 
         Process.sleep(constrained_interval + 100)
         health = HealthCollector.get_health(pid)
@@ -88,28 +91,30 @@ defmodule PrismaticStorage.Telemetry.HealthCollectorTest do
 
     property "adapter health entries have required fields" do
       forall _ <- integer() do
-        {:ok, pid} = HealthCollector.start_link(
-          name: :"test_health_collector_fields_#{:erlang.unique_integer()}",
-          interval: 100
-        )
+        {:ok, pid} =
+          HealthCollector.start_link(
+            name: :"test_health_collector_fields_#{:erlang.unique_integer()}",
+            interval: 100
+          )
 
         Process.sleep(200)
         health = HealthCollector.get_health(pid)
 
-        result = if map_size(health) > 0 do
-          # Check all adapter entries have required fields
-          Enum.all?(health, fn {adapter_name, adapter_health} ->
-            is_atom(adapter_name) and
-            is_map(adapter_health) and
-            Map.has_key?(adapter_health, :adapter_name) and
-            Map.has_key?(adapter_health, :status) and
-            Map.has_key?(adapter_health, :last_check) and
-            Map.has_key?(adapter_health, :consecutive_failures)
-          end)
-        else
-          # Empty health map is valid (no adapters configured)
-          true
-        end
+        result =
+          if map_size(health) > 0 do
+            # Check all adapter entries have required fields
+            Enum.all?(health, fn {adapter_name, adapter_health} ->
+              is_atom(adapter_name) and
+                is_map(adapter_health) and
+                Map.has_key?(adapter_health, :adapter_name) and
+                Map.has_key?(adapter_health, :status) and
+                Map.has_key?(adapter_health, :last_check) and
+                Map.has_key?(adapter_health, :consecutive_failures)
+            end)
+          else
+            # Empty health map is valid (no adapters configured)
+            true
+          end
 
         GenServer.stop(pid)
         result
@@ -118,25 +123,27 @@ defmodule PrismaticStorage.Telemetry.HealthCollectorTest do
 
     property "adapter health status is always a valid atom" do
       forall _ <- integer() do
-        {:ok, pid} = HealthCollector.start_link(
-          name: :"test_health_collector_status_#{:erlang.unique_integer()}",
-          interval: 100
-        )
+        {:ok, pid} =
+          HealthCollector.start_link(
+            name: :"test_health_collector_status_#{:erlang.unique_integer()}",
+            interval: 100
+          )
 
         Process.sleep(200)
         health = HealthCollector.get_health(pid)
 
-        result = if map_size(health) > 0 do
-          # Valid health statuses
-          valid_statuses = [:healthy, :unhealthy, :degraded, :unknown]
+        result =
+          if map_size(health) > 0 do
+            # Valid health statuses
+            valid_statuses = [:healthy, :unhealthy, :degraded, :unknown]
 
-          Enum.all?(health, fn {_adapter_name, adapter_health} ->
-            status = Map.get(adapter_health, :status)
-            is_atom(status) and Enum.member?(valid_statuses, status)
-          end)
-        else
-          true
-        end
+            Enum.all?(health, fn {_adapter_name, adapter_health} ->
+              status = Map.get(adapter_health, :status)
+              is_atom(status) and Enum.member?(valid_statuses, status)
+            end)
+          else
+            true
+          end
 
         GenServer.stop(pid)
         result
@@ -145,22 +152,24 @@ defmodule PrismaticStorage.Telemetry.HealthCollectorTest do
 
     property "consecutive failures is always a non-negative integer" do
       forall _ <- integer() do
-        {:ok, pid} = HealthCollector.start_link(
-          name: :"test_health_collector_failures_#{:erlang.unique_integer()}",
-          interval: 100
-        )
+        {:ok, pid} =
+          HealthCollector.start_link(
+            name: :"test_health_collector_failures_#{:erlang.unique_integer()}",
+            interval: 100
+          )
 
         Process.sleep(200)
         health = HealthCollector.get_health(pid)
 
-        result = if map_size(health) > 0 do
-          Enum.all?(health, fn {_adapter_name, adapter_health} ->
-            failures = Map.get(adapter_health, :consecutive_failures, 0)
-            is_integer(failures) and failures >= 0
-          end)
-        else
-          true
-        end
+        result =
+          if map_size(health) > 0 do
+            Enum.all?(health, fn {_adapter_name, adapter_health} ->
+              failures = Map.get(adapter_health, :consecutive_failures, 0)
+              is_integer(failures) and failures >= 0
+            end)
+          else
+            true
+          end
 
         GenServer.stop(pid)
         result
@@ -189,10 +198,11 @@ defmodule PrismaticStorage.Telemetry.HealthCollectorTest do
     end
 
     test "emits telemetry events with correct structure" do
-      {:ok, pid} = HealthCollector.start_link(
-        name: :test_health_collector_telemetry,
-        interval: 100
-      )
+      {:ok, pid} =
+        HealthCollector.start_link(
+          name: :test_health_collector_telemetry,
+          interval: 100
+        )
 
       # Wait for at least one collection cycle
       assert_receive {:telemetry_event, event, measurements, metadata}, 500
@@ -216,10 +226,11 @@ defmodule PrismaticStorage.Telemetry.HealthCollectorTest do
   describe "HealthCollector fault tolerance" do
     test "survives invalid configuration gracefully" do
       # Start with invalid interval (will be adjusted or handled)
-      {:ok, pid} = HealthCollector.start_link(
-        name: :test_health_collector_invalid,
-        interval: -100
-      )
+      {:ok, pid} =
+        HealthCollector.start_link(
+          name: :test_health_collector_invalid,
+          interval: -100
+        )
 
       assert Process.alive?(pid)
 
@@ -231,10 +242,11 @@ defmodule PrismaticStorage.Telemetry.HealthCollectorTest do
     end
 
     test "handles pause/resume commands when not collecting" do
-      {:ok, pid} = HealthCollector.start_link(
-        name: :test_health_collector_commands,
-        interval: 100
-      )
+      {:ok, pid} =
+        HealthCollector.start_link(
+          name: :test_health_collector_commands,
+          interval: 100
+        )
 
       # Multiple pause commands should not crash
       send(pid, :pause_collection)
@@ -254,10 +266,11 @@ defmodule PrismaticStorage.Telemetry.HealthCollectorTest do
     end
 
     test "handles missing adapters gracefully" do
-      {:ok, pid} = HealthCollector.start_link(
-        name: :test_health_collector_missing,
-        interval: 100
-      )
+      {:ok, pid} =
+        HealthCollector.start_link(
+          name: :test_health_collector_missing,
+          interval: 100
+        )
 
       Process.sleep(150)
 

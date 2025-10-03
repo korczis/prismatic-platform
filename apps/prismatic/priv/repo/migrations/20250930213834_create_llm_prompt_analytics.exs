@@ -6,7 +6,9 @@ defmodule Prismatic.Repo.Migrations.CreateLlmPromptAnalytics do
       add :id, :binary_id
 
       # Foreign key and date (unique together, composite primary key for TimescaleDB)
-      add :prompt_id, references(:llm_prompts, type: :binary_id, on_delete: :delete_all), null: false
+      add :prompt_id, references(:llm_prompts, type: :binary_id, on_delete: :delete_all),
+        null: false
+
       add :date, :date, null: false
 
       # Usage metrics
@@ -38,8 +40,11 @@ defmodule Prismatic.Repo.Migrations.CreateLlmPromptAnalytics do
     create index(:llm_prompt_analytics, [:prompt_id])
 
     # Recommended indexes from architectural review
-    create index(:llm_prompt_analytics, [:total_uses])  # For popularity queries
-    create index(:llm_prompt_analytics, [:avg_rating])  # For quality rankings
-    create index(:llm_prompt_analytics, [:date, :total_uses])  # For trending analysis
+    # For popularity queries
+    create index(:llm_prompt_analytics, [:total_uses])
+    # For quality rankings
+    create index(:llm_prompt_analytics, [:avg_rating])
+    # For trending analysis
+    create index(:llm_prompt_analytics, [:date, :total_uses])
   end
 end

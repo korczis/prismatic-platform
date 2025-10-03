@@ -12,13 +12,17 @@ defmodule PrismaticStorage.Telemetry.OperationCollectorTest do
     end
 
     test "starts successfully with custom interval" do
-      {:ok, pid} = OperationCollector.start_link(name: :test_operation_collector_custom, interval: 10_000)
+      {:ok, pid} =
+        OperationCollector.start_link(name: :test_operation_collector_custom, interval: 10_000)
+
       assert Process.alive?(pid)
       GenServer.stop(pid)
     end
 
     test "collects operation metrics successfully" do
-      {:ok, pid} = OperationCollector.start_link(name: :test_operation_collector_metrics, interval: 100)
+      {:ok, pid} =
+        OperationCollector.start_link(name: :test_operation_collector_metrics, interval: 100)
+
       Process.sleep(150)
       metrics = OperationCollector.get_metrics(pid)
 
@@ -30,7 +34,8 @@ defmodule PrismaticStorage.Telemetry.OperationCollectorTest do
     end
 
     test "pause and resume collection" do
-      {:ok, pid} = OperationCollector.start_link(name: :test_operation_collector_pause, interval: 100)
+      {:ok, pid} =
+        OperationCollector.start_link(name: :test_operation_collector_pause, interval: 100)
 
       # Get initial metrics
       Process.sleep(150)
@@ -66,18 +71,19 @@ defmodule PrismaticStorage.Telemetry.OperationCollectorTest do
       forall interval <- pos_integer() do
         constrained_interval = max(100, min(interval, 10_000))
 
-        {:ok, pid} = OperationCollector.start_link(
-          name: :"test_operation_collector_#{:erlang.unique_integer()}",
-          interval: constrained_interval
-        )
+        {:ok, pid} =
+          OperationCollector.start_link(
+            name: :"test_operation_collector_#{:erlang.unique_integer()}",
+            interval: constrained_interval
+          )
 
         Process.sleep(constrained_interval + 100)
         metrics = OperationCollector.get_metrics(pid)
 
         result =
           is_map(metrics) and
-          Map.has_key?(metrics, :operation_counts) and
-          Map.has_key?(metrics, :collection_count)
+            Map.has_key?(metrics, :operation_counts) and
+            Map.has_key?(metrics, :collection_count)
 
         GenServer.stop(pid)
         result
@@ -86,10 +92,11 @@ defmodule PrismaticStorage.Telemetry.OperationCollectorTest do
 
     property "operation counts is always a map" do
       forall _ <- integer() do
-        {:ok, pid} = OperationCollector.start_link(
-          name: :"test_operation_collector_counts_#{:erlang.unique_integer()}",
-          interval: 100
-        )
+        {:ok, pid} =
+          OperationCollector.start_link(
+            name: :"test_operation_collector_counts_#{:erlang.unique_integer()}",
+            interval: 100
+          )
 
         Process.sleep(200)
         metrics = OperationCollector.get_metrics(pid)
@@ -104,10 +111,11 @@ defmodule PrismaticStorage.Telemetry.OperationCollectorTest do
 
     property "collection count is always a non-negative integer" do
       forall _ <- integer() do
-        {:ok, pid} = OperationCollector.start_link(
-          name: :"test_operation_collector_count_#{:erlang.unique_integer()}",
-          interval: 100
-        )
+        {:ok, pid} =
+          OperationCollector.start_link(
+            name: :"test_operation_collector_count_#{:erlang.unique_integer()}",
+            interval: 100
+          )
 
         Process.sleep(200)
         metrics = OperationCollector.get_metrics(pid)
@@ -116,7 +124,7 @@ defmodule PrismaticStorage.Telemetry.OperationCollectorTest do
 
         result =
           is_integer(collection_count) and
-          collection_count >= 0
+            collection_count >= 0
 
         GenServer.stop(pid)
         result
@@ -125,10 +133,11 @@ defmodule PrismaticStorage.Telemetry.OperationCollectorTest do
 
     property "collection count increases monotonically" do
       forall _ <- integer() do
-        {:ok, pid} = OperationCollector.start_link(
-          name: :"test_operation_collector_monotonic_#{:erlang.unique_integer()}",
-          interval: 100
-        )
+        {:ok, pid} =
+          OperationCollector.start_link(
+            name: :"test_operation_collector_monotonic_#{:erlang.unique_integer()}",
+            interval: 100
+          )
 
         Process.sleep(100)
         metrics1 = OperationCollector.get_metrics(pid)
@@ -151,24 +160,26 @@ defmodule PrismaticStorage.Telemetry.OperationCollectorTest do
 
     property "operation counts contain only non-negative values" do
       forall _ <- integer() do
-        {:ok, pid} = OperationCollector.start_link(
-          name: :"test_operation_collector_values_#{:erlang.unique_integer()}",
-          interval: 100
-        )
+        {:ok, pid} =
+          OperationCollector.start_link(
+            name: :"test_operation_collector_values_#{:erlang.unique_integer()}",
+            interval: 100
+          )
 
         Process.sleep(200)
         metrics = OperationCollector.get_metrics(pid)
 
         operation_counts = Map.get(metrics, :operation_counts, %{})
 
-        result = if map_size(operation_counts) > 0 do
-          Enum.all?(operation_counts, fn {_key, value} ->
-            is_integer(value) and value >= 0
-          end)
-        else
-          # Empty operation counts map is valid
-          true
-        end
+        result =
+          if map_size(operation_counts) > 0 do
+            Enum.all?(operation_counts, fn {_key, value} ->
+              is_integer(value) and value >= 0
+            end)
+          else
+            # Empty operation counts map is valid
+            true
+          end
 
         GenServer.stop(pid)
         result
@@ -197,10 +208,11 @@ defmodule PrismaticStorage.Telemetry.OperationCollectorTest do
     end
 
     test "emits telemetry events with correct structure" do
-      {:ok, pid} = OperationCollector.start_link(
-        name: :test_operation_collector_telemetry,
-        interval: 100
-      )
+      {:ok, pid} =
+        OperationCollector.start_link(
+          name: :test_operation_collector_telemetry,
+          interval: 100
+        )
 
       # Wait for at least one collection cycle
       assert_receive {:telemetry_event, event, measurements, metadata}, 500
@@ -224,10 +236,11 @@ defmodule PrismaticStorage.Telemetry.OperationCollectorTest do
 
   describe "OperationCollector telemetry event handling" do
     test "handles operation start events" do
-      {:ok, pid} = OperationCollector.start_link(
-        name: :test_operation_collector_start,
-        interval: 100
-      )
+      {:ok, pid} =
+        OperationCollector.start_link(
+          name: :test_operation_collector_start,
+          interval: 100
+        )
 
       # Emit a test operation start event
       :telemetry.execute(
@@ -245,10 +258,11 @@ defmodule PrismaticStorage.Telemetry.OperationCollectorTest do
     end
 
     test "handles operation stop events" do
-      {:ok, pid} = OperationCollector.start_link(
-        name: :test_operation_collector_stop,
-        interval: 100
-      )
+      {:ok, pid} =
+        OperationCollector.start_link(
+          name: :test_operation_collector_stop,
+          interval: 100
+        )
 
       # Emit a test operation stop event
       :telemetry.execute(
@@ -266,16 +280,23 @@ defmodule PrismaticStorage.Telemetry.OperationCollectorTest do
     end
 
     test "handles operation exception events" do
-      {:ok, pid} = OperationCollector.start_link(
-        name: :test_operation_collector_exception,
-        interval: 100
-      )
+      {:ok, pid} =
+        OperationCollector.start_link(
+          name: :test_operation_collector_exception,
+          interval: 100
+        )
 
       # Emit a test operation exception event
       :telemetry.execute(
         [:prismatic_storage, :operation, :exception],
         %{duration: 1000},
-        %{adapter: :test_adapter, operation: :get, key: "test_key", kind: :error, reason: :test_error}
+        %{
+          adapter: :test_adapter,
+          operation: :get,
+          key: "test_key",
+          kind: :error,
+          reason: :test_error
+        }
       )
 
       # Collector should still be alive and functional
@@ -290,10 +311,11 @@ defmodule PrismaticStorage.Telemetry.OperationCollectorTest do
   describe "OperationCollector fault tolerance" do
     test "survives invalid configuration gracefully" do
       # Start with invalid interval
-      {:ok, pid} = OperationCollector.start_link(
-        name: :test_operation_collector_invalid,
-        interval: -100
-      )
+      {:ok, pid} =
+        OperationCollector.start_link(
+          name: :test_operation_collector_invalid,
+          interval: -100
+        )
 
       assert Process.alive?(pid)
 
@@ -305,10 +327,11 @@ defmodule PrismaticStorage.Telemetry.OperationCollectorTest do
     end
 
     test "handles pause/resume commands when not collecting" do
-      {:ok, pid} = OperationCollector.start_link(
-        name: :test_operation_collector_commands,
-        interval: 100
-      )
+      {:ok, pid} =
+        OperationCollector.start_link(
+          name: :test_operation_collector_commands,
+          interval: 100
+        )
 
       # Multiple pause commands should not crash
       send(pid, :pause_collection)

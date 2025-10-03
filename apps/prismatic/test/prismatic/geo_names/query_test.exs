@@ -7,29 +7,31 @@ defmodule Prismatic.GeoNames.QueryTest do
   describe "find_nearest/3" do
     setup do
       # Insert test data for Prague and Brno
-      prague = insert_geoname(%{
-        geoname_id: 3067696,
-        name: "Prague",
-        ascii_name: "Prague",
-        latitude: 50.0755,
-        longitude: 14.4378,
-        feature_class: "P",
-        feature_code: "PPLC",
-        country_code: "CZ",
-        population: 1_165_581
-      })
+      prague =
+        insert_geoname(%{
+          geoname_id: 3_067_696,
+          name: "Prague",
+          ascii_name: "Prague",
+          latitude: 50.0755,
+          longitude: 14.4378,
+          feature_class: "P",
+          feature_code: "PPLC",
+          country_code: "CZ",
+          population: 1_165_581
+        })
 
-      brno = insert_geoname(%{
-        geoname_id: 3078610,
-        name: "Brno",
-        ascii_name: "Brno",
-        latitude: 49.1951,
-        longitude: 16.6068,
-        feature_class: "P",
-        feature_code: "PPLA",
-        country_code: "CZ",
-        population: 369_559
-      })
+      brno =
+        insert_geoname(%{
+          geoname_id: 3_078_610,
+          name: "Brno",
+          ascii_name: "Brno",
+          latitude: 49.1951,
+          longitude: 16.6068,
+          feature_class: "P",
+          feature_code: "PPLA",
+          country_code: "CZ",
+          population: 369_559
+        })
 
       %{prague: prague, brno: brno}
     end
@@ -84,7 +86,7 @@ defmodule Prismatic.GeoNames.QueryTest do
   describe "search_by_name/2" do
     setup do
       insert_geoname(%{
-        geoname_id: 3067696,
+        geoname_id: 3_067_696,
         name: "Prague",
         ascii_name: "Prague",
         alternate_names: ["Praha", "Prag"],
@@ -122,9 +124,10 @@ defmodule Prismatic.GeoNames.QueryTest do
       {:ok, results} = Query.search_by_name("Praha")
 
       assert length(results) > 0
+
       assert Enum.any?(results, fn r ->
-        "Praha" in (r.alternate_names || [])
-      end)
+               "Praha" in (r.alternate_names || [])
+             end)
     end
 
     test "filters by country_code" do
@@ -145,7 +148,7 @@ defmodule Prismatic.GeoNames.QueryTest do
     setup do
       # Prague
       insert_geoname(%{
-        geoname_id: 3067696,
+        geoname_id: 3_067_696,
         name: "Prague",
         ascii_name: "Prague",
         latitude: 50.0755,
@@ -157,7 +160,7 @@ defmodule Prismatic.GeoNames.QueryTest do
 
       # Beroun (45km from Prague)
       insert_geoname(%{
-        geoname_id: 3079012,
+        geoname_id: 3_079_012,
         name: "Beroun",
         ascii_name: "Beroun",
         latitude: 49.9639,
@@ -178,10 +181,13 @@ defmodule Prismatic.GeoNames.QueryTest do
     end
 
     test "respects feature_class filter" do
-      {:ok, results} = Query.within_radius(
-        50.0755, 14.4378, 50.0,
-        feature_class: "P"
-      )
+      {:ok, results} =
+        Query.within_radius(
+          50.0755,
+          14.4378,
+          50.0,
+          feature_class: "P"
+        )
 
       assert Enum.all?(results, &(&1.feature_class == "P"))
     end
@@ -198,10 +204,11 @@ defmodule Prismatic.GeoNames.QueryTest do
     test "calculates distance between Prague and Brno" do
       # Prague: 50.0755, 14.4378
       # Brno: 49.1951, 16.6068
-      {:ok, distance} = Query.calculate_distance(
-        {50.0755, 14.4378},
-        {49.1951, 16.6068}
-      )
+      {:ok, distance} =
+        Query.calculate_distance(
+          {50.0755, 14.4378},
+          {49.1951, 16.6068}
+        )
 
       # Actual distance is approximately 193 km
       assert distance > 190
@@ -209,10 +216,11 @@ defmodule Prismatic.GeoNames.QueryTest do
     end
 
     test "distance from point to itself is zero" do
-      {:ok, distance} = Query.calculate_distance(
-        {50.0755, 14.4378},
-        {50.0755, 14.4378}
-      )
+      {:ok, distance} =
+        Query.calculate_distance(
+          {50.0755, 14.4378},
+          {50.0755, 14.4378}
+        )
 
       assert distance < 0.01
     end
@@ -225,7 +233,7 @@ defmodule Prismatic.GeoNames.QueryTest do
   describe "get_by_feature_code/2" do
     setup do
       insert_geoname(%{
-        geoname_id: 3067696,
+        geoname_id: 3_067_696,
         name: "Prague",
         feature_class: "P",
         feature_code: "PPLC",
@@ -254,9 +262,10 @@ defmodule Prismatic.GeoNames.QueryTest do
 
   # Helper function to insert test geonames
   defp insert_geoname(attrs) do
-    {:ok, geoname} = %Schema{}
-    |> Schema.changeset(attrs)
-    |> Repo.insert()
+    {:ok, geoname} =
+      %Schema{}
+      |> Schema.changeset(attrs)
+      |> Repo.insert()
 
     geoname
   end

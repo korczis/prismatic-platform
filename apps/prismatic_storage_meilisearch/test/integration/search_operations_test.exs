@@ -260,25 +260,30 @@ defmodule PrismaticStorageMeilisearch.Integration.SearchOperationsTest do
     end
 
     test "supports pagination with limit and offset", %{adapter: adapter} do
-      docs = Enum.map(1..20, fn i ->
-        %{id: "#{i}", title: "Widget #{i}", category: "widgets"}
-      end)
+      docs =
+        Enum.map(1..20, fn i ->
+          %{id: "#{i}", title: "Widget #{i}", category: "widgets"}
+        end)
 
       seed_documents(adapter, docs)
       wait_for_indexing(adapter)
 
       # First page
-      {:ok, page1} = PrismaticStorageMeilisearch.query(adapter, {:search, "widget"}, limit: 5, offset: 0)
+      {:ok, page1} =
+        PrismaticStorageMeilisearch.query(adapter, {:search, "widget"}, limit: 5, offset: 0)
+
       assert length(page1) == 5
 
       # Second page
-      {:ok, page2} = PrismaticStorageMeilisearch.query(adapter, {:search, "widget"}, limit: 5, offset: 5)
+      {:ok, page2} =
+        PrismaticStorageMeilisearch.query(adapter, {:search, "widget"}, limit: 5, offset: 5)
+
       assert length(page2) == 5
 
       # Pages should have different documents
       refute Enum.any?(page1, fn doc1 ->
-        Enum.any?(page2, fn doc2 -> doc1["id"] == doc2["id"] end)
-      end)
+               Enum.any?(page2, fn doc2 -> doc1["id"] == doc2["id"] end)
+             end)
     end
   end
 
@@ -293,11 +298,12 @@ defmodule PrismaticStorageMeilisearch.Integration.SearchOperationsTest do
       seed_documents(adapter, docs)
       wait_for_indexing(adapter)
 
-      {:ok, results} = PrismaticStorageMeilisearch.query(
-        adapter,
-        {:search, "blue"},
-        filters: [{"category", "widgets"}]
-      )
+      {:ok, results} =
+        PrismaticStorageMeilisearch.query(
+          adapter,
+          {:search, "blue"},
+          filters: [{"category", "widgets"}]
+        )
 
       assert length(results) == 1
       assert List.first(results)["category"] == "widgets"
@@ -314,11 +320,12 @@ defmodule PrismaticStorageMeilisearch.Integration.SearchOperationsTest do
       wait_for_indexing(adapter)
 
       # Filter for price between 20 and 60
-      {:ok, results} = PrismaticStorageMeilisearch.query(
-        adapter,
-        {:search, "widget"},
-        filters: ["price >= 20 AND price <= 60"]
-      )
+      {:ok, results} =
+        PrismaticStorageMeilisearch.query(
+          adapter,
+          {:search, "widget"},
+          filters: ["price >= 20 AND price <= 60"]
+        )
 
       assert length(results) == 1
       assert List.first(results)["id"] == "2"
@@ -334,11 +341,12 @@ defmodule PrismaticStorageMeilisearch.Integration.SearchOperationsTest do
       seed_documents(adapter, docs)
       wait_for_indexing(adapter)
 
-      {:ok, results} = PrismaticStorageMeilisearch.query(
-        adapter,
-        {:search, ""},
-        filters: ["category = \"widgets\" AND in_stock = true"]
-      )
+      {:ok, results} =
+        PrismaticStorageMeilisearch.query(
+          adapter,
+          {:search, ""},
+          filters: ["category = \"widgets\" AND in_stock = true"]
+        )
 
       assert length(results) == 1
       assert List.first(results)["id"] == "1"
@@ -356,11 +364,12 @@ defmodule PrismaticStorageMeilisearch.Integration.SearchOperationsTest do
       seed_documents(adapter, docs)
       wait_for_indexing(adapter)
 
-      {:ok, response} = PrismaticStorageMeilisearch.search(
-        adapter,
-        "widget",
-        facets: ["category", "brand"]
-      )
+      {:ok, response} =
+        PrismaticStorageMeilisearch.search(
+          adapter,
+          "widget",
+          facets: ["category", "brand"]
+        )
 
       assert is_map(response)
       assert Map.has_key?(response, "facetDistribution") or Map.has_key?(response, "facets")
@@ -375,11 +384,12 @@ defmodule PrismaticStorageMeilisearch.Integration.SearchOperationsTest do
       seed_documents(adapter, docs)
       wait_for_indexing(adapter)
 
-      {:ok, response} = PrismaticStorageMeilisearch.search(
-        adapter,
-        "blue",
-        highlight: true
-      )
+      {:ok, response} =
+        PrismaticStorageMeilisearch.search(
+          adapter,
+          "blue",
+          highlight: true
+        )
 
       assert is_map(response)
       assert Map.has_key?(response, "hits")
@@ -399,7 +409,8 @@ defmodule PrismaticStorageMeilisearch.Integration.SearchOperationsTest do
         %{
           id: "1",
           title: "Store A",
-          _geo: %{lat: 48.8566, lng: 2.3522}  # Paris
+          # Paris
+          _geo: %{lat: 48.8566, lng: 2.3522}
         }
       ]
 
@@ -414,9 +425,10 @@ defmodule PrismaticStorageMeilisearch.Integration.SearchOperationsTest do
 
   describe "count operations" do
     test "counts all documents", %{adapter: adapter} do
-      docs = Enum.map(1..15, fn i ->
-        %{id: "#{i}", title: "Document #{i}"}
-      end)
+      docs =
+        Enum.map(1..15, fn i ->
+          %{id: "#{i}", title: "Document #{i}"}
+        end)
 
       seed_documents(adapter, docs)
       wait_for_indexing(adapter)
@@ -435,10 +447,11 @@ defmodule PrismaticStorageMeilisearch.Integration.SearchOperationsTest do
       seed_documents(adapter, docs)
       wait_for_indexing(adapter)
 
-      {:ok, count} = PrismaticStorageMeilisearch.count(
-        adapter,
-        {:filter, [{"category", "widgets"}]}
-      )
+      {:ok, count} =
+        PrismaticStorageMeilisearch.count(
+          adapter,
+          {:filter, [{"category", "widgets"}]}
+        )
 
       assert count == 2
     end
@@ -460,9 +473,10 @@ defmodule PrismaticStorageMeilisearch.Integration.SearchOperationsTest do
 
   describe "streaming operations" do
     test "streams all documents", %{adapter: adapter} do
-      docs = Enum.map(1..50, fn i ->
-        %{id: "#{i}", title: "Document #{i}", value: i}
-      end)
+      docs =
+        Enum.map(1..50, fn i ->
+          %{id: "#{i}", title: "Document #{i}", value: i}
+        end)
 
       seed_documents(adapter, docs)
       wait_for_indexing(adapter)
@@ -474,9 +488,10 @@ defmodule PrismaticStorageMeilisearch.Integration.SearchOperationsTest do
     end
 
     test "streams with custom batch size", %{adapter: adapter} do
-      docs = Enum.map(1..25, fn i ->
-        %{id: "#{i}", title: "Document #{i}"}
-      end)
+      docs =
+        Enum.map(1..25, fn i ->
+          %{id: "#{i}", title: "Document #{i}"}
+        end)
 
       seed_documents(adapter, docs)
       wait_for_indexing(adapter)
@@ -508,11 +523,12 @@ defmodule PrismaticStorageMeilisearch.Integration.SearchOperationsTest do
 
     test "handles network errors gracefully" do
       # Create adapter pointing to non-existent server
-      bad_adapter = PrismaticStorageMeilisearch.new(
-        host: "http://localhost:9999",
-        index_name: "test",
-        timeout: 1000
-      )
+      bad_adapter =
+        PrismaticStorageMeilisearch.new(
+          host: "http://localhost:9999",
+          index_name: "test",
+          timeout: 1000
+        )
 
       result = PrismaticStorageMeilisearch.get(bad_adapter, "key1")
 
@@ -539,9 +555,10 @@ defmodule PrismaticStorageMeilisearch.Integration.SearchOperationsTest do
     end
 
     test "reports index statistics", %{adapter: adapter} do
-      docs = Enum.map(1..10, fn i ->
-        %{id: "#{i}", title: "Document #{i}", category: "test"}
-      end)
+      docs =
+        Enum.map(1..10, fn i ->
+          %{id: "#{i}", title: "Document #{i}", category: "test"}
+        end)
 
       seed_documents(adapter, docs)
       wait_for_indexing(adapter)

@@ -8,6 +8,7 @@ defmodule PrismaticStorageEts.Property.EtsAdapterPropertyTest do
 
   use ExUnit.Case, async: true
   use ExUnitProperties
+
   use PrismaticTest.AdapterPropertyTest,
     adapter_module: PrismaticStorageEts,
     adapter_config: [table_name: :ets_property_test, table_opts: [:set, :public]],
@@ -18,15 +19,17 @@ defmodule PrismaticStorageEts.Property.EtsAdapterPropertyTest do
   # ETS-specific property tests below
 
   property "concurrent puts maintain consistency", %{adapter: adapter} do
-    check all batch <- storage_batch(min_size: 10, max_size: 50),
-              max_runs: 50 do
-
+    check all(
+            batch <- storage_batch(min_size: 10, max_size: 50),
+            max_runs: 50
+          ) do
       # Perform concurrent puts
-      tasks = Enum.map(batch, fn {key, value} ->
-        Task.async(fn ->
-          PrismaticStorageCore.Storable.put(adapter, key, value)
+      tasks =
+        Enum.map(batch, fn {key, value} ->
+          Task.async(fn ->
+            PrismaticStorageCore.Storable.put(adapter, key, value)
+          end)
         end)
-      end)
 
       # Wait for all to complete
       Enum.each(tasks, &Task.await/1)
@@ -43,19 +46,21 @@ defmodule PrismaticStorageEts.Property.EtsAdapterPropertyTest do
   end
 
   property "concurrent reads return consistent values", %{adapter: adapter} do
-    check all key <- storage_key(),
-              value <- storage_value(),
-              max_runs: 50 do
-
+    check all(
+            key <- storage_key(),
+            value <- storage_value(),
+            max_runs: 50
+          ) do
       # Put initial value
       PrismaticStorageCore.Storable.put(adapter, key, value)
 
       # Perform 10 concurrent reads
-      tasks = Enum.map(1..10, fn _ ->
-        Task.async(fn ->
-          PrismaticStorageCore.Storable.get(adapter, key)
+      tasks =
+        Enum.map(1..10, fn _ ->
+          Task.async(fn ->
+            PrismaticStorageCore.Storable.get(adapter, key)
+          end)
         end)
-      end)
 
       # All reads should return same value
       results = Enum.map(tasks, &Task.await/1)
@@ -67,17 +72,19 @@ defmodule PrismaticStorageEts.Property.EtsAdapterPropertyTest do
   end
 
   property "mixed concurrent operations maintain consistency", %{adapter: adapter} do
-    check all key <- storage_key(),
-              values <- list_of(storage_value(), min_length: 5, max_length: 10),
-              max_runs: 50 do
-
+    check all(
+            key <- storage_key(),
+            values <- list_of(storage_value(), min_length: 5, max_length: 10),
+            max_runs: 50
+          ) do
       # Interleave puts, gets, and deletes
-      tasks = Enum.flat_map(values, fn value ->
-        [
-          Task.async(fn -> PrismaticStorageCore.Storable.put(adapter, key, value) end),
-          Task.async(fn -> PrismaticStorageCore.Storable.get(adapter, key) end)
-        ]
-      end)
+      tasks =
+        Enum.flat_map(values, fn value ->
+          [
+            Task.async(fn -> PrismaticStorageCore.Storable.put(adapter, key, value) end),
+            Task.async(fn -> PrismaticStorageCore.Storable.get(adapter, key) end)
+          ]
+        end)
 
       # Wait for all operations
       results = Enum.map(tasks, &Task.await/1)
@@ -92,9 +99,10 @@ defmodule PrismaticStorageEts.Property.EtsAdapterPropertyTest do
   end
 
   property "table can handle many unique keys", %{adapter: adapter} do
-    check all batch <- storage_batch(min_size: 100, max_size: 500),
-              max_runs: 20 do
-
+    check all(
+            batch <- storage_batch(min_size: 100, max_size: 500),
+            max_runs: 20
+          ) do
       # Put large batch
       PrismaticStorageCore.Storable.put_batch(adapter, batch)
 
@@ -113,9 +121,10 @@ defmodule PrismaticStorageEts.Property.EtsAdapterPropertyTest do
   end
 
   property "empty string keys are handled correctly", %{adapter: adapter} do
-    check all value <- storage_value(),
-              max_runs: 50 do
-
+    check all(
+            value <- storage_value(),
+            max_runs: 50
+          ) do
       key = ""
 
       assert :ok = PrismaticStorageCore.Storable.put(adapter, key, value)
@@ -125,9 +134,10 @@ defmodule PrismaticStorageEts.Property.EtsAdapterPropertyTest do
   end
 
   property "unicode keys are handled correctly", %{adapter: adapter} do
-    check all value <- storage_value(),
-              max_runs: 50 do
-
+    check all(
+            value <- storage_value(),
+            max_runs: 50
+          ) do
       unicode_keys = [
         "ąśźéñ",
         "中文",
@@ -145,9 +155,10 @@ defmodule PrismaticStorageEts.Property.EtsAdapterPropertyTest do
   end
 
   property "very long keys are handled correctly", %{adapter: adapter} do
-    check all value <- storage_value(),
-              max_runs: 30 do
-
+    check all(
+            value <- storage_value(),
+            max_runs: 30
+          ) do
       # Test various long key lengths
       key_lengths = [100, 1000, 10_000]
 
@@ -161,9 +172,10 @@ defmodule PrismaticStorageEts.Property.EtsAdapterPropertyTest do
   end
 
   property "special character keys are handled correctly", %{adapter: adapter} do
-    check all value <- storage_value(),
-              max_runs: 50 do
-
+    check all(
+            value <- storage_value(),
+            max_runs: 50
+          ) do
       special_keys = [
         "key:with:colons",
         "key/with/slashes",
@@ -184,9 +196,10 @@ defmodule PrismaticStorageEts.Property.EtsAdapterPropertyTest do
   end
 
   property "deeply nested maps are preserved", %{adapter: adapter} do
-    check all key <- storage_key(),
-              max_runs: 30 do
-
+    check all(
+            key <- storage_key(),
+            max_runs: 30
+          ) do
       # Create deeply nested structure
       value = %{
         level1: %{
@@ -220,9 +233,10 @@ defmodule PrismaticStorageEts.Property.EtsAdapterPropertyTest do
   end
 
   property "large values are handled correctly", %{adapter: adapter} do
-    check all key <- storage_key(),
-              max_runs: 20 do
-
+    check all(
+            key <- storage_key(),
+            max_runs: 20
+          ) do
       # Test various large value sizes
       sizes = [1_000, 10_000, 100_000]
 

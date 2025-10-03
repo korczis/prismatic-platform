@@ -53,9 +53,10 @@ defmodule PrismaticTest.MeilisearchHelpers do
   def meilisearch_adapter(opts \\ []) do
     index_name = Keyword.get(opts, :index_name, unique_index_name())
 
-    config = @default_config
-    |> Keyword.merge(opts)
-    |> Keyword.put(:index_name, index_name)
+    config =
+      @default_config
+      |> Keyword.merge(opts)
+      |> Keyword.put(:index_name, index_name)
 
     PrismaticStorageMeilisearch.new(config)
   end
@@ -294,7 +295,8 @@ defmodule PrismaticTest.MeilisearchHelpers do
       iex> get_document_count(adapter)
       {:ok, 0}
   """
-  @spec get_document_count(PrismaticStorageMeilisearch.t()) :: {:ok, non_neg_integer()} | {:error, term()}
+  @spec get_document_count(PrismaticStorageMeilisearch.t()) ::
+          {:ok, non_neg_integer()} | {:error, term()}
   def get_document_count(adapter) do
     PrismaticStorageMeilisearch.count(adapter, :all)
   end

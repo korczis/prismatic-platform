@@ -122,11 +122,12 @@ defmodule PrismaticStorageKuzudb.Integration.GraphOperationsTest do
       execute_query(conn, "CREATE (n:Person {name: 'Alice', age: 30})")
 
       # Update node
-      {:ok, _} = execute_query(conn, """
-        MATCH (n:Person {name: 'Alice'})
-        SET n.age = 31
-        RETURN n
-      """)
+      {:ok, _} =
+        execute_query(conn, """
+          MATCH (n:Person {name: 'Alice'})
+          SET n.age = 31
+          RETURN n
+        """)
 
       # Verify update
       {:ok, result} = execute_query(conn, "MATCH (n:Person {name: 'Alice'}) RETURN n.age")
@@ -181,17 +182,19 @@ defmodule PrismaticStorageKuzudb.Integration.GraphOperationsTest do
       execute_query(conn, "CREATE (n:Person {name: 'Bob'})")
 
       # Create relationship
-      {:ok, _} = execute_query(conn, """
-        MATCH (a:Person {name: 'Alice'}), (b:Person {name: 'Bob'})
-        CREATE (a)-[r:KNOWS]->(b)
-        RETURN r
-      """)
+      {:ok, _} =
+        execute_query(conn, """
+          MATCH (a:Person {name: 'Alice'}), (b:Person {name: 'Bob'})
+          CREATE (a)-[r:KNOWS]->(b)
+          RETURN r
+        """)
 
       # Verify relationship
-      {:ok, result} = execute_query(conn, """
-        MATCH (a:Person {name: 'Alice'})-[r:KNOWS]->(b:Person {name: 'Bob'})
-        RETURN r
-      """)
+      {:ok, result} =
+        execute_query(conn, """
+          MATCH (a:Person {name: 'Alice'})-[r:KNOWS]->(b:Person {name: 'Bob'})
+          RETURN r
+        """)
 
       assert is_map(result) or is_list(result)
     end
@@ -203,17 +206,19 @@ defmodule PrismaticStorageKuzudb.Integration.GraphOperationsTest do
       execute_query(conn, "CREATE (n:Person {name: 'Bob'})")
 
       # Create relationship with properties
-      {:ok, _} = execute_query(conn, """
-        MATCH (a:Person {name: 'Alice'}), (b:Person {name: 'Bob'})
-        CREATE (a)-[r:KNOWS {since: 2020, strength: 0.8}]->(b)
-        RETURN r
-      """)
+      {:ok, _} =
+        execute_query(conn, """
+          MATCH (a:Person {name: 'Alice'}), (b:Person {name: 'Bob'})
+          CREATE (a)-[r:KNOWS {since: 2020, strength: 0.8}]->(b)
+          RETURN r
+        """)
 
       # Verify relationship properties
-      {:ok, result} = execute_query(conn, """
-        MATCH (a:Person {name: 'Alice'})-[r:KNOWS]->(b:Person {name: 'Bob'})
-        RETURN r.since, r.strength
-      """)
+      {:ok, result} =
+        execute_query(conn, """
+          MATCH (a:Person {name: 'Alice'})-[r:KNOWS]->(b:Person {name: 'Bob'})
+          RETURN r.since, r.strength
+        """)
 
       assert is_map(result) or is_list(result)
     end
@@ -231,15 +236,17 @@ defmodule PrismaticStorageKuzudb.Integration.GraphOperationsTest do
       """)
 
       # Verify both directions
-      {:ok, result1} = execute_query(conn, """
-        MATCH (a:Person {name: 'Alice'})-[:KNOWS]->(b:Person {name: 'Bob'})
-        RETURN count(*) as count
-      """)
+      {:ok, result1} =
+        execute_query(conn, """
+          MATCH (a:Person {name: 'Alice'})-[:KNOWS]->(b:Person {name: 'Bob'})
+          RETURN count(*) as count
+        """)
 
-      {:ok, result2} = execute_query(conn, """
-        MATCH (a:Person {name: 'Bob'})-[:KNOWS]->(b:Person {name: 'Alice'})
-        RETURN count(*) as count
-      """)
+      {:ok, result2} =
+        execute_query(conn, """
+          MATCH (a:Person {name: 'Bob'})-[:KNOWS]->(b:Person {name: 'Alice'})
+          RETURN count(*) as count
+        """)
 
       assert is_map(result1) or is_list(result1)
       assert is_map(result2) or is_list(result2)
@@ -251,16 +258,18 @@ defmodule PrismaticStorageKuzudb.Integration.GraphOperationsTest do
       execute_query(conn, "CREATE (a:Person {name: 'Alice'})-[:KNOWS]->(b:Person {name: 'Bob'})")
 
       # Delete relationship
-      {:ok, _} = execute_query(conn, """
-        MATCH (a:Person {name: 'Alice'})-[r:KNOWS]->(b:Person {name: 'Bob'})
-        DELETE r
-      """)
+      {:ok, _} =
+        execute_query(conn, """
+          MATCH (a:Person {name: 'Alice'})-[r:KNOWS]->(b:Person {name: 'Bob'})
+          DELETE r
+        """)
 
       # Verify deletion
-      {:ok, result} = execute_query(conn, """
-        MATCH (a:Person {name: 'Alice'})-[r:KNOWS]->(b:Person {name: 'Bob'})
-        RETURN count(r) as count
-      """)
+      {:ok, result} =
+        execute_query(conn, """
+          MATCH (a:Person {name: 'Alice'})-[r:KNOWS]->(b:Person {name: 'Bob'})
+          RETURN count(r) as count
+        """)
 
       assert is_map(result) or is_list(result)
     end
@@ -279,10 +288,11 @@ defmodule PrismaticStorageKuzudb.Integration.GraphOperationsTest do
       """)
 
       # Find friends of Alice
-      {:ok, result} = execute_query(conn, """
-        MATCH (alice:Person {name: 'Alice'})-[:KNOWS]->(friend)
-        RETURN friend.name
-      """)
+      {:ok, result} =
+        execute_query(conn, """
+          MATCH (alice:Person {name: 'Alice'})-[:KNOWS]->(friend)
+          RETURN friend.name
+        """)
 
       assert is_map(result) or is_list(result)
     end
@@ -301,10 +311,11 @@ defmodule PrismaticStorageKuzudb.Integration.GraphOperationsTest do
       """)
 
       # Find friends of friends (2 hops)
-      {:ok, result} = execute_query(conn, """
-        MATCH (alice:Person {name: 'Alice'})-[:KNOWS*2]->(fof)
-        RETURN fof.name
-      """)
+      {:ok, result} =
+        execute_query(conn, """
+          MATCH (alice:Person {name: 'Alice'})-[:KNOWS*2]->(fof)
+          RETURN fof.name
+        """)
 
       assert is_map(result) or is_list(result)
     end
@@ -324,10 +335,11 @@ defmodule PrismaticStorageKuzudb.Integration.GraphOperationsTest do
       """)
 
       # Find shortest path
-      {:ok, result} = execute_query(conn, """
-        MATCH path = shortestPath((alice:Person {name: 'Alice'})-[:KNOWS*]-(dave:Person {name: 'Dave'}))
-        RETURN path
-      """)
+      {:ok, result} =
+        execute_query(conn, """
+          MATCH path = shortestPath((alice:Person {name: 'Alice'})-[:KNOWS*]-(dave:Person {name: 'Dave'}))
+          RETURN path
+        """)
 
       assert is_map(result) or is_list(result)
     end
@@ -345,10 +357,11 @@ defmodule PrismaticStorageKuzudb.Integration.GraphOperationsTest do
       """)
 
       # Find all paths
-      {:ok, result} = execute_query(conn, """
-        MATCH path = (alice:Person {name: 'Alice'})-[:KNOWS*1..3]-(charlie:Person {name: 'Charlie'})
-        RETURN path
-      """)
+      {:ok, result} =
+        execute_query(conn, """
+          MATCH path = (alice:Person {name: 'Alice'})-[:KNOWS*1..3]-(charlie:Person {name: 'Charlie'})
+          RETURN path
+        """)
 
       assert is_map(result) or is_list(result)
     end
@@ -399,10 +412,11 @@ defmodule PrismaticStorageKuzudb.Integration.GraphOperationsTest do
       """)
 
       # Calculate degree for Alice (should be 3)
-      {:ok, result} = execute_query(conn, """
-        MATCH (alice:Person {name: 'Alice'})-[r]->()
-        RETURN count(r) as degree
-      """)
+      {:ok, result} =
+        execute_query(conn, """
+          MATCH (alice:Person {name: 'Alice'})-[r]->()
+          RETURN count(r) as degree
+        """)
 
       assert is_map(result) or is_list(result)
     end
@@ -415,11 +429,12 @@ defmodule PrismaticStorageKuzudb.Integration.GraphOperationsTest do
       execute_query(conn, "CREATE (n:Person {name: 'Charlie', age: 35})")
 
       # Group by age
-      {:ok, result} = execute_query(conn, """
-        MATCH (n:Person)
-        RETURN n.age, count(n) as count
-        ORDER BY n.age
-      """)
+      {:ok, result} =
+        execute_query(conn, """
+          MATCH (n:Person)
+          RETURN n.age, count(n) as count
+          ORDER BY n.age
+        """)
 
       assert is_map(result) or is_list(result)
     end
@@ -441,10 +456,11 @@ defmodule PrismaticStorageKuzudb.Integration.GraphOperationsTest do
       """)
 
       # Find mutual friends of Alice and Bob
-      {:ok, result} = execute_query(conn, """
-        MATCH (alice:Person {name: 'Alice'})-[:KNOWS]->(mutual)<-[:KNOWS]-(bob:Person {name: 'Bob'})
-        RETURN mutual.name
-      """)
+      {:ok, result} =
+        execute_query(conn, """
+          MATCH (alice:Person {name: 'Alice'})-[:KNOWS]->(mutual)<-[:KNOWS]-(bob:Person {name: 'Bob'})
+          RETURN mutual.name
+        """)
 
       assert is_map(result) or is_list(result)
     end
@@ -462,10 +478,11 @@ defmodule PrismaticStorageKuzudb.Integration.GraphOperationsTest do
       """)
 
       # Find triangles
-      {:ok, result} = execute_query(conn, """
-        MATCH (a)-[:KNOWS]->(b)-[:KNOWS]->(c)-[:KNOWS]->(a)
-        RETURN a.name, b.name, c.name
-      """)
+      {:ok, result} =
+        execute_query(conn, """
+          MATCH (a)-[:KNOWS]->(b)-[:KNOWS]->(c)-[:KNOWS]->(a)
+          RETURN a.name, b.name, c.name
+        """)
 
       assert is_map(result) or is_list(result)
     end
@@ -486,11 +503,12 @@ defmodule PrismaticStorageKuzudb.Integration.GraphOperationsTest do
       """)
 
       # Recommend friends for Alice (friends of friends she doesn't know)
-      {:ok, result} = execute_query(conn, """
-        MATCH (alice:Person {name: 'Alice'})-[:KNOWS*2]-(recommendation)
-        WHERE NOT (alice)-[:KNOWS]-(recommendation) AND alice <> recommendation
-        RETURN DISTINCT recommendation.name
-      """)
+      {:ok, result} =
+        execute_query(conn, """
+          MATCH (alice:Person {name: 'Alice'})-[:KNOWS*2]-(recommendation)
+          WHERE NOT (alice)-[:KNOWS]-(recommendation) AND alice <> recommendation
+          RETURN DISTINCT recommendation.name
+        """)
 
       assert is_map(result) or is_list(result)
     end
@@ -547,10 +565,11 @@ defmodule PrismaticStorageKuzudb.Integration.GraphOperationsTest do
 
     @tag :skip
     test "handles non-existent nodes gracefully", %{conn: conn} do
-      {:ok, result} = execute_query(conn, """
-        MATCH (n:Person {name: 'NonExistent'})
-        RETURN n
-      """)
+      {:ok, result} =
+        execute_query(conn, """
+          MATCH (n:Person {name: 'NonExistent'})
+          RETURN n
+        """)
 
       assert is_map(result) or is_list(result)
     end

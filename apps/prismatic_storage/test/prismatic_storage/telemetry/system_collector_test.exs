@@ -12,7 +12,9 @@ defmodule PrismaticStorage.Telemetry.SystemCollectorTest do
     end
 
     test "starts successfully with custom interval" do
-      {:ok, pid} = SystemCollector.start_link(name: :test_system_collector_custom, interval: 10_000)
+      {:ok, pid} =
+        SystemCollector.start_link(name: :test_system_collector_custom, interval: 10_000)
+
       assert Process.alive?(pid)
       GenServer.stop(pid)
     end
@@ -66,20 +68,21 @@ defmodule PrismaticStorage.Telemetry.SystemCollectorTest do
       forall interval <- pos_integer() do
         constrained_interval = max(100, min(interval, 10_000))
 
-        {:ok, pid} = SystemCollector.start_link(
-          name: :"test_collector_#{:erlang.unique_integer()}",
-          interval: constrained_interval
-        )
+        {:ok, pid} =
+          SystemCollector.start_link(
+            name: :"test_collector_#{:erlang.unique_integer()}",
+            interval: constrained_interval
+          )
 
         Process.sleep(constrained_interval + 100)
         metrics = SystemCollector.get_metrics(pid)
 
         result =
           is_map(metrics) and
-          Map.has_key?(metrics, :timestamp) and
-          Map.has_key?(metrics, :memory_total) and
-          Map.has_key?(metrics, :process_count) and
-          Map.has_key?(metrics, :collection_count)
+            Map.has_key?(metrics, :timestamp) and
+            Map.has_key?(metrics, :memory_total) and
+            Map.has_key?(metrics, :process_count) and
+            Map.has_key?(metrics, :collection_count)
 
         GenServer.stop(pid)
         result
@@ -88,10 +91,11 @@ defmodule PrismaticStorage.Telemetry.SystemCollectorTest do
 
     property "memory metrics are always positive integers" do
       forall _ <- integer() do
-        {:ok, pid} = SystemCollector.start_link(
-          name: :"test_collector_mem_#{:erlang.unique_integer()}",
-          interval: 100
-        )
+        {:ok, pid} =
+          SystemCollector.start_link(
+            name: :"test_collector_mem_#{:erlang.unique_integer()}",
+            interval: 100
+          )
 
         Process.sleep(200)
         metrics = SystemCollector.get_metrics(pid)
@@ -105,13 +109,15 @@ defmodule PrismaticStorage.Telemetry.SystemCollectorTest do
           :memory_code
         ]
 
-        result = Enum.all?(memory_fields, fn field ->
-          case Map.get(metrics, field) do
-            nil -> true  # Field might not be present
-            value when is_integer(value) and value >= 0 -> true
-            _ -> false
-          end
-        end)
+        result =
+          Enum.all?(memory_fields, fn field ->
+            case Map.get(metrics, field) do
+              # Field might not be present
+              nil -> true
+              value when is_integer(value) and value >= 0 -> true
+              _ -> false
+            end
+          end)
 
         GenServer.stop(pid)
         result
@@ -120,10 +126,11 @@ defmodule PrismaticStorage.Telemetry.SystemCollectorTest do
 
     property "process count is always positive and less than limit" do
       forall _ <- integer() do
-        {:ok, pid} = SystemCollector.start_link(
-          name: :"test_collector_proc_#{:erlang.unique_integer()}",
-          interval: 100
-        )
+        {:ok, pid} =
+          SystemCollector.start_link(
+            name: :"test_collector_proc_#{:erlang.unique_integer()}",
+            interval: 100
+          )
 
         Process.sleep(200)
         metrics = SystemCollector.get_metrics(pid)
@@ -133,10 +140,10 @@ defmodule PrismaticStorage.Telemetry.SystemCollectorTest do
 
         result =
           is_integer(process_count) and
-          process_count > 0 and
-          is_integer(process_limit) and
-          process_limit > 0 and
-          process_count <= process_limit
+            process_count > 0 and
+            is_integer(process_limit) and
+            process_limit > 0 and
+            process_count <= process_limit
 
         GenServer.stop(pid)
         result
@@ -145,10 +152,11 @@ defmodule PrismaticStorage.Telemetry.SystemCollectorTest do
 
     property "collection count increases monotonically" do
       forall _ <- integer() do
-        {:ok, pid} = SystemCollector.start_link(
-          name: :"test_collector_count_#{:erlang.unique_integer()}",
-          interval: 100
-        )
+        {:ok, pid} =
+          SystemCollector.start_link(
+            name: :"test_collector_count_#{:erlang.unique_integer()}",
+            interval: 100
+          )
 
         Process.sleep(100)
         metrics1 = SystemCollector.get_metrics(pid)
@@ -191,10 +199,11 @@ defmodule PrismaticStorage.Telemetry.SystemCollectorTest do
     end
 
     test "emits telemetry events with correct structure" do
-      {:ok, pid} = SystemCollector.start_link(
-        name: :test_system_collector_telemetry,
-        interval: 100
-      )
+      {:ok, pid} =
+        SystemCollector.start_link(
+          name: :test_system_collector_telemetry,
+          interval: 100
+        )
 
       # Wait for at least one collection cycle
       assert_receive {:telemetry_event, event, measurements, metadata}, 500
@@ -211,10 +220,11 @@ defmodule PrismaticStorage.Telemetry.SystemCollectorTest do
   describe "SystemCollector fault tolerance" do
     test "survives invalid configuration gracefully" do
       # Start with invalid interval (will be adjusted)
-      {:ok, pid} = SystemCollector.start_link(
-        name: :test_system_collector_invalid,
-        interval: -100
-      )
+      {:ok, pid} =
+        SystemCollector.start_link(
+          name: :test_system_collector_invalid,
+          interval: -100
+        )
 
       assert Process.alive?(pid)
 
@@ -226,10 +236,11 @@ defmodule PrismaticStorage.Telemetry.SystemCollectorTest do
     end
 
     test "handles pause/resume commands when not collecting" do
-      {:ok, pid} = SystemCollector.start_link(
-        name: :test_system_collector_commands,
-        interval: 100
-      )
+      {:ok, pid} =
+        SystemCollector.start_link(
+          name: :test_system_collector_commands,
+          interval: 100
+        )
 
       # Multiple pause commands should not crash
       SystemCollector.pause(pid)

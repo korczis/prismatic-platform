@@ -65,10 +65,11 @@ defmodule PrismaticTest.AdapterPropertyTest do
   defmacro define_property_tests(_module) do
     quote do
       property "put and get are consistent", %{adapter: adapter} do
-        check all key <- storage_key(),
-                  value <- storage_value(),
-                  max_runs: @property_iterations do
-
+        check all(
+                key <- storage_key(),
+                value <- storage_value(),
+                max_runs: @property_iterations
+              ) do
           # Write value
           assert :ok = PrismaticStorageCore.Storable.put(adapter, key, value)
 
@@ -84,9 +85,10 @@ defmodule PrismaticTest.AdapterPropertyTest do
       end
 
       property "delete is idempotent", %{adapter: adapter} do
-        check all key <- storage_key(),
-                  max_runs: @property_iterations do
-
+        check all(
+                key <- storage_key(),
+                max_runs: @property_iterations
+              ) do
           # Delete non-existent key should not error
           assert :ok = PrismaticStorageCore.Storable.delete(adapter, key)
 
@@ -96,9 +98,10 @@ defmodule PrismaticTest.AdapterPropertyTest do
       end
 
       property "batch put and individual puts are equivalent", %{adapter: adapter} do
-        check all batch <- storage_batch(min_size: 1, max_size: 20),
-                  max_runs: @property_iterations do
-
+        check all(
+                batch <- storage_batch(min_size: 1, max_size: 20),
+                max_runs: @property_iterations
+              ) do
           # Put items individually
           Enum.each(batch, fn {key, value} ->
             PrismaticStorageCore.Storable.put(adapter, "individual_#{key}", value)
@@ -110,7 +113,9 @@ defmodule PrismaticTest.AdapterPropertyTest do
 
           # Both methods should produce same results
           Enum.each(batch, fn {key, value} ->
-            {:ok, individual_value} = PrismaticStorageCore.Storable.get(adapter, "individual_#{key}")
+            {:ok, individual_value} =
+              PrismaticStorageCore.Storable.get(adapter, "individual_#{key}")
+
             {:ok, batch_value} = PrismaticStorageCore.Storable.get(adapter, "batch_#{key}")
             assert individual_value == batch_value
             assert individual_value == value
@@ -125,10 +130,11 @@ defmodule PrismaticTest.AdapterPropertyTest do
       end
 
       property "complex values are preserved correctly", %{adapter: adapter} do
-        check all key <- storage_key(),
-                  value <- map_value(),
-                  max_runs: @property_iterations do
-
+        check all(
+                key <- storage_key(),
+                value <- map_value(),
+                max_runs: @property_iterations
+              ) do
           assert :ok = PrismaticStorageCore.Storable.put(adapter, key, value)
           assert {:ok, retrieved} = PrismaticStorageCore.Storable.get(adapter, key)
 
@@ -146,11 +152,12 @@ defmodule PrismaticTest.AdapterPropertyTest do
       end
 
       property "overwriting values works correctly", %{adapter: adapter} do
-        check all key <- storage_key(),
-                  value1 <- storage_value(),
-                  value2 <- storage_value(),
-                  max_runs: @property_iterations do
-
+        check all(
+                key <- storage_key(),
+                value1 <- storage_value(),
+                value2 <- storage_value(),
+                max_runs: @property_iterations
+              ) do
           # Write first value
           assert :ok = PrismaticStorageCore.Storable.put(adapter, key, value1)
           assert {:ok, ^value1} = PrismaticStorageCore.Storable.get(adapter, key)
@@ -169,9 +176,10 @@ defmodule PrismaticTest.AdapterPropertyTest do
       end
 
       property "get on non-existent key returns error", %{adapter: adapter} do
-        check all key <- storage_key(),
-                  max_runs: @property_iterations do
-
+        check all(
+                key <- storage_key(),
+                max_runs: @property_iterations
+              ) do
           # Ensure key doesn't exist
           PrismaticStorageCore.Storable.delete(adapter, key)
 
@@ -181,10 +189,11 @@ defmodule PrismaticTest.AdapterPropertyTest do
       end
 
       property "lists are preserved with correct order", %{adapter: adapter} do
-        check all key <- storage_key(),
-                  list <- list_value(),
-                  max_runs: @property_iterations do
-
+        check all(
+                key <- storage_key(),
+                list <- list_value(),
+                max_runs: @property_iterations
+              ) do
           assert :ok = PrismaticStorageCore.Storable.put(adapter, key, list)
           assert {:ok, retrieved} = PrismaticStorageCore.Storable.get(adapter, key)
 
@@ -198,9 +207,10 @@ defmodule PrismaticTest.AdapterPropertyTest do
       end
 
       property "batch get returns correct values", %{adapter: adapter} do
-        check all batch <- storage_batch(min_size: 1, max_size: 15),
-                  max_runs: @property_iterations do
-
+        check all(
+                batch <- storage_batch(min_size: 1, max_size: 15),
+                max_runs: @property_iterations
+              ) do
           # Put all items
           PrismaticStorageCore.Storable.put_batch(adapter, batch)
 
@@ -222,9 +232,10 @@ defmodule PrismaticTest.AdapterPropertyTest do
       end
 
       property "batch delete removes all items", %{adapter: adapter} do
-        check all batch <- storage_batch(min_size: 1, max_size: 15),
-                  max_runs: @property_iterations do
-
+        check all(
+                batch <- storage_batch(min_size: 1, max_size: 15),
+                max_runs: @property_iterations
+              ) do
           # Put all items
           PrismaticStorageCore.Storable.put_batch(adapter, batch)
 
@@ -240,9 +251,10 @@ defmodule PrismaticTest.AdapterPropertyTest do
       end
 
       property "nil values are handled correctly", %{adapter: adapter} do
-        check all key <- storage_key(),
-                  max_runs: @property_iterations do
-
+        check all(
+                key <- storage_key(),
+                max_runs: @property_iterations
+              ) do
           assert :ok = PrismaticStorageCore.Storable.put(adapter, key, nil)
           assert {:ok, retrieved} = PrismaticStorageCore.Storable.get(adapter, key)
           assert retrieved == nil

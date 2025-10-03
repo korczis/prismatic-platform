@@ -12,13 +12,17 @@ defmodule PrismaticStorage.Telemetry.RealDataCollectorTest do
     end
 
     test "starts successfully with custom interval" do
-      {:ok, pid} = RealDataCollector.start_link(name: :test_real_data_collector_custom, interval: 5_000)
+      {:ok, pid} =
+        RealDataCollector.start_link(name: :test_real_data_collector_custom, interval: 5_000)
+
       assert Process.alive?(pid)
       GenServer.stop(pid)
     end
 
     test "collects snapshot successfully" do
-      {:ok, pid} = RealDataCollector.start_link(name: :test_real_data_collector_snapshot, interval: 100)
+      {:ok, pid} =
+        RealDataCollector.start_link(name: :test_real_data_collector_snapshot, interval: 100)
+
       Process.sleep(150)
       snapshot = RealDataCollector.get_snapshot(pid)
 
@@ -33,7 +37,8 @@ defmodule PrismaticStorage.Telemetry.RealDataCollectorTest do
     end
 
     test "pause and resume collection" do
-      {:ok, pid} = RealDataCollector.start_link(name: :test_real_data_collector_pause, interval: 100)
+      {:ok, pid} =
+        RealDataCollector.start_link(name: :test_real_data_collector_pause, interval: 100)
 
       # Get initial snapshot
       Process.sleep(150)
@@ -69,21 +74,22 @@ defmodule PrismaticStorage.Telemetry.RealDataCollectorTest do
       forall interval <- pos_integer() do
         constrained_interval = max(100, min(interval, 10_000))
 
-        {:ok, pid} = RealDataCollector.start_link(
-          name: :"test_real_data_collector_#{:erlang.unique_integer()}",
-          interval: constrained_interval
-        )
+        {:ok, pid} =
+          RealDataCollector.start_link(
+            name: :"test_real_data_collector_#{:erlang.unique_integer()}",
+            interval: constrained_interval
+          )
 
         Process.sleep(constrained_interval + 100)
         snapshot = RealDataCollector.get_snapshot(pid)
 
         result =
           is_map(snapshot) and
-          Map.has_key?(snapshot, :timestamp) and
-          Map.has_key?(snapshot, :memory_total) and
-          Map.has_key?(snapshot, :process_count) and
-          Map.has_key?(snapshot, :active_adapters) and
-          Map.has_key?(snapshot, :ops_per_second)
+            Map.has_key?(snapshot, :timestamp) and
+            Map.has_key?(snapshot, :memory_total) and
+            Map.has_key?(snapshot, :process_count) and
+            Map.has_key?(snapshot, :active_adapters) and
+            Map.has_key?(snapshot, :ops_per_second)
 
         GenServer.stop(pid)
         result
@@ -92,10 +98,11 @@ defmodule PrismaticStorage.Telemetry.RealDataCollectorTest do
 
     property "timestamp is always a positive integer" do
       forall _ <- integer() do
-        {:ok, pid} = RealDataCollector.start_link(
-          name: :"test_real_data_collector_timestamp_#{:erlang.unique_integer()}",
-          interval: 100
-        )
+        {:ok, pid} =
+          RealDataCollector.start_link(
+            name: :"test_real_data_collector_timestamp_#{:erlang.unique_integer()}",
+            interval: 100
+          )
 
         Process.sleep(200)
         snapshot = RealDataCollector.get_snapshot(pid)
@@ -104,7 +111,7 @@ defmodule PrismaticStorage.Telemetry.RealDataCollectorTest do
 
         result =
           is_integer(timestamp) and
-          timestamp > 0
+            timestamp > 0
 
         GenServer.stop(pid)
         result
@@ -113,10 +120,11 @@ defmodule PrismaticStorage.Telemetry.RealDataCollectorTest do
 
     property "memory_total is always a positive integer" do
       forall _ <- integer() do
-        {:ok, pid} = RealDataCollector.start_link(
-          name: :"test_real_data_collector_memory_#{:erlang.unique_integer()}",
-          interval: 100
-        )
+        {:ok, pid} =
+          RealDataCollector.start_link(
+            name: :"test_real_data_collector_memory_#{:erlang.unique_integer()}",
+            interval: 100
+          )
 
         Process.sleep(200)
         snapshot = RealDataCollector.get_snapshot(pid)
@@ -125,7 +133,7 @@ defmodule PrismaticStorage.Telemetry.RealDataCollectorTest do
 
         result =
           is_integer(memory_total) and
-          memory_total > 0
+            memory_total > 0
 
         GenServer.stop(pid)
         result
@@ -134,10 +142,11 @@ defmodule PrismaticStorage.Telemetry.RealDataCollectorTest do
 
     property "process_count is always a positive integer within limits" do
       forall _ <- integer() do
-        {:ok, pid} = RealDataCollector.start_link(
-          name: :"test_real_data_collector_proc_#{:erlang.unique_integer()}",
-          interval: 100
-        )
+        {:ok, pid} =
+          RealDataCollector.start_link(
+            name: :"test_real_data_collector_proc_#{:erlang.unique_integer()}",
+            interval: 100
+          )
 
         Process.sleep(200)
         snapshot = RealDataCollector.get_snapshot(pid)
@@ -147,8 +156,8 @@ defmodule PrismaticStorage.Telemetry.RealDataCollectorTest do
 
         result =
           is_integer(process_count) and
-          process_count > 0 and
-          process_count <= process_limit
+            process_count > 0 and
+            process_count <= process_limit
 
         GenServer.stop(pid)
         result
@@ -157,10 +166,11 @@ defmodule PrismaticStorage.Telemetry.RealDataCollectorTest do
 
     property "active_adapters is always a non-negative integer" do
       forall _ <- integer() do
-        {:ok, pid} = RealDataCollector.start_link(
-          name: :"test_real_data_collector_adapters_#{:erlang.unique_integer()}",
-          interval: 100
-        )
+        {:ok, pid} =
+          RealDataCollector.start_link(
+            name: :"test_real_data_collector_adapters_#{:erlang.unique_integer()}",
+            interval: 100
+          )
 
         Process.sleep(200)
         snapshot = RealDataCollector.get_snapshot(pid)
@@ -169,7 +179,7 @@ defmodule PrismaticStorage.Telemetry.RealDataCollectorTest do
 
         result =
           is_integer(active_adapters) and
-          active_adapters >= 0
+            active_adapters >= 0
 
         GenServer.stop(pid)
         result
@@ -178,10 +188,11 @@ defmodule PrismaticStorage.Telemetry.RealDataCollectorTest do
 
     property "ops_per_second is always a non-negative number" do
       forall _ <- integer() do
-        {:ok, pid} = RealDataCollector.start_link(
-          name: :"test_real_data_collector_ops_#{:erlang.unique_integer()}",
-          interval: 100
-        )
+        {:ok, pid} =
+          RealDataCollector.start_link(
+            name: :"test_real_data_collector_ops_#{:erlang.unique_integer()}",
+            interval: 100
+          )
 
         Process.sleep(200)
         snapshot = RealDataCollector.get_snapshot(pid)
@@ -190,7 +201,7 @@ defmodule PrismaticStorage.Telemetry.RealDataCollectorTest do
 
         result =
           is_number(ops_per_second) and
-          ops_per_second >= 0
+            ops_per_second >= 0
 
         GenServer.stop(pid)
         result
@@ -199,10 +210,11 @@ defmodule PrismaticStorage.Telemetry.RealDataCollectorTest do
 
     property "timestamps increase over time" do
       forall _ <- integer() do
-        {:ok, pid} = RealDataCollector.start_link(
-          name: :"test_real_data_collector_time_#{:erlang.unique_integer()}",
-          interval: 100
-        )
+        {:ok, pid} =
+          RealDataCollector.start_link(
+            name: :"test_real_data_collector_time_#{:erlang.unique_integer()}",
+            interval: 100
+          )
 
         Process.sleep(100)
         snapshot1 = RealDataCollector.get_snapshot(pid)
@@ -245,10 +257,11 @@ defmodule PrismaticStorage.Telemetry.RealDataCollectorTest do
     end
 
     test "emits telemetry events with correct structure" do
-      {:ok, pid} = RealDataCollector.start_link(
-        name: :test_real_data_collector_telemetry,
-        interval: 100
-      )
+      {:ok, pid} =
+        RealDataCollector.start_link(
+          name: :test_real_data_collector_telemetry,
+          interval: 100
+        )
 
       # Wait for at least one collection cycle
       assert_receive {:telemetry_event, event, measurements, metadata}, 500
@@ -272,10 +285,11 @@ defmodule PrismaticStorage.Telemetry.RealDataCollectorTest do
   describe "RealDataCollector fault tolerance" do
     test "survives invalid configuration gracefully" do
       # Start with invalid interval
-      {:ok, pid} = RealDataCollector.start_link(
-        name: :test_real_data_collector_invalid,
-        interval: -100
-      )
+      {:ok, pid} =
+        RealDataCollector.start_link(
+          name: :test_real_data_collector_invalid,
+          interval: -100
+        )
 
       assert Process.alive?(pid)
 
@@ -287,10 +301,11 @@ defmodule PrismaticStorage.Telemetry.RealDataCollectorTest do
     end
 
     test "handles pause/resume commands when not collecting" do
-      {:ok, pid} = RealDataCollector.start_link(
-        name: :test_real_data_collector_commands,
-        interval: 100
-      )
+      {:ok, pid} =
+        RealDataCollector.start_link(
+          name: :test_real_data_collector_commands,
+          interval: 100
+        )
 
       # Multiple pause commands should not crash
       send(pid, :pause_collection)
@@ -310,10 +325,11 @@ defmodule PrismaticStorage.Telemetry.RealDataCollectorTest do
     end
 
     test "handles very short intervals gracefully" do
-      {:ok, pid} = RealDataCollector.start_link(
-        name: :test_real_data_collector_short,
-        interval: 1
-      )
+      {:ok, pid} =
+        RealDataCollector.start_link(
+          name: :test_real_data_collector_short,
+          interval: 1
+        )
 
       assert Process.alive?(pid)
 

@@ -4,8 +4,14 @@ defmodule Prismatic.Repo.Migrations.CreateCzechCourtDocuments do
   def up do
     create table(:czech_court_documents, primary_key: false) do
       add :id, :uuid, primary_key: true, default: fragment("uuid_generate_v4()")
-      add :investigation_id, references(:osint_investigations, type: :uuid, on_delete: :delete_all), null: false
-      add :case_id, references(:czech_court_cases, type: :uuid, on_delete: :delete_all), null: false
+
+      add :investigation_id,
+          references(:osint_investigations, type: :uuid, on_delete: :delete_all),
+          null: false
+
+      add :case_id, references(:czech_court_cases, type: :uuid, on_delete: :delete_all),
+        null: false
+
       add :court_id, references(:czech_courts, type: :uuid, on_delete: :nilify_all)
 
       # Document identification
@@ -99,14 +105,17 @@ defmodule Prismatic.Repo.Migrations.CreateCzechCourtDocuments do
 
     # Create constraints
     create constraint(:czech_court_documents, :valid_document_type,
-      check: "document_type IN ('petition', 'ruling', 'judgment', 'order', 'motion', 'transcript', 'notice', 'other')"
-    )
+             check:
+               "document_type IN ('petition', 'ruling', 'judgment', 'order', 'motion', 'transcript', 'notice', 'other')"
+           )
+
     create constraint(:czech_court_documents, :valid_download_status,
-      check: "download_status IN ('pending', 'downloaded', 'failed', 'deleted')"
-    )
+             check: "download_status IN ('pending', 'downloaded', 'failed', 'deleted')"
+           )
+
     create constraint(:czech_court_documents, :valid_parse_status,
-      check: "parse_status IN ('pending', 'parsing', 'parsed', 'failed')"
-    )
+             check: "parse_status IN ('pending', 'parsing', 'parsed', 'failed')"
+           )
 
     # Create update trigger
     execute """

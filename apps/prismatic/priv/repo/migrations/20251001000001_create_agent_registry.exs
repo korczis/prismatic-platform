@@ -4,7 +4,8 @@ defmodule Prismatic.Repo.Migrations.CreateAgentRegistry do
   def up do
     # 1. Enable required extensions
     execute "CREATE EXTENSION IF NOT EXISTS \"uuid-ossp\""
-    execute "CREATE EXTENSION IF NOT EXISTS \"pg_trgm\""  # For fuzzy text search
+    # For fuzzy text search
+    execute "CREATE EXTENSION IF NOT EXISTS \"pg_trgm\""
 
     # 2. Create agent types enum
     execute """
@@ -34,7 +35,8 @@ defmodule Prismatic.Repo.Migrations.CreateAgentRegistry do
     # 4. Create agent_registry table
     create table(:agent_registry, primary_key: false) do
       add :id, :uuid, primary_key: true, default: fragment("uuid_generate_v4()")
-      add :agent_key, :string, null: false  # Unique identifier like "prismatic_supreme_commander"
+      # Unique identifier like "prismatic_supreme_commander"
+      add :agent_key, :string, null: false
       add :name, :string, null: false
       add :type, :agent_type, null: false
       add :status, :agent_status, null: false, default: "idle"
@@ -48,7 +50,8 @@ defmodule Prismatic.Repo.Migrations.CreateAgentRegistry do
       # Hierarchy and relationships
       add :parent_agent_id, references(:agent_registry, type: :uuid, on_delete: :nilify_all)
       add :hierarchy_level, :integer, null: false, default: 0
-      add :specialization_domain, :string  # e.g., "storage", "web", "analytics"
+      # e.g., "storage", "web", "analytics"
+      add :specialization_domain, :string
 
       # Performance tracking
       add :total_executions, :bigint, null: false, default: 0
@@ -59,7 +62,8 @@ defmodule Prismatic.Repo.Migrations.CreateAgentRegistry do
       # Health and monitoring
       add :last_health_check_at, :utc_datetime_usec
       add :last_execution_at, :utc_datetime_usec
-      add :health_score, :float  # 0.0 to 1.0
+      # 0.0 to 1.0
+      add :health_score, :float
 
       timestamps(type: :utc_datetime_usec)
     end
@@ -77,14 +81,21 @@ defmodule Prismatic.Repo.Migrations.CreateAgentRegistry do
 
     # Full-text search on name and agent_key (trigram indexes)
     execute "CREATE INDEX agent_registry_name_trgm_idx ON agent_registry USING GIN (name gin_trgm_ops)"
+
     execute "CREATE INDEX agent_registry_key_trgm_idx ON agent_registry USING GIN (agent_key gin_trgm_ops)"
 
     # 6. Create agent_relationships table for complex relationships
     create table(:agent_relationships, primary_key: false) do
       add :id, :uuid, primary_key: true, default: fragment("uuid_generate_v4()")
-      add :source_agent_id, references(:agent_registry, type: :uuid, on_delete: :delete_all), null: false
-      add :target_agent_id, references(:agent_registry, type: :uuid, on_delete: :delete_all), null: false
-      add :relationship_type, :string, null: false  # "coordinates", "supervises", "depends_on", etc.
+
+      add :source_agent_id, references(:agent_registry, type: :uuid, on_delete: :delete_all),
+        null: false
+
+      add :target_agent_id, references(:agent_registry, type: :uuid, on_delete: :delete_all),
+        null: false
+
+      # "coordinates", "supervises", "depends_on", etc.
+      add :relationship_type, :string, null: false
       add :metadata, :jsonb, default: "{}"
 
       timestamps(type: :utc_datetime_usec)
@@ -93,14 +104,19 @@ defmodule Prismatic.Repo.Migrations.CreateAgentRegistry do
     create index(:agent_relationships, [:source_agent_id])
     create index(:agent_relationships, [:target_agent_id])
     create index(:agent_relationships, [:relationship_type])
-    create unique_index(:agent_relationships, [:source_agent_id, :target_agent_id, :relationship_type],
-      name: :agent_relationships_unique_idx)
+
+    create unique_index(
+             :agent_relationships,
+             [:source_agent_id, :target_agent_id, :relationship_type],
+             name: :agent_relationships_unique_idx
+           )
 
     # 7. Create agent_executions table for execution history
     create table(:agent_executions, primary_key: false) do
       add :id, :uuid, primary_key: true, default: fragment("uuid_generate_v4()")
       add :agent_id, references(:agent_registry, type: :uuid, on_delete: :delete_all), null: false
-      add :execution_id, :uuid, null: false  # For tracking related executions
+      # For tracking related executions
+      add :execution_id, :uuid, null: false
 
       # Execution details
       add :task_type, :string, null: false
@@ -114,7 +130,8 @@ defmodule Prismatic.Repo.Migrations.CreateAgentRegistry do
       add :duration_ms, :integer
 
       # Status and error handling
-      add :status, :string, null: false  # "running", "completed", "failed", "timeout"
+      # "running", "completed", "failed", "timeout"
+      add :status, :string, null: false
       add :error_message, :text
       add :error_stacktrace, :text
 
@@ -136,15 +153,20 @@ defmodule Prismatic.Repo.Migrations.CreateAgentRegistry do
     create table(:agent_coordination_state, primary_key: false) do
       add :id, :uuid, primary_key: true, default: fragment("uuid_generate_v4()")
       add :coordination_id, :uuid, null: false
-      add :coordinator_agent_id, references(:agent_registry, type: :uuid, on_delete: :delete_all), null: false
+
+      add :coordinator_agent_id, references(:agent_registry, type: :uuid, on_delete: :delete_all),
+        null: false
 
       # Coordination details
       add :objective, :text, null: false
-      add :strategy, :string  # "parallel", "sequential", "adaptive"
-      add :status, :string, null: false, default: "planning"  # "planning", "executing", "completed", "failed"
+      # "parallel", "sequential", "adaptive"
+      add :strategy, :string
+      # "planning", "executing", "completed", "failed"
+      add :status, :string, null: false, default: "planning"
 
       # Participating agents
-      add :agent_assignments, :jsonb, null: false, default: "[]"  # [{agent_id, role, status, result}]
+      # [{agent_id, role, status, result}]
+      add :agent_assignments, :jsonb, null: false, default: "[]"
 
       # Progress tracking
       add :total_steps, :integer

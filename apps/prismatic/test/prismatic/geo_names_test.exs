@@ -21,29 +21,31 @@ defmodule Prismatic.GeoNamesTest do
   describe "find_nearest/2" do
     setup do
       # Insert test data
-      prague = insert_geoname(%{
-        geoname_id: 3067696,
-        name: "Prague",
-        ascii_name: "Prague",
-        latitude: 50.0755,
-        longitude: 14.4378,
-        feature_class: "P",
-        feature_code: "PPLC",
-        country_code: "CZ",
-        population: 1_165_581
-      })
+      prague =
+        insert_geoname(%{
+          geoname_id: 3_067_696,
+          name: "Prague",
+          ascii_name: "Prague",
+          latitude: 50.0755,
+          longitude: 14.4378,
+          feature_class: "P",
+          feature_code: "PPLC",
+          country_code: "CZ",
+          population: 1_165_581
+        })
 
-      brno = insert_geoname(%{
-        geoname_id: 3078610,
-        name: "Brno",
-        ascii_name: "Brno",
-        latitude: 49.1951,
-        longitude: 16.6068,
-        feature_class: "P",
-        feature_code: "PPLA",
-        country_code: "CZ",
-        population: 369_559
-      })
+      brno =
+        insert_geoname(%{
+          geoname_id: 3_078_610,
+          name: "Brno",
+          ascii_name: "Brno",
+          latitude: 49.1951,
+          longitude: 16.6068,
+          feature_class: "P",
+          feature_code: "PPLA",
+          country_code: "CZ",
+          population: 369_559
+        })
 
       %{prague: prague, brno: brno}
     end
@@ -74,7 +76,7 @@ defmodule Prismatic.GeoNamesTest do
   describe "search_by_name/2" do
     setup do
       insert_geoname(%{
-        geoname_id: 3067696,
+        geoname_id: 3_067_696,
         name: "Prague",
         ascii_name: "Prague",
         alternate_names: ["Praha", "Prag"],
@@ -113,10 +115,11 @@ defmodule Prismatic.GeoNamesTest do
     test "calculates distance between Prague and Brno" do
       # Prague: 50.0755, 14.4378
       # Brno: 49.1951, 16.6068
-      {:ok, distance} = GeoNames.calculate_distance(
-        {50.0755, 14.4378},
-        {49.1951, 16.6068}
-      )
+      {:ok, distance} =
+        GeoNames.calculate_distance(
+          {50.0755, 14.4378},
+          {49.1951, 16.6068}
+        )
 
       # Actual distance is approximately 193 km
       assert distance > 190
@@ -124,10 +127,11 @@ defmodule Prismatic.GeoNamesTest do
     end
 
     test "distance from point to itself is zero" do
-      {:ok, distance} = GeoNames.calculate_distance(
-        {50.0755, 14.4378},
-        {50.0755, 14.4378}
-      )
+      {:ok, distance} =
+        GeoNames.calculate_distance(
+          {50.0755, 14.4378},
+          {50.0755, 14.4378}
+        )
 
       assert distance < 0.01
     end
@@ -137,7 +141,7 @@ defmodule Prismatic.GeoNamesTest do
     setup do
       # Prague
       insert_geoname(%{
-        geoname_id: 3067696,
+        geoname_id: 3_067_696,
         name: "Prague",
         ascii_name: "Prague",
         latitude: 50.0755,
@@ -149,7 +153,7 @@ defmodule Prismatic.GeoNamesTest do
 
       # Beroun (45km from Prague)
       insert_geoname(%{
-        geoname_id: 3079012,
+        geoname_id: 3_079_012,
         name: "Beroun",
         ascii_name: "Beroun",
         latitude: 49.9639,
@@ -170,11 +174,12 @@ defmodule Prismatic.GeoNamesTest do
     end
 
     test "respects feature class filter" do
-      {:ok, results} = GeoNames.within_radius(
-        {50.0755, 14.4378},
-        50.0,
-        feature_class: "P"
-      )
+      {:ok, results} =
+        GeoNames.within_radius(
+          {50.0755, 14.4378},
+          50.0,
+          feature_class: "P"
+        )
 
       assert Enum.all?(results, &(&1.feature_class == "P"))
     end
@@ -183,7 +188,7 @@ defmodule Prismatic.GeoNamesTest do
   describe "enrich_location/1" do
     setup do
       insert_geoname(%{
-        geoname_id: 3067696,
+        geoname_id: 3_067_696,
         name: "Prague",
         ascii_name: "Prague",
         latitude: 50.0755,
@@ -200,9 +205,10 @@ defmodule Prismatic.GeoNamesTest do
     end
 
     test "enriches location with coordinates" do
-      {:ok, enriched} = GeoNames.enrich_location(%{
-        coordinates: {50.08, 14.44}
-      })
+      {:ok, enriched} =
+        GeoNames.enrich_location(%{
+          coordinates: {50.08, 14.44}
+        })
 
       assert enriched.name == "Prague"
       assert enriched.country_code == "CZ"
@@ -211,10 +217,11 @@ defmodule Prismatic.GeoNamesTest do
     end
 
     test "enriches location with place name" do
-      {:ok, enriched} = GeoNames.enrich_location(%{
-        place_name: "Prague",
-        country_code: "CZ"
-      })
+      {:ok, enriched} =
+        GeoNames.enrich_location(%{
+          place_name: "Prague",
+          country_code: "CZ"
+        })
 
       assert enriched.name == "Prague"
       assert enriched.population == 1_165_581
@@ -224,7 +231,7 @@ defmodule Prismatic.GeoNamesTest do
   describe "statistics/0" do
     setup do
       insert_geoname(%{
-        geoname_id: 3067696,
+        geoname_id: 3_067_696,
         name: "Prague",
         ascii_name: "Prague",
         latitude: 50.0755,

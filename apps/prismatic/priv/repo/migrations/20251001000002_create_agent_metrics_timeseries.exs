@@ -6,7 +6,8 @@ defmodule Prismatic.Repo.Migrations.CreateAgentMetricsTimeseries do
     create table(:agent_metrics, primary_key: false) do
       add :time, :utc_datetime_usec, null: false
       add :agent_id, :uuid, null: false
-      add :metric_type, :string, null: false  # "execution_time", "cpu_usage", "memory_usage", etc.
+      # "execution_time", "cpu_usage", "memory_usage", etc.
+      add :metric_type, :string, null: false
 
       # Metric values
       add :value, :float, null: false
@@ -149,9 +150,12 @@ defmodule Prismatic.Repo.Migrations.CreateAgentMetricsTimeseries do
       add :agent_id, :uuid, null: false
 
       # Health metrics
-      add :health_score, :float, null: false  # 0.0 to 1.0
-      add :availability_ratio, :float  # Percentage uptime
-      add :success_rate, :float  # Successful executions / total executions
+      # 0.0 to 1.0
+      add :health_score, :float, null: false
+      # Percentage uptime
+      add :availability_ratio, :float
+      # Successful executions / total executions
+      add :success_rate, :float
       add :avg_response_time_ms, :float
 
       # Resource metrics

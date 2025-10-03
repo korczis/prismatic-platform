@@ -4,8 +4,12 @@ defmodule Prismatic.Repo.Migrations.CreateCzechDocumentEntities do
   def up do
     create table(:czech_document_entities, primary_key: false) do
       add :id, :uuid, primary_key: true, default: fragment("uuid_generate_v4()")
-      add :document_id, references(:czech_court_documents, type: :uuid, on_delete: :delete_all), null: false
-      add :entity_id, references(:czech_court_entities, type: :uuid, on_delete: :delete_all), null: false
+
+      add :document_id, references(:czech_court_documents, type: :uuid, on_delete: :delete_all),
+        null: false
+
+      add :entity_id, references(:czech_court_entities, type: :uuid, on_delete: :delete_all),
+        null: false
 
       # Context of mention
       add :mention_type, :string, null: false, size: 50
@@ -36,7 +40,10 @@ defmodule Prismatic.Repo.Migrations.CreateCzechDocumentEntities do
     create index(:czech_document_entities, [:document_id])
     create index(:czech_document_entities, [:entity_id])
     create index(:czech_document_entities, [:mention_type])
-    create index(:czech_document_entities, [:importance], where: "importance IN ('critical', 'high')")
+
+    create index(:czech_document_entities, [:importance],
+             where: "importance IN ('critical', 'high')"
+           )
   end
 
   def down do

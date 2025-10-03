@@ -26,23 +26,23 @@ defmodule Prismatic.Repo.Migrations.OptimizeCzechCourtsSearch do
     execute """
     CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_czech_court_cases_court_number
     ON czech_court_cases(court_id, case_number)
-    WHERE deleted_at IS NULL
+
     """
 
     # Full-text search index for case content
-    # Combines case number, plaintiffs, and defendants for comprehensive search
+    # Combines case number, plaintiff, defendant, and subject for comprehensive search
     # Use case: "Search for all cases involving company ABC"
     execute """
     CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_czech_court_cases_fts
     ON czech_court_cases USING GIN (
       to_tsvector('simple',
         coalesce(case_number, '') || ' ' ||
-        coalesce(plaintiffs::text, '') || ' ' ||
-        coalesce(defendants::text, '') || ' ' ||
-        coalesce(subject_matter, '')
+        coalesce(plaintiff, '') || ' ' ||
+        coalesce(defendant, '') || ' ' ||
+        coalesce(subject, '')
       )
     )
-    WHERE deleted_at IS NULL
+
     """
 
     # Date range index for filing date queries
@@ -50,15 +50,15 @@ defmodule Prismatic.Repo.Migrations.OptimizeCzechCourtsSearch do
     execute """
     CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_czech_court_cases_filing_date
     ON czech_court_cases(filing_date DESC)
-    WHERE deleted_at IS NULL
+
     """
 
-    # Composite index for case status and hearing date
-    # Use case: "Find upcoming hearings for pending cases"
+    # Composite index for case status and last hearing date
+    # Use case: "Find recent hearings for pending cases"
     execute """
     CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_czech_court_cases_status_hearing
-    ON czech_court_cases(status, next_hearing_date)
-    WHERE deleted_at IS NULL AND next_hearing_date IS NOT NULL
+    ON czech_court_cases(status, last_hearing_date)
+    WHERE last_hearing_date IS NOT NULL
     """
 
     # ========================================
@@ -70,15 +70,15 @@ defmodule Prismatic.Repo.Migrations.OptimizeCzechCourtsSearch do
     execute """
     CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_czech_court_documents_case_id
     ON czech_court_documents(case_id)
-    WHERE deleted_at IS NULL
+
     """
 
     # Composite index for document type and date
     # Use case: "Find recent judgments"
     execute """
     CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_czech_court_documents_type_date
-    ON czech_court_documents(document_type, filed_date DESC)
-    WHERE deleted_at IS NULL
+    ON czech_court_documents(document_type, filing_date DESC)
+
     """
 
     # Full-text search on document content
@@ -88,50 +88,50 @@ defmodule Prismatic.Repo.Migrations.OptimizeCzechCourtsSearch do
     ON czech_court_documents USING GIN (
       to_tsvector('simple',
         coalesce(document_number, '') || ' ' ||
-        coalesce(content, '')
+        coalesce(content_text, '')
       )
     )
-    WHERE deleted_at IS NULL
+
     """
 
     # ========================================
     # Czech Court Entities Indexes
     # ========================================
 
-    # Entity lookup by identification number (IČO)
+    # Entity lookup by IČO (Czech company ID number)
     # Use case: "Find all cases for company IČO 12345678"
     execute """
     CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_czech_court_entities_ico
-    ON czech_court_entities(identification_number)
-    WHERE deleted_at IS NULL AND identification_number IS NOT NULL
+    ON czech_court_entities(ico)
+    WHERE ico IS NOT NULL
     """
 
     # Entity name search using trigrams
     # Use case: "Find entity with name similar to 'ABC Company'"
     execute """
     CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_czech_court_entities_name_trgm
-    ON czech_court_entities USING GIN (name gin_trgm_ops)
-    WHERE deleted_at IS NULL
+    ON czech_court_entities USING GIN (primary_name gin_trgm_ops)
+
     """
 
-    # Entity type and role index
-    # Use case: "Find all individuals who are plaintiffs"
+    # Entity type index
+    # Use case: "Find all entities of a specific type"
     execute """
-    CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_czech_court_entities_type_role
-    ON czech_court_entities(entity_type, role)
-    WHERE deleted_at IS NULL
+    CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_czech_court_entities_type
+    ON czech_court_entities(entity_type)
+
     """
 
     # ========================================
     # Czech Courts Basic Indexes
     # ========================================
 
-    # Court code index for lookups
-    # Use case: "Find court by code"
+    # Court subjkod index for lookups
+    # Use case: "Find court by subjkod (court identifier)"
     execute """
-    CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_czech_courts_code
-    ON czech_courts(code)
-    WHERE deleted_at IS NULL
+    CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_czech_courts_subjkod
+    ON czech_courts(subjkod)
+
     """
 
     # Court type and jurisdiction index
@@ -139,7 +139,7 @@ defmodule Prismatic.Repo.Migrations.OptimizeCzechCourtsSearch do
     execute """
     CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_czech_courts_type
     ON czech_courts(court_type)
-    WHERE deleted_at IS NULL
+
     """
 
     # ========================================
@@ -150,37 +150,37 @@ defmodule Prismatic.Repo.Migrations.OptimizeCzechCourtsSearch do
     # Use case: "Find all active alerts for new cases"
     execute """
     CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_czech_alerts_type_active
-    ON czech_alerts(alert_type, active)
-    WHERE deleted_at IS NULL AND active = true
+    ON czech_alerts(alert_type, is_active)
+    WHERE is_active = true
     """
 
-    # User alerts index
-    # Use case: "Load all alerts for a user"
+    # Investigation alerts index
+    # Use case: "Load all alerts for an investigation"
     execute """
-    CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_czech_alerts_user_id
-    ON czech_alerts(user_id)
-    WHERE deleted_at IS NULL
+    CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_czech_alerts_investigation_id
+    ON czech_alerts(investigation_id)
+
     """
 
-    # Alert criteria index for matching
-    # Use case: "Find alerts matching case criteria"
+    # Alert conditions index for matching
+    # Use case: "Find alerts matching case conditions"
     execute """
-    CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_czech_alerts_criteria_gin
-    ON czech_alerts USING GIN (criteria)
-    WHERE deleted_at IS NULL AND active = true
+    CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_czech_alerts_conditions_gin
+    ON czech_alerts USING GIN (conditions)
+    WHERE is_active = true
     """
   end
 
   def down do
     # Drop indexes in reverse order
-    execute "DROP INDEX CONCURRENTLY IF EXISTS idx_czech_alerts_criteria_gin"
-    execute "DROP INDEX CONCURRENTLY IF EXISTS idx_czech_alerts_user_id"
+    execute "DROP INDEX CONCURRENTLY IF EXISTS idx_czech_alerts_conditions_gin"
+    execute "DROP INDEX CONCURRENTLY IF EXISTS idx_czech_alerts_investigation_id"
     execute "DROP INDEX CONCURRENTLY IF EXISTS idx_czech_alerts_type_active"
 
     execute "DROP INDEX CONCURRENTLY IF EXISTS idx_czech_courts_type"
-    execute "DROP INDEX CONCURRENTLY IF EXISTS idx_czech_courts_code"
+    execute "DROP INDEX CONCURRENTLY IF EXISTS idx_czech_courts_subjkod"
 
-    execute "DROP INDEX CONCURRENTLY IF EXISTS idx_czech_court_entities_type_role"
+    execute "DROP INDEX CONCURRENTLY IF EXISTS idx_czech_court_entities_type"
     execute "DROP INDEX CONCURRENTLY IF EXISTS idx_czech_court_entities_name_trgm"
     execute "DROP INDEX CONCURRENTLY IF EXISTS idx_czech_court_entities_ico"
 

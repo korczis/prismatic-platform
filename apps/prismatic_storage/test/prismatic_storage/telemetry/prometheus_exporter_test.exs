@@ -23,7 +23,7 @@ defmodule PrismaticStorage.Telemetry.PrometheusExporterTest do
     end
 
     test "includes custom timestamp when provided" do
-      timestamp = 1234567890
+      timestamp = 1_234_567_890
       metrics = PrometheusExporter.export(timestamp: timestamp)
 
       assert String.contains?(metrics, "1234567890")
@@ -124,9 +124,11 @@ defmodule PrismaticStorage.Telemetry.PrometheusExporterTest do
 
       # Adapter metrics should include adapter labels
       lines = String.split(metrics, "\n", trim: true)
-      adapter_lines = Enum.filter(lines, fn line ->
-        String.contains?(line, "adapter=") and not String.starts_with?(line, "#")
-      end)
+
+      adapter_lines =
+        Enum.filter(lines, fn line ->
+          String.contains?(line, "adapter=") and not String.starts_with?(line, "#")
+        end)
 
       # Should have some adapter metrics with labels
       assert length(adapter_lines) > 0

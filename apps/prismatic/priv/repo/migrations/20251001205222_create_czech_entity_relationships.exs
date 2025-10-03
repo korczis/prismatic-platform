@@ -4,9 +4,15 @@ defmodule Prismatic.Repo.Migrations.CreateCzechEntityRelationships do
   def up do
     create table(:czech_entity_relationships, primary_key: false) do
       add :id, :uuid, primary_key: true, default: fragment("uuid_generate_v4()")
-      add :investigation_id, references(:osint_investigations, type: :uuid, on_delete: :delete_all)
-      add :from_entity_id, references(:czech_court_entities, type: :uuid, on_delete: :delete_all), null: false
-      add :to_entity_id, references(:czech_court_entities, type: :uuid, on_delete: :delete_all), null: false
+
+      add :investigation_id,
+          references(:osint_investigations, type: :uuid, on_delete: :delete_all)
+
+      add :from_entity_id, references(:czech_court_entities, type: :uuid, on_delete: :delete_all),
+        null: false
+
+      add :to_entity_id, references(:czech_court_entities, type: :uuid, on_delete: :delete_all),
+        null: false
 
       # Relationship type and attributes
       add :relationship_type, :string, null: false, size: 100
@@ -45,19 +51,31 @@ defmodule Prismatic.Repo.Migrations.CreateCzechEntityRelationships do
     create index(:czech_entity_relationships, [:to_entity_id])
     create index(:czech_entity_relationships, [:relationship_type])
     create index(:czech_entity_relationships, [:investigation_id])
-    create index(:czech_entity_relationships, [:from_entity_id, :to_entity_id], where: "is_bidirectional = true")
-    create index(:czech_entity_relationships, [:from_entity_id, :is_current], where: "is_current = true")
+
+    create index(:czech_entity_relationships, [:from_entity_id, :to_entity_id],
+             where: "is_bidirectional = true"
+           )
+
+    create index(:czech_entity_relationships, [:from_entity_id, :is_current],
+             where: "is_current = true"
+           )
 
     # Composite index for graph traversal queries
-    create index(:czech_entity_relationships, [:from_entity_id, :to_entity_id, :relationship_type, :is_current])
+    create index(:czech_entity_relationships, [
+             :from_entity_id,
+             :to_entity_id,
+             :relationship_type,
+             :is_current
+           ])
 
     # Create constraints
     create constraint(:czech_entity_relationships, :no_self_relationship,
-      check: "from_entity_id != to_entity_id"
-    )
+             check: "from_entity_id != to_entity_id"
+           )
+
     create constraint(:czech_entity_relationships, :valid_strength,
-      check: "strength IN ('weak', 'medium', 'strong')"
-    )
+             check: "strength IN ('weak', 'medium', 'strong')"
+           )
 
     # Create update trigger
     execute """

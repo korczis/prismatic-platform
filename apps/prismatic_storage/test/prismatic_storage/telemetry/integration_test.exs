@@ -10,30 +10,35 @@ defmodule PrismaticStorage.Telemetry.IntegrationTest do
   describe "Cross-collector integration" do
     test "all collectors can run simultaneously" do
       # Start all collectors with unique names
-      {:ok, system_pid} = SystemCollector.start_link(
-        name: :integration_system_collector,
-        interval: 200
-      )
+      {:ok, system_pid} =
+        SystemCollector.start_link(
+          name: :integration_system_collector,
+          interval: 200
+        )
 
-      {:ok, health_pid} = HealthCollector.start_link(
-        name: :integration_health_collector,
-        interval: 200
-      )
+      {:ok, health_pid} =
+        HealthCollector.start_link(
+          name: :integration_health_collector,
+          interval: 200
+        )
 
-      {:ok, operation_pid} = OperationCollector.start_link(
-        name: :integration_operation_collector,
-        interval: 200
-      )
+      {:ok, operation_pid} =
+        OperationCollector.start_link(
+          name: :integration_operation_collector,
+          interval: 200
+        )
 
-      {:ok, real_data_pid} = RealDataCollector.start_link(
-        name: :integration_real_data_collector,
-        interval: 200
-      )
+      {:ok, real_data_pid} =
+        RealDataCollector.start_link(
+          name: :integration_real_data_collector,
+          interval: 200
+        )
 
-      {:ok, monitor_pid} = AdapterMonitor.start_link(
-        name: :integration_adapter_monitor,
-        interval: 200
-      )
+      {:ok, monitor_pid} =
+        AdapterMonitor.start_link(
+          name: :integration_adapter_monitor,
+          interval: 200
+        )
 
       # Wait for all collectors to complete at least one cycle
       Process.sleep(400)
@@ -71,15 +76,17 @@ defmodule PrismaticStorage.Telemetry.IntegrationTest do
 
     test "collectors can be paused and resumed independently" do
       # Start two collectors
-      {:ok, system_pid} = SystemCollector.start_link(
-        name: :pause_test_system,
-        interval: 100
-      )
+      {:ok, system_pid} =
+        SystemCollector.start_link(
+          name: :pause_test_system,
+          interval: 100
+        )
 
-      {:ok, health_pid} = HealthCollector.start_link(
-        name: :pause_test_health,
-        interval: 100
-      )
+      {:ok, health_pid} =
+        HealthCollector.start_link(
+          name: :pause_test_health,
+          interval: 100
+        )
 
       Process.sleep(150)
 
@@ -157,25 +164,29 @@ defmodule PrismaticStorage.Telemetry.IntegrationTest do
       )
 
       # Start collectors
-      {:ok, system_pid} = SystemCollector.start_link(
-        name: :telemetry_test_system,
-        interval: 100
-      )
+      {:ok, system_pid} =
+        SystemCollector.start_link(
+          name: :telemetry_test_system,
+          interval: 100
+        )
 
-      {:ok, health_pid} = HealthCollector.start_link(
-        name: :telemetry_test_health,
-        interval: 100
-      )
+      {:ok, health_pid} =
+        HealthCollector.start_link(
+          name: :telemetry_test_health,
+          interval: 100
+        )
 
-      {:ok, operation_pid} = OperationCollector.start_link(
-        name: :telemetry_test_operations,
-        interval: 100
-      )
+      {:ok, operation_pid} =
+        OperationCollector.start_link(
+          name: :telemetry_test_operations,
+          interval: 100
+        )
 
-      {:ok, real_data_pid} = RealDataCollector.start_link(
-        name: :telemetry_test_real_data,
-        interval: 100
-      )
+      {:ok, real_data_pid} =
+        RealDataCollector.start_link(
+          name: :telemetry_test_real_data,
+          interval: 100
+        )
 
       # Wait for events
       assert_receive :system_event, 500
@@ -197,15 +208,17 @@ defmodule PrismaticStorage.Telemetry.IntegrationTest do
 
     test "collectors handle high-frequency data collection" do
       # Start collectors with very short intervals
-      {:ok, system_pid} = SystemCollector.start_link(
-        name: :high_freq_system,
-        interval: 10
-      )
+      {:ok, system_pid} =
+        SystemCollector.start_link(
+          name: :high_freq_system,
+          interval: 10
+        )
 
-      {:ok, real_data_pid} = RealDataCollector.start_link(
-        name: :high_freq_real_data,
-        interval: 10
-      )
+      {:ok, real_data_pid} =
+        RealDataCollector.start_link(
+          name: :high_freq_real_data,
+          interval: 10
+        )
 
       # Wait for multiple rapid cycles
       Process.sleep(200)
@@ -227,15 +240,17 @@ defmodule PrismaticStorage.Telemetry.IntegrationTest do
 
     test "data consistency across collectors" do
       # Start collectors
-      {:ok, system_pid} = SystemCollector.start_link(
-        name: :consistency_system,
-        interval: 100
-      )
+      {:ok, system_pid} =
+        SystemCollector.start_link(
+          name: :consistency_system,
+          interval: 100
+        )
 
-      {:ok, real_data_pid} = RealDataCollector.start_link(
-        name: :consistency_real_data,
-        interval: 100
-      )
+      {:ok, real_data_pid} =
+        RealDataCollector.start_link(
+          name: :consistency_real_data,
+          interval: 100
+        )
 
       Process.sleep(200)
 
@@ -266,10 +281,11 @@ defmodule PrismaticStorage.Telemetry.IntegrationTest do
   describe "Collector stress testing" do
     test "collectors survive rapid start/stop cycles" do
       for _ <- 1..5 do
-        {:ok, pid} = SystemCollector.start_link(
-          name: :"stress_test_#{:erlang.unique_integer()}",
-          interval: 100
-        )
+        {:ok, pid} =
+          SystemCollector.start_link(
+            name: :"stress_test_#{:erlang.unique_integer()}",
+            interval: 100
+          )
 
         Process.sleep(50)
         assert Process.alive?(pid)
@@ -280,17 +296,19 @@ defmodule PrismaticStorage.Telemetry.IntegrationTest do
     end
 
     test "collectors handle concurrent operations" do
-      {:ok, pid} = SystemCollector.start_link(
-        name: :concurrent_test,
-        interval: 100
-      )
+      {:ok, pid} =
+        SystemCollector.start_link(
+          name: :concurrent_test,
+          interval: 100
+        )
 
       # Spawn multiple tasks accessing the collector concurrently
-      tasks = for _ <- 1..20 do
-        Task.async(fn ->
-          SystemCollector.get_metrics(pid)
-        end)
-      end
+      tasks =
+        for _ <- 1..20 do
+          Task.async(fn ->
+            SystemCollector.get_metrics(pid)
+          end)
+        end
 
       results = Task.await_many(tasks)
 
@@ -302,10 +320,11 @@ defmodule PrismaticStorage.Telemetry.IntegrationTest do
     end
 
     test "collectors maintain performance under load" do
-      {:ok, pid} = SystemCollector.start_link(
-        name: :load_test,
-        interval: 50
-      )
+      {:ok, pid} =
+        SystemCollector.start_link(
+          name: :load_test,
+          interval: 50
+        )
 
       # Measure time for 100 metric retrievals
       start_time = System.monotonic_time(:millisecond)
@@ -339,10 +358,11 @@ defmodule PrismaticStorage.Telemetry.IntegrationTest do
         nil
       )
 
-      {:ok, pid} = SystemCollector.start_link(
-        name: :crash_recovery_test,
-        interval: 100
-      )
+      {:ok, pid} =
+        SystemCollector.start_link(
+          name: :crash_recovery_test,
+          interval: 100
+        )
 
       # Wait for event
       assert_receive :handler_called, 500

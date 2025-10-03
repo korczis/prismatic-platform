@@ -22,6 +22,7 @@ defmodule PrismaticStorage.Telemetry.EndToEndTest do
 
       Enum.each(events_to_track, fn event ->
         event_name = Enum.join(event, "_")
+
         :telemetry.attach(
           "e2e-#{event_name}",
           event,
@@ -33,30 +34,35 @@ defmodule PrismaticStorage.Telemetry.EndToEndTest do
       end)
 
       # Start all collectors
-      {:ok, system_pid} = SystemCollector.start_link(
-        name: :e2e_system_collector,
-        interval: 100
-      )
+      {:ok, system_pid} =
+        SystemCollector.start_link(
+          name: :e2e_system_collector,
+          interval: 100
+        )
 
-      {:ok, health_pid} = HealthCollector.start_link(
-        name: :e2e_health_collector,
-        interval: 100
-      )
+      {:ok, health_pid} =
+        HealthCollector.start_link(
+          name: :e2e_health_collector,
+          interval: 100
+        )
 
-      {:ok, operation_pid} = OperationCollector.start_link(
-        name: :e2e_operation_collector,
-        interval: 100
-      )
+      {:ok, operation_pid} =
+        OperationCollector.start_link(
+          name: :e2e_operation_collector,
+          interval: 100
+        )
 
-      {:ok, real_data_pid} = RealDataCollector.start_link(
-        name: :e2e_real_data_collector,
-        interval: 100
-      )
+      {:ok, real_data_pid} =
+        RealDataCollector.start_link(
+          name: :e2e_real_data_collector,
+          interval: 100
+        )
 
-      {:ok, monitor_pid} = AdapterMonitor.start_link(
-        name: :e2e_adapter_monitor,
-        interval: 100
-      )
+      {:ok, monitor_pid} =
+        AdapterMonitor.start_link(
+          name: :e2e_adapter_monitor,
+          interval: 100
+        )
 
       # Wait for all collectors to emit events
       assert_receive {:telemetry_event, [:prismatic_storage, :system, :metrics], _, _}, 500
@@ -108,10 +114,11 @@ defmodule PrismaticStorage.Telemetry.EndToEndTest do
       )
 
       # Start operation collector to listen for these events
-      {:ok, operation_pid} = OperationCollector.start_link(
-        name: :e2e_flow_operation_collector,
-        interval: 100
-      )
+      {:ok, operation_pid} =
+        OperationCollector.start_link(
+          name: :e2e_flow_operation_collector,
+          interval: 100
+        )
 
       # Emit some test operation events
       for i <- 1..5 do
@@ -136,15 +143,17 @@ defmodule PrismaticStorage.Telemetry.EndToEndTest do
 
     test "real-time data collection and aggregation pipeline" do
       # Start collectors
-      {:ok, system_pid} = SystemCollector.start_link(
-        name: :e2e_realtime_system,
-        interval: 50
-      )
+      {:ok, system_pid} =
+        SystemCollector.start_link(
+          name: :e2e_realtime_system,
+          interval: 50
+        )
 
-      {:ok, real_data_pid} = RealDataCollector.start_link(
-        name: :e2e_realtime_real_data,
-        interval: 50
-      )
+      {:ok, real_data_pid} =
+        RealDataCollector.start_link(
+          name: :e2e_realtime_real_data,
+          interval: 50
+        )
 
       # Wait for multiple collection cycles
       Process.sleep(300)
@@ -167,10 +176,11 @@ defmodule PrismaticStorage.Telemetry.EndToEndTest do
 
     test "health monitoring flows to coordinator and chart data" do
       # Start health collector
-      {:ok, health_pid} = HealthCollector.start_link(
-        name: :e2e_health_flow,
-        interval: 100
-      )
+      {:ok, health_pid} =
+        HealthCollector.start_link(
+          name: :e2e_health_flow,
+          interval: 100
+        )
 
       # Wait for collection
       Process.sleep(200)
@@ -189,15 +199,17 @@ defmodule PrismaticStorage.Telemetry.EndToEndTest do
 
     test "pause/resume functionality propagates through system" do
       # Start collectors
-      {:ok, system_pid} = SystemCollector.start_link(
-        name: :e2e_pause_system,
-        interval: 100
-      )
+      {:ok, system_pid} =
+        SystemCollector.start_link(
+          name: :e2e_pause_system,
+          interval: 100
+        )
 
-      {:ok, health_pid} = HealthCollector.start_link(
-        name: :e2e_pause_health,
-        interval: 100
-      )
+      {:ok, health_pid} =
+        HealthCollector.start_link(
+          name: :e2e_pause_health,
+          interval: 100
+        )
 
       # Wait for initial collection
       Process.sleep(150)
@@ -254,10 +266,11 @@ defmodule PrismaticStorage.Telemetry.EndToEndTest do
       )
 
       # Start collector
-      {:ok, system_pid} = SystemCollector.start_link(
-        name: :e2e_error_handling,
-        interval: 100
-      )
+      {:ok, system_pid} =
+        SystemCollector.start_link(
+          name: :e2e_error_handling,
+          interval: 100
+        )
 
       # Wait for event
       assert_receive :handler_called, 500
@@ -283,35 +296,40 @@ defmodule PrismaticStorage.Telemetry.EndToEndTest do
 
     test "high-load telemetry pipeline performance" do
       # Start all collectors with high frequency
-      {:ok, system_pid} = SystemCollector.start_link(
-        name: :e2e_highload_system,
-        interval: 10
-      )
+      {:ok, system_pid} =
+        SystemCollector.start_link(
+          name: :e2e_highload_system,
+          interval: 10
+        )
 
-      {:ok, health_pid} = HealthCollector.start_link(
-        name: :e2e_highload_health,
-        interval: 10
-      )
+      {:ok, health_pid} =
+        HealthCollector.start_link(
+          name: :e2e_highload_health,
+          interval: 10
+        )
 
-      {:ok, operation_pid} = OperationCollector.start_link(
-        name: :e2e_highload_operation,
-        interval: 10
-      )
+      {:ok, operation_pid} =
+        OperationCollector.start_link(
+          name: :e2e_highload_operation,
+          interval: 10
+        )
 
-      {:ok, real_data_pid} = RealDataCollector.start_link(
-        name: :e2e_highload_real_data,
-        interval: 10
-      )
+      {:ok, real_data_pid} =
+        RealDataCollector.start_link(
+          name: :e2e_highload_real_data,
+          interval: 10
+        )
 
       # Generate high load with concurrent metric requests
-      tasks = for _ <- 1..50 do
-        Task.async(fn ->
-          for _ <- 1..10 do
-            TelemetryCoordinator.get_dashboard_data()
-            Process.sleep(5)
-          end
-        end)
-      end
+      tasks =
+        for _ <- 1..50 do
+          Task.async(fn ->
+            for _ <- 1..10 do
+              TelemetryCoordinator.get_dashboard_data()
+              Process.sleep(5)
+            end
+          end)
+        end
 
       # Wait for all tasks
       Task.await_many(tasks, 10_000)
@@ -335,15 +353,17 @@ defmodule PrismaticStorage.Telemetry.EndToEndTest do
 
     test "telemetry data consistency across multiple access points" do
       # Start collectors
-      {:ok, system_pid} = SystemCollector.start_link(
-        name: :e2e_consistency_system,
-        interval: 100
-      )
+      {:ok, system_pid} =
+        SystemCollector.start_link(
+          name: :e2e_consistency_system,
+          interval: 100
+        )
 
-      {:ok, real_data_pid} = RealDataCollector.start_link(
-        name: :e2e_consistency_real_data,
-        interval: 100
-      )
+      {:ok, real_data_pid} =
+        RealDataCollector.start_link(
+          name: :e2e_consistency_real_data,
+          interval: 100
+        )
 
       Process.sleep(200)
 
@@ -358,7 +378,8 @@ defmodule PrismaticStorage.Telemetry.EndToEndTest do
       assert is_map(coordinator_dashboard)
 
       # Memory values should be in same ballpark
-      assert abs(system_metrics.memory_total - real_data_snapshot.memory_total) / system_metrics.memory_total < 0.5
+      assert abs(system_metrics.memory_total - real_data_snapshot.memory_total) /
+               system_metrics.memory_total < 0.5
 
       # Process counts should be very close
       assert abs(system_metrics.process_count - real_data_snapshot.process_count) < 100
@@ -380,10 +401,11 @@ defmodule PrismaticStorage.Telemetry.EndToEndTest do
         {:monitor, AdapterMonitor, :e2e_lifecycle_monitor}
       ]
 
-      pids = Enum.map(collectors, fn {_type, module, name} ->
-        {:ok, pid} = module.start_link(name: name, interval: 100)
-        {name, pid}
-      end)
+      pids =
+        Enum.map(collectors, fn {_type, module, name} ->
+          {:ok, pid} = module.start_link(name: name, interval: 100)
+          {name, pid}
+        end)
 
       # Verify startup - all collectors alive
       Enum.each(pids, fn {_name, pid} ->

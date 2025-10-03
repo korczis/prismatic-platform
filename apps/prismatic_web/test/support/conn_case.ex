@@ -20,6 +20,7 @@ defmodule PrismaticWeb.ConnCase do
   using do
     quote do
       use PrismaticWeb, :verified_routes
+
       import Phoenix.ConnTest
       import Plug.Conn
       import PrismaticWeb.ConnCase

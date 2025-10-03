@@ -236,8 +236,10 @@ defmodule PrismaticWeb.Components.NavigationTest do
         })
 
       assert html =~ ~s(id="test-dropdown")
-      assert html =~ "hidden" # Initially hidden
-      assert html =~ "z-20" # Proper z-index for layering
+      # Initially hidden
+      assert html =~ "hidden"
+      # Proper z-index for layering
+      assert html =~ "z-20"
     end
 
     test "renders correct icons for different dropdown types" do
@@ -277,7 +279,8 @@ defmodule PrismaticWeb.Components.NavigationTest do
           items: []
         })
 
-      assert search_html =~ "text-red-500" # Actual icon color
+      # Actual icon color
+      assert search_html =~ "text-red-500"
       assert search_html =~ "Search"
     end
 
@@ -812,9 +815,10 @@ defmodule PrismaticWeb.Components.NavigationTest do
     end
 
     test "handles many dropdown items" do
-      items = for i <- 1..50 do
-        %{label: "Item #{i}", href: "/item#{i}", description: "Description #{i}"}
-      end
+      items =
+        for i <- 1..50 do
+          %{label: "Item #{i}", href: "/item#{i}", description: "Description #{i}"}
+        end
 
       html =
         render_component(&nav_dropdown/1, %{

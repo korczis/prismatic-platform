@@ -6,8 +6,8 @@ defmodule PrismaticStorageEcto.Test.Storage do
 
   @primary_key {:id, :binary_id, autogenerate: false}
   schema "test_storage" do
-    field :key, :string
-    field :value, :map
+    field(:key, :string)
+    field(:value, :map)
     timestamps()
   end
 end

@@ -4,12 +4,17 @@ defmodule Prismatic.Repo.Migrations.CreateCzechCommercialRegisterResults do
   def change do
     create table(:czech_commercial_register_results, primary_key: false) do
       add :id, :uuid, primary_key: true, default: fragment("gen_random_uuid()")
-      add :investigation_id, references(:osint_investigations, type: :uuid, on_delete: :delete_all), null: false
+
+      add :investigation_id,
+          references(:osint_investigations, type: :uuid, on_delete: :delete_all),
+          null: false
 
       # Company identification
       add :company_name, :string, null: false
-      add :ico, :string  # Czech company ID (IČO)
-      add :dic, :string  # Tax ID (DIČ)
+      # Czech company ID (IČO)
+      add :ico, :string
+      # Tax ID (DIČ)
+      add :dic, :string
       add :legal_form, :string
       add :registration_date, :date
       add :registration_number, :string
@@ -31,7 +36,8 @@ defmodule Prismatic.Repo.Migrations.CreateCzechCommercialRegisterResults do
       add :sbirka_listin_url, :string
 
       # Status
-      add :status, :string  # active, in_liquidation, dissolved, etc.
+      # active, in_liquidation, dissolved, etc.
+      add :status, :string
       add :liquidator, :map
 
       # Raw data from source

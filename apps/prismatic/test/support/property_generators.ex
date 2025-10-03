@@ -104,7 +104,8 @@ defmodule PrismaticTest.PropertyGenerators do
     integer(min_size..max_size)
     |> bind(fn size ->
       list_of({storage_key(), storage_value()}, length: size)
-      |> map(&Enum.uniq_by(&1, fn {k, _v} -> k end))  # Ensure unique keys
+      # Ensure unique keys
+      |> map(&Enum.uniq_by(&1, fn {k, _v} -> k end))
     end)
   end
 
@@ -216,17 +217,28 @@ defmodule PrismaticTest.PropertyGenerators do
   @spec edge_case_value() :: StreamData.t(term())
   def edge_case_value do
     one_of([
-      constant(""),                              # Empty string
-      constant(String.duplicate("a", 10_000)),   # Very long string
-      constant("ąśźéñ中文🚀"),                    # Unicode
-      constant(nil),                             # nil
-      constant(0),                               # Zero
-      constant(-1),                              # Negative
-      constant(9_999_999_999),                   # Large number
-      constant("\n\r\t"),                        # Whitespace
-      constant("' OR '1'='1"),                   # SQL injection-like
-      constant("<script>alert('xss')</script>"), # XSS-like
-      constant(String.duplicate("x", 1000))      # Moderately long
+      # Empty string
+      constant(""),
+      # Very long string
+      constant(String.duplicate("a", 10_000)),
+      # Unicode
+      constant("ąśźéñ中文🚀"),
+      # nil
+      constant(nil),
+      # Zero
+      constant(0),
+      # Negative
+      constant(-1),
+      # Large number
+      constant(9_999_999_999),
+      # Whitespace
+      constant("\n\r\t"),
+      # SQL injection-like
+      constant("' OR '1'='1"),
+      # XSS-like
+      constant("<script>alert('xss')</script>"),
+      # Moderately long
+      constant(String.duplicate("x", 1000))
     ])
   end
 
@@ -246,13 +258,17 @@ defmodule PrismaticTest.PropertyGenerators do
 
   defp uuid_key do
     bind(integer(0..0xFFFFFFFF), fn _ ->
-      uuid = Enum.join([
-        random_hex(8),
-        random_hex(4),
-        random_hex(4),
-        random_hex(4),
-        random_hex(12)
-      ], "-")
+      uuid =
+        Enum.join(
+          [
+            random_hex(8),
+            random_hex(4),
+            random_hex(4),
+            random_hex(4),
+            random_hex(12)
+          ],
+          "-"
+        )
 
       constant("uuid-#{uuid}")
     end)
@@ -272,9 +288,12 @@ defmodule PrismaticTest.PropertyGenerators do
   end
 
   defp complex_key do
-    bind(list_of(string(:alphanumeric, min_length: 1, max_length: 10), min_length: 2, max_length: 5), fn parts ->
-      constant(Enum.join(parts, ":"))
-    end)
+    bind(
+      list_of(string(:alphanumeric, min_length: 1, max_length: 10), min_length: 2, max_length: 5),
+      fn parts ->
+        constant(Enum.join(parts, ":"))
+      end
+    )
   end
 
   defp string_value do
@@ -337,9 +356,12 @@ defmodule PrismaticTest.PropertyGenerators do
   end
 
   defp complex_filter do
-    bind(list_of(one_of([simple_filter(), range_filter()]), min_length: 1, max_length: 3), fn filters ->
-      constant({:complex, filters})
-    end)
+    bind(
+      list_of(one_of([simple_filter(), range_filter()]), min_length: 1, max_length: 3),
+      fn filters ->
+        constant({:complex, filters})
+      end
+    )
   end
 
   defp single_word_query do
@@ -347,9 +369,12 @@ defmodule PrismaticTest.PropertyGenerators do
   end
 
   defp multi_word_query do
-    bind(list_of(string(:alphanumeric, min_length: 3, max_length: 10), min_length: 2, max_length: 5), fn words ->
-      constant(Enum.join(words, " "))
-    end)
+    bind(
+      list_of(string(:alphanumeric, min_length: 3, max_length: 10), min_length: 2, max_length: 5),
+      fn words ->
+        constant(Enum.join(words, " "))
+      end
+    )
   end
 
   defp quoted_phrase_query do
@@ -359,7 +384,10 @@ defmodule PrismaticTest.PropertyGenerators do
   end
 
   defp boolean_query do
-    bind(list_of(string(:alphanumeric, min_length: 3, max_length: 10), length: 2), fn [word1, word2] ->
+    bind(list_of(string(:alphanumeric, min_length: 3, max_length: 10), length: 2), fn [
+                                                                                        word1,
+                                                                                        word2
+                                                                                      ] ->
       operator = Enum.random(["AND", "OR", "NOT"])
       constant("#{word1} #{operator} #{word2}")
     end)
@@ -367,12 +395,13 @@ defmodule PrismaticTest.PropertyGenerators do
 
   defp wildcard_query do
     bind(string(:alphanumeric, min_length: 2, max_length: 10), fn word ->
-      pattern = Enum.random([
-        "#{word}*",
-        "*#{word}",
-        "*#{word}*",
-        "#{word}?"
-      ])
+      pattern =
+        Enum.random([
+          "#{word}*",
+          "*#{word}",
+          "*#{word}*",
+          "#{word}?"
+        ])
 
       constant(pattern)
     end)

@@ -11,7 +11,9 @@ defmodule Prismatic.Repo.Migrations.CreateCzechCourts do
     # Create czech_courts table
     create table(:czech_courts, primary_key: false) do
       add :id, :uuid, primary_key: true, default: fragment("uuid_generate_v4()")
-      add :investigation_id, references(:osint_investigations, type: :uuid, on_delete: :delete_all)
+
+      add :investigation_id,
+          references(:osint_investigations, type: :uuid, on_delete: :delete_all)
 
       # Official identification
       add :subjkod, :string, null: false, size: 10
@@ -74,14 +76,14 @@ defmodule Prismatic.Repo.Migrations.CreateCzechCourts do
 
     # Create constraints
     create constraint(:czech_courts, :valid_court_type,
-      check: "court_type IN ('district', 'regional', 'high', 'supreme', 'constitutional')"
-    )
+             check: "court_type IN ('district', 'regional', 'high', 'supreme', 'constitutional')"
+           )
+
     create constraint(:czech_courts, :valid_status,
-      check: "status IN ('active', 'inactive', 'merged', 'closed')"
-    )
-    create constraint(:czech_courts, :valid_level,
-      check: "level BETWEEN 1 AND 5"
-    )
+             check: "status IN ('active', 'inactive', 'merged', 'closed')"
+           )
+
+    create constraint(:czech_courts, :valid_level, check: "level BETWEEN 1 AND 5")
 
     # Create update trigger for updated_at
     execute """

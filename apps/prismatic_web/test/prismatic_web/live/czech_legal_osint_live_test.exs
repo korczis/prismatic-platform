@@ -1,5 +1,6 @@
 defmodule PrismaticWeb.CzechLegalOsintLiveTest do
   use PrismaticWeb.ConnCase
+
   import Phoenix.LiveViewTest
 
   alias Prismatic.OSINT.CzechLegal.InvestigationOrchestrator
@@ -55,15 +56,19 @@ defmodule PrismaticWeb.CzechLegalOsintLiveTest do
       |> render_submit(%{entity_id: "12345678"})
 
       # Send completion event
-      send(view.pid, {:investigation_completed, %{
-        sequence: 10,
-        results: %{
-          enforcement_proceedings: [],
-          court_cases: [],
-          isir_proceedings: []
-        },
-        risk_score: 75
-      }})
+      send(
+        view.pid,
+        {:investigation_completed,
+         %{
+           sequence: 10,
+           results: %{
+             enforcement_proceedings: [],
+             court_cases: [],
+             isir_proceedings: []
+           },
+           risk_score: 75
+         }}
+      )
 
       # Should show completion
       html = render(view)
@@ -79,10 +84,14 @@ defmodule PrismaticWeb.CzechLegalOsintLiveTest do
       |> render_submit(%{entity_id: "12345678"})
 
       # Send failure event
-      send(view.pid, {:investigation_failed, %{
-        sequence: 5,
-        reason: :timeout
-      }})
+      send(
+        view.pid,
+        {:investigation_failed,
+         %{
+           sequence: 5,
+           reason: :timeout
+         }}
+      )
 
       # Should show error
       html = render(view)
@@ -141,11 +150,15 @@ defmodule PrismaticWeb.CzechLegalOsintLiveTest do
       send(view.pid, {:agent_started, %{sequence: 2, agent: :executors}})
 
       # Send agent completed event
-      send(view.pid, {:agent_completed, %{
-        sequence: 3,
-        agent: :executors,
-        results: %{count: 5}
-      }})
+      send(
+        view.pid,
+        {:agent_completed,
+         %{
+           sequence: 3,
+           agent: :executors,
+           results: %{count: 5}
+         }}
+      )
 
       # Should show agent status
       html = render(view)

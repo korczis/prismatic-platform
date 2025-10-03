@@ -63,10 +63,11 @@ defmodule PrismaticStorage.Telemetry.AdapterMonitorTest do
       forall interval <- pos_integer() do
         constrained_interval = max(100, min(interval, 10_000))
 
-        {:ok, pid} = AdapterMonitor.start_link(
-          name: :"test_adapter_monitor_#{:erlang.unique_integer()}",
-          interval: constrained_interval
-        )
+        {:ok, pid} =
+          AdapterMonitor.start_link(
+            name: :"test_adapter_monitor_#{:erlang.unique_integer()}",
+            interval: constrained_interval
+          )
 
         Process.sleep(constrained_interval + 100)
         alerts = AdapterMonitor.get_alerts(pid)
@@ -80,10 +81,11 @@ defmodule PrismaticStorage.Telemetry.AdapterMonitorTest do
 
     property "alert history grows monotonically or stays same" do
       forall _ <- integer() do
-        {:ok, pid} = AdapterMonitor.start_link(
-          name: :"test_adapter_monitor_grow_#{:erlang.unique_integer()}",
-          interval: 100
-        )
+        {:ok, pid} =
+          AdapterMonitor.start_link(
+            name: :"test_adapter_monitor_grow_#{:erlang.unique_integer()}",
+            interval: 100
+          )
 
         Process.sleep(100)
         alerts1 = AdapterMonitor.get_alerts(pid)
@@ -107,22 +109,24 @@ defmodule PrismaticStorage.Telemetry.AdapterMonitorTest do
 
     property "alert entries are always maps when present" do
       forall _ <- integer() do
-        {:ok, pid} = AdapterMonitor.start_link(
-          name: :"test_adapter_monitor_maps_#{:erlang.unique_integer()}",
-          interval: 100
-        )
+        {:ok, pid} =
+          AdapterMonitor.start_link(
+            name: :"test_adapter_monitor_maps_#{:erlang.unique_integer()}",
+            interval: 100
+          )
 
         Process.sleep(200)
         alerts = AdapterMonitor.get_alerts(pid)
 
-        result = if length(alerts) > 0 do
-          Enum.all?(alerts, fn alert ->
-            is_map(alert)
-          end)
-        else
-          # Empty alert list is valid
-          true
-        end
+        result =
+          if length(alerts) > 0 do
+            Enum.all?(alerts, fn alert ->
+              is_map(alert)
+            end)
+          else
+            # Empty alert list is valid
+            true
+          end
 
         GenServer.stop(pid)
         result
@@ -132,10 +136,11 @@ defmodule PrismaticStorage.Telemetry.AdapterMonitorTest do
 
   describe "AdapterMonitor monitoring behavior" do
     test "continues monitoring after multiple cycles" do
-      {:ok, pid} = AdapterMonitor.start_link(
-        name: :test_adapter_monitor_cycles,
-        interval: 100
-      )
+      {:ok, pid} =
+        AdapterMonitor.start_link(
+          name: :test_adapter_monitor_cycles,
+          interval: 100
+        )
 
       # Wait for multiple monitoring cycles
       Process.sleep(500)
@@ -148,10 +153,11 @@ defmodule PrismaticStorage.Telemetry.AdapterMonitorTest do
     end
 
     test "handles long intervals correctly" do
-      {:ok, pid} = AdapterMonitor.start_link(
-        name: :test_adapter_monitor_long,
-        interval: 10_000
-      )
+      {:ok, pid} =
+        AdapterMonitor.start_link(
+          name: :test_adapter_monitor_long,
+          interval: 10_000
+        )
 
       assert Process.alive?(pid)
 
@@ -167,10 +173,11 @@ defmodule PrismaticStorage.Telemetry.AdapterMonitorTest do
   describe "AdapterMonitor state management" do
     property "maintains consistent state across calls" do
       forall _ <- integer() do
-        {:ok, pid} = AdapterMonitor.start_link(
-          name: :"test_adapter_monitor_state_#{:erlang.unique_integer()}",
-          interval: 100
-        )
+        {:ok, pid} =
+          AdapterMonitor.start_link(
+            name: :"test_adapter_monitor_state_#{:erlang.unique_integer()}",
+            interval: 100
+          )
 
         Process.sleep(200)
 
@@ -181,10 +188,10 @@ defmodule PrismaticStorage.Telemetry.AdapterMonitorTest do
 
         result =
           is_list(alerts1) and
-          is_list(alerts2) and
-          is_list(alerts3) and
-          alerts1 == alerts2 and
-          alerts2 == alerts3
+            is_list(alerts2) and
+            is_list(alerts3) and
+            alerts1 == alerts2 and
+            alerts2 == alerts3
 
         GenServer.stop(pid)
         result
@@ -195,10 +202,11 @@ defmodule PrismaticStorage.Telemetry.AdapterMonitorTest do
   describe "AdapterMonitor fault tolerance" do
     test "survives invalid configuration gracefully" do
       # Start with invalid interval
-      {:ok, pid} = AdapterMonitor.start_link(
-        name: :test_adapter_monitor_invalid,
-        interval: -100
-      )
+      {:ok, pid} =
+        AdapterMonitor.start_link(
+          name: :test_adapter_monitor_invalid,
+          interval: -100
+        )
 
       assert Process.alive?(pid)
 
@@ -210,10 +218,11 @@ defmodule PrismaticStorage.Telemetry.AdapterMonitorTest do
     end
 
     test "handles pause/resume commands when not monitoring" do
-      {:ok, pid} = AdapterMonitor.start_link(
-        name: :test_adapter_monitor_commands,
-        interval: 100
-      )
+      {:ok, pid} =
+        AdapterMonitor.start_link(
+          name: :test_adapter_monitor_commands,
+          interval: 100
+        )
 
       # Multiple pause commands should not crash
       send(pid, :pause_collection)
@@ -233,10 +242,11 @@ defmodule PrismaticStorage.Telemetry.AdapterMonitorTest do
     end
 
     test "handles very short intervals gracefully" do
-      {:ok, pid} = AdapterMonitor.start_link(
-        name: :test_adapter_monitor_short,
-        interval: 1
-      )
+      {:ok, pid} =
+        AdapterMonitor.start_link(
+          name: :test_adapter_monitor_short,
+          interval: 1
+        )
 
       assert Process.alive?(pid)
 
@@ -252,17 +262,19 @@ defmodule PrismaticStorage.Telemetry.AdapterMonitorTest do
     end
 
     test "handles concurrent get_alerts calls" do
-      {:ok, pid} = AdapterMonitor.start_link(
-        name: :test_adapter_monitor_concurrent,
-        interval: 100
-      )
+      {:ok, pid} =
+        AdapterMonitor.start_link(
+          name: :test_adapter_monitor_concurrent,
+          interval: 100
+        )
 
       # Spawn multiple processes calling get_alerts simultaneously
-      tasks = for _ <- 1..10 do
-        Task.async(fn ->
-          AdapterMonitor.get_alerts(pid)
-        end)
-      end
+      tasks =
+        for _ <- 1..10 do
+          Task.async(fn ->
+            AdapterMonitor.get_alerts(pid)
+          end)
+        end
 
       results = Task.await_many(tasks)
 

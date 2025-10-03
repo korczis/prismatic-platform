@@ -10,6 +10,7 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsLiveTest do
   """
 
   use PrismaticWeb.ConnCase
+
   import Phoenix.LiveViewTest
 
   alias PrismaticWeb.LegalPerformanceAnalyticsLive
@@ -439,9 +440,7 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsLiveTest do
       {:ok, view, _html} = live(conn, ~p"/legal/performance")
 
       # Should not crash with invalid events
-      assert {:noreply, _socket} = catch_exit(
-        render_click(view, "invalid_event", %{})
-      ) || {:noreply, view}
+      assert {:noreply, _socket} = catch_exit(render_click(view, "invalid_event", %{})) || {:noreply, view}
     end
 
     test "handles nil data gracefully in calculations", %{conn: conn} do
@@ -539,7 +538,8 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsLiveTest do
 
       assert prob.plaintiff >= 0.0 and prob.plaintiff <= 1.0
       assert prob.defendant >= 0.0 and prob.defendant <= 1.0
-      assert abs(prob.plaintiff + prob.defendant - 1.0) < 0.01  # Should sum to ~1.0
+      # Should sum to ~1.0
+      assert abs(prob.plaintiff + prob.defendant - 1.0) < 0.01
     end
 
     test "efficiency ratings are in valid range", %{conn: conn} do

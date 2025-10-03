@@ -4,7 +4,10 @@ defmodule Prismatic.Repo.Migrations.CreateCzechIsirProceedings do
   def change do
     create table(:czech_isir_proceedings, primary_key: false) do
       add :id, :uuid, primary_key: true, default: fragment("gen_random_uuid()")
-      add :investigation_id, references(:osint_investigations, type: :uuid, on_delete: :delete_all), null: false
+
+      add :investigation_id,
+          references(:osint_investigations, type: :uuid, on_delete: :delete_all),
+          null: false
 
       # Case identification
       add :case_number, :string, null: false
@@ -15,14 +18,18 @@ defmodule Prismatic.Repo.Migrations.CreateCzechIsirProceedings do
       add :debtor_name, :string, null: false
       add :debtor_ico, :string
       add :debtor_address, :text
-      add :debtor_type, :string  # individual, legal_entity
+      # individual, legal_entity
+      add :debtor_type, :string
 
       # Proceeding details
-      add :proceeding_type, :string, null: false  # bankruptcy, restructuring, debt_relief, moratorium
+      # bankruptcy, restructuring, debt_relief, moratorium
+      add :proceeding_type, :string, null: false
       add :filing_date, :date
       add :publication_date, :date
-      add :status, :string  # pending, active, concluded, dismissed
-      add :phase, :string  # initial, administration, distribution, closing
+      # pending, active, concluded, dismissed
+      add :status, :string
+      # initial, administration, distribution, closing
+      add :phase, :string
 
       # Administrator/trustee
       add :administrator_name, :string

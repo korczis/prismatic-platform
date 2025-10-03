@@ -19,6 +19,7 @@ defmodule DebugTraitsTest do
     IO.inspect(trait in behaviours)
 
     IO.puts("\nChecking each behaviour individually:")
+
     for behaviour <- behaviours do
       IO.puts("  #{inspect(behaviour)} == #{inspect(trait)}: #{behaviour == trait}")
     end

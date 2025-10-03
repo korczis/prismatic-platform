@@ -7,20 +7,21 @@ defmodule Prismatic.GeoNames.EnrichmentTest do
   describe "enrich_location/1" do
     setup do
       # Insert test data
-      prague = insert_geoname(%{
-        geoname_id: 3067696,
-        name: "Prague",
-        ascii_name: "Prague",
-        latitude: 50.0755,
-        longitude: 14.4378,
-        feature_class: "P",
-        feature_code: "PPLC",
-        country_code: "CZ",
-        admin1_code: "52",
-        population: 1_165_581,
-        elevation: 200,
-        timezone: "Europe/Prague"
-      })
+      prague =
+        insert_geoname(%{
+          geoname_id: 3_067_696,
+          name: "Prague",
+          ascii_name: "Prague",
+          latitude: 50.0755,
+          longitude: 14.4378,
+          feature_class: "P",
+          feature_code: "PPLC",
+          country_code: "CZ",
+          admin1_code: "52",
+          population: 1_165_581,
+          elevation: 200,
+          timezone: "Europe/Prague"
+        })
 
       %{prague: prague}
     end
@@ -66,7 +67,7 @@ defmodule Prismatic.GeoNames.EnrichmentTest do
   describe "enrich_address/1" do
     setup do
       insert_geoname(%{
-        geoname_id: 3067696,
+        geoname_id: 3_067_696,
         name: "Prague",
         ascii_name: "Prague",
         latitude: 50.0755,
@@ -118,18 +119,19 @@ defmodule Prismatic.GeoNames.EnrichmentTest do
 
   describe "reverse_geocode/2" do
     setup do
-      prague = insert_geoname(%{
-        geoname_id: 3067696,
-        name: "Prague",
-        ascii_name: "Prague",
-        latitude: 50.0755,
-        longitude: 14.4378,
-        feature_class: "P",
-        feature_code: "PPLC",
-        country_code: "CZ",
-        admin1_code: "52",
-        population: 1_165_581
-      })
+      prague =
+        insert_geoname(%{
+          geoname_id: 3_067_696,
+          name: "Prague",
+          ascii_name: "Prague",
+          latitude: 50.0755,
+          longitude: 14.4378,
+          feature_class: "P",
+          feature_code: "PPLC",
+          country_code: "CZ",
+          admin1_code: "52",
+          population: 1_165_581
+        })
 
       %{prague: prague}
     end
@@ -158,7 +160,7 @@ defmodule Prismatic.GeoNames.EnrichmentTest do
   describe "get_timezone/2" do
     setup do
       insert_geoname(%{
-        geoname_id: 3067696,
+        geoname_id: 3_067_696,
         name: "Prague",
         latitude: 50.0755,
         longitude: 14.4378,
@@ -185,7 +187,7 @@ defmodule Prismatic.GeoNames.EnrichmentTest do
   describe "batch_enrich/2" do
     setup do
       insert_geoname(%{
-        geoname_id: 3067696,
+        geoname_id: 3_067_696,
         name: "Prague",
         latitude: 50.0755,
         longitude: 14.4378,
@@ -195,7 +197,7 @@ defmodule Prismatic.GeoNames.EnrichmentTest do
       })
 
       insert_geoname(%{
-        geoname_id: 3078610,
+        geoname_id: 3_078_610,
         name: "Brno",
         latitude: 49.1951,
         longitude: 16.6068,
@@ -216,8 +218,8 @@ defmodule Prismatic.GeoNames.EnrichmentTest do
       {:ok, enriched} = Enrichment.batch_enrich(locations)
 
       assert length(enriched) == 2
-      assert Enum.all?(enriched, &(&1.nearest_city))
-      assert Enum.all?(enriched, &(&1.country_code))
+      assert Enum.all?(enriched, & &1.nearest_city)
+      assert Enum.all?(enriched, & &1.country_code)
     end
 
     test "preserves original location data" do
@@ -251,9 +253,10 @@ defmodule Prismatic.GeoNames.EnrichmentTest do
 
   # Helper function
   defp insert_geoname(attrs) do
-    {:ok, geoname} = %Schema{}
-    |> Schema.changeset(attrs)
-    |> Repo.insert()
+    {:ok, geoname} =
+      %Schema{}
+      |> Schema.changeset(attrs)
+      |> Repo.insert()
 
     geoname
   end

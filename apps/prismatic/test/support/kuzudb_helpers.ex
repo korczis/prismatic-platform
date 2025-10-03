@@ -171,9 +171,10 @@ defmodule PrismaticTest.KuzudbHelpers do
   """
   @spec create_node(map(), String.t(), map()) :: {:ok, String.t()} | {:error, term()}
   def create_node(conn, label, properties) do
-    props = properties
-    |> Enum.map(fn {k, v} -> "#{k}: #{encode_value(v)}" end)
-    |> Enum.join(", ")
+    props =
+      properties
+      |> Enum.map(fn {k, v} -> "#{k}: #{encode_value(v)}" end)
+      |> Enum.join(", ")
 
     query = "CREATE (n:#{label} {#{props}}) RETURN id(n)"
 
@@ -200,9 +201,10 @@ defmodule PrismaticTest.KuzudbHelpers do
   def create_relationship(conn, from_id, to_id, type, properties \\ %{}) do
     props =
       if map_size(properties) > 0 do
-        props_str = properties
-        |> Enum.map(fn {k, v} -> "#{k}: #{encode_value(v)}" end)
-        |> Enum.join(", ")
+        props_str =
+          properties
+          |> Enum.map(fn {k, v} -> "#{k}: #{encode_value(v)}" end)
+          |> Enum.join(", ")
 
         " {#{props_str}}"
       else
@@ -329,7 +331,8 @@ defmodule PrismaticTest.KuzudbHelpers do
       iex> find_shortest_path(conn, "node_1", "node_5")
       {:ok, ["node_1", "node_3", "node_5"]}
   """
-  @spec find_shortest_path(map(), String.t(), String.t()) :: {:ok, [String.t()]} | {:error, term()}
+  @spec find_shortest_path(map(), String.t(), String.t()) ::
+          {:ok, [String.t()]} | {:error, term()}
   def find_shortest_path(conn, from_id, to_id) do
     query = """
     MATCH path = shortestPath((a)-[*]-(b))
@@ -470,9 +473,10 @@ defmodule PrismaticTest.KuzudbHelpers do
   end
 
   defp find_nodes_by_properties(conn, label, properties) do
-    props = properties
-    |> Enum.map(fn {k, v} -> "#{k}: #{encode_value(v)}" end)
-    |> Enum.join(", ")
+    props =
+      properties
+      |> Enum.map(fn {k, v} -> "#{k}: #{encode_value(v)}" end)
+      |> Enum.join(", ")
 
     query = "MATCH (n:#{label} {#{props}}) RETURN n"
 

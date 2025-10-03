@@ -14,7 +14,10 @@ defmodule Prismatic.Repo.Migrations.CreateGeoNames do
       add :geoname_id, :integer, null: false, comment: "NGA GeoNames ID"
       add :name, :string, null: false, comment: "Primary name in local language"
       add :ascii_name, :string, null: false, comment: "ASCII transliteration of name"
-      add :alternate_names, {:array, :string}, default: [], comment: "Alternate names and spellings"
+
+      add :alternate_names, {:array, :string},
+        default: [],
+        comment: "Alternate names and spellings"
 
       # Spatial data - PostGIS geography type (WGS84)
       add :location, :geography, null: true, comment: "PostGIS geography point (SRID 4326)"
@@ -78,21 +81,22 @@ defmodule Prismatic.Repo.Migrations.CreateGeoNames do
 
     # Composite indexes for common query patterns
     create index(:geo_names, [:country_code, :feature_class])
+
     create index(:geo_names, [:country_code, :feature_class, :population],
-      name: :geo_names_country_class_pop_idx
-    )
+             name: :geo_names_country_class_pop_idx
+           )
 
     # Index for populated places queries
     create index(:geo_names, [:feature_class],
-      where: "feature_class = 'P'",
-      name: :geo_names_populated_places_idx
-    )
+             where: "feature_class = 'P'",
+             name: :geo_names_populated_places_idx
+           )
 
     # Partial index for major cities (population > 100k)
     create index(:geo_names, [:country_code, :population],
-      where: "population > 100000",
-      name: :geo_names_major_cities_idx
-    )
+             where: "population > 100000",
+             name: :geo_names_major_cities_idx
+           )
 
     # Create materialized view for country statistics
     execute """

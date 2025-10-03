@@ -29,8 +29,10 @@ defmodule Prismatic.Repo.Migrations.CreateNgaGeonamesTables do
     # Enable PostGIS extension (idempotent)
     execute "CREATE EXTENSION IF NOT EXISTS postgis"
     execute "CREATE EXTENSION IF NOT EXISTS postgis_topology"
-    execute "CREATE EXTENSION IF NOT EXISTS fuzzystrmatch"  # For fuzzy name matching
-    execute "CREATE EXTENSION IF NOT EXISTS pg_trgm"       # For trigram text search
+    # For fuzzy name matching
+    execute "CREATE EXTENSION IF NOT EXISTS fuzzystrmatch"
+    # For trigram text search
+    execute "CREATE EXTENSION IF NOT EXISTS pg_trgm"
 
     # Create enum types for better data integrity and performance
     execute """
@@ -63,10 +65,15 @@ defmodule Prismatic.Repo.Migrations.CreateNgaGeonamesTables do
       add :feature_id, :bigint, null: false, comment: "NGA unique feature identifier"
       add :name, :string, null: false, comment: "Primary name of the feature"
       add :ascii_name, :string, comment: "ASCII-safe name for compatibility"
-      add :alternate_names, :text, comment: "Comma-separated alternate names (JSON for complex cases)"
+
+      add :alternate_names, :text,
+        comment: "Comma-separated alternate names (JSON for complex cases)"
 
       # Geospatial data - WGS84 (SRID 4326)
-      add :location, :geometry, null: false, comment: "PostGIS POINT geometry (longitude, latitude)"
+      add :location, :geometry,
+        null: false,
+        comment: "PostGIS POINT geometry (longitude, latitude)"
+
       add :latitude, :decimal, precision: 10, scale: 7, null: false
       add :longitude, :decimal, precision: 10, scale: 7, null: false
       add :elevation_meters, :integer, comment: "Elevation in meters (can be negative)"
@@ -74,14 +81,26 @@ defmodule Prismatic.Repo.Migrations.CreateNgaGeonamesTables do
       # Administrative hierarchy
       add :country_code, :string, size: 2, null: false, comment: "ISO 3166-1 alpha-2"
       add :country_name, :string, comment: "Denormalized for query performance"
-      add :admin1_code, :string, size: 20, comment: "Primary administrative division (state/province)"
-      add :admin2_code, :string, size: 80, comment: "Secondary administrative division (county/district)"
+
+      add :admin1_code, :string,
+        size: 20,
+        comment: "Primary administrative division (state/province)"
+
+      add :admin2_code, :string,
+        size: 80,
+        comment: "Secondary administrative division (county/district)"
+
       add :admin3_code, :string, size: 20, comment: "Tertiary administrative division"
       add :admin4_code, :string, size: 20, comment: "Quaternary administrative division"
 
       # Feature classification
       add :feature_class, :feature_class, null: false
-      add :feature_code, :string, size: 10, null: false, comment: "Detailed feature type (e.g., PPL, PPLC)"
+
+      add :feature_code, :string,
+        size: 10,
+        null: false,
+        comment: "Detailed feature type (e.g., PPL, PPLC)"
+
       add :feature_description, :string, comment: "Human-readable feature description"
 
       # Demographics and characteristics
@@ -92,7 +111,12 @@ defmodule Prismatic.Repo.Migrations.CreateNgaGeonamesTables do
 
       # Data quality and provenance
       add :data_source, :data_source, default: "nga_geonames", null: false
-      add :confidence_score, :decimal, precision: 3, scale: 2, comment: "Data quality score 0.00-1.00"
+
+      add :confidence_score, :decimal,
+        precision: 3,
+        scale: 2,
+        comment: "Data quality score 0.00-1.00"
+
       add :verification_status, :string, size: 20, default: "unverified"
       add :import_batch_id, :uuid, comment: "Batch identifier for bulk imports"
 
@@ -137,27 +161,30 @@ defmodule Prismatic.Repo.Migrations.CreateNgaGeonamesTables do
     # ========================================================================
 
     # Unique constraint on NGA feature ID
-    create unique_index(:nga_geonames, [:feature_id],
-      name: :nga_geonames_feature_id_unique_idx)
+    create unique_index(:nga_geonames, [:feature_id], name: :nga_geonames_feature_id_unique_idx)
 
     # Composite index for administrative hierarchy queries
     create index(:nga_geonames, [:country_code, :admin1_code, :admin2_code],
-      name: :nga_geonames_admin_hierarchy_idx)
+             name: :nga_geonames_admin_hierarchy_idx
+           )
 
     # Index for population-based queries (cities, urban areas)
     create index(:nga_geonames, [:feature_class, :population],
-      where: "population IS NOT NULL AND population > 0",
-      name: :nga_geonames_populated_places_idx)
+             where: "population IS NOT NULL AND population > 0",
+             name: :nga_geonames_populated_places_idx
+           )
 
     # Partial index for major cities (hot query path)
     create index(:nga_geonames, [:country_code, :population, :name],
-      where: "feature_class = 'P' AND population > 100000",
-      name: :nga_geonames_major_cities_idx)
+             where: "feature_class = 'P' AND population > 100000",
+             name: :nga_geonames_major_cities_idx
+           )
 
     # Index for timezone-based queries
     create index(:nga_geonames, [:timezone],
-      where: "timezone IS NOT NULL",
-      name: :nga_geonames_timezone_idx)
+             where: "timezone IS NOT NULL",
+             name: :nga_geonames_timezone_idx
+           )
 
     # ========================================================================
     # FULL-TEXT SEARCH INDEXES
@@ -212,7 +239,10 @@ defmodule Prismatic.Repo.Migrations.CreateNgaGeonamesTables do
     # ========================================================================
     create table(:nga_geonames_alternate_names, primary_key: false) do
       add :id, :bigserial, primary_key: true
-      add :geoname_id, references(:nga_geonames, on_delete: :delete_all), null: false
+
+      add :geoname_id, references(:nga_geonames, type: :bigint, on_delete: :delete_all),
+        null: false
+
       add :alternate_name, :string, null: false
       add :language_code, :string, size: 7, comment: "ISO 639 language code"
       add :is_preferred, :boolean, default: false
@@ -237,7 +267,10 @@ defmodule Prismatic.Repo.Migrations.CreateNgaGeonamesTables do
     # ========================================================================
     create table(:nga_geonames_boundaries, primary_key: false) do
       add :id, :bigserial, primary_key: true
-      add :geoname_id, references(:nga_geonames, on_delete: :delete_all), null: false
+
+      add :geoname_id, references(:nga_geonames, type: :bigint, on_delete: :delete_all),
+        null: false
+
       add :boundary_type, :string, null: false, comment: "administrative, postal, natural"
       add :geometry, :geometry, null: false, comment: "POLYGON or MULTIPOLYGON geometry"
       add :area_sqkm, :decimal, precision: 15, scale: 2
@@ -458,7 +491,9 @@ defmodule Prismatic.Repo.Migrations.CreateNgaGeonamesTables do
     # Drop functions
     execute "DROP FUNCTION IF EXISTS nga_refresh_country_stats()"
     execute "DROP FUNCTION IF EXISTS nga_distance_between_cities(BIGINT, BIGINT)"
+
     execute "DROP FUNCTION IF EXISTS nga_find_in_bbox(DECIMAL, DECIMAL, DECIMAL, DECIMAL, feature_class)"
+
     execute "DROP FUNCTION IF EXISTS nga_find_nearest_cities(DECIMAL, DECIMAL, DECIMAL, INTEGER)"
 
     # Drop materialized view

@@ -36,7 +36,10 @@ defmodule Prismatic.Utils.DeterministicUUIDTest do
       uuid = DeterministicUUID.from_string("test")
 
       # Should match UUID format: xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
-      assert Regex.match?(~r/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/, uuid)
+      assert Regex.match?(
+               ~r/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/,
+               uuid
+             )
     end
   end
 
@@ -162,18 +165,30 @@ defmodule Prismatic.Utils.DeterministicUUIDTest do
     test "converts binary UUID to string format" do
       # Create a binary UUID
       binary_uuid = <<
-        0x12, 0x34, 0x56, 0x78,
-        0x9A, 0xBC,
-        0xDE, 0xF0,
-        0x12, 0x34,
-        0x56, 0x78, 0x9A, 0xBC, 0xDE, 0xF0
+        0x12,
+        0x34,
+        0x56,
+        0x78,
+        0x9A,
+        0xBC,
+        0xDE,
+        0xF0,
+        0x12,
+        0x34,
+        0x56,
+        0x78,
+        0x9A,
+        0xBC,
+        0xDE,
+        0xF0
       >>
 
       result = DeterministicUUID.uuid_to_string(binary_uuid)
 
       assert is_binary(result)
       assert String.contains?(result, "-")
-      assert String.length(result) == 36  # UUID format length
+      # UUID format length
+      assert String.length(result) == 36
     end
   end
 

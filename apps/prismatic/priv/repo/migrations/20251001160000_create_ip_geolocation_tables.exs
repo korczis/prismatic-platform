@@ -10,7 +10,11 @@ defmodule Prismatic.Repo.Migrations.CreateIpGeolocationTables do
     # Regional Internet Registries (RIRs) reference table
     create table(:rir_registries, primary_key: false) do
       add :id, :uuid, primary_key: true, default: fragment("gen_random_uuid()")
-      add :code, :string, null: false, comment: "RIR code: afrinic, apnic, arin, lacnic, ripencc, iana"
+
+      add :code, :string,
+        null: false,
+        comment: "RIR code: afrinic, apnic, arin, lacnic, ripencc, iana"
+
       add :name, :string, null: false
       add :region, :string, null: false
       add :website_url, :string
@@ -90,8 +94,9 @@ defmodule Prismatic.Repo.Migrations.CreateIpGeolocationTables do
 
     # Critical performance indexes for IP lookups
     create index(:ip_allocations, [:start_ip, :end_ip],
-      name: :ip_allocations_ip_range_idx,
-      comment: "For IP range containment queries")
+             name: :ip_allocations_ip_range_idx,
+             comment: "For IP range containment queries"
+           )
 
     # GiST index for CIDR containment queries (very fast for IP lookups)
     execute """
@@ -111,7 +116,8 @@ defmodule Prismatic.Repo.Migrations.CreateIpGeolocationTables do
 
     # Composite index for common query pattern: country + type + status
     create index(:ip_allocations, [:country_code, :allocation_type, :status],
-      name: :ip_allocations_country_type_status_idx)
+             name: :ip_allocations_country_type_status_idx
+           )
 
     # IPv4 allocations specialized view
     execute """
@@ -213,8 +219,12 @@ defmodule Prismatic.Repo.Migrations.CreateIpGeolocationTables do
       timestamps(type: :utc_datetime_usec)
     end
 
-    create unique_index(:ip_allocation_stats, [:rir_id, :allocation_type, :country_code, :stats_date],
-      name: :ip_allocation_stats_unique_idx)
+    create unique_index(
+             :ip_allocation_stats,
+             [:rir_id, :allocation_type, :country_code, :stats_date],
+             name: :ip_allocation_stats_unique_idx
+           )
+
     create index(:ip_allocation_stats, [:stats_date])
 
     # Function for fast IP lookup

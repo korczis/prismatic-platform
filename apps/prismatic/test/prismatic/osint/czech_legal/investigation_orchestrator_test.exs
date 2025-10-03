@@ -18,10 +18,11 @@ defmodule Prismatic.OSINT.CzechLegal.InvestigationOrchestratorTest do
 
   describe "start_investigation/2" do
     test "creates investigation record and returns investigation_id" do
-      {:ok, investigation_id} = InvestigationOrchestrator.start_investigation(
-        "12345678",
-        %{entity_type: :company, entity_name: "Test Company s.r.o."}
-      )
+      {:ok, investigation_id} =
+        InvestigationOrchestrator.start_investigation(
+          "12345678",
+          %{entity_type: :company, entity_name: "Test Company s.r.o."}
+        )
 
       assert is_binary(investigation_id)
       assert String.starts_with?(investigation_id, "inv-")
@@ -35,10 +36,11 @@ defmodule Prismatic.OSINT.CzechLegal.InvestigationOrchestratorTest do
     end
 
     test "broadcasts initial progress event" do
-      {:ok, investigation_id} = InvestigationOrchestrator.start_investigation(
-        "87654321",
-        %{entity_type: :company, entity_name: "Another Company s.r.o."}
-      )
+      {:ok, investigation_id} =
+        InvestigationOrchestrator.start_investigation(
+          "87654321",
+          %{entity_type: :company, entity_name: "Another Company s.r.o."}
+        )
 
       # Since we can't easily subscribe before the investigation starts,
       # we'll check the investigation state instead
@@ -48,10 +50,11 @@ defmodule Prismatic.OSINT.CzechLegal.InvestigationOrchestratorTest do
     end
 
     test "handles entity without name" do
-      {:ok, investigation_id} = InvestigationOrchestrator.start_investigation(
-        "11111111",
-        %{entity_type: :company}
-      )
+      {:ok, investigation_id} =
+        InvestigationOrchestrator.start_investigation(
+          "11111111",
+          %{entity_type: :company}
+        )
 
       investigation = Repo.get_by(Investigation, investigation_id: investigation_id)
       assert investigation.target_name == "11111111"
@@ -60,10 +63,11 @@ defmodule Prismatic.OSINT.CzechLegal.InvestigationOrchestratorTest do
     test "includes metadata if provided" do
       metadata = %{source: "api", priority: "high"}
 
-      {:ok, investigation_id} = InvestigationOrchestrator.start_investigation(
-        "22222222",
-        %{entity_type: :company, metadata: metadata}
-      )
+      {:ok, investigation_id} =
+        InvestigationOrchestrator.start_investigation(
+          "22222222",
+          %{entity_type: :company, metadata: metadata}
+        )
 
       investigation = Repo.get_by(Investigation, investigation_id: investigation_id)
       assert investigation.metadata == metadata
@@ -72,10 +76,11 @@ defmodule Prismatic.OSINT.CzechLegal.InvestigationOrchestratorTest do
 
   describe "get_investigation/1" do
     test "returns investigation details for existing investigation" do
-      {:ok, investigation_id} = InvestigationOrchestrator.start_investigation(
-        "33333333",
-        %{entity_type: :company, entity_name: "Get Test Company"}
-      )
+      {:ok, investigation_id} =
+        InvestigationOrchestrator.start_investigation(
+          "33333333",
+          %{entity_type: :company, entity_name: "Get Test Company"}
+        )
 
       {:ok, investigation} = InvestigationOrchestrator.get_investigation(investigation_id)
 
@@ -90,16 +95,17 @@ defmodule Prismatic.OSINT.CzechLegal.InvestigationOrchestratorTest do
 
     test "loads completed investigation from database" do
       # Create a completed investigation directly in DB
-      {:ok, investigation} = %Investigation{}
-      |> Investigation.create_changeset(%{
-        investigation_id: "inv-db-test",
-        target_name: "DB Test Company",
-        investigation_type: "czech_legal",
-        status: "completed",
-        started_at: DateTime.utc_now(),
-        completed_at: DateTime.utc_now()
-      })
-      |> Repo.insert()
+      {:ok, investigation} =
+        %Investigation{}
+        |> Investigation.create_changeset(%{
+          investigation_id: "inv-db-test",
+          target_name: "DB Test Company",
+          investigation_type: "czech_legal",
+          status: "completed",
+          started_at: DateTime.utc_now(),
+          completed_at: DateTime.utc_now()
+        })
+        |> Repo.insert()
 
       {:ok, loaded} = InvestigationOrchestrator.get_investigation("inv-db-test")
 
@@ -111,10 +117,11 @@ defmodule Prismatic.OSINT.CzechLegal.InvestigationOrchestratorTest do
 
   describe "get_progress/1" do
     test "returns current progress for running investigation" do
-      {:ok, investigation_id} = InvestigationOrchestrator.start_investigation(
-        "44444444",
-        %{entity_type: :company}
-      )
+      {:ok, investigation_id} =
+        InvestigationOrchestrator.start_investigation(
+          "44444444",
+          %{entity_type: :company}
+        )
 
       {:ok, progress} = InvestigationOrchestrator.get_progress(investigation_id)
 
@@ -133,10 +140,11 @@ defmodule Prismatic.OSINT.CzechLegal.InvestigationOrchestratorTest do
     end
 
     test "tracks completed agents" do
-      {:ok, investigation_id} = InvestigationOrchestrator.start_investigation(
-        "55555555",
-        %{entity_type: :company}
-      )
+      {:ok, investigation_id} =
+        InvestigationOrchestrator.start_investigation(
+          "55555555",
+          %{entity_type: :company}
+        )
 
       # Wait a bit for investigation to progress
       Process.sleep(100)
@@ -151,10 +159,11 @@ defmodule Prismatic.OSINT.CzechLegal.InvestigationOrchestratorTest do
 
   describe "cancel_investigation/1" do
     test "cancels a running investigation" do
-      {:ok, investigation_id} = InvestigationOrchestrator.start_investigation(
-        "66666666",
-        %{entity_type: :company}
-      )
+      {:ok, investigation_id} =
+        InvestigationOrchestrator.start_investigation(
+          "66666666",
+          %{entity_type: :company}
+        )
 
       # Give it a moment to start
       Process.sleep(50)
@@ -167,25 +176,35 @@ defmodule Prismatic.OSINT.CzechLegal.InvestigationOrchestratorTest do
     end
 
     test "returns error when cancelling non-running investigation" do
-      assert {:error, :not_running} = InvestigationOrchestrator.cancel_investigation("inv-notrunning")
+      assert {:error, :not_running} =
+               InvestigationOrchestrator.cancel_investigation("inv-notrunning")
     end
   end
 
   describe "state transitions" do
     test "investigation progresses through expected states" do
-      log = capture_log(fn ->
-        {:ok, investigation_id} = InvestigationOrchestrator.start_investigation(
-          "77777777",
-          %{entity_type: :company}
-        )
+      log =
+        capture_log(fn ->
+          {:ok, investigation_id} =
+            InvestigationOrchestrator.start_investigation(
+              "77777777",
+              %{entity_type: :company}
+            )
 
-        # Wait for investigation to progress
-        Process.sleep(500)
+          # Wait for investigation to progress
+          Process.sleep(500)
 
-        {:ok, progress} = InvestigationOrchestrator.get_progress(investigation_id)
-        # Should have moved past queued
-        assert progress.state in [:initializing, :in_progress, :aggregating, :persisting, :completed, :failed]
-      end)
+          {:ok, progress} = InvestigationOrchestrator.get_progress(investigation_id)
+          # Should have moved past queued
+          assert progress.state in [
+                   :initializing,
+                   :in_progress,
+                   :aggregating,
+                   :persisting,
+                   :completed,
+                   :failed
+                 ]
+        end)
 
       # Verify state transitions were logged
       assert log =~ "Investigation"
@@ -208,10 +227,11 @@ defmodule Prismatic.OSINT.CzechLegal.InvestigationOrchestratorTest do
         nil
       )
 
-      {:ok, _investigation_id} = InvestigationOrchestrator.start_investigation(
-        "88888888",
-        %{entity_type: :company}
-      )
+      {:ok, _investigation_id} =
+        InvestigationOrchestrator.start_investigation(
+          "88888888",
+          %{entity_type: :company}
+        )
 
       # Wait for at least the started event
       assert_receive {:telemetry_event, [:prismatic_osint, :investigation, :started], _, _}, 1000
@@ -222,10 +242,11 @@ defmodule Prismatic.OSINT.CzechLegal.InvestigationOrchestratorTest do
 
   describe "progress calculation" do
     test "progress increases monotonically" do
-      {:ok, investigation_id} = InvestigationOrchestrator.start_investigation(
-        "99999999",
-        %{entity_type: :company}
-      )
+      {:ok, investigation_id} =
+        InvestigationOrchestrator.start_investigation(
+          "99999999",
+          %{entity_type: :company}
+        )
 
       # Track progress over time
       {:ok, progress1} = InvestigationOrchestrator.get_progress(investigation_id)
@@ -240,10 +261,11 @@ defmodule Prismatic.OSINT.CzechLegal.InvestigationOrchestratorTest do
     end
 
     test "progress reaches 100% on completion" do
-      {:ok, investigation_id} = InvestigationOrchestrator.start_investigation(
-        "00000000",
-        %{entity_type: :company}
-      )
+      {:ok, investigation_id} =
+        InvestigationOrchestrator.start_investigation(
+          "00000000",
+          %{entity_type: :company}
+        )
 
       # Wait for investigation to complete (or timeout)
       wait_for_completion(investigation_id, 5000)
@@ -266,10 +288,11 @@ defmodule Prismatic.OSINT.CzechLegal.InvestigationOrchestratorTest do
       # This test would require mocking agents to fail
       # For now, we test that the orchestrator handles the error case
 
-      {:ok, investigation_id} = InvestigationOrchestrator.start_investigation(
-        "error-test",
-        %{entity_type: :company}
-      )
+      {:ok, investigation_id} =
+        InvestigationOrchestrator.start_investigation(
+          "error-test",
+          %{entity_type: :company}
+        )
 
       # Investigation should handle errors without crashing
       Process.sleep(1000)
@@ -284,10 +307,12 @@ defmodule Prismatic.OSINT.CzechLegal.InvestigationOrchestratorTest do
 
     test "handles database errors during creation" do
       # Try to create with invalid data
-      result = InvestigationOrchestrator.start_investigation(
-        nil,  # Invalid entity_id
-        %{entity_type: :company}
-      )
+      result =
+        InvestigationOrchestrator.start_investigation(
+          # Invalid entity_id
+          nil,
+          %{entity_type: :company}
+        )
 
       # Should return error, not crash
       assert {:error, _reason} = result
@@ -296,15 +321,16 @@ defmodule Prismatic.OSINT.CzechLegal.InvestigationOrchestratorTest do
 
   describe "database persistence" do
     test "creates investigation record with correct fields" do
-      {:ok, investigation_id} = InvestigationOrchestrator.start_investigation(
-        "persist-test",
-        %{
-          entity_type: :company,
-          entity_name: "Persistence Test s.r.o.",
-          location: "Prague",
-          metadata: %{test: true}
-        }
-      )
+      {:ok, investigation_id} =
+        InvestigationOrchestrator.start_investigation(
+          "persist-test",
+          %{
+            entity_type: :company,
+            entity_name: "Persistence Test s.r.o.",
+            location: "Prague",
+            metadata: %{test: true}
+          }
+        )
 
       investigation = Repo.get_by(Investigation, investigation_id: investigation_id)
 
@@ -318,10 +344,11 @@ defmodule Prismatic.OSINT.CzechLegal.InvestigationOrchestratorTest do
     end
 
     test "updates status on completion" do
-      {:ok, investigation_id} = InvestigationOrchestrator.start_investigation(
-        "status-test",
-        %{entity_type: :company}
-      )
+      {:ok, investigation_id} =
+        InvestigationOrchestrator.start_investigation(
+          "status-test",
+          %{entity_type: :company}
+        )
 
       # Wait for completion
       wait_for_completion(investigation_id, 5000)
@@ -344,7 +371,11 @@ defmodule Prismatic.OSINT.CzechLegal.InvestigationOrchestratorTest do
 
       # This would require mocking to properly test event flow
       # For now, verify we can subscribe without errors
-      assert :ok == Phoenix.PubSub.unsubscribe(PrismaticWeb.PubSub, "investigation:#{investigation_id}")
+      assert :ok ==
+               Phoenix.PubSub.unsubscribe(
+                 PrismaticWeb.PubSub,
+                 "investigation:#{investigation_id}"
+               )
     end
   end
 

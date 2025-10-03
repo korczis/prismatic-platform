@@ -185,7 +185,11 @@ defmodule PrismaticTest.Fixtures do
       price: Enum.random(1000..50000) / 100,
       stock: Enum.random(0..500),
       rating: Enum.random(10..50) / 10,
-      tags: Enum.take_random(["new", "sale", "bestseller", "premium", "eco-friendly"], Enum.random(1..3)),
+      tags:
+        Enum.take_random(
+          ["new", "sale", "bestseller", "premium", "eco-friendly"],
+          Enum.random(1..3)
+        ),
       in_stock: Enum.random([true, false]),
       created_at: DateTime.utc_now() |> DateTime.to_unix(),
       searchable_text: ""
@@ -228,8 +232,10 @@ defmodule PrismaticTest.Fixtures do
       """,
       author: "Author #{Enum.random(1..10)}",
       category: Enum.random(["technology", "business", "science", "health", "entertainment"]),
-      tags: Enum.take_random(["tutorial", "guide", "news", "review", "analysis"], Enum.random(1..4)),
-      published_at: DateTime.utc_now() |> DateTime.add(-Enum.random(1..365), :day) |> DateTime.to_unix(),
+      tags:
+        Enum.take_random(["tutorial", "guide", "news", "review", "analysis"], Enum.random(1..4)),
+      published_at:
+        DateTime.utc_now() |> DateTime.add(-Enum.random(1..365), :day) |> DateTime.to_unix(),
       view_count: Enum.random(0..10000),
       is_featured: Enum.random([true, false])
     }
@@ -411,7 +417,8 @@ defmodule PrismaticTest.Fixtures do
         email: "user#{id}@example.com",
         city: Enum.random(["New York", "London", "Paris", "Tokyo", "Berlin"]),
         occupation: Enum.random(["Engineer", "Designer", "Manager", "Analyst", "Developer"]),
-        interests: Enum.take_random(["coding", "music", "sports", "reading", "travel"], Enum.random(2..4))
+        interests:
+          Enum.take_random(["coding", "music", "sports", "reading", "travel"], Enum.random(2..4))
       }
     }
 
@@ -464,7 +471,8 @@ defmodule PrismaticTest.Fixtures do
       type: Enum.random(["KNOWS", "WORKS_AT", "MANAGES", "COLLABORATES_WITH", "REPORTS_TO"]),
       properties: %{
         since: Enum.random(2015..2023),
-        strength: :rand.uniform() * 0.5 + 0.5,  # 0.5 to 1.0
+        # 0.5 to 1.0
+        strength: :rand.uniform() * 0.5 + 0.5,
         created_at: DateTime.utc_now() |> DateTime.to_unix()
       }
     }
@@ -499,64 +507,72 @@ defmodule PrismaticTest.Fixtures do
     employment_prob = Keyword.get(opts, :employment_probability, 0.8)
 
     # Create people nodes
-    people = Enum.map(1..people_count, fn _ ->
-      graph_person_fixture()
-    end)
+    people =
+      Enum.map(1..people_count, fn _ ->
+        graph_person_fixture()
+      end)
 
     # Create company nodes
-    companies = Enum.map(1..company_count, fn _ ->
-      graph_company_fixture()
-    end)
+    companies =
+      Enum.map(1..company_count, fn _ ->
+        graph_company_fixture()
+      end)
 
     # Create friendship relationships (random)
-    friendships = for p1 <- people,
-                      p2 <- people,
-                      p1.id < p2.id,
-                      :rand.uniform() < friendship_prob do
-      graph_relationship_fixture(p1.id, p2.id, %{
-        type: "KNOWS",
-        properties: %{
-          since: Enum.random(2010..2023),
-          closeness: :rand.uniform()
-        }
-      })
-    end
+    friendships =
+      for p1 <- people,
+          p2 <- people,
+          p1.id < p2.id,
+          :rand.uniform() < friendship_prob do
+        graph_relationship_fixture(p1.id, p2.id, %{
+          type: "KNOWS",
+          properties: %{
+            since: Enum.random(2010..2023),
+            closeness: :rand.uniform()
+          }
+        })
+      end
 
     # Create employment relationships
-    employments = for person <- people,
-                      company <- companies,
-                      :rand.uniform() < employment_prob do
-      graph_relationship_fixture(person.id, company.id, %{
-        type: "WORKS_AT",
-        properties: %{
-          since: Enum.random(2015..2023),
-          position: Enum.random(["Engineer", "Manager", "Analyst", "Director"])
-        }
-      })
-    end
-    |> Enum.take(people_count)  # Ensure each person has at most one job
+    employments =
+      for person <- people,
+          company <- companies,
+          :rand.uniform() < employment_prob do
+        graph_relationship_fixture(person.id, company.id, %{
+          type: "WORKS_AT",
+          properties: %{
+            since: Enum.random(2015..2023),
+            position: Enum.random(["Engineer", "Manager", "Analyst", "Director"])
+          }
+        })
+      end
+      # Ensure each person has at most one job
+      |> Enum.take(people_count)
 
     # Create management relationships within companies
-    managements = companies
-    |> Enum.flat_map(fn company ->
-      # Get employees of this company
-      employees = employments
-      |> Enum.filter(fn emp -> emp.to == company.id end)
-      |> Enum.map(& &1.from)
+    managements =
+      companies
+      |> Enum.flat_map(fn company ->
+        # Get employees of this company
+        employees =
+          employments
+          |> Enum.filter(fn emp -> emp.to == company.id end)
+          |> Enum.map(& &1.from)
 
-      # Create random management hierarchy
-      if length(employees) >= 2 do
-        [manager | reports] = employees
-        Enum.map(reports, fn report ->
-          graph_relationship_fixture(report, manager, %{
-            type: "REPORTS_TO",
-            properties: %{since: Enum.random(2016..2023)}
-          })
-        end)
-      else
-        []
-      end
-    end)
+        # Create random management hierarchy
+        if length(employees) >= 2 do
+          [manager | reports] = employees
+
+          Enum.map(reports, fn report ->
+            graph_relationship_fixture(report, manager, %{
+              type: "REPORTS_TO",
+              properties: %{since: Enum.random(2016..2023)}
+            })
+          end)
+        else
+          []
+        end
+      end)
 
     %{
       nodes: people ++ companies,
@@ -615,27 +631,31 @@ defmodule PrismaticTest.Fixtures do
   defp build_tree(label, depth, branching, counter, parent_id) do
     # Create current node
     node_id = "node_#{counter}"
+
     node = %{
       id: node_id,
       label: label,
       properties: %{
         name: "#{label} #{counter}",
         level: depth,
-        path_length: parent_id && 1 || 0
+        path_length: (parent_id && 1) || 0
       }
     }
 
     # Create relationship to parent if exists
-    parent_rel = if parent_id do
-      [%{
-        from: node_id,
-        to: parent_id,
-        type: "CHILD_OF",
-        properties: %{}
-      }]
-    else
-      []
-    end
+    parent_rel =
+      if parent_id do
+        [
+          %{
+            from: node_id,
+            to: parent_id,
+            type: "CHILD_OF",
+            properties: %{}
+          }
+        ]
+      else
+        []
+      end
 
     # Recursively create children
     {child_nodes, child_rels, next_counter} =
@@ -668,19 +688,22 @@ defmodule PrismaticTest.Fixtures do
     include_hierarchies = Keyword.get(opts, :hierarchies, true)
 
     if include_social do
-      social_graph = graph_social_network_fixture(
-        people: Keyword.get(opts, :people, 20),
-        companies: Keyword.get(opts, :companies, 5)
-      )
+      social_graph =
+        graph_social_network_fixture(
+          people: Keyword.get(opts, :people, 20),
+          companies: Keyword.get(opts, :companies, 5)
+        )
 
       # Seed nodes
       Enum.each(social_graph.nodes, fn node ->
+        nil
         # Implementation depends on adapter interface
         # adapter.create_node(node.label, node.properties)
       end)
 
       # Seed relationships
       Enum.each(social_graph.relationships, fn rel ->
+        nil
         # adapter.create_relationship(rel.from, rel.to, rel.type, rel.properties)
       end)
     end
@@ -689,10 +712,12 @@ defmodule PrismaticTest.Fixtures do
       tree = graph_tree_fixture(depth: 3, branching_factor: 3)
 
       Enum.each(tree.nodes, fn node ->
+        nil
         # adapter.create_node(node.label, node.properties)
       end)
 
       Enum.each(tree.relationships, fn rel ->
+        nil
         # adapter.create_relationship(rel.from, rel.to, rel.type, rel.properties)
       end)
     end

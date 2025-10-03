@@ -18,8 +18,10 @@ defmodule Prismatic.Repo.Migrations.EnablePerformanceMonitoring do
     # Enable pg_trgm for fast text search (trigram matching)
     execute "CREATE EXTENSION IF NOT EXISTS pg_trgm"
 
-    # Reset statistics to start fresh
-    execute "SELECT pg_stat_statements_reset()" rescue nil
+    # Note: pg_stat_statements_reset() is intentionally NOT called here
+    # because it requires the extension to be loaded via shared_preload_libraries
+    # in postgresql.conf, which requires server restart and DBA access.
+    # The extension will still collect statistics without the reset.
   end
 
   def down do

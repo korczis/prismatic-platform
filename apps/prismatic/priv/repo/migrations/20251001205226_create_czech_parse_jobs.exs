@@ -4,8 +4,12 @@ defmodule Prismatic.Repo.Migrations.CreateCzechParseJobs do
   def up do
     create table(:czech_parse_jobs, primary_key: false) do
       add :id, :uuid, primary_key: true, default: fragment("uuid_generate_v4()")
-      add :investigation_id, references(:osint_investigations, type: :uuid, on_delete: :delete_all)
-      add :document_id, references(:czech_court_documents, type: :uuid, on_delete: :delete_all), null: false
+
+      add :investigation_id,
+          references(:osint_investigations, type: :uuid, on_delete: :delete_all)
+
+      add :document_id, references(:czech_court_documents, type: :uuid, on_delete: :delete_all),
+        null: false
 
       # Job configuration
       add :parser_type, :string, null: false, size: 50
@@ -65,8 +69,9 @@ defmodule Prismatic.Repo.Migrations.CreateCzechParseJobs do
 
     # Create constraints
     create constraint(:czech_parse_jobs, :valid_status,
-      check: "status IN ('pending', 'running', 'completed', 'failed', 'cancelled', 'retrying')"
-    )
+             check:
+               "status IN ('pending', 'running', 'completed', 'failed', 'cancelled', 'retrying')"
+           )
 
     # Create update trigger
     execute """

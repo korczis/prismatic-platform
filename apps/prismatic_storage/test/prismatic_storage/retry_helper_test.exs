@@ -369,7 +369,12 @@ defmodule PrismaticStorage.RetryHelperTest do
       results = Task.await_many(tasks, 10_000)
 
       # Most should eventually succeed
-      successful = Enum.count(results, fn {:ok, _} -> true; _ -> false end)
+      successful =
+        Enum.count(results, fn
+          {:ok, _} -> true
+          _ -> false
+        end)
+
       assert successful >= 15, "Expected at least 15 successful retries, got #{successful}"
     end
   end

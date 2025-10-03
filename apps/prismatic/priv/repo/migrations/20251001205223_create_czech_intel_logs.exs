@@ -4,7 +4,10 @@ defmodule Prismatic.Repo.Migrations.CreateCzechIntelLogs do
   def up do
     create table(:czech_intel_logs, primary_key: false) do
       add :id, :uuid, primary_key: true, default: fragment("uuid_generate_v4()")
-      add :investigation_id, references(:osint_investigations, type: :uuid, on_delete: :delete_all), null: false
+
+      add :investigation_id,
+          references(:osint_investigations, type: :uuid, on_delete: :delete_all),
+          null: false
 
       # Log classification
       add :log_type, :string, null: false, size: 50
@@ -46,11 +49,13 @@ defmodule Prismatic.Repo.Migrations.CreateCzechIntelLogs do
 
     # Create constraints
     create constraint(:czech_intel_logs, :valid_log_type,
-      check: "log_type IN ('discovery', 'analysis', 'enrichment', 'verification', 'alert', 'error')"
-    )
+             check:
+               "log_type IN ('discovery', 'analysis', 'enrichment', 'verification', 'alert', 'error')"
+           )
+
     create constraint(:czech_intel_logs, :valid_severity,
-      check: "severity IN ('debug', 'info', 'warning', 'error', 'critical')"
-    )
+             check: "severity IN ('debug', 'info', 'warning', 'error', 'critical')"
+           )
   end
 
   def down do

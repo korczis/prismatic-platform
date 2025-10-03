@@ -4,7 +4,9 @@ defmodule Prismatic.Repo.Migrations.CreateCzechCourtEntities do
   def up do
     create table(:czech_court_entities, primary_key: false) do
       add :id, :uuid, primary_key: true, default: fragment("uuid_generate_v4()")
-      add :investigation_id, references(:osint_investigations, type: :uuid, on_delete: :delete_all)
+
+      add :investigation_id,
+          references(:osint_investigations, type: :uuid, on_delete: :delete_all)
 
       # Entity identification
       add :entity_type, :string, null: false, size: 50
@@ -71,7 +73,11 @@ defmodule Prismatic.Repo.Migrations.CreateCzechCourtEntities do
     create index(:czech_court_entities, [:ico], where: "ico IS NOT NULL")
     create index(:czech_court_entities, [:birth_number], where: "birth_number IS NOT NULL")
     create index(:czech_court_entities, [:name_normalized])
-    create index(:czech_court_entities, [:master_entity_id], where: "master_entity_id IS NOT NULL")
+
+    create index(:czech_court_entities, [:master_entity_id],
+             where: "master_entity_id IS NOT NULL"
+           )
+
     create index(:czech_court_entities, [:city])
 
     # Trigram index for fuzzy name search
@@ -96,11 +102,12 @@ defmodule Prismatic.Repo.Migrations.CreateCzechCourtEntities do
 
     # Create constraints
     create constraint(:czech_court_entities, :valid_entity_type,
-      check: "entity_type IN ('person', 'company', 'organization', 'government', 'other')"
-    )
+             check: "entity_type IN ('person', 'company', 'organization', 'government', 'other')"
+           )
+
     create constraint(:czech_court_entities, :valid_verification_status,
-      check: "verification_status IN ('verified', 'unverified', 'disputed', 'merged')"
-    )
+             check: "verification_status IN ('verified', 'unverified', 'disputed', 'merged')"
+           )
 
     # Create update trigger
     execute """

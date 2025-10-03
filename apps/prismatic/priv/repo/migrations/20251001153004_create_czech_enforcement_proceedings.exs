@@ -4,7 +4,10 @@ defmodule Prismatic.Repo.Migrations.CreateCzechEnforcementProceedings do
   def change do
     create table(:czech_enforcement_proceedings, primary_key: false) do
       add :id, :uuid, primary_key: true, default: fragment("gen_random_uuid()")
-      add :investigation_id, references(:osint_investigations, type: :uuid, on_delete: :delete_all), null: false
+
+      add :investigation_id,
+          references(:osint_investigations, type: :uuid, on_delete: :delete_all),
+          null: false
 
       # Proceeding identification
       add :proceeding_number, :string, null: false
@@ -27,19 +30,24 @@ defmodule Prismatic.Repo.Migrations.CreateCzechEnforcementProceedings do
       add :currency, :string, default: "CZK"
 
       # Proceeding details
-      add :enforcement_type, :string  # wage_garnishment, asset_seizure, real_estate_sale, bank_account_freeze
-      add :status, :string, null: false  # initiated, active, suspended, concluded, dismissed
+      # wage_garnishment, asset_seizure, real_estate_sale, bank_account_freeze
+      add :enforcement_type, :string
+      # initiated, active, suspended, concluded, dismissed
+      add :status, :string, null: false
       add :date_started, :date
       add :date_concluded, :date
 
       # Enforcement measures
       add :measures_taken, {:array, :map}, default: []
       add :seized_assets, {:array, :map}, default: []
-      add :garnishment_rate, :decimal  # % of income being garnished
+      # % of income being garnished
+      add :garnishment_rate, :decimal
 
       # Based on
-      add :enforcement_title, :string  # court judgment, payment order, etc.
-      add :title_reference, :string  # reference to court case
+      # court judgment, payment order, etc.
+      add :enforcement_title, :string
+      # reference to court case
+      add :title_reference, :string
       add :title_date, :date
 
       # Recovery
@@ -48,7 +56,8 @@ defmodule Prismatic.Repo.Migrations.CreateCzechEnforcementProceedings do
       add :distribution_to_creditor, :decimal
 
       # Outcomes
-      add :outcome, :string  # fully_recovered, partially_recovered, unsuccessful, suspended
+      # fully_recovered, partially_recovered, unsuccessful, suspended
+      add :outcome, :string
       add :outcome_reason, :text
 
       # Related proceedings

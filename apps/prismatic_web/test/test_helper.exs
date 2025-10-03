@@ -11,8 +11,9 @@ defmodule PrismaticWebTest.DatabaseHelpers do
   Helpers for managing test database state and isolation.
   """
 
-  alias Ecto.Adapters.SQL.Sandbox
   import Ecto.Query
+
+  alias Ecto.Adapters.SQL.Sandbox
 
   @doc """
   Sets up database sandbox for both repos in a test.
