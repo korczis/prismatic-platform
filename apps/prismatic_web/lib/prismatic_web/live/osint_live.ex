@@ -1,15 +1,12 @@
 defmodule PrismaticWeb.OsintLive do
   @moduledoc false
-  
-  # Suppress warnings for planned OSINT investigation features
-  @compile {:no_warn_undefined, []}
-  
   use PrismaticWeb, :live_view
-
   import PrismaticWeb.Components.Navigation
-
   alias PrismaticWeb.Contexts.Osint
   alias PrismaticWeb.Contexts.OsintEmailAnalysis
+
+  # Suppress warnings for planned OSINT investigation features
+  @compile {:no_warn_undefined, []}
 
   @impl true
   def mount(_params, _session, socket) do
@@ -634,216 +631,216 @@ defmodule PrismaticWeb.OsintLive do
           page_title="OSINT Intelligence Hub"
         />
       </div>
-
-      <!-- 2. PAGE HEADER -->
+      
+    <!-- 2. PAGE HEADER -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <.page_header
           title="🔍 OSINT Intelligence Hub"
           subtitle="Comprehensive Open Source Intelligence gathering and analysis platform"
         />
       </div>
-
-      <!-- 3. MAIN CONTENT -->
+      
+    <!-- 3. MAIN CONTENT -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <!-- Quick Actions -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mb-8">
-        <.action_card
-          title="Email Analysis"
-          description="Profile intelligence from email addresses"
-          icon="envelope"
-          href={~p"/osint/analyze/email"}
-          color="blue"
-        />
-        <.action_card
-          title="Domain Intelligence"
-          description="Infrastructure and website analysis"
-          icon="globe-alt"
-          href={~p"/osint/analyze/domain"}
-          color="green"
-        />
-        <.action_card
-          title="Network Analysis"
-          description="IP address and network reconnaissance"
-          icon="server"
-          href={~p"/osint/analyze/ip"}
-          color="purple"
-        />
-        <.action_card
-          title="Text Analysis"
-          description="Extract intelligence from text content"
-          icon="document-text"
-          href={~p"/osint/analyze/text"}
-          color="orange"
-        />
-        <.financial_intelligence_card
-          title="Financial Intelligence"
-          description="Advanced financial analytics and business transition analysis"
-          icon="currency-dollar"
-          color="yellow"
-        />
-      </div>
-      
+          <.action_card
+            title="Email Analysis"
+            description="Profile intelligence from email addresses"
+            icon="envelope"
+            href={~p"/osint/analyze/email"}
+            color="blue"
+          />
+          <.action_card
+            title="Domain Intelligence"
+            description="Infrastructure and website analysis"
+            icon="globe-alt"
+            href={~p"/osint/analyze/domain"}
+            color="green"
+          />
+          <.action_card
+            title="Network Analysis"
+            description="IP address and network reconnaissance"
+            icon="server"
+            href={~p"/osint/analyze/ip"}
+            color="purple"
+          />
+          <.action_card
+            title="Text Analysis"
+            description="Extract intelligence from text content"
+            icon="document-text"
+            href={~p"/osint/analyze/text"}
+            color="orange"
+          />
+          <.financial_intelligence_card
+            title="Financial Intelligence"
+            description="Advanced financial analytics and business transition analysis"
+            icon="currency-dollar"
+            color="yellow"
+          />
+        </div>
+        
     <!-- Dashboard Grid -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <!-- System Overview -->
-        <div class="lg:col-span-2">
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-6">
-              System Overview
-            </h2>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- System Overview -->
+          <div class="lg:col-span-2">
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+              <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-6">
+                System Overview
+              </h2>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-              <div class="text-center">
-                <div class="text-3xl font-bold text-blue-600 dark:text-blue-400">
-                  {@system_stats.total_reports}
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                <div class="text-center">
+                  <div class="text-3xl font-bold text-blue-600 dark:text-blue-400">
+                    {@system_stats.total_reports}
+                  </div>
+                  <div class="text-sm text-gray-600 dark:text-gray-300">Total Reports</div>
                 </div>
-                <div class="text-sm text-gray-600 dark:text-gray-300">Total Reports</div>
+                <div class="text-center">
+                  <div class="text-3xl font-bold text-green-600 dark:text-green-400">
+                    {@system_stats.active_analyses}
+                  </div>
+                  <div class="text-sm text-gray-600 dark:text-gray-300">Active Analyses</div>
+                </div>
+                <div class="text-center">
+                  <div class="text-3xl font-bold text-purple-600 dark:text-purple-400">
+                    {@system_stats.data_sources}
+                  </div>
+                  <div class="text-sm text-gray-600 dark:text-gray-300">Data Sources</div>
+                </div>
               </div>
-              <div class="text-center">
-                <div class="text-3xl font-bold text-green-600 dark:text-green-400">
-                  {@system_stats.active_analyses}
-                </div>
-                <div class="text-sm text-gray-600 dark:text-gray-300">Active Analyses</div>
-              </div>
-              <div class="text-center">
-                <div class="text-3xl font-bold text-purple-600 dark:text-purple-400">
-                  {@system_stats.data_sources}
-                </div>
-                <div class="text-sm text-gray-600 dark:text-gray-300">Data Sources</div>
+
+              <div class="flex flex-wrap gap-2">
+                <.link
+                  navigate={~p"/osint/analyze"}
+                  class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+                >
+                  Start New Analysis
+                </.link>
+                <.link
+                  navigate={~p"/osint/reports"}
+                  class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+                >
+                  View All Reports
+                </.link>
               </div>
             </div>
+          </div>
+          
+    <!-- Active Analyses -->
+          <div>
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+              <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+                Active Analyses
+              </h2>
 
-            <div class="flex flex-wrap gap-2">
-              <.link
-                navigate={~p"/osint/analyze"}
-                class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
-              >
-                Start New Analysis
-              </.link>
-              <.link
-                navigate={~p"/osint/reports"}
-                class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
-              >
-                View All Reports
-              </.link>
+              <div class="space-y-3">
+                <%= for analysis <- @active_analyses do %>
+                  <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-3">
+                    <div class="flex items-center justify-between">
+                      <div>
+                        <div class="font-medium text-gray-900 dark:text-white">
+                          {analysis.target}
+                        </div>
+                        <div class="text-sm text-gray-600 dark:text-gray-300">
+                          {analysis.type}
+                        </div>
+                      </div>
+                      <div class="text-sm text-gray-500">
+                        {analysis.progress}%
+                      </div>
+                    </div>
+                    <div class="mt-2">
+                      <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                        <div
+                          class="bg-blue-600 h-2 rounded-full"
+                          style={"width: #{analysis.progress}%"}
+                        >
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                <% end %>
+              </div>
+
+              <%= if @active_analyses == [] do %>
+                <div class="text-center text-gray-500 dark:text-gray-400 py-8">
+                  <.icon name="chart-bar" class="w-12 h-12 mx-auto mb-3 opacity-50" />
+                  <p>No active analyses</p>
+                </div>
+              <% end %>
             </div>
           </div>
         </div>
         
-    <!-- Active Analyses -->
-        <div>
+    <!-- Recent Reports -->
+        <div class="mt-8">
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
-              Active Analyses
-            </h2>
-
-            <div class="space-y-3">
-              <%= for analysis <- @active_analyses do %>
-                <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-3">
-                  <div class="flex items-center justify-between">
-                    <div>
-                      <div class="font-medium text-gray-900 dark:text-white">
-                        {analysis.target}
-                      </div>
-                      <div class="text-sm text-gray-600 dark:text-gray-300">
-                        {analysis.type}
-                      </div>
-                    </div>
-                    <div class="text-sm text-gray-500">
-                      {analysis.progress}%
-                    </div>
-                  </div>
-                  <div class="mt-2">
-                    <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-                      <div
-                        class="bg-blue-600 h-2 rounded-full"
-                        style={"width: #{analysis.progress}%"}
-                      >
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              <% end %>
+            <div class="flex items-center justify-between mb-6">
+              <h2 class="text-xl font-semibold text-gray-900 dark:text-white">
+                Recent Reports
+              </h2>
+              <.link
+                navigate={~p"/osint/reports"}
+                class="text-blue-600 hover:text-blue-700 dark:text-blue-400 text-sm font-medium"
+              >
+                View All →
+              </.link>
             </div>
 
-            <%= if @active_analyses == [] do %>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
+                <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+                  <tr>
+                    <th scope="col" class="px-6 py-3">Target</th>
+                    <th scope="col" class="px-6 py-3">Type</th>
+                    <th scope="col" class="px-6 py-3">Status</th>
+                    <th scope="col" class="px-6 py-3">Created</th>
+                    <th scope="col" class="px-6 py-3">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <%= for report <- @recent_reports do %>
+                    <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
+                      <td class="px-6 py-4 font-medium text-gray-900 dark:text-white">
+                        {report.target}
+                      </td>
+                      <td class="px-6 py-4">
+                        <span class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded dark:bg-blue-900 dark:text-blue-300">
+                          {report.type}
+                        </span>
+                      </td>
+                      <td class="px-6 py-4">
+                        <span class={"#{status_color(report.status)} text-xs font-medium px-2.5 py-0.5 rounded"}>
+                          {report.status}
+                        </span>
+                      </td>
+                      <td class="px-6 py-4">
+                        {report.created_at}
+                      </td>
+                      <td class="px-6 py-4">
+                        <.link
+                          navigate={~p"/osint/reports/#{report.id}"}
+                          class="text-blue-600 hover:text-blue-700 dark:text-blue-400 font-medium"
+                        >
+                          View
+                        </.link>
+                      </td>
+                    </tr>
+                  <% end %>
+                </tbody>
+              </table>
+            </div>
+
+            <%= if @recent_reports == [] do %>
               <div class="text-center text-gray-500 dark:text-gray-400 py-8">
-                <.icon name="chart-bar" class="w-12 h-12 mx-auto mb-3 opacity-50" />
-                <p>No active analyses</p>
+                <.icon name="document-text" class="w-12 h-12 mx-auto mb-3 opacity-50" />
+                <p>No reports yet</p>
+                <p class="text-sm mt-1">Start your first analysis to see reports here</p>
               </div>
             <% end %>
           </div>
         </div>
-      </div>
-      
-    <!-- Recent Reports -->
-      <div class="mt-8">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-          <div class="flex items-center justify-between mb-6">
-            <h2 class="text-xl font-semibold text-gray-900 dark:text-white">
-              Recent Reports
-            </h2>
-            <.link
-              navigate={~p"/osint/reports"}
-              class="text-blue-600 hover:text-blue-700 dark:text-blue-400 text-sm font-medium"
-            >
-              View All →
-            </.link>
-          </div>
-
-          <div class="overflow-x-auto">
-            <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
-              <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
-                <tr>
-                  <th scope="col" class="px-6 py-3">Target</th>
-                  <th scope="col" class="px-6 py-3">Type</th>
-                  <th scope="col" class="px-6 py-3">Status</th>
-                  <th scope="col" class="px-6 py-3">Created</th>
-                  <th scope="col" class="px-6 py-3">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                <%= for report <- @recent_reports do %>
-                  <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
-                    <td class="px-6 py-4 font-medium text-gray-900 dark:text-white">
-                      {report.target}
-                    </td>
-                    <td class="px-6 py-4">
-                      <span class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded dark:bg-blue-900 dark:text-blue-300">
-                        {report.type}
-                      </span>
-                    </td>
-                    <td class="px-6 py-4">
-                      <span class={"#{status_color(report.status)} text-xs font-medium px-2.5 py-0.5 rounded"}>
-                        {report.status}
-                      </span>
-                    </td>
-                    <td class="px-6 py-4">
-                      {report.created_at}
-                    </td>
-                    <td class="px-6 py-4">
-                      <.link
-                        navigate={~p"/osint/reports/#{report.id}"}
-                        class="text-blue-600 hover:text-blue-700 dark:text-blue-400 font-medium"
-                      >
-                        View
-                      </.link>
-                    </td>
-                  </tr>
-                <% end %>
-              </tbody>
-            </table>
-          </div>
-
-          <%= if @recent_reports == [] do %>
-            <div class="text-center text-gray-500 dark:text-gray-400 py-8">
-              <.icon name="document-text" class="w-12 h-12 mx-auto mb-3 opacity-50" />
-              <p>No reports yet</p>
-              <p class="text-sm mt-1">Start your first analysis to see reports here</p>
-            </div>
-          <% end %>
-        </div>
-      </div>
       </div>
     </div>
     """
@@ -2028,14 +2025,14 @@ defmodule PrismaticWeb.OsintLive do
       end
 
     {threat_categories, threats_detected} =
-      if domain not in ["gmail.com", "yahoo.com", "outlook.com", "hotmail.com"] do
+      if domain in ["gmail.com", "yahoo.com", "outlook.com", "hotmail.com"] do
+        {[], 0}
+      else
         if :rand.uniform() > 0.9 do
           {["Phishing", "Malware"], :rand.uniform(3)}
         else
           {[], 0}
         end
-      else
-        {[], 0}
       end
 
     %{
@@ -2337,7 +2334,8 @@ defmodule PrismaticWeb.OsintLive do
     # In a real implementation, this would use Google Custom Search API
     # or web scraping with proper rate limiting and user agents
 
-    Enum.reduce(queries, [], fn query, acc ->
+    queries
+    |> Enum.reduce([], fn query, acc ->
       # Simulate search delay
       Process.sleep(200 + :rand.uniform(300))
 

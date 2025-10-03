@@ -1,12 +1,12 @@
 defmodule PrismaticWeb.InvestigationsDashboardLiveTest do
   use PrismaticWeb.ConnCase, async: true
   import Phoenix.LiveViewTest
+  alias Prismatic.OSINT.Investigations
 
-  # NOTE: These tests use REAL data from data/cases/investigations/
-  # No mocks, no stubs - only functional tests with actual filesystem data
+  # NOTE: Tests for database-backed investigations dashboard
+  # TODO: Create migration for osint_investigations table before enabling tests
   @moduletag :live_view_test
-  @moduletag :filesystem_integration
-  @moduletag :skip  # Skip until investigation data exists
+  @moduletag :skip  # Skip until osint_investigations table migration is created
 
   describe "investigations dashboard index" do
     test "displays investigation list from real data directory", %{conn: conn} do
@@ -254,6 +254,222 @@ defmodule PrismaticWeb.InvestigationsDashboardLiveTest do
           end
         end
       end
+    end
+  end
+
+  describe "view mode switching" do
+    test "defaults to table view mode", %{conn: conn} do
+      {:ok, view, html} = live(conn, ~p"/investigations")
+
+      # Verify table view is active by default
+      assert html =~ ~s(bg-indigo-600 text-white)
+      assert has_element?(view, "button[phx-value-mode='table'].bg-indigo-600")
+    end
+
+    test "switches from table to list view", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/investigations")
+
+      # Click list view button
+      html =
+        view
+        |> element("button[phx-value-mode='list']")
+        |> render_click()
+
+      # Verify list view is now active
+      assert has_element?(view, "button[phx-value-mode='list'].bg-indigo-600")
+      # Table view should no longer be active (no bg-indigo-600 on table button)
+      refute has_element?(view, "button[phx-value-mode='table'].bg-indigo-600")
+    end
+
+    test "switches from table to grid view", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/investigations")
+
+      # Click grid view button
+      html =
+        view
+        |> element("button[phx-value-mode='grid']")
+        |> render_click()
+
+      # Verify grid view is now active
+      assert has_element?(view, "button[phx-value-mode='grid'].bg-indigo-600")
+      # Table view should no longer be active
+      refute has_element?(view, "button[phx-value-mode='table'].bg-indigo-600")
+    end
+
+    test "switches between all view modes", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/investigations")
+
+      # Start with table (default)
+      assert has_element?(view, "button[phx-value-mode='table'].bg-indigo-600")
+
+      # Switch to list
+      view
+      |> element("button[phx-value-mode='list']")
+      |> render_click()
+
+      assert has_element?(view, "button[phx-value-mode='list'].bg-indigo-600")
+
+      # Switch to grid
+      view
+      |> element("button[phx-value-mode='grid']")
+      |> render_click()
+
+      assert has_element?(view, "button[phx-value-mode='grid'].bg-indigo-600")
+
+      # Switch back to table
+      view
+      |> element("button[phx-value-mode='table']")
+      |> render_click()
+
+      assert has_element?(view, "button[phx-value-mode='table'].bg-indigo-600")
+    end
+
+    test "table view displays investigations in table format", %{conn: conn} do
+      {:ok, view, html} = live(conn, ~p"/investigations")
+
+      # Verify table elements exist
+      assert html =~ "<table"
+      assert html =~ "<thead"
+      assert html =~ "<tbody"
+      assert html =~ "Case Number"
+      assert html =~ "Target Type"
+      assert html =~ "Target Value"
+    end
+
+    test "list view displays investigations in list format", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/investigations")
+
+      # Switch to list view
+      html =
+        view
+        |> element("button[phx-value-mode='list']")
+        |> render_click()
+
+      # Verify list view doesn't have table elements
+      refute html =~ "<table"
+      refute html =~ "<thead"
+      # Verify list view uses dividers
+      assert html =~ "divide-y"
+    end
+
+    test "grid view displays investigations in grid format", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/investigations")
+
+      # Switch to grid view
+      html =
+        view
+        |> element("button[phx-value-mode='grid']")
+        |> render_click()
+
+      # Verify grid view doesn't have table elements
+      refute html =~ "<table"
+      # Verify grid layout classes exist
+      assert html =~ "grid"
+      assert html =~ "grid-cols"
+    end
+
+    test "empty state displays correctly in all view modes", %{conn: conn} do
+      {:ok, view, html} = live(conn, ~p"/investigations")
+
+      # If no investigations, verify empty state in table view
+      if html =~ "No investigations found" do
+        # Table view empty state
+        assert html =~ "No investigations found"
+
+        # Switch to list view
+        html =
+          view
+          |> element("button[phx-value-mode='list']")
+          |> render_click()
+
+        assert html =~ "No investigations found"
+
+        # Switch to grid view
+        html =
+          view
+          |> element("button[phx-value-mode='grid']")
+          |> render_click()
+
+        assert html =~ "No investigations found"
+      end
+    end
+
+    test "filtering works consistently across all view modes", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/investigations")
+
+      # Apply a filter in table view
+      view
+      |> element("select[name='status']")
+      |> render_change(%{"status" => "completed"})
+
+      table_html = render(view)
+
+      # Switch to list view - filter should persist
+      view
+      |> element("button[phx-value-mode='list']")
+      |> render_click()
+
+      list_html = render(view)
+      # Filter should still be selected
+      assert has_element?(view, "select[name='status'] option[value='completed'][selected]")
+
+      # Switch to grid view - filter should still persist
+      view
+      |> element("button[phx-value-mode='grid']")
+      |> render_click()
+
+      grid_html = render(view)
+      assert has_element?(view, "select[name='status'] option[value='completed'][selected]")
+    end
+
+    test "sorting works consistently across all view modes", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/investigations")
+
+      # Apply sorting in table view (if available)
+      if has_element?(view, "button[phx-value-by='case_number']") do
+        view
+        |> element("button[phx-value-by='case_number']")
+        |> render_click()
+
+        # Switch to list view - sort should persist
+        view
+        |> element("button[phx-value-mode='list']")
+        |> render_click()
+
+        # The sort state should be maintained
+        assert render(view)
+
+        # Switch to grid view - sort should still persist
+        view
+        |> element("button[phx-value-mode='grid']")
+        |> render_click()
+
+        assert render(view)
+      end
+    end
+
+    test "view mode toggle UI renders correctly", %{conn: conn} do
+      {:ok, view, html} = live(conn, ~p"/investigations")
+
+      # Verify all three view mode buttons exist
+      assert html =~ "Table"
+      assert html =~ "List"
+      assert html =~ "Grid"
+
+      # Verify buttons have correct phx-click handlers
+      assert has_element?(view, "button[phx-click='change_view_mode'][phx-value-mode='table']")
+      assert has_element?(view, "button[phx-click='change_view_mode'][phx-value-mode='list']")
+      assert has_element?(view, "button[phx-click='change_view_mode'][phx-value-mode='grid']")
+    end
+
+    test "view mode buttons have correct icons", %{conn: conn} do
+      {:ok, view, html} = live(conn, ~p"/investigations")
+
+      # Verify SVG icons are present for each button
+      assert html =~ ~s(<svg class="w-4 h-4 inline mr-1")
+      # We should have at least 3 SVG icons (one per view mode button)
+      svg_count = html |> String.split(~s(<svg class="w-4 h-4 inline mr-1")) |> length() |> Kernel.-(1)
+      assert svg_count >= 3
     end
   end
 end

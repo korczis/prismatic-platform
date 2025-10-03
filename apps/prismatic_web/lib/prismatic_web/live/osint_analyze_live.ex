@@ -726,7 +726,10 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
       <ul class="space-y-2">
         <%= for feature <- @features do %>
           <li class="flex items-center text-sm text-gray-600 dark:text-gray-400">
-            <.icon name="hero-check-circle" class="w-4 h-4 text-green-500 dark:text-green-400 mr-3 flex-shrink-0" />
+            <.icon
+              name="hero-check-circle"
+              class="w-4 h-4 text-green-500 dark:text-green-400 mr-3 flex-shrink-0"
+            />
             <span class="leading-relaxed">{feature}</span>
           </li>
         <% end %>
@@ -2361,7 +2364,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     )
   end
 
-  defp simulate_technology_detection(analysis_id, domain) do
+  defp simulate_technology_detection(analysis_id, _domain) do
     Process.sleep(2800)
 
     send(

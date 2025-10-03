@@ -14,8 +14,6 @@ defmodule PrismaticWeb.OsintGraphLive do
 
   import PrismaticWeb.Components.Navigation
 
-  alias PrismaticWeb.Contexts.Osint
-
   require Logger
 
   # Import OSINT context for entity management
@@ -439,7 +437,7 @@ defmodule PrismaticWeb.OsintGraphLive do
     ]
   end
 
-  defp get_action_items(node) do
+  defp get_action_items(_node) do
     [
       %{id: "investigate", label: "Investigate", icon: "search"},
       %{id: "export", label: "Export", icon: "download"},
