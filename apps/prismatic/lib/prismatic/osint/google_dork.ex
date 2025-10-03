@@ -1,0 +1,118 @@
+defmodule Prismatic.OSINT.GoogleDork do
+  @moduledoc """
+  Ecto schema for Google Dorks - advanced Google search queries for OSINT operations.
+
+  A Google Dork represents a specialized search query pattern with:
+  - Query template with variables
+  - Category and difficulty classification
+  - Tags for organization
+  - Metadata for tracking usage and effectiveness
+  """
+
+  use Ecto.Schema
+  import Ecto.Changeset
+
+  @primary_key {:id, :binary_id, autogenerate: true}
+  @foreign_key_type :binary_id
+
+  schema "google_dorks" do
+    field :name, :string
+    field :description, :string
+    field :category, :string
+    field :query_template, :string
+    field :variables, {:array, :map}, default: []
+    field :tags, {:array, :string}, default: []
+    field :difficulty, :string
+    field :use_case, :string
+    field :example_results, :string
+    field :author, :string
+    field :source_url, :string
+    field :popularity_score, :integer, default: 0
+    field :metadata, :map, default: %{}
+
+    timestamps(type: :utc_datetime_usec)
+  end
+
+  @doc """
+  Creates a changeset for a Google Dork.
+
+  ## Examples
+
+      iex> changeset(%GoogleDork{}, %{name: "Find PDFs", query_template: "filetype:pdf"})
+      %Ecto.Changeset{valid?: true}
+
+  """
+  def changeset(google_dork, attrs) do
+    google_dork
+    |> cast(attrs, [
+      :name,
+      :description,
+      :category,
+      :query_template,
+      :variables,
+      :tags,
+      :difficulty,
+      :use_case,
+      :example_results,
+      :author,
+      :source_url,
+      :popularity_score,
+      :metadata
+    ])
+    |> validate_required([:name, :query_template])
+    |> validate_length(:name, min: 3, max: 255)
+    |> validate_length(:query_template, min: 1)
+    |> validate_inclusion(:difficulty, ["beginner", "intermediate", "advanced", "expert"],
+      message: "must be beginner, intermediate, advanced, or expert"
+    )
+    |> validate_number(:popularity_score, greater_than_or_equal_to: 0)
+  end
+
+  @doc """
+  Builds a URL-friendly slug from the Google Dork name.
+
+  ## Examples
+
+      iex> slug_from_name("Find PDF Files")
+      "find-pdf-files"
+
+  """
+  def slug_from_name(name) do
+    name
+    |> String.downcase()
+    |> String.replace(~r/[^a-z0-9\s-]/, "")
+    |> String.replace(~r/\s+/, "-")
+    |> String.trim("-")
+  end
+
+  @doc """
+  Builds the actual Google search query by replacing variables in the template.
+
+  ## Examples
+
+      iex> build_query("site:{{domain}} filetype:{{extension}}", %{"domain" => "example.com", "extension" => "pdf"})
+      "site:example.com filetype:pdf"
+
+  """
+  def build_query(query_template, variable_values) do
+    Enum.reduce(variable_values, query_template, fn {key, value}, acc ->
+      String.replace(acc, "{{#{key}}}", to_string(value))
+    end)
+  end
+
+  @doc """
+  Extracts variable names from a query template.
+
+  ## Examples
+
+      iex> extract_variables("site:{{domain}} filetype:{{extension}}")
+      ["domain", "extension"]
+
+  """
+  def extract_variables(query_template) do
+    ~r/\{\{([^}]+)\}\}/
+    |> Regex.scan(query_template, capture: :all_but_first)
+    |> List.flatten()
+    |> Enum.uniq()
+  end
+end
