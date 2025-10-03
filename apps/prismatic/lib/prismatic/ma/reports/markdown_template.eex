@@ -1,0 +1,195 @@
+# Prismatic Due Diligence Report
+
+**Subject:** <%= @subject.name %>
+**IČO:** <%= @subject.ico %>
+**Generated:** <%= Calendar.strftime(@generated_at, "%Y-%m-%d %H:%M:%S UTC") %>
+
+---
+
+## 🎯 Executive Summary
+
+**Company:** <%= @subject.name %>
+**Legal Form:** <%= @subject.legal_form || "N/A" %>
+**Address:** <%= @subject.address || "N/A" %>
+**IČO:** <%= @subject.ico %>
+
+**Overall Risk Level:** <%= String.upcase(to_string(@risk.risk_level)) %>
+**Composite Risk Score:** <%= @risk.composite %>/100
+
+<%= if length(@red_flags) > 0 do %>
+### 🔴 Red Flags
+
+<%= for flag <- @red_flags do %>
+- ⚠️ <%= flag %>
+<% end %>
+<% end %>
+
+---
+
+## 1. Corporate Overview
+
+### Basic Information
+
+- **Name:** <%= @subject.name %>
+- **IČO:** <%= @subject.ico %>
+- **Legal Form:** <%= @subject.legal_form || "N/A" %>
+- **Address:** <%= @subject.address || "N/A" %>
+- **NACE:** <%= if length(@subject.nace) > 0, do: Enum.join(@subject.nace, ", "), else: "N/A" %>
+
+### Registration
+
+- **Registry:** <%= @subject.registration.registry %>
+- **Court:** <%= @subject.registration.court || "N/A" %>
+- **File Number:** <%= @subject.registration.file_number || "N/A" %>
+- **Registered Since:** <%= if @subject.registration.since, do: Date.to_string(@subject.registration.since), else: "N/A" %>
+
+<%= if length(@subject.officers) > 0 do %>
+### Statutory Bodies
+
+| Name | Role | Since |
+|------|------|-------|
+<%= for officer <- @subject.officers do %>| <%= officer.name %> | <%= officer.role %> | <%= if officer.since, do: Date.to_string(officer.since), else: "N/A" %> |
+<% end %>
+<% end %>
+
+<%= if length(@subject.owners) > 0 do %>
+### Ownership Structure
+
+| Owner | Share |
+|-------|-------|
+<%= for owner <- @subject.owners do %>| <%= owner.name %> | <%= if owner.share, do: "#{owner.share}%", else: "N/A" %> |
+<% end %>
+<% end %>
+
+---
+
+## 2. Legal & Compliance
+
+### Insolvency Proceedings
+
+<%= if length(@legal.insolvencies) > 0 do %>
+**Found <%= length(@legal.insolvencies) %> insolvency record(s)**
+
+<%= for insolv <- Enum.take(@legal.insolvencies, 5) do %>
+- Case: <%= insolv[:case_number] || "N/A" %>
+  - Status: <%= insolv[:status] || "Unknown" %>
+  - Filed: <%= insolv[:filed_date] || "N/A" %>
+<% end %>
+<% else %>
+No insolvency proceedings found.
+<% end %>
+
+### Court Cases
+
+<%= if length(@legal.cases) > 0 do %>
+**Found <%= length(@legal.cases) %> court case(s)**
+
+<%= for court_case <- Enum.take(@legal.cases, 10) do %>
+- Case: <%= court_case[:case_number] || "N/A" %>
+  - Type: <%= court_case[:type] || "Unknown" %>
+  - Court: <%= court_case[:court] || "N/A" %>
+<% end %>
+
+<%= if length(@legal.cases) > 10 do %>
+*...and <%= length(@legal.cases) - 10 %> more case(s)*
+<% end %>
+<% else %>
+No court cases found.
+<% end %>
+
+### Enforcement Proceedings
+
+<%= if length(@legal.enforcement) > 0 do %>
+**Found <%= length(@legal.enforcement) %> enforcement proceeding(s)**
+
+<%= for enforcement <- Enum.take(@legal.enforcement, 5) do %>
+- Case: <%= enforcement[:case_number] || "N/A" %>
+  - Executor: <%= enforcement[:executor] || "N/A" %>
+  - Amount: <%= enforcement[:amount] || "N/A" %>
+<% end %>
+<% else %>
+No enforcement proceedings found.
+<% end %>
+
+---
+
+## 3. Risk Assessment
+
+### Risk Scores
+
+| Category | Score | Level |
+|----------|-------|-------|
+| Corporate | <%= @risk.corporate %> | <%= Prismatic.MA.Reports.ReportGenerator.risk_level_text(@risk.corporate) %> |
+| Legal | <%= @risk.legal %> | <%= Prismatic.MA.Reports.ReportGenerator.risk_level_text(@risk.legal) %> |
+| **Composite** | **<%= @risk.composite %>** | **<%= String.upcase(to_string(@risk.risk_level)) %>** |
+
+*Score interpretation: 0-19 = Low Risk, 20-49 = Medium Risk, 50-100 = High Risk*
+
+### Risk Factors
+
+<%= if @risk.legal > 0 do %>
+**Legal Risk Factors:**
+- Insolvencies: <%= length(@legal.insolvencies) %>
+- Court Cases: <%= length(@legal.cases) %>
+- Enforcement: <%= length(@legal.enforcement) %>
+<% end %>
+
+---
+
+## 4. Data Sources
+
+<%= for {source, result} <- @sources do %>
+- **<%= String.capitalize(to_string(source)) %>:** <%= Prismatic.MA.Reports.ReportGenerator.source_status(result) %>
+<% end %>
+
+---
+
+## 5. Conclusion & Recommendations
+
+<%= cond do %>
+<% @risk.risk_level == :low -> %>
+**LOW RISK:** Subject shows no significant red flags. Standard due diligence procedures recommended.
+
+<% @risk.risk_level == :medium -> %>
+**MEDIUM RISK:** Some concerns identified. Recommend:
+- Detailed review of legal proceedings
+- Financial statement analysis
+- Management background checks
+
+<% @risk.risk_level == :high -> %>
+**HIGH RISK:** Significant red flags identified. Recommend:
+- Comprehensive legal review by counsel
+- Detailed financial audit
+- Consider deal structure modifications or termination
+
+<% true -> %>
+**ASSESSMENT PENDING:** Insufficient data for conclusive risk assessment.
+<% end %>
+
+<%= if length(@red_flags) > 0 do %>
+### Key Action Items
+
+<%= for flag <- @red_flags do %>
+- [ ] Investigate: <%= flag %>
+<% end %>
+<% end %>
+
+---
+
+## Disclaimer
+
+⚠️ **IMPORTANT:** This report is generated automatically using publicly available information from Czech registries. It does NOT constitute:
+
+- Legal advice
+- Financial audit
+- Investment recommendation
+- Guarantee of data accuracy
+
+**Prismatic is NOT liable for decisions made based on this report.**
+
+Always conduct independent verification and consult qualified professionals (lawyers, accountants, auditors) before proceeding with any transaction.
+
+---
+
+*Generated by Prismatic Due Diligence Platform*
+*Report ID: <%= @subject.ico %>-<%= Calendar.strftime(@generated_at, "%Y%m%d-%H%M%S") %>*
