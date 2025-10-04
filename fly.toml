@@ -11,7 +11,7 @@ primary_region = 'fra'
 
 [deploy]
   strategy = 'rolling'
-  release_command = '/app/bin/migrate'
+  # release_command = '/app/bin/migrate'  # Disabled: TimescaleDB extension not available in Fly.io Managed Postgres
 
 [env]
   # Database
