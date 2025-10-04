@@ -222,7 +222,7 @@ defmodule PrismaticWeb.Router do
 
   scope "/swaggerui" do
     pipe_through :browser
-    get "/", OpenApiSpex.Plug.SwaggerUI, path: "/api/openapi", default_model_expand_depth: 3
+    get "/", PrismaticWeb.SwaggerUIController, :index
   end
 
   # API routes

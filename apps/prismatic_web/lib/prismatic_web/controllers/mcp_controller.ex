@@ -122,16 +122,47 @@ defmodule PrismaticWeb.McpController do
     end
   end
 
-  @doc """
-  GET /api/mcp/state
+  operation :state,
+    summary: "Get Runtime State Snapshot",
+    description: """
+    Returns comprehensive runtime state for system monitoring and debugging.
 
-  Returns runtime state snapshot including:
-  - System metrics (CPU, memory, uptime)
-  - Blackboard state (message counts, recent activity)
-  - Agent status (active agents, health)
-  - Storage adapter status and health
-  - Optional scope filtering via query parameters
-  """
+    Provides real-time system state including:
+    - **System Metrics**: CPU usage, memory consumption, process counts
+    - **Agent Status**: Active agents, executing tasks, recent completions
+    - **Storage Health**: Adapter status, latency, operations per second
+    - **Blackboard Activity**: Frame counts, subscriptions, recent activity
+
+    **Scope Filtering**: Use `scope` parameter to limit response:
+    - `all` (default): Complete system state
+    - `system`: Only system metrics
+    - `agents`: Only agent status
+    - `storage`: Only storage health
+    - `blackboard`: Only blackboard state
+
+    **Detail Levels**: Use `detail` parameter to control verbosity:
+    - `minimal`: Basic status indicators only
+    - `normal` (default): Standard metrics
+    - `detailed`: Full diagnostic information
+
+    **No Caching**: Always returns fresh data for accurate monitoring.
+    """,
+    parameters: [
+      scope: [
+        in: :query,
+        description: "Scope of state to include",
+        schema: %OpenApiSpex.Schema{type: :string, enum: ["all", "system", "agents", "storage", "blackboard"], default: "all"}
+      ],
+      detail: [
+        in: :query,
+        description: "Level of detail to include",
+        schema: %OpenApiSpex.Schema{type: :string, enum: ["minimal", "normal", "detailed"], default: "normal"}
+      ]
+    ],
+    responses: [
+      ok: {"Runtime state retrieved successfully", "application/json", MCPSchemas.MCPResponse},
+      internal_server_error: {"Failed to generate state snapshot", "application/json", MCPSchemas.MCPError}
+    ]
   def state(conn, params) do
     start_time = System.monotonic_time()
 
@@ -197,15 +228,33 @@ defmodule PrismaticWeb.McpController do
     end
   end
 
-  @doc """
-  GET /api/mcp/tools
+  operation :tools,
+    summary: "Get Tools Registry",
+    description: """
+    Returns complete registry of available tools with JSON schemas.
 
-  Returns the tools registry with JSON schemas for all available tools:
-  - Tool definitions with input/output schemas
-  - Tool capabilities and requirements
-  - Validation schemas for requests/responses
-  - Tool categories and metadata
-  """
+    Provides comprehensive tool catalog including:
+    - **Tool Definitions**: Name, description, category for each tool
+    - **Input Schemas**: JSON Schema validation for tool arguments
+    - **Output Schemas**: Expected response structure validation
+    - **Examples**: Working examples for each tool with sample I/O
+    - **Permissions**: Required permissions for tool execution
+    - **Categories**: Tools organized by functional area
+
+    **Tool Categories Available**:
+    - `system`: Health checks, metrics, diagnostics
+    - `osint`: Intelligence gathering and analysis
+    - `agents`: Multi-agent coordination and management
+    - `storage`: Data operations and adapter management
+    - `investigations`: Due diligence and research workflows
+
+    **Caching**: Registry cached for 5 minutes as tools rarely change.
+    **Validation**: All tools include comprehensive JSON Schema validation.
+    """,
+    responses: [
+      ok: {"Tools registry retrieved successfully", "application/json", MCPSchemas.MCPResponse},
+      internal_server_error: {"Failed to generate tools registry", "application/json", MCPSchemas.MCPError}
+    ]
   def tools(conn, _params) do
     start_time = System.monotonic_time()
 
@@ -245,16 +294,43 @@ defmodule PrismaticWeb.McpController do
     end
   end
 
-  @doc """
-  POST /api/mcp/exec
+  operation :exec,
+    summary: "Execute Tool",
+    description: """
+    Execute authorized tools with comprehensive audit logging and security controls.
 
-  Execute authorized operations with audit logging:
-  - Validates tool and arguments against whitelist
-  - Supports dry-run mode for planning
-  - Enforces concurrency limits
-  - Comprehensive audit logging
-  - Returns execution plan or results
-  """
+    **Execution Process**:
+    1. **Validation**: Tool name and arguments validated against registry
+    2. **Authorization**: Permissions checked for tool execution
+    3. **Concurrency Control**: Maximum 4 concurrent executions enforced
+    4. **Audit Logging**: All attempts logged with full context
+    5. **Execution**: Tool executed with timeout and monitoring
+    6. **Response**: Results or error returned with execution ID
+
+    **Dry Run Mode**: Set `dry_run: true` to get execution plan without running.
+    Returns estimated steps, duration, and required permissions.
+
+    **Security Features**:
+    - Tool whitelist validation
+    - Permission-based authorization
+    - Rate limiting and concurrency controls
+    - Complete audit trail with caller information
+    - Request/response validation against schemas
+
+    **Timeout Configuration**: Default 30 seconds, maximum 5 minutes.
+    **Execution ID**: Unique identifier returned for tracking and auditing.
+    """,
+    request_body: {"Tool execution request", "application/json", MCPSchemas.MCPExecRequest},
+    responses: [
+      ok: {"Tool executed successfully", "application/json", MCPSchemas.MCPExecResponse},
+      bad_request: {"Invalid tool or arguments", "application/json", MCPSchemas.MCPError},
+      unauthorized: {"Authentication required", "application/json", MCPSchemas.MCPError},
+      forbidden: {"Insufficient permissions", "application/json", MCPSchemas.MCPError},
+      not_found: {"Tool not found", "application/json", MCPSchemas.MCPError},
+      request_timeout: {"Execution timed out", "application/json", MCPSchemas.MCPError},
+      too_many_requests: {"Concurrency limit reached", "application/json", MCPSchemas.MCPError},
+      internal_server_error: {"Execution failed", "application/json", MCPSchemas.MCPError}
+    ]
   def exec(conn, params) do
     start_time = System.monotonic_time()
     execution_id = generate_execution_id()
@@ -353,16 +429,47 @@ defmodule PrismaticWeb.McpController do
     end
   end
 
-  @doc """
-  GET /api/mcp/events
+  operation :events,
+    summary: "Event Stream (Server-Sent Events)",
+    description: """
+    Real-time event stream using Server-Sent Events (SSE) protocol.
 
-  Server-Sent Events stream for real-time system events:
-  - Multiplexes Phoenix.PubSub events to SSE format
-  - Supports Last-Event-ID for reconnection
-  - Heartbeat keepalive every 15 seconds
-  - Event filtering and routing
-  - Proper SSE formatting with id/event/data
-  """
+    **Event Stream Features**:
+    - **Real-time Updates**: Live system events via Phoenix.PubSub multiplexing
+    - **Reconnection Support**: Last-Event-ID header for seamless reconnection
+    - **Heartbeat Keepalive**: Automatic keepalive every 15 seconds
+    - **Event Filtering**: Optional filtering by event type or source
+    - **Proper SSE Format**: Standard id/event/data format compliance
+
+    **Available Event Types**:
+    - `system.*`: System health, metrics, status changes
+    - `agent.*`: Agent lifecycle, task execution, coordination
+    - `storage.*`: Storage operations, health, performance
+    - `osint.*`: Intelligence operations, report generation
+    - `mcp.*`: MCP-specific events, tool executions
+
+    **Connection Management**:
+    - Automatic client ID assignment for tracking
+    - Connection cleanup on client disconnect
+    - Graceful handling of network interruptions
+
+    **Headers Required**:
+    - `Accept: text/event-stream` for proper SSE handling
+    - `Last-Event-ID: <id>` for reconnection (optional)
+
+    **CORS**: Enabled for cross-origin access during development.
+    """,
+    parameters: [
+      filter: [
+        in: :query,
+        description: "Event type filter (e.g., 'system', 'agent.*', 'mcp.exec')",
+        schema: %OpenApiSpex.Schema{type: :string, example: "system.*"}
+      ]
+    ],
+    responses: [
+      ok: {"Event stream started", "text/event-stream", %OpenApiSpex.Schema{type: :string, description: "Server-Sent Events stream"}},
+      internal_server_error: {"Failed to start event stream", "application/json", MCPSchemas.MCPError}
+    ]
   def events(conn, params) do
     start_time = System.monotonic_time()
     client_id = generate_client_id()

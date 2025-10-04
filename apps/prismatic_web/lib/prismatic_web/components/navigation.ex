@@ -431,6 +431,11 @@ defmodule PrismaticWeb.Components.Navigation do
                 label: "Health Checks",
                 href: "/operations/health",
                 description: "Infrastructure health"
+              },
+              %{
+                label: "API Documentation",
+                href: "/swaggerui",
+                description: "OpenAPI Swagger documentation"
               }
             ]}
           />
