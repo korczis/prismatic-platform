@@ -15,6 +15,14 @@ config :prismatic_core, :jwt,
   # Longer refresh for development convenience
   refresh_hours: 72
 
+# Configure PrismaticCore rate limiting for development
+config :prismatic_core, :rate_limiter,
+  # More lenient rate limiting for development
+  default_window_ms: 60_000,        # 1 minute window
+  default_max_requests: 1000,       # 1000 requests per minute (very high for dev)
+  cleanup_interval_ms: 60_000,      # Clean up every minute (faster in dev)
+  enabled: true                     # Enable for testing
+
 # ✨ Console backend configuration with rich metadata
 config :logger, :default_formatter,
   format: "[$level] $message $metadata\n",

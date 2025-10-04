@@ -50,7 +50,7 @@ defmodule PrismaticWeb.McpController do
   require Logger
 
   alias OpenApiSpex.Reference
-  alias PrismaticWeb.Schemas.MCPSchemas
+  # alias PrismaticWeb.Schemas.MCPSchemas  # Currently unused
 
   # MCP service modules (to be implemented)
   alias Prismatic.MCP.{Manifest, State, Tools, Exec, Events, Auth, Audit}

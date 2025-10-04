@@ -189,6 +189,26 @@ config :prismatic_core, :jwt,
   # Development secret (override in dev.exs and prod.exs)
   secret_key: "change-this-in-production-config"
 
+# Configure PrismaticCore RBAC authorization
+config :prismatic_core, :rbac,
+  # Default role for users without assigned roles
+  default_role: :guest,
+  # Enable context-based permissions (resource-specific rules)
+  enable_context_permissions: true,
+  # Cache permissions for performance
+  cache_permissions: true
+
+# Configure PrismaticCore rate limiting
+config :prismatic_core, :rate_limiter,
+  # Default rate limit window in milliseconds (1 minute)
+  default_window_ms: 60_000,
+  # Default maximum requests per window
+  default_max_requests: 60,
+  # Cleanup interval for expired entries (5 minutes)
+  cleanup_interval_ms: 300_000,
+  # Enable/disable rate limiting globally
+  enabled: true
+
 # Configure Model Context Protocol (MCP) endpoint
 config :prismatic, :mcp,
   # Feature flag - disabled by default for safe rollout

@@ -15,6 +15,14 @@ config :prismatic_core, :jwt,
   # Moderate refresh for testing refresh functionality
   refresh_hours: 2
 
+# Configure PrismaticCore rate limiting for testing
+config :prismatic_core, :rate_limiter,
+  # Test-friendly rate limiting settings
+  default_window_ms: 1_000,         # 1 second window (fast tests)
+  default_max_requests: 1000,       # Very high limit for parallel tests
+  cleanup_interval_ms: 5_000,       # Clean up every 5 seconds (fast cleanup)
+  enabled: true                     # Enable for testing functionality
+
 # Print only warnings and errors during test
 alias Ecto.Adapters.SQL.Sandbox
 
