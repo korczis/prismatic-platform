@@ -48,6 +48,8 @@ defmodule PrismaticWeb.Router do
     # LLM - Comprehensive LLM management and chat interface
     live "/llm", LlmPromptLibraryLive, :index
     live "/llm/prompts", LlmPromptLibraryLive, :prompts
+    live "/llm/manager", PromptManagerLive, :index
+    live "/llm/manager/:id", PromptManagerLive, :show
     live "/llm/hub", LlmHubLive, :hub
     live "/llm/society/:society_id", LlmHubLive, :society
     live "/llm/agent/:agent_id", LlmHubLive, :agent
@@ -252,6 +254,27 @@ defmodule PrismaticWeb.Router do
     # Due Diligence Investigations API
     post "/investigations", Api.InvestigationsController, :create
     get "/investigations/:id", Api.InvestigationsController, :show
+
+    # Prompt Library API routes (v1)
+    scope "/v1/prompts" do
+      get "/", PromptApiController, :index
+      post "/", PromptApiController, :create
+      get "/:id", PromptApiController, :show
+      put "/:id", PromptApiController, :update
+      delete "/:id", PromptApiController, :delete
+
+      # Testing & Execution
+      post "/:id/test", PromptApiController, :test
+      post "/:id/execute", PromptApiController, :execute
+
+      # Version Management
+      get "/:id/versions", PromptApiController, :versions
+      get "/:id/versions/:version", PromptApiController, :show_version
+      post "/:id/versions", PromptApiController, :create_version
+
+      # Analytics
+      get "/:id/analytics", PromptApiController, :analytics
+    end
 
     # OSINT API routes
     scope "/osint" do
