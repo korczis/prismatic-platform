@@ -11,7 +11,7 @@
 # =============================================================================
 # STAGE 1: Dependencies Builder
 # =============================================================================
-FROM hexpm/elixir:1.17.3-erlang-27.1.2-alpine-3.18.4 AS deps-builder
+FROM elixir:1.17-alpine AS deps-builder
 
 # Install build dependencies
 RUN apk add --no-cache \
@@ -33,8 +33,31 @@ RUN mix local.hex --force && \
 
 # Copy only dependency files for caching
 COPY mix.exs mix.lock ./
-COPY config/config.exs config/prod.exs config/
-COPY apps/*/mix.exs apps/*/
+COPY escript/build/mix_helpers.exs escript/build/
+COPY config/config.exs config/prod.exs config/reference_data.exs config/
+# Copy apps selectively (exclude ML-dependent apps for Alpine compatibility)
+COPY apps/prismatic apps/prismatic/
+COPY apps/prismatic_web apps/prismatic_web/
+COPY apps/prismatic_core apps/prismatic_core/
+COPY apps/prismatic_storage apps/prismatic_storage/
+COPY apps/prismatic_storage_core apps/prismatic_storage_core/
+COPY apps/prismatic_storage_ets apps/prismatic_storage_ets/
+COPY apps/prismatic_storage_ecto apps/prismatic_storage_ecto/
+COPY apps/prismatic_storage_meilisearch apps/prismatic_storage_meilisearch/
+COPY apps/prismatic_storage_kuzudb apps/prismatic_storage_kuzudb/
+COPY apps/prismatic_storage_redis apps/prismatic_storage_redis/
+COPY apps/prismatic_agents apps/prismatic_agents/
+COPY apps/prismatic_crawler apps/prismatic_crawler/
+COPY apps/prismatic_browser apps/prismatic_browser/
+COPY apps/prismatic_czech_courts apps/prismatic_czech_courts/
+COPY apps/social_core apps/social_core/
+COPY apps/social_driver apps/social_driver/
+COPY apps/social_fb apps/social_fb/
+COPY apps/social_agents apps/social_agents/
+COPY apps/social_test_support apps/social_test_support/
+COPY apps/social_ui apps/social_ui/
+COPY apps/social_vault apps/social_vault/
+# Note: Excluding apps/prismatic_property_intelligence (ML dependencies incompatible with Alpine)
 
 # Install and compile dependencies
 RUN mix deps.get --only prod && \
@@ -56,22 +79,24 @@ RUN apk add --no-cache nodejs npm && \
 RUN if [ -d "apps/prismatic_web/assets" ]; then \
         cd apps/prismatic_web/assets && \
         npm ci --prefix . --progress=false --no-audit --loglevel=error && \
-        npm run deploy && \
-        cd ../../.. && \
-        mix phx.digest; \
+        npm run build && \
+        cd ../../..; \
     fi
+
+# TODO: Re-enable phx.digest after resolving ML dependency conflicts
+# RUN if [ -d "apps/prismatic_web/assets" ]; then mix phx.digest; fi
 
 # Compile application with optimizations
 RUN mix compile
 
 # Build release with proper runtime configuration
-COPY config/runtime.exs config/ 2>/dev/null || true
+# runtime.exs is already copied in the previous COPY . . step
 RUN mix release prismatic --overwrite
 
 # =============================================================================
 # STAGE 3: Production Runtime
 # =============================================================================
-FROM alpine:3.18.4 AS runtime
+FROM alpine:3.20 AS runtime
 
 # Install runtime dependencies only
 RUN apk add --no-cache \
