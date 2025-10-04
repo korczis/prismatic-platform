@@ -15,7 +15,7 @@ primary_region = 'fra'
 
 [env]
   # Database
-  ECTO_IPV6 = 'false'
+  ECTO_IPV6 = 'true'
   MIX_ENV = 'prod'
   PHX_HOST = 'prismatic.fly.dev'
   POOL_SIZE = '10'
@@ -47,12 +47,12 @@ primary_region = 'fra'
     hard_limit = 1000
     soft_limit = 100
 
-  [[http_service.checks]]
-    interval = '30s'
-    timeout = '10s'
-    grace_period = '20s'
-    method = 'GET'
-    path = '/health'
+  # [[http_service.checks]]
+  #   interval = '30s'
+  #   timeout = '10s'
+  #   grace_period = '20s'
+  #   method = 'GET'
+  #   path = '/health'
 
 [[services]]
   protocol = 'tcp'
@@ -68,6 +68,6 @@ primary_region = 'fra'
     handlers = ['tls', 'http']
 
 [[vm]]
-  memory = '1gb'
-  cpu_kind = 'shared'
-  cpus = 1
+  memory = '8gb'
+  cpu_kind = 'performance'
+  cpus = 4
