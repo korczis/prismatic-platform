@@ -24,6 +24,9 @@ defmodule Prismatic.Application do
       # Data Sources Registry - connector registry for investigations
       Prismatic.DataSources.Registry,
 
+      # MCP Rate Limiter - ETS-based sliding window rate limiting
+      Prismatic.MCP.RateLimiter,
+
       # NEW: ChatSession Registry (for per-conversation processes)
       {Registry, keys: :unique, name: PrismaticWeb.LLM.ChatRegistry},
 

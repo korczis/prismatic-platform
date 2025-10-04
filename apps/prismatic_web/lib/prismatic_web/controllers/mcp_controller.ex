@@ -401,9 +401,56 @@ defmodule PrismaticWeb.McpController do
   end
 
   defp rate_limit_mcp(conn, _opts) do
-    # Rate limiting implementation (placeholder)
-    # TODO: Implement ETS-based sliding window rate limiting
-    conn
+    # Get identifier for rate limiting (prefer user, fallback to IP)
+    identifier =
+      case conn.assigns[:mcp_user] do
+        %{user: user} -> "user:#{user}"
+        _ -> "ip:#{get_client_ip(conn)}"
+      end
+
+    case Prismatic.MCP.RateLimiter.check_rate_limit(identifier) do
+      :ok ->
+        conn
+
+      {:error, :rate_limit_exceeded, retry_after_ms} ->
+        # Log rate limit event
+        Prismatic.MCP.Audit.log_rate_limit(%{
+          identifier: identifier,
+          endpoint: conn.request_path,
+          limit_hit: true
+        })
+
+        conn
+        |> put_resp_header("retry-after", to_string(div(retry_after_ms, 1000)))
+        |> put_resp_header("x-ratelimit-reset", to_string(System.system_time(:second) + div(retry_after_ms, 1000)))
+        |> put_status(:too_many_requests)
+        |> json(%{
+          error: %{
+            type: "rate_limit_exceeded",
+            message: "Rate limit exceeded. Please retry after #{div(retry_after_ms, 1000)} seconds.",
+            retry_after_ms: retry_after_ms
+          }
+        })
+        |> halt()
+    end
+  end
+
+  defp get_client_ip(conn) do
+    # Try to get real IP from X-Forwarded-For header (if behind proxy)
+    case Plug.Conn.get_req_header(conn, "x-forwarded-for") do
+      [forwarded | _] ->
+        # Take first IP in the chain
+        forwarded
+        |> String.split(",")
+        |> List.first()
+        |> String.trim()
+
+      [] ->
+        # Fallback to remote_ip
+        conn.remote_ip
+        |> :inet.ntoa()
+        |> to_string()
+    end
   end
 
   defp authenticate_mcp(conn, _opts) do
