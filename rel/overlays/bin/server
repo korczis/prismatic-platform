@@ -4,6 +4,10 @@ set -e
 
 cd -P -- "$(dirname -- "$0")"
 
-# Start release in daemon mode, then attach to it to keep it running
-# This is the standard Fly.io pattern for Elixir releases
-exec ./prismatic eval ":timer.sleep(:infinity)"
+# Start the release by evaluating code that starts all applications and sleeps
+# This ensures Phoenix and all OTP applications are started before sleeping
+exec ./prismatic eval "
+  Application.ensure_all_started(:prismatic)
+  Application.ensure_all_started(:prismatic_web)
+  :timer.sleep(:infinity)
+"
