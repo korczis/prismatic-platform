@@ -19,7 +19,8 @@ defmodule PrismaticWeb.SwaggerUIController do
   - Custom logo and styling
   """
   def index(conn, _params) do
-    spec_url = url(conn) <> "/api/openapi"
+    base_url = Phoenix.Controller.current_url(conn) |> String.replace(~r{/swaggerui/?$}, "")
+    spec_url = base_url <> "/api/openapi"
 
     render(conn, :index, spec_url: spec_url, page_title: "API Documentation")
   end
