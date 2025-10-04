@@ -947,23 +947,28 @@ Hooks.SystemChart = {
         label: 'CPU Usage (%)',
         borderColor: 'rgb(59, 130, 246)',
         backgroundColor: 'rgba(59, 130, 246, 0.1)',
-        yMax: 100
+        yMax: 100,
+        dataField: 'cpu_usage'
       },
       memory: {
         label: 'Memory Usage (%)',
         borderColor: 'rgb(16, 185, 129)',
         backgroundColor: 'rgba(16, 185, 129, 0.1)',
-        yMax: 100
+        yMax: 100,
+        dataField: 'memory_usage'
       },
       storage: {
         label: 'Storage Usage (%)',
         borderColor: 'rgb(245, 158, 11)',
         backgroundColor: 'rgba(245, 158, 11, 0.1)',
-        yMax: 100
+        yMax: 100,
+        dataField: 'storage_usage'
       }
     };
 
     const config = configs[systemType] || configs.cpu;
+    this.systemType = systemType;
+    this.dataField = config.dataField;
 
     // Initialize Chart.js
     this.chart = new Chart(ctx, {
@@ -1006,7 +1011,12 @@ Hooks.SystemChart = {
             titleColor: 'rgb(243, 244, 246)',
             bodyColor: 'rgb(209, 213, 219)',
             borderColor: 'rgba(75, 85, 99, 0.5)',
-            borderWidth: 1
+            borderWidth: 1,
+            callbacks: {
+              label: function(context) {
+                return config.label + ': ' + context.parsed.y.toFixed(1) + '%';
+              }
+            }
           }
         },
         scales: {
@@ -1053,17 +1063,8 @@ Hooks.SystemChart = {
   updateChart(data) {
     if (!this.chart) return;
 
-    // Extract current usage based on system type
-    const systemType = this.el.closest('[data-system-type]')?.dataset.systemType || 'cpu';
-    let currentValue = 0;
-
-    if (systemType === 'cpu') {
-      currentValue = data.current_usage || 0;
-    } else if (systemType === 'memory') {
-      currentValue = data.current_usage || 0;
-    } else if (systemType === 'storage') {
-      currentValue = data.current_usage || 0;
-    }
+    // Extract current usage based on configured data field
+    const currentValue = data[this.dataField] || 0;
 
     // Generate timestamp label
     const now = new Date();
