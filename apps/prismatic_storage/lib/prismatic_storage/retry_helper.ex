@@ -240,38 +240,11 @@ defmodule PrismaticStorage.RetryHelper do
   defp execute_with_telemetry(fun, config, start_time) do
     attempt = System.monotonic_time(:microsecond) - start_time
 
-    try do
-      result = fun.()
-
-      case result do
-        {:ok, _value} = success ->
-          success
-
-        {:error, reason} = error ->
-          if reason in config.retryable_errors do
-            Logger.debug("Retryable error encountered: #{inspect(reason)}")
-
-            :telemetry.execute(
-              [:prismatic_storage, :retry, :attempt],
-              %{attempt_duration_us: attempt},
-              %{error: reason, retryable: true}
-            )
-
-            # Re-raise to trigger retry
-            throw(reason)
-          else
-            Logger.warning("Non-retryable error encountered: #{inspect(reason)}")
-
-            :telemetry.execute(
-              [:prismatic_storage, :retry, :attempt],
-              %{attempt_duration_us: attempt},
-              %{error: reason, retryable: false}
-            )
-
-            error
-          end
-      end
+    # Execute function and handle results
+    result = try do
+      fun.()
     rescue
+      # Catch exceptions and convert to error tuples
       exception ->
         Logger.error("""
         Exception during retry attempt:
@@ -286,6 +259,41 @@ defmodule PrismaticStorage.RetryHelper do
         )
 
         {:error, {:exception, exception}}
+    catch
+      # Catch thrown atoms and convert to error tuples for Retry library
+      # Retry library's atoms: option matches on RETURN VALUES, not thrown values
+      thrown_atom when is_atom(thrown_atom) ->
+        {:error, thrown_atom}
+    end
+
+    # Check if error is retryable and emit telemetry
+    case result do
+      {:ok, _value} = success ->
+        success
+
+      {:error, reason} ->
+        if reason in config.retryable_errors do
+          Logger.debug("Retryable error encountered: #{inspect(reason)}")
+
+          :telemetry.execute(
+            [:prismatic_storage, :retry, :attempt],
+            %{attempt_duration_us: attempt},
+            %{error: reason, retryable: true}
+          )
+
+          # Return just the atom so Retry library can match it against atoms list
+          reason
+        else
+          Logger.warning("Non-retryable error encountered: #{inspect(reason)}")
+
+          :telemetry.execute(
+            [:prismatic_storage, :retry, :attempt],
+            %{attempt_duration_us: attempt},
+            %{error: reason, retryable: false}
+          )
+
+          {:error, reason}
+        end
     end
   end
 

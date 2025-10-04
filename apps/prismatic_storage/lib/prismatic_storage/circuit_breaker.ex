@@ -84,11 +84,12 @@ defmodule PrismaticStorage.CircuitBreaker do
     config = get_config(circuit_name, opts)
 
     # Fuse options: {{:standard, max_r, max_t}, {:reset, timeout}}
-    # max_r = failure_threshold (max failures)
+    # max_r = intensity (number of failures ACCEPTED before blowing)
     # max_t = failure_window (time window in milliseconds)
     # timeout = reset_timeout (time before attempting recovery)
+    # Note: Fuse blows AFTER intensity+1 failures, so we pass threshold-1
     fuse_opts = {
-      {:standard, config.failure_threshold, config.failure_window},
+      {:standard, config.failure_threshold - 1, config.failure_window},
       {:reset, config.reset_timeout}
     }
 
