@@ -21,6 +21,11 @@ defmodule PrismaticCore.FeatureFlags do
       ├── mcp_events
       └── mcp_tools
 
+      rate_limiting (master)
+      ├── rate_limiting_user
+      ├── rate_limiting_ip
+      └── rate_limiting_endpoint
+
   ## Usage
 
       # Check if feature is enabled
@@ -303,7 +308,8 @@ defmodule PrismaticCore.FeatureFlags do
   defp build_hierarchy do
     %{
       mcp: [:mcp_manifest, :mcp_state, :mcp_exec, :mcp_events, :mcp_tools],
-      mcp_state: [:mcp_state_read, :mcp_state_write]
+      mcp_state: [:mcp_state_read, :mcp_state_write],
+      rate_limiting: [:rate_limiting_user, :rate_limiting_ip, :rate_limiting_endpoint]
     }
   end
 
