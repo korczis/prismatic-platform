@@ -11,18 +11,64 @@ defmodule Prismatic.MCP.Exec.ServerTest do
   """
 
   setup do
-    # Stop server if running
-    if Process.whereis(Server) do
-      GenServer.stop(Server)
-      :timer.sleep(100)
+    # Ensure server is stopped before starting
+    case Process.whereis(Server) do
+      nil -> :ok
+      pid when is_pid(pid) ->
+        try do
+          GenServer.stop(Server, :normal, 2000)
+        catch
+          :exit, _ -> Process.exit(pid, :kill)
+        end
+        # Wait for process to actually terminate
+        ref = Process.monitor(pid)
+        receive do
+          {:DOWN, ^ref, :process, ^pid, _reason} -> :ok
+        after
+          1000 -> :ok  # Timeout after 1 second
+        end
     end
 
+    # Ensure TaskSupervisor is also stopped
+    case Process.whereis(Prismatic.MCP.Exec.TaskSupervisor) do
+      nil -> :ok
+      pid when is_pid(pid) ->
+        try do
+          GenServer.stop(pid, :normal, 2000)
+        catch
+          :exit, _ -> Process.exit(pid, :kill)
+        end
+    end
+
+    # Small delay to ensure cleanup
+    :timer.sleep(100)
+
     # Start server with low concurrency for testing
-    {:ok, _pid} = Server.start_link(max_concurrent: 2)
+    # Handle case where server is already started
+    case Server.start_link(max_concurrent: 2) do
+      {:ok, pid} -> {:ok, server: pid}
+      {:error, {:already_started, pid}} -> {:ok, server: pid}
+    end
 
     on_exit(fn ->
-      if Process.whereis(Server) do
-        GenServer.stop(Server)
+      case Process.whereis(Server) do
+        nil -> :ok
+        pid when is_pid(pid) ->
+          try do
+            GenServer.stop(Server, :normal, 1000)
+          catch
+            :exit, _ -> Process.exit(pid, :kill)
+          end
+      end
+
+      case Process.whereis(Prismatic.MCP.Exec.TaskSupervisor) do
+        nil -> :ok
+        pid when is_pid(pid) ->
+          try do
+            GenServer.stop(pid, :normal, 1000)
+          catch
+            :exit, _ -> Process.exit(pid, :kill)
+          end
       end
     end)
 

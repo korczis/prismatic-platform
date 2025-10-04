@@ -132,18 +132,26 @@ defmodule Prismatic.MCP.Exec.Server do
         {:error, reason} -> {:reply, {:error, reason}, state}
       end
     else
-      # Add to queue or execute immediately
-      request = %{
-        tool_name: tool_name,
-        args: args,
-        opts: opts,
-        from: from,
-        execution_id: execution_id,
-        enqueued_at: System.monotonic_time()
-      }
+      # Validate tool early to avoid wrapping in task result
+      case validate_tool(tool_name) do
+        :ok ->
+          # Add to queue or execute immediately
+          request = %{
+            tool_name: tool_name,
+            args: args,
+            opts: opts,
+            from: from,
+            execution_id: execution_id,
+            enqueued_at: System.monotonic_time()
+          }
 
-      state = enqueue_or_execute(request, state)
-      {:noreply, state}
+          state = enqueue_or_execute(request, state)
+          {:noreply, state}
+
+        {:error, reason} ->
+          # Return error immediately without spawning task
+          {:reply, {:error, reason}, state}
+      end
     end
   end
 

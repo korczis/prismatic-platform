@@ -26,6 +26,7 @@ Advanced OSINT and investigation commands:
 Daily development workflow automation and utilities:
 
 - **[`/commit`](commit.md)** - Atomic commit coordination with comprehensive messages
+- **[`/deploy`](deploy.md)** - 🚀 **Intelligent Fly.io Deployment** - Automated deployment with smoke tests, log analysis, and self-healing fix workflow
 
 ### **Platform Integration Commands**
 System integration and management:

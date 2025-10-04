@@ -219,4 +219,202 @@ defmodule Prismatic.MCP.StateTest do
       assert time_summary <= time_verbose * 2
     end
   end
+
+  describe "telemetry integration" do
+    setup do
+      # Capture telemetry events
+      test_pid = self()
+
+      :telemetry.attach(
+        "test-state-snapshot-start",
+        [:prismatic, :mcp, :state, :snapshot, :start],
+        fn event_name, measurements, metadata, _config ->
+          send(test_pid, {:telemetry_event, :start, event_name, measurements, metadata})
+        end,
+        nil
+      )
+
+      :telemetry.attach(
+        "test-state-snapshot-stop",
+        [:prismatic, :mcp, :state, :snapshot, :stop],
+        fn event_name, measurements, metadata, _config ->
+          send(test_pid, {:telemetry_event, :stop, event_name, measurements, metadata})
+        end,
+        nil
+      )
+
+      :telemetry.attach(
+        "test-state-snapshot-exception",
+        [:prismatic, :mcp, :state, :snapshot, :exception],
+        fn event_name, measurements, metadata, _config ->
+          send(test_pid, {:telemetry_event, :exception, event_name, measurements, metadata})
+        end,
+        nil
+      )
+
+      on_exit(fn ->
+        :telemetry.detach("test-state-snapshot-start")
+        :telemetry.detach("test-state-snapshot-stop")
+        :telemetry.detach("test-state-snapshot-exception")
+      end)
+
+      :ok
+    end
+
+    test "emits start event with metadata" do
+      State.snapshot(scope: :system, detail: :verbose)
+
+      assert_receive {:telemetry_event, :start, [:prismatic, :mcp, :state, :snapshot, :start], measurements, metadata}
+
+      # Verify measurements
+      assert Map.has_key?(measurements, :system_time)
+      assert is_integer(measurements.system_time)
+
+      # Verify metadata
+      assert metadata.scope == :system
+      assert metadata.detail == :verbose
+    end
+
+    test "emits stop event with duration" do
+      State.snapshot(scope: :all)
+
+      # Should receive both start and stop
+      assert_receive {:telemetry_event, :start, _, _, _}
+      assert_receive {:telemetry_event, :stop, [:prismatic, :mcp, :state, :snapshot, :stop], measurements, metadata}
+
+      # Verify duration measurement
+      assert Map.has_key?(measurements, :duration)
+      assert is_integer(measurements.duration)
+      assert measurements.duration > 0
+
+      # Verify metadata matches request
+      assert metadata.scope == :all
+      assert metadata.detail == :normal  # default
+    end
+
+    test "emits events for all scopes" do
+      scopes = [:all, :system, :blackboard, :agents, :storage, :llm]
+
+      for scope <- scopes do
+        # Clear mailbox
+        receive do
+          _ -> :ok
+        after
+          0 -> :ok
+        end
+
+        State.snapshot(scope: scope)
+
+        assert_receive {:telemetry_event, :start, _, _, metadata}
+        assert metadata.scope == scope
+
+        assert_receive {:telemetry_event, :stop, _, _, metadata}
+        assert metadata.scope == scope
+      end
+    end
+
+    test "includes scope and detail in all events" do
+      State.snapshot(scope: :storage, detail: :summary)
+
+      assert_receive {:telemetry_event, :start, _, _, start_metadata}
+      assert start_metadata.scope == :storage
+      assert start_metadata.detail == :summary
+
+      assert_receive {:telemetry_event, :stop, _, _, stop_metadata}
+      assert stop_metadata.scope == :storage
+      assert stop_metadata.detail == :summary
+    end
+  end
+
+  describe "edge cases" do
+    test "handles nil scope gracefully" do
+      # nil scope should default to :all
+      result = State.snapshot(scope: nil)
+      assert {:ok, state} = result
+      assert Map.has_key?(state, :error) or Map.has_key?(state, :system)
+    end
+
+    test "handles nil detail gracefully" do
+      # nil detail should default to :normal
+      result = State.snapshot(scope: :system, detail: nil)
+      assert {:ok, state} = result
+      assert is_map(state.system)
+    end
+
+    test "handles empty opts" do
+      result = State.snapshot([])
+      assert {:ok, state} = result
+      assert is_map(state)
+    end
+
+    test "handles multiple rapid snapshots" do
+      # Should handle concurrent snapshot requests
+      tasks = for _ <- 1..10 do
+        Task.async(fn -> State.snapshot() end)
+      end
+
+      results = Task.await_many(tasks, 5000)
+
+      # All should succeed
+      assert Enum.all?(results, fn result ->
+        match?({:ok, _}, result)
+      end)
+    end
+
+    test "snapshot includes timestamp" do
+      {:ok, state} = State.snapshot(scope: :all)
+
+      assert Map.has_key?(state, :timestamp)
+      assert %DateTime{} = state.timestamp
+    end
+
+    test "timestamps are recent" do
+      {:ok, state} = State.snapshot()
+
+      now = DateTime.utc_now()
+      diff_seconds = DateTime.diff(now, state.timestamp)
+
+      # Timestamp should be within last 5 seconds
+      assert diff_seconds < 5
+      assert diff_seconds >= 0
+    end
+
+    test "different scopes return different data" do
+      {:ok, system_state} = State.snapshot(scope: :system)
+      {:ok, agents_state} = State.snapshot(scope: :agents)
+
+      # System and agents states should be different
+      refute Map.equal?(system_state, agents_state)
+
+      # System should have :system key
+      assert Map.has_key?(system_state, :system)
+
+      # Agents should have :agents key
+      assert Map.has_key?(agents_state, :agents)
+    end
+
+    test "invalid scope returns error information" do
+      result = State.snapshot(scope: :invalid_scope_name)
+
+      assert {:ok, state} = result
+      # Should include error info for invalid scope
+      assert is_map(state)
+    end
+
+    test "handles atom detail levels" do
+      # Test all valid detail levels
+      details = [:summary, :normal, :verbose]
+
+      for detail <- details do
+        result = State.snapshot(scope: :system, detail: detail)
+        assert {:ok, _state} = result
+      end
+    end
+
+    test "handles string scope (should not work but shouldn't crash)" do
+      # Even with invalid types, should not crash
+      result = State.snapshot(scope: "system")
+      assert {:ok, _state} = result
+    end
+  end
 end

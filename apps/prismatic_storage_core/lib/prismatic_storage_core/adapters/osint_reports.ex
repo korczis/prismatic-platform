@@ -414,6 +414,7 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
 
   ## Private Implementation Functions
 
+  @spec validate_report(OsintReport.t()) :: :ok | {:error, atom()}
   defp validate_report(%OsintReport{} = report) do
     cond do
       String.length(report.metadata.title) < 3 ->
@@ -427,6 +428,7 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
     end
   end
 
+  @spec store_primary(t(), String.t(), OsintReport.t()) :: :ok | {:error, term()}
   defp store_primary(%__MODULE__{primary_backend: _backend} = adapter, _key, _report) do
     case get_backend_adapter(adapter, :primary_backend) do
       {:ok, _backend_adapter} ->
@@ -438,6 +440,7 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
     end
   end
 
+  @spec update_cache(t(), String.t(), OsintReport.t()) :: :ok | {:error, term()}
   defp update_cache(%__MODULE__{cache_backend: nil}, _key, _report), do: :ok
 
   defp update_cache(%__MODULE__{cache_backend: _backend} = adapter, _key, _report) do
@@ -452,6 +455,7 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
     end
   end
 
+  @spec update_search_index(t(), String.t(), OsintReport.t()) :: :ok | {:error, term()}
   defp update_search_index(%__MODULE__{search_backend: nil}, _key, _report), do: :ok
 
   defp update_search_index(%__MODULE__{search_backend: _backend} = adapter, _key, report) do
@@ -468,6 +472,7 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
     end
   end
 
+  @spec get_from_cache(t(), String.t()) :: {:ok, OsintReport.t()} | {:error, term()}
   defp get_from_cache(%__MODULE__{cache_backend: nil}, _key), do: {:error, :not_found}
 
   defp get_from_cache(%__MODULE__{cache_backend: _backend} = adapter, _key) do
@@ -481,6 +486,7 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
     end
   end
 
+  @spec get_from_primary(t(), String.t()) :: {:ok, OsintReport.t()} | {:error, term()}
   defp get_from_primary(%__MODULE__{primary_backend: _backend} = adapter, _key) do
     case get_backend_adapter(adapter, :primary_backend) do
       {:ok, _backend_adapter} ->
@@ -492,6 +498,7 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
     end
   end
 
+  @spec delete_from_primary(t(), String.t()) :: :ok | {:error, term()}
   defp delete_from_primary(%__MODULE__{primary_backend: _backend} = adapter, _key) do
     case get_backend_adapter(adapter, :primary_backend) do
       {:ok, _backend_adapter} ->
@@ -503,6 +510,7 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
     end
   end
 
+  @spec delete_from_cache(t(), String.t()) :: :ok | {:error, term()}
   defp delete_from_cache(%__MODULE__{cache_backend: nil}, _key), do: :ok
 
   defp delete_from_cache(%__MODULE__{cache_backend: _backend} = adapter, _key) do
@@ -516,6 +524,7 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
     end
   end
 
+  @spec delete_from_search_index(t(), String.t()) :: :ok | {:error, term()}
   defp delete_from_search_index(%__MODULE__{search_backend: nil}, _key), do: :ok
 
   defp delete_from_search_index(%__MODULE__{search_backend: _backend} = adapter, _key) do
@@ -529,6 +538,7 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
     end
   end
 
+  @spec exists_in_primary?(t(), String.t()) :: boolean()
   defp exists_in_primary?(%__MODULE__{primary_backend: _backend} = adapter, _key) do
     case get_backend_adapter(adapter, :primary_backend) do
       {:ok, _backend_adapter} ->
@@ -540,6 +550,7 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
     end
   end
 
+  @spec get_backend_adapter(t(), atom()) :: {:ok, term()} | {:error, term()}
   defp get_backend_adapter(%__MODULE__{} = adapter, backend_type) do
     backend_name = Map.get(adapter, backend_type)
 
@@ -564,6 +575,7 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
     end
   end
 
+  @spec convert_to_search_document(OsintReport.t()) :: map()
   defp convert_to_search_document(%OsintReport{} = report) do
     %{
       id: report.id,
@@ -580,6 +592,7 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
     }
   end
 
+  @spec query_all_reports(t()) :: {:ok, [OsintReport.t()]} | {:error, term()}
   defp query_all_reports(%__MODULE__{} = adapter) do
     case get_backend_adapter(adapter, :primary_backend) do
       {:ok, _backend_adapter} ->
@@ -591,6 +604,7 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
     end
   end
 
+  @spec search_reports(t(), map()) :: {:ok, [OsintReport.t()]} | {:error, term()}
   defp search_reports(%__MODULE__{} = adapter, criteria) do
     if adapter.search_backend do
       perform_backend_search(adapter.search_backend, criteria)
@@ -607,6 +621,7 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
     end
   end
 
+  @spec filter_reports_by_criteria([OsintReport.t()], map()) :: [OsintReport.t()]
   defp filter_reports_by_criteria(reports, criteria) do
     Enum.filter(reports, fn report ->
       text_match = match_text_criteria(report, Map.get(criteria, :text))
@@ -617,6 +632,7 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
     end)
   end
 
+  @spec match_text_criteria(OsintReport.t(), String.t() | nil) :: boolean()
   defp match_text_criteria(_report, nil), do: true
 
   defp match_text_criteria(report, text) do
@@ -625,18 +641,21 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
     String.contains?(content, search_text)
   end
 
+  @spec match_status_criteria(OsintReport.t(), atom() | nil) :: boolean()
   defp match_status_criteria(_report, nil), do: true
 
   defp match_status_criteria(report, status) do
     report.status.current_status == status
   end
 
+  @spec match_analyst_criteria(OsintReport.t(), String.t() | nil) :: boolean()
   defp match_analyst_criteria(_report, nil), do: true
 
   defp match_analyst_criteria(report, analyst) do
     report.metadata.analyst == analyst
   end
 
+  @spec apply_updates(OsintReport.t(), map(), String.t()) :: {:ok, OsintReport.t()} | {:error, term()}
   defp apply_updates(report, updates, modified_by) do
     now = DateTime.utc_now()
 
@@ -672,6 +691,7 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
     {:ok, updated_report}
   end
 
+  @spec build_search_vectors(OsintReport.t()) :: map()
   defp build_search_vectors(report) do
     %{
       "title" => String.split(report.metadata.title),
@@ -682,6 +702,7 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
     }
   end
 
+  @spec build_full_text_content(OsintReport.t()) :: String.t()
   defp build_full_text_content(report) do
     findings_text = Enum.map_join(report.findings, " ", fn f -> "#{f.title} #{f.description}" end)
 
@@ -689,6 +710,7 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
     |> String.downcase()
   end
 
+  @spec perform_aggregation([OsintReport.t()], atom()) :: {:ok, term()} | {:error, term()}
   defp perform_aggregation(reports, aggregation) do
     case aggregation do
       :count_by_status ->
@@ -721,6 +743,7 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
     end
   end
 
+  @spec get_multiple_reports(t(), [String.t()]) :: {:ok, [OsintReport.t()]} | {:error, term()}
   defp get_multiple_reports(adapter, report_ids) do
     results =
       Enum.map(report_ids, fn id ->
@@ -734,6 +757,7 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
     {:ok, reports}
   end
 
+  @spec apply_redaction([OsintReport.t()], atom()) :: {:ok, [OsintReport.t()]} | {:error, term()}
   defp apply_redaction(reports, :none), do: {:ok, reports}
 
   defp apply_redaction(reports, redaction_level) do
@@ -751,6 +775,7 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
     {:ok, redacted}
   end
 
+  @spec format_export([OsintReport.t()], String.t()) :: {:ok, binary()} | {:error, term()}
   defp format_export(reports, "json") do
     {:ok, Jason.encode!(reports)}
   end
@@ -771,17 +796,20 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
     {:error, {:unsupported_format, format}}
   end
 
+  @spec perform_backend_search(atom(), map()) :: {:ok, [OsintReport.t()]} | {:error, term()}
   defp perform_backend_search(_backend, _criteria) do
     # This would integrate with the actual search backend
     # For now, return empty results
     {:ok, []}
   end
 
+  @spec rank_search_results([OsintReport.t()], map()) :: [OsintReport.t()]
   defp rank_search_results(results, _criteria) do
     # Simple ranking by creation date for now
     Enum.sort_by(results, fn r -> r.created_at end, {:desc, DateTime})
   end
 
+  @spec extract_query_type(term()) :: String.t()
   defp extract_query_type(query_spec) do
     case query_spec do
       :all -> "all"
@@ -795,6 +823,7 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
     end
   end
 
+  @spec emit_telemetry(t(), atom(), map(), map()) :: :ok
   defp emit_telemetry(
          %__MODULE__{telemetry_config: %{emit_events: false}},
          _event,
@@ -810,6 +839,7 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
 
   # Query helper functions
 
+  @spec query_with_filter(t(), keyword() | map()) :: {:ok, [OsintReport.t()]} | {:error, term()}
   defp query_with_filter(adapter, conditions) do
     case query_all_reports(adapter) do
       {:ok, reports} ->
@@ -827,14 +857,17 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
     end
   end
 
+  @spec query_by_analyst(t(), String.t()) :: {:ok, [OsintReport.t()]} | {:error, term()}
   defp query_by_analyst(adapter, analyst) do
     query_with_filter(adapter, analyst: analyst)
   end
 
+  @spec query_by_status(t(), atom()) :: {:ok, [OsintReport.t()]} | {:error, term()}
   defp query_by_status(adapter, status) do
     query_with_filter(adapter, status: status)
   end
 
+  @spec query_by_date_range(t(), Date.t(), Date.t()) :: {:ok, [OsintReport.t()]} | {:error, term()}
   defp query_by_date_range(adapter, start_date, end_date) do
     case query_all_reports(adapter) do
       {:ok, reports} ->
@@ -853,6 +886,7 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
     end
   end
 
+  @spec check_condition(OsintReport.t(), atom(), term()) :: boolean()
   defp check_condition(report, :analyst, value) do
     report.metadata.analyst == value
   end

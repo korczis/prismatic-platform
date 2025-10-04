@@ -107,6 +107,7 @@ defmodule PrismaticStorageCore.Adapter do
   end
 
   @doc false
+  @spec verify_implementation(Macro.Env.t(), binary()) :: :ok
   def verify_implementation(env, _bytecode) do
     module = env.module
     traits = apply(module, :__adapter_traits__, [])
@@ -117,6 +118,7 @@ defmodule PrismaticStorageCore.Adapter do
   end
 
   # Generate default implementations for optional callbacks
+  @spec generate_default_implementations([module()]) :: Macro.t()
   defp generate_default_implementations(traits) do
     for trait <- traits do
       case trait do
@@ -222,6 +224,7 @@ defmodule PrismaticStorageCore.Adapter do
   end
 
   # Generate protocol implementations (placeholder for future use)
+  @spec generate_protocol_implementations([module()]) :: Macro.t()
   defp generate_protocol_implementations(_traits) do
     quote do
       # Protocol implementations would go here
@@ -230,6 +233,7 @@ defmodule PrismaticStorageCore.Adapter do
   end
 
   # Verify that a module properly implements a trait
+  @spec verify_trait_implementation(module(), module()) :: :ok
   defp verify_trait_implementation(module, trait) do
     case trait do
       PrismaticStorageCore.Traits.Storable ->
@@ -272,6 +276,7 @@ defmodule PrismaticStorageCore.Adapter do
     end
   end
 
+  @spec verify_callbacks(module(), [{atom(), non_neg_integer()}]) :: :ok
   defp verify_callbacks(module, callbacks) do
     for {function, arity} <- callbacks do
       unless Module.defines?(module, {function, arity}) do

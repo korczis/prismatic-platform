@@ -193,6 +193,7 @@ defmodule PrismaticStorageCore.Canonical do
 
   # Private helper functions
 
+  @spec extract_keywords(term()) :: [String.t()]
   defp extract_keywords(content) when is_binary(content) do
     content
     |> String.downcase()

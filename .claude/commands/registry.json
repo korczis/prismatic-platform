@@ -502,6 +502,65 @@
         "/svihadlo seznam investigaci s tabulkou",
         "/svihadlo formular pro vytvoreni investigace"
       ]
+    },
+    "deploy": {
+      "description": "Intelligent Fly.io deployment with automated smoke tests, log analysis, and self-healing fix workflow",
+      "usage": "/deploy [environment] [build-strategy] [migration-mode] [health-check-timeout]",
+      "classification": "CRITICAL_DEPLOYMENT_OPERATION",
+      "file": "deploy.md",
+      "version": "2.0.0",
+      "agents": [
+        "deployment-commander",
+        "flyio-deployment-specialist",
+        "docker-build-specialist",
+        "database-migration-specialist",
+        "deployment-health-monitor",
+        "deployment-rollback-specialist",
+        "log-analysis-specialist",
+        "error-pattern-detection-specialist",
+        "automated-fix-generator",
+        "git-operations-specialist",
+        "qa-testing-specialist"
+      ],
+      "workflow": "intelligent-deployment-workflow",
+      "features": [
+        "Blue-green zero-downtime deployment",
+        "Comprehensive smoke testing suite",
+        "Fly.io log fetching and analysis",
+        "Automated error pattern detection",
+        "Intelligent fix generation",
+        "Automated fix branch creation",
+        "Staging deployment validation",
+        "Production deployment with monitoring",
+        "Automatic fix branch merging",
+        "Performance regression detection",
+        "Automated rollback on failure"
+      ],
+      "examples": [
+        "/deploy production fresh auto",
+        "/deploy staging incremental manual 600",
+        "/deploy production incremental auto"
+      ],
+      "auto_fix_workflow": {
+        "enabled": true,
+        "steps": [
+          "Analyze fly.io logs for error patterns",
+          "Generate automated fixes for common issues",
+          "Create timestamped fix branch",
+          "Apply fixes and run comprehensive tests",
+          "Deploy to staging for validation",
+          "Deploy to production with blue-green strategy",
+          "Monitor deployment for 5 minutes",
+          "Automatically merge successful fixes to main"
+        ],
+        "supported_fixes": [
+          "Database connection pool exhaustion",
+          "Memory allocation issues",
+          "Slow query optimization",
+          "External API retry logic",
+          "Circuit breaker implementation"
+        ]
+      }
     }
   },
   "workflows": {

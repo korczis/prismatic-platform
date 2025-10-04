@@ -3,52 +3,62 @@ defmodule Prismatic.MCP.Auth do
   MCP Authentication and Authorization module.
 
   Provides authentication and authorization for MCP endpoints including:
-  - Bearer token authentication
-  - Role-based access control (RBAC)
+  - JWT Bearer token authentication via PrismaticCore.Auth.JWT
+  - Role-based access control (RBAC) via PrismaticCore.Auth.RBAC
   - Permission validation
-  - Token validation
+  - Token validation and claims extraction
   - User context extraction
 
   ## Permissions
 
-  - `mcp.read` - Read access to describe, state, tools endpoints
-  - `mcp.exec` - Execute operations via /exec endpoint
-  - `mcp.admin` - Full administrative access
+  - `mcp:read` - Read access to describe, state, tools endpoints
+  - `mcp:exec` - Execute operations via /exec endpoint
+  - `mcp:admin` - Full administrative access
+
+  ## Integration
+
+  This module integrates with:
+  - **PrismaticCore.Auth.JWT** - JWT token verification and validation
+  - **PrismaticCore.Auth.RBAC** - Role-based permission checking
 
   ## Configuration
 
       config :prismatic, :mcp,
         require_auth: true,
-        auth_tokens: %{
-          "token123" => %{user: "admin", roles: ["mcp.read", "mcp.exec", "mcp.admin"]},
-          "token456" => %{user: "viewer", roles: ["mcp.read"]}
-        }
+        jwt_secret: System.get_env("JWT_SECRET")  # Or configure in PrismaticCore.Auth.JWT
   """
 
   require Logger
 
+  alias PrismaticCore.Auth.JWT
+  alias PrismaticCore.Auth.RBAC
+
   @type user_info :: %{
           user: String.t(),
           roles: [String.t()],
+          permissions: [String.t()],
+          claims: map(),
           token: String.t()
         }
 
   @doc """
-  Authenticate a connection using Bearer token.
+  Authenticate a connection using JWT Bearer token.
+
+  Validates the JWT token and extracts user information and claims.
 
   ## Examples
 
-      # With valid token in Authorization header
+      # With valid JWT token in Authorization header
       {:ok, user_info} = Auth.authenticate(conn)
 
       # Without auth or invalid token
       {:error, :unauthorized}
   """
-  @spec authenticate(Plug.Conn.t()) :: {:ok, user_info()} | {:error, :unauthorized}
+  @spec authenticate(Plug.Conn.t()) :: {:ok, user_info()} | {:error, :unauthorized | atom()}
   def authenticate(conn) do
     case get_bearer_token(conn) do
       {:ok, token} ->
-        validate_token(token)
+        validate_jwt_token(token)
 
       :error ->
         Logger.debug("No bearer token found in request")
@@ -57,7 +67,9 @@ defmodule Prismatic.MCP.Auth do
   end
 
   @doc """
-  Authorize exec permission for a user.
+  Authorize exec permission for a user using RBAC.
+
+  Checks if the user has the `mcp:exec` permission via RBAC system.
 
   ## Examples
 
@@ -74,56 +86,83 @@ defmodule Prismatic.MCP.Auth do
   end
 
   def authorize_exec(user_info) do
-    if has_permission?(user_info, "mcp.exec") do
+    # Extract user ID from claims or use the user field
+    user_id = get_user_id(user_info)
+
+    # Check permission via RBAC system
+    permissions = RBAC.get_user_permissions(user_id)
+
+    if "mcp:exec" in permissions do
       :ok
     else
-      Logger.warning("User #{user_info.user} lacks mcp.exec permission")
+      Logger.warning("User #{user_info.user} lacks mcp:exec permission")
       {:error, :forbidden}
     end
   end
 
   @doc """
-  Check if user has a specific permission.
+  Check if user has a specific permission using RBAC.
 
   ## Examples
 
-      iex> has_permission?(user_info, "mcp.read")
+      iex> has_permission?(user_info, "mcp:read")
       true
 
-      iex> has_permission?(user_info, "mcp.admin")
+      iex> has_permission?(user_info, "mcp:admin")
       false
   """
   @spec has_permission?(user_info(), String.t()) :: boolean()
   def has_permission?(user_info, permission) do
-    permission in user_info.roles or "mcp.admin" in user_info.roles
+    user_id = get_user_id(user_info)
+    permissions = RBAC.get_user_permissions(user_id)
+    permission in permissions
   end
 
   @doc """
-  Validate authentication token.
+  Validate JWT authentication token and extract claims.
+
+  Uses PrismaticCore.Auth.JWT for secure token validation.
 
   ## Examples
 
-      {:ok, user_info} = validate_token("valid_token")
-      {:error, :invalid_token} = validate_token("invalid_token")
+      {:ok, user_info} = validate_jwt_token("valid_jwt_token")
+      {:error, :invalid_token} = validate_jwt_token("invalid_token")
   """
-  @spec validate_token(String.t()) :: {:ok, user_info()} | {:error, :invalid_token}
-  def validate_token(token) do
-    auth_tokens = get_auth_tokens()
+  @spec validate_jwt_token(String.t()) :: {:ok, user_info()} | {:error, :invalid_token | :token_expired | :invalid_signature}
+  def validate_jwt_token(token) do
+    case JWT.verify_token(token) do
+      {:ok, claims} ->
+        # Extract user information from JWT claims
+        user_id = Map.get(claims, "sub") || Map.get(claims, "user_id")
+        username = Map.get(claims, "username") || user_id
+        roles = Map.get(claims, "roles", [])
 
-    case Map.get(auth_tokens, token) do
-      nil ->
-        Logger.warning("Invalid authentication token attempted")
-        {:error, :invalid_token}
+        # Get user permissions from RBAC
+        permissions = get_user_permissions(user_id)
 
-      user_data ->
         user_info = %{
-          user: user_data.user,
-          roles: user_data.roles || ["mcp.read"],
+          user: username,
+          user_id: user_id,
+          roles: roles,
+          permissions: permissions,
+          claims: claims,
           token: token
         }
 
-        Logger.debug("Authenticated user: #{user_info.user}")
+        Logger.debug("Authenticated user: #{user_info.user} with JWT")
         {:ok, user_info}
+
+      {:error, :token_expired} ->
+        Logger.warning("Expired JWT token attempted")
+        {:error, :token_expired}
+
+      {:error, :invalid_signature} ->
+        Logger.warning("Invalid JWT signature attempted")
+        {:error, :invalid_signature}
+
+      {:error, reason} ->
+        Logger.warning("JWT validation failed: #{inspect(reason)}")
+        {:error, :invalid_token}
     end
   end
 
@@ -137,13 +176,13 @@ defmodule Prismatic.MCP.Auth do
     end
   end
 
-  defp get_auth_tokens do
-    Application.get_env(:prismatic, :mcp)[:auth_tokens] || %{
-      # Default development token - CHANGE IN PRODUCTION
-      "dev_token_change_me" => %{
-        user: "dev_user",
-        roles: ["mcp.read", "mcp.exec", "mcp.admin"]
-      }
-    }
+  defp get_user_id(user_info) do
+    Map.get(user_info, :user_id) || Map.get(user_info, :user)
+  end
+
+  defp get_user_permissions(user_id) do
+    # RBAC.get_user_permissions/1 already returns all permissions
+    # (including inherited from roles and role hierarchy)
+    RBAC.get_user_permissions(user_id)
   end
 end

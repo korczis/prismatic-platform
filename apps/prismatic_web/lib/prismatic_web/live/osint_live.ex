@@ -218,27 +218,29 @@ defmodule PrismaticWeb.OsintLive do
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <!-- Header -->
-        <div class="bg-white dark:bg-gray-900 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700 p-6 mb-8">
-          <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
-            🛡️ Breach Intelligence Hub
-          </h1>
-          <p class="mt-2 text-gray-600 dark:text-gray-300">
-            Data breach monitoring and analysis platform
-          </p>
+        <div class="bg-white dark:bg-gray-900 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700 mb-8">
+          <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+            <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
+              🛡️ Breach Intelligence Hub
+            </h1>
+            <p class="mt-1 text-sm text-gray-600 dark:text-gray-300">
+              Data breach monitoring and analysis platform
+            </p>
+          </div>
         </div>
         
     <!-- Main Content: System Overview and Active Analyses 50/50 -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <!-- System Overview - Left Column -->
-          <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-md hover:shadow-lg transition-all duration-200">
+          <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg hover:shadow-xl transition-all duration-200">
             <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
               <h2 class="text-lg font-semibold text-gray-900 dark:text-white">System Overview</h2>
             </div>
             <div class="p-6">
               <div class="space-y-4">
-                <div class="flex items-center justify-between p-4 bg-green-50 dark:bg-green-900/50 rounded-lg">
+                <div class="flex items-center justify-between p-4 bg-emerald-50 dark:bg-emerald-900/50 rounded-lg">
                   <div class="flex items-center">
-                    <div class="w-8 h-8 bg-green-600 rounded-lg flex items-center justify-center mr-3">
+                    <div class="w-8 h-8 bg-emerald-600 rounded-lg flex items-center justify-center mr-3">
                       <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
                         <path
                           fill-rule="evenodd"
@@ -252,7 +254,7 @@ defmodule PrismaticWeb.OsintLive do
                       <p class="text-sm text-gray-600 dark:text-gray-300">All systems operational</p>
                     </div>
                   </div>
-                  <div class="text-green-600 dark:text-green-400 font-semibold">Online</div>
+                  <div class="text-emerald-600 dark:text-emerald-400 font-semibold">Online</div>
                 </div>
 
                 <div class="flex items-center justify-between p-4 bg-blue-50 dark:bg-blue-900/50 rounded-lg">
@@ -270,7 +272,7 @@ defmodule PrismaticWeb.OsintLive do
                   <div class="text-blue-600 dark:text-blue-400 font-semibold">Active</div>
                 </div>
 
-                <div class="flex items-center justify-between p-4 bg-yellow-50 dark:bg-yellow-900/50 rounded-lg">
+                <div class="flex items-center justify-between p-4 bg-amber-50 dark:bg-amber-900/50 rounded-lg">
                   <div class="flex items-center">
                     <div class="w-8 h-8 bg-yellow-600 rounded-lg flex items-center justify-center mr-3">
                       <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
@@ -286,14 +288,14 @@ defmodule PrismaticWeb.OsintLive do
                       <p class="text-sm text-gray-600 dark:text-gray-300">2 minutes ago</p>
                     </div>
                   </div>
-                  <div class="text-yellow-600 dark:text-yellow-400 font-semibold">Recent</div>
+                  <div class="text-amber-600 dark:text-amber-400 font-semibold">Recent</div>
                 </div>
               </div>
             </div>
           </div>
           
     <!-- Active Analyses - Right Column -->
-          <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-md hover:shadow-lg transition-all duration-200">
+          <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg hover:shadow-xl transition-all duration-200">
             <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
               <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Active Analyses</h2>
             </div>
@@ -319,7 +321,7 @@ defmodule PrismaticWeb.OsintLive do
                     <span class="text-sm font-medium text-gray-900 dark:text-white">
                       Domain Analysis
                     </span>
-                    <span class="text-xs bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300 px-2 py-1 rounded">
+                    <span class="text-xs bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-300 px-2 py-1 rounded">
                       Complete
                     </span>
                   </div>
@@ -334,7 +336,7 @@ defmodule PrismaticWeb.OsintLive do
                     <span class="text-sm font-medium text-gray-900 dark:text-white">
                       Credential Monitor
                     </span>
-                    <span class="text-xs bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300 px-2 py-1 rounded">
+                    <span class="text-xs bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-300 px-2 py-1 rounded">
                       Pending
                     </span>
                   </div>
@@ -359,27 +361,29 @@ defmodule PrismaticWeb.OsintLive do
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <!-- Header -->
-        <div class="bg-white dark:bg-gray-800 shadow-lg rounded-xl border border-gray-200 dark:border-gray-700 p-6 mb-8">
-          <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
-            🕵️ Dark Web Intelligence Hub
-          </h1>
-          <p class="mt-2 text-gray-600 dark:text-gray-300 mb-4">
-            Dark web monitoring and threat intelligence platform
-          </p>
+        <div class="bg-white dark:bg-gray-900 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700 mb-8">
+          <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+            <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
+              🕵️ Dark Web Intelligence Hub
+            </h1>
+            <p class="mt-1 text-sm text-gray-600 dark:text-gray-300">
+              Dark web monitoring and threat intelligence platform
+            </p>
+          </div>
         </div>
         
     <!-- Main Content: Two Column Layout -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <!-- System Overview - Left Column -->
-          <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-lg hover:shadow-xl transition-all duration-200">
+          <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg hover:shadow-xl transition-all duration-200">
             <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
               <h2 class="text-lg font-semibold text-gray-900 dark:text-white">System Overview</h2>
             </div>
             <div class="p-6">
               <div class="space-y-4">
-                <div class="flex items-center justify-between p-4 bg-green-50 dark:bg-green-900/50 rounded-lg">
+                <div class="flex items-center justify-between p-4 bg-emerald-50 dark:bg-emerald-900/50 rounded-lg">
                   <div class="flex items-center">
-                    <div class="w-8 h-8 bg-green-600 rounded-lg flex items-center justify-center mr-3">
+                    <div class="w-8 h-8 bg-emerald-600 rounded-lg flex items-center justify-center mr-3">
                       <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
                         <path
                           fill-rule="evenodd"
@@ -394,7 +398,7 @@ defmodule PrismaticWeb.OsintLive do
                       <p class="text-sm text-gray-600 dark:text-gray-300">All systems operational</p>
                     </div>
                   </div>
-                  <div class="text-green-600 dark:text-green-400 font-semibold">Active</div>
+                  <div class="text-emerald-600 dark:text-emerald-400 font-semibold">Active</div>
                 </div>
 
                 <div class="flex items-center justify-between p-4 bg-blue-50 dark:bg-blue-900/50 rounded-lg">
@@ -433,7 +437,7 @@ defmodule PrismaticWeb.OsintLive do
                   <div class="text-purple-600 dark:text-purple-400 font-semibold">Streaming</div>
                 </div>
 
-                <div class="flex items-center justify-between p-4 bg-yellow-50 dark:bg-yellow-900/50 rounded-lg">
+                <div class="flex items-center justify-between p-4 bg-amber-50 dark:bg-amber-900/50 rounded-lg">
                   <div class="flex items-center">
                     <div class="w-8 h-8 bg-yellow-600 rounded-lg flex items-center justify-center mr-3">
                       <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
@@ -450,14 +454,14 @@ defmodule PrismaticWeb.OsintLive do
                       <p class="text-sm text-gray-600 dark:text-gray-300">5 minutes ago</p>
                     </div>
                   </div>
-                  <div class="text-yellow-600 dark:text-yellow-400 font-semibold">Recent</div>
+                  <div class="text-amber-600 dark:text-amber-400 font-semibold">Recent</div>
                 </div>
               </div>
             </div>
           </div>
           
     <!-- Active Analyses - Right Column -->
-          <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-lg hover:shadow-xl transition-all duration-200">
+          <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg hover:shadow-xl transition-all duration-200">
             <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
               <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Active Analyses</h2>
             </div>
@@ -485,7 +489,7 @@ defmodule PrismaticWeb.OsintLive do
                     <span class="text-sm font-medium text-gray-900 dark:text-white">
                       Credential Leak Scan
                     </span>
-                    <span class="text-xs bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300 px-2 py-1 rounded">
+                    <span class="text-xs bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-300 px-2 py-1 rounded">
                       Complete
                     </span>
                   </div>
@@ -537,7 +541,7 @@ defmodule PrismaticWeb.OsintLive do
         
     <!-- Recent Threats Section -->
         <div class="mt-8">
-          <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-lg">
+          <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg">
             <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
               <h2 class="text-lg font-semibold text-gray-900 dark:text-white">
                 Recent Threat Intelligence
@@ -558,7 +562,7 @@ defmodule PrismaticWeb.OsintLive do
                   <p class="text-xs text-gray-500 dark:text-gray-400">2 hours ago</p>
                 </div>
 
-                <div class="bg-yellow-50 dark:bg-yellow-900/50 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4">
+                <div class="bg-amber-50 dark:bg-amber-900/50 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4">
                   <div class="flex items-center mb-2">
                     <div class="w-3 h-3 bg-yellow-500 rounded-full mr-2"></div>
                     <span class="text-sm font-medium text-yellow-800 dark:text-yellow-300">
@@ -595,13 +599,15 @@ defmodule PrismaticWeb.OsintLive do
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900 font-sans">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <!-- Header -->
-        <div class="bg-white dark:bg-gray-900 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700 p-6 mb-8">
-          <h1 class="text-3xl font-bold text-gray-900 dark:text-white font-sans">
-            🔍 Email Investigation Hub
-          </h1>
-          <p class="mt-2 text-gray-600 dark:text-gray-300 font-sans">
-            Comprehensive email intelligence gathering and analysis platform
-          </p>
+        <div class="bg-white dark:bg-gray-900 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700 mb-8">
+          <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+            <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
+              🔍 Email Investigation Hub
+            </h1>
+            <p class="mt-1 text-sm text-gray-600 dark:text-gray-300">
+              Comprehensive email intelligence gathering and analysis platform
+            </p>
+          </div>
         </div>
 
         <%= if @analysis_running do %>
@@ -684,26 +690,26 @@ defmodule PrismaticWeb.OsintLive do
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <!-- System Overview -->
           <div class="lg:col-span-2">
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+            <div class="bg-white dark:bg-gray-900 rounded-lg shadow p-6">
               <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-6">
                 System Overview
               </h2>
 
               <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
                 <div class="text-center">
-                  <div class="text-3xl font-bold text-blue-600 dark:text-blue-400">
+                  <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
                     {@system_stats.total_reports}
                   </div>
                   <div class="text-sm text-gray-600 dark:text-gray-300">Total Reports</div>
                 </div>
                 <div class="text-center">
-                  <div class="text-3xl font-bold text-green-600 dark:text-green-400">
+                  <div class="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
                     {@system_stats.active_analyses}
                   </div>
                   <div class="text-sm text-gray-600 dark:text-gray-300">Active Analyses</div>
                 </div>
                 <div class="text-center">
-                  <div class="text-3xl font-bold text-purple-600 dark:text-purple-400">
+                  <div class="text-2xl font-bold text-purple-600 dark:text-purple-400">
                     {@system_stats.data_sources}
                   </div>
                   <div class="text-sm text-gray-600 dark:text-gray-300">Data Sources</div>
@@ -713,7 +719,7 @@ defmodule PrismaticWeb.OsintLive do
               <div class="flex flex-wrap gap-2">
                 <.link
                   navigate={~p"/osint/analyze"}
-                  class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+                  class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
                 >
                   Start New Analysis
                 </.link>
@@ -729,8 +735,8 @@ defmodule PrismaticWeb.OsintLive do
           
     <!-- Active Analyses -->
           <div>
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-              <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+            <div class="bg-white dark:bg-gray-900 rounded-lg shadow p-6">
+              <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-6">
                 Active Analyses
               </h2>
 
@@ -775,7 +781,7 @@ defmodule PrismaticWeb.OsintLive do
         
     <!-- Recent Reports -->
         <div class="mt-8">
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+          <div class="bg-white dark:bg-gray-900 rounded-lg shadow p-6">
             <div class="flex items-center justify-between mb-6">
               <h2 class="text-xl font-semibold text-gray-900 dark:text-white">
                 Recent Reports
@@ -801,7 +807,7 @@ defmodule PrismaticWeb.OsintLive do
                 </thead>
                 <tbody>
                   <%= for report <- @recent_reports do %>
-                    <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
+                    <tr class="bg-white border-b dark:bg-gray-900 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
                       <td class="px-6 py-4 font-medium text-gray-900 dark:text-white">
                         {report.target}
                       </td>
@@ -850,14 +856,14 @@ defmodule PrismaticWeb.OsintLive do
     ~H"""
     <.link
       navigate={@href}
-      class="block p-6 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow hover:shadow-lg transition-shadow group"
+      class="block p-6 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow hover:shadow-lg transition-shadow group"
     >
       <div class="flex items-center mb-3">
         <div class={"w-10 h-10 rounded-lg flex items-center justify-center #{card_color(@color)}"}>
           <.icon name={@icon} class="w-6 h-6 text-white" />
         </div>
       </div>
-      <h3 class="text-lg font-semibold text-gray-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+      <h3 class="text-lg font-semibold text-gray-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
         {@title}
       </h3>
       <p class="text-gray-600 dark:text-gray-300 text-sm mt-1">
@@ -892,7 +898,7 @@ defmodule PrismaticWeb.OsintLive do
         {@description}
       </p>
       <div class="mt-4 flex items-center space-x-2">
-        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300">
+        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-300">
           ⚡ Real-time Analytics
         </span>
         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300">
@@ -905,7 +911,7 @@ defmodule PrismaticWeb.OsintLive do
             type="text"
             name="target_name"
             placeholder="Enter target name (e.g., Vít Kalvoda)"
-            class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-yellow-500 focus:border-yellow-500 dark:bg-gray-800 dark:text-white"
+            class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-yellow-500 focus:border-yellow-500 dark:bg-gray-900 dark:text-white"
             required
           />
           <button
@@ -920,7 +926,7 @@ defmodule PrismaticWeb.OsintLive do
     """
   end
 
-  defp status_color("completed"), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+  defp status_color("completed"), do: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-300"
 
   defp status_color("running"), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
 
@@ -933,7 +939,7 @@ defmodule PrismaticWeb.OsintLive do
     ~H"""
     <div class="max-w-6xl mx-auto font-sans">
       <!-- Quick Start Card -->
-      <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6 mb-8">
+      <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg hover:shadow-xl transition-all duration-200 p-6 mb-8">
         <div class="flex items-center justify-between">
           <div>
             <h2 class="text-2xl font-bold mb-2 text-gray-900 dark:text-white font-sans">
@@ -944,7 +950,7 @@ defmodule PrismaticWeb.OsintLive do
             </p>
           </div>
           <div class="text-center">
-            <div class="w-16 h-16 bg-blue-600 dark:bg-blue-700 rounded-full flex items-center justify-center">
+            <div class="w-16 h-16 bg-indigo-600 dark:bg-indigo-700 rounded-full flex items-center justify-center">
               <.icon name="hero-envelope" class="w-8 h-8 text-white" />
             </div>
           </div>
@@ -954,7 +960,7 @@ defmodule PrismaticWeb.OsintLive do
     <!-- Investigation Form -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div>
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 border-l-4 border-blue-500">
+          <div class="bg-white dark:bg-gray-900 rounded-lg shadow p-6 border-l-4 border-blue-500">
             <div class="flex items-center mb-6">
               <div class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center mr-4">
                 <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -1029,7 +1035,7 @@ defmodule PrismaticWeb.OsintLive do
               </div>
               
     <!-- Analysis Modules -->
-              <div class="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-600">
+              <div class="bg-gray-50 dark:bg-gray-900 p-4 rounded-lg border border-gray-200 dark:border-gray-600">
                 <label class="text-sm font-semibold text-gray-800 dark:text-gray-200 mb-3 block">
                   Analysis Modules
                 </label>
@@ -1078,7 +1084,7 @@ defmodule PrismaticWeb.OsintLive do
               </div>
               
     <!-- Advanced Options -->
-              <div class="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-600">
+              <div class="bg-gray-50 dark:bg-gray-900 p-4 rounded-lg border border-gray-200 dark:border-gray-600">
                 <div class="flex items-center mb-3">
                   <svg
                     class="w-5 h-5 text-gray-600 dark:text-gray-400 mr-2"
@@ -1148,7 +1154,7 @@ defmodule PrismaticWeb.OsintLive do
               <div class="flex justify-end">
                 <button
                   type="submit"
-                  class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg font-semibold transition-colors duration-200 flex items-center justify-center w-full"
+                  class="bg-indigo-600 hover:bg-indigo-700 text-white px-8 py-3 rounded-lg font-semibold transition-colors duration-200 flex items-center justify-center w-full"
                 >
                   <svg class="w-5 h-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path
@@ -1181,7 +1187,7 @@ defmodule PrismaticWeb.OsintLive do
     ~H"""
     <div class="max-w-6xl mx-auto space-y-6">
       <!-- Progress Header -->
-      <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
+      <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg hover:shadow-xl transition-all duration-200 p-6">
         <div class="flex items-center justify-between">
           <div>
             <h2 class="text-2xl font-bold mb-2 text-gray-900 dark:text-white">
@@ -1237,8 +1243,8 @@ defmodule PrismaticWeb.OsintLive do
     <!-- Investigation Activity Stream -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div>
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+          <div class="bg-white dark:bg-gray-900 rounded-lg shadow p-6">
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6">
               🤖 Investigation Activity
             </h3>
             <div class="space-y-3 max-h-96 overflow-y-auto">
@@ -1266,8 +1272,8 @@ defmodule PrismaticWeb.OsintLive do
         
     <!-- Control Panel -->
         <div class="space-y-6">
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+          <div class="bg-white dark:bg-gray-900 rounded-lg shadow p-6">
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6">
               🎛️ Investigation Control
             </h3>
             <div class="space-y-3">
@@ -1286,8 +1292,8 @@ defmodule PrismaticWeb.OsintLive do
             </div>
           </div>
 
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+          <div class="bg-white dark:bg-gray-900 rounded-lg shadow p-6">
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6">
               📊 Live Statistics
             </h3>
             <div class="space-y-3">
@@ -1313,7 +1319,7 @@ defmodule PrismaticWeb.OsintLive do
 
   defp investigation_capabilities_panel(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 border border-gray-200 dark:border-gray-600">
+    <div class="bg-white dark:bg-gray-900 rounded-lg shadow p-6 border border-gray-200 dark:border-gray-600">
       <div class="flex items-center mb-6">
         <div class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center mr-3">
           <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -1404,8 +1410,8 @@ defmodule PrismaticWeb.OsintLive do
 
   defp recent_investigations_panel(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-      <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+    <div class="bg-white dark:bg-gray-900 rounded-lg shadow p-6">
+      <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6">
         Recent Investigations
       </h3>
       <div class="space-y-3">
@@ -1438,14 +1444,14 @@ defmodule PrismaticWeb.OsintLive do
 
   defp investigation_metric(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+    <div class="bg-white dark:bg-gray-900 rounded-lg shadow p-6">
       <div class="flex items-center justify-between mb-2">
         <span class="text-2xl">{@icon}</span>
         <span class={"inline-flex items-center px-2 py-1 rounded-full text-xs font-medium #{metric_status_class(@status)}"}>
           {metric_status_text(@status)}
         </span>
       </div>
-      <div class="text-3xl font-bold text-gray-900 dark:text-white mb-1">{@count}</div>
+      <div class="text-2xl font-bold text-gray-900 dark:text-white mb-1">{@count}</div>
       <p class="text-sm text-gray-600 dark:text-gray-300">{@title}</p>
     </div>
     """
@@ -1470,7 +1476,7 @@ defmodule PrismaticWeb.OsintLive do
 
   defp metric_status_class("warning"), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
 
-  defp metric_status_class("success"), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+  defp metric_status_class("success"), do: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-300"
 
   defp metric_status_class("info"), do: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300"
 

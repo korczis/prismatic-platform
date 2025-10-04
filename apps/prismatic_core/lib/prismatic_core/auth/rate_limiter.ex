@@ -185,11 +185,11 @@ defmodule PrismaticCore.Auth.RateLimiter do
   """
   @spec get_rate_limit_status(String.t(), String.t()) ::
     {:ok, map()} | {:error, :disabled}
-  def get_rate_limit_status(identifier, category) do
+  def get_rate_limit_status(identifier, category, opts \\ []) do
     unless FeatureFlags.enabled?(:rate_limiting) do
       {:error, :disabled}
     else
-      GenServer.call(__MODULE__, {:get_status, identifier, category})
+      GenServer.call(__MODULE__, {:get_status, identifier, category, opts})
     end
   end
 
@@ -303,7 +303,8 @@ defmodule PrismaticCore.Auth.RateLimiter do
 
     if length(current_requests) >= max_requests do
       # Rate limited - calculate retry after
-      oldest_request = Enum.min(current_requests)
+      # Handle edge case: if current_requests is empty (max_requests = 0), use full window
+      oldest_request = if length(current_requests) > 0, do: Enum.min(current_requests), else: current_time
       retry_after_ms = max(0, window_ms - (current_time - oldest_request))
 
       Logger.debug("Rate limit exceeded for #{key}: #{length(current_requests)}/#{max_requests}")
@@ -321,10 +322,12 @@ defmodule PrismaticCore.Auth.RateLimiter do
   end
 
   @impl true
-  def handle_call({:get_status, identifier, category}, _from, state) do
+  def handle_call({:get_status, identifier, category, opts}, _from, state) do
     current_time = System.system_time(:millisecond)
-    window_ms = state.config.default_window_ms
-    max_requests = state.config.default_max_requests
+
+    # Get window and limit settings from opts or defaults (same as check_rate_limit)
+    window_ms = Keyword.get(opts, :window_ms, state.config.default_window_ms)
+    max_requests = Keyword.get(opts, :max_requests, state.config.default_max_requests)
 
     key = rate_limit_key(identifier, category)
     current_requests = get_requests_in_window(state.rate_limit_table, key, current_time, window_ms)
@@ -349,10 +352,19 @@ defmodule PrismaticCore.Auth.RateLimiter do
       :ets.match_delete(state.rate_limit_table, {key, :_})
       :ets.match_delete(state.cleanup_table, {key, :_})
     else
-      # Clear all categories for identifier
-      pattern = rate_limit_key(identifier, :_)
-      :ets.match_delete(state.rate_limit_table, {pattern, :_})
-      :ets.match_delete(state.cleanup_table, {pattern, :_})
+      # Clear all categories for identifier - need to match all keys starting with "identifier:"
+      # Get all keys, filter for matches, then delete
+      prefix = "#{identifier}:"
+
+      all_keys = :ets.match(state.rate_limit_table, {:"$1", :_})
+        |> List.flatten()
+        |> Enum.filter(&String.starts_with?(&1, prefix))
+        |> Enum.uniq()
+
+      Enum.each(all_keys, fn key ->
+        :ets.match_delete(state.rate_limit_table, {key, :_})
+        :ets.match_delete(state.cleanup_table, {key, :_})
+      end)
     end
 
     {:reply, :ok, state}
@@ -468,11 +480,10 @@ defmodule PrismaticCore.Auth.RateLimiter do
 
   # Create the main rate limit ETS table
   defp create_rate_limit_table do
-    cleanup_existing_table(@rate_limit_table)
-
+    # Create anonymous table (no :named_table) for test isolation
+    # Each RateLimiter instance gets its own table
     :ets.new(@rate_limit_table, [
-      :bag,                    # Multiple timestamps per key
-      :named_table,
+      :duplicate_bag,          # Multiple timestamps per key (allows duplicates for same millisecond)
       :public,                 # Allow access from other processes
       read_concurrency: true,  # Optimize for concurrent reads
       write_concurrency: true  # Optimize for concurrent writes
@@ -481,11 +492,10 @@ defmodule PrismaticCore.Auth.RateLimiter do
 
   # Create the cleanup tracking ETS table
   defp create_cleanup_table do
-    cleanup_existing_table(@cleanup_table)
-
+    # Create anonymous table (no :named_table) for test isolation
+    # Each RateLimiter instance gets its own table
     :ets.new(@cleanup_table, [
-      :bag,                    # Multiple cleanup times per key
-      :named_table,
+      :duplicate_bag,          # Multiple cleanup times per key (allows duplicates)
       :public,
       read_concurrency: true,
       write_concurrency: true

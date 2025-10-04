@@ -276,6 +276,7 @@ defmodule PrismaticStorageCore.CanonicalMigration do
 
   # GenServer Implementation
 
+  @spec start_migration_worker(migration_config()) :: {:ok, pid()} | {:error, term()}
   def start_migration_worker(config) do
     GenServer.start(__MODULE__, config, name: {:via, Registry, {MigrationRegistry, config.id}})
   end
@@ -351,10 +352,12 @@ defmodule PrismaticStorageCore.CanonicalMigration do
 
   # Private Implementation Functions
 
+  @spec generate_migration_id() :: String.t()
   defp generate_migration_id do
     "migration_#{:erlang.system_time(:millisecond)}_#{:rand.uniform(10_000)}"
   end
 
+  @spec build_migration_options(keyword()) :: migration_options()
   defp build_migration_options(opts) do
     default_options = %{
       batch_size: 1000,
@@ -380,6 +383,7 @@ defmodule PrismaticStorageCore.CanonicalMigration do
     end)
   end
 
+  @spec build_initial_progress() :: migration_progress()
   defp build_initial_progress do
     %{
       total_entities: 0,
@@ -393,6 +397,7 @@ defmodule PrismaticStorageCore.CanonicalMigration do
     }
   end
 
+  @spec pre_migration_validation(migration_config()) :: {:ok, migration_config()} | {:error, String.t()}
   defp pre_migration_validation(config) do
     case validate(config) do
       {:ok, _warnings} ->
@@ -403,6 +408,7 @@ defmodule PrismaticStorageCore.CanonicalMigration do
     end
   end
 
+  @spec execute_migration(migration_config(), map()) :: {:ok, migration_config()} | {:error, String.t()}
   defp execute_migration(config, state) do
     Logger.info("Starting migration execution for #{config.id}")
 
@@ -417,6 +423,7 @@ defmodule PrismaticStorageCore.CanonicalMigration do
     end
   end
 
+  @spec count_entities(term(), migration_config()) :: {:ok, non_neg_integer()} | {:error, term()}
   defp count_entities(_source_adapter, _config) do
     # Count total entities to be migrated
     # This would use the actual adapter to count entities
@@ -424,6 +431,7 @@ defmodule PrismaticStorageCore.CanonicalMigration do
     {:ok, 10_000}
   end
 
+  @spec initialize_progress(migration_config(), non_neg_integer()) :: {:ok, migration_config()}
   defp initialize_progress(config, entity_count) do
     progress = %{
       config.progress
@@ -434,6 +442,7 @@ defmodule PrismaticStorageCore.CanonicalMigration do
     {:ok, %{config | status: :running, started_at: DateTime.utc_now(), progress: progress}}
   end
 
+  @spec perform_migration(migration_config(), map()) :: {:ok, migration_config()} | {:error, term()}
   defp perform_migration(config, _state) do
     # This would implement the actual migration logic
     # with parallel workers, progress tracking, etc.
@@ -441,6 +450,7 @@ defmodule PrismaticStorageCore.CanonicalMigration do
     {:ok, config}
   end
 
+  @spec estimate_completion_time(non_neg_integer(), migration_options()) :: DateTime.t()
   defp estimate_completion_time(entity_count, options) do
     # Estimate based on batch size and parallel workers
     estimated_seconds = div(entity_count, options.batch_size * options.parallel_workers) * 2
@@ -449,15 +459,26 @@ defmodule PrismaticStorageCore.CanonicalMigration do
 
   # Validation functions
 
+  @spec validate_adapters(migration_config()) :: {:ok, [String.t()]} | {:error, String.t()}
   defp validate_adapters(_config), do: {:ok, []}
+
+  @spec validate_entity_types(migration_config()) :: {:ok, [String.t()]} | {:error, String.t()}
   defp validate_entity_types(_config), do: {:ok, []}
+
+  @spec validate_connectivity(migration_config()) :: {:ok, [String.t()]} | {:error, String.t()}
   defp validate_connectivity(_config), do: {:ok, []}
+
+  @spec validate_permissions(migration_config()) :: {:ok, [String.t()]} | {:error, String.t()}
   defp validate_permissions(_config), do: {:ok, []}
+
+  @spec validate_capacity(migration_config()) :: {:ok, [String.t()]} | {:error, String.t()}
   defp validate_capacity(_config), do: {:ok, []}
 
+  @spec extract_warnings({:ok, [String.t()]} | {:error, term()}) :: [String.t()]
   defp extract_warnings({:ok, warnings}), do: warnings
   defp extract_warnings(_), do: []
 
+  @spec get_adapter_instance(atom()) :: term()
   defp get_adapter_instance(adapter_name) do
     # This would get the actual adapter instance
     adapter_name

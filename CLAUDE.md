@@ -937,3 +937,10 @@ For comprehensive project documentation, see:
 - **[.claude/COMMAND_REGISTRY.md](.claude/COMMAND_REGISTRY.md)** - All slash commands
 - **[.claude/AGENT_REGISTRY.md](.claude/AGENT_REGISTRY.md)** - All agents (180+)
 - **[.claude/audits/README.md](.claude/audits/README.md)** - Development audits
+- **[Platform Features (183 total)](.claude/todos/2025/10/04/2025-10-04-session-progress-server-fixes-ui-features.md#-prismatic-platform---comprehensive-feature-declaration)** - Complete feature catalogue across 10 domains
+
+### Session Progress & Context
+- **[Latest Session Progress](.claude/todos/2025/10/04/2025-10-04-session-progress-server-fixes-ui-features.md)** - Server fixes, UI improvements, documentation (2025-10-04)
+- **[Step Completion Reports](tmp/self/reports/)** - Detailed step-by-step execution reports
+- **[Semantic Changes Tracking](tmp/self/context/)** - Logic, structural, and scope changes
+- **[Knowledge Insights](tmp/self/knowledge/)** - Patterns, best practices, and technical learnings

@@ -550,8 +550,17 @@ defmodule PrismaticCore.Auth.JWT do
   # Converts string keys to atoms
   defp atomize_keys(map) when is_map(map) do
     Map.new(map, fn
-      {key, value} when is_binary(key) -> {String.to_atom(key), value}
-      {key, value} -> {key, value}
+      {key, value} when is_binary(key) and is_map(value) ->
+        {String.to_atom(key), atomize_keys(value)}
+
+      {key, value} when is_binary(key) ->
+        {String.to_atom(key), value}
+
+      {key, value} when is_map(value) ->
+        {key, atomize_keys(value)}
+
+      {key, value} ->
+        {key, value}
     end)
   end
 

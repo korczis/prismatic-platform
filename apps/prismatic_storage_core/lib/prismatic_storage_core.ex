@@ -123,6 +123,7 @@ defmodule PrismaticStorageCore do
 
   # Private functions
 
+  @spec trait_implemented?(module(), module()) :: boolean()
   defp trait_implemented?(module, trait) do
     behaviours =
       module.module_info(:attributes)
