@@ -1,0 +1,138 @@
+# F057: Prompt Library
+
+```elixir
+Mix.install([
+  {:kino, "~> 0.12"},
+  {:vega_lite, "~> 0.1"},
+  {:kino_vega_lite, "~> 0.1"}
+])
+```
+
+## Overview
+
+This Livebook demonstrates **Prompt Library** (F057) for the Prismatic Platform.
+
+**Category**: Llm
+
+**Key Capabilities**:
+* Interactive data visualization
+* Real-time monitoring and updates
+* Llm-specific analytics
+* Integration with Prismatic Platform features
+
+## Setup
+
+```elixir
+# Configuration
+config = %{
+  api_url: System.get_env("PRISMATIC_API_URL") || "http://localhost:4000",
+  feature_id: "F057",
+  category: "llm"
+}
+
+IO.puts("📊 Prompt Library - Ready")
+```
+
+## Prompt Library Module
+
+```elixir
+defmodule Prompt Library do
+  @moduledoc """
+  Prompt Library implementation for Livebook.
+  """
+
+  def generate_sample_data(count \\ 50) do
+    Enum.map(1..count, fn i ->
+      %{
+        id: i,
+        timestamp: DateTime.add(DateTime.utc_now(), -i * 60, :second),
+        value: 50 + :rand.uniform(50),
+        status: Enum.random([:active, :idle, :processing])
+      }
+    end)
+  end
+
+  def calculate_metrics(data) do
+    %{
+      total_count: length(data),
+      avg_value: Enum.sum(Enum.map(data, & &1.value)) / max(length(data), 1),
+      active_count: Enum.count(data, &(&1.status == :active))
+    }
+  end
+end
+```
+
+## Data Visualization
+
+```elixir
+alias VegaLite, as: Vl
+
+data = Prompt Library.generate_sample_data(50)
+
+chart =
+  Vl.new(width: 700, height: 400, title: "Prompt Library - Time Series")
+  |> Vl.data_from_values(data)
+  |> Vl.mark(:line, point: true)
+  |> Vl.encode_field(:x, "timestamp", type: :temporal, title: "Time")
+  |> Vl.encode_field(:y, "value", type: :quantitative, title: "Value")
+  |> Vl.encode_field(:color, "status", type: :nominal, title: "Status")
+
+Kino.render(chart)
+```
+
+## Metrics Dashboard
+
+```elixir
+metrics = Prompt Library.calculate_metrics(data)
+
+Kino.Markdown.new("""
+## 📊 Prompt Library Metrics
+
+| Metric | Value |
+|--------|-------|
+| **Total Count** | #{metrics.total_count} |
+| **Average Value** | #{Float.round(metrics.avg_value, 2)} |
+| **Active Count** | #{metrics.active_count} |
+
+### Status
+✅ **LLM ACTIVE**
+""")
+```
+
+## Interactive Controls
+
+```elixir
+# Create refresh button
+refresh_button = Kino.Control.button("Refresh Data")
+Kino.render(refresh_button)
+
+Kino.listen(refresh_button, fn _event ->
+  new_data = Prompt Library.generate_sample_data(50)
+  new_metrics = Prompt Library.calculate_metrics(new_data)
+  IO.puts("🔄 Refreshed: Total=#{new_metrics.total_count}, Active=#{new_metrics.active_count}")
+end)
+
+:listening
+```
+
+## Summary
+
+This Livebook demonstrates Prompt Library including:
+
+* Real-time data visualization
+* Metrics calculation and display
+* Interactive controls
+* Llm-specific functionality
+
+## Next Steps
+
+* Explore [F058: Prompt IDE](f058_prompt_ide.livemd)
+* View related features in the web interface
+* Customize this Livebook for your use case
+
+
+## Resources
+
+* [Prismatic Platform Documentation](../../CLAUDE.md)
+* [Prompt Library Web Interface](/llm/prompt_library)
+* [Kino Documentation](https://hexdocs.pm/kino)

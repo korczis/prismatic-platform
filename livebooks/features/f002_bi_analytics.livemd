@@ -1,0 +1,159 @@
+# F002: Business Intelligence Analytics
+
+```elixir
+Mix.install([
+  {:kino, "~> 0.12"},
+  {:vega_lite, "~> 0.1"},
+  {:kino_vega_lite, "~> 0.1"}
+])
+```
+
+## Overview
+
+This Livebook demonstrates **Business Intelligence Analytics** (F002) for the Prismatic Platform.
+
+**Feature**: Comprehensive BI analytics dashboard with real-time metrics, KPIs, and data visualization.
+
+**Key Capabilities**:
+* Operations per second tracking
+* Latency distribution analysis
+* Throughput metrics and trends
+* Business intelligence patterns
+
+## Setup
+
+```elixir
+# Configuration
+config = %{
+  sample_size: 100,
+  time_window: :last_24_hours
+}
+```
+
+## BI Metrics Module
+
+```elixir
+defmodule BIAnalytics do
+  @moduledoc """
+  Business Intelligence analytics module.
+  """
+
+  def generate_sample_metrics(count) do
+    Enum.map(1..count, fn i ->
+      %{
+        timestamp: DateTime.add(DateTime.utc_now(), -i * 60, :second),
+        operations_per_second: 100 + :rand.uniform(50),
+        avg_latency_ms: 10 + :rand.uniform(20),
+        error_rate: :rand.uniform(5) / 100,
+        throughput_mbps: 50 + :rand.uniform(100)
+      }
+    end)
+  end
+
+  def calculate_kpis(metrics) do
+    %{
+      total_operations: Enum.sum(Enum.map(metrics, & &1.operations_per_second)),
+      avg_latency: Enum.sum(Enum.map(metrics, & &1.avg_latency_ms)) / length(metrics),
+      avg_error_rate: Enum.sum(Enum.map(metrics, & &1.error_rate)) / length(metrics),
+      avg_throughput: Enum.sum(Enum.map(metrics, & &1.throughput_mbps)) / length(metrics)
+    }
+  end
+end
+```
+
+## Operations Per Second Chart
+
+```elixir
+alias VegaLite, as: Vl
+
+metrics = BIAnalytics.generate_sample_metrics(config.sample_size)
+
+ops_chart =
+  Vl.new(width: 700, height: 400, title: "Operations Per Second - Last 24 Hours")
+  |> Vl.data_from_values(metrics)
+  |> Vl.mark(:line, point: true)
+  |> Vl.encode_field(:x, "timestamp", type: :temporal, title: "Time")
+  |> Vl.encode_field(:y, "operations_per_second",
+      type: :quantitative,
+      title: "Operations/sec")
+  |> Vl.encode(:color, value: "#4F46E5")
+
+Kino.render(ops_chart)
+```
+
+## Latency Distribution
+
+```elixir
+latency_chart =
+  Vl.new(width: 700, height: 400, title: "Average Latency Distribution")
+  |> Vl.data_from_values(metrics)
+  |> Vl.mark(:area, opacity: 0.7)
+  |> Vl.encode_field(:x, "timestamp", type: :temporal, title: "Time")
+  |> Vl.encode_field(:y, "avg_latency_ms",
+      type: :quantitative,
+      title: "Latency (ms)")
+  |> Vl.encode(:color, value: "#10B981")
+
+Kino.render(latency_chart)
+```
+
+## KPI Dashboard
+
+```elixir
+kpis = BIAnalytics.calculate_kpis(metrics)
+
+Kino.Markdown.new("""
+## 📊 Key Performance Indicators
+
+| Metric | Value |
+|--------|-------|
+| **Total Operations** | #{Float.round(kpis.total_operations, 0)} ops |
+| **Avg Latency** | #{Float.round(kpis.avg_latency, 2)} ms |
+| **Avg Error Rate** | #{Float.round(kpis.avg_error_rate * 100, 2)}% |
+| **Avg Throughput** | #{Float.round(kpis.avg_throughput, 2)} Mbps |
+
+### Status
+#{if kpis.avg_error_rate < 0.01, do: "✅ **HEALTHY**", else: "⚠️ **WARNING**"}
+""")
+```
+
+## Multi-Metric Comparison
+
+```elixir
+# Normalize metrics for comparison
+normalized_metrics =
+  Enum.map(metrics, fn m ->
+    %{
+      timestamp: m.timestamp,
+      "Ops/sec (normalized)" => m.operations_per_second / 150 * 100,
+      "Latency (normalized)" => m.avg_latency_ms / 30 * 100,
+      "Error Rate (normalized)" => m.error_rate * 10000
+    }
+  end)
+
+comparison_chart =
+  Vl.new(width: 700, height: 400, title: "Multi-Metric Comparison (Normalized)")
+  |> Vl.data_from_values(normalized_metrics)
+  |> Vl.transform(fold: ["Ops/sec (normalized)", "Latency (normalized)", "Error Rate (normalized)"])
+  |> Vl.mark(:line)
+  |> Vl.encode_field(:x, "timestamp", type: :temporal)
+  |> Vl.encode_field(:y, "value", type: :quantitative, title: "Normalized Value (%)")
+  |> Vl.encode_field(:color, "key", type: :nominal, title: "Metric")
+
+Kino.render(comparison_chart)
+```
+
+## Summary
+
+This Livebook demonstrates Business Intelligence analytics including:
+
+* Real-time operations monitoring
+* Latency tracking and visualization
+* KPI calculation and display
+* Multi-metric comparison charts
+
+## Next Steps
+
+* Explore [F003: CPU Health Monitoring](f003_cpu_health.livemd)
+* View [F011: Operations Per Second Analytics](f011_ops_per_second.livemd)
+* Check the [Analytics Dashboard](/analytics) in the web interface
