@@ -125,7 +125,7 @@ defmodule Prismatic.OSINT.Finding do
   def new(attrs) do
     attrs
     |> Enum.into(%{})
-    |> Map.put_new(:id, UUID.uuid4())
+    |> Map.put_new(:id, Prismatic.LLM.Agent.UUID.uuid4())
     |> Map.put_new(:inserted_at, DateTime.utc_now())
     |> then(&struct!(__MODULE__, &1))
   end

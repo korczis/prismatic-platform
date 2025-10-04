@@ -147,7 +147,7 @@ defmodule Prismatic.Agents.Societies.DueDiligenceSociety do
 
   @impl true
   def handle_call({:start_investigation, subject}, _from, state) do
-    investigation_id = UUID.uuid4()
+    investigation_id = Prismatic.LLM.Agent.UUID.uuid4()
 
     investigation_state = %{
       investigation_id: investigation_id,

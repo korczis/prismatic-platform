@@ -11,7 +11,7 @@ defmodule Prismatic.Agents.Societies.DueDiligenceSocietyTest do
       {:ok, investigation_id} = DueDiligenceSociety.start("Test Corporation")
 
       assert is_binary(investigation_id)
-      assert String.length(investigation_id) == 36  # UUID format
+      assert String.length(investigation_id) == 32  # UUID without dashes
     end
 
     test "returns list of configured providers" do
@@ -54,7 +54,7 @@ defmodule Prismatic.Agents.Societies.DueDiligenceSocietyTest do
     end
 
     test "get_status returns error for non-existent investigation" do
-      fake_id = UUID.uuid4()
+      fake_id = Prismatic.LLM.Agent.UUID.uuid4()
 
       assert {:error, :not_found} = DueDiligenceSociety.get_status(fake_id)
     end

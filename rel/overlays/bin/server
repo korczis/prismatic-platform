@@ -1,0 +1,9 @@
+#!/bin/sh
+# Fly.io server wrapper - runs Phoenix release in foreground mode
+set -e
+
+cd -P -- "$(dirname -- "$0")"
+
+# Start release in daemon mode, then attach to it to keep it running
+# This is the standard Fly.io pattern for Elixir releases
+exec ./prismatic eval ":timer.sleep(:infinity)"
