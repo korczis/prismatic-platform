@@ -21,6 +21,7 @@ import {
 } from './llm-hooks.js';
 import ThemeManagementHooks from './theme-management.js';
 import OSINTGraph from './osint-graph.js';
+import { EntityTypes } from './osint-graph.js';
 
 const {
   ChatInterface,
@@ -723,6 +724,480 @@ Object.assign(Hooks, {
 });
 
 Object.assign(Hooks, ThemeManagementHooks);
+
+// Analytics Chart Hook for ML and other analytics types
+Hooks.AnalyticsChart = {
+  mounted() {
+    this.initChart();
+    this.handleEvent('update_analytics_chart', (data) => {
+      this.updateChart(data);
+    });
+  },
+
+  initChart() {
+    const ctx = this.el.getContext('2d');
+    const analyticsType = this.getAnalyticsType();
+
+    const config = this.getChartConfig(analyticsType);
+    this.chart = new Chart(ctx, config);
+  },
+
+  getAnalyticsType() {
+    // Get analytics type from URL path
+    const path = window.location.pathname;
+    if (path.includes('/analytics/ml')) return 'ml';
+    if (path.includes('/analytics/latency')) return 'latency';
+    if (path.includes('/analytics/operations')) return 'operations';
+    return 'general';
+  },
+
+  getChartConfig(type) {
+    const configs = {
+      ml: {
+        type: 'line',
+        data: {
+          datasets: [{
+            label: 'Model Accuracy (%)',
+            data: [],
+            borderColor: 'rgb(147, 51, 234)',
+            backgroundColor: 'rgba(147, 51, 234, 0.1)',
+            borderWidth: 3,
+            fill: true,
+            tension: 0.3
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: {
+              type: 'time',
+              time: {
+                displayFormats: {
+                  second: 'HH:mm:ss'
+                }
+              },
+              title: {
+                display: true,
+                text: 'Time'
+              }
+            },
+            y: {
+              beginAtZero: false,
+              min: 85,
+              max: 100,
+              title: {
+                display: true,
+                text: 'Model Accuracy (%)'
+              }
+            }
+          },
+          plugins: {
+            legend: { display: true },
+            tooltip: {
+              backgroundColor: 'rgba(0, 0, 0, 0.8)',
+              titleColor: '#fff',
+              bodyColor: '#fff',
+              callbacks: {
+                label: function(context) {
+                  return `Accuracy: ${context.parsed.y.toFixed(2)}%`;
+                }
+              }
+            }
+          }
+        }
+      },
+      latency: {
+        type: 'line',
+        data: {
+          datasets: [{
+            label: 'Latency (ms)',
+            data: [],
+            borderColor: 'rgb(34, 197, 94)',
+            backgroundColor: 'rgba(34, 197, 94, 0.1)',
+            borderWidth: 3,
+            fill: true,
+            tension: 0.3
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: {
+              type: 'time',
+              time: {
+                displayFormats: {
+                  second: 'HH:mm:ss'
+                }
+              },
+              title: {
+                display: true,
+                text: 'Time'
+              }
+            },
+            y: {
+              beginAtZero: true,
+              title: {
+                display: true,
+                text: 'Latency (ms)'
+              }
+            }
+          }
+        }
+      },
+      operations: {
+        type: 'line',
+        data: {
+          datasets: [{
+            label: 'Operations/sec',
+            data: [],
+            borderColor: 'rgb(79, 70, 229)',
+            backgroundColor: 'rgba(79, 70, 229, 0.1)',
+            borderWidth: 3,
+            fill: true,
+            tension: 0.3
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: {
+              type: 'time',
+              time: {
+                displayFormats: {
+                  second: 'HH:mm:ss'
+                }
+              },
+              title: {
+                display: true,
+                text: 'Time'
+              }
+            },
+            y: {
+              beginAtZero: true,
+              title: {
+                display: true,
+                text: 'Operations per Second'
+              }
+            }
+          }
+        }
+      }
+    };
+
+    return configs[type] || configs.operations;
+  },
+
+  updateChart(data) {
+    if (!this.chart) return;
+
+    const analyticsType = this.getAnalyticsType();
+    const now = new Date();
+    let value;
+
+    switch (analyticsType) {
+      case 'ml':
+        value = data.model_accuracy || 0;
+        break;
+      case 'latency':
+        value = data.current_value || 0;
+        break;
+      case 'operations':
+        value = data.current_value || 0;
+        break;
+      default:
+        value = data.current_value || 0;
+    }
+
+    // Add new data point
+    this.chart.data.datasets[0].data.push({
+      x: now,
+      y: value
+    });
+
+    // Keep only last 30 data points
+    if (this.chart.data.datasets[0].data.length > 30) {
+      this.chart.data.datasets[0].data.shift();
+    }
+
+    this.chart.update('none'); // No animation for real-time updates
+  },
+
+  destroyed() {
+    if (this.chart) {
+      this.chart.destroy();
+    }
+  }
+};
+
+// System Health Chart Hook - Real-time CPU/Memory/Storage monitoring
+Hooks.SystemChart = {
+  mounted() {
+    const canvas = this.el;
+    const ctx = canvas.getContext('2d');
+
+    // Get system type from parent element or default to 'cpu'
+    const systemType = this.el.closest('[data-system-type]')?.dataset.systemType || 'cpu';
+
+    // Configuration per system type
+    const configs = {
+      cpu: {
+        label: 'CPU Usage (%)',
+        borderColor: 'rgb(59, 130, 246)',
+        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+        yMax: 100
+      },
+      memory: {
+        label: 'Memory Usage (%)',
+        borderColor: 'rgb(16, 185, 129)',
+        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+        yMax: 100
+      },
+      storage: {
+        label: 'Storage Usage (%)',
+        borderColor: 'rgb(245, 158, 11)',
+        backgroundColor: 'rgba(245, 158, 11, 0.1)',
+        yMax: 100
+      }
+    };
+
+    const config = configs[systemType] || configs.cpu;
+
+    // Initialize Chart.js
+    this.chart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: [],
+        datasets: [{
+          label: config.label,
+          data: [],
+          borderColor: config.borderColor,
+          backgroundColor: config.backgroundColor,
+          borderWidth: 2,
+          tension: 0.4,
+          fill: true,
+          pointRadius: 0,
+          pointHoverRadius: 4
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: {
+          intersect: false,
+          mode: 'index'
+        },
+        plugins: {
+          legend: {
+            display: true,
+            position: 'top',
+            labels: {
+              color: 'rgb(156, 163, 175)',
+              font: { size: 12 }
+            }
+          },
+          tooltip: {
+            enabled: true,
+            mode: 'index',
+            intersect: false,
+            backgroundColor: 'rgba(17, 24, 39, 0.9)',
+            titleColor: 'rgb(243, 244, 246)',
+            bodyColor: 'rgb(209, 213, 219)',
+            borderColor: 'rgba(75, 85, 99, 0.5)',
+            borderWidth: 1
+          }
+        },
+        scales: {
+          x: {
+            display: true,
+            grid: {
+              color: 'rgba(75, 85, 99, 0.2)',
+              drawBorder: false
+            },
+            ticks: {
+              color: 'rgb(156, 163, 175)',
+              maxRotation: 0,
+              autoSkipPadding: 20
+            }
+          },
+          y: {
+            display: true,
+            min: 0,
+            max: config.yMax,
+            grid: {
+              color: 'rgba(75, 85, 99, 0.2)',
+              drawBorder: false
+            },
+            ticks: {
+              color: 'rgb(156, 163, 175)',
+              callback: function(value) {
+                return value + '%';
+              }
+            }
+          }
+        },
+        animation: {
+          duration: 0 // Disable initial animation for real-time feel
+        }
+      }
+    });
+
+    // Listen for server-sent updates
+    this.handleEvent('update_system_chart', (data) => {
+      this.updateChart(data);
+    });
+  },
+
+  updateChart(data) {
+    if (!this.chart) return;
+
+    // Extract current usage based on system type
+    const systemType = this.el.closest('[data-system-type]')?.dataset.systemType || 'cpu';
+    let currentValue = 0;
+
+    if (systemType === 'cpu') {
+      currentValue = data.current_usage || 0;
+    } else if (systemType === 'memory') {
+      currentValue = data.current_usage || 0;
+    } else if (systemType === 'storage') {
+      currentValue = data.current_usage || 0;
+    }
+
+    // Generate timestamp label
+    const now = new Date();
+    const timeLabel = now.toLocaleTimeString('en-US', {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false
+    });
+
+    // Add new data point
+    this.chart.data.labels.push(timeLabel);
+    this.chart.data.datasets[0].data.push(currentValue);
+
+    // Keep only last 30 data points for performance
+    if (this.chart.data.labels.length > 30) {
+      this.chart.data.labels.shift();
+      this.chart.data.datasets[0].data.shift();
+    }
+
+    // Update chart without animation for real-time updates
+    this.chart.update('none');
+  },
+
+  destroyed() {
+    if (this.chart) {
+      this.chart.destroy();
+    }
+  }
+};
+
+// OSINT Intelligence Graph Hook
+Hooks.IntelligenceGraph = {
+  mounted() {
+    console.log('🌐 Initializing Intelligence Graph');
+
+    const graphData = JSON.parse(this.el.dataset.graph || '{}');
+    const layout = this.el.dataset.layout || 'force-directed';
+    const zoom = parseFloat(this.el.dataset.zoom || '1.0');
+
+    // Map layout name to OSINTGraph layout type
+    const layoutMap = {
+      'force-directed': 'cola',
+      'hierarchical': 'dagre',
+      'circular': 'circle',
+      'radial': 'concentric'
+    };
+
+    // Transform graph data to OSINTGraph format
+    const elements = {
+      nodes: (graphData.nodes || []).map(node => ({
+        data: {
+          id: node.id,
+          label: node.label,
+          type: this.mapNodeType(node.type),
+          ...node
+        }
+      })),
+      edges: (graphData.edges || []).map(edge => ({
+        data: {
+          id: `edge-${edge.from}-${edge.to}`,
+          source: edge.from,
+          target: edge.to,
+          label: edge.label,
+          weight: edge.weight || 1.0
+        }
+      }))
+    };
+
+    // Initialize OSINTGraph
+    this.graph = new OSINTGraph(this.el.id, elements, {
+      layout: layoutMap[layout] || 'cola',
+      initialZoom: zoom,
+      onNodeClick: (node) => {
+        this.pushEvent('node_clicked', { id: node.id() });
+      },
+      onEdgeClick: (edge) => {
+        console.log('Edge clicked:', edge.id());
+      }
+    });
+
+    this.graph.render();
+  },
+
+  updated() {
+    const graphData = JSON.parse(this.el.dataset.graph || '{}');
+    const layout = this.el.dataset.layout || 'force-directed';
+    const zoom = parseFloat(this.el.dataset.zoom || '1.0');
+
+    if (this.graph) {
+      // Update graph data
+      const elements = {
+        nodes: (graphData.nodes || []).map(node => ({
+          data: {
+            id: node.id,
+            label: node.label,
+            type: this.mapNodeType(node.type),
+            ...node
+          }
+        })),
+        edges: (graphData.edges || []).map(edge => ({
+          data: {
+            id: `edge-${edge.from}-${edge.to}`,
+            source: edge.from,
+            target: edge.to,
+            label: edge.label,
+            weight: edge.weight || 1.0
+          }
+        }))
+      };
+
+      this.graph.updateGraph(elements);
+    }
+  },
+
+  destroyed() {
+    if (this.graph) {
+      this.graph.destroy();
+    }
+  },
+
+  mapNodeType(type) {
+    const typeMap = {
+      'person': EntityTypes.PERSON,
+      'email': EntityTypes.EMAIL,
+      'organization': EntityTypes.ORGANIZATION,
+      'domain': EntityTypes.DOMAIN,
+      'location': EntityTypes.UNKNOWN,
+      'phone': EntityTypes.PHONE,
+      'ip': EntityTypes.IP
+    };
+    return typeMap[type] || EntityTypes.UNKNOWN;
+  }
+};
 
 export { ChartUtils };
 export default Hooks;

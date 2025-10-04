@@ -358,7 +358,7 @@ defmodule PrismaticWeb.SystemHealthLive do
             </div>
           </div>
 
-          <div class="h-96">
+          <div class="h-96" data-system-type={@system_type}>
             <canvas id="system-chart" phx-hook="SystemChart" class="w-full h-full"></canvas>
           </div>
         </div>

@@ -177,7 +177,8 @@ defmodule PrismaticWeb.LLM.OrchestratorTest do
 
       # Wait for all to process
       for i <- 1..10 do
-        assert_receive {:llm_response, "req_fail_#{i}", {:error, _}}, 1000
+        request_id = "req_fail_#{i}"
+        assert_receive {:llm_response, ^request_id, {:error, _}}, 1000
       end
 
       # Check circuit breaker state
