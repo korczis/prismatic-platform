@@ -103,15 +103,24 @@ defmodule Prismatic.OSINT.PersonProfile do
     field :created_by, :binary_id
 
     # Associations
-    has_many :business_connections, Prismatic.OSINT.PersonBusinessConnection
-    has_many :property_ownerships, Prismatic.OSINT.PersonPropertyOwnership
-    has_many :court_involvements, Prismatic.OSINT.PersonCourtInvolvement
-    has_many :media_mentions, Prismatic.OSINT.PersonMediaMention
-    has_many :political_activities, Prismatic.OSINT.PersonPoliticalActivity
-    has_many :financial_declarations, Prismatic.OSINT.PersonFinancialDeclaration
-    has_many :timeline_events, Prismatic.OSINT.PersonTimelineEvent
-    has_many :evidence, Prismatic.OSINT.PersonInvestigationEvidence
-    has_many :alerts, Prismatic.OSINT.PersonMonitoringAlert
+    # TODO: Add person_profile_id to PersonBusinessConnection schema and migration
+    #     has_many :business_connections, Prismatic.OSINT.PersonBusinessConnection, foreign_key: :person_profile_id
+    # TODO: Add person_profile_id to PersonPropertyOwnership schema and migration
+    #     has_many :property_ownerships, Prismatic.OSINT.PersonPropertyOwnership, foreign_key: :person_profile_id
+    # TODO: Add person_profile_id to PersonCourtInvolvement schema and migration
+    #     has_many :court_involvements, Prismatic.OSINT.PersonCourtInvolvement, foreign_key: :person_profile_id
+    # TODO: Add person_profile_id to PersonMediaMention schema and migration
+    #     has_many :media_mentions, Prismatic.OSINT.PersonMediaMention, foreign_key: :person_profile_id
+    # TODO: Add person_profile_id to PersonPoliticalActivity schema and migration
+    #     has_many :political_activities, Prismatic.OSINT.PersonPoliticalActivity, foreign_key: :person_profile_id
+    # TODO: Add person_profile_id to PersonFinancialDeclaration schema and migration
+    #     has_many :financial_declarations, Prismatic.OSINT.PersonFinancialDeclaration, foreign_key: :person_profile_id
+    # TODO: Add person_profile_id to PersonTimelineEvent schema and migration
+    #     has_many :timeline_events, Prismatic.OSINT.PersonTimelineEvent, foreign_key: :person_profile_id
+    # TODO: Add person_profile_id to PersonInvestigationEvidence schema and migration
+    #     has_many :evidence, Prismatic.OSINT.PersonInvestigationEvidence, foreign_key: :person_profile_id
+    # TODO: Add person_profile_id to PersonMonitoringAlert schema and migration
+    #     has_many :alerts, Prismatic.OSINT.PersonMonitoringAlert, foreign_key: :person_profile_id
 
     many_to_many :related_persons, __MODULE__,
       join_through: Prismatic.OSINT.PersonRelationship,

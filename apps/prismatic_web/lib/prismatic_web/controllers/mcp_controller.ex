@@ -600,15 +600,22 @@ defmodule PrismaticWeb.McpController do
   end
 
   defp authorize_mcp_exec(conn, _opts) do
-    case Auth.authorize_exec(conn.assigns[:mcp_user]) do
-      :ok ->
-        conn
+    require_auth = Application.get_env(:prismatic, :mcp)[:require_auth]
 
-      {:error, reason} ->
-        conn
-        |> put_status(:forbidden)
-        |> json(%{error: %{type: "forbidden", message: "Insufficient permissions for exec"}})
-        |> halt()
+    if require_auth do
+      case Auth.authorize_exec(conn.assigns[:mcp_user]) do
+        :ok ->
+          conn
+
+        {:error, reason} ->
+          conn
+          |> put_status(:forbidden)
+          |> json(%{error: %{type: "forbidden", message: "Insufficient permissions for exec"}})
+          |> halt()
+      end
+    else
+      # Bypass authorization when auth is disabled (test/dev environments)
+      conn
     end
   end
 

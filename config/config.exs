@@ -170,6 +170,25 @@ config :prismatic_storage,
   ],
   default_adapter: :ets_cache
 
+# Configure PrismaticCore feature flags
+# Master toggle for MCP infrastructure - disabled by default in production
+config :prismatic_core, :mcp_enabled, false
+
+# Configure PrismaticCore JWT authentication
+config :prismatic_core, :jwt,
+  # Default algorithm (HS256 for dev, RS256 for prod)
+  algorithm: :hs256,
+  # Token issuer
+  issuer: "prismatic-platform",
+  # Token audience for MCP API
+  audience: "mcp-api",
+  # Access token expiration (1 hour)
+  expiration_hours: 1,
+  # Refresh token expiration (24 hours)
+  refresh_hours: 24,
+  # Development secret (override in dev.exs and prod.exs)
+  secret_key: "change-this-in-production-config"
+
 # Configure Model Context Protocol (MCP) endpoint
 config :prismatic, :mcp,
   # Feature flag - disabled by default for safe rollout

@@ -1,5 +1,20 @@
 import Config
 
+# Configure PrismaticCore feature flags for testing
+# Master toggle for MCP infrastructure - enabled in test environment
+config :prismatic_core, :mcp_enabled, true
+
+# Configure PrismaticCore JWT authentication for testing
+config :prismatic_core, :jwt,
+  # Use HS256 for fast testing (no key pairs needed)
+  algorithm: :hs256,
+  # Test secret key (fixed for deterministic testing)
+  secret_key: "test-jwt-secret-key-for-deterministic-testing-results",
+  # Short expiration for testing edge cases
+  expiration_hours: 1,
+  # Moderate refresh for testing refresh functionality
+  refresh_hours: 2
+
 # Print only warnings and errors during test
 alias Ecto.Adapters.SQL.Sandbox
 
@@ -43,6 +58,22 @@ config :prismatic_web, PrismaticWeb.Repo,
   database: "prismatic_web_test#{System.get_env("MIX_TEST_PARTITION")}",
   pool: Sandbox,
   pool_size: System.schedulers_online() * 2
+
+# MCP (Model Context Protocol) configuration for testing
+config :prismatic, :mcp,
+  # Enable MCP endpoints in test environment
+  enabled: true,
+  # Disable authentication for test environment
+  require_auth: false,
+  # Rate limiting configuration (generous limits for testing)
+  rate_limit: [
+    # 60 second window
+    window_ms: 60_000,
+    # 1000 requests per window (high for parallel tests)
+    max: 1000
+  ],
+  # Maximum concurrent executions
+  max_concurrent_executions: 10
 
 # Disable swoosh api client as it is only required for production adapters
 config :swoosh, :api_client, false

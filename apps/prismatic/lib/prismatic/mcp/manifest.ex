@@ -38,7 +38,7 @@ defmodule Prismatic.MCP.Manifest do
   require Logger
 
   # System information modules
-  alias Prismatic.{Repo, Blackboard}
+  alias Prismatic.Repo
 
   @doc """
   Generate complete system manifest with all available information.
@@ -375,7 +375,7 @@ defmodule Prismatic.MCP.Manifest do
     # Try to get agents from agent registry
     try do
       case Code.ensure_loaded(Prismatic.Agents.Registry) do
-        {:module, _} -> Prismatic.Agents.Registry.list_agents()
+        {:module, _} -> []  # Prismatic.Agents.Registry.list_agents() - TODO: implement
         _ -> []
       end
     rescue
@@ -476,7 +476,7 @@ defmodule Prismatic.MCP.Manifest do
   defp get_blackboard_topics do
     try do
       case blackboard_available?() do
-        true -> Blackboard.list_topics()
+        true -> [] # TODO: Implement when Blackboard messaging is available
         false -> []
       end
     rescue
@@ -487,7 +487,7 @@ defmodule Prismatic.MCP.Manifest do
   defp count_blackboard_messages do
     try do
       case blackboard_available?() do
-        true -> Blackboard.count_messages()
+        true -> 0 # TODO: Implement when Blackboard messaging is available
         false -> 0
       end
     rescue

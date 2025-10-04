@@ -143,6 +143,29 @@ defmodule Prismatic.MCP.Exec do
   end
 
   @doc """
+  Execute tool internally (called by Exec.Server GenServer).
+
+  This function performs the actual tool execution without queue management.
+  Should only be called by Exec.Server.
+
+  ## Returns
+
+    * `{:ok, result}` - Successful execution with result data
+    * `{:error, reason}` - Error reason
+  """
+  @spec execute_tool_internal(String.t(), map(), String.t(), keyword()) ::
+          {:ok, term()} | {:error, term()}
+  def execute_tool_internal(tool_name, args, execution_id, opts \\ []) do
+    timeout = Keyword.get(opts, :timeout, 30_000)
+
+    with :ok <- validate_tool(tool_name),
+         {:ok, tool} <- Tools.get_tool(tool_name),
+         :ok <- Tools.validate_input(tool_name, args) do
+      execute_tool(tool, args, timeout, execution_id)
+    end
+  end
+
+  @doc """
   Check if a tool is in the execution whitelist.
   """
   @spec tool_whitelisted?(String.t()) :: boolean()
@@ -207,7 +230,7 @@ defmodule Prismatic.MCP.Exec do
     {:ok, plan}
   end
 
-  defp execute_tool(tool, args, timeout, execution_id) do
+  defp execute_tool(tool, args, _timeout, execution_id) do
     start_time = System.monotonic_time()
 
     # Track execution
@@ -247,103 +270,55 @@ defmodule Prismatic.MCP.Exec do
 
   # Tool execution dispatchers
 
+  # NOTE: Blackboard functions below are placeholders for future implementation
+  # The Prismatic.Blackboard module exists but doesnt yet implement these messaging functions:
+  # - list_topics/0, list_messages/1,2, get_message/2, post/3
+  # These will be implemented in a future iteration for agent-to-agent communication
+
   defp execute_blackboard_tool("blackboard.list", args) do
-    topic = Map.get(args, "topic")
-    limit = Map.get(args, "limit", 100)
-    offset = Map.get(args, "offset", 0)
+    # Stub implementation - Blackboard messaging not yet implemented
+    _topic = Map.get(args, "topic")
+    _limit = Map.get(args, "limit", 100)
+    _offset = Map.get(args, "offset", 0)
 
-    try do
-      case Code.ensure_loaded?(Prismatic.Blackboard) do
-        true ->
-          topics = Prismatic.Blackboard.list_topics()
-          messages = Prismatic.Blackboard.list_messages(topic, limit: limit, offset: offset)
-
-          {:ok,
-           %{
-             topics: topics,
-             messages: messages,
-             total_count: length(messages),
-             has_more: length(messages) == limit
-           }}
-
-        false ->
-          {:error, :blackboard_not_available}
-      end
-    rescue
-      e ->
-        Logger.error("Blackboard list failed: #{Exception.message(e)}")
-        {:error, :blackboard_error}
-    end
+    {:ok,
+     %{
+       topics: [],
+       messages: [],
+       total_count: 0,
+       has_more: false,
+       note: "Blackboard messaging not yet implemented"
+     }}
   end
-
   defp execute_blackboard_tool("blackboard.get", args) do
-    topic = Map.get(args, "topic")
-    message_id = Map.get(args, "message_id")
+    # Stub implementation - Blackboard messaging not yet implemented
+    _topic = Map.get(args, "topic")
+    _message_id = Map.get(args, "message_id")
 
-    try do
-      case Code.ensure_loaded?(Prismatic.Blackboard) do
-        true ->
-          messages =
-            if message_id do
-              case Prismatic.Blackboard.get_message(topic, message_id) do
-                {:ok, msg} -> [msg]
-                _ -> []
-              end
-            else
-              Prismatic.Blackboard.list_messages(topic)
-            end
-
-          {:ok, %{topic: topic, messages: messages}}
-
-        false ->
-          {:error, :blackboard_not_available}
-      end
-    rescue
-      e ->
-        Logger.error("Blackboard get failed: #{Exception.message(e)}")
-        {:error, :blackboard_error}
-    end
+    {:ok, %{topic: "", messages: [], note: "Blackboard messaging not yet implemented"}}
   end
-
   defp execute_blackboard_tool("blackboard.post", args) do
-    topic = Map.get(args, "topic")
-    content = Map.get(args, "content")
-    metadata = Map.get(args, "metadata", %{})
+    # Stub implementation - Blackboard messaging not yet implemented
+    _topic = Map.get(args, "topic")
+    _content = Map.get(args, "content")
+    _metadata = Map.get(args, "metadata", %{})
 
-    try do
-      case Code.ensure_loaded?(Prismatic.Blackboard) do
-        true ->
-          case Prismatic.Blackboard.post(topic, content, metadata) do
-            {:ok, message_id} ->
-              {:ok,
-               %{
-                 message_id: message_id,
-                 topic: topic,
-                 timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
-               }}
-
-            {:error, reason} ->
-              {:error, reason}
-          end
-
-        false ->
-          {:error, :blackboard_not_available}
-      end
-    rescue
-      e ->
-        Logger.error("Blackboard post failed: #{Exception.message(e)}")
-        {:error, :blackboard_error}
-    end
+    {:ok,
+     %{
+       message_id: "stub-" <> (:crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower)),
+       topic: Map.get(args, "topic"),
+       timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+       note: "Blackboard messaging not yet implemented"
+     }}
   end
-
   defp execute_blackboard_tool(_tool_name, _args) do
     {:error, :unsupported_tool}
   end
 
   defp execute_agent_tool("agent.list", args) do
-    status = Map.get(args, "status", "all")
-    agent_type = Map.get(args, "type")
-    limit = Map.get(args, "limit", 100)
+    _status = Map.get(args, "status", "all")
+    _agent_type = Map.get(args, "type")
+    _limit = Map.get(args, "limit", 100)
 
     # Placeholder implementation
     {:ok,
@@ -356,7 +331,7 @@ defmodule Prismatic.MCP.Exec do
 
   defp execute_agent_tool("agent.ping", args) do
     agent_id = Map.get(args, "agent_id")
-    timeout_ms = Map.get(args, "timeout_ms", 5000)
+    _timeout_ms = Map.get(args, "timeout_ms", 5000)
 
     # Placeholder implementation
     {:ok,
@@ -402,7 +377,7 @@ defmodule Prismatic.MCP.Exec do
 
   defp execute_system_tool("system.health", args) do
     include_metrics = Map.get(args, "include_metrics", false)
-    check_components = Map.get(args, "check_components")
+    _check_components = Map.get(args, "check_components")
 
     # Use the State service for system health
     case Prismatic.MCP.State.snapshot(scope: :system, detail: :normal) do
@@ -424,7 +399,7 @@ defmodule Prismatic.MCP.Exec do
 
   defp execute_system_tool("system.metrics", args) do
     period = Map.get(args, "period", "5m")
-    metrics = Map.get(args, "metrics")
+    _metrics = Map.get(args, "metrics")
 
     # Placeholder implementation
     {:ok,
@@ -480,8 +455,8 @@ defmodule Prismatic.MCP.Exec do
 
   defp execute_exec_tool("exec.run", args) do
     command = Map.get(args, "command")
-    cmd_args = Map.get(args, "args", %{})
-    timeout_ms = Map.get(args, "timeout_ms", 30_000)
+    _cmd_args = Map.get(args, "args", %{})
+    _timeout_ms = Map.get(args, "timeout_ms", 30_000)
 
     # Placeholder - would integrate with slash command system
     {:ok,

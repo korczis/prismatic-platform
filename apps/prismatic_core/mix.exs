@@ -43,6 +43,9 @@ defmodule PrismaticCore.MixProject do
       # Serialization and data handling
       {:jason, "~> 1.2"},
 
+      # Web and HTTP support
+      {:plug, "~> 1.15"},
+
       # Distributed systems support
       {:phoenix_pubsub, "~> 2.1"},
 

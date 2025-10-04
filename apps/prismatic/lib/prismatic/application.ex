@@ -27,6 +27,9 @@ defmodule Prismatic.Application do
       # MCP Rate Limiter - ETS-based sliding window rate limiting
       Prismatic.MCP.RateLimiter,
 
+      # MCP Exec Server - GenServer for tool execution with queue management
+      Prismatic.MCP.Exec.Server,
+
       # NEW: ChatSession Registry (for per-conversation processes)
       {Registry, keys: :unique, name: PrismaticWeb.LLM.ChatRegistry},
 

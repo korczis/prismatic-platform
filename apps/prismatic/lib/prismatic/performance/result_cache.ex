@@ -166,12 +166,13 @@ defmodule Prismatic.Performance.ResultCache do
         # Check Redis L2 if available
         redis_result = if state.redis_conn, do: lookup_redis(state.redis_conn, key, state), else: :miss
 
+        # NOTE: lookup_redis/3 currently always returns :miss
+        # This case clause is here for future Redis integration
         case redis_result do
-          {:ok, value} ->
-            # Warm L1 cache
-            Cachex.put(@cache_name, key, value, ttl: state.default_ttl)
-            {:reply, {:ok, value}, state}
-
+          # {:ok, value} ->
+          #   # Warm L1 cache
+          #   Cachex.put(@cache_name, key, value, ttl: state.default_ttl)
+          #   {:reply, {:ok, value}, state}
           :miss ->
             {:reply, :miss, state}
         end

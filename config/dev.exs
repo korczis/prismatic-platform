@@ -4,6 +4,17 @@ import Config
 # Master toggle for MCP infrastructure - enabled in development
 config :prismatic_core, :mcp_enabled, true
 
+# Configure PrismaticCore JWT authentication for development
+config :prismatic_core, :jwt,
+  # Use HS256 for simpler development (no key pairs needed)
+  algorithm: :hs256,
+  # Development secret key
+  secret_key: "dev-jwt-secret-key-for-mcp-authentication-change-in-production",
+  # Shorter expiration for development testing
+  expiration_hours: 8,
+  # Longer refresh for development convenience
+  refresh_hours: 72
+
 # ✨ Console backend configuration with rich metadata
 config :logger, :default_formatter,
   format: "[$level] $message $metadata\n",

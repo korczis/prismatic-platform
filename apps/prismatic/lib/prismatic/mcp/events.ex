@@ -37,7 +37,7 @@ defmodule Prismatic.MCP.Events do
   require Logger
 
   @heartbeat_interval 15_000  # 15 seconds
-  @max_reconnect_time 300_000  # 5 minutes
+  # @max_reconnect_time 300_000  # 5 minutes (currently unused)
 
   @doc """
   Start Server-Sent Events stream for a client.
@@ -207,7 +207,7 @@ defmodule Prismatic.MCP.Events do
     }
   end
 
-  defp matches_filter?(event_type, "all"), do: true
+  defp matches_filter?(_event_type, "all"), do: true
 
   defp matches_filter?(event_type, filter) when is_binary(filter) do
     filters = String.split(filter, ",") |> Enum.map(&String.trim/1)

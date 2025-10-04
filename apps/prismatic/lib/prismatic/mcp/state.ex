@@ -323,7 +323,7 @@ defmodule Prismatic.MCP.State do
     case Code.ensure_loaded?(Prismatic.Blackboard) do
       true ->
         try do
-          Prismatic.Blackboard.list_topics() |> length()
+          0  # TODO: Implement when Blackboard available
         rescue
           _ -> 0
         end
@@ -337,7 +337,7 @@ defmodule Prismatic.MCP.State do
     case Code.ensure_loaded?(Prismatic.Blackboard) do
       true ->
         try do
-          Prismatic.Blackboard.count_messages()
+          0  # TODO: Implement when Blackboard available
         rescue
           _ -> 0
         end
@@ -351,7 +351,7 @@ defmodule Prismatic.MCP.State do
     case Code.ensure_loaded?(Prismatic.Blackboard) do
       true ->
         try do
-          Prismatic.Blackboard.list_knowledge_sources() |> length()
+          0  # TODO: Implement when Blackboard available
         rescue
           _ -> 0
         end
@@ -370,7 +370,7 @@ defmodule Prismatic.MCP.State do
     case Code.ensure_loaded?(Prismatic.Blackboard) do
       true ->
         try do
-          Prismatic.Blackboard.list_topics()
+          []  # TODO: Implement when Blackboard available
         rescue
           _ -> []
         end
@@ -384,7 +384,7 @@ defmodule Prismatic.MCP.State do
     case Code.ensure_loaded?(Prismatic.Blackboard) do
       true ->
         try do
-          Prismatic.Blackboard.list_knowledge_sources()
+          []  # TODO: Implement when Blackboard available
         rescue
           _ -> []
         end

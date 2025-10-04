@@ -14,9 +14,15 @@ defmodule PrismaticCore.Application do
   def start(_type, _args) do
     Logger.info("Starting PrismaticCore Application")
 
+    # Initialize JWT blacklist table
+    PrismaticCore.Auth.JWT.init_blacklist_table()
+
     children = [
       # Core registry for shared processes
-      {Registry, keys: :unique, name: PrismaticCore.Registry}
+      {Registry, keys: :unique, name: PrismaticCore.Registry},
+
+      # Feature flags system (must start before MCP services)
+      PrismaticCore.FeatureFlags
 
       # Note: Telemetry and Config modules will be added when implemented
       # PrismaticCore.Telemetry.Supervisor,
