@@ -135,7 +135,10 @@ defmodule Prismatic.LLM.Client.Mock do
     maybe_simulate_failure(opts)
 
     last_message = List.last(messages)
-    response_content = get_mock_response(last_message.content, opts)
+
+    # Handle empty messages list
+    message_content = if last_message, do: Map.get(last_message, :content, ""), else: ""
+    response_content = get_mock_response(message_content, opts)
     token_usage = get_mock_tokens(messages, response_content, opts)
 
     result = %{
