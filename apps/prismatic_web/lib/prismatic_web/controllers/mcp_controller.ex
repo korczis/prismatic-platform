@@ -610,17 +610,18 @@ defmodule PrismaticWeb.McpController do
       }},
       bad_request: {"Invalid JSON-RPC 2.0 request", "application/json", %Reference{"$ref": "#/components/schemas/MCPError"}}
     ]
-  def jsonrpc(conn, _params) do
+  def jsonrpc(conn, params) do
     start_time = System.monotonic_time()
-
-    # Get raw body for JSON-RPC parsing
-    {:ok, body, _conn} = Plug.Conn.read_body(conn)
 
     emit_telemetry(:jsonrpc, :start, %{}, %{})
 
     try do
-      # Pass JSON string directly to MCP.Server
-      case Server.handle_message(body) do
+      # Convert params map back to JSON for MCP.Server
+      # (API pipeline already parsed JSON, but MCP.Server expects JSON string)
+      body_json = Jason.encode!(params)
+
+      # Pass JSON string to MCP.Server
+      case Server.handle_message(body_json) do
         {:ok, response_json} ->
           duration = System.monotonic_time() - start_time
           emit_telemetry(:jsonrpc, :stop, %{duration: duration}, %{})
