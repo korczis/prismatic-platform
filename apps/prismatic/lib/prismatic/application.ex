@@ -30,11 +30,20 @@ defmodule Prismatic.Application do
       # MCP Exec Server - GenServer for tool execution with queue management
       Prismatic.MCP.Exec.Server,
 
+      # MCP Introspection - Runtime code introspection with hot reload detection
+      Prismatic.MCP.Introspection,
+
       # MCP SSE Connections Registry - For tracking SSE client connections
       {Registry, keys: :unique, name: :sse_connections_registry},
 
       # MCP SSE Supervisor - DynamicSupervisor for Server-Sent Events connections
       Prismatic.MCP.Events.SSESupervisor,
+
+      # MCP Core - JSON-RPC 2.0 Server
+      Prismatic.MCP.Server,
+
+      # Blackboard - Shared reasoning space for agent collaboration
+      Prismatic.Blackboard,
 
       # NEW: ChatSession Registry (for per-conversation processes)
       {Registry, keys: :unique, name: PrismaticWeb.LLM.ChatRegistry},
@@ -43,23 +52,28 @@ defmodule Prismatic.Application do
       # Order is important: Storage must start before LLM (dependency)
       Prismatic.Storage.Supervisor,
       # Storage adapters, telemetry, analytics
-      Prismatic.LLM.Supervisor,
-      # LLM orchestrator, memory, chat sessions
-      Prismatic.Crawler.Supervisor,
-      # Web crawlers with state management
-      Prismatic.PropertyIntelligence.Supervisor,
-      # Property data crawlers with rate limiting
+      # NOTE: LLM, Crawler, PropertyIntelligence supervisors commented out for MCP demo
+      # They have dependencies on PrismaticWeb modules which causes circular dependency
+      # Prismatic.LLM.Supervisor,
+      # Prismatic.Crawler.Supervisor,
+      # Prismatic.PropertyIntelligence.Supervisor,
 
       # Due Diligence Society - M&A Quick Scan orchestrator
       Prismatic.Agents.Societies.DueDiligenceSociety
       # Note: CrossDomain.Supervisor is managed by PrismaticWeb.Application (references PrismaticWeb modules)
     ]
 
-    # Start periodic cleanup for chat sessions
-    Prismatic.LLM.ChatSessionSupervisor.start_cleanup_task(
-      cleanup_interval_minutes: 30,
-      max_idle_minutes: 60
-    )
+    # Start periodic cleanup for chat sessions (commented out for MCP demo)
+    # Prismatic.LLM.ChatSessionSupervisor.start_cleanup_task(
+    #   cleanup_interval_minutes: 30,
+    #   max_idle_minutes: 60
+    # )
+
+    # Warm .claude MCP caches (commands and agents registry)
+    Task.start(fn ->
+      Prismatic.MCP.Claude.Commands.warm_cache()
+      Prismatic.MCP.Claude.Agents.warm_cache()
+    end)
 
     Supervisor.start_link(children, strategy: :one_for_one, name: Prismatic.Supervisor)
   end
