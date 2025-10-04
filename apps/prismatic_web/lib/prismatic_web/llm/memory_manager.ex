@@ -45,6 +45,8 @@ defmodule PrismaticWeb.LLM.MemoryManager do
 
   use GenServer
 
+  @vsn "1.0.0"
+
   alias PrismaticWeb.LLM.BlackboardBridge
 
   require Logger
@@ -328,6 +330,182 @@ defmodule PrismaticWeb.LLM.MemoryManager do
     new_state = perform_cleanup_cycle(state)
     schedule_cleanup()
     {:noreply, new_state}
+  end
+
+  @impl true
+  def code_change("1.0.0", state, _extra) do
+    # Migration from version 1.0.0 (no changes needed for initial version)
+    # ETS table short_term_memories persists across hot-swaps automatically
+    {:ok, state}
+  end
+
+  def code_change("1.1.0", old_state, _extra) do
+    # Example migration from v1.0.0 to v1.1.0
+    # Handles: ETS schema migration, consolidation queue, agent configs
+    Logger.info("Migrating MemoryManager from v1.0.0 to v1.1.0")
+
+    # 1. Migrate ETS table entries (in-place transformation)
+    if old_state.short_term_memories != nil do
+      migration_count =
+        :ets.foldl(
+          fn {key, memory_item}, acc ->
+            # Add new fields to each memory item
+            migrated_item =
+              memory_item
+              |> Map.put_new(:access_count, 0)
+              |> Map.put_new(:last_accessed, DateTime.utc_now())
+              |> Map.put_new(:tags, [])
+              |> Map.update(:metadata, %{}, fn meta ->
+                meta
+                |> Map.put_new(:source, "migration_v1.1.0")
+                |> Map.put_new(:version, "1.1.0")
+              end)
+
+            # Update in-place
+            :ets.insert(old_state.short_term_memories, {key, migrated_item})
+            acc + 1
+          end,
+          0,
+          old_state.short_term_memories
+        )
+
+      Logger.info("Migrated #{migration_count} short-term memory items")
+    end
+
+    # 2. Migrate agent_configs with new fields
+    enhanced_configs =
+      Map.new(old_state.agent_configs || %{}, fn {agent_id, config} ->
+        enhanced_config =
+          config
+          |> Map.put_new(:memory_retention_days, 30)
+          |> Map.put_new(:auto_consolidate, true)
+          |> Map.put_new(:max_vector_memories, 1000)
+
+        {agent_id, enhanced_config}
+      end)
+
+    # 3. Migrate consolidation_queue (could be list or queue)
+    migrated_queue =
+      if is_list(old_state.consolidation_queue) do
+        Enum.map(old_state.consolidation_queue, fn item ->
+          Map.put_new(item, :priority, :normal)
+        end)
+      else
+        old_state.consolidation_queue
+      end
+
+    # 4. Enhance metrics
+    enhanced_metrics =
+      (old_state.metrics || %{})
+      |> Map.put_new(:total_memories_created, 0)
+      |> Map.put_new(:consolidations_performed, 0)
+      |> Map.put_new(:memory_access_patterns, %{})
+
+    # 5. Build new state
+    new_state = %{
+      old_state
+      | agent_configs: enhanced_configs,
+        consolidation_queue: migrated_queue,
+        metrics: enhanced_metrics
+    }
+
+    # 6. Add new top-level fields
+    final_state =
+      new_state
+      |> Map.put_new(:semantic_search_enabled, false)
+      |> Map.put_new(:compression_enabled, false)
+
+    Logger.info("MemoryManager migration completed")
+
+    {:ok, final_state}
+  end
+
+  def code_change("1.2.0", old_state, _extra) do
+    # Example: Breaking ETS schema change for short-term memories
+    Logger.info("Migrating MemoryManager from v1.1.0 to v1.2.0 (breaking ETS schema)")
+
+    # 1. Create new ETS table with enhanced schema
+    new_ets_table =
+      :ets.new(:short_term_memories_v2, [:set, :public, read_concurrency: true, write_concurrency: true])
+
+    # 2. Migrate data from old to new table with schema transformation
+    if old_state.short_term_memories != nil do
+      migration_count =
+        :ets.foldl(
+          fn {key, old_memory}, acc ->
+            # Transform to new schema: split metadata into separate fields
+            new_memory = %{
+              id: old_memory.id,
+              agent_id: old_memory.agent_id,
+              type: old_memory.type,
+              content: old_memory.content,
+              importance: old_memory.importance,
+              created_at: old_memory.created_at,
+              expires_at: old_memory.expires_at,
+              # New schema: extract common metadata to top-level
+              access_count: Map.get(old_memory, :access_count, 0),
+              last_accessed: Map.get(old_memory, :last_accessed, old_memory.created_at),
+              tags: Map.get(old_memory, :tags, []),
+              # Remaining metadata
+              metadata: Map.drop(old_memory.metadata || %{}, [:source, :version, :access_count])
+            }
+
+            :ets.insert(new_ets_table, {key, new_memory})
+            acc + 1
+          end,
+          0,
+          old_state.short_term_memories
+        )
+
+      Logger.info("Migrated #{migration_count} memories to new ETS schema")
+
+      # 3. Delete old table (optional, could keep for rollback)
+      # :ets.delete(old_state.short_term_memories)
+    end
+
+    # 4. Build new state with new ETS table
+    new_state = %{
+      old_state
+      | short_term_memories: new_ets_table
+    }
+
+    # 5. Add schema version tracking
+    final_state =
+      new_state
+      |> Map.put(:ets_schema_version, "1.2.0")
+
+    {:ok, final_state}
+  end
+
+  def code_change(_old_vsn, state, _extra) do
+    # Default: verify ETS table exists and is accessible
+    Logger.info("code_change called for MemoryManager from unknown version #{inspect(_old_vsn)}")
+
+    # Check if ETS table is valid
+    new_state =
+      if state.short_term_memories != nil do
+        case :ets.info(state.short_term_memories) do
+          :undefined ->
+            Logger.error("ETS table for short-term memories not found, creating new one")
+
+            new_table =
+              :ets.new(:short_term_memories, [:set, :public, read_concurrency: true, write_concurrency: true])
+
+            %{state | short_term_memories: new_table}
+
+          _info ->
+            state
+        end
+      else
+        Logger.warning("No ETS table reference in state, creating new one")
+
+        new_table =
+          :ets.new(:short_term_memories, [:set, :public, read_concurrency: true, write_concurrency: true])
+
+        %{state | short_term_memories: new_table}
+      end
+
+    {:ok, new_state}
   end
 
   # Implementation Functions

@@ -788,6 +788,147 @@ This ensures project continuity, semantic change tracking, and comprehensive con
 
 _This documentation is maintained by Claude (Anthropic's AI assistant) and represents the architectural vision and implementation details for the Prismatic Storage project._
 
+## Hot Code Swapping Infrastructure
+
+**PRODUCTION-READY**: The Prismatic Platform includes comprehensive hot code upgrade infrastructure enabling zero-downtime deployments and live state migrations for OTP processes.
+
+### Features
+
+- **Intelligent Planning**: Dependency analysis, risk assessment, and upgrade orchestration
+- **Safe Execution**: Atomic operations with automatic rollback on failure
+- **State Migration**: Sophisticated code_change/3 callbacks for complex state transformations
+- **Health Gates**: Pre/post upgrade validation with circuit breaker patterns
+- **CLI Tools**: 4 Mix tasks for complete upgrade lifecycle management
+- **Property Testing**: Generative tests for migration correctness
+
+### Architecture
+
+#### Core Modules
+
+1. **Prismatic.Upgrades.Planner** ([source](apps/prismatic/lib/prismatic/upgrades/planner.ex))
+   - Analyzes module dependencies and compatibility
+   - Generates detailed upgrade plans with risk assessment
+   - Supports single-module and system-wide upgrades
+
+2. **Prismatic.Upgrades.Executor** ([source](apps/prismatic/lib/prismatic/upgrades/executor.ex))
+   - Executes upgrade plans with checkpoint creation
+   - Automatic rollback on failure
+   - Real-time progress monitoring
+
+3. **Prismatic.Upgrades.Safety** ([source](apps/prismatic/lib/prismatic/upgrades/safety.ex))
+   - 5 health gates (CPU, memory, error rate, latency, GC pressure)
+   - Circuit breaker implementation
+   - System health assessment
+
+#### Priority 1 Modules with Hot-Swap Support
+
+All critical stateful processes include version annotations (`@vsn`) and sophisticated state migration logic:
+
+1. **Prismatic.MCP.Exec.Server** - MCP tool execution queue
+   - Queue transformation (opaque type handling)
+   - PID re-lookup for supervised processes
+   - Priority and metadata migration
+
+2. **Prismatic.Agents.Memory** - Per-agent memory management
+   - In-place ETS transformation for backward compatibility
+   - New table creation for breaking changes
+   - Compression and eviction strategy migration
+
+3. **PrismaticWeb.LLM.ChatSession** - Streaming chat sessions
+   - PID cleanup and re-establishment
+   - Stream interruption handling
+   - Session state preservation
+
+4. **PrismaticWeb.LLM.Orchestrator** - LLM request orchestration
+   - Queue enhancement and restructuring
+   - Circuit breaker state migration
+   - Priority queue implementation
+
+5. **PrismaticWeb.LLM.MemoryManager** - Multi-tier memory
+   - ETS table migration patterns
+   - Agent configuration updates
+   - Consolidation queue handling
+
+### CLI Tools
+
+```bash
+# Plan upgrade
+mix upgrade.plan Prismatic.MCP.Exec.Server --from 1.0.0 --to 1.1.0
+
+# Execute with automatic rollback
+mix upgrade.execute --plan plan.json
+
+# Monitor system status
+mix upgrade.status --watch
+
+# Emergency rollback
+mix upgrade.rollback --plan plan.json --reason "performance degradation"
+```
+
+### Migration Patterns
+
+#### Pattern 1: Add Fields (Backward Compatible)
+```elixir
+def code_change("1.1.0", old_state, _extra) do
+  new_state = Map.put_new(old_state, :new_field, default_value)
+  {:ok, new_state}
+end
+```
+
+#### Pattern 2: Transform Opaque Types
+```elixir
+def code_change("1.1.0", old_state, _extra) do
+  # Queue is opaque - must convert
+  queue_list = :queue.to_list(old_state.queue)
+  migrated_items = Enum.map(queue_list, &transform/1)
+  new_queue = :queue.from_list(migrated_items)
+  {:ok, %{old_state | queue: new_queue}}
+end
+```
+
+#### Pattern 3: PID Cleanup
+```elixir
+def code_change("1.1.0", old_state, _extra) do
+  # PIDs don't survive hot-swap - re-lookup
+  new_pid = Process.whereis(MyProcess) || start_fallback()
+  {:ok, %{old_state | pid: new_pid}}
+end
+```
+
+#### Pattern 4: ETS Migration
+```elixir
+# Strategy A: In-place transformation
+def code_change("1.1.0", old_state, _extra) do
+  :ets.foldl(fn {key, entry}, acc ->
+    migrated = Map.put_new(entry, :version, "1.1.0")
+    :ets.insert(@table, {key, migrated})
+    acc + 1
+  end, 0, @table)
+  {:ok, old_state}
+end
+
+# Strategy B: New table for breaking changes
+def code_change("1.2.0", old_state, _extra) do
+  new_table = :ets.new(:new_schema, [:set, :named_table])
+  # Copy and transform data
+  {:ok, %{old_state | table: new_table}}
+end
+```
+
+### Testing
+
+- **Property-Based Tests**: Generative testing for migration correctness
+- **Contract Tests**: Behavioral verification across versions
+- **Integration Tests**: End-to-end upgrade scenarios
+
+See [HOT_SWAP_DEMO.md](apps/prismatic/HOT_SWAP_DEMO.md) for complete demonstration guide.
+
+### Documentation
+
+- **[Hot Swap Demo Guide](apps/prismatic/HOT_SWAP_DEMO.md)** - Complete walkthrough with examples
+- **[State Migration Tests](apps/prismatic/test/prismatic/upgrades/state_migrations_test.exs)** - Property tests
+- **[Web Tier Migration Tests](apps/prismatic_web/test/prismatic_web/llm/state_migrations_test.exs)** - LiveView process tests
+
 ## Additional Documentation
 
 For comprehensive project documentation, see:

@@ -28,6 +28,8 @@ defmodule Prismatic.MCP.Exec.Server do
   use GenServer
   require Logger
 
+  @vsn "1.0.0"
+
   alias Prismatic.MCP.{Tools, Exec}
 
   @type execution_request :: %{
@@ -251,6 +253,75 @@ defmodule Prismatic.MCP.Exec.Server do
     end)
 
     :ok
+  end
+
+  @impl true
+  def code_change("1.0.0", state, _extra) do
+    # Migration from version 1.0.0 (no changes needed for initial version)
+    {:ok, state}
+  end
+
+  def code_change("1.1.0", old_state, _extra) do
+    # Example migration from v1.0.0 to v1.1.0
+    # Handles: queue migration, new fields, task_supervisor PID lookup
+    Logger.info("Migrating Exec.Server from v1.0.0 to v1.1.0")
+
+    # 1. Migrate queue (:queue is opaque type)
+    #    Convert to list, transform items, rebuild queue
+    queue_list = :queue.to_list(old_state.queue)
+
+    migrated_queue_items =
+      Enum.map(queue_list, fn request ->
+        # Add new fields or transform existing ones
+        request
+        |> Map.put_new(:priority, :normal)
+        |> Map.put_new(:metadata, %{})
+      end)
+
+    new_queue = :queue.from_list(migrated_queue_items)
+
+    # 2. Re-lookup task_supervisor PID
+    #    PIDs don't survive hot-swap, must find supervisor again
+    task_supervisor =
+      case Process.whereis(Prismatic.MCP.Exec.TaskSupervisor) do
+        nil ->
+          Logger.warning("TaskSupervisor not found during migration, starting new one")
+          {:ok, supervisor} = Task.Supervisor.start_link(name: Prismatic.MCP.Exec.TaskSupervisor)
+          supervisor
+
+        pid ->
+          pid
+      end
+
+    # 3. Build new state with migrated data
+    new_state =
+      old_state
+      |> Map.put(:queue, new_queue)
+      |> Map.put(:task_supervisor, task_supervisor)
+      |> Map.put_new(:metrics, %{total_executions: 0, failed_executions: 0})
+      |> Map.put_new(:circuit_breaker_status, :closed)
+
+    Logger.info("Exec.Server migration completed: #{map_size(new_state.in_flight)} in-flight, #{:queue.len(new_state.queue)} queued")
+
+    {:ok, new_state}
+  end
+
+  def code_change(_old_vsn, state, _extra) do
+    # Default: Attempt minimal migration
+    # Re-lookup supervisor PID (always necessary after hot-swap)
+    Logger.info("code_change called for Exec.Server from unknown version #{inspect(_old_vsn)}")
+
+    task_supervisor =
+      case Process.whereis(Prismatic.MCP.Exec.TaskSupervisor) do
+        nil ->
+          Logger.error("TaskSupervisor not found, state may be inconsistent")
+          state.task_supervisor
+
+        pid ->
+          pid
+      end
+
+    {:ok, %{state | task_supervisor: task_supervisor}}
   end
 
   ## Private Functions

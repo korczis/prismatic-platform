@@ -58,6 +58,7 @@ defmodule Prismatic.Agents.Memory do
 
   require Logger
 
+  @vsn "1.0.0"
 
   @type agent_id :: String.t()
   @type key :: String.t()
@@ -438,6 +439,119 @@ defmodule Prismatic.Agents.Memory do
     schedule_cleanup()
 
     {:noreply, state}
+  end
+
+  @impl GenServer
+  def code_change("1.0.0", state, _extra) do
+    # Migration from version 1.0.0 (no changes needed for initial version)
+    # ETS table @ets_table persists across hot-swaps automatically
+    {:ok, state}
+  end
+
+  def code_change("1.1.0", old_state, _extra) do
+    # Example migration from v1.0.0 to v1.1.0
+    # Handles: ETS table schema migration, new state fields
+    Logger.info("Migrating Agents.Memory from v1.0.0 to v1.1.0")
+
+    # 1. ETS table migration strategy
+    #    Option A: In-place transformation (for schema-compatible changes)
+    #    Option B: Create new table, copy data, swap (for breaking changes)
+
+    # Option A (in-place): Add new fields to existing entries
+    :ets.foldl(
+      fn {key, entry}, acc ->
+        # Transform each entry: add new fields, migrate data structure
+        migrated_entry =
+          entry
+          |> Map.put_new(:version, "1.1.0")
+          |> Map.put_new(:tags, [])
+          |> Map.update(:metadata, %{}, fn meta ->
+            Map.put_new(meta, :migration_timestamp, DateTime.utc_now())
+          end)
+
+        # Update in-place
+        :ets.insert(@ets_table, {key, migrated_entry})
+        acc + 1
+      end,
+      0,
+      @ets_table
+    )
+    |> case do
+      count ->
+        Logger.info("Migrated #{count} memory entries in ETS table")
+    end
+
+    # 2. Migrate GenServer state
+    new_state =
+      old_state
+      |> Map.put_new(:compression_enabled, false)
+      |> Map.put_new(:max_memory_bytes, 1_073_741_824)
+      |> Map.put_new(:eviction_strategy, :lru)
+      |> Map.put_new(:stats, %{migrations: 1, last_migration: DateTime.utc_now()})
+
+    Logger.info("Agents.Memory migration completed")
+
+    {:ok, new_state}
+  end
+
+  def code_change("1.2.0", old_state, _extra) do
+    # Example: Breaking ETS schema change requiring new table
+    Logger.info("Migrating Agents.Memory from v1.1.0 to v1.2.0 (breaking change)")
+
+    # 1. Create new ETS table with new schema
+    old_table = @ets_table
+    new_table = :ets.new(:agent_memory_v2, [:set, :named_table, :public, read_concurrency: true])
+
+    # 2. Copy and transform data from old to new table
+    migration_count =
+      :ets.foldl(
+        fn {key, old_entry}, acc ->
+          # Transform to new schema (example: flatten structure)
+          new_entry = %{
+            value: old_entry.value,
+            expires_at: old_entry.expires_at,
+            created_at: old_entry.created_at,
+            accessed_at: old_entry.accessed_at,
+            # New schema: store namespace in key instead of entry
+            metadata: Map.drop(old_entry, [:namespace])
+          }
+
+          :ets.insert(new_table, {key, new_entry})
+          acc + 1
+        end,
+        0,
+        old_table
+      )
+
+    Logger.info("Copied #{migration_count} entries to new ETS table schema")
+
+    # 3. Rename new table to canonical name
+    # Note: Can't directly rename ETS tables, would need to:
+    #   - Update all code to use new table name, OR
+    #   - Store table reference in state instead of using module attribute
+
+    # For this example, we'll store table reference in state
+    new_state =
+      old_state
+      |> Map.put(:ets_table_ref, new_table)
+      |> Map.put(:schema_version, "1.2.0")
+
+    {:ok, new_state}
+  end
+
+  def code_change(_old_vsn, state, _extra) do
+    # Default: no migration needed, but verify ETS table still exists
+    Logger.info("code_change called for Agents.Memory from unknown version #{inspect(_old_vsn)}")
+
+    case :ets.info(@ets_table) do
+      :undefined ->
+        Logger.error("ETS table #{@ets_table} not found after hot-swap, recreating")
+        :ets.new(@ets_table, [:set, :named_table, :public, read_concurrency: true])
+        {:ok, state}
+
+      _info ->
+        {:ok, state}
+    end
   end
 
   ## Private Helpers

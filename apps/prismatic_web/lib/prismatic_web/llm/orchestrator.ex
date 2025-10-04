@@ -29,6 +29,8 @@ defmodule PrismaticWeb.LLM.Orchestrator do
 
   use GenServer
 
+  @vsn "1.0.0"
+
   alias PrismaticWeb.LLM.CostTracker
   alias PrismaticWeb.LLM.MemoryManager
   alias PrismaticWeb.LLM.Providers.AnthropicAdapter
@@ -284,6 +286,124 @@ defmodule PrismaticWeb.LLM.Orchestrator do
         Logger.debug("Request #{request_id} completed in #{duration}ms")
         {:noreply, new_state}
     end
+  end
+
+  @impl true
+  def code_change("1.0.0", state, _extra) do
+    # Migration from version 1.0.0 (no changes needed for initial version)
+    {:ok, state}
+  end
+
+  def code_change("1.1.0", old_state, _extra) do
+    # Example migration from v1.0.0 to v1.1.0
+    # Handles: queue migration, circuit breaker enhancement, new metrics
+    Logger.info("Migrating Orchestrator from v1.0.0 to v1.1.0")
+
+    # 1. Migrate request_queue (:queue is opaque type)
+    queue_list = :queue.to_list(old_state.request_queue)
+
+    migrated_queue_items =
+      Enum.map(queue_list, fn request ->
+        # Add new fields or transform existing request structure
+        request
+        |> Map.put_new(:timeout_ms, 30_000)
+        |> Map.put_new(:retry_count, 0)
+        |> Map.put_new(:metadata, %{})
+        |> Map.put_new(:enqueued_at, DateTime.utc_now())
+      end)
+
+    new_queue = :queue.from_list(migrated_queue_items)
+
+    # 2. Enhance circuit breakers with new fields
+    enhanced_circuit_breakers =
+      Map.new(old_state.circuit_breakers, fn {provider, breaker} ->
+        enhanced_breaker =
+          breaker
+          |> Map.put_new(:consecutive_successes, 0)
+          |> Map.put_new(:last_success, nil)
+          |> Map.put_new(:half_open_timeout, :timer.seconds(30))
+
+        {provider, enhanced_breaker}
+      end)
+
+    # 3. Add new metrics tracking
+    enhanced_metrics =
+      old_state.metrics
+      |> Map.put_new(:queue_depth_history, [])
+      |> Map.put_new(:provider_latencies, %{})
+      |> Map.put_new(:cost_per_provider, %{})
+
+    # 4. Build new state
+    new_state = %{
+      old_state
+      | request_queue: new_queue,
+        circuit_breakers: enhanced_circuit_breakers,
+        metrics: enhanced_metrics
+    }
+
+    # 5. Add new top-level fields
+    final_state =
+      new_state
+      |> Map.put_new(:rate_limits, %{})
+      |> Map.put_new(:health_check_interval, :timer.seconds(60))
+
+    Logger.info(
+      "Orchestrator migration completed: #{:queue.len(final_state.request_queue)} queued, #{map_size(final_state.active_requests)} active"
+    )
+
+    {:ok, final_state}
+  end
+
+  def code_change("1.2.0", old_state, _extra) do
+    # Example: Breaking change to queue structure (priority queue)
+    Logger.info("Migrating Orchestrator from v1.1.0 to v1.2.0 (priority queue)")
+
+    # 1. Extract all queued requests
+    queue_list = :queue.to_list(old_state.request_queue)
+
+    # 2. Transform to priority queue structure
+    #    For this example, we'll use a simple map of priority levels
+    priority_queues =
+      queue_list
+      |> Enum.group_by(fn req -> Map.get(req, :priority, :normal) end)
+      |> Map.new(fn {priority, requests} ->
+        {priority, :queue.from_list(requests)}
+      end)
+      |> Map.put_new(:critical, :queue.new())
+      |> Map.put_new(:high, :queue.new())
+      |> Map.put_new(:normal, :queue.new())
+      |> Map.put_new(:low, :queue.new())
+
+    # 3. Build new state with priority queue structure
+    new_state = %{
+      old_state
+      | request_queue: priority_queues
+    }
+
+    Logger.info("Migrated to priority queue: #{map_size(priority_queues)} priority levels")
+
+    {:ok, new_state}
+  end
+
+  def code_change(_old_vsn, state, _extra) do
+    # Default: minimal migration
+    # Note: request_queue (:queue type) persists across hot-swaps
+    Logger.info("code_change called for Orchestrator from unknown version #{inspect(_old_vsn)}")
+
+    # Verify queue is valid
+    new_state =
+      if is_map(state.request_queue) do
+        # Already migrated to priority queue structure
+        state
+      else
+        # Still using single queue, ensure it's valid
+        case :queue.is_queue(state.request_queue) do
+          true -> state
+          false -> %{state | request_queue: :queue.new()}
+        end
+      end
+
+    {:ok, new_state}
   end
 
   # Private Functions

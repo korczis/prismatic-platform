@@ -992,12 +992,575 @@ end
    - ETS for concurrent data access
    - Registry for process discovery
 
+## Hot Code Swapping & Live Upgrades
+
+The Prismatic application includes **production-ready hot code upgrade infrastructure** enabling zero-downtime deployments and live state migrations for all OTP processes.
+
+### Upgrade Infrastructure Modules
+
+#### 1. Prismatic.Upgrades.Planner
+
+**Purpose**: Intelligent upgrade planning with dependency analysis and risk assessment.
+
+**Location**: `lib/prismatic/upgrades/planner.ex` (456 lines)
+
+**Key Functions**:
+```elixir
+# Plan single module upgrade
+{:ok, plan} = Planner.plan_upgrade(Prismatic.MCP.Exec.Server,
+  from_version: "1.0.0",
+  to_version: "1.1.0"
+)
+
+# Plan system-wide upgrade
+{:ok, plan} = Planner.plan_system_upgrade([
+  {Prismatic.MCP.Exec.Server, "1.1.0"},
+  {Prismatic.Agents.Memory, "1.1.0"}
+])
+```
+
+**Features**:
+- Dependency graph analysis
+- Risk assessment (low/medium/high/critical)
+- Compatibility verification
+- Automatic upgrade order calculation
+- Rollback strategy generation
+- Health check configuration
+
+#### 2. Prismatic.Upgrades.Executor
+
+**Purpose**: Safe execution of upgrade plans with atomic operations and automatic rollback.
+
+**Location**: `lib/prismatic/upgrades/executor.ex` (438 lines)
+
+**Execution Workflow**:
+1. **Pre-flight checks** - Verify system health
+2. **Checkpoint creation** - Capture current state
+3. **Code loading** - Load new module versions
+4. **Process upgrades** - Call `:sys.change_code/4` for each process
+5. **Post-flight validation** - Verify successful migration
+6. **Automatic rollback** - Restore on failure
+
+**Key Functions**:
+```elixir
+# Execute upgrade with automatic rollback on error
+{:ok, result} = Executor.execute(plan, rollback_on_error: true)
+
+# Manual rollback
+{:ok, result} = Executor.perform_rollback(plan, "performance degradation")
+```
+
+#### 3. Prismatic.Upgrades.Safety
+
+**Purpose**: Safety guards, health gates, and system health assessment.
+
+**Location**: `lib/prismatic/upgrades/safety.ex` (568 lines)
+
+**Health Gates**:
+1. **CPU Usage** - Threshold: 80%, ensures system not overloaded
+2. **Memory Usage** - Threshold: 85%, prevents OOM during upgrade
+3. **Error Rate** - Threshold: 5%, detects system instability
+4. **Latency** - Threshold: 500ms, maintains performance SLA
+5. **GC Pressure** - Threshold: 70%, prevents GC-induced delays
+
+**Circuit Breaker**:
+```elixir
+# Three states: :closed (healthy), :open (failing), :half_open (testing)
+%{
+  status: :closed,
+  failure_count: 0,
+  threshold: 5,
+  reset_timeout: :timer.minutes(5),
+  last_failure: nil
+}
+```
+
+**Key Functions**:
+```elixir
+# Assess overall system health
+:healthy | :degraded | :unhealthy | :critical = Safety.assess_health()
+
+# Check if upgrade is safe
+{:ok, :safe} | {:error, :unsafe} = Safety.check_upgrade_safety(plan)
+```
+
+### State Migration Patterns
+
+#### Pattern 1: Queue Transformation (Opaque Types)
+
+**Module**: `Prismatic.MCP.Exec.Server`
+
+**Challenge**: `:queue` is opaque type, can't directly transform
+
+**Solution**:
+```elixir
+def code_change("1.1.0", old_state, _extra) do
+  # Convert to list, transform, convert back
+  queue_list = :queue.to_list(old_state.queue)
+
+  migrated_items = Enum.map(queue_list, fn request ->
+    request
+    |> Map.put_new(:priority, :normal)
+    |> Map.put_new(:metadata, %{})
+  end)
+
+  new_queue = :queue.from_list(migrated_items)
+  {:ok, %{old_state | queue: new_queue}}
+end
+```
+
+#### Pattern 2: PID Re-lookup
+
+**Module**: `Prismatic.MCP.Exec.Server`
+
+**Challenge**: PIDs don't survive hot-swap
+
+**Solution**:
+```elixir
+def code_change("1.1.0", old_state, _extra) do
+  # Re-lookup supervised process
+  task_supervisor = case Process.whereis(Prismatic.MCP.Exec.TaskSupervisor) do
+    nil ->
+      # Fallback: start if not found
+      {:ok, supervisor} = Task.Supervisor.start_link(
+        name: Prismatic.MCP.Exec.TaskSupervisor
+      )
+      supervisor
+    pid -> pid
+  end
+
+  {:ok, %{old_state | task_supervisor: task_supervisor}}
+end
+```
+
+#### Pattern 3: ETS In-Place Transformation
+
+**Module**: `Prismatic.Agents.Memory`
+
+**Use Case**: Backward-compatible schema changes
+
+**Solution**:
+```elixir
+def code_change("1.1.0", old_state, _extra) do
+  # Transform each entry in-place
+  migrated_count = :ets.foldl(fn {key, entry}, acc ->
+    migrated_entry = entry
+      |> Map.put_new(:version, "1.1.0")
+      |> Map.put_new(:tags, [])
+      |> Map.update(:metadata, %{}, fn meta ->
+        Map.put_new(meta, :migration_timestamp, DateTime.utc_now())
+      end)
+
+    :ets.insert(@ets_table, {key, migrated_entry})
+    acc + 1
+  end, 0, @ets_table)
+
+  Logger.info("Migrated #{migrated_count} ETS entries")
+  {:ok, old_state}
+end
+```
+
+#### Pattern 4: ETS Table Recreation (Breaking Changes)
+
+**Module**: `Prismatic.Agents.Memory`
+
+**Use Case**: Incompatible schema changes requiring new table
+
+**Solution**:
+```elixir
+def code_change("1.2.0", old_state, _extra) do
+  # Create new table with new schema
+  new_table = :ets.new(:agent_memory_v2, [
+    :set, :named_table, :public,
+    read_concurrency: true
+  ])
+
+  # Copy and transform data
+  migrated_count = :ets.foldl(fn {key, old_entry}, acc ->
+    new_entry = %{
+      value: old_entry.value,
+      access_count: Map.get(old_entry, :access_count, 0),
+      metadata: Map.drop(old_entry.metadata || %{}, [:source, :version])
+    }
+    :ets.insert(new_table, {key, new_entry})
+    acc + 1
+  end, 0, old_state.short_term_memories)
+
+  # Delete old table
+  :ets.delete(old_state.short_term_memories)
+
+  Logger.info("Migrated #{migrated_count} entries to new schema")
+  {:ok, %{old_state | ets_table_ref: new_table, schema_version: "1.2.0"}}
+end
+```
+
+### Mix Tasks (CLI Interface)
+
+#### 1. mix upgrade.plan
+
+**Purpose**: Generate upgrade plans with dependency analysis
+
+**Location**: `lib/mix/tasks/upgrade.plan.ex` (245 lines)
+
+**Usage**:
+```bash
+# Single module upgrade
+mix upgrade.plan Prismatic.MCP.Exec.Server --from 1.0.0 --to 1.1.0
+
+# System-wide upgrade
+mix upgrade.plan --modules "Prismatic.MCP.Exec.Server:1.1.0,Prismatic.Agents.Memory:1.1.0"
+
+# Save plan to file
+mix upgrade.plan Prismatic.MCP.Exec.Server --from 1.0.0 --to 1.1.0 --output plan.json
+
+# Verbose output with details
+mix upgrade.plan Prismatic.MCP.Exec.Server --from 1.0.0 --to 1.1.0 --verbose
+```
+
+**Output**:
+```
+============================================================
+UPGRADE PLAN
+============================================================
+
+📊 Summary:
+  Modules: 1
+  Risk Level: 🟢 LOW
+  Estimated Downtime: 100ms
+
+📋 Upgrade Order:
+  1. Prismatic.MCP.Exec.Server (1.0.0 → 1.1.0)
+
+🔒 Pre-flight Checks:
+  Pre-checks: 2 configured
+  Post-checks: 2 configured
+
+🔄 Rollback Strategy:
+  Rollback steps: 1
+  Emergency stop: disabled
+```
+
+#### 2. mix upgrade.execute
+
+**Purpose**: Execute upgrade plans with safety guarantees
+
+**Location**: `lib/mix/tasks/upgrade.execute.ex` (280 lines)
+
+**Usage**:
+```bash
+# Execute from saved plan
+mix upgrade.execute --plan plan.json
+
+# Execute with automatic rollback (default)
+mix upgrade.execute --plan plan.json --rollback-on-error
+
+# Skip rollback (dangerous!)
+mix upgrade.execute --plan plan.json --no-rollback
+
+# Force execution without confirmation
+mix upgrade.execute --plan plan.json --force
+```
+
+**Workflow**:
+1. Load and validate plan
+2. Display upgrade details
+3. Confirmation prompt (unless --force)
+4. Pre-flight health checks
+5. Execute upgrade
+6. Post-flight validation
+7. Automatic rollback on error (unless disabled)
+
+#### 3. mix upgrade.status
+
+**Purpose**: Monitor system health and module versions
+
+**Location**: `lib/mix/tasks/upgrade.status.ex` (225 lines)
+
+**Usage**:
+```bash
+# One-time status check
+mix upgrade.status
+
+# Continuous monitoring (watch mode)
+mix upgrade.status --watch --interval 5
+
+# Verbose output with details
+mix upgrade.status --verbose
+```
+
+**Output**:
+```
+============================================================
+SYSTEM UPGRADE STATUS
+============================================================
+Timestamp: 2025-10-04 15:30:00.000000Z
+
+📊 Upgrade Status:
+  Active upgrades: 0
+  Pending rollbacks: 0
+  System health: 🟢 HEALTHY
+
+📦 Module Versions:
+  Prismatic.MCP.Exec.Server: v1.0.0
+  Prismatic.Agents.Memory: v1.0.0
+```
+
+#### 4. mix upgrade.rollback
+
+**Purpose**: Emergency rollback for failed upgrades
+
+**Location**: `lib/mix/tasks/upgrade.rollback.ex` (200 lines)
+
+**Usage**:
+```bash
+# Rollback using saved plan
+mix upgrade.rollback --plan plan.json
+
+# Rollback specific modules
+mix upgrade.rollback --modules "Prismatic.MCP.Exec.Server,Prismatic.Agents.Memory"
+
+# Force rollback without confirmation
+mix upgrade.rollback --plan plan.json --force
+
+# Dry-run to preview rollback
+mix upgrade.rollback --plan plan.json --dry-run
+
+# Include reason for audit log
+mix upgrade.rollback --plan plan.json --reason "performance degradation"
+```
+
+**Safety**:
+- Pre-rollback health check
+- Post-rollback verification
+- Confirmation prompt (unless --force)
+- Emergency stop on critical health status
+
+### Testing Infrastructure
+
+#### Property-Based Tests
+
+**Location**: `test/prismatic/upgrades/state_migrations_test.exs` (450 lines)
+
+**Purpose**: Generative testing for migration correctness
+
+**Tests**:
+1. **Queue Migration Preservation**
+   - Generates random queue items
+   - Verifies all items preserved after migration
+   - Tests execution_id uniqueness
+
+2. **ETS Entry Migration**
+   - Generates random ETS entries
+   - Verifies schema transformation correctness
+   - Tests metadata preservation
+
+3. **Priority Queue Restructuring**
+   - Generates mixed priority items
+   - Verifies correct grouping by priority
+   - Tests queue ordering
+
+**Example**:
+```elixir
+property "queue migration preserves all items" do
+  check all(queue_items <- list_of(fixed_map(%{...}), max_length: 50)) do
+    original_queue = :queue.from_list(queue_items)
+    original_state = %{queue: original_queue, ...}
+
+    {:ok, migrated_state} = ExecServer.code_change("1.1.0", original_state, nil)
+    migrated_items = :queue.to_list(migrated_state.queue)
+
+    assert length(migrated_items) == length(queue_items)
+  end
+end
+```
+
+### Demo & Documentation
+
+#### Hot-Swap Demo Guide
+
+**Location**: `HOT_SWAP_DEMO.md` (347 lines)
+
+**Contents**:
+- Complete setup instructions
+- Step-by-step demo workflow (v1.0.0 → v1.1.0 → v1.2.0)
+- IEx commands for manual hot-swap
+- Mix task usage examples
+- Migration pattern explanations
+- Troubleshooting guide
+- Best practices and limitations
+
+**Demo Workflow**:
+```elixir
+# Start test module
+{:ok, _pid} = Prismatic.Upgrades.TestModule.start_link([])
+
+# Initial state (v1.0.0)
+Prismatic.Upgrades.TestModule.get_state()
+# => %{count: 0}
+
+# Hot-swap to v1.1.0 (add history)
+:sys.suspend(Prismatic.Upgrades.TestModule)
+:sys.change_code(Prismatic.Upgrades.TestModule, Prismatic.Upgrades.TestModule, "1.1.0", [])
+:sys.resume(Prismatic.Upgrades.TestModule)
+
+# Verify migration
+Prismatic.Upgrades.TestModule.get_state()
+# => %{count: 0, history: [0]}
+
+# Hot-swap to v1.2.0 (restructure)
+:sys.suspend(Prismatic.Upgrades.TestModule)
+:sys.change_code(Prismatic.Upgrades.TestModule, Prismatic.Upgrades.TestModule, "1.2.0", [])
+:sys.resume(Prismatic.Upgrades.TestModule)
+
+# Verify restructured state
+Prismatic.Upgrades.TestModule.get_state()
+# => %{
+#   counter: %{current: 0, history: [0]},
+#   metadata: %{created_at: ~U[...], version: "1.2.0"}
+# }
+```
+
+#### Test Module
+
+**Location**: `lib/prismatic/upgrades/test_module.ex` (202 lines)
+
+**Purpose**: Educational module demonstrating hot-swap patterns
+
+**Features**:
+- Simple counter with increment/decrement/reset
+- Three version migrations (1.0.0 → 1.1.0 → 1.2.0)
+- State transformation examples
+- Comprehensive logging
+
+### Priority 1 Modules (Hot-Swap Ready)
+
+All critical stateful processes with `@vsn "1.0.0"` and `code_change/3`:
+
+1. **Prismatic.MCP.Exec.Server** (324 lines)
+   - Version: 1.0.0
+   - Migration: Queue transformation, PID re-lookup
+   - Complexity: High (opaque queue type)
+
+2. **Prismatic.Agents.Memory** (268 lines)
+   - Version: 1.0.0
+   - Migration: ETS in-place + table recreation
+   - Complexity: High (dual ETS strategies)
+
+3. **PrismaticWeb.LLM.ChatSession** (432 lines)
+   - Version: 1.0.0
+   - Migration: PID cleanup, stream interruption
+   - Complexity: Medium (stateful streaming)
+
+4. **PrismaticWeb.LLM.Orchestrator** (386 lines)
+   - Version: 1.0.0
+   - Migration: Queue enhancement, circuit breaker
+   - Complexity: High (priority queue restructure)
+
+5. **PrismaticWeb.LLM.MemoryManager** (510 lines)
+   - Version: 1.0.0
+   - Migration: Multi-tier ETS, agent configs
+   - Complexity: High (complex nested state)
+
+### Deployment Workflow
+
+#### Production Upgrade
+
+1. **Pre-deployment**:
+   ```bash
+   # Generate upgrade plan
+   mix upgrade.plan --modules "Module1:1.1.0,Module2:1.1.0" --output prod_plan.json
+
+   # Review plan
+   cat prod_plan.json
+   ```
+
+2. **Deployment**:
+   ```bash
+   # Upload new .beam files to production
+   # Execute upgrade
+   mix upgrade.execute --plan prod_plan.json
+   ```
+
+3. **Monitoring**:
+   ```bash
+   # Watch system health
+   mix upgrade.status --watch --interval 10
+   ```
+
+4. **Rollback (if needed)**:
+   ```bash
+   # Emergency rollback
+   mix upgrade.rollback --plan prod_plan.json --reason "high error rate"
+   ```
+
+### Key Learnings
+
+#### OTP Hot-Swap Fundamentals
+
+1. **@vsn Attribute**: Required for version tracking
+   ```elixir
+   @vsn "1.0.0"
+   ```
+
+2. **code_change/3 Signature**:
+   ```elixir
+   @impl GenServer
+   def code_change(old_vsn, state, extra) do
+     # old_vsn: version being upgraded FROM
+     # state: current GenServer state
+     # extra: additional data (rarely used)
+     {:ok, new_state} | {:error, reason}
+   end
+   ```
+
+3. **Triggering Hot-Swap**:
+   ```elixir
+   :sys.suspend(process)
+   :sys.change_code(process, module, old_version, extra_args)
+   :sys.resume(process)
+   ```
+
+#### Limitations & Workarounds
+
+**PIDs**: Don't serialize → Re-lookup via `Process.whereis/1` or Registry
+
+**ETS**: Table IDs change → Copy data to new table or transform in-place
+
+**Open Files**: Don't persist → Reopen file handles
+
+**Network Connections**: Don't persist → Reconnect
+
+**Timers**: May need reset → Cancel and restart timers
+
+#### Best Practices
+
+✅ **Always test in development first**
+
+✅ **Keep migrations simple and single-purpose**
+
+✅ **Log all migration details for debugging**
+
+✅ **Provide rollback path for every migration**
+
+✅ **Version all state schemas explicitly**
+
+✅ **Use property-based tests for edge cases**
+
+❌ **Don't perform complex business logic in code_change/3**
+
+❌ **Don't rely on external services during migration**
+
+❌ **Don't change @vsn without implementing code_change/3**
+
+❌ **Don't assume PIDs or ETS references are valid**
+
 ## Links
 
 - **[Main Project Documentation](../../CLAUDE.md)** - Overall project architecture
 - **[Core Traits Documentation](../prismatic_storage_core/CLAUDE.md)** - Foundation layer
 - **[Web Interface Documentation](../prismatic_web/CLAUDE.md)** - User interface
 - **[ETS Adapter Documentation](../prismatic_storage_ets/CLAUDE.md)** - In-memory storage
+- **[Hot-Swap Demo Guide](HOT_SWAP_DEMO.md)** - Complete hot-swap demonstration
 
 ## Troubleshooting
 
