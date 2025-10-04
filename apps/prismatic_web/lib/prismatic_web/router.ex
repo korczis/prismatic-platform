@@ -237,6 +237,10 @@ defmodule PrismaticWeb.Router do
       post "/webhook", ChartDataController, :webhook
     end
 
+    # Due Diligence Investigations API
+    post "/investigations", Api.InvestigationsController, :create
+    get "/investigations/:id", Api.InvestigationsController, :show
+
     # OSINT API routes
     scope "/osint" do
       get "/reports", OsintApiController, :list_reports
