@@ -142,8 +142,8 @@ defmodule Prismatic.MCP.IntrospectionTest do
 
   describe "supervision_tree/1" do
     test "returns supervision tree for application supervisor" do
-      # Use MCP.Introspection itself as it's a registered GenServer under supervision
-      {:ok, tree} = Introspection.supervision_tree(Prismatic.MCP.Introspection)
+      # Use Storage.Supervisor which is a real registered supervisor
+      {:ok, tree} = Introspection.supervision_tree(Prismatic.Storage.Supervisor)
 
       assert is_map(tree)
       assert Map.has_key?(tree, :supervisor)
@@ -164,14 +164,16 @@ defmodule Prismatic.MCP.IntrospectionTest do
       # Each child should have required fields
       Enum.each(children, fn child ->
         assert is_map(child)
-        # Can be either a module name or :undefined for anonymous supervisors
-        assert Map.has_key?(child, :id)
+        # Should have name, pid, type, modules
+        assert Map.has_key?(child, :name)
+        assert Map.has_key?(child, :pid)
+        assert Map.has_key?(child, :type)
       end)
     end
 
     test "returns error for non-supervisor process" do
-      # Introspection is a GenServer, not a supervisor
-      result = Introspection.supervision_tree(Prismatic.MCP.Introspection)
+      # Use MCP.Server which is a GenServer, not a supervisor
+      result = Introspection.supervision_tree(Prismatic.MCP.Server)
 
       assert match?({:error, _reason}, result)
     end
