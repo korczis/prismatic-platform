@@ -45,8 +45,11 @@ defmodule PrismaticWeb.McpController do
   """
 
   use PrismaticWeb, :controller
+  use OpenApiSpex.ControllerSpecs
 
   require Logger
+
+  alias PrismaticWeb.Schemas.MCPSchemas
 
   # MCP service modules (to be implemented)
   alias Prismatic.MCP.{Manifest, State, Tools, Exec, Events, Auth, Audit}
@@ -57,16 +60,32 @@ defmodule PrismaticWeb.McpController do
   plug :authenticate_mcp when action in [:describe, :state, :tools, :events, :exec]
   plug :authorize_mcp_exec when action in [:exec]
 
-  @doc """
-  GET /api/mcp/describe
+  tags ["MCP"]
 
-  Returns the system manifest including:
-  - System information (version, environment, capabilities)
-  - Available agents and their capabilities
-  - Communication channels (PubSub topics, blackboard)
-  - Available tools and their schemas
-  - Runtime capabilities and features
-  """
+  operation :describe,
+    summary: "Get System Manifest",
+    description: """
+    Returns comprehensive system manifest for Claude Code introspection.
+
+    Provides complete system overview including:
+    - **System Information**: Version, environment, node details, uptime
+    - **Agent Capabilities**: 180+ agents, categories, active status
+    - **Storage Adapters**: Available backends and capacity information
+    - **OSINT Sources**: 27,000+ EU data sources and provider types
+    - **Communication Channels**: PubSub topics, blackboard frames
+    - **Tool Registry**: Available tools count and categories
+
+    This endpoint enables Claude Code to understand the full system architecture
+    and capabilities for intelligent development assistance.
+
+    **Caching**: Response cached for 60 seconds to optimize performance.
+    **Authentication**: Required when auth is enabled in configuration.
+    **Rate Limiting**: Subject to 120 requests/minute default limit.
+    """,
+    responses: [
+      ok: {"System manifest retrieved successfully", "application/json", MCPSchemas.MCPResponse},
+      internal_server_error: {"Failed to generate manifest", "application/json", MCPSchemas.MCPError}
+    ]
   def describe(conn, _params) do
     start_time = System.monotonic_time()
 
