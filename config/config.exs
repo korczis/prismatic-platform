@@ -55,14 +55,10 @@ config :libcluster,
     ]
   ]
 
-# Configures Elixir's Logger with file backend for error tracking
+# Configures Elixir's Logger
 config :logger,
   backends: [:console],
   level: :debug
-
-config :logger, :default_formatter,
-  format: "$time $metadata[$level] $message\n",
-  metadata: [:request_id]
 
 # Use Jason for JSON parsing in Phoenix
 config :phoenix, :json_library, Jason

@@ -23,10 +23,7 @@ config :esbuild,
 # Enterprise logging configuration - structured for monitoring
 config :logger,
   level: :info,
-  # Structured logging format for enterprise monitoring tools
-  backends: [:console],
-  format: "$time $metadata[$level] $message\n",
-  metadata: [:request_id]
+  backends: [:console]
 
 # Enterprise LiveView performance optimization
 config :phoenix_live_view,
