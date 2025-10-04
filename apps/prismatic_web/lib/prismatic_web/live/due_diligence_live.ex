@@ -52,8 +52,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
       |> assign(:summary, nil)
       |> assign(:status, :loading)
       |> assign(:active_tab, :overview)
-      |> stream_configure(:findings, dom_id: &("finding-#{&1.id}"))
-      |> stream(:findings, [])
+      |> assign(:findings, [])
 
     # Subscribe to investigation updates
     if connected?(socket) do
@@ -98,8 +97,8 @@ defmodule PrismaticWeb.DueDiligenceLive do
 
   @impl true
   def handle_info({:dd_finding, _investigation_id, finding}, socket) do
-    # New finding arrived - stream it into UI
-    {:noreply, stream_insert(socket, :findings, finding, at: 0)}
+    # New finding arrived - add to list
+    {:noreply, assign(socket, :findings, [finding | socket.assigns.findings])}
   end
 
   @impl true
@@ -350,7 +349,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
             >
               📊 Overview
               <span class="ml-2 py-0.5 px-2.5 rounded-full text-xs font-medium bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400">
-                <%= Enum.count(@streams.findings) %>
+                <%= length(@findings) %>
               </span>
             </button>
 
@@ -386,14 +385,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
   # ============================================================================
 
   defp group_findings_by_category(assigns) do
-    # Convert stream to list first - streams can't be enumerated directly
-    findings =
-      for {_dom_id, finding} <- assigns.streams.findings,
-          into: [] do
-        finding
-      end
-
-    Enum.group_by(findings, & &1.category)
+    Enum.group_by(assigns.findings, & &1.category)
   end
 
   defp category_icon(:identity), do: "🆔"
@@ -441,17 +433,17 @@ defmodule PrismaticWeb.DueDiligenceLive do
       <%!-- All Findings List --%>
       <div>
         <h2 class="text-xl font-semibold mb-4 text-gray-900 dark:text-white">
-          All Findings (<%= Enum.count(@streams.findings) %>)
+          All Findings (<%= length(@findings) %>)
         </h2>
 
-        <div id="findings-container" class="space-y-4" phx-update="stream">
-          <%= for {dom_id, finding} <- @streams.findings do %>
-            <%= render_finding_card(assigns, dom_id, finding) %>
+        <div id="findings-container" class="space-y-4">
+          <%= for finding <- @findings do %>
+            <%= render_finding_card(assigns, finding) %>
           <% end %>
         </div>
 
         <%!-- Empty state --%>
-        <%= if Enum.count(@streams.findings) == 0 && @status != :loading do %>
+        <%= if length(@findings) == 0 && @status != :loading do %>
           <div class="p-12 text-center bg-white dark:bg-gray-800 rounded-lg shadow">
             <%= if @status == :running do %>
               <svg
@@ -565,7 +557,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
         <%= if length(@category_findings) > 0 do %>
           <div class="space-y-4">
             <%= for finding <- @category_findings do %>
-              <%= render_finding_card(assigns, "finding-#{finding.id}", finding) %>
+              <%= render_finding_card(assigns, finding) %>
             <% end %>
           </div>
         <% else %>
@@ -580,13 +572,12 @@ defmodule PrismaticWeb.DueDiligenceLive do
     """
   end
 
-  defp render_finding_card(assigns, dom_id, finding) do
-    assigns = assign(assigns, :dom_id, dom_id)
+  defp render_finding_card(assigns, finding) do
     assigns = assign(assigns, :finding, finding)
 
     ~H"""
     <div
-      id={@dom_id}
+      id={"finding-#{@finding.id}"}
       class="p-6 bg-white dark:bg-gray-800 rounded-lg shadow hover:shadow-lg transition-shadow"
     >
       <div class="flex items-start justify-between">
