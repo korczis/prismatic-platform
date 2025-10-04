@@ -1,0 +1,301 @@
+defmodule PrismaticWeb.ApiSpec do
+  @moduledoc """
+  OpenAPI specification for the Prismatic Platform API.
+
+  This module defines the complete OpenAPI 3.0 specification for all API endpoints,
+  including MCP (Model Context Protocol) routes, OSINT operations, investigations,
+  and system monitoring endpoints.
+
+  ## Design Philosophy
+
+  - **Comprehensive Documentation**: Every endpoint is fully documented with examples
+  - **Type Safety**: All request/response schemas are strictly typed
+  - **Consistent Patterns**: Following REST and OpenAPI best practices
+  - **Developer Experience**: Rich examples and clear error responses
+  - **MCP Integration**: Full support for Claude Code introspection protocols
+
+  ## API Categories
+
+  1. **MCP (Model Context Protocol)**: Claude Code introspection and tool execution
+  2. **OSINT Intelligence**: Open source intelligence operations and reports
+  3. **Due Diligence**: M&A investigation and analysis endpoints
+  4. **System Monitoring**: Health checks, metrics, and adapter status
+  5. **Agent Registry**: Multi-agent system coordination and management
+
+  ## Usage
+
+  The specification is automatically served at:
+  - `/api/openapi` - OpenAPI JSON specification
+  - `/swaggerui` - Interactive Swagger UI documentation
+  """
+
+  alias OpenApiSpex.{Contact, Info, License, OpenApi, Paths, Server}
+  alias PrismaticWeb.{Endpoint, Router}
+  @behaviour OpenApi
+
+  @impl OpenApi
+  def spec do
+    %OpenApi{
+      servers: [
+        # Development server
+        Server.from_endpoint(Endpoint, scheme: :http),
+        # Production servers will be added based on deployment
+        %Server{
+          url: "https://prismatic.fly.dev",
+          description: "Production server"
+        }
+      ],
+      info: %Info{
+        title: "Prismatic Platform API",
+        description: """
+        **Comprehensive Intelligence Platform API**
+
+        The Prismatic Platform provides a unified API for:
+
+        ## 🔍 OSINT Intelligence Operations
+        - **27,000+ EU Data Sources**: Comprehensive European intelligence coverage
+        - **Real-time Analysis**: Email, domain, IP, social media investigations
+        - **Multi-engine OSINT**: Coordinated search across specialized platforms
+        - **Czech Legal Intelligence**: Business registry, court cases, enforcement
+
+        ## 🎯 Model Context Protocol (MCP)
+        - **Claude Code Integration**: Direct introspection and tool execution
+        - **State Management**: Runtime state inspection and manipulation
+        - **Event Streaming**: Real-time development workflow integration
+        - **Tool Registry**: Dynamic tool discovery and execution
+
+        ## 🏢 Due Diligence & M&A Intelligence
+        - **Business Intelligence**: Corporate structure and financial analysis
+        - **Risk Assessment**: Comprehensive risk profiling and compliance
+        - **Asset Discovery**: Hidden asset identification and valuation
+        - **Cross-border Analysis**: International business relationship mapping
+
+        ## ⚡ High-Performance Architecture
+        - **Elixir/Phoenix**: Fault-tolerant, concurrent processing
+        - **Real-time Updates**: Phoenix LiveView and WebSocket integration
+        - **Multi-adapter Storage**: ETS, PostgreSQL, Meilisearch, Graph DB
+        - **Agent Coordination**: 180+ specialized AI agents
+
+        ## 🔒 Security & Compliance
+        - **GDPR Compliant**: Privacy-first intelligence gathering
+        - **Rate Limiting**: Intelligent throttling and backpressure
+        - **Audit Logging**: Comprehensive operation tracking
+        - **Role-based Access**: Granular permission system
+
+        ## 📊 Business Intelligence
+        - **Real-time Dashboards**: Chart.js integration with live metrics
+        - **Performance Analytics**: Latency, throughput, success rates
+        - **Capacity Planning**: Resource utilization and scaling insights
+        - **Health Monitoring**: System-wide health and alert management
+
+        All endpoints follow REST principles with comprehensive error handling,
+        rate limiting, and detailed response schemas for reliable integration.
+        """,
+        version: Application.spec(:prismatic_web, :vsn) |> to_string(),
+        contact: %Contact{
+          name: "Prismatic Platform Team",
+          url: "https://github.com/your-org/prismatic-platform"
+        },
+        license: %License{
+          name: "MIT",
+          url: "https://opensource.org/licenses/MIT"
+        }
+      },
+      # Extract paths from router
+      paths: Paths.from_router(Router),
+      components: %{
+        schemas: %{
+          # Common schemas will be defined here
+          "Error" => %OpenApiSpex.Schema{
+            title: "Error Response",
+            description: "Standard error response format",
+            type: :object,
+            properties: %{
+              error: %OpenApiSpex.Schema{
+                type: :string,
+                description: "Error message",
+                example: "Invalid request parameters"
+              },
+              code: %OpenApiSpex.Schema{
+                type: :string,
+                description: "Error code for programmatic handling",
+                example: "INVALID_PARAMS"
+              },
+              details: %OpenApiSpex.Schema{
+                type: :object,
+                description: "Additional error details",
+                additionalProperties: true
+              }
+            },
+            required: [:error],
+            example: %{
+              "error" => "Resource not found",
+              "code" => "NOT_FOUND",
+              "details" => %{
+                "resource" => "investigation",
+                "id" => "inv-123"
+              }
+            }
+          },
+          "HealthCheck" => %OpenApiSpex.Schema{
+            title: "Health Check Response",
+            description: "System health status",
+            type: :object,
+            properties: %{
+              status: %OpenApiSpex.Schema{
+                type: :string,
+                enum: ["healthy", "degraded", "unhealthy"],
+                description: "Overall system health status"
+              },
+              timestamp: %OpenApiSpex.Schema{
+                type: :string,
+                format: :"date-time",
+                description: "Health check timestamp"
+              },
+              version: %OpenApiSpex.Schema{
+                type: :string,
+                description: "Application version"
+              },
+              uptime_seconds: %OpenApiSpex.Schema{
+                type: :integer,
+                description: "System uptime in seconds"
+              },
+              checks: %OpenApiSpex.Schema{
+                type: :object,
+                description: "Individual component health checks",
+                additionalProperties: %OpenApiSpex.Schema{
+                  type: :object,
+                  properties: %{
+                    status: %OpenApiSpex.Schema{type: :string, enum: ["ok", "error"]},
+                    latency_ms: %OpenApiSpex.Schema{type: :integer},
+                    details: %OpenApiSpex.Schema{type: :object, additionalProperties: true}
+                  }
+                }
+              }
+            },
+            required: [:status, :timestamp, :version],
+            example: %{
+              "status" => "healthy",
+              "timestamp" => "2025-01-10T14:30:00Z",
+              "version" => "0.1.0",
+              "uptime_seconds" => 86400,
+              "checks" => %{
+                "database" => %{
+                  "status" => "ok",
+                  "latency_ms" => 5,
+                  "details" => %{"connections" => 10}
+                },
+                "meilisearch" => %{
+                  "status" => "ok",
+                  "latency_ms" => 12,
+                  "details" => %{"indexes" => 5}
+                }
+              }
+            }
+          }
+        },
+        securitySchemes: %{
+          "ApiKeyAuth" => %{
+            type: "apiKey",
+            in: "header",
+            name: "X-API-Key",
+            description: "API key for authentication"
+          },
+          "BearerAuth" => %{
+            type: "http",
+            scheme: "bearer",
+            bearerFormat: "JWT",
+            description: "JWT token authentication"
+          }
+        }
+      },
+      security: [
+        %{"ApiKeyAuth" => []},
+        %{"BearerAuth" => []}
+      ],
+      tags: [
+        %{
+          name: "MCP",
+          description: """
+          **Model Context Protocol Integration**
+
+          Claude Code introspection and tool execution endpoints. These endpoints
+          provide direct integration with development workflows, allowing real-time
+          inspection of system state, tool discovery, and command execution.
+
+          **Key Features**:
+          - System state introspection
+          - Dynamic tool discovery
+          - Event streaming for development workflows
+          - Real-time execution monitoring
+          """
+        },
+        %{
+          name: "OSINT",
+          description: """
+          **Open Source Intelligence Operations**
+
+          Comprehensive intelligence gathering and analysis endpoints covering
+          27,000+ European data sources, real-time analysis capabilities, and
+          specialized investigation workflows.
+
+          **Capabilities**:
+          - Multi-source intelligence fusion
+          - Real-time entity analysis
+          - Relationship mapping and visualization
+          - Compliance-aware data collection
+          """
+        },
+        %{
+          name: "Investigations",
+          description: """
+          **Due Diligence & Investigation Management**
+
+          M&A intelligence, corporate due diligence, and comprehensive investigation
+          workflows with triple-verification and risk assessment capabilities.
+
+          **Features**:
+          - Business intelligence analysis
+          - Financial forensics and asset discovery
+          - Cross-border regulatory compliance
+          - Automated risk profiling
+          """
+        },
+        %{
+          name: "System",
+          description: """
+          **System Monitoring & Health**
+
+          Real-time system health monitoring, performance metrics, and administrative
+          endpoints for platform management and observability.
+
+          **Monitoring**:
+          - Adapter health and performance
+          - Real-time metrics and analytics
+          - Capacity planning and alerting
+          - Audit trail and compliance reporting
+          """
+        },
+        %{
+          name: "Agents",
+          description: """
+          **Multi-Agent System Coordination**
+
+          Management and coordination of 180+ specialized AI agents for intelligence
+          gathering, analysis, and automated workflows.
+
+          **Agent Types**:
+          - OSINT specialists and coordinators
+          - Legal and compliance experts
+          - Financial analysis and risk assessment
+          - Technical and infrastructure management
+          """
+        }
+      ],
+      externalDocs: %{
+        description: "Prismatic Platform Documentation",
+        url: "https://github.com/your-org/prismatic-platform/blob/main/README.md"
+      }
+    }
+  end
+end

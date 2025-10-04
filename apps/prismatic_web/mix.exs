@@ -64,7 +64,10 @@ defmodule PrismaticWeb.MixProject do
       {:req, "~> 0.5.0"},
       {:floki, "~> 0.38.0"},
       {:number, "~> 1.0"},
-      {:earmark, "~> 1.4"}
+      {:earmark, "~> 1.4"},
+
+      # OpenAPI specification and documentation
+      {:open_api_spex, "~> 3.18"}
     ]
   end
 

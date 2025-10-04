@@ -12,6 +12,7 @@ defmodule PrismaticWeb.Router do
 
   pipeline :api do
     plug :accepts, ["json"]
+    plug OpenApiSpex.Plug.PutApiSpec, module: PrismaticWeb.ApiSpec
   end
 
   scope "/", PrismaticWeb do
@@ -211,6 +212,17 @@ defmodule PrismaticWeb.Router do
     live "/settings/system", SettingsSystemLive, :index
     live "/settings/users", SettingsUsersLive, :index
     live "/settings/security", SettingsSecurityLive, :index
+  end
+
+  # OpenAPI Documentation routes
+  scope "/api" do
+    pipe_through :api
+    get "/openapi", OpenApiSpex.Plug.RenderSpec, []
+  end
+
+  scope "/swaggerui" do
+    pipe_through :browser
+    get "/", OpenApiSpex.Plug.SwaggerUI, path: "/api/openapi", default_model_expand_depth: 3
   end
 
   # API routes
