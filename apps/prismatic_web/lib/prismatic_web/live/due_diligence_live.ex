@@ -51,6 +51,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
       |> assign(:investigation_id, investigation_id)
       |> assign(:summary, nil)
       |> assign(:status, :loading)
+      |> assign(:active_tab, :overview)
       |> stream_configure(:findings, dom_id: &("finding-#{&1.id}"))
       |> stream(:findings, [])
 
@@ -136,6 +137,25 @@ defmodule PrismaticWeb.DueDiligenceLive do
     end
   end
 
+  @impl true
+  def handle_event("switch_tab", %{"tab" => tab}, socket) do
+    {:noreply, assign(socket, :active_tab, String.to_existing_atom(tab))}
+  end
+
+  @impl true
+  def handle_event("download_report", %{"format" => format}, socket) do
+    # TODO: Generate and download report
+    socket = put_flash(socket, :info, "Downloading #{format} report...")
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_event("trigger_analysis", %{"category" => category}, socket) do
+    # TODO: Trigger deeper analysis for category
+    socket = put_flash(socket, :info, "Triggering #{category} deep analysis...")
+    {:noreply, socket}
+  end
+
   # ============================================================================
   # Render
   # ============================================================================
@@ -210,14 +230,16 @@ defmodule PrismaticWeb.DueDiligenceLive do
 
   @impl true
   def render(%{view: :show} = assigns) do
+    assigns = assign(assigns, :findings_by_category, group_findings_by_category(assigns))
+
     ~H"""
     <div class="p-6">
       <%!-- Header --%>
-      <div class="mb-8">
+      <div class="mb-6">
         <div class="flex items-center justify-between">
           <div>
             <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
-              Investigation <%= String.slice(@investigation_id, 0, 8) %>
+              M&A Quick Scan
             </h1>
             <p class="mt-2 text-gray-600 dark:text-gray-400">
               <%= if @summary, do: summary_subject_display(@summary), else: "Running investigation..." %>
@@ -258,14 +280,31 @@ defmodule PrismaticWeb.DueDiligenceLive do
 
       <%!-- Summary Card (if completed) --%>
       <%= if @summary do %>
-        <div class="mb-8 p-6 bg-white dark:bg-gray-800 rounded-lg shadow">
+        <div class="mb-6 p-6 bg-white dark:bg-gray-800 rounded-lg shadow">
           <div class="flex items-center justify-between mb-4">
             <h2 class="text-xl font-semibold text-gray-900 dark:text-white">
               Investigation Summary
             </h2>
-            <span class={"px-3 py-1 rounded-full text-sm font-medium #{recommendation_badge_class(@summary.recommendation)}"}>
-              <%= Summary.recommendation_label(@summary.recommendation) %>
-            </span>
+            <div class="flex items-center gap-3">
+              <span class={"px-3 py-1 rounded-full text-sm font-medium #{recommendation_badge_class(@summary.recommendation)}"}>
+                <%= Summary.recommendation_label(@summary.recommendation) %>
+              </span>
+              <%!-- Download Buttons --%>
+              <button
+                phx-click="download_report"
+                phx-value-format="pdf"
+                class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm font-medium"
+              >
+                📄 Download PDF
+              </button>
+              <button
+                phx-click="download_report"
+                phx-value-format="json"
+                class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 text-sm font-medium"
+              >
+                💾 Export JSON
+              </button>
+            </div>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -300,63 +339,113 @@ defmodule PrismaticWeb.DueDiligenceLive do
         </div>
       <% end %>
 
-      <%!-- Findings Stream --%>
+      <%!-- Tabbed Interface --%>
+      <div class="mb-6">
+        <div class="border-b border-gray-200 dark:border-gray-700">
+          <nav class="flex space-x-8" aria-label="Tabs">
+            <button
+              phx-click="switch_tab"
+              phx-value-tab="overview"
+              class={"#{if @active_tab == :overview, do: "border-blue-500 text-blue-600 dark:text-blue-400", else: "border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
+            >
+              📊 Overview
+              <span class="ml-2 py-0.5 px-2.5 rounded-full text-xs font-medium bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400">
+                <%= Enum.count(@streams.findings) %>
+              </span>
+            </button>
+
+            <%= for category <- [:identity, :legal, :financial, :reputation, :technical, :relationships, :activity] do %>
+              <% count = Map.get(@findings_by_category, category, []) |> length() %>
+              <button
+                phx-click="switch_tab"
+                phx-value-tab={to_string(category)}
+                class={"#{if @active_tab == category, do: "border-blue-500 text-blue-600 dark:text-blue-400", else: "border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
+              >
+                <%= category_icon(category) %> <%= Finding.category_label(category) %>
+                <span class="ml-2 py-0.5 px-2.5 rounded-full text-xs font-medium bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400">
+                  <%= count %>
+                </span>
+              </button>
+            <% end %>
+          </nav>
+        </div>
+      </div>
+
+      <%!-- Tab Content --%>
+      <%= if @active_tab == :overview do %>
+        <%= render_overview_tab(assigns) %>
+      <% else %>
+        <%= render_category_tab(assigns, @active_tab) %>
+      <% end %>
+    </div>
+    """
+  end
+
+  # ============================================================================
+  # Helper Functions
+  # ============================================================================
+
+  defp group_findings_by_category(assigns) do
+    assigns.streams.findings
+    |> Enum.map(fn {_dom_id, finding} -> finding end)
+    |> Enum.group_by(& &1.category)
+  end
+
+  defp category_icon(:identity), do: "🆔"
+  defp category_icon(:legal), do: "⚖️"
+  defp category_icon(:financial), do: "💰"
+  defp category_icon(:reputation), do: "🌟"
+  defp category_icon(:technical), do: "⚙️"
+  defp category_icon(:relationships), do: "🤝"
+  defp category_icon(:activity), do: "📈"
+
+  defp render_overview_tab(assigns) do
+    ~H"""
+    <div class="space-y-6">
+      <%!-- Category Summary Cards --%>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <%= for category <- [:identity, :legal, :financial, :reputation, :technical, :relationships, :activity] do %>
+          <% findings = Map.get(@findings_by_category, category, []) %>
+          <% highest_risk = findings |> Enum.map(& &1.risk_level) |> Enum.max(&risk_level_value/1, fn -> :low end) %>
+          <div class="p-6 bg-white dark:bg-gray-800 rounded-lg shadow hover:shadow-lg transition-shadow border-l-4 #{category_border_color(highest_risk)}">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+                <%= category_icon(category) %> <%= Finding.category_label(category) %>
+              </h3>
+              <span class={"px-2 py-1 rounded text-xs font-medium #{risk_badge_class(highest_risk)}"}>
+                <%= String.upcase(to_string(highest_risk)) %>
+              </span>
+            </div>
+            <p class="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+              <%= length(findings) %>
+            </p>
+            <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">
+              <%= if length(findings) == 1, do: "finding", else: "findings" %>
+            </p>
+            <button
+              phx-click="switch_tab"
+              phx-value-tab={to_string(category)}
+              class="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm font-medium"
+            >
+              View Details →
+            </button>
+          </div>
+        <% end %>
+      </div>
+
+      <%!-- All Findings List --%>
       <div>
         <h2 class="text-xl font-semibold mb-4 text-gray-900 dark:text-white">
-          Findings (<%= Enum.count(@streams.findings) %>)
+          All Findings (<%= Enum.count(@streams.findings) %>)
         </h2>
 
         <div id="findings-container" class="space-y-4" phx-update="stream">
           <%= for {dom_id, finding} <- @streams.findings do %>
-            <div
-              id={dom_id}
-              class="p-6 bg-white dark:bg-gray-800 rounded-lg shadow hover:shadow-lg transition-shadow"
-            >
-              <div class="flex items-start justify-between">
-                <div class="flex-1">
-                  <div class="flex items-center gap-2 mb-2">
-                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
-                      <%= finding.title %>
-                    </h3>
-                    <span class={"px-2 py-1 rounded text-xs font-medium #{risk_badge_class(finding.risk_level)}"}>
-                      <%= String.upcase(to_string(finding.risk_level)) %>
-                    </span>
-                  </div>
-
-                  <%= if finding.snippet do %>
-                    <p class="text-gray-600 dark:text-gray-400 text-sm mb-3">
-                      <%= finding.snippet %>
-                    </p>
-                  <% end %>
-
-                  <div class="flex items-center gap-4 text-sm">
-                    <span class="text-gray-500 dark:text-gray-400">
-                      Category: <span class="font-medium"><%= Finding.category_label(finding.category) %></span>
-                    </span>
-
-                    <%= if finding.confidence do %>
-                      <span class="text-gray-500 dark:text-gray-400">
-                        Confidence: <span class="font-medium"><%= round(finding.confidence * 100) %>%</span>
-                      </span>
-                    <% end %>
-
-                    <%= if finding.source_ref do %>
-                      <a
-                        href={finding.source_ref}
-                        target="_blank"
-                        class="text-blue-600 dark:text-blue-400 hover:underline"
-                      >
-                        Source →
-                      </a>
-                    <% end %>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <%= render_finding_card(assigns, dom_id, finding) %>
           <% end %>
         </div>
 
-        <%!-- Empty state for findings --%>
+        <%!-- Empty state --%>
         <%= if Enum.count(@streams.findings) == 0 && @status != :loading do %>
           <div class="p-12 text-center bg-white dark:bg-gray-800 rounded-lg shadow">
             <%= if @status == :running do %>
@@ -366,15 +455,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
                 fill="none"
                 viewBox="0 0 24 24"
               >
-                <circle
-                  class="opacity-25"
-                  cx="12"
-                  cy="12"
-                  r="10"
-                  stroke="currentColor"
-                  stroke-width="4"
-                >
-                </circle>
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                 <path
                   class="opacity-75"
                   fill="currentColor"
@@ -389,9 +470,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
                 Findings will appear here as providers complete their analysis
               </p>
             <% else %>
-              <p class="text-gray-500 dark:text-gray-400">
-                No findings available
-              </p>
+              <p class="text-gray-500 dark:text-gray-400">No findings available</p>
             <% end %>
           </div>
         <% end %>
@@ -400,12 +479,166 @@ defmodule PrismaticWeb.DueDiligenceLive do
     """
   end
 
-  # ============================================================================
-  # Helper Functions
-  # ============================================================================
+  defp render_category_tab(assigns, category) do
+    assigns = assign(assigns, :category, category)
+    assigns = assign(assigns, :category_findings, Map.get(assigns.findings_by_category, category, []))
+
+    ~H"""
+    <div class="space-y-6">
+      <%!-- Category Summary --%>
+      <div class="p-6 bg-white dark:bg-gray-800 rounded-lg shadow">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-2xl font-semibold text-gray-900 dark:text-white">
+            <%= category_icon(@category) %> <%= Finding.category_label(@category) %>
+          </h2>
+          <button
+            phx-click="trigger_analysis"
+            phx-value-category={to_string(@category)}
+            class="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 text-sm font-medium"
+          >
+            🔍 Deep Analysis
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div>
+            <p class="text-sm text-gray-500 dark:text-gray-400">Total Findings</p>
+            <p class="text-2xl font-bold text-gray-900 dark:text-white">
+              <%= length(@category_findings) %>
+            </p>
+          </div>
+          <div>
+            <p class="text-sm text-gray-500 dark:text-gray-400">Critical Risk</p>
+            <p class="text-2xl font-bold text-red-600 dark:text-red-400">
+              <%= Enum.count(@category_findings, &(&1.risk_level == :critical)) %>
+            </p>
+          </div>
+          <div>
+            <p class="text-sm text-gray-500 dark:text-gray-400">High Risk</p>
+            <p class="text-2xl font-bold text-orange-600 dark:text-orange-400">
+              <%= Enum.count(@category_findings, &(&1.risk_level == :high)) %>
+            </p>
+          </div>
+          <div>
+            <p class="text-sm text-gray-500 dark:text-gray-400">Avg Confidence</p>
+            <p class="text-2xl font-bold text-gray-900 dark:text-white">
+              <%= if length(@category_findings) > 0,
+                do: "#{round(Enum.map(@category_findings, & &1.confidence) |> Enum.sum() / length(@category_findings) * 100)}%",
+                else: "N/A" %>
+            </p>
+          </div>
+        </div>
+
+        <%!-- Action Buttons --%>
+        <div class="mt-6 flex gap-3">
+          <button
+            phx-click="download_report"
+            phx-value-format="pdf"
+            phx-value-category={to_string(@category)}
+            class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm font-medium"
+          >
+            📄 Download <%= Finding.category_label(@category) %> Report
+          </button>
+          <button class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 text-sm font-medium">
+            🔗 View Source Links
+          </button>
+          <button class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm font-medium">
+            ✅ Mark as Reviewed
+          </button>
+        </div>
+      </div>
+
+      <%!-- Findings List --%>
+      <div>
+        <h3 class="text-lg font-semibold mb-4 text-gray-900 dark:text-white">
+          Findings
+        </h3>
+
+        <%= if length(@category_findings) > 0 do %>
+          <div class="space-y-4">
+            <%= for finding <- @category_findings do %>
+              <%= render_finding_card(assigns, "finding-#{finding.id}", finding) %>
+            <% end %>
+          </div>
+        <% else %>
+          <div class="p-12 text-center bg-white dark:bg-gray-800 rounded-lg shadow">
+            <p class="text-gray-500 dark:text-gray-400">
+              No findings in this category
+            </p>
+          </div>
+        <% end %>
+      </div>
+    </div>
+    """
+  end
+
+  defp render_finding_card(assigns, dom_id, finding) do
+    assigns = assign(assigns, :dom_id, dom_id)
+    assigns = assign(assigns, :finding, finding)
+
+    ~H"""
+    <div
+      id={@dom_id}
+      class="p-6 bg-white dark:bg-gray-800 rounded-lg shadow hover:shadow-lg transition-shadow"
+    >
+      <div class="flex items-start justify-between">
+        <div class="flex-1">
+          <div class="flex items-center gap-2 mb-2">
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+              <%= @finding.title %>
+            </h3>
+            <span class={"px-2 py-1 rounded text-xs font-medium #{risk_badge_class(@finding.risk_level)}"}>
+              <%= String.upcase(to_string(@finding.risk_level)) %>
+            </span>
+          </div>
+
+          <%= if @finding.snippet do %>
+            <p class="text-gray-600 dark:text-gray-400 text-sm mb-3">
+              <%= @finding.snippet %>
+            </p>
+          <% end %>
+
+          <div class="flex items-center gap-4 text-sm mb-3">
+            <span class="text-gray-500 dark:text-gray-400">
+              Category: <span class="font-medium"><%= Finding.category_label(@finding.category) %></span>
+            </span>
+
+            <%= if @finding.confidence do %>
+              <span class="text-gray-500 dark:text-gray-400">
+                Confidence: <span class="font-medium"><%= round(@finding.confidence * 100) %>%</span>
+              </span>
+            <% end %>
+
+            <%= if @finding.source_ref do %>
+              <a
+                href={@finding.source_ref}
+                target="_blank"
+                class="text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1"
+              >
+                🔗 Source →
+              </a>
+            <% end %>
+          </div>
+
+          <%!-- Action Buttons for Finding --%>
+          <div class="flex gap-2">
+            <button class="px-3 py-1.5 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded text-xs font-medium hover:bg-gray-200 dark:hover:bg-gray-600">
+              📋 Copy to Report
+            </button>
+            <button class="px-3 py-1.5 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded text-xs font-medium hover:bg-gray-200 dark:hover:bg-gray-600">
+              🔍 Investigate Further
+            </button>
+            <button class="px-3 py-1.5 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded text-xs font-medium hover:bg-gray-200 dark:hover:bg-gray-600">
+              ✅ Mark Verified
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    """
+  end
 
   defp summary_subject_display(%Summary{subject: subject}) when is_binary(subject), do: subject
-
   defp summary_subject_display(%Summary{subject: %{name: name}}) when is_binary(name), do: name
   defp summary_subject_display(_), do: "Unknown Subject"
 
@@ -423,4 +656,14 @@ defmodule PrismaticWeb.DueDiligenceLive do
 
   defp risk_badge_class(:critical),
     do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+
+  defp category_border_color(:low), do: "border-green-500"
+  defp category_border_color(:medium), do: "border-yellow-500"
+  defp category_border_color(:high), do: "border-orange-500"
+  defp category_border_color(:critical), do: "border-red-500"
+
+  defp risk_level_value(:low), do: 1
+  defp risk_level_value(:medium), do: 2
+  defp risk_level_value(:high), do: 3
+  defp risk_level_value(:critical), do: 4
 end
