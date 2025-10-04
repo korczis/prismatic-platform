@@ -116,32 +116,56 @@ defmodule PrismaticWeb.McpController do
   def state(conn, params) do
     start_time = System.monotonic_time()
 
-    scope = Map.get(params, "scope", "all")
-    detail = Map.get(params, "detail", "basic")
-
-    emit_telemetry(:state, :start, %{}, %{scope: scope, detail: detail})
-
     try do
-      state_data = State.snapshot(scope: scope, detail: detail)
+      # Convert string params to atoms for scope and detail
+      scope =
+        params
+        |> Map.get("scope", "all")
+        |> String.to_existing_atom()
 
-      duration = System.monotonic_time() - start_time
-      emit_telemetry(:state, :stop, %{duration: duration}, %{scope: scope, detail: detail})
+      detail =
+        params
+        |> Map.get("detail", "normal")
+        |> String.to_existing_atom()
 
-      conn
-      |> put_resp_header("cache-control", "no-cache")
-      |> json(%{
-        ok: true,
-        data: state_data,
-        timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
-        scope: scope,
-        detail: detail
-      })
+      emit_telemetry(:state, :start, %{}, %{scope: scope, detail: detail})
+
+      case State.snapshot(scope: scope, detail: detail) do
+        {:ok, state_data} ->
+          duration = System.monotonic_time() - start_time
+          emit_telemetry(:state, :stop, %{duration: duration}, %{scope: scope, detail: detail})
+
+          conn
+          |> put_resp_header("cache-control", "no-cache")
+          |> json(%{
+            ok: true,
+            data: state_data,
+            timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+            scope: to_string(scope),
+            detail: to_string(detail)
+          })
+
+        {:error, reason} ->
+          duration = System.monotonic_time() - start_time
+          emit_telemetry(:state, :exception, %{duration: duration}, %{error: reason})
+
+          Logger.error("MCP state failed: #{inspect(reason)}")
+
+          conn
+          |> put_status(:internal_server_error)
+          |> json(%{
+            error: %{
+              type: "state_snapshot_failed",
+              message: "Failed to generate state snapshot: #{inspect(reason)}"
+            }
+          })
+      end
     rescue
       error ->
         duration = System.monotonic_time() - start_time
-        emit_telemetry(:state, :exception, %{duration: duration}, %{scope: scope, error: error})
+        emit_telemetry(:state, :exception, %{duration: duration}, %{error: error})
 
-        Logger.error("MCP state failed: #{inspect(error)}")
+        Logger.error("MCP state exception: #{Exception.message(error)}")
 
         conn
         |> put_status(:internal_server_error)
