@@ -1,0 +1,193 @@
+<div class="prompt-ide-container h-screen flex flex-col bg-gray-50 dark:bg-gray-900">
+  <%!-- Top Navigation Bar --%>
+  <div class="ide-topbar flex items-center justify-between px-4 py-2 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+    <div class="flex items-center space-x-4">
+      <h1 class="text-lg font-semibold text-gray-900 dark:text-white">
+        <%= @prompt.name %>
+      </h1>
+      <span class="text-sm text-gray-500 dark:text-gray-400">
+        <%= if @execution, do: "Execution: #{@execution.id}", else: "No active execution" %>
+      </span>
+    </div>
+
+    <div class="flex items-center space-x-2">
+      <%!-- Heartbeat Indicator --%>
+      <%= if @last_heartbeat do %>
+        <div class="flex items-center space-x-2 text-green-600 dark:text-green-400">
+          <span class="relative flex h-3 w-3">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span>
+          </span>
+          <span class="text-xs">Connected</span>
+        </div>
+      <% end %>
+
+      <%!-- Action Buttons --%>
+      <button
+        type="button"
+        phx-click="analyze_plan"
+        class="px-3 py-1.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600"
+      >
+        Analyze Plan
+      </button>
+
+      <%= if @execution && @execution.status == :running do %>
+        <button
+          type="button"
+          phx-click="cancel_execution"
+          class="px-3 py-1.5 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700"
+        >
+          Cancel
+        </button>
+      <% else %>
+        <button
+          type="button"
+          phx-click="execute_prompt"
+          class="px-3 py-1.5 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700"
+        >
+          Execute
+        </button>
+      <% end %>
+
+      <button
+        type="button"
+        phx-click="command_palette_open"
+        class="px-3 py-1.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600"
+        title="Command Palette (Cmd+K)"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <%!-- Main Content Area --%>
+  <div class="ide-main flex-1 flex overflow-hidden">
+    <%!-- Left Panel: Editor (65%) --%>
+    <div class="editor-panel w-[65%] flex flex-col border-r border-gray-200 dark:border-gray-700">
+      <%!-- Editor Header --%>
+      <div class="editor-header flex items-center justify-between px-4 py-2 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+        <h2 class="text-sm font-medium text-gray-900 dark:text-white">Prompt Editor</h2>
+        <div class="flex items-center space-x-2 text-xs text-gray-500 dark:text-gray-400">
+          <span>Lines: <%= String.split(@prompt.content, "\n") |> length() %></span>
+          <span>|</span>
+          <span>Characters: <%= String.length(@prompt.content) %></span>
+        </div>
+      </div>
+
+      <%!-- Editor Component --%>
+      <div class="flex-1 overflow-hidden">
+        <.live_component
+          module={EditorComponent}
+          id="prompt-editor"
+          content={@prompt.content}
+          theme={@ui_state.editor_theme}
+          font_size={@ui_state.editor_font_size}
+        />
+      </div>
+
+      <%!-- Context Attachments Panel - Temporarily disabled --%>
+    </div>
+
+    <%!-- Right Panel: Plan/Result/Diff + Events (35%) --%>
+    <div class="right-panel w-[35%] flex flex-col">
+      <%!-- Tabbed Panels: Plan/Result/Diff --%>
+      <div class="tabbed-panels flex-1 flex flex-col">
+        <%!-- Tab Navigation --%>
+        <div class="tabs-nav flex border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800">
+          <%= for panel <- [:plan, :result, :diff] do %>
+            <button
+              type="button"
+              phx-click="switch_right_panel"
+              phx-value-panel={panel}
+              class={[
+                "flex-1 px-4 py-2 text-sm font-medium transition-colors",
+                if(@active_right_panel == panel,
+                  do: "text-blue-600 border-b-2 border-blue-600 dark:text-blue-400 dark:border-blue-400",
+                  else: "text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
+                )
+              ]}
+            >
+              <%= String.capitalize(to_string(panel)) %>
+            </button>
+          <% end %>
+        </div>
+
+        <%!-- Tab Content --%>
+        <div class="tab-content flex-1 overflow-hidden">
+          <%= case @active_right_panel do %>
+            <% :plan -> %>
+              <.live_component
+                module={PlanPanelComponent}
+                id="plan-panel"
+                plan={@execution_plan}
+              />
+            <% :result -> %>
+              <.live_component
+                module={ResultPanelComponent}
+                id="result-panel"
+                execution={@execution}
+              />
+            <% :diff -> %>
+              <.live_component
+                module={DiffPanelComponent}
+                id="diff-panel"
+                execution={@execution}
+              />
+          <% end %>
+        </div>
+      </div>
+
+      <%!-- Events Stream Panel --%>
+      <div class="events-panel h-64 border-t border-gray-200 dark:border-gray-700">
+        <.live_component
+          module={EventsStreamComponent}
+          id="events-stream"
+          events={@events_stream}
+          filter={@ui_state.events_filter}
+        />
+      </div>
+    </div>
+  </div>
+
+  <%!-- Bottom Timeline Drawer (Collapsible) --%>
+  <%= if @ui_state.timeline_visible do %>
+    <div class="timeline-drawer h-48 border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800">
+      <.live_component
+        module={TimelineComponent}
+        id="timeline"
+        executions={@timeline.executions}
+        selected={@timeline.selected}
+      />
+    </div>
+  <% end %>
+
+  <%!-- Command Palette Modal --%>
+  <%= if @command_palette_open do %>
+    <div
+      class="command-palette-overlay fixed inset-0 bg-black bg-opacity-50 flex items-start justify-center pt-20 z-50"
+      phx-click="command_palette_close"
+    >
+      <div
+        class="command-palette bg-white dark:bg-gray-800 rounded-lg shadow-xl w-full max-w-2xl"
+        phx-click-away="command_palette_close"
+      >
+        <%!-- Temporarily disabled: <.command_palette /> --%>
+        <p class="p-4 text-gray-500">Command palette coming soon...</p>
+      </div>
+    </div>
+  <% end %>
+
+  <%!-- Timeline Toggle Button (Fixed Bottom Right) --%>
+  <button
+    type="button"
+    phx-click="toggle_timeline"
+    class="fixed bottom-4 right-4 p-3 bg-blue-600 text-white rounded-full shadow-lg hover:bg-blue-700 transition-colors z-10"
+    title="Toggle Timeline"
+  >
+    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+    </svg>
+  </button>
+</div>

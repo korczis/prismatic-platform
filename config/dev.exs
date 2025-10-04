@@ -1,5 +1,9 @@
 import Config
 
+# Configure PrismaticCore feature flags for development
+# Master toggle for MCP infrastructure - enabled in development
+config :prismatic_core, :mcp_enabled, true
+
 # ✨ Console backend configuration with rich metadata
 config :logger, :default_formatter,
   format: "[$level] $message $metadata\n",

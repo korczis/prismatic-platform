@@ -105,7 +105,7 @@ defmodule PrismaticWeb.ApiSpec do
       paths: Paths.from_router(Router),
       components: %{
         schemas: %{
-          # Common schemas will be defined here
+          # Common schemas
           "Error" => %OpenApiSpex.Schema{
             title: "Error Response",
             description: "Standard error response format",
@@ -192,7 +192,17 @@ defmodule PrismaticWeb.ApiSpec do
                 }
               }
             }
-          }
+          },
+          # MCP (Model Context Protocol) schemas - call schema() function from macro
+          "MCPResponse" => PrismaticWeb.Schemas.MCPSchemas.MCPResponse.schema(),
+          "MCPError" => PrismaticWeb.Schemas.MCPSchemas.MCPError.schema(),
+          "MCPExecRequest" => PrismaticWeb.Schemas.MCPSchemas.MCPExecRequest.schema(),
+          "MCPExecResponse" => PrismaticWeb.Schemas.MCPSchemas.MCPExecResponse.schema(),
+          "MCPManifest" => PrismaticWeb.Schemas.MCPSchemas.MCPManifest.schema(),
+          "MCPState" => PrismaticWeb.Schemas.MCPSchemas.MCPState.schema(),
+          "MCPTool" => PrismaticWeb.Schemas.MCPSchemas.MCPTool.schema(),
+          "MCPToolsRegistry" => PrismaticWeb.Schemas.MCPSchemas.MCPToolsRegistry.schema(),
+          "MCPStateParams" => PrismaticWeb.Schemas.MCPSchemas.MCPStateParams.schema()
         },
         securitySchemes: %{
           "ApiKeyAuth" => %{

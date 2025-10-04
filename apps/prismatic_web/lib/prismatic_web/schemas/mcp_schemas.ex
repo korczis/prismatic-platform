@@ -7,7 +7,7 @@ defmodule PrismaticWeb.Schemas.MCPSchemas do
   """
 
   require OpenApiSpex
-  alias OpenApiSpex.Schema
+  alias OpenApiSpex.{Schema, Reference}
 
   defmodule MCPManifest do
     @moduledoc "System manifest containing capabilities and metadata"
@@ -262,7 +262,7 @@ defmodule PrismaticWeb.Schemas.MCPSchemas do
       properties: %{
         tools: %Schema{
           type: :array,
-          items: MCPTool,
+          items: %Reference{"$ref": "#/components/schemas/MCPTool"},
           description: "Array of available tools"
         },
         count: %Schema{
@@ -390,7 +390,11 @@ defmodule PrismaticWeb.Schemas.MCPSchemas do
           description: "Success indicator"
         },
         data: %Schema{
-          oneOf: [MCPManifest, MCPState, MCPToolsRegistry],
+          oneOf: [
+            %Reference{"$ref": "#/components/schemas/MCPManifest"},
+            %Reference{"$ref": "#/components/schemas/MCPState"},
+            %Reference{"$ref": "#/components/schemas/MCPToolsRegistry"}
+          ],
           description: "Response data (varies by endpoint)"
         },
         generated_at: %Schema{

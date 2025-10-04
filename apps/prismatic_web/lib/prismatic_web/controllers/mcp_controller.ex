@@ -49,6 +49,7 @@ defmodule PrismaticWeb.McpController do
 
   require Logger
 
+  alias OpenApiSpex.Reference
   alias PrismaticWeb.Schemas.MCPSchemas
 
   # MCP service modules (to be implemented)
@@ -83,8 +84,8 @@ defmodule PrismaticWeb.McpController do
     **Rate Limiting**: Subject to 120 requests/minute default limit.
     """,
     responses: [
-      ok: {"System manifest retrieved successfully", "application/json", MCPSchemas.MCPResponse},
-      internal_server_error: {"Failed to generate manifest", "application/json", MCPSchemas.MCPError}
+      ok: {"System manifest retrieved successfully", "application/json", %Reference{"$ref": "#/components/schemas/MCPResponse"}},
+      internal_server_error: {"Failed to generate manifest", "application/json", %Reference{"$ref": "#/components/schemas/MCPError"}}
     ]
   def describe(conn, _params) do
     start_time = System.monotonic_time()
@@ -160,8 +161,8 @@ defmodule PrismaticWeb.McpController do
       ]
     ],
     responses: [
-      ok: {"Runtime state retrieved successfully", "application/json", MCPSchemas.MCPResponse},
-      internal_server_error: {"Failed to generate state snapshot", "application/json", MCPSchemas.MCPError}
+      ok: {"Runtime state retrieved successfully", "application/json", %Reference{"$ref": "#/components/schemas/MCPResponse"}},
+      internal_server_error: {"Failed to generate state snapshot", "application/json", %Reference{"$ref": "#/components/schemas/MCPError"}}
     ]
   def state(conn, params) do
     start_time = System.monotonic_time()
@@ -252,8 +253,8 @@ defmodule PrismaticWeb.McpController do
     **Validation**: All tools include comprehensive JSON Schema validation.
     """,
     responses: [
-      ok: {"Tools registry retrieved successfully", "application/json", MCPSchemas.MCPResponse},
-      internal_server_error: {"Failed to generate tools registry", "application/json", MCPSchemas.MCPError}
+      ok: {"Tools registry retrieved successfully", "application/json", %Reference{"$ref": "#/components/schemas/MCPResponse"}},
+      internal_server_error: {"Failed to generate tools registry", "application/json", %Reference{"$ref": "#/components/schemas/MCPError"}}
     ]
   def tools(conn, _params) do
     start_time = System.monotonic_time()
@@ -320,16 +321,16 @@ defmodule PrismaticWeb.McpController do
     **Timeout Configuration**: Default 30 seconds, maximum 5 minutes.
     **Execution ID**: Unique identifier returned for tracking and auditing.
     """,
-    request_body: {"Tool execution request", "application/json", MCPSchemas.MCPExecRequest},
+    request_body: {"Tool execution request", "application/json", %Reference{"$ref": "#/components/schemas/MCPExecRequest"}},
     responses: [
-      ok: {"Tool executed successfully", "application/json", MCPSchemas.MCPExecResponse},
-      bad_request: {"Invalid tool or arguments", "application/json", MCPSchemas.MCPError},
-      unauthorized: {"Authentication required", "application/json", MCPSchemas.MCPError},
-      forbidden: {"Insufficient permissions", "application/json", MCPSchemas.MCPError},
-      not_found: {"Tool not found", "application/json", MCPSchemas.MCPError},
-      request_timeout: {"Execution timed out", "application/json", MCPSchemas.MCPError},
-      too_many_requests: {"Concurrency limit reached", "application/json", MCPSchemas.MCPError},
-      internal_server_error: {"Execution failed", "application/json", MCPSchemas.MCPError}
+      ok: {"Tool executed successfully", "application/json", %Reference{"$ref": "#/components/schemas/MCPExecResponse"}},
+      bad_request: {"Invalid tool or arguments", "application/json", %Reference{"$ref": "#/components/schemas/MCPError"}},
+      unauthorized: {"Authentication required", "application/json", %Reference{"$ref": "#/components/schemas/MCPError"}},
+      forbidden: {"Insufficient permissions", "application/json", %Reference{"$ref": "#/components/schemas/MCPError"}},
+      not_found: {"Tool not found", "application/json", %Reference{"$ref": "#/components/schemas/MCPError"}},
+      request_timeout: {"Execution timed out", "application/json", %Reference{"$ref": "#/components/schemas/MCPError"}},
+      too_many_requests: {"Concurrency limit reached", "application/json", %Reference{"$ref": "#/components/schemas/MCPError"}},
+      internal_server_error: {"Execution failed", "application/json", %Reference{"$ref": "#/components/schemas/MCPError"}}
     ]
   def exec(conn, params) do
     start_time = System.monotonic_time()
@@ -468,7 +469,7 @@ defmodule PrismaticWeb.McpController do
     ],
     responses: [
       ok: {"Event stream started", "text/event-stream", %OpenApiSpex.Schema{type: :string, description: "Server-Sent Events stream"}},
-      internal_server_error: {"Failed to start event stream", "application/json", MCPSchemas.MCPError}
+      internal_server_error: {"Failed to start event stream", "application/json", %Reference{"$ref": "#/components/schemas/MCPError"}}
     ]
   def events(conn, params) do
     start_time = System.monotonic_time()
