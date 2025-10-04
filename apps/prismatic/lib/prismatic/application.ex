@@ -30,6 +30,12 @@ defmodule Prismatic.Application do
       # MCP Exec Server - GenServer for tool execution with queue management
       Prismatic.MCP.Exec.Server,
 
+      # MCP SSE Connections Registry - For tracking SSE client connections
+      {Registry, keys: :unique, name: :sse_connections_registry},
+
+      # MCP SSE Supervisor - DynamicSupervisor for Server-Sent Events connections
+      Prismatic.MCP.Events.SSESupervisor,
+
       # NEW: ChatSession Registry (for per-conversation processes)
       {Registry, keys: :unique, name: PrismaticWeb.LLM.ChatRegistry},
 

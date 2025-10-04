@@ -57,6 +57,21 @@ defmodule Prismatic.MCP.Events do
   def start_stream(conn, client_id, last_event_id, params) do
     filter = Map.get(params, "filter", "all")
     topics = Map.get(params, "topics")
+    start_time = System.monotonic_time()
+
+    metadata = %{
+      client_id: client_id,
+      filter: filter,
+      last_event_id: last_event_id,
+      reconnect: !is_nil(last_event_id)
+    }
+
+    # Emit telemetry start event
+    :telemetry.execute(
+      [:prismatic, :mcp, :events, :stream, :start],
+      %{system_time: System.system_time()},
+      metadata
+    )
 
     Logger.info("Starting SSE stream",
       client_id: client_id,
@@ -64,30 +79,53 @@ defmodule Prismatic.MCP.Events do
       last_event_id: last_event_id
     )
 
-    # Subscribe to relevant PubSub topics
-    subscribe_to_topics(filter, topics)
+    try do
+      # Subscribe to relevant PubSub topics
+      subscribe_to_topics(filter, topics)
 
-    # Send initial connection event
-    conn = send_sse_event(conn, %{
-      id: "connect_#{client_id}",
-      event: "connected",
-      data: %{
-        client_id: client_id,
-        timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
-        heartbeat_interval_ms: @heartbeat_interval
-      }
-    })
+      # Send initial connection event
+      conn = send_sse_event(conn, %{
+        id: "connect_#{client_id}",
+        event: "connected",
+        data: %{
+          client_id: client_id,
+          timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+          heartbeat_interval_ms: @heartbeat_interval
+        }
+      })
 
-    # Catch up on missed events if reconnecting
-    conn =
-      if last_event_id do
-        replay_missed_events(conn, client_id, last_event_id)
-      else
+      # Catch up on missed events if reconnecting
+      conn =
+        if last_event_id do
+          replay_missed_events(conn, client_id, last_event_id)
+        else
+          conn
+        end
+
+      # Start event loop
+      result_conn = stream_loop(conn, client_id, filter, topics)
+
+      # Emit telemetry stop event
+      duration = System.monotonic_time() - start_time
+      :telemetry.execute(
+        [:prismatic, :mcp, :events, :stream, :stop],
+        %{duration: duration},
+        metadata
+      )
+
+      result_conn
+    rescue
+      e ->
+        duration = System.monotonic_time() - start_time
+        :telemetry.execute(
+          [:prismatic, :mcp, :events, :stream, :exception],
+          %{duration: duration},
+          Map.merge(metadata, %{kind: :error, reason: Exception.message(e)})
+        )
+        Logger.error("Failed to start SSE stream for client #{client_id}: #{Exception.message(e)}")
+        cleanup_stream(client_id)
         conn
-      end
-
-    # Start event loop
-    stream_loop(conn, client_id, filter, topics)
+    end
   end
 
   # Private functions
@@ -254,11 +292,50 @@ defmodule Prismatic.MCP.Events do
   """
   @spec broadcast(String.t(), String.t(), map()) :: :ok
   def broadcast(channel, event_type, event_data) do
-    Phoenix.PubSub.broadcast(
-      Prismatic.PubSub,
-      "mcp:#{channel}",
-      {:pubsub_event, event_type, event_data}
+    start_time = System.monotonic_time()
+
+    metadata = %{
+      channel: channel,
+      event_type: event_type
+    }
+
+    # Emit telemetry start event
+    :telemetry.execute(
+      [:prismatic, :mcp, :events, :broadcast, :start],
+      %{system_time: System.system_time()},
+      metadata
     )
+
+    try do
+      result =
+        Phoenix.PubSub.broadcast(
+          Prismatic.PubSub,
+          "mcp:#{channel}",
+          {:pubsub_event, event_type, event_data}
+        )
+
+      # Emit telemetry stop event
+      duration = System.monotonic_time() - start_time
+      data_size = :erlang.term_to_binary(event_data) |> byte_size()
+
+      :telemetry.execute(
+        [:prismatic, :mcp, :events, :broadcast, :stop],
+        %{duration: duration, data_size: data_size},
+        metadata
+      )
+
+      result
+    rescue
+      e ->
+        duration = System.monotonic_time() - start_time
+        :telemetry.execute(
+          [:prismatic, :mcp, :events, :broadcast, :exception],
+          %{duration: duration},
+          Map.merge(metadata, %{kind: :error, reason: Exception.message(e)})
+        )
+        Logger.error("Failed to broadcast event #{event_type} on channel #{channel}: #{Exception.message(e)}")
+        :ok
+    end
   end
 
   @doc """
