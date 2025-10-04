@@ -646,6 +646,160 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsLive do
     }
   end
 
+  ## Data Loading Functions for Tabs
+
+  defp load_timeline_performance(_case_id) do
+    %{
+      current_phase: "Důkazní řízení (Evidence Phase)",
+      phase_efficiency: 1.08,
+      milestones: [
+        %{
+          phase: "Podání žaloby (Complaint Filing)",
+          planned_date: ~D[2024-03-15],
+          actual_date: ~D[2024-03-15],
+          status: "Completed",
+          efficiency: 1.0
+        },
+        %{
+          phase: "Vyjádření žalovaného (Defendant Response)",
+          planned_date: ~D[2024-04-30],
+          actual_date: ~D[2024-04-25],
+          status: "Completed",
+          efficiency: 1.12
+        },
+        %{
+          phase: "Důkazní řízení (Evidence Phase)",
+          planned_date: ~D[2024-08-15],
+          actual_date: nil,
+          status: "In Progress",
+          efficiency: 1.08
+        },
+        %{
+          phase: "Závěrečná jednání (Final Hearings)",
+          planned_date: ~D[2024-11-30],
+          actual_date: nil,
+          status: "Pending",
+          efficiency: nil
+        },
+        %{
+          phase: "Rozhodnutí soudu (Court Decision)",
+          planned_date: ~D[2025-01-15],
+          actual_date: nil,
+          status: "Planned",
+          efficiency: nil
+        }
+      ],
+      bottlenecks: [
+        "Expert witness scheduling delays",
+        "Document translation requirements",
+        "Court calendar constraints"
+      ],
+      acceleration_opportunities: [
+        "Expedited expert witness coordination",
+        "Pre-hearing settlement negotiations",
+        "Electronic evidence submission"
+      ]
+    }
+  end
+
+  defp load_load_test_results(_case_id) do
+    %{
+      test_scenarios: [
+        %{
+          scenario: "Multiple Expert Witnesses Under Time Pressure",
+          load_level: "High",
+          argument_resilience: 0.89,
+          performance_rating: "Strong",
+          breakdown_points: [
+            "Witness coordination complexity at 5+ experts",
+            "Calendar scheduling conflicts"
+          ]
+        },
+        %{
+          scenario: "Complex Technical Evidence Chain",
+          load_level: "Very High",
+          argument_resilience: 0.82,
+          performance_rating: "Good",
+          breakdown_points: [
+            "Expert testimony contradictions",
+            "Technical jargon comprehension"
+          ]
+        },
+        %{
+          scenario: "Aggressive Defense Strategy",
+          load_level: "Extreme",
+          argument_resilience: 0.76,
+          performance_rating: "Average",
+          breakdown_points: [
+            "Credibility challenges on key witnesses",
+            "Procedural objections volume"
+          ]
+        }
+      ],
+      stress_test_results: %{
+        peak_performance_threshold: "4 expert witnesses simultaneously",
+        failure_mode: "Coordination breakdown and timeline slippage",
+        recovery_time: "2-3 weeks with additional resources",
+        mitigation_strategies: [
+          "Pre-trial expert witness preparation sessions",
+          "Backup expert witness roster",
+          "Enhanced case management coordination"
+        ]
+      },
+      throughput_analysis: %{
+        arguments_per_hearing: 12,
+        effective_argument_rate: 0.83,
+        time_per_argument: "18 minutes average",
+        court_efficiency: "Above court average (+15%)"
+      }
+    }
+  end
+
+  defp load_scalability_assessment(_case_id) do
+    %{
+      scalability_factors: [
+        %{
+          factor: "Expert Witness Coordination",
+          current_load: "3 active experts",
+          scaling_capacity: "Up to 8 experts manageable",
+          bottleneck_risk: "Medium",
+          optimization: "Centralized coordination platform"
+        },
+        %{
+          factor: "Document Management",
+          current_load: "1,250 pages evidence",
+          scaling_capacity: "5,000+ pages with current system",
+          bottleneck_risk: "Low",
+          optimization: "Digital document management system"
+        },
+        %{
+          factor: "Hearing Preparation Time",
+          current_load: "40 hours per hearing",
+          scaling_capacity: "Linear scaling with paralegal support",
+          bottleneck_risk: "Medium",
+          optimization: "Standardized preparation templates"
+        }
+      ],
+      performance_scaling: %{
+        linear_scaling_range: "Current capacity to 3x complexity",
+        performance_degradation_point: "Beyond 8 expert witnesses",
+        recommended_scaling_approach: "Modular case team expansion",
+        resource_optimization: "Technology-assisted case management"
+      },
+      architecture_assessment: %{
+        current_approach: "Traditional litigation with technology augmentation",
+        scalability_rating: 0.82,
+        modernization_opportunities: [
+          "AI-powered legal research integration",
+          "Automated document analysis",
+          "Video deposition remote capabilities",
+          "Real-time trial presentation systems"
+        ],
+        future_capacity: "Capable of handling 5x current case complexity"
+      }
+    }
+  end
+
   ## View Helper Functions for Template
 
   defp case_outcome_color("Plaintiff victory"), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
