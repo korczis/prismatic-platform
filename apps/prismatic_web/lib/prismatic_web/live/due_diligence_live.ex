@@ -23,7 +23,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
   use PrismaticWeb, :live_view
 
   alias Prismatic.Agents.Societies.DueDiligenceSociety
-  alias Prismatic.OSINT.{Finding, Summary}
+  alias Prismatic.OSINT.{Finding, Summary, DDInvestigation}
 
   # ============================================================================
   # LiveView Lifecycle
@@ -31,12 +31,14 @@ defmodule PrismaticWeb.DueDiligenceLive do
 
   @impl true
   def mount(_params, _session, socket) do
-    # Index view - shows recent investigations
+    # Index view - shows recent investigations from database
+    recent_investigations = DDInvestigation.list_investigations(limit: 20, status: "completed")
+
     socket =
       socket
       |> assign(:page_title, "Due Diligence Investigations")
       |> assign(:view, :index)
-      |> assign(:recent_investigations, [])
+      |> assign(:recent_investigations, recent_investigations)
 
     {:ok, socket}
   end
@@ -75,13 +77,30 @@ defmodule PrismaticWeb.DueDiligenceLive do
         {:noreply, assign(socket, :status, :running)}
 
       {:error, :not_found} ->
-        # Invalid investigation ID
-        socket =
-          socket
-          |> put_flash(:error, "Investigation not found")
-          |> push_navigate(to: ~p"/dd")
+        # Not in GenServer state - try loading from database
+        case DDInvestigation.get_investigation(investigation_id) do
+          nil ->
+            # Not found anywhere - invalid investigation ID
+            socket =
+              socket
+              |> put_flash(:error, "Investigation not found")
+              |> push_navigate(to: ~p"/dd")
 
-        {:noreply, socket}
+            {:noreply, socket}
+
+          db_investigation ->
+            # Found in database - load completed investigation
+            summary = build_summary_from_db(db_investigation)
+            findings = load_findings_from_db(db_investigation)
+
+            socket =
+              socket
+              |> assign(:summary, summary)
+              |> assign(:findings, findings)
+              |> assign(:status, :completed)
+
+            {:noreply, socket}
+        end
     end
   end
 
@@ -200,28 +219,100 @@ defmodule PrismaticWeb.DueDiligenceLive do
         </form>
       </div>
 
-      <%!-- Recent Investigations (Empty State for MVP) --%>
-      <div class="p-12 text-center bg-white dark:bg-gray-800 rounded-lg shadow">
-        <svg
-          class="mx-auto h-12 w-12 text-gray-400"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          aria-hidden="true"
-        >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-          />
-        </svg>
-        <h3 class="mt-2 text-sm font-semibold text-gray-900 dark:text-white">
-          No investigations yet
-        </h3>
-        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-          Start your first investigation using the form above
-        </p>
+      <%!-- Recent Investigations --%>
+      <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
+        <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+          <h2 class="text-xl font-semibold text-gray-900 dark:text-white">
+            Investigation History
+          </h2>
+          <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+            Recent due diligence investigations
+          </p>
+        </div>
+
+        <%= if Enum.empty?(@recent_investigations) do %>
+          <%!-- Empty State --%>
+          <div class="p-12 text-center">
+            <svg
+              class="mx-auto h-12 w-12 text-gray-400"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              aria-hidden="true"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+              />
+            </svg>
+            <h3 class="mt-2 text-sm font-semibold text-gray-900 dark:text-white">
+              No investigations yet
+            </h3>
+            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+              Start your first investigation using the form above
+            </p>
+          </div>
+        <% else %>
+          <%!-- Investigation List --%>
+          <div class="divide-y divide-gray-200 dark:divide-gray-700">
+            <%= for investigation <- @recent_investigations do %>
+              <.link
+                navigate={~p"/dd/#{investigation.investigation_id}"}
+                class="block hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+              >
+                <div class="p-6">
+                  <div class="flex items-center justify-between">
+                    <div class="flex-1">
+                      <div class="flex items-center gap-3">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+                          <%= display_investigation_subject(investigation) %>
+                        </h3>
+                        <span class={"px-3 py-1 rounded-full text-xs font-medium #{recommendation_badge_class(String.to_existing_atom(investigation.summary["recommendation"]))}"}>
+                          <%= String.upcase(investigation.summary["recommendation"]) %>
+                        </span>
+                        <span class={"px-2 py-1 rounded text-xs font-medium #{risk_badge_class(String.to_existing_atom(investigation.summary["overall_risk"]))}"}>
+                          <%= String.upcase(investigation.summary["overall_risk"]) %> RISK
+                        </span>
+                      </div>
+
+                      <div class="mt-2 flex items-center gap-4 text-sm text-gray-600 dark:text-gray-400">
+                        <span>
+                          <%= investigation.summary["findings_count"] %> findings
+                        </span>
+                        <span>•</span>
+                        <span>
+                          <%= format_datetime(investigation.completed_at) %>
+                        </span>
+                        <span>•</span>
+                        <span>
+                          <%= investigation.duration_seconds %>s duration
+                        </span>
+                      </div>
+                    </div>
+
+                    <div class="ml-4">
+                      <svg
+                        class="h-5 w-5 text-gray-400"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M9 5l7 7-7 7"
+                        />
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+              </.link>
+            <% end %>
+          </div>
+        <% end %>
       </div>
     </div>
     """
@@ -665,4 +756,76 @@ defmodule PrismaticWeb.DueDiligenceLive do
   defp risk_level_value(:medium), do: 2
   defp risk_level_value(:high), do: 3
   defp risk_level_value(:critical), do: 4
+
+  # ============================================================================
+  # Database Loading Helpers
+  # ============================================================================
+
+  defp display_investigation_subject(%{subject: subject}) when is_binary(subject), do: subject
+
+  defp display_investigation_subject(%{subject: %{"name" => name}}) when is_binary(name),
+    do: name
+
+  defp display_investigation_subject(_), do: "Unknown Subject"
+
+  defp format_datetime(nil), do: "N/A"
+
+  defp format_datetime(datetime) do
+    Calendar.strftime(datetime, "%Y-%m-%d %H:%M")
+  end
+
+  defp build_summary_from_db(db_investigation) do
+    # Convert database investigation to Summary struct
+    %Summary{
+      investigation_id: db_investigation.investigation_id,
+      subject: db_investigation.subject,
+      recommendation: String.to_existing_atom(db_investigation.summary["recommendation"]),
+      overall_risk: String.to_existing_atom(db_investigation.summary["overall_risk"]),
+      confidence: db_investigation.summary["confidence"],
+      findings_count: db_investigation.summary["findings_count"],
+      critical_flags: [],
+      providers_used: db_investigation.providers_used,
+      started_at: db_investigation.started_at,
+      completed_at: db_investigation.completed_at,
+      duration_seconds: db_investigation.duration_seconds
+    }
+  end
+
+  defp load_findings_from_db(db_investigation) do
+    # Convert database findings to Finding structs
+    Enum.map(db_investigation.findings, fn db_finding ->
+      %Finding{
+        id: db_finding.finding_id,
+        title: db_finding.title,
+        category: String.to_existing_atom(db_finding.category),
+        risk_level: String.to_existing_atom(db_finding.risk_level),
+        confidence: db_finding.confidence,
+        snippet: db_finding.snippet,
+        source_ref: db_finding.source_ref,
+        metadata: db_finding.metadata || %{}
+      }
+    end)
+  end
+
+  # Helper functions for rendering
+  defp display_investigation_subject(investigation) do
+    case investigation.investigation_type do
+      "company" ->
+        investigation.target_company || "Unknown Company"
+      "person" ->
+        investigation.target_person || "Unknown Person"
+      _ ->
+        investigation.investigation_id
+    end
+  end
+
+  defp format_datetime(nil), do: "N/A"
+  defp format_datetime(datetime) do
+    case DateTime.from_naive(datetime, "Etc/UTC") do
+      {:ok, dt} ->
+        Calendar.strftime(dt, "%b %d, %Y %I:%M %p")
+      _ ->
+        "Invalid date"
+    end
+  end
 end

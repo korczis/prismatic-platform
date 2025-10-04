@@ -46,7 +46,7 @@ defmodule Prismatic.Agents.Societies.DueDiligenceSociety do
 
   require Logger
 
-  alias Prismatic.OSINT.{Finding, Summary, Provider}
+  alias Prismatic.OSINT.{Finding, Summary, Provider, DDInvestigation, DDFinding}
   alias Prismatic.OSINT.Providers.StubBasicProfile
 
   @type subject :: String.t() | map()
@@ -160,8 +160,17 @@ defmodule Prismatic.Agents.Societies.DueDiligenceSociety do
       errors: []
     }
 
-    # Store investigation
+    # Store investigation in memory
     state = put_in(state, [:investigations, investigation_id], investigation_state)
+
+    # Persist to database
+    case DDInvestigation.create_investigation(investigation_id, subject) do
+      {:ok, _db_investigation} ->
+        Logger.info("Investigation #{investigation_id} persisted to database")
+
+      {:error, reason} ->
+        Logger.warning("Failed to persist investigation to database: #{inspect(reason)}")
+    end
 
     # Spawn async providers
     Task.start(fn ->
@@ -214,6 +223,15 @@ defmodule Prismatic.Agents.Societies.DueDiligenceSociety do
         # Publish to PubSub/Blackboard
         publish_finding(investigation_id, finding)
 
+        # Persist finding to database
+        case DDFinding.create_finding(investigation_id, finding) do
+          {:ok, _db_finding} ->
+            Logger.debug("Finding #{finding.id} persisted to database")
+
+          {:error, reason} ->
+            Logger.warning("Failed to persist finding to database: #{inspect(reason)}")
+        end
+
         {:noreply, state}
     end
   end
@@ -241,6 +259,17 @@ defmodule Prismatic.Agents.Societies.DueDiligenceSociety do
         # Generate and publish summary
         summary = build_summary(updated_investigation)
         publish_summary(investigation_id, summary)
+
+        # Persist completion to database
+        case DDInvestigation.complete_investigation(investigation_id, summary) do
+          {:ok, _db_investigation} ->
+            Logger.info("Investigation #{investigation_id} completed and persisted to database")
+
+          {:error, reason} ->
+            Logger.warning(
+              "Failed to persist investigation completion to database: #{inspect(reason)}"
+            )
+        end
 
         # Emit telemetry
         duration = DateTime.diff(summary.completed_at, summary.started_at, :second)
