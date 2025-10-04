@@ -399,24 +399,30 @@ defmodule PrismaticWeb.Contexts.LegalCaseManagement do
             "Strong expert testimony",
             "Clear documentation",
             "Defendant cooperation"
-          ]
+          ],
+          challenges: [],
+          failure_factors: []
         },
         %{
           case_ref: "8 C 089/2023",
           outcome: "Partial plaintiff victory",
           duration_months: 26,
           settlement_amount: "950_000 CZK",
+          success_factors: [],
           challenges: [
             "Complex causation",
             "Multiple defendants",
             "Insurance disputes"
-          ]
+          ],
+          failure_factors: []
         },
         %{
           case_ref: "22 C 378/2022",
           outcome: "Defendant victory",
           duration_months: 31,
           settlement_amount: "0 CZK",
+          success_factors: [],
+          challenges: [],
           failure_factors: [
             "Insufficient evidence",
             "Statute of limitations",
