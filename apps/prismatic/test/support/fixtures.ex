@@ -683,7 +683,7 @@ defmodule PrismaticTest.Fixtures do
       iex> PrismaticTest.Fixtures.seed_graph_data(adapter, people: 30, companies: 10)
       :ok
   """
-  def seed_graph_data(adapter, opts \\ []) do
+  def seed_graph_data(_adapter, opts \\ []) do
     include_social = Keyword.get(opts, :social_network, true)
     include_hierarchies = Keyword.get(opts, :hierarchies, true)
 
@@ -695,14 +695,14 @@ defmodule PrismaticTest.Fixtures do
         )
 
       # Seed nodes
-      Enum.each(social_graph.nodes, fn node ->
+      Enum.each(social_graph.nodes, fn _node ->
         nil
         # Implementation depends on adapter interface
         # adapter.create_node(node.label, node.properties)
       end)
 
       # Seed relationships
-      Enum.each(social_graph.relationships, fn rel ->
+      Enum.each(social_graph.relationships, fn _rel ->
         nil
         # adapter.create_relationship(rel.from, rel.to, rel.type, rel.properties)
       end)
@@ -711,12 +711,12 @@ defmodule PrismaticTest.Fixtures do
     if include_hierarchies do
       tree = graph_tree_fixture(depth: 3, branching_factor: 3)
 
-      Enum.each(tree.nodes, fn node ->
+      Enum.each(tree.nodes, fn _node ->
         nil
         # adapter.create_node(node.label, node.properties)
       end)
 
-      Enum.each(tree.relationships, fn rel ->
+      Enum.each(tree.relationships, fn _rel ->
         nil
         # adapter.create_relationship(rel.from, rel.to, rel.type, rel.properties)
       end)

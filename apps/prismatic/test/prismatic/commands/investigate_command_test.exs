@@ -106,7 +106,7 @@ defmodule Prismatic.Commands.InvestigateCommandTest do
       assert help =~ "Usage:"
       assert help =~ "Examples:"
       assert help =~ "ico:"
-      assert help =~ "JSON"
+      assert help =~ "Response:"
     end
   end
 

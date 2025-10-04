@@ -146,10 +146,11 @@ defmodule PrismaticCore.TestHelpers do
     )
   end
 
-  @doc """
-  Creates a mock storage adapter for testing.
-  """
+  # Creates a mock storage adapter for testing.
   defmodule MockStorageAdapter do
+    @moduledoc """
+    Mock storage adapter for testing purposes.
+    """
     @behaviour PrismaticCore.Behaviour.Storage
 
     def init do
@@ -287,10 +288,11 @@ defmodule PrismaticCore.TestHelpers do
     end
   end
 
-  @doc """
-  Generates test data for property-based testing.
-  """
+  # Generates test data for property-based testing.
   defmodule PropertyGenerators do
+    @moduledoc """
+    Property-based test data generators.
+    """
     use ExUnitProperties
 
     @doc """

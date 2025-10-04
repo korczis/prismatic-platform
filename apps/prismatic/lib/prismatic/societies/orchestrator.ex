@@ -45,8 +45,8 @@ defmodule Prismatic.Societies.Orchestrator do
   require Logger
 
   alias Prismatic.Repo
-  alias Prismatic.Societies.Schema.{Society, SocietyTask, SocietyRun}
-  alias Prismatic.Societies.{DecisionEngine, TechTeam}
+  alias Prismatic.Societies.Schema.{Society, SocietyTask}
+  alias Prismatic.Societies.TechTeam
   # TODO: Enable when Blackboard is implemented
   # alias Prismatic.Blackboard
 
@@ -485,13 +485,13 @@ defmodule Prismatic.Societies.Orchestrator do
     |> Repo.insert()
   end
 
-  defp query_tasks(society_type, opts) do
+  defp query_tasks(_society_type, _opts) do
     # Implementation would query database with filters
     # Simplified for now
     []
   end
 
-  defp start_task_execution(task_id, state) do
+  defp start_task_execution(task_id, _state) do
     # Spawn async task execution
     parent = self()
 

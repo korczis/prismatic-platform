@@ -27,7 +27,7 @@ defmodule PrismaticCore.TestLogFormatter do
     _ -> "#{level}: #{message}\n"
   end
 
-  defp format_time({{y, m, d}, {h, min, s, ms}}) do
+  defp format_time({{_y, _m, _d}, {h, min, s, ms}}) do
     "#{pad(h)}:#{pad(min)}:#{pad(s)}.#{pad(div(ms, 1000), 3)}"
   end
 

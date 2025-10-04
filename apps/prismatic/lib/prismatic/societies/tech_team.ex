@@ -283,7 +283,7 @@ defmodule Prismatic.Societies.TechTeam do
     end
   end
 
-  defp select_agents_and_providers(task, plan, run) do
+  defp select_agents_and_providers(task, _plan, run) do
     Logger.info("TechTeam: Selecting agents and providers")
 
     # Reload run to get latest execution_log from previous steps
@@ -316,7 +316,7 @@ defmodule Prismatic.Societies.TechTeam do
     {:ok, assignments}
   end
 
-  defp execute_implementation(task, assignments, run) do
+  defp execute_implementation(_task, _assignments, run) do
     Logger.info("TechTeam: Executing implementation")
 
     # Reload run to get latest execution_log from previous steps

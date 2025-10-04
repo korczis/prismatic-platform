@@ -70,7 +70,7 @@ defmodule Prismatic.MA.EntityResolver do
     normalized_query = normalize_string(query_name)
 
     Enum.map(candidates, fn candidate ->
-      normalized_name = normalize_string(candidate.name)
+      normalized_name = normalize_string(candidate.company_name)
 
       score =
         0.0
@@ -131,11 +131,11 @@ defmodule Prismatic.MA.EntityResolver do
     cond do
       # High confidence - auto-select
       best.score >= 0.95 ->
-        Logger.info("High confidence match (#{best.score}): #{best.name} (#{best.ico})")
+        Logger.info("High confidence match (#{best.score}): #{best.company_name} (#{best.ico})")
 
         {:ok,
          %{
-           name: best.name,
+           name: best.company_name,
            ico: best.ico,
            confidence: best.score
          }}
@@ -143,12 +143,12 @@ defmodule Prismatic.MA.EntityResolver do
       # Medium confidence - return with warning
       best.score >= 0.7 ->
         Logger.warning(
-          "Medium confidence match (#{best.score}): #{best.name} (#{best.ico}). Consider manual verification."
+          "Medium confidence match (#{best.score}): #{best.company_name} (#{best.ico}). Consider manual verification."
         )
 
         {:ok,
          %{
-           name: best.name,
+           name: best.company_name,
            ico: best.ico,
            confidence: best.score
          }}
@@ -158,7 +158,7 @@ defmodule Prismatic.MA.EntityResolver do
         Logger.warning("Low confidence matches for '#{query_name}':")
 
         Enum.each([best | rest], fn candidate ->
-          Logger.warning("  - #{candidate.name} (#{candidate.ico}) - score: #{candidate.score}")
+          Logger.warning("  - #{candidate.company_name} (#{candidate.ico}) - score: #{candidate.score}")
         end)
 
         {:error, :ambiguous}

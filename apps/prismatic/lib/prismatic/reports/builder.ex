@@ -175,7 +175,7 @@ defmodule Prismatic.Reports.Builder do
     get_in(metadata, ["template"]) || "reports/default.html.heex"
   end
 
-  defp render_template(template_path, assigns) do
+  defp render_template(_template_path, assigns) do
     # TODO: Implement proper template rendering
     # For now, return basic HTML structure
     html = """
