@@ -1,0 +1,230 @@
+# =============================================================================
+# GitLab CI/CD Pipeline for Prismatic Platform
+# =============================================================================
+# Automatic deployment to Fly.io on push to main branch
+#
+# Required GitLab CI/CD Variables:
+#   FLY_API_TOKEN - Fly.io deployment token (Settings > CI/CD > Variables)
+# =============================================================================
+
+stages:
+  - quality
+  - test
+  - build
+  - deploy
+
+variables:
+  MIX_ENV: "test"
+  DOCKER_BUILDKIT: "1"
+  DOCKER_DRIVER: overlay2
+  # Use caching to speed up builds
+  CACHE_COMPRESSION_LEVEL: "fast"
+
+# ===========================
+# Stage 1: Quality Checks
+# ===========================
+
+format:check:
+  stage: quality
+  image: elixir:1.17-alpine
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}-mix
+    paths:
+      - deps/
+      - _build/
+  before_script:
+    - apk add --no-cache git
+    - mix local.hex --force
+    - mix local.rebar --force
+    - mix deps.get
+  script:
+    - mix format --check-formatted
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+
+lint:credo:
+  stage: quality
+  image: elixir:1.17-alpine
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}-mix
+    paths:
+      - deps/
+      - _build/
+  before_script:
+    - apk add --no-cache git build-base
+    - mix local.hex --force
+    - mix local.rebar --force
+    - mix deps.get
+  script:
+    - mix credo --strict
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+
+# ===========================
+# Stage 2: Tests
+# ===========================
+
+test:unit:
+  stage: test
+  image: elixir:1.17-alpine
+  services:
+    - postgres:17-alpine
+  variables:
+    POSTGRES_DB: prismatic_test
+    POSTGRES_USER: postgres
+    POSTGRES_PASSWORD: postgres
+    DATABASE_URL: "ecto://postgres:postgres@postgres/prismatic_test"
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}-mix
+    paths:
+      - deps/
+      - _build/
+  before_script:
+    - apk add --no-cache git build-base postgresql-client
+    - mix local.hex --force
+    - mix local.rebar --force
+    - mix deps.get
+    - mix ecto.create
+    - mix ecto.migrate
+  script:
+    - mix test --trace
+  coverage: '/\[TOTAL\]\s+(\d+\.\d+)%/'
+  artifacts:
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage.xml
+    paths:
+      - _build/test/lib/
+      - cover/
+    expire_in: 1 week
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+
+# ===========================
+# Stage 3: Build
+# ===========================
+
+build:docker:
+  stage: build
+  image: docker:latest
+  services:
+    - docker:dind
+  before_script:
+    - docker info
+  script:
+    - echo "Building Docker image with esbuild and Phoenix releases..."
+    - |
+      docker build \
+        --build-arg BUILDKIT_INLINE_CACHE=1 \
+        --cache-from $CI_REGISTRY_IMAGE:latest \
+        --tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA \
+        --tag $CI_REGISTRY_IMAGE:latest \
+        .
+    - docker images
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      when: manual
+
+# ===========================
+# Stage 4: Deploy
+# ===========================
+
+deploy:production:
+  stage: deploy
+  image: flyio/flyctl:latest
+  before_script:
+    - flyctl version
+  script:
+    - echo "Deploying to Fly.io production..."
+    - flyctl deploy --remote-only --ha=false
+  environment:
+    name: production
+    url: https://prismatic.fly.dev
+    on_stop: stop:production
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: on_success
+
+deploy:meilisearch:
+  stage: deploy
+  image: flyio/flyctl:latest
+  before_script:
+    - flyctl version
+  script:
+    - echo "Deploying Meilisearch to Fly.io..."
+    - flyctl deploy -c fly.meilisearch.toml --remote-only
+  environment:
+    name: meilisearch
+    url: http://prismatic-meilisearch.internal:7700
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: manual  # Manual deployment for Meilisearch
+    - changes:
+        - fly.meilisearch.toml
+
+# Deploy to staging (optional)
+deploy:staging:
+  stage: deploy
+  image: flyio/flyctl:latest
+  before_script:
+    - flyctl version
+  script:
+    - echo "Deploying to Fly.io staging..."
+    - flyctl deploy --remote-only --ha=false --app prismatic-staging
+  environment:
+    name: staging
+    url: https://prismatic-staging.fly.dev
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      when: manual
+
+# Stop production (manual emergency rollback)
+stop:production:
+  stage: deploy
+  image: flyio/flyctl:latest
+  script:
+    - echo "Stopping production machines..."
+    - flyctl scale count 0
+  environment:
+    name: production
+    action: stop
+  when: manual
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+
+# ===========================
+# Cache Configuration
+# ===========================
+
+.cache_template: &cache_config
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}
+    paths:
+      - deps/
+      - _build/
+      - apps/*/deps/
+      - apps/*/_build/
+    policy: pull-push
+
+# ===========================
+# Notifications (optional)
+# ===========================
+
+notify:slack:
+  stage: .post
+  image: curlimages/curl:latest
+  script:
+    - |
+      if [ -n "$SLACK_WEBHOOK_URL" ]; then
+        curl -X POST -H 'Content-type: application/json' \
+          --data "{\"text\":\"✅ Deployment successful: $CI_PROJECT_NAME to production\"}" \
+          $SLACK_WEBHOOK_URL
+      fi
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_JOB_STATUS == "success"'
+      when: on_success
