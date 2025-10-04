@@ -93,11 +93,8 @@ RUN cd apps/prismatic_web/assets && npm run deploy
 # =============================================================================
 FROM deps AS deps-compile
 
-# Copy deps and compile with cache mount
-RUN --mount=type=cache,id=mix-cache,sharing=locked,target=/root/.mix \
-    --mount=type=cache,id=hex-cache,sharing=locked,target=/root/.hex \
-    --mount=type=cache,id=mix-deps,sharing=locked,target=/app/deps \
-    mix deps.compile
+# Compile dependencies (deps from previous stage are available in /app/deps)
+RUN mix deps.compile
 
 # =============================================================================
 # STAGE 4: Compile Application
