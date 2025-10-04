@@ -1,22 +1,38 @@
-# fly.toml app configuration file for Prismatic OSINT Platform
-# ARCHER Command Center Strategic Deployment Configuration
+# fly.toml app configuration file generated for prismatic-osint-platform on 2025-10-04T00:04:24+02:00
+#
+# See https://fly.io/docs/reference/configuration/ for information about how to use this file.
+#
 
-app = 'prismatic-osint-platform'
+app = 'prismatic'
 primary_region = 'fra'
 
 [build]
-  dockerfile = 'Dockerfile.prod'
+  dockerfile = 'Dockerfile'
 
 [deploy]
-  release_command = '/app/bin/migrate'
   strategy = 'rolling'
+  release_command = '/app/bin/migrate'
 
 [env]
-  MIX_ENV = 'prod'
-  PHX_HOST = 'prismatic-osint-platform.fly.dev'
-  PORT = '8080'
+  # Database
   ECTO_IPV6 = 'false'
+  MIX_ENV = 'prod'
+  PHX_HOST = 'prismatic.fly.dev'
   POOL_SIZE = '10'
+  PORT = '8080'
+
+  # Clustering (Long Names Setup)
+  RELEASE_DISTRIBUTION = 'name'
+  RELEASE_COOKIE = 'prismatic-cluster-cookie-change-in-production'
+  DNS_CLUSTER_QUERY = 'prismatic.internal'
+
+  # Meilisearch (will connect to standalone deployment)
+  MEILISEARCH_URL = 'http://prismatic-meilisearch.internal:7700'
+
+[[mounts]]
+  source = 'prismatic_data'
+  destination = '/app/data'
+  initial_size = '1gb'
 
 [http_service]
   internal_port = 8080
@@ -32,33 +48,26 @@ primary_region = 'fra'
     soft_limit = 100
 
   [[http_service.checks]]
-    grace_period = "20s"
-    interval = "30s"
-    method = "GET"
-    timeout = "10s"
-    path = "/health"
+    interval = '30s'
+    timeout = '10s'
+    grace_period = '20s'
+    method = 'GET'
+    path = '/health'
+
+[[services]]
+  protocol = 'tcp'
+  internal_port = 8080
+
+  [[services.ports]]
+    port = 80
+    handlers = ['http']
+    force_https = true
+
+  [[services.ports]]
+    port = 443
+    handlers = ['tls', 'http']
 
 [[vm]]
   memory = '1gb'
   cpu_kind = 'shared'
   cpus = 1
-
-# Volume mounts for persistent storage
-[[mounts]]
-  source = 'prismatic_data'
-  destination = '/app/data'
-  initial_size = '1gb'
-
-# Live dashboard access (development only)
-[[services]]
-  protocol = "tcp"
-  internal_port = 8080
-
-  [[services.ports]]
-    port = 80
-    handlers = ["http"]
-    force_https = true
-
-  [[services.ports]]
-    port = 443
-    handlers = ["tls", "http"]

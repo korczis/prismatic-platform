@@ -44,6 +44,31 @@ if config_env() == :prod do
 
   config :prismatic, :dns_cluster_query, System.get_env("DNS_CLUSTER_QUERY")
 
+  # Configure libcluster for Fly.io DNS-based clustering
+  # See: https://fly.io/docs/elixir/the-basics/clustering/
+  if dns_cluster_query = System.get_env("DNS_CLUSTER_QUERY") do
+    config :libcluster,
+      debug: true,
+      topologies: [
+        fly6pn: [
+          strategy: Cluster.Strategy.DNSPoll,
+          config: [
+            polling_interval: 5_000,
+            query: dns_cluster_query,
+            node_basename: "prismatic"
+          ]
+        ]
+      ]
+  end
+
+  # Configure Meilisearch connection
+  meilisearch_url = System.get_env("MEILISEARCH_URL") || "http://localhost:7700"
+  meilisearch_api_key = System.get_env("MEILISEARCH_API_KEY")
+
+  config :prismatic_storage_meilisearch,
+    url: meilisearch_url,
+    api_key: meilisearch_api_key
+
   config :prismatic_web, PrismaticWeb.Endpoint,
     http: [
       # Enable IPv6 and bind on all interfaces.
@@ -53,7 +78,7 @@ if config_env() == :prod do
     ],
     secret_key_base: secret_key_base,
     url: [
-      host: System.get_env("PHX_HOST") || "prismatic-osint-platform.fly.dev",
+      host: System.get_env("PHX_HOST") || "prismatic.fly.dev",
       port: 443,
       scheme: "https"
     ]
