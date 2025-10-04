@@ -1,0 +1,312 @@
+# M&A Quick Scan Investigation Template
+# Generic intelligence platform configuration example
+# This is DATA-DRIVEN - modify this file to change behavior, no code changes needed
+
+name: "M&A Quick Scan"
+slug: "ma_quick_scan"
+category: "due_diligence"
+version: "1.0.0"
+description: "48-hour comprehensive due diligence scan for M&A transactions"
+
+duration_hours: 48
+
+# Pricing configuration
+pricing:
+  base: 1500
+  currency: "EUR"
+  upfront_percentage: 50
+  upsell_opportunities:
+    - name: "Deep Dive"
+      price: 10000
+      duration_hours: 336 # 14 days
+      conversion_rate: 0.30
+    - name: "Monitoring"
+      price: 2000
+      currency: "EUR"
+      billing_period: "monthly"
+      conversion_rate: 0.20
+
+# Data sources - pluggable connectors
+data_sources:
+  - connector: "czech_justice"
+    priority: 1
+    config:
+      search_fields: ["company_name", "ico"]
+      include_history: true
+      include_beneficial_owners: true
+
+  - connector: "czech_media"
+    priority: 2
+    config:
+      lookback_days: 365
+      sources: ["idnes", "novinky", "aktualne", "ihned"]
+      sentiment_analysis: true
+
+  - connector: "linkedin"
+    priority: 3
+    config:
+      search_type: "company_intel"
+      include_employees: true
+      max_employees: 50
+
+  - connector: "eu_sanctions"
+    priority: 4
+    config:
+      check_beneficial_owners: true
+      include_related_entities: true
+
+  - connector: "tech_stack"
+    priority: 5
+    config:
+      methods: ["wappalyzer", "builtwith", "dns"]
+      check_security: true
+
+# Report sections - configurable structure
+report_sections:
+  - id: "executive_summary"
+    title: "Executive Summary"
+    order: 1
+    template: "sections/executive_summary.html.heex"
+    required: true
+
+  - id: "legal_signals"
+    title: "Legal & Compliance"
+    order: 2
+    data_sources: ["czech_justice", "eu_sanctions"]
+    template: "sections/legal_signals.html.heex"
+    subsections:
+      - "Company Registration"
+      - "Beneficial Owners"
+      - "Court Proceedings"
+      - "Sanctions & PEP Checks"
+
+  - id: "reputation"
+    title: "Media & Reputation"
+    order: 3
+    data_sources: ["czech_media"]
+    template: "sections/reputation.html.heex"
+    config:
+      sentiment_threshold: -0.5
+      highlight_negative: true
+
+  - id: "people"
+    title: "Key People & Organization"
+    order: 4
+    data_sources: ["linkedin", "czech_justice"]
+    template: "sections/people.html.heex"
+
+  - id: "technology"
+    title: "Technology Stack"
+    order: 5
+    data_sources: ["tech_stack"]
+    template: "sections/technology.html.heex"
+    optional: true
+
+  - id: "red_flags"
+    title: "Red Flags & Risk Assessment"
+    order: 6
+    template: "sections/red_flags.html.heex"
+    required: true
+    config:
+      risk_categories:
+        - "legal"
+        - "financial"
+        - "reputational"
+        - "operational"
+
+  - id: "recommendations"
+    title: "Recommendations & Next Steps"
+    order: 7
+    template: "sections/recommendations.html.heex"
+    required: true
+
+# Workflow stages
+workflow:
+  stages:
+    - id: "intake"
+      name: "Intake & Validation"
+      automated: true
+      actions:
+        - "create_investigation"
+        - "validate_target_data"
+        - "check_payment_status"
+      duration_minutes: 5
+
+    - id: "research"
+      name: "Data Collection"
+      automated: true
+      actions:
+        - "fetch_all_sources"
+        - "parallel_fetch"
+        - "deduplicate_results"
+      duration_minutes: 30
+
+    - id: "analysis"
+      name: "Analysis & Findings"
+      automated: false
+      actions:
+        - "extract_red_flags"
+        - "sentiment_analysis"
+        - "risk_scoring"
+        - "manual_review"
+      duration_minutes: 120
+      requires_human: true
+
+    - id: "report_generation"
+      name: "Report Generation"
+      automated: true
+      actions:
+        - "compile_report_data"
+        - "generate_pdf"
+        - "create_dashboard"
+      duration_minutes: 15
+
+    - id: "delivery"
+      name: "Delivery & Follow-up"
+      automated: true
+      actions:
+        - "send_email"
+        - "create_dashboard_access"
+        - "schedule_walkthrough"
+      duration_minutes: 10
+
+# Quality gates
+quality_gates:
+  - stage: "research"
+    checks:
+      - type: "data_completeness"
+        threshold: 0.8
+        description: "At least 80% of data sources returned results"
+
+      - type: "source_verification"
+        description: "All data points have verifiable sources"
+
+  - stage: "analysis"
+    checks:
+      - type: "red_flags_identified"
+        min_count: 2
+        description: "At least 2 red flags must be identified and documented"
+
+      - type: "risk_score_calculated"
+        description: "Overall risk score must be calculated"
+
+  - stage: "report_generation"
+    checks:
+      - type: "all_sections_complete"
+        description: "All required report sections must be populated"
+
+      - type: "sources_cited"
+        description: "Every claim must have a source citation"
+
+# Metadata
+metadata:
+  industry_focus:
+    - "technology"
+    - "e-commerce"
+    - "fintech"
+    - "saas"
+
+  target_markets:
+    - "CZ"
+    - "SK"
+    - "CEE"
+
+  compliance_frameworks:
+    - "GDPR"
+    - "EU_SANCTIONS"
+    - "OECD_DUE_DILIGENCE"
+
+  deliverables:
+    - format: "PDF"
+      template: "ma_quick_scan_report.html.heex"
+    - format: "Interactive Dashboard"
+      url: "/investigations/{id}/dashboard"
+    - format: "Data Export"
+      formats: ["JSON", "CSV"]
+
+# Target segments configuration
+target_segments:
+  - slug: "alfa_targets"
+    name: "Alfa Targets"
+    description: "Naïve prospects who don't know risks exist"
+    criteria:
+      investor_type: ["angel", "seed_vc", "founder"]
+      deal_size_max: 5000000
+      experience_level: "low"
+
+    outreach_config:
+      primary_channel: "linkedin"
+      messaging_style: "educational"
+      conversion_funnel:
+        - channel: "linkedin_dm"
+          template: "alfa_intro"
+          expected_reply_rate: 0.12
+        - channel: "demo"
+          template: "alfa_demo_shock"
+          expected_conversion: 0.60
+        - channel: "close"
+          template: "alfa_close_fear"
+          expected_conversion: 0.50
+
+    metrics:
+      expected_reply_rate: 0.12
+      expected_demo_conversion: 0.60
+      expected_close_rate: 0.50
+
+  - slug: "omega_targets"
+    name: "Omega Targets"
+    description: "Experienced buyers who know they need rapid screening"
+    criteria:
+      investor_type: ["pe_fund", "corp_dev", "ma_advisor"]
+      deal_volume_monthly_min: 3
+      experience_level: "high"
+
+    outreach_config:
+      primary_channel: "email"
+      messaging_style: "efficiency_focused"
+      conversion_funnel:
+        - channel: "email"
+          template: "omega_speed_efficiency"
+          expected_reply_rate: 0.08
+        - channel: "demo"
+          template: "omega_demo_value"
+          expected_conversion: 0.70
+        - channel: "close"
+          template: "omega_close_scalability"
+          expected_conversion: 0.60
+
+    metrics:
+      expected_reply_rate: 0.08
+      expected_demo_conversion: 0.70
+      expected_close_rate: 0.60
+      upsell_probability: 0.40
+
+# Automation rules
+automation:
+  # Auto-start investigations when payment received
+  on_payment_received:
+    - action: "update_status"
+      status: "in_progress"
+    - action: "start_workflow"
+
+  # Send notifications at milestones
+  notifications:
+    - trigger: "stage_complete"
+      stages: ["research", "analysis", "report_generation"]
+      recipients: ["client", "assigned_analyst"]
+      template: "stage_complete_notification"
+
+    - trigger: "red_flag_found"
+      severity: ["high", "critical"]
+      recipients: ["assigned_analyst", "supervisor"]
+      template: "urgent_red_flag_alert"
+
+  # Upsell triggers
+  upsell_triggers:
+    - condition: "red_flags_count > 3"
+      offer: "Deep Dive"
+      template: "deep_dive_recommendation"
+
+    - condition: "risk_score > 0.7"
+      offer: "Deep Dive"
+      template: "high_risk_deep_dive_offer"

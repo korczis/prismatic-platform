@@ -32,8 +32,11 @@ defmodule Prismatic.Application do
       # LLM orchestrator, memory, chat sessions
       Prismatic.Crawler.Supervisor,
       # Web crawlers with state management
-      Prismatic.PropertyIntelligence.Supervisor
+      Prismatic.PropertyIntelligence.Supervisor,
       # Property data crawlers with rate limiting
+
+      # Due Diligence Society - M&A Quick Scan orchestrator
+      Prismatic.Agents.Societies.DueDiligenceSociety
       # Note: CrossDomain.Supervisor is managed by PrismaticWeb.Application (references PrismaticWeb modules)
     ]
 

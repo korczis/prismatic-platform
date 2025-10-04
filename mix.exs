@@ -321,16 +321,8 @@ defmodule Prismatic.Umbrella.MixProject do
           prismatic_crawler: :permanent,
           prismatic_agents: :permanent
         ],
-        version: "0.1.0",
-        steps: [:assemble, &copy_bin_files/1]
+        version: "0.1.0"
       ]
     ]
-  end
-
-  # Copy custom scripts to release bin directory
-  defp copy_bin_files(release) do
-    File.cp!("rel/migrate.sh", Path.join([release.path, "bin", "migrate"]))
-    File.chmod!(Path.join([release.path, "bin", "migrate"]), 0o755)
-    release
   end
 end

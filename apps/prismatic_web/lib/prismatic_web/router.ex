@@ -128,6 +128,10 @@ defmodule PrismaticWeb.Router do
     live "/investigations", InvestigationsDashboardLive, :index
     live "/investigations/:investigation_id", InvestigationsDashboardLive, :show
 
+    # Due Diligence - M&A Quick Scan investigations (Society-based V2)
+    live "/dd", DueDiligenceLive, :index
+    live "/dd/:id", DueDiligenceLive, :show
+
     live "/osint/analyze", OsintAnalyzeLive, :index
     live "/osint/analyze/email", OsintAnalyzeLive, :email
     live "/osint/analyze/domain", OsintAnalyzeLive, :domain
@@ -258,6 +262,12 @@ defmodule PrismaticWeb.Router do
       get "/classifications", AgentRegistryController, :classifications
       get "/health", AgentRegistryController, :health
       get "/:id", AgentRegistryController, :show
+    end
+
+    # DUE DILIGENCE API routes - M&A Quick Scan investigations
+    scope "/investigations" do
+      post "/", InvestigationsController, :create
+      get "/:id", InvestigationsController, :show
     end
   end
 

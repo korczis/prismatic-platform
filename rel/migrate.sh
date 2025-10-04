@@ -68,7 +68,8 @@ wait_for_database() {
         attempt=$((attempt + 1))
     done
 
-    error_exit "Database connection failed after $max_attempts attempts (${max_attempts}*2=${((max_attempts*2))} seconds)"
+    local total_seconds=$((max_attempts * 2))
+    error_exit "Database connection failed after $max_attempts attempts ($total_seconds seconds total)"
 }
 
 # Function to check if repo exists and is accessible

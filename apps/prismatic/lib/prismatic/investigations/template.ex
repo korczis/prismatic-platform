@@ -1,0 +1,302 @@
+defmodule Prismatic.Investigations.Template do
+  @moduledoc """
+  Generic investigation template system for configurable intelligence operations.
+
+  Templates define the structure, data sources, workflow, and report format
+  for any type of investigation (M&A, background checks, compliance audits, etc.).
+
+  ## Examples
+
+      # Load M&A Quick Scan template from config
+      iex> template = Template.load("ma_quick_scan")
+      %Template{
+        name: "M&A Quick Scan",
+        category: "due_diligence",
+        duration_hours: 48,
+        data_sources: [...],
+        report_sections: [...]
+      }
+
+      # Create investigation from template
+      iex> Template.create_investigation(template, %{target: "Company XYZ"})
+      {:ok, %Investigation{}}
+  """
+
+  use Ecto.Schema
+  import Ecto.Changeset
+  import Ecto.Query
+
+  alias Prismatic.Repo
+  alias Prismatic.Investigations.Investigation
+
+  @type t :: %__MODULE__{}
+
+  schema "investigation_templates" do
+    field :name, :string
+    field :slug, :string
+    field :category, :string
+    field :description, :string
+    field :duration_hours, :integer
+
+    # Data-driven configuration
+    field :data_sources, {:array, :map}, default: []
+    field :report_sections, {:array, :map}, default: []
+    field :workflow_config, :map, default: %{}
+    field :pricing_config, :map, default: %{}
+    field :metadata, :map, default: %{}
+
+    # Status
+    field :active, :boolean, default: true
+    field :version, :string
+
+    has_many :investigations, Investigation, foreign_key: :template_id
+
+    timestamps()
+  end
+
+  @doc """
+  Changeset for creating/updating investigation templates.
+  """
+  def changeset(template, attrs) do
+    template
+    |> cast(attrs, [
+      :name,
+      :slug,
+      :category,
+      :description,
+      :duration_hours,
+      :data_sources,
+      :report_sections,
+      :workflow_config,
+      :pricing_config,
+      :metadata,
+      :active,
+      :version
+    ])
+    |> validate_required([:name, :slug, :category])
+    |> validate_length(:name, min: 3, max: 255)
+    |> validate_length(:slug, min: 3, max: 100)
+    |> validate_number(:duration_hours, greater_than: 0)
+    |> validate_data_sources()
+    |> validate_report_sections()
+    |> validate_workflow_config()
+    |> validate_pricing_config()
+    |> unique_constraint(:slug)
+  end
+
+  @doc """
+  Load template from database by slug.
+
+  ## Examples
+
+      iex> Template.load("ma_quick_scan")
+      %Template{name: "M&A Quick Scan", ...}
+
+      iex> Template.load("nonexistent")
+      {:error, :not_found}
+  """
+  def load(slug) when is_binary(slug) do
+    case Repo.get_by(__MODULE__, slug: slug, active: true) do
+      nil -> {:error, :not_found}
+      template -> {:ok, template}
+    end
+  end
+
+  @doc """
+  Load template from YAML/JSON configuration file.
+
+  ## Examples
+
+      iex> Template.load_from_config("config/investigation_types/ma_quick_scan.yaml")
+      {:ok, %Template{}}
+  """
+  def load_from_config(path) do
+    with {:ok, content} <- File.read(path),
+         {:ok, config} <- parse_config(path, content) do
+      create_or_update_from_config(config)
+    end
+  end
+
+  @doc """
+  List all active templates, optionally filtered by category.
+
+  ## Examples
+
+      iex> Template.list()
+      [%Template{}, ...]
+
+      iex> Template.list(category: "due_diligence")
+      [%Template{category: "due_diligence"}, ...]
+  """
+  def list(opts \\ []) do
+    query = from t in __MODULE__, where: t.active == true
+
+    query =
+      if category = opts[:category] do
+        from t in query, where: t.category == ^category
+      else
+        query
+      end
+
+    query =
+      if order_by = opts[:order_by] do
+        from t in query, order_by: ^order_by
+      else
+        from t in query, order_by: [asc: t.category, asc: t.name]
+      end
+
+    Repo.all(query)
+  end
+
+  @doc """
+  Create investigation from template.
+
+  ## Examples
+
+      iex> template = Template.load!("ma_quick_scan")
+      iex> Template.create_investigation(template, %{
+      ...>   target: %{name: "Company XYZ", ico: "12345678"},
+      ...>   client: %{email: "client@example.com"}
+      ...> })
+      {:ok, %Investigation{}}
+  """
+  def create_investigation(%__MODULE__{} = template, params) do
+    Investigation.create_from_template(template, params)
+  end
+
+  @doc """
+  Validate data sources configuration.
+  """
+  defp validate_data_sources(changeset) do
+    validate_change(changeset, :data_sources, fn :data_sources, sources ->
+      sources
+      |> Enum.with_index()
+      |> Enum.reduce([], fn {source, idx}, errors ->
+        cond do
+          not is_map(source) ->
+            [{:data_sources, "Source at index #{idx} must be a map"} | errors]
+
+          not Map.has_key?(source, "connector") ->
+            [{:data_sources, "Source at index #{idx} missing 'connector' field"} | errors]
+
+          not Map.has_key?(source, "priority") ->
+            [{:data_sources, "Source at index #{idx} missing 'priority' field"} | errors]
+
+          true ->
+            errors
+        end
+      end)
+    end)
+  end
+
+  @doc """
+  Validate report sections configuration.
+  """
+  defp validate_report_sections(changeset) do
+    validate_change(changeset, :report_sections, fn :report_sections, sections ->
+      sections
+      |> Enum.with_index()
+      |> Enum.reduce([], fn {section, idx}, errors ->
+        cond do
+          not is_map(section) ->
+            [{:report_sections, "Section at index #{idx} must be a map"} | errors]
+
+          not Map.has_key?(section, "id") ->
+            [{:report_sections, "Section at index #{idx} missing 'id' field"} | errors]
+
+          not Map.has_key?(section, "title") ->
+            [{:report_sections, "Section at index #{idx} missing 'title' field"} | errors]
+
+          true ->
+            errors
+        end
+      end)
+    end)
+  end
+
+  @doc """
+  Validate workflow configuration.
+  """
+  defp validate_workflow_config(changeset) do
+    validate_change(changeset, :workflow_config, fn :workflow_config, config ->
+      if is_map(config) and Map.has_key?(config, "stages") do
+        []
+      else
+        [{:workflow_config, "Must contain 'stages' array"}]
+      end
+    end)
+  end
+
+  @doc """
+  Validate pricing configuration.
+  """
+  defp validate_pricing_config(changeset) do
+    validate_change(changeset, :pricing_config, fn :pricing_config, config ->
+      required = ["base", "currency"]
+
+      missing =
+        required
+        |> Enum.reject(&Map.has_key?(config, &1))
+
+      if Enum.empty?(missing) do
+        []
+      else
+        [{:pricing_config, "Missing required fields: #{Enum.join(missing, ", ")}"}]
+      end
+    end)
+  end
+
+  # Private helpers
+
+  defp parse_config(path, content) do
+    cond do
+      String.ends_with?(path, ".yaml") or String.ends_with?(path, ".yml") ->
+        YamlElixir.read_from_string(content)
+
+      String.ends_with?(path, ".json") ->
+        Jason.decode(content)
+
+      true ->
+        {:error, :unsupported_format}
+    end
+  end
+
+  defp create_or_update_from_config(config) do
+    slug = config["slug"] || slugify(config["name"])
+
+    attrs = %{
+      name: config["name"],
+      slug: slug,
+      category: config["category"],
+      description: config["description"],
+      duration_hours: config["duration_hours"],
+      data_sources: config["data_sources"] || [],
+      report_sections: config["report_sections"] || [],
+      workflow_config: config["workflow"] || %{},
+      pricing_config: config["pricing"] || %{},
+      metadata: config["metadata"] || %{},
+      version: config["version"] || "1.0.0",
+      active: config["active"] || true
+    }
+
+    case Repo.get_by(__MODULE__, slug: slug) do
+      nil ->
+        %__MODULE__{}
+        |> changeset(attrs)
+        |> Repo.insert()
+
+      existing ->
+        existing
+        |> changeset(attrs)
+        |> Repo.update()
+    end
+  end
+
+  defp slugify(name) when is_binary(name) do
+    name
+    |> String.downcase()
+    |> String.replace(~r/[^a-z0-9\s-]/, "")
+    |> String.replace(~r/\s+/, "-")
+    |> String.trim("-")
+  end
+end

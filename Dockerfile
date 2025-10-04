@@ -179,8 +179,8 @@ EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
     CMD curl -f http://localhost:8080/health || exit 1
 
-# Use release start script (handles migrations via release_command in fly.toml)
-CMD ["/app/bin/server"]
+# Use release start command (handles migrations via release_command in fly.toml)
+CMD ["/app/bin/prismatic", "start"]
 
 # =============================================================================
 # Build Metadata

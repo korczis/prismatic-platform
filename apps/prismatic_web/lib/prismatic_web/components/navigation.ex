@@ -198,6 +198,11 @@ defmodule PrismaticWeb.Components.Navigation do
                 description: "Triple-verified investigation reports"
               },
               %{
+                label: "Due Diligence (M&A Quick Scan)",
+                href: "/dd",
+                description: "48-hour M&A intelligence reports"
+              },
+              %{
                 label: "Start Investigation",
                 href: "/osint/investigate",
                 description: "Begin new person investigation"
