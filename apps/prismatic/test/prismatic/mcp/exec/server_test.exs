@@ -85,7 +85,7 @@ defmodule Prismatic.MCP.Exec.ServerTest do
       # Note: Will fail immediately if tool not whitelisted
       result = Server.execute("blackboard_get_all_frames", %{}, timeout: 100)
 
-      assert result in [{:ok, _}, {:error, :invalid_tool}, {:error, :timeout}]
+      assert match?({:ok, _}, result) or result in [{:error, :invalid_tool}, {:error, :timeout}]
     end
   end
 
@@ -203,7 +203,7 @@ defmodule Prismatic.MCP.Exec.ServerTest do
       # Execute with very short timeout
       result = Server.execute("blackboard_get_all_frames", %{}, timeout: 1)
 
-      assert result in [{:error, :timeout}, {:error, :invalid_tool}, {:ok, _}]
+      assert match?({:ok, _}, result) or result in [{:error, :timeout}, {:error, :invalid_tool}]
     end
 
     test "handles task crash with DOWN message" do

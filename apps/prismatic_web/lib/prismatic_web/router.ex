@@ -18,7 +18,9 @@ defmodule PrismaticWeb.Router do
   scope "/", PrismaticWeb do
     pipe_through :browser
 
-    # Health check endpoint for deployment monitoring
+    
+    live "/system-health-panel", SystemHealthPanelLive, :index
+# Health check endpoint for deployment monitoring
     get "/health", ApiController, :health
 
     # Prometheus metrics endpoint for monitoring

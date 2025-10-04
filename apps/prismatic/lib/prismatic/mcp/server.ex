@@ -516,7 +516,9 @@ defmodule Prismatic.MCP.Server do
     if module do
       case Introspection.analyze_module(module) do
         {:ok, analysis} ->
-          {:ok, Protocol.success_response(message.id, analysis)}
+          # Serialize analysis result to be JSON-safe
+          serialized_analysis = serialize_analysis(analysis)
+          {:ok, Protocol.success_response(message.id, serialized_analysis)}
 
         {:error, reason} ->
           {:ok,
@@ -537,6 +539,35 @@ defmodule Prismatic.MCP.Server do
        )}
     end
   end
+
+  # Serialize analysis results to JSON-safe format
+  defp serialize_analysis(analysis) when is_map(analysis) do
+    analysis
+    |> Enum.map(fn {key, value} -> {key, serialize_value(value)} end)
+    |> Map.new()
+  end
+
+  defp serialize_value(value) when is_list(value) do
+    Enum.map(value, &serialize_value/1)
+  end
+
+  defp serialize_value(value) when is_tuple(value) do
+    # Convert tuples to arrays for JSON serialization
+    value
+    |> Tuple.to_list()
+    |> Enum.map(&serialize_value/1)
+  end
+
+  defp serialize_value(value) when is_map(value) do
+    serialize_analysis(value)
+  end
+
+  defp serialize_value(value) when is_atom(value) do
+    # Convert atoms to strings
+    to_string(value)
+  end
+
+  defp serialize_value(value), do: value
 
   defp handle_introspect_supervision_tree(message) do
     params = message.params || %{}
