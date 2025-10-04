@@ -56,7 +56,7 @@ defmodule Prismatic.MA.Reports.PDFGenerator do
 
     # Execute pandoc
     case System.cmd(@pandoc_bin, cmd_args, stderr_to_stdout: true) do
-      {output, 0} ->
+      {_output, 0} ->
         Logger.info("PDF generated successfully: #{pdf_path}")
         {:ok, pdf_path}
 

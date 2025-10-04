@@ -58,7 +58,6 @@ defmodule Prismatic.Agents.Memory do
 
   require Logger
 
-  alias Prismatic.Repo
 
   @type agent_id :: String.t()
   @type key :: String.t()

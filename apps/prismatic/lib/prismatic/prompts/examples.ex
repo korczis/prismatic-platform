@@ -12,20 +12,6 @@ defmodule Prismatic.Prompts.Examples do
 
   use Prismatic.Prompts.DSL
 
-  @doc """
-  Simple greeting prompt with required parameter.
-
-  ## Parameters
-
-  - `name` (required) - Name of person to greet
-
-  ## Example
-
-      iex> {:ok, prompt} = Prismatic.Prompts.Examples.get_prompt(:hello_world)
-      iex> Prismatic.Prompts.DSL.render(prompt, %{"name" => "Alice"})
-      {:ok, "Hello Alice! How are you today?"}
-
-  """
   defprompt :hello_world,
     title: "Hello World",
     description: "A simple greeting prompt",
@@ -39,28 +25,6 @@ defmodule Prismatic.Prompts.Examples do
     """
   end
 
-  @doc """
-  Code review assistant with language and focus parameters.
-
-  ## Parameters
-
-  - `code` (required) - Code to review
-  - `language` (required) - Programming language
-  - `focus` - Review focus area (security, performance, style, or all)
-
-  ## Example
-
-      iex> {:ok, prompt} = Prismatic.Prompts.Examples.get_prompt(:code_review)
-      iex> params = %{
-      ...>   "code" => "def hello(name):\\n  print(f'Hello {name}')",
-      ...>   "language" => "Python",
-      ...>   "focus" => "style"
-      ...> }
-      iex> {:ok, rendered} = Prismatic.Prompts.DSL.render(prompt, params)
-      iex> rendered =~ "Python"
-      true
-
-  """
   defprompt :code_review,
     title: "Code Review Assistant",
     description: "Reviews code for security, performance, and style issues",
@@ -103,17 +67,6 @@ defmodule Prismatic.Prompts.Examples do
     """
   end
 
-  @doc """
-  SQL query generator with schema and requirements.
-
-  ## Parameters
-
-  - `schema` (required) - Database schema description
-  - `requirement` (required) - Natural language query requirement
-  - `dialect` - SQL dialect (postgresql, mysql, sqlite)
-  - `optimize` - Whether to optimize for performance
-
-  """
   defprompt :sql_generator,
     title: "SQL Query Generator",
     description: "Generates SQL queries from natural language requirements",
@@ -164,16 +117,6 @@ defmodule Prismatic.Prompts.Examples do
     """
   end
 
-  @doc """
-  Bug report analyzer with severity classification.
-
-  ## Parameters
-
-  - `bug_report` (required) - Bug report text
-  - `context` - Additional context (logs, stack traces)
-  - `priority` - Bug priority level
-
-  """
   defprompt :bug_analyzer,
     title: "Bug Report Analyzer",
     description: "Analyzes bug reports and provides triage recommendations",
@@ -220,16 +163,6 @@ defmodule Prismatic.Prompts.Examples do
     """
   end
 
-  @doc """
-  API documentation generator.
-
-  ## Parameters
-
-  - `function_signature` (required) - Function signature
-  - `implementation` - Function implementation code
-  - `style` - Documentation style guide
-
-  """
   defprompt :api_docs,
     title: "API Documentation Generator",
     description: "Generates comprehensive API documentation from code",
@@ -279,16 +212,6 @@ defmodule Prismatic.Prompts.Examples do
     """
   end
 
-  @doc """
-  Commit message generator.
-
-  ## Parameters
-
-  - `diff` (required) - Git diff output
-  - `convention` - Commit message convention
-  - `scope` - Change scope/component
-
-  """
   defprompt :commit_message,
     title: "Commit Message Generator",
     description: "Generates conventional commit messages from git diffs",

@@ -329,7 +329,7 @@ defmodule Prismatic.LLM.FallbackChain do
 
             {:ok, result}
 
-          {:error, reason} = error ->
+          {:error, reason} ->
             Logger.warning(
               "Provider #{inspect(provider_module)}.#{function} failed: #{inspect(reason)}"
             )

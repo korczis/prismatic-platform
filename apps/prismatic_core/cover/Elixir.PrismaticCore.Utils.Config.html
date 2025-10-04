@@ -140,7 +140,7 @@ td.source {
 </head>
 <body>
 <h1><code>cover/Elixir.PrismaticCore.Utils.Config.html</code></h1>
-<footer><p>File generated from <code>/Users/korczis/dev/prismatic-platform/apps/prismatic_core/lib/prismatic_core/utils/config.ex</code> by <a href="http://erlang.org/doc/man/cover.html">cover</a> at 2025-10-02 at 19:48:59</p></footer>
+<footer><p>File generated from <code>/Users/korczis/dev/prismatic-platform/apps/prismatic_core/lib/prismatic_core/utils/config.ex</code> by <a href="http://erlang.org/doc/man/cover.html">cover</a> at 2025-10-04 at 13:16:56</p></footer>
 <table>
 <tbody>
 <tr>
@@ -475,12 +475,12 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L67"><a href="#L67">67</a></td>
-<td class="hits">10003</td>
+<td class="hits">10004</td>
 <td class="source"><code>  def get(app, key, default \\ nil) when is_atom(app) do</code></td>
 </tr>
 <tr class="hit">
 <td class="line" id="L68"><a href="#L68">68</a></td>
-<td class="hits">10007</td>
+<td class="hits">10008</td>
 <td class="source"><code>    case get_nested(app, key) do</code></td>
 </tr>
 <tr class="hit">
@@ -490,7 +490,7 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L70"><a href="#L70">70</a></td>
-<td class="hits">10005</td>
+<td class="hits">10006</td>
 <td class="source"><code>      value -&gt; value</code></td>
 </tr>
 <tr>
@@ -765,12 +765,12 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L125"><a href="#L125">125</a></td>
-<td class="hits">5</td>
-<td class="source"><code>    current_config = Application.get_all_env(app)</code></td>
+<td class="hits">6</td>
+<td class="source"><code>    current_config = Application.get_all_env(app) |&gt; Enum.into(%{})</code></td>
 </tr>
 <tr class="hit">
 <td class="line" id="L126"><a href="#L126">126</a></td>
-<td class="hits">5</td>
+<td class="hits">6</td>
 <td class="source"><code>    new_config = put_nested(current_config, key, value)</code></td>
 </tr>
 <tr>
@@ -785,12 +785,12 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L129"><a href="#L129">129</a></td>
-<td class="hits">1</td>
+<td class="hits">6</td>
 <td class="source"><code>    Enum.each(new_config, fn {k, v} -&gt;</code></td>
 </tr>
 <tr class="hit">
 <td class="line" id="L130"><a href="#L130">130</a></td>
-<td class="hits">3</td>
+<td class="hits">41</td>
 <td class="source"><code>      Application.put_env(app, k, v)</code></td>
 </tr>
 <tr>
@@ -806,92 +806,92 @@ td.source {
 <tr>
 <td class="line" id="L133"><a href="#L133">133</a></td>
 <td class="hits"></td>
-<td class="source"><code>    # Notify about configuration change</code></td>
+<td class="source"><code>    # Notify about configuration change (if PubSub is available)</code></td>
 </tr>
 <tr class="hit">
 <td class="line" id="L134"><a href="#L134">134</a></td>
-<td class="hits">1</td>
-<td class="source"><code>    Phoenix.PubSub.broadcast(</code></td>
+<td class="hits">6</td>
+<td class="source"><code>    try do</code></td>
 </tr>
-<tr>
+<tr class="hit">
 <td class="line" id="L135"><a href="#L135">135</a></td>
-<td class="hits"></td>
-<td class="source"><code>      PrismaticCore.PubSub,</code></td>
+<td class="hits">6</td>
+<td class="source"><code>      Phoenix.PubSub.broadcast(</code></td>
 </tr>
 <tr>
 <td class="line" id="L136"><a href="#L136">136</a></td>
 <td class="hits"></td>
-<td class="source"><code>      "config_changes",</code></td>
+<td class="source"><code>        PrismaticCore.PubSub,</code></td>
 </tr>
 <tr>
 <td class="line" id="L137"><a href="#L137">137</a></td>
 <td class="hits"></td>
-<td class="source"><code>      {:config_changed, app, key, value}</code></td>
+<td class="source"><code>        "config_changes",</code></td>
 </tr>
 <tr>
 <td class="line" id="L138"><a href="#L138">138</a></td>
 <td class="hits"></td>
-<td class="source"><code>    )</code></td>
+<td class="source"><code>        {:config_changed, app, key, value}</code></td>
 </tr>
 <tr>
 <td class="line" id="L139"><a href="#L139">139</a></td>
 <td class="hits"></td>
-<td class="source"><code></code></td>
+<td class="source"><code>      )</code></td>
 </tr>
 <tr>
 <td class="line" id="L140"><a href="#L140">140</a></td>
 <td class="hits"></td>
-<td class="source"><code>    :ok</code></td>
+<td class="source"><code>    rescue</code></td>
 </tr>
-<tr>
+<tr class="hit">
 <td class="line" id="L141"><a href="#L141">141</a></td>
-<td class="hits"></td>
-<td class="source"><code>  end</code></td>
+<td class="hits">6</td>
+<td class="source"><code>      ArgumentError -&gt; :ok  # PubSub not running (e.g., in tests)</code></td>
 </tr>
 <tr>
 <td class="line" id="L142"><a href="#L142">142</a></td>
 <td class="hits"></td>
-<td class="source"><code></code></td>
+<td class="source"><code>    end</code></td>
 </tr>
 <tr>
 <td class="line" id="L143"><a href="#L143">143</a></td>
 <td class="hits"></td>
-<td class="source"><code>  @doc """</code></td>
+<td class="source"><code></code></td>
 </tr>
 <tr>
 <td class="line" id="L144"><a href="#L144">144</a></td>
 <td class="hits"></td>
-<td class="source"><code>  Validates configuration against a specification.</code></td>
+<td class="source"><code>    :ok</code></td>
 </tr>
 <tr>
 <td class="line" id="L145"><a href="#L145">145</a></td>
 <td class="hits"></td>
-<td class="source"><code></code></td>
+<td class="source"><code>  end</code></td>
 </tr>
 <tr>
 <td class="line" id="L146"><a href="#L146">146</a></td>
 <td class="hits"></td>
-<td class="source"><code>  ## Parameters</code></td>
+<td class="source"><code></code></td>
 </tr>
 <tr>
 <td class="line" id="L147"><a href="#L147">147</a></td>
 <td class="hits"></td>
-<td class="source"><code></code></td>
+<td class="source"><code>  @doc """</code></td>
 </tr>
 <tr>
 <td class="line" id="L148"><a href="#L148">148</a></td>
 <td class="hits"></td>
-<td class="source"><code>    - `context` - Context name for error messages</code></td>
+<td class="source"><code>  Validates configuration against a specification.</code></td>
 </tr>
 <tr>
 <td class="line" id="L149"><a href="#L149">149</a></td>
 <td class="hits"></td>
-<td class="source"><code>    - `config` - Configuration map to validate</code></td>
+<td class="source"><code></code></td>
 </tr>
 <tr>
 <td class="line" id="L150"><a href="#L150">150</a></td>
 <td class="hits"></td>
-<td class="source"><code>    - `spec` - List of validation specifications</code></td>
+<td class="source"><code>  ## Parameters</code></td>
 </tr>
 <tr>
 <td class="line" id="L151"><a href="#L151">151</a></td>
@@ -901,17 +901,17 @@ td.source {
 <tr>
 <td class="line" id="L152"><a href="#L152">152</a></td>
 <td class="hits"></td>
-<td class="source"><code>  ## Returns</code></td>
+<td class="source"><code>    - `context` - Context name for error messages</code></td>
 </tr>
 <tr>
 <td class="line" id="L153"><a href="#L153">153</a></td>
 <td class="hits"></td>
-<td class="source"><code></code></td>
+<td class="source"><code>    - `config` - Configuration map to validate</code></td>
 </tr>
 <tr>
 <td class="line" id="L154"><a href="#L154">154</a></td>
 <td class="hits"></td>
-<td class="source"><code>    - `{:ok, validated_config}` or `{:error, reasons}`</code></td>
+<td class="source"><code>    - `spec` - List of validation specifications</code></td>
 </tr>
 <tr>
 <td class="line" id="L155"><a href="#L155">155</a></td>
@@ -921,7 +921,7 @@ td.source {
 <tr>
 <td class="line" id="L156"><a href="#L156">156</a></td>
 <td class="hits"></td>
-<td class="source"><code>  ## Examples</code></td>
+<td class="source"><code>  ## Returns</code></td>
 </tr>
 <tr>
 <td class="line" id="L157"><a href="#L157">157</a></td>
@@ -931,142 +931,142 @@ td.source {
 <tr>
 <td class="line" id="L158"><a href="#L158">158</a></td>
 <td class="hits"></td>
-<td class="source"><code>      config = %{pool_size: 10, timeout: 5000}</code></td>
+<td class="source"><code>    - `{:ok, validated_config}` or `{:error, reasons}`</code></td>
 </tr>
 <tr>
 <td class="line" id="L159"><a href="#L159">159</a></td>
 <td class="hits"></td>
-<td class="source"><code>      spec = [</code></td>
+<td class="source"><code></code></td>
 </tr>
 <tr>
 <td class="line" id="L160"><a href="#L160">160</a></td>
 <td class="hits"></td>
-<td class="source"><code>        {:pool_size, :integer, min: 1, max: 100},</code></td>
+<td class="source"><code>  ## Examples</code></td>
 </tr>
 <tr>
 <td class="line" id="L161"><a href="#L161">161</a></td>
 <td class="hits"></td>
-<td class="source"><code>        {:timeout, :integer, min: 1000}</code></td>
+<td class="source"><code></code></td>
 </tr>
 <tr>
 <td class="line" id="L162"><a href="#L162">162</a></td>
 <td class="hits"></td>
-<td class="source"><code>      ]</code></td>
+<td class="source"><code>      config = %{pool_size: 10, timeout: 5000}</code></td>
 </tr>
 <tr>
 <td class="line" id="L163"><a href="#L163">163</a></td>
 <td class="hits"></td>
-<td class="source"><code></code></td>
+<td class="source"><code>      spec = [</code></td>
 </tr>
 <tr>
 <td class="line" id="L164"><a href="#L164">164</a></td>
 <td class="hits"></td>
-<td class="source"><code>      {:ok, validated} = PrismaticCore.Utils.Config.validate(:database, config, spec)</code></td>
+<td class="source"><code>        {:pool_size, :integer, min: 1, max: 100},</code></td>
 </tr>
 <tr>
 <td class="line" id="L165"><a href="#L165">165</a></td>
 <td class="hits"></td>
-<td class="source"><code></code></td>
+<td class="source"><code>        {:timeout, :integer, min: 1000}</code></td>
 </tr>
 <tr>
 <td class="line" id="L166"><a href="#L166">166</a></td>
 <td class="hits"></td>
-<td class="source"><code>  """</code></td>
+<td class="source"><code>      ]</code></td>
 </tr>
 <tr>
 <td class="line" id="L167"><a href="#L167">167</a></td>
 <td class="hits"></td>
-<td class="source"><code>  @spec validate(atom(), map(), [config_spec()]) :: validation_result()</code></td>
+<td class="source"><code></code></td>
 </tr>
 <tr>
 <td class="line" id="L168"><a href="#L168">168</a></td>
 <td class="hits"></td>
-<td class="source"><code>  def validate(context, config, spec) when is_atom(context) and is_map(config) and is_list(spec) do</code></td>
+<td class="source"><code>      {:ok, validated} = PrismaticCore.Utils.Config.validate(:database, config, spec)</code></td>
 </tr>
-<tr class="hit">
+<tr>
 <td class="line" id="L169"><a href="#L169">169</a></td>
-<td class="hits">114</td>
-<td class="source"><code>    case validate_fields(config, spec, []) do</code></td>
+<td class="hits"></td>
+<td class="source"><code></code></td>
 </tr>
-<tr class="hit">
+<tr>
 <td class="line" id="L170"><a href="#L170">170</a></td>
-<td class="hits">109</td>
-<td class="source"><code>      [] -&gt; {:ok, config}</code></td>
+<td class="hits"></td>
+<td class="source"><code>  """</code></td>
 </tr>
-<tr class="hit">
+<tr>
 <td class="line" id="L171"><a href="#L171">171</a></td>
-<td class="hits">5</td>
-<td class="source"><code>      errors -&gt; {:error, {context, errors}}</code></td>
+<td class="hits"></td>
+<td class="source"><code>  @spec validate(atom(), map(), [config_spec()]) :: validation_result()</code></td>
 </tr>
 <tr>
 <td class="line" id="L172"><a href="#L172">172</a></td>
 <td class="hits"></td>
-<td class="source"><code>    end</code></td>
+<td class="source"><code>  def validate(context, config, spec) when is_atom(context) and is_map(config) and is_list(spec) do</code></td>
 </tr>
-<tr>
+<tr class="hit">
 <td class="line" id="L173"><a href="#L173">173</a></td>
-<td class="hits"></td>
-<td class="source"><code>  end</code></td>
+<td class="hits">114</td>
+<td class="source"><code>    case validate_fields(config, spec, []) do</code></td>
 </tr>
-<tr>
+<tr class="hit">
 <td class="line" id="L174"><a href="#L174">174</a></td>
-<td class="hits"></td>
-<td class="source"><code></code></td>
+<td class="hits">109</td>
+<td class="source"><code>      [] -&gt; {:ok, config}</code></td>
 </tr>
-<tr>
+<tr class="hit">
 <td class="line" id="L175"><a href="#L175">175</a></td>
-<td class="hits"></td>
-<td class="source"><code>  @doc """</code></td>
+<td class="hits">5</td>
+<td class="source"><code>      errors -&gt; {:error, {context, errors}}</code></td>
 </tr>
 <tr>
 <td class="line" id="L176"><a href="#L176">176</a></td>
 <td class="hits"></td>
-<td class="source"><code>  Loads configuration from environment variables.</code></td>
+<td class="source"><code>    end</code></td>
 </tr>
 <tr>
 <td class="line" id="L177"><a href="#L177">177</a></td>
 <td class="hits"></td>
-<td class="source"><code></code></td>
+<td class="source"><code>  end</code></td>
 </tr>
 <tr>
 <td class="line" id="L178"><a href="#L178">178</a></td>
 <td class="hits"></td>
-<td class="source"><code>  ## Parameters</code></td>
+<td class="source"><code></code></td>
 </tr>
 <tr>
 <td class="line" id="L179"><a href="#L179">179</a></td>
 <td class="hits"></td>
-<td class="source"><code></code></td>
+<td class="source"><code>  @doc """</code></td>
 </tr>
 <tr>
 <td class="line" id="L180"><a href="#L180">180</a></td>
 <td class="hits"></td>
-<td class="source"><code>    - `prefix` - Environment variable prefix</code></td>
+<td class="source"><code>  Loads configuration from environment variables.</code></td>
 </tr>
 <tr>
 <td class="line" id="L181"><a href="#L181">181</a></td>
 <td class="hits"></td>
-<td class="source"><code>    - `mappings` - Map of config keys to environment variable names</code></td>
+<td class="source"><code></code></td>
 </tr>
 <tr>
 <td class="line" id="L182"><a href="#L182">182</a></td>
 <td class="hits"></td>
-<td class="source"><code></code></td>
+<td class="source"><code>  ## Parameters</code></td>
 </tr>
 <tr>
 <td class="line" id="L183"><a href="#L183">183</a></td>
 <td class="hits"></td>
-<td class="source"><code>  ## Returns</code></td>
+<td class="source"><code></code></td>
 </tr>
 <tr>
 <td class="line" id="L184"><a href="#L184">184</a></td>
 <td class="hits"></td>
-<td class="source"><code></code></td>
+<td class="source"><code>    - `prefix` - Environment variable prefix</code></td>
 </tr>
 <tr>
 <td class="line" id="L185"><a href="#L185">185</a></td>
 <td class="hits"></td>
-<td class="source"><code>    - Map of configuration values</code></td>
+<td class="source"><code>    - `mappings` - Map of config keys to environment variable names</code></td>
 </tr>
 <tr>
 <td class="line" id="L186"><a href="#L186">186</a></td>
@@ -1076,7 +1076,7 @@ td.source {
 <tr>
 <td class="line" id="L187"><a href="#L187">187</a></td>
 <td class="hits"></td>
-<td class="source"><code>  ## Examples</code></td>
+<td class="source"><code>  ## Returns</code></td>
 </tr>
 <tr>
 <td class="line" id="L188"><a href="#L188">188</a></td>
@@ -1086,167 +1086,167 @@ td.source {
 <tr>
 <td class="line" id="L189"><a href="#L189">189</a></td>
 <td class="hits"></td>
-<td class="source"><code>      mappings = %{</code></td>
+<td class="source"><code>    - Map of configuration values</code></td>
 </tr>
 <tr>
 <td class="line" id="L190"><a href="#L190">190</a></td>
 <td class="hits"></td>
-<td class="source"><code>        database_url: "DATABASE_URL",</code></td>
+<td class="source"><code></code></td>
 </tr>
 <tr>
 <td class="line" id="L191"><a href="#L191">191</a></td>
 <td class="hits"></td>
-<td class="source"><code>        redis_url: "REDIS_URL",</code></td>
+<td class="source"><code>  ## Examples</code></td>
 </tr>
 <tr>
 <td class="line" id="L192"><a href="#L192">192</a></td>
 <td class="hits"></td>
-<td class="source"><code>        secret_key: "SECRET_KEY_BASE"</code></td>
+<td class="source"><code></code></td>
 </tr>
 <tr>
 <td class="line" id="L193"><a href="#L193">193</a></td>
 <td class="hits"></td>
-<td class="source"><code>      }</code></td>
+<td class="source"><code>      mappings = %{</code></td>
 </tr>
 <tr>
 <td class="line" id="L194"><a href="#L194">194</a></td>
 <td class="hits"></td>
-<td class="source"><code></code></td>
+<td class="source"><code>        database_url: "DATABASE_URL",</code></td>
 </tr>
 <tr>
 <td class="line" id="L195"><a href="#L195">195</a></td>
 <td class="hits"></td>
-<td class="source"><code>      config = PrismaticCore.Utils.Config.from_env("MYAPP", mappings)</code></td>
+<td class="source"><code>        redis_url: "REDIS_URL",</code></td>
 </tr>
 <tr>
 <td class="line" id="L196"><a href="#L196">196</a></td>
 <td class="hits"></td>
-<td class="source"><code></code></td>
+<td class="source"><code>        secret_key: "SECRET_KEY_BASE"</code></td>
 </tr>
 <tr>
 <td class="line" id="L197"><a href="#L197">197</a></td>
 <td class="hits"></td>
-<td class="source"><code>  """</code></td>
+<td class="source"><code>      }</code></td>
 </tr>
 <tr>
 <td class="line" id="L198"><a href="#L198">198</a></td>
 <td class="hits"></td>
-<td class="source"><code>  @spec from_env(String.t(), map()) :: map()</code></td>
+<td class="source"><code></code></td>
 </tr>
 <tr>
 <td class="line" id="L199"><a href="#L199">199</a></td>
 <td class="hits"></td>
-<td class="source"><code>  def from_env(prefix, mappings) when is_binary(prefix) and is_map(mappings) do</code></td>
+<td class="source"><code>      config = PrismaticCore.Utils.Config.from_env("MYAPP", mappings)</code></td>
 </tr>
 <tr>
 <td class="line" id="L200"><a href="#L200">200</a></td>
 <td class="hits"></td>
-<td class="source"><code>    mappings</code></td>
+<td class="source"><code></code></td>
 </tr>
-<tr class="hit">
+<tr>
 <td class="line" id="L201"><a href="#L201">201</a></td>
-<td class="hits">9</td>
-<td class="source"><code>    |&gt; Enum.reduce(%{}, fn {config_key, env_var}, acc -&gt;</code></td>
+<td class="hits"></td>
+<td class="source"><code>  """</code></td>
 </tr>
-<tr class="hit">
+<tr>
 <td class="line" id="L202"><a href="#L202">202</a></td>
-<td class="hits">13</td>
-<td class="source"><code>      full_env_var = "#{prefix}_#{env_var}"</code></td>
+<td class="hits"></td>
+<td class="source"><code>  @spec from_env(String.t(), map()) :: map()</code></td>
 </tr>
 <tr>
 <td class="line" id="L203"><a href="#L203">203</a></td>
 <td class="hits"></td>
-<td class="source"><code></code></td>
+<td class="source"><code>  def from_env(prefix, mappings) when is_binary(prefix) and is_map(mappings) do</code></td>
 </tr>
-<tr class="hit">
+<tr>
 <td class="line" id="L204"><a href="#L204">204</a></td>
-<td class="hits">13</td>
-<td class="source"><code>      case System.get_env(full_env_var) do</code></td>
+<td class="hits"></td>
+<td class="source"><code>    mappings</code></td>
 </tr>
 <tr class="hit">
 <td class="line" id="L205"><a href="#L205">205</a></td>
-<td class="hits">4</td>
-<td class="source"><code>        nil -&gt; acc</code></td>
+<td class="hits">9</td>
+<td class="source"><code>    |&gt; Enum.reduce(%{}, fn {config_key, env_var}, acc -&gt;</code></td>
 </tr>
 <tr class="hit">
 <td class="line" id="L206"><a href="#L206">206</a></td>
-<td class="hits">9</td>
-<td class="source"><code>        value -&gt; Map.put(acc, config_key, parse_env_value(value))</code></td>
+<td class="hits">13</td>
+<td class="source"><code>      full_env_var = "#{prefix}_#{env_var}"</code></td>
 </tr>
 <tr>
 <td class="line" id="L207"><a href="#L207">207</a></td>
 <td class="hits"></td>
-<td class="source"><code>      end</code></td>
-</tr>
-<tr>
-<td class="line" id="L208"><a href="#L208">208</a></td>
-<td class="hits"></td>
-<td class="source"><code>    end)</code></td>
-</tr>
-<tr>
-<td class="line" id="L209"><a href="#L209">209</a></td>
-<td class="hits"></td>
-<td class="source"><code>  end</code></td>
-</tr>
-<tr>
-<td class="line" id="L210"><a href="#L210">210</a></td>
-<td class="hits"></td>
 <td class="source"><code></code></td>
+</tr>
+<tr class="hit">
+<td class="line" id="L208"><a href="#L208">208</a></td>
+<td class="hits">13</td>
+<td class="source"><code>      case System.get_env(full_env_var) do</code></td>
+</tr>
+<tr class="hit">
+<td class="line" id="L209"><a href="#L209">209</a></td>
+<td class="hits">4</td>
+<td class="source"><code>        nil -&gt; acc</code></td>
+</tr>
+<tr class="hit">
+<td class="line" id="L210"><a href="#L210">210</a></td>
+<td class="hits">9</td>
+<td class="source"><code>        value -&gt; Map.put(acc, config_key, parse_env_value(value))</code></td>
 </tr>
 <tr>
 <td class="line" id="L211"><a href="#L211">211</a></td>
 <td class="hits"></td>
-<td class="source"><code>  @doc """</code></td>
+<td class="source"><code>      end</code></td>
 </tr>
 <tr>
 <td class="line" id="L212"><a href="#L212">212</a></td>
 <td class="hits"></td>
-<td class="source"><code>  Merges configuration maps with deep merging support.</code></td>
+<td class="source"><code>    end)</code></td>
 </tr>
 <tr>
 <td class="line" id="L213"><a href="#L213">213</a></td>
 <td class="hits"></td>
-<td class="source"><code></code></td>
+<td class="source"><code>  end</code></td>
 </tr>
 <tr>
 <td class="line" id="L214"><a href="#L214">214</a></td>
 <td class="hits"></td>
-<td class="source"><code>  ## Parameters</code></td>
+<td class="source"><code></code></td>
 </tr>
 <tr>
 <td class="line" id="L215"><a href="#L215">215</a></td>
 <td class="hits"></td>
-<td class="source"><code></code></td>
+<td class="source"><code>  @doc """</code></td>
 </tr>
 <tr>
 <td class="line" id="L216"><a href="#L216">216</a></td>
 <td class="hits"></td>
-<td class="source"><code>    - `base` - Base configuration map</code></td>
+<td class="source"><code>  Merges configuration maps with deep merging support.</code></td>
 </tr>
 <tr>
 <td class="line" id="L217"><a href="#L217">217</a></td>
 <td class="hits"></td>
-<td class="source"><code>    - `override` - Override configuration map</code></td>
+<td class="source"><code></code></td>
 </tr>
 <tr>
 <td class="line" id="L218"><a href="#L218">218</a></td>
 <td class="hits"></td>
-<td class="source"><code></code></td>
+<td class="source"><code>  ## Parameters</code></td>
 </tr>
 <tr>
 <td class="line" id="L219"><a href="#L219">219</a></td>
 <td class="hits"></td>
-<td class="source"><code>  ## Returns</code></td>
+<td class="source"><code></code></td>
 </tr>
 <tr>
 <td class="line" id="L220"><a href="#L220">220</a></td>
 <td class="hits"></td>
-<td class="source"><code></code></td>
+<td class="source"><code>    - `base` - Base configuration map</code></td>
 </tr>
 <tr>
 <td class="line" id="L221"><a href="#L221">221</a></td>
 <td class="hits"></td>
-<td class="source"><code>    - Merged configuration map</code></td>
+<td class="source"><code>    - `override` - Override configuration map</code></td>
 </tr>
 <tr>
 <td class="line" id="L222"><a href="#L222">222</a></td>
@@ -1256,7 +1256,7 @@ td.source {
 <tr>
 <td class="line" id="L223"><a href="#L223">223</a></td>
 <td class="hits"></td>
-<td class="source"><code>  ## Examples</code></td>
+<td class="source"><code>  ## Returns</code></td>
 </tr>
 <tr>
 <td class="line" id="L224"><a href="#L224">224</a></td>
@@ -1266,122 +1266,122 @@ td.source {
 <tr>
 <td class="line" id="L225"><a href="#L225">225</a></td>
 <td class="hits"></td>
-<td class="source"><code>      base = %{database: %{pool_size: 10, timeout: 5000}}</code></td>
+<td class="source"><code>    - Merged configuration map</code></td>
 </tr>
 <tr>
 <td class="line" id="L226"><a href="#L226">226</a></td>
 <td class="hits"></td>
-<td class="source"><code>      override = %{database: %{pool_size: 20}}</code></td>
+<td class="source"><code></code></td>
 </tr>
 <tr>
 <td class="line" id="L227"><a href="#L227">227</a></td>
 <td class="hits"></td>
-<td class="source"><code></code></td>
+<td class="source"><code>  ## Examples</code></td>
 </tr>
 <tr>
 <td class="line" id="L228"><a href="#L228">228</a></td>
 <td class="hits"></td>
-<td class="source"><code>      merged = PrismaticCore.Utils.Config.merge(base, override)</code></td>
+<td class="source"><code></code></td>
 </tr>
 <tr>
 <td class="line" id="L229"><a href="#L229">229</a></td>
 <td class="hits"></td>
-<td class="source"><code>      # =&gt; %{database: %{pool_size: 20, timeout: 5000}}</code></td>
+<td class="source"><code>      base = %{database: %{pool_size: 10, timeout: 5000}}</code></td>
 </tr>
 <tr>
 <td class="line" id="L230"><a href="#L230">230</a></td>
 <td class="hits"></td>
-<td class="source"><code></code></td>
+<td class="source"><code>      override = %{database: %{pool_size: 20}}</code></td>
 </tr>
 <tr>
 <td class="line" id="L231"><a href="#L231">231</a></td>
 <td class="hits"></td>
-<td class="source"><code>  """</code></td>
+<td class="source"><code></code></td>
 </tr>
 <tr>
 <td class="line" id="L232"><a href="#L232">232</a></td>
 <td class="hits"></td>
-<td class="source"><code>  @spec merge(map(), map()) :: map()</code></td>
+<td class="source"><code>      merged = PrismaticCore.Utils.Config.merge(base, override)</code></td>
 </tr>
 <tr>
 <td class="line" id="L233"><a href="#L233">233</a></td>
 <td class="hits"></td>
-<td class="source"><code>  def merge(base, override) when is_map(base) and is_map(override) do</code></td>
+<td class="source"><code>      # =&gt; %{database: %{pool_size: 20, timeout: 5000}}</code></td>
 </tr>
-<tr class="hit">
+<tr>
 <td class="line" id="L234"><a href="#L234">234</a></td>
-<td class="hits">5214</td>
-<td class="source"><code>    Map.merge(base, override, fn</code></td>
+<td class="hits"></td>
+<td class="source"><code></code></td>
 </tr>
 <tr>
 <td class="line" id="L235"><a href="#L235">235</a></td>
 <td class="hits"></td>
-<td class="source"><code>      _key, v1, v2 when is_map(v1) and is_map(v2) -&gt;</code></td>
+<td class="source"><code>  """</code></td>
 </tr>
-<tr class="hit">
+<tr>
 <td class="line" id="L236"><a href="#L236">236</a></td>
-<td class="hits">5104</td>
-<td class="source"><code>        merge(v1, v2)</code></td>
+<td class="hits"></td>
+<td class="source"><code>  @spec merge(map(), map()) :: map()</code></td>
 </tr>
 <tr>
 <td class="line" id="L237"><a href="#L237">237</a></td>
 <td class="hits"></td>
-<td class="source"><code></code></td>
-</tr>
-<tr>
-<td class="line" id="L238"><a href="#L238">238</a></td>
-<td class="hits"></td>
-<td class="source"><code>      _key, _v1, v2 -&gt;</code></td>
+<td class="source"><code>  def merge(base, override) when is_map(base) and is_map(override) do</code></td>
 </tr>
 <tr class="hit">
-<td class="line" id="L239"><a href="#L239">239</a></td>
-<td class="hits">5106</td>
-<td class="source"><code>        v2</code></td>
+<td class="line" id="L238"><a href="#L238">238</a></td>
+<td class="hits">5214</td>
+<td class="source"><code>    Map.merge(base, override, fn</code></td>
 </tr>
 <tr>
-<td class="line" id="L240"><a href="#L240">240</a></td>
+<td class="line" id="L239"><a href="#L239">239</a></td>
 <td class="hits"></td>
-<td class="source"><code>    end)</code></td>
+<td class="source"><code>      _key, v1, v2 when is_map(v1) and is_map(v2) -&gt;</code></td>
+</tr>
+<tr class="hit">
+<td class="line" id="L240"><a href="#L240">240</a></td>
+<td class="hits">5104</td>
+<td class="source"><code>        merge(v1, v2)</code></td>
 </tr>
 <tr>
 <td class="line" id="L241"><a href="#L241">241</a></td>
 <td class="hits"></td>
-<td class="source"><code>  end</code></td>
+<td class="source"><code></code></td>
 </tr>
 <tr>
 <td class="line" id="L242"><a href="#L242">242</a></td>
 <td class="hits"></td>
-<td class="source"><code></code></td>
+<td class="source"><code>      _key, _v1, v2 -&gt;</code></td>
 </tr>
-<tr>
+<tr class="hit">
 <td class="line" id="L243"><a href="#L243">243</a></td>
-<td class="hits"></td>
-<td class="source"><code>  @doc """</code></td>
+<td class="hits">5106</td>
+<td class="source"><code>        v2</code></td>
 </tr>
 <tr>
 <td class="line" id="L244"><a href="#L244">244</a></td>
 <td class="hits"></td>
-<td class="source"><code>  Gets the current environment (dev, test, prod).</code></td>
+<td class="source"><code>    end)</code></td>
 </tr>
 <tr>
 <td class="line" id="L245"><a href="#L245">245</a></td>
 <td class="hits"></td>
-<td class="source"><code></code></td>
+<td class="source"><code>  end</code></td>
 </tr>
 <tr>
 <td class="line" id="L246"><a href="#L246">246</a></td>
 <td class="hits"></td>
-<td class="source"><code>  ## Returns</code></td>
+<td class="source"><code></code></td>
 </tr>
 <tr>
 <td class="line" id="L247"><a href="#L247">247</a></td>
 <td class="hits"></td>
-<td class="source"><code></code></td>
+<td class="source"><code>  @doc """</code></td>
 </tr>
 <tr>
 <td class="line" id="L248"><a href="#L248">248</a></td>
 <td class="hits"></td>
-<td class="source"><code>    - Environment atom</code></td>
+<td class="source"><code>  Gets the current environment (dev, test, prod).</code></td>
 </tr>
 <tr>
 <td class="line" id="L249"><a href="#L249">249</a></td>
@@ -1391,7 +1391,7 @@ td.source {
 <tr>
 <td class="line" id="L250"><a href="#L250">250</a></td>
 <td class="hits"></td>
-<td class="source"><code>  ## Examples</code></td>
+<td class="source"><code>  ## Returns</code></td>
 </tr>
 <tr>
 <td class="line" id="L251"><a href="#L251">251</a></td>
@@ -1401,77 +1401,77 @@ td.source {
 <tr>
 <td class="line" id="L252"><a href="#L252">252</a></td>
 <td class="hits"></td>
-<td class="source"><code>      iex&gt; PrismaticCore.Utils.Config.env()</code></td>
+<td class="source"><code>    - Environment atom</code></td>
 </tr>
 <tr>
 <td class="line" id="L253"><a href="#L253">253</a></td>
 <td class="hits"></td>
-<td class="source"><code>      :dev</code></td>
+<td class="source"><code></code></td>
 </tr>
 <tr>
 <td class="line" id="L254"><a href="#L254">254</a></td>
 <td class="hits"></td>
-<td class="source"><code></code></td>
+<td class="source"><code>  ## Examples</code></td>
 </tr>
 <tr>
 <td class="line" id="L255"><a href="#L255">255</a></td>
 <td class="hits"></td>
-<td class="source"><code>  """</code></td>
+<td class="source"><code></code></td>
 </tr>
 <tr>
 <td class="line" id="L256"><a href="#L256">256</a></td>
 <td class="hits"></td>
-<td class="source"><code>  @spec env() :: atom()</code></td>
+<td class="source"><code>      iex&gt; PrismaticCore.Utils.Config.env()</code></td>
 </tr>
 <tr>
 <td class="line" id="L257"><a href="#L257">257</a></td>
 <td class="hits"></td>
-<td class="source"><code>  def env do</code></td>
+<td class="source"><code>      :dev</code></td>
 </tr>
-<tr class="hit">
+<tr>
 <td class="line" id="L258"><a href="#L258">258</a></td>
-<td class="hits">7</td>
-<td class="source"><code>    Application.get_env(:prismatic_core, :environment, Mix.env())</code></td>
+<td class="hits"></td>
+<td class="source"><code></code></td>
 </tr>
 <tr>
 <td class="line" id="L259"><a href="#L259">259</a></td>
 <td class="hits"></td>
-<td class="source"><code>  end</code></td>
+<td class="source"><code>  """</code></td>
 </tr>
 <tr>
 <td class="line" id="L260"><a href="#L260">260</a></td>
 <td class="hits"></td>
-<td class="source"><code></code></td>
+<td class="source"><code>  @spec env() :: atom()</code></td>
 </tr>
 <tr>
 <td class="line" id="L261"><a href="#L261">261</a></td>
 <td class="hits"></td>
-<td class="source"><code>  @doc """</code></td>
+<td class="source"><code>  def env do</code></td>
 </tr>
-<tr>
+<tr class="hit">
 <td class="line" id="L262"><a href="#L262">262</a></td>
-<td class="hits"></td>
-<td class="source"><code>  Checks if running in a specific environment.</code></td>
+<td class="hits">7</td>
+<td class="source"><code>    Application.get_env(:prismatic_core, :environment, Mix.env())</code></td>
 </tr>
 <tr>
 <td class="line" id="L263"><a href="#L263">263</a></td>
 <td class="hits"></td>
-<td class="source"><code></code></td>
+<td class="source"><code>  end</code></td>
 </tr>
 <tr>
 <td class="line" id="L264"><a href="#L264">264</a></td>
 <td class="hits"></td>
-<td class="source"><code>  ## Parameters</code></td>
+<td class="source"><code></code></td>
 </tr>
 <tr>
 <td class="line" id="L265"><a href="#L265">265</a></td>
 <td class="hits"></td>
-<td class="source"><code></code></td>
+<td class="source"><code>  @doc """</code></td>
 </tr>
 <tr>
 <td class="line" id="L266"><a href="#L266">266</a></td>
 <td class="hits"></td>
-<td class="source"><code>    - `environment` - Environment to check</code></td>
+<td class="source"><code>  Checks if running in a specific environment.</code></td>
 </tr>
 <tr>
 <td class="line" id="L267"><a href="#L267">267</a></td>
@@ -1481,7 +1481,7 @@ td.source {
 <tr>
 <td class="line" id="L268"><a href="#L268">268</a></td>
 <td class="hits"></td>
-<td class="source"><code>  ## Returns</code></td>
+<td class="source"><code>  ## Parameters</code></td>
 </tr>
 <tr>
 <td class="line" id="L269"><a href="#L269">269</a></td>
@@ -1491,7 +1491,7 @@ td.source {
 <tr>
 <td class="line" id="L270"><a href="#L270">270</a></td>
 <td class="hits"></td>
-<td class="source"><code>    - Boolean</code></td>
+<td class="source"><code>    - `environment` - Environment to check</code></td>
 </tr>
 <tr>
 <td class="line" id="L271"><a href="#L271">271</a></td>
@@ -1501,7 +1501,7 @@ td.source {
 <tr>
 <td class="line" id="L272"><a href="#L272">272</a></td>
 <td class="hits"></td>
-<td class="source"><code>  ## Examples</code></td>
+<td class="source"><code>  ## Returns</code></td>
 </tr>
 <tr>
 <td class="line" id="L273"><a href="#L273">273</a></td>
@@ -1511,77 +1511,77 @@ td.source {
 <tr>
 <td class="line" id="L274"><a href="#L274">274</a></td>
 <td class="hits"></td>
-<td class="source"><code>      iex&gt; PrismaticCore.Utils.Config.env?(:dev)</code></td>
+<td class="source"><code>    - Boolean</code></td>
 </tr>
 <tr>
 <td class="line" id="L275"><a href="#L275">275</a></td>
 <td class="hits"></td>
-<td class="source"><code>      true</code></td>
+<td class="source"><code></code></td>
 </tr>
 <tr>
 <td class="line" id="L276"><a href="#L276">276</a></td>
 <td class="hits"></td>
-<td class="source"><code></code></td>
+<td class="source"><code>  ## Examples</code></td>
 </tr>
 <tr>
 <td class="line" id="L277"><a href="#L277">277</a></td>
 <td class="hits"></td>
-<td class="source"><code>  """</code></td>
+<td class="source"><code></code></td>
 </tr>
 <tr>
 <td class="line" id="L278"><a href="#L278">278</a></td>
 <td class="hits"></td>
-<td class="source"><code>  @spec env?(atom()) :: boolean()</code></td>
+<td class="source"><code>      iex&gt; PrismaticCore.Utils.Config.env?(:dev)</code></td>
 </tr>
 <tr>
 <td class="line" id="L279"><a href="#L279">279</a></td>
 <td class="hits"></td>
-<td class="source"><code>  def env?(environment) when is_atom(environment) do</code></td>
+<td class="source"><code>      true</code></td>
 </tr>
-<tr class="hit">
+<tr>
 <td class="line" id="L280"><a href="#L280">280</a></td>
-<td class="hits">3</td>
-<td class="source"><code>    env() == environment</code></td>
+<td class="hits"></td>
+<td class="source"><code></code></td>
 </tr>
 <tr>
 <td class="line" id="L281"><a href="#L281">281</a></td>
 <td class="hits"></td>
-<td class="source"><code>  end</code></td>
+<td class="source"><code>  """</code></td>
 </tr>
 <tr>
 <td class="line" id="L282"><a href="#L282">282</a></td>
 <td class="hits"></td>
-<td class="source"><code></code></td>
+<td class="source"><code>  @spec env?(atom()) :: boolean()</code></td>
 </tr>
 <tr>
 <td class="line" id="L283"><a href="#L283">283</a></td>
 <td class="hits"></td>
-<td class="source"><code>  @doc """</code></td>
+<td class="source"><code>  def env?(environment) when is_atom(environment) do</code></td>
 </tr>
-<tr>
+<tr class="hit">
 <td class="line" id="L284"><a href="#L284">284</a></td>
-<td class="hits"></td>
-<td class="source"><code>  Subscribes to configuration change notifications.</code></td>
+<td class="hits">3</td>
+<td class="source"><code>    env() == environment</code></td>
 </tr>
 <tr>
 <td class="line" id="L285"><a href="#L285">285</a></td>
 <td class="hits"></td>
-<td class="source"><code></code></td>
+<td class="source"><code>  end</code></td>
 </tr>
 <tr>
 <td class="line" id="L286"><a href="#L286">286</a></td>
 <td class="hits"></td>
-<td class="source"><code>  ## Parameters</code></td>
+<td class="source"><code></code></td>
 </tr>
 <tr>
 <td class="line" id="L287"><a href="#L287">287</a></td>
 <td class="hits"></td>
-<td class="source"><code></code></td>
+<td class="source"><code>  @doc """</code></td>
 </tr>
 <tr>
 <td class="line" id="L288"><a href="#L288">288</a></td>
 <td class="hits"></td>
-<td class="source"><code>    - `subscriber_pid` - Process to receive notifications</code></td>
+<td class="source"><code>  Subscribes to configuration change notifications.</code></td>
 </tr>
 <tr>
 <td class="line" id="L289"><a href="#L289">289</a></td>
@@ -1591,7 +1591,7 @@ td.source {
 <tr>
 <td class="line" id="L290"><a href="#L290">290</a></td>
 <td class="hits"></td>
-<td class="source"><code>  ## Returns</code></td>
+<td class="source"><code>  ## Parameters</code></td>
 </tr>
 <tr>
 <td class="line" id="L291"><a href="#L291">291</a></td>
@@ -1601,7 +1601,7 @@ td.source {
 <tr>
 <td class="line" id="L292"><a href="#L292">292</a></td>
 <td class="hits"></td>
-<td class="source"><code>    - `:ok`</code></td>
+<td class="source"><code>    - `subscriber_pid` - Process to receive notifications</code></td>
 </tr>
 <tr>
 <td class="line" id="L293"><a href="#L293">293</a></td>
@@ -1611,7 +1611,7 @@ td.source {
 <tr>
 <td class="line" id="L294"><a href="#L294">294</a></td>
 <td class="hits"></td>
-<td class="source"><code>  ## Examples</code></td>
+<td class="source"><code>  ## Returns</code></td>
 </tr>
 <tr>
 <td class="line" id="L295"><a href="#L295">295</a></td>
@@ -1621,7 +1621,7 @@ td.source {
 <tr>
 <td class="line" id="L296"><a href="#L296">296</a></td>
 <td class="hits"></td>
-<td class="source"><code>      PrismaticCore.Utils.Config.subscribe_to_changes(self())</code></td>
+<td class="source"><code>    - `:ok`</code></td>
 </tr>
 <tr>
 <td class="line" id="L297"><a href="#L297">297</a></td>
@@ -1631,535 +1631,600 @@ td.source {
 <tr>
 <td class="line" id="L298"><a href="#L298">298</a></td>
 <td class="hits"></td>
-<td class="source"><code>      # Will receive messages like:</code></td>
+<td class="source"><code>  ## Examples</code></td>
 </tr>
 <tr>
 <td class="line" id="L299"><a href="#L299">299</a></td>
 <td class="hits"></td>
-<td class="source"><code>      # {:config_changed, :my_app, :cache_size, 2000}</code></td>
+<td class="source"><code></code></td>
 </tr>
 <tr>
 <td class="line" id="L300"><a href="#L300">300</a></td>
 <td class="hits"></td>
-<td class="source"><code></code></td>
+<td class="source"><code>      PrismaticCore.Utils.Config.subscribe_to_changes(self())</code></td>
 </tr>
 <tr>
 <td class="line" id="L301"><a href="#L301">301</a></td>
 <td class="hits"></td>
-<td class="source"><code>  """</code></td>
+<td class="source"><code></code></td>
 </tr>
 <tr>
 <td class="line" id="L302"><a href="#L302">302</a></td>
 <td class="hits"></td>
-<td class="source"><code>  @spec subscribe_to_changes(pid()) :: :ok</code></td>
+<td class="source"><code>      # Will receive messages like:</code></td>
 </tr>
 <tr>
 <td class="line" id="L303"><a href="#L303">303</a></td>
 <td class="hits"></td>
-<td class="source"><code>  def subscribe_to_changes(subscriber_pid) when is_pid(subscriber_pid) do</code></td>
+<td class="source"><code>      # {:config_changed, :my_app, :cache_size, 2000}</code></td>
 </tr>
-<tr class="miss">
+<tr>
 <td class="line" id="L304"><a href="#L304">304</a></td>
-<td class="hits"><pre style="display: inline;">:-(</pre></td>
-<td class="source"><code>    Phoenix.PubSub.subscribe(PrismaticCore.PubSub, "config_changes")</code></td>
+<td class="hits"></td>
+<td class="source"><code></code></td>
 </tr>
 <tr>
 <td class="line" id="L305"><a href="#L305">305</a></td>
 <td class="hits"></td>
-<td class="source"><code>  end</code></td>
+<td class="source"><code>  """</code></td>
 </tr>
 <tr>
 <td class="line" id="L306"><a href="#L306">306</a></td>
 <td class="hits"></td>
-<td class="source"><code></code></td>
+<td class="source"><code>  @spec subscribe_to_changes(pid()) :: :ok</code></td>
 </tr>
 <tr>
 <td class="line" id="L307"><a href="#L307">307</a></td>
 <td class="hits"></td>
+<td class="source"><code>  def subscribe_to_changes(subscriber_pid) when is_pid(subscriber_pid) do</code></td>
+</tr>
+<tr class="miss">
+<td class="line" id="L308"><a href="#L308">308</a></td>
+<td class="hits"><pre style="display: inline;">:-(</pre></td>
+<td class="source"><code>    Phoenix.PubSub.subscribe(PrismaticCore.PubSub, "config_changes")</code></td>
+</tr>
+<tr>
+<td class="line" id="L309"><a href="#L309">309</a></td>
+<td class="hits"></td>
+<td class="source"><code>  end</code></td>
+</tr>
+<tr>
+<td class="line" id="L310"><a href="#L310">310</a></td>
+<td class="hits"></td>
+<td class="source"><code></code></td>
+</tr>
+<tr>
+<td class="line" id="L311"><a href="#L311">311</a></td>
+<td class="hits"></td>
 <td class="source"><code>  # Private helper functions</code></td>
 </tr>
 <tr>
-<td class="line" id="L308"><a href="#L308">308</a></td>
+<td class="line" id="L312"><a href="#L312">312</a></td>
 <td class="hits"></td>
 <td class="source"><code></code></td>
 </tr>
 <tr class="hit">
-<td class="line" id="L309"><a href="#L309">309</a></td>
+<td class="line" id="L313"><a href="#L313">313</a></td>
 <td class="hits">2</td>
 <td class="source"><code>  defp get_nested(app, key) when is_binary(key) do</code></td>
 </tr>
 <tr class="hit">
-<td class="line" id="L310"><a href="#L310">310</a></td>
-<td class="hits">2</td>
-<td class="source"><code>    keys = String.split(key, ".")</code></td>
-</tr>
-<tr class="hit">
-<td class="line" id="L311"><a href="#L311">311</a></td>
-<td class="hits">2</td>
-<td class="source"><code>    config = Application.get_all_env(app)</code></td>
-</tr>
-<tr class="hit">
-<td class="line" id="L312"><a href="#L312">312</a></td>
-<td class="hits">2</td>
-<td class="source"><code>    get_in(config, Enum.map(keys, &amp;String.to_existing_atom/1))</code></td>
-</tr>
-<tr>
-<td class="line" id="L313"><a href="#L313">313</a></td>
-<td class="hits"></td>
-<td class="source"><code>  rescue</code></td>
-</tr>
-<tr class="miss">
 <td class="line" id="L314"><a href="#L314">314</a></td>
-<td class="hits"><pre style="display: inline;">:-(</pre></td>
-<td class="source"><code>    ArgumentError -&gt; nil</code></td>
+<td class="hits">2</td>
+<td class="source"><code>    keys = String.split(key, ".") |&gt; Enum.map(&amp;String.to_existing_atom/1)</code></td>
 </tr>
 <tr>
 <td class="line" id="L315"><a href="#L315">315</a></td>
 <td class="hits"></td>
-<td class="source"><code>  end</code></td>
-</tr>
-<tr>
-<td class="line" id="L316"><a href="#L316">316</a></td>
-<td class="hits"></td>
 <td class="source"><code></code></td>
+</tr>
+<tr class="hit">
+<td class="line" id="L316"><a href="#L316">316</a></td>
+<td class="hits">2</td>
+<td class="source"><code>    case keys do</code></td>
 </tr>
 <tr>
 <td class="line" id="L317"><a href="#L317">317</a></td>
 <td class="hits"></td>
-<td class="source"><code>  defp get_nested(app, key) when is_atom(key) do</code></td>
-</tr>
-<tr class="hit">
-<td class="line" id="L318"><a href="#L318">318</a></td>
-<td class="hits">10008</td>
-<td class="source"><code>    Application.get_env(app, key)</code></td>
+<td class="source"><code>      # Single key - use Application.get_env directly</code></td>
 </tr>
 <tr>
-<td class="line" id="L319"><a href="#L319">319</a></td>
+<td class="line" id="L318"><a href="#L318">318</a></td>
 <td class="hits"></td>
-<td class="source"><code>  end</code></td>
+<td class="source"><code>      [single_key] -&gt;</code></td>
+</tr>
+<tr class="hit">
+<td class="line" id="L319"><a href="#L319">319</a></td>
+<td class="hits">1</td>
+<td class="source"><code>        Application.get_env(app, single_key)</code></td>
 </tr>
 <tr>
 <td class="line" id="L320"><a href="#L320">320</a></td>
 <td class="hits"></td>
 <td class="source"><code></code></td>
 </tr>
-<tr class="hit">
+<tr>
 <td class="line" id="L321"><a href="#L321">321</a></td>
-<td class="hits">1</td>
-<td class="source"><code>  defp put_nested(config, key, value) when is_binary(key) do</code></td>
+<td class="hits"></td>
+<td class="source"><code>      # Nested keys - use get_in on converted map</code></td>
 </tr>
-<tr class="hit">
+<tr>
 <td class="line" id="L322"><a href="#L322">322</a></td>
-<td class="hits">1</td>
-<td class="source"><code>    keys = String.split(key, ".") |&gt; Enum.map(&amp;String.to_existing_atom/1)</code></td>
+<td class="hits"></td>
+<td class="source"><code>      _nested_keys -&gt;</code></td>
 </tr>
 <tr class="hit">
 <td class="line" id="L323"><a href="#L323">323</a></td>
 <td class="hits">1</td>
-<td class="source"><code>    put_in(config, keys, value)</code></td>
-</tr>
-<tr>
-<td class="line" id="L324"><a href="#L324">324</a></td>
-<td class="hits"></td>
-<td class="source"><code>  rescue</code></td>
+<td class="source"><code>        config = Application.get_all_env(app) |&gt; Enum.into(%{})</code></td>
 </tr>
 <tr class="hit">
-<td class="line" id="L325"><a href="#L325">325</a></td>
+<td class="line" id="L324"><a href="#L324">324</a></td>
 <td class="hits">1</td>
-<td class="source"><code>    ArgumentError -&gt; config</code></td>
+<td class="source"><code>        get_in(config, keys)</code></td>
+</tr>
+<tr>
+<td class="line" id="L325"><a href="#L325">325</a></td>
+<td class="hits"></td>
+<td class="source"><code>    end</code></td>
 </tr>
 <tr>
 <td class="line" id="L326"><a href="#L326">326</a></td>
 <td class="hits"></td>
-<td class="source"><code>  end</code></td>
+<td class="source"><code>  rescue</code></td>
 </tr>
-<tr>
+<tr class="miss">
 <td class="line" id="L327"><a href="#L327">327</a></td>
-<td class="hits"></td>
-<td class="source"><code></code></td>
+<td class="hits"><pre style="display: inline;">:-(</pre></td>
+<td class="source"><code>    ArgumentError -&gt; nil</code></td>
 </tr>
 <tr>
 <td class="line" id="L328"><a href="#L328">328</a></td>
 <td class="hits"></td>
-<td class="source"><code>  defp put_nested(config, key, value) when is_atom(key) do</code></td>
+<td class="source"><code>  end</code></td>
 </tr>
-<tr class="hit">
+<tr>
 <td class="line" id="L329"><a href="#L329">329</a></td>
-<td class="hits">4</td>
-<td class="source"><code>    Map.put(config, key, value)</code></td>
+<td class="hits"></td>
+<td class="source"><code></code></td>
 </tr>
 <tr>
 <td class="line" id="L330"><a href="#L330">330</a></td>
 <td class="hits"></td>
-<td class="source"><code>  end</code></td>
-</tr>
-<tr>
-<td class="line" id="L331"><a href="#L331">331</a></td>
-<td class="hits"></td>
-<td class="source"><code></code></td>
+<td class="source"><code>  defp get_nested(app, key) when is_atom(key) do</code></td>
 </tr>
 <tr class="hit">
+<td class="line" id="L331"><a href="#L331">331</a></td>
+<td class="hits">10009</td>
+<td class="source"><code>    Application.get_env(app, key)</code></td>
+</tr>
+<tr>
 <td class="line" id="L332"><a href="#L332">332</a></td>
-<td class="hits">114</td>
-<td class="source"><code>  defp validate_fields(_config, [], errors), do: Enum.reverse(errors)</code></td>
+<td class="hits"></td>
+<td class="source"><code>  end</code></td>
 </tr>
 <tr>
 <td class="line" id="L333"><a href="#L333">333</a></td>
 <td class="hits"></td>
 <td class="source"><code></code></td>
 </tr>
-<tr>
+<tr class="hit">
 <td class="line" id="L334"><a href="#L334">334</a></td>
-<td class="hits"></td>
-<td class="source"><code>  defp validate_fields(config, [{field, type, opts} | rest], errors) do</code></td>
+<td class="hits">1</td>
+<td class="source"><code>  defp put_nested(config, key, value) when is_binary(key) do</code></td>
 </tr>
 <tr class="hit">
 <td class="line" id="L335"><a href="#L335">335</a></td>
-<td class="hits">5018</td>
-<td class="source"><code>    case Map.get(config, field) do</code></td>
-</tr>
-<tr>
-<td class="line" id="L336"><a href="#L336">336</a></td>
-<td class="hits"></td>
-<td class="source"><code>      nil -&gt;</code></td>
+<td class="hits">1</td>
+<td class="source"><code>    keys = String.split(key, ".") |&gt; Enum.map(&amp;String.to_existing_atom/1)</code></td>
 </tr>
 <tr class="hit">
+<td class="line" id="L336"><a href="#L336">336</a></td>
+<td class="hits">1</td>
+<td class="source"><code>    put_in(config, keys, value)</code></td>
+</tr>
+<tr>
 <td class="line" id="L337"><a href="#L337">337</a></td>
-<td class="hits">3</td>
-<td class="source"><code>        if Keyword.get(opts, :required, true) do</code></td>
+<td class="hits"></td>
+<td class="source"><code>  rescue</code></td>
 </tr>
 <tr class="hit">
 <td class="line" id="L338"><a href="#L338">338</a></td>
 <td class="hits">1</td>
-<td class="source"><code>          validate_fields(config, rest, [{field, "is required"} | errors])</code></td>
+<td class="source"><code>    ArgumentError -&gt; config</code></td>
 </tr>
 <tr>
 <td class="line" id="L339"><a href="#L339">339</a></td>
 <td class="hits"></td>
-<td class="source"><code>        else</code></td>
+<td class="source"><code>  end</code></td>
 </tr>
-<tr class="hit">
+<tr>
 <td class="line" id="L340"><a href="#L340">340</a></td>
-<td class="hits">2</td>
-<td class="source"><code>          validate_fields(config, rest, errors)</code></td>
+<td class="hits"></td>
+<td class="source"><code></code></td>
 </tr>
 <tr>
 <td class="line" id="L341"><a href="#L341">341</a></td>
 <td class="hits"></td>
-<td class="source"><code>        end</code></td>
+<td class="source"><code>  defp put_nested(config, key, value) when is_atom(key) do</code></td>
 </tr>
-<tr>
+<tr class="hit">
 <td class="line" id="L342"><a href="#L342">342</a></td>
-<td class="hits"></td>
-<td class="source"><code></code></td>
+<td class="hits">5</td>
+<td class="source"><code>    Map.put(config, key, value)</code></td>
 </tr>
 <tr>
 <td class="line" id="L343"><a href="#L343">343</a></td>
 <td class="hits"></td>
-<td class="source"><code>      value -&gt;</code></td>
+<td class="source"><code>  end</code></td>
 </tr>
-<tr class="hit">
+<tr>
 <td class="line" id="L344"><a href="#L344">344</a></td>
-<td class="hits">5015</td>
-<td class="source"><code>        case validate_type(value, type, opts) do</code></td>
+<td class="hits"></td>
+<td class="source"><code></code></td>
 </tr>
 <tr class="hit">
 <td class="line" id="L345"><a href="#L345">345</a></td>
-<td class="hits">5009</td>
-<td class="source"><code>          :ok -&gt; validate_fields(config, rest, errors)</code></td>
+<td class="hits">114</td>
+<td class="source"><code>  defp validate_fields(_config, [], errors), do: Enum.reverse(errors)</code></td>
 </tr>
-<tr class="hit">
+<tr>
 <td class="line" id="L346"><a href="#L346">346</a></td>
-<td class="hits">6</td>
-<td class="source"><code>          {:error, reason} -&gt; validate_fields(config, rest, [{field, reason} | errors])</code></td>
+<td class="hits"></td>
+<td class="source"><code></code></td>
 </tr>
 <tr>
 <td class="line" id="L347"><a href="#L347">347</a></td>
 <td class="hits"></td>
-<td class="source"><code>        end</code></td>
+<td class="source"><code>  defp validate_fields(config, [{field, type, opts} | rest], errors) do</code></td>
 </tr>
-<tr>
+<tr class="hit">
 <td class="line" id="L348"><a href="#L348">348</a></td>
-<td class="hits"></td>
-<td class="source"><code>    end</code></td>
+<td class="hits">5018</td>
+<td class="source"><code>    case Map.get(config, field) do</code></td>
 </tr>
 <tr>
 <td class="line" id="L349"><a href="#L349">349</a></td>
 <td class="hits"></td>
-<td class="source"><code>  end</code></td>
-</tr>
-<tr>
-<td class="line" id="L350"><a href="#L350">350</a></td>
-<td class="hits"></td>
-<td class="source"><code></code></td>
-</tr>
-<tr>
-<td class="line" id="L351"><a href="#L351">351</a></td>
-<td class="hits"></td>
-<td class="source"><code>  defp validate_type(value, :integer, opts) when is_integer(value) do</code></td>
+<td class="source"><code>      nil -&gt;</code></td>
 </tr>
 <tr class="hit">
-<td class="line" id="L352"><a href="#L352">352</a></td>
-<td class="hits">5008</td>
-<td class="source"><code>    validate_range(value, opts)</code></td>
+<td class="line" id="L350"><a href="#L350">350</a></td>
+<td class="hits">3</td>
+<td class="source"><code>        if Keyword.get(opts, :required, true) do</code></td>
+</tr>
+<tr class="hit">
+<td class="line" id="L351"><a href="#L351">351</a></td>
+<td class="hits">1</td>
+<td class="source"><code>          validate_fields(config, rest, [{field, "is required"} | errors])</code></td>
 </tr>
 <tr>
-<td class="line" id="L353"><a href="#L353">353</a></td>
+<td class="line" id="L352"><a href="#L352">352</a></td>
 <td class="hits"></td>
-<td class="source"><code>  end</code></td>
+<td class="source"><code>        else</code></td>
+</tr>
+<tr class="hit">
+<td class="line" id="L353"><a href="#L353">353</a></td>
+<td class="hits">2</td>
+<td class="source"><code>          validate_fields(config, rest, errors)</code></td>
 </tr>
 <tr>
 <td class="line" id="L354"><a href="#L354">354</a></td>
 <td class="hits"></td>
-<td class="source"><code></code></td>
+<td class="source"><code>        end</code></td>
 </tr>
 <tr>
 <td class="line" id="L355"><a href="#L355">355</a></td>
 <td class="hits"></td>
-<td class="source"><code>  defp validate_type(value, :string, opts) when is_binary(value) do</code></td>
+<td class="source"><code></code></td>
+</tr>
+<tr>
+<td class="line" id="L356"><a href="#L356">356</a></td>
+<td class="hits"></td>
+<td class="source"><code>      value -&gt;</code></td>
 </tr>
 <tr class="hit">
-<td class="line" id="L356"><a href="#L356">356</a></td>
-<td class="hits">3</td>
-<td class="source"><code>    validate_string_length(value, opts)</code></td>
-</tr>
-<tr>
 <td class="line" id="L357"><a href="#L357">357</a></td>
-<td class="hits"></td>
-<td class="source"><code>  end</code></td>
+<td class="hits">5015</td>
+<td class="source"><code>        case validate_type(value, type, opts) do</code></td>
 </tr>
-<tr>
+<tr class="hit">
 <td class="line" id="L358"><a href="#L358">358</a></td>
-<td class="hits"></td>
-<td class="source"><code></code></td>
+<td class="hits">5009</td>
+<td class="source"><code>          :ok -&gt; validate_fields(config, rest, errors)</code></td>
 </tr>
 <tr class="hit">
 <td class="line" id="L359"><a href="#L359">359</a></td>
-<td class="hits">1</td>
-<td class="source"><code>  defp validate_type(value, :boolean, _opts) when is_boolean(value) do</code></td>
+<td class="hits">6</td>
+<td class="source"><code>          {:error, reason} -&gt; validate_fields(config, rest, [{field, reason} | errors])</code></td>
 </tr>
 <tr>
 <td class="line" id="L360"><a href="#L360">360</a></td>
 <td class="hits"></td>
-<td class="source"><code>    :ok</code></td>
+<td class="source"><code>        end</code></td>
 </tr>
 <tr>
 <td class="line" id="L361"><a href="#L361">361</a></td>
 <td class="hits"></td>
-<td class="source"><code>  end</code></td>
+<td class="source"><code>    end</code></td>
 </tr>
 <tr>
 <td class="line" id="L362"><a href="#L362">362</a></td>
 <td class="hits"></td>
-<td class="source"><code></code></td>
+<td class="source"><code>  end</code></td>
 </tr>
-<tr class="hit">
+<tr>
 <td class="line" id="L363"><a href="#L363">363</a></td>
-<td class="hits">1</td>
-<td class="source"><code>  defp validate_type(value, :atom, _opts) when is_atom(value) do</code></td>
+<td class="hits"></td>
+<td class="source"><code></code></td>
 </tr>
 <tr>
 <td class="line" id="L364"><a href="#L364">364</a></td>
 <td class="hits"></td>
-<td class="source"><code>    :ok</code></td>
+<td class="source"><code>  defp validate_type(value, :integer, opts) when is_integer(value) do</code></td>
 </tr>
-<tr>
+<tr class="hit">
 <td class="line" id="L365"><a href="#L365">365</a></td>
-<td class="hits"></td>
-<td class="source"><code>  end</code></td>
+<td class="hits">5008</td>
+<td class="source"><code>    validate_range(value, opts)</code></td>
 </tr>
 <tr>
 <td class="line" id="L366"><a href="#L366">366</a></td>
 <td class="hits"></td>
-<td class="source"><code></code></td>
-</tr>
-<tr class="hit">
-<td class="line" id="L367"><a href="#L367">367</a></td>
-<td class="hits">2</td>
-<td class="source"><code>  defp validate_type(_value, type, _opts) do</code></td>
-</tr>
-<tr class="hit">
-<td class="line" id="L368"><a href="#L368">368</a></td>
-<td class="hits">2</td>
-<td class="source"><code>    {:error, "must be of type #{type}"}</code></td>
+<td class="source"><code>  end</code></td>
 </tr>
 <tr>
-<td class="line" id="L369"><a href="#L369">369</a></td>
+<td class="line" id="L367"><a href="#L367">367</a></td>
 <td class="hits"></td>
-<td class="source"><code>  end</code></td>
+<td class="source"><code></code></td>
+</tr>
+<tr>
+<td class="line" id="L368"><a href="#L368">368</a></td>
+<td class="hits"></td>
+<td class="source"><code>  defp validate_type(value, :string, opts) when is_binary(value) do</code></td>
+</tr>
+<tr class="hit">
+<td class="line" id="L369"><a href="#L369">369</a></td>
+<td class="hits">3</td>
+<td class="source"><code>    validate_string_length(value, opts)</code></td>
 </tr>
 <tr>
 <td class="line" id="L370"><a href="#L370">370</a></td>
 <td class="hits"></td>
-<td class="source"><code></code></td>
+<td class="source"><code>  end</code></td>
 </tr>
 <tr>
 <td class="line" id="L371"><a href="#L371">371</a></td>
 <td class="hits"></td>
-<td class="source"><code>  defp validate_range(value, opts) do</code></td>
+<td class="source"><code></code></td>
 </tr>
 <tr class="hit">
 <td class="line" id="L372"><a href="#L372">372</a></td>
-<td class="hits">5008</td>
-<td class="source"><code>    min = Keyword.get(opts, :min)</code></td>
+<td class="hits">1</td>
+<td class="source"><code>  defp validate_type(value, :boolean, _opts) when is_boolean(value) do</code></td>
 </tr>
-<tr class="hit">
+<tr>
 <td class="line" id="L373"><a href="#L373">373</a></td>
-<td class="hits">5008</td>
-<td class="source"><code>    max = Keyword.get(opts, :max)</code></td>
+<td class="hits"></td>
+<td class="source"><code>    :ok</code></td>
 </tr>
 <tr>
 <td class="line" id="L374"><a href="#L374">374</a></td>
 <td class="hits"></td>
+<td class="source"><code>  end</code></td>
+</tr>
+<tr>
+<td class="line" id="L375"><a href="#L375">375</a></td>
+<td class="hits"></td>
 <td class="source"><code></code></td>
 </tr>
 <tr class="hit">
-<td class="line" id="L375"><a href="#L375">375</a></td>
-<td class="hits">5008</td>
-<td class="source"><code>    cond do</code></td>
-</tr>
-<tr class="hit">
 <td class="line" id="L376"><a href="#L376">376</a></td>
-<td class="hits">5008</td>
-<td class="source"><code>      min &amp;&amp; value &lt; min -&gt; {:error, "must be at least #{min}"}</code></td>
+<td class="hits">1</td>
+<td class="source"><code>  defp validate_type(value, :atom, _opts) when is_atom(value) do</code></td>
 </tr>
-<tr class="hit">
+<tr>
 <td class="line" id="L377"><a href="#L377">377</a></td>
-<td class="hits">5008</td>
-<td class="source"><code>      max &amp;&amp; value &gt; max -&gt; {:error, "must be at most #{max}"}</code></td>
+<td class="hits"></td>
+<td class="source"><code>    :ok</code></td>
 </tr>
-<tr class="hit">
+<tr>
 <td class="line" id="L378"><a href="#L378">378</a></td>
-<td class="hits">5006</td>
-<td class="source"><code>      true -&gt; :ok</code></td>
+<td class="hits"></td>
+<td class="source"><code>  end</code></td>
 </tr>
 <tr>
 <td class="line" id="L379"><a href="#L379">379</a></td>
 <td class="hits"></td>
-<td class="source"><code>    end</code></td>
-</tr>
-<tr>
-<td class="line" id="L380"><a href="#L380">380</a></td>
-<td class="hits"></td>
-<td class="source"><code>  end</code></td>
-</tr>
-<tr>
-<td class="line" id="L381"><a href="#L381">381</a></td>
-<td class="hits"></td>
 <td class="source"><code></code></td>
+</tr>
+<tr class="hit">
+<td class="line" id="L380"><a href="#L380">380</a></td>
+<td class="hits">2</td>
+<td class="source"><code>  defp validate_type(_value, type, _opts) do</code></td>
+</tr>
+<tr class="hit">
+<td class="line" id="L381"><a href="#L381">381</a></td>
+<td class="hits">2</td>
+<td class="source"><code>    {:error, "must be of type #{type}"}</code></td>
 </tr>
 <tr>
 <td class="line" id="L382"><a href="#L382">382</a></td>
 <td class="hits"></td>
-<td class="source"><code>  defp validate_string_length(value, opts) do</code></td>
+<td class="source"><code>  end</code></td>
 </tr>
-<tr class="hit">
+<tr>
 <td class="line" id="L383"><a href="#L383">383</a></td>
-<td class="hits">3</td>
-<td class="source"><code>    min_length = Keyword.get(opts, :min_length)</code></td>
+<td class="hits"></td>
+<td class="source"><code></code></td>
 </tr>
-<tr class="hit">
+<tr>
 <td class="line" id="L384"><a href="#L384">384</a></td>
-<td class="hits">3</td>
-<td class="source"><code>    max_length = Keyword.get(opts, :max_length)</code></td>
+<td class="hits"></td>
+<td class="source"><code>  defp validate_range(value, opts) do</code></td>
 </tr>
 <tr class="hit">
 <td class="line" id="L385"><a href="#L385">385</a></td>
-<td class="hits">3</td>
-<td class="source"><code>    length = String.length(value)</code></td>
+<td class="hits">5008</td>
+<td class="source"><code>    min = Keyword.get(opts, :min)</code></td>
+</tr>
+<tr class="hit">
+<td class="line" id="L386"><a href="#L386">386</a></td>
+<td class="hits">5008</td>
+<td class="source"><code>    max = Keyword.get(opts, :max)</code></td>
 </tr>
 <tr>
-<td class="line" id="L386"><a href="#L386">386</a></td>
+<td class="line" id="L387"><a href="#L387">387</a></td>
 <td class="hits"></td>
 <td class="source"><code></code></td>
 </tr>
 <tr class="hit">
-<td class="line" id="L387"><a href="#L387">387</a></td>
-<td class="hits">3</td>
+<td class="line" id="L388"><a href="#L388">388</a></td>
+<td class="hits">5008</td>
 <td class="source"><code>    cond do</code></td>
 </tr>
 <tr class="hit">
-<td class="line" id="L388"><a href="#L388">388</a></td>
-<td class="hits">3</td>
-<td class="source"><code>      min_length &amp;&amp; length &lt; min_length -&gt; {:error, "must be at least #{min_length} characters"}</code></td>
-</tr>
-<tr class="hit">
 <td class="line" id="L389"><a href="#L389">389</a></td>
-<td class="hits">1</td>
-<td class="source"><code>      max_length &amp;&amp; length &gt; max_length -&gt; {:error, "must be at most #{max_length} characters"}</code></td>
+<td class="hits">5008</td>
+<td class="source"><code>      min &amp;&amp; value &lt; min -&gt; {:error, "must be at least #{min}"}</code></td>
 </tr>
 <tr class="hit">
 <td class="line" id="L390"><a href="#L390">390</a></td>
-<td class="hits">1</td>
-<td class="source"><code>      true -&gt; :ok</code></td>
+<td class="hits">5008</td>
+<td class="source"><code>      max &amp;&amp; value &gt; max -&gt; {:error, "must be at most #{max}"}</code></td>
 </tr>
-<tr>
+<tr class="hit">
 <td class="line" id="L391"><a href="#L391">391</a></td>
-<td class="hits"></td>
-<td class="source"><code>    end</code></td>
+<td class="hits">5006</td>
+<td class="source"><code>      true -&gt; :ok</code></td>
 </tr>
 <tr>
 <td class="line" id="L392"><a href="#L392">392</a></td>
 <td class="hits"></td>
-<td class="source"><code>  end</code></td>
+<td class="source"><code>    end</code></td>
 </tr>
 <tr>
 <td class="line" id="L393"><a href="#L393">393</a></td>
 <td class="hits"></td>
-<td class="source"><code></code></td>
+<td class="source"><code>  end</code></td>
 </tr>
 <tr>
 <td class="line" id="L394"><a href="#L394">394</a></td>
 <td class="hits"></td>
-<td class="source"><code>  defp parse_env_value(value) do</code></td>
+<td class="source"><code></code></td>
 </tr>
-<tr class="hit">
+<tr>
 <td class="line" id="L395"><a href="#L395">395</a></td>
-<td class="hits">9</td>
-<td class="source"><code>    cond do</code></td>
+<td class="hits"></td>
+<td class="source"><code>  defp validate_string_length(value, opts) do</code></td>
 </tr>
 <tr class="hit">
 <td class="line" id="L396"><a href="#L396">396</a></td>
-<td class="hits">2</td>
-<td class="source"><code>      value == "true" -&gt; true</code></td>
+<td class="hits">3</td>
+<td class="source"><code>    min_length = Keyword.get(opts, :min_length)</code></td>
 </tr>
 <tr class="hit">
 <td class="line" id="L397"><a href="#L397">397</a></td>
-<td class="hits">7</td>
-<td class="source"><code>      value == "false" -&gt; false</code></td>
+<td class="hits">3</td>
+<td class="source"><code>    max_length = Keyword.get(opts, :max_length)</code></td>
 </tr>
 <tr class="hit">
 <td class="line" id="L398"><a href="#L398">398</a></td>
-<td class="hits">6</td>
-<td class="source"><code>      value == "nil" -&gt; nil</code></td>
+<td class="hits">3</td>
+<td class="source"><code>    length = String.length(value)</code></td>
 </tr>
-<tr class="hit">
+<tr>
 <td class="line" id="L399"><a href="#L399">399</a></td>
-<td class="hits">6</td>
-<td class="source"><code>      String.match?(value, ~r/^\d+$/) -&gt; String.to_integer(value)</code></td>
+<td class="hits"></td>
+<td class="source"><code></code></td>
 </tr>
 <tr class="hit">
 <td class="line" id="L400"><a href="#L400">400</a></td>
 <td class="hits">3</td>
-<td class="source"><code>      String.match?(value, ~r/^\d+\.\d+$/) -&gt; String.to_float(value)</code></td>
+<td class="source"><code>    cond do</code></td>
 </tr>
 <tr class="hit">
 <td class="line" id="L401"><a href="#L401">401</a></td>
-<td class="hits">2</td>
-<td class="source"><code>      true -&gt; value</code></td>
+<td class="hits">3</td>
+<td class="source"><code>      min_length &amp;&amp; length &lt; min_length -&gt; {:error, "must be at least #{min_length} characters"}</code></td>
+</tr>
+<tr class="hit">
+<td class="line" id="L402"><a href="#L402">402</a></td>
+<td class="hits">1</td>
+<td class="source"><code>      max_length &amp;&amp; length &gt; max_length -&gt; {:error, "must be at most #{max_length} characters"}</code></td>
+</tr>
+<tr class="hit">
+<td class="line" id="L403"><a href="#L403">403</a></td>
+<td class="hits">1</td>
+<td class="source"><code>      true -&gt; :ok</code></td>
 </tr>
 <tr>
-<td class="line" id="L402"><a href="#L402">402</a></td>
+<td class="line" id="L404"><a href="#L404">404</a></td>
 <td class="hits"></td>
 <td class="source"><code>    end</code></td>
 </tr>
 <tr>
-<td class="line" id="L403"><a href="#L403">403</a></td>
+<td class="line" id="L405"><a href="#L405">405</a></td>
 <td class="hits"></td>
 <td class="source"><code>  end</code></td>
 </tr>
 <tr>
-<td class="line" id="L404"><a href="#L404">404</a></td>
+<td class="line" id="L406"><a href="#L406">406</a></td>
+<td class="hits"></td>
+<td class="source"><code></code></td>
+</tr>
+<tr>
+<td class="line" id="L407"><a href="#L407">407</a></td>
+<td class="hits"></td>
+<td class="source"><code>  defp parse_env_value(value) do</code></td>
+</tr>
+<tr class="hit">
+<td class="line" id="L408"><a href="#L408">408</a></td>
+<td class="hits">9</td>
+<td class="source"><code>    cond do</code></td>
+</tr>
+<tr class="hit">
+<td class="line" id="L409"><a href="#L409">409</a></td>
+<td class="hits">2</td>
+<td class="source"><code>      value == "true" -&gt; true</code></td>
+</tr>
+<tr class="hit">
+<td class="line" id="L410"><a href="#L410">410</a></td>
+<td class="hits">7</td>
+<td class="source"><code>      value == "false" -&gt; false</code></td>
+</tr>
+<tr class="hit">
+<td class="line" id="L411"><a href="#L411">411</a></td>
+<td class="hits">6</td>
+<td class="source"><code>      value == "nil" -&gt; nil</code></td>
+</tr>
+<tr class="hit">
+<td class="line" id="L412"><a href="#L412">412</a></td>
+<td class="hits">6</td>
+<td class="source"><code>      String.match?(value, ~r/^\d+$/) -&gt; String.to_integer(value)</code></td>
+</tr>
+<tr class="hit">
+<td class="line" id="L413"><a href="#L413">413</a></td>
+<td class="hits">3</td>
+<td class="source"><code>      String.match?(value, ~r/^\d+\.\d+$/) -&gt; String.to_float(value)</code></td>
+</tr>
+<tr class="hit">
+<td class="line" id="L414"><a href="#L414">414</a></td>
+<td class="hits">2</td>
+<td class="source"><code>      true -&gt; value</code></td>
+</tr>
+<tr>
+<td class="line" id="L415"><a href="#L415">415</a></td>
+<td class="hits"></td>
+<td class="source"><code>    end</code></td>
+</tr>
+<tr>
+<td class="line" id="L416"><a href="#L416">416</a></td>
+<td class="hits"></td>
+<td class="source"><code>  end</code></td>
+</tr>
+<tr>
+<td class="line" id="L417"><a href="#L417">417</a></td>
 <td class="hits"></td>
 <td class="source"><code>end</code></td>
 </tr>

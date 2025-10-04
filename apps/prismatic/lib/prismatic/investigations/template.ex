@@ -167,9 +167,7 @@ defmodule Prismatic.Investigations.Template do
     Investigation.create_from_template(template, params)
   end
 
-  @doc """
-  Validate data sources configuration.
-  """
+  # Validate data sources configuration.
   defp validate_data_sources(changeset) do
     validate_change(changeset, :data_sources, fn :data_sources, sources ->
       sources
@@ -192,9 +190,7 @@ defmodule Prismatic.Investigations.Template do
     end)
   end
 
-  @doc """
-  Validate report sections configuration.
-  """
+  # Validate report sections configuration.
   defp validate_report_sections(changeset) do
     validate_change(changeset, :report_sections, fn :report_sections, sections ->
       sections
@@ -217,9 +213,7 @@ defmodule Prismatic.Investigations.Template do
     end)
   end
 
-  @doc """
-  Validate workflow configuration.
-  """
+  # Validate workflow configuration.
   defp validate_workflow_config(changeset) do
     validate_change(changeset, :workflow_config, fn :workflow_config, config ->
       if is_map(config) and Map.has_key?(config, "stages") do
@@ -230,9 +224,7 @@ defmodule Prismatic.Investigations.Template do
     end)
   end
 
-  @doc """
-  Validate pricing configuration.
-  """
+  # Validate pricing configuration.
   defp validate_pricing_config(changeset) do
     validate_change(changeset, :pricing_config, fn :pricing_config, config ->
       required = ["base", "currency"]

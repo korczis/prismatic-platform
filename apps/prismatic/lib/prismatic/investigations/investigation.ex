@@ -411,7 +411,7 @@ defmodule Prismatic.Investigations.Investigation do
     {:ok, investigation}
   end
 
-  defp compile_report_data(investigation) do
+  defp compile_report_data(_investigation) do
     # This will be implemented by the report builder
     {:ok, %{}}
   end

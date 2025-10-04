@@ -27,7 +27,6 @@ defmodule Prismatic.DataSources.Registry do
   use GenServer
   require Logger
 
-  alias Prismatic.DataSources.Connector
 
   @default_connectors %{
     "czech_justice" => Prismatic.DataSources.Connectors.CzechJustice,

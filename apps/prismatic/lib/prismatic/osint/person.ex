@@ -46,7 +46,7 @@ defmodule Prismatic.OSINT.Person do
   import Ecto.Changeset
   import Ecto.Query
 
-  alias Prismatic.OSINT.{Investigation, Relationship, Event, Property}
+  alias Prismatic.OSINT.{Investigation, Relationship, Event}
 
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id
@@ -185,7 +185,8 @@ defmodule Prismatic.OSINT.Person do
     has_many :relationships_as_source, Relationship, foreign_key: :source_id
     has_many :relationships_as_target, Relationship, foreign_key: :target_id
     has_many :events, Event, foreign_key: :primary_entity_id
-    has_many :properties, Property, foreign_key: :owner_id
+    # TODO: Create Property schema if needed
+    # has_many :properties, Property, foreign_key: :owner_id
 
     timestamps(type: :utc_datetime_usec)
   end

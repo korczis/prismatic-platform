@@ -67,6 +67,45 @@ defmodule Prismatic.Agents.Agent do
 
   require Logger
 
+  # Default implementations of behaviour callbacks (used when module is used directly)
+
+  @impl Prismatic.Agents.Behaviour
+  def start_link(opts) do
+    agent_id = Keyword.fetch!(opts, :agent_id)
+    name = Keyword.get(opts, :name, {:via, Registry, {Prismatic.AgentRegistry, agent_id}})
+    GenServer.start_link(__MODULE__, opts, name: name)
+  end
+
+  @impl Prismatic.Agents.Behaviour
+  def handle_task(_task, state) do
+    # Default implementation - override in implementing modules
+    {:error, :not_implemented, state}
+  end
+
+  @impl Prismatic.Agents.Behaviour
+  def get_capabilities do
+    # Default implementation - override in implementing modules
+    []
+  end
+
+  @impl Prismatic.Agents.Behaviour
+  def health_check(_state) do
+    # Default implementation - override in implementing modules
+    {:ok, %{status: :healthy, message: "Default health check"}}
+  end
+
+  @impl Prismatic.Agents.Behaviour
+  def get_status(state) do
+    # Default implementation provided in the using macro
+    %{
+      agent_id: Map.get(state, :agent_id, "unknown"),
+      status: :default,
+      uptime_seconds: 0,
+      task_count: 0,
+      error_count: 0
+    }
+  end
+
   @doc """
   Use this module to create an agent with default GenServer implementation.
 

@@ -32,15 +32,10 @@ defmodule PrismaticWeb.Endpoint do
   plug Plug.Static,
     at: "/",
     from: :prismatic_web,
-    gzip: not code_reloading?,
-    only: PrismaticWeb.static_paths(),
-    cache_control_for_etags: "public, max-age=31536000",
-    cache_control_for_vsn_requests: "public, max-age=31536000",
-    headers: %{
-      "x-content-type-options" => "nosniff",
-      "x-frame-options" => "DENY",
-      "x-xss-protection" => "1; mode=block"
-    }
+    gzip: false,
+    only: ~w(assets fonts images favicon.ico robots.txt),
+    cache_control_for_etags: "no-cache, no-store, must-revalidate",
+    cache_control_for_vsn_requests: "no-cache, no-store, must-revalidate"
 
   if Code.ensure_loaded?(Tidewave) do
     plug Tidewave

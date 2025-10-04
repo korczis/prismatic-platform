@@ -352,7 +352,7 @@ defmodule Prismatic.Agents.Supervisor do
     end
   end
 
-  defp get_agent_registry_info(agent_id) do
+  defp get_agent_registry_info(_agent_id) do
     # In production, load from Ecto agent_registry table
     # For now, return error
     {:error, :not_implemented}

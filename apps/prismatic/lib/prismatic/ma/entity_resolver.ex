@@ -39,7 +39,7 @@ defmodule Prismatic.MA.EntityResolver do
       {:ok, [result | _]} ->
         {:ok,
          %{
-           name: result.name,
+           name: result.company_name,
            ico: ico,
            confidence: 1.0
          }}

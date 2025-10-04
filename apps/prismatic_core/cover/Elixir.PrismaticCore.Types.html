@@ -140,7 +140,7 @@ td.source {
 </head>
 <body>
 <h1><code>cover/Elixir.PrismaticCore.Types.html</code></h1>
-<footer><p>File generated from <code>/Users/korczis/dev/prismatic-platform/apps/prismatic_core/lib/prismatic_core/types.ex</code> by <a href="http://erlang.org/doc/man/cover.html">cover</a> at 2025-10-02 at 19:48:59</p></footer>
+<footer><p>File generated from <code>/Users/korczis/dev/prismatic-platform/apps/prismatic_core/lib/prismatic_core/types.ex</code> by <a href="http://erlang.org/doc/man/cover.html">cover</a> at 2025-10-04 at 13:16:56</p></footer>
 <table>
 <tbody>
 <tr>
@@ -2245,12 +2245,12 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L421"><a href="#L421">421</a></td>
-<td class="hits">6</td>
+<td class="hits">5</td>
 <td class="source"><code>  def to_string_safe(value) when is_atom(value), do: Atom.to_string(value)</code></td>
 </tr>
 <tr class="hit">
 <td class="line" id="L422"><a href="#L422">422</a></td>
-<td class="hits">1101</td>
+<td class="hits">1102</td>
 <td class="source"><code>  def to_string_safe(value), do: inspect(value)</code></td>
 </tr>
 <tr>
@@ -2328,65 +2328,65 @@ td.source {
 <td class="hits"></td>
 <td class="source"><code>  def validate_required_keys(map, required_keys) when is_map(map) and is_list(required_keys) do</code></td>
 </tr>
-<tr class="hit">
-<td class="line" id="L438"><a href="#L438">438</a></td>
-<td class="hits">208</td>
-<td class="source"><code>    missing_keys = required_keys -- Map.keys(map)</code></td>
-</tr>
 <tr>
-<td class="line" id="L439"><a href="#L439">439</a></td>
+<td class="line" id="L438"><a href="#L438">438</a></td>
 <td class="hits"></td>
-<td class="source"><code></code></td>
+<td class="source"><code>    # Deduplicate required keys before checking</code></td>
+</tr>
+<tr class="hit">
+<td class="line" id="L439"><a href="#L439">439</a></td>
+<td class="hits">208</td>
+<td class="source"><code>    unique_required_keys = Enum.uniq(required_keys)</code></td>
 </tr>
 <tr class="hit">
 <td class="line" id="L440"><a href="#L440">440</a></td>
 <td class="hits">208</td>
-<td class="source"><code>    case missing_keys do</code></td>
+<td class="source"><code>    missing_keys = unique_required_keys -- Map.keys(map)</code></td>
 </tr>
-<tr class="hit">
+<tr>
 <td class="line" id="L441"><a href="#L441">441</a></td>
-<td class="hits">113</td>
-<td class="source"><code>      [] -&gt; :ok</code></td>
+<td class="hits"></td>
+<td class="source"><code></code></td>
 </tr>
 <tr class="hit">
 <td class="line" id="L442"><a href="#L442">442</a></td>
-<td class="hits">95</td>
-<td class="source"><code>      missing -&gt; {:error, missing}</code></td>
+<td class="hits">208</td>
+<td class="source"><code>    case missing_keys do</code></td>
 </tr>
-<tr>
+<tr class="hit">
 <td class="line" id="L443"><a href="#L443">443</a></td>
-<td class="hits"></td>
-<td class="source"><code>    end</code></td>
+<td class="hits">115</td>
+<td class="source"><code>      [] -&gt; :ok</code></td>
 </tr>
-<tr>
+<tr class="hit">
 <td class="line" id="L444"><a href="#L444">444</a></td>
-<td class="hits"></td>
-<td class="source"><code>  end</code></td>
+<td class="hits">93</td>
+<td class="source"><code>      missing -&gt; {:error, missing}</code></td>
 </tr>
 <tr>
 <td class="line" id="L445"><a href="#L445">445</a></td>
 <td class="hits"></td>
-<td class="source"><code></code></td>
+<td class="source"><code>    end</code></td>
 </tr>
 <tr>
 <td class="line" id="L446"><a href="#L446">446</a></td>
 <td class="hits"></td>
-<td class="source"><code>  @doc """</code></td>
+<td class="source"><code>  end</code></td>
 </tr>
 <tr>
 <td class="line" id="L447"><a href="#L447">447</a></td>
 <td class="hits"></td>
-<td class="source"><code>  Creates a standardized error tuple with additional context.</code></td>
+<td class="source"><code></code></td>
 </tr>
 <tr>
 <td class="line" id="L448"><a href="#L448">448</a></td>
 <td class="hits"></td>
-<td class="source"><code></code></td>
+<td class="source"><code>  @doc """</code></td>
 </tr>
 <tr>
 <td class="line" id="L449"><a href="#L449">449</a></td>
 <td class="hits"></td>
-<td class="source"><code>  ## Examples</code></td>
+<td class="source"><code>  Creates a standardized error tuple with additional context.</code></td>
 </tr>
 <tr>
 <td class="line" id="L450"><a href="#L450">450</a></td>
@@ -2396,105 +2396,125 @@ td.source {
 <tr>
 <td class="line" id="L451"><a href="#L451">451</a></td>
 <td class="hits"></td>
-<td class="source"><code>      iex&gt; PrismaticCore.Types.error(:not_found, "User not found")</code></td>
+<td class="source"><code>  ## Examples</code></td>
 </tr>
 <tr>
 <td class="line" id="L452"><a href="#L452">452</a></td>
 <td class="hits"></td>
-<td class="source"><code>      {:error, %{reason: :not_found, message: "User not found"}}</code></td>
+<td class="source"><code></code></td>
 </tr>
 <tr>
 <td class="line" id="L453"><a href="#L453">453</a></td>
 <td class="hits"></td>
-<td class="source"><code></code></td>
+<td class="source"><code>      iex&gt; PrismaticCore.Types.error(:not_found, "User not found")</code></td>
 </tr>
 <tr>
 <td class="line" id="L454"><a href="#L454">454</a></td>
 <td class="hits"></td>
-<td class="source"><code>  """</code></td>
+<td class="source"><code>      {:error, %{reason: :not_found, message: "User not found"}}</code></td>
 </tr>
 <tr>
 <td class="line" id="L455"><a href="#L455">455</a></td>
 <td class="hits"></td>
-<td class="source"><code>  @spec error(reason(), String.t(), metadata()) :: {:error, map()}</code></td>
+<td class="source"><code></code></td>
 </tr>
-<tr class="hit">
+<tr>
 <td class="line" id="L456"><a href="#L456">456</a></td>
-<td class="hits">110</td>
-<td class="source"><code>  def error(reason, message, context \\ %{}) do</code></td>
-</tr>
-<tr>
-<td class="line" id="L457"><a href="#L457">457</a></td>
-<td class="hits"></td>
-<td class="source"><code>    {:error, Map.merge(context, %{reason: reason, message: message})}</code></td>
-</tr>
-<tr>
-<td class="line" id="L458"><a href="#L458">458</a></td>
-<td class="hits"></td>
-<td class="source"><code>  end</code></td>
-</tr>
-<tr>
-<td class="line" id="L459"><a href="#L459">459</a></td>
-<td class="hits"></td>
-<td class="source"><code></code></td>
-</tr>
-<tr>
-<td class="line" id="L460"><a href="#L460">460</a></td>
-<td class="hits"></td>
-<td class="source"><code>  @doc """</code></td>
-</tr>
-<tr>
-<td class="line" id="L461"><a href="#L461">461</a></td>
-<td class="hits"></td>
-<td class="source"><code>  Creates a standardized success tuple.</code></td>
-</tr>
-<tr>
-<td class="line" id="L462"><a href="#L462">462</a></td>
-<td class="hits"></td>
-<td class="source"><code></code></td>
-</tr>
-<tr>
-<td class="line" id="L463"><a href="#L463">463</a></td>
-<td class="hits"></td>
-<td class="source"><code>  ## Examples</code></td>
-</tr>
-<tr>
-<td class="line" id="L464"><a href="#L464">464</a></td>
-<td class="hits"></td>
-<td class="source"><code></code></td>
-</tr>
-<tr>
-<td class="line" id="L465"><a href="#L465">465</a></td>
-<td class="hits"></td>
-<td class="source"><code>      iex&gt; PrismaticCore.Types.success("Operation completed")</code></td>
-</tr>
-<tr>
-<td class="line" id="L466"><a href="#L466">466</a></td>
-<td class="hits"></td>
-<td class="source"><code>      {:ok, "Operation completed"}</code></td>
-</tr>
-<tr>
-<td class="line" id="L467"><a href="#L467">467</a></td>
-<td class="hits"></td>
-<td class="source"><code></code></td>
-</tr>
-<tr>
-<td class="line" id="L468"><a href="#L468">468</a></td>
 <td class="hits"></td>
 <td class="source"><code>  """</code></td>
 </tr>
 <tr>
+<td class="line" id="L457"><a href="#L457">457</a></td>
+<td class="hits"></td>
+<td class="source"><code>  @spec error(reason(), String.t(), metadata()) :: {:error, map()}</code></td>
+</tr>
+<tr class="hit">
+<td class="line" id="L458"><a href="#L458">458</a></td>
+<td class="hits">3</td>
+<td class="source"><code>  def error(reason, message, context \\ %{}) do</code></td>
+</tr>
+<tr>
+<td class="line" id="L459"><a href="#L459">459</a></td>
+<td class="hits"></td>
+<td class="source"><code>    # Context values override default reason/message if present</code></td>
+</tr>
+<tr class="hit">
+<td class="line" id="L460"><a href="#L460">460</a></td>
+<td class="hits">107</td>
+<td class="source"><code>    base = %{reason: reason, message: message}</code></td>
+</tr>
+<tr>
+<td class="line" id="L461"><a href="#L461">461</a></td>
+<td class="hits"></td>
+<td class="source"><code>    {:error, Map.merge(base, context)}</code></td>
+</tr>
+<tr>
+<td class="line" id="L462"><a href="#L462">462</a></td>
+<td class="hits"></td>
+<td class="source"><code>  end</code></td>
+</tr>
+<tr>
+<td class="line" id="L463"><a href="#L463">463</a></td>
+<td class="hits"></td>
+<td class="source"><code></code></td>
+</tr>
+<tr>
+<td class="line" id="L464"><a href="#L464">464</a></td>
+<td class="hits"></td>
+<td class="source"><code>  @doc """</code></td>
+</tr>
+<tr>
+<td class="line" id="L465"><a href="#L465">465</a></td>
+<td class="hits"></td>
+<td class="source"><code>  Creates a standardized success tuple.</code></td>
+</tr>
+<tr>
+<td class="line" id="L466"><a href="#L466">466</a></td>
+<td class="hits"></td>
+<td class="source"><code></code></td>
+</tr>
+<tr>
+<td class="line" id="L467"><a href="#L467">467</a></td>
+<td class="hits"></td>
+<td class="source"><code>  ## Examples</code></td>
+</tr>
+<tr>
+<td class="line" id="L468"><a href="#L468">468</a></td>
+<td class="hits"></td>
+<td class="source"><code></code></td>
+</tr>
+<tr>
 <td class="line" id="L469"><a href="#L469">469</a></td>
+<td class="hits"></td>
+<td class="source"><code>      iex&gt; PrismaticCore.Types.success("Operation completed")</code></td>
+</tr>
+<tr>
+<td class="line" id="L470"><a href="#L470">470</a></td>
+<td class="hits"></td>
+<td class="source"><code>      {:ok, "Operation completed"}</code></td>
+</tr>
+<tr>
+<td class="line" id="L471"><a href="#L471">471</a></td>
+<td class="hits"></td>
+<td class="source"><code></code></td>
+</tr>
+<tr>
+<td class="line" id="L472"><a href="#L472">472</a></td>
+<td class="hits"></td>
+<td class="source"><code>  """</code></td>
+</tr>
+<tr>
+<td class="line" id="L473"><a href="#L473">473</a></td>
 <td class="hits"></td>
 <td class="source"><code>  @spec success(term()) :: {:ok, term()}</code></td>
 </tr>
 <tr class="hit">
-<td class="line" id="L470"><a href="#L470">470</a></td>
+<td class="line" id="L474"><a href="#L474">474</a></td>
 <td class="hits">107</td>
 <td class="source"><code>  def success(data), do: {:ok, data}</code></td>
 </tr>
 <tr>
-<td class="line" id="L471"><a href="#L471">471</a></td>
+<td class="line" id="L475"><a href="#L475">475</a></td>
 <td class="hits"></td>
 <td class="source"><code>end</code></td>
 </tr>

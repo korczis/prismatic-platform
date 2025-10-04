@@ -33,7 +33,6 @@ defmodule Prismatic.Agents.Traits.Coordination do
 
   """
 
-  alias Prismatic.AgentCoordination.Protocol.Message
 
   @type task :: map()
   @type agent_id :: String.t()

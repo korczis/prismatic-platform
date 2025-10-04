@@ -386,9 +386,14 @@ defmodule PrismaticWeb.DueDiligenceLive do
   # ============================================================================
 
   defp group_findings_by_category(assigns) do
-    assigns.streams.findings
-    |> Enum.map(fn {_dom_id, finding} -> finding end)
-    |> Enum.group_by(& &1.category)
+    # Convert stream to list first - streams can't be enumerated directly
+    findings =
+      for {_dom_id, finding} <- assigns.streams.findings,
+          into: [] do
+        finding
+      end
+
+    Enum.group_by(findings, & &1.category)
   end
 
   defp category_icon(:identity), do: "🆔"
@@ -522,9 +527,12 @@ defmodule PrismaticWeb.DueDiligenceLive do
           <div>
             <p class="text-sm text-gray-500 dark:text-gray-400">Avg Confidence</p>
             <p class="text-2xl font-bold text-gray-900 dark:text-white">
-              <%= if length(@category_findings) > 0,
-                do: "#{round(Enum.map(@category_findings, & &1.confidence) |> Enum.sum() / length(@category_findings) * 100)}%",
-                else: "N/A" %>
+              <%= if length(@category_findings) > 0 do %>
+                <% avg_confidence = (@category_findings |> Enum.map(& &1.confidence) |> Enum.sum()) / length(@category_findings) * 100 %>
+                <%= round(avg_confidence) %>%
+              <% else %>
+                N/A
+              <% end %>
             </p>
           </div>
         </div>

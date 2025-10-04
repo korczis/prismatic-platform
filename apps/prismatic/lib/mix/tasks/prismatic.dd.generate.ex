@@ -99,16 +99,10 @@ defmodule Mix.Tasks.Prismatic.Dd.Generate do
     Mix.shell().info("📊 Step 2: Collecting data from Czech registries...")
     Mix.shell().info("   Sources: Commercial Register, ISIR, Court Cases, Executors")
 
-    report_data =
-      case DataCollector.collect(subject_ref) do
-        {:ok, data} ->
-          Mix.shell().info("✅ Data collection complete")
-          print_collection_summary(data)
-          data
-
-        {:error, reason} ->
-          error_exit("❌ Data collection failed: #{inspect(reason)}")
-      end
+    # DataCollector.collect/1 always returns {:ok, data} - normalize_results ensures this
+    {:ok, report_data} = DataCollector.collect(subject_ref)
+    Mix.shell().info("✅ Data collection complete")
+    print_collection_summary(report_data)
 
     Mix.shell().info("")
 

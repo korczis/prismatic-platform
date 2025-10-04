@@ -55,8 +55,9 @@ defmodule Prismatic.OSINT.MeilisearchSyncWorker do
   alias Prismatic.Repo
 
   @channel "investigation_changes"
-  @max_retries 3
-  @retry_backoff_ms 1000
+  # TODO: Use these in retry logic implementation
+  # @max_retries 3
+  # @retry_backoff_ms 1000
 
   defstruct [
     :conn,

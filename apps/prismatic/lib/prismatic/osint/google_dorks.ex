@@ -10,47 +10,46 @@ defmodule Prismatic.OSINT.GoogleDorks do
   alias Prismatic.OSINT.GoogleDork
 
   @doc """
-  Returns the list of google_dorks.
+  Returns the list of google_dorks with optional pagination.
 
   ## Examples
 
       iex> list_google_dorks()
       [%GoogleDork{}, ...]
 
-  """
-  def list_google_dorks do
-    Repo.all(GoogleDork)
-  end
-
-  @doc """
-  Returns the list of google_dorks with pagination.
-
-  ## Examples
-
       iex> list_google_dorks(page: 1, per_page: 20)
       {[%GoogleDork{}, ...], %{total: 100, page: 1, per_page: 20, total_pages: 5}}
 
   """
   def list_google_dorks(opts \\ []) do
-    page = Keyword.get(opts, :page, 1)
-    per_page = Keyword.get(opts, :per_page, 20)
-    offset = (page - 1) * per_page
-
     query = from g in GoogleDork, order_by: [desc: g.popularity_score, asc: g.name]
 
     # Apply filters if provided
     query = apply_filters(query, opts)
 
-    total = Repo.aggregate(query, :count, :id)
-    results = Repo.all(from q in query, limit: ^per_page, offset: ^offset)
+    # Check if pagination is requested
+    case {Keyword.get(opts, :page), Keyword.get(opts, :per_page)} do
+      {nil, nil} ->
+        # Return simple list without pagination
+        Repo.all(query)
 
-    {results,
-     %{
-       total: total,
-       page: page,
-       per_page: per_page,
-       total_pages: ceil(total / per_page)
-     }}
+      {page, per_page} ->
+        # Return paginated results
+        page = page || 1
+        per_page = per_page || 20
+        offset = (page - 1) * per_page
+
+        total = Repo.aggregate(query, :count, :id)
+        results = Repo.all(from q in query, limit: ^per_page, offset: ^offset)
+
+        {results,
+         %{
+           total: total,
+           page: page,
+           per_page: per_page,
+           total_pages: ceil(total / per_page)
+         }}
+    end
   end
 
   defp apply_filters(query, opts) do

@@ -17,7 +17,6 @@ defmodule Prismatic.Investigations.DataCollector do
 
   require Logger
 
-  alias Prismatic.Repo
   alias Prismatic.Investigations.{Investigation, DataSourceResult}
   alias Prismatic.DataSources.Registry
 
