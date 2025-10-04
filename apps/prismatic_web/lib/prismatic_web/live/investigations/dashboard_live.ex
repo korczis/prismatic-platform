@@ -11,7 +11,7 @@ defmodule PrismaticWeb.Investigations.DashboardLive do
 
   use PrismaticWeb, :live_view
 
-  alias Prismatic.Investigations.{Investigation, Template, DataSourceResult}
+  alias Prismatic.Investigations.Investigation
   alias Prismatic.Reports.Builder
 
   @impl true

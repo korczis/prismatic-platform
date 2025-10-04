@@ -55,6 +55,10 @@ defmodule PrismaticWeb.Router do
     live "/llm/agent/:agent_id", LlmHubLive, :agent
     live "/llm/conversation/:conversation_id", LlmHubLive, :conversation
 
+    # Prompt IDE - Interactive prompt engineering environment
+    live "/prompt-ide", PromptIdeLive, :index
+    live "/prompt-ide/:execution_id", PromptIdeLive, :execution
+
     # IDE - Smalltalk-like IDE workspace
     live "/ide", IdeLive, :index
     live "/ide/:pane", IdeLive, :pane
@@ -316,6 +320,7 @@ defmodule PrismaticWeb.Router do
       get "/tools", McpController, :tools
       post "/exec", McpController, :exec
       get "/events", McpController, :events
+      post "/jsonrpc", McpController, :jsonrpc
     end
 
     # MCP v1 API with versioning support
@@ -325,6 +330,7 @@ defmodule PrismaticWeb.Router do
       get "/tools", McpController, :tools
       post "/exec", McpController, :exec
       get "/events", McpController, :events
+      post "/jsonrpc", McpController, :jsonrpc
     end
   end
 

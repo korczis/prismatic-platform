@@ -646,4 +646,297 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
       DateTime.after?(report.status.last_activity, yesterday)
     end)
   end
+
+  ## Investigation Management Functions (for OsintInvestigateLive)
+
+  @doc """
+  List investigations with filtering and pagination.
+  """
+  def list_investigations(opts \\ []) do
+    filter = Keyword.get(opts, :filter, %{})
+    sort_by = Keyword.get(opts, :sort_by, "created_at_desc")
+    page = Keyword.get(opts, :page, 1)
+    page_size = Keyword.get(opts, :page_size, 25)
+
+    # Mock investigations data for now
+    # In production, this would query the actual storage backend
+    mock_investigations = [
+      %{
+        id: "inv_001",
+        target: "suspicious@example.com",
+        type: "email",
+        status: :active,
+        verification_status: :pending,
+        created_at: DateTime.add(DateTime.utc_now(), -3600, :second),
+        completed_at: nil,
+        updated_at: DateTime.utc_now()
+      },
+      %{
+        id: "inv_002",
+        target: "malicious-domain.com",
+        type: "domain",
+        status: :completed,
+        verification_status: :verified,
+        created_at: DateTime.add(DateTime.utc_now(), -7200, :second),
+        completed_at: DateTime.add(DateTime.utc_now(), -1800, :second),
+        updated_at: DateTime.utc_now()
+      }
+    ]
+
+    # Apply filters
+    filtered_investigations = apply_investigation_filters(mock_investigations, filter)
+
+    # Apply sorting
+    sorted_investigations = apply_investigation_sorting(filtered_investigations, sort_by)
+
+    # Apply pagination
+    total_count = length(sorted_investigations)
+    offset = (page - 1) * page_size
+    paginated_investigations = Enum.slice(sorted_investigations, offset, page_size)
+
+    {:ok, %{
+      investigations: paginated_investigations,
+      total_count: total_count
+    }}
+  end
+
+  @doc """
+  Get investigation by ID with details.
+  """
+  def get_investigation(id) do
+    # Mock implementation - in production, query storage
+    case id do
+      "inv_001" ->
+        {:ok, %{
+          id: "inv_001",
+          target: "suspicious@example.com",
+          type: "email",
+          status: :active,
+          verification_status: :pending,
+          created_at: DateTime.add(DateTime.utc_now(), -3600, :second),
+          completed_at: nil,
+          updated_at: DateTime.utc_now(),
+          description: "Investigation into suspicious email activity",
+          metadata: %{},
+          priority: "normal",
+          modules: ["email_analysis", "domain_check"],
+          version: 1
+        }}
+
+      "inv_002" ->
+        {:ok, %{
+          id: "inv_002",
+          target: "malicious-domain.com",
+          type: "domain",
+          status: :completed,
+          verification_status: :verified,
+          created_at: DateTime.add(DateTime.utc_now(), -7200, :second),
+          completed_at: DateTime.add(DateTime.utc_now(), -1800, :second),
+          updated_at: DateTime.utc_now(),
+          description: "Domain reputation analysis",
+          metadata: %{},
+          priority: "high",
+          modules: ["domain_analysis", "ssl_check"],
+          version: 1
+        }}
+
+      _ ->
+        {:error, :not_found}
+    end
+  end
+
+  @doc """
+  Get investigation with comprehensive details.
+  """
+  def get_investigation_with_details(id) do
+    case get_investigation(id) do
+      {:ok, investigation} ->
+        # Add detailed analysis results
+        detailed_investigation = Map.put(investigation, :details, %{
+          sources_analyzed: 25,
+          confidence_score: 0.85,
+          risk_level: "medium",
+          findings: []
+        })
+        {:ok, detailed_investigation}
+
+      error -> error
+    end
+  end
+
+  @doc """
+  Get investigation details (analysis results, etc.).
+  """
+  def get_investigation_details(id) do
+    # Mock implementation
+    {:ok, %{
+      sources_analyzed: 25,
+      verification_results: [],
+      analysis_timeline: [],
+      risk_assessment: %{},
+      recommendations: []
+    }}
+  end
+
+  @doc """
+  Get investigation metrics for dashboard.
+  """
+  def get_investigation_metrics do
+    {:ok, %{
+      total: 2,
+      active: 1,
+      completed: 1,
+      failed: 0,
+      success_rate: 50.0
+    }}
+  end
+
+  @doc """
+  Create new investigation.
+  """
+  def create_investigation(params) do
+    investigation = %{
+      id: params.id,
+      target: params.target,
+      type: params.type,
+      description: params.description,
+      status: params.status,
+      verification_status: params.verification_status,
+      created_at: params.created_at,
+      updated_at: params.created_at,
+      completed_at: nil,
+      metadata: params.metadata,
+      priority: params.priority,
+      modules: params.modules,
+      version: params.version
+    }
+
+    # In production, this would persist to storage backend
+    {:ok, investigation}
+  end
+
+  @doc """
+  Update investigation.
+  """
+  def update_investigation(id, params) do
+    case get_investigation(id) do
+      {:ok, investigation} ->
+        updated_investigation =
+          investigation
+          |> Map.merge(Map.new(params, fn {k, v} -> {String.to_atom(k), v} end))
+          |> Map.put(:updated_at, DateTime.utc_now())
+          |> Map.update(:version, 1, &(&1 + 1))
+
+        {:ok, updated_investigation}
+
+      error -> error
+    end
+  end
+
+  @doc """
+  Archive investigation (soft delete).
+  """
+  def archive_investigation(id) do
+    case get_investigation(id) do
+      {:ok, investigation} ->
+        archived =
+          investigation
+          |> Map.put(:status, :archived)
+          |> Map.put(:updated_at, DateTime.utc_now())
+
+        {:ok, archived}
+
+      error -> error
+    end
+  end
+
+  @doc """
+  Soft delete investigation.
+  """
+  def soft_delete_investigation(id) do
+    case get_investigation(id) do
+      {:ok, investigation} ->
+        deleted =
+          investigation
+          |> Map.put(:status, :deleted)
+          |> Map.put(:deleted_at, DateTime.utc_now())
+          |> Map.put(:updated_at, DateTime.utc_now())
+
+        {:ok, deleted}
+
+      error -> error
+    end
+  end
+
+  @doc """
+  List investigations with pagination.
+  """
+  def list_investigations_paginated(filter_params) do
+    # Enhanced pagination with metadata
+    case list_investigations(
+      filter: filter_params,
+      page: filter_params.page,
+      page_size: filter_params.page_size,
+      sort_by: filter_params.sort_by
+    ) do
+      {:ok, %{investigations: investigations, total_count: total_count}} ->
+        total_pages = div(total_count + filter_params.page_size - 1, filter_params.page_size)
+
+        result = %{
+          data: investigations,
+          total_count: total_count,
+          page: filter_params.page,
+          page_size: filter_params.page_size,
+          total_pages: total_pages,
+          has_next: filter_params.page < total_pages,
+          has_prev: filter_params.page > 1
+        }
+
+        {:ok, result}
+
+      error -> error
+    end
+  end
+
+  # Private helper functions for investigations
+
+  defp apply_investigation_filters(investigations, filter) do
+    investigations
+    |> filter_by_investigation_status(filter[:status])
+    |> filter_by_investigation_type(filter[:type])
+    |> filter_by_date_range(filter[:date_range])
+  end
+
+  defp filter_by_investigation_status(investigations, nil), do: investigations
+  defp filter_by_investigation_status(investigations, "all"), do: investigations
+  defp filter_by_investigation_status(investigations, status) do
+    status_atom = String.to_atom(status)
+    Enum.filter(investigations, fn inv -> inv.status == status_atom end)
+  end
+
+  defp filter_by_investigation_type(investigations, nil), do: investigations
+  defp filter_by_investigation_type(investigations, "all"), do: investigations
+  defp filter_by_investigation_type(investigations, type) do
+    Enum.filter(investigations, fn inv -> inv.type == type end)
+  end
+
+  defp filter_by_date_range(investigations, nil), do: investigations
+  defp filter_by_date_range(investigations, "all"), do: investigations
+  defp filter_by_date_range(investigations, "today") do
+    today = DateTime.utc_now() |> DateTime.beginning_of_day()
+    Enum.filter(investigations, fn inv ->
+      DateTime.after?(inv.created_at, today)
+    end)
+  end
+
+  defp apply_investigation_sorting(investigations, "created_at_desc") do
+    Enum.sort_by(investigations, & &1.created_at, {:desc, DateTime})
+  end
+  defp apply_investigation_sorting(investigations, "created_at_asc") do
+    Enum.sort_by(investigations, & &1.created_at, {:asc, DateTime})
+  end
+  defp apply_investigation_sorting(investigations, "status") do
+    Enum.sort_by(investigations, & &1.status)
+  end
+  defp apply_investigation_sorting(investigations, _), do: investigations
 end

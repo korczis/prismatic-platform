@@ -44,7 +44,6 @@ defmodule PrismaticPropertyIntelligence.PropertyCrawler do
     ValuationAgent
   }
 
-  @crawler_pool_size 5
   @max_queue_size 1000
   @checkpoint_interval :timer.seconds(30)
 
@@ -527,7 +526,7 @@ defmodule PrismaticPropertyIntelligence.PropertyCrawler do
     Storage.put({:crawler_checkpoint, state.job_id}, checkpoint)
   end
 
-  defp execute_sync_crawl(target, opts) do
+  defp execute_sync_crawl(target, _opts) do
     # Simple synchronous crawl without GenServer
     case target do
       {:owner, name, birth_date} ->

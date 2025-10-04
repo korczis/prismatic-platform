@@ -4,19 +4,123 @@ defmodule PrismaticWeb.Contexts.Osint do
   Enterprise-grade multi-domain intelligence consolidation system.
   Integrates with Prismatic Storage for comprehensive data persistence.
 
-  ## Consolidation Architecture Features:
-  - Multi-source Czech government database integration
-  - Legacy system migration (OVB financial services)
+  ## Consolidation Architecture Features
+
+  - Multi-source Czech government database integration (ARES, Justice.cz, ČÚZK)
+  - Legacy system migration (OVB financial services consolidation)
   - Dependency management across business entities
   - Real-time intelligence correlation protocols
   - Automated anomaly detection systems
+  - Triple-verification workflow for investigation reports
+
+  ## Report Lifecycle
+
+  Reports follow a well-defined state machine:
+
+      queued -> running -> completed
+                        -> failed
+
+  ## Usage Examples
+
+      # Create investigation report
+      {:ok, report} = Osint.create_report(%{
+        target: "example@company.com",
+        report_type: "email",
+        operation_profile: "comprehensive"
+      })
+
+      # Start investigation
+      {:ok, started} = Osint.start_investigation(report.id)
+
+      # Update progress
+      {:ok, updated} = Osint.update_investigation_progress(
+        report.analysis_id,
+        50,
+        %{social_profiles: %{linkedin: "profile_url"}}
+      )
+
+      # Complete investigation
+      {:ok, completed} = Osint.complete_investigation(
+        report.analysis_id,
+        %{findings: ["Critical finding 1", "Finding 2"]}
+      )
+
+  ## Data Sources
+
+  Integrates with 25+ data sources including:
+
+  - Czech government registries (ARES, Justice.cz, ČÚZK)
+  - Business intelligence databases
+  - Social media platforms
+  - Breach databases
+  - Domain registration data
+  - Geolocation services
+  - Corporate relationship graphs
+
+  ## Type Definitions
+
+      @type report_id :: String.t()
+      @type analysis_id :: String.t()
+      @type report_status :: :queued | :running | :completed | :failed
+      @type operation_profile :: :stealth | :balanced | :comprehensive | :aggressive
+
   """
 
   import Ecto.Query, warn: false
-  # alias PrismaticWeb.Schemas.OsintReport  # Unused alias
 
   # In-memory storage for OSINT reports (fallback for demo purposes)
   @table_name :osint_reports_storage
+
+  @typedoc "Unique identifier for OSINT reports"
+  @type report_id :: String.t()
+
+  @typedoc "Unique identifier for investigation analysis sessions"
+  @type analysis_id :: String.t()
+
+  @typedoc "Report investigation status"
+  @type report_status :: String.t()
+
+  @typedoc "Investigation operation profile"
+  @type operation_profile :: String.t()
+
+  @typedoc "OSINT report structure"
+  @type report :: %{
+          id: report_id(),
+          analysis_id: analysis_id(),
+          target: String.t(),
+          report_type: String.t(),
+          status: report_status(),
+          progress: non_neg_integer(),
+          operation_profile: operation_profile(),
+          selected_modules: [String.t()],
+          consolidated_intelligence: map(),
+          domain_integration: map(),
+          social_profiles: map(),
+          breach_records: map(),
+          domain_info: map(),
+          corporate_links: map(),
+          geolocation: map(),
+          reputation_score: map(),
+          findings: [String.t()],
+          sources: [String.t()],
+          investigation_metadata: map(),
+          created_at: DateTime.t(),
+          updated_at: DateTime.t(),
+          started_at: DateTime.t() | nil,
+          completed_at: DateTime.t() | nil,
+          duration_seconds: non_neg_integer() | nil
+        }
+
+  @typedoc "System statistics structure"
+  @type system_stats :: %{
+          total_reports: non_neg_integer(),
+          active_analyses: non_neg_integer(),
+          completed_today: non_neg_integer(),
+          success_rate: float(),
+          data_sources: non_neg_integer(),
+          consolidation_metrics: map(),
+          integration_health: map()
+        }
 
   defp ensure_table do
     case :ets.whereis(@table_name) do
@@ -50,8 +154,22 @@ defmodule PrismaticWeb.Contexts.Osint do
   end
 
   @doc """
-  Returns the list of osint reports.
+  Returns the list of all OSINT investigation reports.
+
+  Reports are sorted by creation time in descending order (newest first).
+
+  ## Examples
+
+      iex> Osint.list_reports()
+      []
+
+      iex> {:ok, _report} = Osint.create_report(%{target: "test@example.com"})
+      iex> reports = Osint.list_reports()
+      iex> length(reports)
+      1
+
   """
+  @spec list_reports() :: [report()]
   def list_reports do
     case get_from_storage("osint_reports") do
       {:ok, reports} when is_list(reports) -> reports
@@ -60,8 +178,25 @@ defmodule PrismaticWeb.Contexts.Osint do
   end
 
   @doc """
-  Gets a single osint report.
+  Gets a single OSINT report by ID, raising if not found.
+
+  ## Parameters
+
+  - `id` - The unique report identifier
+
+  ## Examples
+
+      iex> {:ok, report} = Osint.create_report(%{target: "example@test.com"})
+      iex> found = Osint.get_report!(report.id)
+      iex> found.id == report.id
+      true
+
+  ## Raises
+
+  RuntimeError when report is not found.
+
   """
+  @spec get_report!(report_id()) :: report()
   def get_report!(id) do
     case get_from_storage("osint_report:#{id}") do
       {:ok, report} -> report
@@ -69,6 +204,25 @@ defmodule PrismaticWeb.Contexts.Osint do
     end
   end
 
+  @doc """
+  Gets a single OSINT report by ID, returning nil if not found.
+
+  ## Parameters
+
+  - `id` - The unique report identifier
+
+  ## Examples
+
+      iex> Osint.get_report("non_existent_id")
+      nil
+
+      iex> {:ok, report} = Osint.create_report(%{target: "found@test.com"})
+      iex> found = Osint.get_report(report.id)
+      iex> is_map(found)
+      true
+
+  """
+  @spec get_report(report_id()) :: report() | nil
   def get_report(id) do
     case get_from_storage("osint_report:#{id}") do
       {:ok, report} -> report
@@ -77,8 +231,34 @@ defmodule PrismaticWeb.Contexts.Osint do
   end
 
   @doc """
-  Creates an osint report.
+  Creates a new OSINT investigation report.
+
+  Generates unique report ID and analysis ID if not provided.
+  Initializes all enterprise consolidation fields and data structures.
+
+  ## Parameters
+
+  - `attrs` - Map of report attributes
+    - `:target` - Investigation target (email, domain, IP, etc.)
+    - `:report_type` - Type of report (default: "email")
+    - `:operation_profile` - Profile (default: "comprehensive")
+    - `:selected_modules` - List of enabled investigation modules
+
+  ## Examples
+
+      iex> {:ok, report} = Osint.create_report(%{
+      ...>   target: "test@example.com",
+      ...>   report_type: "email"
+      ...> })
+      iex> is_binary(report.id)
+      true
+      iex> report.status
+      "queued"
+      iex> report.progress
+      0
+
   """
+  @spec create_report(map()) :: {:ok, report()} | {:error, String.t()}
   def create_report(attrs \\ %{}) do
     # Generate unique ID and analysis ID if not provided
     id = attrs[:id] || generate_report_id()
@@ -406,7 +586,7 @@ defmodule PrismaticWeb.Contexts.Osint do
 
     Enum.filter(reports, fn report ->
       String.contains?(String.downcase(report.target || ""), query_lower) ||
-        String.contains?(String.downcase(report.description || ""), query_lower)
+        String.contains?(String.downcase(Map.get(report, :description, "")), query_lower)
     end)
   end
 

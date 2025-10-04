@@ -1,0 +1,629 @@
+defmodule Prismatic.MCP.Claude.Agents do
+  @moduledoc """
+  MCP tools for .claude/agents registry integration.
+
+  Provides programmatic access to 180+ specialized agents defined in
+  `.claude/agents/**/*.md` files. Enables agent discovery, inspection,
+  and AI-powered matching for specific tasks.
+
+  ## Agent Classifications
+
+  - `supreme` - Ultimate authority agents (ARCHER Supreme, Supreme Commander)
+  - `strategic` - Strategic command level
+  - `tactical` - Tactical command level
+  - `specialist` - Domain specialists
+  - `domain` - Domain-specific agents (Storage, LLM, Web, Analytics)
+  - `czech-intel` - Czech intelligence operations
+
+  ## Agent Domains
+
+  - `osint` - Open-source intelligence
+  - `llm` - Language model integration
+  - `storage` - Storage operations
+  - `web` - Web interface
+  - `analytics` - Analytics and BI
+  - `security` - Security operations
+
+  ## Examples
+
+      iex> Agents.list(%{classification: "specialist", domain: "osint"})
+      {:ok, %{
+        agents: [
+          %{
+            id: "osint_intelligence_operative",
+            name: "OSINT Intelligence Operative",
+            classification: "specialist",
+            domain: "osint",
+            authority_level: "high",
+            capabilities: ["multi-source-correlation", "threat-intelligence"]
+          }
+        ],
+        total: 25
+      }}
+
+      iex> Agents.discover(%{
+        task_description: "Search Czech business registry for company data",
+        max_agents: 5
+      })
+      {:ok, %{
+        agents: [...],
+        match_scores: [0.95, 0.89, 0.82, ...],
+        reasoning: "..."
+      }}
+  """
+
+  require Logger
+
+  @agents_path ".claude/agents"
+  @cache_ttl :timer.minutes(5)
+
+  # Agent classifications (used for validation)
+  # @classifications [
+  #   "supreme",
+  #   "strategic",
+  #   "tactical",
+  #   "specialist",
+  #   "domain",
+  #   "czech-intel"
+  # ]
+
+  # Agent domains (used for validation)
+  # @domains [
+  #   "osint",
+  #   "llm",
+  #   "storage",
+  #   "web",
+  #   "analytics",
+  #   "security",
+  #   "crawler",
+  #   "agent-coordination"
+  # ]
+
+  @doc """
+  List all agents with optional filtering.
+
+  ## Parameters
+
+  - `classification` - Filter by classification (supreme, strategic, tactical, specialist, domain, czech-intel)
+  - `domain` - Filter by domain (osint, llm, storage, web, analytics, security)
+  - `authority_level` - Filter by authority (supreme, high, medium, standard)
+  - `status` - Filter by status (active, idle, standby)
+  - `capabilities` - Filter by capabilities (list of capability keywords)
+  - `limit` - Maximum results to return (default: 50)
+
+  ## Examples
+
+      iex> list(%{classification: "specialist", domain: "osint"})
+      {:ok, %{agents: [...], total: 25}}
+
+      iex> list(%{authority_level: "supreme"})
+      {:ok, %{agents: [...], total: 3}}
+  """
+  @spec list(map()) :: {:ok, map()} | {:error, term()}
+  def list(params \\ %{}) do
+    try do
+      agents = get_all_agents()
+      |> filter_by_classification(params[:classification])
+      |> filter_by_domain(params[:domain])
+      |> filter_by_authority(params[:authority_level])
+      |> filter_by_status(params[:status])
+      |> filter_by_capabilities(params[:capabilities])
+      |> limit_results(params[:limit] || 50)
+
+      {:ok, %{
+        agents: agents,
+        total: length(agents)
+      }}
+    rescue
+      error ->
+        Logger.error("Failed to list agents: #{inspect(error)}")
+        {:error, :list_failed}
+    end
+  end
+
+  @doc """
+  Get detailed agent specification.
+
+  ## Parameters
+
+  - `agent_id` - Agent identifier (e.g., "osint_intelligence_operative")
+
+  ## Examples
+
+      iex> get("osint_intelligence_operative")
+      {:ok, %{
+        id: "osint_intelligence_operative",
+        name: "OSINT Intelligence Operative",
+        classification: "specialist",
+        capabilities: [...],
+        coordination: %{...},
+        usage_examples: [...]
+      }}
+  """
+  @spec get(String.t()) :: {:ok, map()} | {:error, :not_found}
+  def get(agent_id) do
+    case find_agent_file(agent_id) do
+      {:ok, file_path} ->
+        parse_agent_file(file_path)
+
+      {:error, :not_found} ->
+        {:error, :not_found}
+    end
+  end
+
+  @doc """
+  AI-powered agent discovery for specific tasks.
+
+  Uses semantic matching and capability analysis to find the best
+  agents for a given task description.
+
+  ## Parameters
+
+  - `task_description` - Natural language task description (required)
+  - `max_agents` - Maximum agents to return (default: 8)
+  - `domain_hint` - Optional domain hint to narrow search
+  - `min_authority` - Minimum authority level filter
+
+  ## Examples
+
+      iex> discover(%{
+        task_description: "Analyze Czech court cases for fraud patterns",
+        max_agents: 5
+      })
+      {:ok, %{
+        agents: [
+          %{id: "czech_legal_intelligence_operative", match_score: 0.95},
+          %{id: "municipal_court_specialist", match_score: 0.89},
+          ...
+        ],
+        reasoning: "Selected based on Czech legal domain expertise...",
+        total_candidates: 25
+      }}
+  """
+  @spec discover(map()) :: {:ok, map()} | {:error, term()}
+  def discover(%{task_description: task} = params) do
+    try do
+      agents = get_all_agents()
+
+      # Filter by domain hint if provided
+      agents = if params[:domain_hint] do
+        filter_by_domain(agents, params[:domain_hint])
+      else
+        agents
+      end
+
+      # Filter by minimum authority if provided
+      agents = if params[:min_authority] do
+        filter_by_authority(agents, params[:min_authority])
+      else
+        agents
+      end
+
+      # Calculate match scores
+      scored_agents = agents
+      |> Enum.map(&calculate_match_score(&1, task))
+      |> Enum.sort_by(fn {_agent, score} -> score end, :desc)
+      |> Enum.take(params[:max_agents] || 8)
+
+      # Extract agents and scores
+      matched_agents = Enum.map(scored_agents, fn {agent, score} ->
+        Map.put(agent, :match_score, score)
+      end)
+
+      match_scores = Enum.map(scored_agents, fn {_agent, score} -> score end)
+
+      {:ok, %{
+        agents: matched_agents,
+        match_scores: match_scores,
+        reasoning: generate_reasoning(matched_agents, task),
+        total_candidates: length(agents)
+      }}
+    rescue
+      error ->
+        Logger.error("Failed to discover agents: #{inspect(error)}")
+        {:error, :discovery_failed}
+    end
+  end
+
+  @doc """
+  Get agent statistics and metadata.
+
+  ## Examples
+
+      iex> get_stats()
+      %{
+        total_agents: 180,
+        by_classification: %{
+          "supreme" => 3,
+          "strategic" => 5,
+          "tactical" => 8,
+          "specialist" => 120,
+          "domain" => 30,
+          "czech-intel" => 14
+        },
+        by_domain: %{
+          "osint" => 60,
+          "llm" => 15,
+          "storage" => 10,
+          "web" => 12,
+          "analytics" => 8,
+          "security" => 20
+        }
+      }
+  """
+  @spec get_stats() :: map()
+  def get_stats do
+    agents = get_all_agents()
+
+    %{
+      total_agents: length(agents),
+      by_classification: count_by_field(agents, :classification),
+      by_domain: count_by_field(agents, :domain),
+      by_authority: count_by_field(agents, :authority_level),
+      active_count: Enum.count(agents, &(&1.status == "active"))
+    }
+  end
+
+  @doc """
+  Warm cache by loading all agent metadata.
+  Called on application startup.
+  """
+  @spec warm_cache() :: :ok
+  def warm_cache do
+    Logger.info("Warming .claude agents cache...")
+    start_time = System.monotonic_time()
+
+    agents = get_all_agents()
+
+    duration = System.monotonic_time() - start_time
+    duration_ms = System.convert_time_unit(duration, :native, :millisecond)
+
+    Logger.info("Loaded #{length(agents)} agents in #{duration_ms}ms")
+    :ok
+  end
+
+  # Private functions
+
+  defp get_all_agents do
+    case :ets.lookup(:mcp_claude_cache, :agents) do
+      [{:agents, agents, cached_at}] ->
+        if System.monotonic_time(:millisecond) - cached_at < @cache_ttl do
+          agents
+        else
+          load_and_cache_agents()
+        end
+
+      [] ->
+        load_and_cache_agents()
+    end
+  rescue
+    ArgumentError ->
+      # ETS table doesn't exist yet
+      :ets.new(:mcp_claude_cache, [:set, :public, :named_table])
+      load_and_cache_agents()
+  end
+
+  defp load_and_cache_agents do
+    agents = scan_agent_files()
+    cached_at = System.monotonic_time(:millisecond)
+
+    :ets.insert(:mcp_claude_cache, {:agents, agents, cached_at})
+
+    agents
+  end
+
+  defp scan_agent_files do
+    @agents_path
+    |> Path.join("**/*.md")
+    |> Path.wildcard()
+    |> Enum.map(&extract_agent_metadata/1)
+    |> Enum.reject(&is_nil/1)
+  end
+
+  defp extract_agent_metadata(file_path) do
+    try do
+      content = File.read!(file_path)
+      filename = Path.basename(file_path, ".md")
+
+      # Extract YAML frontmatter if present
+      metadata = case Regex.run(~r/^---\n(.+?)\n---/s, content) do
+        [_, yaml] -> parse_yaml_metadata(yaml)
+        _ -> %{}
+      end
+
+      # Extract from markdown if YAML not available
+      agent_id = metadata[:id] || filename_to_id(filename)
+      name = metadata[:name] || extract_title(content) || humanize_filename(filename)
+      description = metadata[:description] || extract_description(content)
+
+      %{
+        id: agent_id,
+        name: name,
+        filename: filename,
+        description: description,
+        classification: metadata[:classification] || infer_classification(filename, content),
+        domain: metadata[:domain] || infer_domain(filename, content),
+        authority_level: metadata[:authority_level] || "standard",
+        status: metadata[:status] || "active",
+        capabilities: metadata[:capabilities] || extract_capabilities(content),
+        tools: metadata[:tools] || extract_tools(content),
+        coordination_type: metadata[:coordination_type],
+        file_path: file_path
+      }
+    rescue
+      error ->
+        Logger.warning("Failed to parse agent file #{file_path}: #{inspect(error)}")
+        nil
+    end
+  end
+
+  defp parse_yaml_metadata(yaml) do
+    # Simple YAML parsing - can be enhanced with yaml_elixir library
+    yaml
+    |> String.split("\n")
+    |> Enum.map(&String.trim/1)
+    |> Enum.reject(&(&1 == ""))
+    |> Enum.reduce(%{}, fn line, acc ->
+      case String.split(line, ":", parts: 2) do
+        [key, value] ->
+          key_atom = key |> String.trim() |> String.downcase() |> String.to_atom()
+          value_clean = value |> String.trim() |> String.trim("\"")
+          Map.put(acc, key_atom, value_clean)
+        _ ->
+          acc
+      end
+    end)
+  end
+
+  defp filename_to_id(filename) do
+    filename
+    |> String.replace("-", "_")
+    |> String.downcase()
+  end
+
+  defp humanize_filename(filename) do
+    filename
+    |> String.split("-")
+    |> Enum.map(&String.capitalize/1)
+    |> Enum.join(" ")
+  end
+
+  defp extract_title(content) do
+    case Regex.run(~r/^#\s+(.+)$/m, content) do
+      [_, title] -> String.trim(title)
+      _ -> nil
+    end
+  end
+
+  defp extract_description(content) do
+    case Regex.run(~r/^#[^\n]+\n+(.+?)(?:\n\n|\n#)/s, content) do
+      [_, desc] -> desc |> String.trim() |> String.slice(0, 250)
+      _ -> ""
+    end
+  end
+
+  defp infer_classification(filename, content) do
+    cond do
+      String.contains?(filename, "supreme") -> "supreme"
+      String.contains?(filename, "strategic") or String.contains?(content, "Strategic Command") -> "strategic"
+      String.contains?(filename, "tactical") or String.contains?(content, "Tactical") -> "tactical"
+      String.contains?(filename, "czech") -> "czech-intel"
+      String.contains?(filename, "specialist") -> "specialist"
+      true -> "domain"
+    end
+  end
+
+  defp infer_domain(filename, content) do
+    cond do
+      String.contains?(filename, "osint") or String.contains?(content, "OSINT") -> "osint"
+      String.contains?(filename, "llm") -> "llm"
+      String.contains?(filename, "storage") -> "storage"
+      String.contains?(filename, "web") or String.contains?(filename, "ui") -> "web"
+      String.contains?(filename, "analytics") -> "analytics"
+      String.contains?(filename, "security") -> "security"
+      String.contains?(filename, "crawler") -> "crawler"
+      true -> "general"
+    end
+  end
+
+  defp extract_capabilities(content) do
+    # Extract from capabilities section
+    case Regex.run(~r/##\s+(?:Capabilities|Core Capabilities)\s+(.+?)(?=\n##|\z)/s, content) do
+      [_, caps_text] ->
+        Regex.scan(~r/^[-*]\s+(.+)$/m, caps_text)
+        |> Enum.map(fn [_, cap] -> cap |> String.trim() |> String.downcase() end)
+      _ ->
+        []
+    end
+  end
+
+  defp extract_tools(content) do
+    # Extract from tools section
+    case Regex.run(~r/##\s+Tools\s+(.+?)(?=\n##|\z)/s, content) do
+      [_, tools_text] ->
+        Regex.scan(~r/^[-*]\s+(.+)$/m, tools_text)
+        |> Enum.map(fn [_, tool] -> String.trim(tool) end)
+      _ ->
+        []
+    end
+  end
+
+  defp filter_by_classification(agents, nil), do: agents
+  defp filter_by_classification(agents, classification) do
+    Enum.filter(agents, fn agent -> agent.classification == classification end)
+  end
+
+  defp filter_by_domain(agents, nil), do: agents
+  defp filter_by_domain(agents, domain) do
+    Enum.filter(agents, fn agent -> agent.domain == domain end)
+  end
+
+  defp filter_by_authority(agents, nil), do: agents
+  defp filter_by_authority(agents, authority) do
+    authority_order = %{"supreme" => 4, "high" => 3, "medium" => 2, "standard" => 1}
+    min_level = authority_order[authority] || 1
+
+    Enum.filter(agents, fn agent ->
+      (authority_order[agent.authority_level] || 1) >= min_level
+    end)
+  end
+
+  defp filter_by_status(agents, nil), do: agents
+  defp filter_by_status(agents, status) do
+    Enum.filter(agents, fn agent -> agent.status == status end)
+  end
+
+  defp filter_by_capabilities(agents, nil), do: agents
+  defp filter_by_capabilities(agents, capabilities) when is_list(capabilities) do
+    capabilities_lower = Enum.map(capabilities, &String.downcase/1)
+
+    Enum.filter(agents, fn agent ->
+      agent_caps_lower = Enum.map(agent.capabilities, &String.downcase/1)
+      Enum.any?(capabilities_lower, fn cap ->
+        Enum.any?(agent_caps_lower, &String.contains?(&1, cap))
+      end)
+    end)
+  end
+
+  defp limit_results(agents, limit) do
+    Enum.take(agents, limit)
+  end
+
+  defp find_agent_file(agent_id) do
+    # Try exact match first
+    filename = String.replace(agent_id, "_", "-") <> ".md"
+
+    # Search in all subdirectories
+    @agents_path
+    |> Path.join("**/" <> filename)
+    |> Path.wildcard()
+    |> case do
+      [file_path | _] -> {:ok, file_path}
+      [] -> {:error, :not_found}
+    end
+  end
+
+  defp parse_agent_file(file_path) do
+    try do
+      content = File.read!(file_path)
+      metadata = extract_agent_metadata(file_path)
+
+      # Extract additional sections
+      sections = extract_sections(content)
+
+      {:ok, Map.merge(metadata, %{
+        usage_examples: extract_examples(content),
+        coordination: extract_coordination(content),
+        reporting: extract_reporting(content),
+        sections: sections,
+        raw_content: content
+      })}
+    rescue
+      error ->
+        Logger.error("Failed to parse agent file #{file_path}: #{inspect(error)}")
+        {:error, :parse_failed}
+    end
+  end
+
+  defp extract_sections(content) do
+    Regex.split(~r/^##\s+(.+)$/m, content, include_captures: true, trim: true)
+    |> Enum.chunk_every(2)
+    |> Enum.reduce(%{}, fn
+      [heading, content], acc ->
+        heading_text = String.trim(heading)
+        Map.put(acc, heading_text, String.trim(content))
+      [content], acc ->
+        Map.put(acc, "_intro", String.trim(content))
+    end)
+  end
+
+  defp extract_examples(content) do
+    Regex.scan(~r/```(?:bash|elixir|javascript)?\n(.+?)```/s, content)
+    |> Enum.map(fn [_, code] -> String.trim(code) end)
+  end
+
+  defp extract_coordination(content) do
+    case Regex.run(~r/##\s+Coordination\s+(.+?)(?=\n##|\z)/s, content) do
+      [_, coord_text] -> String.trim(coord_text)
+      _ -> nil
+    end
+  end
+
+  defp extract_reporting(content) do
+    case Regex.run(~r/##\s+Reporting\s+(.+?)(?=\n##|\z)/s, content) do
+      [_, report_text] -> String.trim(report_text)
+      _ -> nil
+    end
+  end
+
+  defp calculate_match_score(agent, task_description) do
+    task_lower = String.downcase(task_description)
+    score = 0.0
+
+    # Domain match (30%)
+    score = score + if String.contains?(task_lower, agent.domain), do: 0.3, else: 0.0
+
+    # Capability match (40%)
+    cap_matches = Enum.count(agent.capabilities, fn cap ->
+      String.contains?(task_lower, String.downcase(cap))
+    end)
+    score = score + min(cap_matches * 0.1, 0.4)
+
+    # Authority bonus (10%)
+    authority_bonus = case agent.authority_level do
+      "supreme" -> 0.1
+      "high" -> 0.08
+      "medium" -> 0.05
+      _ -> 0.0
+    end
+    score = score + authority_bonus
+
+    # Classification bonus (10%)
+    class_bonus = case agent.classification do
+      "supreme" -> 0.1
+      "strategic" -> 0.08
+      "tactical" -> 0.06
+      "specialist" -> 0.04
+      _ -> 0.0
+    end
+    score = score + class_bonus
+
+    # Name/description match (10%)
+    score = if String.contains?(task_lower, String.downcase(agent.name)) or
+       String.contains?(String.downcase(agent.description), task_lower) do
+      score + 0.1
+    else
+      score
+    end
+
+    {agent, Float.round(score, 2)}
+  end
+
+  defp generate_reasoning(agents, task) do
+    top_agent = hd(agents)
+
+    """
+    Selected #{length(agents)} agents for task: "#{task}"
+
+    Top match: #{top_agent.name} (score: #{top_agent.match_score})
+    - Classification: #{top_agent.classification}
+    - Domain: #{top_agent.domain}
+    - Authority: #{top_agent.authority_level}
+    - Key capabilities: #{Enum.take(top_agent.capabilities, 3) |> Enum.join(", ")}
+
+    Selection criteria:
+    - Domain relevance (30% weight)
+    - Capability match (40% weight)
+    - Authority level (10% weight)
+    - Classification (10% weight)
+    - Name/description match (10% weight)
+    """
+  end
+
+  defp count_by_field(agents, field) do
+    agents
+    |> Enum.group_by(&Map.get(&1, field))
+    |> Enum.map(fn {key, agents} -> {key, length(agents)} end)
+    |> Enum.into(%{})
+  end
+end

@@ -477,9 +477,9 @@ defmodule PrismaticWeb.LLM.MemoryManager do
     {:ok, final_state}
   end
 
-  def code_change(_old_vsn, state, _extra) do
+  def code_change(old_vsn, state, _extra) do
     # Default: verify ETS table exists and is accessible
-    Logger.info("code_change called for MemoryManager from unknown version #{inspect(_old_vsn)}")
+    Logger.info("code_change called for MemoryManager from unknown version #{inspect(old_vsn)}")
 
     # Check if ETS table is valid
     new_state =

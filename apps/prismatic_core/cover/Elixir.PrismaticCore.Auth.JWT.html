@@ -140,7 +140,7 @@ td.source {
 </head>
 <body>
 <h1><code>cover/Elixir.PrismaticCore.Auth.JWT.html</code></h1>
-<footer><p>File generated from <code>/Users/korczis/dev/prismatic-platform/apps/prismatic_core/lib/prismatic_core/auth/jwt.ex</code> by <a href="http://erlang.org/doc/man/cover.html">cover</a> at 2025-10-04 at 16:10:26</p></footer>
+<footer><p>File generated from <code>/Users/korczis/dev/prismatic-platform/apps/prismatic_core/lib/prismatic_core/auth/jwt.ex</code> by <a href="http://erlang.org/doc/man/cover.html">cover</a> at 2025-10-04 at 21:14:01</p></footer>
 <table>
 <tbody>
 <tr>
@@ -730,7 +730,7 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L118"><a href="#L118">118</a></td>
-<td class="hits">3220</td>
+<td class="hits">3222</td>
 <td class="source"><code>    unless FeatureFlags.enabled?(:mcp) do</code></td>
 </tr>
 <tr>
@@ -745,7 +745,7 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L121"><a href="#L121">121</a></td>
-<td class="hits">3219</td>
+<td class="hits">3221</td>
 <td class="source"><code>      do_verify_token(token)</code></td>
 </tr>
 <tr>
@@ -1240,7 +1240,7 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L220"><a href="#L220">220</a></td>
-<td class="hits">4317</td>
+<td class="hits">4322</td>
 <td class="source"><code>    |&gt; Map.new()</code></td>
 </tr>
 <tr>
@@ -1320,7 +1320,7 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L236"><a href="#L236">236</a></td>
-<td class="hits">1</td>
+<td class="hits">4</td>
 <td class="source"><code>    config = get_config()</code></td>
 </tr>
 <tr>
@@ -1330,7 +1330,7 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L238"><a href="#L238">238</a></td>
-<td class="hits">1</td>
+<td class="hits">4</td>
 <td class="source"><code>    cond do</code></td>
 </tr>
 <tr class="miss">
@@ -1350,7 +1350,7 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L242"><a href="#L242">242</a></td>
-<td class="hits">1</td>
+<td class="hits">4</td>
 <td class="source"><code>      config[:algorithm] == :rs256 and (is_nil(config[:private_key]) or is_nil(config[:public_key])) -&gt;</code></td>
 </tr>
 <tr>
@@ -1365,7 +1365,7 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L245"><a href="#L245">245</a></td>
-<td class="hits">1</td>
+<td class="hits">4</td>
 <td class="source"><code>      config[:algorithm] == :hs256 and is_nil(config[:secret_key]) -&gt;</code></td>
 </tr>
 <tr>
@@ -1380,7 +1380,7 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L248"><a href="#L248">248</a></td>
-<td class="hits">1</td>
+<td class="hits">3</td>
 <td class="source"><code>      is_nil(config[:issuer]) -&gt;</code></td>
 </tr>
 <tr>
@@ -1395,7 +1395,7 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L251"><a href="#L251">251</a></td>
-<td class="hits">1</td>
+<td class="hits">2</td>
 <td class="source"><code>      is_nil(config[:audience]) -&gt;</code></td>
 </tr>
 <tr>
@@ -1590,7 +1590,7 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L290"><a href="#L290">290</a></td>
-<td class="hits">3219</td>
+<td class="hits">3221</td>
 <td class="source"><code>    config = get_config()</code></td>
 </tr>
 <tr>
@@ -1600,7 +1600,7 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L292"><a href="#L292">292</a></td>
-<td class="hits">3219</td>
+<td class="hits">3221</td>
 <td class="source"><code>    with {:ok, header, payload, signature} &lt;- decode_token(token),</code></td>
 </tr>
 <tr class="hit">
@@ -1655,7 +1655,7 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L303"><a href="#L303">303</a></td>
-<td class="hits">3219</td>
+<td class="hits">3221</td>
 <td class="source"><code>    case String.split(token, ".") do</code></td>
 </tr>
 <tr>
@@ -1675,7 +1675,7 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L307"><a href="#L307">307</a></td>
-<td class="hits">1032</td>
+<td class="hits">1034</td>
 <td class="source"><code>      _ -&gt;</code></td>
 </tr>
 <tr>
@@ -2900,116 +2900,161 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L552"><a href="#L552">552</a></td>
-<td class="hits">2184</td>
+<td class="hits">2185</td>
 <td class="source"><code>    Map.new(map, fn</code></td>
 </tr>
 <tr class="hit">
 <td class="line" id="L553"><a href="#L553">553</a></td>
-<td class="hits">14201</td>
-<td class="source"><code>      {key, value} when is_binary(key) -&gt; {String.to_atom(key), value}</code></td>
+<td class="hits">1</td>
+<td class="source"><code>      {key, value} when is_binary(key) and is_map(value) -&gt;</code></td>
 </tr>
-<tr class="miss">
+<tr>
 <td class="line" id="L554"><a href="#L554">554</a></td>
-<td class="hits"><pre style="display: inline;">:-(</pre></td>
-<td class="source"><code>      {key, value} -&gt; {key, value}</code></td>
+<td class="hits"></td>
+<td class="source"><code>        {String.to_atom(key), atomize_keys(value)}</code></td>
 </tr>
 <tr>
 <td class="line" id="L555"><a href="#L555">555</a></td>
 <td class="hits"></td>
-<td class="source"><code>    end)</code></td>
+<td class="source"><code></code></td>
 </tr>
-<tr>
+<tr class="hit">
 <td class="line" id="L556"><a href="#L556">556</a></td>
-<td class="hits"></td>
-<td class="source"><code>  end</code></td>
+<td class="hits">14202</td>
+<td class="source"><code>      {key, value} when is_binary(key) -&gt;</code></td>
 </tr>
 <tr>
 <td class="line" id="L557"><a href="#L557">557</a></td>
 <td class="hits"></td>
-<td class="source"><code></code></td>
+<td class="source"><code>        {String.to_atom(key), value}</code></td>
 </tr>
 <tr>
 <td class="line" id="L558"><a href="#L558">558</a></td>
 <td class="hits"></td>
-<td class="source"><code>  # Generates unique JWT ID</code></td>
+<td class="source"><code></code></td>
 </tr>
-<tr>
+<tr class="miss">
 <td class="line" id="L559"><a href="#L559">559</a></td>
-<td class="hits"></td>
-<td class="source"><code>  defp generate_jti do</code></td>
+<td class="hits"><pre style="display: inline;">:-(</pre></td>
+<td class="source"><code>      {key, value} when is_map(value) -&gt;</code></td>
 </tr>
 <tr>
 <td class="line" id="L560"><a href="#L560">560</a></td>
 <td class="hits"></td>
-<td class="source"><code>    :crypto.strong_rand_bytes(16)</code></td>
-</tr>
-<tr class="hit">
-<td class="line" id="L561"><a href="#L561">561</a></td>
-<td class="hits">1093</td>
-<td class="source"><code>    |&gt; Base.url_encode64(padding: false)</code></td>
+<td class="source"><code>        {key, atomize_keys(value)}</code></td>
 </tr>
 <tr>
-<td class="line" id="L562"><a href="#L562">562</a></td>
+<td class="line" id="L561"><a href="#L561">561</a></td>
 <td class="hits"></td>
-<td class="source"><code>  end</code></td>
+<td class="source"><code></code></td>
+</tr>
+<tr class="miss">
+<td class="line" id="L562"><a href="#L562">562</a></td>
+<td class="hits"><pre style="display: inline;">:-(</pre></td>
+<td class="source"><code>      {key, value} -&gt;</code></td>
 </tr>
 <tr>
 <td class="line" id="L563"><a href="#L563">563</a></td>
 <td class="hits"></td>
-<td class="source"><code></code></td>
+<td class="source"><code>        {key, value}</code></td>
 </tr>
 <tr>
 <td class="line" id="L564"><a href="#L564">564</a></td>
 <td class="hits"></td>
-<td class="source"><code>  @doc false</code></td>
+<td class="source"><code>    end)</code></td>
 </tr>
 <tr>
 <td class="line" id="L565"><a href="#L565">565</a></td>
 <td class="hits"></td>
-<td class="source"><code>  def init_blacklist_table do</code></td>
+<td class="source"><code>  end</code></td>
 </tr>
-<tr class="miss">
+<tr>
 <td class="line" id="L566"><a href="#L566">566</a></td>
-<td class="hits"><pre style="display: inline;">:-(</pre></td>
-<td class="source"><code>    try do</code></td>
+<td class="hits"></td>
+<td class="source"><code></code></td>
 </tr>
-<tr class="miss">
+<tr>
 <td class="line" id="L567"><a href="#L567">567</a></td>
-<td class="hits"><pre style="display: inline;">:-(</pre></td>
-<td class="source"><code>      :ets.new(:jwt_blacklist, [:named_table, :set, :public, read_concurrency: true])</code></td>
+<td class="hits"></td>
+<td class="source"><code>  # Generates unique JWT ID</code></td>
 </tr>
 <tr>
 <td class="line" id="L568"><a href="#L568">568</a></td>
 <td class="hits"></td>
-<td class="source"><code>    rescue</code></td>
-</tr>
-<tr class="miss">
-<td class="line" id="L569"><a href="#L569">569</a></td>
-<td class="hits"><pre style="display: inline;">:-(</pre></td>
-<td class="source"><code>      ArgumentError -&gt;</code></td>
+<td class="source"><code>  defp generate_jti do</code></td>
 </tr>
 <tr>
-<td class="line" id="L570"><a href="#L570">570</a></td>
+<td class="line" id="L569"><a href="#L569">569</a></td>
 <td class="hits"></td>
-<td class="source"><code>        # Table already exists</code></td>
+<td class="source"><code>    :crypto.strong_rand_bytes(16)</code></td>
+</tr>
+<tr class="hit">
+<td class="line" id="L570"><a href="#L570">570</a></td>
+<td class="hits">1093</td>
+<td class="source"><code>    |&gt; Base.url_encode64(padding: false)</code></td>
 </tr>
 <tr>
 <td class="line" id="L571"><a href="#L571">571</a></td>
 <td class="hits"></td>
-<td class="source"><code>        :jwt_blacklist</code></td>
+<td class="source"><code>  end</code></td>
 </tr>
 <tr>
 <td class="line" id="L572"><a href="#L572">572</a></td>
 <td class="hits"></td>
-<td class="source"><code>    end</code></td>
+<td class="source"><code></code></td>
 </tr>
 <tr>
 <td class="line" id="L573"><a href="#L573">573</a></td>
 <td class="hits"></td>
-<td class="source"><code>  end</code></td>
+<td class="source"><code>  @doc false</code></td>
 </tr>
 <tr>
 <td class="line" id="L574"><a href="#L574">574</a></td>
+<td class="hits"></td>
+<td class="source"><code>  def init_blacklist_table do</code></td>
+</tr>
+<tr class="miss">
+<td class="line" id="L575"><a href="#L575">575</a></td>
+<td class="hits"><pre style="display: inline;">:-(</pre></td>
+<td class="source"><code>    try do</code></td>
+</tr>
+<tr class="miss">
+<td class="line" id="L576"><a href="#L576">576</a></td>
+<td class="hits"><pre style="display: inline;">:-(</pre></td>
+<td class="source"><code>      :ets.new(:jwt_blacklist, [:named_table, :set, :public, read_concurrency: true])</code></td>
+</tr>
+<tr>
+<td class="line" id="L577"><a href="#L577">577</a></td>
+<td class="hits"></td>
+<td class="source"><code>    rescue</code></td>
+</tr>
+<tr class="miss">
+<td class="line" id="L578"><a href="#L578">578</a></td>
+<td class="hits"><pre style="display: inline;">:-(</pre></td>
+<td class="source"><code>      ArgumentError -&gt;</code></td>
+</tr>
+<tr>
+<td class="line" id="L579"><a href="#L579">579</a></td>
+<td class="hits"></td>
+<td class="source"><code>        # Table already exists</code></td>
+</tr>
+<tr>
+<td class="line" id="L580"><a href="#L580">580</a></td>
+<td class="hits"></td>
+<td class="source"><code>        :jwt_blacklist</code></td>
+</tr>
+<tr>
+<td class="line" id="L581"><a href="#L581">581</a></td>
+<td class="hits"></td>
+<td class="source"><code>    end</code></td>
+</tr>
+<tr>
+<td class="line" id="L582"><a href="#L582">582</a></td>
+<td class="hits"></td>
+<td class="source"><code>  end</code></td>
+</tr>
+<tr>
+<td class="line" id="L583"><a href="#L583">583</a></td>
 <td class="hits"></td>
 <td class="source"><code>end</code></td>
 </tr>

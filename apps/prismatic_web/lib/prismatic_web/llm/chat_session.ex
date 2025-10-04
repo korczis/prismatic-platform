@@ -215,10 +215,10 @@ defmodule PrismaticWeb.LLM.ChatSession do
     {:ok, migrated_state}
   end
 
-  def code_change(_old_vsn, state, _extra) do
+  def code_change(old_vsn, state, _extra) do
     # Default: reset PIDs that don't survive hot-swap
     Logger.info(
-      "code_change called for ChatSession #{state.conversation_id} from unknown version #{inspect(_old_vsn)}"
+      "code_change called for ChatSession #{state.conversation_id} from unknown version #{inspect(old_vsn)}"
     )
 
     # Always clean up PIDs

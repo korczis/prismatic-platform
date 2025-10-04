@@ -76,7 +76,7 @@ defmodule PrismaticWeb.PromptLibrary do
       {:ok, [%LLMPrompts{}, ...]}
 
   """
-  def search(query_text, opts \\ []) do
+  def search(query_text, opts \\ []) when is_binary(query_text) do
     limit = opts[:limit] || 20
 
     query = from p in LlmPrompts,
@@ -91,6 +91,21 @@ defmodule PrismaticWeb.PromptLibrary do
       limit: ^limit
 
     {:ok, Repo.all(query)}
+  end
+
+  def search_by_filters(%{} = filters) do
+    limit = Map.get(filters, :limit, 20)
+    status = Map.get(filters, "status", "published")
+
+    query = from p in LlmPrompts,
+      where: p.status == ^status,
+      order_by: [desc: p.updated_at],
+      limit: ^limit
+
+    prompts = Repo.all(query)
+    total = Repo.aggregate(from(p in LlmPrompts, where: p.status == ^status), :count)
+
+    {:ok, {prompts, total}}
   end
 
   # ============================================================================
@@ -114,6 +129,21 @@ defmodule PrismaticWeb.PromptLibrary do
       nil -> {:error, :not_found}
       prompt -> {:ok, prompt}
     end
+  end
+
+  @doc """
+  Gets a prompt by slug and version identifier.
+
+  ## Examples
+
+      iex> PromptLibrary.get_by_slug_version("my-prompt-v1.0")
+      {:ok, %LlmPrompts{}}
+
+  """
+  def get_by_slug_version(slug_version) do
+    # For now, treat slug_version as a regular ID
+    # In the future, this could parse slug and version separately
+    get_prompt(slug_version)
   end
 
   @doc """

@@ -244,6 +244,7 @@ defmodule Prismatic.MCP.Exec do
           "system" -> execute_system_tool(tool.name, args)
           "storage" -> execute_storage_tool(tool.name, args)
           "exec" -> execute_exec_tool(tool.name, args)
+          "introspection" -> execute_introspection_tool(tool.name, args)
           _ -> {:error, :unsupported_category}
         end
 
@@ -511,6 +512,11 @@ defmodule Prismatic.MCP.Exec do
 
   defp generate_execution_id do
     "exec_" <> (:crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower))
+  end
+
+  defp execute_introspection_tool(tool_name, args) do
+    alias Prismatic.MCP.Exec.IntrospectionHandler
+    IntrospectionHandler.execute(tool_name, args)
   end
 
   defp init_ets_tracker do

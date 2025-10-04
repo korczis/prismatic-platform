@@ -355,6 +355,11 @@ defmodule PrismaticWeb.Components.Navigation do
                 href: "/llm",
                 description: "Browse and execute 27k+ prompts"
               },
+              %{
+                label: "Prompt IDE",
+                href: "/prompt-ide",
+                description: "Interactive prompt engineering & execution"
+              },
               %{label: "LLM Hub", href: "/llm/hub", description: "Main LLM management interface"},
               %{
                 label: "Conversations",

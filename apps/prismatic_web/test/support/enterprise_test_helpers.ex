@@ -7,7 +7,6 @@ defmodule PrismaticWeb.EnterpriseTestHelpers do
   """
 
   import ExUnit.Assertions
-  import Floki
   import Phoenix.LiveViewTest
 
   @doc """

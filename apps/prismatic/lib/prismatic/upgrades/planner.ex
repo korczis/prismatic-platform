@@ -427,7 +427,7 @@ defmodule Prismatic.Upgrades.Planner do
     end
   end
 
-  defp check_no_circular_dependencies(issues, dependencies) do
+  defp check_no_circular_dependencies(issues, _dependencies) do
     # Simplified: would implement cycle detection
     issues
   end

@@ -43,7 +43,7 @@ defmodule PrismaticWeb.PromptApiController do
 
   import Ecto.Query, warn: false
 
-  alias Prismatic.Prompts.{Core.Types, DSL}
+  alias Prismatic.Prompts.DSL
   alias PrismaticWeb.Repo
   alias PrismaticWeb.Schemas.LlmPrompts
   alias PrismaticWeb.{PromptLibrary, PromptAnalytics}
@@ -685,9 +685,9 @@ defmodule PrismaticWeb.PromptApiController do
   end
 
   defp execute_with_llm(rendered_prompt, params) do
-    provider = params["provider"] || "openai"
-    model = params["model"] || "gpt-4"
-    options = params["options"] || %{}
+    _provider = params["provider"] || "openai"
+    _model = params["model"] || "gpt-4"
+    _options = params["options"] || %{}
 
     # This would integrate with the LLM module
     # For now, return mock response

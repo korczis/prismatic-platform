@@ -31,7 +31,7 @@ defmodule PrismaticWeb.LlmHubLive do
   alias Prismatic.Repo
   alias PrismaticWeb.LLM.BlackboardBridge
   alias PrismaticWeb.LLM.Graph.KuzuBridge
-  alias PrismaticWeb.LLM.PromptLibrary
+  alias PrismaticWeb.PromptLibrary
   alias PrismaticWeb.LLM.Search.MeilisearchBridge
   alias PrismaticWeb.Schemas.LlmAgents
   alias PrismaticWeb.Schemas.LlmConversations

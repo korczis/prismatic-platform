@@ -58,7 +58,8 @@ defmodule Prismatic.MCP.Manifest do
       communication: generate_communication_info(),
       storage: generate_storage_info(),
       llm: generate_llm_info(),
-      versions: generate_versions_info()
+      versions: generate_versions_info(),
+      claude: generate_claude_info()
     }
 
     duration = System.monotonic_time() - start_time
@@ -582,5 +583,140 @@ defmodule Prismatic.MCP.Manifest do
     rescue
       _ -> "unknown"
     end
+  end
+
+  @doc """
+  Generate .claude infrastructure information.
+
+  Provides comprehensive metadata about .claude directory resources including:
+  - Commands registry (slash commands)
+  - Agents registry (180+ specialized agents)
+  - Knowledge base (835+ documents)
+  - OSINT sources (27K+ sources)
+  """
+  @spec generate_claude_info() :: map()
+  def generate_claude_info do
+    %{
+      commands: generate_claude_commands_info(),
+      agents: generate_claude_agents_info(),
+      knowledge: generate_claude_knowledge_info(),
+      osint_sources: generate_claude_osint_info()
+    }
+  end
+
+  defp generate_claude_commands_info do
+    try do
+      stats = Prismatic.MCP.Claude.Commands.get_categories()
+
+      %{
+        total: Enum.sum(Map.values(stats)),
+        categories: Map.keys(stats),
+        by_category: stats,
+        available: true,
+        path: ".claude/commands"
+      }
+    rescue
+      _ ->
+        %{
+          total: 0,
+          categories: [],
+          by_category: %{},
+          available: false,
+          path: ".claude/commands"
+        }
+    end
+  end
+
+  defp generate_claude_agents_info do
+    try do
+      stats = Prismatic.MCP.Claude.Agents.get_stats()
+
+      %{
+        total: stats.total_agents,
+        classifications: Map.keys(stats.by_classification),
+        domains: Map.keys(stats.by_domain),
+        by_classification: stats.by_classification,
+        by_domain: stats.by_domain,
+        by_authority: stats.by_authority,
+        active_count: stats.active_count,
+        discovery_enabled: true,
+        path: ".claude/agents"
+      }
+    rescue
+      _ ->
+        %{
+          total: 0,
+          classifications: [],
+          domains: [],
+          by_classification: %{},
+          by_domain: %{},
+          by_authority: %{},
+          active_count: 0,
+          discovery_enabled: false,
+          path: ".claude/agents"
+        }
+    end
+  end
+
+  defp generate_claude_knowledge_info do
+    knowledge_path = Path.join([File.cwd!(), ".claude", "knowledge"])
+
+    doc_count = case File.dir?(knowledge_path) do
+      true ->
+        Path.join(knowledge_path, "**/*.md")
+        |> Path.wildcard()
+        |> length()
+      false ->
+        0
+    end
+
+    # Get domain folders
+    domains = case File.dir?(knowledge_path) do
+      true ->
+        File.ls!(knowledge_path)
+        |> Enum.filter(fn name ->
+          File.dir?(Path.join(knowledge_path, name))
+        end)
+      false ->
+        []
+    end
+
+    %{
+      documents: doc_count,
+      domains: domains,
+      search_enabled: doc_count > 0,
+      path: ".claude/knowledge"
+    }
+  end
+
+  defp generate_claude_osint_info do
+    osint_path = Path.join([File.cwd!(), ".claude", "knowledge", "06-osint", "27k-sources"])
+
+    source_count = case File.dir?(osint_path) do
+      true ->
+        Path.join(osint_path, "**/*.md")
+        |> Path.wildcard()
+        |> length()
+      false ->
+        0
+    end
+
+    # Extract categories from file structure
+    categories = case File.dir?(osint_path) do
+      true ->
+        File.ls!(osint_path)
+        |> Enum.filter(fn name ->
+          File.dir?(Path.join(osint_path, name))
+        end)
+      false ->
+        []
+    end
+
+    %{
+      total: source_count,
+      categories: categories,
+      available: source_count > 0,
+      path: ".claude/knowledge/06-osint/27k-sources"
+    }
   end
 end

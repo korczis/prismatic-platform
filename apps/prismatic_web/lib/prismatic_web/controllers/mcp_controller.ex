@@ -53,7 +53,7 @@ defmodule PrismaticWeb.McpController do
   # alias PrismaticWeb.Schemas.MCPSchemas  # Currently unused
 
   # MCP service modules (to be implemented)
-  alias Prismatic.MCP.{Manifest, State, Tools, Exec, Events, Auth, Audit}
+  alias Prismatic.MCP.{Manifest, State, Tools, Exec, Events, Auth, Audit, Server}
 
   # PrismaticCore authentication and rate limiting
   alias PrismaticCore.Auth.RateLimiterHelpers
@@ -61,7 +61,7 @@ defmodule PrismaticWeb.McpController do
   # Feature flag and rate limiting plugs
   plug :ensure_mcp_enabled
   plug :rate_limit_mcp
-  plug :authenticate_mcp when action in [:describe, :state, :tools, :events, :exec]
+  plug :authenticate_mcp when action in [:describe, :state, :tools, :events, :exec, :jsonrpc]
   plug :authorize_mcp_exec when action in [:exec]
 
   tags ["MCP"]
@@ -517,6 +517,152 @@ defmodule PrismaticWeb.McpController do
     end
   end
 
+  operation :jsonrpc,
+    summary: "JSON-RPC 2.0 Endpoint (Full MCP Protocol)",
+    description: """
+    Complete Model Context Protocol implementation via JSON-RPC 2.0.
+
+    **Protocol Specification**: https://modelcontextprotocol.io
+
+    This endpoint exposes ALL Elixir/BEAM capabilities through MCP protocol:
+    - **Tools** - 22+ tools including introspection, blackboard, agents, storage
+    - **Resources** - Context resources for LLM assistance
+    - **Prompts** - 27k+ prompt library integration
+    - **Sampling** - LLM integration via Orchestrator
+    - **Introspection** - Full BEAM VM capabilities (:code, :beam_lib, etc.)
+
+    **Supported Methods**:
+    - `initialize` - Start MCP session with capability negotiation
+    - `ping` - Health check
+    - `tools/list` - Get all available tools
+    - `tools/call` - Execute a tool
+    - `introspect/modules` - List all loaded Elixir/Erlang modules
+    - `introspect/module/analyze` - Deep module analysis
+    - `introspect/supervision_tree` - Get supervision hierarchy
+    - `introspect/processes` - List GenServer processes
+    - `introspect/dependencies` - Module dependency graph
+    - `introspect/code_path` - Code path and application info
+
+    **JSON-RPC 2.0 Format**:
+    ```json
+    {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/list",
+      "params": {}
+    }
+    ```
+
+    **Response**:
+    ```json
+    {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "result": {"tools": [...]}
+    }
+    ```
+
+    **Error Response**:
+    ```json
+    {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "error": {
+        "code": -32601,
+        "message": "Method not found"
+      }
+    }
+    ```
+    """,
+    request_body: {"JSON-RPC 2.0 request", "application/json", %OpenApiSpex.Schema{
+      type: :object,
+      required: [:jsonrpc, :method],
+      properties: %{
+        jsonrpc: %OpenApiSpex.Schema{type: :string, enum: ["2.0"]},
+        id: %OpenApiSpex.Schema{oneOf: [%OpenApiSpex.Schema{type: :string}, %OpenApiSpex.Schema{type: :integer}, %OpenApiSpex.Schema{type: :null}]},
+        method: %OpenApiSpex.Schema{type: :string, example: "tools/list"},
+        params: %OpenApiSpex.Schema{type: :object}
+      },
+      example: %{
+        "jsonrpc" => "2.0",
+        "id" => 1,
+        "method" => "tools/list",
+        "params" => %{}
+      }
+    }},
+    responses: [
+      ok: {"JSON-RPC 2.0 response", "application/json", %OpenApiSpex.Schema{
+        type: :object,
+        required: [:jsonrpc],
+        properties: %{
+          jsonrpc: %OpenApiSpex.Schema{type: :string},
+          id: %OpenApiSpex.Schema{oneOf: [%OpenApiSpex.Schema{type: :string}, %OpenApiSpex.Schema{type: :integer}]},
+          result: %OpenApiSpex.Schema{type: :object},
+          error: %OpenApiSpex.Schema{
+            type: :object,
+            properties: %{
+              code: %OpenApiSpex.Schema{type: :integer},
+              message: %OpenApiSpex.Schema{type: :string},
+              data: %OpenApiSpex.Schema{type: :object}
+            }
+          }
+        }
+      }},
+      bad_request: {"Invalid JSON-RPC 2.0 request", "application/json", %Reference{"$ref": "#/components/schemas/MCPError"}}
+    ]
+  def jsonrpc(conn, _params) do
+    start_time = System.monotonic_time()
+
+    # Get raw body for JSON-RPC parsing
+    {:ok, body, _conn} = Plug.Conn.read_body(conn)
+
+    emit_telemetry(:jsonrpc, :start, %{}, %{})
+
+    try do
+      # Pass JSON string directly to MCP.Server
+      case Server.handle_message(body) do
+        {:ok, response_json} ->
+          duration = System.monotonic_time() - start_time
+          emit_telemetry(:jsonrpc, :stop, %{duration: duration}, %{})
+
+          conn
+          |> put_resp_content_type("application/json")
+          |> send_resp(200, response_json)
+
+        {:error, reason} ->
+          duration = System.monotonic_time() - start_time
+          emit_telemetry(:jsonrpc, :exception, %{duration: duration}, %{error: reason})
+
+          Logger.error("MCP JSON-RPC failed: #{inspect(reason)}")
+
+          conn
+          |> put_status(:bad_request)
+          |> json(%{
+            error: %{
+              type: "jsonrpc_error",
+              message: "Failed to process JSON-RPC request",
+              reason: inspect(reason)
+            }
+          })
+      end
+    rescue
+      error ->
+        duration = System.monotonic_time() - start_time
+        emit_telemetry(:jsonrpc, :exception, %{duration: duration}, %{error: error})
+
+        Logger.error("MCP JSON-RPC exception: #{inspect(error)}")
+
+        conn
+        |> put_status(:internal_server_error)
+        |> json(%{
+          error: %{
+            type: "internal_error",
+            message: "Internal server error"
+          }
+        })
+    end
+  end
+
   # Private helper functions
 
   defp ensure_mcp_enabled(conn, _opts) do
@@ -604,7 +750,7 @@ defmodule PrismaticWeb.McpController do
         {:ok, user_info} ->
           assign(conn, :mcp_user, user_info)
 
-        {:error, reason} ->
+        {:error, _reason} ->
           conn
           |> put_status(:unauthorized)
           |> json(%{error: %{type: "unauthorized", message: "Authentication required"}})
@@ -623,7 +769,7 @@ defmodule PrismaticWeb.McpController do
         :ok ->
           conn
 
-        {:error, reason} ->
+        {:error, _reason} ->
           conn
           |> put_status(:forbidden)
           |> json(%{error: %{type: "forbidden", message: "Insufficient permissions for exec"}})

@@ -36,7 +36,6 @@ defmodule PrismaticPropertyIntelligence.ML.ValuationModel do
       {:ok, 4_250_000}
   """
 
-  import Nx.Defn
   require Axon
 
   @input_features 20

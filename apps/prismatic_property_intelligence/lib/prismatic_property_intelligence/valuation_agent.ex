@@ -66,7 +66,6 @@ defmodule PrismaticPropertyIntelligence.ValuationAgent do
 
   alias PrismaticPropertyIntelligence.{
     CUZKClient,
-    Storage,
     MarketData
   }
 
@@ -296,7 +295,7 @@ defmodule PrismaticPropertyIntelligence.ValuationAgent do
     {:ok, location}
   end
 
-  defp fetch_market_data(property_data) do
+  defp fetch_market_data(_property_data) do
     market_data = %{
       current_trend: :stable,
       price_change_yoy: 0.05,

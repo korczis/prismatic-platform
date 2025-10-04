@@ -37,7 +37,7 @@ defmodule Mix.Tasks.Upgrade.Execute do
 
   use Mix.Task
 
-  alias Prismatic.Upgrades.{Executor, Planner, Safety}
+  alias Prismatic.Upgrades.{Executor, Safety}
 
   @impl Mix.Task
   def run(args) do

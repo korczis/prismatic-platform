@@ -31,6 +31,8 @@ defmodule PrismaticWeb.PromptIdeLive do
 
   use PrismaticWeb, :live_view
 
+  require Logger
+
   alias PrismaticWeb.PromptIde.{
     EditorComponent,
     PlanPanelComponent,
@@ -109,25 +111,45 @@ defmodule PrismaticWeb.PromptIdeLive do
 
   def handle_event("analyze_plan", _params, socket) do
     # Dry-run analysis without execution
+    Logger.info("Starting plan analysis for prompt: #{socket.assigns.prompt.name}")
+
     case execute_dry_run(socket.assigns.prompt, socket.assigns.context_attachments) do
       {:ok, plan} ->
+        Logger.info("Plan analysis completed successfully")
+
         {:noreply,
          socket
          |> assign(:execution_plan, plan)
          |> assign(:active_right_panel, :plan)
-         |> put_flash(:info, "Plan analysis complete")}
+         |> put_flash(:info, "✅ Plan analysis complete - Review execution steps")}
 
       {:error, reason} ->
-        {:noreply, put_flash(socket, :error, "Plan analysis failed: #{reason}")}
+        Logger.error("Plan analysis failed: #{inspect(reason)}")
+
+        {:noreply,
+         put_flash(
+           socket,
+           :error,
+           "❌ Plan analysis failed: #{format_error(reason)}"
+         )}
     end
   end
 
   def handle_event("execute_prompt", _params, socket) do
     # Start execution and begin SSE stream consumption
+    Logger.info("Executing prompt: #{socket.assigns.prompt.name}")
+
     case start_execution(socket.assigns.prompt, socket.assigns.context_attachments) do
       {:ok, execution} ->
-        # Start SSE consumer for this execution
-        {:ok, consumer_pid} = SSEConsumer.start_link(execution.id)
+        Logger.info("Execution started successfully: #{execution.id}")
+
+        # Start SSE consumer for this execution if needed
+        consumer_pid =
+          case SSEConsumer.start_link(execution.id) do
+            {:ok, pid} -> pid
+            {:error, {:already_started, pid}} -> pid
+            {:error, _} -> nil
+          end
 
         {:noreply,
          socket
@@ -135,10 +157,20 @@ defmodule PrismaticWeb.PromptIdeLive do
          |> assign(:sse_consumer_pid, consumer_pid)
          |> assign(:active_right_panel, :result)
          |> assign(:events_stream, [])
-         |> put_flash(:info, "Execution started: #{execution.id}")}
+         |> put_flash(
+           :info,
+           "🚀 Execution started - ID: #{String.slice(execution.id, 0..11)}..."
+         )}
 
       {:error, reason} ->
-        {:noreply, put_flash(socket, :error, "Execution failed to start: #{reason}")}
+        Logger.error("Execution failed to start: #{inspect(reason)}")
+
+        {:noreply,
+         put_flash(
+           socket,
+           :error,
+           "❌ Execution failed: #{format_error(reason)}"
+         )}
     end
   end
 
@@ -246,8 +278,8 @@ defmodule PrismaticWeb.PromptIdeLive do
     assign(socket, %{
       prompt: %{
         id: nil,
-        content: "",
-        name: "Untitled Prompt",
+        content: get_default_prompt_template(),
+        name: "Welcome to Prompt IDE",
         created_at: DateTime.utc_now()
       },
       execution: nil,
@@ -259,8 +291,149 @@ defmodule PrismaticWeb.PromptIdeLive do
       replay_step: nil,
       active_right_panel: :plan,
       command_palette_open: false,
-      last_heartbeat: nil
+      last_heartbeat: nil,
+      prompt_templates: get_prompt_templates()
     })
+  end
+
+  defp get_default_prompt_template do
+    """
+    # Welcome to Prismatic Prompt IDE 🚀
+
+    This is an interactive prompt engineering environment with real LLM execution.
+
+    ## Quick Start
+
+    1. **Edit this prompt** - Modify the text below
+    2. **Analyze Plan** - Preview execution steps (dry-run)
+    3. **Execute** - Run with real LLM (OpenAI, Anthropic, Ollama, or LMStudio)
+
+    ## Example Prompts
+
+    Try one of these:
+
+    ### Code Review
+    Review this Elixir code for best practices and suggest improvements:
+
+    ```elixir
+    def calculate_total(items) do
+      Enum.reduce(items, 0, fn item, acc -> acc + item.price end)
+    end
+    ```
+
+    ### Data Analysis
+    Analyze this dataset and provide insights:
+    - Total users: 10,245
+    - Active users: 8,721 (85%)
+    - Churn rate: 2.3%
+
+    ### Creative Writing
+    Write a technical blog post introduction about Elixir hot code swapping.
+
+    ---
+
+    **Replace this template with your own prompt and click Execute!**
+    """
+  end
+
+  defp get_prompt_templates do
+    [
+      %{
+        name: "Code Review",
+        description: "Review code for best practices",
+        content: """
+        Please review the following code and provide feedback on:
+        - Code quality and readability
+        - Performance considerations
+        - Security issues
+        - Best practices
+        - Suggestions for improvement
+
+        ```elixir
+        # Paste your code here
+        ```
+        """
+      },
+      %{
+        name: "Bug Analysis",
+        description: "Analyze and debug code issues",
+        content: """
+        I'm experiencing an issue with my code:
+
+        **Problem**: [Describe the issue]
+
+        **Expected behavior**: [What should happen]
+
+        **Actual behavior**: [What actually happens]
+
+        **Code**:
+        ```elixir
+        # Paste relevant code
+        ```
+
+        **Error message** (if any):
+        ```
+        # Paste error
+        ```
+
+        Please help identify the root cause and suggest a fix.
+        """
+      },
+      %{
+        name: "Documentation",
+        description: "Generate documentation",
+        content: """
+        Generate comprehensive documentation for this module:
+
+        ```elixir
+        # Paste your module code
+        ```
+
+        Include:
+        - @moduledoc with overview
+        - @doc for all public functions
+        - @spec typespecs
+        - Usage examples
+        - Edge cases to consider
+        """
+      },
+      %{
+        name: "Test Generation",
+        description: "Create test cases",
+        content: """
+        Generate comprehensive ExUnit tests for this function:
+
+        ```elixir
+        # Paste function to test
+        ```
+
+        Include tests for:
+        - Happy path scenarios
+        - Edge cases
+        - Error handling
+        - Boundary conditions
+        - Property-based tests (if applicable)
+        """
+      },
+      %{
+        name: "Refactoring",
+        description: "Suggest code improvements",
+        content: """
+        Suggest refactoring improvements for this code:
+
+        ```elixir
+        # Paste code to refactor
+        ```
+
+        Focus on:
+        - Reducing complexity
+        - Improving readability
+        - Better naming
+        - Extracting reusable functions
+        - Pattern matching opportunities
+        """
+      }
+    ]
   end
 
   defp assign_ui_preferences(socket) do
@@ -334,30 +507,162 @@ defmodule PrismaticWeb.PromptIdeLive do
   # ============================================================================
 
   defp execute_dry_run(prompt, context_attachments) do
-    # Call MCP /exec with dry_run: true
-    # This returns execution plan without executing
-    {:ok, %{steps: [], estimated_duration: 0}}
+    # Build dry-run request for execution planning
+    request = build_execution_request(prompt, context_attachments, dry_run: true)
+
+    # Call Orchestrator for plan analysis
+    case PrismaticWeb.LLM.Orchestrator.chat_request(request, priority: :normal) do
+      {:ok, %{plan: plan}} -> {:ok, plan}
+      {:ok, response} -> {:ok, %{steps: parse_steps(response), estimated_duration: 5000}}
+      {:error, reason} -> {:error, reason}
+    end
   end
 
   defp start_execution(prompt, context_attachments) do
-    # Call MCP /exec to start execution
-    # Returns execution ID and initial state
-    {:ok, %{id: "exec_#{:rand.uniform(10000)}", status: :running, progress: 0}}
+    # Build real execution request
+    request = build_execution_request(prompt, context_attachments, dry_run: false)
+
+    # Execute via Orchestrator
+    case PrismaticWeb.LLM.Orchestrator.chat_request(request, priority: :normal) do
+      {:ok, response} ->
+        execution_id = generate_execution_id()
+
+        # Store execution for tracking
+        execution = %{
+          id: execution_id,
+          prompt_id: prompt.id,
+          status: :running,
+          progress: 0,
+          started_at: DateTime.utc_now(),
+          response: response
+        }
+
+        # Persist execution (you may want to save to database)
+        {:ok, execution}
+
+      {:error, reason} ->
+        {:error, reason}
+    end
   end
 
   defp cancel_execution(execution_id) do
-    # Call MCP to cancel execution
+    # In production, would call Orchestrator to cancel
+    # For now, just mark as cancelled
+    Logger.info("Cancelling execution: #{execution_id}")
     :ok
   end
 
   defp load_execution(socket, execution_id) do
-    # Load execution from timeline/history
-    assign(socket, :execution, %{id: execution_id, status: :completed})
+    # Load from database or cache
+    # For now, return mock data
+    execution = %{
+      id: execution_id,
+      status: :completed,
+      progress: 100,
+      response: "Execution completed"
+    }
+
+    assign(socket, :execution, execution)
   end
 
   defp fetch_context_attachment(type, id) do
-    # Fetch code/state/metrics based on type
-    %{id: id, type: type, name: "Sample #{type}"}
+    # Fetch from appropriate source based on type
+    case type do
+      "code" -> fetch_code_attachment(id)
+      "state" -> fetch_state_attachment(id)
+      "metrics" -> fetch_metrics_attachment(id)
+      _ -> %{id: id, type: type, name: "Unknown #{type}"}
+    end
+  end
+
+  defp fetch_code_attachment(id) do
+    # Fetch code from repository or file system
+    %{id: id, type: "code", name: "Code snippet", content: "# Sample code"}
+  end
+
+  defp fetch_state_attachment(id) do
+    # Fetch state from system
+    %{id: id, type: "state", name: "System state", content: %{}}
+  end
+
+  defp fetch_metrics_attachment(id) do
+    # Fetch metrics
+    %{id: id, type: "metrics", name: "Performance metrics", content: %{}}
+  end
+
+  defp build_execution_request(prompt, context_attachments, opts \\ []) do
+    # Get default agent for prompt execution
+    agent = get_or_create_prompt_agent()
+
+    # Build messages from prompt and context
+    messages = [
+      %{role: "system", content: "You are a helpful AI assistant executing user prompts."},
+      %{role: "user", content: build_prompt_content(prompt, context_attachments)}
+    ]
+
+    %{
+      messages: messages,
+      agent: agent,
+      conversation_id: "prompt_ide_#{prompt.id}",
+      track_cost: true,
+      update_memory: false,
+      dry_run: Keyword.get(opts, :dry_run, false)
+    }
+  end
+
+  defp build_prompt_content(prompt, context_attachments) do
+    content = prompt.content
+
+    # Append context attachments
+    if Enum.any?(context_attachments) do
+      contexts = Enum.map_join(context_attachments, "\n\n", fn attachment ->
+        "Context (#{attachment.type}): #{attachment.name}\n#{inspect(attachment.content)}"
+      end)
+
+      "#{content}\n\n--- Context ---\n#{contexts}"
+    else
+      content
+    end
+  end
+
+  defp get_or_create_prompt_agent do
+    # Get default prompt execution agent
+    # In production, this would fetch from database
+    %{
+      id: "prompt_agent_default",
+      provider: :openai,
+      model: "gpt-4",
+      settings: %{
+        "temperature" => 0.7,
+        "max_tokens" => 2000
+      }
+    }
+  end
+
+  defp parse_steps(_response) do
+    # Parse execution steps from response
+    # For now, return simple steps
+    [
+      %{step: 1, description: "Analyze prompt", status: :pending},
+      %{step: 2, description: "Execute request", status: :pending},
+      %{step: 3, description: "Format response", status: :pending}
+    ]
+  end
+
+  defp generate_execution_id do
+    "exec_" <> (:crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower))
+  end
+
+  defp format_error(reason) when is_binary(reason), do: reason
+  defp format_error(reason) when is_atom(reason), do: reason |> to_string() |> String.replace("_", " ")
+
+  defp format_error({:error, reason}), do: format_error(reason)
+
+  defp format_error(reason) do
+    case inspect(reason) do
+      msg when byte_size(msg) > 100 -> String.slice(msg, 0..97) <> "..."
+      msg -> msg
+    end
   end
 
   defp maybe_auto_save(socket) do

@@ -46,7 +46,6 @@ defmodule PrismaticWeb.SSEConsumer do
   require Logger
 
   @reconnect_interval 5_000
-  @timeout 30_000
 
   # ============================================================================
   # Client API

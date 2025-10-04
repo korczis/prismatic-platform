@@ -342,5 +342,5 @@ defmodule PrismaticWeb.EnterpriseTestFactories do
     end)
   end
 
-  defp deep_merge(v1, v2), do: v2
+  defp deep_merge(_v1, v2), do: v2
 end

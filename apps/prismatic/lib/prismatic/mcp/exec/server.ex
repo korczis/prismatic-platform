@@ -314,10 +314,10 @@ defmodule Prismatic.MCP.Exec.Server do
     {:ok, new_state}
   end
 
-  def code_change(_old_vsn, state, _extra) do
+  def code_change(old_vsn, state, _extra) do
     # Default: Attempt minimal migration
     # Re-lookup supervisor PID (always necessary after hot-swap)
-    Logger.info("code_change called for Exec.Server from unknown version #{inspect(_old_vsn)}")
+    Logger.info("code_change called for Exec.Server from unknown version #{inspect(old_vsn)}")
 
     task_supervisor =
       case Process.whereis(Prismatic.MCP.Exec.TaskSupervisor) do

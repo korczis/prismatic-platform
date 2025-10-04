@@ -385,10 +385,10 @@ defmodule PrismaticWeb.LLM.Orchestrator do
     {:ok, new_state}
   end
 
-  def code_change(_old_vsn, state, _extra) do
+  def code_change(old_vsn, state, _extra) do
     # Default: minimal migration
     # Note: request_queue (:queue type) persists across hot-swaps
-    Logger.info("code_change called for Orchestrator from unknown version #{inspect(_old_vsn)}")
+    Logger.info("code_change called for Orchestrator from unknown version #{inspect(old_vsn)}")
 
     # Verify queue is valid
     new_state =

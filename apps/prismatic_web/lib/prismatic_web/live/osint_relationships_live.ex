@@ -14,7 +14,6 @@ defmodule PrismaticWeb.OsintRelationshipsLive do
   use PrismaticWeb, :live_view
 
   alias Phoenix.PubSub
-  alias Prismatic.OSINT.Investigation
   alias Prismatic.OSINT.Investigations
 
   @impl true

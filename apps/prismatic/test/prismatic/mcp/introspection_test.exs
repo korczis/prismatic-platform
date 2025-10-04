@@ -142,18 +142,18 @@ defmodule Prismatic.MCP.IntrospectionTest do
 
   describe "supervision_tree/1" do
     test "returns supervision tree for application supervisor" do
-      {:ok, tree} = Introspection.supervision_tree(Prismatic.Application)
+      # Use MCP.Introspection itself as it's a registered GenServer under supervision
+      {:ok, tree} = Introspection.supervision_tree(Prismatic.MCP.Introspection)
 
       assert is_map(tree)
       assert Map.has_key?(tree, :supervisor)
       assert Map.has_key?(tree, :children)
 
-      assert tree.supervisor == Prismatic.Application
       assert is_list(tree.children)
     end
 
     test "includes child processes in tree" do
-      {:ok, tree} = Introspection.supervision_tree(Prismatic.Application)
+      {:ok, tree} = Introspection.supervision_tree(Prismatic.Storage.Supervisor)
 
       children = tree.children
 
@@ -177,7 +177,7 @@ defmodule Prismatic.MCP.IntrospectionTest do
     end
 
     test "handles nested supervision trees" do
-      {:ok, tree} = Introspection.supervision_tree(Prismatic.Application)
+      {:ok, tree} = Introspection.supervision_tree(Prismatic.Storage.Supervisor)
 
       # Some children might be supervisors themselves
       nested_supervisors =

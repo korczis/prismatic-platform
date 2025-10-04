@@ -62,7 +62,22 @@ defmodule Prismatic.MCP.Tools do
 
       # Storage tools
       storage_adapters_tool(),
-      storage_query_tool()
+      storage_query_tool(),
+
+      # .claude integration tools
+      claude_commands_list_tool(),
+      claude_commands_get_tool(),
+      claude_agents_list_tool(),
+      claude_agents_get_tool(),
+      claude_agents_discover_tool(),
+
+      # Introspection tools (Elixir/Erlang runtime)
+      introspect_modules_tool(),
+      introspect_module_analyze_tool(),
+      introspect_supervision_tree_tool(),
+      introspect_processes_tool(),
+      introspect_dependencies_tool(),
+      introspect_code_path_tool()
     ]
   end
 
@@ -665,6 +680,451 @@ defmodule Prismatic.MCP.Tools do
           execution_time_ms: %{type: "number"}
         },
         required: ["adapter", "results", "count"]
+      }
+    }
+  end
+
+  # .claude integration tools
+
+  defp claude_commands_list_tool do
+    %{
+      name: "claude.commands.list",
+      description: "List all .claude slash commands with optional filtering",
+      category: "claude",
+      requires_auth: false,
+      requires_exec_permission: false,
+      input_schema: %{
+        type: "object",
+        properties: %{
+          category: %{
+            type: "string",
+            enum: ["intelligence", "development", "integration", "strategic", "agent-discovery"],
+            description: "Filter by command category"
+          },
+          search: %{
+            type: "string",
+            description: "Search in command names/descriptions"
+          },
+          limit: %{
+            type: "integer",
+            minimum: 1,
+            maximum: 100,
+            default: 50
+          }
+        },
+        additionalProperties: false
+      },
+      output_schema: %{
+        type: "object",
+        properties: %{
+          commands: %{
+            type: "array",
+            items: %{
+              type: "object",
+              properties: %{
+                name: %{type: "string"},
+                title: %{type: "string"},
+                category: %{type: "string"},
+                description: %{type: "string"},
+                file_path: %{type: "string"}
+              }
+            }
+          },
+          total: %{type: "integer"}
+        },
+        required: ["commands", "total"]
+      }
+    }
+  end
+
+  defp claude_commands_get_tool do
+    %{
+      name: "claude.commands.get",
+      description: "Get detailed specification for a specific .claude command",
+      category: "claude",
+      requires_auth: false,
+      requires_exec_permission: false,
+      input_schema: %{
+        type: "object",
+        properties: %{
+          command: %{
+            type: "string",
+            description: "Command name (with or without leading /)"
+          }
+        },
+        required: ["command"],
+        additionalProperties: false
+      },
+      output_schema: %{
+        type: "object",
+        properties: %{
+          name: %{type: "string"},
+          title: %{type: "string"},
+          description: %{type: "string"},
+          category: %{type: "string"},
+          usage: %{type: "string"},
+          examples: %{type: "array", items: %{type: "string"}},
+          features: %{type: "array", items: %{type: "string"}},
+          parameters: %{type: "array"},
+          file_path: %{type: "string"}
+        }
+      }
+    }
+  end
+
+  defp claude_agents_list_tool do
+    %{
+      name: "claude.agents.list",
+      description: "List all .claude agents with optional filtering",
+      category: "claude",
+      requires_auth: false,
+      requires_exec_permission: false,
+      input_schema: %{
+        type: "object",
+        properties: %{
+          classification: %{
+            type: "string",
+            enum: ["supreme", "strategic", "tactical", "specialist", "domain", "czech-intel"],
+            description: "Filter by agent classification"
+          },
+          domain: %{
+            type: "string",
+            enum: ["osint", "llm", "storage", "web", "analytics", "security"],
+            description: "Filter by agent domain"
+          },
+          authority_level: %{
+            type: "string",
+            enum: ["supreme", "high", "medium", "standard"],
+            description: "Filter by minimum authority level"
+          },
+          status: %{
+            type: "string",
+            enum: ["active", "idle", "standby"],
+            description: "Filter by agent status"
+          },
+          limit: %{
+            type: "integer",
+            minimum: 1,
+            maximum: 100,
+            default: 50
+          }
+        },
+        additionalProperties: false
+      },
+      output_schema: %{
+        type: "object",
+        properties: %{
+          agents: %{
+            type: "array",
+            items: %{
+              type: "object",
+              properties: %{
+                id: %{type: "string"},
+                name: %{type: "string"},
+                classification: %{type: "string"},
+                domain: %{type: "string"},
+                authority_level: %{type: "string"},
+                status: %{type: "string"},
+                capabilities: %{type: "array", items: %{type: "string"}},
+                file_path: %{type: "string"}
+              }
+            }
+          },
+          total: %{type: "integer"}
+        },
+        required: ["agents", "total"]
+      }
+    }
+  end
+
+  defp claude_agents_get_tool do
+    %{
+      name: "claude.agents.get",
+      description: "Get detailed specification for a specific .claude agent",
+      category: "claude",
+      requires_auth: false,
+      requires_exec_permission: false,
+      input_schema: %{
+        type: "object",
+        properties: %{
+          agent_id: %{
+            type: "string",
+            description: "Agent identifier"
+          }
+        },
+        required: ["agent_id"],
+        additionalProperties: false
+      },
+      output_schema: %{
+        type: "object",
+        properties: %{
+          id: %{type: "string"},
+          name: %{type: "string"},
+          description: %{type: "string"},
+          classification: %{type: "string"},
+          domain: %{type: "string"},
+          authority_level: %{type: "string"},
+          capabilities: %{type: "array", items: %{type: "string"}},
+          tools: %{type: "array", items: %{type: "string"}},
+          usage_examples: %{type: "array", items: %{type: "string"}},
+          coordination: %{type: "string"},
+          file_path: %{type: "string"}
+        }
+      }
+    }
+  end
+
+  defp claude_agents_discover_tool do
+    %{
+      name: "claude.agents.discover",
+      description: "AI-powered agent discovery for specific tasks",
+      category: "claude",
+      requires_auth: false,
+      requires_exec_permission: false,
+      input_schema: %{
+        type: "object",
+        properties: %{
+          task_description: %{
+            type: "string",
+            description: "Natural language task description"
+          },
+          max_agents: %{
+            type: "integer",
+            minimum: 1,
+            maximum: 20,
+            default: 8,
+            description: "Maximum agents to return"
+          },
+          domain_hint: %{
+            type: "string",
+            description: "Optional domain hint to narrow search"
+          },
+          min_authority: %{
+            type: "string",
+            enum: ["supreme", "high", "medium", "standard"],
+            description: "Minimum authority level filter"
+          }
+        },
+        required: ["task_description"],
+        additionalProperties: false
+      },
+      output_schema: %{
+        type: "object",
+        properties: %{
+          agents: %{
+            type: "array",
+            items: %{
+              type: "object",
+              properties: %{
+                id: %{type: "string"},
+                name: %{type: "string"},
+                match_score: %{type: "number"},
+                classification: %{type: "string"},
+                domain: %{type: "string"},
+                authority_level: %{type: "string"},
+                capabilities: %{type: "array", items: %{type: "string"}}
+              }
+            }
+          },
+          match_scores: %{type: "array", items: %{type: "number"}},
+          reasoning: %{type: "string"},
+          total_candidates: %{type: "integer"}
+        },
+        required: ["agents", "reasoning"]
+      }
+    }
+  end
+
+  # ============================================================================
+  # Introspection Tools (Elixir/Erlang Runtime)
+  # ============================================================================
+
+  defp introspect_modules_tool do
+    %{
+      name: "introspect.modules",
+      description: "List all loaded Elixir/Erlang modules with optional filtering",
+      category: "introspection",
+      requires_auth: false,
+      requires_exec_permission: false,
+      input_schema: %{
+        type: "object",
+        properties: %{
+          pattern: %{type: "string", description: "Regex pattern to filter module names"},
+          application: %{type: "string", description: "Filter by application name"},
+          behaviours: %{type: "array", items: %{type: "string"}, description: "Filter by implemented behaviours"}
+        },
+        additionalProperties: false
+      },
+      output_schema: %{
+        type: "object",
+        properties: %{
+          modules: %{type: "array", items: %{type: "string"}},
+          count: %{type: "integer"}
+        },
+        required: ["modules", "count"]
+      }
+    }
+  end
+
+  defp introspect_module_analyze_tool do
+    %{
+      name: "introspect.module.analyze",
+      description: "Deep analysis of a specific module (functions, types, behaviours, docs)",
+      category: "introspection",
+      requires_auth: false,
+      requires_exec_permission: false,
+      input_schema: %{
+        type: "object",
+        properties: %{
+          module: %{type: "string", description: "Module name to analyze (e.g., 'Prismatic.MCP.Introspection')"}
+        },
+        required: ["module"],
+        additionalProperties: false
+      },
+      output_schema: %{
+        type: "object",
+        properties: %{
+          module: %{type: "string"},
+          path: %{type: "string"},
+          functions: %{type: "array", items: %{type: "object"}},
+          types: %{type: "array"},
+          behaviours: %{type: "array", items: %{type: "string"}},
+          attributes: %{type: "object"},
+          docs: %{type: "string"},
+          compilation_info: %{type: "object"},
+          version: %{type: "string"},
+          size: %{type: "integer"}
+        },
+        required: ["module"]
+      }
+    }
+  end
+
+  defp introspect_supervision_tree_tool do
+    %{
+      name: "introspect.supervision_tree",
+      description: "Get hierarchical supervision tree for a supervisor",
+      category: "introspection",
+      requires_auth: false,
+      requires_exec_permission: false,
+      input_schema: %{
+        type: "object",
+        properties: %{
+          supervisor: %{type: "string", description: "Supervisor module name or PID"}
+        },
+        required: ["supervisor"],
+        additionalProperties: false
+      },
+      output_schema: %{
+        type: "object",
+        properties: %{
+          supervisor: %{type: "string"},
+          pid: %{type: "string"},
+          children: %{
+            type: "array",
+            items: %{
+              type: "object",
+              properties: %{
+                name: %{type: "string"},
+                pid: %{type: "string"},
+                type: %{type: "string", enum: ["worker", "supervisor"]},
+                modules: %{type: "array", items: %{type: "string"}},
+                children: %{type: "array"}
+              }
+            }
+          }
+        },
+        required: ["supervisor", "children"]
+      }
+    }
+  end
+
+  defp introspect_processes_tool do
+    %{
+      name: "introspect.processes",
+      description: "List all GenServer processes with state summaries and memory usage",
+      category: "introspection",
+      requires_auth: false,
+      requires_exec_permission: false,
+      input_schema: %{
+        type: "object",
+        properties: %{
+          filter: %{type: "string", description: "Optional filter for process names"}
+        },
+        additionalProperties: false
+      },
+      output_schema: %{
+        type: "object",
+        properties: %{
+          processes: %{
+            type: "array",
+            items: %{
+              type: "object",
+              properties: %{
+                name: %{type: "string"},
+                pid: %{type: "string"},
+                memory: %{type: "integer"},
+                message_queue_len: %{type: "integer"}
+              }
+            }
+          },
+          count: %{type: "integer"}
+        },
+        required: ["processes", "count"]
+      }
+    }
+  end
+
+  defp introspect_dependencies_tool do
+    %{
+      name: "introspect.dependencies",
+      description: "Get module dependencies (forward and reverse)",
+      category: "introspection",
+      requires_auth: false,
+      requires_exec_permission: false,
+      input_schema: %{
+        type: "object",
+        properties: %{
+          module: %{type: "string", description: "Module name to analyze"},
+          direction: %{type: "string", enum: ["forward", "reverse", "both"], description: "Dependency direction"}
+        },
+        required: ["module"],
+        additionalProperties: false
+      },
+      output_schema: %{
+        type: "object",
+        properties: %{
+          module: %{type: "string"},
+          forward_dependencies: %{type: "array", items: %{type: "string"}},
+          reverse_dependencies: %{type: "array", items: %{type: "string"}}
+        },
+        required: ["module"]
+      }
+    }
+  end
+
+  defp introspect_code_path_tool do
+    %{
+      name: "introspect.code_path",
+      description: "Get Erlang code paths, loaded applications, and module statistics",
+      category: "introspection",
+      requires_auth: false,
+      requires_exec_permission: false,
+      input_schema: %{
+        type: "object",
+        properties: {},
+        additionalProperties: false
+      },
+      output_schema: %{
+        type: "object",
+        properties: %{
+          code_paths: %{type: "array", items: %{type: "string"}},
+          applications: %{type: "array", items: %{type: "string"}},
+          loaded_modules: %{type: "integer"},
+          root_dir: %{type: "string"},
+          lib_dir: %{type: "string"}
+        },
+        required: ["code_paths", "applications", "loaded_modules"]
       }
     }
   end

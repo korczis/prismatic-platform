@@ -91,6 +91,9 @@ defmodule Prismatic.Umbrella.MixProject do
       # HTTP client for LLM provider integrations
       {:req, "~> 0.5"},
 
+      # CSV processing for data export
+      {:csv, "~> 3.2"},
+
       # Fault tolerance libraries
       {:retry, "~> 0.19"},
       # Exponential backoff for retries

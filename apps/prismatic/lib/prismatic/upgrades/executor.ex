@@ -111,7 +111,7 @@ defmodule Prismatic.Upgrades.Executor do
     )
 
     with {:ok, :safe} <- run_pre_checks(plan),
-         {:ok, checkpoints} <- create_checkpoints(plan),
+         {:ok, _checkpoints} <- create_checkpoints(plan),
          {:ok, _loaded} <- load_new_code(plan, opts),
          {:ok, upgraded} <- perform_upgrades(plan, opts),
          {:ok, :healthy} <- run_post_checks(plan, opts) do
@@ -153,7 +153,7 @@ defmodule Prismatic.Upgrades.Executor do
         end_time = DateTime.utc_now()
         duration_ms = DateTime.diff(end_time, start_time, :millisecond)
 
-        result = %{
+        _result = %{
           success: false,
           modules_upgraded: [],
           duration_ms: duration_ms,

@@ -807,25 +807,4 @@ defmodule PrismaticWeb.DueDiligenceLive do
     end)
   end
 
-  # Helper functions for rendering
-  defp display_investigation_subject(investigation) do
-    case investigation.investigation_type do
-      "company" ->
-        investigation.target_company || "Unknown Company"
-      "person" ->
-        investigation.target_person || "Unknown Person"
-      _ ->
-        investigation.investigation_id
-    end
-  end
-
-  defp format_datetime(nil), do: "N/A"
-  defp format_datetime(datetime) do
-    case DateTime.from_naive(datetime, "Etc/UTC") do
-      {:ok, dt} ->
-        Calendar.strftime(dt, "%b %d, %Y %I:%M %p")
-      _ ->
-        "Invalid date"
-    end
-  end
 end

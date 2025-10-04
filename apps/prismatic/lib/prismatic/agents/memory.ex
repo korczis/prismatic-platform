@@ -539,9 +539,9 @@ defmodule Prismatic.Agents.Memory do
     {:ok, new_state}
   end
 
-  def code_change(_old_vsn, state, _extra) do
+  def code_change(old_vsn, state, _extra) do
     # Default: no migration needed, but verify ETS table still exists
-    Logger.info("code_change called for Agents.Memory from unknown version #{inspect(_old_vsn)}")
+    Logger.info("code_change called for Agents.Memory from unknown version #{inspect(old_vsn)}")
 
     case :ets.info(@ets_table) do
       :undefined ->

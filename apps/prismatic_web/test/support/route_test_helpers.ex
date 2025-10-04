@@ -172,7 +172,7 @@ defmodule PrismaticWeb.RouteTestHelpers do
       assert_live_view_handle_params(view, %{"id" => "123"}, "/osint/reports/123")
 
   """
-  def assert_live_view_handle_params(view, params, uri) do
+  def assert_live_view_handle_params(view, _params, uri) do
     # LiveView should handle params without crashing
     assert has_element?(view, "body")
 
@@ -427,7 +427,7 @@ defmodule PrismaticWeb.RouteTestHelpers do
       assert_pubsub_subscription(view, "metrics:updates")
 
   """
-  def assert_pubsub_subscription(view, topic) do
+  def assert_pubsub_subscription(view, _topic) do
     # This is a placeholder - actual implementation depends on PubSub setup
     assert has_element?(view, "body"),
            "Expected view to be mounted for PubSub subscription"
@@ -461,7 +461,7 @@ defmodule PrismaticWeb.RouteTestHelpers do
   """
   def assert_rate_limited(conn, method, path, opts \\ []) do
     requests = Keyword.get(opts, :requests, 100)
-    window = Keyword.get(opts, :window, 1000)
+    _window = Keyword.get(opts, :window, 1000)
 
     # Make rapid requests
     responses = for _ <- 1..requests do

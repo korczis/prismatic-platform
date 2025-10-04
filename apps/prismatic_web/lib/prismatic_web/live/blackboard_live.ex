@@ -564,25 +564,21 @@ defmodule PrismaticWeb.BlackboardLive do
             label="Total KS"
             value={length(@knowledge_sources)}
             icon="🧩"
-            color="blue"
           />
           <.stat_card
             label="Active"
             value={Enum.count(@knowledge_sources, & &1.status == :active)}
             icon="✅"
-            color="green"
           />
           <.stat_card
             label="Inactive"
             value={Enum.count(@knowledge_sources, & &1.status == :inactive)}
             icon="⏸️"
-            color="yellow"
           />
           <.stat_card
             label="Error"
             value={Enum.count(@knowledge_sources, & &1.status == :error)}
             icon="❌"
-            color="red"
           />
         </div>
       </div>
@@ -758,19 +754,16 @@ defmodule PrismaticWeb.BlackboardLive do
             label="Total Activations"
             value={@completed_activations + @failed_activations}
             icon="⚡"
-            color="blue"
           />
           <.stat_card
             label="Completed"
             value={@completed_activations}
             icon="✅"
-            color="green"
           />
           <.stat_card
             label="Failed"
             value={@failed_activations}
             icon="❌"
-            color="red"
           />
           <.stat_card
             label="Success Rate"
@@ -781,7 +774,6 @@ defmodule PrismaticWeb.BlackboardLive do
                 else: "N/A"
             }
             icon="📊"
-            color="purple"
           />
         </div>
       </div>
