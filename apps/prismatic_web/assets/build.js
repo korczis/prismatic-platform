@@ -71,10 +71,42 @@ const config = {
   },
 };
 
+// CSS build function
+async function buildCSS() {
+  const { execSync } = require('child_process');
+
+  try {
+    console.log('🎨 Building CSS with TailwindCSS...');
+
+    const cssOutdir = path.join(__dirname, '../priv/static/assets');
+    const cssInput = path.join(__dirname, 'css/app.css');
+    const cssOutput = path.join(cssOutdir, 'app.css');
+
+    // Ensure output directory exists
+    if (!fs.existsSync(cssOutdir)) {
+      fs.mkdirSync(cssOutdir, { recursive: true });
+    }
+
+    // Build with Tailwind CLI
+    const tailwindCmd = isMinify
+      ? `npx tailwindcss -i ${cssInput} -o ${cssOutput} --minify`
+      : `npx tailwindcss -i ${cssInput} -o ${cssOutput}`;
+
+    execSync(tailwindCmd, { stdio: 'inherit', cwd: __dirname });
+    console.log('✅ CSS build completed!');
+  } catch (error) {
+    console.error('❌ CSS build failed:', error);
+    process.exit(1);
+  }
+}
+
 // Build function
 async function build() {
   try {
     console.log(`🚀 Building with esbuild (${isDev ? 'development' : 'production'} mode)...`);
+
+    // Build CSS first
+    await buildCSS();
 
     if (isWatch) {
       // Watch mode for development
