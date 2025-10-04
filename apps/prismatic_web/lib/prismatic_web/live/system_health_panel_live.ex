@@ -34,7 +34,17 @@ defmodule PrismaticWeb.SystemHealthPanelLive do
 
   @impl true
   def handle_info(:update_metrics, socket) do
-    {:noreply, assign_current_metrics(socket)}
+    socket = assign_current_metrics(socket)
+
+    # Push chart updates to JavaScript hooks
+    push_event(socket, "update_system_chart", %{
+      cpu_usage: socket.assigns.metrics.cpu.utilization,
+      memory_usage: socket.assigns.metrics.memory.used_percent,
+      storage_usage: socket.assigns.metrics.storage.used_percent,
+      timestamp: DateTime.to_unix(socket.assigns.metrics.timestamp, :millisecond)
+    })
+
+    {:noreply, socket}
   end
 
   @impl true
@@ -283,6 +293,51 @@ defmodule PrismaticWeb.SystemHealthPanelLive do
               <span class="text-gray-600 dark:text-gray-400">Utilization:</span>
               <span class="font-semibold text-gray-900 dark:text-white"><%= @metrics.storage.used_percent %>%</span>
             </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Trending Charts -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+        <!-- CPU Trend Chart -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6" data-system-type="cpu">
+          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">CPU Utilization Trend</h3>
+          <div class="h-64">
+            <canvas
+              id="cpu-trend-chart"
+              phx-hook="SystemChart"
+              phx-update="ignore"
+              class="w-full h-full"
+            >
+            </canvas>
+          </div>
+        </div>
+
+        <!-- Memory Trend Chart -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6" data-system-type="memory">
+          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Memory Usage Trend</h3>
+          <div class="h-64">
+            <canvas
+              id="memory-trend-chart"
+              phx-hook="SystemChart"
+              phx-update="ignore"
+              class="w-full h-full"
+            >
+            </canvas>
+          </div>
+        </div>
+
+        <!-- Storage Trend Chart -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6" data-system-type="storage">
+          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Storage Capacity Trend</h3>
+          <div class="h-64">
+            <canvas
+              id="storage-trend-chart"
+              phx-hook="SystemChart"
+              phx-update="ignore"
+              class="w-full h-full"
+            >
+            </canvas>
           </div>
         </div>
       </div>
