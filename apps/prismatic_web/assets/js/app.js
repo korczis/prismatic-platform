@@ -35,23 +35,30 @@ window.liveSocket = liveSocket;
 // Navigation dropdowns are now handled entirely by LiveView JS commands via phx-click={toggle_dropdown(@id)}
 // See apps/prismatic_web/lib/prismatic_web/components/navigation.ex for the LiveView implementation
 
-// Close dropdowns when clicking outside (this is safe and doesn't interfere with phx-click)
+// Close dropdowns when clicking outside - FIXED to work with LiveView phx-click
 document.addEventListener('click', (e) => {
-  const clickedDropdownButton = e.target.closest('[data-dropdown-toggle]');
-  const clickedDropdownMenu = e.target.closest('[id$="-dropdown"], [id*="dropdown"]');
+  // IMPORTANT: Use setTimeout to let LiveView phx-click handlers run first
+  // This prevents race conditions where we close the dropdown immediately after LiveView opens it
+  setTimeout(() => {
+    const clickedDropdownButton = e.target.closest('[data-dropdown-toggle]');
+    const clickedDropdownMenu = e.target.closest('[id$="-dropdown"], [id*="dropdown"]');
 
-  // Only close dropdowns if clicking completely outside any dropdown UI
-  if (!clickedDropdownButton && !clickedDropdownMenu) {
-    // Find only OPEN dropdowns (not hidden)
-    document
-      .querySelectorAll('[id$="-dropdown"]:not(.hidden), [id*="dropdown"]:not(.hidden)')
-      .forEach((dropdown) => {
-        dropdown.classList.add('hidden');
+    // Only close dropdowns if clicking completely outside any dropdown UI
+    if (!clickedDropdownButton && !clickedDropdownMenu) {
+      // Find only OPEN dropdowns (not hidden)
+      document
+        .querySelectorAll('[id$="-dropdown"]:not(.hidden), [id*="dropdown"]:not(.hidden)')
+        .forEach((dropdown) => {
+          dropdown.classList.add('hidden');
+          dropdown.classList.add('pointer-events-none');
+          dropdown.classList.add('opacity-0');
+          dropdown.classList.add('scale-95');
 
-        const button = document.querySelector(`[data-dropdown-toggle="${dropdown.id}"]`);
-        if (button) {
-          button.setAttribute('aria-expanded', 'false');
-        }
-      });
-  }
+          const button = document.querySelector(`[data-dropdown-toggle="${dropdown.id}"]`);
+          if (button) {
+            button.setAttribute('aria-expanded', 'false');
+          }
+        });
+    }
+  }, 10); // 10ms delay ensures LiveView handlers complete first
 });

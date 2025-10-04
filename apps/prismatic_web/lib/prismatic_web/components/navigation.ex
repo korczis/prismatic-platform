@@ -564,16 +564,13 @@ defmodule PrismaticWeb.Components.Navigation do
         aria-expanded="false"
         aria-controls={@id}
         phx-click={toggle_dropdown(@id)}
-        phx-click-away={JS.hide(to: "##{@id}")}
-        phx-keydown={JS.hide(to: "##{@id}")}
-        phx-window-keydown={JS.hide(to: "##{@id}")}
         class="flex items-center text-sm font-medium px-3 py-2.5 rounded-lg transition-all duration-200 text-gray-700 dark:text-gray-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-gray-50 dark:hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-400 focus:ring-offset-2 dark:focus:ring-offset-gray-900"
         tabindex="0"
       >
         <span class="flex items-center">
           <.dropdown_icon icon={@icon} /> {@label}
           <%= if @badge do %>
-            <span class={"inline-flex items-center justify-center px-2 py-0.5 ms-2 text-xs font-medium text-#{@badge_color}-800 bg-#{@badge_color}-100 rounded dark:bg-#{@badge_color}-900 dark:text-#{@badge_color}-200"}>
+            <span class={badge_classes(@badge_color)}>
               {@badge}
             </span>
           <% end %>
@@ -1322,6 +1319,37 @@ defmodule PrismaticWeb.Components.Navigation do
       </ol>
     </nav>
     """
+  end
+
+  # Helper function for badge color classes
+  defp badge_classes(color) do
+    base = "inline-flex items-center justify-center px-2 py-0.5 ms-2 text-xs font-medium rounded"
+
+    color_classes =
+      case color do
+        "red" ->
+          "text-red-800 bg-red-100 dark:bg-red-900 dark:text-red-200"
+
+        "blue" ->
+          "text-blue-800 bg-blue-100 dark:bg-blue-900 dark:text-blue-200"
+
+        "indigo" ->
+          "text-indigo-800 bg-indigo-100 dark:bg-indigo-900 dark:text-indigo-200"
+
+        "green" ->
+          "text-green-800 bg-green-100 dark:bg-green-900 dark:text-green-200"
+
+        "yellow" ->
+          "text-yellow-800 bg-yellow-100 dark:bg-yellow-900 dark:text-yellow-200"
+
+        "purple" ->
+          "text-purple-800 bg-purple-100 dark:bg-purple-900 dark:text-purple-200"
+
+        _ ->
+          "text-gray-800 bg-gray-100 dark:bg-gray-900 dark:text-gray-200"
+      end
+
+    [base, color_classes]
   end
 
   # Helper function for dropdown toggle using Phoenix.LiveView.JS
