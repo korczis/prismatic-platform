@@ -21,6 +21,9 @@ defmodule Prismatic.Application do
       # CORE BUSINESS LOGIC: Belongs in Prismatic app, NOT PrismaticWeb
       Prismatic.OSINT.SourcesInitializer,
 
+      # Data Sources Registry - connector registry for investigations
+      Prismatic.DataSources.Registry,
+
       # NEW: ChatSession Registry (for per-conversation processes)
       {Registry, keys: :unique, name: PrismaticWeb.LLM.ChatRegistry},
 

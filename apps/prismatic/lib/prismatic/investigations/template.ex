@@ -31,6 +31,9 @@ defmodule Prismatic.Investigations.Template do
 
   @type t :: %__MODULE__{}
 
+  @primary_key {:id, :binary_id, autogenerate: true}
+  @foreign_key_type :binary_id
+
   schema "investigation_templates" do
     field :name, :string
     field :slug, :string
@@ -281,9 +284,24 @@ defmodule Prismatic.Investigations.Template do
 
     case Repo.get_by(__MODULE__, slug: slug) do
       nil ->
-        %__MODULE__{}
-        |> changeset(attrs)
-        |> Repo.insert()
+        case %__MODULE__{}
+             |> changeset(attrs)
+             |> Repo.insert() do
+          {:ok, template} ->
+            {:ok, template}
+
+          {:error, %Ecto.Changeset{errors: [slug: {_, [constraint: :unique, constraint_name: _]}]}} ->
+            # Race condition: template was inserted between get_by and insert
+            # Fetch it and update instead
+            existing = Repo.get_by(__MODULE__, slug: slug)
+
+            existing
+            |> changeset(attrs)
+            |> Repo.update()
+
+          {:error, changeset} ->
+            {:error, changeset}
+        end
 
       existing ->
         existing

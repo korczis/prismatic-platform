@@ -28,11 +28,14 @@ defmodule Prismatic.Investigations.Investigation do
 
   @type t :: %__MODULE__{}
 
+  @primary_key {:id, :binary_id, autogenerate: true}
+  @foreign_key_type :binary_id
+
   @statuses ~w(pending in_progress completed failed cancelled)
   @priorities ~w(low normal high urgent)
 
   schema "investigations" do
-    belongs_to :template, Template
+    belongs_to :template, Template, type: :binary_id
 
     # Target information (flexible)
     field :target_data, :map
@@ -319,7 +322,11 @@ defmodule Prismatic.Investigations.Investigation do
         template = Repo.get(Template, template_id)
 
         if template && template.duration_hours do
-          due_at = DateTime.add(DateTime.utc_now(), template.duration_hours * 3600, :second)
+          due_at =
+            DateTime.utc_now()
+            |> DateTime.add(template.duration_hours * 3600, :second)
+            |> DateTime.truncate(:second)
+
           put_change(changeset, :due_at, due_at)
         else
           changeset

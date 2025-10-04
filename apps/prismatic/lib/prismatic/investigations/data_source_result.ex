@@ -15,6 +15,9 @@ defmodule Prismatic.Investigations.DataSourceResult do
 
   @type t :: %__MODULE__{}
 
+  @primary_key {:id, :binary_id, autogenerate: true}
+  @foreign_key_type :binary_id
+
   @statuses ~w(pending fetching completed failed)
 
   schema "data_source_results" do
