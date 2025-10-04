@@ -43,19 +43,9 @@ config :prismatic, Prismatic.Repo,
   ownership_timeout: 60_000,
   # Enable prepared statements for better performance
   prepare: :named,
-  # Enterprise connection parameters
+  # Connection parameters
   parameters: [
-    application_name: "prismatic_prod",
-    tcp_keepalives_idle: "600",
-    tcp_keepalives_interval: "30",
-    tcp_keepalives_count: "3",
-    # Enable statement timeout for long-running queries
-    # 30 seconds
-    statement_timeout: "30000",
-    # Reduce logging overhead
-    log_statement: "none",
-    # Log queries taking > 1s
-    log_min_duration_statement: "1000"
+    application_name: "prismatic_prod"
   ]
 
 # Enterprise-scale production configuration
@@ -65,30 +55,8 @@ config :prismatic_web, PrismaticWeb.Endpoint,
   url: [host: "prismatic-osint-platform.fly.dev", port: 443, scheme: "https"],
   cache_static_manifest: "priv/static/cache_manifest.json",
   server: true,
-  # Enterprise HTTP configuration for high performance
-  http: [
-    port: String.to_integer(System.get_env("PORT") || "4000"),
-    transport_options: [
-      # Support high concurrency
-      max_connections: 16_384,
-      # Optimized for Fly.io
-      num_acceptors: 50,
-      # 5 second keepalive
-      max_keepalive: 5_000,
-      # 60 second request timeout
-      request_timeout: 60_000,
-      # 60 second idle timeout
-      idle_timeout: 60_000,
-      socket_opts: [
-        # Disable Nagle's algorithm for lower latency
-        {:nodelay, true},
-        # 30 second send timeout
-        {:send_timeout, 30_000},
-        # Close on send timeout
-        {:send_timeout_close, true}
-      ]
-    ]
-  ],
+  # HTTP configuration for Bandit adapter
+  http: [port: String.to_integer(System.get_env("PORT") || "4000")],
   # Enterprise security configuration
   force_ssl: [
     hsts: true,

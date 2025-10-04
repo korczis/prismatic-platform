@@ -42,6 +42,11 @@ if config_env() == :prod do
     # pool_count: 4,
     socket_options: maybe_ipv6
 
+  config :prismatic_web, PrismaticWeb.Repo,
+    url: database_url,
+    pool_size: String.to_integer(System.get_env("POOL_SIZE") || "10"),
+    socket_options: maybe_ipv6
+
   config :prismatic, :dns_cluster_query, System.get_env("DNS_CLUSTER_QUERY")
 
   # Configure libcluster for Fly.io DNS-based clustering
