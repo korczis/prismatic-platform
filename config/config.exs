@@ -57,63 +57,12 @@ config :libcluster,
 
 # Configures Elixir's Logger with file backend for error tracking
 config :logger,
-  backends: [:console, PrismaticWeb.Logger.FileBackend],
+  backends: [:console],
   level: :debug
 
 config :logger, :default_formatter,
   format: "$time $metadata[$level] $message\n",
-  metadata: [
-    :request_id,
-    # Prismatic Storage metadata
-    :adapter,
-    :operation,
-    :key,
-    :duration_ms,
-    :error,
-    :status,
-    :healthy,
-    :source,
-    :target,
-    :total_items,
-    :success,
-    :items_migrated,
-    # Web application metadata
-    :bytes,
-    :reason,
-    :url,
-    :description,
-    # OSINT Enrichment metadata
-    :agent,
-    :enrichment_status,
-    :provider,
-    :temperature,
-    :correlation_id,
-    :entity_id,
-    :type,
-    :from_id,
-    :to_id,
-    :kind,
-    :filters,
-    :client_id,
-    :path,
-    :method,
-    :duration,
-    # System metadata
-    :config,
-    :error_type,
-    :recovery_action,
-    :total_memory_gb,
-    # Error tracking metadata
-    :application,
-    :module,
-    :function,
-    :file,
-    :line,
-    :pid,
-    :crash_reason,
-    :initial_call,
-    :registered_name
-  ]
+  metadata: [:request_id]
 
 # File backend configuration for organized error logging
 config :logger, PrismaticWeb.Logger.FileBackend,

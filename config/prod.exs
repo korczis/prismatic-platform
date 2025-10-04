@@ -26,47 +26,7 @@ config :logger,
   # Structured logging format for enterprise monitoring tools
   backends: [:console],
   format: "$time $metadata[$level] $message\n",
-  metadata: [
-    :request_id,
-    :user_id,
-    :mfa,
-    # Prismatic Storage metadata
-    :adapter,
-    :operation,
-    :key,
-    :duration_ms,
-    :error,
-    :status,
-    :healthy,
-    :source,
-    :target,
-    :total_items,
-    :success,
-    :items_migrated,
-    # Web application metadata
-    :bytes,
-    :reason,
-    :url,
-    :description,
-    :provider,
-    :temperature,
-    :correlation_id,
-    :entity_id,
-    :type,
-    :from_id,
-    :to_id,
-    :kind,
-    :filters,
-    :client_id,
-    :path,
-    :method,
-    :duration,
-    # System metadata
-    :config,
-    :error_type,
-    :recovery_action,
-    :total_memory_gb
-  ]
+  metadata: [:request_id]
 
 # Enterprise LiveView performance optimization
 config :phoenix_live_view,
