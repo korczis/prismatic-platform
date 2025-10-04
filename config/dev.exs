@@ -199,6 +199,22 @@ config :prismatic_web, :rate_limiting,
   requests_per_minute: 1000,
   burst_allowance: 100
 
+# MCP (Model Context Protocol) configuration for Claude Code integration
+config :prismatic, :mcp,
+  # Enable MCP endpoints in development
+  enabled: true,
+  # Require authentication for MCP endpoints
+  require_auth: false,
+  # Rate limiting configuration
+  rate_limit: [
+    # 60 second window
+    window_ms: 60_000,
+    # 120 requests per window
+    max: 120
+  ],
+  # Maximum concurrent executions
+  max_concurrent_executions: 4
+
 # Enable dev routes for dashboard and mailbox
 config :prismatic_web, dev_routes: true
 

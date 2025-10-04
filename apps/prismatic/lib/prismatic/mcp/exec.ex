@@ -49,24 +49,96 @@ defmodule Prismatic.MCP.Exec do
 
     * `{:ok, result}` - Successful execution result or plan
     * `{:error, reason}` - Error reason (invalid_tool, unauthorized, timeout, etc.)
+
+  ## Telemetry
+
+  Emits the following telemetry events:
+  - `[:prismatic, :mcp, :exec, :execute, :start]` - Execution started
+  - `[:prismatic, :mcp, :exec, :execute, :stop]` - Execution completed successfully
+  - `[:prismatic, :mcp, :exec, :execute, :exception]` - Execution failed
   """
   @spec execute(String.t(), map(), execution_opts()) :: {:ok, term()} | {:error, term()}
   def execute(tool_name, args, opts \\ []) do
     dry_run = Keyword.get(opts, :dry_run, false)
     timeout = Keyword.get(opts, :timeout, 30_000)
     execution_id = Keyword.get(opts, :execution_id, generate_execution_id())
+    start_time = System.monotonic_time()
 
-    with :ok <- validate_tool(tool_name),
-         :ok <- check_concurrency_limit(),
-         {:ok, tool} <- Tools.get_tool(tool_name),
-         :ok <- Tools.validate_input(tool_name, args) do
-      if dry_run do
-        generate_execution_plan(tool, args)
-      else
-        execute_tool(tool, args, timeout, execution_id)
+    metadata = %{
+      tool_name: tool_name,
+      dry_run: dry_run,
+      execution_id: execution_id,
+      timeout: timeout
+    }
+
+    # Emit start event
+    :telemetry.execute(
+      [:prismatic, :mcp, :exec, :execute, :start],
+      %{system_time: System.system_time()},
+      metadata
+    )
+
+    try do
+      result =
+        with :ok <- validate_tool(tool_name),
+             :ok <- check_concurrency_limit(),
+             {:ok, tool} <- Tools.get_tool(tool_name),
+             :ok <- Tools.validate_input(tool_name, args) do
+          if dry_run do
+            generate_execution_plan(tool, args)
+          else
+            execute_tool(tool, args, timeout, execution_id)
+          end
+        else
+          {:error, reason} -> {:error, reason}
+        end
+
+      # Calculate duration
+      duration = System.monotonic_time() - start_time
+
+      # Emit stop event
+      case result do
+        {:ok, data} ->
+          result_size = calculate_result_size(data)
+
+          :telemetry.execute(
+            [:prismatic, :mcp, :exec, :execute, :stop],
+            %{duration: duration, result_size: result_size},
+            Map.merge(metadata, %{success: true, category: get_tool_category(tool_name)})
+          )
+
+          {:ok, data}
+
+        {:error, reason} ->
+          :telemetry.execute(
+            [:prismatic, :mcp, :exec, :execute, :exception],
+            %{duration: duration},
+            Map.merge(metadata, %{
+              kind: :error,
+              reason: reason,
+              success: false
+            })
+          )
+
+          {:error, reason}
       end
-    else
-      {:error, reason} -> {:error, reason}
+    rescue
+      e ->
+        # Emit exception event
+        duration = System.monotonic_time() - start_time
+
+        :telemetry.execute(
+          [:prismatic, :mcp, :exec, :execute, :exception],
+          %{duration: duration},
+          Map.merge(metadata, %{
+            kind: :error,
+            reason: Exception.message(e),
+            success: false
+          })
+        )
+
+        Logger.error("Failed to execute tool #{tool_name}: #{Exception.message(e)}")
+        {:error, {:execution_failed, Exception.message(e)}}
     end
   end
 
@@ -483,5 +555,32 @@ defmodule Prismatic.MCP.Exec do
 
   defp track_execution_end(execution_id) do
     :ets.delete(:mcp_exec_tracker, execution_id)
+  end
+
+  defp calculate_result_size(data) when is_map(data) do
+    data
+    |> :erlang.term_to_binary()
+    |> byte_size()
+  end
+
+  defp calculate_result_size(data) when is_binary(data) do
+    byte_size(data)
+  end
+
+  defp calculate_result_size(data) when is_list(data) do
+    data
+    |> :erlang.term_to_binary()
+    |> byte_size()
+  end
+
+  defp calculate_result_size(_data) do
+    0
+  end
+
+  defp get_tool_category(tool_name) do
+    case Tools.get_tool(tool_name) do
+      {:ok, tool} -> tool.category
+      {:error, _} -> "unknown"
+    end
   end
 end
