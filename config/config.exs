@@ -170,6 +170,35 @@ config :prismatic_storage,
   ],
   default_adapter: :ets_cache
 
+# Configure Model Context Protocol (MCP) endpoint
+config :prismatic, :mcp,
+  # Feature flag - disabled by default for safe rollout
+  enabled: false,
+  # Authentication required for all endpoints
+  require_auth: true,
+  # SSE heartbeat interval in milliseconds
+  sse_heartbeat_ms: 15_000,
+  # Whitelisted tools for /exec endpoint
+  exec_whitelist: [
+    "blackboard.list",
+    "blackboard.get",
+    "agent.list",
+    "agent.ping",
+    "system.health",
+    "exec.run"
+  ],
+  # Maximum concurrent /exec operations
+  max_exec_concurrency: 4,
+  # Rate limiting configuration
+  rate_limit: %{
+    # Rate limit window in milliseconds
+    window_ms: 60_000,
+    # Maximum requests per window
+    max: 120
+  },
+  # Development helpers (IEx functions) - disabled by default
+  mcp_dev_helpers: false
+
 # Configures the endpoint
 config :prismatic_web, PrismaticWeb.Endpoint,
   url: [host: "localhost"],

@@ -74,6 +74,16 @@ if config_env() == :prod do
     url: meilisearch_url,
     api_key: meilisearch_api_key
 
+  # Configure MCP with environment variable overrides
+  config :prismatic, :mcp,
+    enabled: System.get_env("PRISMATIC_MCP_ENABLED", "false") == "true",
+    require_auth: System.get_env("PRISMATIC_MCP_REQUIRE_AUTH", "true") == "true",
+    max_exec_concurrency: String.to_integer(System.get_env("PRISMATIC_MCP_MAX_EXEC_CONCURRENCY") || "4"),
+    rate_limit: %{
+      window_ms: String.to_integer(System.get_env("PRISMATIC_MCP_RATE_WINDOW_MS") || "60000"),
+      max: String.to_integer(System.get_env("PRISMATIC_MCP_RATE_MAX") || "120")
+    }
+
   config :prismatic_web, PrismaticWeb.Endpoint,
     server: true,  # Enable Phoenix server in production releases
     http: [

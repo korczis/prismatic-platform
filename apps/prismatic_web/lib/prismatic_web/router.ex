@@ -273,6 +273,24 @@ defmodule PrismaticWeb.Router do
       post "/", InvestigationsController, :create
       get "/:id", InvestigationsController, :show
     end
+
+    # MODEL CONTEXT PROTOCOL (MCP) API routes - Claude Code introspection
+    scope "/mcp" do
+      get "/describe", McpController, :describe
+      get "/state", McpController, :state
+      get "/tools", McpController, :tools
+      post "/exec", McpController, :exec
+      get "/events", McpController, :events
+    end
+
+    # MCP v1 API with versioning support
+    scope "/mcp/v1" do
+      get "/describe", McpController, :describe
+      get "/state", McpController, :state
+      get "/tools", McpController, :tools
+      post "/exec", McpController, :exec
+      get "/events", McpController, :events
+    end
   end
 
   # Enable LiveDashboard and Swoosh mailbox preview in development

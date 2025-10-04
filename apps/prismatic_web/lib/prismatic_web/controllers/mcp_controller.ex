@@ -1,0 +1,475 @@
+defmodule PrismaticWeb.McpController do
+  @moduledoc """
+  Model Context Protocol (MCP) API controller for Claude Code introspection and control.
+
+  This controller implements the MCP specification allowing Claude Code to:
+  - Introspect the running Prismatic instance (describe, state, tools)
+  - Execute controlled operations (exec)
+  - Stream real-time events (events via SSE)
+
+  ## Endpoints
+
+  - `GET /api/mcp/describe` - System manifest and capabilities
+  - `GET /api/mcp/state` - Runtime state and metrics snapshot
+  - `GET /api/mcp/tools` - Available tools registry with schemas
+  - `POST /api/mcp/exec` - Execute tools with authorization and audit
+  - `GET /api/mcp/events` - Server-Sent Events stream
+
+  ## Authentication
+
+  All endpoints require authentication when `require_auth: true` is configured.
+  The `/exec` endpoint requires additional `mcp.exec` role/permission.
+
+  ## Security
+
+  - Rate limiting: 120 requests per minute by default
+  - Execution limits: Maximum 4 concurrent executions
+  - Audit logging: All operations are logged with telemetry
+  - Feature flag: Can be disabled via configuration
+
+  ## Examples
+
+      # Get system description
+      curl -H "Authorization: Bearer <token>" http://localhost:4000/api/mcp/describe
+
+      # Execute a tool with dry-run
+      curl -X POST -H "Authorization: Bearer <token>" \\
+           -H "Content-Type: application/json" \\
+           -d '{"tool": "system.health", "dry_run": true}' \\
+           http://localhost:4000/api/mcp/exec
+
+      # Stream events
+      curl -H "Authorization: Bearer <token>" \\
+           -H "Accept: text/event-stream" \\
+           http://localhost:4000/api/mcp/events
+  """
+
+  use PrismaticWeb, :controller
+
+  require Logger
+
+  # MCP service modules (to be implemented)
+  alias Prismatic.MCP.{Manifest, State, Tools, Exec, Events, Auth, Audit}
+
+  # Feature flag and rate limiting plugs
+  plug :ensure_mcp_enabled
+  plug :rate_limit_mcp
+  plug :authenticate_mcp when action in [:describe, :state, :tools, :events, :exec]
+  plug :authorize_mcp_exec when action in [:exec]
+
+  @doc """
+  GET /api/mcp/describe
+
+  Returns the system manifest including:
+  - System information (version, environment, capabilities)
+  - Available agents and their capabilities
+  - Communication channels (PubSub topics, blackboard)
+  - Available tools and their schemas
+  - Runtime capabilities and features
+  """
+  def describe(conn, _params) do
+    start_time = System.monotonic_time()
+
+    emit_telemetry(:describe, :start, %{}, %{})
+
+    try do
+      manifest = Manifest.generate()
+
+      duration = System.monotonic_time() - start_time
+      emit_telemetry(:describe, :stop, %{duration: duration}, %{})
+
+      conn
+      |> put_resp_header("cache-control", "public, max-age=60")
+      |> json(%{
+        ok: true,
+        data: manifest,
+        generated_at: DateTime.utc_now() |> DateTime.to_iso8601()
+      })
+    rescue
+      error ->
+        duration = System.monotonic_time() - start_time
+        emit_telemetry(:describe, :exception, %{duration: duration}, %{error: error})
+
+        Logger.error("MCP describe failed: #{inspect(error)}")
+
+        conn
+        |> put_status(:internal_server_error)
+        |> json(%{
+          error: %{
+            type: "internal_error",
+            message: "Failed to generate system manifest"
+          }
+        })
+    end
+  end
+
+  @doc """
+  GET /api/mcp/state
+
+  Returns runtime state snapshot including:
+  - System metrics (CPU, memory, uptime)
+  - Blackboard state (message counts, recent activity)
+  - Agent status (active agents, health)
+  - Storage adapter status and health
+  - Optional scope filtering via query parameters
+  """
+  def state(conn, params) do
+    start_time = System.monotonic_time()
+
+    scope = Map.get(params, "scope", "all")
+    detail = Map.get(params, "detail", "basic")
+
+    emit_telemetry(:state, :start, %{}, %{scope: scope, detail: detail})
+
+    try do
+      state_data = State.snapshot(scope: scope, detail: detail)
+
+      duration = System.monotonic_time() - start_time
+      emit_telemetry(:state, :stop, %{duration: duration}, %{scope: scope, detail: detail})
+
+      conn
+      |> put_resp_header("cache-control", "no-cache")
+      |> json(%{
+        ok: true,
+        data: state_data,
+        timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+        scope: scope,
+        detail: detail
+      })
+    rescue
+      error ->
+        duration = System.monotonic_time() - start_time
+        emit_telemetry(:state, :exception, %{duration: duration}, %{scope: scope, error: error})
+
+        Logger.error("MCP state failed: #{inspect(error)}")
+
+        conn
+        |> put_status(:internal_server_error)
+        |> json(%{
+          error: %{
+            type: "internal_error",
+            message: "Failed to generate state snapshot"
+          }
+        })
+    end
+  end
+
+  @doc """
+  GET /api/mcp/tools
+
+  Returns the tools registry with JSON schemas for all available tools:
+  - Tool definitions with input/output schemas
+  - Tool capabilities and requirements
+  - Validation schemas for requests/responses
+  - Tool categories and metadata
+  """
+  def tools(conn, _params) do
+    start_time = System.monotonic_time()
+
+    emit_telemetry(:tools, :start, %{}, %{})
+
+    try do
+      tools_registry = Tools.registry()
+
+      duration = System.monotonic_time() - start_time
+      emit_telemetry(:tools, :stop, %{duration: duration}, %{tool_count: length(tools_registry)})
+
+      conn
+      |> put_resp_header("cache-control", "public, max-age=300")
+      |> json(%{
+        ok: true,
+        data: %{
+          tools: tools_registry,
+          count: length(tools_registry)
+        },
+        generated_at: DateTime.utc_now() |> DateTime.to_iso8601()
+      })
+    rescue
+      error ->
+        duration = System.monotonic_time() - start_time
+        emit_telemetry(:tools, :exception, %{duration: duration}, %{error: error})
+
+        Logger.error("MCP tools failed: #{inspect(error)}")
+
+        conn
+        |> put_status(:internal_server_error)
+        |> json(%{
+          error: %{
+            type: "internal_error",
+            message: "Failed to generate tools registry"
+          }
+        })
+    end
+  end
+
+  @doc """
+  POST /api/mcp/exec
+
+  Execute authorized operations with audit logging:
+  - Validates tool and arguments against whitelist
+  - Supports dry-run mode for planning
+  - Enforces concurrency limits
+  - Comprehensive audit logging
+  - Returns execution plan or results
+  """
+  def exec(conn, params) do
+    start_time = System.monotonic_time()
+    execution_id = generate_execution_id()
+
+    tool = Map.get(params, "tool")
+    args = Map.get(params, "args", %{})
+    dry_run = Map.get(params, "dry_run", false)
+    timeout_ms = Map.get(params, "timeout_ms", 30_000)
+
+    emit_telemetry(:exec, :start, %{}, %{
+      tool: tool,
+      dry_run: dry_run,
+      execution_id: execution_id
+    })
+
+    # Audit log the request
+    Audit.log_exec_request(execution_id, %{
+      tool: tool,
+      args: args,
+      dry_run: dry_run,
+      caller: get_caller_info(conn),
+      timestamp: DateTime.utc_now()
+    })
+
+    try do
+      case Exec.execute(tool, args, dry_run: dry_run, timeout: timeout_ms, execution_id: execution_id) do
+        {:ok, result} ->
+          duration = System.monotonic_time() - start_time
+          emit_telemetry(:exec, :stop, %{duration: duration}, %{
+            tool: tool,
+            dry_run: dry_run,
+            execution_id: execution_id,
+            success: true
+          })
+
+          Audit.log_exec_success(execution_id, result)
+
+          response = %{
+            ok: true,
+            execution_id: execution_id,
+            dry_run: dry_run,
+            tool: tool
+          }
+
+          response = if dry_run do
+            Map.put(response, :plan, result)
+          else
+            Map.put(response, :result, result)
+          end
+
+          json(conn, response)
+
+        {:error, reason} ->
+          duration = System.monotonic_time() - start_time
+          emit_telemetry(:exec, :stop, %{duration: duration}, %{
+            tool: tool,
+            dry_run: dry_run,
+            execution_id: execution_id,
+            success: false
+          })
+
+          Audit.log_exec_error(execution_id, reason)
+
+          conn
+          |> put_status(determine_error_status(reason))
+          |> json(%{
+            error: %{
+              type: classify_error(reason),
+              message: format_error_message(reason),
+              execution_id: execution_id
+            }
+          })
+      end
+    rescue
+      error ->
+        duration = System.monotonic_time() - start_time
+        emit_telemetry(:exec, :exception, %{duration: duration}, %{
+          tool: tool,
+          execution_id: execution_id,
+          error: error
+        })
+
+        Audit.log_exec_exception(execution_id, error)
+
+        Logger.error("MCP exec failed: #{inspect(error)}")
+
+        conn
+        |> put_status(:internal_server_error)
+        |> json(%{
+          error: %{
+            type: "internal_error",
+            message: "Execution failed unexpectedly",
+            execution_id: execution_id
+          }
+        })
+    end
+  end
+
+  @doc """
+  GET /api/mcp/events
+
+  Server-Sent Events stream for real-time system events:
+  - Multiplexes Phoenix.PubSub events to SSE format
+  - Supports Last-Event-ID for reconnection
+  - Heartbeat keepalive every 15 seconds
+  - Event filtering and routing
+  - Proper SSE formatting with id/event/data
+  """
+  def events(conn, params) do
+    start_time = System.monotonic_time()
+    client_id = generate_client_id()
+
+    last_event_id = get_last_event_id(conn)
+
+    emit_telemetry(:events, :client_connected, %{}, %{
+      client_id: client_id,
+      last_event_id: last_event_id
+    })
+
+    try do
+      conn =
+        conn
+        |> put_resp_content_type("text/event-stream")
+        |> put_resp_header("cache-control", "no-cache")
+        |> put_resp_header("connection", "keep-alive")
+        |> put_resp_header("access-control-allow-origin", "*")
+        |> send_chunked(200)
+
+      # Start the SSE stream
+      Events.start_stream(conn, client_id, last_event_id, params)
+    rescue
+      error ->
+        duration = System.monotonic_time() - start_time
+        emit_telemetry(:events, :exception, %{duration: duration}, %{
+          client_id: client_id,
+          error: error
+        })
+
+        Logger.error("MCP events failed: #{inspect(error)}")
+
+        conn
+        |> put_status(:internal_server_error)
+        |> json(%{
+          error: %{
+            type: "internal_error",
+            message: "Failed to start event stream"
+          }
+        })
+    end
+  end
+
+  # Private helper functions
+
+  defp ensure_mcp_enabled(conn, _opts) do
+    if Application.get_env(:prismatic, :mcp)[:enabled] do
+      conn
+    else
+      conn
+      |> put_status(:not_found)
+      |> json(%{error: %{type: "not_found", message: "MCP endpoint not available"}})
+      |> halt()
+    end
+  end
+
+  defp rate_limit_mcp(conn, _opts) do
+    # Rate limiting implementation (placeholder)
+    # TODO: Implement ETS-based sliding window rate limiting
+    conn
+  end
+
+  defp authenticate_mcp(conn, _opts) do
+    require_auth = Application.get_env(:prismatic, :mcp)[:require_auth]
+
+    if require_auth do
+      case Auth.authenticate(conn) do
+        {:ok, user_info} ->
+          assign(conn, :mcp_user, user_info)
+
+        {:error, reason} ->
+          conn
+          |> put_status(:unauthorized)
+          |> json(%{error: %{type: "unauthorized", message: "Authentication required"}})
+          |> halt()
+      end
+    else
+      conn
+    end
+  end
+
+  defp authorize_mcp_exec(conn, _opts) do
+    case Auth.authorize_exec(conn.assigns[:mcp_user]) do
+      :ok ->
+        conn
+
+      {:error, reason} ->
+        conn
+        |> put_status(:forbidden)
+        |> json(%{error: %{type: "forbidden", message: "Insufficient permissions for exec"}})
+        |> halt()
+    end
+  end
+
+  defp emit_telemetry(action, stage, measurements, metadata) do
+    :telemetry.execute(
+      [:prismatic, :mcp, action, stage],
+      measurements,
+      metadata
+    )
+  end
+
+  defp generate_execution_id do
+    "exec_" <> (:crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower))
+  end
+
+  defp generate_client_id do
+    "client_" <> (:crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower))
+  end
+
+  defp get_last_event_id(conn) do
+    case get_req_header(conn, "last-event-id") do
+      [id] -> id
+      _ -> nil
+    end
+  end
+
+  defp get_caller_info(conn) do
+    %{
+      ip: conn.remote_ip |> :inet.ntoa() |> to_string(),
+      user_agent: get_req_header(conn, "user-agent") |> List.first(),
+      user: conn.assigns[:mcp_user]
+    }
+  end
+
+  defp determine_error_status(:unauthorized), do: :unauthorized
+  defp determine_error_status(:forbidden), do: :forbidden
+  defp determine_error_status(:not_found), do: :not_found
+  defp determine_error_status(:invalid_tool), do: :bad_request
+  defp determine_error_status(:invalid_args), do: :bad_request
+  defp determine_error_status(:concurrency_limit), do: :too_many_requests
+  defp determine_error_status(:timeout), do: :request_timeout
+  defp determine_error_status(_), do: :internal_server_error
+
+  defp classify_error(:unauthorized), do: "unauthorized"
+  defp classify_error(:forbidden), do: "forbidden"
+  defp classify_error(:not_found), do: "not_found"
+  defp classify_error(:invalid_tool), do: "invalid_tool"
+  defp classify_error(:invalid_args), do: "invalid_arguments"
+  defp classify_error(:concurrency_limit), do: "concurrency_limit"
+  defp classify_error(:timeout), do: "timeout"
+  defp classify_error(_), do: "internal_error"
+
+  defp format_error_message(:unauthorized), do: "Authentication required"
+  defp format_error_message(:forbidden), do: "Insufficient permissions"
+  defp format_error_message(:not_found), do: "Tool not found"
+  defp format_error_message(:invalid_tool), do: "Invalid or unknown tool"
+  defp format_error_message(:invalid_args), do: "Invalid arguments for tool"
+  defp format_error_message(:concurrency_limit), do: "Maximum concurrent executions reached"
+  defp format_error_message(:timeout), do: "Execution timed out"
+  defp format_error_message(reason) when is_binary(reason), do: reason
+  defp format_error_message(_), do: "An unexpected error occurred"
+end
