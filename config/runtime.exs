@@ -75,6 +75,7 @@ if config_env() == :prod do
     api_key: meilisearch_api_key
 
   config :prismatic_web, PrismaticWeb.Endpoint,
+    server: true,  # Enable Phoenix server in production releases
     http: [
       # Enable IPv6 and bind on all interfaces.
       # Set it to  {0, 0, 0, 0, 0, 0, 0, 1} for local network only access.
@@ -131,8 +132,6 @@ if config_env() == :prod do
   #       force_ssl: [hsts: true]
   #
   # Check `Plug.SSL` for all available options in `force_ssl`.
-
-  config :prismatic_web, PrismaticWeb.Endpoint, server: true
 
   # ## Configuring the mailer
   #
