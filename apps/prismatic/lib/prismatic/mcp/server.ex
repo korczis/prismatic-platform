@@ -277,9 +277,42 @@ defmodule Prismatic.MCP.Server do
         {:ok, json} = Protocol.encode(error_response)
         json
 
-      {:error, reason} ->
+      {:error, :missing_method} ->
         error_response =
-          Protocol.error_response(nil, :internal_error, "Internal error", %{reason: reason})
+          Protocol.error_response(nil, :invalid_request, "Missing required field: method", nil)
+
+        {:ok, json} = Protocol.encode(error_response)
+        json
+
+      {:error, :missing_id} ->
+        error_response =
+          Protocol.error_response(nil, :invalid_request, "Missing required field: id", nil)
+
+        {:ok, json} = Protocol.encode(error_response)
+        json
+
+      {:error, :invalid_method} ->
+        error_response =
+          Protocol.error_response(nil, :invalid_request, "Invalid method field", nil)
+
+        {:ok, json} = Protocol.encode(error_response)
+        json
+
+      {:error, :unknown_message_type} ->
+        error_response =
+          Protocol.error_response(nil, :invalid_request, "Invalid message structure", nil)
+
+        {:ok, json} = Protocol.encode(error_response)
+        json
+
+      {:error, reason} ->
+        # Sanitize reason for JSON encoding
+        sanitized_reason = inspect(reason)
+
+        error_response =
+          Protocol.error_response(nil, :internal_error, "Internal error", %{
+            reason: sanitized_reason
+          })
 
         {:ok, json} = Protocol.encode(error_response)
         json

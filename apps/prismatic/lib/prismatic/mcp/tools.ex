@@ -1112,7 +1112,7 @@ defmodule Prismatic.MCP.Tools do
       requires_exec_permission: false,
       input_schema: %{
         type: "object",
-        properties: {},
+        properties: %{},
         additionalProperties: false
       },
       output_schema: %{
