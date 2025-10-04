@@ -70,24 +70,27 @@ defmodule Prismatic.MCP.RateLimiter do
     window_ms = Keyword.get(opts, :window_ms, get_window_ms())
     max_requests = Keyword.get(opts, :max, get_max_requests())
 
-    now = System.monotonic_time(:millisecond)
-    window_start = now - window_ms
+    # Use microseconds for precise timestamps (prevents same-millisecond collisions)
+    now_us = System.monotonic_time(:microsecond)
+    now_ms = div(now_us, 1000)
+    window_start_ms = now_ms - window_ms
 
     # Get all requests within the window
-    requests = get_requests_in_window(identifier, window_start)
+    requests = get_requests_in_window(identifier, window_start_ms)
     count = length(requests)
 
     if count >= max_requests do
       # Calculate retry_after based on oldest request in window
-      oldest_request = List.first(requests)
-      retry_after_ms = max(0, oldest_request + window_ms - now)
+      oldest_request_us = List.first(requests)
+      oldest_request_ms = div(oldest_request_us, 1000)
+      retry_after_ms = max(0, oldest_request_ms + window_ms - now_ms)
 
       Logger.debug("Rate limit exceeded for #{identifier}: #{count}/#{max_requests}")
 
       {:error, :rate_limit_exceeded, retry_after_ms}
     else
-      # Record this request
-      record_request(identifier, now)
+      # Record this request with microsecond precision
+      record_request(identifier, now_us)
       :ok
     end
   end
@@ -103,10 +106,10 @@ defmodule Prismatic.MCP.RateLimiter do
   @spec get_request_count(identifier()) :: {:ok, non_neg_integer()}
   def get_request_count(identifier) do
     window_ms = get_window_ms()
-    now = System.monotonic_time(:millisecond)
-    window_start = now - window_ms
+    now_ms = div(System.monotonic_time(:microsecond), 1000)
+    window_start_ms = now_ms - window_ms
 
-    count = length(get_requests_in_window(identifier, window_start))
+    count = length(get_requests_in_window(identifier, window_start_ms))
     {:ok, count}
   end
 
@@ -187,14 +190,17 @@ defmodule Prismatic.MCP.RateLimiter do
 
   ## Private Functions
 
-  defp get_requests_in_window(identifier, window_start) do
-    # Match pattern: {{identifier, timestamp}, _}
-    # where timestamp >= window_start
+  defp get_requests_in_window(identifier, window_start_ms) do
+    # Match pattern: {{identifier, timestamp_us}, _}
+    # where timestamp (converted to ms) >= window_start_ms
+    # Timestamps are stored in microseconds, window is in milliseconds
+    window_start_us = window_start_ms * 1000
+
     :ets.tab2list(@table_name)
-    |> Enum.filter(fn {{id, timestamp}, _} ->
-      id == identifier and timestamp >= window_start
+    |> Enum.filter(fn {{id, timestamp_us}, _} ->
+      id == identifier and timestamp_us >= window_start_us
     end)
-    |> Enum.map(fn {{_id, timestamp}, _} -> timestamp end)
+    |> Enum.map(fn {{_id, timestamp_us}, _} -> timestamp_us end)
     |> Enum.sort()
   end
 
@@ -204,15 +210,15 @@ defmodule Prismatic.MCP.RateLimiter do
 
   defp cleanup_old_entries do
     window_ms = get_window_ms()
-    now = System.monotonic_time(:millisecond)
-    cutoff = now - window_ms
+    now_us = System.monotonic_time(:microsecond)
+    cutoff_us = now_us - (window_ms * 1000)
 
     # Delete all entries older than the window
     before_count = :ets.info(@table_name, :size)
 
     :ets.tab2list(@table_name)
-    |> Enum.each(fn {{_identifier, timestamp}, _} = entry ->
-      if timestamp < cutoff do
+    |> Enum.each(fn {{_identifier, timestamp_us}, _} = entry ->
+      if timestamp_us < cutoff_us do
         :ets.delete_object(@table_name, entry)
       end
     end)

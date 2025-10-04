@@ -39,17 +39,56 @@ defmodule Prismatic.MCP.State do
       State.snapshot()
       State.snapshot(scope: :system, detail: :summary)
       State.snapshot(scope: :blackboard, detail: :verbose)
+
+  ## Telemetry
+
+  Emits the following telemetry events:
+  - `[:prismatic, :mcp, :state, :snapshot, :start]` - Snapshot started
+  - `[:prismatic, :mcp, :state, :snapshot, :stop]` - Snapshot completed successfully
+  - `[:prismatic, :mcp, :state, :snapshot, :exception]` - Snapshot failed
   """
   @spec snapshot(keyword()) :: {:ok, map()} | {:error, term()}
   def snapshot(opts \\ []) do
     scope = Keyword.get(opts, :scope, :all)
     detail = Keyword.get(opts, :detail, :normal)
+    start_time = System.monotonic_time()
+
+    metadata = %{scope: scope, detail: detail}
+
+    # Emit start event
+    :telemetry.execute(
+      [:prismatic, :mcp, :state, :snapshot, :start],
+      %{system_time: System.system_time()},
+      metadata
+    )
 
     try do
       state = build_state(scope, detail)
+
+      # Emit stop event
+      duration = System.monotonic_time() - start_time
+
+      :telemetry.execute(
+        [:prismatic, :mcp, :state, :snapshot, :stop],
+        %{duration: duration},
+        metadata
+      )
+
       {:ok, state}
     rescue
       e ->
+        # Emit exception event
+        duration = System.monotonic_time() - start_time
+
+        :telemetry.execute(
+          [:prismatic, :mcp, :state, :snapshot, :exception],
+          %{duration: duration},
+          Map.merge(metadata, %{
+            kind: :error,
+            reason: Exception.message(e)
+          })
+        )
+
         Logger.error("Failed to generate state snapshot: #{Exception.message(e)}")
         {:error, {:state_snapshot_failed, Exception.message(e)}}
     end
@@ -74,6 +113,17 @@ defmodule Prismatic.MCP.State do
   defp build_state(:storage, detail), do: %{storage: storage_state(detail)}
   defp build_state(:llm, detail), do: %{llm: llm_state(detail)}
 
+  # Catch-all for invalid scopes - graceful degradation
+  defp build_state(_invalid_scope, _detail) do
+    Logger.warning("Invalid scope requested in state snapshot, returning minimal state")
+
+    %{
+      error: :invalid_scope,
+      valid_scopes: [:all, :system, :blackboard, :agents, :storage, :llm],
+      timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
+    }
+  end
+
   defp system_state(:summary) do
     %{
       status: :healthy,
@@ -87,12 +137,14 @@ defmodule Prismatic.MCP.State do
     base = system_state(:summary)
 
     normal_metrics = %{
+      cpu: get_cpu_utilization(),
       process_count: :erlang.system_info(:process_count),
       process_limit: :erlang.system_info(:process_limit),
       memory_total: :erlang.memory(:total),
       memory_processes: :erlang.memory(:processes),
       schedulers_online: :erlang.system_info(:schedulers_online),
-      dirty_cpu_schedulers: :erlang.system_info(:dirty_cpu_schedulers_online)
+      dirty_cpu_schedulers: :erlang.system_info(:dirty_cpu_schedulers_online),
+      run_queue: :erlang.statistics(:run_queue)
     }
 
     if detail == :verbose do
@@ -104,7 +156,6 @@ defmodule Prismatic.MCP.State do
           code: :erlang.memory(:code),
           ets: :erlang.memory(:ets)
         },
-        run_queue: :erlang.statistics(:run_queue),
         otp_release: :erlang.system_info(:otp_release) |> to_string(),
         erts_version: :erlang.system_info(:version) |> to_string()
       })
@@ -238,6 +289,34 @@ defmodule Prismatic.MCP.State do
   defp uptime_seconds do
     {uptime_ms, _} = :erlang.statistics(:wall_clock)
     div(uptime_ms, 1000)
+  end
+
+  defp get_cpu_utilization do
+    # Get CPU utilization using scheduler wall time
+    # This is a cross-platform way to get CPU usage in BEAM
+    try do
+      case :erlang.statistics(:scheduler_wall_time_all) do
+        :undefined ->
+          # Scheduler wall time tracking not enabled
+          # Enable it and return 0 for first call
+          :erlang.system_flag(:scheduler_wall_time, true)
+          0.0
+
+        scheduler_times ->
+          # Calculate CPU utilization from scheduler times
+          total_time =
+            Enum.reduce(scheduler_times, 0, fn {_, active, total}, acc ->
+              acc + (active / max(total, 1))
+            end)
+
+          # Average across all schedulers and convert to percentage
+          scheduler_count = length(scheduler_times)
+          utilization = total_time / max(scheduler_count, 1) * 100
+          Float.round(utilization, 2)
+      end
+    rescue
+      _ -> 0.0
+    end
   end
 
   defp count_blackboard_topics do
