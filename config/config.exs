@@ -64,26 +64,6 @@ config :logger, :default_formatter,
   format: "$time $metadata[$level] $message\n",
   metadata: [:request_id]
 
-# File backend configuration for organized error logging
-config :logger, PrismaticWeb.Logger.FileBackend,
-  path: "logs",
-  level: :warning,
-  format: "$time [$level] $metadata$message\n",
-  metadata: [
-    :application,
-    :module,
-    :function,
-    :file,
-    :line,
-    :pid,
-    :crash_reason,
-    :initial_call,
-    :registered_name,
-    :request_id,
-    :error,
-    :reason
-  ]
-
 # Use Jason for JSON parsing in Phoenix
 config :phoenix, :json_library, Jason
 
