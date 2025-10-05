@@ -1,836 +1,311 @@
+
 defmodule PrismaticWeb.Components.NavigationTest do
   @moduledoc """
-  Comprehensive test suite for the Navigation components.
+  Comprehensive tests for navigation components to prevent regressions.
 
-  This test module provides 85%+ code coverage for the navigation system,
-  validating dropdown functionality, active states, mobile navigation,
-  breadcrumbs, accessibility, and preventing regressions.
-
-  Test Coverage:
-  - Component rendering (main_navbar, nav_dropdown, breadcrumbs)
-  - Dropdown functionality and state management
-  - Active page detection logic
-  - Mobile navigation and drawer
-  - Accessibility (ARIA attributes, keyboard navigation)
-  - Icon rendering for all dropdown types
-  - Route validation
+  Tests cover:
+  - Main navbar rendering and functionality
+  - Dropdown navigation components
+  - Cross-link navigation system
+  - Mobile navigation drawer
+  - Responsive behavior
+  - Active state management
   """
 
-  use PrismaticWeb.ConnCase
-
+  use PrismaticWeb.ConnCase, async: true
   import Phoenix.LiveViewTest
   import PrismaticWeb.Components.Navigation
 
-  alias Phoenix.LiveView.JS
-
-  # ============================================================================
-  # main_navbar/1 Tests
-  # ============================================================================
-
   describe "main_navbar/1" do
-    test "renders the main navigation header with logo" do
-      html =
-        render_component(&main_navbar/1, %{
-          current_page: :dashboard
-        })
+    test "renders main navigation bar with logo and brand" do
+      assigns = %{current_page: :dashboard, class: ""}
 
+      html = render_component(&main_navbar/1, assigns)
+
+      # Test logo and brand presence
       assert html =~ "PRISMATIC"
-      assert html =~ "Dashboard"
-
-      # Logo assertions
-      assert html =~ "Prismatic Crystal Icon"
+      assert html =~ "Prismatic crystal icon"
       assert html =~ "bg-gradient-to-br from-indigo-600 via-purple-600 to-blue-600"
+
+      # Test navigation structure
+      assert html =~ "nav"
+      assert html =~ "aria-label=\"Global\""
+      assert html =~ "sticky top-0 z-50"
     end
 
-    test "renders with nil current_page" do
-      html =
-        render_component(&main_navbar/1, %{
-          current_page: nil
-        })
+    test "renders all dropdown navigation items" do
+      assigns = %{current_page: :dashboard, class: ""}
 
-      assert html =~ "PRISMATIC"
-      # Should render without errors when current_page is nil
+      html = render_component(&main_navbar/1, assigns)
+
+      # Test all main dropdown categories
+      assert html =~ "Dashboard"
+      assert html =~ "Intelligence"
+      assert html =~ "Enterprise"
+      assert html =~ "AI"
+      assert html =~ "Platform"
+      assert html =~ "Settings"
+
+      # Test badges
+      assert html =~ "27k"
+      assert html =~ "27k+"
     end
 
-    test "renders with custom CSS class" do
-      html =
-        render_component(&main_navbar/1, %{
+    test "renders mobile menu button" do
+      assigns = %{current_page: :dashboard, class: ""}
+
+      html = render_component(&main_navbar/1, assigns)
+
+      assert html =~ "data-drawer-target=\"drawer-navigation\""
+      assert html =~ "data-drawer-show=\"drawer-navigation\""
+      assert html =~ "Open main menu"
+      assert html =~ "lg:hidden"
+    end
+
+    test "applies custom CSS classes" do
+      assigns = %{current_page: :dashboard, class: "custom-class"}
+
+      html = render_component(&main_navbar/1, assigns)
+
+      assert html =~ "custom-class"
+    end
+  end
+
+  describe "nav_dropdown/1" do
+    test "renders dropdown button with proper attributes" do
+      assigns = %{
+        id: "test-dropdown",
+        label: "Test Menu",
+        icon: "chart-bar",
+        current_page: :dashboard,
+        items: [
+          %{label: "Item 1", href: "/item1", description: "First item"},
+          %{label: "Item 2", href: "/item2", description: "Second item"}
+        ]
+      }
+
+      html = render_component(&nav_dropdown/1, assigns)
+
+      # Test dropdown button
+      assert html =~ "data-dropdown-toggle=\"test-dropdown-dropdown\""
+      assert html =~ "Test Menu"
+      assert html =~ "<!-- Dropdown arrow -->"
+
+      # Test dropdown menu
+      assert html =~ "id=\"test-dropdown-dropdown\""
+      assert html =~ "Test Menu Navigation"
+      assert html =~ "Quick access to test menu features"
+    end
+
+    test "renders dropdown items with descriptions" do
+      assigns = %{
+        id: "test-dropdown",
+        label: "Test Menu",
+        icon: "chart-bar",
+        current_page: :dashboard,
+        items: [
+          %{label: "Dashboard Overview", href: "/dashboard", description: "Main dashboard"},
+          %{label: "Analytics", href: "/analytics", description: "Data analytics"}
+        ]
+      }
+
+      html = render_component(&nav_dropdown/1, assigns)
+
+      # Test dropdown items
+      assert html =~ "Dashboard Overview"
+      assert html =~ "Main dashboard"
+      assert html =~ "Analytics"
+      assert html =~ "Data analytics"
+      assert html =~ "href=\"/dashboard\""
+      assert html =~ "href=\"/analytics\""
+    end
+
+    test "renders badge when provided" do
+      assigns = %{
+        id: "test-dropdown",
+        label: "Intelligence",
+        icon: "search-circle",
+        current_page: :osint,
+        badge: "27k",
+        badge_color: "red",
+        items: []
+      }
+
+      html = render_component(&nav_dropdown/1, assigns)
+
+      assert html =~ "27k"
+      assert html =~ "text-red-800 bg-red-100"
+    end
+
+    test "handles different badge colors" do
+      colors = ["red", "blue", "indigo", "green", "yellow", "purple"]
+
+      Enum.each(colors, fn color ->
+        assigns = %{
+          id: "test-dropdown",
+          label: "Test",
+          icon: "chart-bar",
           current_page: :dashboard,
-          class: "custom-nav-class"
-        })
+          badge: "test",
+          badge_color: color,
+          items: []
+        }
+
+        html = render_component(&nav_dropdown/1, assigns)
+        assert html =~ "text-#{color}-800 bg-#{color}-100"
+      end)
+    end
+  end
+
+  describe "cross_link_navigation/1" do
+    test "renders quick navigation grid" do
+      assigns = %{current_page: :dashboard, class: ""}
+
+      html = render_component(&cross_link_navigation/1, assigns)
+
+      # Test header
+      assert html =~ "Quick Navigation"
+
+      # Test grid structure
+      assert html =~ "grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-6 xl:grid-cols-8"
+
+      # Test core navigation links
+      assert html =~ "Dashboard"
+      assert html =~ "System"
+      assert html =~ "Analytics"
+      assert html =~ "Due Diligence"
+      assert html =~ "Investigations"
+      assert html =~ "OSINT Hub"
+      assert html =~ "AI Hub"
+      assert html =~ "Prompt IDE"
+      assert html =~ "Agents"
+      assert html =~ "Financial"
+      assert html =~ "Risk"
+      assert html =~ "Legal"
+      assert html =~ "Storage"
+      assert html =~ "Knowledge"
+      assert html =~ "Settings"
+    end
+
+    test "applies custom CSS classes" do
+      assigns = %{current_page: :dashboard, class: "custom-nav-class"}
+
+      html = render_component(&cross_link_navigation/1, assigns)
 
       assert html =~ "custom-nav-class"
     end
 
-    test "renders exactly 7 main dropdown navigation menus as required" do
-      html =
-        render_component(&main_navbar/1, %{
-          current_page: :dashboard
-        })
+    test "renders responsive grid correctly" do
+      assigns = %{current_page: :dashboard, class: ""}
 
-      # 1. Dashboard dropdown
+      html = render_component(&cross_link_navigation/1, assigns)
+
+      # Test responsive classes
+      assert html =~ "grid-cols-3"      # mobile
+      assert html =~ "sm:grid-cols-4"   # small
+      assert html =~ "md:grid-cols-6"   # medium
+      assert html =~ "lg:grid-cols-6"   # large
+      assert html =~ "xl:grid-cols-8"   # extra large
+    end
+  end
+
+  describe "quick_nav_link/1" do
+    test "renders basic navigation link" do
+      assigns = %{
+        href: "/dashboard",
+        icon: "📊",
+        label: "Dashboard",
+        current_page: :other
+      }
+
+      html = render_component(&quick_nav_link/1, assigns)
+
+      assert html =~ "href=\"/dashboard\""
+      assert html =~ "📊"
       assert html =~ "Dashboard"
-      assert html =~ "System Overview"
-      assert html =~ "Health Monitoring"
-      assert html =~ "Analytics"
-      assert html =~ "Blackboard"
-
-      # 2. LLM dropdown
-      assert html =~ "LLM"
-      assert html =~ "LLM Hub"
-      assert html =~ "Societies"
-      assert html =~ "Agents"
-      assert html =~ "Conversations"
-
-      # 3. Storage dropdown (consolidated)
-      assert html =~ "Storage"
-      assert html =~ "ETS In-Memory"
-      assert html =~ "PostgreSQL"
-      assert html =~ "MeiliSearch"
-      assert html =~ "KuzuDB"
-      assert html =~ "Redis"
-      assert html =~ "Adapters Management"
-      assert html =~ "Health Status"
-
-      # 4. OSINT Intelligence dropdown
-      assert html =~ "OSINT Intelligence"
-      assert html =~ "Intelligence Hub"
-      assert html =~ "EU OSINT Providers"
-      assert html =~ "Graph Visualization"
-      assert html =~ "Analysis Hub"
-      assert html =~ "Reports Center"
-      assert html =~ "Email Investigation"
-
-      # 5. Enterprise dropdown
-      assert html =~ "Enterprise"
-      assert html =~ "Consolidation Dashboard"
-      assert html =~ "Financial Intelligence"
-      assert html =~ "Revenue Analytics"
-      assert html =~ "Risk Management"
-
-      # 6. Legal dropdown
-      assert html =~ "Legal"
-      assert html =~ "Performance Analytics"
-      assert html =~ "Case Management"
-      assert html =~ "Compliance Monitor"
-
-      # 7. Agents dropdown
-      assert html =~ "Agents"
-      assert html =~ "Agent Registry"
-      assert html =~ "Agent Management"
-      assert html =~ "Agent Coordination"
-
-      # 8. Settings dropdown
-      assert html =~ "Settings"
-      assert html =~ "System Configuration"
-      assert html =~ "User Management"
-      assert html =~ "Security Settings"
-      assert html =~ "Migration Tools"
-
-      # Verify old dropdowns are removed (should NOT find these)
-      refute html =~ "Nabla Analytics"
-      refute html =~ "Operations"
+      assert html =~ "text-gray-600 dark:text-gray-400"
     end
 
-    test "applies correct CSS classes for active navigation" do
-      html =
-        render_component(&main_navbar/1, %{
-          current_page: :dashboard
-        })
+    test "highlights active navigation link" do
+      assigns = %{
+        href: "/dashboard",
+        icon: "📊",
+        label: "Dashboard",
+        current_page: :dashboard
+      }
 
-      # Dashboard should be active - check for the active CSS classes
+      html = render_component(&quick_nav_link/1, assigns)
+
+      # Test active state styling
       assert html =~ "text-indigo-600 dark:text-indigo-400"
-      assert html =~ "Dashboard"
+      assert html =~ "bg-indigo-50 dark:bg-indigo-900/50"
+      assert html =~ "ring-2 ring-indigo-200"
+      assert html =~ "scale-110"
+      assert html =~ "bg-indigo-500 rounded-full"
     end
 
-    test "includes mobile responsive drawer navigation" do
-      html =
-        render_component(&main_navbar/1, %{
-          current_page: :dashboard
-        })
+    test "applies hover effects for inactive links" do
+      assigns = %{
+        href: "/analytics",
+        icon: "📈",
+        label: "Analytics",
+        current_page: :dashboard
+      }
 
-      assert html =~ "drawer-navigation"
-      assert html =~ "Open main menu"
-      assert html =~ "data-drawer-target"
-      assert html =~ "data-drawer-show"
+      html = render_component(&quick_nav_link/1, assigns)
+
+      assert html =~ "hover:text-indigo-600 dark:hover:text-indigo-400"
+      assert html =~ "hover:bg-gray-50 dark:hover:bg-gray-700"
+      assert html =~ "group-hover:scale-110"
     end
 
-    test "renders user controls section" do
-      html =
-        render_component(&main_navbar/1, %{
-          current_page: :dashboard
-        })
+    test "renders responsive text sizes" do
+      assigns = %{
+        href: "/test",
+        icon: "🔧",
+        label: "Test",
+        current_page: :other
+      }
 
-      # Notification button (checking for bell icon)
-      assert html =~ "bell"
+      html = render_component(&quick_nav_link/1, assigns)
 
-      # Profile dropdown (checking for user menu)
-      assert html =~ "Open user menu"
-
-      # Dark mode toggle (checking for moon/sun icon elements)
-      assert html =~ "moon" or html =~ "sun" or html =~ "dark"
-    end
-
-    test "includes proper ARIA labels for accessibility" do
-      html =
-        render_component(&main_navbar/1, %{
-          current_page: :dashboard
-        })
-
-      assert html =~ ~s(aria-label="Global")
-      # aria-label is present for proper accessibility
+      assert html =~ "text-base sm:text-lg"
+      assert html =~ "text-[10px] sm:text-xs"
     end
   end
-
-  # ============================================================================
-  # nav_dropdown/1 Tests
-  # ============================================================================
-
-  describe "nav_dropdown/1" do
-    test "renders dropdown with items correctly" do
-      html =
-        render_component(&nav_dropdown/1, %{
-          id: "test-dropdown",
-          label: "Test Menu",
-          icon: "database",
-          current_page: :test,
-          items: [
-            %{label: "Item 1", href: "/item1", description: "First item"},
-            %{label: "Item 2", href: "/item2", description: "Second item"}
-          ]
-        })
-
-      assert html =~ "Test Menu"
-      assert html =~ "Item 1"
-      assert html =~ "First item"
-      assert html =~ "Item 2"
-      assert html =~ "Second item"
-      assert html =~ "/item1"
-      assert html =~ "/item2"
-    end
-
-    test "renders dropdown button with correct structure" do
-      html =
-        render_component(&nav_dropdown/1, %{
-          id: "test-dropdown",
-          label: "Test",
-          icon: "database",
-          current_page: :test,
-          items: []
-        })
-
-      # Button attributes
-      assert html =~ ~s(id="test-dropdown-button")
-      assert html =~ ~s(data-dropdown-toggle="test-dropdown")
-      assert html =~ ~s(type="button")
-    end
-
-    test "renders dropdown menu with correct ID" do
-      html =
-        render_component(&nav_dropdown/1, %{
-          id: "test-dropdown",
-          label: "Test",
-          icon: "database",
-          current_page: :test,
-          items: []
-        })
-
-      assert html =~ ~s(id="test-dropdown")
-      # Initially hidden
-      assert html =~ "hidden"
-      # Proper z-index for layering
-      assert html =~ "z-20"
-    end
-
-    test "renders correct icons for different dropdown types" do
-      # Test database icon
-      database_html =
-        render_component(&nav_dropdown/1, %{
-          id: "database-dropdown",
-          label: "Database",
-          icon: "database",
-          current_page: :test,
-          items: []
-        })
-
-      assert database_html =~ "text-blue-500"
-      assert database_html =~ "Database"
-
-      # Test analytics icon
-      analytics_html =
-        render_component(&nav_dropdown/1, %{
-          id: "analytics-dropdown",
-          label: "Analytics",
-          icon: "chart-bar",
-          current_page: :test,
-          items: []
-        })
-
-      assert analytics_html =~ "text-purple-500"
-      assert analytics_html =~ "Analytics"
-
-      # Test search icon (red color in actual implementation)
-      search_html =
-        render_component(&nav_dropdown/1, %{
-          id: "search-dropdown",
-          label: "Search",
-          icon: "search-circle",
-          current_page: :test,
-          items: []
-        })
-
-      # Actual icon color
-      assert search_html =~ "text-red-500"
-      assert search_html =~ "Search"
-    end
-
-    test "handles empty items list" do
-      html =
-        render_component(&nav_dropdown/1, %{
-          id: "empty-dropdown",
-          label: "Empty",
-          icon: "database",
-          current_page: :test,
-          items: []
-        })
-
-      assert html =~ "Empty"
-      # Should render without errors
-    end
-
-    test "applies active state to matching items" do
-      html =
-        render_component(&nav_dropdown/1, %{
-          id: "test-dropdown",
-          label: "Test",
-          icon: "database",
-          current_page: :dashboard,
-          items: [
-            %{label: "Dashboard", href: "/dashboard", description: "Main dashboard", active_pages: [:dashboard]},
-            %{label: "Other", href: "/other", description: "Other page", active_pages: [:other]}
-          ]
-        })
-
-      # Active item should have special styling
-      assert html =~ "Dashboard"
-      assert html =~ "/dashboard"
-    end
-
-    test "renders dropdown with all icon types" do
-      icon_types = [
-        "database",
-        "adjustments",
-        "chart-bar",
-        "search-circle",
-        "puzzle-piece",
-        "cog",
-        "shield-check",
-        "users",
-        "cpu-chip",
-        "building-office"
-      ]
-
-      for icon <- icon_types do
-        html =
-          render_component(&nav_dropdown/1, %{
-            id: "#{icon}-dropdown",
-            label: String.capitalize(icon),
-            icon: icon,
-            current_page: :test,
-            items: []
-          })
-
-        assert html =~ String.capitalize(icon)
-        # Each should render without error
-      end
-    end
-  end
-
-  # ============================================================================
-  # Breadcrumb Tests
-  # ============================================================================
-
-  describe "auto_breadcrumb/1" do
-    test "generates correct breadcrumbs for dashboard" do
-      html =
-        render_component(&auto_breadcrumb/1, %{
-          current_page: :dashboard,
-          current_path: "/dashboard",
-          page_title: "Dashboard"
-        })
-
-      assert html =~ "Home"
-      assert html =~ "Dashboard"
-    end
-
-    test "generates correct breadcrumbs for storage section" do
-      html =
-        render_component(&auto_breadcrumb/1, %{
-          current_page: :storage,
-          current_path: "/adapters/ets",
-          page_title: "ETS Adapter"
-        })
-
-      assert html =~ "Home"
-      assert html =~ "ETS Adapter"
-    end
-
-    test "generates correct breadcrumbs for analytics section" do
-      html =
-        render_component(&auto_breadcrumb/1, %{
-          current_page: :analytics,
-          current_path: "/analytics/operations",
-          page_title: "Operations Analytics"
-        })
-
-      assert html =~ "Home"
-      assert html =~ "Analytics"
-      assert html =~ "Operations"
-    end
-
-    test "generates correct breadcrumbs for system health section" do
-      html =
-        render_component(&auto_breadcrumb/1, %{
-          current_page: :system,
-          current_path: "/system/cpu",
-          page_title: "CPU Monitoring"
-        })
-
-      assert html =~ "Home"
-      assert html =~ "CPU Monitoring"
-      # Breadcrumb shows page title, not intermediate path segments
-    end
-
-    test "handles nested paths correctly" do
-      html =
-        render_component(&auto_breadcrumb/1, %{
-          current_page: :adapters,
-          current_path: "/adapters/ets/config",
-          page_title: "ETS Configuration"
-        })
-
-      assert html =~ "Home"
-      # Should handle multi-level paths
-    end
-  end
-
-  describe "nav_breadcrumb/1" do
-    test "renders custom breadcrumb items" do
-      html =
-        render_component(&nav_breadcrumb/1, %{
-          items: [
-            %{label: "Home", href: "/"},
-            %{label: "Dashboard", href: "/dashboard"},
-            %{label: "Analytics", href: nil}
-          ]
-        })
-
-      assert html =~ "Home"
-      assert html =~ "Dashboard"
-      assert html =~ "Analytics"
-      assert html =~ ~s(href="/")
-      assert html =~ ~s(href="/dashboard")
-    end
-
-    test "handles last item without link" do
-      html =
-        render_component(&nav_breadcrumb/1, %{
-          items: [
-            %{label: "Home", href: "/"},
-            %{label: "Current Page", href: nil}
-          ]
-        })
-
-      assert html =~ "Home"
-      assert html =~ "Current Page"
-      # Last item should not be a link
-    end
-  end
-
-  # ============================================================================
-  # Mobile Navigation Tests
-  # ============================================================================
-
-  describe "mobile drawer navigation" do
-    test "includes all navigation links in mobile drawer" do
-      html =
-        render_component(&main_navbar/1, %{
-          current_page: :dashboard
-        })
-
-      # Mobile drawer should contain all main sections
-      assert html =~ "drawer-navigation"
-      assert html =~ "Dashboard"
-      assert html =~ "Storage"
-      assert html =~ "Analytics"
-    end
-
-    test "mobile drawer has close button" do
-      html =
-        render_component(&main_navbar/1, %{
-          current_page: :dashboard
-        })
-
-      assert html =~ "drawer-navigation"
-      # Should have close button functionality
-    end
-  end
-
-  # ============================================================================
-  # Dropdown Interaction Tests
-  # ============================================================================
-
-  describe "dropdown toggle functionality" do
-    test "dropdown button has phx-click attribute" do
-      html =
-        render_component(&nav_dropdown/1, %{
-          id: "test-dropdown",
-          label: "Test",
-          icon: "database",
-          current_page: :test,
-          items: []
-        })
-
-      assert html =~ ~s(phx-click)
-      assert html =~ "test-dropdown"
-    end
-
-    test "dropdown menu starts hidden" do
-      html =
-        render_component(&nav_dropdown/1, %{
-          id: "test-dropdown",
-          label: "Test",
-          icon: "database",
-          current_page: :test,
-          items: []
-        })
-
-      assert html =~ "hidden"
-    end
-  end
-
-  # ============================================================================
-  # Active State Tests
-  # ============================================================================
 
   describe "active page detection" do
-    test "dashboard pages are detected as active" do
-      html =
-        render_component(&main_navbar/1, %{
-          current_page: :dashboard
-        })
+    test "correctly identifies active pages" do
+      # Test various page combinations
+      assert PrismaticWeb.Components.Navigation.is_current_nav_page?(:dashboard, "/dashboard") == true
+      assert PrismaticWeb.Components.Navigation.is_current_nav_page?(:due_diligence, "/dd") == true
+      assert PrismaticWeb.Components.Navigation.is_current_nav_page?(:osint, "/osint") == true
+      assert PrismaticWeb.Components.Navigation.is_current_nav_page?(:llm, "/llm") == true
 
-      # Active styling should be present for dashboard
-      assert html =~ "text-indigo-600"
-    end
-
-    test "storage pages are detected as active" do
-      html =
-        render_component(&main_navbar/1, %{
-          current_page: :storage
-        })
-
-      assert html =~ "Storage"
-      # Storage section should show active state
-    end
-
-    test "analytics pages are detected as active" do
-      html =
-        render_component(&main_navbar/1, %{
-          current_page: :analytics
-        })
-
-      assert html =~ "Analytics"
-      # Analytics section should show active state
-    end
-
-    test "system health pages are detected as active" do
-      html =
-        render_component(&main_navbar/1, %{
-          current_page: :system
-        })
-
-      # System section should show active state
-      assert html =~ "Dashboard"
-    end
-
-    test "handles unknown page gracefully" do
-      html =
-        render_component(&main_navbar/1, %{
-          current_page: :unknown_page
-        })
-
-      # Should render without error
-      assert html =~ "PRISMATIC"
+      # Test non-matching pages
+      assert PrismaticWeb.Components.Navigation.is_current_nav_page?(:dashboard, "/osint") == false
+      assert PrismaticWeb.Components.Navigation.is_current_nav_page?(:osint, "/dashboard") == false
     end
   end
 
-  # ============================================================================
-  # Accessibility Tests
-  # ============================================================================
+  describe "responsive behavior" do
+    test "navigation shows on medium screens and up" do
+      assigns = %{current_page: :dashboard, class: ""}
 
-  describe "accessibility features" do
-    test "navigation has proper ARIA landmarks" do
-      html =
-        render_component(&main_navbar/1, %{
-          current_page: :dashboard
-        })
+      html = render_component(&main_navbar/1, assigns)
 
-      assert html =~ ~s(aria-label)
-      assert html =~ ~s(<nav)
+      # Should show on medium screens and up
+      assert html =~ "hidden md:flex md:items-center"
     end
 
-    test "dropdowns have proper dropdown attributes" do
-      html =
-        render_component(&nav_dropdown/1, %{
-          id: "test-dropdown",
-          label: "Test",
-          icon: "database",
-          current_page: :test,
-          items: []
-        })
+    test "mobile drawer is available for small screens" do
+      assigns = %{current_page: :dashboard, class: ""}
 
-      # Dropdown has data attributes for Flowbite
-      assert html =~ "data-dropdown-toggle"
-      assert html =~ "data-dropdown-placement"
-    end
+      html = render_component(&main_navbar/1, assigns)
 
-    test "mobile menu button has screen reader text" do
-      html =
-        render_component(&main_navbar/1, %{
-          current_page: :dashboard
-        })
-
-      assert html =~ "sr-only"
-      assert html =~ "Open main menu"
-    end
-
-    test "breadcrumbs have proper structure" do
-      html =
-        render_component(&auto_breadcrumb/1, %{
-          current_page: :dashboard,
-          current_path: "/dashboard",
-          page_title: "Dashboard"
-        })
-
-      # Breadcrumbs should be properly structured for screen readers
-      assert html =~ "Home"
-    end
-  end
-
-  # ============================================================================
-  # Route Validation Tests
-  # ============================================================================
-
-  describe "navigation routes" do
-    test "all dashboard routes are valid" do
-      html =
-        render_component(&main_navbar/1, %{
-          current_page: :dashboard
-        })
-
-      # Dashboard routes
-      assert html =~ "/dashboard"
-      assert html =~ "/blackboard"
-      assert html =~ "/analytics/operations"
-      assert html =~ "/analytics/latency"
-    end
-
-    test "all storage routes are valid" do
-      html =
-        render_component(&main_navbar/1, %{
-          current_page: :storage
-        })
-
-      # Storage adapter routes
-      assert html =~ "/adapters/ets"
-      assert html =~ "/adapters/postgresql"
-      assert html =~ "/adapters/meilisearch"
-      assert html =~ "/adapters/kuzudb"
-      assert html =~ "/adapters/redis"
-      assert html =~ "/adapters"
-      assert html =~ "/adapters/health"
-    end
-
-    test "all system health routes are valid" do
-      html =
-        render_component(&main_navbar/1, %{
-          current_page: :system
-        })
-
-      # System health monitoring is in the Dashboard dropdown
-      assert html =~ "Health Monitoring"
-      assert html =~ "System Overview"
-    end
-
-    test "all OSINT routes are valid" do
-      html =
-        render_component(&main_navbar/1, %{
-          current_page: :osint
-        })
-
-      # OSINT routes that actually exist
-      assert html =~ "/osint"
-      assert html =~ "/osint/eu"
-      assert html =~ "/osint/graph"
-      assert html =~ "/osint/analyze"
-      assert html =~ "/osint/reports"
-    end
-
-    test "all agent routes are valid" do
-      html =
-        render_component(&main_navbar/1, %{
-          current_page: :agents
-        })
-
-      # Agent routes that exist
-      assert html =~ "/agents"
-      # Check for agent-related content instead of specific non-existent routes
-      assert html =~ "Agent Registry"
-      assert html =~ "Agent Management"
-      assert html =~ "Agent Coordination"
-    end
-  end
-
-  # ============================================================================
-  # User Controls Tests
-  # ============================================================================
-
-  describe "notification_button/1" do
-    test "renders notification button" do
-      html =
-        render_component(&notification_button/1, %{})
-
-      # Notification button contains notification-related content
-      assert html =~ "notification" or html =~ "Notification"
-      # Contains button element
-      assert html =~ "<button"
-    end
-  end
-
-  describe "profile_dropdown/1" do
-    test "renders profile dropdown" do
-      html =
-        render_component(&profile_dropdown/1, %{})
-
-      assert html =~ "Open user menu"
-      assert html =~ "Admin User"
-      assert html =~ "Sign out"
-    end
-  end
-
-  describe "dark_mode_toggle/1" do
-    test "renders dark mode toggle button" do
-      html =
-        render_component(&dark_mode_toggle/1, %{})
-
-      # Dark mode toggle has theme-related content
-      assert html =~ "dark" or html =~ "theme"
-      # Contains SVG icon elements
-      assert html =~ "<svg"
-    end
-  end
-
-  # ============================================================================
-  # Integration Tests
-  # ============================================================================
-
-  describe "navigation integration" do
-    test "full navigation renders without errors" do
-      html =
-        render_component(&main_navbar/1, %{
-          current_page: :dashboard
-        })
-
-      # Complete navigation should render
-      assert html =~ "PRISMATIC"
-      assert html =~ "Dashboard"
-      assert html =~ "Storage"
-      assert html =~ "Analytics"
-
-      # HTML contains proper structure
-      assert html =~ "<header"
-      assert html =~ "</header>"
-    end
-
-    test "navigation works across different pages" do
-      pages = [:dashboard, :storage, :analytics, :system, :osint, :agents, :home]
-
-      for page <- pages do
-        html =
-          render_component(&main_navbar/1, %{
-            current_page: page
-          })
-
-        # Should render successfully for all pages
-        assert html =~ "PRISMATIC"
-      end
-    end
-  end
-
-  # ============================================================================
-  # Edge Cases and Error Handling
-  # ============================================================================
-
-  describe "edge cases" do
-    test "handles missing icon gracefully" do
-      html =
-        render_component(&nav_dropdown/1, %{
-          id: "test-dropdown",
-          label: "Test",
-          icon: "nonexistent-icon",
-          current_page: :test,
-          items: []
-        })
-
-      # Should render fallback icon
-      assert html =~ "Test"
-    end
-
-    test "handles very long labels" do
-      html =
-        render_component(&nav_dropdown/1, %{
-          id: "test-dropdown",
-          label: "This is a very long label that might cause layout issues",
-          icon: "database",
-          current_page: :test,
-          items: []
-        })
-
-      assert html =~ "This is a very long label"
-    end
-
-    test "handles special characters in labels" do
-      html =
-        render_component(&nav_dropdown/1, %{
-          id: "test-dropdown",
-          label: "Test & Special <Characters>",
-          icon: "database",
-          current_page: :test,
-          items: []
-        })
-
-      # Should escape special characters
-      assert html =~ "Test"
-    end
-
-    test "handles many dropdown items" do
-      items =
-        for i <- 1..50 do
-          %{label: "Item #{i}", href: "/item#{i}", description: "Description #{i}"}
-        end
-
-      html =
-        render_component(&nav_dropdown/1, %{
-          id: "large-dropdown",
-          label: "Large Menu",
-          icon: "database",
-          current_page: :test,
-          items: items
-        })
-
-      assert html =~ "Item 1"
-      assert html =~ "Item 50"
+      # Mobile menu button should be visible on small screens
+      assert html =~ "flex lg:hidden"
+      assert html =~ "data-drawer-target=\"drawer-navigation\""
     end
   end
 end

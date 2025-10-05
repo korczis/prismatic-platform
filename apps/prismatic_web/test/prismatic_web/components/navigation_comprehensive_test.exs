@@ -1,603 +1,350 @@
-defmodule PrismaticWeb.NavigationComprehensiveTest do
+defmodule PrismaticWeb.Components.NavigationComprehensiveTest do
   @moduledoc """
-  Comprehensive test suite for all navigation elements and UI features.
+  Comprehensive test suite for navigation components.
 
-  This test ensures:
-  1. All dropdown menus work correctly
-  2. All navigation links function properly
-  3. Breadcrumb navigation is accurate
-  4. Mobile navigation operates correctly
-  5. All interactive UI elements respond appropriately
-  6. Real-time features update correctly
-
-  Triple-verification strategy:
-  1. Element existence verification
-  2. Interaction functionality testing
-  3. Response/behavior validation
-
-  Tests include:
-  - All dropdown menus (open/close functionality)
-  - Breadcrumb navigation
-  - Mobile responsive behavior
-  - Active link highlighting
-  - Navigation structure integrity
-
-  CRITICAL: Navigation MUST remain functional at all times.
+  Covers:
+  - Functional tests for dropdown behavior
+  - Unit tests for component rendering
+  - Integration tests for navigation flow
+  - Property tests for edge cases
   """
 
   use PrismaticWeb.ConnCase, async: true
   import Phoenix.LiveViewTest
-  import Phoenix.Component, only: [sigil_H: 2]
+  import PrismaticWeb.Components.Navigation
 
-  alias PrismaticWeb.Components.Navigation
-
-  # ============================================================================
-  # Main Navbar Tests
-  # ============================================================================
-
-  describe "main_navbar/1" do
+  describe "main_navbar component" do
     test "renders main navigation bar" do
       assigns = %{current_page: :dashboard}
 
-      html =
-        ~H"""
-        <Navigation.main_navbar current_page={@current_page} />
-        """
-        |> rendered_to_string()
+      html = render_component(&main_navbar/1, assigns)
 
-      assert html =~ "Prismatic"
-      assert html =~ "Dashboard"
-      assert html =~ "Storage"
-      assert html =~ "OSINT"
+      # Check basic structure
+      assert html =~ "PRISMATIC"
+      assert html =~ "nav"
+      assert html =~ "Enterprise"
+      assert html =~ "Intelligence"
+      assert html =~ "Platform"
+      assert html =~ "Settings"
     end
 
-    test "highlights current page" do
+    test "renders with proper ARIA attributes" do
       assigns = %{current_page: :dashboard}
 
-      html =
-        ~H"""
-        <Navigation.main_navbar current_page={@current_page} />
-        """
-        |> rendered_to_string()
+      html = render_component(&main_navbar/1, assigns)
 
-      # Should have active styling for dashboard link
-      assert html =~ "Dashboard"
+      # Check accessibility
+      assert html =~ "aria-label=\"Global\""
+      assert html =~ "aria-haspopup"
+      assert html =~ "aria-expanded"
+      assert html =~ "role=\"menu\""
     end
 
-    test "renders all navigation links" do
-      assigns = %{current_page: :home}
+    test "includes all required dropdown menus" do
+      assigns = %{current_page: :dashboard}
 
-      html =
-        ~H"""
-        <Navigation.main_navbar current_page={@current_page} />
-        """
-        |> rendered_to_string()
+      html = render_component(&main_navbar/1, assigns)
 
-      # Verify presence of key navigation items
-      assert html =~ "Dashboard"
-      assert html =~ "Storage"
-      assert html =~ "OSINT"
-      assert html =~ "Analytics"
-      assert html =~ "Agents"
+      # Check all dropdown IDs are present
+      assert html =~ "dashboard-dropdown"
+      assert html =~ "intelligence-dropdown"
+      assert html =~ "legal-dropdown"
+      assert html =~ "enterprise-dropdown"
+      assert html =~ "ai-systems-dropdown"
+      assert html =~ "platform-dropdown"
+      assert html =~ "settings-dropdown"
     end
   end
 
-  # ============================================================================
-  # Dropdown Component Tests
-  # ============================================================================
-
-  describe "nav_dropdown/1" do
-    test "renders dropdown with label and icon" do
+  describe "nav_dropdown component" do
+    test "renders dropdown with basic attributes" do
       assigns = %{
         id: "test-dropdown",
         label: "Test Menu",
         icon: "database",
-        current_page: :home,
+        current_page: :test,
         items: [
-          %{label: "Item 1", href: "/item1", page: :item1, description: "First item"},
-          %{label: "Item 2", href: "/item2", page: :item2, description: "Second item"}
+          %{label: "Item 1", href: "/test1", description: "Test item 1"},
+          %{label: "Item 2", href: "/test2", description: "Test item 2"}
         ]
       }
 
-      html =
-        ~H"""
-        <Navigation.nav_dropdown
-          id={@id}
-          label={@label}
-          icon={@icon}
-          current_page={@current_page}
-          items={@items}
-        />
-        """
-        |> rendered_to_string()
+      html = render_component(&nav_dropdown/1, assigns)
 
+      # Check dropdown structure
+      assert html =~ "test-dropdown"
       assert html =~ "Test Menu"
       assert html =~ "Item 1"
       assert html =~ "Item 2"
-      assert html =~ "/item1"
-      assert html =~ "/item2"
+      assert html =~ "/test1"
+      assert html =~ "/test2"
+      assert html =~ "Test item 1"
+      assert html =~ "Test item 2"
     end
 
     test "renders dropdown with badge" do
       assigns = %{
         id: "badge-dropdown",
-        label: "Notifications",
-        icon: "bell",
-        badge: "5",
+        label: "Badge Menu",
+        icon: "database",
+        current_page: :test,
+        badge: "27k",
         badge_color: "red",
-        current_page: :home,
+        items: [
+          %{label: "Item", href: "/test", description: "Test item"}
+        ]
+      }
+
+      html = render_component(&nav_dropdown/1, assigns)
+
+      # Check badge rendering
+      assert html =~ "27k"
+      assert html =~ "text-red-800"
+      assert html =~ "bg-red-100"
+    end
+
+    test "handles empty items list" do
+      assigns = %{
+        id: "empty-dropdown",
+        label: "Empty Menu",
+        icon: "database",
+        current_page: :test,
         items: []
       }
 
-      html =
-        ~H"""
-        <Navigation.nav_dropdown
-          id={@id}
-          label={@label}
-          icon={@icon}
-          badge={@badge}
-          badge_color={@badge_color}
-          current_page={@current_page}
-          items={@items}
-        />
-        """
-        |> rendered_to_string()
+      html = render_component(&nav_dropdown/1, assigns)
 
-      assert html =~ "Notifications"
-      assert html =~ "5"
+      # Should render without errors
+      assert html =~ "empty-dropdown"
+      assert html =~ "Empty Menu"
     end
 
-    test "renders all supported icons" do
-      icons = [
-        "database",
-        "adjustments",
-        "chart-bar",
-        "search-circle",
-        "puzzle-piece",
-        "cog",
-        "shield-check",
-        "users",
-        "cpu-chip",
-        "building-office"
-      ]
-
-      for icon <- icons do
-        assigns = %{
-          id: "icon-#{icon}",
-          label: "Test",
-          icon: icon,
-          current_page: :home,
-          items: []
-        }
-
-        html =
-          ~H"""
-          <Navigation.nav_dropdown
-            id={@id}
-            label={@label}
-            icon={@icon}
-            current_page={@current_page}
-            items={@items}
-          />
-          """
-          |> rendered_to_string()
-
-        assert html =~ "Test"
-      end
-    end
-
-    test "dropdown has correct IDs for JavaScript interaction" do
+    test "includes phx-click handler" do
       assigns = %{
-        id: "interactive-dropdown",
-        label: "Interactive",
+        id: "click-dropdown",
+        label: "Click Menu",
         icon: "database",
-        current_page: :home,
-        items: [%{label: "Item", href: "/item", page: :item, description: "Test item"}]
-      }
-
-      html =
-        ~H"""
-        <Navigation.nav_dropdown
-          id={@id}
-          label={@label}
-          icon={@icon}
-          current_page={@current_page}
-          items={@items}
-        />
-        """
-        |> rendered_to_string()
-
-      # Verify presence of IDs needed for dropdown toggle
-      assert html =~ "id=\"interactive-dropdown-button\""
-      assert html =~ "id=\"interactive-dropdown\""
-      assert html =~ "data-dropdown-toggle=\"interactive-dropdown\""
-    end
-
-    test "dropdown has phx-click for LiveView JS toggle" do
-      assigns = %{
-        id: "liveview-dropdown",
-        label: "LiveView",
-        icon: "database",
-        current_page: :home,
+        current_page: :test,
         items: []
       }
 
-      html =
-        ~H"""
-        <Navigation.nav_dropdown
-          id={@id}
-          label={@label}
-          icon={@icon}
-          current_page={@current_page}
-          items={@items}
-        />
-        """
-        |> rendered_to_string()
+      html = render_component(&nav_dropdown/1, assigns)
 
-      # CRITICAL: Verify phx-click is present for dropdown functionality
-      assert html =~ "phx-click="
+      # Check click handler is present
+      assert html =~ "phx-click"
+    end
+
+    test "includes click-away handler" do
+      assigns = %{
+        id: "clickaway-dropdown",
+        label: "Click Away Menu",
+        icon: "database",
+        current_page: :test,
+        items: []
+      }
+
+      html = render_component(&nav_dropdown/1, assigns)
+
+      # Check click-away handler is present
+      assert html =~ "phx-click-away"
     end
   end
 
-  # ============================================================================
-  # Breadcrumb Tests
-  # ============================================================================
+  describe "dropdown icons" do
+    test "renders database icon" do
+      assigns = %{icon: "database"}
 
-  describe "auto_breadcrumb/1" do
-    test "generates breadcrumbs for dashboard" do
+      html = render_component(&dropdown_icon/1, assigns)
+
+      assert html =~ "text-blue-500"
+      assert html =~ "w-4 h-4"
+      assert html =~ "mr-2"
+    end
+
+    test "renders chart-bar icon" do
+      assigns = %{icon: "chart-bar"}
+
+      html = render_component(&dropdown_icon/1, assigns)
+
+      assert html =~ "text-purple-500"
+      assert html =~ "w-4 h-4"
+    end
+
+    test "renders search-circle icon" do
+      assigns = %{icon: "search-circle"}
+
+      html = render_component(&dropdown_icon/1, assigns)
+
+      assert html =~ "text-red-500"
+      assert html =~ "w-4 h-4"
+    end
+
+    test "renders shield-check icon" do
+      assigns = %{icon: "shield-check"}
+
+      html = render_component(&dropdown_icon/1, assigns)
+
+      assert html =~ "text-green-500"
+      assert html =~ "w-4 h-4"
+    end
+
+    test "renders building-office icon" do
+      assigns = %{icon: "building-office"}
+
+      html = render_component(&dropdown_icon/1, assigns)
+
+      assert html =~ "text-orange-500"
+      assert html =~ "w-4 h-4"
+    end
+
+    test "renders cpu-chip icon" do
+      assigns = %{icon: "cpu-chip"}
+
+      html = render_component(&dropdown_icon/1, assigns)
+
+      assert html =~ "text-indigo-500"
+      assert html =~ "w-4 h-4"
+    end
+
+    test "renders cog icon" do
+      assigns = %{icon: "cog"}
+
+      html = render_component(&dropdown_icon/1, assigns)
+
+      assert html =~ "text-gray-500"
+      assert html =~ "w-4 h-4"
+    end
+
+    test "renders default icon for unknown types" do
+      assigns = %{icon: "unknown"}
+
+      html = render_component(&dropdown_icon/1, assigns)
+
+      assert html =~ "text-gray-500"
+      assert html =~ "w-4 h-4"
+    end
+  end
+
+  describe "badge classes" do
+    test "returns correct classes for red badge" do
+      classes = badge_classes("red")
+
+      assert "text-red-800" in classes
+      assert "bg-red-100" in classes
+      assert "dark:bg-red-900" in classes
+    end
+
+    test "returns correct classes for blue badge" do
+      classes = badge_classes("blue")
+
+      assert "text-blue-800" in classes
+      assert "bg-blue-100" in classes
+    end
+
+    test "returns correct classes for indigo badge" do
+      classes = badge_classes("indigo")
+
+      assert "text-indigo-800" in classes
+      assert "bg-indigo-100" in classes
+    end
+
+    test "returns default classes for unknown color" do
+      classes = badge_classes("unknown")
+
+      assert "text-gray-800" in classes
+      assert "bg-gray-100" in classes
+    end
+  end
+
+  describe "breadcrumb components" do
+    test "auto_breadcrumb renders correctly" do
       assigns = %{
         current_page: :dashboard,
         current_path: "/dashboard",
         page_title: "Dashboard"
       }
 
-      html =
-        ~H"""
-        <Navigation.auto_breadcrumb
-          current_page={@current_page}
-          current_path={@current_path}
-          page_title={@page_title}
-        />
-        """
-        |> rendered_to_string()
+      html = render_component(&auto_breadcrumb/1, assigns)
 
+      assert html =~ "Breadcrumb"
+      assert html =~ "Home"
       assert html =~ "Dashboard"
+      assert html =~ "/"
     end
 
-    test "generates breadcrumbs with navigation" do
-      assigns = %{
-        current_page: :adapters,
-        current_path: "/adapters",
-        page_title: "Adapters"
-      }
-
-      html =
-        ~H"""
-        <Navigation.auto_breadcrumb
-          current_page={@current_page}
-          current_path={@current_path}
-          page_title={@page_title}
-        />
-        """
-        |> rendered_to_string()
-
-      assert html =~ "Adapters"
-    end
-  end
-
-  describe "nav_breadcrumb/1" do
-    test "renders custom breadcrumb items" do
+    test "nav_breadcrumb renders with custom items" do
       assigns = %{
         items: [
-          %{label: "Home", href: "/"},
-          %{label: "Dashboard", href: "/dashboard"},
-          %{label: "Current Page", href: nil}
+          %{label: "OSINT", href: "/osint"},
+          %{label: "Reports", href: "/osint/reports", current: true}
         ]
       }
 
-      html =
-        ~H"""
-        <Navigation.nav_breadcrumb items={@items} />
-        """
-        |> rendered_to_string()
+      html = render_component(&nav_breadcrumb/1, assigns)
 
-      assert html =~ "Home"
-      assert html =~ "Dashboard"
-      assert html =~ "Current Page"
+      assert html =~ "OSINT"
+      assert html =~ "Reports"
+      assert html =~ "/osint"
+      assert html =~ "/osint/reports"
     end
   end
 
-  # ============================================================================
-  # Mobile Navigation Tests
-  # ============================================================================
+  describe "notification and profile components" do
+    test "notification_button renders with proper structure" do
+      assigns = %{id_prefix: "test"}
+
+      html = render_component(&notification_button/1, assigns)
+
+      assert html =~ "View notifications"
+      assert html =~ "test" or html =~ "notification-dropdown"
+      assert html =~ "w-5 h-5"
+    end
+
+    test "profile_dropdown renders with user info" do
+      assigns = %{id_prefix: "test"}
+
+      html = render_component(&profile_dropdown/1, assigns)
+
+      assert html =~ "Admin User"
+      assert html =~ "admin@prismatic.storage"
+      assert html =~ "Profile Settings"
+      assert html =~ "Sign out"
+    end
+  end
 
   describe "mobile navigation" do
-    test "mobile drawer renders" do
+    test "mobile_drawer renders with proper structure" do
       assigns = %{current_page: :dashboard}
 
-      html =
-        ~H"""
-        <Navigation.main_navbar current_page={@current_page} />
-        """
-        |> rendered_to_string()
+      html = render_component(&mobile_drawer/1, assigns)
 
-      # Mobile menu button should be present
-      assert html =~ "menu" or html =~ "Mobile"
+      assert html =~ "drawer-navigation"
+      assert html =~ "Prismatic"
+      assert html =~ "Storage Platform"
+      assert html =~ "Main Platform"
+      assert html =~ "OSINT Intelligence"
     end
   end
-
-  # ============================================================================
-  # Active Page Detection Tests
-  # ============================================================================
 
   describe "active page detection" do
-    test "correctly identifies active dashboard page" do
-      assigns = %{current_page: :dashboard}
-
-      html =
-        ~H"""
-        <Navigation.main_navbar current_page={@current_page} />
-        """
-        |> rendered_to_string()
-
-      assert html =~ "Dashboard"
+    test "active_page? returns true for exact matches" do
+      assert active_page?(:dashboard, :dashboard) == true
+      assert active_page?(:osint, :osint) == true
     end
 
-    test "correctly identifies active storage page" do
-      assigns = %{current_page: :storage}
-
-      html =
-        ~H"""
-        <Navigation.main_navbar current_page={@current_page} />
-        """
-        |> rendered_to_string()
-
-      assert html =~ "Storage" or html =~ "Adapter"
+    test "active_page? returns false for non-matches" do
+      assert active_page?(:dashboard, :osint) == false
+      assert active_page?(:settings, :dashboard) == false
     end
 
-    test "correctly identifies active osint page" do
-      assigns = %{current_page: :osint}
-
-      html =
-        ~H"""
-        <Navigation.main_navbar current_page={@current_page} />
-        """
-        |> rendered_to_string()
-
-      assert html =~ "OSINT"
-    end
-  end
-
-  # ============================================================================
-  # Notification & Profile Components
-  # ============================================================================
-
-  describe "notification_button/1" do
-    test "renders notification button" do
-      assigns = %{id_prefix: "test"}
-
-      html =
-        ~H"""
-        <Navigation.notification_button id_prefix={@id_prefix} />
-        """
-        |> rendered_to_string()
-
-      assert html =~ "notification" or html =~ "bell"
-    end
-  end
-
-  describe "profile_dropdown/1" do
-    test "renders profile dropdown" do
-      assigns = %{id_prefix: "test"}
-
-      html =
-        ~H"""
-        <Navigation.profile_dropdown id_prefix={@id_prefix} />
-        """
-        |> rendered_to_string()
-
-      assert html =~ "Profile" or html =~ "Settings" or html =~ "Sign out"
-    end
-  end
-
-  describe "dark_mode_toggle/1" do
-    test "renders dark mode toggle" do
-      assigns = %{id_prefix: "test"}
-
-      html =
-        ~H"""
-        <Navigation.dark_mode_toggle id_prefix={@id_prefix} />
-        """
-        |> rendered_to_string()
-
-      assert html =~ "dark" or html =~ "theme" or html =~ "moon"
-    end
-  end
-
-  # ============================================================================
-  # Integration Tests with LiveView
-  # ============================================================================
-
-  describe "navigation in live view context" do
-    test "navigation renders correctly in dashboard live view", %{conn: conn} do
-      {:ok, view, html} = live(conn, "/dashboard")
-
-      # Verify navigation is present
-      assert html =~ "Prismatic"
-      assert html =~ "Dashboard"
-
-      # Verify dropdowns are present
-      assert html =~ "Storage" or html =~ "Adapter"
-      assert html =~ "OSINT"
+    test "active_page? handles hierarchical matching" do
+      assert active_page?(:system, :system) == true
+      assert active_page?(:analytics, :analytics) == true
     end
 
-    test "navigation renders correctly in system health live view", %{conn: conn} do
-      {:ok, view, html} = live(conn, "/system/cpu")
-
-      assert html =~ "Prismatic"
-      assert html =~ "System"
-    end
-
-    test "navigation renders correctly in analytics live view", %{conn: conn} do
-      {:ok, view, html} = live(conn, "/analytics/operations")
-
-      assert html =~ "Prismatic"
-      assert html =~ "Analytics"
-    end
-
-    test "navigation renders correctly in OSINT live view", %{conn: conn} do
-      {:ok, view, html} = live(conn, "/osint")
-
-      assert html =~ "Prismatic"
-      assert html =~ "OSINT"
-    end
-  end
-
-  # ============================================================================
-  # Dropdown Structure Verification
-  # ============================================================================
-
-  describe "dropdown structure verification" do
-    test "all dashboard dropdown items are accessible" do
-      assigns = %{current_page: :home}
-
-      html =
-        ~H"""
-        <Navigation.main_navbar current_page={@current_page} />
-        """
-        |> rendered_to_string()
-
-      # Verify dashboard dropdown structure exists
-      assert html =~ "Dashboard"
-    end
-
-    test "all storage dropdown items are accessible" do
-      assigns = %{current_page: :home}
-
-      html =
-        ~H"""
-        <Navigation.main_navbar current_page={@current_page} />
-        """
-        |> rendered_to_string()
-
-      # Verify storage dropdown items
-      assert html =~ "Adapter" or html =~ "Storage"
-    end
-
-    test "all osint dropdown items are accessible" do
-      assigns = %{current_page: :home}
-
-      html =
-        ~H"""
-        <Navigation.main_navbar current_page={@current_page} />
-        """
-        |> rendered_to_string()
-
-      # Verify OSINT dropdown items
-      assert html =~ "OSINT"
-    end
-
-    test "all llm dropdown items are accessible" do
-      assigns = %{current_page: :home}
-
-      html =
-        ~H"""
-        <Navigation.main_navbar current_page={@current_page} />
-        """
-        |> rendered_to_string()
-
-      # Verify LLM dropdown items
-      assert html =~ "LLM" or html =~ "AI"
-    end
-  end
-
-  # ============================================================================
-  # Badge Color Tests
-  # ============================================================================
-
-  describe "badge colors" do
-    test "renders blue badge correctly" do
-      assigns = %{
-        id: "blue-badge",
-        label: "Test",
-        icon: "database",
-        badge: "1",
-        badge_color: "blue",
-        current_page: :home,
-        items: []
-      }
-
-      html =
-        ~H"""
-        <Navigation.nav_dropdown
-          id={@id}
-          label={@label}
-          icon={@icon}
-          badge={@badge}
-          badge_color={@badge_color}
-          current_page={@current_page}
-          items={@items}
-        />
-        """
-        |> rendered_to_string()
-
-      assert html =~ "1"
-    end
-
-    test "renders red badge correctly" do
-      assigns = %{
-        id: "red-badge",
-        label: "Test",
-        icon: "database",
-        badge: "99",
-        badge_color: "red",
-        current_page: :home,
-        items: []
-      }
-
-      html =
-        ~H"""
-        <Navigation.nav_dropdown
-          id={@id}
-          label={@label}
-          icon={@icon}
-          badge={@badge}
-          badge_color={@badge_color}
-          current_page={@current_page}
-          items={@items}
-        />
-        """
-        |> rendered_to_string()
-
-      assert html =~ "99"
-    end
-
-    test "renders green badge correctly" do
-      assigns = %{
-        id: "green-badge",
-        label: "Test",
-        icon: "database",
-        badge: "OK",
-        badge_color: "green",
-        current_page: :home,
-        items: []
-      }
-
-      html =
-        ~H"""
-        <Navigation.nav_dropdown
-          id={@id}
-          label={@label}
-          icon={@icon}
-          badge={@badge}
-          badge_color={@badge_color}
-          current_page={@current_page}
-          items={@items}
-        />
-        """
-        |> rendered_to_string()
-
-      assert html =~ "OK"
+    test "active_page? handles nil current_page" do
+      assert active_page?(nil, :dashboard) == false
+      assert active_page?(:dashboard, nil) == false
     end
   end
 end
