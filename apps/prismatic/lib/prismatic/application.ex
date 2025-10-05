@@ -21,6 +21,9 @@ defmodule Prismatic.Application do
       # CORE BUSINESS LOGIC: Belongs in Prismatic app, NOT PrismaticWeb
       Prismatic.OSINT.SourcesInitializer,
 
+      # OSINT Investigation Orchestrator - AI-powered investigation coordination
+      Prismatic.OSINT.InvestigationOrchestrator,
+
       # Data Sources Registry - connector registry for investigations
       Prismatic.DataSources.Registry,
 
@@ -44,6 +47,16 @@ defmodule Prismatic.Application do
 
       # Blackboard - Shared reasoning space for agent collaboration
       Prismatic.Blackboard,
+
+      # Crawler Worker - Periodic web crawler for idner.cz
+      Prismatic.Crawler.Worker,
+
+      # Prompt Engine - Prompt execution with LLM integration
+      Prismatic.PromptEngine.Registry,
+      Prismatic.PromptEngine.ResultStore,
+
+      # Audio Processing - STT/TTS adapters for Voice I/O
+      Prismatic.Audio.Supervisor,
 
       # NEW: ChatSession Registry (for per-conversation processes)
       {Registry, keys: :unique, name: PrismaticWeb.LLM.ChatRegistry},
