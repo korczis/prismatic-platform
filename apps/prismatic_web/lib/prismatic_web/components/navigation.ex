@@ -111,7 +111,7 @@ defmodule PrismaticWeb.Components.Navigation do
         </div>
 
     <!-- Desktop Navigation with Dropdown Categories -->
-        <div class="lg:flex lg:items-center lg:gap-x-1">
+        <div class="hidden md:flex md:items-center md:gap-x-1">
           <!-- EXACTLY 7 MAIN DROPDOWNS (7±2 Principle) -->
           <!-- 1. Dashboard Dropdown -->
           <.nav_dropdown
@@ -122,12 +122,6 @@ defmodule PrismaticWeb.Components.Navigation do
             items={
               [
                 %{label: "System Overview", href: "/dashboard", description: "Main system dashboard"},
-                # TODO: Re-enable when CrossDomainDashboardLive infrastructure is ready
-                # %{
-                #   label: "Cross-Domain Integration",
-                #   href: "/cross-domain",
-                #   description: "Ultimate platform oversight and coordination"
-                # },
                 %{
                   label: "CPU Monitoring",
                   href: "/system/cpu",
@@ -153,32 +147,7 @@ defmodule PrismaticWeb.Components.Navigation do
                   href: "/analytics/latency",
                   description: "Response time distribution"
                 },
-                %{
-                  label: "ML Analytics",
-                  href: "/analytics/ml",
-                  description: "Machine Learning metrics"
-                },
-                %{
-                  label: "Data Science",
-                  href: "/analytics/datascience",
-                  description: "Data science workflows"
-                },
-                %{
-                  label: "Predictive Analytics",
-                  href: "/analytics/predictive",
-                  description: "Predictive modeling"
-                },
-                %{
-                  label: "BI Dashboard",
-                  href: "/analytics/bi",
-                  description: "Business Intelligence"
-                },
-                %{label: "Blackboard", href: "/blackboard", description: "Knowledge system"},
-                %{
-                  label: "Documentation & Testing",
-                  href: "/blackboard/docs",
-                  description: "Ex_docs, test results, coverage reports"
-                }
+                %{label: "Blackboard", href: "/blackboard", description: "Knowledge system"}
               ]
             }
           />
@@ -193,69 +162,24 @@ defmodule PrismaticWeb.Components.Navigation do
             badge_color="red"
             items={[
               %{
-                label: "Investigations Dashboard ⭐ NEW",
+                label: "Investigations Dashboard",
                 href: "/investigations",
                 description: "Triple-verified investigation reports"
               },
               %{
-                label: "Due Diligence (M&A Quick Scan)",
+                label: "Due Diligence",
                 href: "/dd",
                 description: "48-hour M&A intelligence reports"
               },
               %{
-                label: "Start Investigation",
-                href: "/osint/investigate",
-                description: "Begin new person investigation"
-              },
-              %{
-                label: "Intelligence Hub",
+                label: "OSINT Hub",
                 href: "/osint",
                 description: "Main OSINT operations center"
               },
               %{
-                label: "Graph Visualization",
-                href: "/osint/graph",
-                description: "Maltego-style entity graph"
-              },
-              %{
-                label: "Link Analysis",
-                href: "/osint/link-analysis",
-                description: "Maltego-grade graph visualization"
-              },
-              %{
-                label: "Czech Legal OSINT",
-                href: "/osint/czech-legal",
-                description: "Czech Republic legal intelligence"
-              },
-              %{
-                label: "Email Analysis",
-                href: "/osint/analyze/email",
-                description: "Email-to-profile intelligence"
-              },
-              %{
-                label: "Domain Analysis",
-                href: "/osint/analyze/domain",
-                description: "Domain intelligence and research"
-              },
-              %{
-                label: "IP Analysis",
-                href: "/osint/analyze/ip",
-                description: "IP address intelligence"
-              },
-              %{
-                label: "Social Media Analysis",
-                href: "/osint/analyze/social",
-                description: "Social media intelligence"
-              },
-              %{
-                label: "Bulk Analysis",
-                href: "/osint/analyze/bulk",
-                description: "Batch intelligence operations"
-              },
-              %{
-                label: "Google Dorks",
-                href: "/osint/google-dorks",
-                description: "Advanced Google search queries"
+                label: "Analysis Hub",
+                href: "/osint/analyze",
+                description: "Intelligence analysis tools"
               },
               %{
                 label: "EU OSINT Providers",
@@ -263,56 +187,20 @@ defmodule PrismaticWeb.Components.Navigation do
                 description: "27k European intelligence sources"
               },
               %{
-                label: "Reports Center",
-                href: "/osint/reports",
-                description: "Comprehensive intelligence reports"
-              },
-              %{
-                label: "Dark Web Intelligence",
-                href: "/osint/darkweb",
-                description: "Dark web monitoring and threats"
+                label: "Google Dorks",
+                href: "/osint/google-dorks",
+                description: "Advanced Google search queries"
               }
             ]}
           />
 
-    <!-- 3. Legal Dropdown -->
-          <.nav_dropdown
-            id="legal-dropdown"
-            label="Legal"
-            icon="shield-check"
-            current_page={@current_page}
-            items={[
-              %{
-                label: "Performance Analytics",
-                href: "/legal/performance",
-                description: "Legal performance dashboards"
-              },
-              %{label: "Case Management", href: "/legal/cases", description: "Legal case tracking"},
-              %{
-                label: "Compliance Monitor",
-                href: "/legal/compliance",
-                description: "Compliance monitoring"
-              },
-              %{
-                label: "Document Analysis",
-                href: "/legal/documents",
-                description: "Legal document processing"
-              }
-            ]}
-          />
-
-    <!-- 4. Enterprise Dropdown -->
+    <!-- 3. Enterprise Dropdown -->
           <.nav_dropdown
             id="enterprise-dropdown"
             label="Enterprise"
             icon="building-office"
             current_page={@current_page}
             items={[
-              %{
-                label: "Consolidation Dashboard",
-                href: "/enterprise/consolidation",
-                description: "Enterprise system consolidation"
-              },
               %{
                 label: "Financial Intelligence",
                 href: "/enterprise/financial",
@@ -332,16 +220,11 @@ defmodule PrismaticWeb.Components.Navigation do
                 label: "Market Intelligence",
                 href: "/enterprise/market",
                 description: "Market analysis and positioning"
-              },
-              %{
-                label: "Dependencies Analysis",
-                href: "/enterprise/dependencies",
-                description: "System dependency mapping"
               }
             ]}
           />
 
-    <!-- 5. AI Systems Dropdown -->
+    <!-- 4. AI Systems Dropdown -->
           <.nav_dropdown
             id="ai-systems-dropdown"
             label="AI"
@@ -351,7 +234,7 @@ defmodule PrismaticWeb.Components.Navigation do
             badge_color="indigo"
             items={[
               %{
-                label: "Prompt Library",
+                label: "LLM Hub",
                 href: "/llm",
                 description: "Browse and execute 27k+ prompts"
               },
@@ -359,12 +242,6 @@ defmodule PrismaticWeb.Components.Navigation do
                 label: "Prompt IDE",
                 href: "/prompt-ide",
                 description: "Interactive prompt engineering & execution"
-              },
-              %{label: "LLM Hub", href: "/llm/hub", description: "Main LLM management interface"},
-              %{
-                label: "Conversations",
-                href: "/llm/hub?view=conversations",
-                description: "Chat interface and history"
               },
               %{
                 label: "Agent Registry",
@@ -376,31 +253,11 @@ defmodule PrismaticWeb.Components.Navigation do
                 href: "/agents/management",
                 description: "Create, configure, and manage agents"
               },
-              %{
-                label: "Agent Coordination",
-                href: "/agents/coordination",
-                description: "Multi-agent task routing and orchestration"
-              },
-              %{
-                label: "Agent Performance",
-                href: "/agents/performance",
-                description: "Advanced performance metrics and insights"
-              },
-              %{
-                label: "IDE Workspace",
-                href: "/ide",
-                description: "Smalltalk-like IDE workspace"
-              },
-              %{label: "Blackboard System", href: "/blackboard", description: "Knowledge system"},
-              %{
-                label: "Blackboard Frames",
-                href: "/blackboard/frames",
-                description: "Frame-based knowledge representation"
-              }
+              %{label: "Blackboard System", href: "/blackboard", description: "Knowledge system"}
             ]}
           />
 
-    <!-- 6. Platform Dropdown -->
+    <!-- 5. Platform Dropdown -->
           <.nav_dropdown
             id="platform-dropdown"
             label="Platform"
@@ -409,29 +266,11 @@ defmodule PrismaticWeb.Components.Navigation do
             items={[
               %{label: "Storage Adapters", href: "/adapters", description: "Manage all adapters"},
               %{
-                label: "ETS In-Memory",
-                href: "/adapters/ets",
-                description: "High-performance caching"
-              },
-              %{
                 label: "PostgreSQL",
                 href: "/adapters/postgresql",
                 description: "Relational database"
               },
               %{label: "MeiliSearch", href: "/adapters/meilisearch", description: "Full-text search"},
-              %{label: "KuzuDB", href: "/adapters/kuzudb", description: "Graph database"},
-              %{label: "Redis", href: "/adapters/redis", description: "Distributed cache"},
-              %{label: "Migration Tools", href: "/migrations", description: "Data migrations"},
-              %{
-                label: "DevOps",
-                href: "/operations/devops",
-                description: "DevOps operations"
-              },
-              %{
-                label: "Performance",
-                href: "/operations/performance",
-                description: "Performance monitoring"
-              },
               %{
                 label: "Health Checks",
                 href: "/operations/health",
@@ -445,7 +284,7 @@ defmodule PrismaticWeb.Components.Navigation do
             ]}
           />
 
-    <!-- 7. Settings Dropdown -->
+    <!-- 6. Settings Dropdown -->
           <.nav_dropdown
             id="settings-dropdown"
             label="Settings"
@@ -467,16 +306,7 @@ defmodule PrismaticWeb.Components.Navigation do
                   label: "Security Settings",
                   href: "/settings/security",
                   description: "Security configuration"
-                },
-                %{label: "Migration Tools", href: "/migrations", description: "Data migrations"},
-                %{
-                  label: "Health Checks",
-                  href: "/operations/health",
-                  description: "Infrastructure health"
-                },
-                %{label: "AI Assistant", href: "/flowbite-ai", description: "Intelligent assistance"}
-                # TODO: Add Preferences when SettingsPreferencesLive is implemented
-                # %{label: "Preferences", href: "/settings/preferences", description: "User preferences"}
+                }
               ]
             }
           />
@@ -565,17 +395,11 @@ defmodule PrismaticWeb.Components.Navigation do
 
   def nav_dropdown(assigns) do
     ~H"""
-    <div class="relative">
-      <button
-        type="button"
-        id={"#{@id}-button"}
-        data-dropdown-toggle={@id}
-        aria-haspopup="true"
-        aria-expanded="false"
-        aria-controls={@id}
-        phx-click={toggle_dropdown(@id)}
-        class="flex items-center text-sm font-medium px-3 py-2.5 rounded-lg transition-all duration-200 text-gray-700 dark:text-gray-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-gray-50 dark:hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-400 focus:ring-offset-2 dark:focus:ring-offset-gray-900"
-        tabindex="0"
+    <div class="relative group">
+      <!-- Clickable dropdown button that navigates to primary route -->
+      <.link
+        navigate={get_primary_route(@label)}
+        class="flex items-center text-sm font-medium px-3 py-2.5 rounded-lg transition-all duration-200 text-gray-700 dark:text-gray-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-gray-50 dark:hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-400"
       >
         <span class="flex items-center">
           <.dropdown_icon icon={@icon} /> {@label}
@@ -584,53 +408,58 @@ defmodule PrismaticWeb.Components.Navigation do
               {@badge}
             </span>
           <% end %>
+          <!-- Dropdown arrow -->
+          <svg class="w-4 h-4 ml-1 transition-transform duration-200 group-hover:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+          </svg>
         </span>
-        <svg
-          class="w-4 h-4 ml-1 text-gray-400 dark:text-gray-500"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-        >
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-        </svg>
-      </button>
-      <div
-        id={@id}
-        data-dropdown-placement="bottom-start"
-        class="absolute left-0 z-20 mt-2 w-80 origin-top-left rounded-xl shadow-xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 transition-all duration-150 ease-in-out scale-95 opacity-0 pointer-events-none hidden"
-        role="menu"
-        aria-labelledby={"#{@id}-button"}
-        tabindex="-1"
-      >
-        <div class="py-2 text-sm text-gray-700 dark:text-gray-200">
-          <%= for item <- @items do %>
-            <.link
-              navigate={item.href}
-              class={[
-                "block px-4 py-3 rounded-lg mx-2 first:mt-0 last:mb-0 group transition-colors duration-200 hover:bg-gray-50 dark:hover:bg-gray-700",
-                if(@current_page == item[:page],
-                  do: "bg-indigo-50 dark:bg-indigo-950 font-semibold",
-                  else: ""
-                )
-              ]}
-              role="menuitem"
-              tabindex="-1"
-            >
-              <div class="flex flex-col">
-                <span class="font-semibold text-gray-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors duration-200">
-                  {item.label}
-                </span>
-                <span class="text-xs text-gray-500 dark:text-gray-400 mt-1 group-hover:text-gray-600 dark:group-hover:text-gray-300">
-                  {item.description}
-                </span>
-              </div>
-            </.link>
-          <% end %>
+      </.link>
+
+      <!-- Dropdown menu with CSS hover -->
+      <div class="absolute left-0 top-full mt-2 w-80 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
+        <div class="bg-white dark:bg-gray-800 divide-y divide-gray-100 dark:divide-gray-600 rounded-xl shadow-xl border border-gray-200 dark:border-gray-600">
+          <div class="px-4 py-3 border-b border-gray-100 dark:border-gray-600">
+            <span class="block text-sm font-semibold text-gray-900 dark:text-white">
+              <%= @label %> Navigation
+            </span>
+            <span class="block text-xs text-gray-500 dark:text-gray-400">
+              Quick access to <%= String.downcase(@label) %> features
+            </span>
+          </div>
+          <ul class="py-2 max-h-96 overflow-y-auto">
+            <%= for item <- @items do %>
+              <li>
+                <.link
+                  navigate={item.href}
+                  class="block px-4 py-3 text-sm text-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 dark:text-gray-200 dark:hover:text-white transition-colors duration-200"
+                >
+                  <div class="flex flex-col">
+                    <span class="font-medium"><%= item.label %></span>
+                    <%= if Map.get(item, :description) do %>
+                      <span class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                        <%= item.description %>
+                      </span>
+                    <% end %>
+                  </div>
+                </.link>
+              </li>
+            <% end %>
+          </ul>
         </div>
       </div>
     </div>
     """
   end
+
+  # Helper function to get primary route for each dropdown
+  defp get_primary_route("Dashboard"), do: "/dashboard"
+  defp get_primary_route("Intelligence"), do: "/osint/reports"
+  defp get_primary_route("Legal"), do: "/legal/performance"
+  defp get_primary_route("Enterprise"), do: "/enterprise/financial"
+  defp get_primary_route("AI"), do: "/llm"
+  defp get_primary_route("Platform"), do: "/adapters"
+  defp get_primary_route("Settings"), do: "/settings/system"
+  defp get_primary_route(_), do: "/dashboard"
 
   defp dropdown_icon(%{icon: "database"} = assigns) do
     ~H"""
@@ -1362,18 +1191,216 @@ defmodule PrismaticWeb.Components.Navigation do
     [base, color_classes]
   end
 
-  # Helper function for dropdown toggle using Phoenix.LiveView.JS
-  defp toggle_dropdown(dropdown_id) do
-    alias Phoenix.LiveView.JS
+  @doc """
+  Renders a dense cross-link navigation component for easy traversal.
 
-    # Toggle logic: if hidden class exists, show it; otherwise hide it
-    [
-      to: "##{dropdown_id}",
-      in: {"ease-out duration-150", "opacity-0 scale-95", "opacity-100 scale-100"},
-      out: {"ease-in duration-150", "opacity-100 scale-100", "opacity-0 scale-95"}
-    ]
-    |> JS.toggle()
-    |> JS.toggle_class("hidden", to: "##{dropdown_id}")
-    |> JS.toggle_class("pointer-events-none", to: "##{dropdown_id}")
+  This component provides quick access to all major platform sections
+  and can be included on any page for improved navigation.
+  """
+  attr :current_page, :atom, default: nil
+  attr :class, :string, default: ""
+
+  def cross_link_navigation(assigns) do
+    ~H"""
+    <div class={["bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm p-3 sm:p-4 mb-6", @class]}>
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-sm font-semibold text-gray-900 dark:text-white flex items-center">
+          <svg class="w-4 h-4 mr-2 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+          Quick Navigation
+        </h3>
+        <button class="text-xs text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 transition-colors duration-200">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Responsive Grid: 3 cols on mobile, 4 on tablet, 6 on desktop, 8 on large screens -->
+      <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-6 xl:grid-cols-8 gap-2">
+        <!-- Core Platform -->
+        <.quick_nav_link href="/dashboard" icon="📊" label="Dashboard" current_page={@current_page} />
+        <.quick_nav_link href="/system/cpu" icon="💻" label="System" current_page={@current_page} />
+        <.quick_nav_link href="/analytics/operations" icon="📈" label="Analytics" current_page={@current_page} />
+
+        <!-- Intelligence Suite -->
+        <.quick_nav_link href="/dd" icon="🔍" label="Due Diligence" current_page={@current_page} />
+        <.quick_nav_link href="/investigations" icon="🕵️" label="Investigations" current_page={@current_page} />
+        <.quick_nav_link href="/osint" icon="🌐" label="OSINT Hub" current_page={@current_page} />
+
+        <!-- AI & Automation -->
+        <.quick_nav_link href="/llm" icon="🤖" label="AI Hub" current_page={@current_page} />
+        <.quick_nav_link href="/prompt-ide" icon="⚡" label="Prompt IDE" current_page={@current_page} />
+        <.quick_nav_link href="/agents" icon="👥" label="Agents" current_page={@current_page} />
+
+        <!-- Enterprise Suite -->
+        <.quick_nav_link href="/enterprise/financial" icon="💰" label="Financial" current_page={@current_page} />
+        <.quick_nav_link href="/enterprise/risk" icon="⚠️" label="Risk" current_page={@current_page} />
+        <.quick_nav_link href="/legal/performance" icon="⚖️" label="Legal" current_page={@current_page} />
+
+        <!-- Platform Management -->
+        <.quick_nav_link href="/adapters" icon="🔧" label="Storage" current_page={@current_page} />
+        <.quick_nav_link href="/blackboard" icon="🧠" label="Knowledge" current_page={@current_page} />
+        <.quick_nav_link href="/settings/system" icon="⚙️" label="Settings" current_page={@current_page} />
+      </div>
+    </div>
+    """
   end
+
+  @doc """
+  Renders a quick navigation link for the cross-link navigation.
+  """
+  attr :href, :string, required: true
+  attr :icon, :string, required: true
+  attr :label, :string, required: true
+  attr :current_page, :atom, default: nil
+
+  def quick_nav_link(assigns) do
+    is_active = is_current_nav_page?(assigns.current_page, assigns.href)
+    assigns = assign(assigns, :is_active, is_active)
+
+    ~H"""
+    <.link
+      navigate={@href}
+      class={[
+        "flex flex-col items-center p-2 text-xs font-medium rounded-lg transition-all duration-200 group relative",
+        if(@is_active,
+          do: "text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/50 ring-2 ring-indigo-200 dark:ring-indigo-700",
+          else: "text-gray-600 dark:text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-gray-50 dark:hover:bg-gray-700"
+        )
+      ]}
+    >
+      <span class={[
+        "text-base sm:text-lg mb-1 transition-transform duration-200",
+        if(@is_active, do: "scale-110", else: "group-hover:scale-110")
+      ]}>
+        {@icon}
+      </span>
+      <span class="text-center leading-tight text-[10px] sm:text-xs">
+        {@label}
+      </span>
+      <%= if @is_active do %>
+        <div class="absolute -bottom-1 left-1/2 transform -translate-x-1/2 w-1 h-1 bg-indigo-500 rounded-full"></div>
+      <% end %>
+    </.link>
+    """
+  end
+
+  # Helper function to determine if current page matches navigation link
+  def is_current_nav_page?(current_page, href) do
+    case {current_page, href} do
+      {:dashboard, "/dashboard"} -> true
+      {:system, "/system/cpu"} -> true
+      {:analytics, "/analytics/operations"} -> true
+      {:due_diligence, "/dd"} -> true
+      {:investigations, "/investigations"} -> true
+      {:osint, "/osint"} -> true
+      {:osint_analyze, "/osint"} -> true
+      {:llm, "/llm"} -> true
+      {:prompt_ide, "/prompt-ide"} -> true
+      {:agents, "/agents"} -> true
+      {:enterprise_financial, "/enterprise/financial"} -> true
+      {:enterprise_risk, "/enterprise/risk"} -> true
+      {:legal, "/legal/performance"} -> true
+      {:adapters, "/adapters"} -> true
+      {:blackboard, "/blackboard"} -> true
+      {:settings, "/settings/system"} -> true
+      _ -> false
+    end
+  end
+
+  @doc """
+  Renders a contextual navigation sidebar for specific sections.
+
+  This provides section-specific navigation that adapts based on the current area.
+  """
+  attr :section, :atom, required: true
+  attr :current_page, :atom, default: nil
+  attr :class, :string, default: ""
+
+  def contextual_sidebar(assigns) do
+    ~H"""
+    <div class={["w-64 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 h-full overflow-y-auto", @class]}>
+      <div class="p-4">
+        <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+          <%= section_title(@section) %>
+        </h2>
+
+        <nav class="space-y-1">
+          <%= for item <- get_section_navigation(@section) do %>
+            <.link
+              navigate={item.href}
+              class={[
+                "flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors duration-200",
+                if(item.current,
+                  do: "text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/50",
+                  else: "text-gray-700 dark:text-gray-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-gray-50 dark:hover:bg-gray-800"
+                )
+              ]}
+            >
+              <span class="mr-3"><%= item.icon %></span>
+              <%= item.label %>
+              <%= if Map.get(item, :badge) do %>
+                <span class="ml-auto px-2 py-0.5 text-xs font-medium bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 rounded">
+                  <%= item.badge %>
+                </span>
+              <% end %>
+            </.link>
+          <% end %>
+        </nav>
+      </div>
+    </div>
+    """
+  end
+
+  # Section-specific navigation items
+  defp get_section_navigation(:intelligence) do
+    [
+      %{href: "/dd", icon: "🔍", label: "Due Diligence", current: false},
+      %{href: "/investigations", icon: "🕵️", label: "Investigations", current: false},
+      %{href: "/osint", icon: "🌐", label: "OSINT Hub", current: false},
+      %{href: "/osint/eu/providers", icon: "🇪🇺", label: "EU Providers", badge: "27k", current: false},
+      %{href: "/osint/google-dorks", icon: "🔎", label: "Google Dorks", current: false},
+      %{href: "/osint/link-analysis", icon: "🕸️", label: "Link Analysis", current: false}
+    ]
+  end
+
+  defp get_section_navigation(:enterprise) do
+    [
+      %{href: "/enterprise/financial", icon: "💰", label: "Financial Intelligence", current: false},
+      %{href: "/enterprise/revenue", icon: "📊", label: "Revenue Analytics", current: false},
+      %{href: "/enterprise/risk", icon: "⚠️", label: "Risk Management", current: false},
+      %{href: "/enterprise/market", icon: "📈", label: "Market Intelligence", current: false},
+      %{href: "/enterprise/dependencies", icon: "🔗", label: "Dependencies", current: false}
+    ]
+  end
+
+  defp get_section_navigation(:legal) do
+    [
+      %{href: "/legal/performance", icon: "📊", label: "Performance Analytics", current: false},
+      %{href: "/legal/cases", icon: "📋", label: "Case Management", current: false},
+      %{href: "/legal/compliance", icon: "✅", label: "Compliance Monitor", current: false},
+      %{href: "/legal/documents", icon: "📄", label: "Document Analysis", current: false}
+    ]
+  end
+
+  defp get_section_navigation(:ai) do
+    [
+      %{href: "/llm", icon: "🤖", label: "LLM Hub", current: false},
+      %{href: "/prompt-ide", icon: "⚡", label: "Prompt IDE", current: false},
+      %{href: "/agents", icon: "👥", label: "Agent Registry", current: false},
+      %{href: "/agents/management", icon: "🎛️", label: "Agent Management", current: false},
+      %{href: "/blackboard", icon: "🧠", label: "Knowledge System", current: false}
+    ]
+  end
+
+  defp get_section_navigation(_), do: []
+
+  defp section_title(:intelligence), do: "Intelligence & OSINT"
+  defp section_title(:enterprise), do: "Enterprise Suite"
+  defp section_title(:legal), do: "Legal Analytics"
+  defp section_title(:ai), do: "AI Systems"
+  defp section_title(_), do: "Navigation"
+
 end
