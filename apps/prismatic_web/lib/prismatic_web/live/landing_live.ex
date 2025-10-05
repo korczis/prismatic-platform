@@ -21,6 +21,7 @@ defmodule PrismaticWeb.LandingLive do
   - SEO-friendly markup
   """
   use PrismaticWeb, :live_view
+  alias PrismaticWeb.Components.Marketing
 
   @impl true
   def mount(_params, _session, socket) do
@@ -33,6 +34,7 @@ defmodule PrismaticWeb.LandingLive do
       |> assign(:platform_stats, platform_stats())
       |> assign(:features, features())
       |> assign(:enterprise_benefits, enterprise_benefits())
+      |> assign(:carousel_items, carousel_principles())
 
     {:ok, socket}
   end
@@ -63,6 +65,9 @@ defmodule PrismaticWeb.LandingLive do
     <!-- Platform Capabilities -->
       <.capabilities_section features={@features} />
 
+      <!-- Nine Core Principles Carousel -->
+      <Marketing.carousel items={@carousel_items} />
+
     <!-- 100 Features Showcase -->
       <.features_showcase_section />
 
@@ -74,7 +79,10 @@ defmodule PrismaticWeb.LandingLive do
       
     <!-- Technology Stack -->
       <.technology_section />
-      
+
+    <!-- Pricing Section -->
+      <.pricing_section />
+
     <!-- Final CTA -->
       <.cta_section />
     </div>
@@ -137,7 +145,7 @@ defmodule PrismaticWeb.LandingLive do
         <p class="text-xl sm:text-2xl md:text-3xl text-white/90 mb-12 max-w-4xl mx-auto leading-relaxed font-light">
           Next-generation intelligence platform with <span class="font-semibold text-cyan-300">100 integrated features</span>,
           unified storage, OSINT capabilities, enterprise analytics, interactive Livebooks, and AI-powered automation
-          in one powerful ecosystem.
+          in one powerful ecosystem. <span class="font-bold text-green-300">Only $1,500 - Your gateway from darkness to leadership</span>.
         </p>
         
     <!-- CTA Buttons -->
@@ -581,6 +589,767 @@ defmodule PrismaticWeb.LandingLive do
         </div>
       </div>
     </section>
+    """
+  end
+
+  # ====================================================================
+  # Pricing Section
+  # ====================================================================
+
+  defp pricing_section(assigns) do
+    ~H"""
+    <section class="py-24 bg-white dark:bg-gray-950">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Section Header -->
+        <div class="text-center mb-16">
+          <h2 class="text-4xl sm:text-5xl lg:text-6xl font-bold text-gray-900 dark:text-white mb-6">
+            <span class="block">Intelligence Packages</span>
+            <span class="block text-indigo-600 dark:text-indigo-400">For Every Scale</span>
+          </h2>
+          <p class="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
+            From individuals to Fortune 500 companies - transparent pricing with professional results at every tier.
+          </p>
+        </div>
+
+        <!-- Pricing Cards Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
+          <!-- I. Ember - $15 -->
+          <div class="bg-gradient-to-br from-slate-50 to-slate-100 dark:from-gray-800 dark:to-gray-900 rounded-3xl p-6 border-2 border-slate-300 dark:border-slate-700 shadow-lg hover:shadow-2xl transform hover:-translate-y-2 transition-all duration-300">
+            <!-- Badge -->
+            <div class="inline-block bg-slate-600 text-white text-xs font-semibold px-3 py-1 rounded-full mb-4">
+              I. EMBER
+            </div>
+
+            <!-- Pricing -->
+            <div class="mb-6">
+              <div class="flex items-baseline justify-center mb-2">
+                <span class="text-4xl font-black text-gray-900 dark:text-white">$15</span>
+              </div>
+              <div class="text-sm text-gray-600 dark:text-gray-300 text-center font-medium">
+                Solo Spark
+              </div>
+            </div>
+
+            <!-- Features -->
+            <div class="space-y-2 mb-6 min-h-[180px]">
+              <div class="flex items-start">
+                <svg
+                  class="w-4 h-4 text-orange-500 dark:text-orange-400 mr-2 flex-shrink-0 mt-0.5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M5 13l4 4L19 7"
+                  />
+                </svg>
+                <span class="text-xs text-gray-700 dark:text-gray-300">1-page summary</span>
+              </div>
+              <div class="flex items-start">
+                <svg
+                  class="w-4 h-4 text-orange-500 dark:text-orange-400 mr-2 flex-shrink-0 mt-0.5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M5 13l4 4L19 7"
+                  />
+                </svg>
+                <span class="text-xs text-gray-700 dark:text-gray-300">3 core findings</span>
+              </div>
+              <div class="flex items-start">
+                <svg
+                  class="w-4 h-4 text-orange-500 dark:text-orange-400 mr-2 flex-shrink-0 mt-0.5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M5 13l4 4L19 7"
+                  />
+                </svg>
+                <span class="text-xs text-gray-700 dark:text-gray-300">Automated OSINT</span>
+              </div>
+              <div class="flex items-start">
+                <svg
+                  class="w-4 h-4 text-orange-500 dark:text-orange-400 mr-2 flex-shrink-0 mt-0.5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M5 13l4 4L19 7"
+                  />
+                </svg>
+                <span class="text-xs text-gray-700 dark:text-gray-300">Lightweight risk note</span>
+              </div>
+            </div>
+
+            <!-- CTA Button -->
+            <.link
+              navigate="/dd?package=ember"
+              class="block w-full text-center px-4 py-2 text-sm font-semibold text-white bg-gradient-to-r from-slate-600 to-slate-700 hover:from-slate-700 hover:to-slate-800 rounded-xl shadow-lg transform hover:scale-105 transition-all duration-300"
+            >
+              Get Spark
+            </.link>
+
+            <!-- Note -->
+            <p class="text-xs text-gray-500 dark:text-gray-400 text-center mt-3">
+              Instant overview
+            </p>
+          </div>
+
+          <!-- II. Alloy - $150 -->
+          <div class="bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-900 rounded-3xl p-6 border-2 border-gray-300 dark:border-gray-700 shadow-lg hover:shadow-2xl transform hover:-translate-y-2 transition-all duration-300">
+            <!-- Badge -->
+            <div class="inline-block bg-gray-600 text-white text-xs font-semibold px-3 py-1 rounded-full mb-4">
+              II. ALLOY
+            </div>
+
+            <!-- Pricing -->
+            <div class="mb-6">
+              <div class="flex items-baseline justify-center mb-2">
+                <span class="text-4xl font-black text-gray-900 dark:text-white">$150</span>
+              </div>
+              <div class="text-sm text-gray-600 dark:text-gray-300 text-center font-medium">
+                Operational Insight
+              </div>
+            </div>
+
+            <!-- Features -->
+            <div class="space-y-2 mb-6 min-h-[180px]">
+              <div class="flex items-start">
+                <svg
+                  class="w-4 h-4 text-blue-500 dark:text-blue-400 mr-2 flex-shrink-0 mt-0.5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M5 13l4 4L19 7"
+                  />
+                </svg>
+                <span class="text-xs text-gray-700 dark:text-gray-300">5-page brief</span>
+              </div>
+              <div class="flex items-start">
+                <svg
+                  class="w-4 h-4 text-blue-500 dark:text-blue-400 mr-2 flex-shrink-0 mt-0.5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M5 13l4 4L19 7"
+                  />
+                </svg>
+                <span class="text-xs text-gray-700 dark:text-gray-300">1000+ OSINT sources</span>
+              </div>
+              <div class="flex items-start">
+                <svg
+                  class="w-4 h-4 text-blue-500 dark:text-blue-400 mr-2 flex-shrink-0 mt-0.5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M5 13l4 4L19 7"
+                  />
+                </svg>
+                <span class="text-xs text-gray-700 dark:text-gray-300">Network graph</span>
+              </div>
+              <div class="flex items-start">
+                <svg
+                  class="w-4 h-4 text-blue-500 dark:text-blue-400 mr-2 flex-shrink-0 mt-0.5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M5 13l4 4L19 7"
+                  />
+                </svg>
+                <span class="text-xs text-gray-700 dark:text-gray-300">Risk radar</span>
+              </div>
+            </div>
+
+            <!-- CTA Button -->
+            <.link
+              navigate="/dd?package=alloy"
+              class="block w-full text-center px-4 py-2 text-sm font-semibold text-white bg-gradient-to-r from-gray-600 to-gray-700 hover:from-gray-700 hover:to-gray-800 rounded-xl shadow-lg transform hover:scale-105 transition-all duration-300"
+            >
+              Get Insight
+            </.link>
+
+            <!-- Note -->
+            <p class="text-xs text-gray-500 dark:text-gray-400 text-center mt-3">
+              Verified vhled
+            </p>
+          </div>
+
+          <!-- III. Prism - $1,500 (Featured) -->
+          <div class="bg-gradient-to-br from-indigo-50 to-purple-50 dark:from-indigo-900 dark:to-purple-900 rounded-3xl p-6 border-4 border-indigo-500 dark:border-indigo-600 shadow-2xl hover:shadow-3xl transform hover:-translate-y-2 transition-all duration-300 relative">
+            <!-- Popular Badge -->
+            <div class="absolute -top-3 left-1/2 transform -translate-x-1/2">
+              <span class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs font-bold px-4 py-1 rounded-full shadow-lg">
+                ⭐ POPULAR
+              </span>
+            </div>
+
+            <!-- Badge -->
+            <div class="inline-block bg-indigo-600 text-white text-xs font-semibold px-3 py-1 rounded-full mb-4 mt-2">
+              III. PRISM
+            </div>
+
+            <!-- Pricing -->
+            <div class="mb-6">
+              <div class="flex items-baseline justify-center mb-2">
+                <span class="text-4xl font-black text-gray-900 dark:text-white">$1,500</span>
+              </div>
+              <div class="text-sm text-gray-600 dark:text-gray-300 text-center font-medium">
+                Corporate Deep Scan
+            </div>
+            </div>
+
+            <!-- Features -->
+            <div class="space-y-2 mb-6 min-h-[180px]">
+              <div class="flex items-start">
+                <svg
+                  class="w-4 h-4 text-indigo-500 dark:text-indigo-400 mr-2 flex-shrink-0 mt-0.5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M5 13l4 4L19 7"
+                  />
+                </svg>
+                <span class="text-xs text-gray-700 dark:text-gray-300">25-page report</span>
+              </div>
+              <div class="flex items-start">
+                <svg
+                  class="w-4 h-4 text-indigo-500 dark:text-indigo-400 mr-2 flex-shrink-0 mt-0.5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M5 13l4 4L19 7"
+                  />
+                </svg>
+                <span class="text-xs text-gray-700 dark:text-gray-300">Agent-verified</span>
+              </div>
+              <div class="flex items-start">
+                <svg
+                  class="w-4 h-4 text-indigo-500 dark:text-indigo-400 mr-2 flex-shrink-0 mt-0.5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M5 13l4 4L19 7"
+                  />
+                </svg>
+                <span class="text-xs text-gray-700 dark:text-gray-300">Entity graph</span>
+              </div>
+              <div class="flex items-start">
+                <svg
+                  class="w-4 h-4 text-indigo-500 dark:text-indigo-400 mr-2 flex-shrink-0 mt-0.5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M5 13l4 4L19 7"
+                  />
+                </svg>
+                <span class="text-xs text-gray-700 dark:text-gray-300">Timeline analysis</span>
+              </div>
+              <div class="flex items-start">
+                <svg
+                  class="w-4 h-4 text-indigo-500 dark:text-indigo-400 mr-2 flex-shrink-0 mt-0.5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M5 13l4 4L19 7"
+                  />
+                </svg>
+                <span class="text-xs text-gray-700 dark:text-gray-300">Compliance check</span>
+              </div>
+            </div>
+
+            <!-- CTA Button -->
+            <.link
+              navigate="/dd?package=prism"
+              class="block w-full text-center px-4 py-3 text-sm font-semibold text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 rounded-xl shadow-2xl transform hover:scale-105 transition-all duration-300"
+            >
+              Get Deep Scan
+            </.link>
+
+            <!-- Note -->
+            <p class="text-xs text-gray-600 dark:text-gray-300 text-center mt-3 font-medium">
+              Analytical jistota
+            </p>
+          </div>
+
+          <!-- IV. Dominion - $15,000 -->
+          <div class="bg-gradient-to-br from-yellow-50 to-orange-50 dark:from-yellow-900 dark:to-orange-900 rounded-3xl p-6 border-2 border-yellow-400 dark:border-yellow-600 shadow-lg hover:shadow-2xl transform hover:-translate-y-2 transition-all duration-300">
+            <!-- Badge -->
+            <div class="inline-block bg-gradient-to-r from-yellow-600 to-orange-600 text-white text-xs font-semibold px-3 py-1 rounded-full mb-4">
+              IV. DOMINION
+            </div>
+
+            <!-- Pricing -->
+            <div class="mb-6">
+              <div class="flex items-baseline justify-center mb-2">
+                <span class="text-4xl font-black text-gray-900 dark:text-white">$15k</span>
+              </div>
+              <div class="text-sm text-gray-600 dark:text-gray-300 text-center font-medium">
+                Strategic Intelligence Suite
+              </div>
+            </div>
+
+            <!-- Features -->
+            <div class="space-y-2 mb-6 min-h-[180px]">
+              <div class="flex items-start">
+                <svg
+                  class="w-4 h-4 text-yellow-500 dark:text-yellow-400 mr-2 flex-shrink-0 mt-0.5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M5 13l4 4L19 7"
+                  />
+                </svg>
+                <span class="text-xs text-gray-700 dark:text-gray-300">100-page report</span>
+              </div>
+              <div class="flex items-start">
+                <svg
+                  class="w-4 h-4 text-yellow-500 dark:text-yellow-400 mr-2 flex-shrink-0 mt-0.5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M5 13l4 4L19 7"
+                  />
+                </svg>
+                <span class="text-xs text-gray-700 dark:text-gray-300">Multi-agent orchestration</span>
+              </div>
+              <div class="flex items-start">
+                <svg
+                  class="w-4 h-4 text-yellow-500 dark:text-yellow-400 mr-2 flex-shrink-0 mt-0.5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M5 13l4 4L19 7"
+                  />
+                </svg>
+                <span class="text-xs text-gray-700 dark:text-gray-300">Live BI dashboard</span>
+              </div>
+              <div class="flex items-start">
+                <svg
+                  class="w-4 h-4 text-yellow-500 dark:text-yellow-400 mr-2 flex-shrink-0 mt-0.5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M5 13l4 4L19 7"
+                  />
+                </svg>
+                <span class="text-xs text-gray-700 dark:text-gray-300">Predictive modeling</span>
+              </div>
+              <div class="flex items-start">
+                <svg
+                  class="w-4 h-4 text-yellow-500 dark:text-yellow-400 mr-2 flex-shrink-0 mt-0.5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M5 13l4 4L19 7"
+                  />
+                </svg>
+                <span class="text-xs text-gray-700 dark:text-gray-300">30-day monitoring</span>
+              </div>
+            </div>
+
+            <!-- CTA Button -->
+            <.link
+              navigate="/dd?package=dominion"
+              class="block w-full text-center px-4 py-2 text-sm font-semibold text-white bg-gradient-to-r from-yellow-600 to-orange-600 hover:from-yellow-700 hover:to-orange-700 rounded-xl shadow-lg transform hover:scale-105 transition-all duration-300"
+            >
+              Get Suite
+            </.link>
+
+            <!-- Note -->
+            <p class="text-xs text-gray-500 dark:text-gray-400 text-center mt-3">
+              Strategic kontrola
+            </p>
+          </div>
+
+          <!-- V. Singularity - $150,000 -->
+          <div class="bg-gradient-to-br from-pink-50 to-rose-50 dark:from-pink-900 dark:to-rose-900 rounded-3xl p-6 border-4 border-pink-500 dark:border-pink-600 shadow-2xl hover:shadow-3xl transform hover:-translate-y-2 transition-all duration-300 relative">
+            <!-- Singularity Badge -->
+            <div class="absolute -top-3 left-1/2 transform -translate-x-1/2">
+              <span class="bg-gradient-to-r from-pink-600 to-rose-600 text-white text-xs font-bold px-4 py-1 rounded-full shadow-lg">
+                ⚡ SINGULARITY
+              </span>
+            </div>
+
+            <!-- Badge -->
+            <div class="inline-block bg-gradient-to-r from-pink-600 to-rose-600 text-white text-xs font-semibold px-3 py-1 rounded-full mb-4 mt-2">
+              V. SINGULARITY
+            </div>
+
+            <!-- Pricing -->
+            <div class="mb-6">
+              <div class="flex items-baseline justify-center mb-2">
+                <span class="text-4xl font-black text-gray-900 dark:text-white">$150k</span>
+              </div>
+              <div class="text-sm text-gray-600 dark:text-gray-300 text-center font-medium">
+                Total Spectrum Intelligence
+              </div>
+            </div>
+
+            <!-- Features -->
+            <div class="space-y-2 mb-6 min-h-[180px]">
+              <div class="flex items-start">
+                <svg
+                  class="w-4 h-4 text-pink-500 dark:text-pink-400 mr-2 flex-shrink-0 mt-0.5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M5 13l4 4L19 7"
+                  />
+                </svg>
+                <span class="text-xs text-gray-700 dark:text-gray-300">Dedicated instance</span>
+              </div>
+              <div class="flex items-start">
+                <svg
+                  class="w-4 h-4 text-pink-500 dark:text-pink-400 mr-2 flex-shrink-0 mt-0.5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M5 13l4 4L19 7"
+                  />
+                </svg>
+                <span class="text-xs text-gray-700 dark:text-gray-300">Continuous ingestion</span>
+              </div>
+              <div class="flex items-start">
+                <svg
+                  class="w-4 h-4 text-pink-500 dark:text-pink-400 mr-2 flex-shrink-0 mt-0.5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M5 13l4 4L19 7"
+                  />
+                </svg>
+                <span class="text-xs text-gray-700 dark:text-gray-300">Cognitive analysis</span>
+              </div>
+              <div class="flex items-start">
+                <svg
+                  class="w-4 h-4 text-pink-500 dark:text-pink-400 mr-2 flex-shrink-0 mt-0.5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M5 13l4 4L19 7"
+                  />
+                </svg>
+                <span class="text-xs text-gray-700 dark:text-gray-300">90-day oversight</span>
+              </div>
+              <div class="flex items-start">
+                <svg
+                  class="w-4 h-4 text-pink-500 dark:text-pink-400 mr-2 flex-shrink-0 mt-0.5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M5 13l4 4L19 7"
+                  />
+                </svg>
+                <span class="text-xs text-gray-700 dark:text-gray-300">Executive workshops</span>
+              </div>
+            </div>
+
+            <!-- CTA Button -->
+            <.link
+              navigate="/dd?package=singularity"
+              class="block w-full text-center px-4 py-3 text-sm font-semibold text-white bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-700 hover:to-rose-700 rounded-xl shadow-2xl transform hover:scale-105 transition-all duration-300"
+            >
+              Contact Us
+            </.link>
+
+            <!-- Note -->
+            <p class="text-xs text-gray-600 dark:text-gray-300 text-center mt-3 font-medium">
+              ⚡ Total převaha
+            </p>
+          </div>
+        </div>
+
+        <!-- Bottom Note -->
+        <p class="text-center text-gray-600 dark:text-gray-400 mt-12 text-lg">
+          All packages include professional reporting, data export, and 30-day support period.
+        </p>
+
+        <!-- Comparison Cards Section -->
+        <div class="mt-20">
+          <h3 class="text-3xl font-bold text-gray-900 dark:text-white text-center mb-12">
+            Compare Intelligence Tiers
+          </h3>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 max-w-6xl mx-auto">
+            <!-- Comparison Card 1: Ember vs Alloy -->
+            <.comparison_card
+              tier1="I. EMBER"
+              price1="$15"
+              tier2="II. ALLOY"
+              price2="$150"
+              title="Entry Level Comparison"
+              differences={[
+                %{feature: "Report Size", tier1: "1 page", tier2: "5 pages"},
+                %{feature: "OSINT Sources", tier1: "Automated", tier2: "1,000+"},
+                %{feature: "Analysis", tier1: "Basic risk note", tier2: "Network graph"},
+                %{feature: "Verification", tier1: "None", tier2: "Human verified"},
+                %{feature: "Best For", tier1: "Quick checks", tier2: "Go/no-go decisions"}
+              ]}
+              gradient1="from-slate-500 to-slate-600"
+              gradient2="from-gray-500 to-gray-600"
+            />
+
+            <!-- Comparison Card 2: Alloy vs Prism -->
+            <.comparison_card
+              tier1="II. ALLOY"
+              price1="$150"
+              tier2="III. PRISM"
+              price2="$1,500"
+              title="Small to Mid-Market"
+              differences={[
+                %{feature: "Report Size", tier1: "5 pages", tier2: "25 pages"},
+                %{feature: "Intelligence", tier1: "1,000+ sources", tier2: "27,000+ sources"},
+                %{feature: "Analysis Depth", tier1: "Pattern detection", tier2: "Agent-verified"},
+                %{feature: "Deliverables", tier1: "Risk radar", tier2: "Entity graphs + timeline"},
+                %{feature: "Best For", tier1: "Hypothesis testing", tier2: "Investment decisions"}
+              ]}
+              gradient1="from-gray-500 to-gray-600"
+              gradient2="from-indigo-500 to-purple-600"
+              highlight2={true}
+            />
+
+            <!-- Comparison Card 3: Prism vs Dominion -->
+            <.comparison_card
+              tier1="III. PRISM"
+              price1="$1,500"
+              tier2="IV. DOMINION"
+              price2="$15,000"
+              title="Corporate to Enterprise"
+              differences={[
+                %{feature: "Report Size", tier1: "25 pages", tier2: "100 pages"},
+                %{feature: "Orchestration", tier1: "Single analyst", tier2: "Multi-agent"},
+                %{feature: "Tools", tier1: "Static report", tier2: "Live BI dashboard"},
+                %{feature: "Monitoring", tier1: "One-time", tier2: "30-day continuous"},
+                %{feature: "Best For", tier1: "Due diligence", tier2: "Strategic planning"}
+              ]}
+              gradient1="from-indigo-500 to-purple-600"
+              gradient2="from-yellow-500 to-orange-600"
+              highlight1={true}
+            />
+
+            <!-- Comparison Card 4: Dominion vs Singularity -->
+            <.comparison_card
+              tier1="IV. DOMINION"
+              price1="$15,000"
+              tier2="V. SINGULARITY"
+              price2="$150,000"
+              title="Enterprise to Total Spectrum"
+              differences={[
+                %{feature: "Deployment", tier1: "Shared infrastructure", tier2: "Dedicated instance"},
+                %{feature: "Intelligence", tier1: "100-page report", tier2: "Living system"},
+                %{feature: "Analysis", tier1: "Predictive modeling", tier2: "Cognitive AI"},
+                %{feature: "Duration", tier1: "30-day monitoring", tier2: "90-day oversight"},
+                %{feature: "Best For", tier1: "Risk management", tier2: "Total situational dominance"}
+              ]}
+              gradient1="from-yellow-500 to-orange-600"
+              gradient2="from-pink-500 to-rose-600"
+              highlight2={true}
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+    """
+  end
+
+  # ====================================================================
+  # Comparison Card Component
+  # ====================================================================
+
+  attr :tier1, :string, required: true
+  attr :price1, :string, required: true
+  attr :tier2, :string, required: true
+  attr :price2, :string, required: true
+  attr :title, :string, required: true
+  attr :differences, :list, required: true
+  attr :gradient1, :string, required: true
+  attr :gradient2, :string, required: true
+  attr :highlight1, :boolean, default: false
+  attr :highlight2, :boolean, default: false
+
+  defp comparison_card(assigns) do
+    ~H"""
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 overflow-hidden hover:shadow-2xl transition-all duration-300">
+      <!-- Card Header -->
+      <div class="bg-gradient-to-r from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+        <h4 class="text-lg font-bold text-gray-900 dark:text-white text-center">
+          {@title}
+        </h4>
+      </div>
+
+      <!-- Tier Comparison Header -->
+      <div class="grid grid-cols-2 gap-4 p-6 bg-gray-50 dark:bg-gray-900">
+        <!-- Tier 1 -->
+        <div class={"text-center p-4 rounded-xl #{if @highlight1, do: "ring-2 ring-indigo-500 scale-105", else: ""}"}>
+          <div class={"inline-block bg-gradient-to-r #{@gradient1} text-white text-xs font-bold px-3 py-1 rounded-full mb-2"}>
+            {@tier1}
+          </div>
+          <div class="text-2xl font-black text-gray-900 dark:text-white">{@price1}</div>
+        </div>
+
+        <!-- Tier 2 -->
+        <div class={"text-center p-4 rounded-xl #{if @highlight2, do: "ring-2 ring-indigo-500 scale-105", else: ""}"}>
+          <div class={"inline-block bg-gradient-to-r #{@gradient2} text-white text-xs font-bold px-3 py-1 rounded-full mb-2"}>
+            {@tier2}
+          </div>
+          <div class="text-2xl font-black text-gray-900 dark:text-white">{@price2}</div>
+        </div>
+      </div>
+
+      <!-- Differences Table -->
+      <div class="divide-y divide-gray-200 dark:divide-gray-700">
+        <%= for diff <- @differences do %>
+          <div class="grid grid-cols-2 gap-4 px-6 py-4 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+            <!-- Feature Label -->
+            <div class="col-span-2 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2">
+              {diff.feature}
+            </div>
+
+            <!-- Tier 1 Value -->
+            <div class="text-sm text-gray-700 dark:text-gray-300 pl-4 border-l-2 border-gray-300 dark:border-gray-600">
+              {diff.tier1}
+            </div>
+
+            <!-- Tier 2 Value -->
+            <div class="text-sm font-semibold text-gray-900 dark:text-white pl-4 border-l-2 border-indigo-500">
+              {diff.tier2}
+            </div>
+          </div>
+        <% end %>
+      </div>
+
+      <!-- Upgrade Arrow -->
+      <div class="flex items-center justify-center py-4 bg-gradient-to-r from-gray-50 to-indigo-50 dark:from-gray-900 dark:to-indigo-900">
+        <svg
+          class="w-6 h-6 text-indigo-600 dark:text-indigo-400"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"
+          />
+        </svg>
+        <span class="ml-2 text-sm font-semibold text-indigo-600 dark:text-indigo-400">
+          Upgrade for enhanced capabilities
+        </span>
+      </div>
+    </div>
     """
   end
 
@@ -1148,4 +1917,85 @@ defmodule PrismaticWeb.LandingLive do
   defp get_color_class("orange", "text"), do: "text-orange-600 dark:text-orange-400"
   defp get_color_class("purple", "bg"), do: "bg-gradient-to-br from-purple-600 to-pink-600"
   defp get_color_class("purple", "text"), do: "text-purple-600 dark:text-purple-400"
+
+  # ====================================================================
+  # Nine Core Principles Data for Carousel
+  # ====================================================================
+
+  defp carousel_principles do
+    [
+      %{
+        id: "blackboard",
+        quote: "Sdílená paměť agentů je zákon.",
+        sub: "Blackboard drží realitu pohromadě, zbytek je šum.",
+        href: "/blackboard",
+        img: "/images/landing/blackboard.jpg",
+        aria: "Přejít na Blackboard - sdílenou paměť agentů"
+      },
+      %{
+        id: "agents",
+        quote: "Spolupráce před genialitou jednotlivce.",
+        sub: "180+ agentů v orchestraci, ne chaos.",
+        href: "/agents",
+        img: "/images/landing/agents.jpg",
+        aria: "Přejít na Agent Registry - správu agentů"
+      },
+      %{
+        id: "societies",
+        quote: "Společnosti agentů, ne chaos procesů.",
+        sub: "Koordinované týmy řeší komplexní mise.",
+        href: "/societies",
+        img: "/images/landing/societies.jpg",
+        aria: "Přejít na Agent Societies - společnosti agentů"
+      },
+      %{
+        id: "analytics",
+        quote: "Měř to, co řídíš. Řiď to, co měříš.",
+        sub: "Real-time BI dashboards pro každou operaci.",
+        href: "/analytics/operations",
+        img: "/images/landing/analytics.jpg",
+        aria: "Přejít na Analytics - operační analytiku"
+      },
+      %{
+        id: "adapters",
+        quote: "Jeden API povládne všem backendům.",
+        sub: "Trait-based storage abstrakce pro svobodu.",
+        href: "/adapters",
+        img: "/images/landing/adapters.jpg",
+        aria: "Přejít na Adapters - správu adaptérů"
+      },
+      %{
+        id: "swagger",
+        quote: "Dokumentace je smlouva, ne omluva.",
+        sub: "Živá API spec jako jediný zdroj pravdy.",
+        href: "/swaggerui",
+        img: "/images/landing/swagger.jpg",
+        aria: "Přejít na Swagger - API dokumentaci"
+      },
+      %{
+        id: "chat",
+        quote: "Konverzace je rozhraní, ne dekorace.",
+        sub: "Multi-agent chat jako pracovní nástroj.",
+        href: "/multi-agent-chat",
+        img: "/images/landing/chat.jpg",
+        aria: "Přejít na Multi-Agent Chat"
+      },
+      %{
+        id: "osint",
+        quote: "Viditelnost je síla.",
+        sub: "Czech legal, EU institutions, 50+ OSINT zdrojů.",
+        href: "/osint",
+        img: "/images/landing/osint.jpg",
+        aria: "Přejít na OSINT - intelligence hub"
+      },
+      %{
+        id: "docs",
+        quote: "Bez čitelnosti není udržitelnost.",
+        sub: "835+ dokumentů v KNOWLEDGE_INDEX.md.",
+        href: "/swaggerui",
+        img: "/images/landing/docs.jpg",
+        aria: "Přejít na dokumentaci - KNOWLEDGE_INDEX"
+      }
+    ]
+  end
 end
