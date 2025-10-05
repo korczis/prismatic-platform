@@ -10,21 +10,52 @@ defmodule PrismaticWeb.Router do
     plug :put_secure_browser_headers
   end
 
+  pipeline :public_browser do
+    plug :browser
+  end
+
+  pipeline :authenticated_browser do
+    plug :browser
+    plug PrismaticWeb.Plugs.Auth
+  end
+
   pipeline :api do
     plug :accepts, ["json"]
     plug OpenApiSpex.Plug.PutApiSpec, module: PrismaticWeb.ApiSpec
   end
 
-  scope "/", PrismaticWeb do
-    pipe_through :browser
+  pipeline :authenticated_api do
+    plug :api
+    plug PrismaticWeb.Plugs.APIAuth
+  end
 
-    
-    live "/system-health-panel", SystemHealthPanelLive, :index
-# Health check endpoint for deployment monitoring
+  pipeline :protected_browser do
+    plug :authenticated_browser
+    plug PrismaticWeb.Plugs.RBAC, action: :read_dashboards
+  end
+
+  pipeline :protected_api do
+    plug :authenticated_api
+    plug PrismaticWeb.Plugs.RBAC, action: :read_dashboards
+  end
+
+  scope "/", PrismaticWeb do
+    pipe_through :public_browser
+
+    live "/login", Auth.LoginLive, :index
+
+    # Health check endpoint for deployment monitoring
     get "/health", ApiController, :health
 
     # Prometheus metrics endpoint for monitoring
     get "/metrics", MetricsController, :index
+  end
+
+  scope "/", PrismaticWeb do
+    pipe_through :authenticated_browser
+
+
+    live "/system-health-panel", SystemHealthPanelLive, :index
 
     live "/", LandingLive, :index
     live "/dashboard", DashboardLive, :index
@@ -254,7 +285,7 @@ defmodule PrismaticWeb.Router do
 
   # API routes
   scope "/api", PrismaticWeb do
-    pipe_through :api
+    pipe_through :protected_api
 
     get "/health", ApiController, :health
     get "/adapters", ApiController, :adapters
@@ -320,7 +351,7 @@ defmodule PrismaticWeb.Router do
     end
 
     # Czech Legal Cache API routes
-    scope "/czech-legal-cache", PrismaticWeb.API do
+    scope "/czech-legal-cache", API do
       # CRUD Operations
       get "/", CzechLegalCacheController, :index
       get "/by-key/:cache_key", CzechLegalCacheController, :show_by_key

@@ -205,23 +205,29 @@ defmodule PrismaticWeb.ApiSpec do
           "MCPStateParams" => PrismaticWeb.Schemas.MCPSchemas.MCPStateParams.schema()
         },
         securitySchemes: %{
-          "ApiKeyAuth" => %{
+          "SessionCookie" => %{
             type: "apiKey",
-            in: "header",
-            name: "X-API-Key",
-            description: "API key for authentication"
+            in: "cookie",
+            name: "_prismatic_key",
+            description: "Session cookie for web authentication (read-only in API docs)"
           },
-          "BearerAuth" => %{
+          "ApiToken" => %{
+            type: "http",
+            scheme: "bearer",
+            bearerFormat: "prism_xxx",
+            description: "Opaque API token with prefix"
+          },
+          "JWT" => %{
             type: "http",
             scheme: "bearer",
             bearerFormat: "JWT",
-            description: "JWT token authentication"
+            description: "Optional signed JWT token"
           }
         }
       },
       security: [
-        %{"ApiKeyAuth" => []},
-        %{"BearerAuth" => []}
+        %{"ApiToken" => ["read"]},
+        %{"JWT" => ["read"]}
       ],
       tags: [
         %{
