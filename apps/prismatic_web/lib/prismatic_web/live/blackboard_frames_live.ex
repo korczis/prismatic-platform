@@ -13,6 +13,8 @@ defmodule PrismaticWeb.BlackboardFramesLive do
 
   use PrismaticWeb, :live_view
 
+  import PrismaticWeb.Components.Navigation
+
   require Logger
 
   @impl true
@@ -192,6 +194,21 @@ defmodule PrismaticWeb.BlackboardFramesLive do
   end
 
   @impl true
+  def handle_event("switch_tab", %{"tab" => tab}, socket) do
+    # Navigate to the appropriate route based on the tab
+    route = case tab do
+      "knowledge_sources" -> ~p"/blackboard/knowledge_sources"
+      "activations" -> ~p"/blackboard/activations"
+      "performance" -> ~p"/blackboard/performance"
+      "playground" -> ~p"/blackboard/playground"
+      "frames" -> ~p"/blackboard/frames"
+      _ -> ~p"/blackboard"
+    end
+
+    {:noreply, push_navigate(socket, to: route)}
+  end
+
+  @impl true
   def handle_info(:update_frame_metrics, socket) do
     {:noreply, update_frame_metrics(socket)}
   end
@@ -232,10 +249,41 @@ defmodule PrismaticWeb.BlackboardFramesLive do
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <.page_header
-        title="📄 Frame Management"
-        subtitle="Visualize, manage, and analyze blackboard frames in real-time"
-      />
+      <!-- 1. BREADCRUMBS -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <.auto_breadcrumb
+          current_page={:blackboard}
+          current_path="/blackboard/frames"
+          page_title="Blackboard Dashboard"
+        />
+      </div>
+
+      <!-- 2. PAGE HEADER -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <.page_header
+          title="🧠 Blackboard Dashboard"
+          subtitle="Real-time monitoring and management of the Prismatic Blackboard system"
+        />
+      </div>
+
+      <!-- Navigation Tabs - Styled to match page header -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div class="bg-white dark:bg-gray-800 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700">
+          <nav class="flex gap-x-6 px-6 -mb-px" aria-label="Tabs">
+            <.tab_button tab="overview" active_tab="frames" label="Overview" icon="🏠" />
+            <.tab_button tab="frames" active_tab="frames" label="Frames" icon="📄" />
+            <.tab_button
+              tab="knowledge_sources"
+              active_tab="frames"
+              label="Knowledge Sources"
+              icon="🧩"
+            />
+            <.tab_button tab="activations" active_tab="frames" label="Activations" icon="⚡" />
+            <.tab_button tab="performance" active_tab="frames" label="Performance" icon="📊" />
+            <.tab_button tab="playground" active_tab="frames" label="Playground" icon="🎮" />
+          </nav>
+        </div>
+      </div>
 
       <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
         <!-- Controls Bar -->
@@ -246,27 +294,27 @@ defmodule PrismaticWeb.BlackboardFramesLive do
               <.search_input query={@search_query} />
               <.filter_dropdown filters={@filters} />
             </div>
-            
+
     <!-- Action Buttons -->
             <div class="flex items-center space-x-2">
               <.view_toggle view_mode={@view_mode} />
               <.action_buttons selected_count={MapSet.size(@selected_frames)} />
             </div>
           </div>
-          
+
     <!-- Selection Bar -->
           <%= if MapSet.size(@selected_frames) > 0 do %>
             <.selection_bar selected_count={MapSet.size(@selected_frames)} />
           <% end %>
         </div>
-        
+
     <!-- Frame Statistics -->
         <.frame_statistics
           total={length(@frames)}
           filtered={length(@filtered_frames)}
           metrics={@frame_metrics}
         />
-        
+
     <!-- Frame Content -->
         <%= if @loading do %>
           <.loading_spinner />
@@ -286,7 +334,7 @@ defmodule PrismaticWeb.BlackboardFramesLive do
           <% end %>
         <% end %>
       </div>
-      
+
     <!-- Modals -->
       <%= if @show_create_modal do %>
         <.create_frame_modal />
@@ -993,5 +1041,28 @@ defmodule PrismaticWeb.BlackboardFramesLive do
       diff when diff < 86_400 -> "#{div(diff, 3600)}h ago"
       _ -> "#{DateTime.to_date(datetime)}"
     end
+  end
+
+  # Tab button component
+  defp tab_button(assigns) do
+    ~H"""
+    <button
+      type="button"
+      phx-click="switch_tab"
+      phx-value-tab={@tab}
+      class={[
+        "border-b-2 py-3 px-1 text-sm font-medium transition-colors whitespace-nowrap inline-flex items-center",
+        if(@tab == @active_tab,
+          do: "border-indigo-600 text-indigo-600 dark:border-indigo-400 dark:text-indigo-400",
+          else:
+            "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+        )
+      ]}
+      aria-current={if @tab == @active_tab, do: "page", else: false}
+    >
+      <span class="mr-2">{@icon}</span>
+      {@label}
+    </button>
+    """
   end
 end

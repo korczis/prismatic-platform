@@ -51,7 +51,7 @@
 <!-- 3. TAB NAVIGATION - Clean OSINT Design (Fixed: Background inside container for alignment) -->
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
     <div class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
-      <nav class="flex gap-x-6 -mb-px" aria-label="Tabs">
+      <nav class="flex space-x-8 -mb-px" aria-label="Legal Performance Analytics Tabs">
         <button
           type="button"
           phx-click="switch_tab"
@@ -66,7 +66,7 @@
           ]}
           aria-current={if @selected_tab == "overview", do: "page", else: false}
         >
-          Performance
+          📊 Performance
         </button>
         <button
           type="button"
@@ -82,7 +82,7 @@
           ]}
           aria-current={if @selected_tab == "benchmarks", do: "page", else: false}
         >
-          Benchmark
+          📈 Benchmark
         </button>
         <button
           type="button"
@@ -98,7 +98,7 @@
           ]}
           aria-current={if @selected_tab == "strategies", do: "page", else: false}
         >
-          Strategy
+          🎯 Strategy
         </button>
         <button
           type="button"
@@ -114,7 +114,7 @@
           ]}
           aria-current={if @selected_tab == "timeline", do: "page", else: false}
         >
-          Timeline
+          ⏱️ Timeline
         </button>
         <button
           type="button"
@@ -130,7 +130,7 @@
           ]}
           aria-current={if @selected_tab == "roi", do: "page", else: false}
         >
-          ROI
+          💰 ROI
         </button>
         <button
           type="button"
@@ -146,7 +146,7 @@
           ]}
           aria-current={if @selected_tab == "load_testing", do: "page", else: false}
         >
-          Load
+          🔥 Load
         </button>
         <button
           type="button"
@@ -162,7 +162,7 @@
           ]}
           aria-current={if @selected_tab == "scalability", do: "page", else: false}
         >
-          Scalability
+          📏 Scalability
         </button>
       </nav>
     </div>

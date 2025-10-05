@@ -8,8 +8,8 @@ defmodule PrismaticWeb.InvestigationsController do
 
   use PrismaticWeb, :controller
 
-  alias Prismatic.OSINT.Investigation
-  alias PrismaticWeb.Contexts.OsintPersistent
+  alias PrismaticWeb.Contexts.Investigations
+  alias PrismaticWeb.Schemas.Investigation
 
   # Enterprise configuration
 
@@ -323,7 +323,7 @@ defmodule PrismaticWeb.InvestigationsController do
       version: 1
     }
 
-    case OsintPersistent.create_investigation(investigation_data) do
+    case Investigations.create_investigation(investigation_data) do
       {:ok, investigation} ->
         # Trigger async investigation processing
         start_investigation_processing(investigation)
@@ -335,7 +335,7 @@ defmodule PrismaticWeb.InvestigationsController do
   end
 
   defp get_investigation_with_details(id) do
-    case OsintPersistent.get_investigation_with_details(id) do
+    case Investigations.get_investigation_with_details(id) do
       {:ok, investigation} -> {:ok, investigation}
       {:error, :not_found} -> {:error, :not_found}
       {:error, reason} -> {:error, reason}
@@ -343,21 +343,21 @@ defmodule PrismaticWeb.InvestigationsController do
   end
 
   defp list_investigations(filter_params) do
-    case OsintPersistent.list_investigations_paginated(filter_params) do
+    case Investigations.list_investigations_paginated(filter_params) do
       {:ok, result} -> {:ok, result}
       {:error, reason} -> {:error, reason}
     end
   end
 
   defp update_investigation(investigation, params) do
-    case OsintPersistent.update_investigation(investigation.id, params) do
+    case Investigations.update_investigation(investigation, params) do
       {:ok, updated} -> {:ok, updated}
       {:error, reason} -> {:error, reason}
     end
   end
 
   defp soft_delete_investigation(investigation) do
-    case OsintPersistent.soft_delete_investigation(investigation.id) do
+    case Investigations.soft_delete_investigation(investigation) do
       {:ok, deleted} -> {:ok, deleted}
       {:error, reason} -> {:error, reason}
     end

@@ -35,14 +35,8 @@ defmodule PrismaticWeb.BlackboardLive do
     # Add more allowed modules here as needed
   ]
 
-  # alias Prismatic.Blackboard.Types.{Frame, Activation}  # Unused
-
   @impl true
-  def mount(params, _session, socket) do
-    # Determine active tab from params or URL
-    action = params["live_action"] || :index
-    tab = action_to_tab(action)
-
+  def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to blackboard events
       Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "blackboard:frames")
@@ -56,7 +50,7 @@ defmodule PrismaticWeb.BlackboardLive do
     socket =
       socket
       |> assign(:page_title, "Blackboard Dashboard")
-      |> assign(:active_tab, tab)
+      |> assign(:active_tab, "overview")  # Default tab
       |> assign(:loading, true)
       |> assign(:error, nil)
       |> load_initial_data()
@@ -64,27 +58,39 @@ defmodule PrismaticWeb.BlackboardLive do
     {:ok, socket}
   end
 
-  # Helper function to convert action atoms to tab strings
-  defp action_to_tab(:index), do: "overview"
-  defp action_to_tab(:knowledge_sources), do: "knowledge_sources"
-  defp action_to_tab(:activations), do: "activations"
-  defp action_to_tab(:performance), do: "performance"
-  defp action_to_tab(:playground), do: "playground"
-  defp action_to_tab(:tab), do: "overview"
-  defp action_to_tab(atom) when is_atom(atom), do: Atom.to_string(atom)
-  defp action_to_tab(string) when is_binary(string), do: string
-
   @impl true
   def handle_params(params, _url, socket) do
-    # Support both /blackboard/:tab and /blackboard?tab=overview
-    tab = params["tab"] || Map.get(params, "tab", "overview")
+    # Handle route-based tab switching
+    tab = case socket.assigns.live_action do
+      :knowledge_sources -> "knowledge_sources"
+      :activations -> "activations"
+      :performance -> "performance"
+      :playground -> "playground"
+      :tab -> params["tab"] || "overview"  # Handle generic tab route
+      _ -> "overview"
+    end
+
     {:noreply, assign(socket, :active_tab, tab)}
   end
 
   @impl true
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
-    # Use direct route instead of query parameter
-    {:noreply, push_patch(socket, to: ~p"/blackboard/#{tab}")}
+    # Navigate to the appropriate route based on the tab
+    route = case tab do
+      "knowledge_sources" -> ~p"/blackboard/knowledge_sources"
+      "activations" -> ~p"/blackboard/activations"
+      "performance" -> ~p"/blackboard/performance"
+      "playground" -> ~p"/blackboard/playground"
+      "frames" -> ~p"/blackboard/frames"  # This goes to BlackboardFramesLive
+      _ -> ~p"/blackboard"
+    end
+
+    # For frames tab, use push_navigate since it goes to a different LiveView
+    if tab == "frames" do
+      {:noreply, push_navigate(socket, to: route)}
+    else
+      {:noreply, push_patch(socket, to: route)}
+    end
   end
 
   @impl true
@@ -114,7 +120,7 @@ defmodule PrismaticWeb.BlackboardLive do
             {:ok, registration_info} ->
               socket =
                 socket
-                |> put_flash(:info, "Knowledge Source registered: #{module_name} at #{registration_info.registered_at}")
+                |> put_flash(:info, "Knowledge Source registered: #{module_name}")
                 |> load_knowledge_sources()
 
               {:noreply, socket}
@@ -134,10 +140,10 @@ defmodule PrismaticWeb.BlackboardLive do
     ks_atom = String.to_existing_atom(ks_id)
 
     case Blackboard.unregister_ks(ks_atom) do
-      {:ok, unregistration_info} ->
+      {:ok, _unregistration_info} ->
         socket =
           socket
-          |> put_flash(:info, "Knowledge Source unregistered: #{ks_id} at #{unregistration_info.unregistered_at}")
+          |> put_flash(:info, "Knowledge Source unregistered: #{ks_id}")
           |> load_knowledge_sources()
 
         {:noreply, socket}
@@ -145,12 +151,6 @@ defmodule PrismaticWeb.BlackboardLive do
       {:error, reason} ->
         {:noreply, put_flash(socket, :error, "Failed to unregister KS: #{inspect(reason)}")}
     end
-  end
-
-  @impl true
-  def handle_event("filter_frames", %{"filter" => filter_params}, socket) do
-    filtered_frames = apply_frame_filters(socket.assigns.all_frames, filter_params)
-    {:noreply, assign(socket, :filtered_frames, filtered_frames)}
   end
 
   @impl true
@@ -254,15 +254,15 @@ defmodule PrismaticWeb.BlackboardLive do
             <% "overview" -> %>
               <.overview_tab {assigns} />
             <% "frames" -> %>
-              <.frames_tab assigns={assigns} />
+              <.frames_tab {assigns} />
             <% "knowledge_sources" -> %>
-              <.knowledge_sources_tab assigns={assigns} />
+              <.knowledge_sources_tab {assigns} />
             <% "activations" -> %>
-              <.activations_tab assigns={assigns} />
+              <.activations_tab {assigns} />
             <% "performance" -> %>
-              <.performance_tab assigns={assigns} />
+              <.performance_tab {assigns} />
             <% "playground" -> %>
-              <.playground_tab assigns={assigns} />
+              <.playground_tab {assigns} />
             <% _ -> %>
               <.overview_tab {assigns} />
           <% end %>
@@ -297,33 +297,32 @@ defmodule PrismaticWeb.BlackboardLive do
   end
 
   # Overview Tab
-
   defp overview_tab(assigns) do
     ~H"""
     <div class="space-y-6">
       <!-- System Status Cards -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <.status_card
+        <.simple_stat_card
           title="System Status"
           value={@system_status.status |> to_string() |> String.upcase()}
           icon="🟢"
           color="green"
         />
-        <.status_card
+        <.simple_stat_card
           title="Active Frames"
           value={@frame_count}
           subtitle={"#{@recent_frames |> length()} recent"}
           icon="📄"
           color="blue"
         />
-        <.status_card
+        <.simple_stat_card
           title="Knowledge Sources"
           value={@knowledge_sources |> length()}
           subtitle={"#{@knowledge_sources |> Enum.count(& &1.status == :active)} active"}
           icon="🧩"
           color="indigo"
         />
-        <.status_card
+        <.simple_stat_card
           title="Activations"
           value={@completed_activations + @failed_activations}
           subtitle={"#{@failed_activations} failed"}
@@ -331,14 +330,14 @@ defmodule PrismaticWeb.BlackboardLive do
           color="yellow"
         />
       </div>
-      
-    <!-- Real-time Activity -->
+
+      <!-- Real-time Activity -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <.activity_card title="Recent Frames" items={@recent_frames} type="frame" />
         <.activity_card title="Recent Activations" items={@recent_activations} type="activation" />
       </div>
-      
-    <!-- Performance Overview -->
+
+      <!-- Performance Overview -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
           Performance Overview
@@ -368,64 +367,77 @@ defmodule PrismaticWeb.BlackboardLive do
     """
   end
 
-  # Status Card Component
-
-  defp status_card(assigns) do
+  # Frames Tab - Full Implementation
+  defp frames_tab(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg">
-      <div class="p-5">
-        <div class="flex items-center">
-          <div class="flex-shrink-0">
-            <span class="text-2xl">{@icon}</span>
-          </div>
-          <div class="ml-5 w-0 flex-1">
-            <dl>
-              <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
-                {@title}
-              </dt>
-              <dd class={[
-                "text-lg font-medium",
-                case @color do
-                  "green" -> "text-green-600 dark:text-green-400"
-                  "blue" -> "text-blue-600 dark:text-blue-400"
-                  "purple" -> "text-purple-600 dark:text-purple-400"
-                  "yellow" -> "text-yellow-600 dark:text-yellow-400"
-                  _ -> "text-gray-900 dark:text-white"
-                end
-              ]}>
-                {@value}
-              </dd>
-              <%= if assigns[:subtitle] do %>
-                <dd class="text-sm text-gray-500 dark:text-gray-400">
-                  {@subtitle}
-                </dd>
-              <% end %>
-            </dl>
-          </div>
+    <div class="space-y-6">
+      <!-- Header -->
+      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
+        <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
+          Frame Management
+        </h3>
+        <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">
+          Monitor and manage blackboard frames in real-time
+        </p>
+
+        <!-- Frame Statistics -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <.simple_stat_card
+            title="Total Frames"
+            value={@frame_count}
+            icon="📄"
+            color="blue"
+          />
+          <.simple_stat_card
+            title="Recent"
+            value={length(@recent_frames)}
+            icon="🕒"
+            color="green"
+          />
+          <.simple_stat_card
+            title="Raw Level"
+            value="0"
+            icon="🔧"
+            color="yellow"
+          />
+          <.simple_stat_card
+            title="Analysis Level"
+            value="0"
+            icon="🔍"
+            color="purple"
+          />
         </div>
       </div>
-    </div>
-    """
-  end
 
-  # Activity Card Component
-
-  defp activity_card(assigns) do
-    ~H"""
-    <div class="bg-white dark:bg-gray-800 shadow rounded-lg">
-      <div class="p-6">
-        <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
-          {@title}
-        </h3>
-        <div class="space-y-3 max-h-64 overflow-y-auto">
-          <%= if Enum.empty?(@items) do %>
-            <div class="text-gray-500 dark:text-gray-400 text-sm italic">
-              No recent activity
+      <!-- Frames Table -->
+      <div class="bg-white dark:bg-gray-800 shadow rounded-lg overflow-hidden">
+        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+          <h4 class="text-base font-medium text-gray-900 dark:text-white">Recent Frames</h4>
+        </div>
+        <div class="p-6">
+          <%= if Enum.empty?(@recent_frames) do %>
+            <div class="text-center py-8">
+              <div class="text-gray-500 dark:text-gray-400">
+                <p class="text-lg mb-2">No frames available</p>
+                <p class="text-sm">Frames will appear here when created</p>
+              </div>
             </div>
           <% else %>
-            <%= for item <- Enum.take(@items, 10) do %>
-              <.activity_item item={item} type={@type} />
-            <% end %>
+            <div class="space-y-4">
+              <%= for frame <- Enum.take(@recent_frames, 10) do %>
+                <div class="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                  <div>
+                    <p class="font-medium text-gray-900 dark:text-white">{frame.id}</p>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">
+                      Type: {frame.type} • Level: {frame.level}
+                    </p>
+                  </div>
+                  <div class="text-sm text-gray-500 dark:text-gray-400">
+                    {format_timestamp(frame.meta.created_at)}
+                  </div>
+                </div>
+              <% end %>
+            </div>
           <% end %>
         </div>
       </div>
@@ -433,97 +445,7 @@ defmodule PrismaticWeb.BlackboardLive do
     """
   end
 
-  defp activity_item(%{type: "frame"} = assigns) do
-    ~H"""
-    <div class="flex items-center space-x-3 p-2 rounded-lg bg-gray-50 dark:bg-gray-700">
-      <div class="flex-shrink-0">
-        <span class="inline-flex items-center justify-center h-8 w-8 rounded-full bg-blue-100 dark:bg-blue-900">
-          <span class="text-sm font-medium text-blue-600 dark:text-blue-400">F</span>
-        </span>
-      </div>
-      <div class="flex-1 min-w-0">
-        <p class="text-sm font-medium text-gray-900 dark:text-white truncate">
-          {@item.id}
-        </p>
-        <p class="text-sm text-gray-500 dark:text-gray-400">
-          Type: {@item.type} • Level: {@item.level}
-        </p>
-      </div>
-      <div class="text-xs text-gray-400 dark:text-gray-500">
-        {format_timestamp(@item.meta.created_at)}
-      </div>
-    </div>
-    """
-  end
-
-  defp activity_item(%{type: "activation"} = assigns) do
-    ~H"""
-    <div class="flex items-center space-x-3 p-2 rounded-lg bg-gray-50 dark:bg-gray-700">
-      <div class="flex-shrink-0">
-        <span class={[
-          "inline-flex items-center justify-center h-8 w-8 rounded-full",
-          case @item.status do
-            :completed -> "bg-green-100 dark:bg-green-900"
-            :failed -> "bg-red-100 dark:bg-red-900"
-            :active -> "bg-yellow-100 dark:bg-yellow-900"
-            _ -> "bg-gray-100 dark:bg-gray-600"
-          end
-        ]}>
-          <span class={[
-            "text-sm font-medium",
-            case @item.status do
-              :completed -> "text-green-600 dark:text-green-400"
-              :failed -> "text-red-600 dark:text-red-400"
-              :active -> "text-yellow-600 dark:text-yellow-400"
-              _ -> "text-gray-600 dark:text-gray-400"
-            end
-          ]}>
-            A
-          </span>
-        </span>
-      </div>
-      <div class="flex-1 min-w-0">
-        <p class="text-sm font-medium text-gray-900 dark:text-white truncate">
-          {@item.id}
-        </p>
-        <p class="text-sm text-gray-500 dark:text-gray-400">
-          KS: {@item.ks_id} • Salience: {@item.salience}
-        </p>
-      </div>
-      <div class="text-xs text-gray-400 dark:text-gray-500">
-        {@item.status |> to_string() |> String.upcase()}
-      </div>
-    </div>
-    """
-  end
-
-  # Loading Spinner
-
-  defp loading_spinner(assigns) do
-    ~H"""
-    <div class="flex justify-center items-center h-64">
-      <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-    </div>
-    """
-  end
-
-  # Frames Tab (placeholder)
-
-  defp frames_tab(assigns) do
-    ~H"""
-    <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-      <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
-        Frame Management
-      </h3>
-      <p class="text-gray-500 dark:text-gray-400">
-        Advanced frame visualization and management interface coming soon...
-      </p>
-    </div>
-    """
-  end
-
-  # Knowledge Sources Tab - Full Implementation
-
+  # Knowledge Sources Tab - Simplified Implementation
   defp knowledge_sources_tab(assigns) do
     ~H"""
     <div class="space-y-6">
@@ -540,172 +462,162 @@ defmodule PrismaticWeb.BlackboardLive do
           </div>
           <button
             type="button"
-            phx-click={PrismaticWeb.CoreComponents.show_modal("add-ks-modal")}
+            phx-click={Phoenix.LiveView.JS.show(to: "#add-ks-modal")}
             class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
           >
-            <svg
-              class="-ml-1 mr-2 h-5 w-5"
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 20 20"
-              fill="currentColor"
-            >
-              <path
-                fill-rule="evenodd"
-                d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
-                clip-rule="evenodd"
-              />
+            <svg class="-ml-1 mr-2 h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" />
             </svg>
             Add Knowledge Source
           </button>
         </div>
+
         <!-- Statistics -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-          <.stat_card
-            label="Total KS"
+          <.simple_stat_card
+            title="Total KS"
             value={length(@knowledge_sources)}
             icon="🧩"
+            color="blue"
           />
-          <.stat_card
-            label="Active"
+          <.simple_stat_card
+            title="Active"
             value={Enum.count(@knowledge_sources, & &1.status == :active)}
             icon="✅"
+            color="green"
           />
-          <.stat_card
-            label="Inactive"
+          <.simple_stat_card
+            title="Inactive"
             value={Enum.count(@knowledge_sources, & &1.status == :inactive)}
             icon="⏸️"
+            color="yellow"
           />
-          <.stat_card
-            label="Error"
+          <.simple_stat_card
+            title="Error"
             value={Enum.count(@knowledge_sources, & &1.status == :error)}
             icon="❌"
+            color="red"
           />
         </div>
       </div>
+
       <!-- Knowledge Sources Table -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg overflow-hidden">
-        <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-          <thead class="bg-gray-50 dark:bg-gray-900">
-            <tr>
-              <th
-                scope="col"
-                class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
-              >
-                Module
-              </th>
-              <th
-                scope="col"
-                class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
-              >
-                Status
-              </th>
-              <th
-                scope="col"
-                class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
-              >
-                Priority
-              </th>
-              <th
-                scope="col"
-                class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
-              >
-                Last Updated
-              </th>
-              <th scope="col" class="relative px-6 py-3">
-                <span class="sr-only">Actions</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
-            <%= if Enum.empty?(@knowledge_sources) do %>
-              <tr>
-                <td colspan="5" class="px-6 py-4 text-center text-gray-500 dark:text-gray-400">
-                  No knowledge sources registered. Click "Add Knowledge Source" to get started.
-                </td>
-              </tr>
-            <% else %>
+        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+          <h4 class="text-base font-medium text-gray-900 dark:text-white">Registered Knowledge Sources</h4>
+        </div>
+        <div class="p-6">
+          <%= if Enum.empty?(@knowledge_sources) do %>
+            <div class="text-center py-8">
+              <div class="text-gray-500 dark:text-gray-400">
+                <p class="text-lg mb-2">No knowledge sources registered</p>
+                <p class="text-sm">Click "Add Knowledge Source" to get started</p>
+              </div>
+            </div>
+          <% else %>
+            <div class="space-y-4">
               <%= for ks <- @knowledge_sources do %>
-                <tr class="hover:bg-gray-50 dark:hover:bg-gray-700">
-                  <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">
-                    {ks.module}
-                  </td>
-                  <td class="px-6 py-4 whitespace-nowrap">
-                    <.ks_status_badge status={ks.status} />
-                  </td>
-                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                    {ks.priority}
-                  </td>
-                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                    {format_timestamp(ks.last_updated)}
-                  </td>
-                  <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                <div class="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                  <div>
+                    <p class="font-medium text-gray-900 dark:text-white">{ks.module}</p>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">
+                      Status: {ks.status |> to_string() |> String.upcase()} • Priority: {ks.priority}
+                    </p>
+                  </div>
+                  <div class="flex items-center space-x-4">
+                    <span class={[
+                      "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
+                      case ks.status do
+                        :active -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+                        :inactive -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+                        :error -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+                        _ -> "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
+                      end
+                    ]}>
+                      {ks.status |> to_string() |> String.upcase()}
+                    </span>
                     <button
                       phx-click="unregister_ks"
                       phx-value-ks_id={ks.id}
-                      class="text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-300"
+                      class="text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-300 text-sm"
                     >
                       Remove
                     </button>
-                  </td>
-                </tr>
+                  </div>
+                </div>
               <% end %>
-            <% end %>
-          </tbody>
-        </table>
-      </div>
-      <!-- Add KS Modal -->
-      <.modal id="add-ks-modal">
-        <div class="p-6">
-          <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
-            Register Knowledge Source
-          </h3>
-          <form phx-submit="register_ks">
-            <div class="space-y-4">
-              <div>
-                <label
-                  for="ks_module"
-                  class="block text-sm font-medium text-gray-700 dark:text-gray-300"
-                >
-                  Module Name
-                </label>
-                <select
-                  id="ks_module"
-                  name="ks_module"
-                  class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
-                >
-                  <%= for module <- @allowed_ks_modules do %>
-                    <option value={module}>{module}</option>
-                  <% end %>
-                </select>
-                <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
-                  Select from allowed knowledge source modules
-                </p>
-              </div>
-              <div class="flex justify-end space-x-3">
-                <button
-                  type="button"
-                  phx-click={PrismaticWeb.CoreComponents.hide_modal("add-ks-modal")}
-                  class="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                >
-                  Register
-                </button>
-              </div>
             </div>
-          </form>
+          <% end %>
         </div>
-      </.modal>
+      </div>
+
+      <!-- Add KS Modal -->
+      <div
+        id="add-ks-modal"
+        class="hidden fixed inset-0 z-50 overflow-y-auto"
+        aria-labelledby="modal-title"
+        role="dialog"
+        aria-modal="true"
+      >
+        <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+          <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true">
+          </div>
+          <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">
+            &#8203;
+          </span>
+          <div class="inline-block align-bottom bg-white dark:bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+            <div class="p-6">
+              <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+                Register Knowledge Source
+              </h3>
+              <form phx-submit="register_ks">
+                <div class="space-y-4">
+                  <div>
+                    <label
+                      for="ks_module"
+                      class="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                    >
+                      Module Name
+                    </label>
+                    <select
+                      id="ks_module"
+                      name="ks_module"
+                      class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+                    >
+                      <%= for module <- @allowed_ks_modules do %>
+                        <option value={module}>{module}</option>
+                      <% end %>
+                    </select>
+                    <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
+                      Select from allowed knowledge source modules
+                    </p>
+                  </div>
+                  <div class="flex justify-end space-x-3">
+                    <button
+                      type="button"
+                      phx-click={Phoenix.LiveView.JS.hide(to: "#add-ks-modal")}
+                      class="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                    >
+                      Register
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
     """
   end
 
   # Activations Tab - Full Implementation
-
   defp activations_tab(assigns) do
     ~H"""
     <div class="space-y-6">
@@ -730,189 +642,151 @@ defmodule PrismaticWeb.BlackboardLive do
               phx-click="refresh_data"
               class="inline-flex items-center px-3 py-2 border border-gray-300 dark:border-gray-600 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600"
             >
-              <svg
-                class="-ml-0.5 mr-2 h-4 w-4"
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
-                />
+              <svg class="-ml-0.5 mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
               </svg>
               Refresh
             </button>
           </div>
         </div>
+
         <!-- Activation Statistics -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <.stat_card
-            label="Total Activations"
+          <.simple_stat_card
+            title="Total Activations"
             value={@completed_activations + @failed_activations}
             icon="⚡"
+            color="blue"
           />
-          <.stat_card
-            label="Completed"
+          <.simple_stat_card
+            title="Completed"
             value={@completed_activations}
             icon="✅"
+            color="green"
           />
-          <.stat_card
-            label="Failed"
+          <.simple_stat_card
+            title="Failed"
             value={@failed_activations}
             icon="❌"
+            color="red"
           />
-          <.stat_card
-            label="Success Rate"
+          <.simple_stat_card
+            title="Success Rate"
             value={
               if @completed_activations + @failed_activations > 0,
-                do:
-                  "#{Float.round(@completed_activations / (@completed_activations + @failed_activations) * 100, 1)}%",
+                do: "#{Float.round(@completed_activations / (@completed_activations + @failed_activations) * 100, 1)}%",
                 else: "N/A"
             }
             icon="📊"
+            color="purple"
           />
         </div>
       </div>
+
       <!-- Activation Timeline -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h4 class="text-base font-medium text-gray-900 dark:text-white mb-4">
           Recent Activations
         </h4>
-        <div class="flow-root">
-          <ul role="list" class="-mb-8">
-            <%= if Enum.empty?(@recent_activations) do %>
-              <li class="text-center py-8">
-                <div class="flex flex-col items-center">
-                  <svg
-                    class="h-12 w-12 text-gray-400"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M13 10V3L4 14h7v7l9-11h-7z"
-                    />
-                  </svg>
-                  <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
-                    No activations yet. Activations will appear here in real-time.
+        <%= if Enum.empty?(@recent_activations) do %>
+          <div class="text-center py-8">
+            <div class="text-gray-500 dark:text-gray-400">
+              <p class="text-lg mb-2">No activations yet</p>
+              <p class="text-sm">Activations will appear here in real-time</p>
+            </div>
+          </div>
+        <% else %>
+          <div class="space-y-4">
+            <%= for activation <- Enum.take(@recent_activations, 10) do %>
+              <div class="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                <div>
+                  <p class="font-medium text-gray-900 dark:text-white">{activation.id}</p>
+                  <p class="text-sm text-gray-500 dark:text-gray-400">
+                    KS: {activation.ks_id} • Salience: {activation.salience}
                   </p>
                 </div>
-              </li>
-            <% else %>
-              <%= for {activation, index} <- Enum.with_index(@recent_activations) do %>
-                <li>
-                  <div class="relative pb-8">
-                    <%= if index < length(@recent_activations) - 1 do %>
-                      <span
-                        class="absolute top-4 left-4 -ml-px h-full w-0.5 bg-gray-200 dark:bg-gray-700"
-                        aria-hidden="true"
-                      >
-                      </span>
-                    <% end %>
-                    <div class="relative flex space-x-3">
-                      <div>
-                        <span class={[
-                          "h-8 w-8 rounded-full flex items-center justify-center ring-8 ring-white dark:ring-gray-800",
-                          case activation.status do
-                            :completed ->
-                              "bg-green-500"
-
-                            :failed ->
-                              "bg-red-500"
-
-                            :active ->
-                              "bg-yellow-500 animate-pulse"
-
-                            _ ->
-                              "bg-gray-400"
-                          end
-                        ]}>
-                          <%= case activation.status do %>
-                            <% :completed -> %>
-                              <svg
-                                class="h-5 w-5 text-white"
-                                fill="currentColor"
-                                viewBox="0 0 20 20"
-                              >
-                                <path
-                                  fill-rule="evenodd"
-                                  d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                                  clip-rule="evenodd"
-                                />
-                              </svg>
-                            <% :failed -> %>
-                              <svg class="h-5 w-5 text-white" fill="currentColor" viewBox="0 0 20 20">
-                                <path
-                                  fill-rule="evenodd"
-                                  d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
-                                  clip-rule="evenodd"
-                                />
-                              </svg>
-                            <% :active -> %>
-                              <svg
-                                class="h-5 w-5 text-white animate-spin"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                              >
-                                <circle
-                                  class="opacity-25"
-                                  cx="12"
-                                  cy="12"
-                                  r="10"
-                                  stroke="currentColor"
-                                  stroke-width="4"
-                                >
-                                </circle>
-                                <path
-                                  class="opacity-75"
-                                  fill="currentColor"
-                                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                                >
-                                </path>
-                              </svg>
-                            <% _ -> %>
-                              <svg class="h-5 w-5 text-white" fill="currentColor" viewBox="0 0 20 20">
-                                <path
-                                  fill-rule="evenodd"
-                                  d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z"
-                                  clip-rule="evenodd"
-                                />
-                              </svg>
-                          <% end %>
-                        </span>
-                      </div>
-                      <div class="flex-1 min-w-0">
-                        <div>
-                          <div class="text-sm">
-                            <span class="font-medium text-gray-900 dark:text-white">
-                              {activation.id}
-                            </span>
-                            <span class="ml-2 text-gray-500 dark:text-gray-400">
-                              by KS: {activation.ks_id}
-                            </span>
-                          </div>
-                          <p class="mt-0.5 text-sm text-gray-500 dark:text-gray-400">
-                            Salience: {activation.salience} •
-                            Status: {activation.status |> to_string() |> String.upcase()}
-                          </p>
-                        </div>
-                      </div>
-                      <div class="text-right text-sm whitespace-nowrap text-gray-500 dark:text-gray-400">
-                        {format_timestamp(activation.timestamp || DateTime.utc_now())}
-                      </div>
-                    </div>
+                <div class="flex items-center space-x-4">
+                  <span class={[
+                    "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
+                    case activation.status do
+                      :completed -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+                      :failed -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+                      :active -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+                      _ -> "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
+                    end
+                  ]}>
+                    {activation.status |> to_string() |> String.upcase()}
+                  </span>
+                  <div class="text-sm text-gray-500 dark:text-gray-400">
+                    {format_timestamp(activation.timestamp || DateTime.utc_now())}
                   </div>
-                </li>
-              <% end %>
+                </div>
+              </div>
             <% end %>
-          </ul>
+          </div>
+        <% end %>
+      </div>
+
+      <!-- Add KS Modal -->
+      <div
+        id="add-ks-modal"
+        class="hidden fixed inset-0 z-50 overflow-y-auto"
+        aria-labelledby="modal-title"
+        role="dialog"
+        aria-modal="true"
+      >
+        <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+          <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true">
+          </div>
+          <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">
+            &#8203;
+          </span>
+          <div class="inline-block align-bottom bg-white dark:bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+            <div class="p-6">
+              <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+                Register Knowledge Source
+              </h3>
+              <form phx-submit="register_ks">
+                <div class="space-y-4">
+                  <div>
+                    <label
+                      for="ks_module"
+                      class="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                    >
+                      Module Name
+                    </label>
+                    <select
+                      id="ks_module"
+                      name="ks_module"
+                      class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+                    >
+                      <%= for module <- @allowed_ks_modules do %>
+                        <option value={module}>{module}</option>
+                      <% end %>
+                    </select>
+                    <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
+                      Select from allowed knowledge source modules
+                    </p>
+                  </div>
+                  <div class="flex justify-end space-x-3">
+                    <button
+                      type="button"
+                      phx-click={Phoenix.LiveView.JS.hide(to: "#add-ks-modal")}
+                      class="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                    >
+                      Register
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -920,7 +794,6 @@ defmodule PrismaticWeb.BlackboardLive do
   end
 
   # Performance Tab - Full Implementation
-
   defp performance_tab(assigns) do
     ~H"""
     <div class="space-y-6">
@@ -932,126 +805,36 @@ defmodule PrismaticWeb.BlackboardLive do
         <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">
           Real-time performance metrics and system health monitoring
         </p>
+
         <!-- Key Performance Indicators -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
-          <div class="bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-900 dark:to-blue-800 rounded-lg p-6">
-            <div class="flex items-center">
-              <div class="flex-shrink-0">
-                <svg
-                  class="h-8 w-8 text-blue-600 dark:text-blue-400"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M13 10V3L4 14h7v7l9-11h-7z"
-                  />
-                </svg>
-              </div>
-              <div class="ml-5 w-0 flex-1">
-                <dl>
-                  <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
-                    Avg Execution Time
-                  </dt>
-                  <dd class="text-2xl font-bold text-gray-900 dark:text-white">
-                    {@system_status.avg_execution_time_ms}ms
-                  </dd>
-                </dl>
-              </div>
-            </div>
-          </div>
-          <div class="bg-gradient-to-br from-green-50 to-green-100 dark:from-green-900 dark:to-green-800 rounded-lg p-6">
-            <div class="flex items-center">
-              <div class="flex-shrink-0">
-                <svg
-                  class="h-8 w-8 text-green-600 dark:text-green-400"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
-                  />
-                </svg>
-              </div>
-              <div class="ml-5 w-0 flex-1">
-                <dl>
-                  <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
-                    Success Rate
-                  </dt>
-                  <dd class="text-2xl font-bold text-gray-900 dark:text-white">
-                    {Float.round((1 - @system_status.error_rate) * 100, 1)}%
-                  </dd>
-                </dl>
-              </div>
-            </div>
-          </div>
-          <div class="bg-gradient-to-br from-purple-50 to-purple-100 dark:from-purple-900 dark:to-purple-800 rounded-lg p-6">
-            <div class="flex items-center">
-              <div class="flex-shrink-0">
-                <svg
-                  class="h-8 w-8 text-purple-600 dark:text-purple-400"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"
-                  />
-                </svg>
-              </div>
-              <div class="ml-5 w-0 flex-1">
-                <dl>
-                  <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
-                    Memory Usage
-                  </dt>
-                  <dd class="text-2xl font-bold text-gray-900 dark:text-white">
-                    {@system_status.memory_usage_mb |> Float.round(1)}MB
-                  </dd>
-                </dl>
-              </div>
-            </div>
-          </div>
-          <div class="bg-gradient-to-br from-yellow-50 to-yellow-100 dark:from-yellow-900 dark:to-yellow-800 rounded-lg p-6">
-            <div class="flex items-center">
-              <div class="flex-shrink-0">
-                <svg
-                  class="h-8 w-8 text-yellow-600 dark:text-yellow-400"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
-                  />
-                </svg>
-              </div>
-              <div class="ml-5 w-0 flex-1">
-                <dl>
-                  <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
-                    Active Workers
-                  </dt>
-                  <dd class="text-2xl font-bold text-gray-900 dark:text-white">
-                    {@system_status.active_workers}
-                  </dd>
-                </dl>
-              </div>
-            </div>
-          </div>
+          <.simple_stat_card
+            title="Avg Execution Time"
+            value={"#{@system_status.avg_execution_time_ms}ms"}
+            icon="⚡"
+            color="blue"
+          />
+          <.simple_stat_card
+            title="Success Rate"
+            value={"#{Float.round((1 - @system_status.error_rate) * 100, 1)}%"}
+            icon="✅"
+            color="green"
+          />
+          <.simple_stat_card
+            title="Memory Usage"
+            value={"#{@system_status.memory_usage_mb |> Float.round(1)}MB"}
+            icon="💾"
+            color="purple"
+          />
+          <.simple_stat_card
+            title="Active Workers"
+            value={@system_status.active_workers}
+            icon="👥"
+            color="yellow"
+          />
         </div>
       </div>
+
       <!-- Performance Charts Placeholder -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h4 class="text-base font-medium text-gray-900 dark:text-white mb-4">
@@ -1059,18 +842,8 @@ defmodule PrismaticWeb.BlackboardLive do
         </h4>
         <div class="h-64 flex items-center justify-center border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg">
           <div class="text-center">
-            <svg
-              class="mx-auto h-12 w-12 text-gray-400"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
-              />
+            <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
             </svg>
             <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-white">
               Performance Chart
@@ -1081,6 +854,7 @@ defmodule PrismaticWeb.BlackboardLive do
           </div>
         </div>
       </div>
+
       <!-- System Health Details -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
@@ -1110,6 +884,7 @@ defmodule PrismaticWeb.BlackboardLive do
             </div>
           </dl>
         </div>
+
         <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
           <h4 class="text-base font-medium text-gray-900 dark:text-white mb-4">
             Resource Utilization
@@ -1153,7 +928,6 @@ defmodule PrismaticWeb.BlackboardLive do
   end
 
   # Playground Tab - Full Implementation
-
   defp playground_tab(assigns) do
     ~H"""
     <div class="space-y-6">
@@ -1166,6 +940,7 @@ defmodule PrismaticWeb.BlackboardLive do
           Test and experiment with blackboard frames and knowledge sources
         </p>
       </div>
+
       <!-- Create Frame Form -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h4 class="text-base font-medium text-gray-900 dark:text-white mb-4">
@@ -1223,17 +998,14 @@ defmodule PrismaticWeb.BlackboardLive do
               class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
             >
               <svg class="-ml-1 mr-2 h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
-                <path
-                  fill-rule="evenodd"
-                  d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
-                  clip-rule="evenodd"
-                />
+                <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" />
               </svg>
               Create Frame
             </button>
           </div>
         </form>
       </div>
+
       <!-- Query Interface -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h4 class="text-base font-medium text-gray-900 dark:text-white mb-4">
@@ -1271,24 +1043,15 @@ defmodule PrismaticWeb.BlackboardLive do
               type="button"
               class="inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 shadow-sm text-sm font-medium rounded-md text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600"
             >
-              <svg
-                class="-ml-1 mr-2 h-5 w-5"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                />
+              <svg class="-ml-1 mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
               </svg>
               Execute Query
             </button>
           </div>
         </form>
       </div>
+
       <!-- Query Results -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h4 class="text-base font-medium text-gray-900 dark:text-white mb-4">
@@ -1379,11 +1142,6 @@ defmodule PrismaticWeb.BlackboardLive do
     {:ok, %{id: frame_id, type: :test, level: :raw, meta: %{created_at: DateTime.utc_now()}}}
   end
 
-  defp apply_frame_filters(frames, _filter_params) do
-    # Apply filtering logic
-    frames
-  end
-
   defp update_system_metrics(socket) do
     # Update system metrics
     socket
@@ -1403,24 +1161,6 @@ defmodule PrismaticWeb.BlackboardLive do
     end
   end
 
-  # Additional helper components
-
-  defp ks_status_badge(assigns) do
-    ~H"""
-    <span class={[
-      "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
-      case @status do
-        :active -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
-        :inactive -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
-        :error -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
-        _ -> "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
-      end
-    ]}>
-      {@status |> to_string() |> String.upcase()}
-    </span>
-    """
-  end
-
   defp format_uptime(seconds) when is_integer(seconds) do
     hours = div(seconds, 3600)
     minutes = div(rem(seconds, 3600), 60)
@@ -1435,26 +1175,140 @@ defmodule PrismaticWeb.BlackboardLive do
 
   defp format_uptime(_), do: "N/A"
 
-  # Modal component
-  defp modal(assigns) do
+  # Simple Status Card Component
+  defp simple_stat_card(assigns) do
     ~H"""
-    <div
-      id={@id}
-      class="hidden fixed inset-0 z-50 overflow-y-auto"
-      aria-labelledby="modal-title"
-      role="dialog"
-      aria-modal="true"
-    >
-      <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-        <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true">
-        </div>
-        <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">
-          &#8203;
-        </span>
-        <div class="inline-block align-bottom bg-white dark:bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
-          {render_slot(@inner_block)}
+    <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg">
+      <div class="p-5">
+        <div class="flex items-center">
+          <div class="flex-shrink-0">
+            <span class="text-2xl">{@icon}</span>
+          </div>
+          <div class="ml-5 w-0 flex-1">
+            <dl>
+              <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
+                {@title}
+              </dt>
+              <dd class={[
+                "text-lg font-medium",
+                case @color do
+                  "green" -> "text-green-600 dark:text-green-400"
+                  "blue" -> "text-blue-600 dark:text-blue-400"
+                  "purple" -> "text-purple-600 dark:text-purple-400"
+                  "yellow" -> "text-yellow-600 dark:text-yellow-400"
+                  "indigo" -> "text-indigo-600 dark:text-indigo-400"
+                  "red" -> "text-red-600 dark:text-red-400"
+                  _ -> "text-gray-900 dark:text-white"
+                end
+              ]}>
+                {@value}
+              </dd>
+              <%= if assigns[:subtitle] do %>
+                <dd class="text-sm text-gray-500 dark:text-gray-400">
+                  {@subtitle}
+                </dd>
+              <% end %>
+            </dl>
+          </div>
         </div>
       </div>
+    </div>
+    """
+  end
+
+  # Activity Card Component
+  defp activity_card(assigns) do
+    ~H"""
+    <div class="bg-white dark:bg-gray-800 shadow rounded-lg">
+      <div class="p-6">
+        <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
+          {@title}
+        </h3>
+        <div class="space-y-3 max-h-64 overflow-y-auto">
+          <%= if Enum.empty?(@items) do %>
+            <div class="text-gray-500 dark:text-gray-400 text-sm italic">
+              No recent activity
+            </div>
+          <% else %>
+            <%= for item <- Enum.take(@items, 10) do %>
+              <.activity_item item={item} type={@type} />
+            <% end %>
+          <% end %>
+        </div>
+      </div>
+    </div>
+    """
+  end
+
+  defp activity_item(%{type: "frame"} = assigns) do
+    ~H"""
+    <div class="flex items-center space-x-3 p-2 rounded-lg bg-gray-50 dark:bg-gray-700">
+      <div class="flex-shrink-0">
+        <span class="inline-flex items-center justify-center h-8 w-8 rounded-full bg-blue-100 dark:bg-blue-900">
+          <span class="text-sm font-medium text-blue-600 dark:text-blue-400">F</span>
+        </span>
+      </div>
+      <div class="flex-1 min-w-0">
+        <p class="text-sm font-medium text-gray-900 dark:text-white truncate">
+          {@item.id}
+        </p>
+        <p class="text-sm text-gray-500 dark:text-gray-400">
+          Type: {@item.type} • Level: {@item.level}
+        </p>
+      </div>
+      <div class="text-xs text-gray-400 dark:text-gray-500">
+        {format_timestamp(@item.meta.created_at)}
+      </div>
+    </div>
+    """
+  end
+
+  defp activity_item(%{type: "activation"} = assigns) do
+    ~H"""
+    <div class="flex items-center space-x-3 p-2 rounded-lg bg-gray-50 dark:bg-gray-700">
+      <div class="flex-shrink-0">
+        <span class={[
+          "inline-flex items-center justify-center h-8 w-8 rounded-full",
+          case @item.status do
+            :completed -> "bg-green-100 dark:bg-green-900"
+            :failed -> "bg-red-100 dark:bg-red-900"
+            :active -> "bg-yellow-100 dark:bg-yellow-900"
+            _ -> "bg-gray-100 dark:bg-gray-600"
+          end
+        ]}>
+          <span class={[
+            "text-sm font-medium",
+            case @item.status do
+              :completed -> "text-green-600 dark:text-green-400"
+              :failed -> "text-red-600 dark:text-red-400"
+              :active -> "text-yellow-600 dark:text-yellow-400"
+              _ -> "text-gray-600 dark:text-gray-400"
+            end
+          ]}>
+            A
+          </span>
+        </span>
+      </div>
+      <div class="flex-1 min-w-0">
+        <p class="text-sm font-medium text-gray-900 dark:text-white truncate">
+          {@item.id}
+        </p>
+        <p class="text-sm text-gray-500 dark:text-gray-400">
+          KS: {@item.ks_id} • Salience: {@item.salience}
+        </p>
+      </div>
+      <div class="text-xs text-gray-400 dark:text-gray-500">
+        {@item.status |> to_string() |> String.upcase()}
+      </div>
+    </div>
+    """
+  end
+
+  # Loading Spinner
+  defp loading_spinner(assigns) do
+    ~H"""
+    <div class="flex justify-center items-center h-64">
+      <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
     </div>
     """
   end

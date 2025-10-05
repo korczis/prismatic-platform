@@ -241,7 +241,11 @@ defmodule PrismaticWeb.API.CzechLegalCacheController do
     json(conn, %{
       data: %{
         evicted_count: count,
-        options: opts,
+        options: %{
+          days: opts[:days],
+          priority: opts[:priority],
+          limit: opts[:limit]
+        },
         message: "Successfully evicted #{count} stale entries"
       }
     })

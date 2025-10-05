@@ -61,7 +61,7 @@ defmodule PrismaticWeb.LandingLive do
     <div class="min-h-screen bg-white dark:bg-gray-950">
       <!-- Modern Hero Section -->
       <.hero_section />
-      
+
     <!-- Platform Capabilities -->
       <.capabilities_section features={@features} />
 
@@ -73,10 +73,10 @@ defmodule PrismaticWeb.LandingLive do
 
     <!-- Performance Stats -->
       <.stats_section stats={@platform_stats} animated={@stats_animated} />
-      
+
     <!-- Enterprise Benefits -->
       <.benefits_section benefits={@enterprise_benefits} />
-      
+
     <!-- Technology Stack -->
       <.technology_section />
 
@@ -100,13 +100,13 @@ defmodule PrismaticWeb.LandingLive do
       <div class="absolute inset-0 bg-gradient-to-br from-indigo-600 via-purple-700 to-blue-800">
         <div class="absolute inset-0 bg-black/20"></div>
       </div>
-      
+
     <!-- Floating Gradient Orbs for Visual Interest -->
       <div class="absolute top-20 left-20 w-72 h-72 bg-white/10 rounded-full blur-3xl animate-pulse pointer-events-none">
       </div>
       <div class="absolute bottom-20 right-20 w-96 h-96 bg-purple-500/20 rounded-full blur-3xl animate-pulse pointer-events-none">
       </div>
-      
+
     <!-- Hero Content -->
       <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-32 text-center">
         <!-- Logo Icon -->
@@ -132,7 +132,7 @@ defmodule PrismaticWeb.LandingLive do
             </div>
           </div>
         </div>
-        
+
     <!-- Hero Title -->
         <h1 class="text-6xl sm:text-7xl lg:text-8xl font-black text-white mb-6 leading-tight tracking-tight">
           Prismatic
@@ -140,14 +140,14 @@ defmodule PrismaticWeb.LandingLive do
             Platform
           </span>
         </h1>
-        
+
     <!-- Hero Subtitle -->
         <p class="text-xl sm:text-2xl md:text-3xl text-white/90 mb-12 max-w-4xl mx-auto leading-relaxed font-light">
           Next-generation intelligence platform with <span class="font-semibold text-cyan-300">100 integrated features</span>,
           unified storage, OSINT capabilities, enterprise analytics, interactive Livebooks, and AI-powered automation
           in one powerful ecosystem. <span class="font-bold text-green-300">Only $1,500 - Your gateway from darkness to leadership</span>.
         </p>
-        
+
     <!-- CTA Buttons -->
         <div class="flex flex-col sm:flex-row gap-6 justify-center items-center mb-16">
           <.link
@@ -190,7 +190,7 @@ defmodule PrismaticWeb.LandingLive do
             Start Investigation
           </.link>
         </div>
-        
+
     <!-- Quick Stats -->
         <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-white/80 text-sm">
           <.quick_stat icon="database" label="100 UI Features" />
@@ -199,7 +199,7 @@ defmodule PrismaticWeb.LandingLive do
           <.quick_stat icon="chart" label="Real-time Analytics" />
         </div>
       </div>
-      
+
     <!-- Scroll Indicator -->
       <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce pointer-events-none">
         <svg
@@ -216,7 +216,7 @@ defmodule PrismaticWeb.LandingLive do
           />
         </svg>
       </div>
-      
+
     <!-- Decorative Wave -->
       <div class="absolute bottom-0 left-0 right-0">
         <svg
@@ -255,7 +255,7 @@ defmodule PrismaticWeb.LandingLive do
             everything you need in one unified platform.
           </p>
         </div>
-        
+
     <!-- Feature Cards Grid -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           <%= for feature <- @features do %>
@@ -280,17 +280,17 @@ defmodule PrismaticWeb.LandingLive do
       <div class={"w-16 h-16 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform #{@feature.icon_bg}"}>
         {raw(@feature.icon_svg)}
       </div>
-      
+
     <!-- Feature Title -->
       <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">
         {@feature.title}
       </h3>
-      
+
     <!-- Feature Description -->
       <p class="text-gray-600 dark:text-gray-300 mb-6 leading-relaxed">
         {@feature.description}
       </p>
-      
+
     <!-- Feature Links -->
       <div class="space-y-2 mb-6">
         <%= for link <- @feature.links do %>
@@ -304,7 +304,7 @@ defmodule PrismaticWeb.LandingLive do
           </button>
         <% end %>
       </div>
-      
+
     <!-- Call to Action -->
       <button
         phx-click="navigate_to"
@@ -468,7 +468,7 @@ defmodule PrismaticWeb.LandingLive do
             Proven at scale with production-ready reliability, security, and performance metrics.
           </p>
         </div>
-        
+
     <!-- Stats Grid -->
         <div class="grid grid-cols-2 md:grid-cols-4 gap-8 mb-16">
           <.landing_stat_card
@@ -500,7 +500,7 @@ defmodule PrismaticWeb.LandingLive do
             animated={@animated}
           />
         </div>
-        
+
     <!-- Architecture Benefits -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
           <.benefit_card
@@ -546,7 +546,7 @@ defmodule PrismaticWeb.LandingLive do
             Built for organizations that demand the highest standards of security, compliance, and performance.
           </p>
         </div>
-        
+
     <!-- Benefits Grid -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
           <%= for benefit <- @benefits do %>
@@ -575,7 +575,7 @@ defmodule PrismaticWeb.LandingLive do
             Built with cutting-edge technologies for maximum performance, scalability, and developer experience.
           </p>
         </div>
-        
+
     <!-- Technology Grid -->
         <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
           <.tech_badge name="Elixir" description="Concurrent, fault-tolerant" />
@@ -1487,17 +1487,17 @@ defmodule PrismaticWeb.LandingLive do
       <div class={"w-12 h-12 rounded-lg flex items-center justify-center mb-6 #{@benefit.icon_bg}"}>
         {raw(@benefit.icon_svg)}
       </div>
-      
+
     <!-- Title -->
       <h3 class="text-2xl font-semibold text-gray-900 dark:text-white mb-4">
         {@benefit.title}
       </h3>
-      
+
     <!-- Description -->
       <p class="text-gray-700 dark:text-gray-300 mb-6">
         {@benefit.description}
       </p>
-      
+
     <!-- Features List -->
       <ul class="space-y-2">
         <%= for feature <- @benefit.features do %>
@@ -1929,7 +1929,7 @@ defmodule PrismaticWeb.LandingLive do
         quote: "Sdílená paměť agentů je zákon.",
         sub: "Blackboard drží realitu pohromadě, zbytek je šum.",
         href: "/blackboard",
-        img: "/images/landing/blackboard.jpg",
+        img: "/images/landing/blackboard.png",
         aria: "Přejít na Blackboard - sdílenou paměť agentů"
       },
       %{
@@ -1937,7 +1937,7 @@ defmodule PrismaticWeb.LandingLive do
         quote: "Spolupráce před genialitou jednotlivce.",
         sub: "180+ agentů v orchestraci, ne chaos.",
         href: "/agents",
-        img: "/images/landing/agents.jpg",
+        img: "/images/landing/agents.png",
         aria: "Přejít na Agent Registry - správu agentů"
       },
       %{
@@ -1945,7 +1945,7 @@ defmodule PrismaticWeb.LandingLive do
         quote: "Společnosti agentů, ne chaos procesů.",
         sub: "Koordinované týmy řeší komplexní mise.",
         href: "/societies",
-        img: "/images/landing/societies.jpg",
+        img: "/images/landing/societies.png",
         aria: "Přejít na Agent Societies - společnosti agentů"
       },
       %{
@@ -1953,7 +1953,7 @@ defmodule PrismaticWeb.LandingLive do
         quote: "Měř to, co řídíš. Řiď to, co měříš.",
         sub: "Real-time BI dashboards pro každou operaci.",
         href: "/analytics/operations",
-        img: "/images/landing/analytics.jpg",
+        img: "/images/landing/analytics.png",
         aria: "Přejít na Analytics - operační analytiku"
       },
       %{
@@ -1961,7 +1961,7 @@ defmodule PrismaticWeb.LandingLive do
         quote: "Jeden API povládne všem backendům.",
         sub: "Trait-based storage abstrakce pro svobodu.",
         href: "/adapters",
-        img: "/images/landing/adapters.jpg",
+        img: "/images/landing/adapters.png",
         aria: "Přejít na Adapters - správu adaptérů"
       },
       %{
@@ -1969,7 +1969,7 @@ defmodule PrismaticWeb.LandingLive do
         quote: "Dokumentace je smlouva, ne omluva.",
         sub: "Živá API spec jako jediný zdroj pravdy.",
         href: "/swaggerui",
-        img: "/images/landing/swagger.jpg",
+        img: "/images/landing/swagger.png",
         aria: "Přejít na Swagger - API dokumentaci"
       },
       %{
@@ -1977,7 +1977,7 @@ defmodule PrismaticWeb.LandingLive do
         quote: "Konverzace je rozhraní, ne dekorace.",
         sub: "Multi-agent chat jako pracovní nástroj.",
         href: "/multi-agent-chat",
-        img: "/images/landing/chat.jpg",
+        img: "/images/landing/chat.png",
         aria: "Přejít na Multi-Agent Chat"
       },
       %{

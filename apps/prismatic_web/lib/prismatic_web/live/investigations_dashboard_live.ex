@@ -17,7 +17,7 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
   """
   use PrismaticWeb, :live_view
 
-  alias Prismatic.OSINT.Investigations
+  alias Prismatic.Investigations.Investigation
 
   # ============================================================================
   # LiveView Lifecycle
@@ -27,21 +27,21 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
   def mount(%{"investigation_id" => investigation_id}, _session, socket) do
     # Show specific investigation detail
     try do
-      case Investigations.get_investigation(investigation_id) do
-        {:ok, investigation} ->
+      case Investigation.get(investigation_id) do
+        nil ->
+          socket =
+            socket
+            |> put_flash(:error, "Investigation not found")
+            |> push_navigate(to: ~p"/investigations")
+
+          {:ok, socket}
+
+        investigation ->
           socket =
             socket
             |> assign(:page_title, "Investigation: #{investigation.case_number}")
             |> assign(:view, :show)
             |> assign(:investigation, investigation)
-
-          {:ok, socket}
-
-        {:error, _} ->
-          socket =
-            socket
-            |> put_flash(:error, "Investigation not found")
-            |> push_navigate(to: ~p"/investigations")
 
           {:ok, socket}
       end
@@ -748,11 +748,7 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
   # ============================================================================
 
   defp inv_load_investigations do
-    Investigations.list_investigations()
-    |> case do
-      {:ok, investigations} -> investigations
-      {:error, _} -> []
-    end
+    Investigation.list()
   end
 
   defp inv_calculate_stats(investigations) do
