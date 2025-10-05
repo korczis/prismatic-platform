@@ -95,6 +95,31 @@ config :prismatic, Prismatic.OSINT.Enrichment,
     validator: %{model: "claude-sonnet-4-20250514", max_tokens: 4000, temperature: 0.1}
   }
 
+# Configure Audio Processing (Voice I/O Gateway)
+config :prismatic, Prismatic.Audio.Supervisor,
+  # STT adapters to start (Phase 1: Mock only, Phase 2: Add Whisper)
+  stt_adapters: [:mock],
+  # TTS adapters to start (Phase 1: Mock only, Phase 2: Add Piper)
+  tts_adapters: [:mock]
+
+# Configure STT Mock Adapter
+config :prismatic, Prismatic.Audio.STT.Mock,
+  # Simulated processing delay (ms)
+  delay_ms: 500,
+  # Default confidence score
+  confidence: 0.95,
+  # Default language
+  language: "en"
+
+# Configure TTS Mock Adapter
+config :prismatic, Prismatic.Audio.TTS.Mock,
+  # Simulated processing delay (ms)
+  delay_ms: 300,
+  # Output sample rate (Hz)
+  sample_rate: 22_050,
+  # Default output format
+  format: :wav
+
 # Configure Ecto global settings for binary_id and microsecond timestamps
 config :prismatic, Prismatic.Repo,
   migration_primary_key: [name: :id, type: :binary_id],

@@ -84,6 +84,61 @@ if config_env() == :prod do
       max: String.to_integer(System.get_env("PRISMATIC_MCP_RATE_MAX") || "120")
     }
 
+  # Configure LLM Providers
+  # OpenAI Configuration
+  config :openai,
+    api_key: System.get_env("OPENAI_API_KEY"),
+    organization_key: System.get_env("OPENAI_ORG_ID"),
+    http_options: [recv_timeout: 60_000],
+    api_url: System.get_env("OPENAI_API_URL") || "https://api.openai.com/v1"
+
+  # OpenAI Adapter Configuration for PrismaticWeb
+  config :prismatic_web, PrismaticWeb.LLM.Providers.OpenAIAdapter,
+    api_key: System.get_env("OPENAI_API_KEY"),
+    base_url: System.get_env("OPENAI_BASE_URL") || "https://api.openai.com/v1",
+    timeout: String.to_integer(System.get_env("OPENAI_TIMEOUT") || "60000"),
+    max_retries: String.to_integer(System.get_env("OPENAI_MAX_RETRIES") || "3")
+
+  # Anthropic Configuration
+  config :anthropix,
+    api_key: System.get_env("ANTHROPIC_API_KEY"),
+    api_url: System.get_env("ANTHROPIC_API_URL") || "https://api.anthropic.com",
+    api_version: "2023-06-01"
+
+  # Google Gemini Configuration
+  config :prismatic, Prismatic.LLM.Client.Gemini,
+    api_key: System.get_env("GOOGLE_API_KEY"),
+    api_url: System.get_env("GOOGLE_API_URL") || "https://generativelanguage.googleapis.com/v1beta"
+
+  # Mistral AI Configuration
+  config :prismatic, Prismatic.LLM.Client.Mistral,
+    api_key: System.get_env("MISTRAL_API_KEY"),
+    api_url: System.get_env("MISTRAL_API_URL") || "https://api.mistral.ai/v1"
+
+  # Ollama Configuration (local LLM)
+  config :prismatic, Prismatic.LLM.Client.Ollama,
+    base_url: System.get_env("OLLAMA_BASE_URL") || "http://localhost:11434",
+    timeout: 120_000
+
+  # LM Studio Configuration (local LLM)
+  config :prismatic, Prismatic.LLM.Client.LMStudio,
+    base_url: System.get_env("LM_STUDIO_BASE_URL") || "http://localhost:1234",
+    timeout: 120_000
+
+  # Provider Registry Configuration
+  config :prismatic, Prismatic.LLM.ProviderRegistry,
+    default_provider: String.to_existing_atom(System.get_env("LLM_DEFAULT_PROVIDER") || "openai"),
+    enabled_providers: [
+      :openai,
+      :anthropic,
+      :gemini,
+      :mistral,
+      :ollama,
+      :lm_studio
+    ],
+    fallback_chain: [:openai, :anthropic, :gemini, :mistral, :ollama],
+    health_check_interval: :timer.minutes(5)
+
   config :prismatic_web, PrismaticWeb.Endpoint,
     server: true,  # Enable Phoenix server in production releases
     http: [
