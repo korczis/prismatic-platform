@@ -62,3 +62,181 @@ document.addEventListener('click', (e) => {
     }
   }, 10); // 10ms delay ensures LiveView handlers complete first
 });
+
+// ============================================================================
+// Flowbite Carousel Initialization
+// ============================================================================
+
+/**
+ * Initialize Flowbite carousel components on page load and LiveView updates
+ * 
+ * Carousel behavior:
+ * - Auto-detect carousel containers with data-carousel attribute
+ * - Initialize with keyboard navigation (arrow keys)
+ * - Support touch/swipe gestures on mobile
+ * - Auto-rotate with pause on hover/focus
+ * - Accessibility: ARIA labels, keyboard focus management
+ */
+function initializeCarousels() {
+  const carousels = document.querySelectorAll('[data-carousel]');
+  
+  carousels.forEach(carouselEl => {
+    const type = carouselEl.dataset.carousel || 'slide'; // 'slide' or 'static'
+    const items = Array.from(carouselEl.querySelectorAll('[data-carousel-item]'));
+    const prevButton = carouselEl.querySelector('[data-carousel-prev]');
+    const nextButton = carouselEl.querySelector('[data-carousel-next]');
+    const indicators = Array.from(carouselEl.querySelectorAll('[data-carousel-slide-to]'));
+    
+    if (items.length === 0) return;
+    
+    let currentIndex = items.findIndex(item => item.dataset.carouselItem === 'active');
+    if (currentIndex === -1) currentIndex = 0;
+    
+    // Show item at index
+    const showItem = (index) => {
+      items.forEach((item, i) => {
+        if (i === index) {
+          item.classList.remove('hidden');
+          item.classList.add('block');
+          item.dataset.carouselItem = 'active';
+        } else {
+          item.classList.remove('block');
+          item.classList.add('hidden');
+          item.dataset.carouselItem = '';
+        }
+      });
+      
+      // Update indicators
+      indicators.forEach((indicator, i) => {
+        if (i === index) {
+          indicator.classList.remove('bg-white/50');
+          indicator.classList.add('bg-white');
+          indicator.setAttribute('aria-current', 'true');
+        } else {
+          indicator.classList.remove('bg-white');
+          indicator.classList.add('bg-white/50');
+          indicator.setAttribute('aria-current', 'false');
+        }
+      });
+      
+      currentIndex = index;
+    };
+    
+    // Navigate to next item
+    const next = () => {
+      const nextIndex = (currentIndex + 1) % items.length;
+      showItem(nextIndex);
+    };
+    
+    // Navigate to previous item
+    const prev = () => {
+      const prevIndex = (currentIndex - 1 + items.length) % items.length;
+      showItem(prevIndex);
+    };
+    
+    // Event listeners
+    if (prevButton) prevButton.addEventListener('click', prev);
+    if (nextButton) nextButton.addEventListener('click', next);
+    
+    indicators.forEach((indicator, index) => {
+      indicator.addEventListener('click', () => showItem(index));
+    });
+    
+    // Keyboard navigation (arrow keys)
+    carouselEl.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        prev();
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        next();
+      }
+    });
+    
+    // Auto-rotate (6 seconds interval with accessibility-first pause behavior)
+    let autoRotateInterval;
+    const startAutoRotate = () => {
+      autoRotateInterval = setInterval(next, 6000);
+    };
+    const stopAutoRotate = () => {
+      clearInterval(autoRotateInterval);
+    };
+
+    // Pause auto-rotate on hover (mouse interaction)
+    carouselEl.addEventListener('mouseenter', stopAutoRotate);
+    carouselEl.addEventListener('mouseleave', startAutoRotate);
+
+    // Pause auto-rotate on focus (keyboard interaction - accessibility critical)
+    carouselEl.addEventListener('focusin', stopAutoRotate);
+    carouselEl.addEventListener('focusout', startAutoRotate);
+
+    // Pause auto-rotate on touch interaction (mobile accessibility)
+    carouselEl.addEventListener('touchstart', stopAutoRotate, { passive: true });
+    carouselEl.addEventListener('touchend', () => {
+      // Resume after 3 seconds of inactivity
+      setTimeout(startAutoRotate, 3000);
+    });
+
+    // Start auto-rotation
+    startAutoRotate();
+    
+    // Touch/swipe support for mobile
+    let touchStartX = 0;
+    let touchEndX = 0;
+
+    carouselEl.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    carouselEl.addEventListener('touchend', (e) => {
+      touchEndX = e.changedTouches[0].screenX;
+      handleSwipe();
+    }, { passive: true });
+
+    const handleSwipe = () => {
+      const swipeThreshold = 50;
+      const diff = touchStartX - touchEndX;
+
+      if (Math.abs(diff) > swipeThreshold) {
+        if (diff > 0) {
+          next(); // Swipe left
+        } else {
+          prev(); // Swipe right
+        }
+      }
+    };
+
+    // Route prefetching for faster navigation
+    // When user hovers over a carousel CTA link, prefetch the target route
+    items.forEach(item => {
+      const ctaLink = item.querySelector('a[href^="/"]');
+      if (ctaLink && ctaLink.dataset.phxLink === 'redirect') {
+        let prefetchTimeout;
+
+        ctaLink.addEventListener('mouseenter', () => {
+          // Delay prefetch by 100ms to avoid excessive requests
+          prefetchTimeout = setTimeout(() => {
+            const href = ctaLink.getAttribute('href');
+            if (href && window.liveSocket) {
+              // Use LiveView's built-in prefetch mechanism
+              window.liveSocket.prefetch(href);
+            }
+          }, 100);
+        });
+
+        ctaLink.addEventListener('mouseleave', () => {
+          clearTimeout(prefetchTimeout);
+        });
+      }
+    });
+  });
+}
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', initializeCarousels);
+
+// Re-initialize after LiveView updates (e.g., navigation)
+window.addEventListener('phx:page-loading-stop', () => {
+  setTimeout(initializeCarousels, 50);
+});
+
