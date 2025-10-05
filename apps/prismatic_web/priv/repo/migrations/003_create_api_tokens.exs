@@ -1,0 +1,21 @@
+defmodule PrismaticWeb.Repo.Migrations.CreateApiTokens do
+  use Ecto.Migration
+
+  def change do
+    create table(:api_tokens, primary_key: false) do
+      add :id, :binary_id, primary_key: true
+      add :token_hash, :string, null: false
+      add :name, :string
+      add :type, :string, null: false
+      add :scopes, {:array, :string}, default: []
+      add :expires_at, :naive_datetime
+      add :revoked_at, :naive_datetime
+      add :user_id, references(:users, on_delete: :delete_all, type: :binary_id), null: false
+
+      timestamps(type: :utc_datetime)
+    end
+
+    create unique_index(:api_tokens, [:token_hash])
+    create index(:api_tokens, [:user_id])
+  end
+end
