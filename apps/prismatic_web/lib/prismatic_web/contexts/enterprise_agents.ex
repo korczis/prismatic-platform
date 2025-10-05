@@ -351,7 +351,7 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
       )
 
     case Repo.one(query) do
-      %{total: total, successful: successful} when total > 0 ->
+      %{total: total, successful: successful} when is_number(total) and total > 0 ->
         Float.round(successful / total * 100, 2)
 
       _ ->
@@ -480,6 +480,90 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
       )
 
     Repo.aggregate(query, :count, :id)
+  end
+
+  # Core metrics calculation functions
+  defp count_all_agents do
+    Repo.aggregate(AgentRegistry, :count, :id)
+  end
+
+  defp count_active_agents do
+    query = from(a in AgentRegistry, where: a.status in [:active, :busy])
+    Repo.aggregate(query, :count, :id)
+  end
+
+  defp count_executions_today do
+    today_start = DateTime.utc_now() |> DateTime.to_date() |> DateTime.new!(~T[00:00:00])
+    query = from(e in AgentExecution, where: e.started_at >= ^today_start)
+    Repo.aggregate(query, :count, :id)
+  end
+
+  defp get_avg_response_time do
+    query = from(e in AgentExecution, where: not is_nil(e.duration_ms))
+    case Repo.aggregate(query, :avg, :duration_ms) do
+      nil -> 0
+      avg -> Float.round(avg, 1)
+    end
+  end
+
+  defp calculate_success_rate do
+    query = from(e in AgentExecution)
+    total = Repo.aggregate(query, :count, :id)
+
+    if total > 0 do
+      successful_query = from(e in AgentExecution, where: e.status == :completed)
+      successful = Repo.aggregate(successful_query, :count, :id)
+      Float.round(successful / total * 100, 1)
+    else
+      100.0
+    end
+  end
+
+  defp get_agents_by_type_count do
+    query = from(a in AgentRegistry, group_by: a.type, select: {a.type, count(a.id)})
+    Repo.all(query) |> Enum.into(%{})
+  end
+
+  defp get_top_performing_agents(limit) do
+    query =
+      from(a in AgentRegistry,
+        where: not is_nil(a.health_score),
+        order_by: [desc: a.health_score],
+        limit: ^limit,
+        select: %{
+          name: a.name,
+          health_score: a.health_score,
+          executions: a.total_executions,
+          avg_time: a.avg_execution_time_ms
+        }
+      )
+    Repo.all(query)
+  end
+
+  defp get_recent_executions(limit) do
+    query =
+      from(e in AgentExecution,
+        order_by: [desc: e.started_at],
+        limit: ^limit,
+        preload: [:agent]
+      )
+    Repo.all(query)
+    |> Enum.map(fn e ->
+      %{
+        agent_name: e.agent.name,
+        status: e.status,
+        duration_ms: e.duration_ms,
+        started_at: e.started_at
+      }
+    end)
+  end
+
+  defp calculate_overall_health do
+    query = from(a in AgentRegistry, where: not is_nil(a.health_score))
+    case Repo.aggregate(query, :avg, :health_score) do
+      nil -> 1.0
+      avg -> Float.round(avg, 2)
+    end
   end
 
   # Placeholder functions for calculated metrics

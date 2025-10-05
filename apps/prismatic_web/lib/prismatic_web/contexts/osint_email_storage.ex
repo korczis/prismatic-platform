@@ -5,58 +5,25 @@ defmodule PrismaticWeb.Contexts.OsintEmailStorage do
   """
 
   alias PrismaticWeb.Contexts.Osint
+  alias PrismaticWeb.Contexts.Investigations
 
   require Logger
-
-  # alias PrismaticWeb.Contexts.OsintEmailAnalysis  # Unused - removed
-
-  @storage_adapter :ets
-  @investigation_prefix "email_investigation"
-  @history_prefix "email_history"
 
   @doc """
   Saves a completed email investigation with full metadata.
   """
   def save_investigation(analysis_id, results, metadata \\ %{}) do
-    investigation_data = %{
-      id: analysis_id,
-      type: "email",
-      target: metadata[:target_email],
-      results: results,
-      metadata: metadata,
-      created_at: DateTime.utc_now(),
-      status: "completed"
-    }
-
-    # Store in Prismatic Storage
-    case PrismaticStorage.put(
-           @storage_adapter,
-           "#{@investigation_prefix}:#{analysis_id}",
-           investigation_data
-         ) do
-      :ok ->
-        # Also save to investigation history
-        add_to_history(analysis_id, investigation_data)
-
-        # Create OSINT report record
-        create_osint_report(investigation_data)
-
-        {:ok, analysis_id}
-
-      error ->
-        Logger.error("Failed to save investigation #{analysis_id}: #{inspect(error)}")
-        {:error, "Storage failed"}
-    end
+    # Use the new Investigations context for persistence
+    Investigations.save_investigation(analysis_id, results, metadata)
   end
 
   @doc """
   Retrieves a saved investigation by ID.
   """
   def get_investigation(analysis_id) do
-    case PrismaticStorage.get(@storage_adapter, "#{@investigation_prefix}:#{analysis_id}") do
-      {:ok, data} -> {:ok, data}
-      {:error, :not_found} -> {:error, "Investigation not found"}
+    case Investigations.get_investigation_by_analysis_id(analysis_id) do
       nil -> {:error, "Investigation not found"}
+      investigation -> {:ok, format_investigation_for_email_compatibility(investigation)}
     end
   end
 
@@ -64,13 +31,23 @@ defmodule PrismaticWeb.Contexts.OsintEmailStorage do
   Lists all saved investigations with optional filtering.
   """
   def list_investigations(filters \\ %{}) do
-    case get_all_investigations() do
-      {:ok, investigations} ->
-        filtered = apply_filters(investigations, filters)
+    # Convert filters to the new format
+    opts = [
+      status: filters[:status],
+      type: "email",
+      limit: filters[:limit] || 50,
+      offset: filters[:offset] || 0,
+      sort_by: filters[:sort_by] || :inserted_at
+    ]
+
+    case Investigations.list_investigations(opts) do
+      investigations when is_list(investigations) ->
+        formatted = Enum.map(investigations, &format_investigation_for_email_compatibility/1)
+        filtered = apply_legacy_filters(formatted, filters)
         {:ok, filtered}
 
-      error ->
-        error
+      [] -> {:ok, []}
+      error -> error
     end
   end
 
@@ -96,18 +73,13 @@ defmodule PrismaticWeb.Contexts.OsintEmailStorage do
   Searches investigations by target email or domain.
   """
   def search_investigations(query) do
-    case get_all_investigations() do
-      {:ok, investigations} ->
-        results =
-          Enum.filter(investigations, fn inv ->
-            target = inv.target || ""
-            String.contains?(String.downcase(target), String.downcase(query))
-          end)
+    case Investigations.search_investigations(query, type: "email") do
+      investigations when is_list(investigations) ->
+        formatted = Enum.map(investigations, &format_investigation_for_email_compatibility/1)
+        {:ok, formatted}
 
-        {:ok, results}
-
-      error ->
-        error
+      [] -> {:ok, []}
+      error -> error
     end
   end
 
@@ -115,37 +87,58 @@ defmodule PrismaticWeb.Contexts.OsintEmailStorage do
   Deletes an investigation and its history.
   """
   def delete_investigation(analysis_id) do
-    # Delete main record
-    PrismaticStorage.delete(@storage_adapter, "#{@investigation_prefix}:#{analysis_id}")
-
-    # Delete from history
-    PrismaticStorage.delete(@storage_adapter, "#{@history_prefix}:#{analysis_id}")
-
-    {:ok, "Investigation deleted"}
+    case Investigations.get_investigation_by_analysis_id(analysis_id) do
+      nil -> {:error, "Investigation not found"}
+      investigation ->
+        case Investigations.soft_delete_investigation(investigation, "email_storage") do
+          {:ok, _deleted} -> {:ok, "Investigation deleted"}
+          error -> error
+        end
+    end
   end
 
   @doc """
   Gets investigation statistics and analytics.
   """
   def get_investigation_stats do
-    case get_all_investigations() do
-      {:ok, investigations} ->
+    case Investigations.list_investigations(type: "email", limit: 1000) do
+      investigations when is_list(investigations) ->
+        formatted = Enum.map(investigations, &format_investigation_for_email_compatibility/1)
         stats = %{
-          total_investigations: length(investigations),
-          completed_today: count_investigations_today(investigations),
-          avg_reputation_score: calculate_avg_reputation_score(investigations),
-          top_domains: get_top_domains(investigations),
-          risk_distribution: get_risk_distribution(investigations)
+          total_investigations: length(formatted),
+          completed_today: count_investigations_today(formatted),
+          avg_reputation_score: calculate_avg_reputation_score(formatted),
+          top_domains: get_top_domains(formatted),
+          risk_distribution: get_risk_distribution(formatted)
         }
-
         {:ok, stats}
 
-      error ->
-        error
+      [] -> {:ok, %{total_investigations: 0, completed_today: 0, avg_reputation_score: 0, top_domains: [], risk_distribution: %{}}}
+      error -> error
     end
   end
 
   # Private functions
+
+  defp format_investigation_for_email_compatibility(investigation) do
+    %{
+      id: investigation.analysis_id || investigation.investigation_id,
+      type: investigation.type,
+      target: investigation.target,
+      results: investigation.results || %{},
+      metadata: investigation.metadata || %{},
+      created_at: investigation.inserted_at,
+      status: investigation.status
+    }
+  end
+
+  defp apply_legacy_filters(investigations, filters) do
+    investigations
+    |> filter_by_date_range(filters[:date_from], filters[:date_to])
+    |> filter_by_risk_level(filters[:risk_level])
+    |> filter_by_domain(filters[:domain])
+    |> sort_investigations(filters[:sort_by] || :created_at)
+  end
 
   defp get_all_investigations do
     # In a real implementation, we'd use a proper query mechanism

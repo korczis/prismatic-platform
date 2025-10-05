@@ -20,6 +20,7 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
 
   alias PrismaticStorageCore.Adapters.OsintReports
   alias PrismaticStorageCore.Canonical.OsintReport
+  alias PrismaticWeb.Contexts.Investigations
 
   # Initialize the OSINT reports adapter with multi-backend support
   @reports_adapter OsintReports.new(
@@ -43,6 +44,7 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   - `:date_range` - Filter by date range
   """
   def list_reports(opts \\ []) do
+    # Query the actual storage backend
     query =
       case {Keyword.get(opts, :status), Keyword.get(opts, :analyst)} do
         {nil, nil} -> :all
@@ -58,7 +60,7 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
         |> apply_pagination(Keyword.get(opts, :limit), Keyword.get(opts, :offset))
 
       {:error, _reason} ->
-        # Fallback to empty list if storage fails
+        # If storage fails, return empty list instead of mock data
         []
     end
   end
@@ -653,95 +655,32 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   List investigations with filtering and pagination.
   """
   def list_investigations(opts \\ []) do
-    filter = Keyword.get(opts, :filter, %{})
-    sort_by = Keyword.get(opts, :sort_by, "created_at_desc")
-    page = Keyword.get(opts, :page, 1)
-    page_size = Keyword.get(opts, :page_size, 25)
-
-    # Mock investigations data for now
-    # In production, this would query the actual storage backend
-    mock_investigations = [
-      %{
-        id: "inv_001",
-        target: "suspicious@example.com",
-        type: "email",
-        status: :active,
-        verification_status: :pending,
-        created_at: DateTime.add(DateTime.utc_now(), -3600, :second),
-        completed_at: nil,
-        updated_at: DateTime.utc_now()
-      },
-      %{
-        id: "inv_002",
-        target: "malicious-domain.com",
-        type: "domain",
-        status: :completed,
-        verification_status: :verified,
-        created_at: DateTime.add(DateTime.utc_now(), -7200, :second),
-        completed_at: DateTime.add(DateTime.utc_now(), -1800, :second),
-        updated_at: DateTime.utc_now()
-      }
-    ]
-
-    # Apply filters
-    filtered_investigations = apply_investigation_filters(mock_investigations, filter)
-
-    # Apply sorting
-    sorted_investigations = apply_investigation_sorting(filtered_investigations, sort_by)
-
-    # Apply pagination
-    total_count = length(sorted_investigations)
-    offset = (page - 1) * page_size
-    paginated_investigations = Enum.slice(sorted_investigations, offset, page_size)
-
-    {:ok, %{
-      investigations: paginated_investigations,
-      total_count: total_count
-    }}
+    # Delegate to the new Investigations context
+    Investigations.list_investigations_paginated(%{
+      page: Keyword.get(opts, :page, 1),
+      page_size: Keyword.get(opts, :page_size, 25),
+      sort_by: Keyword.get(opts, :sort_by, "created_at_desc"),
+      status: get_in(Keyword.get(opts, :filter, %{}), [:status]),
+      type: get_in(Keyword.get(opts, :filter, %{}), [:type]),
+      date_range: get_in(Keyword.get(opts, :filter, %{}), [:date_range])
+    })
+    |> case do
+      {:ok, result} ->
+        {:ok, %{
+          investigations: result.data,
+          total_count: result.total_count
+        }}
+      error -> error
+    end
   end
 
   @doc """
   Get investigation by ID with details.
   """
   def get_investigation(id) do
-    # Mock implementation - in production, query storage
-    case id do
-      "inv_001" ->
-        {:ok, %{
-          id: "inv_001",
-          target: "suspicious@example.com",
-          type: "email",
-          status: :active,
-          verification_status: :pending,
-          created_at: DateTime.add(DateTime.utc_now(), -3600, :second),
-          completed_at: nil,
-          updated_at: DateTime.utc_now(),
-          description: "Investigation into suspicious email activity",
-          metadata: %{},
-          priority: "normal",
-          modules: ["email_analysis", "domain_check"],
-          version: 1
-        }}
-
-      "inv_002" ->
-        {:ok, %{
-          id: "inv_002",
-          target: "malicious-domain.com",
-          type: "domain",
-          status: :completed,
-          verification_status: :verified,
-          created_at: DateTime.add(DateTime.utc_now(), -7200, :second),
-          completed_at: DateTime.add(DateTime.utc_now(), -1800, :second),
-          updated_at: DateTime.utc_now(),
-          description: "Domain reputation analysis",
-          metadata: %{},
-          priority: "high",
-          modules: ["domain_analysis", "ssl_check"],
-          version: 1
-        }}
-
-      _ ->
-        {:error, :not_found}
+    case Investigations.get_investigation(id) do
+      nil -> {:error, :not_found}
+      investigation -> {:ok, format_investigation_for_compatibility(investigation)}
     end
   end
 
@@ -749,17 +688,8 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   Get investigation with comprehensive details.
   """
   def get_investigation_with_details(id) do
-    case get_investigation(id) do
-      {:ok, investigation} ->
-        # Add detailed analysis results
-        detailed_investigation = Map.put(investigation, :details, %{
-          sources_analyzed: 25,
-          confidence_score: 0.85,
-          risk_level: "medium",
-          findings: []
-        })
-        {:ok, detailed_investigation}
-
+    case Investigations.get_investigation_with_details(id) do
+      {:ok, investigation} -> {:ok, format_investigation_for_compatibility(investigation)}
       error -> error
     end
   end
@@ -782,54 +712,44 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   Get investigation metrics for dashboard.
   """
   def get_investigation_metrics do
-    {:ok, %{
-      total: 2,
-      active: 1,
-      completed: 1,
-      failed: 0,
-      success_rate: 50.0
-    }}
+    Investigations.get_investigation_metrics()
   end
 
   @doc """
   Create new investigation.
   """
   def create_investigation(params) do
-    investigation = %{
-      id: params.id,
-      target: params.target,
-      type: params.type,
-      description: params.description,
-      status: params.status,
-      verification_status: params.verification_status,
-      created_at: params.created_at,
-      updated_at: params.created_at,
-      completed_at: nil,
-      metadata: params.metadata,
-      priority: params.priority,
-      modules: params.modules,
-      version: params.version
+    investigation_attrs = %{
+      "investigation_id" => params[:id] || params["id"],
+      "target" => params[:target] || params["target"],
+      "type" => params[:type] || params["type"],
+      "description" => params[:description] || params["description"],
+      "status" => to_string(params[:status] || params["status"] || "active"),
+      "verification_status" => to_string(params[:verification_status] || params["verification_status"] || "pending"),
+      "metadata" => params[:metadata] || params["metadata"] || %{},
+      "priority" => params[:priority] || params["priority"] || "normal",
+      "selected_modules" => params[:modules] || params["modules"] || [],
+      "version" => params[:version] || params["version"] || 1,
+      "created_by" => "osint_persistent"
     }
 
-    # In production, this would persist to storage backend
-    {:ok, investigation}
+    case Investigations.create_investigation(investigation_attrs) do
+      {:ok, investigation} -> {:ok, format_investigation_for_compatibility(investigation)}
+      error -> error
+    end
   end
 
   @doc """
   Update investigation.
   """
   def update_investigation(id, params) do
-    case get_investigation(id) do
-      {:ok, investigation} ->
-        updated_investigation =
-          investigation
-          |> Map.merge(Map.new(params, fn {k, v} -> {String.to_atom(k), v} end))
-          |> Map.put(:updated_at, DateTime.utc_now())
-          |> Map.update(:version, 1, &(&1 + 1))
-
-        {:ok, updated_investigation}
-
-      error -> error
+    case Investigations.get_investigation(id) do
+      nil -> {:error, :not_found}
+      investigation ->
+        case Investigations.update_investigation(investigation, params, "osint_persistent") do
+          {:ok, updated_investigation} -> {:ok, format_investigation_for_compatibility(updated_investigation)}
+          error -> error
+        end
     end
   end
 
@@ -837,16 +757,13 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   Archive investigation (soft delete).
   """
   def archive_investigation(id) do
-    case get_investigation(id) do
-      {:ok, investigation} ->
-        archived =
-          investigation
-          |> Map.put(:status, :archived)
-          |> Map.put(:updated_at, DateTime.utc_now())
-
-        {:ok, archived}
-
-      error -> error
+    case Investigations.get_investigation(id) do
+      nil -> {:error, :not_found}
+      investigation ->
+        case Investigations.archive_investigation(investigation, "osint_persistent") do
+          {:ok, archived_investigation} -> {:ok, format_investigation_for_compatibility(archived_investigation)}
+          error -> error
+        end
     end
   end
 
@@ -854,17 +771,13 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   Soft delete investigation.
   """
   def soft_delete_investigation(id) do
-    case get_investigation(id) do
-      {:ok, investigation} ->
-        deleted =
-          investigation
-          |> Map.put(:status, :deleted)
-          |> Map.put(:deleted_at, DateTime.utc_now())
-          |> Map.put(:updated_at, DateTime.utc_now())
-
-        {:ok, deleted}
-
-      error -> error
+    case Investigations.get_investigation(id) do
+      nil -> {:error, :not_found}
+      investigation ->
+        case Investigations.soft_delete_investigation(investigation, "osint_persistent") do
+          {:ok, deleted_investigation} -> {:ok, format_investigation_for_compatibility(deleted_investigation)}
+          error -> error
+        end
     end
   end
 
@@ -872,30 +785,33 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   List investigations with pagination.
   """
   def list_investigations_paginated(filter_params) do
-    # Enhanced pagination with metadata
-    case list_investigations(
-      filter: filter_params,
-      page: filter_params.page,
-      page_size: filter_params.page_size,
-      sort_by: filter_params.sort_by
-    ) do
-      {:ok, %{investigations: investigations, total_count: total_count}} ->
-        total_pages = div(total_count + filter_params.page_size - 1, filter_params.page_size)
+    Investigations.list_investigations_paginated(filter_params)
+  end
 
-        result = %{
-          data: investigations,
-          total_count: total_count,
-          page: filter_params.page,
-          page_size: filter_params.page_size,
-          total_pages: total_pages,
-          has_next: filter_params.page < total_pages,
-          has_prev: filter_params.page > 1
-        }
-
-        {:ok, result}
-
-      error -> error
-    end
+  # Helper function to format investigations for backward compatibility
+  defp format_investigation_for_compatibility(investigation) do
+    %{
+      id: investigation.id,
+      investigation_id: investigation.investigation_id,
+      target: investigation.target,
+      type: investigation.type,
+      description: investigation.description,
+      status: String.to_atom(investigation.status),
+      verification_status: String.to_atom(investigation.verification_status),
+      created_at: investigation.inserted_at,
+      updated_at: investigation.updated_at,
+      completed_at: investigation.completed_at,
+      metadata: investigation.metadata || %{},
+      priority: investigation.priority,
+      modules: investigation.selected_modules || [],
+      version: investigation.version,
+      progress: investigation.progress,
+      confidence_score: investigation.confidence_score,
+      quality_score: investigation.quality_score,
+      results: investigation.results,
+      findings: investigation.findings,
+      summary: investigation.summary
+    }
   end
 
   # Private helper functions for investigations
@@ -939,4 +855,5 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
     Enum.sort_by(investigations, & &1.status)
   end
   defp apply_investigation_sorting(investigations, _), do: investigations
+
 end
