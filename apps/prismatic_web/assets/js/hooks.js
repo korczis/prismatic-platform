@@ -22,6 +22,7 @@ import {
 import ThemeManagementHooks from './theme-management.js';
 import OSINTGraph from './osint-graph.js';
 import { EntityTypes } from './osint-graph.js';
+import { VoiceIO } from './voice_io_hook.js';
 
 const {
   ChatInterface,
@@ -684,8 +685,287 @@ const Hooks = {
     },
   },
   FinancialChart: {
-    /* ... */
-  }, // unchanged
+    mounted() {
+      this.initChart();
+      this.handleEvent('update_financial_chart', (data) => {
+        this.updateChart(data);
+      });
+    },
+
+    initChart() {
+      // Create canvas element inside the div container
+      const canvas = document.createElement('canvas');
+      canvas.width = this.el.clientWidth;
+      canvas.height = this.el.clientHeight;
+      canvas.style.width = '100%';
+      canvas.style.height = '100%';
+      
+      // Clear container and add canvas
+      this.el.innerHTML = '';
+      this.el.appendChild(canvas);
+      
+      const ctx = canvas.getContext('2d');
+      const chartType = this.el.dataset.chartType || 'line';
+      const chartData = JSON.parse(this.el.dataset.chartData || '{}');
+
+      // Chart configuration based on type
+      const config = this.getChartConfig(chartType, chartData);
+      this.chart = new Chart(ctx, config);
+
+      // Store chart type for updates
+      this.chartType = chartType;
+      this.canvas = canvas;
+    },
+
+    getChartConfig(type, data) {
+      const configs = {
+        line: {
+          type: 'line',
+          data: {
+            labels: data.labels || [],
+            datasets: data.datasets || []
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                display: true,
+                position: 'top',
+                labels: {
+                  color: 'rgb(156, 163, 175)',
+                  font: { family: 'Inter, sans-serif' }
+                }
+              },
+              tooltip: {
+                mode: 'index',
+                intersect: false,
+                backgroundColor: 'rgba(17, 24, 39, 0.9)',
+                titleColor: 'rgb(243, 244, 246)',
+                bodyColor: 'rgb(209, 213, 219)'
+              }
+            },
+            scales: {
+              x: {
+                grid: { color: 'rgba(75, 85, 99, 0.2)' },
+                ticks: { color: 'rgb(156, 163, 175)' }
+              },
+              y: {
+                beginAtZero: true,
+                grid: { color: 'rgba(75, 85, 99, 0.2)' },
+                ticks: {
+                  color: 'rgb(156, 163, 175)',
+                  callback: function(value) {
+                    return new Intl.NumberFormat('en-US', {
+                      style: 'currency',
+                      currency: 'USD',
+                      minimumFractionDigits: 0,
+                      maximumFractionDigits: 0
+                    }).format(value);
+                  }
+                }
+              }
+            },
+            interaction: {
+              mode: 'nearest',
+              axis: 'x',
+              intersect: false
+            }
+          }
+        },
+        doughnut: {
+          type: 'doughnut',
+          data: {
+            labels: data.labels || [],
+            datasets: data.datasets || []
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                display: true,
+                position: 'right',
+                labels: {
+                  color: 'rgb(156, 163, 175)',
+                  font: { family: 'Inter, sans-serif' },
+                  usePointStyle: true,
+                  padding: 20
+                }
+              },
+              tooltip: {
+                backgroundColor: 'rgba(17, 24, 39, 0.9)',
+                titleColor: 'rgb(243, 244, 246)',
+                bodyColor: 'rgb(209, 213, 219)',
+                callbacks: {
+                  label: function(context) {
+                    const value = context.parsed;
+                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                    const percentage = ((value / total) * 100).toFixed(1);
+                    return `${context.label}: ${new Intl.NumberFormat('en-US', {
+                      style: 'currency',
+                      currency: 'USD',
+                      minimumFractionDigits: 0
+                    }).format(value)} (${percentage}%)`;
+                  }
+                }
+              }
+            }
+          }
+        },
+        bar: {
+          type: 'bar',
+          data: {
+            labels: data.labels || [],
+            datasets: data.datasets || []
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                display: true,
+                position: 'top',
+                labels: {
+                  color: 'rgb(156, 163, 175)',
+                  font: { family: 'Inter, sans-serif' }
+                }
+              },
+              tooltip: {
+                backgroundColor: 'rgba(17, 24, 39, 0.9)',
+                titleColor: 'rgb(243, 244, 246)',
+                bodyColor: 'rgb(209, 213, 219)'
+              }
+            },
+            scales: {
+              x: {
+                grid: { color: 'rgba(75, 85, 99, 0.2)' },
+                ticks: { color: 'rgb(156, 163, 175)' }
+              },
+              y: {
+                beginAtZero: true,
+                grid: { color: 'rgba(75, 85, 99, 0.2)' },
+                ticks: {
+                  color: 'rgb(156, 163, 175)',
+                  callback: function(value) {
+                    return new Intl.NumberFormat('en-US', {
+                      style: 'currency',
+                      currency: 'USD',
+                      minimumFractionDigits: 0,
+                      maximumFractionDigits: 0
+                    }).format(value);
+                  }
+                }
+              }
+            }
+          }
+        },
+        radar: {
+          type: 'radar',
+          data: {
+            labels: data.labels || [],
+            datasets: data.datasets || []
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                display: true,
+                position: 'top',
+                labels: {
+                  color: 'rgb(156, 163, 175)',
+                  font: { family: 'Inter, sans-serif' }
+                }
+              },
+              tooltip: {
+                backgroundColor: 'rgba(17, 24, 39, 0.9)',
+                titleColor: 'rgb(243, 244, 246)',
+                bodyColor: 'rgb(209, 213, 219)'
+              }
+            },
+            scales: {
+              r: {
+                beginAtZero: true,
+                grid: { color: 'rgba(75, 85, 99, 0.2)' },
+                pointLabels: { color: 'rgb(156, 163, 175)' },
+                ticks: { color: 'rgb(156, 163, 175)' }
+              }
+            }
+          }
+        }
+      };
+
+      return configs[type] || configs.line;
+    },
+
+    updateChart(data) {
+      if (!this.chart || !data) return;
+
+      // Update chart data based on type
+      if (this.chartType === 'line') {
+        this.updateLineChart(data);
+      } else if (this.chartType === 'doughnut') {
+        this.updateDoughnutChart(data);
+      } else if (this.chartType === 'bar') {
+        this.updateBarChart(data);
+      } else if (this.chartType === 'radar') {
+        this.updateRadarChart(data);
+      }
+
+      this.chart.update('none');
+    },
+
+    updateLineChart(data) {
+      if (data.labels && data.datasets) {
+        this.chart.data.labels = data.labels;
+        this.chart.data.datasets = data.datasets;
+      } else if (data.current_value !== undefined) {
+        // Add new real-time data point
+        const now = new Date().toLocaleTimeString('en-US', {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit'
+        });
+        
+        this.chart.data.labels.push(now);
+        this.chart.data.datasets[0].data.push(data.current_value);
+
+        // Keep only last 20 data points
+        if (this.chart.data.labels.length > 20) {
+          this.chart.data.labels.shift();
+          this.chart.data.datasets[0].data.shift();
+        }
+      }
+    },
+
+    updateDoughnutChart(data) {
+      if (data.labels && data.datasets) {
+        this.chart.data.labels = data.labels;
+        this.chart.data.datasets = data.datasets;
+      }
+    },
+
+    updateBarChart(data) {
+      if (data.labels && data.datasets) {
+        this.chart.data.labels = data.labels;
+        this.chart.data.datasets = data.datasets;
+      }
+    },
+
+    updateRadarChart(data) {
+      if (data.labels && data.datasets) {
+        this.chart.data.labels = data.labels;
+        this.chart.data.datasets = data.datasets;
+      }
+    },
+
+    destroyed() {
+      if (this.chart) {
+        this.chart.destroy();
+      }
+    }
+  },
   FinancialOverviewChart: {
     /* ... */
   }, // unchanged
@@ -721,6 +1001,7 @@ Object.assign(Hooks, {
   AgentStatus,
   ConversationExport,
   ConnectionStatus,
+  VoiceIO,
 });
 
 Object.assign(Hooks, ThemeManagementHooks);
@@ -923,6 +1204,125 @@ Hooks.AnalyticsChart = {
     }
 
     this.chart.update('none'); // No animation for real-time updates
+  },
+
+  destroyed() {
+    if (this.chart) {
+      this.chart.destroy();
+    }
+  }
+};
+
+// Crawler Statistics Chart Hook - Real-time crawl history visualization
+Hooks.CrawlerChart = {
+  mounted() {
+    const canvas = this.el;
+    const ctx = canvas.getContext('2d');
+    const chartType = this.el.dataset.chartType || 'articles';
+
+    const configs = {
+      articles: {
+        label: 'Articles Crawled',
+        borderColor: 'rgb(59, 130, 246)',
+        backgroundColor: 'rgba(59, 130, 246, 0.1)'
+      },
+      places: {
+        label: 'Places Extracted',
+        borderColor: 'rgb(16, 185, 129)',
+        backgroundColor: 'rgba(16, 185, 129, 0.1)'
+      },
+      success: {
+        label: 'Success Rate (%)',
+        borderColor: 'rgb(34, 197, 94)',
+        backgroundColor: 'rgba(34, 197, 94, 0.1)'
+      }
+    };
+
+    const config = configs[chartType] || configs.articles;
+    this.chartType = chartType;
+
+    this.chart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: [],
+        datasets: [{
+          label: config.label,
+          data: [],
+          borderColor: config.borderColor,
+          backgroundColor: config.backgroundColor,
+          borderWidth: 2,
+          tension: 0.4,
+          fill: true,
+          pointRadius: 3,
+          pointHoverRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            display: true,
+            position: 'top',
+            labels: {
+              color: 'rgb(156, 163, 175)',
+              font: { size: 12 }
+            }
+          },
+          tooltip: {
+            enabled: true,
+            backgroundColor: 'rgba(17, 24, 39, 0.9)',
+            titleColor: 'rgb(243, 244, 246)',
+            bodyColor: 'rgb(209, 213, 219)'
+          }
+        },
+        scales: {
+          x: {
+            grid: { color: 'rgba(75, 85, 99, 0.2)' },
+            ticks: { color: 'rgb(156, 163, 175)' }
+          },
+          y: {
+            beginAtZero: true,
+            grid: { color: 'rgba(75, 85, 99, 0.2)' },
+            ticks: { color: 'rgb(156, 163, 175)' }
+          }
+        }
+      }
+    });
+
+    this.handleEvent('update_crawler_chart', (data) => {
+      this.updateChart(data);
+    });
+  },
+
+  updateChart(data) {
+    if (!this.chart) return;
+
+    const timestamp = new Date(data.timestamp).toLocaleTimeString('en-US', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false
+    });
+
+    let value = 0;
+    if (this.chartType === 'articles') {
+      value = data.success || 0;
+    } else if (this.chartType === 'places') {
+      value = data.places || 0;
+    } else if (this.chartType === 'success') {
+      const total = (data.success || 0) + (data.failed || 0);
+      value = total > 0 ? Math.round((data.success / total) * 100) : 0;
+    }
+
+    this.chart.data.labels.push(timestamp);
+    this.chart.data.datasets[0].data.push(value);
+
+    if (this.chart.data.labels.length > 20) {
+      this.chart.data.labels.shift();
+      this.chart.data.datasets[0].data.shift();
+    }
+
+    this.chart.update('none');
   },
 
   destroyed() {
@@ -1199,6 +1599,90 @@ Hooks.IntelligenceGraph = {
     return typeMap[type] || EntityTypes.UNKNOWN;
   }
 };
+
+// ============================================================================
+// IRC-STYLE LLM INTERFACE HOOKS
+// ============================================================================
+
+Hooks.AutoResize = {
+  mounted() {
+    this.resize();
+    this.el.addEventListener('input', () => this.resize());
+  },
+
+  resize() {
+    this.el.style.height = 'auto';
+    this.el.style.height = `${this.el.scrollHeight}px`;
+  }
+};
+
+Hooks.MessageStream = {
+  mounted() {
+    this.scrollToBottom();
+    this.observer = new MutationObserver(() => this.scrollToBottom());
+    this.observer.observe(this.el, { childList: true, subtree: true });
+
+    // Handle scroll-to-top for history loading
+    this.el.addEventListener('scroll', () => this.handleScroll());
+    this.isAtBottom = true;
+  },
+
+  updated() {
+    if (this.isAtBottom) {
+      this.scrollToBottom();
+    }
+  },
+
+  scrollToBottom() {
+    requestAnimationFrame(() => {
+      this.el.scrollTop = this.el.scrollHeight;
+      this.isAtBottom = true;
+    });
+  },
+
+  handleScroll() {
+    const { scrollTop, scrollHeight, clientHeight } = this.el;
+    this.isAtBottom = scrollHeight - scrollTop - clientHeight < 50;
+
+    // Load more history when scrolled to top
+    if (scrollTop < 100) {
+      this.pushEvent('load_history', {});
+    }
+  },
+
+  destroyed() {
+    if (this.observer) {
+      this.observer.disconnect();
+    }
+  }
+};
+
+// Copy to clipboard functionality
+window.addEventListener('prismatic:copy-text', (e) => {
+  const text = e.detail.text;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => {
+      console.log('Text copied to clipboard');
+    }).catch(err => {
+      console.error('Failed to copy text:', err);
+    });
+  } else {
+    // Fallback for older browsers
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    try {
+      document.execCommand('copy');
+      console.log('Text copied to clipboard (fallback)');
+    } catch (err) {
+      console.error('Failed to copy text:', err);
+    }
+    document.body.removeChild(textarea);
+  }
+});
 
 export { ChartUtils };
 export default Hooks;
