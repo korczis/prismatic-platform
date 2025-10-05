@@ -62,6 +62,7 @@ defmodule PrismaticWeb.MixProject do
       {:error_tracker, "~> 0.4.0"},
       {:timex, "~> 3.7"},
       {:req, "~> 0.5.0"},
+      {:finch, "~> 0.18"},
       {:floki, "~> 0.38.0"},
       {:number, "~> 1.0"},
       {:earmark, "~> 1.4"},

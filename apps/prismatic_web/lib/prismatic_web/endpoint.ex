@@ -13,6 +13,15 @@ defmodule PrismaticWeb.Endpoint do
     http_only: true
   ]
 
+  # Real-time channels socket (Voice I/O, Chat, etc.)
+  socket "/socket", PrismaticWeb.UserSocket,
+    websocket: [
+      timeout: 45_000,
+      transport_log: false,
+      compress: true
+    ],
+    longpoll: false
+
   # Optimized WebSocket configuration for enterprise scale
   socket "/live", Phoenix.LiveView.Socket,
     websocket: [

@@ -11,6 +11,13 @@ defmodule PrismaticWeb.Application do
       PrismaticWeb.Telemetry,
       PrismaticWeb.Repo,
       {Phoenix.PubSub, name: PrismaticWeb.PubSub},
+      # Finch HTTP client for LLM providers
+      {Finch,
+       name: PrismaticWeb.Finch,
+       pools: %{
+         :default => [size: 50, count: 2],
+         "https://api.openai.com" => [size: 20, count: 2, conn_opts: [timeout: 60_000]]
+       }},
       # Sync Manager for synchronization operations
       PrismaticWeb.SyncManager,
       # Cross-Domain Integration Components
