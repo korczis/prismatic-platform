@@ -1,0 +1,32 @@
+defmodule Mix.Tasks.Prismatic.Roles.Grant do
+  @moduledoc """
+  Grants a role to a user.
+
+  ## Usage
+
+      mix prismatic.roles.grant <email> <role_name>
+  """
+
+  use Mix.Task
+
+  alias PrismaticWeb.Repo
+  alias PrismaticWeb.Accounts.{User, Role, RoleBinding}
+
+  @impl Mix.Task
+  def run([email, role_name]) do
+    Mix.Task.run("app.start")
+
+    user = Repo.get_by!(User, email: email)
+    role = Repo.get_by!(Role, name: role_name)
+
+    %RoleBinding{}
+    |> RoleBinding.changeset(%{user_id: user.id, role_id: role.id})
+    |> Repo.insert!()
+
+    Mix.shell().info("Role #{role_name} granted to #{email}")
+  end
+
+  def run(_) do
+    Mix.shell().error("Usage: mix prismatic.roles.grant <email> <role_name>")
+  end
+end

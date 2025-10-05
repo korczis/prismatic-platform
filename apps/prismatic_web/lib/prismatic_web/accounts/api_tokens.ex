@@ -1,0 +1,53 @@
+defmodule PrismaticWeb.Accounts.ApiTokens do
+  @moduledoc """
+  API token management.
+  """
+
+  import Ecto.Query
+  alias PrismaticWeb.Repo
+  alias PrismaticWeb.Accounts.ApiToken
+
+  @doc """
+  Generates a new API token for a user.
+  """
+  def generate_token(user, name, type \\ :personal, scopes \\ [], expires_in_days \\ 365) do
+    token = "prism_" <> Base.encode64(:crypto.strong_rand_bytes(32), padding: false)
+    hashed = :crypto.hash(:sha256, token) |> Base.encode16(case: :lower)
+    expires_at = NaiveDateTime.add(NaiveDateTime.utc_now(), expires_in_days * 24 * 3600)
+
+    %ApiToken{}
+    |> ApiToken.changeset(%{
+      user_id: user.id,
+      token_hash: hashed,
+      name: name,
+      type: type,
+      scopes: scopes,
+      expires_at: expires_at
+    })
+    |> Repo.insert()
+    |> case do
+      {:ok, _} -> {:ok, token}
+      error -> error
+    end
+  end
+
+  @doc """
+  Verifies a token and returns the user if valid.
+  """
+  def verify_token(token) do
+    case String.split(token, "_", parts: 2) do
+      ["prism", raw] ->
+        hashed = :crypto.hash(:sha256, "prism_" <> raw) |> Base.encode16(case: :lower)
+        now = NaiveDateTime.utc_now()
+
+        from(t in ApiToken,
+          join: u in assoc(t, :user),
+          where: t.token_hash == ^hashed and is_nil(t.revoked_at) and t.expires_at > ^now,
+          select: {u, t.scopes}
+        )
+        |> Repo.one()
+
+      _ -> nil
+    end
+  end
+end

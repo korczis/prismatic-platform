@@ -1,0 +1,29 @@
+defmodule Mix.Tasks.Prismatic.Tokens.Issue do
+  @moduledoc """
+  Issues an API token for a user.
+
+  ## Usage
+
+      mix prismatic.tokens.issue <email> <name> <type> [scopes]
+  """
+
+  use Mix.Task
+
+  alias PrismaticWeb.Repo
+  alias PrismaticWeb.Accounts.{User, ApiTokens}
+
+  @impl Mix.Task
+  def run([email, name, type | scopes]) do
+    Mix.Task.run("app.start")
+
+    user = Repo.get_by!(User, email: email)
+
+    {:ok, token} = ApiTokens.generate_token(user, name, String.to_atom(type), scopes)
+
+    Mix.shell().info("Token issued: #{token}")
+  end
+
+  def run(_) do
+    Mix.shell().error("Usage: mix prismatic.tokens.issue <email> <name> <type> [scopes]")
+  end
+end

@@ -1,0 +1,22 @@
+defmodule PrismaticWeb.Accounts.Session do
+  use Ecto.Schema
+  import Ecto.Changeset
+
+  schema "sessions" do
+    field :token, :string
+    field :data, :map, default: %{}
+    field :expires_at, :naive_datetime
+
+    belongs_to :user, PrismaticWeb.Accounts.User
+
+    timestamps(type: :utc_datetime)
+  end
+
+  @doc false
+  def changeset(session, attrs) do
+    session
+    |> cast(attrs, [:token, :data, :expires_at, :user_id])
+    |> validate_required([:token, :user_id])
+    |> unique_constraint(:token)
+  end
+end

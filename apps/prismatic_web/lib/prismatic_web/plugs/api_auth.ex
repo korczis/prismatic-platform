@@ -1,0 +1,33 @@
+defmodule PrismaticWeb.Plugs.APIAuth do
+  @moduledoc """
+  Plug for API authentication via bearer tokens.
+  """
+
+  import Plug.Conn
+  alias PrismaticWeb.Accounts.ApiTokens
+
+  def init(opts), do: opts
+
+  def call(conn, _opts) do
+    case get_req_header(conn, "authorization") do
+      ["Bearer " <> token] ->
+        case ApiTokens.verify_token(token) do
+          {user, scopes} ->
+            user = PrismaticWeb.Repo.preload(user, role_bindings: :role)
+            conn
+            |> assign(:current_user, user)
+            |> assign(:current_scopes, scopes)
+
+          nil ->
+            conn
+            |> put_status(401)
+            |> halt()
+        end
+
+      _ ->
+        conn
+        |> put_status(401)
+        |> halt()
+    end
+  end
+end
