@@ -29,6 +29,9 @@ defmodule PrismaticWeb.Router do
     live "/", LandingLive, :index
     live "/dashboard", DashboardLive, :index
 
+    # Voice I/O Test Page
+    live "/voice-test", VoiceTestLive, :index
+
     # Cross-Domain Integration Dashboard - Ultimate Platform Oversight
     # live "/cross-domain", CrossDomainDashboardLive, :index
     # live "/cross-domain/:domain", CrossDomainDashboardLive, :domain_focus
@@ -60,6 +63,9 @@ defmodule PrismaticWeb.Router do
     # Prompt IDE - Interactive prompt engineering environment
     live "/prompt-ide", PromptIdeLive, :index
     live "/prompt-ide/:execution_id", PromptIdeLive, :execution
+
+    # Prompt Library - Browse and execute prompts from .claude/prompts/
+    live "/prompts", PromptLibraryLive, :index
 
     # IDE - Smalltalk-like IDE workspace
     live "/ide", IdeLive, :index
@@ -111,6 +117,9 @@ defmodule PrismaticWeb.Router do
     live "/operations/performance", OperationsLive, :performance
     live "/operations/health", OperationsLive, :health
 
+    # Crawler Dashboard - Real-time idner.cz crawler monitoring
+    live "/crawler", CrawlerLive, :index
+
     # Agent System Monitoring
     live "/agents", AgentMonitoringLive, :index
     live "/agents/management", AgentManagementLive, :index
@@ -126,9 +135,9 @@ defmodule PrismaticWeb.Router do
     live "/osint/link-analysis", LinkAnalysisLive, :index
     live "/osint/link-analysis/:case_id", LinkAnalysisLive, :case
 
-    # OSINT Investigation routes - Comprehensive person intelligence
-    live "/osint/investigate", OsintInvestigateLive, :index
-    live "/osint/investigate/:id", OsintInvestigateLive, :show
+    # OSINT Investigation routes - AI-powered investigation orchestration
+    live "/osint/investigate", OsintInvestigateEnhancedLive, :index
+    live "/osint/investigate/:id", OsintInvestigateEnhancedLive, :show
     live "/osint/person/:id", OsintPersonProfileLive, :show
     live "/osint/relationships/:id", OsintRelationshipsLive, :show
     live "/osint/timeline/:id", OsintTimelineLive, :show
@@ -220,6 +229,16 @@ defmodule PrismaticWeb.Router do
     live "/settings/system", SettingsSystemLive, :index
     live "/settings/users", SettingsUsersLive, :index
     live "/settings/security", SettingsSecurityLive, :index
+    live "/settings/llm-providers", SettingsLlmProvidersLive, :index
+
+    # AGENT SOCIETIES AND COLLABORATION routes
+    live "/societies", SocietiesLive, :index
+
+    # MULTI-AGENT CHAT INTERFACE
+    live "/multi-agent-chat", MultiAgentChatLive, :index
+
+    # API DOCUMENTATION routes (redirect to SwaggerUI)
+    get "/docs/api", RedirectController, :api_docs
   end
 
   # OpenAPI Documentation routes
@@ -298,6 +317,33 @@ defmodule PrismaticWeb.Router do
       post "/eu/providers/:id/test", EuOsintProviderApiController, :test_provider
       get "/eu/providers/:id/metrics", EuOsintProviderApiController, :get_metrics
       get "/eu/providers/:id/health", EuOsintProviderApiController, :health_check
+    end
+
+    # Czech Legal Cache API routes
+    scope "/czech-legal-cache", PrismaticWeb.API do
+      # CRUD Operations
+      get "/", CzechLegalCacheController, :index
+      get "/by-key/:cache_key", CzechLegalCacheController, :show_by_key
+      get "/:id", CzechLegalCacheController, :show
+      post "/", CzechLegalCacheController, :create
+      post "/upsert", CzechLegalCacheController, :upsert
+      put "/:id", CzechLegalCacheController, :update
+      delete "/:id", CzechLegalCacheController, :delete
+
+      # Search
+      get "/search", CzechLegalCacheController, :search
+
+      # Statistics & Analytics
+      get "/stats/statistics", CzechLegalCacheController, :statistics
+      get "/stats/top-accessed", CzechLegalCacheController, :top_accessed
+      get "/stats/recently-accessed", CzechLegalCacheController, :recently_accessed
+
+      # Cache Management
+      post "/management/evict-expired", CzechLegalCacheController, :evict_expired
+      post "/management/evict-stale", CzechLegalCacheController, :evict_stale
+      post "/management/auto-promote", CzechLegalCacheController, :auto_promote
+      post "/management/:id/promote", CzechLegalCacheController, :promote
+      post "/management/:id/refresh", CzechLegalCacheController, :refresh
     end
 
     # AGENT REGISTRY API routes
