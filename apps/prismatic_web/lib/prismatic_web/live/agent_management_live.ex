@@ -12,7 +12,7 @@ defmodule PrismaticWeb.AgentManagementLive do
 
   use PrismaticWeb, :live_view
 
-  alias PrismaticAgents.Registry
+  alias PrismaticWeb.Contexts.AgentManagement
 
   require Logger
 
@@ -83,28 +83,27 @@ defmodule PrismaticWeb.AgentManagementLive do
 
   @impl true
   def handle_event("start_agent", %{"agent_id" => agent_id}, socket) do
-    case PrismaticAgents.start_agent(%{
-           id: agent_id,
-           type: "manual",
-           capabilities: ["general"]
-         }) do
-      {:ok, _pid} ->
+    case AgentManagement.update_agent_status(agent_id, "active") do
+      {:ok, _agent} ->
         socket =
           socket
           |> load_agents()
-          |> put_flash(:info, "Agent #{agent_id} started")
+          |> put_flash(:info, "Agent #{agent_id} activated")
 
         {:noreply, socket}
 
-      {:error, reason} ->
-        {:noreply, put_flash(socket, :error, "Failed to start agent: #{inspect(reason)}")}
+      {:error, :not_found} ->
+        {:noreply, put_flash(socket, :error, "Agent not found")}
+
+      {:error, _changeset} ->
+        {:noreply, put_flash(socket, :error, "Failed to activate agent")}
     end
   end
 
   @impl true
   def handle_event("stop_agent", %{"agent_id" => agent_id}, socket) do
-    case PrismaticAgents.stop_agent(agent_id) do
-      :ok ->
+    case AgentManagement.update_agent_status(agent_id, "idle") do
+      {:ok, _agent} ->
         socket =
           socket
           |> load_agents()
@@ -114,22 +113,28 @@ defmodule PrismaticWeb.AgentManagementLive do
 
       {:error, :not_found} ->
         {:noreply, put_flash(socket, :error, "Agent not found")}
+
+      {:error, _changeset} ->
+        {:noreply, put_flash(socket, :error, "Failed to stop agent")}
     end
   end
 
   @impl true
   def handle_event("delete_agent", %{"agent_id" => agent_id}, socket) do
-    case PrismaticAgents.stop_agent(agent_id) do
-      :ok ->
+    case AgentManagement.delete_agent_by_id(agent_id) do
+      {:ok, _deleted_agent} ->
         socket =
           socket
           |> load_agents()
-          |> put_flash(:info, "Agent #{agent_id} deleted")
+          |> put_flash(:info, "Agent deleted successfully")
 
         {:noreply, socket}
 
       {:error, :not_found} ->
         {:noreply, put_flash(socket, :error, "Agent not found")}
+
+      {:error, _reason} ->
+        {:noreply, put_flash(socket, :error, "Failed to delete agent")}
     end
   end
 
@@ -141,6 +146,24 @@ defmodule PrismaticWeb.AgentManagementLive do
       |> put_flash(:info, "Agents refreshed")
 
     {:noreply, socket}
+  end
+
+  @impl true
+  def handle_event("sync_claude_agents", _params, socket) do
+    case AgentManagement.sync_claude_agents() do
+      %{successful: successful, failed: failed, skipped: skipped} ->
+        message = "Sync completed: #{successful} created/updated, #{failed} failed, #{skipped} skipped"
+
+        socket =
+          socket
+          |> load_agents()
+          |> put_flash(:info, message)
+
+        {:noreply, socket}
+
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, "Sync failed: #{reason}")}
+    end
   end
 
   @impl true
@@ -157,8 +180,8 @@ defmodule PrismaticWeb.AgentManagementLive do
   ## Private Functions
 
   defp load_agents(socket) do
-    {:ok, agents} = PrismaticAgents.list_agents()
-    stats = Registry.get_statistics()
+    agents = AgentManagement.list_agents()
+    stats = AgentManagement.get_agent_stats()
 
     socket
     |> assign(:agents, agents)
@@ -169,9 +192,9 @@ defmodule PrismaticWeb.AgentManagementLive do
   defp maybe_load_agent_for_edit(socket, nil), do: socket
 
   defp maybe_load_agent_for_edit(socket, agent_id) do
-    case Registry.get_agent_metadata(agent_id) do
-      {:ok, metadata} ->
-        assign(socket, :agent_for_edit, metadata)
+    case AgentManagement.get_agent(agent_id) do
+      {:ok, agent} ->
+        assign(socket, :agent_for_edit, agent)
 
       {:error, :not_found} ->
         socket
@@ -181,45 +204,52 @@ defmodule PrismaticWeb.AgentManagementLive do
   end
 
   defp validate_and_create_agent(params) do
-    with {:ok, spec} <- build_agent_spec(params),
-         {:ok, pid} <- PrismaticAgents.start_agent(spec) do
-      {:ok, pid}
-    else
-      {:error, reason} -> {:error, %{general: reason}}
+    case AgentManagement.validate_agent_params(params) do
+      :ok ->
+        attrs = %{
+          agent_key: String.trim(params["agent_key"]),
+          name: String.trim(params["name"]),
+          type: String.trim(params["type"]),
+          status: "active",
+          version: params["version"] || "1.0.0",
+          capabilities: parse_capabilities(params["capabilities"]),
+          configuration: parse_configuration(params["configuration"]),
+          metadata: %{
+            created_via: "web_ui",
+            created_at: DateTime.utc_now(),
+            description: params["description"]
+          },
+          specialization_domain: params["specialization_domain"],
+          hierarchy_level: String.to_integer(params["hierarchy_level"] || "0"),
+          health_score: 1.0,
+          last_health_check_at: DateTime.utc_now()
+        }
+
+        AgentManagement.create_agent(attrs)
+
+      {:error, errors} ->
+        {:error, %{general: Enum.join(errors, ", ")}}
     end
   end
 
-  defp build_agent_spec(params) do
-    id = String.trim(Map.get(params, "id", ""))
-    type = String.trim(Map.get(params, "type", ""))
-    capabilities_str = String.trim(Map.get(params, "capabilities", ""))
+  defp parse_capabilities(nil), do: %{}
+  defp parse_capabilities(""), do: %{}
+  defp parse_capabilities(capabilities_str) do
+    capabilities_str
+    |> String.split(",")
+    |> Enum.map(&String.trim/1)
+    |> Enum.filter(&(&1 != ""))
+    |> Enum.map(&{&1, true})
+    |> Map.new()
+  end
 
-    capabilities =
-      if capabilities_str == "" do
-        []
-      else
-        capabilities_str |> String.split(",") |> Enum.map(&String.trim/1)
-      end
-
-    cond do
-      id == "" ->
-        {:error, "Agent ID is required"}
-
-      type == "" ->
-        {:error, "Agent type is required"}
-
-      capabilities == [] ->
-        {:error, "At least one capability is required"}
-
-      true ->
-        {:ok,
-         %{
-           id: id,
-           type: type,
-           capabilities: capabilities,
-           config: %{},
-           metadata: %{created_via: "web_ui", created_at: DateTime.utc_now()}
-         }}
+  defp parse_configuration(nil), do: %{}
+  defp parse_configuration(""), do: %{}
+  defp parse_configuration(config_str) do
+    try do
+      Jason.decode!(config_str)
+    rescue
+      _ -> %{"raw_config" => config_str}
     end
   end
 

@@ -48,6 +48,11 @@ defmodule Prismatic.Application do
       # Blackboard - Shared reasoning space for agent collaboration
       Prismatic.Blackboard,
 
+      # Societies Runtime - Agent society coordination
+      {Registry, keys: :unique, name: :society_registry},
+      Prismatic.Societies.Runtime.SocietySupervisor,
+      Prismatic.Societies.Runtime.Router,
+
       # Crawler Worker - Periodic web crawler for idner.cz
       Prismatic.Crawler.Worker,
 

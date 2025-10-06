@@ -15,21 +15,15 @@ defmodule Prismatic.MCP.Tools.PrologValidation do
   - `prolog.load_domain_rules` - Load domain-specific rule sets
   """
 
-  @behaviour Prismatic.MCP.Tool
-
   require Logger
-  alias Prismatic.Agents.Validation.PrologAgent
   alias PrismaticAgents
 
-  @impl Prismatic.MCP.Tool
   def name, do: "prolog_validation"
 
-  @impl Prismatic.MCP.Tool
   def description do
     "Prolog-based logical inference validation tools for epistemic hygiene"
   end
 
-  @impl Prismatic.MCP.Tool
   def tools do
     [
       %{
@@ -77,7 +71,6 @@ defmodule Prismatic.MCP.Tools.PrologValidation do
     ]
   end
 
-  @impl Prismatic.MCP.Tool
   def execute("prolog.validate_facts", args) do
     with {:ok, agent_pid} <- get_or_start_prolog_agent(),
          {:ok, task} <- build_validation_task(args),
@@ -138,7 +131,7 @@ defmodule Prismatic.MCP.Tools.PrologValidation do
         start_prolog_agent(agent_id)
 
       {:error, reason} ->
-        Logger.warn("Prolog agent health check failed: #{inspect(reason)}, restarting...")
+        Logger.warning("Prolog agent health check failed: #{inspect(reason)}, restarting...")
         start_prolog_agent(agent_id)
     end
   end

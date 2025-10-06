@@ -57,6 +57,7 @@ defmodule PrismaticWeb.MixProject do
       {:prismatic, in_umbrella: true},
       {:prismatic_crawler, in_umbrella: true},
       {:prismatic_agents, in_umbrella: true},
+      {:prismatic_kernel, in_umbrella: true},
       {:jason, "~> 1.2"},
       {:bandit, "~> 1.5"},
       {:error_tracker, "~> 0.4.0"},
@@ -66,6 +67,7 @@ defmodule PrismaticWeb.MixProject do
       {:floki, "~> 0.38.0"},
       {:number, "~> 1.0"},
       {:earmark, "~> 1.4"},
+      {:yaml_elixir, "~> 2.9"},
 
       # OpenAPI specification and documentation
       {:open_api_spex, "~> 3.18"}

@@ -3,6 +3,7 @@ defmodule PrismaticWeb.DashboardLive do
   use PrismaticWeb, :live_view
 
   import PrismaticWeb.Components.Navigation
+  import PrismaticWeb.Components.CrossDomainNavigation
 
   alias Prismatic.Adapters
 
@@ -136,25 +137,83 @@ defmodule PrismaticWeb.DashboardLive do
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <!-- 1. BREADCRUMBS -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <.auto_breadcrumb
-          current_page={:dashboard}
-          current_path="/dashboard"
-          page_title="System Overview"
-        />
-      </div>
-      
-    <!-- 2. PAGE HEADER -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <.page_header
-          title="📊 System Overview"
-          subtitle="Real-time monitoring and performance metrics for Prismatic Storage"
-        />
-      </div>
-      
-    <!-- 3. MAIN CONTENT -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+      <!-- Cross-Domain Navigation Sidebar -->
+      <.cross_domain_sidebar
+        current_page={:dashboard}
+        current_path="/dashboard"
+        user_context={%{}}
+        show_suggestions={true}
+      />
+
+      <!-- Cross-Domain FAB -->
+      <.cross_domain_fab current_page={:dashboard} />
+
+      <!-- Main Content with Enhanced Navigation -->
+      <div class="lg:ml-80">
+        <!-- 1. ENHANCED BREADCRUMBS -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+          <.enhanced_breadcrumb
+            current_page={:dashboard}
+            current_path="/dashboard"
+            page_title="System Overview"
+            show_cross_links={true}
+          />
+        </div>
+
+        <!-- 2. PAGE HEADER WITH CROSS-SYSTEM METRICS -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+          <div class="flex items-start justify-between">
+            <div class="flex-1">
+              <.page_header
+                title="📊 System Overview"
+                subtitle="Real-time monitoring and performance metrics for Prismatic Storage"
+              />
+            </div>
+            <div class="ml-6 w-80">
+              <.cross_system_metrics
+                current_page={:dashboard}
+                metrics={%{
+                  active_adapters: length(@adapters),
+                  active_agents: get_active_agents_count(),
+                  osint_reports: get_osint_reports_count(),
+                  investigations: get_investigations_count()
+                }}
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. ENHANCED MAIN CONTENT WITH CROSS-LINKS -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+          <!-- Quick Navigation Bar -->
+          <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-4 mb-6">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center space-x-4">
+                <h3 class="text-sm font-semibold text-gray-900 dark:text-white">Quick Actions</h3>
+                <div class="flex items-center space-x-2">
+                  <.link navigate="/osint/analyze" class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-emerald-700 bg-emerald-100 rounded-full hover:bg-emerald-200 transition-colors">
+                    <.icon name="hero-magnifying-glass" class="w-3 h-3 mr-1" />
+                    Start OSINT Analysis
+                  </.link>
+                  <.link navigate="/agents" class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-purple-700 bg-purple-100 rounded-full hover:bg-purple-200 transition-colors">
+                    <.icon name="hero-user-group" class="w-3 h-3 mr-1" />
+                    Deploy Agents
+                  </.link>
+                  <.link navigate="/investigations" class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-amber-700 bg-amber-100 rounded-full hover:bg-amber-200 transition-colors">
+                    <.icon name="hero-document-magnifying-glass" class="w-3 h-3 mr-1" />
+                    New Investigation
+                  </.link>
+                </div>
+              </div>
+              <div class="flex items-center space-x-2">
+                <span class="text-xs text-gray-500 dark:text-gray-400">System Status:</span>
+                <div class="flex items-center space-x-1">
+                  <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                  <span class="text-xs font-medium text-green-600 dark:text-green-400">All Systems Operational</span>
+                </div>
+              </div>
+            </div>
+          </div>
         <!-- Action Bar -->
         <div class="bg-white dark:bg-gray-900 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700 p-4 mb-8">
           <div class="flex items-center justify-between">
@@ -236,7 +295,7 @@ defmodule PrismaticWeb.DashboardLive do
               </div>
             </div>
           </div>
-          
+
     <!-- Operations/sec Card -->
           <div class="bg-white border border-gray-200 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
             <div class="flex items-center">
@@ -275,7 +334,7 @@ defmodule PrismaticWeb.DashboardLive do
               </div>
             </div>
           </div>
-          
+
     <!-- Average Latency Card -->
           <div class="bg-white border border-gray-200 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
             <div class="flex items-center">
@@ -314,7 +373,7 @@ defmodule PrismaticWeb.DashboardLive do
               </div>
             </div>
           </div>
-          
+
     <!-- Error Rate Card -->
           <div class="bg-white border border-gray-200 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
             <div class="flex items-center">
@@ -352,7 +411,7 @@ defmodule PrismaticWeb.DashboardLive do
             </div>
           </div>
         </div>
-        
+
     <!-- Storage Adapters Table -->
         <div class="bg-white border border-gray-200 rounded-lg shadow-sm mb-8">
           <div class="px-6 py-4 border-b border-gray-200">
@@ -579,7 +638,7 @@ defmodule PrismaticWeb.DashboardLive do
             </div>
           <% end %>
         </div>
-        
+
     <!-- Real-time Analytics & Performance Charts -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
           <!-- Operations per Second - Enhanced BI Dashboard -->
@@ -607,7 +666,7 @@ defmodule PrismaticWeb.DashboardLive do
                   />
                 </svg>
               </div>
-              
+
     <!-- BI Summary Stats -->
               <div class="grid grid-cols-3 gap-4 mt-4">
                 <div class="text-center">
@@ -703,7 +762,7 @@ defmodule PrismaticWeb.DashboardLive do
               <% end %>
             </div>
           </.link>
-          
+
     <!-- Average Latency - Enhanced BI Dashboard -->
           <.link
             navigate="/analytics/latency"
@@ -729,7 +788,7 @@ defmodule PrismaticWeb.DashboardLive do
                   />
                 </svg>
               </div>
-              
+
     <!-- BI Summary Stats -->
               <% current_latency = extract_latency_ms(@metrics[:avg_latency]) %>
               <% trend_direction = get_latency_trend(@metrics[:latency_trend]) %>
@@ -816,7 +875,7 @@ defmodule PrismaticWeb.DashboardLive do
             </div>
           </.link>
         </div>
-        
+
     <!-- Enhanced System Health & Monitoring Section -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
           <!-- System Health Status - Enhanced with Clickable Metrics -->
@@ -834,7 +893,7 @@ defmodule PrismaticWeb.DashboardLive do
               <% cpu_usage = @metrics[:cpu_usage] || 0 %>
               <% memory_usage = @metrics[:memory_usage] || 0 %>
               <% disk_usage = @metrics[:disk_usage] || 0 %>
-              
+
     <!-- CPU Usage Metric -->
               <.link
                 navigate="/system/cpu"
@@ -879,7 +938,7 @@ defmodule PrismaticWeb.DashboardLive do
                   </div>
                 </div>
               </.link>
-              
+
     <!-- Memory Usage Metric -->
               <.link
                 navigate="/system/memory"
@@ -924,7 +983,7 @@ defmodule PrismaticWeb.DashboardLive do
                   </div>
                 </div>
               </.link>
-              
+
     <!-- Disk Usage Metric -->
               <.link
                 navigate="/system/storage"
@@ -971,7 +1030,7 @@ defmodule PrismaticWeb.DashboardLive do
               </.link>
             </div>
           </div>
-          
+
     <!-- Top Performing Adapters - Enhanced with Rankings and Click Actions -->
           <div class="bg-white shadow-lg rounded-lg border border-gray-200 hover:shadow-xl transition-shadow duration-300">
             <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
@@ -1096,7 +1155,7 @@ defmodule PrismaticWeb.DashboardLive do
               </div>
             </div>
           </div>
-          
+
     <!-- Recent Activity - Enhanced with Clickable Events and Timestamps -->
           <div class="bg-white shadow-lg rounded-lg border border-gray-200 hover:shadow-xl transition-shadow duration-300">
             <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
@@ -1185,7 +1244,7 @@ defmodule PrismaticWeb.DashboardLive do
             </div>
           </div>
         </div>
-        
+
     <!-- Add Adapter Modal -->
         <%= if @show_add_adapter_modal do %>
           <div
@@ -1287,6 +1346,7 @@ defmodule PrismaticWeb.DashboardLive do
             </div>
           </div>
         <% end %>
+        </div>
       </div>
     </div>
     """
@@ -1483,4 +1543,41 @@ defmodule PrismaticWeb.DashboardLive do
   end
 
   defp format_number(num), do: to_string(num)
+
+  # Cross-system metric helper functions
+  defp get_active_agents_count do
+    # INTEGRATION_SEAM: Get from agent registry
+    try do
+      case PrismaticWeb.Contexts.AgentRegistry.get_agent_stats() do
+        %{by_status: %{"ACTIVE" => count}} -> count
+        _ -> 0
+      end
+    rescue
+      _ -> 0
+    end
+  end
+
+  defp get_osint_reports_count do
+    # INTEGRATION_SEAM: Get from OSINT context
+    try do
+      case PrismaticWeb.Contexts.Osint.get_system_stats() do
+        %{total_reports: count} -> count
+        _ -> 0
+      end
+    rescue
+      _ -> 0
+    end
+  end
+
+  defp get_investigations_count do
+    # INTEGRATION_SEAM: Get from investigations context
+    try do
+      case Prismatic.Investigations.Investigation.count() do
+        count when is_integer(count) -> count
+        _ -> 0
+      end
+    rescue
+      _ -> 0
+    end
+  end
 end

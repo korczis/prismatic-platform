@@ -95,8 +95,11 @@ defmodule PrismaticWeb.Router do
     live "/prompt-ide", PromptIdeLive, :index
     live "/prompt-ide/:execution_id", PromptIdeLive, :execution
 
-    # Prompt Library - Browse and execute prompts from .claude/prompts/
+    # Prompt Hub - Comprehensive prompt management and editing
     live "/prompts", PromptLibraryLive, :index
+    live "/prompts/new", PromptEditorLive, :new
+    live "/prompts/:id", PromptEditorLive, :show
+    live "/prompts/:id/edit", PromptEditorLive, :edit
 
     # IDE - Smalltalk-like IDE workspace
     live "/ide", IdeLive, :index
@@ -127,6 +130,32 @@ defmodule PrismaticWeb.Router do
     live "/analytics/datascience", AnalyticsLive, :datascience
     live "/analytics/predictive", AnalyticsLive, :predictive
     live "/analytics/bi", AnalyticsLive, :bi
+
+    # Kernel Management routes - Self-Healing Kernel Dashboard
+    live "/kernel", KernelDashboardEnhancedLive, :index
+    live "/kernel/:tab", KernelDashboardEnhancedLive, :tab
+    live "/kernel/operations", KernelOperationsLive, :index
+    live "/kernel/operations/:id", KernelOperationsLive, :show
+    live "/kernel/diagnostics", KernelDiagnosticsLive, :index
+    live "/kernel/diagnostics/:id", KernelDiagnosticsLive, :show
+    live "/kernel/adr", KernelAdrLive, :index
+    live "/kernel/adr/:id", KernelAdrLive, :show
+    live "/kernel/settings", KernelSettingsLive, :index
+
+    # Model Context Protocol (MCP) Dashboard - Comprehensive MCP monitoring
+    live "/mcp", McpDashboardLive, :index
+    live "/mcp/:tab", McpDashboardLive, :tab
+
+    # Cognition Management - Traits and Modalities system interface
+    live "/cognition", CognitionDashboardLive, :index
+    live "/cognition/traits", CognitionTraitsLive, :index
+    live "/cognition/modalities", CognitionModalitiesLive, :index
+    live "/cognition/entities/:entity_type/:entity_id", CognitionEntityLive, :show
+
+    # Validation Orchestrator Dashboard - Tri-modal validation system
+    live "/validation", ValidationOrchestratorLive, :index
+    live "/validation/sessions", ValidationSessionsLive, :index
+    live "/validation/sessions/:id", ValidationSessionLive, :show
 
     # OSINT Reports - Enhanced persistent storage interface
     live "/osint/reports", OsintReportsLiveEnhanced, :index
@@ -251,8 +280,8 @@ defmodule PrismaticWeb.Router do
 
     # AGENT REGISTRY - Comprehensive agent directory and management
     live "/agents", AgentRegistryLive, :index
-    live "/agents/:id", AgentRegistryLive, :show
-    live "/agents/management", AgentManagementLive, :index
+    live "/agents/:id", AgentDetailLive, :show
+    live "/agents/management", AgentRegistryLive, :index
     live "/agents/coordination", AgentCoordinationLive, :index
     live "/agents/performance", AgentPerformanceLive, :index
 
@@ -263,7 +292,29 @@ defmodule PrismaticWeb.Router do
     live "/settings/llm-providers", SettingsLlmProvidersLive, :index
 
     # AGENT SOCIETIES AND COLLABORATION routes
-    live "/societies", SocietiesLive, :index
+    live "/societies", Societies.IndexLive, :index
+    live "/societies/:id", Societies.ShowLive, :show
+    live "/societies/:id/investigations", Societies.InvestigationLive, :index
+    live "/societies/:id/investigations/:investigation_id", Societies.InvestigationLive, :show
+
+    # COGNITIVE PLAYGROUND - Unified cognitive system interface
+    live "/playground", CognitivePlaygroundLive, :index
+    live "/playground/:panel", CognitivePlaygroundLive, :panel
+
+    # SYSTEM MIRROR - Introspective system monitoring
+    live "/mirror", SystemMirrorLive, :index
+
+    # CONCEPT LABS - Experimental cognitive model development
+    live "/labs", Labs.IndexLive, :index
+    live "/labs/new", Labs.NewLive, :new
+    live "/labs/:id", Labs.ShowLive, :show
+    live "/labs/:id/sessions", Labs.SessionsLive, :sessions
+
+    # CONCEPT APPS - Production cognitive applications
+    live "/apps", Apps.IndexLive, :index
+    live "/apps/:id", Apps.ShowLive, :show
+    live "/apps/:id/settings", Apps.SettingsLive, :settings
+    live "/apps/:id/telemetry", Apps.TelemetryLive, :telemetry
 
     # MULTI-AGENT CHAT INTERFACE
     live "/multi-agent-chat", MultiAgentChatLive, :index
@@ -410,6 +461,30 @@ defmodule PrismaticWeb.Router do
       post "/exec", McpController, :exec
       get "/events", McpController, :events
       post "/jsonrpc", McpController, :jsonrpc
+    end
+
+    # SOCIETIES API routes - Agent society management
+    scope "/societies" do
+      get "/", SocietiesApiController, :index
+      post "/", SocietiesApiController, :create
+      get "/:id", SocietiesApiController, :show
+      put "/:id", SocietiesApiController, :update
+      delete "/:id", SocietiesApiController, :delete
+
+      # Society members
+      get "/:id/members", SocietiesApiController, :list_members
+      post "/:id/members", SocietiesApiController, :add_member
+      delete "/:id/members/:agent_id", SocietiesApiController, :remove_member
+
+      # Society tasks and investigations
+      get "/:id/tasks", SocietiesApiController, :list_tasks
+      post "/:id/investigations", SocietiesApiController, :start_investigation
+      get "/:id/investigations/:investigation_id", SocietiesApiController, :get_investigation
+
+      # Runtime management
+      post "/:id/runtime/start", SocietiesApiController, :start_runtime
+      post "/:id/runtime/stop", SocietiesApiController, :stop_runtime
+      get "/:id/runtime/status", SocietiesApiController, :runtime_status
     end
   end
 

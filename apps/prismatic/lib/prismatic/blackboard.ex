@@ -328,7 +328,7 @@ defmodule Prismatic.Blackboard do
 
       receive do
         {:blackboard_update, :hypothesis, frame} ->
-          IO.inspect(frame, label: "New hypothesis")
+          IO.puts("New hypothesis received")
       end
   """
   @spec subscribe(atom()) :: {:ok, reference()}

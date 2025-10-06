@@ -138,7 +138,6 @@ defmodule Prismatic.ReferenceData.Loaders.NgaGeonamesLoader do
   ## Examples
 
       {:ok, stats} = import_file("allCountries.txt", batch_size: 5000)
-      IO.inspect(stats)
       # => %{total_records: 4_000_000, successful_records: 3_998_450, ...}
   """
   @spec import_file(Path.t(), import_opts()) :: {:ok, import_stats()} | {:error, any()}

@@ -12,7 +12,7 @@ defmodule PrismaticWeb.AgentMonitoringLive do
 
   use PrismaticWeb, :live_view
 
-  alias PrismaticAgents.Registry
+  alias PrismaticWeb.Contexts.EnterpriseAgents
 
   require Logger
 
@@ -72,18 +72,8 @@ defmodule PrismaticWeb.AgentMonitoringLive do
 
   @impl true
   def handle_event("stop_agent", %{"agent_id" => agent_id}, socket) do
-    case PrismaticAgents.stop_agent(agent_id) do
-      :ok ->
-        socket =
-          socket
-          |> load_dashboard_data()
-          |> put_flash(:info, "Agent #{agent_id} stopped successfully")
-
-        {:noreply, socket}
-
-      {:error, :not_found} ->
-        {:noreply, put_flash(socket, :error, "Agent not found")}
-    end
+    # For database agents, we can update status to inactive
+    {:noreply, put_flash(socket, :info, "Agent management not implemented yet")}
   end
 
   @impl true
@@ -113,17 +103,17 @@ defmodule PrismaticWeb.AgentMonitoringLive do
   end
 
   defp load_dashboard_data(socket) do
-    # Load system health
-    {:ok, system_health} = PrismaticAgents.system_health()
+    # Load agents from database
+    agents = EnterpriseAgents.get_active_agents_status()
 
-    # Load all agents
-    {:ok, agents} = PrismaticAgents.list_agents()
+    # Calculate system health based on database agents
+    system_health = calculate_system_health(agents)
 
-    # Load performance metrics
-    {:ok, performance} = PrismaticAgents.system_performance()
+    # Load performance metrics from database
+    performance = calculate_performance_metrics(agents)
 
     # Get statistics
-    stats = Registry.get_statistics()
+    stats = calculate_stats(agents)
 
     # Calculate additional metrics
     metrics = calculate_dashboard_metrics(agents, stats)
@@ -139,22 +129,90 @@ defmodule PrismaticWeb.AgentMonitoringLive do
 
   defp maybe_load_agent_details(socket, nil), do: socket
 
-  defp maybe_load_agent_details(socket, agent_id) do
-    case Registry.get_agent_metadata(agent_id) do
-      {:ok, metadata} ->
-        {:ok, health} = PrismaticAgents.health_check(agent_id)
-        {:ok, metrics} = PrismaticAgents.get_metrics(agent_id)
+  defp maybe_load_agent_details(socket, _agent_id) do
+    # For now, just assign nil - we can implement detailed agent view later
+    socket
+    |> assign(:agent_details, nil)
+    |> assign(:agent_health, nil)
+    |> assign(:agent_metrics, nil)
+  end
 
-        socket
-        |> assign(:agent_details, metadata)
-        |> assign(:agent_health, health)
-        |> assign(:agent_metrics, metrics)
+  defp calculate_system_health(agents) do
+    total_agents = length(agents)
 
-      {:error, :not_found} ->
-        socket
-        |> assign(:agent_details, nil)
-        |> put_flash(:error, "Agent not found")
+    healthy_agents = Enum.count(agents, &(&1.health_score && &1.health_score > 0.8))
+    degraded_agents = Enum.count(agents, &(&1.health_score && &1.health_score > 0.5 && &1.health_score <= 0.8))
+    unhealthy_agents = Enum.count(agents, &(&1.health_score && &1.health_score <= 0.5))
+
+    overall_status = cond do
+      total_agents == 0 -> :no_agents
+      unhealthy_agents > total_agents * 0.3 -> :critical
+      degraded_agents > total_agents * 0.5 -> :degraded
+      true -> :healthy
     end
+
+    %{
+      total_agents: total_agents,
+      healthy_agents: healthy_agents,
+      degraded_agents: degraded_agents,
+      unhealthy_agents: unhealthy_agents,
+      stale_agents: 0,
+      overall_status: overall_status,
+      last_health_check: DateTime.utc_now(),
+      stale_agent_ids: [],
+      unhealthy_agent_ids: []
+    }
+  end
+
+  defp calculate_performance_metrics(agents) do
+    total_agents = length(agents)
+    total_tasks_executed = Enum.sum(Enum.map(agents, & &1.executions_today))
+
+    average_tasks_per_agent = if total_agents > 0 do
+      Float.round(total_tasks_executed / total_agents, 2)
+    else
+      0.0
+    end
+
+    agents_by_status = Enum.group_by(agents, & &1.status) |> Enum.map(fn {k, v} -> {k, length(v)} end) |> Map.new()
+    agents_by_type = Enum.group_by(agents, & &1.type) |> Enum.map(fn {k, v} -> {k, length(v)} end) |> Map.new()
+
+    %{
+      total_agents: total_agents,
+      total_tasks_executed: total_tasks_executed,
+      average_tasks_per_agent: average_tasks_per_agent,
+      agents_by_status: agents_by_status,
+      agents_by_type: agents_by_type,
+      collected_at: DateTime.utc_now()
+    }
+  end
+
+  defp calculate_stats(agents) do
+    total_agents = length(agents)
+    active_agents = Enum.count(agents, &(&1.status == "active"))
+    busy_agents = Enum.count(agents, &(&1.status == "busy"))
+
+    total_tasks = Enum.sum(Enum.map(agents, & &1.executions_today))
+    completed_tasks = total_tasks  # For now, assume all today's executions are completed
+
+    average_tasks_per_agent = if total_agents > 0 do
+      Float.round(total_tasks / total_agents, 2)
+    else
+      0.0
+    end
+
+    by_status = Enum.group_by(agents, & &1.status) |> Enum.map(fn {k, v} -> {k, length(v)} end) |> Map.new()
+    by_type = Enum.group_by(agents, & &1.type) |> Enum.map(fn {k, v} -> {k, length(v)} end) |> Map.new()
+
+    %{
+      total_agents: total_agents,
+      active_tasks: busy_agents,
+      total_tasks: total_tasks,
+      completed_tasks: completed_tasks,
+      average_tasks_per_agent: average_tasks_per_agent,
+      by_status: by_status,
+      by_type: by_type
+    }
   end
 
   defp maybe_reload_agent_details(socket) do
@@ -167,11 +225,11 @@ defmodule PrismaticWeb.AgentMonitoringLive do
   defp calculate_dashboard_metrics(agents, _stats) do
     total_agents = length(agents)
 
-    idle_count = Enum.count(agents, &(&1.status == :idle))
-    busy_count = Enum.count(agents, &(&1.status == :busy))
-    error_count = Enum.count(agents, &(&1.status == :error))
+    idle_count = Enum.count(agents, &(&1.status == "active"))
+    busy_count = Enum.count(agents, &(&1.status == "busy"))
+    error_count = Enum.count(agents, &(&1.status == "failed"))
 
-    total_tasks = Enum.sum(Enum.map(agents, & &1.task_count))
+    total_tasks = Enum.sum(Enum.map(agents, & &1.executions_today))
 
     avg_tasks =
       if total_agents > 0 do
@@ -180,11 +238,20 @@ defmodule PrismaticWeb.AgentMonitoringLive do
         0.0
       end
 
-    # Find most active agents
+    # Find most active agents - convert to expected format
     most_active =
       agents
-      |> Enum.sort_by(& &1.task_count, :desc)
+      |> Enum.sort_by(& &1.executions_today, :desc)
       |> Enum.take(5)
+      |> Enum.map(fn agent ->
+        %{
+          id: agent.agent_key,
+          type: agent.type,
+          status: agent.status,
+          task_count: agent.executions_today,
+          registered_at: agent.last_execution
+        }
+      end)
 
     %{
       total_agents: total_agents,

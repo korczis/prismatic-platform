@@ -188,16 +188,78 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
     {:noreply, socket}
   end
 
+  # Handle standard stream chunk
   def handle_info({_ref, {:stream_chunk, chunk}}, socket) do
     socket = update(socket, :response, &(&1 <> chunk))
+    {:noreply, socket}
+  end
+
+  # Handle standard stream complete
+  def handle_info({_ref, :stream_complete}, socket) do
+    complete_stream(socket)
+  end
+
+  # Handle nested reference stream complete (the problematic case)
+  def handle_info({_outer_ref, {_inner_ref, :stream_complete}}, socket) do
+    complete_stream(socket)
+  end
+
+  # Handle stream errors
+  def handle_info({_ref, {:error, reason}}, socket) do
+    Logger.warning("LLM stream error: #{inspect(reason)}")
+
+    socket =
+      socket
+      |> assign(:executing, false)
+      |> assign(:streaming, false)
+      |> put_flash(:error, "Stream error: #{inspect(reason)}")
 
     {:noreply, socket}
   end
 
-  def handle_info({_ref, :stream_complete}, socket) do
+  # Handle process down
+  def handle_info({:DOWN, _ref, :process, _pid, reason}, socket) do
+    Logger.debug("LLM process down: #{inspect(reason)}")
+
+    socket =
+      socket
+      |> assign(:executing, false)
+      |> assign(:streaming, false)
+
+    {:noreply, socket}
+  end
+
+  # Handle stream timeout
+  def handle_info({:stream_timeout, _ref}, socket) do
+    Logger.warning("LLM stream timeout")
+
+    socket =
+      socket
+      |> assign(:executing, false)
+      |> assign(:streaming, false)
+      |> put_flash(:error, "Stream timeout - please try again")
+
+    {:noreply, socket}
+  end
+
+  # Catch-all for unknown messages to prevent crashes
+  def handle_info(unknown_msg, socket) do
+    Logger.warning("LLM LiveView received unknown message: #{inspect(unknown_msg, limit: 200)}")
+
+    # Emit telemetry for monitoring
+    :telemetry.execute([:llm, :stream, :unknown], %{count: 1}, %{
+      message: inspect(unknown_msg, limit: 200),
+      module: __MODULE__
+    })
+
+    {:noreply, socket}
+  end
+
+  # Helper function to complete stream
+  defp complete_stream(socket) do
     end_time = DateTime.utc_now()
     start_time = socket.assigns.execution_stats.start_time
-    duration_ms = DateTime.diff(end_time, start_time, :millisecond)
+    duration_ms = if start_time, do: DateTime.diff(end_time, start_time, :millisecond), else: 0
 
     # Calculate tokens and cost (simplified)
     tokens_used = estimate_tokens(socket.assigns.response)
@@ -217,10 +279,16 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
         })
       )
 
-    {:noreply, socket}
-  end
+    # Emit telemetry
+    :telemetry.execute([:llm, :stream, :complete], %{
+      duration_ms: duration_ms,
+      tokens_used: tokens_used,
+      cost: cost
+    }, %{
+      provider: socket.assigns.selected_provider,
+      model: socket.assigns.selected_model
+    })
 
-  def handle_info({:DOWN, _ref, :process, _pid, _reason}, socket) do
     {:noreply, socket}
   end
 
@@ -256,7 +324,7 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
                   💻 LM Studio
                 </option>
               </select>
-              
+
     <!-- Model Selection -->
               <select
                 phx-change="select_model"
@@ -271,7 +339,7 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
           </div>
         </div>
       </div>
-      
+
     <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -282,7 +350,7 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
               <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
                 🔍 Search & Filter
               </h2>
-              
+
     <!-- Search Input -->
               <div class="mb-4">
                 <input
@@ -295,7 +363,7 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
                   class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
                 />
               </div>
-              
+
     <!-- Country Filter -->
               <div class="mb-4">
                 <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
@@ -312,7 +380,7 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
                   <% end %>
                 </select>
               </div>
-              
+
     <!-- Category Filter -->
               <div>
                 <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
@@ -332,7 +400,7 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
                 </select>
               </div>
             </div>
-            
+
     <!-- Prompt List -->
             <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
               <div class="p-4 border-b border-gray-200 dark:border-gray-700">
@@ -361,7 +429,7 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
                   </button>
                 <% end %>
               </div>
-              
+
     <!-- Pagination -->
               <%= if @total_prompts > @per_page do %>
                 <div class="p-4 border-t border-gray-200 dark:border-gray-700 flex justify-between items-center">
@@ -388,7 +456,7 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
               <% end %>
             </div>
           </div>
-          
+
     <!-- Center & Right Panel: Prompt Editor and Response -->
           <div class="lg:col-span-2 space-y-6">
             <%= if @selected_prompt do %>
@@ -407,7 +475,7 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
                         "Category #{@selected_prompt["category_id"]}"}
                     </p>
                   </div>
-                  
+
     <!-- Variable Inputs -->
                   <%= if map_size(@prompt_variables) > 0 do %>
                     <div class="border-t border-gray-200 dark:border-gray-700 pt-4">
@@ -440,7 +508,7 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
                       <% end %>
                     </div>
                   <% end %>
-                  
+
     <!-- Rendered Prompt Preview -->
                   <div class="border-t border-gray-200 dark:border-gray-700 pt-4">
                     <h4 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
@@ -450,7 +518,7 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
                       {@rendered_prompt}
                     </div>
                   </div>
-                  
+
     <!-- Execute Button -->
                   <div class="border-t border-gray-200 dark:border-gray-700 pt-4">
                     <button
@@ -491,7 +559,7 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
                   </div>
                 </div>
               </div>
-              
+
     <!-- Response Panel -->
               <%= if @show_response_panel do %>
                 <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
@@ -506,7 +574,7 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
                       Clear
                     </button>
                   </div>
-                  
+
     <!-- Response Content -->
                   <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4 min-h-[200px] max-h-[600px] overflow-y-auto">
                     <%= if @streaming do %>
@@ -540,7 +608,7 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
                       {@response}
                     </div>
                   </div>
-                  
+
     <!-- Execution Stats -->
                   <%= if @execution_stats.end_time do %>
                     <div class="mt-4 grid grid-cols-4 gap-4 pt-4 border-t border-gray-200 dark:border-gray-700">

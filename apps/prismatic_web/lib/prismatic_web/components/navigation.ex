@@ -253,11 +253,55 @@ defmodule PrismaticWeb.Components.Navigation do
                 href: "/agents/management",
                 description: "Create, configure, and manage agents"
               },
-              %{label: "Blackboard System", href: "/blackboard", description: "Knowledge system"}
+              %{label: "Blackboard System", href: "/blackboard", description: "Knowledge system"},
+              %{label: "Agent Societies", href: "/societies", description: "Multi-agent coordination"},
+              %{label: "MCP Dashboard", href: "/mcp", description: "Model Context Protocol monitoring"},
+              %{label: "Cognition Management", href: "/cognition", description: "Traits and modalities system"},
+              %{label: "Validation Orchestrator", href: "/validation", description: "Tri-modal validation system"},
+              %{label: "System Mirror", href: "/mirror", description: "System introspection and self-awareness"},
+              %{label: "Concept Labs", href: "/labs", description: "Experimental cognitive models"},
+              %{label: "Concept Apps", href: "/apps", description: "Production cognitive applications"}
             ]}
           />
 
-    <!-- 5. Platform Dropdown -->
+    <!-- 5. Kernel Dropdown -->
+          <.nav_dropdown
+            id="kernel-dropdown"
+            label="Kernel"
+            icon="shield-check"
+            current_page={@current_page}
+            badge="AUTO"
+            badge_color="green"
+            items={[
+              %{
+                label: "Kernel Dashboard",
+                href: "/kernel",
+                description: "Self-healing kernel overview"
+              },
+              %{
+                label: "Operations",
+                href: "/kernel/operations",
+                description: "Healing operations and history"
+              },
+              %{
+                label: "Diagnostics",
+                href: "/kernel/diagnostics",
+                description: "System health analysis"
+              },
+              %{
+                label: "ADR Management",
+                href: "/kernel/adr",
+                description: "Architecture decision records"
+              },
+              %{
+                label: "Settings",
+                href: "/kernel/settings",
+                description: "Kernel configuration"
+              }
+            ]}
+          />
+
+    <!-- 6. Platform Dropdown -->
           <.nav_dropdown
             id="platform-dropdown"
             label="Platform"
@@ -284,7 +328,7 @@ defmodule PrismaticWeb.Components.Navigation do
             ]}
           />
 
-    <!-- 6. Settings Dropdown -->
+    <!-- 7. Settings Dropdown -->
           <.nav_dropdown
             id="settings-dropdown"
             label="Settings"
@@ -395,10 +439,11 @@ defmodule PrismaticWeb.Components.Navigation do
 
   def nav_dropdown(assigns) do
     ~H"""
-    <div class="relative group">
-      <!-- Clickable dropdown button that navigates to primary route -->
-      <.link
-        navigate={get_primary_route(@label)}
+    <div class="relative">
+      <!-- Clickable dropdown button -->
+      <button
+        type="button"
+        phx-click={JS.toggle(to: "##{@id}-menu")}
         class="flex items-center text-sm font-medium px-3 py-2.5 rounded-lg transition-all duration-200 text-gray-700 dark:text-gray-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-gray-50 dark:hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-400"
       >
         <span class="flex items-center">
@@ -409,14 +454,14 @@ defmodule PrismaticWeb.Components.Navigation do
             </span>
           <% end %>
           <!-- Dropdown arrow -->
-          <svg class="w-4 h-4 ml-1 transition-transform duration-200 group-hover:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg class="w-4 h-4 ml-1 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
           </svg>
         </span>
-      </.link>
+      </button>
 
-      <!-- Dropdown menu with CSS hover -->
-      <div class="absolute left-0 top-full mt-2 w-80 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
+      <!-- Dropdown menu with JavaScript toggle -->
+      <div id={"#{@id}-menu"} class="absolute left-0 top-full mt-2 w-80 hidden z-50">
         <div class="bg-white dark:bg-gray-800 divide-y divide-gray-100 dark:divide-gray-600 rounded-xl shadow-xl border border-gray-200 dark:border-gray-600">
           <div class="px-4 py-3 border-b border-gray-100 dark:border-gray-600">
             <span class="block text-sm font-semibold text-gray-900 dark:text-white">
@@ -995,6 +1040,12 @@ defmodule PrismaticWeb.Components.Navigation do
           <.mobile_nav_link href={~p"/agents"} current_page={@current_page} page={:agents}>
             👥 AI Agents
           </.mobile_nav_link>
+          <.mobile_nav_link href={~p"/societies"} current_page={@current_page} page={:societies}>
+            🤝 Agent Societies
+          </.mobile_nav_link>
+          <.mobile_nav_link href={~p"/kernel"} current_page={@current_page} page={:kernel}>
+            🛡️ Self-Healing Kernel
+          </.mobile_nav_link>
         </div>
       </div>
     </div>
@@ -1241,6 +1292,7 @@ defmodule PrismaticWeb.Components.Navigation do
 
         <!-- Platform Management -->
         <.quick_nav_link href="/adapters" icon="🔧" label="Storage" current_page={@current_page} />
+        <.quick_nav_link href="/kernel" icon="🛡️" label="Kernel" current_page={@current_page} />
         <.quick_nav_link href="/blackboard" icon="🧠" label="Knowledge" current_page={@current_page} />
         <.quick_nav_link href="/settings/system" icon="⚙️" label="Settings" current_page={@current_page} />
       </div>
@@ -1305,6 +1357,7 @@ defmodule PrismaticWeb.Components.Navigation do
       {:legal, "/legal/performance"} -> true
       {:adapters, "/adapters"} -> true
       {:blackboard, "/blackboard"} -> true
+      {:kernel, "/kernel"} -> true
       {:settings, "/settings/system"} -> true
       _ -> false
     end

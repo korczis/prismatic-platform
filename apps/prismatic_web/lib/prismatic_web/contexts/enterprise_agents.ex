@@ -22,9 +22,9 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
 
   import Ecto.Query
 
-  alias Prismatic.Agents.Schema.AgentExecution
-  alias Prismatic.Agents.Schema.AgentRegistry
-  alias Prismatic.Repo
+  alias PrismaticWeb.Schemas.AgentExecution
+  alias PrismaticWeb.Schemas.AgentRegistry
+  alias PrismaticWeb.Repo
   alias PrismaticWeb.Contexts.AgentRegistry, as: FileAgentRegistry
 
   require Logger
@@ -219,14 +219,20 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
   def get_active_agents_status do
     query =
       from(a in AgentRegistry,
-        where: a.status in [:active, :busy],
-        preload: [:executions],
+        where: a.status in ["active", "busy"],
         order_by: [desc: a.last_execution_at]
       )
 
     agents = Repo.all(query)
 
     Enum.map(agents, fn agent ->
+      # Extract capabilities as a list of strings for the template
+      capabilities = case agent.capabilities do
+        nil -> []
+        caps when is_map(caps) -> Map.keys(caps)
+        _ -> []
+      end
+
       %{
         id: agent.id,
         agent_key: agent.agent_key,
@@ -234,10 +240,13 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
         status: agent.status,
         type: agent.type,
         domain: agent.specialization_domain,
+        capabilities: capabilities,
         executions_today: count_agent_executions_today(agent.id),
         last_execution: agent.last_execution_at,
         health_score: agent.health_score || 1.0,
-        avg_response_time: agent.avg_execution_time_ms
+        avg_response_time: agent.avg_execution_time_ms,
+        last_heartbeat: agent.last_health_check_at,
+        task_count: agent.total_executions || 0
       }
     end)
   end
@@ -248,8 +257,7 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
   def get_active_agents(limit \\ 10) do
     query =
       from(a in AgentRegistry,
-        where: a.status in [:active, :busy],
-        preload: [:executions],
+        where: a.status in ["active", "busy"],
         order_by: [desc: a.last_execution_at],
         limit: ^limit
       )
@@ -313,7 +321,7 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
   defp count_active_agents do
     query =
       from(a in AgentRegistry,
-        where: a.status == :active
+        where: a.status == "active"
       )
 
     Repo.aggregate(query, :count, :id)
@@ -488,7 +496,7 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
   end
 
   defp count_active_agents do
-    query = from(a in AgentRegistry, where: a.status in [:active, :busy])
+    query = from(a in AgentRegistry, where: a.status in ["active", "busy"])
     Repo.aggregate(query, :count, :id)
   end
 

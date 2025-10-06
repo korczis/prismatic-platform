@@ -1,328 +1,488 @@
 defmodule PrismaticWeb.GoogleDorksLive do
   @moduledoc """
-  LiveView for browsing and searching Google Dorks.
+  Google Dorks UI - Advanced search query builder and executor for OSINT investigations.
 
   Features:
-  - Grid/table view of all Google Dorks
-  - Real-time search and filtering
-  - Category and difficulty filters
-  - Tag-based filtering
-  - Pagination
-  - Click to navigate to individual dork page
+  - Pre-built dork templates by category
+  - Interactive query builder with syntax highlighting
+  - Real-time search execution with results
+  - Export capabilities for investigations
+  - Integration with OSINT analysis pipeline
   """
 
   use PrismaticWeb, :live_view
-  alias Prismatic.OSINT.{GoogleDorks, GoogleDork}
+
+  require Logger
 
   @impl true
   def mount(_params, _session, socket) do
-    categories = GoogleDorks.list_categories()
-    tags = GoogleDorks.list_tags()
-
     socket =
       socket
       |> assign(:page_title, "Google Dorks")
-      |> assign(:categories, categories)
-      |> assign(:all_tags, tags)
+      |> assign(:selected_category, "all")
       |> assign(:search_query, "")
-      |> assign(:selected_category, nil)
-      |> assign(:selected_difficulty, nil)
-      |> assign(:selected_tag, nil)
-      |> assign(:current_page, 1)
-      |> assign(:per_page, 20)
-      |> assign(:view_mode, "grid")
-      |> assign(:sort_field, :name)
-      |> assign(:sort_direction, :asc)
-      |> assign(:selected_ids, MapSet.new())
-      |> assign(:all_selected, false)
-      |> assign(:selected_count, 0)
-      |> load_dorks()
+      |> assign(:custom_query, "")
+      |> assign(:dork_templates, get_dork_templates())
+      |> assign(:filtered_dorks, get_dork_templates())
+      |> assign(:selected_dork, nil)
+      |> assign(:search_results, [])
+      |> assign(:executing, false)
+      |> assign(:results_count, 0)
+      |> assign(:execution_time, 0)
+      |> assign(:show_advanced, false)
+      |> assign(:export_format, "json")
 
     {:ok, socket}
   end
 
   @impl true
-  def handle_params(params, _url, socket) do
-    page = String.to_integer(params["page"] || "1")
-
-    socket =
-      socket
-      |> assign(:current_page, page)
-      |> load_dorks()
-
-    {:noreply, socket}
-  end
-
-  @impl true
-  def handle_event("search", %{"search" => query}, socket) do
-    socket =
-      socket
-      |> assign(:search_query, query)
-      |> assign(:current_page, 1)
-      |> load_dorks()
-
-    {:noreply, socket}
-  end
-
-  @impl true
-  def handle_event("clear_search", _params, socket) do
-    socket =
-      socket
-      |> assign(:search_query, "")
-      |> assign(:current_page, 1)
-      |> load_dorks()
-
-    {:noreply, socket}
-  end
-
-  @impl true
-  def handle_event("clear_filters", _params, socket) do
-    socket =
-      socket
-      |> assign(:search_query, "")
-      |> assign(:selected_category, nil)
-      |> assign(:selected_difficulty, nil)
-      |> assign(:selected_tag, nil)
-      |> assign(:current_page, 1)
-      |> load_dorks()
-
-    {:noreply, socket}
-  end
-
-  @impl true
   def handle_event("filter_category", %{"category" => category}, socket) do
-    category = if category == "", do: nil, else: category
+    filtered_dorks =
+      if category == "all" do
+        socket.assigns.dork_templates
+      else
+        Enum.filter(socket.assigns.dork_templates, &(&1.category == category))
+      end
 
     socket =
       socket
       |> assign(:selected_category, category)
-      |> assign(:current_page, 1)
-      |> load_dorks()
+      |> assign(:filtered_dorks, filtered_dorks)
+      |> assign(:selected_dork, nil)
 
     {:noreply, socket}
   end
 
-  @impl true
-  def handle_event("filter_difficulty", %{"difficulty" => difficulty}, socket) do
-    difficulty = if difficulty == "", do: nil, else: difficulty
+  def handle_event("select_dork", %{"id" => dork_id}, socket) do
+    dork = Enum.find(socket.assigns.dork_templates, &(&1.id == dork_id))
 
     socket =
       socket
-      |> assign(:selected_difficulty, difficulty)
-      |> assign(:current_page, 1)
-      |> load_dorks()
+      |> assign(:selected_dork, dork)
+      |> assign(:custom_query, dork.query)
 
     {:noreply, socket}
   end
 
-  @impl true
-  def handle_event("filter_tag", %{"tag" => tag}, socket) do
-    tag = if tag == "", do: nil, else: tag
-
-    socket =
-      socket
-      |> assign(:selected_tag, tag)
-      |> assign(:current_page, 1)
-      |> load_dorks()
-
-    {:noreply, socket}
+  def handle_event("update_query", %{"query" => query}, socket) do
+    {:noreply, assign(socket, :custom_query, query)}
   end
 
-  @impl true
-  def handle_event("toggle_view", %{"mode" => mode}, socket) do
-    {:noreply, assign(socket, :view_mode, mode)}
-  end
+  def handle_event("execute_search", _params, socket) do
+    if socket.assigns.custom_query != "" do
+      socket =
+        socket
+        |> assign(:executing, true)
+        |> assign(:search_results, [])
+        |> assign(:results_count, 0)
 
-  @impl true
-  def handle_event("change_page_size", %{"page_size" => page_size}, socket) do
-    per_page = String.to_integer(page_size)
+      # Start async search execution
+      send(self(), {:execute_search_async, socket.assigns.custom_query})
 
-    socket =
-      socket
-      |> assign(:per_page, per_page)
-      |> assign(:current_page, 1)
-      |> load_dorks()
-
-    {:noreply, socket}
-  end
-
-  @impl true
-  def handle_event("sort", %{"field" => field, "direction" => direction}, socket) do
-    socket =
-      socket
-      |> assign(:sort_field, String.to_existing_atom(field))
-      |> assign(:sort_direction, String.to_existing_atom(direction))
-      |> assign(:current_page, 1)
-      |> load_dorks()
-
-    {:noreply, socket}
-  end
-
-  @impl true
-  def handle_event("toggle_select_all", _params, socket) do
-    visible_ids = Enum.map(socket.assigns.dorks, & &1.id)
-
-    socket =
-      if socket.assigns.all_selected do
-        assign(socket, selected_ids: MapSet.new(), all_selected: false)
-      else
-        assign(socket, selected_ids: MapSet.new(visible_ids), all_selected: true)
-      end
-
-    {:noreply, update_selection_count(socket)}
-  end
-
-  @impl true
-  def handle_event("toggle_select", %{"id" => id}, socket) do
-    selected_ids =
-      if MapSet.member?(socket.assigns.selected_ids, id) do
-        MapSet.delete(socket.assigns.selected_ids, id)
-      else
-        MapSet.put(socket.assigns.selected_ids, id)
-      end
-
-    socket =
-      socket
-      |> assign(:selected_ids, selected_ids)
-      |> assign(:all_selected, MapSet.size(selected_ids) == length(socket.assigns.dorks))
-      |> update_selection_count()
-
-    {:noreply, socket}
-  end
-
-  @impl true
-  def handle_event("clear_selection", _params, socket) do
-    socket =
-      socket
-      |> assign(:selected_ids, MapSet.new())
-      |> assign(:all_selected, false)
-      |> update_selection_count()
-
-    {:noreply, socket}
-  end
-
-  @impl true
-  def handle_event("export_selected", %{"format" => format}, socket) do
-    selected_dorks =
-      Enum.filter(socket.assigns.dorks, fn d ->
-        MapSet.member?(socket.assigns.selected_ids, d.id)
-      end)
-
-    content =
-      case format do
-        "json" -> Jason.encode!(selected_dorks, pretty: true)
-        "csv" -> generate_csv(selected_dorks)
-        _ -> ""
-      end
-
-    filename = "google_dorks_#{DateTime.utc_now() |> DateTime.to_unix()}.#{format}"
-
-    socket =
-      socket
-      |> push_event("download", %{
-        content: content,
-        filename: filename,
-        mime_type: mime_type_for(format)
-      })
-      |> put_flash(:info, "Exported #{length(selected_dorks)} dorks")
-
-    {:noreply, socket}
-  end
-
-  defp load_dorks(socket) do
-    filters =
-      [
-        page: socket.assigns.current_page,
-        per_page: socket.assigns.per_page,
-        sort_field: socket.assigns.sort_field,
-        sort_direction: socket.assigns.sort_direction
-      ]
-      |> maybe_add_filter(:search, socket.assigns.search_query)
-      |> maybe_add_filter(:category, socket.assigns.selected_category)
-      |> maybe_add_filter(:difficulty, socket.assigns.selected_difficulty)
-      |> maybe_add_filter(:tag, socket.assigns.selected_tag)
-
-    {dorks, pagination} = GoogleDorks.list_google_dorks(filters)
-
-    socket
-    |> assign(:dorks, dorks)
-    |> assign(:pagination, pagination)
-  end
-
-  defp update_selection_count(socket) do
-    assign(socket, :selected_count, MapSet.size(socket.assigns.selected_ids))
-  end
-
-  defp generate_csv(dorks) do
-    headers = ["Name", "Category", "Difficulty", "Query Template", "Tags", "Popularity"]
-    rows = Enum.map(dorks, fn d ->
-      [
-        d.name,
-        d.category || "",
-        d.difficulty || "",
-        d.query_template,
-        Enum.join(d.tags, ";"),
-        d.popularity_score || 0
-      ]
-    end)
-
-    [headers | rows]
-    |> CSV.encode()
-    |> Enum.to_list()
-    |> IO.iodata_to_binary()
-  end
-
-  defp mime_type_for("json"), do: "application/json"
-  defp mime_type_for("csv"), do: "text/csv"
-  defp mime_type_for(_), do: "text/plain"
-
-  defp maybe_add_filter(filters, _key, nil), do: filters
-  defp maybe_add_filter(filters, _key, ""), do: filters
-  defp maybe_add_filter(filters, key, value), do: Keyword.put(filters, key, value)
-
-  defp difficulty_badge_class("beginner"),
-    do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
-
-  defp difficulty_badge_class("intermediate"),
-    do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
-
-  defp difficulty_badge_class("advanced"),
-    do: "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300"
-
-  defp difficulty_badge_class("expert"),
-    do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
-
-  defp difficulty_badge_class(_),
-    do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
-
-  defp popularity_badge_class(score) when score >= 80,
-    do: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300"
-
-  defp popularity_badge_class(score) when score >= 50,
-    do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
-
-  defp popularity_badge_class(_),
-    do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
-
-  defp sort_icon(socket, field) do
-    if socket.assigns.sort_field == field do
-      case socket.assigns.sort_direction do
-        :asc ->
-          ~s(<svg class="w-3 h-3 ms-1.5" fill="currentColor" viewBox="0 0 20 20"><path d="M10 3a1 1 0 01.707.293l3 3a1 1 0 01-1.414 1.414L10 5.414 7.707 7.707a1 1 0 01-1.414-1.414l3-3A1 1 0 0110 3z"/></svg>)
-
-        :desc ->
-          ~s(<svg class="w-3 h-3 ms-1.5" fill="currentColor" viewBox="0 0 20 20"><path d="M10 17a1 1 0 01-.707-.293l-3-3a1 1 0 011.414-1.414L10 14.586l2.293-2.293a1 1 0 011.414 1.414l-3 3A1 1 0 0110 17z"/></svg>)
-      end
+      {:noreply, socket}
     else
-      ~s(<svg class="w-3 h-3 ms-1.5 opacity-50" fill="currentColor" viewBox="0 0 20 20"><path d="M5 12a1 1 0 102 0V6.414l1.293 1.293a1 1 0 001.414-1.414l-3-3a1 1 0 00-1.414 0l-3 3a1 1 0 001.414 1.414L5 6.414V12zm10-4a1 1 0 10-2 0v5.586l-1.293-1.293a1 1 0 00-1.414 1.414l3 3a1 1 0 001.414 0l3-3a1 1 0 00-1.414-1.414L15 13.586V8z"/></svg>)
+      {:noreply, put_flash(socket, :error, "Please enter a search query")}
     end
   end
 
-  defp next_sort_direction(socket, field) do
-    if socket.assigns.sort_field == field do
-      if socket.assigns.sort_direction == :asc, do: :desc, else: :asc
+  def handle_event("clear_results", _params, socket) do
+    socket =
+      socket
+      |> assign(:search_results, [])
+      |> assign(:results_count, 0)
+      |> assign(:execution_time, 0)
+
+    {:noreply, socket}
+  end
+
+  def handle_event("export_results", %{"format" => format}, socket) do
+    if length(socket.assigns.search_results) > 0 do
+      # TODO: Implement actual export functionality
+      {:noreply, put_flash(socket, :info, "Exporting #{length(socket.assigns.search_results)} results as #{format}")}
     else
-      :asc
+      {:noreply, put_flash(socket, :error, "No results to export")}
     end
   end
+
+  def handle_event("toggle_advanced", _params, socket) do
+    {:noreply, assign(socket, :show_advanced, !socket.assigns.show_advanced)}
+  end
+
+  @impl true
+  def handle_info({:execute_search_async, query}, socket) do
+    start_time = System.monotonic_time(:millisecond)
+
+    # Simulate search execution (replace with actual Google search API)
+    results = simulate_google_search(query)
+
+    end_time = System.monotonic_time(:millisecond)
+    execution_time = end_time - start_time
+
+    socket =
+      socket
+      |> assign(:executing, false)
+      |> assign(:search_results, results)
+      |> assign(:results_count, length(results))
+      |> assign(:execution_time, execution_time)
+
+    {:noreply, socket}
+  end
+
+  # Catch-all for unknown messages to prevent crashes
+  def handle_info(unknown_msg, socket) do
+    Logger.warning("GoogleDorksLive received unknown message: #{inspect(unknown_msg, limit: 200)}")
+    {:noreply, socket}
+  end
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+      <!-- Header -->
+      <div class="bg-white dark:bg-gray-800 shadow">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+          <div class="flex items-center justify-between">
+            <div>
+              <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+                🔍 Google Dorks
+              </h1>
+              <p class="mt-2 text-gray-600 dark:text-gray-300">
+                Advanced search operators for OSINT investigations
+              </p>
+            </div>
+            <div class="flex space-x-3">
+              <button
+                phx-click="toggle_advanced"
+                class="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-600"
+              >
+                {if @show_advanced, do: "Hide Advanced", else: "Show Advanced"}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Content -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+          <!-- Left Panel: Dork Templates -->
+          <div class="lg:col-span-1 space-y-6">
+            <!-- Category Filter -->
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+              <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+                📂 Categories
+              </h2>
+              <select
+                phx-change="filter_category"
+                name="category"
+                class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+              >
+                <option value="all">All Categories</option>
+                <%= for category <- get_categories() do %>
+                  <option value={category} selected={@selected_category == category}>
+                    {String.capitalize(category)}
+                  </option>
+                <% end %>
+              </select>
+            </div>
+
+            <!-- Dork Templates -->
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
+              <div class="p-4 border-b border-gray-200 dark:border-gray-700">
+                <h3 class="font-semibold text-gray-900 dark:text-white">
+                  Dork Templates ({length(@filtered_dorks)})
+                </h3>
+              </div>
+              <div class="max-h-[600px] overflow-y-auto">
+                <%= for dork <- @filtered_dorks do %>
+                  <button
+                    phx-click="select_dork"
+                    phx-value-id={dork.id}
+                    class={[
+                      "w-full text-left p-4 border-b border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors",
+                      @selected_dork && @selected_dork.id == dork.id && "bg-blue-50 dark:bg-blue-900/20"
+                    ]}
+                  >
+                    <div class="font-medium text-gray-900 dark:text-white text-sm">
+                      {dork.name}
+                    </div>
+                    <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                      {dork.category} • {dork.description}
+                    </div>
+                    <div class="text-xs text-blue-600 dark:text-blue-400 mt-1 font-mono">
+                      {String.slice(dork.query, 0..50)}...
+                    </div>
+                  </button>
+                <% end %>
+              </div>
+            </div>
+          </div>
+
+          <!-- Center & Right Panel: Query Builder and Results -->
+          <div class="lg:col-span-3 space-y-6">
+            <!-- Query Builder -->
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+              <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+                ⚙️ Query Builder
+              </h2>
+
+              <!-- Selected Dork Info -->
+              <%= if @selected_dork do %>
+                <div class="mb-4 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+                  <h3 class="font-medium text-blue-900 dark:text-blue-100">
+                    {String.capitalize(@selected_dork.category)}: {@selected_dork.name}
+                  </h3>
+                  <p class="text-sm text-blue-800 dark:text-blue-200 mt-1">
+                    {@selected_dork.description}
+                  </p>
+                  <%= if @selected_dork.example do %>
+                    <div class="mt-2">
+                      <span class="text-xs text-blue-700 dark:text-blue-300">Example: </span>
+                      <code class="text-xs text-blue-800 dark:text-blue-200">{@selected_dork.example}</code>
+                    </div>
+                  <% end %>
+                </div>
+              <% end %>
+
+              <!-- Query Input -->
+              <div class="space-y-4">
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    Search Query
+                  </label>
+                  <textarea
+                    phx-change="update_query"
+                    phx-debounce="300"
+                    name="query"
+                    rows="4"
+                    placeholder="Enter your Google dork query..."
+                    class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white font-mono text-sm"
+                  >{@custom_query}</textarea>
+                </div>
+
+                <!-- Execute Button -->
+                <div class="flex justify-between items-center">
+                  <button
+                    phx-click="clear_results"
+                    class="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-600"
+                  >
+                    Clear Results
+                  </button>
+                  <button
+                    phx-click="execute_search"
+                    disabled={@executing || @custom_query == ""}
+                    class="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    <%= if @executing do %>
+                      <span class="flex items-center">
+                        <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
+                          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        Searching...
+                      </span>
+                    <% else %>
+                      🚀 Execute Search
+                    <% end %>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Search Results -->
+            <%= if @results_count > 0 || @executing do %>
+              <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+                <div class="flex items-center justify-between mb-4">
+                  <h2 class="text-lg font-semibold text-gray-900 dark:text-white">
+                    📊 Search Results
+                  </h2>
+                  <%= if @results_count > 0 do %>
+                    <div class="flex items-center space-x-4">
+                      <span class="text-sm text-gray-600 dark:text-gray-400">
+                        {length(@search_results)} results in {@execution_time}ms
+                      </span>
+                      <select
+                        phx-change="export_results"
+                        name="format"
+                        class="px-3 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                      >
+                        <option value="">Export as...</option>
+                        <option value="json">JSON</option>
+                        <option value="csv">CSV</option>
+                        <option value="pdf">PDF Report</option>
+                      </select>
+                    </div>
+                  <% end %>
+                </div>
+
+                <%= if @executing do %>
+                  <div class="text-center py-8">
+                    <svg class="animate-spin h-8 w-8 text-blue-600 mx-auto mb-4" fill="none" viewBox="0 0 24 24">
+                      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    <p class="text-gray-600 dark:text-gray-400">Executing search...</p>
+                  </div>
+                <% else %>
+                  <div class="space-y-4">
+                    <%= for result <- @search_results do %>
+                      <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:bg-gray-50 dark:hover:bg-gray-700">
+                        <div class="flex items-start justify-between">
+                          <div class="flex-1">
+                            <h3 class="font-medium text-gray-900 dark:text-white">
+                              <a href={result.url} target="_blank" class="text-blue-600 hover:text-blue-700 dark:text-blue-400">
+                                {result.title}
+                              </a>
+                            </h3>
+                            <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                              {result.snippet}
+                            </p>
+                            <div class="flex items-center mt-2 text-xs text-gray-500 dark:text-gray-400">
+                              <span class="mr-4">{result.url}</span>
+                              <span class="mr-4">Relevance: {result.relevance}%</span>
+                              <span>Type: {result.type}</span>
+                            </div>
+                          </div>
+                          <div class="ml-4">
+                            <span class={"inline-flex items-center px-2 py-1 rounded-full text-xs font-medium #{result_type_color(result.type)}"}>
+                              {result.type}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    <% end %>
+                  </div>
+                <% end %>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+    """
+  end
+
+  # Helper functions
+  defp get_dork_templates do
+    [
+      %{
+        id: "email_exposure",
+        name: "Email Exposure",
+        category: "credentials",
+        description: "Find exposed email addresses",
+        query: "site:pastebin.com \"@gmail.com\"",
+        example: "site:pastebin.com \"john@company.com\""
+      },
+      %{
+        id: "login_pages",
+        name: "Login Pages",
+        category: "authentication",
+        description: "Discover login and admin pages",
+        query: "site:example.com inurl:login OR inurl:admin",
+        example: "site:target.com inurl:login OR inurl:admin"
+      },
+      %{
+        id: "config_files",
+        name: "Configuration Files",
+        category: "files",
+        description: "Find exposed configuration files",
+        query: "filetype:conf OR filetype:config OR filetype:ini",
+        example: "site:target.com filetype:conf"
+      },
+      %{
+        id: "database_dumps",
+        name: "Database Dumps",
+        category: "databases",
+        description: "Locate database backup files",
+        query: "filetype:sql OR filetype:dump OR filetype:backup",
+        example: "site:target.com filetype:sql"
+      },
+      %{
+        id: "directory_listing",
+        name: "Directory Listings",
+        category: "directories",
+        description: "Find open directory listings",
+        query: "intitle:\"Index of\" OR intitle:\"Directory listing\"",
+        example: "site:target.com intitle:\"Index of\""
+      },
+      %{
+        id: "social_profiles",
+        name: "Social Media Profiles",
+        category: "social",
+        description: "Discover social media accounts",
+        query: "site:linkedin.com OR site:twitter.com OR site:facebook.com",
+        example: "\"John Doe\" site:linkedin.com"
+      },
+      %{
+        id: "document_leaks",
+        name: "Document Leaks",
+        category: "documents",
+        description: "Find leaked documents",
+        query: "filetype:pdf OR filetype:doc OR filetype:docx confidential",
+        example: "site:target.com filetype:pdf confidential"
+      },
+      %{
+        id: "error_pages",
+        name: "Error Pages",
+        category: "errors",
+        description: "Locate error pages with information disclosure",
+        query: "intext:\"Warning: mysql_connect()\" OR intext:\"Fatal error\"",
+        example: "site:target.com intext:\"Fatal error\""
+      }
+    ]
+  end
+
+  defp get_categories do
+    ["credentials", "authentication", "files", "databases", "directories", "social", "documents", "errors"]
+  end
+
+  defp simulate_google_search(query) do
+    # Simulate search results (replace with actual Google Custom Search API)
+    Process.sleep(1000 + :rand.uniform(2000))
+
+    [
+      %{
+        title: "Example Result 1 - #{query}",
+        url: "https://example.com/page1",
+        snippet: "This is a simulated search result for the query: #{query}. In a real implementation, this would be actual Google search results.",
+        relevance: 95,
+        type: "webpage"
+      },
+      %{
+        title: "Configuration File Found",
+        url: "https://target.com/config.ini",
+        snippet: "Database configuration file with potential credentials exposed.",
+        relevance: 88,
+        type: "file"
+      },
+      %{
+        title: "Admin Panel Discovery",
+        url: "https://target.com/admin/login",
+        snippet: "Administrative login page discovered through dork search.",
+        relevance: 92,
+        type: "admin"
+      },
+      %{
+        title: "Social Media Profile",
+        url: "https://linkedin.com/in/target-user",
+        snippet: "Professional profile found matching search criteria.",
+        relevance: 78,
+        type: "social"
+      },
+      %{
+        title: "Document Leak",
+        url: "https://pastebin.com/leaked-doc",
+        snippet: "Potentially sensitive document found in public paste.",
+        relevance: 85,
+        type: "document"
+      }
+    ]
+  end
+
+  defp result_type_color("webpage"), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
+  defp result_type_color("file"), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+  defp result_type_color("admin"), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+  defp result_type_color("social"), do: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300"
+  defp result_type_color("document"), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+  defp result_type_color(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
 end

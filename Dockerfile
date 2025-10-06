@@ -44,6 +44,7 @@ COPY config/config.exs config/prod.exs config/reference_data.exs config/runtime.
 COPY apps/prismatic/mix.exs apps/prismatic/
 COPY apps/prismatic_web/mix.exs apps/prismatic_web/
 COPY apps/prismatic_core/mix.exs apps/prismatic_core/
+COPY apps/prismatic_kernel/mix.exs apps/prismatic_kernel/
 COPY apps/prismatic_storage/mix.exs apps/prismatic_storage/
 COPY apps/prismatic_storage_core/mix.exs apps/prismatic_storage_core/
 COPY apps/prismatic_storage_ets/mix.exs apps/prismatic_storage_ets/

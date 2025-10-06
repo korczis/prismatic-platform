@@ -52,30 +52,76 @@ defmodule PrismaticWeb.OsintLive do
   def render(%{live_action: :index} = assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <!-- Page Header -->
-      <div class="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div class="flex items-center justify-between">
-            <div>
-              <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
-                🔍 OSINT Intelligence Hub
-              </h1>
-              <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
-                Comprehensive Open Source Intelligence gathering and analysis platform
-              </p>
-            </div>
-            <div class="flex gap-3">
-              <.link
-                navigate={~p"/osint/analyze"}
-                class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
-              >
-                <.icon name="hero-magnifying-glass" class="w-5 h-5 mr-2" />
-                New Analysis
-              </.link>
+      <!-- Cross-Domain Navigation -->
+      <.cross_domain_sidebar
+        current_page={:osint}
+        current_path="/osint"
+        user_context={%{}}
+        show_suggestions={true}
+      />
+
+      <!-- Cross-Domain FAB -->
+      <.cross_domain_fab current_page={:osint} />
+
+      <!-- Main Content -->
+      <div class="lg:ml-80">
+        <!-- Enhanced Breadcrumbs -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+          <.enhanced_breadcrumb
+            current_page={:osint}
+            current_path="/osint"
+            page_title="OSINT Intelligence Hub"
+            show_cross_links={true}
+          />
+        </div>
+
+        <!-- Page Header with Cross-System Integration -->
+        <div class="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="flex items-start justify-between">
+              <div class="flex-1">
+                <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+                  🔍 OSINT Intelligence Hub
+                </h1>
+                <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+                  Comprehensive Open Source Intelligence gathering and analysis platform
+                </p>
+
+                <!-- Cross-System Status Indicators -->
+                <div class="flex items-center space-x-4 mt-3">
+                  <.link navigate="/investigations" class="inline-flex items-center text-xs text-amber-600 dark:text-amber-400 hover:text-amber-800 dark:hover:text-amber-300">
+                    <.icon name="hero-document-magnifying-glass" class="w-3 h-3 mr-1" />
+                    {get_investigations_count()} Active Cases
+                  </.link>
+                  <.link navigate="/agents" class="inline-flex items-center text-xs text-purple-600 dark:text-purple-400 hover:text-purple-800 dark:hover:text-purple-300">
+                    <.icon name="hero-user-group" class="w-3 h-3 mr-1" />
+                    {get_active_agents_count()} Agents Ready
+                  </.link>
+                  <.link navigate="/osint/eu/providers" class="inline-flex items-center text-xs text-emerald-600 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300">
+                    <.icon name="hero-globe-europe-africa" class="w-3 h-3 mr-1" />
+                    27k+ EU Sources
+                  </.link>
+                </div>
+              </div>
+              <div class="flex gap-3 ml-6">
+                <.link
+                  navigate={~p"/osint/analyze"}
+                  class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
+                >
+                  <.icon name="hero-magnifying-glass" class="w-5 h-5 mr-2" />
+                  New Analysis
+                </.link>
+                <.link
+                  navigate={~p"/investigations"}
+                  class="inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 text-sm font-medium rounded-lg shadow-sm text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors"
+                >
+                  <.icon name="hero-folder-open" class="w-5 h-5 mr-2" />
+                  View Cases
+                </.link>
+              </div>
             </div>
           </div>
         </div>
-      </div>
 
       <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -330,6 +376,7 @@ defmodule PrismaticWeb.OsintLive do
                 </div>
               <% end %>
             </div>
+          </div>
           </div>
         </div>
       </div>
@@ -590,4 +637,29 @@ defmodule PrismaticWeb.OsintLive do
     do: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300"
 
   defp status_color(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-300"
+
+  # Cross-system helper functions
+  defp get_investigations_count do
+    # INTEGRATION_SEAM: Get from investigations context
+    try do
+      case Prismatic.Investigations.Investigation.count() do
+        count when is_integer(count) -> count
+        _ -> 0
+      end
+    rescue
+      _ -> 0
+    end
+  end
+
+  defp get_active_agents_count do
+    # INTEGRATION_SEAM: Get from agent registry
+    try do
+      case PrismaticWeb.Contexts.AgentRegistry.get_agent_stats() do
+        %{by_status: %{"ACTIVE" => count}} -> count
+        _ -> 0
+      end
+    rescue
+      _ -> 0
+    end
+  end
 end

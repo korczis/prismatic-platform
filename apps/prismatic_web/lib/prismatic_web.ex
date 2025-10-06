@@ -88,6 +88,7 @@ defmodule PrismaticWeb do
       import PrismaticWeb.Components.PageHeader
       import PrismaticWeb.Components.TypographyComponents
       import PrismaticWeb.Components.UIComponents
+      import PrismaticWeb.Components.CrossDomainNavigation
 
       # Core UI components and layouts
       import PrismaticWeb.CoreComponents

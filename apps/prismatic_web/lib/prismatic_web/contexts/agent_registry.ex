@@ -457,16 +457,40 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
 
   defp load_agents_from_directory(agents, directory, default_classification) do
     if File.exists?(directory) do
-      directory
-      |> File.ls!()
-      |> Enum.filter(&String.ends_with?(&1, ".md"))
-      |> Enum.reject(&(&1 in ["README.md", "AGENT_REGISTRY.md", "FRONTMATTER_STANDARD.md", "registry.md"]))
-      |> Enum.map(&load_agent_from_file(Path.join(directory, &1), default_classification))
-      |> Enum.reject(&is_nil/1)
+      load_agents_recursively(directory, default_classification)
       |> Enum.concat(agents)
     else
       agents
     end
+  end
+
+  defp load_agents_recursively(directory, default_classification) do
+    directory
+    |> File.ls!()
+    |> Enum.flat_map(fn item ->
+      item_path = Path.join(directory, item)
+
+      cond do
+        # Skip excluded files
+        item in ["README.md", "AGENT_REGISTRY.md", "FRONTMATTER_STANDARD.md", "registry.md"] ->
+          []
+
+        # Process .md files
+        String.ends_with?(item, ".md") ->
+          case load_agent_from_file(item_path, default_classification) do
+            nil -> []
+            agent -> [agent]
+          end
+
+        # Recursively process subdirectories
+        File.dir?(item_path) ->
+          load_agents_recursively(item_path, default_classification)
+
+        # Skip other file types
+        true ->
+          []
+      end
+    end)
   end
 
   defp load_agent_from_file(file_path, default_classification) do

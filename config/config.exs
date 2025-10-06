@@ -263,6 +263,33 @@ config :prismatic, :mcp,
   # Development helpers (IEx functions) - disabled by default
   mcp_dev_helpers: false
 
+# Configure Prismatic Self-Healing Kernel
+config :prismatic_kernel,
+  # Operational mode: :auto, :assist, :drive
+  default_mode: :assist,
+  # Health monitoring interval (milliseconds)
+  health_check_interval: 300_000,  # 5 minutes
+  # Enable/disable automatic healing
+  auto_heal_enabled: false,
+  # Maximum concurrent operations
+  max_concurrent_operations: 3,
+  # Safety controller settings
+  safety_controller: [
+    # Require approval for destructive operations
+    require_approval: true,
+    # Maximum rollback depth
+    max_rollback_depth: 10,
+    # Emergency stop enabled
+    emergency_stop_enabled: true
+  ],
+  # ADR system settings
+  adr_system: [
+    # Auto-generate ADRs for operations
+    auto_generate: true,
+    # ADR storage directory
+    storage_dir: "docs/adrs"
+  ]
+
 # Configures the endpoint
 config :prismatic_web, PrismaticWeb.Endpoint,
   url: [host: "localhost"],

@@ -194,11 +194,29 @@ defmodule PrismaticStorage.Telemetry do
   in downstream consumers.
   """
   def get_vm_stats do
+    try do
+      build_vm_stats()
+    rescue
+      error ->
+        require Logger
+        Logger.warning("Failed to get VM stats, returning safe defaults: #{inspect(error)}")
+        get_default_vm_stats()
+    end
+  end
+
+  defp build_vm_stats do
     memory = :erlang.memory()
     process_count = :erlang.system_info(:process_count)
     run_queue = :erlang.statistics(:run_queue)
     {uptime, _} = :erlang.statistics(:wall_clock)
 
+    memory_stats = build_memory_stats(memory)
+    system_stats = build_system_stats(process_count, run_queue, uptime)
+
+    Map.merge(memory_stats, system_stats)
+  end
+
+  defp build_memory_stats(memory) do
     %{
       memory: %{
         total: memory[:total] || 0,
@@ -209,54 +227,35 @@ defmodule PrismaticStorage.Telemetry do
         processes: memory[:processes] || 0,
         system: memory[:system] || 0
       },
-      # Additional flat fields for backward compatibility (guaranteed non-nil)
       memory_total: memory[:total] || 0,
-      # In Erlang memory, total represents used memory
       memory_used: memory[:total] || 0,
       memory_processes: memory[:processes] || 0,
       memory_binary: memory[:binary] || 0,
-      memory_ets: memory[:ets] || 0,
+      memory_ets: memory[:ets] || 0
+    }
+  end
+
+  defp build_system_stats(process_count, run_queue, uptime) do
+    %{
       process_count: process_count || 0,
       run_queue: run_queue || 0,
       uptime: uptime || 0,
-      # Mock additional fields expected by chart_data (guaranteed non-nil)
       cpu_utilization: 0.0,
       scheduler_count: :erlang.system_info(:schedulers) || 1,
       scheduler_utilization: 0.0,
       reductions: 0
     }
-  rescue
-    error ->
-      require Logger
+  end
 
-      Logger.warning(
-        "Failed to get VM stats, returning safe defaults: #{inspect(error)}"
-      )
-
-      # Return safe defaults to prevent downstream errors
-      %{
-        memory: %{
-          total: 0,
-          atom: 0,
-          binary: 0,
-          code: 0,
-          ets: 0,
-          processes: 0,
-          system: 0
-        },
-        memory_total: 0,
-        memory_used: 0,
-        memory_processes: 0,
-        memory_binary: 0,
-        memory_ets: 0,
-        process_count: 0,
-        run_queue: 0,
-        uptime: 0,
-        cpu_utilization: 0.0,
-        scheduler_count: 1,
-        scheduler_utilization: 0.0,
-        reductions: 0
-      }
+  defp get_default_vm_stats do
+    %{
+      memory: %{
+        total: 0, atom: 0, binary: 0, code: 0, ets: 0, processes: 0, system: 0
+      },
+      memory_total: 0, memory_used: 0, memory_processes: 0, memory_binary: 0, memory_ets: 0,
+      process_count: 0, run_queue: 0, uptime: 0, cpu_utilization: 0.0,
+      scheduler_count: 1, scheduler_utilization: 0.0, reductions: 0
+    }
   end
 
   @doc """

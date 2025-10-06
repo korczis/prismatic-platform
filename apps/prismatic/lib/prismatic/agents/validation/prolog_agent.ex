@@ -49,16 +49,12 @@ defmodule Prismatic.Agents.Validation.PrologAgent do
   require Logger
 
   alias Prismatic.Agents.Validation.PrologEngine
-  alias PrismaticWeb.Schemas.{ValidationSociety, ConsusConsensus}
-  alias PrismaticWeb.Repo
   alias Prismatic.Blackboard
 
   @behaviour Prismatic.Agents.Behaviour
 
   # Agent configuration
   @agent_capabilities ["logical_inference", "fact_validation", "consistency_checking", "rule_application"]
-  @default_timeout :timer.minutes(5)
-  @max_facts_per_validation 10_000
   @supported_domains ["osint", "financial", "legal", "compliance", "threat_analysis"]
 
   defstruct [
@@ -338,7 +334,7 @@ defmodule Prismatic.Agents.Validation.PrologAgent do
           Map.put(acc, domain, rule_count)
 
         {:error, reason} ->
-          Logger.warn("Failed to load rules for domain #{domain}: #{inspect(reason)}")
+          Logger.warning("Failed to load rules for domain #{domain}: #{inspect(reason)}")
           acc
       end
     end)
@@ -451,7 +447,7 @@ defmodule Prismatic.Agents.Validation.PrologAgent do
       Blackboard.post_frame(frame)
     rescue
       error ->
-        Logger.warn("Failed to register with blackboard: #{inspect(error)}")
+        Logger.warning("Failed to register with blackboard: #{inspect(error)}")
         :ok
     end
   end
@@ -605,7 +601,7 @@ defmodule Prismatic.Agents.Validation.PrologAgent do
       {:ok, frame}
     rescue
       error ->
-        Logger.warn("Failed to publish to blackboard: #{inspect(error)}")
+        Logger.warning("Failed to publish to blackboard: #{inspect(error)}")
         {:ok, :blackboard_unavailable}
     end
   end
@@ -686,7 +682,7 @@ defmodule Prismatic.Agents.Validation.PrologAgent do
     ]
   end
 
-  defp calculate_validation_confidence(consistency_result, contradictions, min_confidence) do
+  defp calculate_validation_confidence(consistency_result, contradictions, _min_confidence) do
     base_confidence = consistency_result.confidence
     contradiction_penalty = length(contradictions) * 0.1
 

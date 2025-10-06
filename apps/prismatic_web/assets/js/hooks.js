@@ -23,6 +23,7 @@ import ThemeManagementHooks from './theme-management.js';
 import OSINTGraph from './osint-graph.js';
 import { EntityTypes } from './osint-graph.js';
 import { VoiceIO } from './voice_io_hook.js';
+import KernelHooks from './kernel-hooks.js';
 
 const {
   ChatInterface,
@@ -1004,7 +1005,14 @@ Object.assign(Hooks, {
   VoiceIO,
 });
 
+// Import and assign kernel hooks
+Object.assign(Hooks, KernelHooks);
+
 Object.assign(Hooks, ThemeManagementHooks);
+
+// Import and assign cognitive hooks
+import CognitiveHooks from './cognitive-hooks';
+Object.assign(Hooks, CognitiveHooks);
 
 // Analytics Chart Hook for ML and other analytics types
 Hooks.AnalyticsChart = {

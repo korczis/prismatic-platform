@@ -322,7 +322,8 @@ defmodule Prismatic.Umbrella.MixProject do
           prismatic: :permanent,
           prismatic_web: :permanent,
           prismatic_crawler: :permanent,
-          prismatic_agents: :permanent
+          prismatic_agents: :permanent,
+          prismatic_kernel: :permanent
         ],
         version: "0.1.0"
       ]
