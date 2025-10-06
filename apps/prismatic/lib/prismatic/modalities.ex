@@ -1,0 +1,637 @@
+defmodule Prismatic.Modalities do
+  @moduledoc """
+  The Modalities context for managing dynamic state variables.
+
+  Modalities represent dynamic state variables that change over time and
+  affect entity behavior. Unlike traits, modalities are fluid and represent
+  current cognitive, emotional, or operational states.
+
+  ## Modality Types
+
+  - **Scalar** - Single numeric values (0.0-1.0 or custom ranges)
+  - **Vector** - Multi-dimensional arrays [x, y, z]
+  - **Enum** - Discrete categorical values
+  - **Boolean** - True/false states
+
+  ## Common Modalities
+
+  ### Agent Modalities
+  - **focus** (scalar 0.0-1.0) - Current attention level
+  - **energy** (scalar 0.0-1.0) - Available energy for tasks
+  - **stress** (scalar 0.0-1.0) - Current stress level
+  - **confidence** (scalar 0.0-1.0) - Confidence in abilities
+  - **mood** (enum) - Current emotional state
+  - **location** (vector) - Spatial coordinates
+
+  ### Society Modalities
+  - **coordination** (scalar 0.0-1.0) - Group coordination level
+  - **efficiency** (scalar 0.0-1.0) - Operational efficiency
+  - **morale** (scalar 0.0-1.0) - Collective morale
+  - **workload** (scalar 0.0-1.0) - Current workload level
+
+  ## Usage Examples
+
+      # Read modality state
+      {:ok, value} = Modalities.read_state(:agent, agent_id, :focus)
+
+      # Set modality value
+      {:ok, event} = Modalities.set_state(:agent, agent_id, :focus, 0.8, %{
+        reason: "task_assignment",
+        actor: "system"
+      })
+
+      # Subscribe to modality changes
+      :ok = Modalities.subscribe(:agent, agent_id, [:focus, :stress])
+
+  """
+
+  import Ecto.Query, warn: false
+  alias Prismatic.Repo
+
+  # Modality schema (will be created)
+  # INTEGRATION_SEAM: Create actual Ecto schema
+  defmodule Modality do
+    @moduledoc "Modality definition schema placeholder"
+    defstruct [:id, :slug, :name, :dtype, :domain_spec, :metadata, :inserted_at, :updated_at]
+  end
+
+  defmodule EntityModality do
+    @moduledoc "Entity modality state schema placeholder"
+    defstruct [:id, :entity_type, :entity_id, :modality_id, :value, :metadata, :updated_at]
+  end
+
+  defmodule ModalityEvent do
+    @moduledoc "Modality change event schema placeholder"
+    defstruct [:id, :entity_type, :entity_id, :modality_id, :old_value, :new_value, :cause, :actor, :inserted_at]
+  end
+
+  @type modality :: %Modality{}
+  @type entity_modality :: %EntityModality{}
+  @type modality_event :: %ModalityEvent{}
+  @type entity_type :: :agent | :society
+  @type entity_id :: binary() | String.t()
+  @type modality_value :: number() | [number()] | String.t() | boolean()
+
+  ## Modality Management
+
+  @doc """
+  Lists all available modalities.
+
+  ## Options
+
+  - `:dtype` - Filter by data type (:scalar, :vector, :enum, :boolean)
+  - `:active_only` - Only return active modalities (default: true)
+  - `:limit` - Maximum number of results
+
+  """
+  @spec list_modalities(keyword()) :: [modality()]
+  def list_modalities(opts \\ []) do
+    # INTEGRATION_SEAM: Implement with actual Ecto query
+    mock_modalities = [
+      %Modality{
+        id: Ecto.UUID.generate(),
+        slug: "focus",
+        name: "Focus Level",
+        dtype: :scalar,
+        domain_spec: %{min: 0.0, max: 1.0, default: 0.5},
+        metadata: %{category: "cognitive", unit: "percentage"}
+      },
+      %Modality{
+        id: Ecto.UUID.generate(),
+        slug: "energy",
+        name: "Energy Level",
+        dtype: :scalar,
+        domain_spec: %{min: 0.0, max: 1.0, default: 0.8},
+        metadata: %{category: "physical", unit: "percentage"}
+      },
+      %Modality{
+        id: Ecto.UUID.generate(),
+        slug: "stress",
+        name: "Stress Level",
+        dtype: :scalar,
+        domain_spec: %{min: 0.0, max: 1.0, default: 0.2},
+        metadata: %{category: "emotional", unit: "percentage"}
+      },
+      %Modality{
+        id: Ecto.UUID.generate(),
+        slug: "location",
+        name: "Spatial Location",
+        dtype: :vector,
+        domain_spec: %{dimensions: 3, default: [0.0, 0.0, 0.0]},
+        metadata: %{category: "spatial", unit: "coordinates"}
+      },
+      %Modality{
+        id: Ecto.UUID.generate(),
+        slug: "mood",
+        name: "Emotional Mood",
+        dtype: :enum,
+        domain_spec: %{values: ["happy", "neutral", "sad", "excited", "calm"], default: "neutral"},
+        metadata: %{category: "emotional"}
+      }
+    ]
+
+    # Apply filters
+    filtered = case Keyword.get(opts, :dtype) do
+      nil -> mock_modalities
+      dtype -> Enum.filter(mock_modalities, &(&1.dtype == dtype))
+    end
+
+    # Apply limit
+    case Keyword.get(opts, :limit) do
+      nil -> filtered
+      limit -> Enum.take(filtered, limit)
+    end
+  end
+
+  @doc """
+  Gets a single modality by ID.
+  """
+  @spec get_modality!(binary()) :: modality()
+  def get_modality!(id) do
+    # INTEGRATION_SEAM: Implement with actual Ecto query
+    case Enum.find(list_modalities(), &(&1.id == id)) do
+      nil -> raise Ecto.NoResultsError, queryable: Modality
+      modality -> modality
+    end
+  end
+
+  @doc """
+  Gets a modality by slug.
+  """
+  @spec get_modality_by_slug(String.t()) :: modality() | nil
+  def get_modality_by_slug(slug) do
+    # INTEGRATION_SEAM: Implement with actual Ecto query
+    Enum.find(list_modalities(), &(&1.slug == slug))
+  end
+
+  @doc """
+  Creates a new modality definition.
+
+  ## Parameters
+
+  - `attrs` - Modality attributes including:
+    - `:slug` - Unique identifier (required)
+    - `:name` - Display name (required)
+    - `:dtype` - Data type (:scalar, :vector, :enum, :boolean)
+    - `:domain_spec` - Domain specification (ranges, values, etc.)
+    - `:metadata` - Additional metadata
+
+  """
+  @spec create_modality(map()) :: {:ok, modality()} | {:error, term()}
+  def create_modality(attrs) do
+    # INTEGRATION_SEAM: Implement with actual Ecto schema
+    modality = %Modality{
+      id: Ecto.UUID.generate(),
+      slug: attrs[:slug],
+      name: attrs[:name],
+      dtype: attrs[:dtype] || :scalar,
+      domain_spec: attrs[:domain_spec] || %{},
+      metadata: attrs[:metadata] || %{},
+      inserted_at: DateTime.utc_now(),
+      updated_at: DateTime.utc_now()
+    }
+
+    # Emit telemetry
+    :telemetry.execute(
+      [:prismatic, :modalities, :created],
+      %{count: 1},
+      %{modality_slug: modality.slug, dtype: modality.dtype}
+    )
+
+    {:ok, modality}
+  end
+
+  ## Entity State Management
+
+  @doc """
+  Reads the current state of a modality for an entity.
+
+  ## Parameters
+
+  - `entity_type` - Type of entity (:agent, :society)
+  - `entity_id` - Entity identifier
+  - `modality` - Modality slug or ID
+
+  ## Returns
+
+  - `{:ok, value}` - Current modality value
+  - `{:error, :not_found}` - Modality not set for entity
+  - `{:error, :modality_not_found}` - Modality definition not found
+
+  """
+  @spec read_state(entity_type(), entity_id(), String.t() | atom()) :: {:ok, modality_value()} | {:error, term()}
+  def read_state(entity_type, entity_id, modality) do
+    modality_slug = to_string(modality)
+
+    # INTEGRATION_SEAM: Query actual entity_modalities table
+    case find_entity_modality(entity_type, entity_id, modality_slug) do
+      nil ->
+        # Return default value if modality is defined but not set
+        case get_modality_by_slug(modality_slug) do
+          nil -> {:error, :modality_not_found}
+          mod -> {:ok, get_default_value(mod)}
+        end
+
+      entity_modality ->
+        {:ok, entity_modality.value}
+    end
+  end
+
+  @doc """
+  Sets the state of a modality for an entity.
+
+  Creates an audit event and propagates the change through the cognition system.
+
+  ## Parameters
+
+  - `entity_type` - Type of entity
+  - `entity_id` - Entity identifier
+  - `modality` - Modality slug or ID
+  - `value` - New value to set
+  - `meta` - Metadata including actor, reason, etc.
+
+  ## Returns
+
+  - `{:ok, event}` - State change successful with audit event
+  - `{:error, reason}` - State change failed
+
+  """
+  @spec set_state(entity_type(), entity_id(), String.t() | atom(), modality_value(), map()) :: {:ok, modality_event()} | {:error, term()}
+  def set_state(entity_type, entity_id, modality, value, meta \\ %{}) do
+    modality_slug = to_string(modality)
+
+    # Validate modality exists and value is valid
+    case get_modality_by_slug(modality_slug) do
+      nil ->
+        {:error, :modality_not_found}
+
+      modality_def ->
+        case validate_value(modality_def, value) do
+          :ok ->
+            # Get current value for audit
+            {:ok, old_value} = read_state(entity_type, entity_id, modality_slug)
+
+            # INTEGRATION_SEAM: Update entity_modalities table
+            entity_modality = %EntityModality{
+              id: Ecto.UUID.generate(),
+              entity_type: entity_type,
+              entity_id: entity_id,
+              modality_id: modality_def.id,
+              value: value,
+              metadata: meta,
+              updated_at: DateTime.utc_now()
+            }
+
+            # Create audit event
+            event = %ModalityEvent{
+              id: Ecto.UUID.generate(),
+              entity_type: entity_type,
+              entity_id: entity_id,
+              modality_id: modality_def.id,
+              old_value: old_value,
+              new_value: value,
+              cause: meta[:reason] || "manual_update",
+              actor: meta[:actor] || "system",
+              inserted_at: DateTime.utc_now()
+            }
+
+            # Emit telemetry
+            :telemetry.execute(
+              [:prismatic, :modalities, :state_changed],
+              %{count: 1, value_delta: calculate_delta(old_value, value)},
+              %{entity_type: entity_type, entity_id: entity_id, modality: modality_slug}
+            )
+
+            # Propagate change through cognition system
+            Prismatic.Cognition.propagate({entity_type, entity_id}, %{
+              type: :modality_changed,
+              modality: modality_slug,
+              old_value: old_value,
+              new_value: value,
+              metadata: meta
+            })
+
+            {:ok, event}
+
+          {:error, reason} ->
+            {:error, reason}
+        end
+    end
+  end
+
+  @doc """
+  Subscribes to modality changes for an entity.
+
+  ## Parameters
+
+  - `entity_type` - Type of entity to monitor
+  - `entity_id` - Entity identifier
+  - `modalities` - List of modality slugs to monitor (or :all)
+
+  ## Returns
+
+  - `:ok` - Subscription successful
+
+  The calling process will receive messages in the format:
+  `{:modality_changed, entity_type, entity_id, modality, old_value, new_value, metadata}`
+
+  """
+  @spec subscribe(entity_type(), entity_id(), [String.t() | atom()] | :all) :: :ok
+  def subscribe(entity_type, entity_id, modalities) do
+    topic = case modalities do
+      :all -> "modalities:#{entity_type}:#{entity_id}:*"
+      list when is_list(list) ->
+        modality_slugs = Enum.map(list, &to_string/1)
+        "modalities:#{entity_type}:#{entity_id}:#{Enum.join(modality_slugs, ",")}"
+    end
+
+    Phoenix.PubSub.subscribe(Prismatic.PubSub, topic)
+  end
+
+  @doc """
+  Gets the current state of all modalities for an entity.
+  """
+  @spec get_entity_state(entity_type(), entity_id()) :: map()
+  def get_entity_state(entity_type, entity_id) do
+    # INTEGRATION_SEAM: Query all entity modalities
+    case entity_type do
+      :agent -> %{
+        focus: 0.7,
+        energy: 0.8,
+        stress: 0.3,
+        confidence: 0.9,
+        mood: "focused",
+        location: [0.0, 0.0, 0.0]
+      }
+      :society -> %{
+        coordination: 0.8,
+        efficiency: 0.7,
+        morale: 0.9,
+        workload: 0.6
+      }
+      _ -> %{}
+    end
+  end
+
+  @doc """
+  Gets the change history for a modality.
+
+  Returns a timeline of all changes to a specific modality for an entity.
+  """
+  @spec get_modality_history(entity_type(), entity_id(), String.t() | atom(), keyword()) :: [modality_event()]
+  def get_modality_history(entity_type, entity_id, modality, opts \\ []) do
+    modality_slug = to_string(modality)
+    limit = Keyword.get(opts, :limit, 100)
+
+    # INTEGRATION_SEAM: Query modality_events table
+    mock_events = [
+      %ModalityEvent{
+        id: Ecto.UUID.generate(),
+        entity_type: entity_type,
+        entity_id: entity_id,
+        modality_id: modality_slug,
+        old_value: 0.5,
+        new_value: 0.7,
+        cause: "task_assignment",
+        actor: "system",
+        inserted_at: DateTime.add(DateTime.utc_now(), -3600, :second)
+      },
+      %ModalityEvent{
+        id: Ecto.UUID.generate(),
+        entity_type: entity_type,
+        entity_id: entity_id,
+        modality_id: modality_slug,
+        old_value: 0.7,
+        new_value: 0.8,
+        cause: "performance_boost",
+        actor: "coordinator",
+        inserted_at: DateTime.add(DateTime.utc_now(), -1800, :second)
+      }
+    ]
+
+    Enum.take(mock_events, limit)
+  end
+
+  @doc """
+  Gets aggregated statistics for entity modalities.
+  """
+  @spec get_entity_modality_stats(entity_type(), entity_id(), keyword()) :: map()
+  def get_entity_modality_stats(entity_type, entity_id, opts \\ []) do
+    timeframe = Keyword.get(opts, :timeframe, :day)
+    current_state = get_entity_state(entity_type, entity_id)
+
+    # Calculate statistics
+    %{
+      current_state: current_state,
+      modality_count: map_size(current_state),
+      avg_value: calculate_average_modality_value(current_state),
+      volatility: calculate_modality_volatility(entity_type, entity_id, timeframe),
+      last_changed: get_last_change_time(entity_type, entity_id),
+      change_frequency: calculate_change_frequency(entity_type, entity_id, timeframe),
+      stability_score: calculate_stability_score(entity_type, entity_id, timeframe)
+    }
+  end
+
+  @doc """
+  Creates a heatmap of modality changes over time.
+
+  Returns data suitable for visualization showing how modalities change
+  over time with configurable time binning.
+  """
+  @spec create_heatmap(entity_type(), entity_id(), keyword()) :: map()
+  def create_heatmap(entity_type, entity_id, opts \\ []) do
+    timeframe = Keyword.get(opts, :timeframe, :day)
+    bin_size = Keyword.get(opts, :bin_size, :hour)
+    modalities = Keyword.get(opts, :modalities, :all)
+
+    # INTEGRATION_SEAM: Query modality events and bin by time
+    time_bins = generate_time_bins(timeframe, bin_size)
+
+    heatmap_data = case modalities do
+      :all ->
+        all_modalities = list_modalities()
+        Enum.map(all_modalities, fn mod ->
+          %{
+            modality: mod.slug,
+            name: mod.name,
+            dtype: mod.dtype,
+            bins: generate_modality_bins(entity_type, entity_id, mod.slug, time_bins)
+          }
+        end)
+
+      modality_list when is_list(modality_list) ->
+        Enum.map(modality_list, fn modality_slug ->
+          modality = get_modality_by_slug(to_string(modality_slug))
+          %{
+            modality: modality_slug,
+            name: modality.name,
+            dtype: modality.dtype,
+            bins: generate_modality_bins(entity_type, entity_id, modality_slug, time_bins)
+          }
+        end)
+    end
+
+    %{
+      entity_type: entity_type,
+      entity_id: entity_id,
+      timeframe: timeframe,
+      bin_size: bin_size,
+      time_bins: time_bins,
+      heatmap_data: heatmap_data,
+      generated_at: DateTime.utc_now()
+    }
+  end
+
+  ## Private Helpers
+
+  defp find_entity_modality(entity_type, entity_id, modality_slug) do
+    # INTEGRATION_SEAM: Query entity_modalities table
+    # For now, return nil to trigger default value
+    nil
+  end
+
+  defp get_default_value(modality) do
+    case modality.dtype do
+      :scalar -> modality.domain_spec[:default] || 0.0
+      :vector -> modality.domain_spec[:default] || [0.0, 0.0, 0.0]
+      :enum -> modality.domain_spec[:default] || List.first(modality.domain_spec[:values] || [])
+      :boolean -> modality.domain_spec[:default] || false
+    end
+  end
+
+  defp validate_value(modality, value) do
+    case modality.dtype do
+      :scalar ->
+        validate_scalar_value(value, modality.domain_spec)
+
+      :vector ->
+        validate_vector_value(value, modality.domain_spec)
+
+      :enum ->
+        validate_enum_value(value, modality.domain_spec)
+
+      :boolean ->
+        validate_boolean_value(value)
+    end
+  end
+
+  defp validate_scalar_value(value, domain_spec) when is_number(value) do
+    min = domain_spec[:min] || 0.0
+    max = domain_spec[:max] || 1.0
+
+    if value >= min and value <= max do
+      :ok
+    else
+      {:error, :value_out_of_range}
+    end
+  end
+
+  defp validate_scalar_value(_value, _domain_spec), do: {:error, :invalid_scalar_value}
+
+  defp validate_vector_value(value, domain_spec) when is_list(value) do
+    expected_dimensions = domain_spec[:dimensions] || 3
+
+    if length(value) == expected_dimensions and Enum.all?(value, &is_number/1) do
+      :ok
+    else
+      {:error, :invalid_vector_dimensions}
+    end
+  end
+
+  defp validate_vector_value(_value, _domain_spec), do: {:error, :invalid_vector_value}
+
+  defp validate_enum_value(value, domain_spec) when is_binary(value) do
+    valid_values = domain_spec[:values] || []
+
+    if value in valid_values do
+      :ok
+    else
+      {:error, :invalid_enum_value}
+    end
+  end
+
+  defp validate_enum_value(_value, _domain_spec), do: {:error, :invalid_enum_value}
+
+  defp validate_boolean_value(value) when is_boolean(value), do: :ok
+  defp validate_boolean_value(_value), do: {:error, :invalid_boolean_value}
+
+  defp calculate_delta(old_value, new_value) when is_number(old_value) and is_number(new_value) do
+    abs(new_value - old_value)
+  end
+
+  defp calculate_delta(old_value, new_value) when is_list(old_value) and is_list(new_value) do
+    # Calculate Euclidean distance for vectors
+    if length(old_value) == length(new_value) do
+      Enum.zip(old_value, new_value)
+      |> Enum.map(fn {old, new} -> (new - old) * (new - old) end)
+      |> Enum.sum()
+      |> :math.sqrt()
+    else
+      1.0 # Maximum change for dimension mismatch
+    end
+  end
+
+  defp calculate_delta(_old_value, _new_value), do: 1.0 # Maximum change for different types
+
+  defp calculate_average_modality_value(state) do
+    scalar_values = state
+    |> Enum.filter(fn {_key, value} -> is_number(value) end)
+    |> Enum.map(fn {_key, value} -> value end)
+
+    if Enum.empty?(scalar_values) do
+      0.0
+    else
+      Enum.sum(scalar_values) / length(scalar_values)
+    end
+  end
+
+  defp calculate_modality_volatility(_entity_type, _entity_id, _timeframe) do
+    # TODO: Calculate based on historical variance
+    0.3
+  end
+
+  defp get_last_change_time(_entity_type, _entity_id) do
+    # TODO: Query latest modality event
+    DateTime.add(DateTime.utc_now(), -1800, :second)
+  end
+
+  defp calculate_change_frequency(_entity_type, _entity_id, _timeframe) do
+    # TODO: Calculate changes per time unit
+    5.2
+  end
+
+  defp calculate_stability_score(_entity_type, _entity_id, _timeframe) do
+    # TODO: Calculate stability based on variance
+    0.8
+  end
+
+  defp generate_time_bins(timeframe, bin_size) do
+    now = DateTime.utc_now()
+    start_time = DateTime.add(now, -duration_to_seconds(timeframe), :second)
+    bin_duration = duration_to_seconds(bin_size)
+
+    # Generate time bins
+    Stream.iterate(start_time, &DateTime.add(&1, bin_duration, :second))
+    |> Stream.take_while(&(DateTime.compare(&1, now) != :gt))
+    |> Enum.to_list()
+  end
+
+  defp generate_modality_bins(_entity_type, _entity_id, _modality_slug, time_bins) do
+    # TODO: Query actual events and bin them
+    # For now, generate mock data
+    Enum.map(time_bins, fn bin_start ->
+      %{
+        time: bin_start,
+        value: :rand.uniform() * 0.8 + 0.1, # Random value between 0.1 and 0.9
+        change_count: :rand.uniform(5),
+        avg_value: :rand.uniform() * 0.8 + 0.1
+      }
+    end)
+  end
+
+  defp duration_to_seconds(:minute), do: 60
+  defp duration_to_seconds(:hour), do: 3600
+  defp duration_to_seconds(:day), do: 86400
+  defp duration_to_seconds(:week), do: 604800
+  defp duration_to_seconds(seconds) when is_integer(seconds), do: seconds
+end
