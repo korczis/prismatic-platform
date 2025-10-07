@@ -112,7 +112,7 @@ defmodule PrismaticWeb.Components.Navigation do
 
     <!-- Desktop Navigation with Dropdown Categories -->
         <div class="hidden md:flex md:items-center md:gap-x-1">
-          <!-- EXACTLY 7 MAIN DROPDOWNS (7±2 Principle) -->
+          <!-- EXACTLY 8 MAIN DROPDOWNS (7±2 Principle) -->
           <!-- 1. Dashboard Dropdown -->
           <.nav_dropdown
             id="dashboard-dropdown"
@@ -269,7 +269,101 @@ defmodule PrismaticWeb.Components.Navigation do
             ]}
           />
 
-    <!-- 5. Kernel Dropdown -->
+    <!-- 5. Apps Dropdown -->
+          <.nav_dropdown
+            id="apps-dropdown"
+            label="Apps"
+            icon="squares-2x2"
+            current_page={@current_page}
+            badge="NEW"
+            badge_color="green"
+            items={[
+              %{
+                label: "Apps Catalog",
+                href: "/apps",
+                description: "Browse and launch all applications"
+              },
+              %{
+                label: "Featured Apps",
+                href: "/apps?featured=true",
+                description: "Highlighted applications"
+              },
+              %{
+                label: "Operations Apps",
+                href: "/apps?capability=ops",
+                description: "Operational task applications"
+              },
+              %{
+                label: "Intelligence Apps",
+                href: "/apps?capability=osint",
+                description: "OSINT and analysis tools"
+              },
+              %{
+                label: "Analytics Apps",
+                href: "/apps?capability=analytics",
+                description: "Data analysis applications"
+              },
+              %{
+                label: "Monitoring Apps",
+                href: "/apps?capability=monitoring",
+                description: "System monitoring tools"
+              }
+            ]}
+          />
+
+    <!-- 6. Operations Dropdown -->
+          <.nav_dropdown
+            id="operations-dropdown"
+            label="Operations"
+            icon="shield-exclamation"
+            current_page={@current_page}
+            badge="OPS"
+            badge_color="purple"
+            items={[
+              %{
+                label: "Operations Dashboard",
+                href: "/ops",
+                description: "Monitor and manage operational tasks"
+              },
+              %{
+                label: "White Ops",
+                href: "/ops?taxonomy=white",
+                description: "Intelligence gathering operations"
+              },
+              %{
+                label: "Gray Ops",
+                href: "/ops?taxonomy=gray",
+                description: "Reconnaissance & OSINT operations"
+              },
+              %{
+                label: "Tactical Ops",
+                href: "/ops?taxonomy=tactical",
+                description: "Field operations and immediate response"
+              },
+              %{
+                label: "Strategic Ops",
+                href: "/ops?taxonomy=strategic",
+                description: "Long-term planning and coordination"
+              },
+              %{
+                label: "Psychological Ops",
+                href: "/ops?taxonomy=psychological",
+                description: "Influence and behavioral operations"
+              },
+              %{
+                label: "Cognitive Ops",
+                href: "/ops?taxonomy=cognitive",
+                description: "AI analysis and decision support"
+              },
+              %{
+                label: "Black Ops",
+                href: "/ops?taxonomy=black",
+                description: "Covert and classified operations"
+              }
+            ]}
+          />
+
+    <!-- 6. Kernel Dropdown -->
           <.nav_dropdown
             id="kernel-dropdown"
             label="Kernel"
@@ -311,7 +405,7 @@ defmodule PrismaticWeb.Components.Navigation do
             ]}
           />
 
-    <!-- 6. Platform Dropdown -->
+    <!-- 7. Platform Dropdown -->
           <.nav_dropdown
             id="platform-dropdown"
             label="Platform"
@@ -338,7 +432,7 @@ defmodule PrismaticWeb.Components.Navigation do
             ]}
           />
 
-    <!-- 7. Settings Dropdown -->
+    <!-- 8. Settings Dropdown -->
           <.nav_dropdown
             id="settings-dropdown"
             label="Settings"
@@ -648,6 +742,24 @@ defmodule PrismaticWeb.Components.Navigation do
     """
   end
 
+  defp dropdown_icon(%{icon: "shield-exclamation"} = assigns) do
+    ~H"""
+    <svg
+      class="w-4 h-4 mr-2 text-purple-500 dark:text-purple-400"
+      fill="none"
+      viewBox="0 0 24 24"
+      stroke="currentColor"
+    >
+      <path
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="2"
+        d="M12 9v3.75m0-10.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.75c0 5.592 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.306-.21-2.571-.598-3.75A11.959 11.959 0 0112 2.964zm0 14.036h.01"
+      />
+    </svg>
+    """
+  end
+
   defp dropdown_icon(%{icon: "users"} = assigns) do
     ~H"""
     <svg
@@ -697,6 +809,30 @@ defmodule PrismaticWeb.Components.Navigation do
         stroke-linejoin="round"
         stroke-width="2"
         d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
+      />
+    </svg>
+    """
+  end
+
+  defp dropdown_icon(%{icon: "squares-2x2"} = assigns) do
+    ~H"""
+    <svg
+      class="w-4 h-4 mr-2 text-green-500 dark:text-green-400"
+      fill="none"
+      viewBox="0 0 24 24"
+      stroke="currentColor"
+    >
+      <path
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="2"
+        d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2-2z"
+      />
+      <path
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="2"
+        d="M8 5a2 2 0 012-2h4a2 2 0 012 2v2H8V5z"
       />
     </svg>
     """
@@ -1032,31 +1168,47 @@ defmodule PrismaticWeb.Components.Navigation do
           </.mobile_nav_link>
         </div>
 
+    <!-- Operations Suite -->
+    <div class="mb-4">
+      <h3 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
+        Operations Suite
+      </h3>
+      <.mobile_nav_link href={~p"/ops"} current_page={@current_page} page={:ops}>
+        🛡️ Operations Dashboard
+      </.mobile_nav_link>
+      <.mobile_nav_link href={~p"/ops?taxonomy=tactical"} current_page={@current_page} page={:ops_tactical}>
+        🎯 Tactical Ops
+      </.mobile_nav_link>
+      <.mobile_nav_link href={~p"/ops?taxonomy=strategic"} current_page={@current_page} page={:ops_strategic}>
+        🗺️ Strategic Ops
+      </.mobile_nav_link>
+    </div>
+
     <!-- Analytics & System -->
-        <div class="mb-4">
-          <h3 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
-            Analytics & System
-          </h3>
-          <.mobile_nav_link
-            href={~p"/analytics/operations"}
-            current_page={@current_page}
-            page={:analytics}
-          >
-            📈 Analytics
-          </.mobile_nav_link>
-          <.mobile_nav_link href={~p"/system/cpu"} current_page={@current_page} page={:system}>
-            💻 System Health
-          </.mobile_nav_link>
-          <.mobile_nav_link href={~p"/agents"} current_page={@current_page} page={:agents}>
-            👥 AI Agents
-          </.mobile_nav_link>
-          <.mobile_nav_link href={~p"/societies"} current_page={@current_page} page={:societies}>
-            🤝 Agent Societies
-          </.mobile_nav_link>
-          <.mobile_nav_link href={~p"/kernel"} current_page={@current_page} page={:kernel}>
-            🛡️ Self-Healing Kernel
-          </.mobile_nav_link>
-        </div>
+    <div class="mb-4">
+      <h3 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
+        Analytics & System
+      </h3>
+      <.mobile_nav_link
+        href={~p"/analytics/operations"}
+        current_page={@current_page}
+        page={:analytics}
+      >
+        📈 Analytics
+      </.mobile_nav_link>
+      <.mobile_nav_link href={~p"/system/cpu"} current_page={@current_page} page={:system}>
+        💻 System Health
+      </.mobile_nav_link>
+      <.mobile_nav_link href={~p"/agents"} current_page={@current_page} page={:agents}>
+        👥 AI Agents
+      </.mobile_nav_link>
+      <.mobile_nav_link href={~p"/societies"} current_page={@current_page} page={:societies}>
+        🤝 Agent Societies
+      </.mobile_nav_link>
+      <.mobile_nav_link href={~p"/kernel"} current_page={@current_page} page={:kernel}>
+        🛡️ Self-Healing Kernel
+      </.mobile_nav_link>
+    </div>
       </div>
     </div>
     """

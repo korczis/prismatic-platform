@@ -134,7 +134,7 @@ defmodule PrismaticWeb.Router do
 
     # Kernel Management routes - Self-Healing Kernel Dashboard
     live "/kernel", KernelDashboardEnhancedLive, :index
-    live "/kernel/:tab", KernelDashboardEnhancedLive, :tab
+    # Specific routes must come before parameterized routes
     live "/kernel/operations", KernelOperationsLive, :index
     live "/kernel/operations/:id", KernelOperationsLive, :show
     live "/kernel/diagnostics", KernelDiagnosticsLive, :index
@@ -146,6 +146,9 @@ defmodule PrismaticWeb.Router do
     # Kernel AI Platform Integration routes - Comprehensive AI system coordination
     live "/kernel/ai-platform", KernelAiPlatformLive, :index
     live "/kernel/ai-platform/:tab", KernelAiPlatformLive, :tab
+
+    # Generic tab route (must be last for kernel)
+    live "/kernel/:tab", KernelDashboardEnhancedLive, :tab
 
     # Model Context Protocol (MCP) Dashboard - Comprehensive MCP monitoring
     live "/mcp", McpDashboardLive, :index
@@ -177,10 +180,14 @@ defmodule PrismaticWeb.Router do
     live "/legal/compliance/:id", LegalComplianceLive, :show
     live "/legal/documents", LegalDocumentsLive, :index
 
-    # Operations routes
+    # Operations routes (legacy)
     live "/operations/devops", OperationsLive, :devops
     live "/operations/performance", OperationsLive, :performance
     live "/operations/health", OperationsLive, :health
+
+    # Ops Suite routes - Comprehensive operational task management
+    live "/ops", Ops.OpsLive, :index
+    live "/ops/:slug", Ops.OperationLive, :show
 
     # Crawler Dashboard - Real-time idner.cz crawler monitoring
     live "/crawler", CrawlerLive, :index
@@ -315,11 +322,9 @@ defmodule PrismaticWeb.Router do
     live "/labs/:id", Labs.ShowLive, :show
     live "/labs/:id/sessions", Labs.SessionsLive, :sessions
 
-    # CONCEPT APPS - Production cognitive applications
-    live "/apps", Apps.IndexLive, :index
-    live "/apps/:id", Apps.ShowLive, :show
-    live "/apps/:id/settings", Apps.SettingsLive, :settings
-    live "/apps/:id/telemetry", Apps.TelemetryLive, :telemetry
+    # APPS CATALOG - Production application registry
+    live "/apps", Apps.AppsLive, :index
+    live "/apps/:slug", Apps.AppLive, :show
 
     # MULTI-AGENT CHAT INTERFACE
     live "/multi-agent-chat", MultiAgentChatLive, :index
