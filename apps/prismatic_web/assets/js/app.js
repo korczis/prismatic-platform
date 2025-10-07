@@ -8,6 +8,7 @@ import topbar from '../vendor/topbar';
 
 // Import hooks
 import Hooks from './hooks';
+import './singularity-hooks';
 
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute('content');
 

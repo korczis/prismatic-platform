@@ -1014,6 +1014,11 @@ Object.assign(Hooks, ThemeManagementHooks);
 import CognitiveHooks from './cognitive-hooks';
 Object.assign(Hooks, CognitiveHooks);
 
+// Import and assign singularity hooks
+if (typeof window.SingularityHooks !== 'undefined') {
+  Object.assign(Hooks, window.SingularityHooks);
+}
+
 // Analytics Chart Hook for ML and other analytics types
 Hooks.AnalyticsChart = {
   mounted() {

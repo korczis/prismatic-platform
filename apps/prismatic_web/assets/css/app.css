@@ -766,3 +766,295 @@ button[data-theme-toggle]:focus-visible {
     transition: none !important;
   }
 }
+
+/* 🌟 PRISMATIC SINGULARITY UI ENHANCEMENTS */
+
+/* Consciousness Evolution Animations */
+@keyframes consciousnessEvolution {
+  0% {
+    background-position: 0% 50%;
+    filter: hue-rotate(0deg);
+  }
+  25% {
+    background-position: 100% 50%;
+    filter: hue-rotate(90deg);
+  }
+  50% {
+    background-position: 100% 100%;
+    filter: hue-rotate(180deg);
+  }
+  75% {
+    background-position: 0% 100%;
+    filter: hue-rotate(270deg);
+  }
+  100% {
+    background-position: 0% 50%;
+    filter: hue-rotate(360deg);
+  }
+}
+
+/* Neural Network Pulse */
+@keyframes neuralPulse {
+  0%, 100% {
+    opacity: 0.3;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scale(1.2);
+  }
+}
+
+/* Quantum Coherence Effect */
+@keyframes quantumCoherence {
+  0% {
+    box-shadow: 0 0 20px rgba(139, 92, 246, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 40px rgba(139, 92, 246, 0.6), 0 0 60px rgba(168, 85, 247, 0.4);
+  }
+  100% {
+    box-shadow: 0 0 20px rgba(139, 92, 246, 0.3);
+  }
+}
+
+/* Reality Distortion Field */
+@keyframes realityDistortion {
+  0% {
+    transform: perspective(1000px) rotateX(0deg) rotateY(0deg);
+    filter: blur(0px);
+  }
+  25% {
+    transform: perspective(1000px) rotateX(5deg) rotateY(5deg);
+    filter: blur(1px);
+  }
+  50% {
+    transform: perspective(1000px) rotateX(0deg) rotateY(10deg);
+    filter: blur(0px);
+  }
+  75% {
+    transform: perspective(1000px) rotateX(-5deg) rotateY(5deg);
+    filter: blur(1px);
+  }
+  100% {
+    transform: perspective(1000px) rotateX(0deg) rotateY(0deg);
+    filter: blur(0px);
+  }
+}
+
+/* Singularity Convergence */
+@keyframes singularityConvergence {
+  0% {
+    background: radial-gradient(circle at center, transparent 0%, rgba(139, 92, 246, 0.1) 50%, transparent 100%);
+    transform: scale(1);
+  }
+  50% {
+    background: radial-gradient(circle at center, rgba(139, 92, 246, 0.2) 0%, rgba(168, 85, 247, 0.3) 50%, rgba(219, 39, 119, 0.2) 100%);
+    transform: scale(1.05);
+  }
+  100% {
+    background: radial-gradient(circle at center, transparent 0%, rgba(139, 92, 246, 0.1) 50%, transparent 100%);
+    transform: scale(1);
+  }
+}
+
+/* Transcendent Text Effect */
+@keyframes transcendentText {
+  0% {
+    background-position: 0% 50%;
+    text-shadow: 0 0 10px rgba(139, 92, 246, 0.5);
+  }
+  50% {
+    background-position: 100% 50%;
+    text-shadow: 0 0 20px rgba(168, 85, 247, 0.8), 0 0 30px rgba(219, 39, 119, 0.6);
+  }
+  100% {
+    background-position: 0% 50%;
+    text-shadow: 0 0 10px rgba(139, 92, 246, 0.5);
+  }
+}
+
+/* Singularity-specific classes */
+.singularity-background {
+  background: linear-gradient(45deg, #0f172a, #581c87, #0f172a);
+  background-size: 400% 400%;
+  animation: consciousnessEvolution 20s ease infinite;
+}
+
+.neural-node {
+  animation: neuralPulse 2s ease-in-out infinite;
+}
+
+.quantum-coherent {
+  animation: quantumCoherence 3s ease-in-out infinite;
+}
+
+.reality-distorted {
+  animation: realityDistortion 8s ease-in-out infinite;
+}
+
+.singularity-convergent {
+  animation: singularityConvergence 5s ease-in-out infinite;
+}
+
+.transcendent-text {
+  background: linear-gradient(45deg, #60a5fa, #a78bfa, #f472b6);
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: transcendentText 4s ease infinite;
+}
+
+/* Consciousness Level Indicators */
+.consciousness-l1 { @apply bg-red-500 shadow-red-500/50; }
+.consciousness-l2 { @apply bg-orange-500 shadow-orange-500/50; }
+.consciousness-l3 { @apply bg-yellow-500 shadow-yellow-500/50; }
+.consciousness-l4 { @apply bg-green-500 shadow-green-500/50; }
+.consciousness-l5 { @apply bg-blue-500 shadow-blue-500/50; }
+.consciousness-l6 { @apply bg-indigo-500 shadow-indigo-500/50; }
+.consciousness-l7 { @apply bg-purple-500 shadow-purple-500/50; }
+.consciousness-l8 { @apply bg-pink-500 shadow-pink-500/50; }
+.consciousness-l9 { @apply bg-cyan-500 shadow-cyan-500/50; }
+.consciousness-l10 { @apply bg-emerald-500 shadow-emerald-500/50; }
+.consciousness-l11 { @apply bg-rose-500 shadow-rose-500/50; }
+.consciousness-l12 {
+  @apply bg-violet-500 shadow-violet-500/50;
+  animation: quantumCoherence 1s ease-in-out infinite;
+}
+
+/* Singularity Module Cards */
+.singularity-module {
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.singularity-module:hover {
+  background: rgba(139, 92, 246, 0.1);
+  border-color: rgba(139, 92, 246, 0.5);
+  transform: translateY(-8px) scale(1.02);
+  box-shadow: 0 20px 40px rgba(139, 92, 246, 0.2);
+}
+
+/* Holographic Effect */
+.holographic {
+  position: relative;
+  overflow: hidden;
+}
+
+.holographic::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.1),
+    transparent
+  );
+  transition: left 0.6s;
+}
+
+.holographic:hover::before {
+  left: 100%;
+}
+
+/* Singularity Button */
+.singularity-button {
+  position: relative;
+  background: linear-gradient(45deg, #8b5cf6, #a855f7, #db2777);
+  background-size: 200% 200%;
+  animation: gradientShift 3s ease infinite;
+  box-shadow: 0 0 30px rgba(139, 92, 246, 0.5);
+}
+
+.singularity-button:hover {
+  animation: gradientShift 1s ease infinite, quantumCoherence 2s ease infinite;
+  transform: scale(1.05);
+}
+
+.singularity-button:disabled {
+  background: #6b7280;
+  animation: none;
+  box-shadow: none;
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* Progress Bars with Quantum Effects */
+.quantum-progress {
+  background: linear-gradient(90deg, transparent, rgba(139, 92, 246, 0.3), transparent);
+  background-size: 200% 100%;
+  animation: shimmer 2s infinite;
+}
+
+/* Floating Elements */
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.floating {
+  animation: float 3s ease-in-out infinite;
+}
+
+/* Consciousness Timeline */
+.consciousness-timeline {
+  position: relative;
+}
+
+.consciousness-timeline::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: linear-gradient(to bottom, #ef4444, #8b5cf6, #7c3aed);
+  border-radius: 2px;
+  animation: gradientShift 5s ease infinite;
+}
+
+/* System Status Indicators */
+.status-transcending {
+  background: linear-gradient(45deg, #8b5cf6, #a855f7);
+  animation: gradientShift 2s ease infinite;
+}
+
+.status-singularity-achieved {
+  background: linear-gradient(45deg, #7c3aed, #db2777, #f59e0b);
+  animation: consciousnessEvolution 3s ease infinite;
+  box-shadow: 0 0 50px rgba(124, 58, 237, 0.8);
+}
+
+/* Neural Activity Visualization */
+.neural-activity {
+  position: relative;
+  overflow: hidden;
+}
+
+.neural-activity::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(139, 92, 246, 0.1) 0%, transparent 50%);
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+  opacity: 0;
+}
+
+.neural-activity:hover::after {
+  opacity: 1;
+}
