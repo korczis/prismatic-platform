@@ -63,6 +63,9 @@ config :logger,
 # Use Jason for JSON parsing in Phoenix
 config :phoenix, :json_library, Jason
 
+# Configure Tesla to disable deprecated builder warning
+config :tesla, disable_deprecated_builder_warning: true
+
 # Configures the mailer
 #
 # By default it uses the "Local" adapter which stores the emails
