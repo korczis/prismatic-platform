@@ -69,6 +69,14 @@ defmodule PrismaticKernel.Application do
       # ADR System
       PrismaticKernel.ADR.Manager,
 
+      # AI Platform Integration System
+      PrismaticKernel.AiPlatform,
+      PrismaticKernel.AiPlatform.PromptGenerator,
+      PrismaticKernel.AiPlatform.AgentDeployer,
+      PrismaticKernel.AiPlatform.BlackboardSync,
+      PrismaticKernel.AiPlatform.LlmOptimizer,
+      PrismaticKernel.AiPlatform.SocietyCoordinator,
+
       # Telemetry setup task
       Supervisor.child_spec(
         {Task, fn -> setup_telemetry() end},
