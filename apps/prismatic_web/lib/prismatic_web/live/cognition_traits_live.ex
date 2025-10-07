@@ -82,62 +82,6 @@ defmodule PrismaticWeb.CognitionTraitsLive do
   end
 
   @impl true
-  def handle_event("select_trait", %{"trait_id" => trait_id}, socket) do
-    trait = Enum.find(socket.assigns.available_traits, &(&1.id == trait_id))
-    {:noreply, assign(socket, :selected_trait, trait)}
-  end
-
-  @impl true
-  def handle_event("show_assign_modal", %{"trait_id" => trait_id}, socket) do
-    trait = Enum.find(socket.assigns.available_traits, &(&1.id == trait_id))
-
-    socket =
-      socket
-      |> assign(:selected_trait, trait)
-      |> assign(:show_assign_modal, true)
-
-    {:noreply, socket}
-  end
-
-  @impl true
-  def handle_event("hide_assign_modal", _params, socket) do
-    {:noreply, assign(socket, :show_assign_modal, false)}
-  end
-
-  @impl true
-  def handle_event("assign_trait", %{"assignment" => assignment_params}, socket) do
-    case Traits.assign_trait(assignment_params) do
-      {:ok, assignment} ->
-        socket =
-          socket
-          |> put_flash(:info, "Trait assigned successfully")
-          |> assign(:show_assign_modal, false)
-          |> load_trait_assignments()
-
-        {:noreply, socket}
-
-      {:error, reason} ->
-        {:noreply, put_flash(socket, :error, "Failed to assign trait: #{inspect(reason)}")}
-    end
-  end
-
-  @impl true
-  def handle_event("delete_trait", %{"trait_id" => trait_id}, socket) do
-    case Traits.delete_trait(trait_id) do
-      {:ok, _} ->
-        socket =
-          socket
-          |> put_flash(:info, "Trait deleted successfully")
-          |> load_traits()
-
-        {:noreply, socket}
-
-      {:error, reason} ->
-        {:noreply, put_flash(socket, :error, "Failed to delete trait: #{inspect(reason)}")}
-    end
-  end
-
-  @impl true
   def handle_event("refresh_data", _params, socket) do
     {:noreply, load_initial_data(socket)}
   end
@@ -329,12 +273,6 @@ defmodule PrismaticWeb.CognitionTraitsLive do
   # Definitions Tab
   defp definitions_tab(assigns) do
     ~H"""
-    """
-  end
-
-  # Definitions Tab
-  defp definitions_tab(assigns) do
-    ~H"""
     <div class="space-y-6">
       <!-- Definitions Header -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
@@ -409,12 +347,6 @@ defmodule PrismaticWeb.CognitionTraitsLive do
                 <span class="font-medium text-gray-900 dark:text-white">{trait.assignment_count || 0}</span>
               </div>
               <div class="flex items-center justify-between text-sm">
-                <span class="text-gray-500 dark:text-gray-400">Strength Range:</span>
-                <span class="font-medium text-gray-900 dark:text-white">
-                  {trait.min_strength || 0.0} - {trait.max_strength || 1.0}
-                </span>
-              </div>
-              <div class="flex items-center justify-between text-sm">
                 <span class="text-gray-500 dark:text-gray-400">Status:</span>
                 <span class={[
                   "inline-flex items-center px-2 py-0.5 rounded text-xs font-medium",
@@ -427,23 +359,17 @@ defmodule PrismaticWeb.CognitionTraitsLive do
 
             <div class="flex items-center justify-between">
               <button
-                phx-click="show_assign_modal"
-                phx-value-trait_id={trait.id}
                 class="text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300 text-sm font-medium"
               >
                 Assign
               </button>
               <div class="flex items-center space-x-2">
                 <button
-                  phx-click="select_trait"
-                  phx-value-trait_id={trait.id}
                   class="text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-300 text-sm"
                 >
                   Edit
                 </button>
                 <button
-                  phx-click="delete_trait"
-                  phx-value-trait_id={trait.id}
                   class="text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-300 text-sm"
                   data-confirm="Are you sure you want to delete this trait?"
                 >
@@ -678,36 +604,6 @@ defmodule PrismaticWeb.CognitionTraitsLive do
                     <option value="operational">Operational</option>
                   </select>
                 </div>
-                <div class="grid grid-cols-2 gap-4">
-                  <div>
-                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                      Min Strength
-                    </label>
-                    <input
-                      type="number"
-                      name="trait[min_strength]"
-                      min="0"
-                      max="1"
-                      step="0.1"
-                      value="0.0"
-                      class="mt-1 block w-full border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
-                    />
-                  </div>
-                  <div>
-                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                      Max Strength
-                    </label>
-                    <input
-                      type="number"
-                      name="trait[max_strength]"
-                      min="0"
-                      max="1"
-                      step="0.1"
-                      value="1.0"
-                      class="mt-1 block w-full border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
-                    />
-                  </div>
-                </div>
                 <div class="flex justify-end space-x-3">
                   <button
                     type="button"
@@ -741,7 +637,7 @@ defmodule PrismaticWeb.CognitionTraitsLive do
           <div class="p-6">
             <div class="flex items-center justify-between mb-4">
               <h3 class="text-lg font-medium text-gray-900 dark:text-white">
-                Assign Trait: {if @selected_trait, do: @selected_trait.name, else: ""}
+                Assign Trait
               </h3>
               <button
                 phx-click="hide_assign_modal"
@@ -750,65 +646,12 @@ defmodule PrismaticWeb.CognitionTraitsLive do
                 <.icon name="hero-x-mark" class="w-5 h-5" />
               </button>
             </div>
-            <form phx-submit="assign_trait">
-              <input type="hidden" name="assignment[trait_id]" value={if @selected_trait, do: @selected_trait.id, else: ""} />
-              <div class="space-y-4">
-                <div>
-                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                    Entity Type
-                  </label>
-                  <select
-                    name="assignment[entity_type]"
-                    class="mt-1 block w-full border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
-                  >
-                    <option value="agent">Agent</option>
-                    <option value="society">Society</option>
-                    <option value="investigation">Investigation</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                    Entity ID
-                  </label>
-                  <input
-                    type="text"
-                    name="assignment[entity_id]"
-                    required
-                    class="mt-1 block w-full border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
-                    placeholder="e.g., agent_001"
-                  />
-                </div>
-                <div>
-                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                    Strength
-                  </label>
-                  <input
-                    type="number"
-                    name="assignment[strength]"
-                    min="0"
-                    max="1"
-                    step="0.1"
-                    value="0.5"
-                    class="mt-1 block w-full border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
-                  />
-                </div>
-                <div class="flex justify-end space-x-3">
-                  <button
-                    type="button"
-                    phx-click="hide_assign_modal"
-                    class="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700"
-                  >
-                    Assign Trait
-                  </button>
-                </div>
+            <div class="text-center py-8">
+              <div class="text-gray-500 dark:text-gray-400">
+                <p class="text-lg mb-2">Trait assignment coming soon</p>
+                <p class="text-sm">This feature will be available in the next update</p>
               </div>
-            </form>
+            </div>
           </div>
         </div>
       </div>
