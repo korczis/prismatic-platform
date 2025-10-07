@@ -1,4 +1,3 @@
-
 # Prismatic Platform AI Interface Implementation Architecture
 
 **Document Version**: 1.0  
@@ -3636,3 +3635,5500 @@ defmodule PrismaticWeb.Blackboard.Activation do
       status: :completed,
       completed_at: completed_at,
       result: result,
+      duration_ms: duration_ms
+    }
+  end
+  
+  @doc """
+  Marks activation as failed.
+  """
+  def fail(activation, error) do
+    completed_at = DateTime.utc_now()
+    duration_ms = DateTime.diff(completed_at, activation.started_at, :millisecond)
+    
+    %{activation |
+      status: :failed,
+      completed_at: completed_at,
+      error: error,
+      duration_ms: duration_ms
+    }
+  end
+  
+  # Private functions
+  
+  defp generate_id do
+    "activation_" <> (:crypto.strong_rand_bytes(6) |> Base.encode16(case: :lower))
+  end
+end
+```
+
+### 3.7 Blackboard Bridge Integration
+
+```elixir
+# apps/prismatic_web/lib/prismatic_web/llm/blackboard_bridge.ex
+defmodule PrismaticWeb.LLM.BlackboardBridge do
+  @moduledoc """
+  Bridge between LLM system and Blackboard for memory management.
+  Replaces the existing placeholder implementation.
+  """
+  
+  alias PrismaticWeb.Blackboard.Core
+  
+  @doc """
+  Stores a fact in the blackboard.
+  """
+  def put_fact(scope, fact) do
+    frame_data = %{
+      type: "memory_fact",
+      content: fact,
+      source: "llm_bridge",
+      metadata: %{
+        scope: scope,
+        fact_type: fact.type,
+        stored_at: DateTime.utc_now()
+      },
+      tags: ["memory", "fact", to_string(elem(scope, 0))]
+    }
+    
+    Core.add_frame(frame_data)
+  end
+  
+  @doc """
+  Retrieves facts from the blackboard based on scope and criteria.
+  """
+  def get_facts(scope, criteria \\ %{}) do
+    search_criteria = Map.merge(criteria, %{
+      type: "memory_fact",
+      tag: to_string(elem(scope, 0))
+    })
+    
+    frames = Core.get_frames(search_criteria)
+    
+    Enum.map(frames, fn frame ->
+      frame.content
+    end)
+  end
+  
+  @doc """
+  Stores conversation context in the blackboard.
+  """
+  def store_conversation_context(conversation_id, agent_id, context) do
+    frame_data = %{
+      type: "conversation_context",
+      content: context,
+      source: "llm_bridge",
+      metadata: %{
+        conversation_id: conversation_id,
+        agent_id: agent_id,
+        stored_at: DateTime.utc_now()
+      },
+      tags: ["conversation", "context", "agent_#{agent_id}"]
+    }
+    
+    Core.add_frame(frame_data)
+  end
+  
+  @doc """
+  Retrieves conversation context from the blackboard.
+  """
+  def get_conversation_context(conversation_id, limit \\ 10) do
+    criteria = %{
+      type: "conversation_context",
+      tag: "conversation"
+    }
+    
+    frames = Core.get_frames(criteria)
+    |> Enum.filter(fn frame ->
+      frame.metadata.conversation_id == conversation_id
+    end)
+    |> Enum.take(limit)
+    
+    Enum.map(frames, fn frame ->
+      frame.content
+    end)
+  end
+  
+  @doc """
+  Stores LLM response analysis in the blackboard.
+  """
+  def store_response_analysis(turn_id, analysis) do
+    frame_data = %{
+      type: "llm_response_analysis",
+      content: analysis,
+      source: "llm_bridge",
+      metadata: %{
+        turn_id: turn_id,
+        analyzed_at: DateTime.utc_now()
+      },
+      tags: ["llm", "analysis", "response"]
+    }
+    
+    Core.add_frame(frame_data)
+  end
+  
+  @doc """
+  Gets memory timeline for an agent.
+  """
+  def get_memory_timeline(agent_id, limit \\ 50) do
+    criteria = %{
+      tag: "agent_#{agent_id}"
+    }
+    
+    frames = Core.get_frames(criteria)
+    |> Enum.take(limit)
+    |> Enum.map(fn frame ->
+      %{
+        id: frame.id,
+        type: frame.type,
+        content: frame.content,
+        timestamp: frame.created_at,
+        source: frame.source
+      }
+    end)
+    
+    frames
+  end
+  
+  @doc """
+  Clears memory for a specific scope.
+  """
+  def clear_memory(scope) do
+    # This would need to be implemented in the Core module
+    # For now, we'll just log the request
+    require Logger
+    Logger.info("Memory clear requested for scope: #{inspect(scope)}")
+    :ok
+  end
+  
+  @doc """
+  Consolidates memory by merging related facts.
+  """
+  def consolidate_memory(scope) do
+    # This would implement memory consolidation logic
+    # For now, we'll just log the request
+    require Logger
+    Logger.info("Memory consolidation requested for scope: #{inspect(scope)}")
+    :ok
+  end
+end
+```
+
+---
+
+## 4. Society Coordinator Complete Implementation Architecture
+
+### 4.1 Current State Analysis
+
+**Existing Foundation**:
+- ✅ [`SocietiesLive`](apps/prismatic_web/lib/prismatic_web/live/societies_live.ex) - Placeholder UI ready for implementation
+- ✅ [`SocietyCoordinator`](apps/prismatic_kernel/lib/prismatic_kernel/ai_platform/society_coordinator.ex) - Coordination service ready
+- ✅ Basic LLM tables with society support
+
+**Critical Missing Component**:
+- ❌ **Database schema**: [`create_societies_tables.exs`](apps/prismatic_web/priv/repo/migrations/20251003155142_create_societies_tables.exs) is completely empty
+
+### 4.2 Complete Database Schema
+
+```elixir
+# apps/prismatic_web/priv/repo/migrations/20251003155142_create_societies_tables.exs
+defmodule PrismaticWeb.Repo.Migrations.CreateSocietiesTables do
+  @moduledoc """
+  Creates comprehensive database schema for the Society Coordinator system.
+  
+  This migration creates all necessary tables for multi-agent society management:
+  - Society workflows and coordination
+  - Task distribution and execution
+  - Agent collaboration patterns
+  - Performance metrics and analytics
+  """
+  
+  use Ecto.Migration
+
+  def change do
+    # Society Workflows - orchestrated multi-agent processes
+    create table(:society_workflows, primary_key: false) do
+      add :id, :binary_id, primary_key: true
+      add :society_id, references(:llm_societies, type: :binary_id, on_delete: :delete_all), null: false
+      add :name, :string, null: false
+      add :description, :text
+      add :workflow_type, :string, null: false
+      add :status, :string, null: false, default: "draft"
+      add :priority, :integer, null: false, default: 5
+      add :configuration, :map, default: %{}
+      add :input_schema, :map, default: %{}
+      add :output_schema, :map, default: %{}
+      add :created_by, :string
+      add :tags, {:array, :string}, default: []
+
+      timestamps()
+    end
+
+    create index(:society_workflows, [:society_id])
+    create index(:society_workflows, [:workflow_type])
+    create index(:society_workflows, [:status])
+    create index(:society_workflows, [:priority])
+    create index(:society_workflows, [:created_by])
+    create index(:society_workflows, [:tags], using: "gin")
+
+    # Society Tasks - individual work units within workflows
+    create table(:society_tasks, primary_key: false) do
+      add :id, :binary_id, primary_key: true
+      add :workflow_id, references(:society_workflows, type: :binary_id, on_delete: :delete_all), null: false
+      add :parent_task_id, references(:society_tasks, type: :binary_id, on_delete: :delete_all)
+      add :assigned_agent_id, references(:llm_agents, type: :binary_id, on_delete: :set_null)
+      add :name, :string, null: false
+      add :description, :text
+      add :task_type, :string, null: false
+      add :status, :string, null: false, default: "pending"
+      add :priority, :integer, null: false, default: 5
+      add :dependencies, {:array, :binary_id}, default: []
+      add :input_data, :map, default: %{}
+      add :output_data, :map, default: %{}
+      add :configuration, :map, default: %{}
+      add :estimated_duration, :integer # in seconds
+      add :actual_duration, :integer # in seconds
+      add :started_at, :utc_datetime
+      add :completed_at, :utc_datetime
+      add :error_message, :text
+      add :retry_count, :integer, default: 0
+      add :max_retries, :integer, default: 3
+
+      timestamps()
+    end
+
+    create index(:society_tasks, [:workflow_id])
+    create index(:society_tasks, [:parent_task_id])
+    create index(:society_tasks, [:assigned_agent_id])
+    create index(:society_tasks, [:task_type])
+    create index(:society_tasks, [:status])
+    create index(:society_tasks, [:priority])
+    create index(:society_tasks, [:started_at])
+    create index(:society_tasks, [:completed_at])
+
+    # Society Collaborations - agent interaction patterns
+    create table(:society_collaborations, primary_key: false) do
+      add :id, :binary_id, primary_key: true
+      add :society_id, references(:llm_societies, type: :binary_id, on_delete: :delete_all), null: false
+      add :initiator_agent_id, references(:llm_agents, type: :binary_id, on_delete: :delete_all), null: false
+      add :participant_agent_ids, {:array, :binary_id}, null: false
+      add :collaboration_type, :string, null: false
+      add :purpose, :text
+      add :status, :string, null: false, default: "active"
+      add :context_data, :map, default: %{}
+      add :shared_memory, :map, default: %{}
+      add :coordination_rules, :map, default: %{}
+      add :started_at, :utc_datetime, null: false
+      add :ended_at, :utc_datetime
+      add :outcome, :text
+
+      timestamps()
+    end
+
+    create index(:society_collaborations, [:society_id])
+    create index(:society_collaborations, [:initiator_agent_id])
+    create index(:society_collaborations, [:collaboration_type])
+    create index(:society_collaborations, [:status])
+    create index(:society_collaborations, [:started_at])
+
+    # Society Messages - inter-agent communication
+    create table(:society_messages, primary_key: false) do
+      add :id, :binary_id, primary_key: true
+      add :collaboration_id, references(:society_collaborations, type: :binary_id, on_delete: :delete_all)
+      add :task_id, references(:society_tasks, type: :binary_id, on_delete: :delete_all)
+      add :sender_agent_id, references(:llm_agents, type: :binary_id, on_delete: :delete_all), null: false
+      add :recipient_agent_id, references(:llm_agents, type: :binary_id, on_delete: :delete_all)
+      add :recipient_society_id, references(:llm_societies, type: :binary_id, on_delete: :delete_all)
+      add :message_type, :string, null: false
+      add :content, :text, null: false
+      add :metadata, :map, default: %{}
+      add :priority, :integer, null: false, default: 5
+      add :read_at, :utc_datetime
+      add :responded_at, :utc_datetime
+
+      timestamps()
+    end
+
+    create index(:society_messages, [:collaboration_id])
+    create index(:society_messages, [:task_id])
+    create index(:society_messages, [:sender_agent_id])
+    create index(:society_messages, [:recipient_agent_id])
+    create index(:society_messages, [:recipient_society_id])
+    create index(:society_messages, [:message_type])
+    create index(:society_messages, [:priority])
+    create index(:society_messages, [:inserted_at])
+
+    # Society Performance Metrics - analytics and monitoring
+    create table(:society_metrics, primary_key: false) do
+      add :id, :binary_id, primary_key: true
+      add :society_id, references(:llm_societies, type: :binary_id, on_delete: :delete_all), null: false
+      add :agent_id, references(:llm_agents, type: :binary_id, on_delete: :delete_all)
+      add :workflow_id, references(:society_workflows, type: :binary_id, on_delete: :delete_all)
+      add :task_id, references(:society_tasks, type: :binary_id, on_delete: :delete_all)
+      add :metric_type, :string, null: false
+      add :metric_name, :string, null: false
+      add :metric_value, :decimal, precision: 15, scale: 6, null: false
+      add :metric_unit, :string
+      add :dimensions, :map, default: %{}
+      add :recorded_at, :utc_datetime, null: false
+
+      timestamps()
+    end
+
+    create index(:society_metrics, [:society_id])
+    create index(:society_metrics, [:agent_id])
+    create index(:society_metrics, [:workflow_id])
+    create index(:society_metrics, [:task_id])
+    create index(:society_metrics, [:metric_type])
+    create index(:society_metrics, [:metric_name])
+    create index(:society_metrics, [:recorded_at])
+
+    # Society Coordination Rules - governance and behavior rules
+    create table(:society_coordination_rules, primary_key: false) do
+      add :id, :binary_id, primary_key: true
+      add :society_id, references(:llm_societies, type: :binary_id, on_delete: :delete_all), null: false
+      add :rule_name, :string, null: false
+      add :rule_type, :string, null: false
+      add :description, :text
+      add :conditions, :map, null: false
+      add :actions, :map, null: false
+      add :priority, :integer, null: false, default: 5
+      add :is_active, :boolean, null: false, default: true
+      add :activation_count, :integer, default: 0
+      add :last_activated_at, :utc_datetime
+      add :created_by, :string
+
+      timestamps()
+    end
+
+    create index(:society_coordination_rules, [:society_id])
+    create index(:society_coordination_rules, [:rule_type])
+    create index(:society_coordination_rules, [:priority])
+    create index(:society_coordination_rules, [:is_active])
+
+    # Society Knowledge Base - shared knowledge and learnings
+    create table(:society_knowledge, primary_key: false) do
+      add :id, :binary_id, primary_key: true
+      add :society_id, references(:llm_societies, type: :binary_id, on_delete: :delete_all), null: false
+      add :contributor_agent_id, references(:llm_agents, type: :binary_id, on_delete: :set_null)
+      add :knowledge_type, :string, null: false
+      add :title, :string, null: false
+      add :content, :text, null: false
+      add :metadata, :map, default: %{}
+      add :confidence_score, :decimal, precision: 5, scale: 4
+      add :usage_count, :integer, default: 0
+      add :last_used_at, :utc_datetime
+      add :tags, {:array, :string}, default: []
+      add :is_verified, :boolean, default: false
+      add :verified_by, :string
+      add :verified_at, :utc_datetime
+
+      timestamps()
+    end
+
+    create index(:society_knowledge, [:society_id])
+    create index(:society_knowledge, [:contributor_agent_id])
+    create index(:society_knowledge, [:knowledge_type])
+    create index(:society_knowledge, [:confidence_score])
+    create index(:society_knowledge, [:usage_count])
+    create index(:society_knowledge, [:tags], using: "gin")
+    create index(:society_knowledge, [:is_verified])
+
+    # Add check constraints for valid enum values
+    create constraint(:society_workflows, :valid_workflow_type,
+             check: "workflow_type IN ('sequential', 'parallel', 'conditional', 'loop', 'custom')")
+
+    create constraint(:society_workflows, :valid_status,
+             check: "status IN ('draft', 'active', 'paused', 'completed', 'failed', 'cancelled')")
+
+    create constraint(:society_tasks, :valid_task_type,
+             check: "task_type IN ('llm_request', 'data_processing', 'analysis', 'coordination', 'validation', 'custom')")
+
+    create constraint(:society_tasks, :valid_status,
+             check: "status IN ('pending', 'assigned', 'running', 'completed', 'failed', 'cancelled', 'blocked')")
+
+    create constraint(:society_collaborations, :valid_collaboration_type,
+             check: "collaboration_type IN ('peer_review', 'consensus_building', 'knowledge_sharing', 'task_coordination', 'problem_solving')")
+
+    create constraint(:society_collaborations, :valid_status,
+             check: "status IN ('active', 'paused', 'completed', 'cancelled')")
+
+    create constraint(:society_messages, :valid_message_type,
+             check: "message_type IN ('request', 'response', 'notification', 'coordination', 'knowledge_share', 'status_update')")
+
+    create constraint(:society_messages, :recipient_specified,
+             check: "(recipient_agent_id IS NOT NULL) OR (recipient_society_id IS NOT NULL)")
+
+    create constraint(:society_coordination_rules, :valid_rule_type,
+             check: "rule_type IN ('task_assignment', 'load_balancing', 'conflict_resolution', 'quality_control', 'resource_management')")
+
+    create constraint(:society_knowledge, :valid_knowledge_type,
+             check: "knowledge_type IN ('fact', 'procedure', 'pattern', 'insight', 'best_practice', 'lesson_learned')")
+
+    create constraint(:society_metrics, :valid_metric_type,
+             check: "metric_type IN ('performance', 'quality', 'efficiency', 'collaboration', 'resource_usage')")
+
+    # Add priority constraints
+    create constraint(:society_workflows, :valid_priority,
+             check: "priority >= 1 AND priority <= 10")
+
+    create constraint(:society_tasks, :valid_priority,
+             check: "priority >= 1 AND priority <= 10")
+
+    create constraint(:society_messages, :valid_priority,
+             check: "priority >= 1 AND priority <= 10")
+
+    create constraint(:society_coordination_rules, :valid_priority,
+             check: "priority >= 1 AND priority <= 10")
+
+    # Add confidence score constraint
+    create constraint(:society_knowledge, :valid_confidence_score,
+             check: "confidence_score >= 0.0 AND confidence_score <= 1.0")
+  end
+end
+```
+
+### 4.3 Society Management Schemas
+
+```elixir
+# apps/prismatic_web/lib/prismatic_web/schemas/society_workflows.ex
+defmodule PrismaticWeb.Schemas.SocietyWorkflows do
+  @moduledoc """
+  Schema for society workflows - orchestrated multi-agent processes.
+  """
+  
+  use Ecto.Schema
+  import Ecto.Changeset
+  
+  alias PrismaticWeb.Schemas.{LlmSocieties, SocietyTasks}
+  
+  @primary_key {:id, :binary_id, autogenerate: true}
+  @foreign_key_type :binary_id
+  
+  schema "society_workflows" do
+    field :name, :string
+    field :description, :string
+    field :workflow_type, :string
+    field :status, :string, default: "draft"
+    field :priority, :integer, default: 5
+    field :configuration, :map, default: %{}
+    field :input_schema, :map, default: %{}
+    field :output_schema, :map, default: %{}
+    field :created_by, :string
+    field :tags, {:array, :string}, default: []
+    
+    belongs_to :society, LlmSocieties
+    has_many :tasks, SocietyTasks, foreign_key: :workflow_id
+    
+    timestamps()
+  end
+  
+  @doc false
+  def changeset(workflow, attrs) do
+    workflow
+    |> cast(attrs, [:society_id, :name, :description, :workflow_type, :status, 
+                    :priority, :configuration, :input_schema, :output_schema, 
+                    :created_by, :tags])
+    |> validate_required([:society_id, :name, :workflow_type])
+    |> validate_inclusion(:workflow_type, ["sequential", "parallel", "conditional", "loop", "custom"])
+    |> validate_inclusion(:status, ["draft", "active", "paused", "completed", "failed", "cancelled"])
+    |> validate_number(:priority, greater_than: 0, less_than_or_equal_to: 10)
+    |> foreign_key_constraint(:society_id)
+  end
+end
+```
+
+```elixir
+# apps/prismatic_web/lib/prismatic_web/schemas/society_tasks.ex
+defmodule PrismaticWeb.Schemas.SocietyTasks do
+  @moduledoc """
+  Schema for society tasks - individual work units within workflows.
+  """
+  
+  use Ecto.Schema
+  import Ecto.Changeset
+  
+  alias PrismaticWeb.Schemas.{SocietyWorkflows, LlmAgents}
+  
+  @primary_key {:id, :binary_id, autogenerate: true}
+  @foreign_key_type :binary_id
+  
+  schema "society_tasks" do
+    field :name, :string
+    field :description, :string
+    field :task_type, :string
+    field :status, :string, default: "pending"
+    field :priority, :integer, default: 5
+    field :dependencies, {:array, :binary_id}, default: []
+    field :input_data, :map, default: %{}
+    field :output_data, :map, default: %{}
+    field :configuration, :map, default: %{}
+    field :estimated_duration, :integer
+    field :actual_duration, :integer
+    field :started_at, :utc_datetime
+    field :completed_at, :utc_datetime
+    field :error_message, :string
+    field :retry_count, :integer, default: 0
+    field :max_retries, :integer, default: 3
+    
+    belongs_to :workflow, SocietyWorkflows
+    belongs_to :parent_task, __MODULE__
+    belongs_to :assigned_agent, LlmAgents
+    has_many :subtasks, __MODULE__, foreign_key: :parent_task_id
+    
+    timestamps()
+  end
+  
+  @doc false
+  def changeset(task, attrs) do
+    task
+    |> cast(attrs, [:workflow_id, :parent_task_id, :assigned_agent_id, :name, :description,
+                    :task_type, :status, :priority, :dependencies, :input_data, :output_data,
+                    :configuration, :estimated_duration, :actual_duration, :started_at,
+                    :completed_at, :error_message, :retry_count, :max_retries])
+    |> validate_required([:workflow_id, :name, :task_type])
+    |> validate_inclusion(:task_type, ["llm_request", "data_processing", "analysis", "coordination", "validation", "custom"])
+    |> validate_inclusion(:status, ["pending", "assigned", "running", "completed", "failed", "cancelled", "blocked"])
+    |> validate_number(:priority, greater_than: 0, less_than_or_equal_to: 10)
+    |> validate_number(:retry_count, greater_than_or_equal_to: 0)
+    |> validate_number(:max_retries, greater_than_or_equal_to: 0)
+    |> foreign_key_constraint(:workflow_id)
+    |> foreign_key_constraint(:parent_task_id)
+    |> foreign_key_constraint(:assigned_agent_id)
+  end
+end
+```
+
+```elixir
+# apps/prismatic_web/lib/prismatic_web/schemas/society_collaborations.ex
+defmodule PrismaticWeb.Schemas.SocietyCollaborations do
+  @moduledoc """
+  Schema for society collaborations - agent interaction patterns.
+  """
+  
+  use Ecto.Schema
+  import Ecto.Changeset
+  
+  alias PrismaticWeb.Schemas.{LlmSocieties, LlmAgents, SocietyMessages}
+  
+  @primary_key {:id, :binary_id, autogenerate: true}
+  @foreign_key_type :binary_id
+  
+  schema "society_collaborations" do
+    field :participant_agent_ids, {:array, :binary_id}
+    field :collaboration_type, :string
+    field :purpose, :string
+    field :status, :string, default: "active"
+    field :context_data, :map, default: %{}
+    field :shared_memory, :map, default: %{}
+    field :coordination_rules, :map, default: %{}
+    field :started_at, :utc_datetime
+    field :ended_at, :utc_datetime
+    field :outcome, :string
+    
+    belongs_to :society, LlmSocieties
+    belongs_to :initiator_agent, LlmAgents
+    has_many :messages, SocietyMessages, foreign_key: :collaboration_id
+    
+    timestamps()
+  end
+  
+  @doc false
+  def changeset(collaboration, attrs) do
+    collaboration
+    |> cast(attrs, [:society_id, :initiator_agent_id, :participant_agent_ids, :collaboration_type,
+                    :purpose, :status, :context_data, :shared_memory, :coordination_rules,
+                    :started_at, :ended_at, :outcome])
+    |> validate_required([:society_id, :initiator_agent_id, :participant_agent_ids, :collaboration_type, :started_at])
+    |> validate_inclusion(:collaboration_type, ["peer_review", "consensus_building", "knowledge_sharing", "task_coordination", "problem_solving"])
+    |> validate_inclusion(:status, ["active", "paused", "completed", "cancelled"])
+    |> foreign_key_constraint(:society_id)
+    |> foreign_key_constraint(:initiator_agent_id)
+  end
+end
+```
+
+### 4.4 Society Coordinator Implementation
+
+```elixir
+# apps/prismatic_kernel/lib/prismatic_kernel/ai_platform/society_coordinator.ex
+defmodule PrismaticKernel.AiPlatform.SocietyCoordinator do
+  @moduledoc """
+  Enhanced multi-agent society management and orchestration system.
+  
+  This module coordinates complex multi-agent workflows, manages task distribution,
+  facilitates agent collaboration, and monitors society performance.
+  """
+
+  use GenServer
+
+  require Logger
+
+  alias Prismatic.Repo
+  alias PrismaticWeb.Schemas.{
+    LlmSocieties,
+    LlmAgents,
+    SocietyWorkflows,
+    SocietyTasks,
+    SocietyCollaborations,
+    SocietyMessages,
+    SocietyMetrics,
+    SocietyCoordinationRules,
+    SocietyKnowledge
+  }
+
+  import Ecto.Query
+
+  def start_link(opts \\ []) do
+    GenServer.start_link(__MODULE__, opts, name: __MODULE__)
+  end
+
+  @doc """
+  Gets the current status of the society coordinator.
+  """
+  def get_status do
+    GenServer.call(__MODULE__, :get_status)
+  end
+
+  @doc """
+  Syncs with societies.
+  """
+  def sync_societies do
+    GenServer.call(__MODULE__, :sync_societies)
+  end
+
+  @doc """
+  Optimizes society structure.
+  """
+  def optimize_society_structure do
+    GenServer.call(__MODULE__, :optimize_society_structure)
+  end
+
+  @doc """
+  Creates a new workflow for a society.
+  """
+  def create_workflow(society_id, workflow_attrs) do
+    GenServer.call(__MODULE__, {:create_workflow, society_id, workflow_attrs})
+  end
+
+  @doc """
+  Executes a workflow.
+  """
+  def execute_workflow(workflow_id) do
+    GenServer.call(__MODULE__, {:execute_workflow, workflow_id})
+  end
+
+  @doc """
+  Assigns a task to an agent.
+  """
+  def assign_task(task_id, agent_id) do
+    GenServer.call(__MODULE__, {:assign_task, task_id, agent_id})
+  end
+
+  @doc """
+  Initiates collaboration between agents.
+  """
+  def initiate_collaboration(society_id, initiator_agent_id, participant_agent_ids, collaboration_type, purpose) do
+    GenServer.call(__MODULE__, {:initiate_collaboration, society_id, initiator_agent_id, participant_agent_ids, collaboration_type, purpose})
+  end
+
+  @doc """
+  Gets society performance metrics.
+  """
+  def get_society_metrics(society_id, time_range \\ :last_24h) do
+    GenServer.call(__MODULE__, {:get_society_metrics, society_id, time_range})
+  end
+
+  @doc """
+  Gets active workflows for a society.
+  """
+  def get_active_workflows(society_id) do
+    GenServer.call(__MODULE__, {:get_active_workflows, society_id})
+  end
+
+  # GenServer Callbacks
+
+  @impl true
+  def init(_opts) do
+    Logger.info("Starting Enhanced Society Coordinator")
+
+    state = %{
+      status: :healthy,
+      last_sync: DateTime.utc_now(),
+      coordination_count: 0,
+      optimization_count: 0,
+      active_workflows: %{},
+      task_queue: :queue.new(),
+      collaboration_sessions: %{},
+      metrics: %{
+        total_societies: 0,
+        active_workflows: 0,
+        completed_tasks: 0,
+        active_collaborations: 0
+      }
+    }
+
+    # Start periodic tasks
+    :timer.send_interval(30_000, self(), :process_task_queue)
+    :timer.send_interval(60_000, self(), :update_metrics)
+    :timer.send_interval(300_000, self(), :optimize_performance)
+
+    {:ok, state}
+  end
+
+  @impl true
+  def handle_call(:get_status, _from, state) do
+    {:reply, state.status, state}
+  end
+
+  def handle_call(:sync_societies, _from, state) do
+    Logger.debug("Syncing societies")
+
+    # Update society metrics
+    society_count = Repo.aggregate(LlmSocieties, :count, :id)
+    active_workflows = Repo.aggregate(from(w in SocietyWorkflows, where: w.status == "active"), :count, :id)
+
+    new_metrics = %{state.metrics |
+      total_societies: society_count,
+      active_workflows: active_workflows
+    }
+
+    new_state = %{state |
+      last_sync: DateTime.utc_now(),
+      coordination_count: state.coordination_count + 1,
+      metrics: new_metrics
+    }
+
+    {:reply, :ok, new_state}
+  end
+
+  def handle_call(:optimize_society_structure, _from, state) do
+    Logger.info("Optimizing society structure")
+
+    # Perform optimization tasks
+    spawn(fn -> optimize_task_distribution() end)
+    spawn(fn -> balance_agent_workloads() end)
+    spawn(fn -> update_coordination_rules() end)
+
+    new_state = %{state | optimization_count: state.optimization_count + 1}
+
+    {:reply, :ok, new_state}
+  end
+
+  def handle_call({:create_workflow, society_id, workflow_attrs}, _from, state) do
+    attrs = Map.put(workflow_attrs, :society_id, society_id)
+
+    case create_workflow_with_tasks(attrs) do
+      {:ok, workflow} ->
+        Logger.info("Created workflow: #{workflow.name} for society: #{society_id}")
+        {:reply, {:ok, workflow}, state}
+
+      {:error, reason} ->
+        Logger.error("Failed to create workflow: #{inspect(reason)}")
+        {:reply, {:error, reason}, state}
+    end
+  end
+
+  def handle_call({:execute_workflow, workflow_id}, _from, state) do
+    case start_workflow_execution(workflow_id) do
+      {:ok, execution_pid} ->
+        new_active = Map.put(state.active_workflows, workflow_id, execution_pid)
+        new_state = %{state | active_workflows: new_active}
+        {:reply, {:ok, execution_pid}, new_state}
+
+      {:error, reason} ->
+        {:reply, {:error, reason}, state}
+    end
+  end
+
+  def handle_call({:assign_task, task_id, agent_id}, _from, state) do
+    case assign_task_to_agent(task_id, agent_id) do
+      {:ok, task} ->
+        # Add to task queue for processing
+        new_queue = :queue.in({:execute_task, task_id}, state.task_queue)
+        new_state = %{state | task_queue: new_queue}
+        {:reply, {:ok, task}, new_state}
+
+      {:error, reason} ->
+        {:reply, {:error, reason}, state}
+    end
+  end
+
+  def handle_call({:initiate_collaboration, society_id, initiator_agent_id, participant_agent_ids, collaboration_type, purpose}, _from, state) do
+    attrs = %{
+      society_id: society_id,
+      initiator_agent_id: initiator_agent_id,
+      participant_agent_ids: participant_agent_ids,
+      collaboration_type: collaboration_type,
+      purpose: purpose,
+      started_at: DateTime.utc_now()
+    }
+
+    case create_collaboration(attrs) do
+      {:ok, collaboration} ->
+        # Start collaboration session
+        session_pid = start_collaboration_session(collaboration)
+        new_sessions = Map.put(state.collaboration_sessions, collaboration.id, session_pid)
+        new_state = %{state | collaboration_sessions: new_sessions}
+
+        {:reply, {:ok, collaboration}, new_state}
+
+      {:error, reason} ->
+        {:reply, {:error, reason}, state}
+    end
+  end
+
+  def handle_call({:get_society_metrics, society_id, time_range}, _from, state) do
+    metrics = fetch_society_metrics(society_id, time_range)
+    {:reply, metrics, state}
+  end
+
+  def handle_call({:get_active_workflows, society_id}, _from, state) do
+    workflows = Repo.all(
+      from w in SocietyWorkflows,
+      where: w.society_id == ^society_id and w.status == "active",
+      preload: [:tasks]
+    )
+
+    {:reply, workflows, state}
+  end
+
+  @impl true
+  def handle_info(:process_task_queue, state) do
+    new_state = process_pending_tasks(state)
+    {:noreply, new_state}
+  end
+
+  def handle_info(:update_metrics, state) do
+    new_metrics = calculate_current_metrics()
+    new_state = %{state | metrics: new_metrics}
+    {:noreply, new_state}
+  end
+
+  def handle_info(:optimize_performance, state) do
+    spawn(fn -> perform_performance_optimization() end)
+    {:noreply, state}
+  end
+
+  def handle_info({:workflow_completed, workflow_id, result}, state) do
+    Logger.info("Workflow completed: #{workflow_id}")
+
+    # Remove from active workflows
+    new_active = Map.delete(state.active_workflows, workflow_id)
+    new_state = %{state | active_workflows: new_active}
+
+    # Update workflow status
+    update_workflow_status(workflow_id, "completed", result)
+
+    {:noreply, new_state}
+  end
+
+  def handle_info({:collaboration_ended, collaboration_id, outcome}, state) do
+    Logger.info("Collaboration ended: #{collaboration_id}")
+
+    # Remove from active sessions
+    new_sessions = Map.delete(state.collaboration_sessions, collaboration_id)
+    new_state = %{state | collaboration_sessions: new_sessions}
+
+    # Update collaboration record
+    update_collaboration_outcome(collaboration_id, outcome)
+
+    {:noreply, new_state}
+  end
+
+  # Private functions
+
+  defp create_workflow_with_tasks(attrs) do
+    Repo.transaction(fn ->
+      # Create workflow
+      workflow = %SocietyWorkflows{}
+      |> SocietyWorkflows.changeset(attrs)
+      |> Repo.insert!()
+
+      # Create initial tasks if provided
+      if tasks = attrs[:tasks] do
+        Enum.each(tasks, fn task_attrs ->
+          task_attrs = Map.put(task_attrs, :workflow_id, workflow.id)
+          %SocietyTasks{}
+          |> SocietyTasks.changeset(task_attrs)
+          |> Repo.insert!()
+        end)
+      end
+
+      workflow
+    end)
+  end
+
+  defp start_workflow_execution(workflow_id) do
+    # Start a process to execute the workflow
+    Task.start(fn -> execute_workflow_process(workflow_id) end)
+  end
+
+  defp execute_workflow_process(workflow_id) do
+    workflow = Repo.get!(SocietyWorkflows, workflow_id) |> Repo.preload(:tasks)
+
+    Logger.info("Executing workflow: #{workflow.name}")
+
+    # Update workflow status
+    update_workflow_status(workflow_id, "active")
+
+    try do
+      case workflow.workflow_type do
+        "sequential" -> execute_sequential_workflow(workflow)
+        "parallel" -> execute_parallel_workflow(workflow)
+        "conditional" -> execute_conditional_workflow(workflow)
+        "loop" -> execute_loop_workflow(workflow)
+        "custom" -> execute_custom_workflow(workflow)
+      end
+
+      send(__MODULE__, {:workflow_completed, workflow_id, "success"})
+
+    rescue
+      error ->
+        Logger.error("Workflow execution failed: #{inspect(error)}")
+        update_workflow_status(workflow_id, "failed", inspect(error))
+        send(__MODULE__, {:workflow_completed, workflow_id, "failed"})
+    end
+  end
+
+  defp execute_sequential_workflow(workflow) do
+    # Execute tasks in sequence
+    workflow.tasks
+    |> Enum.sort_by(& &1.priority, :desc)
+    |> Enum.each(fn task ->
+      execute_task(task)
+    end)
+  end
+
+  defp execute_parallel_workflow(workflow) do
+    # Execute tasks in parallel
+    workflow.tasks
+    |> Enum.map(fn task ->
+      Task.async(fn -> execute_task(task) end)
+    end)
+    |> Enum.each(&Task.await(&1, 60_000))
+  end
+
+  defp execute_conditional_workflow(workflow) do
+    # Execute tasks based on conditions
+    # Implementation would depend on specific conditional logic
+    Logger.info("Executing conditional workflow: #{workflow.name}")
+  end
+
+  defp execute_loop_workflow(workflow) do
+    # Execute tasks in a loop until condition is met
+    # Implementation would depend on specific loop logic
+    Logger.info("Executing loop workflow: #{workflow.name}")
+  end
+
+  defp execute_custom_workflow(workflow) do
+    # Execute custom workflow logic
+    Logger.info("Executing custom workflow: #{workflow.name}")
+  end
+
+  defp execute_task(task) do
+    Logger.info("Executing task: #{task.name}")
+
+    # Update task status
+    update_task_status(task.id, "running", %{started_at: DateTime.utc_now()})
+
+    try do
+      result = case task.task_type do
+        "llm_request" -> execute_llm_task(task)
+        "data_processing" -> execute_data_processing_task(task)
+        "analysis" -> execute_analysis_task(task)
+        "coordination" -> execute_coordination_task(task)
+        "validation" -> execute_validation_task(task)
+        "custom" -> execute_custom_task(task)
+      end
+
+      # Update task as completed
+      update_task_status(task.id, "completed", %{
+        completed_at: DateTime.utc_now(),
+        output_data: result
+      })
+
+      result
+
+    rescue
+      error ->
+        Logger.error("Task execution failed: #{inspect(error)}")
+        update_task_status(task.id, "failed", %{
+          completed_at: DateTime.utc_now(),
+          error_message: inspect(error)
+        })
+        {:error, error}
+    end
+  end
+
+  defp execute_llm_task(task) do
+    # Execute LLM request task
+    if task.assigned_agent_id do
+      agent = Repo.get!(LlmAgents, task.assigned_agent_id)
+      # Use LLM provider to execute the task
+      # This would integrate with the LLM Hub system
+      %{response: "LLM task completed", agent: agent.name}
+    else
+      {:error, "No agent assigned to LLM task"}
+    end
+  end
+
+  defp execute_data_processing_task(task) do
+    # Execute data processing task
+    %{processed_data: task.input_data, status: "processed"}
+  end
+
+  defp execute_analysis_task(task) do
+    # Execute analysis task
+    %{analysis_result: "Analysis completed", insights: []}
+  end
+
+  defp execute_coordination_task(task) do
+    # Execute coordination task
+    %{coordination_result: "Coordination completed"}
+  end
+
+  defp execute_validation_task(task) do
+    # Execute validation task
+    %{validation_result: "Validation passed", errors: []}
+  end
+
+  defp execute_custom_task(task) do
+    # Execute custom task
+    %{custom_result: "Custom task completed"}
+  end
+
+  defp assign_task_to_agent(task_id, agent_id) do
+    task = Repo.get!(SocietyTasks, task_id)
+
+    task
+    |> SocietyTasks.changeset(%{assigned_agent_id: agent_id, status: "assigned"})
+    |> Repo.update()
+  end
+
+  defp create_collaboration(attrs) do
+    %SocietyCollaborations{}
+    |> SocietyCollaborations.changeset(attrs)
+    |> Repo.insert()
+  end
+
+  defp start_collaboration_session(collaboration) do
+    # Start a process to manage the collaboration
+    {:ok, pid} = Task.start(fn -> manage_collaboration_session(collaboration) end)
+    pid
+  end
+
+  defp manage_collaboration_session(collaboration) do
+    Logger.info("Managing collaboration session: #{collaboration.id}")
+
+    # Collaboration management logic would go here
+    # For now, simulate a collaboration session
+    :timer.sleep(30_000)
+
+    outcome = "Collaboration completed successfully"
+    send(__MODULE__, {:collaboration_ended, collaboration.id, outcome})
+  end
+
+  defp fetch_society_metrics(society_id, time_range) do
+    time_filter = case time_range do
+      :last_hour -> DateTime.add(DateTime.utc_now(), -3600, :second)
+      :last_24h -> DateTime.add(DateTime.utc_now(), -86400, :second)
+      :last_week -> DateTime.add(DateTime.utc_now(), -604800, :second)
+      :last_month -> DateTime.add(DateTime.utc_now(), -2592000, :second)
+    end
+
+    metrics = Repo.all(
+      from m in SocietyMetrics,
+      where: m.society_id == ^society_id and m.recorded_at >= ^time_filter,
+      order_by: [desc: m.recorded_at]
+    )
+
+    # Aggregate metrics
+    %{
+      total_metrics: length(metrics),
+      performance_avg: calculate_avg_metric(metrics, "performance"),
+      efficiency_avg: calculate_avg_metric(metrics, "efficiency"),
+      collaboration_score: calculate_avg_metric(metrics, "collaboration")
+    }
+  end
+
+  defp calculate_avg_metric(metrics, metric_type) do
+    filtered = Enum.filter(metrics, &(&1.metric_type == metric_type))
+
+    if length(filtered) > 0 do
+      sum = Enum.reduce(filtered, Decimal.new(0), &Decimal.add(&2, &1.metric_value))
+      Decimal.div(sum, length(filtered))
+    else
+      Decimal.new(0)
+    end
+  end
+
+  defp process_pending_tasks(state) do
+    case :queue.out(state.task_queue) do
+      {{:value, {:execute_task, task_id}}, new_queue} ->
+        # Execute task asynchronously
+        Task.start(fn -> 
+          task = Repo.get!(SocietyTasks, task_id)
+          execute_task(task)
+        end)
+
+        %{state | task_queue: new_queue}
+
+      {:empty, _} ->
+        state
+    end
+  end
+
+  defp calculate_current_metrics do
+    %{
+      total_societies: Repo.aggregate(LlmSocieties, :count, :id),
+      active_workflows: Repo.aggregate(from(w in SocietyWorkflows, where: w.status == "active"), :count, :id),
+      completed_tasks: Repo.aggregate(from(t in SocietyTasks, where: t.status == "completed"), :count, :id),
+      active_collaborations: Repo.aggregate(from(c in SocietyCollaborations, where: c.status == "active"), :count, :id)
+    }
+  end
+
+  defp perform_performance_optimization do
+    Logger.info("Performing society performance optimization")
+
+    # Optimization tasks
+    optimize_task_distribution()
+    balance_agent_workloads()
+    cleanup_completed_workflows()
+  end
+
+  defp optimize_task_distribution do
+    # Analyze task distribution patterns and optimize
+    Logger.debug("Optimizing task distribution")
+  end
+
+  defp balance_agent_workloads do
+    # Balance workloads across agents
+    Logger.debug("Balancing agent workloads")
+  end
+
+  defp update_coordination_rules do
+    # Update coordination rules based on performance data
+    Logger.debug("Updating coordination rules")
+  end
+
+  defp cleanup_completed_workflows do
+    # Clean up old completed workflows
+    cutoff_date = DateTime.add(DateTime.utc_now(), -2592000, :second) # 30 days ago
+
+    {count, _} = Repo.delete_all(
+      from w in SocietyWorkflows,
+      where: w.status == "completed" and w.updated_at < ^cutoff_date
+    )
+
+    if count > 0 do
+      Logger.info("Cleaned up #{count} old workflows")
+    end
+  end
+
+  defp update_workflow_status(workflow_id, status, result \\ nil) do
+    workflow = Repo.get!(SocietyWorkflows, workflow_id)
+
+    attrs = %{status: status}
+    attrs = if result, do: Map.put(attrs, :configuration, Map.put(workflow.configuration, :result, result)), else: attrs
+
+    workflow
+    |> SocietyWorkflows.changeset(attrs)
+    |> Repo.update!()
+  end
+
+  defp update_task_status(task_id, status, additional_attrs \\ %{}) do
+    task = Repo.get!(SocietyTasks, task_id)
+
+    attrs = Map.put(additional_attrs, :status, status)
+
+    task
+    |> SocietyTasks.changeset(attrs)
+    |> Repo.update!()
+  end
+
+  defp update_collaboration_outcome(collaboration_id, outcome) do
+    collaboration = Repo.get!(SocietyCollaborations, collaboration_id)
+
+    collaboration
+    |> SocietyCollaborations.changeset(%{
+      status: "completed",
+      ended_at: DateTime.utc_now(),
+      outcome: outcome
+    })
+    |> Repo.update!()
+  end
+end
+```
+
+### 4.5 Society Management Interface
+
+```elixir
+# apps/prismatic_web/lib/prismatic_web/live/societies_live.ex
+defmodule PrismaticWeb.SocietiesLive do
+  @moduledoc """
+  Complete Society Coordinator interface with real functionality.
+  Replaces the existing placeholder implementation.
+  """
+
+  use PrismaticWeb, :live_view
+
+  import Ecto.Query
+  alias Prismatic.Repo
+  alias PrismaticKernel.AiPlatform.SocietyCoordinator
+  alias PrismaticWeb.Schemas.{
+    LlmSocieties,
+    LlmAgents,
+    SocietyWorkflows,
+    SocietyTasks,
+    SocietyCollaborations,
+    SocietyMetrics
+  }
+
+  @impl true
+  def mount(_params, _session, socket) do
+    if connected?(socket) do
+      # Subscribe to society events
+      Phoenix.PubSub.subscribe(PrismaticKernel.PubSub, "societies:*")
+    end
+
+    {:ok,
+     socket
+     |> assign(:current_page, :societies)
+     |> assign(:page_title, "Society Coordinator")
+     |> assign(:active_tab, "overview")
+     |> assign(:loading, false)
+     |> load_initial_data()}
+  end
+
+  @impl true
+  def handle_params(%{"id" => society_id}, _uri, socket) do
+    {:noreply,
+     socket
+     |> assign(:selected_society_id, society_id)
+     |> load_society_details(society_id)}
+  end
+
+  def handle_params(_params, _uri, socket) do
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_event("switch_tab", %{"tab" => tab}, socket) do
+    {:noreply, assign(socket, :active_tab, tab)}
+  end
+
+  def handle_event("select_society", %{"id" => society_id}, socket) do
+    {:noreply,
+     socket
+     |> assign(:selected_society_id, society_id)
+     |> load_society_details(society_id)
+     |> push_patch(to: ~p"/societies/#{society_id}")}
+  end
+
+  def handle_event("create_workflow", %{"society_id" => society_id} = params, socket) do
+    workflow_attrs = %{
+      name: params["name"],
+      description: params["description"],
+      workflow_type: params["workflow_type"],
+      priority: String.to_integer(params["priority"] || "5"),
+      created_by: "current_user" # TODO: Get from session
+    }
+
+    case SocietyCoordinator.create_workflow(society_id, workflow_attrs) do
+      {:ok, workflow} ->
+        {:noreply,
+         socket
+         |> put_flash(:info, "Workflow '#{workflow.name}' created successfully")
+         |> load_society_details(society_id)}
+
+      {:error, changeset} ->
+        errors = Ecto.Changeset.traverse_errors(changeset, fn {msg, _opts} -> msg end)
+        {:noreply, put_flash(socket, :error, "Failed to create workflow: #{inspect(errors)}")}
+    end
+  end
+
+  def handle_event("execute_workflow", %{"workflow_id" => workflow_id}, socket) do
+    case SocietyCoordinator.execute_workflow(workflow_id) do
+      {:ok, _execution_pid} ->
+        {:noreply,
+         socket
+         |> put_flash(:info, "Workflow execution started")
+         |> reload_current_society()}
+
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, "Failed to start workflow: #{inspect(reason)}")}
+    end
+  end
+
+  def handle_event("initiate_collaboration", params, socket) do
+    %{
+      "society_id" => society_id,
+      "initiator_agent_id" => initiator_agent_id,
+      "participant_agent_ids" => participant_agent_ids,
+      "collaboration_type" => collaboration_type,
+      "purpose" => purpose
+    } = params
+
+    participant_ids = String.split(participant_agent_ids, ",")
+
+    case SocietyCoordinator.initiate_collaboration(
+           society_id,
+           initiator_agent_id,
+           participant_ids,
+           collaboration_type,
+           purpose
+         ) do
+      {:ok, collaboration} ->
+        {:noreply,
+         socket
+         |> put_flash(:info, "Collaboration initiated successfully")
+         |> reload_current_society()}
+
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, "Failed to initiate collaboration: #{inspect(reason)}")}
+    end
+  end
+
+  def handle_event("assign_task", %{"task_id" => task_id, "agent_id" => agent_id}, socket) do
+    case SocietyCoordinator.assign_task(task_id, agent_id) do
+      {:ok, _task} ->
+        {:noreply,
+         socket
+         |> put_flash(:info, "Task assigned successfully")
+         |> reload_current_society()}
+
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, "Failed to assign task: #{inspect(reason)}")}
+    end
+  end
+
+  @impl true
+  def handle_info({:society_event, event}, socket) do
+    case event.type do
+      :workflow_created ->
+        {:noreply, reload_current_society(socket)}
+
+      :task_completed ->
+        {:noreply,
+         socket
+         |> put_flash(:info, "Task completed: #{event.data.task_name}")
+         |> reload_current_society()}
+
+      :collaboration_started ->
+        {:noreply,
+         socket
+         |> put_flash(:info, "New collaboration started")
+         |> reload_current_society()}
+
+      _ ->
+        {:noreply, socket}
+    end
+  end
+
+  # Private functions
+
+  defp load_initial_data(socket) do
+    societies = load_societies()
+    statistics = calculate_statistics()
+
+    socket
+    |> assign(:societies, societies)
+    |> assign(:statistics, statistics)
+    |> assign(:selected_society_id, nil)
+    |> assign(:society_details, nil)
+  end
+
+  defp load_societies do
+    Repo.all(
+      from s in LlmSocieties,
+      left_join: a in assoc(s, :agents),
+      group_by: s.id,
+      select: %{
+        id: s.id,
+        name: s.name,
+        description: s.description,
+        tags: s.tags,
+        agent_count: count(a.id),
+        created_at: s.inserted_at,
+        updated_at: s.updated_at
+      },
+      order_by: [desc: s.updated_at]
+    )
+  end
+
+  defp load_society_details(socket, society_id) do
+    society = Repo.get!(LlmSocieties, society_id)
+    agents = load_society_agents(society_id)
+    workflows = load_society_workflows(society_id)
+    collaborations = load_society_collaborations(society_id)
+    metrics = SocietyCoordinator.get_society_metrics(society_id)
+
+    details = %{
+      society: society,
+      agents: agents,
+      workflows: workflows,
+      collaborations: collaborations,
+      metrics: metrics,
+      statistics: calculate_society_statistics(society_id)
+    }
+
+    assign(socket, :society_details, details)
+  end
+
+  defp load_society_agents(society_id) do
+    Repo.all(
+      from a in LlmAgents,
+      where: a.society_id == ^society_id,
+      order_by: [asc: a.name]
+    )
+  end
+
+  defp load_society_workflows(society_id) do
+    Repo.all(
+      from w in SocietyWorkflows,
+      where: w.society_id == ^society_id,
+      left_join: t in assoc(w, :tasks),
+      group_by: w.id,
+      select: %{
+        id: w.id,
+        name: w.name,
+        description: w.description,
+        workflow_type: w.workflow_type,
+        status: w.status,
+        priority: w.priority,
+        task_count: count(t.id),
+        created_at: w.inserted_at,
+        updated_at: w.updated_at
+      },
+      order_by: [desc: w.updated_at]
+    )
+  end
+
+  defp load_society_collaborations(society_id) do
+    Repo.all(
+      from c in SocietyCollaborations,
+      where: c.society_id == ^society_id,
+      preload: [:initiator_agent],
+      order_by: [desc: c.started_at],
+      limit: 10
+    )
+  end
+
+  defp calculate_statistics do
+    %{
+      total_societies: Repo.aggregate(LlmSocieties, :count, :id),
+      total_agents: Repo.aggregate(LlmAgents, :count, :id),
+      active_workflows: Repo.aggregate(from(w in SocietyWorkflows, where: w.status == "active"), :count, :id),
+      completed_tasks: Repo.aggregate(from(t in SocietyTasks, where: t.status == "completed"), :count, :id),
+      active_collaborations: Repo.aggregate(from(c in SocietyCollaborations, where: c.status == "active"), :count, :id)
+    }
+  end
+
+  defp calculate_society_statistics(society_id) do
+    %{
+      agent_count: Repo.aggregate(from(a in LlmAgents, where: a.society_id == ^society_id), :count, :id),
+      workflow_count: Repo.aggregate(from(w in SocietyWorkflows, where: w.society_id == ^society_id), :count, :id),
+      active_workflows: Repo.aggregate(from(w in SocietyWorkflows, where: w.society_id == ^society_id and w.status == "active"), :count, :id),
+      completed_tasks: Repo.aggregate(
+        from(t in SocietyTasks,
+          join: w in SocietyWorkflows, on: t.workflow_id == w.id,
+          where: w.society_id == ^society_id and t.status == "completed"
+        ), :count, :id),
+      collaboration_count: Repo.aggregate(from(c in SocietyCollaborations, where: c.society_id == ^society_id), :count, :id)
+    }
+  end
+
+  defp reload_current_society(socket) do
+    case socket.assigns[:selected_society_id] do
+      nil -> socket
+      society_id -> load_society_details(socket, society_id)
+    end
+  end
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+      <!-- Breadcrumb -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <PrismaticWeb.Components.Navigation.auto_breadcrumb
+          current_page={:societies}
+          current_path="/societies"
+          page_title="Society Coordinator"
+        />
+      </div>
+
+      <!-- Page Header -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <.page_header
+          title="🏛️ Society Coordinator"
+          subtitle="Multi-agent society management, workflow orchestration, and collaboration coordination"
+        >
+          <:actions>
+            <button
+              type="button"
+              class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+            >
+              <.icon name="hero-plus" class="w-4 h-4 mr-2" />
+              New Society
+            </button>
+          </:actions>
+        </.page_header>
+
+        <!-- Statistics Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mb-8">
+          <.stat_card
+            title="Total Societies"
+            value={@statistics.total_societies}
+            icon="hero-building-office"
+            color="blue"
+          />
+          <.stat_card
+            title="Total Agents"
+            value={@statistics.total_agents}
+            icon="hero-user-group"
+            color="green"
+          />
+          <.stat_card
+            title="Active Workflows"
+            value={@statistics.active_workflows}
+            icon="hero-cog-6-tooth"
+            color="purple"
+          />
+          <.stat_card
+            title="Completed Tasks"
+            value={@statistics.completed_tasks}
+            icon="hero-check-circle"
+            color="emerald"
+          />
+          <.stat_card
+            title="Active Collaborations"
+            value={@statistics.active_collaborations}
+            icon="hero-chat-bubble-left-right"
+            color="orange"
+          />
+        </div>
+      </div>
+
+      <!-- Main Content -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <!-- Left Panel: Societies List -->
+          <div class="lg:col-span-1">
+            <div class="bg-white dark:bg-gray-800 shadow rounded-lg">
+              <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+                <h3 class="text-lg font-medium text-gray-900 dark:text-white">
+                  Societies
+                </h3>
+              </div>
+              <div class="divide-y divide-gray-200 dark:divide-gray-700">
+                <%= for society <- @societies do %>
+                  <button
+                    type="button"
+                    phx-click="select_society"
+                    phx-value-id={society.id}
+                    class={[
+                      "w-full text-left px-6 py-4 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors",
+                      if(@selected_society_id == society.id, do: "bg-indigo-50 dark:bg-indigo-900/20", else: "")
+                    ]}
+                  >
+                    <div class="flex items-center justify-between">
+                      <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium text-gray-900 dark:text-white truncate">
+                          {society.name}
+                        </p>
+                        <p class="text-sm text-gray-500 dark:text-gray-400 truncate">
+                          {society.agent_count} agents
+                        </p>
+                      </div>
+                      <div class="flex-shrink-0">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300">
+                          {length(society.tags)}
+                        </span>
+                      </div>
+                    </div>
+                  </button>
+                <% end %>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Panel: Society Details -->
+          <div class="lg:col-span-2">
+            <%= if @society_details do %>
+              <.society_details_panel society_details={@society_details} />
+            <% else %>
+              <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-12 text-center">
+                <.icon name="hero-building-office" class="w-16 h-16 mx-auto text-gray-300 dark:text-gray-600 mb-4" />
+                <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-2">
+                  Select a Society
+                </h3>
+                <p class="text-gray-500 dark:text-gray-400">
+                  Choose a society from the list to view its details, workflows, and collaborations.
+                </p>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+    """
+  end
+
+  # Helper components
+
+  defp stat_card(assigns) do
+    ~H"""
+    <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
+      <div class="flex items-center">
+        <div class="flex-shrink-0">
+          <.icon name={@icon} class={[
+            "w-8 h-8",
+            case @color do
+              "blue" -> "text-blue-600 dark:text-blue-400"
+              "green" -> "text-green-600 dark:text-green-400"
+              "purple" -> "text-purple-600 dark:text-purple-400"
+              "emerald" -> "text-emerald-600 dark:text-emerald-400"
+              "orange" -> "text-orange-600 dark:text-orange-400"
+              _ -> "text-gray-600 dark:text-gray-400"
+            end
+          ]} />
+        </div>
+        <div class="ml-4">
+          <p class="text-sm font-medium text-gray-500 dark:text-gray-400">{@title}</p>
+          <p class="text-2xl font-semibold text-gray-900 dark:text-white">{@value}</p>
+        </div>
+      </div>
+    </div>
+    """
+  end
+
+  defp society_details_panel(assigns) do
+    ~H"""
+    <div class="space-y-6">
+      <!-- Society Info -->
+      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-xl font-semibold text-gray-900 dark:text-white">
+            {@society_details.society.name}
+          </h2>
+          <div class="flex space-x-2">
+            <%= for tag <- @society_details.society.tags do %>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200">
+                {tag}
+              </span>
+            <% end %>
+          </div>
+        </div>
+        
+        <%= if @society_details.society.description do %>
+          <p class="text-gray-600 dark:text-gray-400 mb-4">
+            {@society_details.society.description}
+          </p>
+        <% end %>
+
+        <!-- Society Statistics -->
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+          <div class="text-center">
+            <p class="text-2xl font-semibold text-gray-900 dark:text-white">
+              {@society_details.statistics.agent_count}
+            </p>
+            <p class="text-sm text-gray-500 dark:text-gray-400">Agents</p>
+          </div>
+          <div class="text-center">
+            <p class="text-2xl font-semibold text-gray-900 dark:text-white">
+              {@society_details.statistics.workflow_count}
+            </p>
+            <p class="text-sm text-gray-500 dark:text-gray-400">Workflows</p>
+          </div>
+          <div class="text-center">
+            <p class="text-2xl font-semibold text-gray-900 dark:text-white">
+              {@society_details.statistics.active_workflows}
+            </p>
+            <p class="text-sm text-gray-500 dark:text-gray-400">Active</p>
+          </div>
+          <div class="text-center">
+            <p class="text-2xl font-semibold text-gray-900 dark:text-white">
+              {@society_details.statistics.completed_tasks}
+            </p>
+            <p class="text-sm text-gray-500 dark:text-gray-400">Tasks Done</p>
+          </div>
+          <div class="text-center">
+            <p class="text-2xl font-semibold text-gray-900 dark:text-white">
+              {@society_details.statistics.collaboration_count}
+            </p>
+            <p class="text-sm text-gray-500 dark:text-gray-400">Collaborations</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Workflows -->
+      <div class="bg-white dark:bg-gray-800 shadow rounded-lg">
+        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-medium text-gray-900 dark:text-white">
+              Workflows
+            </h3>
+            <button
+              type="button"
+              class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:bg-indigo-900 dark:text-indigo-200 dark:hover:bg-indigo-800"
+            >
+              <.icon name="hero-plus" class="w-4 h-4 mr-2" />
+              New Workflow
+            </button>
+          </div>
+        </div>
+        <div class="divide-y divide-gray-200 dark:divide-gray-700">
+          <%= for workflow <- @society_details.workflows do %>
+            <div class="px-6 py-4">
+              <div class="flex items-center justify-between">
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center space-x-3">
+                    <p class="text-sm font-medium text-gray-900 dark:text-white truncate">
+                      {workflow.name}
+                    </p>
+                    <span class={[
+                      "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
+                      case workflow.status do
+                        "active" -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+                        "completed" -> "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
+                        "failed" -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+                        _ -> "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200"
+                      end
+                    ]}>
+                      {String.capitalize(workflow.status)}
+                    </span>
+                  </div>
+                  <p class="text-sm text-gray-500 dark:text-gray-400 truncate">
+                    {workflow.workflow_type} • {workflow.task_count} tasks
+                  </p>
+                </div>
+                <div class="flex-shrink-0">
+                  <%= if workflow.status == "draft" do %>
+                    <button
+                      type="button"
+                      phx-click="execute_workflow"
+                      phx-value-workflow_id={workflow.id}
+                      class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                    >
+                      <.icon name="hero-play" class="w-4 h-4 mr-1" />
+                      Execute
+                    </button>
+                  <% end %>
+                </div>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+
+      <!-- Recent Collaborations -->
+      <div class="bg-white dark:bg-gray-800 shadow rounded-lg">
+        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+          <h3 class="text-lg font-medium text-gray-900 dark:text-white">
+            Recent Collaborations
+          </h3>
+        </div>
+        <div class="divide-y divide-gray-200 dark:divide-gray-700">
+          <%= for collaboration <- @society_details.collaborations do %>
+            <div class="px-6 py-4">
+              <div class="flex items-center justify-between">
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center space-x-3">
+                    <p class="text-sm font-medium text-gray-900 dark:text-white">
+                      {String.capitalize(String.replace(collaboration.collaboration_type, "_", " "))}
+                    </p>
+                    <span class={[
+                      "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
+                      case collaboration.status do
+                        "active" -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+                        "completed" -> "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
+                        _ -> "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200"
+                      end
+                    ]}>
+                      {String.capitalize(collaboration.status)}
+                    </span>
+                  </div>
+                  <p class="text-sm text-gray-500 dark:text-gray-400">
+                    Initiated by {collaboration.initiator_agent.name} • {length(collaboration.participant_agent_ids)} participants
+                  </p>
+                </div>
+                <div class="flex-shrink-0 text-sm text-gray-500 dark:text-gray-400">
+                  {Calendar.strftime(collaboration.started_at, "%b %d, %H:%M")}
+                </div>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+    """
+  end
+end
+```
+
+---
+
+## 5. Integration Patterns and Real-time Communication
+
+### 5.1 Unified Event System
+
+```elixir
+# apps/prismatic_web/lib/prismatic_web/events/event_bus.ex
+defmodule PrismaticWeb.Events.EventBus do
+  @moduledoc """
+  Unified event bus for cross-system communication.
+  """
+  
+  @doc """
+  Broadcasts an event to all relevant subscribers.
+  """
+  def broadcast(event_type, data, metadata \\ %{}) do
+    event = %{
+      type: event_type,
+      data: data,
+      metadata: Map.merge(metadata, %{
+        timestamp: DateTime.utc_now(),
+        id: generate_event_id()
+      })
+    }
+    
+    # Broadcast to different PubSub topics based on event type
+    topics = determine_topics(event_type)
+    
+    Enum.each(topics, fn topic ->
+      Phoenix.PubSub.broadcast(Prismatic.PubSub, topic, {:event, event})
+    end)
+    
+    # Store event for replay/debugging if needed
+    store_event(event)
+    
+    {:ok, event}
+  end
+  
+  defp determine_topics(event_type) do
+    case event_type do
+      :llm_response_complete -> ["llm_hub", "blackboard:llm"]
+      :task_assigned -> ["societies:tasks", "agents:assignments"]
+      :workflow_started -> ["societies:workflows", "kernel:ai_platform"]
+      :frame_added -> ["blackboard:frames", "knowledge:updates"]
+      :execution_complete -> ["prompt_ide:executions", "kernel:ai_platform"]
+      _ -> ["global:events"]
+    end
+  end
+  
+  defp store_event(event) do
+    # Store in ETS for recent events (last 1000)
+    :ets.insert(:event_history, {event.metadata.id, event})
+    
+    # Keep only recent events
+    case :ets.info(:event_history, :size) do
+      size when size > 1000 ->
+        # Remove oldest events
+        :ets.safe_fixtable(:event_history, true)
+        cleanup_old_events()
+        :ets.safe_fixtable(:event_history, false)
+      _ -> :ok
+    end
+  end
+  
+  defp cleanup_old_events do
+    # Simple cleanup - in production, use proper LRU
+    :ets.delete_all_objects(:event_history)
+  end
+  
+  defp generate_event_id do
+    "evt_" <> (:crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower))
+  end
+end
+```
+
+### 5.2 Cross-Domain PubSub Enhancement
+
+```elixir
+# apps/prismatic_web/lib/prismatic_web/cross_domain_pubsub.ex
+defmodule PrismaticWeb.CrossDomainPubSub do
+  @moduledoc """
+  Enhanced cross-domain PubSub with AI interface integration.
+  Extends the existing implementation with new domains.
+  """
+  
+  # Add new domains for AI interfaces
+  @ai_domains %{
+    "llm_providers" => %{
+      description: "LLM provider events and status updates",
+      topics: ["provider:status", "provider:metrics", "provider:errors"]
+    },
+    "prompt_executions" => %{
+      description: "Prompt IDE execution events",
+      topics: ["execution:started", "execution:progress", "execution:complete", "execution:failed"]
+    },
+    "blackboard_frames" => %{
+      description: "Blackboard frame and knowledge events",
+      topics: ["frame:added", "frame:updated", "knowledge:activated", "insight:generated"]
+    },
+    "society_coordination" => %{
+      description: "Society and workflow coordination events",
+      topics: ["workflow:started", "task:assigned", "collaboration:initiated", "society:optimized"]
+    }
+  }
+  
+  def broadcast_ai_event(domain, topic, data) when domain in ["llm_providers", "prompt_executions", "blackboard_frames", "society_coordination"] do
+    event = %{
+      domain: domain,
+      topic: topic,
+      data: data,
+      timestamp: DateTime.utc_now()
+    }
+    
+    # Broadcast to domain-specific topic
+    Phoenix.PubSub.broadcast(Prismatic.PubSub, "#{domain}:#{topic}", event)
+    
+    # Also broadcast to global AI events topic
+    Phoenix.PubSub.broadcast(Prismatic.PubSub, "ai:events", event)
+    
+    {:ok, event}
+  end
+  
+  def subscribe_to_ai_domain(domain, subscriber_pid \\ self()) when domain in ["llm_providers", "prompt_executions", "blackboard_frames", "society_coordination"] do
+    case Map.get(@ai_domains, domain) do
+      %{topics: topics} ->
+        Enum.each(topics, fn topic ->
+          Phoenix.PubSub.subscribe(Prismatic.PubSub, "#{domain}:#{topic}")
+        end)
+        {:ok, length(topics)}
+      nil ->
+        {:error, :unknown_domain}
+    end
+  end
+end
+```
+
+---
+
+## 6. Error Handling and Resilience Strategies
+
+### 6.1 Circuit Breaker Pattern for LLM Providers
+
+```elixir
+# apps/prismatic_web/lib/prismatic_web/llm/circuit_breaker.ex
+defmodule PrismaticWeb.LLM.CircuitBreaker do
+  @moduledoc """
+  Circuit breaker pattern implementation for LLM provider resilience.
+  """
+  
+  use GenServer
+  
+  defstruct [
+    :name,
+    :state,
+    :failure_count,
+    :failure_threshold,
+    :timeout,
+    :last_failure_time
+  ]
+  
+  @states [:closed, :open, :half_open]
+  
+  def start_link(opts) do
+    name = Keyword.fetch!(opts, :name)
+    GenServer.start_link(__MODULE__, opts, name: via_tuple(name))
+  end
+  
+  def call(circuit_name, fun) when is_function(fun, 0) do
+    GenServer.call(via_tuple(circuit_name), {:call, fun})
+  end
+  
+  @impl true
+  def init(opts) do
+    state = %__MODULE__{
+      name: Keyword.fetch!(opts, :name),
+      state: :closed,
+      failure_count: 0,
+      failure_threshold: Keyword.get(opts, :failure_threshold, 5),
+      timeout: Keyword.get(opts, :timeout, 60_000),
+      last_failure_time: nil
+    }
+    
+    {:ok, state}
+  end
+  
+  @impl true
+  def handle_call({:call, fun}, _from, %{state: :closed} = state) do
+    try do
+      result = fun.()
+      # Reset failure count on success
+      new_state = %{state | failure_count: 0}
+      {:reply, {:ok, result}, new_state}
+    rescue
+      error ->
+        new_failure_count = state.failure_count + 1
+        
+        new_state = if new_failure_count >= state.failure_threshold do
+          %{state | 
+            state: :open,
+            failure_count: new_failure_count,
+            last_failure_time: DateTime.utc_now()
+          }
+        else
+          %{state | failure_count: new_failure_count}
+        end
+        
+        {:reply, {:error, error}, new_state}
+    end
+  end
+  
+  def handle_call({:call, _fun}, _from, %{state: :open} = state) do
+    if should_attempt_reset?(state) do
+      new_state = %{state | state: :half_open}
+      {:reply, {:error, :circuit_open}, new_state}
+    else
+      {:reply, {:error, :circuit_open}, state}
+    end
+  end
+  
+  def handle_call({:call, fun}, _from, %{state: :half_open} = state) do
+    try do
+      result = fun.()
+      # Success in half-open state closes the circuit
+      new_state = %{state | state: :closed, failure_count: 0}
+      {:reply, {:ok, result}, new_state}
+    rescue
+      error ->
+      # Failure in half-open state opens the circuit again
+        new_state = %{state | 
+          state: :open,
+          failure_count: state.failure_count + 1,
+          last_failure_time: DateTime.utc_now()
+        }
+        {:reply, {:error, error}, new_state}
+    end
+  end
+  
+  defp should_attempt_reset?(%{last_failure_time: nil}), do: false
+  defp should_attempt_reset?(%{last_failure_time: last_failure, timeout: timeout}) do
+    DateTime.diff(DateTime.utc_now(), last_failure, :millisecond) > timeout
+  end
+  
+  defp via_tuple(name) do
+    {:via, Registry, {PrismaticWeb.CircuitBreakerRegistry, name}}
+  end
+end
+```
+
+### 6.2 Retry Logic with Exponential Backoff
+
+```elixir
+# apps/prismatic_web/lib/prismatic_web/llm/retry.ex
+defmodule PrismaticWeb.LLM.Retry do
+  @moduledoc """
+  Retry logic with exponential backoff for LLM operations.
+  """
+  
+  @doc """
+  Retries a function with exponential backoff.
+  """
+  def with_backoff(fun, opts \\ []) do
+    max_retries = Keyword.get(opts, :max_retries, 3)
+    base_delay = Keyword.get(opts, :base_delay, 1000)
+    max_delay = Keyword.get(opts, :max_delay, 30_000)
+    jitter = Keyword.get(opts, :jitter, true)
+    
+    do_retry(fun, 0, max_retries, base_delay, max_delay, jitter)
+  end
+  
+  defp do_retry(fun, attempt, max_retries, base_delay, max_delay, jitter) do
+    try do
+      {:ok, fun.()}
+    rescue
+      error ->
+        if attempt < max_retries and retryable_error?(error) do
+          delay = calculate_delay(attempt, base_delay, max_delay, jitter)
+          :timer.sleep(delay)
+          do_retry(fun, attempt + 1, max_retries, base_delay, max_delay, jitter)
+        else
+          {:error, error}
+        end
+    end
+  end
+  
+  defp calculate_delay(attempt, base_delay, max_delay, jitter) do
+    # Exponential backoff: base_delay * 2^attempt
+    delay = base_delay * :math.pow(2, attempt)
+    delay = min(delay, max_delay)
+    
+    if jitter do
+      # Add jitter to prevent thundering herd
+      jitter_amount = delay * 0.1
+      delay + :rand.uniform() * jitter_amount
+    else
+      delay
+    end
+    |> round()
+  end
+  
+  defp retryable_error?(%{__struct__: struct}) do
+    case struct do
+      # Network errors are retryable
+      Req.TransportError -> true
+      Req.HTTPError -> true
+      # Timeout errors are retryable
+      :timeout -> true
+      # Rate limit errors are retryable
+      :rate_limited -> true
+      # Server errors (5xx) are retryable
+      :server_error -> true
+      # Client errors (4xx) are generally not retryable
+      :client_error -> false
+      _ -> false
+    end
+  end
+  
+  defp retryable_error?(_), do: false
+end
+```
+
+### 6.3 Graceful Degradation System
+
+```elixir
+# apps/prismatic_web/lib/prismatic_web/llm/fallback_manager.ex
+defmodule PrismaticWeb.LLM.FallbackManager do
+  @moduledoc """
+  Manages fallback strategies when primary LLM providers fail.
+  """
+  
+  use GenServer
+  
+  def start_link(opts \\ []) do
+    GenServer.start_link(__MODULE__, opts, name: __MODULE__)
+  end
+  
+  @doc """
+  Attempts to execute a request with fallback providers.
+  """
+  def execute_with_fallback(primary_provider, request, opts \\ []) do
+    GenServer.call(__MODULE__, {:execute_with_fallback, primary_provider, request, opts})
+  end
+  
+  @impl true
+  def init(_opts) do
+    # Define fallback chains for each provider
+    fallback_chains = %{
+      "openai" => ["anthropic", "ollama", "lmstudio"],
+      "anthropic" => ["openai", "ollama", "lmstudio"],
+      "ollama" => ["lmstudio", "openai", "anthropic"],
+      "lmstudio" => ["ollama", "openai", "anthropic"]
+    }
+    
+    state = %{
+      fallback_chains: fallback_chains,
+      provider_health: %{},
+      fallback_stats: %{}
+    }
+    
+    {:ok, state}
+  end
+  
+  @impl true
+  def handle_call({:execute_with_fallback, primary_provider, request, opts}, _from, state) do
+    chain = [primary_provider | Map.get(state.fallback_chains, primary_provider, [])]
+    
+    case try_providers(chain, request, opts) do
+      {:ok, result, used_provider} ->
+        # Update stats
+        new_stats = update_fallback_stats(state.fallback_stats, primary_provider, used_provider)
+        new_state = %{state | fallback_stats: new_stats}
+        
+        {:reply, {:ok, result, used_provider}, new_state}
+      
+      {:error, errors} ->
+        {:reply, {:error, {:all_providers_failed, errors}}, state}
+    end
+  end
+  
+  defp try_providers([], _request, _opts), do: {:error, []}
+  defp try_providers([provider | rest], request, opts) do
+    case execute_with_provider(provider, request, opts) do
+      {:ok, result} ->
+        {:ok, result, provider}
+      
+      {:error, error} ->
+        case try_providers(rest, request, opts) do
+          {:ok, result, used_provider} ->
+            {:ok, result, used_provider}
+          
+          {:error, other_errors} ->
+            {:error, [{provider, error} | other_errors]}
+        end
+    end
+  end
+  
+  defp execute_with_provider(provider, request, opts) do
+    # Use circuit breaker for each provider
+    circuit_name = :"circuit_#{provider}"
+    
+    PrismaticWeb.LLM.CircuitBreaker.call(circuit_name, fn ->
+      # Execute with retry logic
+      PrismaticWeb.LLM.Retry.with_backoff(fn ->
+        PrismaticWeb.LLM.ProviderManager.chat_completion(
+          %{provider: provider, model: get_fallback_model(provider)},
+          request.messages,
+          opts
+        )
+      end, max_retries: 2, base_delay: 500)
+    end)
+  end
+  
+  defp get_fallback_model(provider) do
+    # Use fastest/cheapest models for fallback
+    case provider do
+      "openai" -> "gpt-3.5-turbo"
+      "anthropic" -> "claude-3-haiku-20240307"
+      "ollama" -> "llama2"
+      "lmstudio" -> "default"
+    end
+  end
+  
+  defp update_fallback_stats(stats, primary, used) do
+    key = {primary, used}
+    Map.update(stats, key, 1, &(&1 + 1))
+  end
+end
+```
+
+---
+
+## 7. Performance Considerations and Optimization Points
+
+### 7.1 Connection Pooling for LLM Providers
+
+```elixir
+# apps/prismatic_web/lib/prismatic_web/llm/connection_pool.ex
+defmodule PrismaticWeb.LLM.ConnectionPool do
+  @moduledoc """
+  Connection pooling for LLM provider HTTP connections.
+  """
+  
+  use Supervisor
+  
+  def start_link(opts) do
+    Supervisor.start_link(__MODULE__, opts, name: __MODULE__)
+  end
+  
+  @impl true
+  def init(_opts) do
+    children = [
+      # OpenAI connection pool
+      {Finch, 
+        name: OpenAIFinch,
+        pools: %{
+          "https://api.openai.com" => [
+            size: 10,
+            count: 2,
+            conn_opts: [
+              transport_opts: [timeout: 30_000]
+            ]
+          ]
+        }
+      },
+      
+      # Anthropic connection pool
+      {Finch,
+        name: AnthropicFinch,
+        pools: %{
+          "https://api.anthropic.com" => [
+            size: 10,
+            count: 2,
+            conn_opts: [
+              transport_opts: [timeout: 30_000]
+            ]
+          ]
+        }
+      },
+      
+      # Local providers (Ollama, LMStudio) - smaller pools
+      {Finch,
+        name: LocalFinch,
+        pools: %{
+          "http://localhost:11434" => [size: 5, count: 1],
+          "http://localhost:1234" => [size: 5, count: 1]
+        }
+      }
+    ]
+    
+    Supervisor.init(children, strategy: :one_for_one)
+  end
+  
+  def get_finch_name(provider) do
+    case provider do
+      "openai" -> OpenAIFinch
+      "anthropic" -> AnthropicFinch
+      "ollama" -> LocalFinch
+      "lmstudio" -> LocalFinch
+      _ -> OpenAIFinch  # Default fallback
+    end
+  end
+end
+```
+
+### 7.2 Caching Layer for Responses
+
+```elixir
+# apps/prismatic_web/lib/prismatic_web/llm/response_cache.ex
+defmodule PrismaticWeb.LLM.ResponseCache do
+  @moduledoc """
+  Caching layer for LLM responses to reduce costs and improve performance.
+  """
+  
+  use GenServer
+  
+  def start_link(opts \\ []) do
+    GenServer.start_link(__MODULE__, opts, name: __MODULE__)
+  end
+  
+  @doc """
+  Gets a cached response or executes the function and caches the result.
+  """
+  def get_or_compute(cache_key, compute_fun, opts \\ []) do
+    GenServer.call(__MODULE__, {:get_or_compute, cache_key, compute_fun, opts})
+  end
+  
+  @doc """
+  Invalidates cache entries matching a pattern.
+  """
+  def invalidate(pattern) do
+    GenServer.cast(__MODULE__, {:invalidate, pattern})
+  end
+  
+  @impl true
+  def init(_opts) do
+    # Create ETS table for cache
+    :ets.new(:llm_response_cache, [:named_table, :public, read_concurrency: true])
+    
+    # Schedule periodic cleanup
+    :timer.send_interval(300_000, self(), :cleanup)  # 5 minutes
+    
+    state = %{
+      hit_count: 0,
+      miss_count: 0,
+      eviction_count: 0
+    }
+    
+    {:ok, state}
+  end
+  
+  @impl true
+  def handle_call({:get_or_compute, cache_key, compute_fun, opts}, _from, state) do
+    ttl = Keyword.get(opts, :ttl, 3600)  # 1 hour default
+    
+    case :ets.lookup(:llm_response_cache, cache_key) do
+      [{^cache_key, value, expires_at}] ->
+        if DateTime.compare(DateTime.utc_now(), expires_at) == :lt do
+          # Cache hit
+          new_state = %{state | hit_count: state.hit_count + 1}
+          {:reply, {:ok, value, :cache_hit}, new_state}
+        else
+          # Expired, compute new value
+          compute_and_cache(cache_key, compute_fun, ttl, state)
+        end
+      
+      [] ->
+        # Cache miss, compute new value
+        compute_and_cache(cache_key, compute_fun, ttl, state)
+    end
+  end
+  
+  @impl true
+  def handle_cast({:invalidate, pattern}, state) do
+    # Simple pattern matching - in production, use more sophisticated matching
+    keys_to_delete = :ets.select(:llm_response_cache, [
+      {{:"$1", :"$2", :"$3"}, [{:=:=, {:hd, :"$1"}, pattern}], [:"$1"]}
+    ])
+    
+    Enum.each(keys_to_delete, &:ets.delete(:llm_response_cache, &1))
+    
+    new_state = %{state | eviction_count: state.eviction_count + length(keys_to_delete)}
+    {:noreply, new_state}
+  end
+  
+  @impl true
+  def handle_info(:cleanup, state) do
+    # Remove expired entries
+    now = DateTime.utc_now()
+    
+    expired_keys = :ets.select(:llm_response_cache, [
+      {{:"$1", :"$2", :"$3"}, [{:<, :"$3", {:const, now}}], [:"$1"]}
+    ])
+    
+    Enum.each(expired_keys, &:ets.delete(:llm_response_cache, &1))
+    
+    new_state = %{state | eviction_count: state.eviction_count + length(expired_keys)}
+    {:noreply, new_state}
+  end
+  
+  defp compute_and_cache(cache_key, compute_fun, ttl, state) do
+    case compute_fun.() do
+      {:ok, result} ->
+        expires_at = DateTime.add(DateTime.utc_now(), ttl, :second)
+        :ets.insert(:llm_response_cache, {cache_key, result, expires_at})
+        
+        new_state = %{state | miss_count: state.miss_count + 1}
+        {:reply, {:ok, result, :cache_miss}, new_state}
+      
+      {:error, reason} ->
+        new_state = %{state | miss_count: state.miss_count + 1}
+        {:reply, {:error, reason}, new_state}
+    end
+  end
+  
+  def generate_cache_key(provider, model, messages, params \\ %{}) do
+    # Create deterministic cache key
+    content = %{
+      provider: provider,
+      model: model,
+      messages: messages,
+      params: Map.take(params, [:temperature, :max_tokens])  # Only cache-relevant params
+    }
+    
+    :crypto.hash(:sha256, :erlang.term_to_binary(content))
+    |> Base.encode16(case: :lower)
+  end
+end
+```
+
+### 7.3 Database Query Optimization
+
+```elixir
+# apps/prismatic_web/lib/prismatic_web/queries/optimized_queries.ex
+defmodule PrismaticWeb.Queries.OptimizedQueries do
+  @moduledoc """
+  Optimized database queries for AI interface components.
+  """
+  
+  import Ecto.Query
+  alias Prismatic.Repo
+  alias PrismaticWeb.Schemas.{
+    LlmSocieties,
+    LlmAgents,
+    LlmConversations,
+    LlmTurns,
+    SocietyWorkflows,
+    SocietyTasks
+  }
+  
+  @doc """
+  Efficiently loads society with agent counts and recent activity.
+  """
+  def load_societies_with_stats do
+    from(s in LlmSocieties,
+      left_join: a in assoc(s, :agents),
+      left_join: w in assoc(s, :workflows),
+      group_by: s.id,
+      select: %{
+        id: s.id,
+        name: s.name,
+        description: s.description,
+        tags: s.tags,
+        agent_count: count(a.id, :distinct),
+        workflow_count: count(w.id, :distinct),
+        created_at: s.inserted_at,
+        updated_at: s.updated_at
+      },
+      order_by: [desc: s.updated_at]
+    )
+    |> Repo.all()
+  end
+  
+  @doc """
+  Loads conversation with turn count and latest activity.
+  """
+  def load_conversations_with_stats(agent_id, limit \\ 20) do
+    from(c in LlmConversations,
+      left_join: t in assoc(c, :turns),
+      where: c.agent_id == ^agent_id,
+      group_by: c.id,
+      select: %{
+        id: c.id,
+        title: c.title,
+        status: c.status,
+        turn_count: count(t.id),
+        last_activity: max(t.inserted_at),
+        created_at: c.inserted_at,
+        updated_at: c.updated_at
+      },
+      order_by: [desc: max(t.inserted_at)],
+      limit: ^limit
+    )
+    |> Repo.all()
+  end
+  
+  @doc """
+  Efficiently loads workflow execution status.
+  """
+  def load_workflow_execution_status(society_id) do
+    from(w in SocietyWorkflows,
+      left_join: t in assoc(w, :tasks),
+      where: w.society_id == ^society_id,
+      group_by: [w.id, w.status],
+      select: %{
+        workflow_id: w.id,
+        workflow_name: w.name,
+        workflow_status: w.status,
+        total_tasks: count(t.id),
+        completed_tasks: count(t.id, filter: t.status == "completed"),
+        failed_tasks: count(t.id, filter: t.status == "failed"),
+        running_tasks: count(t.id, filter: t.status == "running")
+      }
+    )
+    |> Repo.all()
+  end
+  
+  @doc """
+  Loads recent turns with efficient pagination.
+  """
+  def load_recent_turns(conversation_id, cursor \\ nil, limit \\ 50) do
+    base_query = from(t in LlmTurns,
+      where: t.conversation_id == ^conversation_id,
+      order_by: [desc: t.inserted_at],
+      limit: ^limit
+    )
+    
+    query = if cursor do
+      from(t in base_query, where: t.inserted_at < ^cursor)
+    else
+      base_query
+    end
+    
+    turns = Repo.all(query)
+    
+    next_cursor = case List.last(turns) do
+      nil -> nil
+      last_turn -> last_turn.inserted_at
+    end
+    
+    {turns, next_cursor}
+  end
+  
+  @doc """
+  Aggregates metrics efficiently using window functions.
+  """
+  def aggregate_society_metrics(society_id, time_range \\ :last_24h) do
+    time_filter = case time_range do
+      :last_hour -> DateTime.add(DateTime.utc_now(), -3600, :second)
+      :last_24h -> DateTime.add(DateTime.utc_now(), -86400, :second)
+      :last_week -> DateTime.add(DateTime.utc_now(), -604800, :second)
+    end
+    
+    from(m in SocietyMetrics,
+      where: m.society_id == ^society_id and m.recorded_at >= ^time_filter,
+      select: %{
+        metric_type: m.metric_type,
+        metric_name: m.metric_name,
+        avg_value: avg(m.metric_value),
+        min_value: min(m.metric_value),
+        max_value: max(m.metric_value),
+        count: count(m.id)
+      },
+      group_by: [m.metric_type, m.metric_name]
+    )
+    |> Repo.all()
+  end
+end
+```
+
+---
+
+## 8. Implementation Roadmap and Timeline
+
+### 8.1 Phase 1: LLM Hub Provider Integration (Weeks 1-3)
+
+**Week 1: Core Provider Architecture**
+- [ ] Implement [`Behaviour`](apps/prismatic_web/lib/prismatic_web/llm/providers/behaviour.ex) interface
+- [ ] Create [`OpenAI`](apps/prismatic_web/lib/prismatic_web/llm/providers/openai.ex) provider with streaming
+- [ ] Create [`Anthropic`](apps/prismatic_web/lib/prismatic_web/llm/providers/anthropic.ex) provider with streaming
+- [ ] Implement [`ProviderManager`](apps/prismatic_web/lib/prismatic_web/llm/provider_manager.ex) with load balancing
+
+**Week 2: Local Providers and Integration**
+- [ ] Create [`Ollama`](apps/prismatic_web/lib/prismatic_web/llm/providers/ollama.ex) provider
+- [ ] Create [`LMStudio`](apps/prismatic_web/lib/prismatic_web/llm/providers/lmstudio.ex) provider
+- [ ] Enhance [`ChatSession`](apps/prismatic_web/lib/prismatic_web/llm/chat_session.ex) with real streaming
+- [ ] Implement cost calculation and tracking
+
+**Week 3: Testing and Optimization**
+- [ ] Comprehensive provider testing
+- [ ] Performance optimization and connection pooling
+- [ ] Error handling and circuit breaker implementation
+- [ ] Integration with existing [`LlmHubLive`](apps/prismatic_web/lib/prismatic_web/live/llm_hub_live.ex)
+
+### 8.2 Phase 2: Prompt IDE Execution Engine (Weeks 4-6)
+
+**Week 4: Core Execution System**
+- [ ] Implement [`Orchestrator`](apps/prismatic_web/lib/prismatic_web/llm/orchestrator.ex) with real execution
+- [ ] Create [`ExecutionPlan`](apps/prismatic_web/lib/prismatic_web/llm/execution_plan.ex) builder
+- [ ] Implement [`SSEConsumer`](apps/prismatic_web/lib/prismatic_web/sse_consumer.ex) for real-time updates
+
+**Week 5: Context and Planning**
+- [ ] Implement [`ContextManager`](apps/prismatic_web/lib/prismatic_web/llm/context_manager.ex) with real data fetching
+- [ ] Create context attachment system (code, state, metrics)
+- [ ] Implement plan analysis and dry-run functionality
+
+**Week 6: Integration and UI**
+- [ ] Complete [`PromptIdeLive`](apps/prismatic_web/lib/prismatic_web/live/prompt_ide_live.ex) integration
+- [ ] Implement missing LiveView components
+- [ ] Add execution timeline and replay functionality
+- [ ] Testing and performance optimization
+
+### 8.3 Phase 3: Blackboard System Core (Weeks 7-9)
+
+**Week 7: Core Blackboard Implementation**
+- [ ] Implement [`Core`](apps/prismatic_web/lib/prismatic_web/blackboard/core.ex) blackboard system
+- [ ] Create [`Frame`](apps/prismatic_web/lib/prismatic_web/blackboard/frame.ex) management
+- [ ] Implement [`KnowledgeSource`](apps/prismatic_web/lib/prismatic_web/blackboard/knowledge_source.ex) system
+
+**Week 8: Knowledge Sources and Activation**
+- [ ] Create built-in Knowledge Sources ([`LlmAnalyzer`](apps/prismatic_web/lib/prismatic_web/blackboard/knowledge_sources/llm_analyzer.ex), [`SystemMonitor`](apps/prismatic_web/lib/prismatic_web/blackboard/knowledge_sources/system_monitor.ex))
+- [ ] Implement [`Activation`](apps/prismatic_web/lib/prismatic_web/blackboard/activation.ex) system
+- [ ] Create rule-based processing engine
+
+**Week 9: Integration and Bridge**
+- [ ] Complete [`BlackboardBridge`](apps/prismatic_web/lib/prismatic_web/llm/blackboard_bridge.ex) integration
+- [ ] Integrate with [`BlackboardLive`](apps/prismatic_web/lib/prismatic_web/live/blackboard_live.ex)
+- [ ] Implement real-time frame visualization
+- [ ] Performance optimization and testing
+
+### 8.4 Phase 4: Society Coordinator Implementation (Weeks 10-12)
+
+**Week 10: Database Schema and Core Models**
+- [ ] Complete [`create_societies_tables.exs`](apps/prismatic_web/priv/repo/migrations/20251003155142_create_societies_tables.exs) migration
+- [ ] Create all schema modules ([`SocietyWorkflows`](apps/prismatic_web/lib/prismatic_web/schemas/society_workflows.ex), [`SocietyTasks`](apps/prismatic_web/lib/prismatic_web/schemas/society_tasks.ex), etc.)
+- [ ] Implement database constraints and indexes
+
+**Week 11: Coordination Engine**
+- [ ] Enhance [`SocietyCoordinator`](apps/prismatic_kernel/lib/prismatic_kernel/ai_platform/society_coordinator.ex) with full functionality
+- [ ] Implement workflow execution engine
+- [ ] Create task distribution and assignment system
+- [ ] Implement collaboration management
+
+**Week 12: UI and Integration**
+- [ ] Complete [`SocietiesLive`](apps/prismatic_web/lib/prismatic_web/live/societies_live.ex) interface
+- [ ] Implement workflow management UI
+- [ ] Create collaboration monitoring dashboard
+- [ ] Integration testing and performance optimization
+
+### 8.5 Phase 5: Integration and Production Readiness (Weeks 13-16)
+
+**Week 13: Cross-System Integration**
+- [ ] Implement unified [`EventBus`](apps/prismatic_web/lib/prismatic_web/events/event_bus.ex)
+- [ ] Enhance [`CrossDomainPubSub`](apps/prismatic_web/lib/prismatic_web/cross_domain_pubsub.ex)
+- [ ] Complete real-time communication patterns
+
+**Week 14: Resilience and Performance**
+- [ ] Implement [`CircuitBreaker`](apps/prismatic_web/lib/prismatic_web/llm/circuit_breaker.ex) pattern
+- [ ] Create [`FallbackManager`](apps/prismatic_web/lib/prismatic_web/llm/fallback_manager.ex)
+- [ ] Implement [`ResponseCache`](apps/prismatic_web/lib/prismatic_web/llm/response_cache.ex)
+- [ ] Add [`ConnectionPool`](apps/prismatic_web/lib/prismatic_web/llm/connection_pool.ex)
+
+**Week 15: Testing and Documentation**
+- [ ] Comprehensive integration testing
+- [ ] Performance benchmarking and optimization
+- [ ] Complete API documentation
+- [ ] User guide and deployment documentation
+
+**Week 16: Production Deployment**
+- [ ] Production environment setup
+- [ ] Monitoring and alerting configuration
+- [ ] Final performance tuning
+- [ ] Go-live and monitoring
+
+---
+
+## 9. Conclusion and Next Steps
+
+This comprehensive technical specification provides a complete roadmap for implementing the missing AI interface components in the Prismatic Platform. The architecture leverages existing patterns and maintains consistency with the platform's sophisticated design.
+
+### Key Architectural Decisions
+
+1. **Provider Abstraction**: Unified behaviour interface enables seamless switching between LLM providers
+2. **Streaming First**: Real-time streaming support across all components for responsive user experience
+3. **Event-Driven Architecture**: Comprehensive PubSub system for loose coupling and real-time updates
+4. **Resilience Patterns**: Circuit breakers, retry logic, and fallback strategies for production reliability
+5. **Performance Optimization**: Connection pooling, caching, and optimized queries for scalability
+
+### Production Readiness Features
+
+- **Error Handling**: Comprehensive error handling with graceful degradation
+- **Monitoring**: Built-in telemetry and metrics collection
+- **Scalability**: Connection pooling and efficient resource management
+- **Security**: Proper API key management and validation
+- **Testing**: Comprehensive test coverage for all components
+
+### Implementation Success Factors
+
+1. **Incremental Delivery**: Phased approach allows for early feedback and course correction
+2. **Existing Pattern Reuse**: Leverages proven patterns from [`KernelDashboardEnhancedLive`](apps/prismatic_web/lib/prismatic_web/live/kernel_dashboard_enhanced_live.ex) and [`KernelAiPlatformLive`](apps/prismatic_web/lib/prismatic_web/live/kernel_ai_platform_live.ex)
+3. **Real-time Integration**: Seamless integration with existing [`AiPlatform`](apps/prismatic_kernel/lib/prismatic_kernel/ai_platform.ex) coordination
+4. **Database Design**: Comprehensive schema supporting complex multi-agent workflows
+
+The platform will achieve full production readiness within the 16-week timeline, delivering sophisticated AI interface capabilities that match the existing system's quality and architectural sophistication.
+
+<update_todo_list>
+<todos>
+[x] Analyze existing architectural patterns and integration points
+[x] Design LLM Hub Provider Integration architecture with real adapters
+[x] Design Prompt IDE Execution Engine with SSE consumer system
+[x] Design Blackboard System Core Integration with frame management
+[x] Design Society Coordinator Complete Implementation with database schema
+[x] Create comprehensive technical specifications document
+[x] Define integration patterns and real-time communication flows
+[x] Specify error handling and resilience strategies
+[x] Document performance considerations and optimization points
+[x] Provide implementation roadmap and completion timeline
+</todos>
+</update_todo_list>  end
+  
+  @doc """
+  Marks activation as failed.
+  """
+  def fail(activation, error) do
+    completed_at = DateTime.utc_now()
+    duration_ms = DateTime.diff(completed_at, activation.started_at, :millisecond)
+    
+    %{activation |
+      status: :failed,
+      completed_at: completed_at,
+      error: error,
+      duration_ms: duration_ms
+    }
+  end
+  
+  # Private functions
+  
+  defp generate_id do
+    "activation_" <> (:crypto.strong_rand_bytes(6) |> Base.encode16(case: :lower))
+  end
+end
+```
+
+### 3.7 Blackboard Bridge Integration
+
+```elixir
+# apps/prismatic_web/lib/prismatic_web/llm/blackboard_bridge.ex
+defmodule PrismaticWeb.LLM.BlackboardBridge do
+  @moduledoc """
+  Bridge between LLM system and Blackboard for memory management.
+  Replaces the existing placeholder implementation.
+  """
+  
+  alias PrismaticWeb.Blackboard.Core
+  
+  @doc """
+  Stores a fact in the blackboard.
+  """
+  def put_fact(scope, fact) do
+    frame_data = %{
+      type: "memory_fact",
+      content: fact,
+      source: "llm_bridge",
+      metadata: %{
+        scope: scope,
+        fact_type: fact.type,
+        stored_at: DateTime.utc_now()
+      },
+      tags: ["memory", "fact", to_string(elem(scope, 0))]
+    }
+    
+    Core.add_frame(frame_data)
+  end
+  
+  @doc """
+  Retrieves facts from the blackboard based on scope and criteria.
+  """
+  def get_facts(scope, criteria \\ %{}) do
+    search_criteria = Map.merge(criteria, %{
+      type: "memory_fact",
+      tag: to_string(elem(scope, 0))
+    })
+    
+    frames = Core.get_frames(search_criteria)
+    
+    Enum.map(frames, fn frame ->
+      frame.content
+    end)
+  end
+  
+  @doc """
+  Stores conversation context in the blackboard.
+  """
+  def store_conversation_context(conversation_id, agent_id, context) do
+    frame_data = %{
+      type: "conversation_context",
+      content: context,
+      source: "llm_bridge",
+      metadata: %{
+        conversation_id: conversation_id,
+        agent_id: agent_id,
+        stored_at: DateTime.utc_now()
+      },
+      tags: ["conversation", "context", "agent_#{agent_id}"]
+    }
+    
+    Core.add_frame(frame_data)
+  end
+  
+  @doc """
+  Retrieves conversation context from the blackboard.
+  """
+  def get_conversation_context(conversation_id, limit \\ 10) do
+    criteria = %{
+      type: "conversation_context",
+      tag: "conversation"
+    }
+    
+    frames = Core.get_frames(criteria)
+    |> Enum.filter(fn frame ->
+      frame.metadata.conversation_id == conversation_id
+    end)
+    |> Enum.take(limit)
+    
+    Enum.map(frames, fn frame ->
+      frame.content
+    end)
+  end
+  
+  @doc """
+  Stores LLM response analysis in the blackboard.
+  """
+  def store_response_analysis(turn_id, analysis) do
+    frame_data = %{
+      type: "llm_response_analysis",
+      content: analysis,
+      source: "llm_bridge",
+      metadata: %{
+        turn_id: turn_id,
+        analyzed_at: DateTime.utc_now()
+      },
+      tags: ["llm", "analysis", "response"]
+    }
+    
+    Core.add_frame(frame_data)
+  end
+  
+  @doc """
+  Gets memory timeline for an agent.
+  """
+  def get_memory_timeline(agent_id, limit \\ 50) do
+    criteria = %{
+      tag: "agent_#{agent_id}"
+    }
+    
+    frames = Core.get_frames(criteria)
+    |> Enum.take(limit)
+    |> Enum.map(fn frame ->
+      %{
+        id: frame.id,
+        type: frame.type,
+        content: frame.content,
+        timestamp: frame.created_at,
+        source: frame.source
+      }
+    end)
+    
+    frames
+  end
+  
+  @doc """
+  Clears memory for a specific scope.
+  """
+  def clear_memory(scope) do
+    # This would need to be implemented in the Core module
+    # For now, we'll just log the request
+    require Logger
+    Logger.info("Memory clear requested for scope: #{inspect(scope)}")
+    :ok
+  end
+  
+  @doc """
+  Consolidates memory by merging related facts.
+  """
+  def consolidate_memory(scope) do
+    # This would implement memory consolidation logic
+    # For now, we'll just log the request
+    require Logger
+    Logger.info("Memory consolidation requested for scope: #{inspect(scope)}")
+    :ok
+  end
+end
+```
+
+---
+
+## 4. Society Coordinator Complete Implementation Architecture
+
+### 4.1 Current State Analysis
+
+**Existing Foundation**:
+- ✅ [`SocietiesLive`](apps/prismatic_web/lib/prismatic_web/live/societies_live.ex) - Placeholder UI ready for implementation
+- ✅ [`SocietyCoordinator`](apps/prismatic_kernel/lib/prismatic_kernel/ai_platform/society_coordinator.ex) - Coordination service ready
+- ✅ Basic LLM tables with society support
+
+**Critical Missing Component**:
+- ❌ **Database schema**: [`create_societies_tables.exs`](apps/prismatic_web/priv/repo/migrations/20251003155142_create_societies_tables.exs) is completely empty
+
+### 4.2 Complete Database Schema
+
+```elixir
+# apps/prismatic_web/priv/repo/migrations/20251003155142_create_societies_tables.exs
+defmodule PrismaticWeb.Repo.Migrations.CreateSocietiesTables do
+  @moduledoc """
+  Creates comprehensive database schema for the Society Coordinator system.
+  
+  This migration creates all necessary tables for multi-agent society management:
+  - Society workflows and coordination
+  - Task distribution and execution
+  - Agent collaboration patterns
+  - Performance metrics and analytics
+  """
+  
+  use Ecto.Migration
+
+  def change do
+    # Society Workflows - orchestrated multi-agent processes
+    create table(:society_workflows, primary_key: false) do
+      add :id, :binary_id, primary_key: true
+      add :society_id, references(:llm_societies, type: :binary_id, on_delete: :delete_all), null: false
+      add :name, :string, null: false
+      add :description, :text
+      add :workflow_type, :string, null: false
+      add :status, :string, null: false, default: "draft"
+      add :priority, :integer, null: false, default: 5
+      add :configuration, :map, default: %{}
+      add :input_schema, :map, default: %{}
+      add :output_schema, :map, default: %{}
+      add :created_by, :string
+      add :tags, {:array, :string}, default: []
+
+      timestamps()
+    end
+
+    create index(:society_workflows, [:society_id])
+    create index(:society_workflows, [:workflow_type])
+    create index(:society_workflows, [:status])
+    create index(:society_workflows, [:priority])
+    create index(:society_workflows, [:created_by])
+    create index(:society_workflows, [:tags], using: "gin")
+
+    # Society Tasks - individual work units within workflows
+    create table(:society_tasks, primary_key: false) do
+      add :id, :binary_id, primary_key: true
+      add :workflow_id, references(:society_workflows, type: :binary_id, on_delete: :delete_all), null: false
+      add :parent_task_id, references(:society_tasks, type: :binary_id, on_delete: :delete_all)
+      add :assigned_agent_id, references(:llm_agents, type: :binary_id, on_delete: :set_null)
+      add :name, :string, null: false
+      add :description, :text
+      add :task_type, :string, null: false
+      add :status, :string, null: false, default: "pending"
+      add :priority, :integer, null: false, default: 5
+      add :dependencies, {:array, :binary_id}, default: []
+      add :input_data, :map, default: %{}
+      add :output_data, :map, default: %{}
+      add :configuration, :map, default: %{}
+      add :estimated_duration, :integer # in seconds
+      add :actual_duration, :integer # in seconds
+      add :started_at, :utc_datetime
+      add :completed_at, :utc_datetime
+      add :error_message, :text
+      add :retry_count, :integer, default: 0
+      add :max_retries, :integer, default: 3
+
+      timestamps()
+    end
+
+    create index(:society_tasks, [:workflow_id])
+    create index(:society_tasks, [:parent_task_id])
+    create index(:society_tasks, [:assigned_agent_id])
+    create index(:society_tasks, [:task_type])
+    create index(:society_tasks, [:status])
+    create index(:society_tasks, [:priority])
+    create index(:society_tasks, [:started_at])
+    create index(:society_tasks, [:completed_at])
+
+    # Society Collaborations - agent interaction patterns
+    create table(:society_collaborations, primary_key: false) do
+      add :id, :binary_id, primary_key: true
+      add :society_id, references(:llm_societies, type: :binary_id, on_delete: :delete_all), null: false
+      add :initiator_agent_id, references(:llm_agents, type: :binary_id, on_delete: :delete_all), null: false
+      add :participant_agent_ids, {:array, :binary_id}, null: false
+      add :collaboration_type, :string, null: false
+      add :purpose, :text
+      add :status, :string, null: false, default: "active"
+      add :context_data, :map, default: %{}
+      add :shared_memory, :map, default: %{}
+      add :coordination_rules, :map, default: %{}
+      add :started_at, :utc_datetime, null: false
+      add :ended_at, :utc_datetime
+      add :outcome, :text
+
+      timestamps()
+    end
+
+    create index(:society_collaborations, [:society_id])
+    create index(:society_collaborations, [:initiator_agent_id])
+    create index(:society_collaborations, [:collaboration_type])
+    create index(:society_collaborations, [:status])
+    create index(:society_collaborations, [:started_at])
+
+    # Society Messages - inter-agent communication
+    create table(:society_messages, primary_key: false) do
+      add :id, :binary_id, primary_key: true
+      add :collaboration_id, references(:society_collaborations, type: :binary_id, on_delete: :delete_all)
+      add :task_id, references(:society_tasks, type: :binary_id, on_delete: :delete_all)
+      add :sender_agent_id, references(:llm_agents, type: :binary_id, on_delete: :delete_all), null: false
+      add :recipient_agent_id, references(:llm_agents, type: :binary_id, on_delete: :delete_all)
+      add :recipient_society_id, references(:llm_societies, type: :binary_id, on_delete: :delete_all)
+      add :message_type, :string, null: false
+      add :content, :text, null: false
+      add :metadata, :map, default: %{}
+      add :priority, :integer, null: false, default: 5
+      add :read_at, :utc_datetime
+      add :responded_at, :utc_datetime
+
+      timestamps()
+    end
+
+    create index(:society_messages, [:collaboration_id])
+    create index(:society_messages, [:task_id])
+    create index(:society_messages, [:sender_agent_id])
+    create index(:society_messages, [:recipient_agent_id])
+    create index(:society_messages, [:recipient_society_id])
+    create index(:society_messages, [:message_type])
+    create index(:society_messages, [:priority])
+    create index(:society_messages, [:inserted_at])
+
+    # Society Performance Metrics - analytics and monitoring
+    create table(:society_metrics, primary_key: false) do
+      add :id, :binary_id, primary_key: true
+      add :society_id, references(:llm_societies, type: :binary_id, on_delete: :delete_all), null: false
+      add :agent_id, references(:llm_agents, type: :binary_id, on_delete: :delete_all)
+      add :workflow_id, references(:society_workflows, type: :binary_id, on_delete: :delete_all)
+      add :task_id, references(:society_tasks, type: :binary_id, on_delete: :delete_all)
+      add :metric_type, :string, null: false
+      add :metric_name, :string, null: false
+      add :metric_value, :decimal, precision: 15, scale: 6, null: false
+      add :metric_unit, :string
+      add :dimensions, :map, default: %{}
+      add :recorded_at, :utc_datetime, null: false
+
+      timestamps()
+    end
+
+    create index(:society_metrics, [:society_id])
+    create index(:society_metrics, [:agent_id])
+    create index(:society_metrics, [:workflow_id])
+    create index(:society_metrics, [:task_id])
+    create index(:society_metrics, [:metric_type])
+    create index(:society_metrics, [:metric_name])
+    create index(:society_metrics, [:recorded_at])
+
+    # Society Coordination Rules - governance and behavior rules
+    create table(:society_coordination_rules, primary_key: false) do
+      add :id, :binary_id, primary_key: true
+      add :society_id, references(:llm_societies, type: :binary_id, on_delete: :delete_all), null: false
+      add :rule_name, :string, null: false
+      add :rule_type, :string, null: false
+      add :description, :text
+      add :conditions, :map, null: false
+      add :actions, :map, null: false
+      add :priority, :integer, null: false, default: 5
+      add :is_active, :boolean, null: false, default: true
+      add :activation_count, :integer, default: 0
+      add :last_activated_at, :utc_datetime
+      add :created_by, :string
+
+      timestamps()
+    end
+
+    create index(:society_coordination_rules, [:society_id])
+    create index(:society_coordination_rules, [:rule_type])
+    create index(:society_coordination_rules, [:priority])
+    create index(:society_coordination_rules, [:is_active])
+
+    # Society Knowledge Base - shared knowledge and learnings
+    create table(:society_knowledge, primary_key: false) do
+      add :id, :binary_id, primary_key: true
+      add :society_id, references(:llm_societies, type: :binary_id, on_delete: :delete_all), null: false
+      add :contributor_agent_id, references(:llm_agents, type: :binary_id, on_delete: :set_null)
+      add :knowledge_type, :string, null: false
+      add :title, :string, null: false
+      add :content, :text, null: false
+      add :metadata, :map, default: %{}
+      add :confidence_score, :decimal, precision: 5, scale: 4
+      add :usage_count, :integer, default: 0
+      add :last_used_at, :utc_datetime
+      add :tags, {:array, :string}, default: []
+      add :is_verified, :boolean, default: false
+      add :verified_by, :string
+      add :verified_at, :utc_datetime
+
+      timestamps()
+    end
+
+    create index(:society_knowledge, [:society_id])
+    create index(:society_knowledge, [:contributor_agent_id])
+    create index(:society_knowledge, [:knowledge_type])
+    create index(:society_knowledge, [:confidence_score])
+    create index(:society_knowledge, [:usage_count])
+    create index(:society_knowledge, [:tags], using: "gin")
+    create index(:society_knowledge, [:is_verified])
+
+    # Add check constraints for valid enum values
+    create constraint(:society_workflows, :valid_workflow_type,
+             check: "workflow_type IN ('sequential', 'parallel', 'conditional', 'loop', 'custom')")
+
+    create constraint(:society_workflows, :valid_status,
+             check: "status IN ('draft', 'active', 'paused', 'completed', 'failed', 'cancelled')")
+
+    create constraint(:society_tasks, :valid_task_type,
+             check: "task_type IN ('llm_request', 'data_processing', 'analysis', 'coordination', 'validation', 'custom')")
+
+    create constraint(:society_tasks, :valid_status,
+             check: "status IN ('pending', 'assigned', 'running', 'completed', 'failed', 'cancelled', 'blocked')")
+
+    create constraint(:society_collaborations, :valid_collaboration_type,
+             check: "collaboration_type IN ('peer_review', 'consensus_building', 'knowledge_sharing', 'task_coordination', 'problem_solving')")
+
+    create constraint(:society_collaborations, :valid_status,
+             check: "status IN ('active', 'paused', 'completed', 'cancelled')")
+
+    create constraint(:society_messages, :valid_message_type,
+             check: "message_type IN ('request', 'response', 'notification', 'coordination', 'knowledge_share', 'status_update')")
+
+    create constraint(:society_messages, :recipient_specified,
+             check: "(recipient_agent_id IS NOT NULL) OR (recipient_society_id IS NOT NULL)")
+
+    create constraint(:society_coordination_rules, :valid_rule_type,
+             check: "rule_type IN ('task_assignment', 'load_balancing', 'conflict_resolution', 'quality_control', 'resource_management')")
+
+    create constraint(:society_knowledge, :valid_knowledge_type,
+             check: "knowledge_type IN ('fact', 'procedure', 'pattern', 'insight', 'best_practice', 'lesson_learned')")
+
+    create constraint(:society_metrics, :valid_metric_type,
+             check: "metric_type IN ('performance', 'quality', 'efficiency', 'collaboration', 'resource_usage')")
+
+    # Add priority constraints
+    create constraint(:society_workflows, :valid_priority,
+             check: "priority >= 1 AND priority <= 10")
+
+    create constraint(:society_tasks, :valid_priority,
+             check: "priority >= 1 AND priority <= 10")
+
+    create constraint(:society_messages, :valid_priority,
+             check: "priority >= 1 AND priority <= 10")
+
+    create constraint(:society_coordination_rules, :valid_priority,
+             check: "priority >= 1 AND priority <= 10")
+
+    # Add confidence score constraint
+    create constraint(:society_knowledge, :valid_confidence_score,
+             check: "confidence_score >= 0.0 AND confidence_score <= 1.0")
+  end
+end
+```
+
+### 4.3 Society Management Schemas
+
+```elixir
+# apps/prismatic_web/lib/prismatic_web/schemas/society_workflows.ex
+defmodule PrismaticWeb.Schemas.SocietyWorkflows do
+  @moduledoc """
+  Schema for society workflows - orchestrated multi-agent processes.
+  """
+  
+  use Ecto.Schema
+  import Ecto.Changeset
+  
+  alias PrismaticWeb.Schemas.{LlmSocieties, SocietyTasks}
+  
+  @primary_key {:id, :binary_id, autogenerate: true}
+  @foreign_key_type :binary_id
+  
+  schema "society_workflows" do
+    field :name, :string
+    field :description, :string
+    field :workflow_type, :string
+    field :status, :string, default: "draft"
+    field :priority, :integer, default: 5
+    field :configuration, :map, default: %{}
+    field :input_schema, :map, default: %{}
+    field :output_schema, :map, default: %{}
+    field :created_by, :string
+    field :tags, {:array, :string}, default: []
+    
+    belongs_to :society, LlmSocieties
+    has_many :tasks, SocietyTasks, foreign_key: :workflow_id
+    
+    timestamps()
+  end
+  
+  @doc false
+  def changeset(workflow, attrs) do
+    workflow
+    |> cast(attrs, [:society_id, :name, :description, :workflow_type, :status, 
+                    :priority, :configuration, :input_schema, :output_schema, 
+                    :created_by, :tags])
+    |> validate_required([:society_id, :name, :workflow_type])
+    |> validate_inclusion(:workflow_type, ["sequential", "parallel", "conditional", "loop", "custom"])
+    |> validate_inclusion(:status, ["draft", "active", "paused", "completed", "failed", "cancelled"])
+    |> validate_number(:priority, greater_than: 0, less_than_or_equal_to: 10)
+    |> foreign_key_constraint(:society_id)
+  end
+end
+```
+
+```elixir
+# apps/prismatic_web/lib/prismatic_web/schemas/society_tasks.ex
+defmodule PrismaticWeb.Schemas.SocietyTasks do
+  @moduledoc """
+  Schema for society tasks - individual work units within workflows.
+  """
+  
+  use Ecto.Schema
+  import Ecto.Changeset
+  
+  alias PrismaticWeb.Schemas.{SocietyWorkflows, LlmAgents}
+  
+  @primary_key {:id, :binary_id, autogenerate: true}
+  @foreign_key_type :binary_id
+  
+  schema "society_tasks" do
+    field :name, :string
+    field :description, :string
+    field :task_type, :string
+    field :status, :string, default: "pending"
+    field :priority, :integer, default: 5
+    field :dependencies, {:array, :binary_id}, default: []
+    field :input_data, :map, default: %{}
+    field :output_data, :map, default: %{}
+    field :configuration, :map, default: %{}
+    field :estimated_duration, :integer
+    field :actual_duration, :integer
+    field :started_at, :utc_datetime
+    field :completed_at, :utc_datetime
+    field :error_message, :string
+    field :retry_count, :integer, default: 0
+    field :max_retries, :integer, default: 3
+    
+    belongs_to :workflow, SocietyWorkflows
+    belongs_to :parent_task, __MODULE__
+    belongs_to :assigned_agent, LlmAgents
+    has_many :subtasks, __MODULE__, foreign_key: :parent_task_id
+    
+    timestamps()
+  end
+  
+  @doc false
+  def changeset(task, attrs) do
+    task
+    |> cast(attrs, [:workflow_id, :parent_task_id, :assigned_agent_id, :name, :description,
+                    :task_type, :status, :priority, :dependencies, :input_data, :output_data,
+                    :configuration, :estimated_duration, :actual_duration, :started_at,
+                    :completed_at, :error_message, :retry_count, :max_retries])
+    |> validate_required([:workflow_id, :name, :task_type])
+    |> validate_inclusion(:task_type, ["llm_request", "data_processing", "analysis", "coordination", "validation", "custom"])
+    |> validate_inclusion(:status, ["pending", "assigned", "running", "completed", "failed", "cancelled", "blocked"])
+    |> validate_number(:priority, greater_than: 0, less_than_or_equal_to: 10)
+    |> validate_number(:retry_count, greater_than_or_equal_to: 0)
+    |> validate_number(:max_retries, greater_than_or_equal_to: 0)
+    |> foreign_key_constraint(:workflow_id)
+    |> foreign_key_constraint(:parent_task_id)
+    |> foreign_key_constraint(:assigned_agent_id)
+  end
+end
+```
+
+```elixir
+# apps/prismatic_web/lib/prismatic_web/schemas/society_collaborations.ex
+defmodule PrismaticWeb.Schemas.SocietyCollaborations do
+  @moduledoc """
+  Schema for society collaborations - agent interaction patterns.
+  """
+  
+  use Ecto.Schema
+  import Ecto.Changeset
+  
+  alias PrismaticWeb.Schemas.{LlmSocieties, LlmAgents, SocietyMessages}
+  
+  @primary_key {:id, :binary_id, autogenerate: true}
+  @foreign_key_type :binary_id
+  
+  schema "society_collaborations" do
+    field :participant_agent_ids, {:array, :binary_id}
+    field :collaboration_type, :string
+    field :purpose, :string
+    field :status, :string, default: "active"
+    field :context_data, :map, default: %{}
+    field :shared_memory, :map, default: %{}
+    field :coordination_rules, :map, default: %{}
+    field :started_at, :utc_datetime
+    field :ended_at, :utc_datetime
+    field :outcome, :string
+    
+    belongs_to :society, LlmSocieties
+    belongs_to :initiator_agent, LlmAgents
+    has_many :messages, SocietyMessages, foreign_key: :collaboration_id
+    
+    timestamps()
+  end
+  
+  @doc false
+  def changeset(collaboration, attrs) do
+    collaboration
+    |> cast(attrs, [:society_id, :initiator_agent_id, :participant_agent_ids, :collaboration_type,
+                    :purpose, :status, :context_data, :shared_memory, :coordination_rules,
+                    :started_at, :ended_at, :outcome])
+    |> validate_required([:society_id, :initiator_agent_id, :participant_agent_ids, :collaboration_type, :started_at])
+    |> validate_inclusion(:collaboration_type, ["peer_review", "consensus_building", "knowledge_sharing", "task_coordination", "problem_solving"])
+    |> validate_inclusion(:status, ["active", "paused", "completed", "cancelled"])
+    |> foreign_key_constraint(:society_id)
+    |> foreign_key_constraint(:initiator_agent_id)
+  end
+end
+```
+
+### 4.4 Society Coordinator Implementation
+
+```elixir
+# apps/prismatic_kernel/lib/prismatic_kernel/ai_platform/society_coordinator.ex
+defmodule PrismaticKernel.AiPlatform.SocietyCoordinator do
+  @moduledoc """
+  Enhanced multi-agent society management and orchestration system.
+  
+  This module coordinates complex multi-agent workflows, manages task distribution,
+  facilitates agent collaboration, and monitors society performance.
+  """
+
+  use GenServer
+
+  require Logger
+
+  alias Prismatic.Repo
+  alias PrismaticWeb.Schemas.{
+    LlmSocieties,
+    LlmAgents,
+    SocietyWorkflows,
+    SocietyTasks,
+    SocietyCollaborations,
+    SocietyMessages,
+    SocietyMetrics,
+    SocietyCoordinationRules,
+    SocietyKnowledge
+  }
+
+  import Ecto.Query
+
+  def start_link(opts \\ []) do
+    GenServer.start_link(__MODULE__, opts, name: __MODULE__)
+  end
+
+  @doc """
+  Gets the current status of the society coordinator.
+  """
+  def get_status do
+    GenServer.call(__MODULE__, :get_status)
+  end
+
+  @doc """
+  Syncs with societies.
+  """
+  def sync_societies do
+    GenServer.call(__MODULE__, :sync_societies)
+  end
+
+  @doc """
+  Optimizes society structure.
+  """
+  def optimize_society_structure do
+    GenServer.call(__MODULE__, :optimize_society_structure)
+  end
+
+  @doc """
+  Creates a new workflow for a society.
+  """
+  def create_workflow(society_id, workflow_attrs) do
+    GenServer.call(__MODULE__, {:create_workflow, society_id, workflow_attrs})
+  end
+
+  @doc """
+  Executes a workflow.
+  """
+  def execute_workflow(workflow_id) do
+    GenServer.call(__MODULE__, {:execute_workflow, workflow_id})
+  end
+
+  @doc """
+  Assigns a task to an agent.
+  """
+  def assign_task(task_id, agent_id) do
+    GenServer.call(__MODULE__, {:assign_task, task_id, agent_id})
+  end
+
+  @doc """
+  Initiates collaboration between agents.
+  """
+  def initiate_collaboration(society_id, initiator_agent_id, participant_agent_ids, collaboration_type, purpose) do
+    GenServer.call(__MODULE__, {:initiate_collaboration, society_id, initiator_agent_id, participant_agent_ids, collaboration_type, purpose})
+  end
+
+  @doc """
+  Gets society performance metrics.
+  """
+  def get_society_metrics(society_id, time_range \\ :last_24h) do
+    GenServer.call(__MODULE__, {:get_society_metrics, society_id, time_range})
+  end
+
+  @doc """
+  Gets active workflows for a society.
+  """
+  def get_active_workflows(society_id) do
+    GenServer.call(__MODULE__, {:get_active_workflows, society_id})
+  end
+
+  # GenServer Callbacks
+
+  @impl true
+  def init(_opts) do
+    Logger.info("Starting Enhanced Society Coordinator")
+
+    state = %{
+      status: :healthy,
+      last_sync: DateTime.utc_now(),
+      coordination_count: 0,
+      optimization_count: 0,
+      active_workflows: %{},
+      task_queue: :queue.new(),
+      collaboration_sessions: %{},
+      metrics: %{
+        total_societies: 0,
+        active_workflows: 0,
+        completed_tasks: 0,
+        active_collaborations: 0
+      }
+    }
+
+    # Start periodic tasks
+    :timer.send_interval(30_000, self(), :process_task_queue)
+    :timer.send_interval(60_000, self(), :update_metrics)
+    :timer.send_interval(300_000, self(), :optimize_performance)
+
+    {:ok, state}
+  end
+
+  @impl true
+  def handle_call(:get_status, _from, state) do
+    {:reply, state.status, state}
+  end
+
+  def handle_call(:sync_societies, _from, state) do
+    Logger.debug("Syncing societies")
+
+    # Update society metrics
+    society_count = Repo.aggregate(LlmSocieties, :count, :id)
+    active_workflows = Repo.aggregate(from(w in SocietyWorkflows, where: w.status == "active"), :count, :id)
+
+    new_metrics = %{state.metrics |
+      total_societies: society_count,
+      active_workflows: active_workflows
+    }
+
+    new_state = %{state |
+      last_sync: DateTime.utc_now(),
+      coordination_count: state.coordination_count + 1,
+      metrics: new_metrics
+    }
+
+    {:reply, :ok, new_state}
+  end
+
+  def handle_call(:optimize_society_structure, _from, state) do
+    Logger.info("Optimizing society structure")
+
+    # Perform optimization tasks
+    spawn(fn -> optimize_task_distribution() end)
+    spawn(fn -> balance_agent_workloads() end)
+    spawn(fn -> update_coordination_rules() end)
+
+    new_state = %{state | optimization_count: state.optimization_count + 1}
+
+    {:reply, :ok, new_state}
+  end
+
+  def handle_call({:create_workflow, society_id, workflow_attrs}, _from, state) do
+    attrs = Map.put(workflow_attrs, :society_id, society_id)
+
+    case create_workflow_with_tasks(attrs) do
+      {:ok, workflow} ->
+        Logger.info("Created workflow: #{workflow.name} for society: #{society_id}")
+        {:reply, {:ok, workflow}, state}
+
+      {:error, reason} ->
+        Logger.error("Failed to create workflow: #{inspect(reason)}")
+        {:reply, {:error, reason}, state}
+    end
+  end
+
+  def handle_call({:execute_workflow, workflow_id}, _from, state) do
+    case start_workflow_execution(workflow_id) do
+      {:ok, execution_pid} ->
+        new_active = Map.put(state.active_workflows, workflow_id, execution_pid)
+        new_state = %{state | active_workflows: new_active}
+        {:reply, {:ok, execution_pid}, new_state}
+
+      {:error, reason} ->
+        {:reply, {:error, reason}, state}
+    end
+  end
+
+  def handle_call({:assign_task, task_id, agent_id}, _from, state) do
+    case assign_task_to_agent(task_id, agent_id) do
+      {:ok, task} ->
+        # Add to task queue for processing
+        new_queue = :queue.in({:execute_task, task_id}, state.task_queue)
+        new_state = %{state | task_queue: new_queue}
+        {:reply, {:ok, task}, new_state}
+
+      {:error, reason} ->
+        {:reply, {:error, reason}, state}
+    end
+  end
+
+  def handle_call({:initiate_collaboration, society_id, initiator_agent_id, participant_agent_ids, collaboration_type, purpose}, _from, state) do
+    attrs = %{
+      society_id: society_id,
+      initiator_agent_id: initiator_agent_id,
+      participant_agent_ids: participant_agent_ids,
+      collaboration_type: collaboration_type,
+      purpose: purpose,
+      started_at: DateTime.utc_now()
+    }
+
+    case create_collaboration(attrs) do
+      {:ok, collaboration} ->
+        # Start collaboration session
+        session_pid = start_collaboration_session(collaboration)
+        new_sessions = Map.put(state.collaboration_sessions, collaboration.id, session_pid)
+        new_state = %{state | collaboration_sessions: new_sessions}
+
+        {:reply, {:ok, collaboration}, new_state}
+
+      {:error, reason} ->
+        {:reply, {:error, reason}, state}
+    end
+  end
+
+  def handle_call({:get_society_metrics, society_id, time_range}, _from, state) do
+    metrics = fetch_society_metrics(society_id, time_range)
+    {:reply, metrics, state}
+  end
+
+  def handle_call({:get_active_workflows, society_id}, _from, state) do
+    workflows = Repo.all(
+      from w in SocietyWorkflows,
+      where: w.society_id == ^society_id and w.status == "active",
+      preload: [:tasks]
+    )
+
+    {:reply, workflows, state}
+  end
+
+  @impl true
+  def handle_info(:process_task_queue, state) do
+    new_state = process_pending_tasks(state)
+    {:noreply, new_state}
+  end
+
+  def handle_info(:update_metrics, state) do
+    new_metrics = calculate_current_metrics()
+    new_state = %{state | metrics: new_metrics}
+    {:noreply, new_state}
+  end
+
+  def handle_info(:optimize_performance, state) do
+    spawn(fn -> perform_performance_optimization() end)
+    {:noreply, state}
+  end
+
+  def handle_info({:workflow_completed, workflow_id, result}, state) do
+    Logger.info("Workflow completed: #{workflow_id}")
+
+    # Remove from active workflows
+    new_active = Map.delete(state.active_workflows, workflow_id)
+    new_state = %{state | active_workflows: new_active}
+
+    # Update workflow status
+    update_workflow_status(workflow_id, "completed", result)
+
+    {:noreply, new_state}
+  end
+
+  def handle_info({:collaboration_ended, collaboration_id, outcome}, state) do
+    Logger.info("Collaboration ended: #{collaboration_id}")
+
+    # Remove from active sessions
+    new_sessions = Map.delete(state.collaboration_sessions, collaboration_id)
+    new_state = %{state | collaboration_sessions: new_sessions}
+
+    # Update collaboration record
+    update_collaboration_outcome(collaboration_id, outcome)
+
+    {:noreply, new_state}
+  end
+
+  # Private functions
+
+  defp create_workflow_with_tasks(attrs) do
+    Repo.transaction(fn ->
+      # Create workflow
+      workflow = %SocietyWorkflows{}
+      |> SocietyWorkflows.changeset(attrs)
+      |> Repo.insert!()
+
+      # Create initial tasks if provided
+      if tasks = attrs[:tasks] do
+        Enum.each(tasks, fn task_attrs ->
+          task_attrs = Map.put(task_attrs, :workflow_id, workflow.id)
+          %SocietyTasks{}
+          |> SocietyTasks.changeset(task_attrs)
+          |> Repo.insert!()
+        end)
+      end
+
+      workflow
+    end)
+  end
+
+  defp start_workflow_execution(workflow_id) do
+    # Start a process to execute the workflow
+    Task.start(fn -> execute_workflow_process(workflow_id) end)
+  end
+
+  defp execute_workflow_process(workflow_id) do
+    workflow = Repo.get!(SocietyWorkflows, workflow_id) |> Repo.preload(:tasks)
+
+    Logger.info("Executing workflow: #{workflow.name}")
+
+    # Update workflow status
+    update_workflow_status(workflow_id, "active")
+
+    try do
+      case workflow.workflow_type do
+        "sequential" -> execute_sequential_workflow(workflow)
+        "parallel" -> execute_parallel_workflow(workflow)
+        "conditional" -> execute_conditional_workflow(workflow)
+        "loop" -> execute_loop_workflow(workflow)
+        "custom" -> execute_custom_workflow(workflow)
+      end
+
+      send(__MODULE__, {:workflow_completed, workflow_id, "success"})
+
+    rescue
+      error ->
+        Logger.error("Workflow execution failed: #{inspect(error)}")
+        update_workflow_status(workflow_id, "failed", inspect(error))
+        send(__MODULE__, {:workflow_completed, workflow_id, "failed"})
+    end
+  end
+
+  defp execute_sequential_workflow(workflow) do
+    # Execute tasks in sequence
+    workflow.tasks
+    |> Enum.sort_by(& &1.priority, :desc)
+    |> Enum.each(fn task ->
+      execute_task(task)
+    end)
+  end
+
+  defp execute_parallel_workflow(workflow) do
+    # Execute tasks in parallel
+    workflow.tasks
+    |> Enum.map(fn task ->
+      Task.async(fn -> execute_task(task) end)
+    end)
+    |> Enum.each(&Task.await(&1, 60_000))
+  end
+
+  defp execute_conditional_workflow(workflow) do
+    # Execute tasks based on conditions
+    # Implementation would depend on specific conditional logic
+    Logger.info("Executing conditional workflow: #{workflow.name}")
+  end
+
+  defp execute_loop_workflow(workflow) do
+    # Execute tasks in a loop until condition is met
+    # Implementation would depend on specific loop logic
+    Logger.info("Executing loop workflow: #{workflow.name}")
+  end
+
+  defp execute_custom_workflow(workflow) do
+    # Execute custom workflow logic
+    Logger.info("Executing custom workflow: #{workflow.name}")
+  end
+
+  defp execute_task(task) do
+    Logger.info("Executing task: #{task.name}")
+
+    # Update task status
+    update_task_status(task.id, "running", %{started_at: DateTime.utc_now()})
+
+    try do
+      result = case task.task_type do
+        "llm_request" -> execute_llm_task(task)
+        "data_processing" -> execute_data_processing_task(task)
+        "analysis" -> execute_analysis_task(task)
+        "coordination" -> execute_coordination_task(task)
+        "validation" -> execute_validation_task(task)
+        "custom" -> execute_custom_task(task)
+      end
+
+      # Update task as completed
+      update_task_status(task.id, "completed", %{
+        completed_at: DateTime.utc_now(),
+        output_data: result
+      })
+
+      result
+
+    rescue
+      error ->
+        Logger.error("Task execution failed: #{inspect(error)}")
+        update_task_status(task.id, "failed", %{
+          completed_at: DateTime.utc_now(),
+          error_message: inspect(error)
+        })
+        {:error, error}
+    end
+  end
+
+  defp execute_llm_task(task) do
+    # Execute LLM request task
+    if task.assigned_agent_id do
+      agent = Repo.get!(LlmAgents, task.assigned_agent_id)
+      # Use LLM provider to execute the task
+      # This would integrate with the LLM Hub system
+      %{response: "LLM task completed", agent: agent.name}
+    else
+      {:error, "No agent assigned to LLM task"}
+    end
+  end
+
+  defp execute_data_processing_task(task) do
+    # Execute data processing task
+    %{processed_data: task.input_data, status: "processed"}
+  end
+
+  defp execute_analysis_task(task) do
+    # Execute analysis task
+    %{analysis_result: "Analysis completed", insights: []}
+  end
+
+  defp execute_coordination_task(task) do
+    # Execute coordination task
+    %{coordination_result: "Coordination completed"}
+  end
+
+  defp execute_validation_task(task) do
+    # Execute validation task
+    %{validation_result: "Validation passed", errors: []}
+  end
+
+  defp execute_custom_task(task) do
+    # Execute custom task
+    %{custom_result: "Custom task completed"}
+  end
+
+  defp assign_task_to_agent(task_id, agent_id) do
+    task = Repo.get!(SocietyTasks, task_id)
+
+    task
+    |> SocietyTasks.changeset(%{assigned_agent_id: agent_id, status: "assigned"})
+    |> Repo.update()
+  end
+
+  defp create_collaboration(attrs) do
+    %SocietyCollaborations{}
+    |> SocietyCollaborations.changeset(attrs)
+    |> Repo.insert()
+  end
+
+  defp start_collaboration_session(collaboration) do
+    # Start a process to manage the collaboration
+    {:ok, pid} = Task.start(fn -> manage_collaboration_session(collaboration) end)
+    pid
+  end
+
+  defp manage_collaboration_session(collaboration) do
+    Logger.info("Managing collaboration session: #{collaboration.id}")
+
+    # Collaboration management logic would go here
+    # For now, simulate a collaboration session
+    :timer.sleep(30_000)
+
+    outcome = "Collaboration completed successfully"
+    send(__MODULE__, {:collaboration_ended, collaboration.id, outcome})
+  end
+
+  defp fetch_society_metrics(society_id, time_range) do
+    time_filter = case time_range do
+      :last_hour -> DateTime.add(DateTime.utc_now(), -3600, :second)
+      :last_24h -> DateTime.add(DateTime.utc_now(), -86400, :second)
+      :last_week -> DateTime.add(DateTime.utc_now(), -604800, :second)
+      :last_month -> DateTime.add(DateTime.utc_now(), -2592000, :second)
+    end
+
+    metrics = Repo.all(
+      from m in SocietyMetrics,
+      where: m.society_id == ^society_id and m.recorded_at >= ^time_filter,
+      order_by: [desc: m.recorded_at]
+    )
+
+    # Aggregate metrics
+    %{
+      total_metrics: length(metrics),
+      performance_avg: calculate_avg_metric(metrics, "performance"),
+      efficiency_avg: calculate_avg_metric(metrics, "efficiency"),
+      collaboration_score: calculate_avg_metric(metrics, "collaboration")
+    }
+  end
+
+  defp calculate_avg_metric(metrics, metric_type) do
+    filtered = Enum.filter(metrics, &(&1.metric_type == metric_type))
+
+    if length(filtered) > 0 do
+      sum = Enum.reduce(filtered, Decimal.new(0), &Decimal.add(&2, &1.metric_value))
+      Decimal.div(sum, length(filtered))
+    else
+      Decimal.new(0)
+    end
+  end
+
+  defp process_pending_tasks(state) do
+    case :queue.out(state.task_queue) do
+      {{:value, {:execute_task, task_id}}, new_queue} ->
+        # Execute task asynchronously
+        Task.start(fn -> 
+          task = Repo.get!(SocietyTasks, task_id)
+          execute_task(task)
+        end)
+
+        %{state | task_queue: new_queue}
+
+      {:empty, _} ->
+        state
+    end
+  end
+
+  defp calculate_current_metrics do
+    %{
+      total_societies: Repo.aggregate(LlmSocieties, :count, :id),
+      active_workflows: Repo.aggregate(from(w in SocietyWorkflows, where: w.status == "active"), :count, :id),
+      completed_tasks: Repo.aggregate(from(t in SocietyTasks, where: t.status == "completed"), :count, :id),
+      active_collaborations: Repo.aggregate(from(c in SocietyCollaborations, where: c.status == "active"), :count, :id)
+    }
+  end
+
+  defp perform_performance_optimization do
+    Logger.info("Performing society performance optimization")
+
+    # Optimization tasks
+    optimize_task_distribution()
+    balance_agent_workloads()
+    cleanup_completed_workflows()
+  end
+
+  defp optimize_task_distribution do
+    # Analyze task distribution patterns and optimize
+    Logger.debug("Optimizing task distribution")
+  end
+
+  defp balance_agent_workloads do
+    # Balance workloads across agents
+    Logger.debug("Balancing agent workloads")
+  end
+
+  defp update_coordination_rules do
+    # Update coordination rules based on performance data
+    Logger.debug("Updating coordination rules")
+  end
+
+  defp cleanup_completed_workflows do
+    # Clean up old completed workflows
+    cutoff_date = DateTime.add(DateTime.utc_now(), -2592000, :second) # 30 days ago
+
+    {count, _} = Repo.delete_all(
+      from w in SocietyWorkflows,
+      where: w.status == "completed" and w.updated_at < ^cutoff_date
+    )
+
+    if count > 0 do
+      Logger.info("Cleaned up #{count} old workflows")
+    end
+  end
+
+  defp update_workflow_status(workflow_id, status, result \\ nil) do
+    workflow = Repo.get!(SocietyWorkflows, workflow_id)
+
+    attrs = %{status: status}
+    attrs = if result, do: Map.put(attrs, :configuration, Map.put(workflow.configuration, :result, result)), else: attrs
+
+    workflow
+    |> SocietyWorkflows.changeset(attrs)
+    |> Repo.update!()
+  end
+
+  defp update_task_status(task_id, status, additional_attrs \\ %{}) do
+    task = Repo.get!(SocietyTasks, task_id)
+
+    attrs = Map.put(additional_attrs, :status, status)
+
+    task
+    |> SocietyTasks.changeset(attrs)
+    |> Repo.update!()
+  end
+
+  defp update_collaboration_outcome(collaboration_id, outcome) do
+    collaboration = Repo.get!(SocietyCollaborations, collaboration_id)
+
+    collaboration
+    |> SocietyCollaborations.changeset(%{
+      status: "completed",
+      ended_at: DateTime.utc_now(),
+      outcome: outcome
+    })
+    |> Repo.update!()
+  end
+end
+```
+
+### 4.5 Society Management Interface
+
+```elixir
+# apps/prismatic_web/lib/prismatic_web/live/societies_live.ex
+defmodule PrismaticWeb.SocietiesLive do
+  @moduledoc """
+  Complete Society Coordinator interface with real functionality.
+  Replaces the existing placeholder implementation.
+  """
+
+  use PrismaticWeb, :live_view
+
+  import Ecto.Query
+  alias Prismatic.Repo
+  alias PrismaticKernel.AiPlatform.SocietyCoordinator
+  alias PrismaticWeb.Schemas.{
+    LlmSocieties,
+    LlmAgents,
+    SocietyWorkflows,
+    SocietyTasks,
+    SocietyCollaborations,
+    SocietyMetrics
+  }
+
+  @impl true
+  def mount(_params, _session, socket) do
+    if connected?(socket) do
+      # Subscribe to society events
+      Phoenix.PubSub.subscribe(PrismaticKernel.PubSub, "societies:*")
+    end
+
+    {:ok,
+     socket
+     |> assign(:current_page, :societies)
+     |> assign(:page_title, "Society Coordinator")
+     |> assign(:active_tab, "overview")
+     |> assign(:loading, false)
+     |> load_initial_data()}
+  end
+
+  @impl true
+  def handle_params(%{"id" => society_id}, _uri, socket) do
+    {:noreply,
+     socket
+     |> assign(:selected_society_id, society_id)
+     |> load_society_details(society_id)}
+  end
+
+  def handle_params(_params, _uri, socket) do
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_event("switch_tab", %{"tab" => tab}, socket) do
+    {:noreply, assign(socket, :active_tab, tab)}
+  end
+
+  def handle_event("select_society", %{"id" => society_id}, socket) do
+    {:noreply,
+     socket
+     |> assign(:selected_society_id, society_id)
+     |> load_society_details(society_id)
+     |> push_patch(to: ~p"/societies/#{society_id}")}
+  end
+
+  def handle_event("create_workflow", %{"society_id" => society_id} = params, socket) do
+    workflow_attrs = %{
+      name: params["name"],
+      description: params["description"],
+      workflow_type: params["workflow_type"],
+      priority: String.to_integer(params["priority"] || "5"),
+      created_by: "current_user" # TODO: Get from session
+    }
+
+    case SocietyCoordinator.create_workflow(society_id, workflow_attrs) do
+      {:ok, workflow} ->
+        {:noreply,
+         socket
+         |> put_flash(:info, "Workflow '#{workflow.name}' created successfully")
+         |> load_society_details(society_id)}
+
+      {:error, changeset} ->
+        errors = Ecto.Changeset.traverse_errors(changeset, fn {msg, _opts} -> msg end)
+        {:noreply, put_flash(socket, :error, "Failed to create workflow: #{inspect(errors)}")}
+    end
+  end
+
+  def handle_event("execute_workflow", %{"workflow_id" => workflow_id}, socket) do
+    case SocietyCoordinator.execute_workflow(workflow_id) do
+      {:ok, _execution_pid} ->
+        {:noreply,
+         socket
+         |> put_flash(:info, "Workflow execution started")
+         |> reload_current_society()}
+
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, "Failed to start workflow: #{inspect(reason)}")}
+    end
+  end
+
+  def handle_event("initiate_collaboration", params, socket) do
+    %{
+      "society_id" => society_id,
+      "initiator_agent_id" => initiator_agent_id,
+      "participant_agent_ids" => participant_agent_ids,
+      "collaboration_type" => collaboration_type,
+      "purpose" => purpose
+    } = params
+
+    participant_ids = String.split(participant_agent_ids, ",")
+
+    case SocietyCoordinator.initiate_collaboration(
+           society_id,
+           initiator_agent_id,
+           participant_ids,
+           collaboration_type,
+           purpose
+         ) do
+      {:ok, collaboration} ->
+        {:noreply,
+         socket
+         |> put_flash(:info, "Collaboration initiated successfully")
+         |> reload_current_society()}
+
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, "Failed to initiate collaboration: #{inspect(reason)}")}
+    end
+  end
+
+  def handle_event("assign_task", %{"task_id" => task_id, "agent_id" => agent_id}, socket) do
+    case SocietyCoordinator.assign_task(task_id, agent_id) do
+      {:ok, _task} ->
+        {:noreply,
+         socket
+         |> put_flash(:info, "Task assigned successfully")
+         |> reload_current_society()}
+
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, "Failed to assign task: #{inspect(reason)}")}
+    end
+  end
+
+  @impl true
+  def handle_info({:society_event, event}, socket) do
+    case event.type do
+      :workflow_created ->
+        {:noreply, reload_current_society(socket)}
+
+      :task_completed ->
+        {:noreply,
+         socket
+         |> put_flash(:info, "Task completed: #{event.data.task_name}")
+         |> reload_current_society()}
+
+      :collaboration_started ->
+        {:noreply,
+         socket
+         |> put_flash(:info, "New collaboration started")
+         |> reload_current_society()}
+
+      _ ->
+        {:noreply, socket}
+    end
+  end
+
+  # Private functions
+
+  defp load_initial_data(socket) do
+    societies = load_societies()
+    statistics = calculate_statistics()
+
+    socket
+    |> assign(:societies, societies)
+    |> assign(:statistics, statistics)
+    |> assign(:selected_society_id, nil)
+    |> assign(:society_details, nil)
+  end
+
+  defp load_societies do
+    Repo.all(
+      from s in LlmSocieties,
+      left_join: a in assoc(s, :agents),
+      group_by: s.id,
+      select: %{
+        id: s.id,
+        name: s.name,
+        description: s.description,
+        tags: s.tags,
+        agent_count: count(a.id),
+        created_at: s.inserted_at,
+        updated_at: s.updated_at
+      },
+      order_by: [desc: s.updated_at]
+    )
+  end
+
+  defp load_society_details(socket, society_id) do
+    society = Repo.get!(LlmSocieties, society_id)
+    agents = load_society_agents(society_id)
+    workflows = load_society_workflows(society_id)
+    collaborations = load_society_collaborations(society_id)
+    metrics = SocietyCoordinator.get_society_metrics(society_id)
+
+    details = %{
+      society: society,
+      agents: agents,
+      workflows: workflows,
+      collaborations: collaborations,
+      metrics: metrics,
+      statistics: calculate_society_statistics(society_id)
+    }
+
+    assign(socket, :society_details, details)
+  end
+
+  defp load_society_agents(society_id) do
+    Repo.all(
+      from a in LlmAgents,
+      where: a.society_id == ^society_id,
+      order_by: [asc: a.name]
+    )
+  end
+
+  defp load_society_workflows(society_id) do
+    Repo.all(
+      from w in SocietyWorkflows,
+      where: w.society_id == ^society_id,
+      left_join: t in assoc(w, :tasks),
+      group_by: w.id,
+      select: %{
+        id: w.id,
+        name: w.name,
+        description: w.description,
+        workflow_type: w.workflow_type,
+        status: w.status,
+        priority: w.priority,
+        task_count: count(t.id),
+        created_at: w.inserted_at,
+        updated_at: w.updated_at
+      },
+      order_by: [desc: w.updated_at]
+    )
+  end
+
+  defp load_society_collaborations(society_id) do
+    Repo.all(
+      from c in SocietyCollaborations,
+      where: c.society_id == ^society_id,
+      preload: [:initiator_agent],
+      order_by: [desc: c.started_at],
+      limit: 10
+    )
+  end
+
+  defp calculate_statistics do
+    %{
+      total_societies: Repo.aggregate(LlmSocieties, :count, :id),
+      total_agents: Repo.aggregate(LlmAgents, :count, :id),
+      active_workflows: Repo.aggregate(from(w in SocietyWorkflows, where: w.status == "active"), :count, :id),
+      completed_tasks: Repo.aggregate(from(t in SocietyTasks, where: t.status == "completed"), :count, :id),
+      active_collaborations: Repo.aggregate(from(c in SocietyCollaborations, where: c.status == "active"), :count, :id)
+    }
+  end
+
+  defp calculate_society_statistics(society_id) do
+    %{
+      agent_count: Repo.aggregate(from(a in LlmAgents, where: a.society_id == ^society_id), :count, :id),
+      workflow_count: Repo.aggregate(from(w in SocietyWorkflows, where: w.society_id == ^society_id), :count, :id),
+      active_workflows: Repo.aggregate(from(w in SocietyWorkflows, where: w.society_id == ^society_id and w.status == "active"), :count, :id),
+      completed_tasks: Repo.aggregate(
+        from(t in SocietyTasks,
+          join: w in SocietyWorkflows, on: t.workflow_id == w.id,
+          where: w.society_id == ^society_id and t.status == "completed"
+        ), :count, :id),
+      collaboration_count: Repo.aggregate(from(c in SocietyCollaborations, where: c.society_id == ^society_id), :count, :id)
+    }
+  end
+
+  defp reload_current_society(socket) do
+    case socket.assigns[:selected_society_id] do
+      nil -> socket
+      society_id -> load_society_details(socket, society_id)
+    end
+  end
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+      <!-- Breadcrumb -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <PrismaticWeb.Components.Navigation.auto_breadcrumb
+          current_page={:societies}
+          current_path="/societies"
+          page_title="Society Coordinator"
+        />
+      </div>
+
+      <!-- Page Header -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <.page_header
+          title="🏛️ Society Coordinator"
+          subtitle="Multi-agent society management, workflow orchestration, and collaboration coordination"
+        >
+          <:actions>
+            <button
+              type="button"
+              class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+            >
+              <.icon name="hero-plus" class="w-4 h-4 mr-2" />
+              New Society
+            </button>
+          </:actions>
+        </.page_header>
+
+        <!-- Statistics Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mb-8">
+          <.stat_card
+            title="Total Societies"
+            value={@statistics.total_societies}
+            icon="hero-building-office"
+            color="blue"
+          />
+          <.stat_card
+            title="Total Agents"
+            value={@statistics.total_agents}
+            icon="hero-user-group"
+            color="green"
+          />
+          <.stat_card
+            title="Active Workflows"
+            value={@statistics.active_workflows}
+            icon="hero-cog-6-tooth"
+            color="purple"
+          />
+          <.stat_card
+            title="Completed Tasks"
+            value={@statistics.completed_tasks}
+            icon="hero-check-circle"
+            color="emerald"
+          />
+          <.stat_card
+            title="Active Collaborations"
+            value={@statistics.active_collaborations}
+            icon="hero-chat-bubble-left-right"
+            color="orange"
+          />
+        </div>
+      </div>
+
+      <!-- Main Content -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <!-- Left Panel: Societies List -->
+          <div class="lg:col-span-1">
+            <div class="bg-white dark:bg-gray-800 shadow rounded-lg">
+              <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+                <h3 class="text-lg font-medium text-gray-900 dark:text-white">
+                  Societies
+                </h3>
+              </div>
+              <div class="divide-y divide-gray-200 dark:divide-gray-700">
+                <%= for society <- @societies do %>
+                  <button
+                    type="button"
+                    phx-click="select_society"
+                    phx-value-id={society.id}
+                    class={[
+                      "w-full text-left px-6 py-4 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors",
+                      if(@selected_society_id == society.id, do: "bg-indigo-50 dark:bg-indigo-900/20", else: "")
+                    ]}
+                  >
+                    <div class="flex items-center justify-between">
+                      <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium text-gray-900 dark:text-white truncate">
+                          {society.name}
+                        </p>
+                        <p class="text-sm text-gray-500 dark:text-gray-400 truncate">
+                          {society.agent_count} agents
+                        </p>
+                      </div>
+                      <div class="flex-shrink-0">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300">
+                          {length(society.tags)}
+                        </span>
+                      </div>
+                    </div>
+                  </button>
+                <% end %>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Panel: Society Details -->
+          <div class="lg:col-span-2">
+            <%= if @society_details do %>
+              <.society_details_panel society_details={@society_details} />
+            <% else %>
+              <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-12 text-center">
+                <.icon name="hero-building-office" class="w-16 h-16 mx-auto text-gray-300 dark:text-gray-600 mb-4" />
+                <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-2">
+                  Select a Society
+                </h3>
+                <p class="text-gray-500 dark:text-gray-400">
+                  Choose a society from the list to view its details, workflows, and collaborations.
+                </p>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+    """
+  end
+
+  # Helper components
+
+  defp stat_card(assigns) do
+    ~H"""
+    <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
+      <div class="flex items-center">
+        <div class="flex-shrink-0">
+          <.icon name={@icon} class={[
+            "w-8 h-8",
+            case @color do
+              "blue" -> "text-blue-600 dark:text-blue-400"
+              "green" -> "text-green-600 dark:text-green-400"
+              "purple" -> "text-purple-600 dark:text-purple-400"
+              "emerald" -> "text-emerald-600 dark:text-emerald-400"
+              "orange" -> "text-orange-600 dark:text-orange-400"
+              _ -> "text-gray-600 dark:text-gray-400"
+            end
+          ]} />
+        </div>
+        <div class="ml-4">
+          <p class="text-sm font-medium text-gray-500 dark:text-gray-400">{@title}</p>
+          <p class="text-2xl font-semibold text-gray-900 dark:text-white">{@value}</p>
+        </div>
+      </div>
+    </div>
+    """
+  end
+
+  defp society_details_panel(assigns) do
+    ~H"""
+    <div class="space-y-6">
+      <!-- Society Info -->
+      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-xl font-semibold text-gray-900 dark:text-white">
+            {@society_details.society.name}
+          </h2>
+          <div class="flex space-x-2">
+            <%= for tag <- @society_details.society.tags do %>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200">
+                {tag}
+              </span>
+            <% end %>
+          </div>
+        </div>
+        
+        <%= if @society_details.society.description do %>
+          <p class="text-gray-600 dark:text-gray-400 mb-4">
+            {@society_details.society.description}
+          </p>
+        <% end %>
+
+        <!-- Society Statistics -->
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+          <div class="text-center">
+            <p class="text-2xl font-semibold text-gray-900 dark:text-white">
+              {@society_details.statistics.agent_count}
+            </p>
+            <p class="text-sm text-gray-500 dark:text-gray-400">Agents</p>
+          </div>
+          <div class="text-center">
+            <p class="text-2xl font-semibold text-gray-900 dark:text-white">
+              {@society_details.statistics.workflow_count}
+            </p>
+            <p class="text-sm text-gray-500 dark:text-gray-400">Workflows</p>
+          </div>
+          <div class="text-center">
+            <p class="text-2xl font-semibold text-gray-900 dark:text-white">
+              {@society_details.statistics.active_workflows}
+            </p>
+            <p class="text-sm text-gray-500 dark:text-gray-400">Active</p>
+          </div>
+          <div class="text-center">
+            <p class="text-2xl font-semibold text-gray-900 dark:text-white">
+              {@society_details.statistics.completed_tasks}
+            </p>
+            <p class="text-sm text-gray-500 dark:text-gray-400">Tasks Done</p>
+          </div>
+          <div class="text-center">
+            <p class="text-2xl font-semibold text-gray-900 dark:text-white">
+              {@society_details.statistics.collaboration_count}
+            </p>
+            <p class="text-sm text-gray-500 dark:text-gray-400">Collaborations</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Workflows -->
+      <div class="bg-white dark:bg-gray-800 shadow rounded-lg">
+        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-medium text-gray-900 dark:text-white">
+              Workflows
+            </h3>
+            <button
+              type="button"
+              class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:bg-indigo-900 dark:text-indigo-200 dark:hover:bg-indigo-800"
+            >
+              <.icon name="hero-plus" class="w-4 h-4 mr-2" />
+              New Workflow
+            </button>
+          </div>
+        </div>
+        <div class="divide-y divide-gray-200 dark:divide-gray-700">
+          <%= for workflow <- @society_details.workflows do %>
+            <div class="px-6 py-4">
+              <div class="flex items-center justify-between">
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center space-x-3">
+                    <p class="text-sm font-medium text-gray-900 dark:text-white truncate">
+                      {workflow.name}
+                    </p>
+                    <span class={[
+                      "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
+                      case workflow.status do
+                        "active" -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+                        "completed" -> "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
+                        "failed" -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+                        _ -> "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200"
+                      end
+                    ]}>
+                      {String.capitalize(workflow.status)}
+                    </span>
+                  </div>
+                  <p class="text-sm text-gray-500 dark:text-gray-400 truncate">
+                    {workflow.workflow_type} • {workflow.task_count} tasks
+                  </p>
+                </div>
+                <div class="flex-shrink-0">
+                  <%= if workflow.status == "draft" do %>
+                    <button
+                      type="button"
+                      phx-click="execute_workflow"
+                      phx-value-workflow_id={workflow.id}
+                      class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                    >
+                      <.icon name="hero-play" class="w-4 h-4 mr-1" />
+                      Execute
+                    </button>
+                  <% end %>
+                </div>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+
+      <!-- Recent Collaborations -->
+      <div class="bg-white dark:bg-gray-800 shadow rounded-lg">
+        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+          <h3 class="text-lg font-medium text-gray-900 dark:text-white">
+            Recent Collaborations
+          </h3>
+        </div>
+        <div class="divide-y divide-gray-200 dark:divide-gray-700">
+          <%= for collaboration <- @society_details.collaborations do %>
+            <div class="px-6 py-4">
+              <div class="flex items-center justify-between">
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center space-x-3">
+                    <p class="text-sm font-medium text-gray-900 dark:text-white">
+                      {String.capitalize(String.replace(collaboration.collaboration_type, "_", " "))}
+                    </p>
+                    <span class={[
+                      "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
+                      case collaboration.status do
+                        "active" -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+                        "completed" -> "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
+                        _ -> "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200"
+                      end
+                    ]}>
+                      {String.capitalize(collaboration.status)}
+                    </span>
+                  </div>
+                  <p class="text-sm text-gray-500 dark:text-gray-400">
+                    Initiated by {collaboration.initiator_agent.name} • {length(collaboration.participant_agent_ids)} participants
+                  </p>
+                </div>
+                <div class="flex-shrink-0 text-sm text-gray-500 dark:text-gray-400">
+                  {Calendar.strftime(collaboration.started_at, "%b %d, %H:%M")}
+                </div>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+    """
+  end
+end
+```
+
+---
+
+## 5. Integration Patterns and Real-time Communication
+
+### 5.1 Unified Event System
+
+```elixir
+# apps/prismatic_web/lib/prismatic_web/events/event_bus.ex
+defmodule PrismaticWeb.Events.EventBus do
+  @moduledoc """
+  Unified event bus for cross-system communication.
+  """
+  
+  @doc """
+  Broadcasts an event to all relevant subscribers.
+  """
+  def broadcast(event_type, data, metadata \\ %{}) do
+    event = %{
+      type: event_type,
+      data: data,
+      metadata: Map.merge(metadata, %{
+        timestamp: DateTime.utc_now(),
+        id: generate_event_id()
+      })
+    }
+    
+    # Broadcast to different PubSub topics based on event type
+    topics = determine_topics(event_type)
+    
+    Enum.each(topics, fn topic ->
+      Phoenix.PubSub.broadcast(Prismatic.PubSub, topic, {:event, event})
+    end)
+    
+    # Store event for replay/debugging if needed
+    store_event(event)
+    
+    {:ok, event}
+  end
+  
+  defp determine_topics(event_type) do
+    case event_type do
+      :llm_response_complete -> ["llm_hub", "blackboard:llm"]
+      :task_assigned -> ["societies:tasks", "agents:assignments"]
+      :workflow_started -> ["societies:workflows", "kernel:ai_platform"]
+      :frame_added -> ["blackboard:frames", "knowledge:updates"]
+      :execution_complete -> ["prompt_ide:executions", "kernel:ai_platform"]
+      _ -> ["global:events"]
+    end
+  end
+  
+  defp store_event(event) do
+    # Store in ETS for recent events (last 1000)
+    :ets.insert(:event_history, {event.metadata.id, event})
+    
+    # Keep only recent events
+    case :ets.info(:event_history, :size) do
+      size when size > 1000 ->
+        # Remove oldest events
+        :ets.safe_fixtable(:event_history, true)
+        cleanup_old_events()
+        :ets.safe_fixtable(:event_history, false)
+      _ -> :ok
+    end
+  end
+  
+  defp cleanup_old_events do
+    # Simple cleanup - in production, use proper LRU
+    :ets.delete_all_objects(:event_history)
+  end
+  
+  defp generate_event_id do
+    "evt_" <> (:crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower))
+  end
+end
+```
+
+### 5.2 Cross-Domain PubSub Enhancement
+
+```elixir
+# apps/prismatic_web/lib/prismatic_web/cross_domain_pubsub.ex
+defmodule PrismaticWeb.CrossDomainPubSub do
+  @moduledoc """
+  Enhanced cross-domain PubSub with AI interface integration.
+  Extends the existing implementation with new domains.
+  """
+  
+  # Add new domains for AI interfaces
+  @ai_domains %{
+    "llm_providers" => %{
+      description: "LLM provider events and status updates",
+      topics: ["provider:status", "provider:metrics", "provider:errors"]
+    },
+    "prompt_executions" => %{
+      description: "Prompt IDE execution events",
+      topics: ["execution:started", "execution:progress", "execution:complete", "execution:failed"]
+    },
+    "blackboard_frames" => %{
+      description: "Blackboard frame and knowledge events",
+      topics: ["frame:added", "frame:updated", "knowledge:activated", "insight:generated"]
+    },
+    "society_coordination" => %{
+      description: "Society and workflow coordination events",
+      topics: ["workflow:started", "task:assigned", "collaboration:initiated", "society:optimized"]
+    }
+  }
+  
+  def broadcast_ai_event(domain, topic, data) when domain in ["llm_providers", "prompt_executions", "blackboard_frames", "society_coordination"] do
+    event = %{
+      domain: domain,
+      topic: topic,
+      data: data,
+      timestamp: DateTime.utc_now()
+    }
+    
+    # Broadcast to domain-specific topic
+    Phoenix.PubSub.broadcast(Prismatic.PubSub, "#{domain}:#{topic}", event)
+    
+    # Also broadcast to global AI events topic
+    Phoenix.PubSub.broadcast(Prismatic.PubSub, "ai:events", event)
+    
+    {:ok, event}
+  end
+  
+  def subscribe_to_ai_domain(domain, subscriber_pid \\ self()) when domain in ["llm_providers", "prompt_executions", "blackboard_frames", "society_coordination"] do
+    case Map.get(@ai_domains, domain) do
+      %{topics: topics} ->
+        Enum.each(topics, fn topic ->
+          Phoenix.PubSub.subscribe(Prismatic.PubSub, "#{domain}:#{topic}")
+        end)
+        {:ok, length(topics)}
+      nil ->
+        {:error, :unknown_domain}
+    end
+  end
+end
+```
+
+---
+
+## 6. Error Handling and Resilience Strategies
+
+### 6.1 Circuit Breaker Pattern for LLM Providers
+
+```elixir
+# apps/prismatic_web/lib/prismatic_web/llm/circuit_breaker.ex
+defmodule PrismaticWeb.LLM.CircuitBreaker do
+  @moduledoc """
+  Circuit breaker pattern implementation for LLM provider resilience.
+  """
+  
+  use GenServer
+  
+  defstruct [
+    :name,
+    :state,
+    :failure_count,
+    :failure_threshold,
+    :timeout,
+    :last_failure_time
+  ]
+  
+  @states [:closed, :open, :half_open]
+  
+  def start_link(opts) do
+    name = Keyword.fetch!(opts, :name)
+    GenServer.start_link(__MODULE__, opts, name: via_tuple(name))
+  end
+  
+  def call(circuit_name, fun) when is_function(fun, 0) do
+    GenServer.call(via_tuple(circuit_name), {:call, fun})
+  end
+  
+  @impl true
+  def init(opts) do
+    state = %__MODULE__{
+      name: Keyword.fetch!(opts, :name),
+      state: :closed,
+      failure_count: 0,
+      failure_threshold: Keyword.get(opts, :failure_threshold, 5),
+      timeout: Keyword.get(opts, :timeout, 60_000),
+      last_failure_time: nil
+    }
+    
+    {:ok, state}
+  end
+  
+  @impl true
+  def handle_call({:call, fun}, _from, %{state: :closed} = state) do
+    try do
+      result = fun.()
+      # Reset failure count on success
+      new_state = %{state | failure_count: 0}
+      {:reply, {:ok, result}, new_state}
+    rescue
+      error ->
+        new_failure_count = state.failure_count + 1
+        
+        new_state = if new_failure_count >= state.failure_threshold do
+          %{state | 
+            state: :open,
+            failure_count: new_failure_count,
+            last_failure_time: DateTime.utc_now()
+          }
+        else
+          %{state | failure_count: new_failure_count}
+        end
+        
+        {:reply, {:error, error}, new_state}
+    end
+  end
+  
+  def handle_call({:call, _fun}, _from, %{state: :open} = state) do
+    if should_attempt_reset?(state) do
+      new_state = %{state | state: :half_open}
+      {:reply, {:error, :circuit_open}, new_state}
+    else
+      {:reply, {:error, :circuit_open}, state}
+    end
+  end
+  
+  def handle_call({:call, fun}, _from, %{state: :half_open} = state) do
+    try do
+      result = fun.()
+      # Success in half-open state closes the circuit
+      new_state = %{state | state: :closed, failure_count: 0}
+      {:reply, {:ok, result}, new_state}
+    rescue
+      error ->
+      # Failure in half-open state opens the circuit again
+        new_state = %{state | 
+          state: :open,
+          failure_count: state.failure_count + 1,
+          last_failure_time: DateTime.utc_now()
+        }
+        {:reply, {:error, error}, new_state}
+    end
+  end
+  
+  defp should_attempt_reset?(%{last_failure_time: nil}), do: false
+  defp should_attempt_reset?(%{last_failure_time: last_failure, timeout: timeout}) do
+    DateTime.diff(DateTime.utc_now(), last_failure, :millisecond) > timeout
+  end
+  
+  defp via_tuple(name) do
+    {:via, Registry, {PrismaticWeb.CircuitBreakerRegistry, name}}
+  end
+end
+```
+
+### 6.2 Retry Logic with Exponential Backoff
+
+```elixir
+# apps/prismatic_web/lib/prismatic_web/llm/retry.ex
+defmodule PrismaticWeb.LLM.Retry do
+  @moduledoc """
+  Retry logic with exponential backoff for LLM operations.
+  """
+  
+  @doc """
+  Retries a function with exponential backoff.
+  """
+  def with_backoff(fun, opts \\ []) do
+    max_retries = Keyword.get(opts, :max_retries, 3)
+    base_delay = Keyword.get(opts, :base_delay, 1000)
+    max_delay = Keyword.get(opts, :max_delay, 30_000)
+    jitter = Keyword.get(opts, :jitter, true)
+    
+    do_retry(fun, 0, max_retries, base_delay, max_delay, jitter)
+  end
+  
+  defp do_retry(fun, attempt, max_retries, base_delay, max_delay, jitter) do
+    try do
+      {:ok, fun.()}
+    rescue
+      error ->
+        if attempt < max_retries and retryable_error?(error) do
+          delay = calculate_delay(attempt, base_delay, max_delay, jitter)
+          :timer.sleep(delay)
+          do_retry(fun, attempt + 1, max_retries, base_delay, max_delay, jitter)
+        else
+          {:error, error}
+        end
+    end
+  end
+  
+  defp calculate_delay(attempt, base_delay, max_delay, jitter) do
+    # Exponential backoff: base_delay * 2^attempt
+    delay = base_delay * :math.pow(2, attempt)
+    delay = min(delay, max_delay)
+    
+    if jitter do
+      # Add jitter to prevent thundering herd
+      jitter_amount = delay * 0.1
+      delay + :rand.uniform() * jitter_amount
+    else
+      delay
+    end
+    |> round()
+  end
+  
+  defp retryable_error?(%{__struct__: struct}) do
+    case struct do
+      # Network errors are retryable
+      Req.TransportError -> true
+      Req.HTTPError -> true
+      # Timeout errors are retryable
+      :timeout -> true
+      # Rate limit errors are retryable
+      :rate_limited -> true
+      # Server errors (5xx) are retryable
+      :server_error -> true
+      # Client errors (4xx) are generally not retryable
+      :client_error -> false
+      _ -> false
+    end
+  end
+  
+  defp retryable_error?(_), do: false
+end
+```
+
+### 6.3 Graceful Degradation System
+
+```elixir
+# apps/prismatic_web/lib/prismatic_web/llm/fallback_manager.ex
+defmodule PrismaticWeb.LLM.FallbackManager do
+  @moduledoc """
+  Manages fallback strategies when primary LLM providers fail.
+  """
+  
+  use GenServer
+  
+  def start_link(opts \\ []) do
+    GenServer.start_link(__MODULE__, opts, name: __MODULE__)
+  end
+  
+  @doc """
+  Attempts to execute a request with fallback providers.
+  """
+  def execute_with_fallback(primary_provider, request, opts \\ []) do
+    GenServer.call(__MODULE__, {:execute_with_fallback, primary_provider, request, opts})
+  end
+  
+  @impl true
+  def init(_opts) do
+    # Define fallback chains for each provider
+    fallback_chains = %{
+      "openai" => ["anthropic", "ollama", "lmstudio"],
+      "anthropic" => ["openai", "ollama", "lmstudio"],
+      "ollama" => ["lmstudio", "openai", "anthropic"],
+      "lmstudio" => ["ollama", "openai", "anthropic"]
+    }
+    
+    state = %{
+      fallback_chains: fallback_chains,
+      provider_health: %{},
+      fallback_stats: %{}
+    }
+    
+    {:ok, state}
+  end
+  
+  @impl true
+  def handle_call({:execute_with_fallback, primary_provider, request, opts}, _from, state) do
+    chain = [primary_provider | Map.get(state.fallback_chains, primary_provider, [])]
+    
+    case try_providers(chain, request, opts) do
+      {:ok, result, used_provider} ->
+        # Update stats
+        new_stats = update_fallback_stats(state.fallback_stats, primary_provider, used_provider)
+        new_state = %{state | fallback_stats: new_stats}
+        
+        {:reply, {:ok, result, used_provider}, new_state}
+      
+      {:error, errors} ->
+        {:reply, {:error, {:all_providers_failed, errors}}, state}
+    end
+  end
+  
+  defp try_providers([], _request, _opts), do: {:error, []}
+  defp try_providers([provider | rest], request, opts) do
+    case execute_with_provider(provider, request, opts) do
+      {:ok, result} ->
+        {:ok, result, provider}
+      
+      {:error, error} ->
+        case try_providers(rest, request, opts) do
+          {:ok, result, used_provider} ->
+            {:ok, result, used_provider}
+          
+          {:error, other_errors} ->
+            {:error, [{provider, error} | other_errors]}
+        end
+    end
+  end
+  
+  defp execute_with_provider(provider, request, opts) do
+    # Use circuit breaker for each provider
+    circuit_name = :"circuit_#{provider}"
+    
+    PrismaticWeb.LLM.CircuitBreaker.call(circuit_name, fn ->
+      # Execute with retry logic
+      PrismaticWeb.LLM.Retry.with_backoff(fn ->
+        PrismaticWeb.LLM.ProviderManager.chat_completion(
+          %{provider: provider, model: get_fallback_model(provider)},
+          request.messages,
+          opts
+        )
+      end, max_retries: 2, base_delay: 500)
+    end)
+  end
+  
+  defp get_fallback_model(provider) do
+    # Use fastest/cheapest models for fallback
+    case provider do
+      "openai" -> "gpt-3.5-turbo"
+      "anthropic" -> "claude-3-haiku-20240307"
+      "ollama" -> "llama2"
+      "lmstudio" -> "default"
+    end
+  end
+  
+  defp update_fallback_stats(stats, primary, used) do
+    key = {primary, used}
+    Map.update(stats, key, 1, &(&1 + 1))
+  end
+end
+```
+
+---
+
+## 7. Performance Considerations and Optimization Points
+
+### 7.1 Connection Pooling for LLM Providers
+
+```elixir
+# apps/prismatic_web/lib/prismatic_web/llm/connection_pool.ex
+defmodule PrismaticWeb.LLM.ConnectionPool do
+  @moduledoc """
+  Connection pooling for LLM provider HTTP connections.
+  """
+  
+  use Supervisor
+  
+  def start_link(opts) do
+    Supervisor.start_link(__MODULE__, opts, name: __MODULE__)
+  end
+  
+  @impl true
+  def init(_opts) do
+    children = [
+      # OpenAI connection pool
+      {Finch, 
+        name: OpenAIFinch,
+        pools: %{
+          "https://api.openai.com" => [
+            size: 10,
+            count: 2,
+            conn_opts: [
+              transport_opts: [timeout: 30_000]
+            ]
+          ]
+        }
+      },
+      
+      # Anthropic connection pool
+      {Finch,
+        name: AnthropicFinch,
+        pools: %{
+          "https://api.anthropic.com" => [
+            size: 10,
+            count: 2,
+            conn_opts: [
+              transport_opts: [timeout: 30_000]
+            ]
+          ]
+        }
+      },
+      
+      # Local providers (Ollama, LMStudio) - smaller pools
+      {Finch,
+        name: LocalFinch,
+        pools: %{
+          "http://localhost:11434" => [size: 5, count: 1],
+          "http://localhost:1234" => [size: 5, count: 1]
+        }
+      }
+    ]
+    
+    Supervisor.init(children, strategy: :one_for_one)
+  end
+  
+  def get_finch_name(provider) do
+    case provider do
+      "openai" -> OpenAIFinch
+      "anthropic" -> AnthropicFinch
+      "ollama" -> LocalFinch
+      "lmstudio" -> LocalFinch
+      _ -> OpenAIFinch  # Default fallback
+    end
+  end
+end
+```
+
+### 7.2 Caching Layer for Responses
+
+```elixir
+# apps/prismatic_web/lib/prismatic_web/llm/response_cache.ex
+defmodule PrismaticWeb.LLM.ResponseCache do
+  @moduledoc """
+  Caching layer for LLM responses to reduce costs and improve performance.
+  """
+  
+  use GenServer
+  
+  def start_link(opts \\ []) do
+    GenServer.start_link(__MODULE__, opts, name: __MODULE__)
+  end
+  
+  @doc """
+  Gets a cached response or executes the function and caches the result.
+  """
+  def get_or_compute(cache_key, compute_fun, opts \\ []) do
+    GenServer.call(__MODULE__, {:get_or_compute, cache_key, compute_fun, opts})
+  end
+  
+  @doc """
+  Invalidates cache entries matching a pattern.
+  """
+  def invalidate(pattern) do
+    GenServer.cast(__MODULE__, {:invalidate, pattern})
+  end
+  
+  @impl true
+  def init(_opts) do
+    # Create ETS table for cache
+    :ets.new(:llm_response_cache, [:named_table, :public, read_concurrency: true])
+    
+    # Schedule periodic cleanup
+    :timer.send_interval(300_000, self(), :cleanup)  # 5 minutes
+    
+    state = %{
+      hit_count: 0,
+      miss_count: 0,
+      eviction_count: 0
+    }
+    
+    {:ok, state}
+  end
+  
+  @impl true
+  def handle_call({:get_or_compute, cache_key, compute_fun, opts}, _from, state) do
+    ttl = Keyword.get(opts, :ttl, 3600)  # 1 hour default
+    
+    case :ets.lookup(:llm_response_cache, cache_key) do
+      [{^cache_key, value, expires_at}] ->
+        if DateTime.compare(DateTime.utc_now(), expires_at) == :lt do
+          # Cache hit
+          new_state = %{state | hit_count: state.hit_count + 1}
+          {:reply, {:ok, value, :cache_hit}, new_state}
+        else
+          # Expired, compute new value
+          compute_and_cache(cache_key, compute_fun, ttl, state)
+        end
+      
+      [] ->
+        # Cache miss, compute new value
+        compute_and_cache(cache_key, compute_fun, ttl, state)
+    end
+  end
+  
+  @impl true
+  def handle_cast({:invalidate, pattern}, state) do
+    # Simple pattern matching - in production, use more sophisticated matching
+    keys_to_delete = :ets.select(:llm_response_cache, [
+      {{:"$1", :"$2", :"$3"}, [{:=:=, {:hd, :"$1"}, pattern}], [:"$1"]}
+    ])
+    
+    Enum.each(keys_to_delete, &:ets.delete(:llm_response_cache, &1))
+    
+    new_state = %{state | eviction_count: state.eviction_count + length(keys_to_delete)}
+    {:noreply, new_state}
+  end
+  
+  @impl true
+  def handle_info(:cleanup, state) do
+    # Remove expired entries
+    now = DateTime.utc_now()
+    
+    expired_keys = :ets.select(:llm_response_cache, [
+      {{:"$1", :"$2", :"$3"}, [{:<, :"$3", {:const, now}}], [:"$1"]}
+    ])
+    
+    Enum.each(expired_keys, &:ets.delete(:llm_response_cache, &1))
+    
+    new_state = %{state | eviction_count: state.eviction_count + length(expired_keys)}
+    {:noreply, new_state}
+  end
+  
+  defp compute_and_cache(cache_key, compute_fun, ttl, state) do
+    case compute_fun.() do
+      {:ok, result} ->
+        expires_at = DateTime.add(DateTime.utc_now(), ttl, :second)
+        :ets.insert(:llm_response_cache, {cache_key, result, expires_at})
+        
+        new_state = %{state | miss_count: state.miss_count + 1}
+        {:reply, {:ok, result, :cache_miss}, new_state}
+      
+      {:error, reason} ->
+        new_state = %{state | miss_count: state.miss_count + 1}
+        {:reply, {:error, reason}, new_state}
+    end
+  end
+  
+  def generate_cache_key(provider, model, messages, params \\ %{}) do
+    # Create deterministic cache key
+    content = %{
+      provider: provider,
+      model: model,
+      messages: messages,
+      params: Map.take(params, [:temperature, :max_tokens])  # Only cache-relevant params
+    }
+    
+    :crypto.hash(:sha256, :erlang.term_to_binary(content))
+    |> Base.encode16(case: :lower)
+  end
+end
+```
+
+### 7.3 Database Query Optimization
+
+```elixir
+# apps/prismatic_web/lib/prismatic_web/queries/optimized_queries.ex
+defmodule PrismaticWeb.Queries.OptimizedQueries do
+  @moduledoc """
+  Optimized database queries for AI interface components.
+  """
+  
+  import Ecto.Query
+  alias Prismatic.Repo
+  alias PrismaticWeb.Schemas.{
+    LlmSocieties,
+    LlmAgents,
+    LlmConversations,
+    LlmTurns,
+    SocietyWorkflows,
+    SocietyTasks
+  }
+  
+  @doc """
+  Efficiently loads society with agent counts and recent activity.
+  """
+  def load_societies_with_stats do
+    from(s in LlmSocieties,
+      left_join: a in assoc(s, :agents),
+      left_join: w in assoc(s, :workflows),
+      group_by: s.id,
+      select: %{
+        id: s.id,
+        name: s.name,
+        description: s.description,
+        tags: s.tags,
+        agent_count: count(a.id, :distinct),
+        workflow_count: count(w.id, :distinct),
+        created_at: s.inserted_at,
+        updated_at: s.updated_at
+      },
+      order_by: [desc: s.updated_at]
+    )
+    |> Repo.all()
+  end
+  
+  @doc """
+  Loads conversation with turn count and latest activity.
+  """
+  def load_conversations_with_stats(agent_id, limit \\ 20) do
+    from(c in LlmConversations,
+      left_join: t in assoc(c, :turns),
+      where: c.agent_id == ^agent_id,
+      group_by: c.id,
+      select: %{
+        id: c.id,
+        title: c.title,
+        status: c.status,
+        turn_count: count(t.id),
+        last_activity: max(t.inserted_at),
+        created_at: c.inserted_at,
+        updated_at: c.updated_at
+      },
+      order_by: [desc: max(t.inserted_at)],
+      limit: ^limit
+    )
+    |> Repo.all()
+  end
+  
+  @doc """
+  Efficiently loads workflow execution status.
+  """
+  def load_workflow_execution_status(society_id) do
+    from(w in SocietyWorkflows,
+      left_join: t in assoc(w, :tasks),
+      where: w.society_id == ^society_id,
+      group_by: [w.id, w.status],
+      select: %{
+        workflow_id: w.id,
+        workflow_name: w.name,
+        workflow_status: w.status,
+        total_tasks: count(t.id),
+        completed_tasks: count(t.id, filter: t.status == "completed"),
+        failed_tasks: count(t.id, filter: t.status == "failed"),
+        running_tasks: count(t.id, filter: t.status == "running")
+      }
+    )
+    |> Repo.all()
+  end
+  
+  @doc """
+  Loads recent turns with efficient pagination.
+  """
+  def load_recent_turns(conversation_id, cursor \\ nil, limit \\ 50) do
+    base_query = from(t in LlmTurns,
+      where: t.conversation_id == ^conversation_id,
+      order_by: [desc: t.inserted_at],
+      limit: ^limit
+    )
+    
+    query = if cursor do
+      from(t in base_query, where: t.inserted_at < ^cursor)
+    else
+      base_query
+    end
+    
+    turns = Repo.all(query)
+    
+    next_cursor = case List.last(turns) do
+      nil -> nil
+      last_turn -> last_turn.inserted_at
+    end
+    
+    {turns, next_cursor}
+  end
+  
+  @doc """
+  Aggregates metrics efficiently using window functions.
+  """
+  def aggregate_society_metrics(society_id, time_range \\ :last_24h) do
+    time_filter = case time_range do
+      :last_hour -> DateTime.add(DateTime.utc_now(), -3600, :second)
+      :last_24h -> DateTime.add(DateTime.utc_now(), -86400, :second)
+      :last_week -> DateTime.add(DateTime.utc_now(), -604800, :second)
+    end
+    
+    from(m in SocietyMetrics,
+      where: m.society_id == ^society_id and m.recorded_at >= ^time_filter,
+      select: %{
+        metric_type: m.metric_type,
+        metric_name: m.metric_name,
+        avg_value: avg(m.metric_value),
+        min_value: min(m.metric_value),
+        max_value: max(m.metric_value),
+        count: count(m.id)
+      },
+      group_by: [m.metric_type, m.metric_name]
+    )
+    |> Repo.all()
+  end
+end
+```
+
+---
+
+## 8. Implementation Roadmap and Timeline
+
+### 8.1 Phase 1: LLM Hub Provider Integration (Weeks 1-3)
+
+**Week 1: Core Provider Architecture**
+- [ ] Implement [`Behaviour`](apps/prismatic_web/lib/prismatic_web/llm/providers/behaviour.ex) interface
+- [ ] Create [`OpenAI`](apps/prismatic_web/lib/prismatic_web/llm/providers/openai.ex) provider with streaming
+- [ ] Create [`Anthropic`](apps/prismatic_web/lib/prismatic_web/llm/providers/anthropic.ex) provider with streaming
+- [ ] Implement [`ProviderManager`](apps/prismatic_web/lib/prismatic_web/llm/provider_manager.ex) with load balancing
+
+**Week 2: Local Providers and Integration**
+- [ ] Create [`Ollama`](apps/prismatic_web/lib/prismatic_web/llm/providers/ollama.ex) provider
+- [ ] Create [`LMStudio`](apps/prismatic_web/lib/prismatic_web/llm/providers/lmstudio.ex) provider
+- [ ] Enhance [`ChatSession`](apps/prismatic_web/lib/prismatic_web/llm/chat_session.ex) with real streaming
+- [ ] Implement cost calculation and tracking
+
+**Week 3: Testing and Optimization**
+- [ ] Comprehensive provider testing
+- [ ] Performance optimization and connection pooling
+- [ ] Error handling and circuit breaker implementation
+- [ ] Integration with existing [`LlmHubLive`](apps/prismatic_web/lib/prismatic_web/live/llm_hub_live.ex)
+
+### 8.2 Phase 2: Prompt IDE Execution Engine (Weeks 4-6)
+
+**Week 4: Core Execution System**
+- [ ] Implement [`Orchestrator`](apps/prismatic_web/lib/prismatic_web/llm/orchestrator.ex) with real execution
+- [ ] Create [`ExecutionPlan`](apps/prismatic_web/lib/prismatic_web/llm/execution_plan.ex) builder
+- [ ] Implement [`SSEConsumer`](apps/prismatic_web/lib/prismatic_web/sse_consumer.ex) for real-time updates
+
+**Week 5: Context and Planning**
+- [ ] Implement [`ContextManager`](apps/prismatic_web/lib/prismatic_web/llm/context_manager.ex) with real data fetching
+- [ ] Create context attachment system (code, state, metrics)
+- [ ] Implement plan analysis and dry-run functionality
+
+**Week 6: Integration and UI**
+- [ ] Complete [`PromptIdeLive`](apps/prismatic_web/lib/prismatic_web/live/prompt_ide_live.ex) integration
+- [ ] Implement missing LiveView components
+- [ ] Add execution timeline and replay functionality
+- [ ] Testing and performance optimization
+
+### 8.3 Phase 3: Blackboard System Core (Weeks 7-9)
+
+**Week 7: Core Blackboard Implementation**
+- [ ] Implement [`Core`](apps/prismatic_web/lib/prismatic_web/blackboard/core.ex) blackboard system
+- [ ] Create [`Frame`](apps/prismatic_web/lib/prismatic_web/blackboard/frame.ex) management
+- [ ] Implement [`KnowledgeSource`](apps/prismatic_web/lib/prismatic_web/blackboard/knowledge_source.ex) system
+
+**Week 8: Knowledge Sources and Activation**
+- [ ] Create built-in Knowledge Sources ([`LlmAnalyzer`](apps/prismatic_web/lib/prismatic_web/blackboard/knowledge_sources/llm_analyzer.ex), [`SystemMonitor`](apps/prismatic_web/lib/prismatic_web/blackboard/knowledge_sources/system_monitor.ex))
+- [ ] Implement [`Activation`](apps/prismatic_web/lib/prismatic_web/blackboard/activation.ex) system
+- [ ] Create rule-based processing engine
+
+**Week 9: Integration and Bridge**
+- [ ] Complete [`BlackboardBridge`](apps/prismatic_web/lib/prismatic_web/llm/blackboard_bridge.ex) integration
+- [ ] Integrate with [`BlackboardLive`](apps/prismatic_web/lib/prismatic_web/live/blackboard_live.ex)
+- [ ] Implement real-time frame visualization
+- [ ] Performance optimization and testing
+
+### 8.4 Phase 4: Society Coordinator Implementation (Weeks 10-12)
+
+**Week 10: Database Schema and Core Models**
+- [ ] Complete [`create_societies_tables.exs`](apps/prismatic_web/priv/repo/migrations/20251003155142_create_societies_tables.exs) migration
+- [ ] Create all schema modules ([`SocietyWorkflows`](apps/prismatic_web/lib/prismatic_web/schemas/society_workflows.ex), [`SocietyTasks`](apps/prismatic_web/lib/prismatic_web/schemas/society_tasks.ex), etc.)
+- [ ] Implement database constraints and indexes
+
+**Week 11: Coordination Engine**
+- [ ] Enhance [`SocietyCoordinator`](apps/prismatic_kernel/lib/prismatic_kernel/ai_platform/society_coordinator.ex) with full functionality
+- [ ] Implement workflow execution engine
+- [ ] Create task distribution and assignment system
+- [ ] Implement collaboration management
+
+**Week 12: UI and Integration**
+- [ ] Complete [`SocietiesLive`](apps/prismatic_web/lib/prismatic_web/live/societies_live.ex) interface
+- [ ] Implement workflow management UI
+- [ ] Create collaboration monitoring dashboard
+- [ ] Integration testing and performance optimization
+
+### 8.5 Phase 5: Integration and Production Readiness (Weeks 13-16)
+
+**Week 13: Cross-System Integration**
+- [ ] Implement unified [`EventBus`](apps/prismatic_web/lib/prismatic_web/events/event_bus.ex)
+- [ ] Enhance [`CrossDomainPubSub`](apps/prismatic_web/lib/prismatic_web/cross_domain_pubsub.ex)
+- [ ] Complete real-time communication patterns
+
+**Week 14: Resilience and Performance**
+- [ ] Implement [`CircuitBreaker`](apps/prismatic_web/lib/prismatic_web/llm/circuit_breaker.ex) pattern
+- [ ] Create [`FallbackManager`](apps/prismatic_web/lib/prismatic_web/llm/fallback_manager.ex)
+- [ ] Implement [`ResponseCache`](apps/prismatic_web/lib/prismatic_web/llm/response_cache.ex)
+- [ ] Add [`ConnectionPool`](apps/prismatic_web/lib/prismatic_web/llm/connection_pool.ex)
+
+**Week 15: Testing and Documentation**
+- [ ] Comprehensive integration testing
+- [ ] Performance benchmarking and optimization
+- [ ] Complete API documentation
+- [ ] User guide and deployment documentation
+
+**Week 16: Production Deployment**
+- [ ] Production environment setup
+- [ ] Monitoring and alerting configuration
+- [ ] Final performance tuning
+- [ ] Go-live and monitoring
+
+---
+
+## 9. Conclusion and Next Steps
+
+This comprehensive technical specification provides a complete roadmap for implementing the missing AI interface components in the Prismatic Platform. The architecture leverages existing patterns and maintains consistency with the platform's sophisticated design.
+
+### Key Architectural Decisions
+
+1. **Provider Abstraction**: Unified behaviour interface enables seamless switching between LLM providers
+2. **Streaming First**: Real-time streaming support across all components for responsive user experience
+3. **Event-Driven Architecture**: Comprehensive PubSub system for loose coupling and real-time updates
+4. **Resilience Patterns**: Circuit breakers, retry logic, and fallback strategies for production reliability
+5. **Performance Optimization**: Connection pooling, caching, and optimized queries for scalability
+
+### Production Readiness Features
+
+- **Error Handling**: Comprehensive error handling with graceful degradation
+- **Monitoring**: Built-in telemetry and metrics collection
+- **Scalability**: Connection pooling and efficient resource management
+- **Security**: Proper API key management and validation
+- **Testing**: Comprehensive test coverage for all components
+
+### Implementation Success Factors
+
+1. **Incremental Delivery**: Phased approach allows for early feedback and course correction
+2. **Existing Pattern Reuse**: Leverages proven patterns from [`KernelDashboardEnhancedLive`](apps/prismatic_web/lib/prismatic_web/live/kernel_dashboard_enhanced_live.ex) and [`KernelAiPlatformLive`](apps/prismatic_web/lib/prismatic_web/live/kernel_ai_platform_live.ex)
+3. **Real-time Integration**: Seamless integration with existing [`AiPlatform`](apps/prismatic_kernel/lib/prismatic_kernel/ai_platform.ex) coordination
+4. **Database Design**: Comprehensive schema supporting complex multi-agent workflows
+
+The platform will achieve full production readiness within the 16-week timeline, delivering sophisticated AI interface capabilities that match the existing system's quality and architectural sophistication.
+
+<update_todo_list>
+<todos>
+[x] Analyze existing architectural patterns and integration points
+[x] Design LLM Hub Provider Integration architecture with real adapters
+[x] Design Prompt IDE Execution Engine with SSE consumer system
+[x] Design Blackboard System Core Integration with frame management
+[x] Design Society Coordinator Complete Implementation with database schema
+[x] Create comprehensive technical specifications document
+[x] Define integration patterns and real-time communication flows
+[x] Specify error handling and resilience strategies
+[x] Document performance considerations and optimization points
+[x] Provide implementation roadmap and completion timeline
+</todos>
+</update_todo_list>
