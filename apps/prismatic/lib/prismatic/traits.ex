@@ -41,7 +41,7 @@ defmodule Prismatic.Traits do
   # INTEGRATION_SEAM: Create actual Ecto schema
   defmodule Trait do
     @moduledoc "Trait schema placeholder"
-    defstruct [:id, :slug, :name, :category, :description, :metadata, :version, :inserted_at, :updated_at]
+    defstruct [:id, :slug, :name, :category, :description, :metadata, :version, :active, :inserted_at, :updated_at]
   end
 
   defmodule EntityTrait do
@@ -77,7 +77,10 @@ defmodule Prismatic.Traits do
         category: "cognitive",
         description: "Systematic problem-solving approach",
         metadata: %{},
-        version: "1.0"
+        version: "1.0",
+        active: true,
+        inserted_at: DateTime.utc_now(),
+        updated_at: DateTime.utc_now()
       },
       %Trait{
         id: Ecto.UUID.generate(),
@@ -86,7 +89,10 @@ defmodule Prismatic.Traits do
         category: "social",
         description: "Works effectively with others",
         metadata: %{},
-        version: "1.0"
+        version: "1.0",
+        active: true,
+        inserted_at: DateTime.utc_now(),
+        updated_at: DateTime.utc_now()
       },
       %Trait{
         id: Ecto.UUID.generate(),
@@ -95,7 +101,10 @@ defmodule Prismatic.Traits do
         category: "operational",
         description: "Continues working despite obstacles",
         metadata: %{},
-        version: "1.0"
+        version: "1.0",
+        active: true,
+        inserted_at: DateTime.utc_now(),
+        updated_at: DateTime.utc_now()
       }
     ]
 
@@ -159,6 +168,7 @@ defmodule Prismatic.Traits do
       description: attrs[:description],
       metadata: attrs[:metadata] || %{},
       version: attrs[:version] || "1.0",
+      active: attrs[:active] || true,
       inserted_at: DateTime.utc_now(),
       updated_at: DateTime.utc_now()
     }

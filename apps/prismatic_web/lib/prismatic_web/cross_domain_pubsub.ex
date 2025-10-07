@@ -90,6 +90,7 @@ defmodule PrismaticWeb.CrossDomainPubSub do
     legal: "cross_domain:legal",
     storage: "cross_domain:storage",
     ai: "cross_domain:ai",
+    metrics: "cross_domain:metrics",
     all: "cross_domain:all"
   }
 
