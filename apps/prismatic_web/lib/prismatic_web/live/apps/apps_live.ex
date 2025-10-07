@@ -1,0 +1,619 @@
+defmodule PrismaticWeb.Apps.AppsLive do
+  @moduledoc """
+  Main Apps Catalog LiveView for the Apps Registry.
+
+  Features:
+  - Real-time app monitoring with Phoenix PubSub
+  - Advanced filtering and search capabilities
+  - Capability-based app categorization
+  - Classification-level security integration
+  - Interactive app cards with status indicators
+  - Comprehensive metrics and analytics
+  - RBAC-based access control
+  - Launch buttons that redirect to app routes
+  """
+  use PrismaticWeb, :live_view
+
+  alias PrismaticWeb.Apps
+  alias PrismaticWeb.Schemas.AppRegistry
+  alias PrismaticWeb.Accounts.Permissions
+  alias PrismaticWeb.Components.AppsComponents
+
+  @impl true
+  def mount(_params, _session, socket) do
+    if connected?(socket) do
+      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "apps:registry")
+      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "apps:health")
+      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "apps:metrics")
+    end
+
+    socket =
+      socket
+      |> assign(:current_page, :apps)
+      |> assign(:page_title, "Apps Catalog")
+      |> assign(:loading, true)
+      |> assign(:apps, [])
+      |> assign(:filtered_apps, [])
+      |> assign(:search_query, "")
+      |> assign(:selected_capability, :all)
+      |> assign(:selected_status, :all)
+      |> assign(:selected_classification, :all)
+      |> assign(:selected_health, :all)
+      |> assign(:sort_by, :name)
+      |> assign(:sort_order, :asc)
+      |> assign(:view_mode, :cards)
+      |> assign(:stats, %{})
+      |> assign(:user_permissions, get_user_permissions(socket.assigns[:current_user]))
+      |> load_apps()
+
+    {:ok, socket}
+  end
+
+  @impl true
+  def handle_params(params, _url, socket) do
+    socket =
+      socket
+      |> apply_url_filters(params)
+      |> filter_apps()
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_event("search", %{"query" => query}, socket) do
+    socket =
+      socket
+      |> assign(:search_query, query)
+      |> filter_apps()
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_event("filter_capability", %{"capability" => capability}, socket) do
+    capability_atom = if capability == "all", do: :all, else: String.to_atom(capability)
+
+    socket =
+      socket
+      |> assign(:selected_capability, capability_atom)
+      |> filter_apps()
+      |> push_patch(to: build_filter_url(socket, %{capability: capability}))
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_event("filter_status", %{"status" => status}, socket) do
+    status_atom = if status == "all", do: :all, else: String.to_atom(status)
+
+    socket =
+      socket
+      |> assign(:selected_status, status_atom)
+      |> filter_apps()
+      |> push_patch(to: build_filter_url(socket, %{status: status}))
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_event("filter_classification", %{"classification" => classification}, socket) do
+    classification_atom = if classification == "all", do: :all, else: String.to_atom(classification)
+
+    socket =
+      socket
+      |> assign(:selected_classification, classification_atom)
+      |> filter_apps()
+      |> push_patch(to: build_filter_url(socket, %{classification: classification}))
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_event("filter_health", %{"health" => health}, socket) do
+    health_atom = if health == "all", do: :all, else: String.to_atom(health)
+
+    socket =
+      socket
+      |> assign(:selected_health, health_atom)
+      |> filter_apps()
+      |> push_patch(to: build_filter_url(socket, %{health: health}))
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_event("sort", %{"field" => field, "order" => order}, socket) do
+    field_atom = String.to_atom(field)
+    order_atom = String.to_atom(order)
+
+    socket =
+      socket
+      |> assign(:sort_by, field_atom)
+      |> assign(:sort_order, order_atom)
+      |> sort_apps()
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_event("toggle_view", %{"mode" => mode}, socket) do
+    mode_atom = String.to_atom(mode)
+
+    socket = assign(socket, :view_mode, mode_atom)
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_event("launch_app", %{"app_id" => app_id}, socket) do
+    user = socket.assigns[:current_user]
+
+    # Use mock user if no authenticated user
+    effective_user = if user do
+      user
+    else
+      alias PrismaticWeb.Accounts.User
+      %User{
+        id: nil,
+        email: "guest@example.com",
+        role_bindings: []
+      }
+    end
+
+    case Apps.get_app(effective_user, app_id) do
+      {:ok, app} ->
+        # Record usage only if we have a real user
+        if user do
+          Apps.record_app_usage(user, app)
+        end
+
+        # Redirect to app route
+        {:noreply, push_navigate(socket, to: app.route)}
+
+      {:error, :not_found} ->
+        {:noreply, put_flash(socket, :error, "App not found")}
+
+      {:error, :unauthorized} ->
+        {:noreply, put_flash(socket, :error, "You don't have permission to access this app")}
+    end
+  end
+
+  @impl true
+  def handle_event("refresh", _params, socket) do
+    socket =
+      socket
+      |> assign(:loading, true)
+      |> load_apps()
+
+    {:noreply, socket}
+  end
+
+  # PubSub message handlers
+  @impl true
+  def handle_info({:app_registered, app}, socket) do
+    socket = if can_view_app?(socket.assigns[:current_user], app) do
+      apps = [app | socket.assigns.apps]
+      socket
+      |> assign(:apps, apps)
+      |> filter_apps()
+      |> update_stats()
+    else
+      socket
+    end
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_info({:app_updated, app}, socket) do
+    socket = if can_view_app?(socket.assigns[:current_user], app) do
+      apps =
+        Enum.map(socket.assigns.apps, fn existing_app ->
+          if existing_app.id == app.id, do: app, else: existing_app
+        end)
+
+      socket
+      |> assign(:apps, apps)
+      |> filter_apps()
+      |> update_stats()
+    else
+      socket
+    end
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_info({:app_deleted, app_id}, socket) do
+    apps = Enum.reject(socket.assigns.apps, &(&1.id == app_id))
+
+    socket =
+      socket
+      |> assign(:apps, apps)
+      |> filter_apps()
+      |> update_stats()
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_info({:health_status_changed, app}, socket) do
+    socket = if can_view_app?(socket.assigns[:current_user], app) do
+      apps =
+        Enum.map(socket.assigns.apps, fn existing_app ->
+          if existing_app.id == app.id, do: app, else: existing_app
+        end)
+
+      socket
+      |> assign(:apps, apps)
+      |> filter_apps()
+    else
+      socket
+    end
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_info({:metrics_updated, app}, socket) do
+    socket = if can_view_app?(socket.assigns[:current_user], app) do
+      apps =
+        Enum.map(socket.assigns.apps, fn existing_app ->
+          if existing_app.id == app.id, do: app, else: existing_app
+        end)
+
+      socket
+      |> assign(:apps, apps)
+      |> filter_apps()
+      |> update_stats()
+    else
+      socket
+    end
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="space-y-6">
+          <!-- Page Header -->
+          <div class="bg-white dark:bg-gray-800 shadow-sm rounded-lg border border-gray-200 dark:border-gray-700">
+            <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h1 class="text-2xl font-bold text-gray-900 dark:text-white flex items-center">
+                    <.icon name="hero-squares-2x2" class="w-8 h-8 mr-3 text-indigo-600 dark:text-indigo-400" />
+                    Apps Catalog
+                  </h1>
+                  <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+                    Discover and launch applications across all capability categories
+                  </p>
+                </div>
+                <div class="flex items-center space-x-3">
+                  <button
+                    phx-click="refresh"
+                    class="inline-flex items-center px-3 py-2 border border-gray-300 dark:border-gray-600 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                  >
+                    <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" />
+                    Refresh
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Stats Overview -->
+            <AppsComponents.apps_stats_overview stats={@stats} />
+          </div>
+
+          <!-- Filters and Search -->
+          <div class="bg-white dark:bg-gray-800 shadow-sm rounded-lg border border-gray-200 dark:border-gray-700">
+            <div class="px-6 py-4">
+              <AppsComponents.apps_filters_section
+                search_query={@search_query}
+                selected_capability={@selected_capability}
+                selected_status={@selected_status}
+                selected_classification={@selected_classification}
+                selected_health={@selected_health}
+                user_permissions={@user_permissions}
+              />
+            </div>
+          </div>
+
+          <!-- View Controls -->
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-4">
+              <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                {length(@filtered_apps)} apps
+              </span>
+              <%= if @loading do %>
+                <div class="flex items-center text-sm text-gray-500 dark:text-gray-400">
+                  <.icon name="hero-arrow-path" class="w-4 h-4 mr-2 animate-spin" />
+                  Loading...
+                </div>
+              <% end %>
+            </div>
+
+            <div class="flex items-center space-x-3">
+              <!-- View Mode Toggle -->
+              <div class="flex rounded-md shadow-sm" role="group">
+                <button
+                  phx-click="toggle_view"
+                  phx-value-mode="cards"
+                  class={[
+                    "px-3 py-2 text-sm font-medium border rounded-l-md focus:z-10 focus:ring-2 focus:ring-indigo-500",
+                    if(@view_mode == :cards,
+                      do: "text-indigo-600 bg-indigo-50 border-indigo-200 dark:bg-indigo-900 dark:text-indigo-400 dark:border-indigo-700",
+                      else: "text-gray-700 bg-white border-gray-300 hover:bg-gray-50 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600"
+                    )
+                  ]}
+                >
+                  <.icon name="hero-squares-2x2" class="w-4 h-4" />
+                </button>
+                <button
+                  phx-click="toggle_view"
+                  phx-value-mode="table"
+                  class={[
+                    "px-3 py-2 text-sm font-medium border-t border-b border-r rounded-r-md focus:z-10 focus:ring-2 focus:ring-indigo-500",
+                    if(@view_mode == :table,
+                      do: "text-indigo-600 bg-indigo-50 border-indigo-200 dark:bg-indigo-900 dark:text-indigo-400 dark:border-indigo-700",
+                      else: "text-gray-700 bg-white border-gray-300 hover:bg-gray-50 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600"
+                    )
+                  ]}
+                >
+                  <.icon name="hero-list-bullet" class="w-4 h-4" />
+                </button>
+              </div>
+
+              <!-- Sort Controls -->
+              <.sort_controls sort_by={@sort_by} sort_order={@sort_order} />
+            </div>
+          </div>
+
+          <!-- Apps Display -->
+          <%= if @view_mode == :cards do %>
+            <AppsComponents.apps_cards apps={@filtered_apps} current_user={assigns[:current_user]} />
+          <% else %>
+            <AppsComponents.apps_table apps={@filtered_apps} current_user={assigns[:current_user]} />
+          <% end %>
+
+          <!-- Empty State -->
+          <%= if Enum.empty?(@filtered_apps) and not @loading do %>
+            <AppsComponents.apps_empty_state
+              search_query={@search_query}
+              has_filters={has_active_filters?(assigns)}
+            />
+          <% end %>
+        </div>
+      </div>
+    </div>
+    """
+  end
+
+  # Private helper functions
+
+  defp load_apps(socket) do
+    user = socket.assigns[:current_user]
+
+    # For now, create a mock user if none exists to allow viewing public apps
+    apps = if user do
+      Apps.list_apps(user)
+    else
+      # Create a minimal mock user struct for public app access
+      alias PrismaticWeb.Accounts.User
+      mock_user = %User{
+        id: nil,
+        email: "guest@example.com",
+        role_bindings: []
+      }
+      Apps.list_apps(mock_user)
+    end
+
+    socket
+    |> assign(:apps, apps)
+    |> assign(:loading, false)
+    |> filter_apps()
+    |> update_stats()
+  end
+
+  defp filter_apps(socket) do
+    apps = socket.assigns.apps
+
+    filtered =
+      apps
+      |> filter_by_search(socket.assigns.search_query)
+      |> filter_by_capability(socket.assigns.selected_capability)
+      |> filter_by_status(socket.assigns.selected_status)
+      |> filter_by_classification(socket.assigns.selected_classification)
+      |> filter_by_health(socket.assigns.selected_health)
+      |> sort_apps(socket.assigns.sort_by, socket.assigns.sort_order)
+
+    assign(socket, :filtered_apps, filtered)
+  end
+
+  defp filter_by_search(apps, ""), do: apps
+  defp filter_by_search(apps, query) do
+    query_lower = String.downcase(query)
+    Enum.filter(apps, fn app ->
+      String.contains?(String.downcase(app.name), query_lower) or
+      (app.summary && String.contains?(String.downcase(app.summary), query_lower)) or
+      Enum.any?(app.tags, &String.contains?(String.downcase(&1), query_lower))
+    end)
+  end
+
+  defp filter_by_capability(apps, :all), do: apps
+  defp filter_by_capability(apps, capability) do
+    capability_str = to_string(capability)
+    Enum.filter(apps, &(capability_str in &1.capabilities))
+  end
+
+  defp filter_by_status(apps, :all), do: apps
+  defp filter_by_status(apps, status) do
+    Enum.filter(apps, &(&1.status == to_string(status)))
+  end
+
+  defp filter_by_classification(apps, :all), do: apps
+  defp filter_by_classification(apps, classification) do
+    Enum.filter(apps, &(&1.classification_level == to_string(classification)))
+  end
+
+  defp filter_by_health(apps, :all), do: apps
+  defp filter_by_health(apps, health) do
+    Enum.filter(apps, &(&1.health_status == to_string(health)))
+  end
+
+  defp sort_apps(apps, sort_by, sort_order) do
+    Enum.sort_by(apps, &Map.get(&1, sort_by), sort_order)
+  end
+
+  defp sort_apps(socket) do
+    filtered = sort_apps(
+      socket.assigns.filtered_apps,
+      socket.assigns.sort_by,
+      socket.assigns.sort_order
+    )
+    assign(socket, :filtered_apps, filtered)
+  end
+
+  defp update_stats(socket) do
+    apps = socket.assigns.apps
+
+    stats = %{
+      total: length(apps),
+      active: Enum.count(apps, &(&1.status == "active")),
+      healthy: Enum.count(apps, &(&1.health_status == "healthy")),
+      featured: Enum.count(apps, &(&1.is_featured == true)),
+      by_capability: Enum.reduce(apps, %{}, fn app, acc ->
+        Enum.reduce(app.capabilities, acc, fn capability, inner_acc ->
+          Map.update(inner_acc, capability, 1, &(&1 + 1))
+        end)
+      end),
+      by_classification: Enum.group_by(apps, & &1.classification_level) |> Enum.map(fn {k, v} -> {k, length(v)} end) |> Enum.into(%{})
+    }
+
+    assign(socket, :stats, stats)
+  end
+
+  defp apply_url_filters(socket, params) do
+    valid_capabilities = ["ops", "osint", "lean", "smalltalk", "analytics", "monitoring", "coordination", "intelligence"]
+    valid_statuses = ["active", "maintenance", "deprecated", "disabled"]
+    valid_classifications = ["public", "internal", "confidential", "secret", "top_secret"]
+    valid_health_statuses = ["healthy", "degraded", "unhealthy", "unknown"]
+
+    socket
+    |> assign(:selected_capability, parse_filter_param(params["capability"], valid_capabilities))
+    |> assign(:selected_status, parse_filter_param(params["status"], valid_statuses))
+    |> assign(:selected_classification, parse_filter_param(params["classification"], valid_classifications))
+    |> assign(:selected_health, parse_filter_param(params["health"], valid_health_statuses))
+    |> assign(:search_query, params["q"] || "")
+  end
+
+  defp parse_filter_param(nil, _valid_values), do: :all
+  defp parse_filter_param("all", _valid_values), do: :all
+  defp parse_filter_param(value, valid_values) do
+    if value in valid_values, do: String.to_existing_atom(value), else: :all
+  rescue
+    ArgumentError -> :all
+  end
+
+  defp build_filter_url(socket, new_params) do
+    current_params = %{
+      capability: if(socket.assigns.selected_capability == :all, do: nil, else: socket.assigns.selected_capability),
+      status: if(socket.assigns.selected_status == :all, do: nil, else: socket.assigns.selected_status),
+      classification: if(socket.assigns.selected_classification == :all, do: nil, else: socket.assigns.selected_classification),
+      health: if(socket.assigns.selected_health == :all, do: nil, else: socket.assigns.selected_health),
+      q: if(socket.assigns.search_query == "", do: nil, else: socket.assigns.search_query)
+    }
+
+    params =
+      current_params
+      |> Map.merge(new_params)
+      |> Enum.reject(fn {_k, v} -> is_nil(v) end)
+      |> Enum.into(%{})
+
+    ~p"/apps?#{params}"
+  end
+
+  defp get_user_permissions(nil) do
+    %{
+      accessible_classifications: ["public"],
+      accessible_capabilities: ["ops", "osint", "lean", "smalltalk", "analytics", "monitoring", "coordination", "intelligence"]
+    }
+  end
+
+  defp get_user_permissions(user) do
+    %{
+      accessible_classifications: get_accessible_classifications(user),
+      accessible_capabilities: ["ops", "osint", "lean", "smalltalk", "analytics", "monitoring", "coordination", "intelligence"]
+    }
+  end
+
+  defp get_accessible_classifications(nil), do: ["public"]
+  defp get_accessible_classifications(user) do
+    # This would integrate with actual RBAC system
+    case get_user_role(user) do
+      :admin -> ["public", "internal", "confidential", "secret", "top_secret"]
+      :analyst -> ["public", "internal", "confidential", "secret"]
+      :agent -> ["public", "internal", "confidential"]
+      _ -> ["public", "internal"]
+    end
+  end
+
+  defp get_user_role(nil), do: :viewer
+  defp get_user_role(user) do
+    # Extract primary role from user - this would integrate with actual RBAC
+    case user.role_bindings do
+      [%{role: %{name: role_name}} | _] -> String.to_existing_atom(role_name)
+      _ -> :viewer
+    end
+  rescue
+    _ -> :viewer
+  end
+
+  defp can_view_app?(nil, _app), do: false
+  defp can_view_app?(user, app) do
+    accessible_levels = get_accessible_classifications(user)
+    app.classification_level in accessible_levels
+  end
+
+  defp has_active_filters?(assigns) do
+    assigns.selected_capability != :all or
+    assigns.selected_status != :all or
+    assigns.selected_classification != :all or
+    assigns.selected_health != :all or
+    assigns.search_query != ""
+  end
+
+  # Component functions
+  defp sort_controls(assigns) do
+    ~H"""
+    <div class="flex items-center space-x-2">
+      <span class="text-sm text-gray-500 dark:text-gray-400">Sort by:</span>
+      <select
+        phx-change="sort"
+        phx-value-field={@sort_by}
+        phx-value-order={@sort_order}
+        class="text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-indigo-500 focus:border-indigo-500"
+      >
+        <option value="name" selected={@sort_by == :name}>Name</option>
+        <option value="usage_count" selected={@sort_by == :usage_count}>Usage Count</option>
+        <option value="user_rating" selected={@sort_by == :user_rating}>Rating</option>
+        <option value="inserted_at" selected={@sort_by == :inserted_at}>Created Date</option>
+      </select>
+      <button
+        phx-click="sort"
+        phx-value-field={@sort_by}
+        phx-value-order={if @sort_order == :asc, do: "desc", else: "asc"}
+        class="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+      >
+        <%= if @sort_order == :asc do %>
+          <.icon name="hero-arrow-up" class="w-4 h-4" />
+        <% else %>
+          <.icon name="hero-arrow-down" class="w-4 h-4" />
+        <% end %>
+      </button>
+    </div>
+    """
+  end
+end
