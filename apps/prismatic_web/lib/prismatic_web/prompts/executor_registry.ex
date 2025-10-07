@@ -337,7 +337,7 @@ defmodule PrismaticWeb.Prompts.ExecutorRegistry do
           {executor, new_info}
         rescue
           error ->
-            Logger.warn("Health check failed for #{inspect(executor)}: #{Exception.message(error)}")
+            Logger.warning("Health check failed for #{inspect(executor)}: #{Exception.message(error)}")
             new_info = Map.put(info, :status, :unavailable)
             {executor, new_info}
         end

@@ -51,8 +51,6 @@ defmodule Prismatic.Agents.Validation.PrologAgent do
   alias Prismatic.Agents.Validation.PrologEngine
   alias Prismatic.Blackboard
 
-  @behaviour Prismatic.Agents.Behaviour
-
   # Agent configuration
   @agent_capabilities ["logical_inference", "fact_validation", "consistency_checking", "rule_application"]
   @supported_domains ["osint", "financial", "legal", "compliance", "threat_analysis"]

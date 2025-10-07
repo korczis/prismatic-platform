@@ -179,7 +179,7 @@ defmodule PrismaticWeb.LLM.ChatLog.Stub do
         %{
           id: "msg_#{i}",
           role: if(rem(i, 2) == 0, do: :user, else: :assistant),
-          content: "Sample message #{i} - #{Faker.Lorem.sentence()}",
+          content: "Sample message #{i} - This is a sample message for testing purposes.",
           author: if(rem(i, 2) == 0, do: "User #{rem(i, 5)}", else: "AI Assistant"),
           author_id: if(rem(i, 2) == 0, do: "user_#{rem(i, 5)}", else: "ai"),
           timestamp: DateTime.add(base_time, i * 180, :second),
