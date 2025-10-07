@@ -12,6 +12,8 @@ stages:
   - test
   - build
   - deploy
+  - health_check
+  - rollback
 
 variables:
   MIX_ENV: "test"
@@ -139,9 +141,51 @@ deploy:production:
   image: flyio/flyctl:latest
   before_script:
     - flyctl version
+    - apk add --no-cache curl jq
   script:
-    - echo "Deploying to Fly.io production..."
-    - flyctl deploy --remote-only --ha=false
+    - echo "🚀 Starting deployment to Fly.io production..."
+    - DEPLOYMENT_START_TIME=$(date +%s)
+    - DEPLOYMENT_ID="${CI_COMMIT_SHA:0:8}-$(date +%s)"
+    - echo "Deployment ID: $DEPLOYMENT_ID"
+    - echo "Git SHA: $CI_COMMIT_SHA"
+    - echo "Pipeline ID: $CI_PIPELINE_ID"
+    - |
+      # Record deployment start
+      curl -X POST "https://prismatic.fly.dev/api/admin/deploy/deployments" \
+        -H "Content-Type: application/json" \
+        -d "{
+          \"deployment_id\": \"$DEPLOYMENT_ID\",
+          \"version\": \"$CI_COMMIT_SHA\",
+          \"status\": \"in_progress\",
+          \"pipeline_id\": \"$CI_PIPELINE_ID\",
+          \"started_at\": \"$(date -Iseconds)\",
+          \"metadata\": {
+            \"branch\": \"$CI_COMMIT_BRANCH\",
+            \"commit_message\": \"$CI_COMMIT_MESSAGE\",
+            \"pipeline_url\": \"$CI_PIPELINE_URL\"
+          }
+        }" || echo "Failed to record deployment start"
+    - |
+      # Perform deployment
+      if flyctl deploy --remote-only --ha=false; then
+        DEPLOYMENT_STATUS="success"
+        echo "✅ Deployment successful"
+      else
+        DEPLOYMENT_STATUS="failed"
+        echo "❌ Deployment failed"
+        exit 1
+      fi
+    - |
+      # Record deployment completion
+      DEPLOYMENT_END_TIME=$(date +%s)
+      DEPLOYMENT_DURATION=$((DEPLOYMENT_END_TIME - DEPLOYMENT_START_TIME))
+      curl -X PUT "https://prismatic.fly.dev/api/admin/deploy/deployments/$DEPLOYMENT_ID" \
+        -H "Content-Type: application/json" \
+        -d "{
+          \"status\": \"$DEPLOYMENT_STATUS\",
+          \"completed_at\": \"$(date -Iseconds)\",
+          \"duration_seconds\": $DEPLOYMENT_DURATION
+        }" || echo "Failed to record deployment completion"
   environment:
     name: production
     url: https://prismatic.fly.dev
@@ -149,6 +193,10 @@ deploy:production:
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
       when: on_success
+  artifacts:
+    reports:
+      dotenv: deployment.env
+    expire_in: 1 hour
 
 deploy:meilisearch:
   stage: deploy
@@ -196,6 +244,96 @@ stop:production:
   when: manual
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+
+# ===========================
+# Stage 5: Health Check
+# ===========================
+
+health_check:production:
+  stage: health_check
+  image: curlimages/curl:latest
+  script:
+    - echo "Running health checks after deployment..."
+    - |
+      # Wait for deployment to stabilize
+      sleep 30
+      
+      # Check basic health endpoint
+      echo "Checking basic health endpoint..."
+      if ! curl -f --max-time 30 https://prismatic.fly.dev/health; then
+        echo "❌ Basic health check failed"
+        exit 1
+      fi
+      
+      # Check deployment readiness endpoint
+      echo "Checking deployment readiness..."
+      if ! curl -f --max-time 30 https://prismatic.fly.dev/api/health/ready; then
+        echo "❌ Deployment readiness check failed"
+        exit 1
+      fi
+      
+      # Check observability metrics endpoint
+      echo "Checking observability metrics..."
+      if ! curl -f --max-time 30 https://prismatic.fly.dev/api/observability/health; then
+        echo "❌ Observability health check failed"
+        exit 1
+      fi
+      
+      # Check database connectivity
+      echo "Checking database connectivity..."
+      if ! curl -f --max-time 30 https://prismatic.fly.dev/api/health; then
+        echo "❌ Database connectivity check failed"
+        exit 1
+      fi
+      
+      echo "✅ All health checks passed"
+  environment:
+    name: production
+    url: https://prismatic.fly.dev
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: on_success
+  needs: ["deploy:production"]
+
+# ===========================
+# Stage 6: Auto-Rollback
+# ===========================
+
+rollback:production:
+  stage: rollback
+  image: flyio/flyctl:latest
+  before_script:
+    - flyctl version
+  script:
+    - echo "🚨 Health checks failed - initiating automatic rollback..."
+    - |
+      # Get the previous successful deployment
+      PREVIOUS_VERSION=$(flyctl releases list --json | jq -r '.[1].version // "unknown"')
+      echo "Rolling back to version: $PREVIOUS_VERSION"
+      
+      # Perform rollback
+      flyctl releases rollback $PREVIOUS_VERSION --yes
+      
+      # Wait for rollback to complete
+      sleep 60
+      
+      # Verify rollback health
+      echo "Verifying rollback health..."
+      if curl -f --max-time 30 https://prismatic.fly.dev/health; then
+        echo "✅ Rollback successful - system is healthy"
+      else
+        echo "❌ Rollback verification failed - manual intervention required"
+        exit 1
+      fi
+  environment:
+    name: production
+    url: https://prismatic.fly.dev
+    action: rollback
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: on_failure
+  needs: ["health_check:production"]
+  allow_failure: false
 
 # ===========================
 # Cache Configuration
