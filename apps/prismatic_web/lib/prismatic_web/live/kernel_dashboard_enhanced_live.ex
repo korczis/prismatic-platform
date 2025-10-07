@@ -633,7 +633,7 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
                   {String.replace(to_string(dimension), "_", " ") |> String.capitalize()}
                 </span>
                 <span class="text-sm font-bold text-indigo-600 dark:text-indigo-400">
-                  {Float.round(score, 1)}%
+                  {safe_round(score, 1)}%
                 </span>
               </div>
               <div class="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-2">
@@ -1126,13 +1126,18 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
 
   # Helper Functions
 
-  defp format_metric_value(:cpu_usage, value), do: "#{Float.round(value, 1)}%"
-  defp format_metric_value(:memory_usage, value), do: "#{Float.round(value, 1)}%"
-  defp format_metric_value(:disk_io, value), do: "#{Float.round(value, 1)} MB/s"
-  defp format_metric_value(:network_throughput, value), do: "#{Float.round(value, 1)} Mbps"
-  defp format_metric_value(:response_time, value), do: "#{Float.round(value, 1)}ms"
-  defp format_metric_value(:error_rate, value), do: "#{Float.round(value, 3)}%"
+  defp format_metric_value(:cpu_usage, value), do: "#{safe_round(value, 1)}%"
+  defp format_metric_value(:memory_usage, value), do: "#{safe_round(value, 1)}%"
+  defp format_metric_value(:disk_io, value), do: "#{safe_round(value, 1)} MB/s"
+  defp format_metric_value(:network_throughput, value), do: "#{safe_round(value, 1)} Mbps"
+  defp format_metric_value(:response_time, value), do: "#{safe_round(value, 1)}ms"
+  defp format_metric_value(:error_rate, value), do: "#{safe_round(value, 3)}%"
   defp format_metric_value(_, value), do: to_string(value)
+
+  defp safe_round(value, precision) when is_number(value) do
+    Float.round(value / 1, precision)
+  end
+  defp safe_round(value, _precision), do: value
 
   defp format_trend(:improving), do: "↗️"
   defp format_trend(:stable), do: "➡️"

@@ -325,7 +325,6 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
       "Schedule preventive maintenance during low-traffic periods",
       "Review error logs for patterns"
     ]
-    ]
   end
 
   defp generate_category_recommendations(:performance) do
@@ -341,7 +340,6 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
       "Update security policies and access controls",
       "Conduct regular penetration testing",
       "Review and rotate authentication credentials"
-    ]
     ]
   end
 
@@ -362,9 +360,6 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
       learning_insights: generate_learning_insights(),
       automated_actions: generate_automated_actions(status)
     }
-    }
-  end
-
   end
   defp generate_risk_assessment(:excellent) do
     %{immediate: 0.02, short_term: 0.05, long_term: 0.12}
@@ -389,28 +384,42 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
       "Network buffer optimization could reduce latency",
       "Cache warming strategies could improve response times"
     ]
-    ]
   end
 
   defp generate_predicted_issues do
     [
-  end
       %{type: "memory_pressure", probability: 0.23, eta: "2 hours", severity: :medium},
       %{type: "disk_space", probability: 0.15, eta: "3 days", severity: :low},
       %{type: "connection_pool", probability: 0.08, eta: "1 week", severity: :low}
     ]
   end
 
-  defp generate_learning_insights do
+  defp generate_predictive_insights do
+    %{
+      health_forecast: %{
+        next_hour: 95.2,
+        next_day: 92.8,
+        next_week: 89.5
+      },
+      risk_indicators: [
+        %{type: "memory_growth", probability: 0.15, timeline: "2 days"},
+        %{type: "disk_usage", probability: 0.08, timeline: "1 week"}
+      ],
+      optimization_opportunities: [
+        "Database query optimization could improve performance by 12%",
+        "Memory pool tuning could reduce allocation overhead"
+      ],
+      confidence: 0.87
+    }
   end
+
+  defp generate_learning_insights do
     [
       "System shows 12% improvement in response time over last week",
       "Error rate decreased by 45% after recent optimizations",
       "Memory usage patterns indicate efficient resource utilization",
       "Network latency improvements detected in EU regions"
     ]
-  end
-
   end
   defp generate_automated_actions(:warning) do
     [
@@ -434,7 +443,6 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
       "Preventive maintenance scheduled",
       "Performance optimization ongoing"
     ]
-    ]
   end
 
   defp generate_real_time_metrics do
@@ -444,7 +452,6 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
         memory: :rand.uniform(40) + 40,
         disk_io: :rand.uniform(50) + 25,
         network_io: :rand.uniform(100) + 50
-      }
       },
       application_metrics: %{
         active_connections: :rand.uniform(100) + 200,
