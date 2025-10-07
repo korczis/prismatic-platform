@@ -1,0 +1,386 @@
+defmodule PrismaticWeb.Docs.Scanner do
+  @moduledoc """
+  Documentation scanner system for analyzing markdown files and extracting metadata.
+
+  This module provides comprehensive scanning capabilities for the documentation
+  health validator system, including:
+  - File discovery and categorization
+  - Markdown parsing and link extraction
+  - Cross-reference analysis
+  - Metadata extraction
+  """
+
+  require Logger
+
+  @doc_extensions [".md", ".markdown"]
+  @docs_root "docs"
+
+  defstruct [
+    :path,
+    :type,
+    :title,
+    :content,
+    :links,
+    :images,
+    :anchors,
+    :metadata,
+    :last_modified,
+    :size,
+    :status
+  ]
+
+  @type t :: %__MODULE__{
+    path: String.t(),
+    type: :markdown | :other,
+    title: String.t() | nil,
+    content: String.t(),
+    links: list(map()),
+    images: list(map()),
+    anchors: list(String.t()),
+    metadata: map(),
+    last_modified: DateTime.t(),
+    size: integer(),
+    status: :valid | :broken | :orphan
+  }
+
+  @doc """
+  Scan all documentation files and return structured analysis.
+
+  ## Options
+  - `:root_path` - Root directory to scan (default: "docs")
+  - `:recursive` - Whether to scan recursively (default: true)
+  - `:include_patterns` - File patterns to include (default: all markdown)
+  - `:exclude_patterns` - File patterns to exclude
+
+  ## Returns
+  - `{:ok, %{documents: [%__MODULE__{}], summary: map()}}` on success
+  - `{:error, reason}` on failure
+  """
+  @spec scan_documentation(keyword()) :: {:ok, map()} | {:error, term()}
+  def scan_documentation(opts \\ []) do
+    root_path = Keyword.get(opts, :root_path, @docs_root)
+    recursive = Keyword.get(opts, :recursive, true)
+
+    try do
+      with {:ok, file_paths} <- discover_files(root_path, recursive),
+           {:ok, documents} <- analyze_files(file_paths),
+           {:ok, cross_references} <- analyze_cross_references(documents),
+           {:ok, orphans} <- detect_orphaned_files(documents, cross_references) do
+
+        summary = generate_summary(documents, orphans)
+
+        result = %{
+          documents: documents,
+          cross_references: cross_references,
+          orphans: orphans,
+          summary: summary,
+          scanned_at: DateTime.utc_now()
+        }
+
+        Logger.info("Documentation scan completed: #{summary.total_count} files analyzed")
+        {:ok, result}
+      end
+    rescue
+      error ->
+        Logger.error("Documentation scan failed: #{inspect(error)}")
+        {:error, {:scan_failed, error}}
+    end
+  end
+
+  @doc """
+  Scan a single documentation file and return analysis.
+  """
+  @spec scan_file(String.t()) :: {:ok, t()} | {:error, term()}
+  def scan_file(file_path) do
+    try do
+      with {:ok, content} <- File.read(file_path),
+           {:ok, file_stat} <- File.stat(file_path) do
+
+        document = %__MODULE__{
+          path: file_path,
+          type: determine_file_type(file_path),
+          title: extract_title(content),
+          content: content,
+          links: extract_links(content),
+          images: extract_images(content),
+          anchors: extract_anchors(content),
+          metadata: extract_metadata(content),
+          last_modified: DateTime.from_unix!(file_stat.mtime),
+          size: file_stat.size,
+          status: :valid
+        }
+
+        {:ok, document}
+      end
+    rescue
+      error ->
+        Logger.error("Failed to scan file #{file_path}: #{inspect(error)}")
+        {:error, {:file_scan_failed, error}}
+    end
+  end
+
+  @doc """
+  Discover all documentation files in the specified directory.
+  """
+  @spec discover_files(String.t(), boolean()) :: {:ok, list(String.t())} | {:error, term()}
+  def discover_files(root_path, recursive \\ true) do
+    try do
+      pattern = if recursive do
+        Path.join([root_path, "**", "*"])
+      else
+        Path.join([root_path, "*"])
+      end
+
+      files =
+        pattern
+        |> Path.wildcard()
+        |> Enum.filter(&File.regular?/1)
+        |> Enum.filter(&is_documentation_file?/1)
+        |> Enum.sort()
+
+      {:ok, files}
+    rescue
+      error ->
+        {:error, {:discovery_failed, error}}
+    end
+  end
+
+  # Private functions
+
+  defp analyze_files(file_paths) do
+    documents =
+      file_paths
+      |> Enum.map(&scan_file/1)
+      |> Enum.reduce([], fn
+        {:ok, document}, acc -> [document | acc]
+        {:error, reason}, acc ->
+          Logger.warn("Skipping file due to error: #{inspect(reason)}")
+          acc
+      end)
+      |> Enum.reverse()
+
+    {:ok, documents}
+  end
+
+  defp analyze_cross_references(documents) do
+    cross_refs =
+      documents
+      |> Enum.flat_map(fn doc ->
+        doc.links
+        |> Enum.filter(&is_internal_link?/1)
+        |> Enum.map(fn link ->
+          %{
+            source: doc.path,
+            target: resolve_link_path(link.href, doc.path),
+            link_text: link.text,
+            link_type: determine_link_type(link.href)
+          }
+        end)
+      end)
+
+    {:ok, cross_refs}
+  end
+
+  defp detect_orphaned_files(documents, cross_references) do
+    all_paths = MapSet.new(documents, & &1.path)
+    referenced_paths = MapSet.new(cross_references, & &1.target)
+
+    # Files that are never referenced (except README files which are entry points)
+    orphans =
+      all_paths
+      |> MapSet.difference(referenced_paths)
+      |> Enum.filter(fn path ->
+        not String.ends_with?(path, "README.md") and
+        not String.ends_with?(path, "_index.md")
+      end)
+      |> Enum.sort()
+
+    {:ok, orphans}
+  end
+
+  defp generate_summary(documents, orphans) do
+    total_count = length(documents)
+    valid_count = Enum.count(documents, & &1.status == :valid)
+    broken_count = Enum.count(documents, & &1.status == :broken)
+    orphan_count = length(orphans)
+
+    %{
+      total_count: total_count,
+      valid_count: valid_count,
+      broken_count: broken_count,
+      orphan_count: orphan_count,
+      coverage_percentage: if(total_count > 0, do: (valid_count / total_count * 100) |> Float.round(1), else: 0.0)
+    }
+  end
+
+  defp is_documentation_file?(file_path) do
+    extension = Path.extname(file_path)
+    extension in @doc_extensions
+  end
+
+  defp determine_file_type(file_path) do
+    extension = Path.extname(file_path)
+    if extension in @doc_extensions, do: :markdown, else: :other
+  end
+
+  defp extract_title(content) do
+    # Try to extract title from first H1 heading
+    case Regex.run(~r/^#\s+(.+)$/m, content) do
+      [_, title] -> String.trim(title)
+      nil ->
+        # Try frontmatter title
+        case Regex.run(~r/^title\s*[:=]\s*["\']?([^"\'\n]+)["\']?/m, content) do
+          [_, title] -> String.trim(title)
+          nil -> nil
+        end
+    end
+  end
+
+  defp extract_links(content) do
+    # Extract markdown links [text](url)
+    markdown_links =
+      ~r/\[([^\]]*)\]\(([^)]+)\)/
+      |> Regex.scan(content)
+      |> Enum.map(fn [_, text, href] ->
+        %{
+          type: :markdown,
+          text: text,
+          href: href,
+          line: nil  # TODO: Add line number tracking
+        }
+      end)
+
+    # Extract HTML links <a href="url">text</a>
+    html_links =
+      ~r/<a\s+[^>]*href\s*=\s*["\']([^"\']+)["\'][^>]*>([^<]*)<\/a>/i
+      |> Regex.scan(content)
+      |> Enum.map(fn [_, href, text] ->
+        %{
+          type: :html,
+          text: text,
+          href: href,
+          line: nil
+        }
+      end)
+
+    markdown_links ++ html_links
+  end
+
+  defp extract_images(content) do
+    # Extract markdown images ![alt](src)
+    markdown_images =
+      ~r/!\[([^\]]*)\]\(([^)]+)\)/
+      |> Regex.scan(content)
+      |> Enum.map(fn [_, alt, src] ->
+        %{
+          type: :markdown,
+          alt: alt,
+          src: src,
+          line: nil
+        }
+      end)
+
+    # Extract HTML images <img src="url" alt="text">
+    html_images =
+      ~r/<img\s+[^>]*src\s*=\s*["\']([^"\']+)["\'][^>]*(?:alt\s*=\s*["\']([^"\']*)["\'])?[^>]*>/i
+      |> Regex.scan(content)
+      |> Enum.map(fn
+        [_, src, alt] -> %{type: :html, alt: alt, src: src, line: nil}
+        [_, src] -> %{type: :html, alt: "", src: src, line: nil}
+      end)
+
+    markdown_images ++ html_images
+  end
+
+  defp extract_anchors(content) do
+    # Extract heading anchors (# Heading -> #heading)
+    heading_anchors =
+      ~r/^#+\s+(.+)$/m
+      |> Regex.scan(content)
+      |> Enum.map(fn [_, heading] ->
+        heading
+        |> String.downcase()
+        |> String.replace(~r/[^\w\s-]/, "")
+        |> String.replace(~r/\s+/, "-")
+      end)
+
+    # Extract explicit HTML anchors <a name="anchor">
+    html_anchors =
+      ~r/<a\s+[^>]*(?:name|id)\s*=\s*["\']([^"\']+)["\'][^>]*>/i
+      |> Regex.scan(content)
+      |> Enum.map(fn [_, anchor] -> anchor end)
+
+    (heading_anchors ++ html_anchors) |> Enum.uniq()
+  end
+
+  defp extract_metadata(content) do
+    metadata = %{}
+
+    # Extract frontmatter (YAML or TOML)
+    frontmatter = case Regex.run(~r/^---\s*\n(.*?)\n---\s*\n/s, content) do
+      [_, yaml_content] ->
+        try do
+          YamlElixir.read_from_string(yaml_content)
+        rescue
+          _ -> %{}
+        end
+      nil ->
+        case Regex.run(~r/^\+\+\+\s*\n(.*?)\n\+\+\+\s*\n/s, content) do
+          [_, _toml_content] ->
+            # TOML parsing would require additional dependency
+            # For now, just return empty map
+            %{}
+          nil -> %{}
+        end
+    end
+
+    # Extract word count
+    word_count =
+      content
+      |> String.replace(~r/```.*?```/s, "")  # Remove code blocks
+      |> String.replace(~r/`[^`]+`/, "")     # Remove inline code
+      |> String.split(~r/\s+/)
+      |> Enum.reject(&(&1 == ""))
+      |> length()
+
+    metadata
+    |> Map.merge(frontmatter)
+    |> Map.put(:word_count, word_count)
+    |> Map.put(:has_frontmatter, frontmatter != %{})
+  end
+
+  defp is_internal_link?(%{href: href}) do
+    not String.starts_with?(href, "http://") and
+    not String.starts_with?(href, "https://") and
+    not String.starts_with?(href, "mailto:") and
+    not String.starts_with?(href, "ftp://")
+  end
+
+  defp resolve_link_path(href, current_file_path) do
+    current_dir = Path.dirname(current_file_path)
+
+    cond do
+      String.starts_with?(href, "/") ->
+        # Absolute path from docs root
+        Path.join([@docs_root, String.trim_leading(href, "/")])
+
+      String.starts_with?(href, "#") ->
+        # Anchor link within same file
+        current_file_path
+
+      true ->
+        # Relative path
+        href_without_anchor = String.split(href, "#") |> hd()
+        Path.join([current_dir, href_without_anchor]) |> Path.expand()
+    end
+  end
+
+  defp determine_link_type(href) do
+    cond do
+      String.starts_with?(href, "#") -> :anchor
+      String.starts_with?(href, "http") -> :external
+      String.contains?(href, "#") -> :internal_with_anchor
+      true -> :internal
+    end
+  end
+end
