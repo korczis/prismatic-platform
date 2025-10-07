@@ -7,9 +7,10 @@ import { MetricsHook } from './metrics';
 import { AdapterCreationFormHook } from './adapter-creation-form';
 import { DashboardHook } from './dashboard';
 import { ThemeToggleHook } from './theme-toggle';
+import { ObservabilityChartHook } from './observability-chart';
 
 // Re-export all hooks
-export { ChartHook, MetricsHook, AdapterCreationFormHook, DashboardHook, ThemeToggleHook };
+export { ChartHook, MetricsHook, AdapterCreationFormHook, DashboardHook, ThemeToggleHook, ObservabilityChartHook };
 
 // Create a composed hooks object for Phoenix LiveView
 export const Hooks = {
@@ -18,6 +19,7 @@ export const Hooks = {
   AdapterCreationForm: AdapterCreationFormHook,
   Dashboard: DashboardHook,
   ThemeToggle: ThemeToggleHook,
+  ObservabilityChart: ObservabilityChartHook,
 };
 
 // Re-export types for external use
