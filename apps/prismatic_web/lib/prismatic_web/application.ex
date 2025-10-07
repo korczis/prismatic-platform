@@ -20,6 +20,8 @@ defmodule PrismaticWeb.Application do
        }},
       # Sync Manager for synchronization operations
       PrismaticWeb.SyncManager,
+      # Apps Registry with ETS caching
+      PrismaticWeb.Apps.Registry,
       # Cross-Domain Integration Components
       # PrismaticWeb.CrossDomainTelemetry,
       PrismaticWeb.CrossDomainPubSub,

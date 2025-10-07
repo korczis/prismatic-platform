@@ -76,7 +76,38 @@ defmodule PrismaticWeb.Telemetry do
       summary("vm.memory.total", unit: {:byte, :kilobyte}),
       summary("vm.total_run_queue_lengths.total"),
       summary("vm.total_run_queue_lengths.cpu"),
-      summary("vm.total_run_queue_lengths.io")
+      summary("vm.total_run_queue_lengths.io"),
+
+      # Ops Suite Metrics
+      counter("ops.operations.created.total"),
+      counter("ops.operations.updated.total"),
+      counter("ops.operations.deleted.total"),
+      counter("ops.playbooks.created.total"),
+      counter("ops.playbooks.executed.total"),
+      counter("ops.playbooks.failed.total"),
+      counter("ops.executions.started.total"),
+      counter("ops.executions.completed.total"),
+      counter("ops.executions.failed.total"),
+      counter("ops.metrics.recorded.total"),
+      summary("ops.execution.duration", unit: :millisecond),
+      summary("ops.playbook.execution_time", unit: :millisecond),
+      distribution("ops.operations.by_taxonomy", buckets: [1, 5, 10, 25, 50, 100]),
+      distribution("ops.operations.by_classification", buckets: [1, 5, 10, 25, 50, 100]),
+
+      # Apps Registry Metrics
+      counter("apps.registry.app_registered.total"),
+      counter("apps.registry.app_updated.total"),
+      counter("apps.registry.app_deleted.total"),
+      counter("apps.registry.health_check_performed.total"),
+      counter("apps.registry.metrics_updated.total"),
+      counter("apps.registry.usage_recorded.total"),
+      counter("apps.registry.apps_listed.total"),
+      counter("apps.registry.cache_miss.total"),
+      summary("apps.registry.response_time", unit: :millisecond),
+      summary("apps.registry.cache_hit_rate", unit: :percent),
+      distribution("apps.registry.by_capability", buckets: [1, 5, 10, 25, 50, 100]),
+      distribution("apps.registry.by_classification", buckets: [1, 5, 10, 25, 50, 100]),
+      distribution("apps.registry.usage_distribution", buckets: [1, 10, 50, 100, 500, 1000])
     ]
   end
 

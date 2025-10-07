@@ -21,13 +21,14 @@ defmodule PrismaticWeb.DataCase do
       import Ecto.Changeset
       import Ecto.Query
       import PrismaticWeb.DataCase
+      import PrismaticWeb.AppsFixtures
 
-      alias Prismatic.Repo
+      alias PrismaticWeb.Repo
     end
   end
 
   setup tags do
-    pid = Sandbox.start_owner!(Prismatic.Repo, shared: not tags[:async])
+    pid = Sandbox.start_owner!(PrismaticWeb.Repo, shared: not tags[:async])
     on_exit(fn -> Sandbox.stop_owner(pid) end)
     :ok
   end
