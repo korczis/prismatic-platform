@@ -1,0 +1,478 @@
+defmodule PrismaticWeb.Metrics.Collector do
+  @moduledoc """
+  Metrics collection and aggregation service for observability.
+
+  This GenServer collects, aggregates, and stores metrics from various
+  telemetry events for real-time dashboard display and alerting.
+
+  Features:
+  - Real-time metric collection from telemetry events
+  - Time-series data storage with configurable retention
+  - Metric aggregation (averages, percentiles, rates)
+  - Alert threshold monitoring
+  - Prometheus-compatible metric export
+  """
+
+  use GenServer
+
+  alias PrismaticWeb.Telemetry.Observability
+  alias PrismaticWeb.PubSub
+
+  require Logger
+
+  @update_interval 1_000  # 1 second
+  @retention_period 3600  # 1 hour of data points
+  @alert_check_interval 5_000  # 5 seconds
+
+  defstruct [
+    :latency_metrics,
+    :throughput_metrics,
+    :error_metrics,
+    :circuit_breaker_status,
+    :alert_rules,
+    :metric_history,
+    :last_alert_check
+  ]
+
+  ## Client API
+
+  def start_link(opts \\ []) do
+    GenServer.start_link(__MODULE__, opts, name: __MODULE__)
+  end
+
+  @doc """
+  Gets current latency metrics.
+  """
+  def get_latency_metrics do
+    GenServer.call(__MODULE__, :get_latency_metrics)
+  end
+
+  @doc """
+  Gets current throughput metrics.
+  """
+  def get_throughput_metrics do
+    GenServer.call(__MODULE__, :get_throughput_metrics)
+  end
+
+  @doc """
+  Gets current error metrics.
+  """
+  def get_error_metrics do
+    GenServer.call(__MODULE__, :get_error_metrics)
+  end
+
+  @doc """
+  Gets circuit breaker status.
+  """
+  def get_circuit_breaker_status do
+    GenServer.call(__MODULE__, :get_circuit_breaker_status)
+  end
+
+  @doc """
+  Gets all metrics for dashboard display.
+  """
+  def get_all_metrics do
+    GenServer.call(__MODULE__, :get_all_metrics)
+  end
+
+  @doc """
+  Records a latency measurement.
+  """
+  def record_latency(operation, duration_ms, metadata \\ %{}) do
+    GenServer.cast(__MODULE__, {:record_latency, operation, duration_ms, metadata})
+  end
+
+  @doc """
+  Records a throughput measurement.
+  """
+  def record_throughput(operation, count, metadata \\ %{}) do
+    GenServer.cast(__MODULE__, {:record_throughput, operation, count, metadata})
+  end
+
+  @doc """
+  Records an error measurement.
+  """
+  def record_error(operation, error_type, metadata \\ %{}) do
+    GenServer.cast(__MODULE__, {:record_error, operation, error_type, metadata})
+  end
+
+  @doc """
+  Updates circuit breaker status.
+  """
+  def update_circuit_breaker(name, state, metadata \\ %{}) do
+    GenServer.cast(__MODULE__, {:update_circuit_breaker, name, state, metadata})
+  end
+
+  ## Server Implementation
+
+  @impl true
+  def init(_opts) do
+    # Attach telemetry handlers
+    attach_telemetry_handlers()
+
+    # Schedule periodic updates
+    :timer.send_interval(@update_interval, self(), :update_metrics)
+    :timer.send_interval(@alert_check_interval, self(), :check_alerts)
+
+    state = %__MODULE__{
+      latency_metrics: %{},
+      throughput_metrics: %{},
+      error_metrics: %{},
+      circuit_breaker_status: %{},
+      alert_rules: load_alert_rules(),
+      metric_history: %{},
+      last_alert_check: DateTime.utc_now()
+    }
+
+    Logger.info("Metrics collector started")
+    {:ok, state}
+  end
+
+  @impl true
+  def handle_call(:get_latency_metrics, _from, state) do
+    metrics = calculate_latency_summary(state.latency_metrics)
+    {:reply, metrics, state}
+  end
+
+  @impl true
+  def handle_call(:get_throughput_metrics, _from, state) do
+    metrics = calculate_throughput_summary(state.throughput_metrics)
+    {:reply, metrics, state}
+  end
+
+  @impl true
+  def handle_call(:get_error_metrics, _from, state) do
+    metrics = calculate_error_summary(state.error_metrics)
+    {:reply, metrics, state}
+  end
+
+  @impl true
+  def handle_call(:get_circuit_breaker_status, _from, state) do
+    status = calculate_circuit_breaker_summary(state.circuit_breaker_status)
+    {:reply, status, state}
+  end
+
+  @impl true
+  def handle_call(:get_all_metrics, _from, state) do
+    metrics = %{
+      latency: calculate_latency_summary(state.latency_metrics),
+      throughput: calculate_throughput_summary(state.throughput_metrics),
+      errors: calculate_error_summary(state.error_metrics),
+      circuit_breakers: calculate_circuit_breaker_summary(state.circuit_breaker_status),
+      timestamp: DateTime.utc_now()
+    }
+    {:reply, metrics, state}
+  end
+
+  @impl true
+  def handle_cast({:record_latency, operation, duration_ms, metadata}, state) do
+    timestamp = DateTime.utc_now()
+
+    updated_metrics = Map.update(state.latency_metrics, operation, [], fn measurements ->
+      measurement = %{
+        duration: duration_ms,
+        timestamp: timestamp,
+        metadata: metadata
+      }
+
+      # Keep only recent measurements
+      cutoff = DateTime.add(timestamp, -@retention_period, :second)
+      [measurement | measurements]
+      |> Enum.filter(&(DateTime.compare(&1.timestamp, cutoff) != :lt))
+    end)
+
+    Observability.emit_latency_measurement(operation, duration_ms, metadata)
+
+    {:noreply, %{state | latency_metrics: updated_metrics}}
+  end
+
+  @impl true
+  def handle_cast({:record_throughput, operation, count, metadata}, state) do
+    timestamp = DateTime.utc_now()
+
+    updated_metrics = Map.update(state.throughput_metrics, operation, [], fn measurements ->
+      measurement = %{
+        count: count,
+        timestamp: timestamp,
+        metadata: metadata
+      }
+
+      # Keep only recent measurements
+      cutoff = DateTime.add(timestamp, -@retention_period, :second)
+      [measurement | measurements]
+      |> Enum.filter(&(DateTime.compare(&1.timestamp, cutoff) != :lt))
+    end)
+
+    Observability.emit_throughput_measurement(operation, count, metadata)
+
+    {:noreply, %{state | throughput_metrics: updated_metrics}}
+  end
+
+  @impl true
+  def handle_cast({:record_error, operation, error_type, metadata}, state) do
+    timestamp = DateTime.utc_now()
+
+    updated_metrics = Map.update(state.error_metrics, operation, [], fn measurements ->
+      measurement = %{
+        error_type: error_type,
+        timestamp: timestamp,
+        metadata: metadata
+      }
+
+      # Keep only recent measurements
+      cutoff = DateTime.add(timestamp, -@retention_period, :second)
+      [measurement | measurements]
+      |> Enum.filter(&(DateTime.compare(&1.timestamp, cutoff) != :lt))
+    end)
+
+    {:noreply, %{state | error_metrics: updated_metrics}}
+  end
+
+  @impl true
+  def handle_cast({:update_circuit_breaker, name, new_state, metadata}, state) do
+    old_state = Map.get(state.circuit_breaker_status, name, %{})[:state]
+
+    updated_status = Map.put(state.circuit_breaker_status, name, %{
+      state: new_state,
+      last_updated: DateTime.utc_now(),
+      metadata: metadata
+    })
+
+    if old_state && old_state != new_state do
+      Observability.emit_circuit_breaker_state_change(name, old_state, new_state)
+    end
+
+    {:noreply, %{state | circuit_breaker_status: updated_status}}
+  end
+
+  @impl true
+  def handle_info(:update_metrics, state) do
+    # Broadcast current metrics to subscribers
+    metrics = %{
+      latency: calculate_latency_summary(state.latency_metrics),
+      throughput: calculate_throughput_summary(state.throughput_metrics),
+      errors: calculate_error_summary(state.error_metrics),
+      circuit_breakers: calculate_circuit_breaker_summary(state.circuit_breaker_status),
+      timestamp: DateTime.utc_now()
+    }
+
+    PubSub.broadcast("observability_metrics", {:metrics_update, metrics})
+
+    {:noreply, state}
+  end
+
+  @impl true
+  def handle_info(:check_alerts, state) do
+    # Check alert thresholds and trigger alerts if needed
+    check_alert_thresholds(state)
+    {:noreply, %{state | last_alert_check: DateTime.utc_now()}}
+  end
+
+  ## Private Functions
+
+  defp attach_telemetry_handlers do
+    events = [
+      [:prismatic_web, :request, :duration],
+      [:observability, :latency, :measured],
+      [:observability, :throughput, :measured],
+      [:observability, :error_rate, :measured]
+    ]
+
+    :telemetry.attach_many(
+      "metrics-collector",
+      events,
+      &handle_telemetry_event/4,
+      nil
+    )
+  end
+
+  defp handle_telemetry_event([:prismatic_web, :request, :duration], measurements, metadata, _config) do
+    operation = "#{metadata.method} #{metadata.path}"
+    record_latency(operation, measurements.duration, metadata)
+    record_throughput("http_requests", 1, metadata)
+
+    if metadata.status >= 400 do
+      record_error("http_requests", "http_#{metadata.status}", metadata)
+    end
+  end
+
+  defp handle_telemetry_event([:observability, :latency, :measured], measurements, metadata, _config) do
+    record_latency(metadata.operation, measurements.duration, metadata)
+  end
+
+  defp handle_telemetry_event([:observability, :throughput, :measured], measurements, metadata, _config) do
+    record_throughput(metadata.operation, measurements.count, metadata)
+  end
+
+  defp handle_telemetry_event([:observability, :error_rate, :measured], measurements, metadata, _config) do
+    if measurements.error_rate > 0 do
+      record_error(metadata.operation, "high_error_rate", Map.put(metadata, :error_rate, measurements.error_rate))
+    end
+  end
+
+  defp calculate_latency_summary(latency_metrics) do
+    now = DateTime.utc_now()
+    recent_cutoff = DateTime.add(now, -60, :second)  # Last minute
+
+    all_recent_measurements =
+      latency_metrics
+      |> Enum.flat_map(fn {_operation, measurements} ->
+        Enum.filter(measurements, &(DateTime.compare(&1.timestamp, recent_cutoff) != :lt))
+      end)
+
+    if Enum.empty?(all_recent_measurements) do
+      %{
+        avg: 0,
+        p50: 0,
+        p95: 0,
+        p99: 0,
+        history: []
+      }
+    else
+      durations = Enum.map(all_recent_measurements, & &1.duration)
+      sorted_durations = Enum.sort(durations)
+
+      %{
+        avg: Float.round(Enum.sum(durations) / length(durations), 2),
+        p50: percentile(sorted_durations, 50),
+        p95: percentile(sorted_durations, 95),
+        p99: percentile(sorted_durations, 99),
+        history: generate_time_series(all_recent_measurements, :duration)
+      }
+    end
+  end
+
+  defp calculate_throughput_summary(throughput_metrics) do
+    now = DateTime.utc_now()
+    recent_cutoff = DateTime.add(now, -60, :second)  # Last minute
+
+    all_recent_measurements =
+      throughput_metrics
+      |> Enum.flat_map(fn {_operation, measurements} ->
+        Enum.filter(measurements, &(DateTime.compare(&1.timestamp, recent_cutoff) != :lt))
+      end)
+
+    total_count = Enum.sum(Enum.map(all_recent_measurements, & &1.count))
+    requests_per_second = if length(all_recent_measurements) > 0, do: total_count / 60, else: 0
+
+    %{
+      current: Float.round(requests_per_second, 2),
+      total: total_count,
+      history: generate_time_series(all_recent_measurements, :count)
+    }
+  end
+
+  defp calculate_error_summary(error_metrics) do
+    now = DateTime.utc_now()
+    recent_cutoff = DateTime.add(now, -60, :second)  # Last minute
+
+    all_recent_errors =
+      error_metrics
+      |> Enum.flat_map(fn {_operation, measurements} ->
+        Enum.filter(measurements, &(DateTime.compare(&1.timestamp, recent_cutoff) != :lt))
+      end)
+
+    error_count = length(all_recent_errors)
+    error_breakdown =
+      all_recent_errors
+      |> Enum.group_by(& &1.error_type)
+      |> Enum.map(fn {type, errors} -> %{type: type, count: length(errors)} end)
+
+    %{
+      rate: Float.round(error_count / 60 * 100, 2),  # Errors per minute as percentage
+      total: error_count,
+      breakdown: error_breakdown
+    }
+  end
+
+  defp calculate_circuit_breaker_summary(circuit_breaker_status) do
+    breakers =
+      circuit_breaker_status
+      |> Enum.map(fn {name, status} ->
+        %{
+          name: name,
+          state: status.state,
+          last_updated: status.last_updated
+        }
+      end)
+
+    healthy_count = Enum.count(breakers, &(&1.state == "closed"))
+    total_count = length(breakers)
+
+    %{
+      healthy_count: healthy_count,
+      total_count: total_count,
+      breakers: breakers
+    }
+  end
+
+  defp percentile(sorted_list, percentile) when is_list(sorted_list) and length(sorted_list) > 0 do
+    index = max(0, round(length(sorted_list) * percentile / 100) - 1)
+    Enum.at(sorted_list, index, 0)
+  end
+
+  defp percentile(_, _), do: 0
+
+  defp generate_time_series(measurements, field) do
+    measurements
+    |> Enum.group_by(fn m ->
+      DateTime.truncate(m.timestamp, :second)
+    end)
+    |> Enum.map(fn {timestamp, group} ->
+      value = case field do
+        :duration -> Enum.sum(Enum.map(group, & &1.duration)) / length(group)
+        :count -> Enum.sum(Enum.map(group, & &1.count))
+      end
+
+      %{
+        timestamp: DateTime.to_unix(timestamp, :millisecond),
+        value: Float.round(value, 2)
+      }
+    end)
+    |> Enum.sort_by(& &1.timestamp)
+  end
+
+  defp load_alert_rules do
+    # TODO: Load from database or configuration
+    %{
+      "high_latency" => %{threshold: 2000, operator: :gt},
+      "high_error_rate" => %{threshold: 5.0, operator: :gt},
+      "low_throughput" => %{threshold: 1.0, operator: :lt}
+    }
+  end
+
+  defp check_alert_thresholds(state) do
+    current_metrics = %{
+      latency: calculate_latency_summary(state.latency_metrics),
+      throughput: calculate_throughput_summary(state.throughput_metrics),
+      errors: calculate_error_summary(state.error_metrics)
+    }
+
+    # Check latency threshold
+    if current_metrics.latency.avg > state.alert_rules["high_latency"].threshold do
+      Observability.emit_threshold_violation(
+        "average_latency",
+        state.alert_rules["high_latency"].threshold,
+        current_metrics.latency.avg
+      )
+    end
+
+    # Check error rate threshold
+    if current_metrics.errors.rate > state.alert_rules["high_error_rate"].threshold do
+      Observability.emit_threshold_violation(
+        "error_rate",
+        state.alert_rules["high_error_rate"].threshold,
+        current_metrics.errors.rate
+      )
+    end
+
+    # Check throughput threshold
+    if current_metrics.throughput.current < state.alert_rules["low_throughput"].threshold do
+      Observability.emit_threshold_violation(
+        "throughput",
+        state.alert_rules["low_throughput"].threshold,
+        current_metrics.throughput.current
+      )
+    end
+  end
+end
