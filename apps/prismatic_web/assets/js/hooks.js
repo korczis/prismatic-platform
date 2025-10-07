@@ -1670,6 +1670,771 @@ Hooks.MessageStream = {
   }
 };
 
+// ============================================================================
+// PROMPT IDE HOOKS
+// ============================================================================
+
+// PromptEditor Hook - Advanced code editor for prompt engineering
+Hooks.PromptEditor = {
+  mounted() {
+    console.log('🚀 Mounting PromptEditor hook v2');
+    try {
+      this.initializeEditor();
+      this.setupEventHandlers();
+    } catch (error) {
+      console.error('❌ Failed to mount PromptEditor hook:', error);
+      this.handleError(error);
+    }
+  },
+
+  updated() {
+    console.log('🔄 PromptEditor hook updated');
+    try {
+      this.refreshEditor();
+    } catch (error) {
+      console.error('❌ Failed to update PromptEditor hook:', error);
+      this.handleError(error);
+    }
+  },
+
+  initializeEditor() {
+    // Validate element type first
+    if (!this.isValidElement()) {
+      console.warn('⚠️ PromptEditor: Element is not a valid text input');
+      return;
+    }
+
+    // Initialize the prompt editor with syntax highlighting and auto-completion
+    this.editor = {
+      element: this.el,
+      content: this.getElementContent(),
+      language: this.el.dataset.language || 'markdown',
+      isValid: true
+    };
+
+    // Add editor styling and functionality
+    this.el.classList.add('prompt-editor');
+    this.el.style.fontFamily = 'Monaco, Menlo, "Ubuntu Mono", monospace';
+    this.el.style.fontSize = '14px';
+    this.el.style.lineHeight = '1.5';
+    
+    // Auto-resize functionality (only for textareas)
+    this.setupAutoResize();
+    
+    // Syntax highlighting for prompt templates
+    this.setupSyntaxHighlighting();
+    
+    // Auto-completion for variables
+    this.setupAutoCompletion();
+  },
+
+  // Helper method to validate element type
+  isValidElement() {
+    return this.isTextInput() || this.isTextArea() || this.isContentEditable();
+  },
+
+  // Helper method to check if element is a text input
+  isTextInput() {
+    return this.el &&
+           this.el.tagName === 'INPUT' &&
+           ['text', 'search', 'url', 'email'].includes(this.el.type);
+  },
+
+  // Helper method to check if element is a textarea
+  isTextArea() {
+    return this.el && this.el.tagName === 'TEXTAREA';
+  },
+
+  // Helper method to check if element is content editable
+  isContentEditable() {
+    return this.el && this.el.contentEditable === 'true';
+  },
+
+  // Helper method to safely get element content
+  getElementContent() {
+    if (!this.el) {
+      console.warn('⚠️ Element is null or undefined');
+      return '';
+    }
+    
+    try {
+      let content = '';
+      
+      if (this.isTextInput() || this.isTextArea()) {
+        content = this.el.value;
+      } else if (this.isContentEditable()) {
+        content = this.el.textContent || this.el.innerText;
+      } else {
+        // Fallback for other element types
+        content = this.el.textContent || this.el.innerText || this.el.innerHTML;
+      }
+      
+      // Ensure we always return a string
+      return typeof content === 'string' ? content : '';
+    } catch (error) {
+      console.warn('⚠️ Failed to get element content:', error);
+      return '';
+    }
+  },
+
+  // Helper method to safely set element content
+  setElementContent(content) {
+    if (!this.el || !this.isValidElement()) return;
+    
+    try {
+      if (this.isTextInput() || this.isTextArea()) {
+        this.el.value = content;
+      } else if (this.isContentEditable()) {
+        this.el.textContent = content;
+      }
+    } catch (error) {
+      console.warn('⚠️ Failed to set element content:', error);
+    }
+  },
+
+  // Error handling method
+  handleError(error) {
+    // Log error details
+    console.error('PromptEditor Error Details:', {
+      error: error.message,
+      stack: error.stack,
+      element: this.el,
+      elementType: this.el?.tagName,
+      elementId: this.el?.id,
+      elementClass: this.el?.className
+    });
+
+    // Mark editor as invalid
+    if (this.editor) {
+      this.editor.isValid = false;
+    }
+
+    // Add error styling
+    if (this.el) {
+      this.el.classList.add('prompt-editor-error');
+    }
+  },
+
+  setupEventHandlers() {
+    if (!this.isValidElement()) return;
+
+    // Store event handlers for cleanup
+    this.eventHandlers = {};
+
+    // Handle content changes
+    this.eventHandlers.input = (e) => {
+      try {
+        this.handleContentChange(e);
+      } catch (error) {
+        console.error('❌ Error handling content change:', error);
+      }
+    };
+    this.el.addEventListener('input', this.eventHandlers.input);
+
+    // Handle keyboard shortcuts
+    this.eventHandlers.keydown = (e) => {
+      try {
+        this.handleKeyboardShortcuts(e);
+      } catch (error) {
+        console.error('❌ Error handling keyboard shortcuts:', error);
+      }
+    };
+    this.el.addEventListener('keydown', this.eventHandlers.keydown);
+
+    // Handle focus events
+    this.eventHandlers.focus = () => {
+      try {
+        this.el.classList.add('editor-focused');
+      } catch (error) {
+        console.error('❌ Error handling focus:', error);
+      }
+    };
+    this.el.addEventListener('focus', this.eventHandlers.focus);
+
+    this.eventHandlers.blur = () => {
+      try {
+        this.el.classList.remove('editor-focused');
+      } catch (error) {
+        console.error('❌ Error handling blur:', error);
+      }
+    };
+    this.el.addEventListener('blur', this.eventHandlers.blur);
+  },
+
+  setupAutoResize() {
+    // Only apply auto-resize to textareas
+    if (!this.isTextArea()) {
+      console.log('📏 Skipping auto-resize: element is not a textarea');
+      return;
+    }
+
+    try {
+      const resize = () => {
+        if (!this.el || !this.isTextArea()) return;
+        
+        try {
+          this.el.style.height = 'auto';
+          this.el.style.height = `${Math.max(this.el.scrollHeight, 100)}px`;
+        } catch (error) {
+          console.warn('⚠️ Failed to resize textarea:', error);
+        }
+      };
+
+      // Store resize handler for cleanup
+      this.resizeHandler = resize;
+      this.el.addEventListener('input', this.resizeHandler);
+      
+      // Initial resize
+      resize();
+    } catch (error) {
+      console.error('❌ Failed to setup auto-resize:', error);
+    }
+  },
+
+  setupSyntaxHighlighting() {
+    if (!this.isValidElement()) {
+      console.log('📝 Skipping syntax highlighting: element is not valid');
+      return;
+    }
+
+    try {
+      // Basic syntax highlighting for prompt templates
+      const highlightSyntax = () => {
+        if (!this.el || !this.isValidElement()) {
+          console.warn('⚠️ Element or validation failed in highlightSyntax');
+          return;
+        }
+        
+        try {
+          const content = this.getElementContent();
+          
+          // Ensure content is a string and not null/undefined
+          if (!content || typeof content !== 'string') {
+            console.warn('⚠️ Content is not a valid string:', {
+              type: typeof content,
+              value: content,
+              element: this.el.tagName,
+              elementId: this.el.id
+            });
+            return;
+          }
+          
+          // Highlight variables like {{variable_name}} - ensure content is a string
+          const safeContent = content || '';
+          const highlighted = safeContent.replace(
+            /\{\{([^}]+)\}\}/g,
+            '<span class="prompt-variable">{{$1}}</span>'
+          );
+          
+          // Store cursor position (only for input/textarea elements)
+          let cursorPos = 0;
+          if (this.isTextInput() || this.isTextArea()) {
+            try {
+              cursorPos = this.el.selectionStart || 0;
+            } catch (e) {
+              console.warn('⚠️ Failed to get cursor position:', e);
+            }
+          }
+          
+          // Update content (for display purposes)
+          if (this.el.dataset.highlighted !== highlighted) {
+            this.el.dataset.highlighted = highlighted;
+          }
+          
+          // Restore cursor position (only for input/textarea elements)
+          if ((this.isTextInput() || this.isTextArea()) && this.el.setSelectionRange) {
+            try {
+              this.el.setSelectionRange(cursorPos, cursorPos);
+            } catch (e) {
+              console.warn('⚠️ Failed to set cursor position:', e);
+            }
+          }
+        } catch (error) {
+          console.error('❌ Failed to highlight syntax:', error, {
+            element: this.el,
+            elementType: this.el?.tagName,
+            elementId: this.el?.id
+          });
+        }
+      };
+
+      // Store syntax handler for cleanup
+      this.syntaxHandler = highlightSyntax;
+      this.el.addEventListener('input', this.syntaxHandler);
+      
+      // Initial highlighting with delay to ensure element is ready
+      setTimeout(() => {
+        try {
+          highlightSyntax();
+        } catch (error) {
+          console.error('❌ Failed initial syntax highlighting:', error);
+        }
+      }, 100);
+    } catch (error) {
+      console.error('❌ Failed to setup syntax highlighting:', error);
+    }
+  },
+
+  setupAutoCompletion() {
+    // Only setup auto-completion for text inputs and textareas
+    if (!this.isTextInput() && !this.isTextArea()) {
+      console.log('📝 Skipping auto-completion: element does not support cursor position');
+      return;
+    }
+
+    try {
+      // Auto-completion for common prompt variables
+      const commonVariables = [
+        'user_input', 'context', 'system_prompt', 'temperature',
+        'max_tokens', 'model', 'timestamp', 'user_id'
+      ];
+
+      const keyupHandler = (e) => {
+        if (!this.el || !this.isValidElement()) return;
+        
+        try {
+          const cursorPos = this.el.selectionStart;
+          const content = this.getElementContent();
+          const textBeforeCursor = content.substring(0, cursorPos);
+          
+          // Check if user is typing a variable
+          const match = textBeforeCursor.match(/\{\{([^}]*)$/);
+          if (match) {
+            const partial = match[1];
+            const suggestions = commonVariables.filter(v =>
+              v.toLowerCase().includes(partial.toLowerCase())
+            );
+            
+            if (suggestions.length > 0) {
+              this.showAutoCompleteSuggestions(suggestions, cursorPos);
+            }
+          }
+        } catch (error) {
+          console.warn('⚠️ Failed to handle auto-completion:', error);
+        }
+      };
+
+      // Store keyup handler for cleanup
+      this.keyupHandler = keyupHandler;
+      this.el.addEventListener('keyup', this.keyupHandler);
+    } catch (error) {
+      console.error('❌ Failed to setup auto-completion:', error);
+    }
+  },
+
+  showAutoCompleteSuggestions(suggestions, cursorPos) {
+    if (!this.el || !suggestions || suggestions.length === 0) return;
+
+    try {
+      // Create or update autocomplete dropdown
+      let dropdown = document.getElementById('prompt-autocomplete');
+      if (!dropdown) {
+        dropdown = document.createElement('div');
+        dropdown.id = 'prompt-autocomplete';
+        dropdown.className = 'absolute bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-md shadow-lg z-50 max-h-40 overflow-y-auto';
+        document.body.appendChild(dropdown);
+      }
+
+      // Position dropdown
+      const rect = this.el.getBoundingClientRect();
+      dropdown.style.left = `${rect.left}px`;
+      dropdown.style.top = `${rect.bottom + 5}px`;
+      dropdown.style.minWidth = '200px';
+
+      // Populate suggestions
+      dropdown.innerHTML = suggestions.map(suggestion =>
+        `<div class="px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer text-sm" data-suggestion="${suggestion}">
+          {{${suggestion}}}
+        </div>`
+      ).join('');
+
+      // Handle suggestion clicks
+      const clickHandler = (e) => {
+        const suggestion = e.target.dataset.suggestion;
+        if (suggestion) {
+          this.insertSuggestion(suggestion, cursorPos);
+          dropdown.remove();
+        }
+      };
+      dropdown.addEventListener('click', clickHandler);
+
+      // Hide dropdown on outside click
+      setTimeout(() => {
+        const outsideClickHandler = (e) => {
+          if (!dropdown.contains(e.target) && e.target !== this.el) {
+            dropdown.remove();
+          }
+        };
+        document.addEventListener('click', outsideClickHandler, { once: true });
+      }, 100);
+    } catch (error) {
+      console.error('❌ Failed to show auto-complete suggestions:', error);
+    }
+  },
+
+  insertSuggestion(suggestion, cursorPos) {
+    if (!this.el || !this.isValidElement() || !suggestion) return;
+
+    try {
+      const content = this.getElementContent();
+      const textBeforeCursor = content.substring(0, cursorPos);
+      const textAfterCursor = content.substring(cursorPos);
+      
+      // Find the start of the current variable being typed
+      const match = textBeforeCursor.match(/\{\{([^}]*)$/);
+      if (match) {
+        const startPos = cursorPos - match[0].length;
+        const newText = textBeforeCursor.substring(0, startPos) +
+                       `{{${suggestion}}}` + textAfterCursor;
+        
+        this.setElementContent(newText);
+        
+        // Set cursor position (only for input/textarea)
+        if ((this.isTextInput() || this.isTextArea()) && this.el.setSelectionRange) {
+          const newCursorPos = startPos + suggestion.length + 4;
+          this.el.setSelectionRange(newCursorPos, newCursorPos);
+        }
+        
+        // Trigger input event to notify LiveView
+        this.el.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    } catch (error) {
+      console.error('❌ Failed to insert suggestion:', error);
+    }
+  },
+
+  handleContentChange(e) {
+    if (!this.el || !this.isValidElement()) return;
+
+    try {
+      const content = this.getElementContent();
+      const cursorPosition = (this.isTextInput() || this.isTextArea()) ? this.el.selectionStart : 0;
+      
+      // Notify LiveView of content changes
+      this.pushEvent('prompt_content_changed', {
+        content: content,
+        cursor_position: cursorPosition
+      });
+    } catch (error) {
+      console.error('❌ Failed to handle content change:', error);
+    }
+  },
+
+  handleKeyboardShortcuts(e) {
+    if (!this.el || !this.isValidElement()) return;
+
+    try {
+      const content = this.getElementContent();
+      
+      // Ctrl/Cmd + S: Save prompt
+      if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+        e.preventDefault();
+        this.pushEvent('save_prompt', { content: content });
+      }
+      
+      // Ctrl/Cmd + Enter: Execute prompt
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        this.pushEvent('execute_prompt', { content: content });
+      }
+      
+      // Tab: Insert spaces instead of changing focus (only for input/textarea)
+      if (e.key === 'Tab' && (this.isTextInput() || this.isTextArea())) {
+        e.preventDefault();
+        const start = this.el.selectionStart;
+        const end = this.el.selectionEnd;
+        const spaces = '  '; // 2 spaces
+        
+        const newContent = content.substring(0, start) + spaces + content.substring(end);
+        this.setElementContent(newContent);
+        this.el.setSelectionRange(start + spaces.length, start + spaces.length);
+      }
+    } catch (error) {
+      console.error('❌ Failed to handle keyboard shortcuts:', error);
+    }
+  },
+
+  refreshEditor() {
+    if (!this.editor || !this.editor.isValid) return;
+
+    try {
+      // Refresh editor state after LiveView updates
+      const currentContent = this.getElementContent();
+      if (currentContent !== this.editor.content) {
+        this.editor.content = currentContent;
+        this.setupSyntaxHighlighting();
+      }
+    } catch (error) {
+      console.error('❌ Failed to refresh editor:', error);
+    }
+  },
+
+  destroyed() {
+    console.log('🧹 Destroying PromptEditor hook');
+    
+    try {
+      // Clean up event handlers
+      if (this.eventHandlers && this.el) {
+        Object.entries(this.eventHandlers).forEach(([event, handler]) => {
+          try {
+            this.el.removeEventListener(event, handler);
+          } catch (error) {
+            console.warn(`⚠️ Failed to remove ${event} event listener:`, error);
+          }
+        });
+        this.eventHandlers = null;
+      }
+
+      // Clean up specific handlers
+      if (this.resizeHandler && this.el) {
+        try {
+          this.el.removeEventListener('input', this.resizeHandler);
+        } catch (error) {
+          console.warn('⚠️ Failed to remove resize handler:', error);
+        }
+        this.resizeHandler = null;
+      }
+
+      if (this.syntaxHandler && this.el) {
+        try {
+          this.el.removeEventListener('input', this.syntaxHandler);
+        } catch (error) {
+          console.warn('⚠️ Failed to remove syntax handler:', error);
+        }
+        this.syntaxHandler = null;
+      }
+
+      if (this.keyupHandler && this.el) {
+        try {
+          this.el.removeEventListener('keyup', this.keyupHandler);
+        } catch (error) {
+          console.warn('⚠️ Failed to remove keyup handler:', error);
+        }
+        this.keyupHandler = null;
+      }
+
+      // Clean up autocomplete dropdown if it exists
+      const dropdown = document.getElementById('prompt-autocomplete');
+      if (dropdown) {
+        try {
+          dropdown.remove();
+        } catch (error) {
+          console.warn('⚠️ Failed to remove autocomplete dropdown:', error);
+        }
+      }
+
+      // Clean up editor reference
+      this.editor = null;
+    } catch (error) {
+      console.error('❌ Failed to destroy PromptEditor hook:', error);
+    }
+  }
+};
+
+// EventsAutoScroll Hook - Auto-scroll for event streams and logs
+Hooks.EventsAutoScroll = {
+  mounted() {
+    console.log('🚀 Mounting EventsAutoScroll hook');
+    this.initializeAutoScroll();
+    this.setupScrollBehavior();
+  },
+
+  updated() {
+    console.log('🔄 EventsAutoScroll hook updated');
+    this.handleContentUpdate();
+  },
+
+  initializeAutoScroll() {
+    // Configuration
+    this.config = {
+      autoScroll: this.el.dataset.autoScroll !== 'false',
+      scrollThreshold: parseInt(this.el.dataset.scrollThreshold) || 100,
+      maxItems: parseInt(this.el.dataset.maxItems) || 1000,
+      smoothScroll: this.el.dataset.smoothScroll !== 'false'
+    };
+
+    // State tracking
+    this.state = {
+      isAtBottom: true,
+      userScrolled: false,
+      lastScrollTop: 0,
+      itemCount: 0
+    };
+
+    // Add CSS classes for styling
+    this.el.classList.add('events-auto-scroll');
+    
+    // Set initial scroll position
+    this.scrollToBottom(false);
+  },
+
+  setupScrollBehavior() {
+    // Track scroll position and user interaction
+    this.el.addEventListener('scroll', (e) => {
+      this.handleScroll(e);
+    });
+
+    // Track mouse wheel events to detect user scrolling
+    this.el.addEventListener('wheel', (e) => {
+      this.state.userScrolled = true;
+      this.checkScrollPosition();
+    });
+
+    // Track touch events for mobile
+    this.el.addEventListener('touchstart', () => {
+      this.state.userScrolled = true;
+    });
+
+    this.el.addEventListener('touchmove', () => {
+      this.checkScrollPosition();
+    });
+
+    // Add scroll-to-bottom button
+    this.createScrollButton();
+  },
+
+  createScrollButton() {
+    // Create floating scroll-to-bottom button
+    this.scrollButton = document.createElement('button');
+    this.scrollButton.className = 'fixed bottom-4 right-4 bg-blue-600 hover:bg-blue-700 text-white rounded-full p-3 shadow-lg transition-all duration-200 z-50 opacity-0 pointer-events-none';
+    this.scrollButton.innerHTML = `
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+      </svg>
+    `;
+    this.scrollButton.title = 'Scroll to bottom';
+
+    // Position relative to the scroll container
+    this.el.style.position = 'relative';
+    this.el.appendChild(this.scrollButton);
+
+    // Handle button click
+    this.scrollButton.addEventListener('click', () => {
+      this.scrollToBottom(true);
+      this.state.userScrolled = false;
+      this.updateScrollButton();
+    });
+  },
+
+  handleScroll(e) {
+    const { scrollTop, scrollHeight, clientHeight } = this.el;
+    
+    // Update scroll state
+    this.state.lastScrollTop = scrollTop;
+    this.state.isAtBottom = (scrollHeight - scrollTop - clientHeight) < this.config.scrollThreshold;
+    
+    // Update UI
+    this.updateScrollButton();
+    
+    // Emit scroll events to LiveView
+    this.pushEvent('scroll_position_changed', {
+      scroll_top: scrollTop,
+      scroll_height: scrollHeight,
+      client_height: clientHeight,
+      is_at_bottom: this.state.isAtBottom
+    });
+  },
+
+  checkScrollPosition() {
+    const { scrollTop, scrollHeight, clientHeight } = this.el;
+    this.state.isAtBottom = (scrollHeight - scrollTop - clientHeight) < this.config.scrollThreshold;
+    this.updateScrollButton();
+  },
+
+  updateScrollButton() {
+    if (!this.scrollButton) return;
+
+    if (this.state.isAtBottom || !this.state.userScrolled) {
+      // Hide button when at bottom or auto-scrolling
+      this.scrollButton.style.opacity = '0';
+      this.scrollButton.style.pointerEvents = 'none';
+    } else {
+      // Show button when user has scrolled up
+      this.scrollButton.style.opacity = '1';
+      this.scrollButton.style.pointerEvents = 'auto';
+    }
+  },
+
+  handleContentUpdate() {
+    // Count current items
+    const items = this.el.children;
+    const newItemCount = items.length;
+    
+    // Check if new items were added
+    const itemsAdded = newItemCount > this.state.itemCount;
+    this.state.itemCount = newItemCount;
+
+    // Limit items if configured
+    if (this.config.maxItems && newItemCount > this.config.maxItems) {
+      this.limitItems();
+    }
+
+    // Auto-scroll if enabled and conditions are met
+    if (this.config.autoScroll && itemsAdded && (this.state.isAtBottom || !this.state.userScrolled)) {
+      this.scrollToBottom(this.config.smoothScroll);
+    }
+
+    // Update button visibility
+    this.updateScrollButton();
+  },
+
+  limitItems() {
+    // Remove oldest items to stay within limit
+    const items = Array.from(this.el.children);
+    const itemsToRemove = items.length - this.config.maxItems;
+    
+    for (let i = 0; i < itemsToRemove; i++) {
+      if (items[i]) {
+        items[i].remove();
+      }
+    }
+    
+    this.state.itemCount = this.config.maxItems;
+  },
+
+  scrollToBottom(smooth = true) {
+    if (smooth && this.config.smoothScroll) {
+      this.el.scrollTo({
+        top: this.el.scrollHeight,
+        behavior: 'smooth'
+      });
+    } else {
+      this.el.scrollTop = this.el.scrollHeight;
+    }
+    
+    // Update state
+    this.state.isAtBottom = true;
+    this.state.userScrolled = false;
+    this.updateScrollButton();
+  },
+
+  // Public methods that can be called from LiveView
+  handleEvent(event, payload) {
+    switch (event) {
+      case 'scroll_to_bottom':
+        this.scrollToBottom(payload.smooth !== false);
+        break;
+      case 'toggle_auto_scroll':
+        this.config.autoScroll = payload.enabled;
+        break;
+      case 'clear_events':
+        this.el.innerHTML = '';
+        this.state.itemCount = 0;
+        this.scrollToBottom(false);
+        break;
+    }
+  },
+
+  destroyed() {
+    console.log('🧹 Destroying EventsAutoScroll hook');
+    
+    // Clean up scroll button
+    if (this.scrollButton) {
+      this.scrollButton.remove();
+    }
+  }
+};
+
 // Copy to clipboard functionality
 window.addEventListener('prismatic:copy-text', (e) => {
   const text = e.detail.text;
