@@ -234,6 +234,11 @@ defmodule PrismaticWeb.Components.Navigation do
             badge_color="indigo"
             items={[
               %{
+                label: "🌟 PRISMATIC SINGULARITY",
+                href: "/singularity",
+                description: "Transcendent consciousness interface - The ultimate convergence"
+              },
+              %{
                 label: "LLM Hub",
                 href: "/llm",
                 description: "Browse and execute 27k+ prompts"
@@ -277,6 +282,11 @@ defmodule PrismaticWeb.Components.Navigation do
                 label: "Kernel Dashboard",
                 href: "/kernel",
                 description: "Self-healing kernel overview"
+              },
+              %{
+                label: "🚀 AI Platform Integration",
+                href: "/kernel/ai-platform",
+                description: "Comprehensive AI system coordination and automation"
               },
               %{
                 label: "Operations",

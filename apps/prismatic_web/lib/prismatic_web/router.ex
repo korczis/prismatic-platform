@@ -58,6 +58,7 @@ defmodule PrismaticWeb.Router do
     live "/system-health-panel", SystemHealthPanelLive, :index
 
     live "/", LandingLive, :index
+    live "/singularity", SingularityLive, :index
     live "/dashboard", DashboardLive, :index
 
     # Voice I/O Test Page
@@ -141,6 +142,10 @@ defmodule PrismaticWeb.Router do
     live "/kernel/adr", KernelAdrLive, :index
     live "/kernel/adr/:id", KernelAdrLive, :show
     live "/kernel/settings", KernelSettingsLive, :index
+
+    # Kernel AI Platform Integration routes - Comprehensive AI system coordination
+    live "/kernel/ai-platform", KernelAiPlatformLive, :index
+    live "/kernel/ai-platform/:tab", KernelAiPlatformLive, :tab
 
     # Model Context Protocol (MCP) Dashboard - Comprehensive MCP monitoring
     live "/mcp", McpDashboardLive, :index
