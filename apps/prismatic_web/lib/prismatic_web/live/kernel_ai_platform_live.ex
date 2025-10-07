@@ -382,8 +382,7 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <Layouts.app flash={@flash} current_page={@current_page}>
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <PrismaticWeb.Components.Navigation.auto_breadcrumb
           current_page={:kernel_ai_platform}
           current_path="/kernel/ai-platform"
@@ -391,12 +390,18 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
         />
 
         <!-- Page Header -->
-        <.page_header
-          title="🚀 Kernel AI Platform Integration"
-          subtitle="Comprehensive AI system coordination and automated platform development"
-        >
-          <:actions>
-            <div class="flex items-center space-x-4">
+        <div class="bg-white dark:bg-gray-900 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700 p-6 mb-8">
+          <div class="flex items-start justify-between">
+            <div class="flex-1">
+              <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">
+                🚀 Kernel AI Platform Integration
+              </h1>
+              <p class="text-lg text-gray-600 dark:text-gray-400">
+                Comprehensive AI system coordination and automated platform development
+              </p>
+            </div>
+
+            <div class="flex items-center space-x-4 ml-6">
               <!-- Auto Mode Toggle -->
               <div class="flex items-center">
                 <label class="inline-flex items-center">
@@ -439,8 +444,8 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
                 Emergency Stop
               </button>
             </div>
-          </:actions>
-        </.page_header>
+          </div>
+        </div>
 
         <!-- Tab Navigation -->
         <div class="border-b border-gray-200 dark:border-gray-700 mb-6">
@@ -504,8 +509,7 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
               />
           <% end %>
         </div>
-      </div>
-    </Layouts.app>
+    </div>
     """
   end
 

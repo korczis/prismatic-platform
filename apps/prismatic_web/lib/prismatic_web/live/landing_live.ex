@@ -35,6 +35,7 @@ defmodule PrismaticWeb.LandingLive do
       |> assign(:features, features())
       |> assign(:enterprise_benefits, enterprise_benefits())
       |> assign(:carousel_items, carousel_principles())
+      |> assign(:ops_carousel_items, ops_carousel_items())
 
     {:ok, socket}
   end
@@ -64,6 +65,9 @@ defmodule PrismaticWeb.LandingLive do
 
     <!-- Platform Capabilities -->
       <.capabilities_section features={@features} />
+
+      <!-- Ops Suite Carousel -->
+      <.ops_carousel items={@ops_carousel_items} />
 
       <!-- Nine Core Principles Carousel -->
       <Marketing.carousel items={@carousel_items} />
@@ -1998,4 +2002,352 @@ defmodule PrismaticWeb.LandingLive do
       }
     ]
   end
+
+  # ====================================================================
+  # Ops Suite Carousel Data and Component
+  # ====================================================================
+
+  defp ops_carousel_items do
+    [
+      %{
+        id: "white_ops",
+        title: "White Ops",
+        subtitle: "Intelligence Gathering",
+        description: "Open-source intelligence collection and analysis operations with transparent methodologies.",
+        taxonomy: :white,
+        classification: :public,
+        icon: "⚪",
+        href: "/ops?taxonomy=white",
+        color_scheme: "gray",
+        features: [
+          "Public data collection",
+          "Open-source analysis",
+          "Transparent reporting",
+          "Community verification"
+        ]
+      },
+      %{
+        id: "gray_ops",
+        title: "Gray Ops",
+        subtitle: "Reconnaissance & OSINT",
+        description: "Advanced reconnaissance operations using sophisticated OSINT techniques and data correlation.",
+        taxonomy: :gray,
+        classification: :internal,
+        icon: "⚫",
+        href: "/ops?taxonomy=gray",
+        color_scheme: "slate",
+        features: [
+          "Advanced OSINT techniques",
+          "Data correlation analysis",
+          "Pattern recognition",
+          "Intelligence synthesis"
+        ]
+      },
+      %{
+        id: "black_ops",
+        title: "Black Ops",
+        subtitle: "Covert Operations",
+        description: "Highly classified operations with restricted access and advanced security protocols.",
+        taxonomy: :black,
+        classification: :top_secret,
+        icon: "🔒",
+        href: "/ops?taxonomy=black",
+        color_scheme: "red",
+        features: [
+          "Classified methodologies",
+          "Advanced security protocols",
+          "Compartmentalized access",
+          "Covert intelligence"
+        ]
+      },
+      %{
+        id: "tactical_ops",
+        title: "Tactical Ops",
+        subtitle: "Field Operations",
+        description: "Immediate response operations with real-time coordination and tactical decision support.",
+        taxonomy: :tactical,
+        classification: :confidential,
+        icon: "🎯",
+        href: "/ops?taxonomy=tactical",
+        color_scheme: "green",
+        features: [
+          "Real-time coordination",
+          "Immediate response protocols",
+          "Field operation support",
+          "Tactical decision making"
+        ]
+      },
+      %{
+        id: "strategic_ops",
+        title: "Strategic Ops",
+        subtitle: "Long-term Planning",
+        description: "Strategic planning operations with comprehensive analysis and long-term coordination frameworks.",
+        taxonomy: :strategic,
+        classification: :secret,
+        icon: "🗺️",
+        href: "/ops?taxonomy=strategic",
+        color_scheme: "blue",
+        features: [
+          "Long-term planning",
+          "Strategic analysis",
+          "Resource coordination",
+          "Future scenario modeling"
+        ]
+      },
+      %{
+        id: "psychological_ops",
+        title: "Psychological Ops",
+        subtitle: "Influence Operations",
+        description: "Behavioral analysis and influence operations using advanced psychological frameworks.",
+        taxonomy: :psychological,
+        classification: :secret,
+        icon: "🧠",
+        href: "/ops?taxonomy=psychological",
+        color_scheme: "purple",
+        features: [
+          "Behavioral analysis",
+          "Influence operations",
+          "Psychological profiling",
+          "Cognitive assessment"
+        ]
+      },
+      %{
+        id: "cognitive_ops",
+        title: "Cognitive Ops",
+        subtitle: "AI & Analysis",
+        description: "AI-powered cognitive operations with advanced reasoning and automated decision support.",
+        taxonomy: :cognitive,
+        classification: :secret,
+        icon: "🤖",
+        href: "/ops?taxonomy=cognitive",
+        color_scheme: "indigo",
+        features: [
+          "AI-powered analysis",
+          "Automated reasoning",
+          "Decision support systems",
+          "Cognitive modeling"
+        ]
+      }
+    ]
+  end
+
+  defp ops_carousel(assigns) do
+    ~H"""
+    <section class="py-24 bg-gradient-to-br from-gray-900 via-purple-900 to-indigo-900 relative overflow-hidden">
+      <!-- Background Pattern -->
+      <div class="absolute inset-0 opacity-10">
+        <div class="absolute top-0 left-0 w-96 h-96 bg-purple-500 rounded-full blur-3xl"></div>
+        <div class="absolute bottom-0 right-0 w-96 h-96 bg-indigo-500 rounded-full blur-3xl"></div>
+      </div>
+
+      <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Section Header -->
+        <div class="text-center mb-16">
+          <h2 class="text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-6">
+            Operations
+            <span class="block bg-gradient-to-r from-purple-400 via-pink-400 to-red-400 bg-clip-text text-transparent">
+              Taxonomy
+            </span>
+          </h2>
+          <p class="text-xl text-white/90 max-w-3xl mx-auto leading-relaxed">
+            Comprehensive operational framework spanning the full spectrum from open intelligence to classified operations
+          </p>
+        </div>
+
+        <!-- Ops Carousel Container -->
+        <div class="relative" data-carousel="slide" id="ops-carousel">
+          <!-- Carousel Wrapper -->
+          <div class="relative h-[500px] overflow-hidden rounded-3xl shadow-2xl bg-white/5 backdrop-blur-lg border border-white/10">
+            <%= for {item, index} <- Enum.with_index(@items) do %>
+              <div
+                class={[
+                  "duration-700 ease-in-out absolute inset-0 transition-all transform",
+                  if(index == 0, do: "block", else: "hidden")
+                ]}
+                data-carousel-item={if index == 0, do: "active", else: ""}
+              >
+                <!-- Slide Content -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 h-full">
+                  <!-- Content Column -->
+                  <div class="flex flex-col justify-center p-8 lg:p-12 bg-white/10 backdrop-blur-md">
+                    <!-- Classification Badge -->
+                    <div class="flex items-center space-x-3 mb-6">
+                      <span class={[
+                        "inline-flex items-center px-3 py-1 rounded-full text-xs font-bold",
+                        get_classification_badge_classes(item.classification)
+                      ]}>
+                        {get_classification_icon(item.classification)} {String.upcase(to_string(item.classification))}
+                      </span>
+                      <span class={[
+                        "inline-flex items-center px-3 py-1 rounded-full text-xs font-bold",
+                        get_taxonomy_badge_classes(item.taxonomy)
+                      ]}>
+                        {item.icon} {String.upcase(to_string(item.taxonomy))}
+                      </span>
+                    </div>
+
+                    <!-- Title -->
+                    <h3 class="text-4xl lg:text-5xl font-bold text-white mb-4 leading-tight">
+                      {item.title}
+                    </h3>
+
+                    <!-- Subtitle -->
+                    <p class="text-xl text-purple-200 mb-6 font-medium">
+                      {item.subtitle}
+                    </p>
+
+                    <!-- Description -->
+                    <p class="text-lg text-white/80 mb-8 leading-relaxed">
+                      {item.description}
+                    </p>
+
+                    <!-- Features List -->
+                    <div class="grid grid-cols-2 gap-3 mb-8">
+                      <%= for feature <- item.features do %>
+                        <div class="flex items-center text-white/90">
+                          <.icon name="hero-check-circle" class="w-5 h-5 mr-2 text-green-400" />
+                          <span class="text-sm">{feature}</span>
+                        </div>
+                      <% end %>
+                    </div>
+
+                    <!-- CTA Button -->
+                    <.link
+                      navigate={item.href}
+                      class={[
+                        "inline-flex items-center justify-center px-6 py-3 text-base font-semibold text-white rounded-xl shadow-lg transform hover:scale-105 transition-all duration-300 focus:ring-4 focus:ring-white/20 focus:outline-none",
+                        get_cta_button_classes(item.color_scheme)
+                      ]}
+                    >
+                      Explore {item.title}
+                      <.icon name="hero-arrow-right" class="w-5 h-5 ml-2" />
+                    </.link>
+                  </div>
+
+                  <!-- Visual Column -->
+                  <div class={[
+                    "relative overflow-hidden flex items-center justify-center",
+                    get_visual_bg_classes(item.color_scheme)
+                  ]}>
+                    <!-- Large Icon Display -->
+                    <div class="text-9xl opacity-20 text-white">
+                      {item.icon}
+                    </div>
+
+                    <!-- Overlay Pattern -->
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div>
+
+                    <!-- Floating Elements -->
+                    <div class="absolute top-8 right-8 w-16 h-16 bg-white/10 rounded-full blur-xl"></div>
+                    <div class="absolute bottom-8 left-8 w-24 h-24 bg-white/5 rounded-full blur-2xl"></div>
+                  </div>
+                </div>
+              </div>
+            <% end %>
+          </div>
+
+          <!-- Slider Indicators -->
+          <div
+            class="absolute z-30 flex -translate-x-1/2 bottom-8 left-1/2 space-x-3"
+            role="group"
+            aria-label="Ops carousel pagination"
+          >
+            <%= for {_item, index} <- Enum.with_index(@items) do %>
+              <button
+                type="button"
+                class={
+                  "w-3 h-3 rounded-full transition-all duration-300 focus:ring-4 focus:ring-white/50 focus:outline-none " <>
+                    if index == 0 do
+                      "bg-white"
+                    else
+                      "bg-white/30 hover:bg-white/60"
+                    end
+                }
+                aria-current={if index == 0, do: "true", else: "false"}
+                aria-label={"Ops slide #{index + 1}"}
+                data-carousel-slide-to={index}
+              >
+              </button>
+            <% end %>
+          </div>
+
+          <!-- Slider Controls -->
+          <button
+            type="button"
+            class="absolute top-0 start-0 z-30 flex items-center justify-center h-full px-4 cursor-pointer group focus:outline-none focus:ring-4 focus:ring-white/20"
+            data-carousel-prev
+            aria-label="Previous ops slide"
+          >
+            <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/20 group-hover:bg-white/30 backdrop-blur-sm">
+              <.icon name="hero-chevron-left" class="w-6 h-6 text-white" />
+              <span class="sr-only">Previous</span>
+            </span>
+          </button>
+
+          <button
+            type="button"
+            class="absolute top-0 end-0 z-30 flex items-center justify-center h-full px-4 cursor-pointer group focus:outline-none focus:ring-4 focus:ring-white/20"
+            data-carousel-next
+            aria-label="Next ops slide"
+          >
+            <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/20 group-hover:bg-white/30 backdrop-blur-sm">
+              <.icon name="hero-chevron-right" class="w-6 h-6 text-white" />
+              <span class="sr-only">Next</span>
+            </span>
+          </button>
+        </div>
+
+        <!-- Navigation Hint -->
+        <div class="mt-8 text-center">
+          <p class="text-sm text-white/60">
+            <kbd class="px-2 py-1 text-xs font-semibold text-gray-800 bg-white/20 border border-white/30 rounded-lg backdrop-blur-sm">
+              ←
+            </kbd>
+            <kbd class="px-2 py-1 text-xs font-semibold text-gray-800 bg-white/20 border border-white/30 rounded-lg backdrop-blur-sm">
+              →
+            </kbd>
+            Navigate through operational categories
+          </p>
+        </div>
+      </div>
+    </section>
+    """
+  end
+
+  # Helper functions for Ops carousel styling
+  defp get_classification_badge_classes(:public), do: "bg-green-500/20 text-green-300 border border-green-400/30"
+  defp get_classification_badge_classes(:internal), do: "bg-blue-500/20 text-blue-300 border border-blue-400/30"
+  defp get_classification_badge_classes(:confidential), do: "bg-yellow-500/20 text-yellow-300 border border-yellow-400/30"
+  defp get_classification_badge_classes(:secret), do: "bg-orange-500/20 text-orange-300 border border-orange-400/30"
+  defp get_classification_badge_classes(:top_secret), do: "bg-red-500/20 text-red-300 border border-red-400/30"
+
+  defp get_taxonomy_badge_classes(:white), do: "bg-gray-500/20 text-gray-300 border border-gray-400/30"
+  defp get_taxonomy_badge_classes(:gray), do: "bg-slate-500/20 text-slate-300 border border-slate-400/30"
+  defp get_taxonomy_badge_classes(:tactical), do: "bg-green-500/20 text-green-300 border border-green-400/30"
+  defp get_taxonomy_badge_classes(:strategic), do: "bg-blue-500/20 text-blue-300 border border-blue-400/30"
+  defp get_taxonomy_badge_classes(:psychological), do: "bg-purple-500/20 text-purple-300 border border-purple-400/30"
+  defp get_taxonomy_badge_classes(:cognitive), do: "bg-indigo-500/20 text-indigo-300 border border-indigo-400/30"
+  defp get_taxonomy_badge_classes(:black), do: "bg-red-500/20 text-red-300 border border-red-400/30"
+
+  defp get_classification_icon(:public), do: "🌐"
+  defp get_classification_icon(:internal), do: "🏢"
+  defp get_classification_icon(:confidential), do: "🔐"
+  defp get_classification_icon(:secret), do: "🔒"
+  defp get_classification_icon(:top_secret), do: "🚫"
+
+  defp get_cta_button_classes("gray"), do: "bg-gradient-to-r from-gray-600 to-slate-600 hover:from-gray-700 hover:to-slate-700"
+  defp get_cta_button_classes("slate"), do: "bg-gradient-to-r from-slate-600 to-gray-600 hover:from-slate-700 hover:to-gray-700"
+  defp get_cta_button_classes("red"), do: "bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700"
+  defp get_cta_button_classes("green"), do: "bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700"
+  defp get_cta_button_classes("blue"), do: "bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700"
+  defp get_cta_button_classes("purple"), do: "bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-700 hover:to-violet-700"
+  defp get_cta_button_classes("indigo"), do: "bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700"
+
+  defp get_visual_bg_classes("gray"), do: "bg-gradient-to-br from-gray-700 to-slate-800"
+  defp get_visual_bg_classes("slate"), do: "bg-gradient-to-br from-slate-700 to-gray-800"
+  defp get_visual_bg_classes("red"), do: "bg-gradient-to-br from-red-700 to-rose-800"
+  defp get_visual_bg_classes("green"), do: "bg-gradient-to-br from-green-700 to-emerald-800"
+  defp get_visual_bg_classes("blue"), do: "bg-gradient-to-br from-blue-700 to-cyan-800"
+  defp get_visual_bg_classes("purple"), do: "bg-gradient-to-br from-purple-700 to-violet-800"
+  defp get_visual_bg_classes("indigo"), do: "bg-gradient-to-br from-indigo-700 to-blue-800"
 end

@@ -50,15 +50,15 @@ defmodule PrismaticWeb.CognitionDashboardLive do
   @impl true
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
     route = case tab do
-      "traits" -> ~p"/cognition/traits"
-      "modalities" -> ~p"/cognition/modalities"
-      "entities" -> ~p"/cognition/entities"
-      "snapshots" -> ~p"/cognition/snapshots"
-      "analytics" -> ~p"/cognition/analytics"
-      _ -> ~p"/cognition"
+      "traits" -> "/cognition/traits"
+      "modalities" -> "/cognition/modalities"
+      "entities" -> "/cognition/entities"
+      "snapshots" -> "/cognition/snapshots"
+      "analytics" -> "/cognition/analytics"
+      _ -> "/cognition"
     end
 
-    {:noreply, push_patch(socket, to: route)}
+    {:noreply, push_navigate(socket, to: route)}
   end
 
   @impl true
