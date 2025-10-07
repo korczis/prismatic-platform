@@ -28,6 +28,11 @@ defmodule PrismaticWeb.Application do
       PrismaticWeb.CrossDomainCoordinator,
       # Link Analysis Case Store
       Prismatic.LinkAnalysis.CaseStore.DevImpl,
+      # Block B - Observability/Telemetry/Alerts
+      PrismaticWeb.Metrics.Collector,
+      PrismaticWeb.Alerts.Engine,
+      # Block D - Documentation Health Validator
+      PrismaticWeb.Docs.HealthChecker,
       # Start to serve requests, typically the last entry
       PrismaticWeb.Endpoint
     ]

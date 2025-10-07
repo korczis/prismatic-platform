@@ -54,6 +54,11 @@ defmodule PrismaticWeb.Router do
   scope "/", PrismaticWeb do
     pipe_through :authenticated_browser
 
+    # Block B - Observability Dashboard
+    live "/observability", ObservabilityLive, :index
+
+    # Block D - Documentation Health Dashboard
+    live "/docs/health", Docs.HealthLive, :index
 
     live "/system-health-panel", SystemHealthPanelLive, :index
 
@@ -333,6 +338,14 @@ defmodule PrismaticWeb.Router do
     get "/docs/api", RedirectController, :api_docs
   end
 
+  # Admin routes for deployment management
+  scope "/admin", PrismaticWeb.Admin do
+    pipe_through :authenticated_browser
+
+    # Block C - Deployment Management Dashboard
+    live "/deploy", DeployLive, :index
+  end
+
   # OpenAPI Documentation routes
   scope "/api" do
     pipe_through :api
@@ -352,6 +365,18 @@ defmodule PrismaticWeb.Router do
     get "/adapters", ApiController, :adapters
     get "/adapters/:id/health", ApiController, :adapter_health
     get "/metrics", ApiController, :metrics
+
+    # Block B - Observability API endpoints
+    scope "/observability" do
+      get "/metrics", ObservabilityController, :get_metrics
+      get "/health", ObservabilityController, :get_health
+      get "/alerts", ObservabilityController, :list_alerts
+      post "/alerts", ObservabilityController, :create_alert_rule
+      post "/alerts/:alert_id/acknowledge", ObservabilityController, :acknowledge_alert
+      get "/circuit-breakers", ObservabilityController, :get_circuit_breakers
+      get "/performance", ObservabilityController, :get_performance
+      get "/metrics/export", ObservabilityController, :export_metrics
+    end
 
     # Chart data API endpoints
     scope "/chart-data" do
@@ -496,6 +521,25 @@ defmodule PrismaticWeb.Router do
       post "/:id/runtime/stop", SocietiesApiController, :stop_runtime
       get "/:id/runtime/status", SocietiesApiController, :runtime_status
     end
+
+    # Block C - CI/CD Pipeline + Auto-rollback API routes
+    scope "/admin/deploy" do
+      get "/deployments", Admin.DeployController, :list_deployments
+      post "/deployments", Admin.DeployController, :create_deployment
+      put "/deployments/:deployment_id", Admin.DeployController, :update_deployment
+      post "/rollback", Admin.DeployController, :trigger_rollback
+      get "/status", Admin.DeployController, :get_pipeline_status
+    end
+
+    # Block D - Documentation Health API routes
+    scope "/docs" do
+      get "/health", Docs.HealthController, :get_health_report
+      post "/health/validate", Docs.HealthController, :run_validation
+      get "/health/export", Docs.HealthController, :export_health_report
+    end
+
+    # Health check endpoints for deployment validation
+    get "/health/ready", Admin.DeployController, :get_health_ready
   end
 
   # Enable LiveDashboard and Swoosh mailbox preview in development
