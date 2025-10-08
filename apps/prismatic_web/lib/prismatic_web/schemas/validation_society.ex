@@ -6,6 +6,7 @@ defmodule PrismaticWeb.Schemas.ValidationSociety do
   on validation tasks with shared consciousness levels and requirements.
   """
   use Ecto.Schema
+
   import Ecto.Changeset
 
   @primary_key {:id, :binary_id, autogenerate: true}
@@ -86,10 +87,12 @@ defmodule PrismaticWeb.Schemas.ValidationSociety do
     current_agents = society.agents || []
 
     if agent_id in current_agents do
-      changeset(society, %{})
+      society
+      |> changeset(%{})
       |> add_error(:agents, "agent #{agent_id} is already a member of this society")
     else
       updated_agents = [agent_id | current_agents]
+
       changeset(society, %{
         agents: updated_agents,
         last_activity: DateTime.utc_now()
@@ -148,10 +151,10 @@ defmodule PrismaticWeb.Schemas.ValidationSociety do
         valid_keys = ["prolog_validation", "lean4_proofs", "nabla_confidence", "min_confidence"]
         invalid_keys = Map.keys(requirements) -- valid_keys
 
-        if invalid_keys != [] do
-          add_error(changeset, :validation_requirements, "unknown requirement keys: #{Enum.join(invalid_keys, ", ")}")
-        else
+        if invalid_keys == [] do
           changeset
+        else
+          add_error(changeset, :validation_requirements, "unknown requirement keys: #{Enum.join(invalid_keys, ", ")}")
         end
 
       _ ->

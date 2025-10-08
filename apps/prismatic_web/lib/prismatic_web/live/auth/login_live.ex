@@ -1,4 +1,5 @@
 defmodule PrismaticWeb.Auth.LoginLive do
+  @moduledoc false
   use PrismaticWeb, :live_view
 
   alias PrismaticWeb.Accounts
@@ -32,9 +33,17 @@ defmodule PrismaticWeb.Auth.LoginLive do
     <div class="flex items-center justify-center min-h-screen bg-gray-50">
       <div class="max-w-md w-full space-y-8">
         <div>
-          <h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900">Sign in to your account</h2>
+          <h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900">
+            Sign in to your account
+          </h2>
         </div>
-        <.form for={@form} id="login-form" phx-submit="login" phx-change="validate" class="mt-8 space-y-6">
+        <.form
+          for={@form}
+          id="login-form"
+          phx-submit="login"
+          phx-change="validate"
+          class="mt-8 space-y-6"
+        >
           <div>
             <.input field={@form[:email]} type="email" label="Email" required />
             <.input field={@form[:password]} type="password" label="Password" required />

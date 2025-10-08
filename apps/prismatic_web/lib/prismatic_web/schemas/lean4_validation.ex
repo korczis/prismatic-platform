@@ -6,6 +6,7 @@ defmodule PrismaticWeb.Schemas.Lean4Validation do
   type checking, and proof strength analysis.
   """
   use Ecto.Schema
+
   import Ecto.Changeset
 
   alias PrismaticWeb.Schemas.ValidationResult

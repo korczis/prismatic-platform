@@ -15,7 +15,9 @@ defmodule PrismaticWeb.CognitionEntityLive do
 
   import PrismaticWeb.Components.Navigation
 
-  alias Prismatic.{Cognition, Traits, Modalities}
+  alias Prismatic.Cognition
+  alias Prismatic.Modalities
+  alias Prismatic.Traits
 
   @impl true
   def mount(%{"entity_type" => entity_type, "entity_id" => entity_id}, _session, socket) do
@@ -75,9 +77,9 @@ defmodule PrismaticWeb.CognitionEntityLive do
   @impl true
   def handle_event("update_modality", %{"modality" => modality, "value" => value}, socket) do
     case Modalities.set_state(socket.assigns.entity_type, socket.assigns.entity_id, modality, String.to_float(value), %{
-      actor: "dashboard_user",
-      reason: "manual_update"
-    }) do
+           actor: "dashboard_user",
+           reason: "manual_update"
+         }) do
       {:ok, _event} ->
         socket =
           socket
@@ -94,7 +96,12 @@ defmodule PrismaticWeb.CognitionEntityLive do
 
   @impl true
   def handle_event("assign_trait", %{"trait_id" => trait_id, "strength" => strength}, socket) do
-    case Traits.assign_trait_to_entity(socket.assigns.entity_type, socket.assigns.entity_id, trait_id, String.to_float(strength)) do
+    case Traits.assign_trait_to_entity(
+           socket.assigns.entity_type,
+           socket.assigns.entity_id,
+           trait_id,
+           String.to_float(strength)
+         ) do
       {:ok, _assignment} ->
         socket =
           socket
@@ -135,16 +142,16 @@ defmodule PrismaticWeb.CognitionEntityLive do
           page_title={"Entity: #{@entity_type}:#{@entity_id}"}
         />
       </div>
-
-      <!-- Page Header -->
+      
+    <!-- Page Header -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <.page_header
           title={"🎯 Entity: #{String.capitalize(to_string(@entity_type))}"}
           subtitle={"Detailed cognitive profile for #{@entity_id}"}
         />
       </div>
-
-      <!-- Navigation Tabs -->
+      
+    <!-- Navigation Tabs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div class="bg-white dark:bg-gray-800 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700">
           <nav class="flex gap-x-6 px-6 -mb-px" aria-label="Tabs">
@@ -156,8 +163,8 @@ defmodule PrismaticWeb.CognitionEntityLive do
           </nav>
         </div>
       </div>
-
-      <!-- Main Content -->
+      
+    <!-- Main Content -->
       <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
         <%= if @loading do %>
           <.loading_spinner />
@@ -178,8 +185,8 @@ defmodule PrismaticWeb.CognitionEntityLive do
           <% end %>
         <% end %>
       </div>
-
-      <!-- Update Modality Modal -->
+      
+    <!-- Update Modality Modal -->
       <%= if @show_update_modal do %>
         <.update_modality_modal {assigns} />
       <% end %>
@@ -199,7 +206,8 @@ defmodule PrismaticWeb.CognitionEntityLive do
         "border-b-2 py-3 px-1 text-sm font-medium transition-colors whitespace-nowrap inline-flex items-center",
         if(@tab == @active_tab,
           do: "border-indigo-600 text-indigo-600 dark:border-indigo-400 dark:text-indigo-400",
-          else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+          else:
+            "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
         )
       ]}
       aria-current={if @tab == @active_tab, do: "page", else: false}
@@ -265,8 +273,8 @@ defmodule PrismaticWeb.CognitionEntityLive do
           </div>
         </div>
       </div>
-
-      <!-- Current Modality States -->
+      
+    <!-- Current Modality States -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
           Current Modality States
@@ -299,7 +307,8 @@ defmodule PrismaticWeb.CognitionEntityLive do
                     <div
                       class="bg-gradient-to-r from-indigo-500 to-purple-600 h-2 rounded-full transition-all duration-300"
                       style={"width: #{value * 100}%"}
-                    ></div>
+                    >
+                    </div>
                   </div>
                 <% end %>
               </div>
@@ -310,8 +319,8 @@ defmodule PrismaticWeb.CognitionEntityLive do
           <% end %>
         </div>
       </div>
-
-      <!-- Assigned Traits -->
+      
+    <!-- Assigned Traits -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
           Assigned Traits
@@ -342,7 +351,8 @@ defmodule PrismaticWeb.CognitionEntityLive do
                   <div
                     class="bg-gradient-to-r from-green-500 to-blue-600 h-2 rounded-full transition-all duration-300"
                     style={"width: #{trait.strength * 100}%"}
-                  ></div>
+                  >
+                  </div>
                 </div>
               </div>
             <% end %>
@@ -365,8 +375,8 @@ defmodule PrismaticWeb.CognitionEntityLive do
         <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">
           Manage trait assignments for this specific entity
         </p>
-
-        <!-- Trait Assignment Form -->
+        
+    <!-- Trait Assignment Form -->
         <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4 mb-6">
           <h4 class="text-base font-medium text-gray-900 dark:text-white mb-4">
             Assign New Trait
@@ -409,8 +419,8 @@ defmodule PrismaticWeb.CognitionEntityLive do
             </div>
           </form>
         </div>
-
-        <!-- Current Trait Assignments -->
+        
+    <!-- Current Trait Assignments -->
         <div class="space-y-4">
           <%= for trait <- @assigned_traits do %>
             <div class="flex items-center justify-between p-4 border border-gray-200 dark:border-gray-700 rounded-lg">
@@ -427,11 +437,10 @@ defmodule PrismaticWeb.CognitionEntityLive do
                   <div
                     class="bg-gradient-to-r from-green-500 to-blue-600 h-2 rounded-full transition-all duration-300"
                     style={"width: #{trait.strength * 100}%"}
-                  ></div>
+                  >
+                  </div>
                 </div>
-                <button
-                  class="text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-300 text-sm"
-                >
+                <button class="text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-300 text-sm">
                   Remove
                 </button>
               </div>
@@ -455,8 +464,8 @@ defmodule PrismaticWeb.CognitionEntityLive do
         <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">
           Monitor and adjust real-time modality values for this entity
         </p>
-
-        <!-- Modality Controls Grid -->
+        
+    <!-- Modality Controls Grid -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <%= for {modality, value} <- @current_modalities do %>
             <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
@@ -480,7 +489,8 @@ defmodule PrismaticWeb.CognitionEntityLive do
                     <div
                       class="bg-gradient-to-r from-indigo-500 to-purple-600 h-3 rounded-full transition-all duration-300"
                       style={"width: #{value * 100}%"}
-                    ></div>
+                    >
+                    </div>
                   </div>
                   <input
                     type="range"
@@ -527,7 +537,9 @@ defmodule PrismaticWeb.CognitionEntityLive do
         <div class="text-center py-8">
           <div class="text-gray-500 dark:text-gray-400">
             <p class="text-lg mb-2">State history visualization coming soon</p>
-            <p class="text-sm">Historical trends and patterns for this entity will be available here</p>
+            <p class="text-sm">
+              Historical trends and patterns for this entity will be available here
+            </p>
           </div>
         </div>
       </div>
@@ -547,7 +559,9 @@ defmodule PrismaticWeb.CognitionEntityLive do
         <div class="text-center py-8">
           <div class="text-gray-500 dark:text-gray-400">
             <p class="text-lg mb-2">Cognitive profile analysis coming soon</p>
-            <p class="text-sm">Comprehensive cognitive analysis and recommendations will be available here</p>
+            <p class="text-sm">
+              Comprehensive cognitive analysis and recommendations will be available here
+            </p>
           </div>
         </div>
       </div>
@@ -559,14 +573,22 @@ defmodule PrismaticWeb.CognitionEntityLive do
 
   defp update_modality_modal(assigns) do
     ~H"""
-    <div class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+    <div
+      class="fixed inset-0 z-50 overflow-y-auto"
+      aria-labelledby="modal-title"
+      role="dialog"
+      aria-modal="true"
+    >
       <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-        <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true"></div>
+        <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true">
+        </div>
         <div class="inline-block align-bottom bg-white dark:bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
           <div class="p-6">
             <div class="flex items-center justify-between mb-4">
               <h3 class="text-lg font-medium text-gray-900 dark:text-white">
-                Update Modality: {if @selected_modality, do: String.capitalize(@selected_modality), else: ""}
+                Update Modality: {if @selected_modality,
+                  do: String.capitalize(@selected_modality),
+                  else: ""}
               </h3>
               <button
                 phx-click="hide_update_modal"
@@ -630,26 +652,32 @@ defmodule PrismaticWeb.CognitionEntityLive do
 
   defp load_entity_state(socket) do
     # Mock entity state data
-    current_modalities = case socket.assigns.entity_type do
-      :agent -> %{
-        "focus" => 0.8,
-        "energy" => 0.7,
-        "stress" => 0.3,
-        "confidence" => 0.9,
-        "accuracy" => 0.85
-      }
-      :society -> %{
-        "coordination" => 0.9,
-        "efficiency" => 0.8,
-        "morale" => 0.85,
-        "workload" => 0.6,
-        "cohesion" => 0.75
-      }
-      _ -> %{
-        "activity" => 0.5,
-        "stability" => 0.8
-      }
-    end
+    current_modalities =
+      case socket.assigns.entity_type do
+        :agent ->
+          %{
+            "focus" => 0.8,
+            "energy" => 0.7,
+            "stress" => 0.3,
+            "confidence" => 0.9,
+            "accuracy" => 0.85
+          }
+
+        :society ->
+          %{
+            "coordination" => 0.9,
+            "efficiency" => 0.8,
+            "morale" => 0.85,
+            "workload" => 0.6,
+            "cohesion" => 0.75
+          }
+
+        _ ->
+          %{
+            "activity" => 0.5,
+            "stability" => 0.8
+          }
+      end
 
     socket
     |> assign(:current_modalities, current_modalities)
@@ -684,7 +712,7 @@ defmodule PrismaticWeb.CognitionEntityLive do
 
   defp load_available_traits(socket) do
     traits = Traits.list_traits()
-    socket |> assign(:available_traits, traits)
+    assign(socket, :available_traits, traits)
   end
 
   defp load_entity_metrics(socket) do

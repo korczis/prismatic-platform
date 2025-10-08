@@ -1,7 +1,9 @@
 defmodule PrismaticWeb.Alerts.EngineTest do
   use ExUnit.Case, async: true
 
-  alias PrismaticWeb.Alerts.{Engine, Rule, Alert}
+  alias PrismaticWeb.Alerts.Alert
+  alias PrismaticWeb.Alerts.Engine
+  alias PrismaticWeb.Alerts.Rule
 
   setup do
     # Start a test alert engine process
@@ -30,10 +32,13 @@ defmodule PrismaticWeb.Alerts.EngineTest do
 
     test "validates alert rule parameters", %{engine: engine} do
       invalid_params = %{
-        name: "",  # Invalid: empty name
+        # Invalid: empty name
+        name: "",
         metric_name: "test_metric",
-        threshold: "not_a_number",  # Invalid: not a number
-        operator: :invalid_operator  # Invalid: not a valid operator
+        # Invalid: not a number
+        threshold: "not_a_number",
+        # Invalid: not a valid operator
+        operator: :invalid_operator
       }
 
       assert {:error, _reason} = GenServer.call(engine, {:create_alert_rule, invalid_params})
@@ -60,7 +65,8 @@ defmodule PrismaticWeb.Alerts.EngineTest do
       assert {:ok, updated_rule} = GenServer.call(engine, {:update_alert_rule, rule.id, update_params})
       assert updated_rule.threshold == 200
       assert updated_rule.severity == :critical
-      assert updated_rule.name == "Test Rule"  # Unchanged
+      # Unchanged
+      assert updated_rule.name == "Test Rule"
     end
 
     test "deletes alert rule", %{engine: engine} do
@@ -125,7 +131,7 @@ defmodule PrismaticWeb.Alerts.EngineTest do
       assert {:ok, ack_alert} = GenServer.call(engine, {:acknowledge_alert, alert.id, user_id})
       assert ack_alert.status == :acknowledged
       assert ack_alert.acknowledged_by == user_id
-      assert ack_alert.acknowledged_at != nil
+      assert ack_alert.acknowledged_at
     end
 
     test "resolves active alert", %{engine: engine} do
@@ -156,7 +162,7 @@ defmodule PrismaticWeb.Alerts.EngineTest do
       assert resolved_alert.status == :resolved
       assert resolved_alert.resolved_by == user_id
       assert resolved_alert.resolution_note == resolution_note
-      assert resolved_alert.resolved_at != nil
+      assert resolved_alert.resolved_at
 
       # Verify it's no longer in active alerts
       updated_alerts = GenServer.call(engine, :list_active_alerts)
@@ -194,7 +200,7 @@ defmodule PrismaticWeb.Alerts.EngineTest do
       assert length(alerts) >= 1
 
       alert = Enum.find(alerts, &(&1.rule_id == rule.id))
-      assert alert != nil
+      assert alert
       assert alert.actual_value == 750
       assert alert.severity == :warning
     end

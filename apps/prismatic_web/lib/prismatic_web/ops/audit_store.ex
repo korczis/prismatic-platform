@@ -12,8 +12,9 @@ defmodule PrismaticWeb.Ops.AuditStore do
   """
 
   import Ecto.Query, warn: false
-  alias PrismaticWeb.Repo
+
   alias PrismaticWeb.Ops.AuditEvent
+  alias PrismaticWeb.Repo
 
   require Logger
 
@@ -59,6 +60,7 @@ defmodule PrismaticWeb.Ops.AuditStore do
           correlation_id: correlation_id,
           event_id: event.id
         })
+
         {:ok, event}
 
       {:error, changeset} ->
@@ -66,6 +68,7 @@ defmodule PrismaticWeb.Ops.AuditStore do
           event_type: event_type,
           errors: changeset.errors
         })
+
         {:error, changeset}
     end
   end
@@ -101,14 +104,14 @@ defmodule PrismaticWeb.Ops.AuditStore do
   - Replay metadata
   """
   def create_audit_bundle(command_id) do
-    with {:ok, command} <- get_command(command_id),
-         events <- get_events_for_command(command_id) do
+    with {:ok, command} <- get_command(command_id) do
+      events = get_events_for_command(command_id)
 
       bundle = %{
         command_id: command_id,
         command_data: serialize_command(command),
         audit_events: Enum.map(events, &serialize_event/1),
-        bundle_created_at: DateTime.utc_now() |> DateTime.to_iso8601(),
+        bundle_created_at: DateTime.to_iso8601(DateTime.utc_now()),
         bundle_version: "1.0"
       }
 
@@ -117,8 +120,6 @@ defmodule PrismaticWeb.Ops.AuditStore do
       final_bundle = Map.put(bundle, :bundle_signature, bundle_signature)
 
       {:ok, final_bundle}
-    else
-      {:error, reason} -> {:error, reason}
     end
   end
 
@@ -126,17 +127,15 @@ defmodule PrismaticWeb.Ops.AuditStore do
   Verifies the integrity of an audit bundle.
   """
   def verify_bundle_integrity(bundle) do
-    with {:ok, expected_signature} <- extract_bundle_signature(bundle),
-         bundle_without_sig <- Map.delete(bundle, :bundle_signature),
-         computed_signature <- sign_bundle(bundle_without_sig) do
+    with {:ok, expected_signature} <- extract_bundle_signature(bundle) do
+      bundle_without_sig = Map.delete(bundle, :bundle_signature)
+      computed_signature = sign_bundle(bundle_without_sig)
 
       if secure_compare(expected_signature, computed_signature) do
         {:ok, :verified}
       else
         {:error, :signature_mismatch}
       end
-    else
-      {:error, reason} -> {:error, reason}
     end
   end
 
@@ -169,13 +168,16 @@ defmodule PrismaticWeb.Ops.AuditStore do
       |> apply_search_filters(filters)
       |> order_by([e], desc: e.inserted_at)
 
-    if String.trim(query) != "" do
-      base_query
-      |> where([e], fragment("? @@ plainto_tsquery(?)", e.search_vector, ^query))
-    else
-      base_query
-    end
-    |> limit(1000)  # Prevent excessive results
+    if_result =
+      if String.trim(query) == "" do
+        base_query
+      else
+        where(base_query, [e], fragment("? @@ plainto_tsquery(?)", e.search_vector, ^query))
+      end
+
+    if_result
+    # Prevent excessive results
+    |> limit(1000)
     |> Repo.all()
   end
 
@@ -185,9 +187,7 @@ defmodule PrismaticWeb.Ops.AuditStore do
   def get_audit_stats(time_range \\ :last_24h) do
     {start_time, end_time} = get_time_range(time_range)
 
-    base_query =
-      AuditEvent
-      |> where([e], e.inserted_at >= ^start_time and e.inserted_at <= ^end_time)
+    base_query = where(AuditEvent, [e], e.inserted_at >= ^start_time and e.inserted_at <= ^end_time)
 
     %{
       total_events: Repo.aggregate(base_query, :count),
@@ -246,13 +246,13 @@ defmodule PrismaticWeb.Ops.AuditStore do
     # For now, use HMAC with a secret key
     secret = get_signing_secret()
     data_string = Jason.encode!(event_data)
-    :crypto.mac(:hmac, :sha256, secret, data_string) |> Base.encode64()
+    :hmac |> :crypto.mac(:sha256, secret, data_string) |> Base.encode64()
   end
 
   defp sign_bundle(bundle) do
     secret = get_signing_secret()
     bundle_string = Jason.encode!(bundle)
-    :crypto.mac(:hmac, :sha256, secret, bundle_string) |> Base.encode64()
+    :hmac |> :crypto.mac(:sha256, secret, bundle_string) |> Base.encode64()
   end
 
   defp get_signing_secret do
@@ -277,13 +277,14 @@ defmodule PrismaticWeb.Ops.AuditStore do
 
   defp secure_compare(<<a, rest_a::binary>>, <<b, rest_b::binary>>, acc) do
     import Bitwise
-    secure_compare(rest_a, rest_b, acc ||| (a ^^^ b))
+
+    secure_compare(rest_a, rest_b, acc ||| a ^^^ b)
   end
 
   defp secure_compare(<<>>, <<>>, acc), do: acc
 
   defp hash_payload(payload) do
-    :crypto.hash(:sha256, Jason.encode!(payload)) |> Base.encode64()
+    :sha256 |> :crypto.hash(Jason.encode!(payload)) |> Base.encode64()
   end
 
   defp generate_correlation_id do
@@ -341,7 +342,7 @@ defmodule PrismaticWeb.Ops.AuditStore do
     |> group_by([e], e.event_type)
     |> select([e], {e.event_type, count(e.id)})
     |> Repo.all()
-    |> Enum.into(%{})
+    |> Map.new()
   end
 
   defp get_error_events_count(base_query) do

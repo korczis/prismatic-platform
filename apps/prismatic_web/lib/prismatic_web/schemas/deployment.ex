@@ -1,19 +1,21 @@
 defmodule PrismaticWeb.Schemas.Deployment do
+  @moduledoc false
   use Ecto.Schema
+
   import Ecto.Changeset
 
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id
 
   schema "deployments" do
-    field :deployment_id, :string
-    field :version, :string
-    field :status, :string, default: "in_progress"
-    field :pipeline_id, :string
-    field :started_at, :utc_datetime_usec
-    field :completed_at, :utc_datetime_usec
-    field :duration_seconds, :integer
-    field :metadata, :map, default: %{}
+    field(:deployment_id, :string)
+    field(:version, :string)
+    field(:status, :string, default: "in_progress")
+    field(:pipeline_id, :string)
+    field(:started_at, :utc_datetime_usec)
+    field(:completed_at, :utc_datetime_usec)
+    field(:duration_seconds, :integer)
+    field(:metadata, :map, default: %{})
 
     timestamps(type: :utc_datetime_usec)
   end

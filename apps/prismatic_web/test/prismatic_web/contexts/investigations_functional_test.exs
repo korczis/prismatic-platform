@@ -21,7 +21,7 @@ defmodule PrismaticWeb.Contexts.InvestigationsFunctionalTest do
       # Step 2: Start investigation
       assert {:ok, started} = Investigations.start_investigation(investigation, "test_user")
       assert started.status == "running"
-      assert started.started_at != nil
+      assert started.started_at
 
       # Step 3: Update progress
       assert {:ok, progress_50} = Investigations.update_investigation_progress(started, 50, %{"modified_by" => "system"})
@@ -58,17 +58,19 @@ defmodule PrismaticWeb.Contexts.InvestigationsFunctionalTest do
 
   describe "search and filtering" do
     setup do
-      {:ok, inv1} = Investigations.create_investigation(%{
-        "target" => "search1@example.com",
-        "type" => "email",
-        "status" => "completed"
-      })
+      {:ok, inv1} =
+        Investigations.create_investigation(%{
+          "target" => "search1@example.com",
+          "type" => "email",
+          "status" => "completed"
+        })
 
-      {:ok, inv2} = Investigations.create_investigation(%{
-        "target" => "search2@domain.com",
-        "type" => "domain",
-        "status" => "active"
-      })
+      {:ok, inv2} =
+        Investigations.create_investigation(%{
+          "target" => "search2@domain.com",
+          "type" => "domain",
+          "status" => "active"
+        })
 
       {:ok, investigations: [inv1, inv2]}
     end
@@ -77,30 +79,32 @@ defmodule PrismaticWeb.Contexts.InvestigationsFunctionalTest do
       results = Investigations.search_investigations("search1@example.com")
       assert length(results) >= 1
       found = Enum.find(results, fn inv -> inv.id == inv1.id end)
-      assert found != nil
+      assert found
     end
 
     test "filter by type works", %{investigations: [_inv1, inv2]} do
       domain_investigations = Investigations.list_investigations(type: "domain")
       found = Enum.find(domain_investigations, fn inv -> inv.id == inv2.id end)
-      assert found != nil
+      assert found
     end
   end
 
   describe "metrics and analytics" do
     test "get_investigation_metrics/0 returns correct data" do
       # Create test investigations
-      {:ok, _active} = Investigations.create_investigation(%{
-        "target" => "metrics_active@example.com",
-        "type" => "email",
-        "status" => "active"
-      })
+      {:ok, _active} =
+        Investigations.create_investigation(%{
+          "target" => "metrics_active@example.com",
+          "type" => "email",
+          "status" => "active"
+        })
 
-      {:ok, completed} = Investigations.create_investigation(%{
-        "target" => "metrics_completed@example.com",
-        "type" => "email",
-        "status" => "active"
-      })
+      {:ok, completed} =
+        Investigations.create_investigation(%{
+          "target" => "metrics_completed@example.com",
+          "type" => "email",
+          "status" => "active"
+        })
 
       {:ok, _completed} = Investigations.complete_investigation(completed, %{}, "system")
 
@@ -116,18 +120,20 @@ defmodule PrismaticWeb.Contexts.InvestigationsFunctionalTest do
     test "list_investigations_paginated/1 works correctly" do
       # Create multiple investigations
       for i <- 1..5 do
-        {:ok, _} = Investigations.create_investigation(%{
-          "target" => "page_test#{i}@example.com",
-          "type" => "email"
-        })
+        {:ok, _} =
+          Investigations.create_investigation(%{
+            "target" => "page_test#{i}@example.com",
+            "type" => "email"
+          })
       end
 
       # Test pagination
-      assert {:ok, page1} = Investigations.list_investigations_paginated(%{
-        page: 1,
-        page_size: 3,
-        sort_by: "created_at_desc"
-      })
+      assert {:ok, page1} =
+               Investigations.list_investigations_paginated(%{
+                 page: 1,
+                 page_size: 3,
+                 sort_by: "created_at_desc"
+               })
 
       assert length(page1.data) <= 3
       assert page1.page == 1

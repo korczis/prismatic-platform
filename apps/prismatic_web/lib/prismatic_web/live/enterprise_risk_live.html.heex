@@ -7,8 +7,8 @@
       page_title="Enterprise Risk Assessment"
     />
   </div>
-
-  <!-- 2. PAGE HEADER -->
+  
+<!-- 2. PAGE HEADER -->
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
     <.page_header
       title="Enterprise Risk Assessment"
@@ -20,22 +20,20 @@
           phx-click="refresh_assessment"
           class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
         >
-          <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" />
-          Refresh Assessment
+          <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh Assessment
         </button>
         <button
           type="button"
           phx-click="export_report"
           class="inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 text-sm font-medium rounded-md text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
         >
-          <.icon name="hero-document-arrow-down" class="w-4 h-4 mr-2" />
-          Export Report
+          <.icon name="hero-document-arrow-down" class="w-4 h-4 mr-2" /> Export Report
         </button>
       </:actions>
     </.page_header>
   </div>
-
-  <!-- 3. TAB NAVIGATION -->
+  
+<!-- 3. TAB NAVIGATION -->
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
     <div class="border-b border-gray-200 dark:border-gray-700">
       <nav class="-mb-px flex space-x-8" aria-label="Tabs" role="tablist">
@@ -53,14 +51,14 @@
               "whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm capitalize"
             ]}
           >
-            <%= String.replace(tab, "-", " ") %>
+            {String.replace(tab, "-", " ")}
           </button>
         <% end %>
       </nav>
     </div>
   </div>
-
-  <!-- 4. MAIN CONTENT -->
+  
+<!-- 4. MAIN CONTENT -->
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
     <%= case @selected_tab do %>
       <% "overview" -> %>
@@ -88,7 +86,7 @@
                     </dt>
                     <dd>
                       <div class="text-2xl font-semibold text-gray-900 dark:text-white">
-                        <%= :erlang.float_to_binary(@risk_metrics.overall_risk_score, decimals: 1) %>/10
+                        {:erlang.float_to_binary(@risk_metrics.overall_risk_score, decimals: 1)}/10
                       </div>
                       <div class="text-sm">
                         <span class={
@@ -98,7 +96,7 @@
                             "Low" -> "text-green-600 dark:text-green-400 font-semibold"
                           end
                         }>
-                          <%= @risk_metrics.risk_level %> Risk
+                          {@risk_metrics.risk_level} Risk
                         </span>
                       </div>
                     </dd>
@@ -128,10 +126,10 @@
                     </dt>
                     <dd>
                       <div class="text-2xl font-semibold text-gray-900 dark:text-white">
-                        <%= :erlang.float_to_binary(@risk_metrics.financial_risk.score, decimals: 1) %>
+                        {:erlang.float_to_binary(@risk_metrics.financial_risk.score, decimals: 1)}
                       </div>
                       <div class="text-sm font-semibold text-amber-600 dark:text-amber-400">
-                        <%= @risk_metrics.financial_risk.status %>
+                        {@risk_metrics.financial_risk.status}
                       </div>
                     </dd>
                   </dl>
@@ -157,10 +155,12 @@
                     </dt>
                     <dd>
                       <div class="text-2xl font-semibold text-gray-900 dark:text-white">
-                        <%= :erlang.float_to_binary(@risk_metrics.operational_risk.score, decimals: 1) %>
+                        {:erlang.float_to_binary(@risk_metrics.operational_risk.score,
+                          decimals: 1
+                        )}
                       </div>
                       <div class="text-sm font-semibold text-blue-600 dark:text-blue-400">
-                        <%= @risk_metrics.operational_risk.status %>
+                        {@risk_metrics.operational_risk.status}
                       </div>
                     </dd>
                   </dl>
@@ -189,10 +189,10 @@
                     </dt>
                     <dd>
                       <div class="text-2xl font-semibold text-gray-900 dark:text-white">
-                        <%= :erlang.float_to_binary(@risk_metrics.compliance_risk.score, decimals: 1) %>
+                        {:erlang.float_to_binary(@risk_metrics.compliance_risk.score, decimals: 1)}
                       </div>
                       <div class="text-sm font-semibold text-purple-600 dark:text-purple-400">
-                        <%= @risk_metrics.compliance_risk.status %>
+                        {@risk_metrics.compliance_risk.status}
                       </div>
                     </dd>
                   </dl>
@@ -239,7 +239,8 @@
               })
             }
           >
-            <canvas aria-label="Risk score trends showing overall, financial, and operational risk over 12 months"></canvas>
+            <canvas aria-label="Risk score trends showing overall, financial, and operational risk over 12 months">
+            </canvas>
           </div>
         </div>
         <!-- Risk Category Details -->
@@ -256,7 +257,7 @@
                     <.icon name="hero-exclamation-triangle" class="h-5 w-5 text-amber-500" />
                   </div>
                   <p class="ml-3 text-sm text-gray-700 dark:text-gray-300">
-                    <%= factor %>
+                    {factor}
                   </p>
                 </li>
               <% end %>
@@ -274,14 +275,13 @@
                     <.icon name="hero-exclamation-triangle" class="h-5 w-5 text-blue-500" />
                   </div>
                   <p class="ml-3 text-sm text-gray-700 dark:text-gray-300">
-                    <%= factor %>
+                    {factor}
                   </p>
                 </li>
               <% end %>
             </ul>
           </div>
         </div>
-
       <% "threats" -> %>
         <!-- Threat Analysis -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -295,25 +295,25 @@
                 <div class="border-l-4 border-red-500 bg-red-50 dark:bg-red-900/20 p-4 rounded-r-lg">
                   <div class="flex justify-between items-start mb-2">
                     <h4 class="font-semibold text-gray-900 dark:text-white">
-                      <%= threat.name %>
+                      {threat.name}
                     </h4>
                     <span class="px-2 py-1 text-xs font-semibold rounded bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200">
-                      Risk: <%= :erlang.float_to_binary(threat.risk_score, decimals: 1) %>
+                      Risk: {:erlang.float_to_binary(threat.risk_score, decimals: 1)}
                     </span>
                   </div>
                   <div class="grid grid-cols-2 gap-4 text-sm text-gray-600 dark:text-gray-400 mb-2">
                     <div>
                       <span class="font-medium">Probability:</span>
-                      <%= threat.probability %>%
+                      {threat.probability}%
                     </div>
                     <div>
                       <span class="font-medium">Impact:</span>
-                      <%= threat.impact %>%
+                      {threat.impact}%
                     </div>
                   </div>
                   <p class="text-sm text-gray-700 dark:text-gray-300">
                     <span class="font-medium">Mitigation:</span>
-                    <%= threat.mitigation %>
+                    {threat.mitigation}
                   </p>
                 </div>
               <% end %>
@@ -329,32 +329,31 @@
                 <div class="border-l-4 border-amber-500 bg-amber-50 dark:bg-amber-900/20 p-4 rounded-r-lg">
                   <div class="flex justify-between items-start mb-2">
                     <h4 class="font-semibold text-gray-900 dark:text-white">
-                      <%= threat.name %>
+                      {threat.name}
                     </h4>
                     <span class="px-2 py-1 text-xs font-semibold rounded bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200">
-                      Risk: <%= :erlang.float_to_binary(threat.risk_score, decimals: 1) %>
+                      Risk: {:erlang.float_to_binary(threat.risk_score, decimals: 1)}
                     </span>
                   </div>
                   <div class="grid grid-cols-2 gap-4 text-sm text-gray-600 dark:text-gray-400 mb-2">
                     <div>
                       <span class="font-medium">Probability:</span>
-                      <%= threat.probability %>%
+                      {threat.probability}%
                     </div>
                     <div>
                       <span class="font-medium">Impact:</span>
-                      <%= threat.impact %>%
+                      {threat.impact}%
                     </div>
                   </div>
                   <p class="text-sm text-gray-700 dark:text-gray-300">
                     <span class="font-medium">Mitigation:</span>
-                    <%= threat.mitigation %>
+                    {threat.mitigation}
                   </p>
                 </div>
               <% end %>
             </div>
           </div>
         </div>
-
       <% "compliance" -> %>
         <!-- Compliance Status -->
         <!-- Compliance Overview -->
@@ -363,7 +362,10 @@
             <div class="p-5">
               <div class="flex items-center">
                 <div class="flex-shrink-0">
-                  <.icon name="hero-check-circle" class="h-6 w-6 text-green-600 dark:text-green-400" />
+                  <.icon
+                    name="hero-check-circle"
+                    class="h-6 w-6 text-green-600 dark:text-green-400"
+                  />
                 </div>
                 <div class="ml-5 w-0 flex-1">
                   <dl>
@@ -372,7 +374,7 @@
                     </dt>
                     <dd>
                       <div class="text-2xl font-semibold text-gray-900 dark:text-white">
-                        <%= @compliance_status.overall_score %>%
+                        {@compliance_status.overall_score}%
                       </div>
                     </dd>
                   </dl>
@@ -393,7 +395,7 @@
                     </dt>
                     <dd>
                       <div class="text-sm font-semibold text-gray-900 dark:text-white">
-                        <%= @compliance_status.last_audit %>
+                        {@compliance_status.last_audit}
                       </div>
                     </dd>
                   </dl>
@@ -405,7 +407,10 @@
             <div class="p-5">
               <div class="flex items-center">
                 <div class="flex-shrink-0">
-                  <.icon name="hero-calendar" class="h-6 w-6 text-purple-600 dark:text-purple-400" />
+                  <.icon
+                    name="hero-calendar"
+                    class="h-6 w-6 text-purple-600 dark:text-purple-400"
+                  />
                 </div>
                 <div class="ml-5 w-0 flex-1">
                   <dl>
@@ -414,7 +419,7 @@
                     </dt>
                     <dd>
                       <div class="text-sm font-semibold text-gray-900 dark:text-white">
-                        <%= @compliance_status.next_audit %>
+                        {@compliance_status.next_audit}
                       </div>
                     </dd>
                   </dl>
@@ -464,27 +469,25 @@
                 <%= for category <- @compliance_status.categories do %>
                   <tr>
                     <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">
-                      <%= category.name %>
+                      {category.name}
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                      <%= category.score %>%
+                      {category.score}%
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap">
-                      <span class={
-                        [
-                          "px-2 inline-flex text-xs leading-5 font-semibold rounded-full",
-                          if(category.score >= 90,
-                            do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
-                            else:
-                              "bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200"
-                          )
-                        ]
-                      }>
-                        <%= category.status %>
+                      <span class={[
+                        "px-2 inline-flex text-xs leading-5 font-semibold rounded-full",
+                        if(category.score >= 90,
+                          do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
+                          else:
+                            "bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200"
+                        )
+                      ]}>
+                        {category.status}
                       </span>
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                      <%= category.last_review %>
+                      {category.last_review}
                     </td>
                   </tr>
                 <% end %>
@@ -492,7 +495,6 @@
             </table>
           </div>
         </div>
-
       <% "timeline" -> %>
         <!-- Risk Timeline -->
         <div class="bg-white dark:bg-gray-800 shadow rounded-lg border border-gray-200 dark:border-gray-700 p-6">
@@ -513,32 +515,30 @@
                     <% end %>
                     <div class="relative flex space-x-3">
                       <div>
-                        <span class={
-                          [
-                            "h-8 w-8 rounded-full flex items-center justify-center ring-8 ring-white dark:ring-gray-800",
-                            case event.severity do
-                              "critical" -> "bg-red-500"
-                              "high" -> "bg-amber-500"
-                              "medium" -> "bg-blue-500"
-                              "low" -> "bg-green-500"
-                              _ -> "bg-gray-500"
-                            end
-                          ]
-                        }>
+                        <span class={[
+                          "h-8 w-8 rounded-full flex items-center justify-center ring-8 ring-white dark:ring-gray-800",
+                          case event.severity do
+                            "critical" -> "bg-red-500"
+                            "high" -> "bg-amber-500"
+                            "medium" -> "bg-blue-500"
+                            "low" -> "bg-green-500"
+                            _ -> "bg-gray-500"
+                          end
+                        ]}>
                           <.icon name="hero-shield-exclamation" class="h-5 w-5 text-white" />
                         </span>
                       </div>
                       <div class="flex min-w-0 flex-1 justify-between space-x-4 pt-1.5">
                         <div>
                           <p class="text-sm font-medium text-gray-900 dark:text-white">
-                            <%= event.title %>
+                            {event.title}
                           </p>
                           <p class="text-sm text-gray-500 dark:text-gray-400">
-                            <%= event.description %>
+                            {event.description}
                           </p>
                         </div>
                         <div class="whitespace-nowrap text-right text-sm text-gray-500 dark:text-gray-400">
-                          <%= event.timestamp %>
+                          {event.timestamp}
                         </div>
                       </div>
                     </div>
@@ -548,7 +548,6 @@
             </ul>
           </div>
         </div>
-
       <% "mitigation" -> %>
         <!-- Mitigation Strategies -->
         <div class="space-y-6">
@@ -557,24 +556,25 @@
               <div class="px-6 py-4 bg-gray-50 dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700">
                 <div class="flex justify-between items-center">
                   <h3 class="text-lg font-medium text-gray-900 dark:text-white">
-                    <%= strategy.name %>
+                    {strategy.name}
                   </h3>
-                  <span class={
-                    [
-                      "px-3 py-1 text-sm font-semibold rounded-full",
-                      case strategy.priority do
-                        "critical" ->
-                          "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
-                        "high" ->
-                          "bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200"
-                        "medium" ->
-                          "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
-                        _ ->
-                          "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-                      end
-                    ]
-                  }>
-                    <%= String.upcase(strategy.priority) %> Priority
+                  <span class={[
+                    "px-3 py-1 text-sm font-semibold rounded-full",
+                    case strategy.priority do
+                      "critical" ->
+                        "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+
+                      "high" ->
+                        "bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200"
+
+                      "medium" ->
+                        "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
+
+                      _ ->
+                        "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+                    end
+                  ]}>
+                    {String.upcase(strategy.priority)} Priority
                   </span>
                 </div>
               </div>
@@ -585,7 +585,7 @@
                       Description
                     </h4>
                     <p class="text-sm text-gray-700 dark:text-gray-300">
-                      <%= strategy.description %>
+                      {strategy.description}
                     </p>
                   </div>
                   <div>
@@ -595,7 +595,7 @@
                     <div class="flex flex-wrap gap-2">
                       <%= for risk <- strategy.target_risks do %>
                         <span class="px-2 py-1 text-xs rounded bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200">
-                          <%= risk %>
+                          {risk}
                         </span>
                       <% end %>
                     </div>
@@ -606,20 +606,20 @@
                     <h4 class="text-sm font-medium text-gray-900 dark:text-white mb-2">
                       Status
                     </h4>
-                    <span class={
-                      [
-                        "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
-                        case strategy.status do
-                          "implemented" ->
-                            "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-                          "in_progress" ->
-                            "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
-                          _ ->
-                            "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
-                        end
-                      ]
-                    }>
-                      <%= String.replace(strategy.status, "_", " ") |> String.capitalize() %>
+                    <span class={[
+                      "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
+                      case strategy.status do
+                        "implemented" ->
+                          "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+
+                        "in_progress" ->
+                          "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
+
+                        _ ->
+                          "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
+                      end
+                    ]}>
+                      {String.replace(strategy.status, "_", " ") |> String.capitalize()}
                     </span>
                   </div>
                   <div>
@@ -627,7 +627,7 @@
                       Timeline
                     </h4>
                     <p class="text-sm text-gray-700 dark:text-gray-300">
-                      <%= strategy.timeline %>
+                      {strategy.timeline}
                     </p>
                   </div>
                   <div>
@@ -635,7 +635,7 @@
                       Owner
                     </h4>
                     <p class="text-sm text-gray-700 dark:text-gray-300">
-                      <%= strategy.owner %>
+                      {strategy.owner}
                     </p>
                   </div>
                 </div>

@@ -20,7 +20,9 @@ defmodule PrismaticWeb.Integration.UserFlowIntegrationTest do
   3. Integration tests (this file)
   """
 
-  use PrismaticWeb.ConnCase, async: false  # Some tests may require database state
+  # Some tests may require database state
+  use PrismaticWeb.ConnCase, async: false
+
   import Phoenix.LiveViewTest
 
   # ============================================================================
@@ -44,12 +46,16 @@ defmodule PrismaticWeb.Integration.UserFlowIntegrationTest do
       assert html =~ "phx-click" or html =~ "data-dropdown-toggle"
 
       # Step 3: Simulate real-time metrics update
-      send(dashboard_view.pid, {:metrics_update, %{
-        cpu: 65.5,
-        memory: 78.2,
-        operations_per_second: 1250,
-        timestamp: System.system_time()
-      }})
+      send(
+        dashboard_view.pid,
+        {:metrics_update,
+         %{
+           cpu: 65.5,
+           memory: 78.2,
+           operations_per_second: 1250,
+           timestamp: System.system_time()
+         }}
+      )
 
       # Allow time for update processing
       :timer.sleep(100)
@@ -91,10 +97,14 @@ defmodule PrismaticWeb.Integration.UserFlowIntegrationTest do
 
       # Step 4: Send rapid updates to test real-time performance
       for i <- 1..10 do
-        send(view.pid, {:chart_update, %{
-          data: [1200 + i * 10, 1350 + i * 5, 1100 + i * 15],
-          timestamp: System.system_time()
-        }})
+        send(
+          view.pid,
+          {:chart_update,
+           %{
+             data: [1200 + i * 10, 1350 + i * 5, 1100 + i * 15],
+             timestamp: System.system_time()
+           }}
+        )
       end
 
       :timer.sleep(200)
@@ -292,10 +302,14 @@ defmodule PrismaticWeb.Integration.UserFlowIntegrationTest do
       assert Process.alive?(investigations_view.pid)
 
       # Step 5: Test investigation filtering
-      send(investigations_view.pid, {:filter_update, %{
-        type: "comprehensive",
-        status: "in_progress"
-      }})
+      send(
+        investigations_view.pid,
+        {:filter_update,
+         %{
+           type: "comprehensive",
+           status: "in_progress"
+         }}
+      )
 
       :timer.sleep(50)
 
@@ -369,10 +383,10 @@ defmodule PrismaticWeb.Integration.UserFlowIntegrationTest do
           %{name: "Media Sources", status: "pending", last_updated: DateTime.utc_now()}
         ],
         statistics: %{
-          total_sources: 27485,
-          active_sources: 24321,
+          total_sources: 27_485,
+          active_sources: 24_321,
           recent_updates: 1247,
-          data_points_collected: 145289
+          data_points_collected: 145_289
         }
       }
 
@@ -440,11 +454,15 @@ defmodule PrismaticWeb.Integration.UserFlowIntegrationTest do
       assert Process.alive?(llm_view.pid)
 
       # Step 4: Test model switching
-      send(llm_view.pid, {:model_switch, %{
-        from: "gpt-4",
-        to: "claude-3.5-sonnet",
-        conversation_id: "conv-001"
-      }})
+      send(
+        llm_view.pid,
+        {:model_switch,
+         %{
+           from: "gpt-4",
+           to: "claude-3.5-sonnet",
+           conversation_id: "conv-001"
+         }}
+      )
 
       :timer.sleep(100)
 
@@ -475,7 +493,7 @@ defmodule PrismaticWeb.Integration.UserFlowIntegrationTest do
             type: "memory",
             status: "healthy",
             memory_usage: "45MB",
-            operations_per_second: 15000,
+            operations_per_second: 15_000,
             uptime: "5d 12h"
           },
           %{
@@ -542,9 +560,10 @@ defmodule PrismaticWeb.Integration.UserFlowIntegrationTest do
         {:ok, view, html} = live(conn, route)
 
         # Verify page loads with expected content
-        content_present = Enum.any?(expected_content, fn content ->
-          html =~ content
-        end)
+        content_present =
+          Enum.any?(expected_content, fn content ->
+            html =~ content
+          end)
 
         assert content_present, "Route #{route} missing expected content: #{inspect(expected_content)}"
 
@@ -556,11 +575,15 @@ defmodule PrismaticWeb.Integration.UserFlowIntegrationTest do
         assert navigation_functional, "Route #{route} missing navigation functionality"
 
         # Send a test update to verify responsiveness
-        send(view.pid, {:test_update, %{
-          route: route,
-          timestamp: System.system_time(),
-          test_data: "navigation_test"
-        }})
+        send(
+          view.pid,
+          {:test_update,
+           %{
+             route: route,
+             timestamp: System.system_time(),
+             test_data: "navigation_test"
+           }}
+        )
 
         :timer.sleep(50)
 
@@ -582,17 +605,20 @@ defmodule PrismaticWeb.Integration.UserFlowIntegrationTest do
       # Step 2: Navigate to analytics while maintaining navigation state
       {:ok, analytics_view, analytics_html} = live(conn, "/analytics/operations")
       assert analytics_html =~ "Analytics"
-      assert analytics_html =~ "Prismatic"  # Navigation persisted
+      # Navigation persisted
+      assert analytics_html =~ "Prismatic"
 
       # Step 3: Navigate to investigations
       {:ok, investigations_view, investigations_html} = live(conn, "/investigations")
       assert investigations_html =~ "Investigation" or investigations_html =~ "OSINT"
-      assert investigations_html =~ "Prismatic"  # Navigation persisted
+      # Navigation persisted
+      assert investigations_html =~ "Prismatic"
 
       # Step 4: Return to dashboard
       {:ok, final_dashboard_view, final_html} = live(conn, "/dashboard")
       assert final_html =~ "Dashboard"
-      assert final_html =~ "Prismatic"  # Navigation consistent
+      # Navigation consistent
+      assert final_html =~ "Prismatic"
 
       # Verify all views handled navigation transitions
       assert Process.alive?(final_dashboard_view.pid)
@@ -627,11 +653,15 @@ defmodule PrismaticWeb.Integration.UserFlowIntegrationTest do
       end
 
       # Send valid data to verify recovery
-      send(view.pid, {:recovery_update, %{
-        status: "recovered",
-        timestamp: System.system_time(),
-        data: "valid_recovery_data"
-      }})
+      send(
+        view.pid,
+        {:recovery_update,
+         %{
+           status: "recovered",
+           timestamp: System.system_time(),
+           data: "valid_recovery_data"
+         }}
+      )
 
       :timer.sleep(100)
 
@@ -689,11 +719,12 @@ defmodule PrismaticWeb.Integration.UserFlowIntegrationTest do
       # Test system performance with multiple concurrent views
 
       # Step 1: Create multiple concurrent views
-      views = for route <- ["/dashboard", "/system/cpu", "/analytics/operations"] do
-        {:ok, view, html} = live(conn, route)
-        assert html =~ "Prismatic"
-        view
-      end
+      views =
+        for route <- ["/dashboard", "/system/cpu", "/analytics/operations"] do
+          {:ok, view, html} = live(conn, route)
+          assert html =~ "Prismatic"
+          view
+        end
 
       # Step 2: Send updates to all views simultaneously
       update_data = %{
@@ -718,7 +749,9 @@ defmodule PrismaticWeb.Integration.UserFlowIntegrationTest do
         for view <- views do
           send(view.pid, {:rapid_update, %{iteration: i, timestamp: System.system_time()}})
         end
-        :timer.sleep(10)  # 10ms between update batches
+
+        # 10ms between update batches
+        :timer.sleep(10)
       end
 
       :timer.sleep(200)
@@ -742,10 +775,12 @@ defmodule PrismaticWeb.Integration.UserFlowIntegrationTest do
           {:ok, view, _html} = live(conn, route)
 
           # Send some data to the view
-          send(view.pid, {:memory_test_update, %{
-            timestamp: System.system_time(),
-            data: String.duplicate("test", 100)  # Small amount of data
-          }})
+          send(view.pid, {:memory_test_update,
+           %{
+             timestamp: System.system_time(),
+             # Small amount of data
+             data: String.duplicate("test", 100)
+           }})
 
           :timer.sleep(25)
           assert Process.alive?(view.pid)

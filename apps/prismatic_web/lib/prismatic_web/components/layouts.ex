@@ -9,9 +9,7 @@ defmodule PrismaticWeb.Layouts do
   import PrismaticWeb.Components.Navigation
 
   # Embed all files in layouts/* within this module.
-  # The default root.html.heex file contains the HTML
-  # skeleton of your application, namely HTML headers
-  # and other static content.
+  # This creates functions like app/1 and root/1 from the template files.
   embed_templates "layouts/*"
 
   @doc """

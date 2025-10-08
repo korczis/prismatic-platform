@@ -47,16 +47,24 @@ defmodule PrismaticWeb.McpController do
   use PrismaticWeb, :controller
   use OpenApiSpex.ControllerSpecs
 
+  alias OpenApiSpex.Reference
+  alias Prismatic.MCP.Audit
+  alias Prismatic.MCP.Auth
+  alias Prismatic.MCP.Events
+  alias Prismatic.MCP.Exec
+  alias Prismatic.MCP.Manifest
+  alias Prismatic.MCP.Server
+  alias Prismatic.MCP.State
+  alias Prismatic.MCP.Tools
+  alias PrismaticCore.Auth.RateLimiterHelpers
+
   require Logger
 
-  alias OpenApiSpex.Reference
   # alias PrismaticWeb.Schemas.MCPSchemas  # Currently unused
 
   # MCP service modules (to be implemented)
-  alias Prismatic.MCP.{Manifest, State, Tools, Exec, Events, Auth, Audit, Server}
 
   # PrismaticCore authentication and rate limiting
-  alias PrismaticCore.Auth.RateLimiterHelpers
 
   # Feature flag and rate limiting plugs
   plug :ensure_mcp_enabled
@@ -64,9 +72,9 @@ defmodule PrismaticWeb.McpController do
   plug :authenticate_mcp when action in [:describe, :state, :tools, :events, :exec, :jsonrpc]
   plug :authorize_mcp_exec when action in [:exec]
 
-  tags ["MCP"]
+  tags(["MCP"])
 
-  operation :describe,
+  operation(:describe,
     summary: "Get System Manifest",
     description: """
     Returns comprehensive system manifest for Claude Code introspection.
@@ -87,9 +95,14 @@ defmodule PrismaticWeb.McpController do
     **Rate Limiting**: Subject to 120 requests/minute default limit.
     """,
     responses: [
-      ok: {"System manifest retrieved successfully", "application/json", %Reference{"$ref": "#/components/schemas/MCPResponse"}},
-      internal_server_error: {"Failed to generate manifest", "application/json", %Reference{"$ref": "#/components/schemas/MCPError"}}
+      ok:
+        {"System manifest retrieved successfully", "application/json",
+         %Reference{"$ref": "#/components/schemas/MCPResponse"}},
+      internal_server_error:
+        {"Failed to generate manifest", "application/json", %Reference{"$ref": "#/components/schemas/MCPError"}}
     ]
+  )
+
   def describe(conn, _params) do
     start_time = System.monotonic_time()
 
@@ -106,7 +119,7 @@ defmodule PrismaticWeb.McpController do
       |> json(%{
         ok: true,
         data: manifest,
-        generated_at: DateTime.utc_now() |> DateTime.to_iso8601()
+        generated_at: DateTime.to_iso8601(DateTime.utc_now())
       })
     rescue
       error ->
@@ -126,7 +139,7 @@ defmodule PrismaticWeb.McpController do
     end
   end
 
-  operation :state,
+  operation(:state,
     summary: "Get Runtime State Snapshot",
     description: """
     Returns comprehensive runtime state for system monitoring and debugging.
@@ -155,7 +168,11 @@ defmodule PrismaticWeb.McpController do
       scope: [
         in: :query,
         description: "Scope of state to include",
-        schema: %OpenApiSpex.Schema{type: :string, enum: ["all", "system", "agents", "storage", "blackboard"], default: "all"}
+        schema: %OpenApiSpex.Schema{
+          type: :string,
+          enum: ["all", "system", "agents", "storage", "blackboard"],
+          default: "all"
+        }
       ],
       detail: [
         in: :query,
@@ -164,9 +181,14 @@ defmodule PrismaticWeb.McpController do
       ]
     ],
     responses: [
-      ok: {"Runtime state retrieved successfully", "application/json", %Reference{"$ref": "#/components/schemas/MCPResponse"}},
-      internal_server_error: {"Failed to generate state snapshot", "application/json", %Reference{"$ref": "#/components/schemas/MCPError"}}
+      ok:
+        {"Runtime state retrieved successfully", "application/json",
+         %Reference{"$ref": "#/components/schemas/MCPResponse"}},
+      internal_server_error:
+        {"Failed to generate state snapshot", "application/json", %Reference{"$ref": "#/components/schemas/MCPError"}}
     ]
+  )
+
   def state(conn, params) do
     start_time = System.monotonic_time()
 
@@ -194,7 +216,7 @@ defmodule PrismaticWeb.McpController do
           |> json(%{
             ok: true,
             data: state_data,
-            timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+            timestamp: DateTime.to_iso8601(DateTime.utc_now()),
             scope: to_string(scope),
             detail: to_string(detail)
           })
@@ -232,7 +254,7 @@ defmodule PrismaticWeb.McpController do
     end
   end
 
-  operation :tools,
+  operation(:tools,
     summary: "Get Tools Registry",
     description: """
     Returns complete registry of available tools with JSON schemas.
@@ -256,9 +278,14 @@ defmodule PrismaticWeb.McpController do
     **Validation**: All tools include comprehensive JSON Schema validation.
     """,
     responses: [
-      ok: {"Tools registry retrieved successfully", "application/json", %Reference{"$ref": "#/components/schemas/MCPResponse"}},
-      internal_server_error: {"Failed to generate tools registry", "application/json", %Reference{"$ref": "#/components/schemas/MCPError"}}
+      ok:
+        {"Tools registry retrieved successfully", "application/json",
+         %Reference{"$ref": "#/components/schemas/MCPResponse"}},
+      internal_server_error:
+        {"Failed to generate tools registry", "application/json", %Reference{"$ref": "#/components/schemas/MCPError"}}
     ]
+  )
+
   def tools(conn, _params) do
     start_time = System.monotonic_time()
 
@@ -278,7 +305,7 @@ defmodule PrismaticWeb.McpController do
           tools: tools_registry,
           count: length(tools_registry)
         },
-        generated_at: DateTime.utc_now() |> DateTime.to_iso8601()
+        generated_at: DateTime.to_iso8601(DateTime.utc_now())
       })
     rescue
       error ->
@@ -298,7 +325,7 @@ defmodule PrismaticWeb.McpController do
     end
   end
 
-  operation :exec,
+  operation(:exec,
     summary: "Execute Tool",
     description: """
     Execute authorized tools with comprehensive audit logging and security controls.
@@ -324,7 +351,8 @@ defmodule PrismaticWeb.McpController do
     **Timeout Configuration**: Default 30 seconds, maximum 5 minutes.
     **Execution ID**: Unique identifier returned for tracking and auditing.
     """,
-    request_body: {"Tool execution request", "application/json", %Reference{"$ref": "#/components/schemas/MCPExecRequest"}},
+    request_body:
+      {"Tool execution request", "application/json", %Reference{"$ref": "#/components/schemas/MCPExecRequest"}},
     responses: [
       ok: {"Tool executed successfully", "application/json", %Reference{"$ref": "#/components/schemas/MCPExecResponse"}},
       bad_request: {"Invalid tool or arguments", "application/json", %Reference{"$ref": "#/components/schemas/MCPError"}},
@@ -332,9 +360,12 @@ defmodule PrismaticWeb.McpController do
       forbidden: {"Insufficient permissions", "application/json", %Reference{"$ref": "#/components/schemas/MCPError"}},
       not_found: {"Tool not found", "application/json", %Reference{"$ref": "#/components/schemas/MCPError"}},
       request_timeout: {"Execution timed out", "application/json", %Reference{"$ref": "#/components/schemas/MCPError"}},
-      too_many_requests: {"Concurrency limit reached", "application/json", %Reference{"$ref": "#/components/schemas/MCPError"}},
+      too_many_requests:
+        {"Concurrency limit reached", "application/json", %Reference{"$ref": "#/components/schemas/MCPError"}},
       internal_server_error: {"Execution failed", "application/json", %Reference{"$ref": "#/components/schemas/MCPError"}}
     ]
+  )
+
   def exec(conn, params) do
     start_time = System.monotonic_time()
     execution_id = generate_execution_id()
@@ -363,6 +394,7 @@ defmodule PrismaticWeb.McpController do
       case Exec.execute(tool, args, dry_run: dry_run, timeout: timeout_ms, execution_id: execution_id) do
         {:ok, result} ->
           duration = System.monotonic_time() - start_time
+
           emit_telemetry(:exec, :stop, %{duration: duration}, %{
             tool: tool,
             dry_run: dry_run,
@@ -379,16 +411,18 @@ defmodule PrismaticWeb.McpController do
             tool: tool
           }
 
-          response = if dry_run do
-            Map.put(response, :plan, result)
-          else
-            Map.put(response, :result, result)
-          end
+          response =
+            if dry_run do
+              Map.put(response, :plan, result)
+            else
+              Map.put(response, :result, result)
+            end
 
           json(conn, response)
 
         {:error, reason} ->
           duration = System.monotonic_time() - start_time
+
           emit_telemetry(:exec, :stop, %{duration: duration}, %{
             tool: tool,
             dry_run: dry_run,
@@ -411,6 +445,7 @@ defmodule PrismaticWeb.McpController do
     rescue
       error ->
         duration = System.monotonic_time() - start_time
+
         emit_telemetry(:exec, :exception, %{duration: duration}, %{
           tool: tool,
           execution_id: execution_id,
@@ -433,7 +468,7 @@ defmodule PrismaticWeb.McpController do
     end
   end
 
-  operation :events,
+  operation(:events,
     summary: "Event Stream (Server-Sent Events)",
     description: """
     Real-time event stream using Server-Sent Events (SSE) protocol.
@@ -471,9 +506,14 @@ defmodule PrismaticWeb.McpController do
       ]
     ],
     responses: [
-      ok: {"Event stream started", "text/event-stream", %OpenApiSpex.Schema{type: :string, description: "Server-Sent Events stream"}},
-      internal_server_error: {"Failed to start event stream", "application/json", %Reference{"$ref": "#/components/schemas/MCPError"}}
+      ok:
+        {"Event stream started", "text/event-stream",
+         %OpenApiSpex.Schema{type: :string, description: "Server-Sent Events stream"}},
+      internal_server_error:
+        {"Failed to start event stream", "application/json", %Reference{"$ref": "#/components/schemas/MCPError"}}
     ]
+  )
+
   def events(conn, params) do
     start_time = System.monotonic_time()
     client_id = generate_client_id()
@@ -499,6 +539,7 @@ defmodule PrismaticWeb.McpController do
     rescue
       error ->
         duration = System.monotonic_time() - start_time
+
         emit_telemetry(:events, :exception, %{duration: duration}, %{
           client_id: client_id,
           error: error
@@ -517,7 +558,7 @@ defmodule PrismaticWeb.McpController do
     end
   end
 
-  operation :jsonrpc,
+  operation(:jsonrpc,
     summary: "JSON-RPC 2.0 Endpoint (Full MCP Protocol)",
     description: """
     Complete Model Context Protocol implementation via JSON-RPC 2.0.
@@ -574,42 +615,55 @@ defmodule PrismaticWeb.McpController do
     }
     ```
     """,
-    request_body: {"JSON-RPC 2.0 request", "application/json", %OpenApiSpex.Schema{
-      type: :object,
-      required: [:jsonrpc, :method],
-      properties: %{
-        jsonrpc: %OpenApiSpex.Schema{type: :string, enum: ["2.0"]},
-        id: %OpenApiSpex.Schema{oneOf: [%OpenApiSpex.Schema{type: :string}, %OpenApiSpex.Schema{type: :integer}, %OpenApiSpex.Schema{type: :null}]},
-        method: %OpenApiSpex.Schema{type: :string, example: "tools/list"},
-        params: %OpenApiSpex.Schema{type: :object}
-      },
-      example: %{
-        "jsonrpc" => "2.0",
-        "id" => 1,
-        "method" => "tools/list",
-        "params" => %{}
-      }
-    }},
+    request_body:
+      {"JSON-RPC 2.0 request", "application/json",
+       %OpenApiSpex.Schema{
+         type: :object,
+         required: [:jsonrpc, :method],
+         properties: %{
+           jsonrpc: %OpenApiSpex.Schema{type: :string, enum: ["2.0"]},
+           id: %OpenApiSpex.Schema{
+             oneOf: [
+               %OpenApiSpex.Schema{type: :string},
+               %OpenApiSpex.Schema{type: :integer},
+               %OpenApiSpex.Schema{type: :null}
+             ]
+           },
+           method: %OpenApiSpex.Schema{type: :string, example: "tools/list"},
+           params: %OpenApiSpex.Schema{type: :object}
+         },
+         example: %{
+           "jsonrpc" => "2.0",
+           "id" => 1,
+           "method" => "tools/list",
+           "params" => %{}
+         }
+       }},
     responses: [
-      ok: {"JSON-RPC 2.0 response", "application/json", %OpenApiSpex.Schema{
-        type: :object,
-        required: [:jsonrpc],
-        properties: %{
-          jsonrpc: %OpenApiSpex.Schema{type: :string},
-          id: %OpenApiSpex.Schema{oneOf: [%OpenApiSpex.Schema{type: :string}, %OpenApiSpex.Schema{type: :integer}]},
-          result: %OpenApiSpex.Schema{type: :object},
-          error: %OpenApiSpex.Schema{
-            type: :object,
-            properties: %{
-              code: %OpenApiSpex.Schema{type: :integer},
-              message: %OpenApiSpex.Schema{type: :string},
-              data: %OpenApiSpex.Schema{type: :object}
-            }
-          }
-        }
-      }},
-      bad_request: {"Invalid JSON-RPC 2.0 request", "application/json", %Reference{"$ref": "#/components/schemas/MCPError"}}
+      ok:
+        {"JSON-RPC 2.0 response", "application/json",
+         %OpenApiSpex.Schema{
+           type: :object,
+           required: [:jsonrpc],
+           properties: %{
+             jsonrpc: %OpenApiSpex.Schema{type: :string},
+             id: %OpenApiSpex.Schema{oneOf: [%OpenApiSpex.Schema{type: :string}, %OpenApiSpex.Schema{type: :integer}]},
+             result: %OpenApiSpex.Schema{type: :object},
+             error: %OpenApiSpex.Schema{
+               type: :object,
+               properties: %{
+                 code: %OpenApiSpex.Schema{type: :integer},
+                 message: %OpenApiSpex.Schema{type: :string},
+                 data: %OpenApiSpex.Schema{type: :object}
+               }
+             }
+           }
+         }},
+      bad_request:
+        {"Invalid JSON-RPC 2.0 request", "application/json", %Reference{"$ref": "#/components/schemas/MCPError"}}
     ]
+  )
+
   def jsonrpc(conn, params) do
     start_time = System.monotonic_time()
 
@@ -694,7 +748,7 @@ defmodule PrismaticWeb.McpController do
            ip_multiplier: 0.3,
            on_rate_limit: fn conn, _category, retry_after_ms ->
              # Log rate limit event
-             Prismatic.MCP.Audit.log_rate_limit(%{
+             Audit.log_rate_limit(%{
                user: conn.assigns[:mcp_user],
                endpoint: conn.request_path,
                limit_hit: true,
@@ -791,11 +845,11 @@ defmodule PrismaticWeb.McpController do
   end
 
   defp generate_execution_id do
-    "exec_" <> (:crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower))
+    "exec_" <> (8 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower))
   end
 
   defp generate_client_id do
-    "client_" <> (:crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower))
+    "client_" <> (8 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower))
   end
 
   defp get_last_event_id(conn) do
@@ -808,7 +862,7 @@ defmodule PrismaticWeb.McpController do
   defp get_caller_info(conn) do
     %{
       ip: conn.remote_ip |> :inet.ntoa() |> to_string(),
-      user_agent: get_req_header(conn, "user-agent") |> List.first(),
+      user_agent: conn |> get_req_header("user-agent") |> List.first(),
       user: conn.assigns[:mcp_user]
     }
   end

@@ -15,9 +15,9 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsLive do
 
   import PrismaticWeb.Components.Navigation
 
-  require Logger
-
   alias PrismaticWeb.Contexts.LegalCaseManagement
+
+  require Logger
 
   # Valid tab names for input validation
   @valid_tabs ~w(overview benchmarks strategies timeline roi load_testing scalability)
@@ -509,6 +509,7 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsLive do
     case socket.assigns[:last_refresh] do
       nil ->
         true
+
       last_time ->
         DateTime.diff(DateTime.utc_now(), last_time, :second) >= 5
     end

@@ -223,7 +223,7 @@ defmodule PrismaticWeb.RouteTestHelpers do
     assert conn.status in [301, 302, 303, 307, 308],
            "Expected redirect status, got #{conn.status}"
 
-    location = get_resp_header(conn, "location") |> List.first()
+    location = conn |> get_resp_header("location") |> List.first()
 
     case to do
       %Regex{} = pattern ->
@@ -350,15 +350,21 @@ defmodule PrismaticWeb.RouteTestHelpers do
 
   """
   def assert_match_pattern(value, :_), do: value
+
   def assert_match_pattern(value, pattern) when is_map(pattern) and is_map(value) do
     Enum.each(pattern, fn {key, expected} ->
       actual = Map.get(value, key)
 
       case expected do
-        :_ -> :ok
-        _ when is_map(expected) -> assert_match_pattern(actual, expected)
-        _ -> assert actual == expected,
-                    "Expected #{inspect(key)} to be #{inspect(expected)}, got #{inspect(actual)}"
+        :_ ->
+          :ok
+
+        _ when is_map(expected) ->
+          assert_match_pattern(actual, expected)
+
+        _ ->
+          assert actual == expected,
+                 "Expected #{inspect(key)} to be #{inspect(expected)}, got #{inspect(actual)}"
       end
     end)
 
@@ -369,7 +375,8 @@ defmodule PrismaticWeb.RouteTestHelpers do
     assert length(value) == length(pattern),
            "Expected list length #{length(pattern)}, got #{length(value)}"
 
-    Enum.zip(value, pattern)
+    value
+    |> Enum.zip(pattern)
     |> Enum.each(fn {actual, expected} ->
       assert_match_pattern(actual, expected)
     end)
@@ -399,7 +406,7 @@ defmodule PrismaticWeb.RouteTestHelpers do
   """
   def assert_response_headers(conn, expected_headers) do
     Enum.each(expected_headers, fn {header_name, expected_value} ->
-      actual_value = get_resp_header(conn, header_name) |> List.first()
+      actual_value = conn |> get_resp_header(header_name) |> List.first()
 
       case expected_value do
         :_ ->
@@ -464,9 +471,10 @@ defmodule PrismaticWeb.RouteTestHelpers do
     _window = Keyword.get(opts, :window, 1000)
 
     # Make rapid requests
-    responses = for _ <- 1..requests do
-      dispatch_request(conn, method, path)
-    end
+    responses =
+      for _ <- 1..requests do
+        dispatch_request(conn, method, path)
+      end
 
     # At least one should be rate limited
     rate_limited = Enum.any?(responses, fn conn -> conn.status == 429 end)

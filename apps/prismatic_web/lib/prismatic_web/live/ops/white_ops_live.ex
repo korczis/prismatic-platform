@@ -8,19 +8,17 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
 
   use PrismaticWeb, :live_view
 
+  alias Prismatic.Apps.WhiteOps.AcademicResearchCoordinatorApp
+  alias Prismatic.Apps.WhiteOps.AnomalyScannerApp
+  alias Prismatic.Apps.WhiteOps.ComplianceVerifierApp
+  alias Prismatic.Apps.WhiteOps.DataPrivacyScannerApp
+  alias Prismatic.Apps.WhiteOps.EthicsReviewerApp
+  alias Prismatic.Apps.WhiteOps.LegalFrameworkAnalyzerApp
+  alias Prismatic.Apps.WhiteOps.MediaMonitorApp
+  alias Prismatic.Apps.WhiteOps.PublicRecordsAnalyzerApp
+  alias Prismatic.Apps.WhiteOps.ReconnaissanceApp
+  alias Prismatic.Apps.WhiteOps.TransparencyReporterApp
   alias Prismatic.Societies.WhiteOpsSociety
-  alias Prismatic.Apps.WhiteOps.{
-    ReconnaissanceApp,
-    AnomalyScannerApp,
-    ComplianceVerifierApp,
-    PublicRecordsAnalyzerApp,
-    MediaMonitorApp,
-    AcademicResearchCoordinatorApp,
-    LegalFrameworkAnalyzerApp,
-    TransparencyReporterApp,
-    EthicsReviewerApp,
-    DataPrivacyScannerApp
-  }
 
   @applications [
     %{
@@ -204,7 +202,10 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div class="flex items-center justify-between">
             <div class="flex items-center space-x-4">
-              <.link navigate="/ops" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
+              <.link
+                navigate="/ops"
+                class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+              >
                 <.icon name="hero-arrow-left" class="h-5 w-5" />
               </.link>
 
@@ -234,8 +235,8 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
           </div>
         </div>
       </div>
-
-      <!-- Main Content -->
+      
+    <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <!-- Applications List -->
@@ -255,12 +256,16 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
                       "flex items-center space-x-3",
                       if(@selected_app && @selected_app.id == app.id,
                         do: "bg-blue-50 dark:bg-blue-900 border border-blue-200 dark:border-blue-700",
-                        else: "hover:bg-gray-50 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700"
+                        else:
+                          "hover:bg-gray-50 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700"
                       )
                     ]}
                   >
                     <div class={"p-2 rounded-lg bg-#{app.color}-100 dark:bg-#{app.color}-900"}>
-                      <.icon name={app.icon} class={"h-5 w-5 text-#{app.color}-600 dark:text-#{app.color}-400"} />
+                      <.icon
+                        name={app.icon}
+                        class={"h-5 w-5 text-#{app.color}-600 dark:text-#{app.color}-400"}
+                      />
                     </div>
 
                     <div class="flex-1">
@@ -276,8 +281,8 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
               </div>
             </div>
           </div>
-
-          <!-- Prompt Selection and Execution -->
+          
+    <!-- Prompt Selection and Execution -->
           <div class="lg:col-span-2">
             <%= if @selected_app do %>
               <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
@@ -298,8 +303,8 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
                     </div>
                   </div>
                 </div>
-
-                <!-- Prompt Selection -->
+                
+    <!-- Prompt Selection -->
                 <div class="px-6 py-4">
                   <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                     Select Operation
@@ -314,7 +319,8 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
                           "p-3 rounded-lg border text-left transition-colors",
                           if(@selected_prompt && @selected_prompt.id == prompt.id,
                             do: "border-blue-500 bg-blue-50 dark:bg-blue-900 dark:border-blue-400",
-                            else: "border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700"
+                            else:
+                              "border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700"
                           )
                         ]}
                       >
@@ -328,8 +334,8 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
                     <% end %>
                   </div>
                 </div>
-
-                <!-- Prompt Parameters -->
+                
+    <!-- Prompt Parameters -->
                 <%= if @selected_prompt do %>
                   <div class="px-6 py-4 border-t border-gray-200 dark:border-gray-700">
                     <h4 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-4">
@@ -347,7 +353,7 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
                               <% end %>
                             </label>
 
-                            <%= render_param_input(param, @form_params) %>
+                            {render_param_input(param, @form_params)}
 
                             <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
                               {param.description}
@@ -356,8 +362,8 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
                         <% end %>
                       </div>
                     </form>
-
-                    <!-- Execute Button -->
+                    
+    <!-- Execute Button -->
                     <div class="mt-6">
                       <button
                         phx-click="execute_prompt"
@@ -382,8 +388,8 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
                     </div>
                   </div>
                 <% end %>
-
-                <!-- Execution Results -->
+                
+    <!-- Execution Results -->
                 <%= if @execution_result do %>
                   <div class="px-6 py-4 border-t border-gray-200 dark:border-gray-700">
                     <div class="flex items-center justify-between mb-4">
@@ -400,7 +406,7 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
                     </div>
 
                     <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
-                      <%= render_execution_result(@execution_result, @selected_app) %>
+                      {render_execution_result(@execution_result, @selected_app)}
                     </div>
                   </div>
                 <% end %>
@@ -554,14 +560,12 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
       <%= case @rendered.type do %>
         <% :markdown -> %>
           <div class="prose prose-sm dark:prose-invert max-w-none">
-            <%= raw(Earmark.as_html!(@rendered.content)) %>
+            {raw(Earmark.as_html!(@rendered.content))}
           </div>
-
         <% :json -> %>
           <pre class="text-xs bg-gray-100 dark:bg-gray-800 p-3 rounded overflow-x-auto">
             <code>{Jason.encode!(@rendered.content, pretty: true)}</code>
           </pre>
-
         <% :table -> %>
           <div class="overflow-x-auto">
             <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
@@ -587,7 +591,6 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
               </tbody>
             </table>
           </div>
-
         <% _ -> %>
           <div class="text-sm text-gray-700 dark:text-gray-300">
             <pre>{inspect(@result, pretty: true)}</pre>

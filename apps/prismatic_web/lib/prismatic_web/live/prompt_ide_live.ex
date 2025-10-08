@@ -31,18 +31,16 @@ defmodule PrismaticWeb.PromptIdeLive do
 
   use PrismaticWeb, :live_view
 
-  require Logger
-
-  alias PrismaticWeb.PromptIde.{
-    EditorComponent,
-    PlanPanelComponent,
-    ResultPanelComponent,
-    DiffPanelComponent,
-    TimelineComponent,
-    EventsStreamComponent
-  }
-
+  alias PrismaticWeb.LLM.Orchestrator
+  alias PrismaticWeb.PromptIde.DiffPanelComponent
+  alias PrismaticWeb.PromptIde.EditorComponent
+  alias PrismaticWeb.PromptIde.EventsStreamComponent
+  alias PrismaticWeb.PromptIde.PlanPanelComponent
+  alias PrismaticWeb.PromptIde.ResultPanelComponent
+  alias PrismaticWeb.PromptIde.TimelineComponent
   alias PrismaticWeb.SSEConsumer
+
+  require Logger
 
   # ============================================================================
   # Lifecycle Callbacks
@@ -193,8 +191,7 @@ defmodule PrismaticWeb.PromptIdeLive do
 
   def handle_event("toggle_panel", %{"panel" => panel}, socket) do
     {:noreply,
-     socket
-     |> update(:ui_state, fn ui ->
+     update(socket, :ui_state, fn ui ->
        Map.update!(ui, :collapsed_panels, fn panels ->
          if panel in panels, do: List.delete(panels, panel), else: [panel | panels]
        end)
@@ -511,7 +508,7 @@ defmodule PrismaticWeb.PromptIdeLive do
     request = build_execution_request(prompt, context_attachments, dry_run: true)
 
     # Call Orchestrator for plan analysis
-    case PrismaticWeb.LLM.Orchestrator.chat_request(request, priority: :normal) do
+    case Orchestrator.chat_request(request, priority: :normal) do
       {:ok, %{plan: plan}} -> {:ok, plan}
       {:ok, response} -> {:ok, %{steps: parse_steps(response), estimated_duration: 5000}}
       {:error, reason} -> {:error, reason}
@@ -523,7 +520,7 @@ defmodule PrismaticWeb.PromptIdeLive do
     request = build_execution_request(prompt, context_attachments, dry_run: false)
 
     # Execute via Orchestrator
-    case PrismaticWeb.LLM.Orchestrator.chat_request(request, priority: :normal) do
+    case Orchestrator.chat_request(request, priority: :normal) do
       {:ok, response} ->
         execution_id = generate_execution_id()
 
@@ -615,9 +612,10 @@ defmodule PrismaticWeb.PromptIdeLive do
 
     # Append context attachments
     if Enum.any?(context_attachments) do
-      contexts = Enum.map_join(context_attachments, "\n\n", fn attachment ->
-        "Context (#{attachment.type}): #{attachment.name}\n#{inspect(attachment.content)}"
-      end)
+      contexts =
+        Enum.map_join(context_attachments, "\n\n", fn attachment ->
+          "Context (#{attachment.type}): #{attachment.name}\n#{inspect(attachment.content)}"
+        end)
 
       "#{content}\n\n--- Context ---\n#{contexts}"
     else
@@ -650,7 +648,7 @@ defmodule PrismaticWeb.PromptIdeLive do
   end
 
   defp generate_execution_id do
-    "exec_" <> (:crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower))
+    "exec_" <> (8 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower))
   end
 
   defp format_error(reason) when is_binary(reason), do: reason

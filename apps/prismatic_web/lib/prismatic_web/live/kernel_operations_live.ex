@@ -13,6 +13,8 @@ defmodule PrismaticWeb.KernelOperationsLive do
 
   import PrismaticWeb.Components.Navigation
 
+  alias PrismaticKernel.Operations.Manager
+
   @impl true
   def mount(_params, _session, socket) do
     if connected?(socket) do
@@ -43,38 +45,37 @@ defmodule PrismaticWeb.KernelOperationsLive do
 
   @impl true
   def handle_params(%{"id" => operation_id}, _uri, socket) do
-    try do
-      case PrismaticKernel.Operations.Manager.get_operation_status(operation_id) do
-        {:ok, operation} ->
-          {:noreply,
-           socket
-           |> assign(:selected_operation, operation)
-           |> assign(:show_details, true)
-           |> assign(:page_title, "Operation Details")}
+    case Manager.get_operation_status(operation_id) do
+      {:ok, operation} ->
+        {:noreply,
+         socket
+         |> assign(:selected_operation, operation)
+         |> assign(:show_details, true)
+         |> assign(:page_title, "Operation Details")}
 
-        {:error, :not_found} ->
-          {:noreply,
-           socket
-           |> put_flash(:error, "Operation not found")
-           |> push_navigate(to: "/kernel/operations")}
-      end
-    rescue
-      UndefinedFunctionError ->
-        # Find mock operation
-        mock_operation = find_mock_operation_by_id(operation_id)
-        if mock_operation do
-          {:noreply,
-           socket
-           |> assign(:selected_operation, mock_operation)
-           |> assign(:show_details, true)
-           |> assign(:page_title, "Operation Details")}
-        else
-          {:noreply,
-           socket
-           |> put_flash(:error, "Operation not found")
-           |> push_navigate(to: "/kernel/operations")}
-        end
+      {:error, :not_found} ->
+        {:noreply,
+         socket
+         |> put_flash(:error, "Operation not found")
+         |> push_navigate(to: "/kernel/operations")}
     end
+  rescue
+    UndefinedFunctionError ->
+      # Find mock operation
+      mock_operation = find_mock_operation_by_id(operation_id)
+
+      if mock_operation do
+        {:noreply,
+         socket
+         |> assign(:selected_operation, mock_operation)
+         |> assign(:show_details, true)
+         |> assign(:page_title, "Operation Details")}
+      else
+        {:noreply,
+         socket
+         |> put_flash(:error, "Operation not found")
+         |> push_navigate(to: "/kernel/operations")}
+      end
   end
 
   @impl true
@@ -98,12 +99,13 @@ defmodule PrismaticWeb.KernelOperationsLive do
     updated_operations = update_operations_list(socket.assigns.operations, operation, event)
 
     # Update selected operation if it matches
-    updated_selected = if socket.assigns.selected_operation &&
-                         socket.assigns.selected_operation.operation_id == operation.operation_id do
-      operation
-    else
-      socket.assigns.selected_operation
-    end
+    updated_selected =
+      if socket.assigns.selected_operation &&
+           socket.assigns.selected_operation.operation_id == operation.operation_id do
+        operation
+      else
+        socket.assigns.selected_operation
+      end
 
     {:noreply,
      socket
@@ -137,26 +139,22 @@ defmodule PrismaticWeb.KernelOperationsLive do
 
   @impl true
   def handle_event("cancel_operation", %{"operation_id" => operation_id}, socket) do
-    try do
-      case PrismaticKernel.Operations.Manager.cancel_operation(operation_id) do
-        :ok ->
-          {:noreply,
-           socket
-           |> put_flash(:info, "Operation cancelled successfully")
-           |> load_operations()}
-
-        {:error, reason} ->
-          {:noreply,
-           socket
-           |> put_flash(:error, "Failed to cancel operation: #{inspect(reason)}")}
-      end
-    rescue
-      UndefinedFunctionError ->
+    case Manager.cancel_operation(operation_id) do
+      :ok ->
         {:noreply,
          socket
-         |> put_flash(:info, "Operation cancelled successfully (demo mode)")
+         |> put_flash(:info, "Operation cancelled successfully")
          |> load_operations()}
+
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, "Failed to cancel operation: #{inspect(reason)}")}
     end
+  rescue
+    UndefinedFunctionError ->
+      {:noreply,
+       socket
+       |> put_flash(:info, "Operation cancelled successfully (demo mode)")
+       |> load_operations()}
   end
 
   @impl true
@@ -187,25 +185,28 @@ defmodule PrismaticWeb.KernelOperationsLive do
 
   defp load_operations(socket) do
     # Get operations from manager (with fallback to mock data)
-    all_operations = try do
-      PrismaticKernel.Operations.Manager.list_operation_history(100)
-    rescue
-      UndefinedFunctionError ->
-        generate_mock_operations()
-    end
+    all_operations =
+      try do
+        Manager.list_operation_history(100)
+      rescue
+        UndefinedFunctionError ->
+          generate_mock_operations()
+      end
 
     # Apply filters
-    filtered_operations = all_operations
-    |> filter_by_status(socket.assigns.filter_status)
-    |> filter_by_type(socket.assigns.filter_type)
-    |> filter_by_search(socket.assigns.search_query)
-    |> Enum.sort_by(& &1.started_at, {:desc, DateTime})
+    filtered_operations =
+      all_operations
+      |> filter_by_status(socket.assigns.filter_status)
+      |> filter_by_type(socket.assigns.filter_type)
+      |> filter_by_search(socket.assigns.search_query)
+      |> Enum.sort_by(& &1.started_at, {:desc, DateTime})
 
     assign(socket, :operations, filtered_operations)
   end
 
   defp generate_mock_operations do
     now = DateTime.utc_now()
+
     [
       %{
         operation_id: "op_demo_001",
@@ -229,8 +230,8 @@ defmodule PrismaticWeb.KernelOperationsLive do
         operation_id: "op_demo_003",
         operation_type: "rollback",
         status: "failed",
-        started_at: DateTime.add(now, -10800, :second),
-        completed_at: DateTime.add(now, -10700, :second),
+        started_at: DateTime.add(now, -10_800, :second),
+        completed_at: DateTime.add(now, -10_700, :second),
         mode: "auto",
         issue_description: "Rollback operation failed due to missing rollback point"
       },
@@ -247,27 +248,30 @@ defmodule PrismaticWeb.KernelOperationsLive do
   end
 
   defp find_mock_operation_by_id(operation_id) do
-    generate_mock_operations()
-    |> Enum.find(&(&1.operation_id == operation_id))
+    Enum.find(generate_mock_operations(), &(&1.operation_id == operation_id))
   end
 
   defp filter_by_status(operations, "all"), do: operations
+
   defp filter_by_status(operations, status) do
     Enum.filter(operations, &(&1.status == status))
   end
 
   defp filter_by_type(operations, "all"), do: operations
+
   defp filter_by_type(operations, type) do
     Enum.filter(operations, &(&1.operation_type == type))
   end
 
   defp filter_by_search(operations, ""), do: operations
+
   defp filter_by_search(operations, query) do
     query_lower = String.downcase(query)
+
     Enum.filter(operations, fn op ->
       String.contains?(String.downcase(op.operation_type || ""), query_lower) ||
-      String.contains?(String.downcase(op.operation_id || ""), query_lower) ||
-      String.contains?(String.downcase(op.issue_description || ""), query_lower)
+        String.contains?(String.downcase(op.operation_id || ""), query_lower) ||
+        String.contains?(String.downcase(op.issue_description || ""), query_lower)
     end)
   end
 
@@ -306,6 +310,7 @@ defmodule PrismaticWeb.KernelOperationsLive do
   defp format_duration(started_at, completed_at) do
     if completed_at do
       diff = DateTime.diff(completed_at, started_at, :millisecond)
+
       cond do
         diff < 1000 -> "#{diff}ms"
         diff < 60_000 -> "#{Float.round(diff / 1000, 1)}s"
@@ -313,6 +318,7 @@ defmodule PrismaticWeb.KernelOperationsLive do
       end
     else
       diff = DateTime.diff(DateTime.utc_now(), started_at, :millisecond)
+
       cond do
         diff < 1000 -> "#{diff}ms"
         diff < 60_000 -> "#{Float.round(diff / 1000, 1)}s"
@@ -339,16 +345,16 @@ defmodule PrismaticWeb.KernelOperationsLive do
           page_title="Kernel Operations"
         />
       </div>
-
-      <!-- Page Header -->
+      
+    <!-- Page Header -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <.page_header
           title={@page_title}
           subtitle="Monitor and manage kernel operations, view detailed logs, and track system healing activities"
         />
       </div>
-
-      <!-- Main Content -->
+      
+    <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <%= if @show_details && @selected_operation do %>
           <!-- Operation Details View -->
@@ -356,7 +362,10 @@ defmodule PrismaticWeb.KernelOperationsLive do
             <div class="px-6 py-4 border-b border-gray-200">
               <div class="flex items-center justify-between">
                 <div class="flex items-center space-x-3">
-                  <.icon name={get_operation_icon(@selected_operation.operation_type)} class="w-6 h-6 text-indigo-500" />
+                  <.icon
+                    name={get_operation_icon(@selected_operation.operation_type)}
+                    class="w-6 h-6 text-indigo-500"
+                  />
                   <div>
                     <h3 class="text-lg font-semibold text-gray-900">
                       {String.capitalize(@selected_operation.operation_type || "Unknown")} Operation
@@ -368,7 +377,10 @@ defmodule PrismaticWeb.KernelOperationsLive do
                   <span class={"inline-flex items-center px-3 py-1 rounded-full text-sm font-medium #{get_status_bg(@selected_operation.status)}"}>
                     {String.capitalize(@selected_operation.status || "unknown")}
                   </span>
-                  <.link navigate="/kernel/operations" class="text-sm text-indigo-600 hover:text-indigo-500">
+                  <.link
+                    navigate="/kernel/operations"
+                    class="text-sm text-indigo-600 hover:text-indigo-500"
+                  >
                     ← Back to Operations
                   </.link>
                 </div>
@@ -383,34 +395,45 @@ defmodule PrismaticWeb.KernelOperationsLive do
                   <div class="space-y-3">
                     <div class="flex justify-between">
                       <span class="text-sm text-gray-600">Started:</span>
-                      <span class="text-sm text-gray-900">{format_timestamp(@selected_operation.started_at)}</span>
+                      <span class="text-sm text-gray-900">
+                        {format_timestamp(@selected_operation.started_at)}
+                      </span>
                     </div>
                     <%= if @selected_operation.completed_at do %>
                       <div class="flex justify-between">
                         <span class="text-sm text-gray-600">Completed:</span>
-                        <span class="text-sm text-gray-900">{format_timestamp(@selected_operation.completed_at)}</span>
+                        <span class="text-sm text-gray-900">
+                          {format_timestamp(@selected_operation.completed_at)}
+                        </span>
                       </div>
                     <% end %>
                     <div class="flex justify-between">
                       <span class="text-sm text-gray-600">Duration:</span>
                       <span class="text-sm text-gray-900">
-                        {format_duration(@selected_operation.started_at, @selected_operation.completed_at)}
+                        {format_duration(
+                          @selected_operation.started_at,
+                          @selected_operation.completed_at
+                        )}
                       </span>
                     </div>
                     <div class="flex justify-between">
                       <span class="text-sm text-gray-600">Mode:</span>
-                      <span class="text-sm text-gray-900">{String.upcase(@selected_operation.mode || "unknown")}</span>
+                      <span class="text-sm text-gray-900">
+                        {String.upcase(@selected_operation.mode || "unknown")}
+                      </span>
                     </div>
                     <%= if @selected_operation.issue_description do %>
                       <div>
                         <span class="text-sm text-gray-600">Description:</span>
-                        <p class="text-sm text-gray-900 mt-1">{@selected_operation.issue_description}</p>
+                        <p class="text-sm text-gray-900 mt-1">
+                          {@selected_operation.issue_description}
+                        </p>
                       </div>
                     <% end %>
                   </div>
                 </div>
-
-                <!-- Actions -->
+                
+    <!-- Actions -->
                 <div>
                   <h4 class="text-sm font-medium text-gray-900 mb-3">Actions</h4>
                   <div class="space-y-2">
@@ -420,8 +443,7 @@ defmodule PrismaticWeb.KernelOperationsLive do
                         phx-value-operation_id={@selected_operation.operation_id}
                         class="w-full inline-flex items-center justify-center px-3 py-2 border border-red-300 rounded-md text-sm font-medium text-red-700 bg-white hover:bg-red-50"
                       >
-                        <.icon name="hero-stop" class="w-4 h-4 mr-2" />
-                        Cancel Operation
+                        <.icon name="hero-stop" class="w-4 h-4 mr-2" /> Cancel Operation
                       </button>
                     <% end %>
 
@@ -431,8 +453,7 @@ defmodule PrismaticWeb.KernelOperationsLive do
                         phx-value-operation_id={@selected_operation.operation_id}
                         class="w-full inline-flex items-center justify-center px-3 py-2 border border-blue-300 rounded-md text-sm font-medium text-blue-700 bg-white hover:bg-blue-50"
                       >
-                        <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" />
-                        Retry Operation
+                        <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Retry Operation
                       </button>
                     <% end %>
 
@@ -442,25 +463,34 @@ defmodule PrismaticWeb.KernelOperationsLive do
                         phx-value-operation_id={@selected_operation.operation_id}
                         class="w-full inline-flex items-center justify-center px-3 py-2 border border-orange-300 rounded-md text-sm font-medium text-orange-700 bg-white hover:bg-orange-50"
                       >
-                        <.icon name="hero-arrow-uturn-left" class="w-4 h-4 mr-2" />
-                        Rollback
+                        <.icon name="hero-arrow-uturn-left" class="w-4 h-4 mr-2" /> Rollback
                       </button>
                     <% end %>
                   </div>
                 </div>
               </div>
-
-              <!-- Operation Logs (placeholder) -->
+              
+    <!-- Operation Logs (placeholder) -->
               <div class="mt-6">
                 <h4 class="text-sm font-medium text-gray-900 mb-3">Operation Logs</h4>
                 <div class="bg-gray-900 rounded-lg p-4 text-green-400 font-mono text-sm max-h-64 overflow-y-auto">
-                  <div>[{format_timestamp(@selected_operation.started_at)}] Operation started: {@selected_operation.operation_type}</div>
-                  <div>[{format_timestamp(@selected_operation.started_at)}] Mode: {@selected_operation.mode}</div>
+                  <div>
+                    [{format_timestamp(@selected_operation.started_at)}] Operation started: {@selected_operation.operation_type}
+                  </div>
+                  <div>
+                    [{format_timestamp(@selected_operation.started_at)}] Mode: {@selected_operation.mode}
+                  </div>
                   <%= if @selected_operation.issue_description do %>
-                    <div>[{format_timestamp(@selected_operation.started_at)}] Issue: {@selected_operation.issue_description}</div>
+                    <div>
+                      [{format_timestamp(@selected_operation.started_at)}] Issue: {@selected_operation.issue_description}
+                    </div>
                   <% end %>
                   <%= if @selected_operation.status == "completed" do %>
-                    <div>[{format_timestamp(@selected_operation.completed_at || @selected_operation.started_at)}] Operation completed successfully</div>
+                    <div>
+                      [{format_timestamp(
+                        @selected_operation.completed_at || @selected_operation.started_at
+                      )}] Operation completed successfully
+                    </div>
                   <% else %>
                     <div>[{format_timestamp(DateTime.utc_now())}] Operation in progress...</div>
                   <% end %>
@@ -485,13 +515,17 @@ defmodule PrismaticWeb.KernelOperationsLive do
                   >
                     <option value="all" selected={@filter_status == "all"}>All Status</option>
                     <option value="running" selected={@filter_status == "running"}>Running</option>
-                    <option value="completed" selected={@filter_status == "completed"}>Completed</option>
+                    <option value="completed" selected={@filter_status == "completed"}>
+                      Completed
+                    </option>
                     <option value="failed" selected={@filter_status == "failed"}>Failed</option>
-                    <option value="cancelled" selected={@filter_status == "cancelled"}>Cancelled</option>
+                    <option value="cancelled" selected={@filter_status == "cancelled"}>
+                      Cancelled
+                    </option>
                   </select>
                 </div>
-
-                <!-- Type Filter -->
+                
+    <!-- Type Filter -->
                 <div>
                   <label class="block text-sm font-medium text-gray-700 mb-1">Type</label>
                   <select
@@ -501,13 +535,15 @@ defmodule PrismaticWeb.KernelOperationsLive do
                   >
                     <option value="all" selected={@filter_type == "all"}>All Types</option>
                     <option value="heal" selected={@filter_type == "heal"}>Heal</option>
-                    <option value="health_check" selected={@filter_type == "health_check"}>Health Check</option>
+                    <option value="health_check" selected={@filter_type == "health_check"}>
+                      Health Check
+                    </option>
                     <option value="rollback" selected={@filter_type == "rollback"}>Rollback</option>
                     <option value="fix" selected={@filter_type == "fix"}>Fix</option>
                   </select>
                 </div>
-
-                <!-- Search -->
+                
+    <!-- Search -->
                 <div>
                   <label class="block text-sm font-medium text-gray-700 mb-1">Search</label>
                   <input
@@ -525,13 +561,12 @@ defmodule PrismaticWeb.KernelOperationsLive do
                 phx-click="refresh"
                 class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
               >
-                <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" />
-                Refresh
+                <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
               </button>
             </div>
           </div>
-
-          <!-- Operations Table -->
+          
+    <!-- Operations Table -->
           <div class="bg-white rounded-lg shadow-md border border-gray-200">
             <div class="px-6 py-4 border-b border-gray-200">
               <h3 class="text-lg font-semibold text-gray-900">
@@ -569,7 +604,10 @@ defmodule PrismaticWeb.KernelOperationsLive do
                       <tr class="hover:bg-gray-50">
                         <td class="px-6 py-4 whitespace-nowrap">
                           <div class="flex items-center">
-                            <.icon name={get_operation_icon(operation.operation_type)} class="w-5 h-5 text-gray-400 mr-3" />
+                            <.icon
+                              name={get_operation_icon(operation.operation_type)}
+                              class="w-5 h-5 text-gray-400 mr-3"
+                            />
                             <div>
                               <div class="text-sm font-medium text-gray-900">
                                 {String.capitalize(operation.operation_type || "Unknown")}

@@ -62,7 +62,8 @@ defmodule PrismaticWeb.CzechLegal.Clients.AresTest do
       case Ares.search_by_name("Navigara") do
         {:ok, results} ->
           assert is_list(results)
-          # May or may not find results depending on API state
+
+        # May or may not find results depending on API state
 
         {:error, _reason} ->
           # Network errors acceptable
@@ -74,7 +75,8 @@ defmodule PrismaticWeb.CzechLegal.Clients.AresTest do
       case Ares.search_by_name("XYZNonExistentCompany123456789") do
         {:ok, results} ->
           assert is_list(results)
-          # Empty list is acceptable
+
+        # Empty list is acceptable
 
         {:error, _reason} ->
           # Network errors acceptable

@@ -125,16 +125,16 @@ defmodule PrismaticWeb.Societies.InvestigationLive do
           page_title="Society Investigations"
         />
       </div>
-
-      <!-- Page Header -->
+      
+    <!-- Page Header -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <.page_header
           title={"🔍 Investigations: #{@society_data.name}"}
           subtitle="Manage and monitor society-based investigations"
         />
       </div>
-
-      <!-- Main Content -->
+      
+    <!-- Main Content -->
       <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
         <%= if @loading do %>
           <.loading_spinner />
@@ -142,8 +142,8 @@ defmodule PrismaticWeb.Societies.InvestigationLive do
           <.investigations_content {assigns} />
         <% end %>
       </div>
-
-      <!-- Create Investigation Modal -->
+      
+    <!-- Create Investigation Modal -->
       <%= if @show_create_modal do %>
         <.create_investigation_modal {assigns} />
       <% end %>
@@ -171,12 +171,11 @@ defmodule PrismaticWeb.Societies.InvestigationLive do
             phx-click="show_create_modal"
             class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700"
           >
-            <.icon name="hero-plus" class="w-4 h-4 mr-2" />
-            New Investigation
+            <.icon name="hero-plus" class="w-4 h-4 mr-2" /> New Investigation
           </button>
         </div>
-
-        <!-- Investigation Statistics -->
+        
+    <!-- Investigation Statistics -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
           <.investigation_stat_card
             title="Active"
@@ -204,8 +203,8 @@ defmodule PrismaticWeb.Societies.InvestigationLive do
           />
         </div>
       </div>
-
-      <!-- Active Investigations -->
+      
+    <!-- Active Investigations -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg overflow-hidden">
         <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
           <h4 class="text-base font-medium text-gray-900 dark:text-white">Active Investigations</h4>
@@ -248,18 +247,21 @@ defmodule PrismaticWeb.Societies.InvestigationLive do
                       </button>
                     </div>
                   </div>
-
-                  <!-- Progress Bar -->
+                  
+    <!-- Progress Bar -->
                   <div class="mb-2">
                     <div class="flex items-center justify-between text-sm mb-1">
                       <span class="text-gray-600 dark:text-gray-400">Progress</span>
-                      <span class="font-medium text-gray-900 dark:text-white">{investigation.progress}%</span>
+                      <span class="font-medium text-gray-900 dark:text-white">
+                        {investigation.progress}%
+                      </span>
                     </div>
                     <div class="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-2">
                       <div
                         class="bg-gradient-to-r from-blue-500 to-indigo-600 h-2 rounded-full transition-all duration-500"
                         style={"width: #{investigation.progress}%"}
-                      ></div>
+                      >
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -276,9 +278,15 @@ defmodule PrismaticWeb.Societies.InvestigationLive do
 
   defp create_investigation_modal(assigns) do
     ~H"""
-    <div class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+    <div
+      class="fixed inset-0 z-50 overflow-y-auto"
+      aria-labelledby="modal-title"
+      role="dialog"
+      aria-modal="true"
+    >
       <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-        <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true"></div>
+        <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true">
+        </div>
         <div class="inline-block align-bottom bg-white dark:bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
           <div class="p-6">
             <div class="flex items-center justify-between mb-4">
@@ -379,7 +387,7 @@ defmodule PrismaticWeb.Societies.InvestigationLive do
       status: :active
     }
 
-    socket |> assign(:society_data, society_data)
+    assign(socket, :society_data, society_data)
   end
 
   defp load_investigations(socket) do
@@ -420,14 +428,15 @@ defmodule PrismaticWeb.Societies.InvestigationLive do
 
   defp update_investigation_progress(socket) do
     # Update progress for active investigations
-    updated_investigations = Enum.map(socket.assigns.active_investigations, fn investigation ->
-      if investigation.status == :active do
-        new_progress = min(100, investigation.progress + :rand.uniform(5))
-        %{investigation | progress: new_progress}
-      else
-        investigation
-      end
-    end)
+    updated_investigations =
+      Enum.map(socket.assigns.active_investigations, fn investigation ->
+        if investigation.status == :active do
+          new_progress = min(100, investigation.progress + :rand.uniform(5))
+          %{investigation | progress: new_progress}
+        else
+          investigation
+        end
+      end)
 
     assign(socket, :active_investigations, updated_investigations)
   end

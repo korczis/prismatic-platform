@@ -74,9 +74,7 @@ defmodule PrismaticWeb.Contexts.OsintPropertyTest do
 
   describe "report creation properties" do
     property "all created reports have unique IDs" do
-      check all(
-              attrs_list <- list_of(report_attrs_generator(), min_length: 10, max_length: 50)
-            ) do
+      check all(attrs_list <- list_of(report_attrs_generator(), min_length: 10, max_length: 50)) do
         reports =
           Enum.map(attrs_list, fn attrs ->
             {:ok, report} = Osint.create_report(attrs)
@@ -403,7 +401,7 @@ defmodule PrismaticWeb.Contexts.OsintPropertyTest do
 
         # Report should still be retrievable
         final_report = Osint.get_report(report.id)
-        assert final_report != nil
+        assert final_report
         assert final_report.id == report.id
       end
     end
@@ -431,9 +429,7 @@ defmodule PrismaticWeb.Contexts.OsintPropertyTest do
     end
 
     property "handles special characters in search" do
-      check all(
-              special_chars <- string(:printable, max_length: 20)
-            ) do
+      check all(special_chars <- string(:printable, max_length: 20)) do
         results = Osint.search_reports(special_chars, %{})
         assert is_list(results)
       end

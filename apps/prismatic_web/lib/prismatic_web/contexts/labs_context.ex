@@ -1,14 +1,17 @@
-
 defmodule PrismaticWeb.Contexts.LabsContext do
   @moduledoc """
   Core business logic for Labs Framework
   """
 
   import Ecto.Query
-  require Logger
 
   alias PrismaticWeb.Repo
-  alias PrismaticWeb.Schemas.{LabSession, LabExecution, LabQuota, LabAudit}
+  alias PrismaticWeb.Schemas.LabAudit
+  alias PrismaticWeb.Schemas.LabExecution
+  alias PrismaticWeb.Schemas.LabQuota
+  alias PrismaticWeb.Schemas.LabSession
+
+  require Logger
 
   @doc """
   Create a new lab session with proper authorization and resource checking
@@ -16,7 +19,6 @@ defmodule PrismaticWeb.Contexts.LabsContext do
   def create_session(user, params) do
     with :ok <- validate_session_params(params),
          {:ok, session} <- do_create_session(user, params) do
-
       # Log audit trail
       log_audit_event(session, user, "session_created", %{
         lab_type: params["lab_type"],
@@ -54,12 +56,12 @@ defmodule PrismaticWeb.Contexts.LabsContext do
     case get_session(user, session_id) do
       {:ok, session} ->
         session_with_executions =
-          session
-          |> Repo.preload(executions: from(e in LabExecution, order_by: [desc: e.inserted_at]))
+          Repo.preload(session, executions: from(e in LabExecution, order_by: [desc: e.inserted_at]))
 
         {:ok, session_with_executions}
 
-      error -> error
+      error ->
+        error
     end
   end
 
@@ -92,7 +94,6 @@ defmodule PrismaticWeb.Contexts.LabsContext do
   def terminate_session(user, session_id, reason \\ "user_terminated") do
     with {:ok, session} <- get_session(user, session_id),
          {:ok, updated_session} <- do_terminate_session(session, reason) do
-
       # Log audit trail
       log_audit_event(updated_session, user, "session_terminated", %{
         reason: reason,
@@ -175,10 +176,12 @@ defmodule PrismaticWeb.Contexts.LabsContext do
   """
   def create_user_quota(user_id, lab_type, limits) do
     %LabQuota{}
-    |> LabQuota.create_user_changeset(Map.merge(limits, %{
-      "user_id" => user_id,
-      "lab_type" => lab_type
-    }))
+    |> LabQuota.create_user_changeset(
+      Map.merge(limits, %{
+        "user_id" => user_id,
+        "lab_type" => lab_type
+      })
+    )
     |> Repo.insert()
   end
 
@@ -187,10 +190,12 @@ defmodule PrismaticWeb.Contexts.LabsContext do
   """
   def create_role_quota(role_name, lab_type, limits) do
     %LabQuota{}
-    |> LabQuota.create_role_changeset(Map.merge(limits, %{
-      "role_name" => role_name,
-      "lab_type" => lab_type
-    }))
+    |> LabQuota.create_role_changeset(
+      Map.merge(limits, %{
+        "role_name" => role_name,
+        "lab_type" => lab_type
+      })
+    )
     |> Repo.insert()
   end
 
@@ -202,28 +207,33 @@ defmodule PrismaticWeb.Contexts.LabsContext do
     start_of_day = DateTime.new!(date, ~T[00:00:00], "Etc/UTC")
     end_of_day = DateTime.new!(date, ~T[23:59:59], "Etc/UTC")
 
-    from(e in LabExecution,
-      join: s in LabSession, on: e.session_id == s.id,
-      where: s.user_id == ^user_id,
-      where: e.inserted_at >= ^start_of_day and e.inserted_at <= ^end_of_day
+    Repo.aggregate(
+      from(e in LabExecution,
+        join: s in LabSession,
+        on: e.session_id == s.id,
+        where: s.user_id == ^user_id,
+        where: e.inserted_at >= ^start_of_day and e.inserted_at <= ^end_of_day
+      ),
+      :count
     )
-    |> Repo.aggregate(:count)
   end
 
   @doc """
   Count user's active sessions
   """
   def count_user_active_sessions(user_id, lab_type \\ nil) do
-    query = from(s in LabSession,
-      where: s.user_id == ^user_id,
-      where: s.status == "active"
-    )
+    query =
+      from(s in LabSession,
+        where: s.user_id == ^user_id,
+        where: s.status == "active"
+      )
 
-    query = if lab_type do
-      where(query, [s], s.lab_type == ^lab_type)
-    else
-      query
-    end
+    query =
+      if lab_type do
+        where(query, [s], s.lab_type == ^lab_type)
+      else
+        query
+      end
 
     Repo.aggregate(query, :count)
   end
@@ -234,10 +244,11 @@ defmodule PrismaticWeb.Contexts.LabsContext do
   def get_user_session_stats(user_id, timeframe \\ :last_30_days) do
     {start_date, end_date} = get_timeframe_dates(timeframe)
 
-    base_query = from(s in LabSession,
-      where: s.user_id == ^user_id,
-      where: s.inserted_at >= ^start_date and s.inserted_at <= ^end_date
-    )
+    base_query =
+      from(s in LabSession,
+        where: s.user_id == ^user_id,
+        where: s.inserted_at >= ^start_date and s.inserted_at <= ^end_date
+      )
 
     %{
       total_sessions: Repo.aggregate(base_query, :count),
@@ -252,9 +263,10 @@ defmodule PrismaticWeb.Contexts.LabsContext do
   defp validate_session_params(params) do
     required_fields = ["lab_type", "classification_level"]
 
-    missing_fields = Enum.filter(required_fields, fn field ->
-      is_nil(params[field]) or params[field] == ""
-    end)
+    missing_fields =
+      Enum.filter(required_fields, fn field ->
+        is_nil(params[field]) or params[field] == ""
+      end)
 
     if Enum.empty?(missing_fields) do
       :ok
@@ -307,12 +319,13 @@ defmodule PrismaticWeb.Contexts.LabsContext do
 
   defp get_default_quota(lab_type) do
     # Default quotas based on lab type
-    default_limits = case lab_type do
-      "cognitive_modeling" -> %{max_daily_executions: 100, max_concurrent_sessions: 5}
-      "validation_testing" -> %{max_daily_executions: 50, max_concurrent_sessions: 3}
-      "experimental" -> %{max_daily_executions: 20, max_concurrent_sessions: 2}
-      _ -> %{max_daily_executions: 10, max_concurrent_sessions: 1}
-    end
+    default_limits =
+      case lab_type do
+        "cognitive_modeling" -> %{max_daily_executions: 100, max_concurrent_sessions: 5}
+        "validation_testing" -> %{max_daily_executions: 50, max_concurrent_sessions: 3}
+        "experimental" -> %{max_daily_executions: 20, max_concurrent_sessions: 2}
+        _ -> %{max_daily_executions: 10, max_concurrent_sessions: 1}
+      end
 
     %LabQuota{
       lab_type: lab_type,
@@ -320,19 +333,20 @@ defmodule PrismaticWeb.Contexts.LabsContext do
       max_concurrent_sessions: default_limits.max_concurrent_sessions,
       max_memory_mb: 512,
       max_cpu_percent: 50,
-      max_execution_time_ms: 30000
+      max_execution_time_ms: 30_000
     }
   end
 
   defp get_timeframe_dates(timeframe) do
     end_date = DateTime.utc_now()
 
-    start_date = case timeframe do
-      :last_7_days -> DateTime.add(end_date, -7, :day)
-      :last_30_days -> DateTime.add(end_date, -30, :day)
-      :last_90_days -> DateTime.add(end_date, -90, :day)
-      _ -> DateTime.add(end_date, -30, :day)
-    end
+    start_date =
+      case timeframe do
+        :last_7_days -> DateTime.add(end_date, -7, :day)
+        :last_30_days -> DateTime.add(end_date, -30, :day)
+        :last_90_days -> DateTime.add(end_date, -90, :day)
+        _ -> DateTime.add(end_date, -30, :day)
+      end
 
     {start_date, end_date}
   end

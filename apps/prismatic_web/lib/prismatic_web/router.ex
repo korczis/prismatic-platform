@@ -1,7 +1,12 @@
 defmodule PrismaticWeb.Router do
   use PrismaticWeb, :router
 
+  alias OpenApiSpex.Plug.PutApiSpec
+  alias PrismaticWeb.Plugs.APIAuth
+  alias PrismaticWeb.Plugs.InputValidator
+  alias PrismaticWeb.Plugs.RateLimiter
   alias PrismaticWeb.Plugs.RBAC
+  alias PrismaticWeb.Plugs.RequestLogger
 
   pipeline :browser do
     plug :accepts, ["html"]
@@ -23,12 +28,12 @@ defmodule PrismaticWeb.Router do
 
   pipeline :api do
     plug :accepts, ["json"]
-    plug OpenApiSpex.Plug.PutApiSpec, module: PrismaticWeb.ApiSpec
+    plug PutApiSpec, module: PrismaticWeb.ApiSpec
   end
 
   pipeline :authenticated_api do
     plug :api
-    plug PrismaticWeb.Plugs.APIAuth
+    plug APIAuth
   end
 
   pipeline :protected_browser do
@@ -41,20 +46,70 @@ defmodule PrismaticWeb.Router do
     plug RBAC, action: :read_dashboards
   end
 
-  scope "/", PrismaticWeb do
-    pipe_through :public_browser
+  # Security-enhanced pipelines
+  pipeline :secure_browser do
+    plug RequestLogger
+    plug RateLimiter, rate_limit: 200, window_size: 60
+    plug InputValidator
+    plug :accepts, ["html"]
+    plug :fetch_session
+    plug :fetch_live_flash
+    plug :put_root_layout, html: {PrismaticWeb.Layouts, :root}
+    plug :protect_from_forgery
+    plug :put_secure_browser_headers
+  end
 
-    live "/login", Auth.LoginLive, :index
+  pipeline :secure_api do
+    plug RequestLogger
+    plug PrismaticWeb.Plugs.CORS
+    plug RateLimiter, rate_limit: 100, window_size: 60
+    plug InputValidator
+    plug :accepts, ["json"]
+    plug PutApiSpec, module: PrismaticWeb.ApiSpec
+  end
 
-    # Health check endpoint for deployment monitoring
-    get "/health", ApiController, :health
+  pipeline :secure_authenticated_browser do
+    plug :secure_browser
+    plug PrismaticWeb.Plugs.Auth
+  end
 
-    # Prometheus metrics endpoint for monitoring
-    get "/metrics", MetricsController, :index
+  pipeline :secure_authenticated_api do
+    plug :secure_api
+    plug APIAuth
+  end
+
+  pipeline :secure_protected_browser do
+    plug :secure_authenticated_browser
+    plug RBAC, action: :read_dashboards
+  end
+
+  pipeline :secure_protected_api do
+    plug :secure_authenticated_api
+    plug RBAC, action: :read_dashboards
   end
 
   scope "/", PrismaticWeb do
-    pipe_through :authenticated_browser
+    pipe_through :secure_browser
+
+    live "/login", Auth.LoginLive, :index
+
+    # Health check endpoint for deployment monitoring (less strict rate limiting)
+    get "/health", ApiController, :health
+
+    # Prometheus metrics endpoint for monitoring (less strict rate limiting)
+    get "/metrics", MetricsController, :index
+  end
+
+  # Monitoring routes
+  scope "/monitoring", PrismaticWeb.Monitoring do
+    pipe_through :secure_authenticated_browser
+
+    live "/dashboard", RouteDashboardLive, :index
+    live "/performance", PerformanceDashboardLive, :index
+  end
+
+  scope "/", PrismaticWeb do
+    pipe_through :secure_authenticated_browser
 
     # Block B - Observability Dashboard
     live "/observability", ObservabilityLive, :index
@@ -72,7 +127,7 @@ defmodule PrismaticWeb.Router do
     live "/voice-test", VoiceTestLive, :index
 
     # LLM IRC Demo - Interactive chat interface demonstration
-    live "/llm-irc-demo", LlmIrcDemoLive, :index
+    live "/chat", LlmIrcDemoLive, :index
 
     # Cross-Domain Integration Dashboard - Ultimate Platform Oversight
     # live "/cross-domain", CrossDomainDashboardLive, :index
@@ -201,9 +256,25 @@ defmodule PrismaticWeb.Router do
     live "/operations/performance", OperationsLive, :performance
     live "/operations/health", OperationsLive, :health
 
-    # Ops Suite routes - Comprehensive operational task management
-    live "/ops", Ops.OpsLive, :index
-    live "/ops/:slug", Ops.OperationLive, :show
+    # Ops Suite routes - Comprehensive operational task management with 90 operations
+    live "/ops", OperationsCenterLive, :index
+    live "/ops/center", OperationsCenterLive, :index
+    live "/ops/navigator", Ops.OperationsNavigatorLive, :index
+    live "/ops/operation/:id", Ops.OperationLive, :show
+
+    # Operations Navigation (1-10)
+    live "/ops/navigation", Ops.NavigationLive, :index
+    live "/ops/navigation/:operation_type", Ops.NavigationLive, :execute
+
+    # Operations Dashboard (11-20) - Enhanced real-time monitoring dashboard
+    live "/ops/dashboard", Ops.OperationsDashboardLive, :index
+    live "/ops/dashboard/:view", Ops.OperationsDashboardLive, :view
+    # Keep legacy for backwards compatibility
+    live "/ops/dashboard-legacy", Ops.DashboardLive, :index
+    live "/ops/dashboard/:operation_type", Ops.DashboardLive, :execute
+
+    # Individual operation execution endpoints
+    live "/ops/execute/:operation_type", Ops.OperationExecutorLive, :execute
 
     # Crawler Dashboard - Real-time idner.cz crawler monitoring
     live "/crawler", CrawlerLive, :index
@@ -310,18 +381,25 @@ defmodule PrismaticWeb.Router do
     live "/agents", AgentRegistryLive, :index
     live "/agents/:id", AgentDetailLive, :show
 
-    # OPERATIONS COMMAND CENTER - 10 Operational Domains
-    live "/ops", OpsDashboardLive, :index
-    live "/ops/white", WhiteOpsLive, :index
-    live "/ops/black", BlackOpsLive, :index
-    live "/ops/gray", GrayOpsLive, :index
-    live "/ops/tactical", TacticalOpsLive, :index
-    live "/ops/strategic", StrategicOpsLive, :index
-    live "/ops/psychological", PsychologicalOpsLive, :index
-    live "/ops/cognitive", CognitiveOpsLive, :index
-    live "/ops/defensive", DefensiveOpsLive, :index
-    live "/ops/recon", ReconOpsLive, :index
-    live "/ops/synthesis", SynthesisOpsLive, :index
+    # OPERATIONS COMMAND CENTER - Enhanced with 90 Operations
+    # Keep legacy route
+    live "/ops/legacy", OpsDashboardLive, :index
+    live "/ops/white", Ops.WhiteOpsLive, :index
+    live "/ops/black", Ops.BlackOpsLive, :index
+    live "/ops/gray", Ops.GrayOpsLive, :index
+    live "/ops/tactical", Ops.TacticalOpsLive, :index
+    live "/ops/strategic", Ops.StrategicOpsLive, :index
+    live "/ops/psychological", Ops.PsychologicalOpsLive, :index
+    live "/ops/cognitive", Ops.CognitiveOpsLive, :index
+    live "/ops/defensive", Ops.DefensiveOpsLive, :index
+    live "/ops/recon", Ops.ReconOpsLive, :index
+    live "/ops/synthesis", Ops.SynthesisOpsLive, :index
+
+    # Black Ops special routes with enhanced security
+    live "/ops/black/authorize/:operation_id", Ops.BlackOpsAuthorizationLive, :authorize
+    live "/ops/black/audit/:execution_id", Ops.BlackOpsAuditLive, :show
+    live "/ops/black/vault", Ops.EvidenceVaultLive, :index
+    live "/ops/black/oversight", Ops.OversightBoardLive, :index
 
     # SETTINGS AND CONFIGURATION routes
     live "/settings/system", SettingsSystemLive, :index
@@ -364,7 +442,7 @@ defmodule PrismaticWeb.Router do
 
   # Admin routes for deployment management
   scope "/admin", PrismaticWeb.Admin do
-    pipe_through :authenticated_browser
+    pipe_through :secure_authenticated_browser
 
     # Block C - Deployment Management Dashboard
     live "/deploy", DeployLive, :index
@@ -372,18 +450,18 @@ defmodule PrismaticWeb.Router do
 
   # OpenAPI Documentation routes
   scope "/api" do
-    pipe_through :api
+    pipe_through :secure_api
     get "/openapi", OpenApiSpex.Plug.RenderSpec, []
   end
 
   scope "/swaggerui" do
-    pipe_through :browser
+    pipe_through :secure_browser
     get "/", PrismaticWeb.SwaggerUIController, :index
   end
 
   # API routes
   scope "/api", PrismaticWeb do
-    pipe_through :protected_api
+    pipe_through :secure_protected_api
 
     get "/health", ApiController, :health
     get "/adapters", ApiController, :adapters

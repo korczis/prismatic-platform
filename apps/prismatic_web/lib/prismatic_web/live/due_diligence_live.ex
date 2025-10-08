@@ -22,11 +22,13 @@ defmodule PrismaticWeb.DueDiligenceLive do
 
   use PrismaticWeb, :live_view
 
-  require Logger
-
   alias Prismatic.Agents.Societies.DueDiligenceSociety
-  alias Prismatic.OSINT.{Finding, Summary, DDInvestigation}
+  alias Prismatic.OSINT.DDInvestigation
+  alias Prismatic.OSINT.Finding
+  alias Prismatic.OSINT.Summary
   alias PrismaticWeb.Contexts.Investigations
+
+  require Logger
 
   # ============================================================================
   # LiveView Lifecycle
@@ -71,29 +73,30 @@ defmodule PrismaticWeb.DueDiligenceLive do
     end
 
     # Try to load investigation from database first
-    socket = case Investigations.get_investigation_by_investigation_id(investigation_id) do
-      nil ->
-        # If not found in database, show loading state (investigation might be running)
-        socket
-        |> assign(:summary, nil)
-        |> assign(:findings, [])
-        |> assign(:status, :loading)
-        |> assign(:investigation_running, true)
-        |> assign(:investigation_progress, 0)
-        |> assign(:investigation_status, "Loading investigation...")
+    socket =
+      case Investigations.get_investigation_by_investigation_id(investigation_id) do
+        nil ->
+          # If not found in database, show loading state (investigation might be running)
+          socket
+          |> assign(:summary, nil)
+          |> assign(:findings, [])
+          |> assign(:status, :loading)
+          |> assign(:investigation_running, true)
+          |> assign(:investigation_progress, 0)
+          |> assign(:investigation_status, "Loading investigation...")
 
-      db_investigation ->
-        # Load investigation from database
-        summary = build_summary_from_db_investigation(db_investigation)
-        findings = load_findings_from_db_investigation(db_investigation)
-        status = String.to_atom(db_investigation.status)
+        db_investigation ->
+          # Load investigation from database
+          summary = build_summary_from_db_investigation(db_investigation)
+          findings = load_findings_from_db_investigation(db_investigation)
+          status = String.to_atom(db_investigation.status)
 
-        socket
-        |> assign(:summary, summary)
-        |> assign(:findings, findings)
-        |> assign(:status, status)
-        |> assign(:investigation_running, false)
-    end
+          socket
+          |> assign(:summary, summary)
+          |> assign(:findings, findings)
+          |> assign(:status, status)
+          |> assign(:investigation_running, false)
+      end
 
     {:noreply, socket}
   end
@@ -219,7 +222,10 @@ defmodule PrismaticWeb.DueDiligenceLive do
         |> assign(:findings, updated_findings)
         |> assign(:deep_analysis_running, false)
         |> assign(:deep_analysis_category, nil)
-        |> put_flash(:success, "🔍 Deep #{category} analysis completed! Found #{length(new_findings)} additional findings.")
+        |> put_flash(
+          :success,
+          "🔍 Deep #{category} analysis completed! Found #{length(new_findings)} additional findings."
+        )
 
       {:noreply, socket}
     else
@@ -265,6 +271,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
 
     # Start investigation in background
     pid = self()
+
     Task.start(fn ->
       execute_strategic_merger_investigation(investigation_id, subject, pid)
     end)
@@ -292,6 +299,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
 
     # Start deep analysis in background
     pid = self()
+
     Task.start(fn ->
       execute_deep_analysis(investigation_id, category, pid)
     end)
@@ -401,27 +409,27 @@ defmodule PrismaticWeb.DueDiligenceLive do
                     <div class="flex-1">
                       <div class="flex items-center gap-3">
                         <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
-                          <%= display_investigation_subject(investigation) %>
+                          {display_investigation_subject(investigation)}
                         </h3>
                         <span class={"px-3 py-1 rounded-full text-xs font-medium #{recommendation_badge_class(safe_string_to_atom(investigation.summary["recommendation"]))}"}>
-                          <%= String.upcase(investigation.summary["recommendation"] || "UNKNOWN") %>
+                          {String.upcase(investigation.summary["recommendation"] || "UNKNOWN")}
                         </span>
                         <span class={"px-2 py-1 rounded text-xs font-medium #{risk_badge_class(safe_string_to_atom(investigation.summary["overall_risk"]))}"}>
-                          <%= String.upcase(investigation.summary["overall_risk"] || "UNKNOWN") %> RISK
+                          {String.upcase(investigation.summary["overall_risk"] || "UNKNOWN")} RISK
                         </span>
                       </div>
 
                       <div class="mt-2 flex items-center gap-4 text-sm text-gray-600 dark:text-gray-400">
                         <span>
-                          <%= investigation.summary["findings_count"] %> findings
+                          {investigation.summary["findings_count"]} findings
                         </span>
                         <span>•</span>
                         <span>
-                          <%= format_datetime(investigation.completed_at) %>
+                          {format_datetime(investigation.completed_at)}
                         </span>
                         <span>•</span>
                         <span>
-                          <%= investigation.duration_seconds %>s duration
+                          {investigation.duration_seconds}s duration
                         </span>
                       </div>
                     </div>
@@ -469,7 +477,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
               M&A Quick Scan
             </h1>
             <p class="mt-2 text-gray-600 dark:text-gray-400">
-              <%= if @summary, do: summary_subject_display(@summary), else: "Running investigation..." %>
+              {if @summary, do: summary_subject_display(@summary), else: "Running investigation..."}
             </p>
           </div>
 
@@ -514,7 +522,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
             </h2>
             <div class="flex items-center gap-3">
               <span class={"px-3 py-1 rounded-full text-sm font-medium #{recommendation_badge_class(@summary.recommendation)}"}>
-                <%= Summary.recommendation_label(@summary.recommendation) %>
+                {Summary.recommendation_label(@summary.recommendation)}
               </span>
               <%!-- Download Buttons --%>
               <button
@@ -538,28 +546,28 @@ defmodule PrismaticWeb.DueDiligenceLive do
             <div>
               <p class="text-sm text-gray-500 dark:text-gray-400">Overall Risk</p>
               <p class="text-lg font-semibold text-gray-900 dark:text-white capitalize">
-                <%= @summary.overall_risk %>
+                {@summary.overall_risk}
               </p>
             </div>
 
             <div>
               <p class="text-sm text-gray-500 dark:text-gray-400">Findings</p>
               <p class="text-lg font-semibold text-gray-900 dark:text-white">
-                <%= @summary.findings_count %>
+                {@summary.findings_count}
               </p>
             </div>
 
             <div>
               <p class="text-sm text-gray-500 dark:text-gray-400">Critical Flags</p>
               <p class="text-lg font-semibold text-gray-900 dark:text-white">
-                <%= length(@summary.critical_flags) %>
+                {length(@summary.critical_flags)}
               </p>
             </div>
 
             <div>
               <p class="text-sm text-gray-500 dark:text-gray-400">Confidence</p>
               <p class="text-lg font-semibold text-gray-900 dark:text-white">
-                <%= if @summary.confidence, do: "#{round(@summary.confidence * 100)}%", else: "N/A" %>
+                {if @summary.confidence, do: "#{round(@summary.confidence * 100)}%", else: "N/A"}
               </p>
             </div>
           </div>
@@ -577,7 +585,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
             >
               📊 Overview
               <span class="ml-2 py-0.5 px-2.5 rounded-full text-xs font-medium bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400">
-                <%= length(@findings) %>
+                {length(@findings)}
               </span>
             </button>
 
@@ -588,9 +596,9 @@ defmodule PrismaticWeb.DueDiligenceLive do
                 phx-value-tab={to_string(category)}
                 class={"#{if @active_tab == category, do: "border-blue-500 text-blue-600 dark:text-blue-400", else: "border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
               >
-                <%= category_icon(category) %> <%= short_category_label(category) %>
+                {category_icon(category)} {short_category_label(category)}
                 <span class="ml-2 py-0.5 px-2.5 rounded-full text-xs font-medium bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400">
-                  <%= count %>
+                  {count}
                 </span>
               </button>
             <% end %>
@@ -600,9 +608,9 @@ defmodule PrismaticWeb.DueDiligenceLive do
 
       <%!-- Tab Content --%>
       <%= if @active_tab == :overview do %>
-        <%= render_overview_tab(assigns) %>
+        {render_overview_tab(assigns)}
       <% else %>
-        <%= render_category_tab(assigns, @active_tab) %>
+        {render_category_tab(assigns, @active_tab)}
       <% end %>
     </div>
     """
@@ -640,21 +648,24 @@ defmodule PrismaticWeb.DueDiligenceLive do
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         <%= for category <- [:identity, :legal, :financial, :reputation, :technical, :relationships, :activity] do %>
           <% findings = Map.get(@findings_by_category, category, []) %>
-          <% highest_risk = if Enum.empty?(findings), do: :low, else: findings |> Enum.map(& &1.risk_level) |> Enum.max_by(&risk_level_value/1) %>
+          <% highest_risk =
+            if Enum.empty?(findings),
+              do: :low,
+              else: findings |> Enum.map(& &1.risk_level) |> Enum.max_by(&risk_level_value/1) %>
           <div class="p-6 bg-white dark:bg-gray-800 rounded-lg shadow hover:shadow-lg transition-shadow border-l-4 #{category_border_color(highest_risk)}">
             <div class="flex items-center justify-between mb-3">
               <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
-                <%= category_icon(category) %> <%= short_category_label(category) %>
+                {category_icon(category)} {short_category_label(category)}
               </h3>
               <span class={"px-2 py-1 rounded text-xs font-medium #{risk_badge_class(highest_risk)}"}>
-                <%= String.upcase(to_string(highest_risk)) %>
+                {String.upcase(to_string(highest_risk))}
               </span>
             </div>
             <p class="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-              <%= length(findings) %>
+              {length(findings)}
             </p>
             <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">
-              <%= if length(findings) == 1, do: "finding", else: "findings" %>
+              {if length(findings) == 1, do: "finding", else: "findings"}
             </p>
             <button
               phx-click="switch_tab"
@@ -670,12 +681,12 @@ defmodule PrismaticWeb.DueDiligenceLive do
       <%!-- All Findings List --%>
       <div>
         <h2 class="text-xl font-semibold mb-4 text-gray-900 dark:text-white">
-          All Findings (<%= length(@findings) %>)
+          All Findings ({length(@findings)})
         </h2>
 
         <div id="findings-container" class="space-y-4">
           <%= for finding <- @findings do %>
-            <%= render_finding_card(assigns, finding) %>
+            {render_finding_card(assigns, finding)}
           <% end %>
         </div>
 
@@ -689,7 +700,15 @@ defmodule PrismaticWeb.DueDiligenceLive do
                 fill="none"
                 viewBox="0 0 24 24"
               >
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <circle
+                  class="opacity-25"
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  stroke-width="4"
+                >
+                </circle>
                 <path
                   class="opacity-75"
                   fill="currentColor"
@@ -723,7 +742,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
       <div class="p-6 bg-white dark:bg-gray-800 rounded-lg shadow">
         <div class="flex items-center justify-between mb-4">
           <h2 class="text-2xl font-semibold text-gray-900 dark:text-white">
-            <%= category_icon(@category) %> <%= short_category_label(@category) %>
+            {category_icon(@category)} {short_category_label(@category)}
           </h2>
           <button
             phx-click="trigger_analysis"
@@ -738,27 +757,29 @@ defmodule PrismaticWeb.DueDiligenceLive do
           <div>
             <p class="text-sm text-gray-500 dark:text-gray-400">Total Findings</p>
             <p class="text-2xl font-bold text-gray-900 dark:text-white">
-              <%= length(@category_findings) %>
+              {length(@category_findings)}
             </p>
           </div>
           <div>
             <p class="text-sm text-gray-500 dark:text-gray-400">Critical Risk</p>
             <p class="text-2xl font-bold text-red-600 dark:text-red-400">
-              <%= Enum.count(@category_findings, &(&1.risk_level == :critical)) %>
+              {Enum.count(@category_findings, &(&1.risk_level == :critical))}
             </p>
           </div>
           <div>
             <p class="text-sm text-gray-500 dark:text-gray-400">High Risk</p>
             <p class="text-2xl font-bold text-orange-600 dark:text-orange-400">
-              <%= Enum.count(@category_findings, &(&1.risk_level == :high)) %>
+              {Enum.count(@category_findings, &(&1.risk_level == :high))}
             </p>
           </div>
           <div>
             <p class="text-sm text-gray-500 dark:text-gray-400">Avg Confidence</p>
             <p class="text-2xl font-bold text-gray-900 dark:text-white">
               <%= if length(@category_findings) > 0 do %>
-                <% avg_confidence = (@category_findings |> Enum.map(& &1.confidence) |> Enum.sum()) / length(@category_findings) * 100 %>
-                <%= round(avg_confidence) %>%
+                <% avg_confidence =
+                  (@category_findings |> Enum.map(& &1.confidence) |> Enum.sum()) /
+                    length(@category_findings) * 100 %>
+                {round(avg_confidence)}%
               <% else %>
                 N/A
               <% end %>
@@ -774,7 +795,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
             phx-value-category={to_string(@category)}
             class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm font-medium"
           >
-            📄 Download <%= short_category_label(@category) %> Report
+            📄 Download {short_category_label(@category)} Report
           </button>
           <button class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 text-sm font-medium">
             🔗 View Source Links
@@ -794,7 +815,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
         <%= if length(@category_findings) > 0 do %>
           <div class="space-y-4">
             <%= for finding <- @category_findings do %>
-              <%= render_finding_card(assigns, finding) %>
+              {render_finding_card(assigns, finding)}
             <% end %>
           </div>
         <% else %>
@@ -821,27 +842,27 @@ defmodule PrismaticWeb.DueDiligenceLive do
         <div class="flex-1">
           <div class="flex items-center gap-2 mb-2">
             <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
-              <%= @finding.title %>
+              {@finding.title}
             </h3>
             <span class={"px-2 py-1 rounded text-xs font-medium #{risk_badge_class(@finding.risk_level)}"}>
-              <%= String.upcase(to_string(@finding.risk_level)) %>
+              {String.upcase(to_string(@finding.risk_level))}
             </span>
           </div>
 
           <%= if @finding.snippet do %>
             <p class="text-gray-600 dark:text-gray-400 text-sm mb-3">
-              <%= @finding.snippet %>
+              {@finding.snippet}
             </p>
           <% end %>
 
           <div class="flex items-center gap-4 text-sm mb-3">
             <span class="text-gray-500 dark:text-gray-400">
-              Category: <span class="font-medium"><%= Finding.category_label(@finding.category) %></span>
+              Category: <span class="font-medium">{Finding.category_label(@finding.category)}</span>
             </span>
 
             <%= if @finding.confidence do %>
               <span class="text-gray-500 dark:text-gray-400">
-                Confidence: <span class="font-medium"><%= round(@finding.confidence * 100) %>%</span>
+                Confidence: <span class="font-medium">{round(@finding.confidence * 100)}%</span>
               </span>
             <% end %>
 
@@ -880,8 +901,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
 
   defp recommendation_badge_class(:go), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
 
-  defp recommendation_badge_class(:no_go),
-    do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+  defp recommendation_badge_class(:no_go), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
 
   defp recommendation_badge_class(:conditional_go),
     do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
@@ -892,8 +912,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
   defp recommendation_badge_class(:high), do: "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300"
   defp recommendation_badge_class(:critical), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
 
-  defp recommendation_badge_class(:unknown),
-    do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
+  defp recommendation_badge_class(:unknown), do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
 
   # Fallback for any other values
   defp recommendation_badge_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
@@ -902,11 +921,9 @@ defmodule PrismaticWeb.DueDiligenceLive do
   defp risk_badge_class(:medium), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
   defp risk_badge_class(:high), do: "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300"
 
-  defp risk_badge_class(:critical),
-    do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+  defp risk_badge_class(:critical), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
 
-  defp risk_badge_class(:unknown),
-    do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
+  defp risk_badge_class(:unknown), do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
 
   defp category_border_color(:low), do: "border-green-500"
   defp category_border_color(:medium), do: "border-yellow-500"
@@ -924,8 +941,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
 
   defp display_investigation_subject(%{subject: subject}) when is_binary(subject), do: subject
 
-  defp display_investigation_subject(%{subject: %{"name" => name}}) when is_binary(name),
-    do: name
+  defp display_investigation_subject(%{subject: %{"name" => name}}) when is_binary(name), do: name
 
   defp display_investigation_subject(_), do: "Unknown Subject"
 
@@ -954,16 +970,21 @@ defmodule PrismaticWeb.DueDiligenceLive do
   defp load_findings_from_db_investigation(db_investigation) do
     # Convert database findings to Finding structs
     case db_investigation.findings do
-      nil -> create_mock_findings(get_investigation_subject_display(db_investigation))
+      nil ->
+        create_mock_findings(get_investigation_subject_display(db_investigation))
+
       findings when is_map(findings) ->
         # Convert map findings to Finding structs
         findings
         |> Map.values()
         |> Enum.map(&convert_finding_to_struct/1)
+
       findings when is_list(findings) ->
         # Convert list findings to Finding structs
         Enum.map(findings, &convert_finding_to_struct/1)
-      _ -> create_mock_findings(get_investigation_subject_display(db_investigation))
+
+      _ ->
+        create_mock_findings(get_investigation_subject_display(db_investigation))
     end
   end
 
@@ -994,6 +1015,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
       _ -> :identity
     end
   end
+
   defp parse_category(category) when is_atom(category), do: category
 
   defp parse_risk_level(risk) when is_binary(risk) do
@@ -1005,9 +1027,11 @@ defmodule PrismaticWeb.DueDiligenceLive do
       _ -> :low
     end
   end
+
   defp parse_risk_level(risk) when is_atom(risk), do: risk
 
   defp get_recommendation_from_summary(nil), do: :conditional_go
+
   defp get_recommendation_from_summary(summary) when is_map(summary) do
     case Map.get(summary, "recommendation") do
       "go" -> :go
@@ -1018,6 +1042,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
   end
 
   defp get_overall_risk_from_summary(nil), do: :medium
+
   defp get_overall_risk_from_summary(summary) when is_map(summary) do
     case Map.get(summary, "overall_risk") do
       "low" -> :low
@@ -1029,6 +1054,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
   end
 
   defp get_findings_count_from_summary(nil), do: 0
+
   defp get_findings_count_from_summary(summary) when is_map(summary) do
     Map.get(summary, "findings_count", 0)
   end
@@ -1133,30 +1159,32 @@ defmodule PrismaticWeb.DueDiligenceLive do
     # Add specific findings based on company
     case String.downcase(subject) do
       "čez" ->
-        base_findings ++ [
-          %{
-            id: "finding_004",
-            title: "Energy Sector Leadership",
-            category: :activity,
-            risk_level: :low,
-            confidence: 0.90,
-            snippet: "ČEZ is the largest energy company in Czech Republic with significant market share",
-            source_ref: "https://cez.cz"
-          }
-        ]
+        base_findings ++
+          [
+            %{
+              id: "finding_004",
+              title: "Energy Sector Leadership",
+              category: :activity,
+              risk_level: :low,
+              confidence: 0.90,
+              snippet: "ČEZ is the largest energy company in Czech Republic with significant market share",
+              source_ref: "https://cez.cz"
+            }
+          ]
 
       subject when subject in ["orlen", "orlen unipetrol"] ->
-        base_findings ++ [
-          %{
-            id: "finding_004",
-            title: "Petrochemical Operations",
-            category: :technical,
-            risk_level: :medium,
-            confidence: 0.85,
-            snippet: "Orlen Unipetrol operates major petrochemical facilities in Czech Republic",
-            source_ref: "https://orlen.cz"
-          }
-        ]
+        base_findings ++
+          [
+            %{
+              id: "finding_004",
+              title: "Petrochemical Operations",
+              category: :technical,
+              risk_level: :medium,
+              confidence: 0.85,
+              snippet: "Orlen Unipetrol operates major petrochemical facilities in Czech Republic",
+              source_ref: "https://orlen.cz"
+            }
+          ]
 
       _ ->
         base_findings
@@ -1206,38 +1234,36 @@ defmodule PrismaticWeb.DueDiligenceLive do
 
   # Get recent investigations from database
   defp get_recent_investigations do
-    try do
-      # Filter for due diligence investigations only and ensure they have required data
-      investigations = Investigations.list_investigations(limit: 10, sort_by: :updated_at)
+    # Filter for due diligence investigations only and ensure they have required data
+    investigations = Investigations.list_investigations(limit: 10, sort_by: :updated_at)
 
-      due_diligence_investigations =
-        investigations
-        |> Enum.filter(fn inv -> inv.type == "due_diligence" and inv.status == "completed" end)
-        |> Enum.map(fn investigation ->
-          # Extract summary data from different possible locations
-          summary_data = get_summary_data(investigation)
+    due_diligence_investigations =
+      investigations
+      |> Enum.filter(fn inv -> inv.type == "due_diligence" and inv.status == "completed" end)
+      |> Enum.map(fn investigation ->
+        # Extract summary data from different possible locations
+        summary_data = get_summary_data(investigation)
 
-          %{
-            investigation_id: investigation.investigation_id,
-            subject: get_investigation_subject_display(investigation),
-            summary: summary_data,
-            completed_at: investigation.completed_at || investigation.updated_at,
-            duration_seconds: investigation.duration_seconds || 0
-          }
-        end)
+        %{
+          investigation_id: investigation.investigation_id,
+          subject: get_investigation_subject_display(investigation),
+          summary: summary_data,
+          completed_at: investigation.completed_at || investigation.updated_at,
+          duration_seconds: investigation.duration_seconds || 0
+        }
+      end)
 
-      if Enum.empty?(due_diligence_investigations) do
-        Logger.info("No due diligence investigations found in database, showing empty state")
-        []
-      else
-        Logger.info("Loaded #{length(due_diligence_investigations)} due diligence investigations from database")
-        due_diligence_investigations
-      end
-    rescue
-      error ->
-        Logger.error("Error loading recent investigations: #{Exception.message(error)}")
-        []
+    if Enum.empty?(due_diligence_investigations) do
+      Logger.info("No due diligence investigations found in database, showing empty state")
+      []
+    else
+      Logger.info("Loaded #{length(due_diligence_investigations)} due diligence investigations from database")
+      due_diligence_investigations
     end
+  rescue
+    error ->
+      Logger.error("Error loading recent investigations: #{Exception.message(error)}")
+      []
   end
 
   # Extract summary data from investigation, checking multiple possible locations
@@ -1263,25 +1289,28 @@ defmodule PrismaticWeb.DueDiligenceLive do
 
   # Extract summary information from results field
   defp extract_summary_from_results(results) when is_map(results) do
-    recommendation = case Map.get(results, "recommendation") do
-      "conditional_go" -> "conditional_go"
-      "go" -> "go"
-      "no_go" -> "no_go"
-      _ -> "conditional_go"
-    end
+    recommendation =
+      case Map.get(results, "recommendation") do
+        "conditional_go" -> "conditional_go"
+        "go" -> "go"
+        "no_go" -> "no_go"
+        _ -> "conditional_go"
+      end
 
-    overall_risk = case get_in(results, ["risk_assessment", "overall_risk_level"]) do
-      "Low" -> "low"
-      "Medium" -> "medium"
-      "High" -> "high"
-      "Critical" -> "critical"
-      _ -> "medium"
-    end
+    overall_risk =
+      case get_in(results, ["risk_assessment", "overall_risk_level"]) do
+        "Low" -> "low"
+        "Medium" -> "medium"
+        "High" -> "high"
+        "Critical" -> "critical"
+        _ -> "medium"
+      end
 
     %{
       "recommendation" => recommendation,
       "overall_risk" => overall_risk,
-      "findings_count" => 5  # Default for strategic merger investigations
+      # Default for strategic merger investigations
+      "findings_count" => 5
     }
   end
 
@@ -1304,7 +1333,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
           "overall_risk" => "medium",
           "findings_count" => 4
         },
-        completed_at: DateTime.add(DateTime.utc_now(), -86400, :second),
+        completed_at: DateTime.add(DateTime.utc_now(), -86_400, :second),
         duration_seconds: 45
       },
       %{
@@ -1315,7 +1344,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
           "overall_risk" => "low",
           "findings_count" => 3
         },
-        completed_at: DateTime.add(DateTime.utc_now(), -172800, :second),
+        completed_at: DateTime.add(DateTime.utc_now(), -172_800, :second),
         duration_seconds: 38
       }
     ]
@@ -1323,6 +1352,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
 
   defp get_risk_level_string(results) do
     risk_assessment = Map.get(results, :risk_assessment, %{})
+
     case Map.get(risk_assessment, :overall_risk_level, "Medium") do
       "Low" -> "low"
       "Medium" -> "medium"
@@ -1369,7 +1399,9 @@ defmodule PrismaticWeb.DueDiligenceLive do
       send(parent_pid, {:investigation_progress, investigation_id, 85, "Generating strategic recommendations..."})
       :timer.sleep(800)
 
-      strategic_recommendation = generate_strategic_recommendation(subject, company_data, financial_analysis, market_analysis, risk_assessment)
+      strategic_recommendation =
+        generate_strategic_recommendation(subject, company_data, financial_analysis, market_analysis, risk_assessment)
+
       send(parent_pid, {:investigation_progress, investigation_id, 95, "Finalizing investigation report..."})
 
       # Compile final results
@@ -1392,7 +1424,6 @@ defmodule PrismaticWeb.DueDiligenceLive do
 
       send(parent_pid, {:investigation_complete, investigation_id, final_results})
       send(parent_pid, {:investigation_progress, investigation_id, 100, "Strategic merger investigation complete"})
-
     rescue
       error ->
         error_message = Exception.message(error)
@@ -1424,6 +1455,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
   end
 
   defp extract_company_name("gooddata.com"), do: "GoodData"
+
   defp extract_company_name(subject) do
     if String.contains?(subject, ".") do
       subject |> String.split(".") |> List.first() |> String.capitalize()
@@ -1620,20 +1652,16 @@ defmodule PrismaticWeb.DueDiligenceLive do
 
   # Helper function to safely convert results to map
   defp convert_results_to_safe_map(results) when is_map(results) do
-    try do
-      Map.from_struct(results)
-    rescue
-      _ -> results
-    end
+    Map.from_struct(results)
+  rescue
+    _ -> results
   end
 
   # Helper function to safely convert strategic recommendation to map
   defp convert_strategic_recommendation_to_safe_map(strategic_rec) when is_map(strategic_rec) do
-    try do
-      Map.from_struct(strategic_rec)
-    rescue
-      _ -> strategic_rec
-    end
+    Map.from_struct(strategic_rec)
+  rescue
+    _ -> strategic_rec
   end
 
   # Helper functions to convert investigation results to display format
@@ -1664,85 +1692,95 @@ defmodule PrismaticWeb.DueDiligenceLive do
     findings = []
 
     # Company Intelligence Findings
-    findings = findings ++ [
-      %Finding{
-        id: "company_001",
-        title: "Company Profile Verified",
-        category: :identity,
-        risk_level: :low,
-        confidence: 0.95,
-        snippet: "#{subject} verified as established business intelligence company founded in 2007",
-        source_ref: "https://#{subject}",
-        metadata: company_data
-      }
-    ]
+    findings =
+      findings ++
+        [
+          %Finding{
+            id: "company_001",
+            title: "Company Profile Verified",
+            category: :identity,
+            risk_level: :low,
+            confidence: 0.95,
+            snippet: "#{subject} verified as established business intelligence company founded in 2007",
+            source_ref: "https://#{subject}",
+            metadata: company_data
+          }
+        ]
 
     # Financial Findings
     revenue_trend = Map.get(financial_analysis, :revenue_trend, "Stable")
     profitability = Map.get(financial_analysis, :profitability, "Profitable")
 
-    findings = findings ++ [
-      %Finding{
-        id: "financial_001",
-        title: "Strong Financial Performance",
-        category: :financial,
-        risk_level: :low,
-        confidence: 0.88,
-        snippet: "Company shows #{revenue_trend} revenue trend with #{profitability} status",
-        source_ref: "Financial Analysis",
-        metadata: financial_analysis
-      }
-    ]
+    findings =
+      findings ++
+        [
+          %Finding{
+            id: "financial_001",
+            title: "Strong Financial Performance",
+            category: :financial,
+            risk_level: :low,
+            confidence: 0.88,
+            snippet: "Company shows #{revenue_trend} revenue trend with #{profitability} status",
+            source_ref: "Financial Analysis",
+            metadata: financial_analysis
+          }
+        ]
 
     # Market Position Findings
     competitive_position = Map.get(market_analysis, :competitive_position, "Established player")
     market_size = Map.get(market_analysis, :market_size, "$50B+ market")
 
-    findings = findings ++ [
-      %Finding{
-        id: "market_001",
-        title: "Competitive Market Position",
-        category: :reputation,
-        risk_level: :medium,
-        confidence: 0.82,
-        snippet: "#{competitive_position} in #{market_size}",
-        source_ref: "Market Research",
-        metadata: market_analysis
-      }
-    ]
+    findings =
+      findings ++
+        [
+          %Finding{
+            id: "market_001",
+            title: "Competitive Market Position",
+            category: :reputation,
+            risk_level: :medium,
+            confidence: 0.82,
+            snippet: "#{competitive_position} in #{market_size}",
+            source_ref: "Market Research",
+            metadata: market_analysis
+          }
+        ]
 
     # Risk Assessment Findings
     overall_risk_level = Map.get(risk_assessment, :overall_risk_level, "Medium")
 
-    findings = findings ++ [
-      %Finding{
-        id: "risk_001",
-        title: "Integration Risk Assessment",
-        category: :technical,
-        risk_level: :medium,
-        confidence: 0.85,
-        snippet: "#{overall_risk_level} overall risk with key factors in integration complexity",
-        source_ref: "Risk Analysis",
-        metadata: risk_assessment
-      }
-    ]
+    findings =
+      findings ++
+        [
+          %Finding{
+            id: "risk_001",
+            title: "Integration Risk Assessment",
+            category: :technical,
+            risk_level: :medium,
+            confidence: 0.85,
+            snippet: "#{overall_risk_level} overall risk with key factors in integration complexity",
+            source_ref: "Risk Analysis",
+            metadata: risk_assessment
+          }
+        ]
 
     # Strategic Recommendation Findings
     recommendation_summary = Map.get(strategic_recommendation, :recommendation_summary, "Strategic analysis complete")
     valuation_range = Map.get(strategic_recommendation, :valuation_range, "$100M-300M")
 
-    findings = findings ++ [
-      %Finding{
-        id: "strategic_001",
-        title: "Strategic Merger Recommendation",
-        category: :activity,
-        risk_level: :low,
-        confidence: 0.87,
-        snippet: "#{recommendation_summary} with valuation range #{valuation_range}",
-        source_ref: "Strategic Analysis",
-        metadata: strategic_recommendation
-      }
-    ]
+    findings =
+      findings ++
+        [
+          %Finding{
+            id: "strategic_001",
+            title: "Strategic Merger Recommendation",
+            category: :activity,
+            risk_level: :low,
+            confidence: 0.87,
+            snippet: "#{recommendation_summary} with valuation range #{valuation_range}",
+            source_ref: "Strategic Analysis",
+            metadata: strategic_recommendation
+          }
+        ]
 
     findings
   end
@@ -1772,8 +1810,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
   defp convert_results_to_map(results) when is_map(results) do
     results
     |> Map.from_struct()
-    |> Enum.map(fn {k, v} -> {k, convert_value_to_map(v)} end)
-    |> Map.new()
+    |> Map.new(fn {k, v} -> {k, convert_value_to_map(v)} end)
   rescue
     _ -> %{}
   end
@@ -1781,8 +1818,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
   defp convert_strategic_recommendation_to_map(strategic_rec) when is_map(strategic_rec) do
     strategic_rec
     |> Map.from_struct()
-    |> Enum.map(fn {k, v} -> {k, convert_value_to_map(v)} end)
-    |> Map.new()
+    |> Map.new(fn {k, v} -> {k, convert_value_to_map(v)} end)
   rescue
     _ -> %{}
   end
@@ -1792,11 +1828,13 @@ defmodule PrismaticWeb.DueDiligenceLive do
   rescue
     _ -> value
   end
+
   defp convert_value_to_map(value), do: value
 
   # Safe atom conversion helper
   defp safe_string_to_atom(nil), do: :unknown
   defp safe_string_to_atom(value) when is_atom(value), do: value
+
   defp safe_string_to_atom(value) when is_binary(value) do
     case value do
       "go" -> :go
@@ -1813,6 +1851,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
       _ -> :unknown
     end
   end
+
   defp safe_string_to_atom(_), do: :unknown
   # Deep Analysis Implementation
   defp execute_deep_analysis(investigation_id, category, parent_pid) do
@@ -1820,12 +1859,12 @@ defmodule PrismaticWeb.DueDiligenceLive do
 
     try do
       # Simulate deep analysis with category-specific findings
-      :timer.sleep(2000) # 2 second analysis time
+      # 2 second analysis time
+      :timer.sleep(2000)
 
       new_findings = generate_deep_analysis_findings(String.to_atom(category), investigation_id)
 
       send(parent_pid, {:deep_analysis_complete, investigation_id, category, new_findings})
-
     rescue
       error ->
         error_message = Exception.message(error)
@@ -1975,5 +2014,4 @@ defmodule PrismaticWeb.DueDiligenceLive do
       }
     ]
   end
-
 end

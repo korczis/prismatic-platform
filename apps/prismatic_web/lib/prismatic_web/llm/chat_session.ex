@@ -12,8 +12,6 @@ defmodule PrismaticWeb.LLM.ChatSession do
   """
   use GenServer
 
-  @vsn "1.0.0"
-
   alias PrismaticWeb.LLM.Providers.OpenAIStreamingAdapter
   alias PrismaticWeb.Repo
   alias PrismaticWeb.Schemas.LlmConversations
@@ -23,6 +21,8 @@ defmodule PrismaticWeb.LLM.ChatSession do
   alias PrismaticWeb.Schemas.LlmTurns
 
   require Logger
+
+  @vsn "1.0.0"
 
   # alias Ecto.Multi  # Unused
 
@@ -164,9 +164,7 @@ defmodule PrismaticWeb.LLM.ChatSession do
     new_state =
       case old_state.status do
         :streaming ->
-          Logger.warning(
-            "ChatSession #{old_state.conversation_id} was streaming during hot-swap, marking as interrupted"
-          )
+          Logger.warning("ChatSession #{old_state.conversation_id} was streaming during hot-swap, marking as interrupted")
 
           # Mark assistant turn as interrupted
           if old_state.assistant_turn_id do
@@ -217,9 +215,7 @@ defmodule PrismaticWeb.LLM.ChatSession do
 
   def code_change(old_vsn, state, _extra) do
     # Default: reset PIDs that don't survive hot-swap
-    Logger.info(
-      "code_change called for ChatSession #{state.conversation_id} from unknown version #{inspect(old_vsn)}"
-    )
+    Logger.info("code_change called for ChatSession #{state.conversation_id} from unknown version #{inspect(old_vsn)}")
 
     # Always clean up PIDs
     cleaned_state = %{state | live_view_pid: nil, current_stream: nil}

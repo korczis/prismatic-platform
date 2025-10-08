@@ -196,14 +196,15 @@ defmodule PrismaticWeb.BlackboardFramesLive do
   @impl true
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
     # Navigate to the appropriate route based on the tab
-    route = case tab do
-      "knowledge_sources" -> ~p"/blackboard/knowledge_sources"
-      "activations" -> ~p"/blackboard/activations"
-      "performance" -> ~p"/blackboard/performance"
-      "playground" -> ~p"/blackboard/playground"
-      "frames" -> ~p"/blackboard/frames"
-      _ -> ~p"/blackboard"
-    end
+    route =
+      case tab do
+        "knowledge_sources" -> ~p"/blackboard/knowledge_sources"
+        "activations" -> ~p"/blackboard/activations"
+        "performance" -> ~p"/blackboard/performance"
+        "playground" -> ~p"/blackboard/playground"
+        "frames" -> ~p"/blackboard/frames"
+        _ -> ~p"/blackboard"
+      end
 
     {:noreply, push_navigate(socket, to: route)}
   end
@@ -257,16 +258,16 @@ defmodule PrismaticWeb.BlackboardFramesLive do
           page_title="Blackboard Dashboard"
         />
       </div>
-
-      <!-- 2. PAGE HEADER -->
+      
+    <!-- 2. PAGE HEADER -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <.page_header
           title="🧠 Blackboard Dashboard"
           subtitle="Real-time monitoring and management of the Prismatic Blackboard system"
         />
       </div>
-
-      <!-- Navigation Tabs - Styled to match page header -->
+      
+    <!-- Navigation Tabs - Styled to match page header -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div class="bg-white dark:bg-gray-800 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700">
           <nav class="flex gap-x-6 px-6 -mb-px" aria-label="Tabs">
@@ -294,27 +295,27 @@ defmodule PrismaticWeb.BlackboardFramesLive do
               <.search_input query={@search_query} />
               <.filter_dropdown filters={@filters} />
             </div>
-
+            
     <!-- Action Buttons -->
             <div class="flex items-center space-x-2">
               <.view_toggle view_mode={@view_mode} />
               <.action_buttons selected_count={MapSet.size(@selected_frames)} />
             </div>
           </div>
-
+          
     <!-- Selection Bar -->
           <%= if MapSet.size(@selected_frames) > 0 do %>
             <.selection_bar selected_count={MapSet.size(@selected_frames)} />
           <% end %>
         </div>
-
+        
     <!-- Frame Statistics -->
         <.frame_statistics
           total={length(@frames)}
           filtered={length(@filtered_frames)}
           metrics={@frame_metrics}
         />
-
+        
     <!-- Frame Content -->
         <%= if @loading do %>
           <.loading_spinner />
@@ -334,7 +335,7 @@ defmodule PrismaticWeb.BlackboardFramesLive do
           <% end %>
         <% end %>
       </div>
-
+      
     <!-- Modals -->
       <%= if @show_create_modal do %>
         <.create_frame_modal />

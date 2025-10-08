@@ -234,23 +234,22 @@ defmodule PrismaticWeb.AgentManagementLive do
 
   defp parse_capabilities(nil), do: %{}
   defp parse_capabilities(""), do: %{}
+
   defp parse_capabilities(capabilities_str) do
     capabilities_str
     |> String.split(",")
     |> Enum.map(&String.trim/1)
     |> Enum.filter(&(&1 != ""))
-    |> Enum.map(&{&1, true})
-    |> Map.new()
+    |> Map.new(&{&1, true})
   end
 
   defp parse_configuration(nil), do: %{}
   defp parse_configuration(""), do: %{}
+
   defp parse_configuration(config_str) do
-    try do
-      Jason.decode!(config_str)
-    rescue
-      _ -> %{"raw_config" => config_str}
-    end
+    Jason.decode!(config_str)
+  rescue
+    _ -> %{"raw_config" => config_str}
   end
 
   defp schedule_refresh do

@@ -17,9 +17,10 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
   """
 
   use PrismaticWeb, :live_view
-  require Logger
 
   alias PrismaticWeb.Contexts.CzechLegalIntelligence
+
+  require Logger
 
   @impl true
   def mount(_params, _session, socket) do
@@ -161,8 +162,8 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
           Production-ready investigation platform for Czech government databases
         </p>
       </div>
-
-      <!-- Investigation Type Selector -->
+      
+    <!-- Investigation Type Selector -->
       <div class="mb-6">
         <div class="flex space-x-4 border-b border-gray-200 dark:border-gray-700">
           <button
@@ -199,11 +200,11 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
           </button>
         </div>
       </div>
-
-      <!-- Investigation Form -->
+      
+    <!-- Investigation Form -->
       <div class="mb-8 bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
-          <%= investigation_title(@investigation_type) %>
+          {investigation_title(@investigation_type)}
         </h2>
 
         <form phx-submit="start_investigation" class="space-y-4">
@@ -287,7 +288,9 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
                 class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white"
                 required
               />
-              <p class="mt-1 text-sm text-gray-500">Full cross-referenced investigation across all databases</p>
+              <p class="mt-1 text-sm text-gray-500">
+                Full cross-referenced investigation across all databases
+              </p>
             </div>
           <% end %>
 
@@ -296,12 +299,12 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
             disabled={@investigation_running}
             class="w-full px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white font-medium rounded-lg transition-colors"
           >
-            <%= if @investigation_running, do: "Investigating...", else: "Start Investigation" %>
+            {if @investigation_running, do: "Investigating...", else: "Start Investigation"}
           </button>
         </form>
       </div>
-
-      <!-- Example Investigations -->
+      
+    <!-- Example Investigations -->
       <div class="mb-8">
         <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
           Example Investigations
@@ -310,10 +313,10 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
           <%= for example <- @examples do %>
             <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-4 border border-gray-200 dark:border-gray-700">
               <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-2">
-                <%= example.name %>
+                {example.name}
               </h3>
               <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">
-                <%= example.description %>
+                {example.description}
               </p>
               <button
                 phx-click="run_example"
@@ -327,40 +330,50 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
           <% end %>
         </div>
       </div>
-
-      <!-- Error Message -->
+      
+    <!-- Error Message -->
       <%= if @error_message do %>
         <div class="mb-6 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
           <div class="flex items-start">
-            <svg class="w-5 h-5 text-red-600 dark:text-red-400 mt-0.5 mr-3" fill="currentColor" viewBox="0 0 20 20">
-              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+            <svg
+              class="w-5 h-5 text-red-600 dark:text-red-400 mt-0.5 mr-3"
+              fill="currentColor"
+              viewBox="0 0 20 20"
+            >
+              <path
+                fill-rule="evenodd"
+                d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+                clip-rule="evenodd"
+              />
             </svg>
             <div>
               <h3 class="text-sm font-medium text-red-800 dark:text-red-300">
                 Investigation Failed
               </h3>
               <p class="mt-1 text-sm text-red-700 dark:text-red-400">
-                <%= @error_message %>
+                {@error_message}
               </p>
             </div>
           </div>
         </div>
       <% end %>
-
-      <!-- Investigation Result -->
+      
+    <!-- Investigation Result -->
       <%= if @investigation_result do %>
         <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
           <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
             Investigation Results
           </h2>
-
-          <!-- Data Completeness -->
+          
+    <!-- Data Completeness -->
           <%= if Map.has_key?(@investigation_result, :data_completeness) do %>
             <div class="mb-4 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
               <div class="flex items-center justify-between">
-                <span class="text-sm font-medium text-blue-900 dark:text-blue-300">Data Completeness</span>
+                <span class="text-sm font-medium text-blue-900 dark:text-blue-300">
+                  Data Completeness
+                </span>
                 <span class="text-sm font-bold text-blue-900 dark:text-blue-300">
-                  <%= Float.round(@investigation_result.data_completeness, 1) %>%
+                  {Float.round(@investigation_result.data_completeness, 1)}%
                 </span>
               </div>
               <div class="mt-2 w-full bg-blue-200 dark:bg-blue-800 rounded-full h-2">
@@ -372,56 +385,66 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
               </div>
             </div>
           <% end %>
-
-          <!-- ARES Data -->
+          
+    <!-- ARES Data -->
           <%= if Map.has_key?(@investigation_result, :ares_data) && !Map.has_key?(@investigation_result.ares_data, :error) do %>
             <div class="mb-4">
-              <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-2">ARES Registry Data</h3>
+              <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-2">
+                ARES Registry Data
+              </h3>
               <dl class="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
                   <dt class="text-sm font-medium text-gray-500">Company Name</dt>
-                  <dd class="text-sm text-gray-900 dark:text-white"><%= @investigation_result.ares_data.company_name || "N/A" %></dd>
+                  <dd class="text-sm text-gray-900 dark:text-white">
+                    {@investigation_result.ares_data.company_name || "N/A"}
+                  </dd>
                 </div>
                 <div>
                   <dt class="text-sm font-medium text-gray-500">IČO</dt>
-                  <dd class="text-sm text-gray-900 dark:text-white"><%= @investigation_result.ares_data.ico %></dd>
+                  <dd class="text-sm text-gray-900 dark:text-white">
+                    {@investigation_result.ares_data.ico}
+                  </dd>
                 </div>
                 <div>
                   <dt class="text-sm font-medium text-gray-500">Legal Form</dt>
-                  <dd class="text-sm text-gray-900 dark:text-white"><%= @investigation_result.ares_data.legal_form_text || "N/A" %></dd>
+                  <dd class="text-sm text-gray-900 dark:text-white">
+                    {@investigation_result.ares_data.legal_form_text || "N/A"}
+                  </dd>
                 </div>
                 <div>
                   <dt class="text-sm font-medium text-gray-500">Status</dt>
                   <dd class="text-sm text-gray-900 dark:text-white">
                     <span class={"px-2 py-1 text-xs font-medium rounded-full " <>
                                 if(@investigation_result.ares_data.status == "active", do: "bg-green-100 text-green-800", else: "bg-red-100 text-red-800")}>
-                      <%= @investigation_result.ares_data.status %>
+                      {@investigation_result.ares_data.status}
                     </span>
                   </dd>
                 </div>
                 <%= if Map.has_key?(@investigation_result.ares_data, :address) && @investigation_result.ares_data.address do %>
                   <div class="md:col-span-2">
                     <dt class="text-sm font-medium text-gray-500">Address</dt>
-                    <dd class="text-sm text-gray-900 dark:text-white"><%= @investigation_result.ares_data.address.full_address %></dd>
+                    <dd class="text-sm text-gray-900 dark:text-white">
+                      {@investigation_result.ares_data.address.full_address}
+                    </dd>
                   </div>
                 <% end %>
               </dl>
             </div>
           <% end %>
-
-          <!-- Raw JSON for debugging -->
+          
+    <!-- Raw JSON for debugging -->
           <details class="mt-4">
             <summary class="cursor-pointer text-sm font-medium text-gray-700 dark:text-gray-300">
               Show Raw Data (Debug)
             </summary>
             <pre class="mt-2 p-4 bg-gray-100 dark:bg-gray-900 rounded text-xs overflow-auto max-h-96">
-<%= Jason.encode!(@investigation_result, pretty: true) %>
+    <%= Jason.encode!(@investigation_result, pretty: true) %>
             </pre>
           </details>
         </div>
       <% end %>
-
-      <!-- Data Sources Status -->
+      
+    <!-- Data Sources Status -->
       <div class="mt-8 bg-gray-50 dark:bg-gray-900 rounded-lg p-6">
         <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
           Data Sources
@@ -430,7 +453,7 @@ defmodule PrismaticWeb.CzechLegalOsintLive do
           <%= for source <- data_sources() do %>
             <div class="flex items-center">
               <div class={"w-3 h-3 rounded-full mr-2 " <> source.status_color}></div>
-              <span class="text-sm text-gray-700 dark:text-gray-300"><%= source.name %></span>
+              <span class="text-sm text-gray-700 dark:text-gray-300">{source.name}</span>
             </div>
           <% end %>
         </div>

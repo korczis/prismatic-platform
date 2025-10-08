@@ -6,9 +6,13 @@ defmodule PrismaticWeb.Schemas.ValidationRequest do
   supporting the tri-modal validation system (Prolog + Lean 4 + Nabla Infinity).
   """
   use Ecto.Schema
+
   import Ecto.Changeset
 
-  alias PrismaticWeb.Schemas.{Investigation, ValidationSession, ValidationResult, ValidationAuditLog}
+  alias PrismaticWeb.Schemas.Investigation
+  alias PrismaticWeb.Schemas.ValidationAuditLog
+  alias PrismaticWeb.Schemas.ValidationResult
+  alias PrismaticWeb.Schemas.ValidationSession
 
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id
@@ -122,11 +126,12 @@ defmodule PrismaticWeb.Schemas.ValidationRequest do
   Cancels a validation request.
   """
   def cancel_request_changeset(request, reason \\ nil) do
-    metadata = if reason do
-      Map.put(request.metadata || %{}, :cancellation_reason, reason)
-    else
-      request.metadata
-    end
+    metadata =
+      if reason do
+        Map.put(request.metadata || %{}, :cancellation_reason, reason)
+      else
+        request.metadata
+      end
 
     changeset(request, %{
       status: :cancelled,
@@ -181,10 +186,10 @@ defmodule PrismaticWeb.Schemas.ValidationRequest do
     required_keys = ["facts", "rules"]
     missing_keys = required_keys -- Map.keys(input_data)
 
-    if missing_keys != [] do
-      add_error(changeset, :input_data, "missing required keys for Prolog validation: #{Enum.join(missing_keys, ", ")}")
-    else
+    if missing_keys == [] do
       changeset
+    else
+      add_error(changeset, :input_data, "missing required keys for Prolog validation: #{Enum.join(missing_keys, ", ")}")
     end
   end
 
@@ -192,10 +197,10 @@ defmodule PrismaticWeb.Schemas.ValidationRequest do
     required_keys = ["theorems"]
     missing_keys = required_keys -- Map.keys(input_data)
 
-    if missing_keys != [] do
-      add_error(changeset, :input_data, "missing required keys for Lean 4 validation: #{Enum.join(missing_keys, ", ")}")
-    else
+    if missing_keys == [] do
       changeset
+    else
+      add_error(changeset, :input_data, "missing required keys for Lean 4 validation: #{Enum.join(missing_keys, ", ")}")
     end
   end
 
@@ -203,10 +208,14 @@ defmodule PrismaticWeb.Schemas.ValidationRequest do
     required_keys = ["evidence"]
     missing_keys = required_keys -- Map.keys(input_data)
 
-    if missing_keys != [] do
-      add_error(changeset, :input_data, "missing required keys for Nabla Infinity validation: #{Enum.join(missing_keys, ", ")}")
-    else
+    if missing_keys == [] do
       changeset
+    else
+      add_error(
+        changeset,
+        :input_data,
+        "missing required keys for Nabla Infinity validation: #{Enum.join(missing_keys, ", ")}"
+      )
     end
   end
 
@@ -216,10 +225,14 @@ defmodule PrismaticWeb.Schemas.ValidationRequest do
     has_lean4 = Map.has_key?(input_data, "theorems")
     has_nabla = Map.has_key?(input_data, "evidence")
 
-    if not (has_prolog or has_lean4 or has_nabla) do
-      add_error(changeset, :input_data, "comprehensive validation requires at least one validation type (facts/rules, theorems, or evidence)")
-    else
+    if has_prolog or has_lean4 or has_nabla do
       changeset
+    else
+      add_error(
+        changeset,
+        :input_data,
+        "comprehensive validation requires at least one validation type (facts/rules, theorems, or evidence)"
+      )
     end
   end
 end

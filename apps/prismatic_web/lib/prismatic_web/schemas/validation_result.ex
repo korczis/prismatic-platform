@@ -6,9 +6,13 @@ defmodule PrismaticWeb.Schemas.ValidationResult do
   with comprehensive performance metrics and detailed analysis data.
   """
   use Ecto.Schema
+
   import Ecto.Changeset
 
-  alias PrismaticWeb.Schemas.{ValidationRequest, PrologValidation, Lean4Validation, NablaConfidenceScore}
+  alias PrismaticWeb.Schemas.Lean4Validation
+  alias PrismaticWeb.Schemas.NablaConfidenceScore
+  alias PrismaticWeb.Schemas.PrologValidation
+  alias PrismaticWeb.Schemas.ValidationRequest
 
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id
@@ -82,7 +86,15 @@ defmodule PrismaticWeb.Schemas.ValidationResult do
   @doc """
   Creates a changeset for a successful validation result.
   """
-  def success_changeset(request_id, validator_type, agent_id, result_data, confidence_score, execution_time_ms, opts \\ []) do
+  def success_changeset(
+        request_id,
+        validator_type,
+        agent_id,
+        result_data,
+        confidence_score,
+        execution_time_ms,
+        opts \\ []
+      ) do
     attrs = %{
       request_id: request_id,
       validator_type: validator_type,
@@ -122,7 +134,16 @@ defmodule PrismaticWeb.Schemas.ValidationResult do
   @doc """
   Creates a changeset for a partial validation result.
   """
-  def partial_changeset(request_id, validator_type, agent_id, result_data, confidence_score, execution_time_ms, warnings, opts \\ []) do
+  def partial_changeset(
+        request_id,
+        validator_type,
+        agent_id,
+        result_data,
+        confidence_score,
+        execution_time_ms,
+        warnings,
+        opts \\ []
+      ) do
     attrs = %{
       request_id: request_id,
       validator_type: validator_type,
@@ -177,10 +198,10 @@ defmodule PrismaticWeb.Schemas.ValidationResult do
     required_keys = ["logical_consistency"]
     missing_keys = required_keys -- Map.keys(result_data)
 
-    if missing_keys != [] do
-      add_error(changeset, :result_data, "missing required keys for Prolog result: #{Enum.join(missing_keys, ", ")}")
-    else
+    if missing_keys == [] do
       changeset
+    else
+      add_error(changeset, :result_data, "missing required keys for Prolog result: #{Enum.join(missing_keys, ", ")}")
     end
   end
 
@@ -188,10 +209,10 @@ defmodule PrismaticWeb.Schemas.ValidationResult do
     required_keys = ["theorems_proven", "theorems_failed"]
     missing_keys = required_keys -- Map.keys(result_data)
 
-    if missing_keys != [] do
-      add_error(changeset, :result_data, "missing required keys for Lean 4 result: #{Enum.join(missing_keys, ", ")}")
-    else
+    if missing_keys == [] do
       changeset
+    else
+      add_error(changeset, :result_data, "missing required keys for Lean 4 result: #{Enum.join(missing_keys, ", ")}")
     end
   end
 
@@ -199,10 +220,14 @@ defmodule PrismaticWeb.Schemas.ValidationResult do
     required_keys = ["overall_confidence"]
     missing_keys = required_keys -- Map.keys(result_data)
 
-    if missing_keys != [] do
-      add_error(changeset, :result_data, "missing required keys for Nabla Infinity result: #{Enum.join(missing_keys, ", ")}")
-    else
+    if missing_keys == [] do
       changeset
+    else
+      add_error(
+        changeset,
+        :result_data,
+        "missing required keys for Nabla Infinity result: #{Enum.join(missing_keys, ", ")}"
+      )
     end
   end
 
@@ -210,10 +235,14 @@ defmodule PrismaticWeb.Schemas.ValidationResult do
     required_keys = ["combined_confidence", "validation_summary"]
     missing_keys = required_keys -- Map.keys(result_data)
 
-    if missing_keys != [] do
-      add_error(changeset, :result_data, "missing required keys for orchestrator result: #{Enum.join(missing_keys, ", ")}")
-    else
+    if missing_keys == [] do
       changeset
+    else
+      add_error(
+        changeset,
+        :result_data,
+        "missing required keys for orchestrator result: #{Enum.join(missing_keys, ", ")}"
+      )
     end
   end
 end

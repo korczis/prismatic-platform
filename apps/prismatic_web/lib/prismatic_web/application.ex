@@ -7,10 +7,21 @@ defmodule PrismaticWeb.Application do
 
   @impl true
   def start(_type, _args) do
+    # Store startup time for uptime calculation
+    Application.put_env(:prismatic_web, :start_time, System.system_time(:second))
+
+    # Initialize ETS tables for performance tracking
+    :ets.new(:performance_metrics, [:public, :named_table, :set, {:write_concurrency, true}, {:read_concurrency, true}])
+    :ets.new(:route_statistics, [:public, :named_table, :set, {:write_concurrency, true}, {:read_concurrency, true}])
+    :ets.new(:apps_cache, [:public, :named_table, :set, {:write_concurrency, true}, {:read_concurrency, true}])
+    :ets.new(:system_health, [:public, :named_table, :set, {:write_concurrency, true}, {:read_concurrency, true}])
+
     children = [
       PrismaticWeb.Telemetry,
       PrismaticWeb.Repo,
       {Phoenix.PubSub, name: PrismaticWeb.PubSub},
+      # Rate Limiting ETS table manager
+      PrismaticWeb.Plugs.RateLimitStore,
       # Finch HTTP client for LLM providers
       {Finch,
        name: PrismaticWeb.Finch,

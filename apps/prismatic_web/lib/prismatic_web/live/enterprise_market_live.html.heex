@@ -7,8 +7,8 @@
       page_title="Enterprise Market Intelligence"
     />
   </div>
-
-  <!-- 2. PAGE HEADER -->
+  
+<!-- 2. PAGE HEADER -->
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
     <.page_header
       title="Enterprise Market Intelligence"
@@ -20,22 +20,20 @@
           phx-click="refresh_market_data"
           class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
         >
-          <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" />
-          Refresh
+          <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
         </button>
         <button
           type="button"
           phx-click="export_market_report"
           class="inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 text-sm font-medium rounded-md text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
         >
-          <.icon name="hero-document-arrow-down" class="w-4 h-4 mr-2" />
-          Export Report
+          <.icon name="hero-document-arrow-down" class="w-4 h-4 mr-2" /> Export Report
         </button>
       </:actions>
     </.page_header>
   </div>
-
-  <!-- 3. TAB NAVIGATION -->
+  
+<!-- 3. TAB NAVIGATION -->
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
     <div class="border-b border-gray-200 dark:border-gray-700">
       <nav class="-mb-px flex space-x-8" aria-label="Tabs">
@@ -51,14 +49,14 @@
               "whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm capitalize"
             ]}
           >
-            <%= tab %>
+            {tab}
           </button>
         <% end %>
       </nav>
     </div>
   </div>
-
-  <!-- 4. MAIN CONTENT -->
+  
+<!-- 4. MAIN CONTENT -->
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
     <%= case @active_tab do %>
       <% "overview" -> %>
@@ -78,7 +76,7 @@
                     </dt>
                     <dd>
                       <div class="text-2xl font-semibold text-gray-900 dark:text-white">
-                        <%= Map.get(@market_data, :total_market_size, "N/A") %>
+                        {Map.get(@market_data, :total_market_size, "N/A")}
                       </div>
                     </dd>
                   </dl>
@@ -100,7 +98,7 @@
                     </dt>
                     <dd>
                       <div class="text-2xl font-semibold text-gray-900 dark:text-white">
-                        <%= Map.get(@market_data, :market_share, "N/A") %>
+                        {Map.get(@market_data, :market_share, "N/A")}
                       </div>
                     </dd>
                   </dl>
@@ -125,7 +123,7 @@
                     </dt>
                     <dd>
                       <div class="text-2xl font-semibold text-gray-900 dark:text-white">
-                        <%= Map.get(@market_data, :growth_rate, "N/A") %>
+                        {Map.get(@market_data, :growth_rate, "N/A")}
                       </div>
                     </dd>
                   </dl>
@@ -147,7 +145,7 @@
                     </dt>
                     <dd>
                       <div class="text-2xl font-semibold text-gray-900 dark:text-white">
-                        <%= Map.get(@market_data, :competitor_count, 0) %>
+                        {Map.get(@market_data, :competitor_count, 0)}
                       </div>
                     </dd>
                   </dl>
@@ -168,13 +166,13 @@
                 class="text-left border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-blue-500 dark:hover:border-blue-400 transition-colors"
               >
                 <h4 class="text-sm font-medium text-gray-900 dark:text-white">
-                  <%= segment.name %>
+                  {segment.name}
                 </h4>
                 <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                  Size: <%= segment.size %>
+                  Size: {segment.size}
                 </p>
                 <p class="text-sm text-gray-500 dark:text-gray-400">
-                  Growth: <%= segment.growth %>
+                  Growth: {segment.growth}
                 </p>
               </button>
             <% end %>
@@ -192,15 +190,15 @@
                 <div class="flex items-center justify-between">
                   <div class="flex-1">
                     <h4 class="text-sm font-medium text-gray-900 dark:text-white">
-                      <%= competitor.name %>
+                      {competitor.name}
                     </h4>
                     <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                      Market Share: <%= competitor.market_share %>
+                      Market Share: {competitor.market_share}
                     </p>
                     <div class="mt-2 flex flex-wrap gap-2">
                       <%= for strength <- competitor.strengths do %>
                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
-                          <%= strength %>
+                          {strength}
                         </span>
                       <% end %>
                     </div>
@@ -226,22 +224,29 @@
             <%= for trend <- Map.get(@market_trends, :trends, []) do %>
               <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-4">
                 <h4 class="text-sm font-medium text-gray-900 dark:text-white">
-                  <%= trend.name %>
+                  {trend.name}
                 </h4>
                 <p class="text-sm text-gray-500 dark:text-gray-400 mt-2">
-                  <%= trend.description %>
+                  {trend.description}
                 </p>
                 <div class="mt-3 flex items-center justify-between">
                   <span class={[
                     "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
                     case trend.impact do
-                      "high" -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
-                      "medium" -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
-                      "low" -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-                      _ -> "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200"
+                      "high" ->
+                        "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+
+                      "medium" ->
+                        "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+
+                      "low" ->
+                        "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+
+                      _ ->
+                        "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200"
                     end
                   ]}>
-                    Impact: <%= trend.impact %>
+                    Impact: {trend.impact}
                   </span>
                   <button
                     type="button"
@@ -287,10 +292,10 @@
                   class="text-left border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-blue-500 dark:hover:border-blue-400 transition-colors"
                 >
                   <h4 class="text-sm font-medium text-gray-900 dark:text-white">
-                    <%= analysis_type %>
+                    {analysis_type}
                   </h4>
                   <p class="text-sm text-gray-500 dark:text-gray-400 mt-2">
-                    Click to run <%= analysis_type %>
+                    Click to run {analysis_type}
                   </p>
                 </button>
               <% end %>

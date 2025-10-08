@@ -47,11 +47,16 @@ defmodule PrismaticWeb.Prompts.EexTransformer do
 
   # Security patterns to detect code injection attempts
   @code_injection_patterns [
-    ~r/<%/,           # Any EEx opening tag
-    ~r/%>/,           # Any EEx closing tag
-    ~r/<script/i,     # Script tags
-    ~r/javascript:/i, # JavaScript URLs
-    ~r/data:.*base64/i # Data URLs with base64
+    # Any EEx opening tag
+    ~r/<%/,
+    # Any EEx closing tag
+    ~r/%>/,
+    # Script tags
+    ~r/<script/i,
+    # JavaScript URLs
+    ~r/javascript:/i,
+    # Data URLs with base64
+    ~r/data:.*base64/i
   ]
 
   @doc """
@@ -78,8 +83,6 @@ defmodule PrismaticWeb.Prompts.EexTransformer do
          {:ok, _variables} <- VariableParser.parse(body) do
       transformed = transform_variables(body)
       {:ok, transformed}
-    else
-      {:error, reason} -> {:error, reason}
     end
   end
 
@@ -113,17 +116,15 @@ defmodule PrismaticWeb.Prompts.EexTransformer do
   def render(template, variables \\ %{}, context \\ :text)
 
   def render(template, variables, context) when is_binary(template) and is_map(variables) do
-    try do
-      # Create safe binding with only our controlled variables
-      binding = [vars: prepare_variables(variables, context)]
+    # Create safe binding with only our controlled variables
+    binding = [vars: prepare_variables(variables, context)]
 
-      # Render the EEx template with controlled binding
-      result = EEx.eval_string(template, binding)
+    # Render the EEx template with controlled binding
+    result = EEx.eval_string(template, binding)
 
-      {:ok, to_string(result)}
-    rescue
-      error -> {:error, "EEx rendering error: #{Exception.message(error)}"}
-    end
+    {:ok, to_string(result)}
+  rescue
+    error -> {:error, "EEx rendering error: #{Exception.message(error)}"}
   end
 
   def render(_, _, _), do: {:error, "Template must be a string and variables must be a map"}
@@ -245,8 +246,7 @@ defmodule PrismaticWeb.Prompts.EexTransformer do
   end
 
   defp prepare_variables(variables, context) do
-    variables
-    |> Enum.into(%{}, fn {key, value} ->
+    Map.new(variables, fn {key, value} ->
       {to_string(key), format_value(value, context)}
     end)
   end

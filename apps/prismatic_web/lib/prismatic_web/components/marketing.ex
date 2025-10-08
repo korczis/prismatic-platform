@@ -29,6 +29,7 @@ defmodule PrismaticWeb.Components.Marketing do
   - :aria - aria-label for the link
   """
   use Phoenix.Component
+
   import PrismaticWeb.CoreComponents
 
   @doc """
@@ -68,15 +69,14 @@ defmodule PrismaticWeb.Components.Marketing do
         <!-- Section Header -->
         <div class="text-center mb-16">
           <h2 class="text-4xl sm:text-5xl lg:text-6xl font-bold text-gray-900 dark:text-white mb-6">
-            Nine Core
-            <span class="block text-indigo-600 dark:text-indigo-400">Principles</span>
+            Nine Core <span class="block text-indigo-600 dark:text-indigo-400">Principles</span>
           </h2>
           <p class="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
             Foundation pillars driving the Prismatic Platform architecture and philosophy
           </p>
         </div>
-
-        <!-- Carousel Container -->
+        
+    <!-- Carousel Container -->
         <div class="relative" data-carousel="slide">
           <!-- Carousel Wrapper -->
           <div class="relative h-96 overflow-hidden rounded-3xl shadow-2xl bg-white dark:bg-gray-800">
@@ -124,15 +124,15 @@ defmodule PrismaticWeb.Components.Marketing do
                   <div class="flex flex-col justify-center p-8 md:p-12 bg-white dark:bg-gray-800">
                     <!-- Principle Number -->
                     <div class="inline-block w-12 h-12 rounded-full bg-indigo-100 dark:bg-indigo-900 text-indigo-600 dark:text-indigo-400 font-bold text-xl flex items-center justify-center mb-6">
-                      <%= index + 1 %>
+                      {index + 1}
                     </div>
                     <!-- Quote -->
                     <blockquote class="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-6 leading-tight">
-                      "<%= item.quote %>"
+                      "{item.quote}"
                     </blockquote>
                     <!-- Subtitle -->
                     <p class="text-lg text-gray-600 dark:text-gray-300 mb-8 leading-relaxed">
-                      <%= item.sub %>
+                      {item.sub}
                     </p>
                     <!-- CTA Button -->
                     <.link
@@ -140,7 +140,7 @@ defmodule PrismaticWeb.Components.Marketing do
                       aria-label={item[:aria] || "Navigate to #{item.id}"}
                       class="inline-flex items-center justify-center px-6 py-3 text-base font-semibold text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 rounded-xl shadow-lg transform hover:scale-105 transition-all duration-300 focus:ring-4 focus:ring-indigo-500/50 focus:outline-none"
                     >
-                      Explore <%= String.capitalize(item.id) %>
+                      Explore {String.capitalize(item.id)}
                       <svg
                         class="w-5 h-5 ml-2"
                         fill="none"

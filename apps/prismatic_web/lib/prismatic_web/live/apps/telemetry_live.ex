@@ -77,16 +77,16 @@ defmodule PrismaticWeb.Apps.TelemetryLive do
           page_title="App Telemetry"
         />
       </div>
-
-      <!-- Page Header -->
+      
+    <!-- Page Header -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <.page_header
           title={"📊 Telemetry: #{@app_data.name}"}
           subtitle="Real-time application monitoring and performance analytics"
         />
       </div>
-
-      <!-- Main Content -->
+      
+    <!-- Main Content -->
       <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
         <%= if @loading do %>
           <.loading_spinner />
@@ -134,16 +134,26 @@ defmodule PrismaticWeb.Apps.TelemetryLive do
           trend={@real_time_metrics.users_trend}
         />
       </div>
-
-      <!-- Performance Charts -->
+      
+    <!-- Performance Charts -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
           Performance Trends
         </h3>
         <div class="h-64 flex items-center justify-center border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg">
           <div class="text-center">
-            <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            <svg
+              class="mx-auto h-12 w-12 text-gray-400"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
+              />
             </svg>
             <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-white">
               Performance Charts
@@ -154,8 +164,8 @@ defmodule PrismaticWeb.Apps.TelemetryLive do
           </div>
         </div>
       </div>
-
-      <!-- System Health -->
+      
+    <!-- System Health -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
           System Health
@@ -170,7 +180,8 @@ defmodule PrismaticWeb.Apps.TelemetryLive do
               <div
                 class="bg-blue-500 h-2 rounded-full transition-all duration-300"
                 style={"width: #{@system_health.cpu_usage}%"}
-              ></div>
+              >
+              </div>
             </div>
           </div>
           <div class="text-center">
@@ -182,7 +193,8 @@ defmodule PrismaticWeb.Apps.TelemetryLive do
               <div
                 class="bg-green-500 h-2 rounded-full transition-all duration-300"
                 style={"width: #{@system_health.memory_usage}%"}
-              ></div>
+              >
+              </div>
             </div>
           </div>
           <div class="text-center">
@@ -194,13 +206,14 @@ defmodule PrismaticWeb.Apps.TelemetryLive do
               <div
                 class="bg-purple-500 h-2 rounded-full transition-all duration-300"
                 style={"width: #{@system_health.disk_usage}%"}
-              ></div>
+              >
+              </div>
             </div>
           </div>
         </div>
       </div>
-
-      <!-- Recent Events -->
+      
+    <!-- Recent Events -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
           Recent Telemetry Events
@@ -226,7 +239,9 @@ defmodule PrismaticWeb.Apps.TelemetryLive do
                       :error -> "text-red-600 dark:text-red-400"
                       _ -> "text-gray-600 dark:text-gray-400"
                     end
-                  ]}>T</span>
+                  ]}>
+                    T
+                  </span>
                 </span>
               </div>
               <div class="flex-1 min-w-0">
@@ -277,7 +292,7 @@ defmodule PrismaticWeb.Apps.TelemetryLive do
       status: :running
     }
 
-    socket |> assign(:app_data, app_data)
+    assign(socket, :app_data, app_data)
   end
 
   defp load_real_time_metrics(socket) do
@@ -292,7 +307,7 @@ defmodule PrismaticWeb.Apps.TelemetryLive do
       users_trend: :up
     }
 
-    socket |> assign(:real_time_metrics, metrics)
+    assign(socket, :real_time_metrics, metrics)
   end
 
   defp load_system_health(socket) do
@@ -302,29 +317,50 @@ defmodule PrismaticWeb.Apps.TelemetryLive do
       disk_usage: 23
     }
 
-    socket |> assign(:system_health, health)
+    assign(socket, :system_health, health)
   end
 
   defp load_recent_events(socket) do
     events = [
-      %{message: "High response time detected", metric: "response_time", timestamp: DateTime.add(DateTime.utc_now(), -30, :second), level: :warning},
-      %{message: "User authentication successful", metric: "auth", timestamp: DateTime.add(DateTime.utc_now(), -60, :second), level: :info},
-      %{message: "Database query optimized", metric: "database", timestamp: DateTime.add(DateTime.utc_now(), -90, :second), level: :info},
-      %{message: "Memory usage threshold exceeded", metric: "memory", timestamp: DateTime.add(DateTime.utc_now(), -120, :second), level: :warning}
+      %{
+        message: "High response time detected",
+        metric: "response_time",
+        timestamp: DateTime.add(DateTime.utc_now(), -30, :second),
+        level: :warning
+      },
+      %{
+        message: "User authentication successful",
+        metric: "auth",
+        timestamp: DateTime.add(DateTime.utc_now(), -60, :second),
+        level: :info
+      },
+      %{
+        message: "Database query optimized",
+        metric: "database",
+        timestamp: DateTime.add(DateTime.utc_now(), -90, :second),
+        level: :info
+      },
+      %{
+        message: "Memory usage threshold exceeded",
+        metric: "memory",
+        timestamp: DateTime.add(DateTime.utc_now(), -120, :second),
+        level: :warning
+      }
     ]
 
-    socket |> assign(:recent_events, events)
+    assign(socket, :recent_events, events)
   end
 
   defp update_real_time_metrics(socket) do
     # Simulate real-time metric updates
     current_metrics = socket.assigns.real_time_metrics
 
-    updated_metrics = %{current_metrics |
-      requests_per_second: current_metrics.requests_per_second + (:rand.uniform() - 0.5) * 10,
-      avg_response_time: max(50, current_metrics.avg_response_time + (:rand.uniform() - 0.5) * 20),
-      error_rate: max(0, current_metrics.error_rate + (:rand.uniform() - 0.5) * 0.01),
-      active_users: max(0, current_metrics.active_users + :rand.uniform(10) - 5)
+    updated_metrics = %{
+      current_metrics
+      | requests_per_second: current_metrics.requests_per_second + (:rand.uniform() - 0.5) * 10,
+        avg_response_time: max(50, current_metrics.avg_response_time + (:rand.uniform() - 0.5) * 20),
+        error_rate: max(0, current_metrics.error_rate + (:rand.uniform() - 0.5) * 0.01),
+        active_users: max(0, current_metrics.active_users + :rand.uniform(10) - 5)
     }
 
     assign(socket, :real_time_metrics, updated_metrics)
@@ -371,10 +407,14 @@ defmodule PrismaticWeb.Apps.TelemetryLive do
               </dd>
               <dd class="text-xs text-gray-500 dark:text-gray-400">
                 <%= case @trend do %>
-                  <% :up -> %>↗️ Trending up
-                  <% :down -> %>↘️ Trending down
-                  <% :stable -> %>➡️ Stable
-                  <% _ -> %>➡️ No trend
+                  <% :up -> %>
+                    ↗️ Trending up
+                  <% :down -> %>
+                    ↘️ Trending down
+                  <% :stable -> %>
+                    ➡️ Stable
+                  <% _ -> %>
+                    ➡️ No trend
                 <% end %>
               </dd>
             </dl>

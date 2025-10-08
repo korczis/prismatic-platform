@@ -61,6 +61,7 @@ defmodule PrismaticWeb.Prompts.Adapters.ProviderAdapter do
   @behaviour PrismaticWeb.Prompts.Executor
 
   alias PrismaticWeb.Prompts.Executor
+
   require Logger
 
   @supported_providers [:openai, :anthropic, :ollama, :lm_studio]
@@ -80,7 +81,6 @@ defmodule PrismaticWeb.Prompts.Adapters.ProviderAdapter do
     with :ok <- Executor.validate_common_options(opts),
          :ok <- validate_provider_options(opts),
          {:ok, provider_config} <- get_provider_config(opts.provider) do
-
       run_id = opts.run_id
       Executor.publish_event(run_id, :start, %{provider: opts.provider, model: Map.get(opts, :model)})
 
@@ -114,9 +114,8 @@ defmodule PrismaticWeb.Prompts.Adapters.ProviderAdapter do
 
   @impl true
   def validate_options(opts) when is_map(opts) do
-    with :ok <- Executor.validate_common_options(opts),
-         :ok <- validate_provider_options(opts) do
-      :ok
+    with :ok <- Executor.validate_common_options(opts) do
+      validate_provider_options(opts)
     end
   end
 
@@ -166,9 +165,10 @@ defmodule PrismaticWeb.Prompts.Adapters.ProviderAdapter do
       task_supervisor = PrismaticWeb.Prompts.ExecutionSupervisor
       stream_ref = make_ref()
 
-      task = Task.Supervisor.async_nolink(task_supervisor, fn ->
-        stream_provider_execute(rendered_text, opts, provider_config, stream_ref, start_time)
-      end)
+      task =
+        Task.Supervisor.async_nolink(task_supervisor, fn ->
+          stream_provider_execute(rendered_text, opts, provider_config, stream_ref, start_time)
+        end)
 
       # Set up timeout monitoring
       timeout_ref = Process.send_after(self(), {:stream_timeout, stream_ref}, opts.timeout)
@@ -202,9 +202,8 @@ defmodule PrismaticWeb.Prompts.Adapters.ProviderAdapter do
   defp validate_provider_options(opts) do
     with :ok <- validate_provider(opts),
          :ok <- validate_model(opts),
-         :ok <- validate_temperature(opts),
-         :ok <- validate_max_tokens(opts) do
-      :ok
+         :ok <- validate_temperature(opts) do
+      validate_max_tokens(opts)
     end
   end
 
@@ -214,15 +213,24 @@ defmodule PrismaticWeb.Prompts.Adapters.ProviderAdapter do
 
   defp validate_model(%{model: model}) when is_binary(model) and byte_size(model) > 0, do: :ok
   defp validate_model(%{model: model}), do: {:error, "Invalid model: #{inspect(model)}"}
-  defp validate_model(_), do: :ok  # Model is optional, provider may have defaults
+  # Model is optional, provider may have defaults
+  defp validate_model(_), do: :ok
 
   defp validate_temperature(%{temperature: temp}) when is_number(temp) and temp >= 0.0 and temp <= 2.0, do: :ok
-  defp validate_temperature(%{temperature: temp}), do: {:error, "Temperature must be between 0.0 and 2.0, got: #{inspect(temp)}"}
-  defp validate_temperature(_), do: :ok  # Temperature is optional
+
+  defp validate_temperature(%{temperature: temp}),
+    do: {:error, "Temperature must be between 0.0 and 2.0, got: #{inspect(temp)}"}
+
+  # Temperature is optional
+  defp validate_temperature(_), do: :ok
 
   defp validate_max_tokens(%{max_tokens: tokens}) when is_integer(tokens) and tokens > 0, do: :ok
-  defp validate_max_tokens(%{max_tokens: tokens}), do: {:error, "max_tokens must be a positive integer, got: #{inspect(tokens)}"}
-  defp validate_max_tokens(_), do: :ok  # max_tokens is optional
+
+  defp validate_max_tokens(%{max_tokens: tokens}),
+    do: {:error, "max_tokens must be a positive integer, got: #{inspect(tokens)}"}
+
+  # max_tokens is optional
+  defp validate_max_tokens(_), do: :ok
 
   defp get_provider_config(provider) do
     # INTEGRATION_SEAM: This would fetch actual provider configuration
@@ -238,44 +246,49 @@ defmodule PrismaticWeb.Prompts.Adapters.ProviderAdapter do
 
   defp mock_provider_execute(rendered_text, opts, _provider_config) do
     # Mock implementation for testing - replace with actual provider integration
-    Process.sleep(100)  # Simulate API call latency
+    # Simulate API call latency
+    Process.sleep(100)
 
     case opts.provider do
       :openai ->
-        {:ok, %{
-          content: "Mock OpenAI response to: #{String.slice(rendered_text, 0, 50)}...",
-          total_tokens: 150,
-          input_tokens: 100,
-          output_tokens: 50,
-          model: Map.get(opts, :model, "gpt-3.5-turbo")
-        }}
+        {:ok,
+         %{
+           content: "Mock OpenAI response to: #{String.slice(rendered_text, 0, 50)}...",
+           total_tokens: 150,
+           input_tokens: 100,
+           output_tokens: 50,
+           model: Map.get(opts, :model, "gpt-3.5-turbo")
+         }}
 
       :anthropic ->
-        {:ok, %{
-          content: "Mock Anthropic response to: #{String.slice(rendered_text, 0, 50)}...",
-          total_tokens: 200,
-          input_tokens: 120,
-          output_tokens: 80,
-          model: Map.get(opts, :model, "claude-3-haiku")
-        }}
+        {:ok,
+         %{
+           content: "Mock Anthropic response to: #{String.slice(rendered_text, 0, 50)}...",
+           total_tokens: 200,
+           input_tokens: 120,
+           output_tokens: 80,
+           model: Map.get(opts, :model, "claude-3-haiku")
+         }}
 
       :ollama ->
-        {:ok, %{
-          content: "Mock Ollama response to: #{String.slice(rendered_text, 0, 50)}...",
-          total_tokens: 180,
-          input_tokens: 110,
-          output_tokens: 70,
-          model: Map.get(opts, :model, "llama2")
-        }}
+        {:ok,
+         %{
+           content: "Mock Ollama response to: #{String.slice(rendered_text, 0, 50)}...",
+           total_tokens: 180,
+           input_tokens: 110,
+           output_tokens: 70,
+           model: Map.get(opts, :model, "llama2")
+         }}
 
       :lm_studio ->
-        {:ok, %{
-          content: "Mock LM Studio response to: #{String.slice(rendered_text, 0, 50)}...",
-          total_tokens: 160,
-          input_tokens: 105,
-          output_tokens: 55,
-          model: Map.get(opts, :model, "local-model")
-        }}
+        {:ok,
+         %{
+           content: "Mock LM Studio response to: #{String.slice(rendered_text, 0, 50)}...",
+           total_tokens: 160,
+           input_tokens: 105,
+           output_tokens: 55,
+           model: Map.get(opts, :model, "local-model")
+         }}
     end
   end
 
@@ -293,7 +306,8 @@ defmodule PrismaticWeb.Prompts.Adapters.ProviderAdapter do
     ]
 
     Enum.each(chunks, fn chunk ->
-      Process.sleep(200)  # Simulate streaming delay
+      # Simulate streaming delay
+      Process.sleep(200)
       Executor.publish_event(run_id, :chunk, %{content: chunk, stream_ref: stream_ref})
     end)
 
@@ -313,12 +327,16 @@ defmodule PrismaticWeb.Prompts.Adapters.ProviderAdapter do
   defp calculate_cost(response, opts) do
     # Mock cost calculation - replace with actual provider pricing
     tokens = Map.get(response, :total_tokens, 0)
-    base_cost_per_token = case opts.provider do
-      :openai -> 0.00002
-      :anthropic -> 0.00001
-      :ollama -> 0.0  # Local execution
-      :lm_studio -> 0.0  # Local execution
-    end
+
+    base_cost_per_token =
+      case opts.provider do
+        :openai -> 0.00002
+        :anthropic -> 0.00001
+        # Local execution
+        :ollama -> 0.0
+        # Local execution
+        :lm_studio -> 0.0
+      end
 
     tokens * base_cost_per_token
   end

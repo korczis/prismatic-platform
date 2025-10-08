@@ -20,11 +20,12 @@ defmodule PrismaticWeb.CzechLegal.CircuitBreaker do
   """
 
   use GenServer
+
   require Logger
 
   @failure_threshold 5
-  @failure_window_ms :timer.minutes(1)
-  @open_timeout_ms :timer.seconds(30)
+  @failure_window_ms to_timeout(minute: 1)
+  @open_timeout_ms to_timeout(second: 30)
   @half_open_max_requests 3
 
   @type source_id :: atom()
@@ -86,22 +87,23 @@ defmodule PrismaticWeb.CzechLegal.CircuitBreaker do
 
   @impl true
   def handle_call({:allow?, source}, _from, state) do
-    result = case get_or_init_state(source) do
-      {:closed, _, _, _} ->
-        true
-
-      {:open, _, _, last_failure_time} ->
-        # Check if timeout elapsed, transition to half-open
-        if DateTime.diff(DateTime.utc_now(), last_failure_time, :millisecond) > @open_timeout_ms do
-          transition_to_half_open(source)
+    result =
+      case get_or_init_state(source) do
+        {:closed, _, _, _} ->
           true
-        else
-          false
-        end
 
-      {:half_open, _, _, _, attempts} ->
-        attempts < @half_open_max_requests
-    end
+        {:open, _, _, last_failure_time} ->
+          # Check if timeout elapsed, transition to half-open
+          if DateTime.diff(DateTime.utc_now(), last_failure_time, :millisecond) > @open_timeout_ms do
+            transition_to_half_open(source)
+            true
+          else
+            false
+          end
+
+        {:half_open, _, _, _, attempts} ->
+          attempts < @half_open_max_requests
+      end
 
     {:reply, result, state}
   end
@@ -114,9 +116,14 @@ defmodule PrismaticWeb.CzechLegal.CircuitBreaker do
 
   @impl true
   def handle_call(:stats, _from, state) do
-    stats = :ets.foldl(fn {source, circuit_state, failures, _, _}, acc ->
-      Map.update(acc, circuit_state, [{source, failures}], &[{source, failures} | &1])
-    end, %{}, :circuit_breaker_state)
+    stats =
+      :ets.foldl(
+        fn {source, circuit_state, failures, _, _}, acc ->
+          Map.update(acc, circuit_state, [{source, failures}], &[{source, failures} | &1])
+        end,
+        %{},
+        :circuit_breaker_state
+      )
 
     total_stats = %{
       by_state: Map.new(stats, fn {state, sources} -> {state, length(sources)} end),

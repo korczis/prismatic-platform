@@ -464,8 +464,10 @@ defmodule PrismaticWeb.LLM.PropertyTest do
 
         # Wait for processing
         for i <- 1..request_count do
+          expected_id = "req_#{i}"
+
           receive do
-            {:llm_response, "req_#{i}", _} -> :ok
+            {:llm_response, ^expected_id, _} -> :ok
           after
             5000 -> flunk("Request #{i} did not complete")
           end

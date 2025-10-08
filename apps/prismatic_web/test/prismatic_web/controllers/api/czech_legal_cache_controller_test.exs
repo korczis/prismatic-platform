@@ -78,8 +78,11 @@ defmodule PrismaticWeb.API.CzechLegalCacheControllerTest do
     end
 
     test "filters by entity_type", %{conn: conn} do
-      {:ok, _company} = CzechLegalCache.create_cached_entity(%{@valid_attrs | cache_key: "test_company", entity_type: "company"})
-      {:ok, _person} = CzechLegalCache.create_cached_entity(%{@valid_attrs | cache_key: "test_person", entity_type: "person"})
+      {:ok, _company} =
+        CzechLegalCache.create_cached_entity(%{@valid_attrs | cache_key: "test_company", entity_type: "company"})
+
+      {:ok, _person} =
+        CzechLegalCache.create_cached_entity(%{@valid_attrs | cache_key: "test_person", entity_type: "person"})
 
       conn = get(conn, ~p"/api/czech-legal-cache?entity_type=person")
       response = json_response(conn, 200)
@@ -89,7 +92,9 @@ defmodule PrismaticWeb.API.CzechLegalCacheControllerTest do
     end
 
     test "filters by min_quality", %{conn: conn} do
-      {:ok, _high} = CzechLegalCache.create_cached_entity(%{@valid_attrs | cache_key: "test_high", data_completeness: 0.95})
+      {:ok, _high} =
+        CzechLegalCache.create_cached_entity(%{@valid_attrs | cache_key: "test_high", data_completeness: 0.95})
+
       {:ok, _low} = CzechLegalCache.create_cached_entity(%{@valid_attrs | cache_key: "test_low", data_completeness: 0.45})
 
       conn = get(conn, ~p"/api/czech-legal-cache?min_quality=0.5")
@@ -155,7 +160,8 @@ defmodule PrismaticWeb.API.CzechLegalCacheControllerTest do
       response = json_response(conn, 200)
 
       assert response["data"]["cache_key"] == "test_by_key"
-      assert response["data"]["access_count"] == 1  # Should track access
+      # Should track access
+      assert response["data"]["access_count"] == 1
     end
 
     test "returns 404 when cache_key does not exist", %{conn: conn} do
@@ -172,7 +178,8 @@ defmodule PrismaticWeb.API.CzechLegalCacheControllerTest do
       conn = get(conn, ~p"/api/czech-legal-cache/by-key/test_track?track_access=false")
       response = json_response(conn, 200)
 
-      assert response["data"]["access_count"] == 0  # Should NOT track access
+      # Should NOT track access
+      assert response["data"]["access_count"] == 0
 
       # Verify in database
       entity_after = CzechLegalCache.get_cached_entity(entity.id)
@@ -197,8 +204,8 @@ defmodule PrismaticWeb.API.CzechLegalCacheControllerTest do
       conn = post(conn, ~p"/api/czech-legal-cache", %{cached_entity: @invalid_attrs})
       response = json_response(conn, 422)
 
-      assert response["errors"]["cache_key"] != nil
-      assert response["errors"]["data"] != nil
+      assert response["errors"]["cache_key"]
+      assert response["errors"]["data"]
     end
 
     test "returns error when cache_key already exists", %{conn: conn} do
@@ -207,13 +214,15 @@ defmodule PrismaticWeb.API.CzechLegalCacheControllerTest do
       conn = post(conn, ~p"/api/czech-legal-cache", %{cached_entity: %{@valid_attrs | cache_key: "test_duplicate"}})
       response = json_response(conn, 422)
 
-      assert response["errors"]["cache_key"] != nil
+      assert response["errors"]["cache_key"]
     end
   end
 
   describe "POST /api/czech-legal-cache/upsert (upsert)" do
     test "creates new entity when cache_key does not exist", %{conn: conn} do
-      conn = post(conn, ~p"/api/czech-legal-cache/upsert", %{cached_entity: %{@valid_attrs | cache_key: "test_upsert_new"}})
+      conn =
+        post(conn, ~p"/api/czech-legal-cache/upsert", %{cached_entity: %{@valid_attrs | cache_key: "test_upsert_new"}})
+
       response = json_response(conn, 200)
 
       assert response["data"]["cache_key"] == "test_upsert_new"
@@ -247,9 +256,11 @@ defmodule PrismaticWeb.API.CzechLegalCacheControllerTest do
     test "updates entity with valid attributes", %{conn: conn} do
       {:ok, entity} = CzechLegalCache.create_cached_entity(%{@valid_attrs | cache_key: "test_update"})
 
-      conn = put(conn, ~p"/api/czech-legal-cache/#{entity.id}", %{
-        cached_entity: %{priority: "hot", data_completeness: 0.99}
-      })
+      conn =
+        put(conn, ~p"/api/czech-legal-cache/#{entity.id}", %{
+          cached_entity: %{priority: "hot", data_completeness: 0.99}
+        })
+
       response = json_response(conn, 200)
 
       assert response["data"]["priority"] == "hot"
@@ -257,9 +268,11 @@ defmodule PrismaticWeb.API.CzechLegalCacheControllerTest do
     end
 
     test "returns 404 when ID does not exist", %{conn: conn} do
-      conn = put(conn, ~p"/api/czech-legal-cache/00000000-0000-0000-0000-000000000000", %{
-        cached_entity: %{priority: "hot"}
-      })
+      conn =
+        put(conn, ~p"/api/czech-legal-cache/00000000-0000-0000-0000-000000000000", %{
+          cached_entity: %{priority: "hot"}
+        })
+
       response = json_response(conn, 404)
 
       assert response["error"] == "Resource not found"
@@ -268,12 +281,14 @@ defmodule PrismaticWeb.API.CzechLegalCacheControllerTest do
     test "returns validation errors with invalid attributes", %{conn: conn} do
       {:ok, entity} = CzechLegalCache.create_cached_entity(%{@valid_attrs | cache_key: "test_update_invalid"})
 
-      conn = put(conn, ~p"/api/czech-legal-cache/#{entity.id}", %{
-        cached_entity: %{priority: "invalid_priority"}
-      })
+      conn =
+        put(conn, ~p"/api/czech-legal-cache/#{entity.id}", %{
+          cached_entity: %{priority: "invalid_priority"}
+        })
+
       response = json_response(conn, 422)
 
-      assert response["errors"]["priority"] != nil
+      assert response["errors"]["priority"]
     end
   end
 
@@ -298,17 +313,19 @@ defmodule PrismaticWeb.API.CzechLegalCacheControllerTest do
 
   describe "GET /api/czech-legal-cache/search (search)" do
     test "finds entities with matching text in data", %{conn: conn} do
-      {:ok, _entity} = CzechLegalCache.create_cached_entity(%{
-        @valid_attrs |
-        cache_key: "test_search_match",
-        data: %{"name" => "Acme Corporation", "description" => "Software company"}
-      })
+      {:ok, _entity} =
+        CzechLegalCache.create_cached_entity(%{
+          @valid_attrs
+          | cache_key: "test_search_match",
+            data: %{"name" => "Acme Corporation", "description" => "Software company"}
+        })
 
-      {:ok, _other} = CzechLegalCache.create_cached_entity(%{
-        @valid_attrs |
-        cache_key: "test_search_nomatch",
-        data: %{"name" => "XYZ Industries"}
-      })
+      {:ok, _other} =
+        CzechLegalCache.create_cached_entity(%{
+          @valid_attrs
+          | cache_key: "test_search_nomatch",
+            data: %{"name" => "XYZ Industries"}
+        })
 
       # Wait briefly for search index
       :timer.sleep(100)
@@ -338,11 +355,12 @@ defmodule PrismaticWeb.API.CzechLegalCacheControllerTest do
 
     test "supports pagination with limit and offset", %{conn: conn} do
       for i <- 1..10 do
-        {:ok, _} = CzechLegalCache.create_cached_entity(%{
-          @valid_attrs |
-          cache_key: "test_search_#{i}",
-          data: %{"name" => "SearchTest #{i}"}
-        })
+        {:ok, _} =
+          CzechLegalCache.create_cached_entity(%{
+            @valid_attrs
+            | cache_key: "test_search_#{i}",
+              data: %{"name" => "SearchTest #{i}"}
+          })
       end
 
       :timer.sleep(100)
@@ -428,23 +446,29 @@ defmodule PrismaticWeb.API.CzechLegalCacheControllerTest do
 
       # Verify all have last_accessed
       Enum.each(response["data"], fn entity ->
-        assert entity["last_accessed"] != nil
+        assert entity["last_accessed"]
       end)
     end
   end
 
   describe "POST /api/czech-legal-cache/management/evict-expired (evict_expired)" do
     test "evicts expired entries", %{conn: conn} do
-      past_time = DateTime.utc_now() |> DateTime.add(-3600, :second)
-      future_time = DateTime.utc_now() |> DateTime.add(3600, :second)
+      past_time = DateTime.add(DateTime.utc_now(), -3600, :second)
+      future_time = DateTime.add(DateTime.utc_now(), 3600, :second)
 
-      {:ok, _expired} = CzechLegalCache.create_cached_entity(%{
-        @valid_attrs | cache_key: "test_evict_expired", expires_at: past_time
-      })
+      {:ok, _expired} =
+        CzechLegalCache.create_cached_entity(%{
+          @valid_attrs
+          | cache_key: "test_evict_expired",
+            expires_at: past_time
+        })
 
-      {:ok, _valid} = CzechLegalCache.create_cached_entity(%{
-        @valid_attrs | cache_key: "test_evict_valid", expires_at: future_time
-      })
+      {:ok, _valid} =
+        CzechLegalCache.create_cached_entity(%{
+          @valid_attrs
+          | cache_key: "test_evict_valid",
+            expires_at: future_time
+        })
 
       conn = post(conn, ~p"/api/czech-legal-cache/management/evict-expired")
       response = json_response(conn, 200)
@@ -455,17 +479,21 @@ defmodule PrismaticWeb.API.CzechLegalCacheControllerTest do
       # Verify expired is gone
       assert CzechLegalCache.get_by_cache_key("test_evict_expired") == nil
       # Verify valid still exists
-      assert CzechLegalCache.get_by_cache_key("test_evict_valid") != nil
+      assert CzechLegalCache.get_by_cache_key("test_evict_valid")
     end
   end
 
   describe "POST /api/czech-legal-cache/management/evict-stale (evict_stale)" do
     test "evicts stale cold entries", %{conn: conn} do
-      old_time = DateTime.utc_now() |> DateTime.add(-60 * 24 * 60 * 60, :second)
+      old_time = DateTime.add(DateTime.utc_now(), -60 * 24 * 60 * 60, :second)
 
-      {:ok, _stale} = CzechLegalCache.create_cached_entity(%{
-        @valid_attrs | cache_key: "test_evict_stale", priority: "cold", last_accessed: old_time
-      })
+      {:ok, _stale} =
+        CzechLegalCache.create_cached_entity(%{
+          @valid_attrs
+          | cache_key: "test_evict_stale",
+            priority: "cold",
+            last_accessed: old_time
+        })
 
       conn = post(conn, ~p"/api/czech-legal-cache/management/evict-stale?days=30&priority=cold&limit=100")
       response = json_response(conn, 200)
@@ -487,13 +515,19 @@ defmodule PrismaticWeb.API.CzechLegalCacheControllerTest do
 
   describe "POST /api/czech-legal-cache/management/auto-promote (auto_promote)" do
     test "promotes frequently accessed entries", %{conn: conn} do
-      {:ok, cold_entity} = CzechLegalCache.create_cached_entity(%{
-        @valid_attrs | cache_key: "test_promo_cold", priority: "cold"
-      })
+      {:ok, cold_entity} =
+        CzechLegalCache.create_cached_entity(%{
+          @valid_attrs
+          | cache_key: "test_promo_cold",
+            priority: "cold"
+        })
 
-      {:ok, warm_entity} = CzechLegalCache.create_cached_entity(%{
-        @valid_attrs | cache_key: "test_promo_warm", priority: "warm"
-      })
+      {:ok, warm_entity} =
+        CzechLegalCache.create_cached_entity(%{
+          @valid_attrs
+          | cache_key: "test_promo_warm",
+            priority: "warm"
+        })
 
       # Set access counts for promotion
       CzechLegalCache.update_cached_entity(cold_entity, %{access_count: 10})
@@ -516,9 +550,12 @@ defmodule PrismaticWeb.API.CzechLegalCacheControllerTest do
 
   describe "POST /api/czech-legal-cache/management/:id/promote (promote)" do
     test "promotes entity to specified priority", %{conn: conn} do
-      {:ok, entity} = CzechLegalCache.create_cached_entity(%{
-        @valid_attrs | cache_key: "test_manual_promote", priority: "cold"
-      })
+      {:ok, entity} =
+        CzechLegalCache.create_cached_entity(%{
+          @valid_attrs
+          | cache_key: "test_manual_promote",
+            priority: "cold"
+        })
 
       conn = post(conn, ~p"/api/czech-legal-cache/management/#{entity.id}/promote", %{priority: "hot"})
       response = json_response(conn, 200)
@@ -527,7 +564,9 @@ defmodule PrismaticWeb.API.CzechLegalCacheControllerTest do
     end
 
     test "returns 404 when ID does not exist", %{conn: conn} do
-      conn = post(conn, ~p"/api/czech-legal-cache/management/00000000-0000-0000-0000-000000000000/promote", %{priority: "hot"})
+      conn =
+        post(conn, ~p"/api/czech-legal-cache/management/00000000-0000-0000-0000-000000000000/promote", %{priority: "hot"})
+
       response = json_response(conn, 404)
 
       assert response["error"] == "Resource not found"
@@ -545,20 +584,24 @@ defmodule PrismaticWeb.API.CzechLegalCacheControllerTest do
 
   describe "POST /api/czech-legal-cache/management/:id/refresh (refresh)" do
     test "refreshes entity data with all options", %{conn: conn} do
-      {:ok, entity} = CzechLegalCache.create_cached_entity(%{
-        @valid_attrs | cache_key: "test_refresh"
-      })
+      {:ok, entity} =
+        CzechLegalCache.create_cached_entity(%{
+          @valid_attrs
+          | cache_key: "test_refresh"
+        })
 
       new_data = %{"name" => "Refreshed Company", "updated" => "2024-12-01"}
       expires_at = DateTime.utc_now() |> DateTime.add(7200, :second) |> DateTime.to_iso8601()
 
-      conn = post(conn, ~p"/api/czech-legal-cache/management/#{entity.id}/refresh", %{
-        data: new_data,
-        data_completeness: 0.98,
-        source_count: 5,
-        verification_score: 0.95,
-        expires_at: expires_at
-      })
+      conn =
+        post(conn, ~p"/api/czech-legal-cache/management/#{entity.id}/refresh", %{
+          data: new_data,
+          data_completeness: 0.98,
+          source_count: 5,
+          verification_score: 0.95,
+          expires_at: expires_at
+        })
+
       response = json_response(conn, 200)
 
       assert get_in(response["data"]["data"], ["name"]) == "Refreshed Company"
@@ -568,9 +611,11 @@ defmodule PrismaticWeb.API.CzechLegalCacheControllerTest do
     end
 
     test "returns 404 when ID does not exist", %{conn: conn} do
-      conn = post(conn, ~p"/api/czech-legal-cache/management/00000000-0000-0000-0000-000000000000/refresh", %{
-        data: %{"test" => "data"}
-      })
+      conn =
+        post(conn, ~p"/api/czech-legal-cache/management/00000000-0000-0000-0000-000000000000/refresh", %{
+          data: %{"test" => "data"}
+        })
+
       response = json_response(conn, 404)
 
       assert response["error"] == "Resource not found"

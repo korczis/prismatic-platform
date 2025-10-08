@@ -1,9 +1,12 @@
 defmodule PrismaticWeb.OpsTest do
   use PrismaticWeb.DataCase, async: true
 
-  alias PrismaticWeb.Ops
-  alias PrismaticWeb.Ops.{Operation, Playbook, Execution, Metric}
   alias PrismaticWeb.Accounts.User
+  alias PrismaticWeb.Ops
+  alias PrismaticWeb.Ops.Execution
+  alias PrismaticWeb.Ops.Metric
+  alias PrismaticWeb.Ops.Operation
+  alias PrismaticWeb.Ops.Playbook
 
   describe "operations" do
     setup do
@@ -13,19 +16,21 @@ defmodule PrismaticWeb.OpsTest do
 
     test "list_operations/2 returns operations filtered by user permissions", %{user: user} do
       # Create test operations with different classifications
-      {:ok, public_op} = Ops.create_operation(user, %{
-        name: "Public Operation",
-        taxonomy: :white,
-        classification_level: :public,
-        description: "A public operation"
-      })
+      {:ok, public_op} =
+        Ops.create_operation(user, %{
+          name: "Public Operation",
+          taxonomy: :white,
+          classification_level: :public,
+          description: "A public operation"
+        })
 
-      {:ok, secret_op} = Ops.create_operation(user, %{
-        name: "Secret Operation",
-        taxonomy: :black,
-        classification_level: :secret,
-        description: "A secret operation"
-      })
+      {:ok, secret_op} =
+        Ops.create_operation(user, %{
+          name: "Secret Operation",
+          taxonomy: :black,
+          classification_level: :secret,
+          description: "A secret operation"
+        })
 
       # Test basic listing
       operations = Ops.list_operations(user)
@@ -42,11 +47,12 @@ defmodule PrismaticWeb.OpsTest do
     end
 
     test "get_operation/2 returns operation when user has access", %{user: user} do
-      {:ok, operation} = Ops.create_operation(user, %{
-        name: "Test Operation",
-        taxonomy: :tactical,
-        classification_level: :internal
-      })
+      {:ok, operation} =
+        Ops.create_operation(user, %{
+          name: "Test Operation",
+          taxonomy: :tactical,
+          classification_level: :internal
+        })
 
       assert {:ok, found_op} = Ops.get_operation(user, operation.id)
       assert found_op.id == operation.id
@@ -91,11 +97,12 @@ defmodule PrismaticWeb.OpsTest do
     end
 
     test "update_operation/3 updates operation with valid attributes", %{user: user} do
-      {:ok, operation} = Ops.create_operation(user, %{
-        name: "Original Operation",
-        taxonomy: :tactical,
-        classification_level: :internal
-      })
+      {:ok, operation} =
+        Ops.create_operation(user, %{
+          name: "Original Operation",
+          taxonomy: :tactical,
+          classification_level: :internal
+        })
 
       update_attrs = %{
         name: "Updated Operation",
@@ -110,23 +117,25 @@ defmodule PrismaticWeb.OpsTest do
     end
 
     test "update_operation_status/3 updates operation status", %{user: user} do
-      {:ok, operation} = Ops.create_operation(user, %{
-        name: "Status Test Operation",
-        taxonomy: :tactical,
-        classification_level: :internal
-      })
+      {:ok, operation} =
+        Ops.create_operation(user, %{
+          name: "Status Test Operation",
+          taxonomy: :tactical,
+          classification_level: :internal
+        })
 
       assert {:ok, updated_op} = Ops.update_operation_status(user, operation, :in_progress)
       assert updated_op.status == :in_progress
-      assert updated_op.started_at != nil
+      assert updated_op.started_at
     end
 
     test "delete_operation/2 deletes operation when user has permission", %{user: user} do
-      {:ok, operation} = Ops.create_operation(user, %{
-        name: "Delete Test Operation",
-        taxonomy: :tactical,
-        classification_level: :internal
-      })
+      {:ok, operation} =
+        Ops.create_operation(user, %{
+          name: "Delete Test Operation",
+          taxonomy: :tactical,
+          classification_level: :internal
+        })
 
       assert {:ok, deleted_op} = Ops.delete_operation(user, operation)
       assert deleted_op.id == operation.id
@@ -141,12 +150,13 @@ defmodule PrismaticWeb.OpsTest do
     end
 
     test "list_playbooks/2 returns playbooks filtered by user permissions", %{user: user} do
-      {:ok, playbook} = Ops.create_playbook(user, %{
-        name: "Test Playbook",
-        taxonomy: :tactical,
-        classification_level: :internal,
-        template_content: "Hello <%= @name %>!"
-      })
+      {:ok, playbook} =
+        Ops.create_playbook(user, %{
+          name: "Test Playbook",
+          taxonomy: :tactical,
+          classification_level: :internal,
+          template_content: "Hello <%= @name %>!"
+        })
 
       playbooks = Ops.list_playbooks(user)
       assert length(playbooks) >= 1
@@ -185,13 +195,14 @@ defmodule PrismaticWeb.OpsTest do
     end
 
     test "execute_playbook/4 executes playbook with variables", %{user: user} do
-      {:ok, playbook} = Ops.create_playbook(user, %{
-        name: "Executable Playbook",
-        taxonomy: :tactical,
-        classification_level: :internal,
-        template_content: "Hello <%= @name %>! Task: <%= @task %>",
-        status: :active
-      })
+      {:ok, playbook} =
+        Ops.create_playbook(user, %{
+          name: "Executable Playbook",
+          taxonomy: :tactical,
+          classification_level: :internal,
+          template_content: "Hello <%= @name %>! Task: <%= @task %>",
+          status: :active
+        })
 
       variables = %{name: "John", task: "Complete analysis"}
 
@@ -202,13 +213,14 @@ defmodule PrismaticWeb.OpsTest do
     end
 
     test "execute_playbook/4 validates required variables", %{user: user} do
-      {:ok, playbook} = Ops.create_playbook(user, %{
-        name: "Variable Test Playbook",
-        taxonomy: :tactical,
-        classification_level: :internal,
-        template_content: "Hello <%= @name %>! Task: <%= @task %>",
-        status: :active
-      })
+      {:ok, playbook} =
+        Ops.create_playbook(user, %{
+          name: "Variable Test Playbook",
+          taxonomy: :tactical,
+          classification_level: :internal,
+          template_content: "Hello <%= @name %>! Task: <%= @task %>",
+          status: :active
+        })
 
       # Missing required variables
       variables = %{name: "John"}
@@ -222,11 +234,12 @@ defmodule PrismaticWeb.OpsTest do
     setup do
       user = %User{id: Ecto.UUID.generate(), email: "test@example.com"}
 
-      {:ok, operation} = Ops.create_operation(user, %{
-        name: "Test Operation",
-        taxonomy: :tactical,
-        classification_level: :internal
-      })
+      {:ok, operation} =
+        Ops.create_operation(user, %{
+          name: "Test Operation",
+          taxonomy: :tactical,
+          classification_level: :internal
+        })
 
       {:ok, user: user, operation: operation}
     end
@@ -248,28 +261,30 @@ defmodule PrismaticWeb.OpsTest do
     end
 
     test "update_execution_status/3 updates execution status", %{user: user, operation: operation} do
-      {:ok, execution} = Ops.create_execution(user, %{
-        execution_id: "status_test_exec",
-        operation_id: operation.id,
-        classification_level: :internal
-      })
+      {:ok, execution} =
+        Ops.create_execution(user, %{
+          execution_id: "status_test_exec",
+          operation_id: operation.id,
+          classification_level: :internal
+        })
 
       assert {:ok, updated_exec} = Ops.update_execution_status(user, execution, :running)
       assert updated_exec.status == :running
-      assert updated_exec.started_at != nil
+      assert updated_exec.started_at
 
       assert {:ok, completed_exec} = Ops.update_execution_status(user, updated_exec, :completed)
       assert completed_exec.status == :completed
-      assert completed_exec.completed_at != nil
-      assert completed_exec.duration_ms != nil
+      assert completed_exec.completed_at
+      assert completed_exec.duration_ms
     end
 
     test "list_executions/2 returns executions filtered by user permissions", %{user: user, operation: operation} do
-      {:ok, execution} = Ops.create_execution(user, %{
-        execution_id: "list_test_exec",
-        operation_id: operation.id,
-        classification_level: :internal
-      })
+      {:ok, execution} =
+        Ops.create_execution(user, %{
+          execution_id: "list_test_exec",
+          operation_id: operation.id,
+          classification_level: :internal
+        })
 
       executions = Ops.list_executions(user)
       assert length(executions) >= 1
@@ -285,11 +300,12 @@ defmodule PrismaticWeb.OpsTest do
     setup do
       user = %User{id: Ecto.UUID.generate(), email: "test@example.com"}
 
-      {:ok, operation} = Ops.create_operation(user, %{
-        name: "Metrics Test Operation",
-        taxonomy: :tactical,
-        classification_level: :internal
-      })
+      {:ok, operation} =
+        Ops.create_operation(user, %{
+          name: "Metrics Test Operation",
+          taxonomy: :tactical,
+          classification_level: :internal
+        })
 
       {:ok, user: user, operation: operation}
     end
@@ -315,15 +331,16 @@ defmodule PrismaticWeb.OpsTest do
     end
 
     test "get_metrics/2 returns metrics filtered by user permissions", %{user: user, operation: operation} do
-      {:ok, metric} = Ops.record_metric(user, %{
-        metric_name: "test_counter",
-        metric_type: :counter,
-        value: 1.0,
-        operation_id: operation.id,
-        taxonomy: :tactical,
-        classification_level: :internal,
-        recorded_at: DateTime.utc_now()
-      })
+      {:ok, metric} =
+        Ops.record_metric(user, %{
+          metric_name: "test_counter",
+          metric_type: :counter,
+          value: 1.0,
+          operation_id: operation.id,
+          taxonomy: :tactical,
+          classification_level: :internal,
+          recorded_at: DateTime.utc_now()
+        })
 
       metrics = Ops.get_metrics(user)
       assert length(metrics) >= 1
@@ -349,11 +366,12 @@ defmodule PrismaticWeb.OpsTest do
 
     test "operations respect classification levels", %{admin_user: admin, viewer_user: viewer} do
       # Create a secret operation
-      {:ok, secret_op} = Ops.create_operation(admin, %{
-        name: "Secret Operation",
-        taxonomy: :black,
-        classification_level: :secret
-      })
+      {:ok, secret_op} =
+        Ops.create_operation(admin, %{
+          name: "Secret Operation",
+          taxonomy: :black,
+          classification_level: :secret
+        })
 
       # Admin should be able to access
       assert {:ok, _} = Ops.get_operation(admin, secret_op.id)
@@ -364,13 +382,14 @@ defmodule PrismaticWeb.OpsTest do
     end
 
     test "playbook execution requires proper permissions", %{admin_user: admin} do
-      {:ok, playbook} = Ops.create_playbook(admin, %{
-        name: "Permission Test Playbook",
-        taxonomy: :tactical,
-        classification_level: :confidential,
-        template_content: "Executing as <%= @user %>",
-        status: :active
-      })
+      {:ok, playbook} =
+        Ops.create_playbook(admin, %{
+          name: "Permission Test Playbook",
+          taxonomy: :tactical,
+          classification_level: :confidential,
+          template_content: "Executing as <%= @user %>",
+          status: :active
+        })
 
       variables = %{user: "admin"}
 
@@ -385,9 +404,15 @@ defmodule PrismaticWeb.OpsTest do
 
       # Set up telemetry test handler
       test_pid = self()
-      :telemetry.attach("ops_test_handler", [:ops, :operation_created], fn name, measurements, metadata, _ ->
-        send(test_pid, {:telemetry_event, name, measurements, metadata})
-      end, nil)
+
+      :telemetry.attach(
+        "ops_test_handler",
+        [:ops, :operation_created],
+        fn name, measurements, metadata, _ ->
+          send(test_pid, {:telemetry_event, name, measurements, metadata})
+        end,
+        nil
+      )
 
       on_exit(fn -> :telemetry.detach("ops_test_handler") end)
 
@@ -419,34 +444,37 @@ defmodule PrismaticWeb.OpsTest do
 
     test "operations integrate with PrismaticKernel AI platform", %{user: user} do
       # Test that operations can be created and tracked
-      {:ok, operation} = Ops.create_operation(user, %{
-        name: "AI Integration Test",
-        taxonomy: :cognitive,
-        classification_level: :internal,
-        metadata: %{
-          ai_platform_integration: true,
-          kernel_coordination: true
-        }
-      })
+      {:ok, operation} =
+        Ops.create_operation(user, %{
+          name: "AI Integration Test",
+          taxonomy: :cognitive,
+          classification_level: :internal,
+          metadata: %{
+            ai_platform_integration: true,
+            kernel_coordination: true
+          }
+        })
 
       assert operation.metadata["ai_platform_integration"] == true
       assert operation.taxonomy == :cognitive
     end
 
     test "executions can track agent and society coordination", %{user: user} do
-      {:ok, operation} = Ops.create_operation(user, %{
-        name: "Agent Coordination Test",
-        taxonomy: :tactical,
-        classification_level: :internal
-      })
+      {:ok, operation} =
+        Ops.create_operation(user, %{
+          name: "Agent Coordination Test",
+          taxonomy: :tactical,
+          classification_level: :internal
+        })
 
-      {:ok, execution} = Ops.create_execution(user, %{
-        execution_id: "agent_coord_test",
-        operation_id: operation.id,
-        classification_level: :internal,
-        agent_id: "test_agent_123",
-        society_id: "tactical_society"
-      })
+      {:ok, execution} =
+        Ops.create_execution(user, %{
+          execution_id: "agent_coord_test",
+          operation_id: operation.id,
+          classification_level: :internal,
+          agent_id: "test_agent_123",
+          society_id: "tactical_society"
+        })
 
       assert execution.agent_id == "test_agent_123"
       assert execution.society_id == "tactical_society"
@@ -460,17 +488,19 @@ defmodule PrismaticWeb.OpsTest do
     end
 
     test "executions maintain comprehensive audit trail", %{user: user} do
-      {:ok, operation} = Ops.create_operation(user, %{
-        name: "Audit Trail Test",
-        taxonomy: :tactical,
-        classification_level: :internal
-      })
+      {:ok, operation} =
+        Ops.create_operation(user, %{
+          name: "Audit Trail Test",
+          taxonomy: :tactical,
+          classification_level: :internal
+        })
 
-      {:ok, execution} = Ops.create_execution(user, %{
-        execution_id: "audit_test_exec",
-        operation_id: operation.id,
-        classification_level: :internal
-      })
+      {:ok, execution} =
+        Ops.create_execution(user, %{
+          execution_id: "audit_test_exec",
+          operation_id: operation.id,
+          classification_level: :internal
+        })
 
       # Check initial audit event
       assert length(execution.audit_trail) >= 1
@@ -487,15 +517,16 @@ defmodule PrismaticWeb.OpsTest do
     end
 
     test "operations track creation and modification metadata", %{user: user} do
-      {:ok, operation} = Ops.create_operation(user, %{
-        name: "Metadata Test Operation",
-        taxonomy: :tactical,
-        classification_level: :internal
-      })
+      {:ok, operation} =
+        Ops.create_operation(user, %{
+          name: "Metadata Test Operation",
+          taxonomy: :tactical,
+          classification_level: :internal
+        })
 
       assert operation.created_by == user.id
-      assert operation.inserted_at != nil
-      assert operation.updated_at != nil
+      assert operation.inserted_at
+      assert operation.updated_at
 
       # Update and check timestamps
       {:ok, updated_op} = Ops.update_operation(user, operation, %{description: "Updated"})
@@ -510,60 +541,64 @@ defmodule PrismaticWeb.OpsTest do
     end
 
     test "metrics support different types and calculations", %{user: user} do
-      {:ok, operation} = Ops.create_operation(user, %{
-        name: "Performance Test Operation",
-        taxonomy: :tactical,
-        classification_level: :internal
-      })
+      {:ok, operation} =
+        Ops.create_operation(user, %{
+          name: "Performance Test Operation",
+          taxonomy: :tactical,
+          classification_level: :internal
+        })
 
       # Test counter metric
-      {:ok, counter} = Ops.record_metric(user, %{
-        metric_name: "operation_count",
-        metric_type: :counter,
-        value: 1.0,
-        operation_id: operation.id,
-        taxonomy: :tactical,
-        classification_level: :internal,
-        recorded_at: DateTime.utc_now()
-      })
+      {:ok, counter} =
+        Ops.record_metric(user, %{
+          metric_name: "operation_count",
+          metric_type: :counter,
+          value: 1.0,
+          operation_id: operation.id,
+          taxonomy: :tactical,
+          classification_level: :internal,
+          recorded_at: DateTime.utc_now()
+        })
 
       assert Metric.counter?(counter)
       assert counter.value == 1.0
 
       # Test timer metric
-      {:ok, timer} = Ops.record_metric(user, %{
-        metric_name: "execution_duration",
-        metric_type: :timer,
-        value: 2500.0,
-        unit: "ms",
-        operation_id: operation.id,
-        taxonomy: :tactical,
-        classification_level: :internal,
-        recorded_at: DateTime.utc_now()
-      })
+      {:ok, timer} =
+        Ops.record_metric(user, %{
+          metric_name: "execution_duration",
+          metric_type: :timer,
+          value: 2500.0,
+          unit: "ms",
+          operation_id: operation.id,
+          taxonomy: :tactical,
+          classification_level: :internal,
+          recorded_at: DateTime.utc_now()
+        })
 
       assert Metric.timer?(timer)
       assert Metric.formatted_value(timer) == "2500.0 ms"
     end
 
     test "operations track duration accurately", %{user: user} do
-      {:ok, operation} = Ops.create_operation(user, %{
-        name: "Duration Test Operation",
-        taxonomy: :tactical,
-        classification_level: :internal
-      })
+      {:ok, operation} =
+        Ops.create_operation(user, %{
+          name: "Duration Test Operation",
+          taxonomy: :tactical,
+          classification_level: :internal
+        })
 
       # Start operation
       {:ok, started_op} = Ops.update_operation_status(user, operation, :in_progress)
-      assert started_op.started_at != nil
+      assert started_op.started_at
 
       # Small delay to ensure measurable duration
       :timer.sleep(10)
 
       # Complete operation
       {:ok, completed_op} = Ops.update_operation_status(user, started_op, :completed)
-      assert completed_op.completed_at != nil
-      assert completed_op.actual_duration_minutes != nil
+      assert completed_op.completed_at
+      assert completed_op.actual_duration_minutes
       assert completed_op.actual_duration_minutes >= 0
     end
   end

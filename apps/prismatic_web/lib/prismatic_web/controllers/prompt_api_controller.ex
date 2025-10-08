@@ -44,9 +44,10 @@ defmodule PrismaticWeb.PromptApiController do
   import Ecto.Query, warn: false
 
   alias Prismatic.Prompts.DSL
+  alias PrismaticWeb.PromptAnalytics
+  alias PrismaticWeb.PromptLibrary
   alias PrismaticWeb.Repo
   alias PrismaticWeb.Schemas.LlmPrompts
-  alias PrismaticWeb.{PromptLibrary, PromptAnalytics}
 
   action_fallback PrismaticWeb.FallbackController
 
@@ -94,15 +95,15 @@ defmodule PrismaticWeb.PromptApiController do
     page = String.to_integer(params["page"] || "1")
     per_page = min(String.to_integer(params["per_page"] || "20"), 100)
 
-    query = LlmPrompts
-    |> apply_filters(params)
-    |> apply_search(params["search"])
-    |> apply_sorting(params["sort"], params["order"])
+    query =
+      LlmPrompts
+      |> apply_filters(params)
+      |> apply_search(params["search"])
+      |> apply_sorting(params["sort"], params["order"])
 
     total = Repo.aggregate(query, :count)
 
-    prompts = query
-    |> Repo.paginate(page: page, page_size: per_page)
+    prompts = Repo.paginate(query, page: page, page_size: per_page)
 
     conn
     |> put_status(:ok)
@@ -513,11 +514,12 @@ defmodule PrismaticWeb.PromptApiController do
   """
   def create_version(conn, %{"id" => id, "version" => version_params}) do
     with {:ok, prompt} <- PromptLibrary.get_prompt(id),
-         {:ok, version} <- PromptLibrary.create_version(
-           prompt.id,
-           version_params,
-           get_current_user(conn)
-         ) do
+         {:ok, version} <-
+           PromptLibrary.create_version(
+             prompt.id,
+             version_params,
+             get_current_user(conn)
+           ) do
       conn
       |> put_status(:created)
       |> json(%{data: version_json(version)})
@@ -569,10 +571,11 @@ defmodule PrismaticWeb.PromptApiController do
   """
   def analytics(conn, %{"id" => id} = params) do
     with {:ok, prompt} <- PromptLibrary.get_prompt(id),
-         {:ok, analytics} <- PromptAnalytics.get_analytics(
-           prompt.id,
-           parse_date_range(params)
-         ) do
+         {:ok, analytics} <-
+           PromptAnalytics.get_analytics(
+             prompt.id,
+             parse_date_range(params)
+           ) do
       conn
       |> put_status(:ok)
       |> json(%{data: analytics})
@@ -595,29 +598,36 @@ defmodule PrismaticWeb.PromptApiController do
   end
 
   defp maybe_filter_by_status(query, nil), do: query
+
   defp maybe_filter_by_status(query, status) do
-    from p in query, where: p.status == ^status
+    from(p in query, where: p.status == ^status)
   end
 
   defp maybe_filter_by_tags(query, nil), do: query
+
   defp maybe_filter_by_tags(query, tags_str) do
-    tags = String.split(tags_str, ",") |> Enum.map(&String.trim/1)
-    from p in query, where: fragment("? && ?", p.tags, ^tags)
+    tags = tags_str |> String.split(",") |> Enum.map(&String.trim/1)
+    from(p in query, where: fragment("? && ?", p.tags, ^tags))
   end
 
   defp apply_search(query, nil), do: query
+
   defp apply_search(query, search) do
     search_pattern = "%#{search}%"
-    from p in query,
-      where: ilike(p.title, ^search_pattern) or
-             ilike(p.description, ^search_pattern)
+
+    from(p in query,
+      where:
+        ilike(p.title, ^search_pattern) or
+          ilike(p.description, ^search_pattern)
+    )
   end
 
   defp apply_sorting(query, nil, _order), do: query
+
   defp apply_sorting(query, sort, order) do
     direction = if order == "desc", do: :desc, else: :asc
     sort_field = String.to_existing_atom(sort)
-    from p in query, order_by: [{^direction, field(p, ^sort_field)}]
+    from(p in query, order_by: [{^direction, field(p, ^sort_field)}])
   end
 
   defp prompt_json(prompt) do
@@ -691,13 +701,14 @@ defmodule PrismaticWeb.PromptApiController do
 
     # This would integrate with the LLM module
     # For now, return mock response
-    {:ok, %{
-      content: "Mock LLM response for: #{rendered_prompt}",
-      usage: %{
-        prompt_tokens: 50,
-        completion_tokens: 100,
-        total_tokens: 150
-      }
-    }}
+    {:ok,
+     %{
+       content: "Mock LLM response for: #{rendered_prompt}",
+       usage: %{
+         prompt_tokens: 50,
+         completion_tokens: 100,
+         total_tokens: 150
+       }
+     }}
   end
 end

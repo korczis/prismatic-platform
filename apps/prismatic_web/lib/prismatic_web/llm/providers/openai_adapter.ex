@@ -372,9 +372,8 @@ defmodule PrismaticWeb.LLM.Providers.OpenAIAdapter do
     end
   end
 
-  defp extract_streaming_content(%{"choices" => [%{"delta" => %{"content" => content}} | _]})
-       when is_binary(content),
-       do: content
+  defp extract_streaming_content(%{"choices" => [%{"delta" => %{"content" => content}} | _]}) when is_binary(content),
+    do: content
 
   defp extract_streaming_content(_), do: nil
 

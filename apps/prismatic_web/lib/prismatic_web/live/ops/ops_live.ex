@@ -13,10 +13,10 @@ defmodule PrismaticWeb.Ops.OpsLive do
   """
   use PrismaticWeb, :live_view
 
-  alias PrismaticWeb.Ops
-  alias PrismaticWeb.Ops.Operation
   alias PrismaticWeb.Accounts.Permissions
   alias PrismaticWeb.Components.OpsComponents
+  alias PrismaticWeb.Ops
+  alias PrismaticWeb.Ops.Operation
 
   @impl true
   def mount(_params, _session, socket) do
@@ -165,6 +165,7 @@ defmodule PrismaticWeb.Ops.OpsLive do
   def handle_info({:operation_created, operation}, socket) do
     if can_view_operation?(socket.assigns.current_user, operation) do
       operations = [operation | socket.assigns.operations]
+
       socket =
         socket
         |> assign(:operations, operations)
@@ -222,123 +223,132 @@ defmodule PrismaticWeb.Ops.OpsLive do
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div class="space-y-6">
-        <!-- Page Header -->
-        <div class="bg-white dark:bg-gray-800 shadow-sm rounded-lg border border-gray-200 dark:border-gray-700">
-          <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-            <div class="flex items-center justify-between">
-              <div>
-                <h1 class="text-2xl font-bold text-gray-900 dark:text-white flex items-center">
-                  <.icon name="hero-shield-check" class="w-8 h-8 mr-3 text-indigo-600 dark:text-indigo-400" />
-                  Operations Dashboard
-                </h1>
-                <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
-                  Monitor and manage operational tasks across all taxonomy categories
-                </p>
-              </div>
-              <div class="flex items-center space-x-3">
-                <button
-                  phx-click="refresh"
-                  class="inline-flex items-center px-3 py-2 border border-gray-300 dark:border-gray-600 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                >
-                  <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" />
-                  Refresh
-                </button>
-                <%= if @user_permissions.can_create do %>
+          <!-- Page Header -->
+          <div class="bg-white dark:bg-gray-800 shadow-sm rounded-lg border border-gray-200 dark:border-gray-700">
+            <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h1 class="text-2xl font-bold text-gray-900 dark:text-white flex items-center">
+                    <.icon
+                      name="hero-shield-check"
+                      class="w-8 h-8 mr-3 text-indigo-600 dark:text-indigo-400"
+                    /> Operations Dashboard
+                  </h1>
+                  <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+                    Monitor and manage operational tasks across all taxonomy categories
+                  </p>
+                </div>
+                <div class="flex items-center space-x-3">
                   <button
-                    phx-click="create_operation"
-                    class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                    phx-click="refresh"
+                    class="inline-flex items-center px-3 py-2 border border-gray-300 dark:border-gray-600 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                   >
-                    <.icon name="hero-plus" class="w-4 h-4 mr-2" />
-                    New Operation
+                    <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
                   </button>
-                <% end %>
+                  <%= if @user_permissions.can_create do %>
+                    <button
+                      phx-click="create_operation"
+                      class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                    >
+                      <.icon name="hero-plus" class="w-4 h-4 mr-2" /> New Operation
+                    </button>
+                  <% end %>
+                </div>
               </div>
             </div>
+            
+    <!-- Stats Overview -->
+            <OpsComponents.ops_stats_overview stats={@stats} />
           </div>
+          
+    <!-- Filters and Search -->
+          <div class="bg-white dark:bg-gray-800 shadow-sm rounded-lg border border-gray-200 dark:border-gray-700">
+            <div class="px-6 py-4">
+              <OpsComponents.ops_filters_section
+                search_query={@search_query}
+                selected_taxonomy={@selected_taxonomy}
+                selected_status={@selected_status}
+                selected_priority={@selected_priority}
+                selected_classification={@selected_classification}
+                user_permissions={@user_permissions}
+              />
+            </div>
+          </div>
+          
+    <!-- View Controls -->
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-4">
+              <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                {length(@filtered_operations)} operations
+              </span>
+              <%= if @loading do %>
+                <div class="flex items-center text-sm text-gray-500 dark:text-gray-400">
+                  <.icon name="hero-arrow-path" class="w-4 h-4 mr-2 animate-spin" /> Loading...
+                </div>
+              <% end %>
+            </div>
 
-          <!-- Stats Overview -->
-          <OpsComponents.ops_stats_overview stats={@stats} />
-        </div>
-
-        <!-- Filters and Search -->
-        <div class="bg-white dark:bg-gray-800 shadow-sm rounded-lg border border-gray-200 dark:border-gray-700">
-          <div class="px-6 py-4">
-            <OpsComponents.ops_filters_section
-              search_query={@search_query}
-              selected_taxonomy={@selected_taxonomy}
-              selected_status={@selected_status}
-              selected_priority={@selected_priority}
-              selected_classification={@selected_classification}
-              user_permissions={@user_permissions}
+            <div class="flex items-center space-x-3">
+              <!-- View Mode Toggle -->
+              <div class="flex rounded-md shadow-sm" role="group">
+                <button
+                  phx-click="toggle_view"
+                  phx-value-mode="cards"
+                  class={[
+                    "px-3 py-2 text-sm font-medium border rounded-l-md focus:z-10 focus:ring-2 focus:ring-indigo-500",
+                    if(@view_mode == :cards,
+                      do:
+                        "text-indigo-600 bg-indigo-50 border-indigo-200 dark:bg-indigo-900 dark:text-indigo-400 dark:border-indigo-700",
+                      else:
+                        "text-gray-700 bg-white border-gray-300 hover:bg-gray-50 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600"
+                    )
+                  ]}
+                >
+                  <.icon name="hero-squares-2x2" class="w-4 h-4" />
+                </button>
+                <button
+                  phx-click="toggle_view"
+                  phx-value-mode="table"
+                  class={[
+                    "px-3 py-2 text-sm font-medium border-t border-b border-r rounded-r-md focus:z-10 focus:ring-2 focus:ring-indigo-500",
+                    if(@view_mode == :table,
+                      do:
+                        "text-indigo-600 bg-indigo-50 border-indigo-200 dark:bg-indigo-900 dark:text-indigo-400 dark:border-indigo-700",
+                      else:
+                        "text-gray-700 bg-white border-gray-300 hover:bg-gray-50 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600"
+                    )
+                  ]}
+                >
+                  <.icon name="hero-list-bullet" class="w-4 h-4" />
+                </button>
+              </div>
+              
+    <!-- Sort Controls -->
+              <.sort_controls sort_by={@sort_by} sort_order={@sort_order} />
+            </div>
+          </div>
+          
+    <!-- Operations Display -->
+          <%= if @view_mode == :cards do %>
+            <OpsComponents.operations_cards
+              operations={@filtered_operations}
+              current_user={assigns[:current_user]}
             />
-          </div>
-        </div>
-
-        <!-- View Controls -->
-        <div class="flex items-center justify-between">
-          <div class="flex items-center space-x-4">
-            <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
-              {length(@filtered_operations)} operations
-            </span>
-            <%= if @loading do %>
-              <div class="flex items-center text-sm text-gray-500 dark:text-gray-400">
-                <.icon name="hero-arrow-path" class="w-4 h-4 mr-2 animate-spin" />
-                Loading...
-              </div>
-            <% end %>
-          </div>
-
-          <div class="flex items-center space-x-3">
-            <!-- View Mode Toggle -->
-            <div class="flex rounded-md shadow-sm" role="group">
-              <button
-                phx-click="toggle_view"
-                phx-value-mode="cards"
-                class={[
-                  "px-3 py-2 text-sm font-medium border rounded-l-md focus:z-10 focus:ring-2 focus:ring-indigo-500",
-                  if(@view_mode == :cards,
-                    do: "text-indigo-600 bg-indigo-50 border-indigo-200 dark:bg-indigo-900 dark:text-indigo-400 dark:border-indigo-700",
-                    else: "text-gray-700 bg-white border-gray-300 hover:bg-gray-50 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600"
-                  )
-                ]}
-              >
-                <.icon name="hero-squares-2x2" class="w-4 h-4" />
-              </button>
-              <button
-                phx-click="toggle_view"
-                phx-value-mode="table"
-                class={[
-                  "px-3 py-2 text-sm font-medium border-t border-b border-r rounded-r-md focus:z-10 focus:ring-2 focus:ring-indigo-500",
-                  if(@view_mode == :table,
-                    do: "text-indigo-600 bg-indigo-50 border-indigo-200 dark:bg-indigo-900 dark:text-indigo-400 dark:border-indigo-700",
-                    else: "text-gray-700 bg-white border-gray-300 hover:bg-gray-50 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600"
-                  )
-                ]}
-              >
-                <.icon name="hero-list-bullet" class="w-4 h-4" />
-              </button>
-            </div>
-
-            <!-- Sort Controls -->
-            <.sort_controls sort_by={@sort_by} sort_order={@sort_order} />
-          </div>
-        </div>
-
-        <!-- Operations Display -->
-        <%= if @view_mode == :cards do %>
-          <OpsComponents.operations_cards operations={@filtered_operations} current_user={assigns[:current_user]} />
-        <% else %>
-          <OpsComponents.operations_table operations={@filtered_operations} current_user={assigns[:current_user]} />
-        <% end %>
-
-        <!-- Empty State -->
-        <%= if Enum.empty?(@filtered_operations) and not @loading do %>
-          <OpsComponents.ops_empty_state
-            search_query={@search_query}
-            has_filters={has_active_filters?(assigns)}
-            can_create={@user_permissions.can_create}
-          />
-        <% end %>
+          <% else %>
+            <OpsComponents.operations_table
+              operations={@filtered_operations}
+              current_user={assigns[:current_user]}
+            />
+          <% end %>
+          
+    <!-- Empty State -->
+          <%= if Enum.empty?(@filtered_operations) and not @loading do %>
+            <OpsComponents.ops_empty_state
+              search_query={@search_query}
+              has_filters={has_active_filters?(assigns)}
+              can_create={@user_permissions.can_create}
+            />
+          <% end %>
         </div>
       </div>
     </div>
@@ -374,30 +384,36 @@ defmodule PrismaticWeb.Ops.OpsLive do
   end
 
   defp filter_by_search(operations, ""), do: operations
+
   defp filter_by_search(operations, query) do
     query_lower = String.downcase(query)
+
     Enum.filter(operations, fn op ->
       String.contains?(String.downcase(op.name), query_lower) or
-      (op.description && String.contains?(String.downcase(op.description), query_lower))
+        (op.description && String.contains?(String.downcase(op.description), query_lower))
     end)
   end
 
   defp filter_by_taxonomy(operations, :all), do: operations
+
   defp filter_by_taxonomy(operations, taxonomy) do
     Enum.filter(operations, &(&1.taxonomy == taxonomy))
   end
 
   defp filter_by_status(operations, :all), do: operations
+
   defp filter_by_status(operations, status) do
     Enum.filter(operations, &(&1.status == status))
   end
 
   defp filter_by_priority(operations, :all), do: operations
+
   defp filter_by_priority(operations, priority) do
     Enum.filter(operations, &(&1.priority == priority))
   end
 
   defp filter_by_classification(operations, :all), do: operations
+
   defp filter_by_classification(operations, classification) do
     Enum.filter(operations, &(&1.classification_level == classification))
   end
@@ -407,11 +423,13 @@ defmodule PrismaticWeb.Ops.OpsLive do
   end
 
   defp sort_operations(socket) do
-    filtered = sort_operations(
-      socket.assigns.filtered_operations,
-      socket.assigns.sort_by,
-      socket.assigns.sort_order
-    )
+    filtered =
+      sort_operations(
+        socket.assigns.filtered_operations,
+        socket.assigns.sort_by,
+        socket.assigns.sort_order
+      )
+
     assign(socket, :filtered_operations, filtered)
   end
 
@@ -424,8 +442,8 @@ defmodule PrismaticWeb.Ops.OpsLive do
       completed: Enum.count(operations, &(&1.status == :completed)),
       pending: Enum.count(operations, &(&1.status == :pending)),
       failed: Enum.count(operations, &(&1.status == :failed)),
-      by_taxonomy: Enum.group_by(operations, & &1.taxonomy) |> Enum.map(fn {k, v} -> {k, length(v)} end) |> Enum.into(%{}),
-      by_priority: Enum.group_by(operations, & &1.priority) |> Enum.map(fn {k, v} -> {k, length(v)} end) |> Enum.into(%{})
+      by_taxonomy: operations |> Enum.group_by(& &1.taxonomy) |> Map.new(fn {k, v} -> {k, length(v)} end),
+      by_priority: operations |> Enum.group_by(& &1.priority) |> Map.new(fn {k, v} -> {k, length(v)} end)
     }
 
     assign(socket, :stats, stats)
@@ -442,6 +460,7 @@ defmodule PrismaticWeb.Ops.OpsLive do
 
   defp parse_filter_param(nil, _valid_values), do: :all
   defp parse_filter_param("all", _valid_values), do: :all
+
   defp parse_filter_param(value, valid_values) do
     atom_value = String.to_existing_atom(value)
     if atom_value in valid_values, do: atom_value, else: :all
@@ -454,7 +473,8 @@ defmodule PrismaticWeb.Ops.OpsLive do
       taxonomy: if(socket.assigns.selected_taxonomy == :all, do: nil, else: socket.assigns.selected_taxonomy),
       status: if(socket.assigns.selected_status == :all, do: nil, else: socket.assigns.selected_status),
       priority: if(socket.assigns.selected_priority == :all, do: nil, else: socket.assigns.selected_priority),
-      classification: if(socket.assigns.selected_classification == :all, do: nil, else: socket.assigns.selected_classification),
+      classification:
+        if(socket.assigns.selected_classification == :all, do: nil, else: socket.assigns.selected_classification),
       q: if(socket.assigns.search_query == "", do: nil, else: socket.assigns.search_query)
     }
 
@@ -462,7 +482,7 @@ defmodule PrismaticWeb.Ops.OpsLive do
       current_params
       |> Map.merge(new_params)
       |> Enum.reject(fn {_k, v} -> is_nil(v) end)
-      |> Enum.into(%{})
+      |> Map.new()
 
     ~p"/ops?#{params}"
   end
@@ -488,26 +508,31 @@ defmodule PrismaticWeb.Ops.OpsLive do
   end
 
   defp can_create_operations?(nil), do: false
+
   defp can_create_operations?(user) do
     Permissions.can_create_ops?(get_user_role(user))
   end
 
   defp can_execute_operations?(nil), do: false
+
   defp can_execute_operations?(user) do
     Permissions.can_execute_ops?(get_user_role(user))
   end
 
   defp can_manage_operations?(nil), do: false
+
   defp can_manage_operations?(user) do
     Permissions.can_manage_ops?(get_user_role(user))
   end
 
   defp can_view_operation?(nil, _operation), do: false
+
   defp can_view_operation?(user, operation) do
     Permissions.can_access_classification?(get_user_role(user), operation.classification_level)
   end
 
   defp get_user_role(nil), do: :viewer
+
   defp get_user_role(user) do
     # Extract primary role from user - this would integrate with actual RBAC
     case user.role_bindings do
@@ -519,12 +544,14 @@ defmodule PrismaticWeb.Ops.OpsLive do
   end
 
   defp get_accessible_classifications(nil), do: [:public]
+
   defp get_accessible_classifications(user) do
     role = get_user_role(user)
     Permissions.accessible_classification_levels(role)
   end
 
   defp get_accessible_taxonomies(nil), do: [:white]
+
   defp get_accessible_taxonomies(user) do
     role = get_user_role(user)
     Permissions.accessible_taxonomy_categories(role)
@@ -532,10 +559,10 @@ defmodule PrismaticWeb.Ops.OpsLive do
 
   defp has_active_filters?(assigns) do
     assigns.selected_taxonomy != :all or
-    assigns.selected_status != :all or
-    assigns.selected_priority != :all or
-    assigns.selected_classification != :all or
-    assigns.search_query != ""
+      assigns.selected_status != :all or
+      assigns.selected_priority != :all or
+      assigns.selected_classification != :all or
+      assigns.search_query != ""
   end
 
   # Component functions

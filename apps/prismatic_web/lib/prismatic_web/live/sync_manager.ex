@@ -31,9 +31,10 @@ defmodule PrismaticWeb.SyncManager do
   """
 
   use GenServer
-  require Logger
 
   alias Phoenix.PubSub
+
+  require Logger
 
   @pubsub PrismaticWeb.PubSub
 

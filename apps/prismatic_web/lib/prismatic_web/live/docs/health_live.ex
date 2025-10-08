@@ -1,4 +1,5 @@
 defmodule PrismaticWeb.Docs.HealthLive do
+  @moduledoc false
   use PrismaticWeb, :live_view
 
   alias PrismaticWeb.Docs.HealthChecker
@@ -10,8 +11,7 @@ defmodule PrismaticWeb.Docs.HealthLive do
     end
 
     socket =
-      socket
-      |> assign(
+      assign(socket,
         health_report: HealthChecker.get_latest_report(),
         filter: "all",
         sort_by: "path",
@@ -42,6 +42,7 @@ defmodule PrismaticWeb.Docs.HealthLive do
         case HealthChecker.export_report(report, format) do
           {:ok, file_path} ->
             {:noreply, put_flash(socket, :info, "Report exported to #{file_path}")}
+
           {:error, reason} ->
             {:noreply, put_flash(socket, :error, "Export failed: #{reason}")}
         end
@@ -82,12 +83,14 @@ defmodule PrismaticWeb.Docs.HealthLive do
 
   defp filtered_docs(health_report, filter) do
     case health_report do
-      nil -> []
+      nil ->
+        []
+
       report ->
         case filter do
-          "valid" -> Enum.filter(report.documents, & &1.status == :valid)
-          "broken" -> Enum.filter(report.documents, & &1.status == :broken)
-          "orphan" -> Enum.filter(report.documents, & &1.status == :orphan)
+          "valid" -> Enum.filter(report.documents, &(&1.status == :valid))
+          "broken" -> Enum.filter(report.documents, &(&1.status == :broken))
+          "orphan" -> Enum.filter(report.documents, &(&1.status == :orphan))
           "all" -> report.documents
         end
     end

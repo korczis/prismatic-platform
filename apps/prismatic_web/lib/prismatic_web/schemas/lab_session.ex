@@ -4,9 +4,12 @@ defmodule PrismaticWeb.Schemas.LabSession do
   """
 
   use Ecto.Schema
+
   import Ecto.Changeset
 
-  alias PrismaticWeb.Schemas.{User, LabExecution, LabAudit}
+  alias PrismaticWeb.Schemas.LabAudit
+  alias PrismaticWeb.Schemas.LabExecution
+  alias PrismaticWeb.Schemas.User
 
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id
@@ -16,19 +19,19 @@ defmodule PrismaticWeb.Schemas.LabSession do
   @statuses ~w(active paused completed expired terminated)
 
   schema "labs_sessions" do
-    belongs_to :user, User
-    has_many :executions, LabExecution, foreign_key: :session_id
-    has_many :audit_entries, LabAudit, foreign_key: :session_id
+    belongs_to(:user, User)
+    has_many(:executions, LabExecution, foreign_key: :session_id)
+    has_many(:audit_entries, LabAudit, foreign_key: :session_id)
 
-    field :lab_type, :string
-    field :classification_level, :string, default: "public"
-    field :status, :string, default: "active"
-    field :config, :map, default: %{}
-    field :state, :map, default: %{}
-    field :resource_usage, :map, default: %{}
-    field :started_at, :utc_datetime_usec
-    field :last_activity_at, :utc_datetime_usec
-    field :expires_at, :utc_datetime_usec
+    field(:lab_type, :string)
+    field(:classification_level, :string, default: "public")
+    field(:status, :string, default: "active")
+    field(:config, :map, default: %{})
+    field(:state, :map, default: %{})
+    field(:resource_usage, :map, default: %{})
+    field(:started_at, :utc_datetime_usec)
+    field(:last_activity_at, :utc_datetime_usec)
+    field(:expires_at, :utc_datetime_usec)
 
     timestamps(type: :utc_datetime_usec)
   end
@@ -39,8 +42,13 @@ defmodule PrismaticWeb.Schemas.LabSession do
   def create_changeset(session, attrs) do
     session
     |> cast(attrs, [
-      :user_id, :lab_type, :classification_level, :config,
-      :expires_at, :started_at, :last_activity_at
+      :user_id,
+      :lab_type,
+      :classification_level,
+      :config,
+      :expires_at,
+      :started_at,
+      :last_activity_at
     ])
     |> validate_required([:user_id, :lab_type])
     |> validate_inclusion(:lab_type, @lab_types)

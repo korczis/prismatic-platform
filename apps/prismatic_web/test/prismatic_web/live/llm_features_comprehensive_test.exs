@@ -11,6 +11,7 @@ defmodule PrismaticWeb.LlmFeaturesComprehensiveTest do
   """
 
   use PrismaticWeb.ConnCase, async: true
+
   import Phoenix.LiveViewTest
 
   describe "F056: LLM Hub" do
@@ -26,12 +27,12 @@ defmodule PrismaticWeb.LlmFeaturesComprehensiveTest do
 
       # Left panel: societies/agents/conversations
       assert view.assigns.left_panel_open == true
-      assert view.assigns.societies != nil
-      assert view.assigns.agents != nil
-      assert view.assigns.conversations != nil
+      assert view.assigns.societies
+      assert view.assigns.agents
+      assert view.assigns.conversations
 
       # Center: chat interface
-      assert view.assigns.chat_input != nil
+      assert view.assigns.chat_input
       assert view.assigns.streaming == false
 
       # Right panel: inspector
@@ -59,16 +60,16 @@ defmodule PrismaticWeb.LlmFeaturesComprehensiveTest do
       {:ok, view, _html} = live(conn, "/llm")
 
       assert view.assigns.memory_mode == "short"
-      assert view.assigns.memory_stats != nil
-      assert view.assigns.memory_timeline != nil
+      assert view.assigns.memory_stats
+      assert view.assigns.memory_timeline
     end
 
     test "displays cost tracking and telemetry", %{conn: conn} do
       {:ok, view, _html} = live(conn, "/llm")
 
-      assert view.assigns.cost_summary != nil
-      assert view.assigns.telemetry_data != nil
-      assert view.assigns.conversation_stats != nil
+      assert view.assigns.cost_summary
+      assert view.assigns.telemetry_data
+      assert view.assigns.conversation_stats
     end
 
     test "supports provider and model selection", %{conn: conn} do
@@ -96,7 +97,7 @@ defmodule PrismaticWeb.LlmFeaturesComprehensiveTest do
     test "displays prompt library integration", %{conn: conn} do
       {:ok, view, _html} = live(conn, "/llm")
 
-      assert view.assigns.prompts != nil
+      assert view.assigns.prompts
     end
 
     test "shows real-time status and streaming", %{conn: conn} do
@@ -284,23 +285,23 @@ defmodule PrismaticWeb.LlmFeaturesComprehensiveTest do
 
       # Execute in hub
       {:ok, view, _html} = live(conn, "/llm")
-      assert view.assigns.prompts != nil
+      assert view.assigns.prompts
     end
 
     test "LLM hub memory management workflow", %{conn: conn} do
       {:ok, view, _html} = live(conn, "/llm")
 
       # Verify memory components available
-      assert view.assigns.memory_mode != nil
-      assert view.assigns.memory_stats != nil
-      assert view.assigns.memory_timeline != nil
+      assert view.assigns.memory_mode
+      assert view.assigns.memory_stats
+      assert view.assigns.memory_timeline
     end
 
     test "conversation lifecycle management", %{conn: conn} do
       {:ok, view, _html} = live(conn, "/llm")
 
       # Create conversation
-      assert view.assigns.conversations != nil
+      assert view.assigns.conversations
       assert view.assigns.current_conversation == nil
 
       # View transcript
@@ -312,8 +313,8 @@ defmodule PrismaticWeb.LlmFeaturesComprehensiveTest do
       {:ok, view, _html} = live(conn, "/llm")
 
       # Cost tracking available
-      assert view.assigns.cost_summary != nil
-      assert view.assigns.conversation_stats != nil
+      assert view.assigns.cost_summary
+      assert view.assigns.conversation_stats
     end
   end
 end

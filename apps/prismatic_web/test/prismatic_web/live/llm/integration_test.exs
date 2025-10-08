@@ -1,5 +1,6 @@
 defmodule PrismaticWeb.LLM.IntegrationTest do
   use PrismaticWeb.ConnCase
+
   import Phoenix.LiveViewTest
   import PrismaticWeb.LLMTestHelpers
 
@@ -12,14 +13,14 @@ defmodule PrismaticWeb.LLM.IntegrationTest do
       {:ok, view, _html} = visit_llm_hub(conn)
 
       # 2. Select provider
-      view |> select_provider("openai")
+      select_provider(view, "openai")
       assert_provider_selected(view, "openai")
 
       # 3. Society list appears
       assert has_element?(view, "[data-testid=society-list]")
 
       # 4. Click society (navigates to room)
-      view |> click_society("general")
+      click_society(view, "general")
 
       # 5. In room, verify context
       assert has_element?(view, "[data-testid=llm-room]")
@@ -27,7 +28,7 @@ defmodule PrismaticWeb.LLM.IntegrationTest do
       assert has_element?(view, "[data-testid=channel-name]")
 
       # 6. Send message
-      view |> send_message("Hello, AI!")
+      send_message(view, "Hello, AI!")
       assert_user_message(view, "Hello, AI!")
 
       # 7. Receive assistant response
@@ -38,7 +39,7 @@ defmodule PrismaticWeb.LLM.IntegrationTest do
     test "provider switching preserves independent state", %{conn: conn} do
       # Visit OpenAI room
       {:ok, openai_view, _} = visit_llm_room(conn, "openai", "general", "main")
-      openai_view |> send_message("OpenAI message")
+      send_message(openai_view, "OpenAI message")
       assert_user_message(openai_view, "OpenAI message")
 
       # Switch to Anthropic room
@@ -48,7 +49,7 @@ defmodule PrismaticWeb.LLM.IntegrationTest do
       refute has_element?(anthropic_view, "[data-testid=message-item]")
 
       # Send Anthropic message
-      anthropic_view |> send_message("Anthropic message")
+      send_message(anthropic_view, "Anthropic message")
       assert_user_message(anthropic_view, "Anthropic message")
 
       # Back to OpenAI - original message still there
@@ -60,11 +61,11 @@ defmodule PrismaticWeb.LLM.IntegrationTest do
       {:ok, view, _} = visit_llm_room(conn, "openai", "general", "main")
 
       # Send message in main channel
-      view |> send_message("Main channel message")
+      send_message(view, "Main channel message")
       assert_user_message(view, "Main channel message")
 
       # Navigate to random channel
-      view |> click_channel("random")
+      click_channel(view, "random")
 
       # Should be in random channel now
       assert_channel_active(view, "random")
@@ -73,7 +74,7 @@ defmodule PrismaticWeb.LLM.IntegrationTest do
       refute has_element?(view, "[data-testid=message-item]")
 
       # Send message in random channel
-      view |> send_message("Random channel message")
+      send_message(view, "Random channel message")
       assert_user_message(view, "Random channel message")
     end
   end
@@ -83,15 +84,15 @@ defmodule PrismaticWeb.LLM.IntegrationTest do
       {:ok, view, _} = visit_llm_room(conn, "openai", "general", "main")
 
       # Step 1: Get help
-      view |> send_command("/help")
+      send_command(view, "/help")
       assert_system_message(view)
 
       # Step 2: Check models
-      view |> send_command("/model")
+      send_command(view, "/model")
       assert_system_message(view)
 
       # Step 3: List agents
-      view |> send_command("/agents")
+      send_command(view, "/agents")
       assert_system_message(view)
 
       # All system messages present
@@ -102,7 +103,7 @@ defmodule PrismaticWeb.LLM.IntegrationTest do
       {:ok, view, _} = visit_llm_room(conn, "openai", "general", "main")
 
       # Join new channel
-      view |> send_command("/join #test-channel")
+      send_command(view, "/join #test-channel")
 
       # Should redirect to new channel
       assert_redirected(view, ~r|/llm/openai/general/test-channel|)
@@ -118,11 +119,11 @@ defmodule PrismaticWeb.LLM.IntegrationTest do
       {:ok, view, _} = visit_llm_room(conn, "openai", "general", "main")
 
       # Change nick
-      view |> send_command("/nick Alice")
+      send_command(view, "/nick Alice")
       assert_system_message(view, "Alice")
 
       # Send message
-      view |> send_message("Test")
+      send_message(view, "Test")
 
       # Message should show new nickname
       # (Implementation detail: depends on how nickname is displayed)
@@ -133,19 +134,19 @@ defmodule PrismaticWeb.LLM.IntegrationTest do
       {:ok, view, _} = visit_llm_room(conn, "openai", "general", "main")
 
       # Type slash
-      view |> type_message("/")
+      type_message(view, "/")
 
       # Autocomplete appears
       assert_autocomplete_visible(view)
 
       # Type partial command
-      view |> type_message("/hel")
+      type_message(view, "/hel")
 
       # Filtered autocomplete
       assert has_element?(view, "[data-command=help]")
 
       # Clear input
-      view |> type_message("")
+      type_message(view, "")
 
       # Autocomplete hidden
       assert_autocomplete_hidden(view)
@@ -157,7 +158,7 @@ defmodule PrismaticWeb.LLM.IntegrationTest do
       {:ok, view, _} = visit_llm_room(conn, "openai", "general", "main")
 
       # Send message
-      view |> send_message("Tell me a story")
+      send_message(view, "Tell me a story")
 
       # Streaming indicator appears
       assert_eventually(view, "[data-streaming=true]", 500)
@@ -175,7 +176,7 @@ defmodule PrismaticWeb.LLM.IntegrationTest do
       {:ok, view2, _} = visit_llm_room(conn, "openai", "general", "main")
 
       # User 1 sends message
-      view1 |> send_message("Hello from user 1")
+      send_message(view1, "Hello from user 1")
 
       # User 2 should see it (via PubSub)
       # (Requires PubSub implementation)
@@ -216,7 +217,7 @@ defmodule PrismaticWeb.LLM.IntegrationTest do
     test "copy message content", %{conn: conn} do
       {:ok, view, _} = visit_llm_room(conn, "openai", "general", "main")
 
-      view |> send_message("Copyable content")
+      send_message(view, "Copyable content")
       assert_user_message(view, "Copyable content")
 
       # Copy button present
@@ -232,7 +233,7 @@ defmodule PrismaticWeb.LLM.IntegrationTest do
     test "delete message (if implemented)", %{conn: conn} do
       {:ok, view, _} = visit_llm_room(conn, "openai", "general", "main")
 
-      view |> send_message("To be deleted")
+      send_message(view, "To be deleted")
       assert_user_message(view, "To be deleted")
 
       # Delete button (if implemented)
@@ -256,12 +257,12 @@ defmodule PrismaticWeb.LLM.IntegrationTest do
 
     test "invalid channel shows 404", %{conn: conn} do
       assert {:error, {:redirect, %{to: _}}} =
-        visit_llm_room(conn, "openai", "general", "non-existent")
+               visit_llm_room(conn, "openai", "general", "non-existent")
     end
 
     test "unknown provider shows error", %{conn: conn} do
       assert {:error, {:redirect, %{to: _}}} =
-        visit_llm_room(conn, "unknown", "general", "main")
+               visit_llm_room(conn, "unknown", "general", "main")
     end
   end
 
@@ -273,7 +274,7 @@ defmodule PrismaticWeb.LLM.IntegrationTest do
       # (Requires full browser simulation)
 
       # Enter selects provider
-      view |> select_provider("openai")
+      select_provider(view, "openai")
 
       # Tab to society
       # Enter navigates to room
@@ -311,7 +312,7 @@ defmodule PrismaticWeb.LLM.IntegrationTest do
       assert has_element?(view, "[data-testid=message-list]")
 
       # Can send new message
-      view |> send_message("Message 101")
+      send_message(view, "Message 101")
       assert_user_message(view, "Message 101")
     end
 

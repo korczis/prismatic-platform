@@ -14,9 +14,10 @@ defmodule PrismaticWeb.CzechLegal.RateLimiter do
   """
 
   use GenServer
-  require Logger
 
   alias PrismaticWeb.CzechLegal.SourceRegistry
+
+  require Logger
 
   @type source_id :: atom()
 
@@ -87,10 +88,15 @@ defmodule PrismaticWeb.CzechLegal.RateLimiter do
 
   @impl true
   def handle_call(:stats, _from, state) do
-    stats = :ets.foldl(fn {source, tokens, capacity, _rate, _time}, acc ->
-      usage_pct = Float.round((capacity - tokens) / capacity * 100, 1)
-      Map.put(acc, source, %{tokens: tokens, capacity: capacity, usage_pct: usage_pct})
-    end, %{}, :rate_limiter_buckets)
+    stats =
+      :ets.foldl(
+        fn {source, tokens, capacity, _rate, _time}, acc ->
+          usage_pct = Float.round((capacity - tokens) / capacity * 100, 1)
+          Map.put(acc, source, %{tokens: tokens, capacity: capacity, usage_pct: usage_pct})
+        end,
+        %{},
+        :rate_limiter_buckets
+      )
 
     total_stats = %{
       total_sources: map_size(stats),
@@ -120,16 +126,20 @@ defmodule PrismaticWeb.CzechLegal.RateLimiter do
     # Refill tokens for all buckets
     now = DateTime.utc_now()
 
-    :ets.foldl(fn {source, tokens, capacity, refill_rate, last_refill}, _acc ->
-      # Calculate tokens to add based on elapsed time
-      elapsed_sec = DateTime.diff(now, last_refill)
-      tokens_to_add = refill_rate * elapsed_sec
+    :ets.foldl(
+      fn {source, tokens, capacity, refill_rate, last_refill}, _acc ->
+        # Calculate tokens to add based on elapsed time
+        elapsed_sec = DateTime.diff(now, last_refill)
+        tokens_to_add = refill_rate * elapsed_sec
 
-      new_tokens = min(tokens + tokens_to_add, capacity)
-      :ets.insert(:rate_limiter_buckets, {source, new_tokens, capacity, refill_rate, now})
+        new_tokens = min(tokens + tokens_to_add, capacity)
+        :ets.insert(:rate_limiter_buckets, {source, new_tokens, capacity, refill_rate, now})
 
-      :ok
-    end, :ok, :rate_limiter_buckets)
+        :ok
+      end,
+      :ok,
+      :rate_limiter_buckets
+    )
 
     schedule_refill()
 
@@ -177,9 +187,10 @@ defmodule PrismaticWeb.CzechLegal.RateLimiter do
     if map_size(stats) == 0 do
       0.0
     else
-      total_usage = stats
-      |> Enum.map(fn {_source, data} -> data.usage_pct end)
-      |> Enum.sum()
+      total_usage =
+        stats
+        |> Enum.map(fn {_source, data} -> data.usage_pct end)
+        |> Enum.sum()
 
       Float.round(total_usage / map_size(stats), 1)
     end

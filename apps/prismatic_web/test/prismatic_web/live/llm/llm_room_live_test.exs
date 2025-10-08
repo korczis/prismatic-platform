@@ -1,6 +1,9 @@
 defmodule PrismaticWeb.LLM.RoomLiveTest do
   use PrismaticWeb.ConnCase
+
   import Phoenix.LiveViewTest
+
+  alias PrismaticWeb.LLM.RoomLive
 
   @moduletag :llm_ui
 
@@ -377,7 +380,7 @@ defmodule PrismaticWeb.LLM.RoomLiveTest do
       {:ok, view, _html} = live(conn, ~p"/llm/openai/general/main")
 
       # Error alert element defined in template
-      assert view.module == PrismaticWeb.LLM.RoomLive
+      assert view.module == RoomLive
     end
 
     test "handles network disconnection gracefully", %{conn: conn} do
@@ -385,7 +388,7 @@ defmodule PrismaticWeb.LLM.RoomLiveTest do
 
       # Disconnect simulation would go here
       # For now, verify template has error handling
-      assert view.module == PrismaticWeb.LLM.RoomLive
+      assert view.module == RoomLive
     end
   end
 

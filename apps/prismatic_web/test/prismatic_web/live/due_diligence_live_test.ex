@@ -54,9 +54,10 @@ defmodule PrismaticWeb.DueDiligenceLiveTest do
       {:ok, view, _html} = live(conn, ~p"/dd")
 
       # Start investigation
-      html = view
-      |> form("form[phx-submit='start_investigation']", %{subject: "gooddata.com"})
-      |> render_submit()
+      html =
+        view
+        |> form("form[phx-submit='start_investigation']", %{subject: "gooddata.com"})
+        |> render_submit()
 
       # Should redirect to investigation detail page
       assert_redirect(view, ~r"/dd/[a-f0-9\-]+")
@@ -99,7 +100,8 @@ defmodule PrismaticWeb.DueDiligenceLiveTest do
       assert html =~ "📈 Business Activities"
 
       # Verify finding counts are displayed
-      assert html =~ ~r/\d+/ # Should contain numbers for finding counts
+      # Should contain numbers for finding counts
+      assert html =~ ~r/\d+/
     end
 
     test "tab switching works correctly", %{conn: conn} do
@@ -147,6 +149,7 @@ defmodule PrismaticWeb.DueDiligenceLiveTest do
 
       # Verify ETS table exists and can store data
       investigation_id = Ecto.UUID.generate()
+
       test_results = %{
         investigation_id: investigation_id,
         subject: "test_company.com",
@@ -246,9 +249,10 @@ defmodule PrismaticWeb.DueDiligenceLiveTest do
       {:ok, view, _html} = live(conn, ~p"/dd")
 
       # Try to submit empty form
-      html = view
-      |> form("form[phx-submit='start_investigation']", %{subject: ""})
-      |> render_submit()
+      html =
+        view
+        |> form("form[phx-submit='start_investigation']", %{subject: ""})
+        |> render_submit()
 
       # Should handle gracefully (HTML5 required attribute should prevent submission)
       assert html =~ "Start New Investigation"
@@ -302,10 +306,11 @@ defmodule PrismaticWeb.DueDiligenceLiveTest do
       # Create multiple investigation views
       investigation_ids = for _i <- 1..5, do: Ecto.UUID.generate()
 
-      views = for id <- investigation_ids do
-        {:ok, view, _html} = live(conn, ~p"/dd/#{id}")
-        view
-      end
+      views =
+        for id <- investigation_ids do
+          {:ok, view, _html} = live(conn, ~p"/dd/#{id}")
+          view
+        end
 
       # All views should be responsive
       Enum.each(views, fn view ->
@@ -328,7 +333,8 @@ defmodule PrismaticWeb.DueDiligenceLiveTest do
       duration = end_time - start_time
 
       # Should complete form submission quickly
-      assert duration < 1000 # Less than 1 second
+      # Less than 1 second
+      assert duration < 1000
     end
   end
 
@@ -340,9 +346,10 @@ defmodule PrismaticWeb.DueDiligenceLiveTest do
       valid_subjects = ["gooddata.com", "Company Name Ltd.", "12345678"]
 
       Enum.each(valid_subjects, fn subject ->
-        html = view
-        |> form("form[phx-submit='start_investigation']", %{subject: subject})
-        |> render_submit()
+        html =
+          view
+          |> form("form[phx-submit='start_investigation']", %{subject: subject})
+          |> render_submit()
 
         # Should handle all valid formats
         assert html =~ "Investigation" or html =~ "Due Diligence"

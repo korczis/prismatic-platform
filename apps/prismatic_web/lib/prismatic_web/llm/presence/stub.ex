@@ -56,7 +56,8 @@ defmodule PrismaticWeb.LLM.Presence.Stub do
     topic = presence_topic(provider, society_id, channel_id)
 
     users =
-      __MODULE__.list(topic)
+      topic
+      |> __MODULE__.list()
       |> Enum.map(fn {user_id, %{metas: [meta | _]}} ->
         %{
           id: user_id,

@@ -13,7 +13,9 @@ defmodule PrismaticWeb.SocietiesApiController do
   use OpenApiSpex.ControllerSpecs
 
   alias Prismatic.Societies
-  alias Prismatic.Societies.Schema.{Society, SocietyMember, SocietyTask}
+  alias Prismatic.Societies.Schema.Society
+  alias Prismatic.Societies.Schema.SocietyMember
+  alias Prismatic.Societies.Schema.SocietyTask
   alias PrismaticWeb.Schemas.SocietiesSchemas
 
   action_fallback PrismaticWeb.FallbackController
@@ -23,29 +25,32 @@ defmodule PrismaticWeb.SocietiesApiController do
   @doc """
   Lists all societies.
   """
-  operation :index,
+  operation(:index,
     summary: "List societies",
     description: "Returns a list of all agent societies with optional filtering",
     parameters: [
       type: [in: :query, description: "Filter by society type", schema: %OpenApiSpex.Schema{type: :string}],
       status: [in: :query, description: "Filter by society status", schema: %OpenApiSpex.Schema{type: :string}],
-      limit: [in: :query, description: "Maximum number of results", schema: %OpenApiSpex.Schema{type: :integer, default: 50}]
+      limit: [
+        in: :query,
+        description: "Maximum number of results",
+        schema: %OpenApiSpex.Schema{type: :integer, default: 50}
+      ]
     ],
     responses: [
       ok: {"Societies list", "application/json", SocietiesSchemas.SocietiesResponse}
     ]
+  )
 
   def index(conn, params) do
     # Apply filters if provided
     societies =
       case params do
         %{"type" => type} when type != "" ->
-          Societies.list_societies()
-          |> Enum.filter(&(to_string(&1.type) == type))
+          Enum.filter(Societies.list_societies(), &(to_string(&1.type) == type))
 
         %{"status" => status} when status != "" ->
-          Societies.list_societies()
-          |> Enum.filter(&(to_string(&1.status) == status))
+          Enum.filter(Societies.list_societies(), &(to_string(&1.status) == status))
 
         _ ->
           Societies.list_societies()
@@ -71,7 +76,7 @@ defmodule PrismaticWeb.SocietiesApiController do
   @doc """
   Creates a new society.
   """
-  operation :create,
+  operation(:create,
     summary: "Create society",
     description: "Creates a new agent society",
     request_body: {"Society creation parameters", "application/json", SocietiesSchemas.CreateSocietyRequest},
@@ -79,6 +84,7 @@ defmodule PrismaticWeb.SocietiesApiController do
       created: {"Society created", "application/json", SocietiesSchemas.SocietyResponse},
       unprocessable_entity: {"Validation errors", "application/json", SocietiesSchemas.ErrorResponse}
     ]
+  )
 
   def create(conn, %{"society" => society_params}) do
     case Societies.create_society(society_params) do
@@ -104,7 +110,7 @@ defmodule PrismaticWeb.SocietiesApiController do
   @doc """
   Shows a specific society.
   """
-  operation :show,
+  operation(:show,
     summary: "Get society",
     description: "Returns details for a specific society",
     parameters: [
@@ -114,6 +120,7 @@ defmodule PrismaticWeb.SocietiesApiController do
       ok: {"Society details", "application/json", SocietiesSchemas.SocietyResponse},
       not_found: {"Society not found", "application/json", SocietiesSchemas.ErrorResponse}
     ]
+  )
 
   def show(conn, %{"id" => id}) do
     society = Societies.get_society!(id)
@@ -132,7 +139,7 @@ defmodule PrismaticWeb.SocietiesApiController do
   @doc """
   Updates a society.
   """
-  operation :update,
+  operation(:update,
     summary: "Update society",
     description: "Updates an existing society",
     parameters: [
@@ -144,6 +151,7 @@ defmodule PrismaticWeb.SocietiesApiController do
       not_found: {"Society not found", "application/json", SocietiesSchemas.ErrorResponse},
       unprocessable_entity: {"Validation errors", "application/json", SocietiesSchemas.ErrorResponse}
     ]
+  )
 
   def update(conn, %{"id" => id, "society" => society_params}) do
     society = Societies.get_society!(id)
@@ -169,7 +177,7 @@ defmodule PrismaticWeb.SocietiesApiController do
   @doc """
   Deletes a society.
   """
-  operation :delete,
+  operation(:delete,
     summary: "Delete society",
     description: "Deletes a society and all associated data",
     parameters: [
@@ -179,6 +187,7 @@ defmodule PrismaticWeb.SocietiesApiController do
       no_content: "Society deleted",
       not_found: {"Society not found", "application/json", SocietiesSchemas.ErrorResponse}
     ]
+  )
 
   def delete(conn, %{"id" => id}) do
     society = Societies.get_society!(id)
@@ -206,7 +215,7 @@ defmodule PrismaticWeb.SocietiesApiController do
   @doc """
   Lists society members.
   """
-  operation :list_members,
+  operation(:list_members,
     summary: "List society members",
     description: "Returns all members of a society",
     parameters: [
@@ -215,6 +224,7 @@ defmodule PrismaticWeb.SocietiesApiController do
     responses: [
       ok: {"Society members", "application/json", SocietiesSchemas.MembersResponse}
     ]
+  )
 
   def list_members(conn, %{"id" => id}) do
     society = Societies.get_society!(id)
@@ -226,7 +236,7 @@ defmodule PrismaticWeb.SocietiesApiController do
   @doc """
   Adds a member to a society.
   """
-  operation :add_member,
+  operation(:add_member,
     summary: "Add society member",
     description: "Adds an agent as a member of a society",
     parameters: [
@@ -237,6 +247,7 @@ defmodule PrismaticWeb.SocietiesApiController do
       created: {"Member added", "application/json", SocietiesSchemas.MemberResponse},
       unprocessable_entity: {"Validation errors", "application/json", SocietiesSchemas.ErrorResponse}
     ]
+  )
 
   def add_member(conn, %{"id" => id, "agent_id" => agent_id, "role" => role}) do
     society = Societies.get_society!(id)
@@ -258,7 +269,7 @@ defmodule PrismaticWeb.SocietiesApiController do
   @doc """
   Removes a member from a society.
   """
-  operation :remove_member,
+  operation(:remove_member,
     summary: "Remove society member",
     description: "Removes an agent from a society",
     parameters: [
@@ -269,6 +280,7 @@ defmodule PrismaticWeb.SocietiesApiController do
       no_content: "Member removed",
       not_found: {"Member not found", "application/json", SocietiesSchemas.ErrorResponse}
     ]
+  )
 
   def remove_member(conn, %{"id" => id, "agent_id" => agent_id}) do
     society = Societies.get_society!(id)
@@ -289,17 +301,22 @@ defmodule PrismaticWeb.SocietiesApiController do
   @doc """
   Lists society tasks.
   """
-  operation :list_tasks,
+  operation(:list_tasks,
     summary: "List society tasks",
     description: "Returns all tasks for a society",
     parameters: [
       id: [in: :path, description: "Society ID", schema: %OpenApiSpex.Schema{type: :string, format: :uuid}],
       status: [in: :query, description: "Filter by task status", schema: %OpenApiSpex.Schema{type: :string}],
-      limit: [in: :query, description: "Maximum number of results", schema: %OpenApiSpex.Schema{type: :integer, default: 20}]
+      limit: [
+        in: :query,
+        description: "Maximum number of results",
+        schema: %OpenApiSpex.Schema{type: :integer, default: 20}
+      ]
     ],
     responses: [
       ok: {"Society tasks", "application/json", SocietiesSchemas.TasksResponse}
     ]
+  )
 
   def list_tasks(conn, %{"id" => id} = params) do
     society = Societies.get_society!(id)
@@ -316,7 +333,7 @@ defmodule PrismaticWeb.SocietiesApiController do
   @doc """
   Starts an investigation.
   """
-  operation :start_investigation,
+  operation(:start_investigation,
     summary: "Start investigation",
     description: "Starts a new investigation for a society",
     parameters: [
@@ -327,6 +344,7 @@ defmodule PrismaticWeb.SocietiesApiController do
       created: {"Investigation started", "application/json", SocietiesSchemas.InvestigationResponse},
       unprocessable_entity: {"Validation errors", "application/json", SocietiesSchemas.ErrorResponse}
     ]
+  )
 
   def start_investigation(conn, %{"id" => id} = params) do
     case Societies.start_investigation(id, params) do
@@ -347,17 +365,22 @@ defmodule PrismaticWeb.SocietiesApiController do
   @doc """
   Gets investigation details.
   """
-  operation :get_investigation,
+  operation(:get_investigation,
     summary: "Get investigation",
     description: "Returns details for a specific investigation",
     parameters: [
       id: [in: :path, description: "Society ID", schema: %OpenApiSpex.Schema{type: :string, format: :uuid}],
-      investigation_id: [in: :path, description: "Investigation ID", schema: %OpenApiSpex.Schema{type: :string, format: :uuid}]
+      investigation_id: [
+        in: :path,
+        description: "Investigation ID",
+        schema: %OpenApiSpex.Schema{type: :string, format: :uuid}
+      ]
     ],
     responses: [
       ok: {"Investigation details", "application/json", SocietiesSchemas.InvestigationResponse},
       not_found: {"Investigation not found", "application/json", SocietiesSchemas.ErrorResponse}
     ]
+  )
 
   def get_investigation(conn, %{"id" => _society_id, "investigation_id" => investigation_id}) do
     # Get investigation task
@@ -377,7 +400,7 @@ defmodule PrismaticWeb.SocietiesApiController do
   @doc """
   Starts society runtime.
   """
-  operation :start_runtime,
+  operation(:start_runtime,
     summary: "Start society runtime",
     description: "Starts the runtime coordinator for a society",
     parameters: [
@@ -387,6 +410,7 @@ defmodule PrismaticWeb.SocietiesApiController do
       ok: {"Runtime started", "application/json", SocietiesSchemas.RuntimeResponse},
       unprocessable_entity: {"Runtime start failed", "application/json", SocietiesSchemas.ErrorResponse}
     ]
+  )
 
   def start_runtime(conn, %{"id" => id}) do
     case Societies.start_runtime(id) do
@@ -408,7 +432,7 @@ defmodule PrismaticWeb.SocietiesApiController do
   @doc """
   Stops society runtime.
   """
-  operation :stop_runtime,
+  operation(:stop_runtime,
     summary: "Stop society runtime",
     description: "Stops the runtime coordinator for a society",
     parameters: [
@@ -417,6 +441,7 @@ defmodule PrismaticWeb.SocietiesApiController do
     responses: [
       ok: {"Runtime stopped", "application/json", SocietiesSchemas.RuntimeResponse}
     ]
+  )
 
   def stop_runtime(conn, %{"id" => id}) do
     Societies.stop_runtime(id)
@@ -431,7 +456,7 @@ defmodule PrismaticWeb.SocietiesApiController do
   @doc """
   Gets society runtime status.
   """
-  operation :runtime_status,
+  operation(:runtime_status,
     summary: "Get runtime status",
     description: "Returns the current runtime status for a society",
     parameters: [
@@ -440,14 +465,17 @@ defmodule PrismaticWeb.SocietiesApiController do
     responses: [
       ok: {"Runtime status", "application/json", SocietiesSchemas.RuntimeResponse}
     ]
+  )
 
   def runtime_status(conn, %{"id" => id}) do
-    running = case Prismatic.Societies.Runtime.SocietyRegistry.lookup_society(id) do
-      {:ok, pid} ->
-        %{status: :running, pid: inspect(pid)}
-      {:error, :not_found} ->
-        %{status: :stopped}
-    end
+    running =
+      case Prismatic.Societies.Runtime.SocietyRegistry.lookup_society(id) do
+        {:ok, pid} ->
+          %{status: :running, pid: inspect(pid)}
+
+        {:error, :not_found} ->
+          %{status: :stopped}
+      end
 
     render(conn, :runtime, Map.put(running, :society_id, id))
   end
@@ -507,11 +535,12 @@ defmodule PrismaticWeb.SocietiesApiController do
   def render("error.json", %{changeset: changeset}) do
     %{
       error: "Validation failed",
-      details: Ecto.Changeset.traverse_errors(changeset, fn {msg, opts} ->
-        Enum.reduce(opts, msg, fn {key, value}, acc ->
-          String.replace(acc, "%{#{key}}", to_string(value))
+      details:
+        Ecto.Changeset.traverse_errors(changeset, fn {msg, opts} ->
+          Enum.reduce(opts, msg, fn {key, value}, acc ->
+            String.replace(acc, "%{#{key}}", to_string(value))
+          end)
         end)
-      end)
     }
   end
 

@@ -32,10 +32,13 @@ defmodule PrismaticWeb.Ops.Metric do
   """
 
   use Ecto.Schema
+
   import Ecto.Changeset
 
   alias PrismaticWeb.Accounts.User
-  alias PrismaticWeb.Ops.{Operation, Execution, Playbook}
+  alias PrismaticWeb.Ops.Execution
+  alias PrismaticWeb.Ops.Operation
+  alias PrismaticWeb.Ops.Playbook
 
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id
@@ -47,22 +50,22 @@ defmodule PrismaticWeb.Ops.Metric do
   @classification_levels ~w(public internal confidential secret top_secret)a
 
   schema "ops_metrics" do
-    field :metric_name, :string
-    field :metric_type, Ecto.Enum, values: @metric_types
-    field :value, :float
-    field :unit, :string
-    field :taxonomy, Ecto.Enum, values: @taxonomy_values
-    field :classification_level, Ecto.Enum, values: @classification_levels
-    field :tags, {:array, :string}, default: []
-    field :metadata, :map, default: %{}
-    field :recorded_at, :utc_datetime_usec
-    field :agent_id, :string
-    field :society_id, :string
+    field(:metric_name, :string)
+    field(:metric_type, Ecto.Enum, values: @metric_types)
+    field(:value, :float)
+    field(:unit, :string)
+    field(:taxonomy, Ecto.Enum, values: @taxonomy_values)
+    field(:classification_level, Ecto.Enum, values: @classification_levels)
+    field(:tags, {:array, :string}, default: [])
+    field(:metadata, :map, default: %{})
+    field(:recorded_at, :utc_datetime_usec)
+    field(:agent_id, :string)
+    field(:society_id, :string)
 
-    belongs_to :operation, Operation
-    belongs_to :execution, Execution
-    belongs_to :playbook, Playbook
-    belongs_to :recorder, User, foreign_key: :recorded_by
+    belongs_to(:operation, Operation)
+    belongs_to(:execution, Execution)
+    belongs_to(:playbook, Playbook)
+    belongs_to(:recorder, User, foreign_key: :recorded_by)
 
     timestamps(type: :utc_datetime_usec)
   end
@@ -209,12 +212,17 @@ defmodule PrismaticWeb.Ops.Metric do
     value = get_change(changeset, :value)
 
     case {metric_type, value} do
-      {_, nil} -> changeset
+      {_, nil} ->
+        changeset
+
       {:counter, val} when val < 0 ->
         add_error(changeset, :value, "counter values must be non-negative")
+
       {:timer, val} when val < 0 ->
         add_error(changeset, :value, "timer values must be non-negative")
-      _ -> changeset
+
+      _ ->
+        changeset
     end
   end
 

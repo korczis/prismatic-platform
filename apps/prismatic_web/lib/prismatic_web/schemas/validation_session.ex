@@ -6,9 +6,11 @@ defmodule PrismaticWeb.Schemas.ValidationSession do
   a way to track complex validation workflows across multiple requests.
   """
   use Ecto.Schema
+
   import Ecto.Changeset
 
-  alias PrismaticWeb.Schemas.{ValidationRequest, ValidationChain}
+  alias PrismaticWeb.Schemas.ValidationChain
+  alias PrismaticWeb.Schemas.ValidationRequest
 
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id
@@ -85,11 +87,12 @@ defmodule PrismaticWeb.Schemas.ValidationSession do
       status: determine_session_status(session.total_requests, total_processed)
     }
 
-    attrs = if attrs.status == :completed do
-      Map.put(attrs, :completed_at, DateTime.utc_now())
-    else
-      attrs
-    end
+    attrs =
+      if attrs.status == :completed do
+        Map.put(attrs, :completed_at, DateTime.utc_now())
+      else
+        attrs
+      end
 
     changeset(session, attrs)
   end

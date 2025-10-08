@@ -9,17 +9,21 @@ defmodule Mix.Tasks.Prismatic.Users.CreateAdmin do
 
   use Mix.Task
 
+  alias PrismaticWeb.Accounts.Role
+  alias PrismaticWeb.Accounts.RoleBinding
+  alias PrismaticWeb.Accounts.User
   alias PrismaticWeb.Repo
-  alias PrismaticWeb.Accounts.{User, Role, RoleBinding}
 
   @impl Mix.Task
   def run([email, password]) do
     Mix.Task.run("app.start")
 
     # Create user
-    user = %User{}
-    |> User.changeset(%{email: email, hashed_password: password})  # Stub: plain password
-    |> Repo.insert!()
+    user =
+      %User{}
+      # Stub: plain password
+      |> User.changeset(%{email: email, hashed_password: password})
+      |> Repo.insert!()
 
     # Get admin role
     admin_role = Repo.get_by!(Role, name: "admin")

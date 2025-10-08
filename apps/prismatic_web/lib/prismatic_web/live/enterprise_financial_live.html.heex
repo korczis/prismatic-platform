@@ -7,8 +7,8 @@
       page_title="Enterprise Financial Intelligence"
     />
   </div>
-
-  <!-- 2. PAGE HEADER -->
+  
+<!-- 2. PAGE HEADER -->
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
     <.page_header
       title="Enterprise Financial Intelligence"
@@ -20,8 +20,7 @@
           phx-click="refresh_data"
           class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
         >
-          <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" />
-          Refresh Data
+          <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh Data
         </button>
         <button
           type="button"
@@ -29,14 +28,13 @@
           phx-value-format="pdf"
           class="inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 text-sm font-medium rounded-md text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
         >
-          <.icon name="hero-document-arrow-down" class="w-4 h-4 mr-2" />
-          Export Report
+          <.icon name="hero-document-arrow-down" class="w-4 h-4 mr-2" /> Export Report
         </button>
       </:actions>
     </.page_header>
   </div>
-
-  <!-- 3. MAIN CONTENT -->
+  
+<!-- 3. MAIN CONTENT -->
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
     <%= if @loading do %>
       <div class="flex items-center justify-center py-12">
@@ -63,10 +61,10 @@
                   </dt>
                   <dd class="flex items-baseline">
                     <div class="text-2xl font-semibold text-gray-900 dark:text-white">
-                      <%= Map.get(@financial_overview, :total_revenue, "$0") %>
+                      {Map.get(@financial_overview, :total_revenue, "$0")}
                     </div>
                     <div class="ml-2 flex items-baseline text-sm font-semibold text-green-600">
-                      <%= Map.get(@financial_overview, :revenue_growth, "0%") %>
+                      {Map.get(@financial_overview, :revenue_growth, "0%")}
                     </div>
                   </dd>
                 </dl>
@@ -88,10 +86,10 @@
                   </dt>
                   <dd class="flex items-baseline">
                     <div class="text-2xl font-semibold text-gray-900 dark:text-white">
-                      <%= Map.get(@profitability_metrics, :profit_margin, "0%") %>
+                      {Map.get(@profitability_metrics, :profit_margin, "0%")}
                     </div>
                     <div class="ml-2 flex items-baseline text-sm font-semibold text-blue-600">
-                      <%= Map.get(@profitability_metrics, :margin_trend, "stable") %>
+                      {Map.get(@profitability_metrics, :margin_trend, "stable")}
                     </div>
                   </dd>
                 </dl>
@@ -116,10 +114,10 @@
                   </dt>
                   <dd class="flex items-baseline">
                     <div class="text-2xl font-semibold text-gray-900 dark:text-white">
-                      <%= Map.get(@cash_flow_data, :operating_cash_flow, "$0") %>
+                      {Map.get(@cash_flow_data, :operating_cash_flow, "$0")}
                     </div>
                     <div class="ml-2 flex items-baseline text-sm font-semibold text-purple-600">
-                      <%= Map.get(@cash_flow_data, :cash_flow_trend, "positive") %>
+                      {Map.get(@cash_flow_data, :cash_flow_trend, "positive")}
                     </div>
                   </dd>
                 </dl>
@@ -132,7 +130,10 @@
           <div class="p-5">
             <div class="flex items-center">
               <div class="flex-shrink-0">
-                <.icon name="hero-shield-check" class="h-6 w-6 text-green-600 dark:text-green-400" />
+                <.icon
+                  name="hero-shield-check"
+                  class="h-6 w-6 text-green-600 dark:text-green-400"
+                />
               </div>
               <div class="ml-5 w-0 flex-1">
                 <dl>
@@ -141,10 +142,10 @@
                   </dt>
                   <dd class="flex items-baseline">
                     <div class="text-2xl font-semibold text-gray-900 dark:text-white">
-                      <%= Map.get(@financial_health_score, :overall_score, 0) %>/100
+                      {Map.get(@financial_health_score, :overall_score, 0)}/100
                     </div>
                     <div class="ml-2 flex items-baseline text-sm font-semibold text-green-600">
-                      <%= Map.get(@financial_health_score, :rating, "Good") %>
+                      {Map.get(@financial_health_score, :rating, "Good")}
                     </div>
                   </dd>
                 </dl>
@@ -158,9 +159,12 @@
         <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
           Revenue Trends
         </h3>
-        <div id="revenue-chart" phx-hook="Chart" data-chart-type="line" data-chart-data={
-          Jason.encode!(@chart_data.revenue_trend)
-        }>
+        <div
+          id="revenue-chart"
+          phx-hook="Chart"
+          data-chart-type="line"
+          data-chart-data={Jason.encode!(@chart_data.revenue_trend)}
+        >
           <canvas></canvas>
         </div>
       </div>
@@ -171,9 +175,12 @@
           <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
             Revenue Breakdown
           </h3>
-          <div id="revenue-breakdown-chart" phx-hook="Chart" data-chart-type="doughnut" data-chart-data={
-            Jason.encode!(@chart_data.revenue_breakdown)
-          }>
+          <div
+            id="revenue-breakdown-chart"
+            phx-hook="Chart"
+            data-chart-type="doughnut"
+            data-chart-data={Jason.encode!(@chart_data.revenue_breakdown)}
+          >
             <canvas></canvas>
           </div>
         </div>
@@ -182,9 +189,12 @@
           <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
             Cost Analysis
           </h3>
-          <div id="cost-analysis-chart" phx-hook="Chart" data-chart-type="bar" data-chart-data={
-            Jason.encode!(@chart_data.cost_breakdown)
-          }>
+          <div
+            id="cost-analysis-chart"
+            phx-hook="Chart"
+            data-chart-type="bar"
+            data-chart-data={Jason.encode!(@chart_data.cost_breakdown)}
+          >
             <canvas></canvas>
           </div>
         </div>
@@ -230,13 +240,13 @@
               <%= for metric <- Map.get(@revenue_metrics, :detailed_metrics, []) do %>
                 <tr>
                   <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">
-                    <%= metric.name %>
+                    {metric.name}
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                    <%= metric.current %>
+                    {metric.current}
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                    <%= metric.previous %>
+                    {metric.previous}
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap text-sm">
                     <span class={
@@ -244,7 +254,7 @@
                         do: "text-green-600 dark:text-green-400",
                         else: "text-red-600 dark:text-red-400"
                     }>
-                      <%= metric.change %>
+                      {metric.change}
                     </span>
                   </td>
                 </tr>

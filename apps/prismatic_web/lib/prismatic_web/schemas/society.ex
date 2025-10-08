@@ -7,11 +7,17 @@ defmodule PrismaticWeb.Schemas.Society do
   """
 
   use Ecto.Schema
+
   import Ecto.Changeset
   import Ecto.Query
 
   alias Prismatic.Repo
-  alias PrismaticWeb.Schemas.{LlmSocieties, SocietyAgent, SocietyWorkflow, SocietyTask, SocietyExecution, SocietyCollaboration}
+  alias PrismaticWeb.Schemas.LlmSocieties
+  alias PrismaticWeb.Schemas.SocietyAgent
+  alias PrismaticWeb.Schemas.SocietyCollaboration
+  alias PrismaticWeb.Schemas.SocietyExecution
+  alias PrismaticWeb.Schemas.SocietyTask
+  alias PrismaticWeb.Schemas.SocietyWorkflow
 
   @type society_type :: :osint | :threat | :compliance | :analysis | :research | :custom
   @type society_status :: :created | :active | :idle | :paused | :archived | :error
@@ -116,6 +122,7 @@ defmodule PrismaticWeb.Schemas.Society do
         goals when is_list(goals) ->
           invalid_goals = Enum.reject(goals, &(is_binary(&1) and String.length(&1) > 0 and String.length(&1) <= 200))
           if Enum.empty?(invalid_goals), do: [], else: [goals: "contains invalid goals"]
+
         _ ->
           [goals: "must be a list"]
       end
@@ -126,8 +133,11 @@ defmodule PrismaticWeb.Schemas.Society do
     validate_change(changeset, :capabilities, fn :capabilities, capabilities ->
       case capabilities do
         capabilities when is_list(capabilities) ->
-          invalid_caps = Enum.reject(capabilities, &(is_binary(&1) and String.length(&1) > 0 and String.length(&1) <= 100))
+          invalid_caps =
+            Enum.reject(capabilities, &(is_binary(&1) and String.length(&1) > 0 and String.length(&1) <= 100))
+
           if Enum.empty?(invalid_caps), do: [], else: [capabilities: "contains invalid capabilities"]
+
         _ ->
           [capabilities: "must be a list"]
       end
@@ -211,7 +221,8 @@ defmodule PrismaticWeb.Schemas.Society do
   Gets a society by ID with preloaded associations.
   """
   def get_society_with_associations!(id) do
-    Repo.get!(__MODULE__, id)
+    __MODULE__
+    |> Repo.get!(id)
     |> Repo.preload([:llm_society, :agents, :workflows, :tasks, :executions, :collaborations])
   end
 
@@ -226,24 +237,21 @@ defmodule PrismaticWeb.Schemas.Society do
   Lists societies by status.
   """
   def list_societies_by_status(status) do
-    from(s in __MODULE__, where: s.status == ^status)
-    |> Repo.all()
+    Repo.all(from(s in __MODULE__, where: s.status == ^status))
   end
 
   @doc """
   Lists societies by type.
   """
   def list_societies_by_type(type) do
-    from(s in __MODULE__, where: s.type == ^type)
-    |> Repo.all()
+    Repo.all(from(s in __MODULE__, where: s.type == ^type))
   end
 
   @doc """
   Lists active societies (not archived or error status).
   """
   def list_active_societies do
-    from(s in __MODULE__, where: s.status in ["created", "active", "idle", "paused"])
-    |> Repo.all()
+    Repo.all(from(s in __MODULE__, where: s.status in ["created", "active", "idle", "paused"]))
   end
 
   @doc """
@@ -270,10 +278,7 @@ defmodule PrismaticWeb.Schemas.Society do
   def search_societies(query) when is_binary(query) do
     search_term = "%#{query}%"
 
-    from(s in __MODULE__,
-      where: ilike(s.name, ^search_term) or ilike(s.description, ^search_term)
-    )
-    |> Repo.all()
+    Repo.all(from(s in __MODULE__, where: ilike(s.name, ^search_term) or ilike(s.description, ^search_term)))
   end
 
   @doc """
@@ -293,22 +298,25 @@ defmodule PrismaticWeb.Schemas.Society do
   end
 
   defp calculate_success_rate(%{total_tasks: 0}), do: 0.0
+
   defp calculate_success_rate(%{total_tasks: total, completed_tasks: completed}) do
     Float.round(completed / total * 100, 2)
   end
 
   defp count_active_agents(society_id) do
-    from(a in SocietyAgent, where: a.society_id == ^society_id and a.status == "active")
-    |> Repo.aggregate(:count)
+    Repo.aggregate(from(a in SocietyAgent, where: a.society_id == ^society_id and a.status == "active"), :count)
   end
 
   defp count_workflows(society_id) do
-    from(w in SocietyWorkflow, where: w.society_id == ^society_id and w.status == "active")
-    |> Repo.aggregate(:count)
+    Repo.aggregate(from(w in SocietyWorkflow, where: w.society_id == ^society_id and w.status == "active"), :count)
   end
 
   defp count_active_executions(society_id) do
-    from(e in SocietyExecution, where: e.society_id == ^society_id and e.status in ["pending", "initializing", "running", "paused"])
-    |> Repo.aggregate(:count)
+    Repo.aggregate(
+      from(e in SocietyExecution,
+        where: e.society_id == ^society_id and e.status in ["pending", "initializing", "running", "paused"]
+      ),
+      :count
+    )
   end
 end

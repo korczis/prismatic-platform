@@ -45,8 +45,8 @@ defmodule PrismaticWeb.MultiAgentChatLive do
             Conversational interface enabling natural language collaboration with multiple AI agents,
             coordinating expertise across domains for complex problem-solving.
           </p>
-
-          <!-- Coming Online Badge -->
+          
+    <!-- Coming Online Badge -->
           <div class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-blue-600 to-cyan-600 text-white rounded-2xl shadow-lg">
             <svg
               class="w-5 h-5 mr-2 animate-spin"
@@ -64,8 +64,8 @@ defmodule PrismaticWeb.MultiAgentChatLive do
             <span class="font-semibold">Coming Online - Full Implementation Pending</span>
           </div>
         </div>
-
-        <!-- Feature Preview -->
+        
+    <!-- Feature Preview -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-lg border border-gray-200 dark:border-gray-700">
             <div class="text-blue-600 dark:text-blue-400 text-3xl font-bold mb-2">Concurrent</div>
@@ -91,8 +91,8 @@ defmodule PrismaticWeb.MultiAgentChatLive do
             </div>
           </div>
         </div>
-
-        <!-- TODO Notice -->
+        
+    <!-- TODO Notice -->
         <div class="mt-12 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-700 rounded-2xl p-6">
           <div class="flex items-start">
             <svg

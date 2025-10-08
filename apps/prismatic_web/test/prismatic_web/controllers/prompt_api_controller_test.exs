@@ -1,8 +1,10 @@
 defmodule PrismaticWeb.PromptApiControllerTest do
   use PrismaticWeb.ConnCase, async: true
 
-  alias PrismaticWeb.Schemas.{LlmPrompts, LlmPromptVersions}
-  alias PrismaticWeb.{PromptLibrary, PromptAnalytics}
+  alias PrismaticWeb.PromptAnalytics
+  alias PrismaticWeb.PromptLibrary
+  alias PrismaticWeb.Schemas.LlmPrompts
+  alias PrismaticWeb.Schemas.LlmPromptVersions
 
   @valid_prompt_attrs %{
     "title" => "Test Prompt",
@@ -29,15 +31,16 @@ defmodule PrismaticWeb.PromptApiControllerTest do
   describe "GET /api/v1/prompts" do
     test "returns empty list when no prompts exist", %{conn: conn} do
       conn = get(conn, ~p"/api/v1/prompts")
+
       assert json_response(conn, 200) == %{
-        "data" => [],
-        "meta" => %{
-          "total" => 0,
-          "page" => 1,
-          "per_page" => 20,
-          "total_pages" => 0
-        }
-      }
+               "data" => [],
+               "meta" => %{
+                 "total" => 0,
+                 "page" => 1,
+                 "per_page" => 20,
+                 "total_pages" => 0
+               }
+             }
     end
 
     test "returns list of prompts with pagination", %{conn: conn} do
@@ -149,19 +152,18 @@ defmodule PrismaticWeb.PromptApiControllerTest do
     test "updates prompt with valid attributes", %{conn: conn} do
       {:ok, prompt} = create_prompt(@valid_prompt_attrs)
 
-      conn = put(conn, ~p"/api/v1/prompts/#{prompt.id}",
-        prompt: %{"title" => "Updated Title"})
+      conn = put(conn, ~p"/api/v1/prompts/#{prompt.id}", prompt: %{"title" => "Updated Title"})
       response = json_response(conn, 200)
 
       assert response["data"]["title"] == "Updated Title"
-      assert response["data"]["slug"] == "test-prompt"  # unchanged
+      # unchanged
+      assert response["data"]["slug"] == "test-prompt"
     end
 
     test "returns errors with invalid attributes", %{conn: conn} do
       {:ok, prompt} = create_prompt(@valid_prompt_attrs)
 
-      conn = put(conn, ~p"/api/v1/prompts/#{prompt.id}",
-        prompt: %{"title" => ""})
+      conn = put(conn, ~p"/api/v1/prompts/#{prompt.id}", prompt: %{"title" => ""})
 
       assert json_response(conn, 422)
     end
@@ -169,8 +171,7 @@ defmodule PrismaticWeb.PromptApiControllerTest do
     test "tracks update event in analytics", %{conn: conn} do
       {:ok, prompt} = create_prompt(@valid_prompt_attrs)
 
-      put(conn, ~p"/api/v1/prompts/#{prompt.id}",
-        prompt: %{"title" => "Updated"})
+      put(conn, ~p"/api/v1/prompts/#{prompt.id}", prompt: %{"title" => "Updated"})
 
       # Verify analytics tracking doesn't error
       {:ok, metrics} = PromptAnalytics.get_metrics(prompt.id)
@@ -196,10 +197,12 @@ defmodule PrismaticWeb.PromptApiControllerTest do
 
     test "cascades delete to versions", %{conn: conn} do
       {:ok, prompt} = create_prompt(@valid_prompt_attrs)
-      {:ok, _version} = PromptLibrary.create_version(prompt.id, %{
-        "version" => "1.1.0",
-        "message" => "Test version"
-      })
+
+      {:ok, _version} =
+        PromptLibrary.create_version(prompt.id, %{
+          "version" => "1.1.0",
+          "message" => "Test version"
+        })
 
       delete(conn, ~p"/api/v1/prompts/#{prompt.id}")
 
@@ -211,14 +214,14 @@ defmodule PrismaticWeb.PromptApiControllerTest do
 
   describe "POST /api/v1/prompts/:id/test" do
     test "tests prompt rendering with parameters", %{conn: conn} do
-      {:ok, prompt} = create_prompt(%{
-        "title" => "Greeting",
-        "slug" => "greeting",
-        "body" => "Hello {{name}}, welcome to {{place}}!"
-      })
+      {:ok, prompt} =
+        create_prompt(%{
+          "title" => "Greeting",
+          "slug" => "greeting",
+          "body" => "Hello {{name}}, welcome to {{place}}!"
+        })
 
-      conn = post(conn, ~p"/api/v1/prompts/#{prompt.id}/test",
-        params: %{"name" => "Alice", "place" => "Wonderland"})
+      conn = post(conn, ~p"/api/v1/prompts/#{prompt.id}/test", params: %{"name" => "Alice", "place" => "Wonderland"})
       response = json_response(conn, 200)
 
       assert response["data"]["rendered"] == "Hello Alice, welcome to Wonderland!"
@@ -226,14 +229,15 @@ defmodule PrismaticWeb.PromptApiControllerTest do
     end
 
     test "returns error for missing required parameters", %{conn: conn} do
-      {:ok, prompt} = create_prompt(%{
-        "title" => "Greeting",
-        "slug" => "greeting",
-        "body" => "Hello {{name}}!",
-        "front_matter" => %{
-          "params" => %{"name" => %{"type" => "string", "required" => true}}
-        }
-      })
+      {:ok, prompt} =
+        create_prompt(%{
+          "title" => "Greeting",
+          "slug" => "greeting",
+          "body" => "Hello {{name}}!",
+          "front_matter" => %{
+            "params" => %{"name" => %{"type" => "string", "required" => true}}
+          }
+        })
 
       conn = post(conn, ~p"/api/v1/prompts/#{prompt.id}/test", params: %{})
 
@@ -243,11 +247,11 @@ defmodule PrismaticWeb.PromptApiControllerTest do
     test "tracks test event in analytics", %{conn: conn} do
       {:ok, prompt} = create_prompt(@valid_prompt_attrs)
 
-      post(conn, ~p"/api/v1/prompts/#{prompt.id}/test",
-        params: %{"name" => "Test"})
+      post(conn, ~p"/api/v1/prompts/#{prompt.id}/test", params: %{"name" => "Test"})
 
       {:ok, metrics} = PromptAnalytics.get_metrics(prompt.id)
-      assert metrics.tests >= 0  # May be 0 if async
+      # May be 0 if async
+      assert metrics.tests >= 0
     end
   end
 
@@ -255,10 +259,12 @@ defmodule PrismaticWeb.PromptApiControllerTest do
     test "executes prompt with LLM (stub)", %{conn: conn} do
       {:ok, prompt} = create_prompt(@valid_prompt_attrs)
 
-      conn = post(conn, ~p"/api/v1/prompts/#{prompt.id}/execute",
-        params: %{"name" => "Alice"},
-        provider: "mock",
-        model: "test-model")
+      conn =
+        post(conn, ~p"/api/v1/prompts/#{prompt.id}/execute",
+          params: %{"name" => "Alice"},
+          provider: "mock",
+          model: "test-model"
+        )
 
       response = json_response(conn, 200)
 
@@ -283,14 +289,17 @@ defmodule PrismaticWeb.PromptApiControllerTest do
     test "returns list of versions ordered by creation date", %{conn: conn} do
       {:ok, prompt} = create_prompt(@valid_prompt_attrs)
 
-      {:ok, _v2} = PromptLibrary.create_version(prompt.id, %{
-        "version" => "1.1.0",
-        "message" => "Added feature"
-      })
-      {:ok, _v3} = PromptLibrary.create_version(prompt.id, %{
-        "version" => "1.2.0",
-        "message" => "Bug fix"
-      })
+      {:ok, _v2} =
+        PromptLibrary.create_version(prompt.id, %{
+          "version" => "1.1.0",
+          "message" => "Added feature"
+        })
+
+      {:ok, _v3} =
+        PromptLibrary.create_version(prompt.id, %{
+          "version" => "1.2.0",
+          "message" => "Bug fix"
+        })
 
       conn = get(conn, ~p"/api/v1/prompts/#{prompt.id}/versions")
       response = json_response(conn, 200)
@@ -306,11 +315,13 @@ defmodule PrismaticWeb.PromptApiControllerTest do
   describe "GET /api/v1/prompts/:id/versions/:version" do
     test "returns specific version details", %{conn: conn} do
       {:ok, prompt} = create_prompt(@valid_prompt_attrs)
-      {:ok, _version} = PromptLibrary.create_version(prompt.id, %{
-        "version" => "1.1.0",
-        "message" => "Test version",
-        "author" => "test@example.com"
-      })
+
+      {:ok, _version} =
+        PromptLibrary.create_version(prompt.id, %{
+          "version" => "1.1.0",
+          "message" => "Test version",
+          "author" => "test@example.com"
+        })
 
       conn = get(conn, ~p"/api/v1/prompts/#{prompt.id}/versions/1.1.0")
       response = json_response(conn, 200)
@@ -332,12 +343,15 @@ defmodule PrismaticWeb.PromptApiControllerTest do
     test "creates new version with valid attributes", %{conn: conn} do
       {:ok, prompt} = create_prompt(@valid_prompt_attrs)
 
-      conn = post(conn, ~p"/api/v1/prompts/#{prompt.id}/versions",
-        version: %{
-          "version" => "1.1.0",
-          "message" => "Added new feature",
-          "author" => "dev@example.com"
-        })
+      conn =
+        post(conn, ~p"/api/v1/prompts/#{prompt.id}/versions",
+          version: %{
+            "version" => "1.1.0",
+            "message" => "Added new feature",
+            "author" => "dev@example.com"
+          }
+        )
+
       response = json_response(conn, 201)
 
       assert response["data"]["version"] == "1.1.0"
@@ -349,12 +363,11 @@ defmodule PrismaticWeb.PromptApiControllerTest do
       {:ok, prompt} = create_prompt(@valid_prompt_attrs)
 
       # Create version 1.1.0
-      post(conn, ~p"/api/v1/prompts/#{prompt.id}/versions",
-        version: %{"version" => "1.1.0", "message" => "First"})
+      post(conn, ~p"/api/v1/prompts/#{prompt.id}/versions", version: %{"version" => "1.1.0", "message" => "First"})
 
       # Try to create same version again
-      conn = post(conn, ~p"/api/v1/prompts/#{prompt.id}/versions",
-        version: %{"version" => "1.1.0", "message" => "Duplicate"})
+      conn =
+        post(conn, ~p"/api/v1/prompts/#{prompt.id}/versions", version: %{"version" => "1.1.0", "message" => "Duplicate"})
 
       assert json_response(conn, 422)
     end
@@ -362,8 +375,8 @@ defmodule PrismaticWeb.PromptApiControllerTest do
     test "validates semver format", %{conn: conn} do
       {:ok, prompt} = create_prompt(@valid_prompt_attrs)
 
-      conn = post(conn, ~p"/api/v1/prompts/#{prompt.id}/versions",
-        version: %{"version" => "invalid", "message" => "Test"})
+      conn =
+        post(conn, ~p"/api/v1/prompts/#{prompt.id}/versions", version: %{"version" => "invalid", "message" => "Test"})
 
       assert json_response(conn, 422)
     end
@@ -389,7 +402,7 @@ defmodule PrismaticWeb.PromptApiControllerTest do
       {:ok, prompt} = create_prompt(@valid_prompt_attrs)
 
       start_date = Date.utc_today() |> Date.add(-7) |> Date.to_iso8601()
-      end_date = Date.utc_today() |> Date.to_iso8601()
+      end_date = Date.to_iso8601(Date.utc_today())
 
       conn = get(conn, ~p"/api/v1/prompts/#{prompt.id}/analytics?start_date=#{start_date}&end_date=#{end_date}")
       response = json_response(conn, 200)

@@ -9,6 +9,8 @@ defmodule PrismaticWeb.Alerts.Alert do
   - Timestamps and user actions
   """
 
+  alias PrismaticWeb.Alerts.Rule
+
   @enforce_keys [:id, :rule_id, :title, :severity, :triggered_at]
   defstruct [
     :id,
@@ -33,25 +35,23 @@ defmodule PrismaticWeb.Alerts.Alert do
   @type severity :: :info | :warning | :critical
 
   @type t :: %__MODULE__{
-    id: String.t(),
-    rule_id: String.t(),
-    title: String.t(),
-    description: String.t() | nil,
-    severity: severity(),
-    metric_name: String.t() | nil,
-    threshold: number() | nil,
-    actual_value: number() | nil,
-    status: status(),
-    triggered_at: DateTime.t(),
-    acknowledged_at: DateTime.t() | nil,
-    acknowledged_by: String.t() | nil,
-    resolved_at: DateTime.t() | nil,
-    resolved_by: String.t() | nil,
-    resolution_note: String.t() | nil,
-    metadata: map()
-  }
-
-  alias PrismaticWeb.Alerts.Rule
+          id: String.t(),
+          rule_id: String.t(),
+          title: String.t(),
+          description: String.t() | nil,
+          severity: severity(),
+          metric_name: String.t() | nil,
+          threshold: number() | nil,
+          actual_value: number() | nil,
+          status: status(),
+          triggered_at: DateTime.t(),
+          acknowledged_at: DateTime.t() | nil,
+          acknowledged_by: String.t() | nil,
+          resolved_at: DateTime.t() | nil,
+          resolved_by: String.t() | nil,
+          resolution_note: String.t() | nil,
+          metadata: map()
+        }
 
   @doc """
   Creates a new alert from a rule violation.
@@ -108,11 +108,7 @@ defmodule PrismaticWeb.Alerts.Alert do
   """
   @spec acknowledge(t(), String.t()) :: t()
   def acknowledge(alert, user_id) do
-    %{alert |
-      status: :acknowledged,
-      acknowledged_at: DateTime.utc_now(),
-      acknowledged_by: user_id
-    }
+    %{alert | status: :acknowledged, acknowledged_at: DateTime.utc_now(), acknowledged_by: user_id}
   end
 
   @doc """
@@ -120,12 +116,7 @@ defmodule PrismaticWeb.Alerts.Alert do
   """
   @spec resolve(t(), String.t(), String.t() | nil) :: t()
   def resolve(alert, user_id, resolution_note \\ nil) do
-    %{alert |
-      status: :resolved,
-      resolved_at: DateTime.utc_now(),
-      resolved_by: user_id,
-      resolution_note: resolution_note
-    }
+    %{alert | status: :resolved, resolved_at: DateTime.utc_now(), resolved_by: user_id, resolution_note: resolution_note}
   end
 
   @doc """
@@ -162,6 +153,7 @@ defmodule PrismaticWeb.Alerts.Alert do
   """
   @spec resolution_duration_seconds(t()) :: integer() | nil
   def resolution_duration_seconds(%__MODULE__{resolved_at: nil}), do: nil
+
   def resolution_duration_seconds(%__MODULE__{triggered_at: triggered_at, resolved_at: resolved_at}) do
     DateTime.diff(resolved_at, triggered_at, :second)
   end
@@ -224,20 +216,21 @@ defmodule PrismaticWeb.Alerts.Alert do
   ## Private Functions
 
   defp generate_id do
-    :crypto.strong_rand_bytes(12) |> Base.encode16(case: :lower)
+    12 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)
   end
 
   defp generate_description(rule, actual_value) do
     case {rule.metric_name, rule.threshold, actual_value} do
       {metric, threshold, value} when not is_nil(metric) and not is_nil(threshold) ->
-        operator_text = case rule.operator do
-          :gt -> "exceeded"
-          :gte -> "reached or exceeded"
-          :lt -> "fell below"
-          :lte -> "fell to or below"
-          :eq -> "equals"
-          :neq -> "does not equal"
-        end
+        operator_text =
+          case rule.operator do
+            :gt -> "exceeded"
+            :gte -> "reached or exceeded"
+            :lt -> "fell below"
+            :lte -> "fell to or below"
+            :eq -> "equals"
+            :neq -> "does not equal"
+          end
 
         "#{metric} #{operator_text} threshold of #{threshold} (actual: #{value})"
 
@@ -247,6 +240,7 @@ defmodule PrismaticWeb.Alerts.Alert do
   end
 
   defp format_metric_info(%__MODULE__{metric_name: nil}), do: nil
+
   defp format_metric_info(alert) do
     %{
       metric_name: alert.metric_name,
@@ -257,6 +251,7 @@ defmodule PrismaticWeb.Alerts.Alert do
   end
 
   defp format_acknowledgment_info(%__MODULE__{acknowledged_at: nil}), do: nil
+
   defp format_acknowledgment_info(alert) do
     %{
       acknowledged_at: alert.acknowledged_at,
@@ -266,6 +261,7 @@ defmodule PrismaticWeb.Alerts.Alert do
   end
 
   defp format_resolution_info(%__MODULE__{resolved_at: nil}), do: nil
+
   defp format_resolution_info(alert) do
     %{
       resolved_at: alert.resolved_at,
@@ -277,6 +273,7 @@ defmodule PrismaticWeb.Alerts.Alert do
 
   defp calculate_violation_percentage(%__MODULE__{threshold: nil}), do: nil
   defp calculate_violation_percentage(%__MODULE__{threshold: 0}), do: nil
+
   defp calculate_violation_percentage(alert) do
     case alert.actual_value do
       nil -> nil

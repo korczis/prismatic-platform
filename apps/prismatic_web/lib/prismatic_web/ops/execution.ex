@@ -34,10 +34,13 @@ defmodule PrismaticWeb.Ops.Execution do
   """
 
   use Ecto.Schema
+
   import Ecto.Changeset
 
   alias PrismaticWeb.Accounts.User
-  alias PrismaticWeb.Ops.{Operation, Playbook, Metric}
+  alias PrismaticWeb.Ops.Metric
+  alias PrismaticWeb.Ops.Operation
+  alias PrismaticWeb.Ops.Playbook
 
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id
@@ -49,26 +52,26 @@ defmodule PrismaticWeb.Ops.Execution do
   @classification_levels ~w(public internal confidential secret top_secret)a
 
   schema "ops_executions" do
-    field :execution_id, :string
-    field :status, Ecto.Enum, values: @status_values, default: :pending
-    field :priority, Ecto.Enum, values: @priority_values, default: :medium
-    field :agent_id, :string
-    field :society_id, :string
-    field :started_at, :utc_datetime_usec
-    field :completed_at, :utc_datetime_usec
-    field :duration_ms, :integer
-    field :result_data, :map, default: %{}
-    field :error_message, :string
-    field :logs, :string
-    field :metadata, :map, default: %{}
-    field :classification_level, Ecto.Enum, values: @classification_levels
-    field :audit_trail, {:array, :map}, default: []
+    field(:execution_id, :string)
+    field(:status, Ecto.Enum, values: @status_values, default: :pending)
+    field(:priority, Ecto.Enum, values: @priority_values, default: :medium)
+    field(:agent_id, :string)
+    field(:society_id, :string)
+    field(:started_at, :utc_datetime_usec)
+    field(:completed_at, :utc_datetime_usec)
+    field(:duration_ms, :integer)
+    field(:result_data, :map, default: %{})
+    field(:error_message, :string)
+    field(:logs, :string)
+    field(:metadata, :map, default: %{})
+    field(:classification_level, Ecto.Enum, values: @classification_levels)
+    field(:audit_trail, {:array, :map}, default: [])
 
-    belongs_to :operation, Operation
-    belongs_to :playbook, Playbook
-    belongs_to :executor, User, foreign_key: :executed_by
+    belongs_to(:operation, Operation)
+    belongs_to(:playbook, Playbook)
+    belongs_to(:executor, User, foreign_key: :executed_by)
 
-    has_many :metrics, Metric, foreign_key: :execution_id
+    has_many(:metrics, Metric, foreign_key: :execution_id)
 
     timestamps(type: :utc_datetime_usec)
   end
@@ -150,7 +153,7 @@ defmodule PrismaticWeb.Ops.Execution do
   @spec log_changeset(t(), String.t()) :: Ecto.Changeset.t()
   def log_changeset(execution, new_log) do
     existing_logs = execution.logs || ""
-    timestamp = DateTime.utc_now() |> DateTime.to_iso8601()
+    timestamp = DateTime.to_iso8601(DateTime.utc_now())
     updated_logs = "#{existing_logs}\n[#{timestamp}] #{new_log}"
 
     execution
@@ -224,9 +227,11 @@ defmodule PrismaticWeb.Ops.Execution do
   """
   @spec duration_ms(t()) :: integer() | nil
   def duration_ms(%__MODULE__{started_at: nil}), do: nil
+
   def duration_ms(%__MODULE__{started_at: started_at, completed_at: nil}) do
     DateTime.diff(DateTime.utc_now(), started_at, :millisecond)
   end
+
   def duration_ms(%__MODULE__{started_at: started_at, completed_at: completed_at}) do
     DateTime.diff(completed_at, started_at, :millisecond)
   end
@@ -236,6 +241,7 @@ defmodule PrismaticWeb.Ops.Execution do
   """
   @spec latest_audit_event(t()) :: map() | nil
   def latest_audit_event(%__MODULE__{audit_trail: []}), do: nil
+
   def latest_audit_event(%__MODULE__{audit_trail: audit_trail}) do
     List.last(audit_trail)
   end
@@ -247,14 +253,26 @@ defmodule PrismaticWeb.Ops.Execution do
     new_status = get_change(changeset, :status)
 
     case {old_status, new_status} do
-      {_, nil} -> changeset
-      {:completed, _} -> add_error(changeset, :status, "Cannot change status of completed execution")
-      {:failed, _} -> add_error(changeset, :status, "Cannot change status of failed execution")
-      {:cancelled, _} -> add_error(changeset, :status, "Cannot change status of cancelled execution")
-      {:timeout, _} -> add_error(changeset, :status, "Cannot change status of timed out execution")
+      {_, nil} ->
+        changeset
+
+      {:completed, _} ->
+        add_error(changeset, :status, "Cannot change status of completed execution")
+
+      {:failed, _} ->
+        add_error(changeset, :status, "Cannot change status of failed execution")
+
+      {:cancelled, _} ->
+        add_error(changeset, :status, "Cannot change status of cancelled execution")
+
+      {:timeout, _} ->
+        add_error(changeset, :status, "Cannot change status of timed out execution")
+
       {:pending, status} when status not in [:running, :cancelled] ->
         add_error(changeset, :status, "Pending executions can only move to running or cancelled")
-      _ -> changeset
+
+      _ ->
+        changeset
     end
   end
 
@@ -266,6 +284,7 @@ defmodule PrismaticWeb.Ops.Execution do
         else
           changeset
         end
+
       _ ->
         changeset
     end
@@ -279,6 +298,7 @@ defmodule PrismaticWeb.Ops.Execution do
         else
           changeset
         end
+
       _ ->
         changeset
     end
@@ -311,9 +331,12 @@ defmodule PrismaticWeb.Ops.Execution do
 
   defp add_audit_event_for_status_change(changeset) do
     case get_change(changeset, :status) do
-      nil -> changeset
+      nil ->
+        changeset
+
       new_status ->
         old_status = changeset.data.status
+
         add_audit_event(changeset, "status_changed", %{
           from: old_status,
           to: new_status

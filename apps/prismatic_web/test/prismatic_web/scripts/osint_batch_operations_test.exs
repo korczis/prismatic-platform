@@ -194,7 +194,8 @@ defmodule PrismaticWeb.Scripts.OsintBatchOperationsTest do
 
       # Old report should be deleted, recent should remain
       reports = Osint.list_reports()
-      assert length(reports) <= 2  # May vary based on mock
+      # May vary based on mock
+      assert length(reports) <= 2
     end
 
     test "does not delete non-completed reports" do
@@ -207,7 +208,7 @@ defmodule PrismaticWeb.Scripts.OsintBatchOperationsTest do
       assert {:ok, _count} = OsintBatchOperations.cleanup_old_reports(30)
 
       # Queued report should still exist
-      assert Osint.get_report(queued.id) != nil
+      assert Osint.get_report(queued.id)
     end
   end
 
@@ -263,7 +264,7 @@ defmodule PrismaticWeb.Scripts.OsintBatchOperationsTest do
       assert {:ok, ^output_file} = OsintBatchOperations.export_reports(:json, output_file)
 
       # Verify export contains completed reports
-      {:ok, exported} = File.read!(output_file) |> Jason.decode()
+      {:ok, exported} = output_file |> File.read!() |> Jason.decode()
       assert length(exported) == 3
 
       completed_count = Enum.count(exported, fn r -> r["status"] == "completed" end)

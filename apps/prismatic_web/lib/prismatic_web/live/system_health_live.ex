@@ -79,6 +79,7 @@ defmodule PrismaticWeb.SystemHealthLive do
 
   defp load_system_metrics(socket) do
     metrics = generate_current_metrics(socket.assigns.system_type)
+
     socket
     |> assign(:metrics, metrics)
     |> assign(:agent_health, fetch_agent_health())
@@ -207,7 +208,7 @@ defmodule PrismaticWeb.SystemHealthLive do
           page_title={@page_title}
         />
       </div>
-
+      
     <!-- 2. PAGE HEADER -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <.page_header
@@ -215,7 +216,7 @@ defmodule PrismaticWeb.SystemHealthLive do
           subtitle={"Real-time monitoring and detailed analysis of #{String.replace(@system_type, "_", " ")} metrics"}
         />
       </div>
-
+      
     <!-- 3. MAIN CONTENT -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <!-- Quick actions -->
@@ -236,7 +237,7 @@ defmodule PrismaticWeb.SystemHealthLive do
             <span class="text-sm text-gray-600">Live updates every 3 seconds</span>
           </div>
         </div>
-
+        
     <!-- Current Status Overview -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           <div class={"bg-white rounded-lg shadow-md border-2 #{get_bg_color(@metrics[:current_usage] || 0)} p-6"}>
@@ -373,7 +374,7 @@ defmodule PrismaticWeb.SystemHealthLive do
             </div>
           <% end %>
         </div>
-
+        
     <!-- Real-time Chart -->
         <div class="bg-white rounded-lg shadow-md border border-gray-200 p-6 mb-8">
           <div class="flex items-center justify-between mb-4">
@@ -390,7 +391,7 @@ defmodule PrismaticWeb.SystemHealthLive do
             <canvas id="system-chart" phx-hook="SystemChart" class="w-full h-full"></canvas>
           </div>
         </div>
-
+        
     <!-- Detailed Metrics Table -->
         <div class="bg-white rounded-lg shadow-md border border-gray-200">
           <div class="px-6 py-4 border-b border-gray-200">

@@ -306,7 +306,8 @@ defmodule PrismaticWeb.Plugs.HealthCheck do
 
   defp check_external_services do
     # Check external service connectivity
-    services_healthy = true  # Simplified for now
+    # Simplified for now
+    services_healthy = true
 
     %{
       healthy: services_healthy,
@@ -330,6 +331,6 @@ defmodule PrismaticWeb.Plugs.HealthCheck do
     total_checks = map_size(checks)
     healthy_checks = Enum.count(checks, fn {_key, check} -> check.healthy end)
 
-    (healthy_checks / total_checks * 100) |> Float.round(1)
+    Float.round(healthy_checks / total_checks * 100, 1)
   end
 end

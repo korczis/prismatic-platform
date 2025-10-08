@@ -22,8 +22,10 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
   @valid_tabs ~w(overview revenue costs cash_flow ratios forecasting)
 
   # Update intervals
-  @financial_update_interval 30_000  # 30 seconds
-  @chart_update_interval 5_000       # 5 seconds
+  # 30 seconds
+  @financial_update_interval 30_000
+  # 5 seconds
+  @chart_update_interval 5_000
 
   @impl true
   def mount(_params, _session, socket) do
@@ -100,6 +102,7 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
     case export_financial_data(format, entity_id, socket.assigns) do
       {:ok, _result} ->
         {:noreply, put_flash(socket, :success, "#{String.upcase(format)} report exported successfully")}
+
       {:error, reason} ->
         {:noreply, put_flash(socket, :error, "Export failed: #{reason}")}
     end
@@ -120,6 +123,7 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
     schedule_financial_update()
 
     entity_id = socket.assigns.entity_id
+
     socket =
       socket
       |> load_financial_data(entity_id)
@@ -151,8 +155,8 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
           page_title="Enterprise Financial Intelligence"
         />
       </div>
-
-      <!-- Page Header -->
+      
+    <!-- Page Header -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div class="md:flex md:items-center md:justify-between">
           <.page_header
@@ -171,8 +175,8 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
                 Updated: {Calendar.strftime(@last_updated, "%H:%M:%S")}
               </span>
             </div>
-
-            <!-- Action Buttons -->
+            
+    <!-- Action Buttons -->
             <button
               phx-click="refresh_data"
               disabled={@loading}
@@ -187,8 +191,7 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
                 @click="open = !open"
                 class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-green-600 hover:bg-green-700 rounded-lg"
               >
-                <.icon name="document-arrow-down" class="w-4 h-4 mr-2" />
-                Export Report
+                <.icon name="document-arrow-down" class="w-4 h-4 mr-2" /> Export Report
                 <.icon name="chevron-down" class="w-4 h-4 ml-2" />
               </button>
 
@@ -203,24 +206,21 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
                     phx-value-format="pdf"
                     class="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-600"
                   >
-                    <.icon name="document" class="w-4 h-4 mr-2 inline" />
-                    Financial PDF Report
+                    <.icon name="document" class="w-4 h-4 mr-2 inline" /> Financial PDF Report
                   </button>
                   <button
                     phx-click="export_financial_report"
                     phx-value-format="excel"
                     class="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-600"
                   >
-                    <.icon name="chart-bar-square" class="w-4 h-4 mr-2 inline" />
-                    Excel Workbook
+                    <.icon name="chart-bar-square" class="w-4 h-4 mr-2 inline" /> Excel Workbook
                   </button>
                   <button
                     phx-click="export_financial_report"
                     phx-value-format="csv"
                     class="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-600"
                   >
-                    <.icon name="table-cells" class="w-4 h-4 mr-2 inline" />
-                    CSV Data Export
+                    <.icon name="table-cells" class="w-4 h-4 mr-2 inline" /> CSV Data Export
                   </button>
                 </div>
               </div>
@@ -228,8 +228,8 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
           </div>
         </div>
       </div>
-
-      <!-- Tab Navigation -->
+      
+    <!-- Tab Navigation -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
           <nav class="flex space-x-8 -mb-px" aria-label="Financial Analytics Tabs">
@@ -241,7 +241,8 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
                 "border-b-2 py-3 px-1 text-sm font-medium transition-colors whitespace-nowrap",
                 if(@selected_tab == "overview",
                   do: "border-green-600 text-green-600 dark:border-green-400 dark:text-green-400",
-                  else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+                  else:
+                    "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
                 )
               ]}
             >
@@ -256,7 +257,8 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
                 "border-b-2 py-3 px-1 text-sm font-medium transition-colors whitespace-nowrap",
                 if(@selected_tab == "revenue",
                   do: "border-green-600 text-green-600 dark:border-green-400 dark:text-green-400",
-                  else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+                  else:
+                    "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
                 )
               ]}
             >
@@ -271,7 +273,8 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
                 "border-b-2 py-3 px-1 text-sm font-medium transition-colors whitespace-nowrap",
                 if(@selected_tab == "costs",
                   do: "border-green-600 text-green-600 dark:border-green-400 dark:text-green-400",
-                  else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+                  else:
+                    "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
                 )
               ]}
             >
@@ -286,7 +289,8 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
                 "border-b-2 py-3 px-1 text-sm font-medium transition-colors whitespace-nowrap",
                 if(@selected_tab == "cash_flow",
                   do: "border-green-600 text-green-600 dark:border-green-400 dark:text-green-400",
-                  else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+                  else:
+                    "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
                 )
               ]}
             >
@@ -301,7 +305,8 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
                 "border-b-2 py-3 px-1 text-sm font-medium transition-colors whitespace-nowrap",
                 if(@selected_tab == "ratios",
                   do: "border-green-600 text-green-600 dark:border-green-400 dark:text-green-400",
-                  else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+                  else:
+                    "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
                 )
               ]}
             >
@@ -316,7 +321,8 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
                 "border-b-2 py-3 px-1 text-sm font-medium transition-colors whitespace-nowrap",
                 if(@selected_tab == "forecasting",
                   do: "border-green-600 text-green-600 dark:border-green-400 dark:text-green-400",
-                  else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+                  else:
+                    "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
                 )
               ]}
             >
@@ -325,8 +331,8 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
           </nav>
         </div>
       </div>
-
-      <!-- Tab Content -->
+      
+    <!-- Tab Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <%= if @selected_tab == "overview" do %>
           <.render_overview_tab {assigns} />
@@ -438,8 +444,8 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
           </div>
         </div>
       </div>
-
-      <!-- Overview Charts -->
+      
+    <!-- Overview Charts -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <!-- Revenue Trend -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
@@ -453,10 +459,12 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
           >
           </div>
         </div>
-
-        <!-- Profitability Overview -->
+        
+    <!-- Profitability Overview -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6">Profitability Overview</h3>
+          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6">
+            Profitability Overview
+          </h3>
           <div
             id="overview-profitability-chart"
             phx-hook="FinancialChart"
@@ -477,7 +485,9 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
       <!-- Revenue Metrics Grid -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h4 class="text-sm font-medium text-gray-600 dark:text-gray-400">Monthly Recurring Revenue</h4>
+          <h4 class="text-sm font-medium text-gray-600 dark:text-gray-400">
+            Monthly Recurring Revenue
+          </h4>
           <p class="text-2xl font-bold text-gray-900 dark:text-white mt-2">
             {@revenue_metrics.mrr}
           </p>
@@ -487,7 +497,9 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
         </div>
 
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h4 class="text-sm font-medium text-gray-600 dark:text-gray-400">Annual Recurring Revenue</h4>
+          <h4 class="text-sm font-medium text-gray-600 dark:text-gray-400">
+            Annual Recurring Revenue
+          </h4>
           <p class="text-2xl font-bold text-gray-900 dark:text-white mt-2">
             {@revenue_metrics.arr}
           </p>
@@ -516,8 +528,8 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
           </p>
         </div>
       </div>
-
-      <!-- Revenue Analytics Charts -->
+      
+    <!-- Revenue Analytics Charts -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
           <div class="flex items-center justify-between mb-6">
@@ -603,7 +615,9 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
         </div>
 
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h4 class="text-sm font-medium text-gray-600 dark:text-gray-400">Customer Acquisition Cost</h4>
+          <h4 class="text-sm font-medium text-gray-600 dark:text-gray-400">
+            Customer Acquisition Cost
+          </h4>
           <p class="text-2xl font-bold text-gray-900 dark:text-white mt-2">
             {@cost_analysis.customer_acquisition_cost}
           </p>
@@ -622,8 +636,8 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
           </p>
         </div>
       </div>
-
-      <!-- Cost Analysis Charts -->
+      
+    <!-- Cost Analysis Charts -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
           <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6">Cost Breakdown</h3>
@@ -638,7 +652,9 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
         </div>
 
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6">Cost Trend Analysis</h3>
+          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6">
+            Cost Trend Analysis
+          </h3>
           <div
             id="cost-trend-chart"
             phx-hook="FinancialChart"
@@ -698,8 +714,8 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
           </p>
         </div>
       </div>
-
-      <!-- Cash Flow Charts -->
+      
+    <!-- Cash Flow Charts -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
           <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6">Cash Flow Timeline</h3>
@@ -739,33 +755,47 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
           <div class="space-y-3">
             <div class="flex justify-between">
               <span class="text-sm text-gray-600 dark:text-gray-400">Current Ratio</span>
-              <span class="text-sm font-medium text-gray-900 dark:text-white">{@financial_ratios.current_ratio}</span>
+              <span class="text-sm font-medium text-gray-900 dark:text-white">
+                {@financial_ratios.current_ratio}
+              </span>
             </div>
             <div class="flex justify-between">
               <span class="text-sm text-gray-600 dark:text-gray-400">Quick Ratio</span>
-              <span class="text-sm font-medium text-gray-900 dark:text-white">{@financial_ratios.quick_ratio}</span>
+              <span class="text-sm font-medium text-gray-900 dark:text-white">
+                {@financial_ratios.quick_ratio}
+              </span>
             </div>
             <div class="flex justify-between">
               <span class="text-sm text-gray-600 dark:text-gray-400">Cash Ratio</span>
-              <span class="text-sm font-medium text-gray-900 dark:text-white">{@financial_ratios.cash_ratio}</span>
+              <span class="text-sm font-medium text-gray-900 dark:text-white">
+                {@financial_ratios.cash_ratio}
+              </span>
             </div>
           </div>
         </div>
 
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h4 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Profitability Ratios</h4>
+          <h4 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+            Profitability Ratios
+          </h4>
           <div class="space-y-3">
             <div class="flex justify-between">
               <span class="text-sm text-gray-600 dark:text-gray-400">ROE</span>
-              <span class="text-sm font-medium text-gray-900 dark:text-white">{@financial_ratios.roe}</span>
+              <span class="text-sm font-medium text-gray-900 dark:text-white">
+                {@financial_ratios.roe}
+              </span>
             </div>
             <div class="flex justify-between">
               <span class="text-sm text-gray-600 dark:text-gray-400">ROA</span>
-              <span class="text-sm font-medium text-gray-900 dark:text-white">{@financial_ratios.roa}</span>
+              <span class="text-sm font-medium text-gray-900 dark:text-white">
+                {@financial_ratios.roa}
+              </span>
             </div>
             <div class="flex justify-between">
               <span class="text-sm text-gray-600 dark:text-gray-400">ROIC</span>
-              <span class="text-sm font-medium text-gray-900 dark:text-white">{@financial_ratios.roic}</span>
+              <span class="text-sm font-medium text-gray-900 dark:text-white">
+                {@financial_ratios.roic}
+              </span>
             </div>
           </div>
         </div>
@@ -775,23 +805,31 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
           <div class="space-y-3">
             <div class="flex justify-between">
               <span class="text-sm text-gray-600 dark:text-gray-400">Asset Turnover</span>
-              <span class="text-sm font-medium text-gray-900 dark:text-white">{@financial_ratios.asset_turnover}</span>
+              <span class="text-sm font-medium text-gray-900 dark:text-white">
+                {@financial_ratios.asset_turnover}
+              </span>
             </div>
             <div class="flex justify-between">
               <span class="text-sm text-gray-600 dark:text-gray-400">Inventory Turnover</span>
-              <span class="text-sm font-medium text-gray-900 dark:text-white">{@financial_ratios.inventory_turnover}</span>
+              <span class="text-sm font-medium text-gray-900 dark:text-white">
+                {@financial_ratios.inventory_turnover}
+              </span>
             </div>
             <div class="flex justify-between">
               <span class="text-sm text-gray-600 dark:text-gray-400">Receivables Turnover</span>
-              <span class="text-sm font-medium text-gray-900 dark:text-white">{@financial_ratios.receivables_turnover}</span>
+              <span class="text-sm font-medium text-gray-900 dark:text-white">
+                {@financial_ratios.receivables_turnover}
+              </span>
             </div>
           </div>
         </div>
       </div>
-
-      <!-- Ratios Visualization -->
+      
+    <!-- Ratios Visualization -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6">Financial Ratios Comparison</h3>
+        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6">
+          Financial Ratios Comparison
+        </h3>
         <div
           id="financial-ratios-chart"
           phx-hook="FinancialChart"
@@ -850,8 +888,8 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
           </p>
         </div>
       </div>
-
-      <!-- Forecasting Charts -->
+      
+    <!-- Forecasting Charts -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
           <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6">Revenue Forecast</h3>
@@ -1032,7 +1070,20 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
           datasets: [
             %{
               label: "Monthly Revenue",
-              data: [180_000, 195_000, 210_000, 198_000, 225_000, 240_000, 235_000, 250_000, 265_000, 245_000, 270_000, 285_000],
+              data: [
+                180_000,
+                195_000,
+                210_000,
+                198_000,
+                225_000,
+                240_000,
+                235_000,
+                250_000,
+                265_000,
+                245_000,
+                270_000,
+                285_000
+              ],
               borderColor: "rgb(34, 197, 94)",
               backgroundColor: "rgba(34, 197, 94, 0.1)",
               fill: true,
@@ -1040,6 +1091,7 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
             }
           ]
         }
+
       "quarterly" ->
         %{
           labels: ["Q1 2023", "Q2 2023", "Q3 2023", "Q4 2023", "Q1 2024", "Q2 2024"],
@@ -1073,6 +1125,7 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
             }
           ]
         }
+
       "quarterly" ->
         %{
           labels: ["Q1 2023", "Q2 2023", "Q3 2023", "Q4 2023", "Q1 2024", "Q2 2024"],
@@ -1136,7 +1189,20 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
           datasets: [
             %{
               label: "Total Costs",
-              data: [165_000, 172_000, 168_000, 175_000, 180_000, 185_000, 178_000, 188_000, 192_000, 186_000, 195_000, 200_000],
+              data: [
+                165_000,
+                172_000,
+                168_000,
+                175_000,
+                180_000,
+                185_000,
+                178_000,
+                188_000,
+                192_000,
+                186_000,
+                195_000,
+                200_000
+              ],
               borderColor: "rgb(239, 68, 68)",
               backgroundColor: "rgba(239, 68, 68, 0.1)",
               fill: true,
@@ -1144,6 +1210,7 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
             }
           ]
         }
+
       "quarterly" ->
         %{
           labels: ["Q1 2023", "Q2 2023", "Q3 2023", "Q4 2023", "Q1 2024", "Q2 2024"],
@@ -1181,6 +1248,7 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
             }
           ]
         }
+
       "quarterly" ->
         %{
           labels: ["Q1 2023", "Q2 2023", "Q3 2023", "Q4 2023", "Q1 2024", "Q2 2024"],
@@ -1325,6 +1393,7 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
             }
           ]
         }
+
       "quarterly" ->
         %{
           labels: ["Q1 2023", "Q2 2023", "Q3 2023", "Q4 2023", "Q1 2024", "Q2 2024"],
@@ -1366,12 +1435,15 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
       "pdf" ->
         Logger.info("PDF Report generated with comprehensive financial data")
         {:ok, "financial_report_#{entity_id}_#{Date.utc_today()}.pdf"}
+
       "excel" ->
         Logger.info("Excel workbook generated with multiple worksheets")
         {:ok, "financial_analysis_#{entity_id}_#{Date.utc_today()}.xlsx"}
+
       "csv" ->
         Logger.info("CSV export generated with financial metrics")
         {:ok, "financial_data_#{entity_id}_#{Date.utc_today()}.csv"}
+
       _ ->
         {:error, "Unsupported format"}
     end

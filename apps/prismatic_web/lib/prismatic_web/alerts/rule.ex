@@ -28,18 +28,18 @@ defmodule PrismaticWeb.Alerts.Rule do
   @type severity :: :info | :warning | :critical
 
   @type t :: %__MODULE__{
-    id: String.t(),
-    name: String.t(),
-    description: String.t() | nil,
-    metric_name: String.t(),
-    threshold: number(),
-    operator: operator(),
-    severity: severity(),
-    enabled: boolean(),
-    created_at: DateTime.t(),
-    updated_at: DateTime.t(),
-    metadata: map()
-  }
+          id: String.t(),
+          name: String.t(),
+          description: String.t() | nil,
+          metric_name: String.t(),
+          threshold: number(),
+          operator: operator(),
+          severity: severity(),
+          enabled: boolean(),
+          created_at: DateTime.t(),
+          updated_at: DateTime.t(),
+          metadata: map()
+        }
 
   @valid_operators [:gt, :gte, :lt, :lte, :eq, :neq]
   @valid_severities [:info, :warning, :critical]
@@ -84,16 +84,17 @@ defmodule PrismaticWeb.Alerts.Rule do
   """
   @spec update(t(), map()) :: {:ok, t()} | {:error, String.t()}
   def update(rule, params) do
-    updated_rule = %{rule |
-      name: params[:name] || rule.name,
-      description: params[:description] || rule.description,
-      metric_name: params[:metric_name] || rule.metric_name,
-      threshold: params[:threshold] || rule.threshold,
-      operator: params[:operator] || rule.operator,
-      severity: params[:severity] || rule.severity,
-      enabled: Map.get(params, :enabled, rule.enabled),
-      updated_at: DateTime.utc_now(),
-      metadata: Map.merge(rule.metadata, params[:metadata] || %{})
+    updated_rule = %{
+      rule
+      | name: params[:name] || rule.name,
+        description: params[:description] || rule.description,
+        metric_name: params[:metric_name] || rule.metric_name,
+        threshold: params[:threshold] || rule.threshold,
+        operator: params[:operator] || rule.operator,
+        severity: params[:severity] || rule.severity,
+        enabled: Map.get(params, :enabled, rule.enabled),
+        updated_at: DateTime.utc_now(),
+        metadata: Map.merge(rule.metadata, params[:metadata] || %{})
     }
 
     case validate(updated_rule) do
@@ -109,9 +110,8 @@ defmodule PrismaticWeb.Alerts.Rule do
   def validate(rule) do
     with :ok <- validate_required_fields(rule),
          :ok <- validate_operator(rule.operator),
-         :ok <- validate_severity(rule.severity),
-         :ok <- validate_threshold(rule.threshold) do
-      :ok
+         :ok <- validate_severity(rule.severity) do
+      validate_threshold(rule.threshold)
     end
   end
 
@@ -135,14 +135,15 @@ defmodule PrismaticWeb.Alerts.Rule do
   """
   @spec threshold_description(t()) :: String.t()
   def threshold_description(rule) do
-    operator_text = case rule.operator do
-      :gt -> "greater than"
-      :gte -> "greater than or equal to"
-      :lt -> "less than"
-      :lte -> "less than or equal to"
-      :eq -> "equal to"
-      :neq -> "not equal to"
-    end
+    operator_text =
+      case rule.operator do
+        :gt -> "greater than"
+        :gte -> "greater than or equal to"
+        :lt -> "less than"
+        :lte -> "less than or equal to"
+        :eq -> "equal to"
+        :neq -> "not equal to"
+      end
 
     "#{rule.metric_name} is #{operator_text} #{rule.threshold}"
   end
@@ -169,8 +170,7 @@ defmodule PrismaticWeb.Alerts.Rule do
     required_fields = [:id, :name, :metric_name, :threshold, :operator]
 
     missing_fields =
-      required_fields
-      |> Enum.filter(fn field ->
+      Enum.filter(required_fields, fn field ->
         case Map.get(rule, field) do
           nil -> true
           "" -> true
@@ -205,6 +205,6 @@ defmodule PrismaticWeb.Alerts.Rule do
   defp validate_threshold(_), do: {:error, "Threshold must be a number"}
 
   defp generate_id do
-    :crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower)
+    8 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)
   end
 end

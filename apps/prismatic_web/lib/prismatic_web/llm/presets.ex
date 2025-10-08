@@ -68,7 +68,7 @@ defmodule PrismaticWeb.LLM.Presets do
       ]
     },
     long: %{
-      max_tokens: 15000,
+      max_tokens: 15_000,
       temperature: 0.9,
       top_p: 1.0,
       description: "Dlouhé odpovědi pro komplexní analýzy a rozsáhlý obsah",

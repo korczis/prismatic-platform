@@ -158,9 +158,7 @@ defmodule PrismaticWeb.LLM.ChatLog.Stub do
       |> Enum.reject(fn {key, _msg} -> MapSet.member?(messages_to_keep, key) end)
       |> Enum.each(fn {key, _msg} -> :ets.delete(@table_name, key) end)
 
-      Logger.debug(
-        "[ChatLog.Stub] Cleaned up #{length(messages) - @max_messages_per_channel} old messages"
-      )
+      Logger.debug("[ChatLog.Stub] Cleaned up #{length(messages) - @max_messages_per_channel} old messages")
     end
   end
 
@@ -172,7 +170,7 @@ defmodule PrismaticWeb.LLM.ChatLog.Stub do
   Seeds the chat log with sample messages for testing.
   """
   def seed_sample_messages(provider, society_id, channel_id, count \\ 20) do
-    base_time = DateTime.utc_now() |> DateTime.add(-3600 * count, :second)
+    base_time = DateTime.add(DateTime.utc_now(), -3600 * count, :second)
 
     messages =
       Enum.map(1..count, fn i ->

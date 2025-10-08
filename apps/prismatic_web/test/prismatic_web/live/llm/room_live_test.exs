@@ -1,8 +1,12 @@
 defmodule PrismaticWeb.LLM.RoomLiveTest do
   use PrismaticWeb.ConnCase, async: true
+
   import Phoenix.LiveViewTest
 
-  alias PrismaticWeb.LLM.{Client, ChatLog, SocietyDirectory, Presence}
+  alias PrismaticWeb.LLM.ChatLog
+  alias PrismaticWeb.LLM.Client
+  alias PrismaticWeb.LLM.Presence
+  alias PrismaticWeb.LLM.SocietyDirectory
 
   @provider :openai
   @society_id "general"
@@ -26,7 +30,7 @@ defmodule PrismaticWeb.LLM.RoomLiveTest do
       {:ok, view, html} = live(conn, ~p"/llm/#{@provider}/#{@society_id}/#{@channel_id}")
 
       assert html =~ "#general"
-      assert html =~ @provider |> to_string()
+      assert html =~ to_string(@provider)
     end
 
     test "subscribes to channel and presence topics when connected", %{conn: conn} do
@@ -35,8 +39,8 @@ defmodule PrismaticWeb.LLM.RoomLiveTest do
       channel_topic = "llm:#{@provider}:#{@society_id}:#{@channel_id}"
       presence_topic = "llm:presence:#{@provider}:#{@society_id}:#{@channel_id}"
 
-      assert Phoenix.PubSub.subscribers(PrismaticWeb.PubSub, channel_topic) |> length() > 0
-      assert Phoenix.PubSub.subscribers(PrismaticWeb.PubSub, presence_topic) |> length() > 0
+      assert PrismaticWeb.PubSub |> Phoenix.PubSub.subscribers(channel_topic) |> length() > 0
+      assert PrismaticWeb.PubSub |> Phoenix.PubSub.subscribers(presence_topic) |> length() > 0
     end
 
     test "tracks user presence on mount", %{conn: conn} do
@@ -410,7 +414,7 @@ defmodule PrismaticWeb.LLM.RoomLiveTest do
       {:ok, view, html} = live(conn, ~p"/llm/#{@provider}/#{@society_id}/#{@channel_id}")
 
       # Should display correct provider and society
-      assert html =~ @provider |> to_string()
+      assert html =~ to_string(@provider)
       assert html =~ @society_id
     end
   end

@@ -311,11 +311,7 @@ defmodule PrismaticWeb.API.CzechLegalCacheController do
       entity ->
         refresh_data = params["data"]
 
-        unless refresh_data do
-          conn
-          |> put_status(:bad_request)
-          |> json(%{error: "Data parameter is required"})
-        else
+        if refresh_data do
           opts = build_refresh_options(params)
 
           case CzechLegalCache.refresh_cache(entity, refresh_data, opts) do
@@ -325,6 +321,10 @@ defmodule PrismaticWeb.API.CzechLegalCacheController do
             {:error, changeset} ->
               {:error, changeset}
           end
+        else
+          conn
+          |> put_status(:bad_request)
+          |> json(%{error: "Data parameter is required"})
         end
     end
   end
@@ -332,26 +332,30 @@ defmodule PrismaticWeb.API.CzechLegalCacheController do
   # Private helper functions
 
   defp build_list_options(params) do
-    [
-      priority: params["priority"],
-      entity_type: params["entity_type"],
-      min_quality: parse_float(params["min_quality"]),
-      limit: parse_int(params["limit"], 100),
-      offset: parse_int(params["offset"], 0),
-      order_by: parse_atom(params["order_by"], :inserted_at),
-      order: parse_atom(params["order"], :desc)
-    ]
-    |> Enum.reject(fn {_k, v} -> is_nil(v) end)
+    Enum.reject(
+      [
+        priority: params["priority"],
+        entity_type: params["entity_type"],
+        min_quality: parse_float(params["min_quality"]),
+        limit: parse_int(params["limit"], 100),
+        offset: parse_int(params["offset"], 0),
+        order_by: parse_atom(params["order_by"], :inserted_at),
+        order: parse_atom(params["order"], :desc)
+      ],
+      fn {_k, v} -> is_nil(v) end
+    )
   end
 
   defp build_refresh_options(params) do
-    [
-      data_completeness: parse_float(params["data_completeness"]),
-      source_count: parse_int(params["source_count"], nil),
-      verification_score: parse_float(params["verification_score"]),
-      expires_at: parse_datetime(params["expires_at"])
-    ]
-    |> Enum.reject(fn {_k, v} -> is_nil(v) end)
+    Enum.reject(
+      [
+        data_completeness: parse_float(params["data_completeness"]),
+        source_count: parse_int(params["source_count"], nil),
+        verification_score: parse_float(params["verification_score"]),
+        expires_at: parse_datetime(params["expires_at"])
+      ],
+      fn {_k, v} -> is_nil(v) end
+    )
   end
 
   defp parse_int(nil, default), do: default
@@ -379,11 +383,9 @@ defmodule PrismaticWeb.API.CzechLegalCacheController do
   defp parse_atom(value, _default) when is_atom(value), do: value
 
   defp parse_atom(value, default) when is_binary(value) do
-    try do
-      String.to_existing_atom(value)
-    rescue
-      ArgumentError -> default
-    end
+    String.to_existing_atom(value)
+  rescue
+    ArgumentError -> default
   end
 
   defp parse_datetime(nil), do: nil

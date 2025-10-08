@@ -202,7 +202,8 @@ defmodule PrismaticWeb.Prompts.Executor do
   """
   @spec generate_run_id() :: String.t()
   def generate_run_id do
-    :crypto.strong_rand_bytes(16)
+    16
+    |> :crypto.strong_rand_bytes()
     |> Base.encode16(case: :lower)
   end
 
@@ -215,9 +216,8 @@ defmodule PrismaticWeb.Prompts.Executor do
   @spec validate_common_options(execution_opts()) :: :ok | {:error, String.t()}
   def validate_common_options(opts) when is_map(opts) do
     with :ok <- validate_mode(opts),
-         :ok <- validate_timeout(opts),
-         :ok <- validate_run_id(opts) do
-      :ok
+         :ok <- validate_timeout(opts) do
+      validate_run_id(opts)
     end
   end
 
@@ -249,11 +249,12 @@ defmodule PrismaticWeb.Prompts.Executor do
   """
   @spec error_result(atom(), String.t(), map()) :: {:error, error_result()}
   def error_result(reason, message, details \\ %{}) do
-    {:error, %{
-      reason: reason,
-      message: message,
-      details: details
-    }}
+    {:error,
+     %{
+       reason: reason,
+       message: message,
+       details: details
+     }}
   end
 
   @doc """
@@ -261,11 +262,12 @@ defmodule PrismaticWeb.Prompts.Executor do
   """
   @spec sync_result(String.t(), String.t(), map()) :: {:ok, sync_result()}
   def sync_result(output, run_id, usage) do
-    {:ok, %{
-      output: output,
-      usage: usage,
-      run_id: run_id
-    }}
+    {:ok,
+     %{
+       output: output,
+       usage: usage,
+       run_id: run_id
+     }}
   end
 
   @doc """
@@ -273,10 +275,11 @@ defmodule PrismaticWeb.Prompts.Executor do
   """
   @spec stream_result(reference(), String.t()) :: {:ok, stream_result()}
   def stream_result(stream_ref, run_id) do
-    {:ok, %{
-      stream_ref: stream_ref,
-      run_id: run_id
-    }}
+    {:ok,
+     %{
+       stream_ref: stream_ref,
+       run_id: run_id
+     }}
   end
 
   # Private validation functions
@@ -286,7 +289,10 @@ defmodule PrismaticWeb.Prompts.Executor do
   defp validate_mode(_), do: {:error, "Missing required option: mode"}
 
   defp validate_timeout(%{timeout: timeout}) when is_integer(timeout) and timeout > 0, do: :ok
-  defp validate_timeout(%{timeout: timeout}), do: {:error, "Invalid timeout: #{inspect(timeout)}. Must be a positive integer"}
+
+  defp validate_timeout(%{timeout: timeout}),
+    do: {:error, "Invalid timeout: #{inspect(timeout)}. Must be a positive integer"}
+
   defp validate_timeout(_), do: {:error, "Missing required option: timeout"}
 
   defp validate_run_id(%{run_id: run_id}) when is_binary(run_id) and byte_size(run_id) > 0, do: :ok

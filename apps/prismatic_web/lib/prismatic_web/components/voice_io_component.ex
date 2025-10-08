@@ -51,7 +51,10 @@ defmodule PrismaticWeb.Components.VoiceIOComponent do
     ~H"""
     <div
       id="voice-io-container"
-      class={["flex flex-col space-y-3 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700", @class]}
+      class={[
+        "flex flex-col space-y-3 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700",
+        @class
+      ]}
       phx-hook="VoiceIO"
       data-session-id={@session_id}
       data-current-channel={@current_channel}
@@ -70,8 +73,8 @@ defmodule PrismaticWeb.Components.VoiceIOComponent do
           Connecting...
         </span>
       </div>
-
-      <!-- PTT Button + Waveform Container -->
+      
+    <!-- PTT Button + Waveform Container -->
       <div class="flex items-center gap-3">
         <!-- Push-to-Talk Button -->
         <button
@@ -83,8 +86,8 @@ defmodule PrismaticWeb.Components.VoiceIOComponent do
         >
           <.icon name="hero-microphone" class="w-6 h-6" />
         </button>
-
-        <!-- Waveform Container (shown during recording) -->
+        
+    <!-- Waveform Container (shown during recording) -->
         <div
           data-voice-waveform-container
           class="hidden flex-1 h-12 bg-gray-200 dark:bg-gray-700 rounded-lg overflow-hidden relative"
@@ -96,8 +99,8 @@ defmodule PrismaticWeb.Components.VoiceIOComponent do
           >
           </div>
         </div>
-
-        <!-- Recording Indicator + Timer -->
+        
+    <!-- Recording Indicator + Timer -->
         <div
           data-voice-recording
           class="hidden flex items-center gap-2 text-red-600 dark:text-red-400"
@@ -111,8 +114,8 @@ defmodule PrismaticWeb.Components.VoiceIOComponent do
           <!-- Timer -->
           <span data-voice-timer class="text-sm font-mono font-medium">0:00</span>
         </div>
-
-        <!-- Playing Indicator -->
+        
+    <!-- Playing Indicator -->
         <div
           data-voice-playing
           class="hidden flex items-center gap-2 text-green-600 dark:text-green-400"
@@ -121,8 +124,8 @@ defmodule PrismaticWeb.Components.VoiceIOComponent do
           <span class="text-sm font-medium">Playing...</span>
         </div>
       </div>
-
-      <!-- Transcript Display -->
+      
+    <!-- Transcript Display -->
       <div class="min-h-[60px] max-h-[120px] overflow-y-auto p-3 bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700">
         <p
           data-voice-transcript
@@ -130,8 +133,8 @@ defmodule PrismaticWeb.Components.VoiceIOComponent do
         >
         </p>
       </div>
-
-      <!-- Settings Row -->
+      
+    <!-- Settings Row -->
       <div class="flex items-center justify-between">
         <!-- Auto-send Toggle -->
         <label class="flex items-center gap-2 cursor-pointer group">
@@ -142,11 +145,11 @@ defmodule PrismaticWeb.Components.VoiceIOComponent do
             class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
           />
           <span class="text-sm text-gray-700 dark:text-gray-300 group-hover:text-gray-900 dark:group-hover:text-white transition-colors">
-            Auto-send to <%= @current_channel || "current channel" %>
+            Auto-send to {@current_channel || "current channel"}
           </span>
         </label>
-
-        <!-- Clear Transcript Button -->
+        
+    <!-- Clear Transcript Button -->
         <button
           type="button"
           phx-click="clear_transcript"
@@ -155,8 +158,8 @@ defmodule PrismaticWeb.Components.VoiceIOComponent do
           Clear
         </button>
       </div>
-
-      <!-- Error Display -->
+      
+    <!-- Error Display -->
       <div
         data-voice-error
         class="hidden p-3 bg-red-50 dark:bg-red-900/20 text-red-800 dark:text-red-300 rounded-lg text-sm flex items-start gap-2"
@@ -212,8 +215,8 @@ defmodule PrismaticWeb.Components.VoiceIOComponent do
       >
         <.icon name="hero-microphone" class="w-5 h-5" />
       </button>
-
-      <!-- Hidden transcript display for compact mode -->
+      
+    <!-- Hidden transcript display for compact mode -->
       <div class="hidden" data-voice-transcript></div>
       <div class="hidden" data-voice-error></div>
       <div class="hidden" data-voice-recording></div>

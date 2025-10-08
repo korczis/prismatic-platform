@@ -1,4 +1,4 @@
-defmodule PrismaticWeb.System-health-panelLiveTest do
+defmodule PrismaticWeb.System - health - panelLiveTest do
   use PrismaticWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest

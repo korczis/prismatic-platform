@@ -38,11 +38,13 @@ defmodule PrismaticWeb.Apps do
   """
 
   import Ecto.Query, warn: false
-  alias PrismaticWeb.Repo
 
+  alias PrismaticWeb.Accounts.Permissions
+  alias PrismaticWeb.Accounts.User
+  alias PrismaticWeb.Apps.PubSub
+  alias PrismaticWeb.Apps.Registry
+  alias PrismaticWeb.Repo
   alias PrismaticWeb.Schemas.AppRegistry
-  alias PrismaticWeb.Apps.{Registry, PubSub}
-  alias PrismaticWeb.Accounts.{User, Permissions}
 
   require Logger
 
@@ -61,15 +63,20 @@ defmodule PrismaticWeb.Apps do
 
   """
   @spec list_apps(User.t(), map()) :: [AppRegistry.t()]
-  def list_apps(%User{} = user, filters \\ %{}) do
-    apps = AppRegistry
-    |> apply_app_filters(filters)
-    |> apply_classification_filter(user)
-    |> order_by([a], [desc: a.is_featured, desc: a.usage_count, asc: a.name])
-    |> Repo.all()
+  def list_apps(%User{} = user, filters \\ %{}, opts \\ []) do
+    cache_key = generate_cache_key({:list_apps, user.id, filters, opts})
 
-    emit_telemetry(:apps_listed, %{count: length(apps), filters: filters})
-    apps
+    case get_cached_apps(cache_key) do
+      nil ->
+        apps = fetch_apps_from_db(user, filters, opts)
+        cache_apps(cache_key, apps)
+        emit_telemetry(:apps_listed, %{count: length(apps), filters: filters, cache_hit: false})
+        apps
+
+      cached_apps ->
+        emit_telemetry(:apps_listed, %{count: length(cached_apps), filters: filters, cache_hit: true})
+        cached_apps
+    end
   end
 
   @doc """
@@ -148,6 +155,7 @@ defmodule PrismaticWeb.Apps do
     |> case do
       {:ok, app} ->
         Registry.cache_app(app)
+
         emit_telemetry(:app_registered, %{
           app_id: app.id,
           slug: app.slug,
@@ -155,6 +163,7 @@ defmodule PrismaticWeb.Apps do
           classification: app.classification_level,
           user_id: user.id
         })
+
         PubSub.broadcast_app_registered(app)
         {:ok, app}
 
@@ -175,7 +184,8 @@ defmodule PrismaticWeb.Apps do
       {:error, %Ecto.Changeset{}}
 
   """
-  @spec update_app(User.t(), AppRegistry.t(), map()) :: {:ok, AppRegistry.t()} | {:error, Ecto.Changeset.t() | :unauthorized}
+  @spec update_app(User.t(), AppRegistry.t(), map()) ::
+          {:ok, AppRegistry.t()} | {:error, Ecto.Changeset.t() | :unauthorized}
   def update_app(%User{} = user, %AppRegistry{} = app, attrs) do
     if can_modify_app?(user, app) do
       app
@@ -184,11 +194,13 @@ defmodule PrismaticWeb.Apps do
       |> case do
         {:ok, updated_app} ->
           Registry.cache_app(updated_app)
+
           emit_telemetry(:app_updated, %{
             app_id: app.id,
             changes: Map.keys(attrs),
             user_id: user.id
           })
+
           PubSub.broadcast_app_updated(updated_app)
           {:ok, updated_app}
 
@@ -209,7 +221,8 @@ defmodule PrismaticWeb.Apps do
       {:ok, %AppRegistry{}}
 
   """
-  @spec update_app_health(User.t(), AppRegistry.t(), String.t()) :: {:ok, AppRegistry.t()} | {:error, Ecto.Changeset.t() | :unauthorized}
+  @spec update_app_health(User.t(), AppRegistry.t(), String.t()) ::
+          {:ok, AppRegistry.t()} | {:error, Ecto.Changeset.t() | :unauthorized}
   def update_app_health(%User{} = user, %AppRegistry{} = app, health_status) do
     if can_modify_app?(user, app) do
       app
@@ -221,12 +234,14 @@ defmodule PrismaticWeb.Apps do
       |> case do
         {:ok, updated_app} ->
           Registry.cache_app(updated_app)
+
           emit_telemetry(:health_check_performed, %{
             app_id: app.id,
             old_status: app.health_status,
             new_status: health_status,
             user_id: user.id
           })
+
           {:ok, updated_app}
 
         error ->
@@ -246,7 +261,8 @@ defmodule PrismaticWeb.Apps do
       {:ok, %AppRegistry{}}
 
   """
-  @spec update_app_metrics(User.t(), AppRegistry.t(), map()) :: {:ok, AppRegistry.t()} | {:error, Ecto.Changeset.t() | :unauthorized}
+  @spec update_app_metrics(User.t(), AppRegistry.t(), map()) ::
+          {:ok, AppRegistry.t()} | {:error, Ecto.Changeset.t() | :unauthorized}
   def update_app_metrics(%User{} = user, %AppRegistry{} = app, metrics) do
     if can_modify_app?(user, app) do
       app
@@ -255,11 +271,13 @@ defmodule PrismaticWeb.Apps do
       |> case do
         {:ok, updated_app} ->
           Registry.cache_app(updated_app)
+
           emit_telemetry(:metrics_updated, %{
             app_id: app.id,
             metrics: Map.keys(metrics),
             user_id: user.id
           })
+
           {:ok, updated_app}
 
         error ->
@@ -287,11 +305,13 @@ defmodule PrismaticWeb.Apps do
     |> case do
       {:ok, updated_app} ->
         Registry.cache_app(updated_app)
+
         emit_telemetry(:usage_recorded, %{
           app_id: app.id,
           slug: app.slug,
           user_id: user.id
         })
+
         {:ok, updated_app}
 
       error ->
@@ -314,15 +334,18 @@ defmodule PrismaticWeb.Apps do
   @spec delete_app(User.t(), AppRegistry.t()) :: {:ok, AppRegistry.t()} | {:error, Ecto.Changeset.t() | :unauthorized}
   def delete_app(%User{} = user, %AppRegistry{} = app) do
     if can_delete_app?(user, app) do
-      Repo.delete(app)
+      app
+      |> Repo.delete()
       |> case do
         {:ok, deleted_app} ->
           Registry.evict_app(app.id)
+
           emit_telemetry(:app_deleted, %{
             app_id: app.id,
             slug: app.slug,
             user_id: user.id
           })
+
           PubSub.broadcast_app_deleted(app.id)
           {:ok, deleted_app}
 
@@ -341,10 +364,22 @@ defmodule PrismaticWeb.Apps do
   """
   @spec get_featured_apps(User.t()) :: [AppRegistry.t()]
   def get_featured_apps(%User{} = user) do
-    AppRegistry.featured()
-    |> apply_classification_filter(user)
-    |> limit(6)
-    |> Repo.all()
+    cache_key = generate_cache_key({:featured_apps, user.id})
+
+    case get_cached_apps(cache_key) do
+      nil ->
+        apps =
+          AppRegistry.featured()
+          |> apply_classification_filter(user)
+          |> limit(6)
+          |> Repo.all()
+
+        cache_apps(cache_key, apps)
+        apps
+
+      cached_apps ->
+        cached_apps
+    end
   end
 
   @doc """
@@ -352,7 +387,8 @@ defmodule PrismaticWeb.Apps do
   """
   @spec get_apps_by_capability(User.t(), String.t()) :: [AppRegistry.t()]
   def get_apps_by_capability(%User{} = user, capability) do
-    AppRegistry.by_capability(capability)
+    capability
+    |> AppRegistry.by_capability()
     |> apply_classification_filter(user)
     |> Repo.all()
   end
@@ -362,7 +398,8 @@ defmodule PrismaticWeb.Apps do
   """
   @spec search_apps(User.t(), String.t()) :: [AppRegistry.t()]
   def search_apps(%User{} = user, term) do
-    AppRegistry.search(term)
+    term
+    |> AppRegistry.search()
     |> apply_classification_filter(user)
     |> limit(20)
     |> Repo.all()
@@ -373,7 +410,8 @@ defmodule PrismaticWeb.Apps do
   """
   @spec get_top_rated_apps(User.t(), integer()) :: [AppRegistry.t()]
   def get_top_rated_apps(%User{} = user, limit \\ 10) do
-    AppRegistry.top_rated(limit)
+    limit
+    |> AppRegistry.top_rated()
     |> apply_classification_filter(user)
     |> Repo.all()
   end
@@ -383,7 +421,8 @@ defmodule PrismaticWeb.Apps do
   """
   @spec get_most_used_apps(User.t(), integer()) :: [AppRegistry.t()]
   def get_most_used_apps(%User{} = user, limit \\ 10) do
-    AppRegistry.most_used(limit)
+    limit
+    |> AppRegistry.most_used()
     |> apply_classification_filter(user)
     |> Repo.all()
   end
@@ -451,12 +490,12 @@ defmodule PrismaticWeb.Apps do
 
   defp can_modify_app?(%User{} = user, %AppRegistry{} = app) do
     can_access_classification?(user, app.classification_level) &&
-    (app.created_by == user.id || app.maintained_by == user.id || has_admin_role?(user))
+      (app.created_by == user.id || app.maintained_by == user.id || has_admin_role?(user))
   end
 
   defp can_delete_app?(%User{} = user, %AppRegistry{} = app) do
     can_access_classification?(user, app.classification_level) &&
-    (app.created_by == user.id || has_admin_role?(user))
+      (app.created_by == user.id || has_admin_role?(user))
   end
 
   defp has_clearance?(%User{} = user, level) do
@@ -480,6 +519,105 @@ defmodule PrismaticWeb.Apps do
     # For now, we'll check if user has the role capability
     # In a full implementation, this would check user's actual role bindings
     Permissions.has_capability?(role, :manage_apps)
+  end
+
+  # Cache TTL - 5 minutes
+  @cache_ttl to_timeout(minute: 5)
+
+  defp fetch_apps_from_db(%User{} = user, filters, opts) do
+    base_query()
+    |> apply_app_filters(filters)
+    |> apply_classification_filter(user)
+    |> apply_pagination(opts)
+    |> select([a], %{
+      id: a.id,
+      slug: a.slug,
+      name: a.name,
+      summary: a.summary,
+      status: a.status,
+      tags: a.tags,
+      capabilities: a.capabilities,
+      classification_level: a.classification_level,
+      is_featured: a.is_featured,
+      usage_count: a.usage_count,
+      success_rate: a.success_rate,
+      health_status: a.health_status,
+      avg_response_time_ms: a.avg_response_time_ms,
+      last_health_check_at: a.last_health_check_at
+    })
+    |> Repo.all()
+  end
+
+  defp base_query do
+    from(a in AppRegistry,
+      where: a.status == "active",
+      order_by: [desc: a.is_featured, desc: a.usage_count, asc: a.name]
+    )
+  end
+
+  defp apply_pagination(query, opts) do
+    limit = Keyword.get(opts, :limit, 50)
+    offset = Keyword.get(opts, :offset, 0)
+
+    query
+    |> limit(^limit)
+    |> offset(^offset)
+  end
+
+  defp generate_cache_key(data) do
+    :md5
+    |> :crypto.hash(:erlang.term_to_binary(data))
+    |> Base.encode16(case: :lower)
+  end
+
+  defp get_cached_apps(cache_key) do
+    case :ets.lookup(:apps_cache, cache_key) do
+      [{^cache_key, apps, timestamp}] ->
+        if System.system_time(:millisecond) - timestamp < @cache_ttl do
+          # Track cache hit
+          track_cache_hit(true)
+          apps
+        else
+          :ets.delete(:apps_cache, cache_key)
+          track_cache_hit(false)
+          nil
+        end
+
+      [] ->
+        track_cache_hit(false)
+        nil
+    end
+  end
+
+  defp cache_apps(cache_key, apps) do
+    timestamp = System.system_time(:millisecond)
+    :ets.insert(:apps_cache, {cache_key, apps, timestamp})
+    apps
+  end
+
+  defp track_cache_hit(hit) do
+    timestamp = System.system_time(:second)
+    key = {:cache_stats, :apps}
+
+    case :ets.lookup(:system_health, key) do
+      [] ->
+        stats = %{
+          cache_hits: if(hit, do: 1, else: 0),
+          cache_misses: if(hit, do: 0, else: 1),
+          last_updated: timestamp
+        }
+
+        :ets.insert(:system_health, {key, stats})
+
+      [{^key, current_stats}] ->
+        updated_stats = %{
+          cache_hits: current_stats.cache_hits + if(hit, do: 1, else: 0),
+          cache_misses: current_stats.cache_misses + if(hit, do: 0, else: 1),
+          last_updated: timestamp
+        }
+
+        :ets.insert(:system_health, {key, updated_stats})
+    end
   end
 
   defp emit_telemetry(event_name, metadata) do

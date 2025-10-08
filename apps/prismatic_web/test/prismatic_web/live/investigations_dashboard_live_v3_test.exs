@@ -4,7 +4,8 @@ defmodule PrismaticWeb.InvestigationsDashboardLiveV3Test do
   import Phoenix.LiveViewTest
   import Prismatic.Factory
 
-  alias Prismatic.OSINT.{Investigations, Investigation}
+  alias Prismatic.OSINT.Investigation
+  alias Prismatic.OSINT.Investigations
   alias Prismatic.Repo
 
   @moduletag :integration
@@ -100,7 +101,7 @@ defmodule PrismaticWeb.InvestigationsDashboardLiveV3Test do
 
       # Click to sort by case number
       view
-      |> element("button[phx-click=\"sort_table\"][phx-value-field=\"case_number\"]")
+      |> element(~s(button[phx-click="sort_table"][phx-value-field="case_number"]))
       |> render_click()
 
       html = render(view)
@@ -114,12 +115,12 @@ defmodule PrismaticWeb.InvestigationsDashboardLiveV3Test do
 
       # First click - ascending
       view
-      |> element("button[phx-click=\"sort_table\"][phx-value-field=\"case_number\"]")
+      |> element(~s(button[phx-click="sort_table"][phx-value-field="case_number"]))
       |> render_click()
 
       # Second click - descending
       view
-      |> element("button[phx-click=\"sort_table\"][phx-value-field=\"case_number\"]")
+      |> element(~s(button[phx-click="sort_table"][phx-value-field="case_number"]))
       |> render_click()
 
       html = render(view)
@@ -147,7 +148,7 @@ defmodule PrismaticWeb.InvestigationsDashboardLiveV3Test do
 
       # Click select all checkbox
       view
-      |> element("input[type=\"checkbox\"][phx-click=\"select_all\"]")
+      |> element(~s(input[type="checkbox"][phx-click="select_all"]))
       |> render_click()
 
       html = render(view)
@@ -161,12 +162,12 @@ defmodule PrismaticWeb.InvestigationsDashboardLiveV3Test do
 
       # Click select all
       view
-      |> element("input[type=\"checkbox\"][phx-click=\"select_all\"]")
+      |> element(~s(input[type="checkbox"][phx-click="select_all"]))
       |> render_click()
 
       # Click again to deselect
       view
-      |> element("input[type=\"checkbox\"][phx-click=\"select_all\"]")
+      |> element(~s(input[type="checkbox"][phx-click="select_all"]))
       |> render_click()
 
       html = render(view)
@@ -285,7 +286,7 @@ defmodule PrismaticWeb.InvestigationsDashboardLiveV3Test do
 
       # Go to page 2
       view
-      |> element("button[phx-click=\"change_page\"][phx-value-page=\"2\"]")
+      |> element(~s(button[phx-click="change_page"][phx-value-page="2"]))
       |> render_click()
 
       html = render(view)
@@ -299,12 +300,12 @@ defmodule PrismaticWeb.InvestigationsDashboardLiveV3Test do
 
       # Go to page 2
       view
-      |> element("button[phx-click=\"change_page\"][phx-value-page=\"2\"]")
+      |> element(~s(button[phx-click="change_page"][phx-value-page="2"]))
       |> render_click()
 
       # Go back to page 1
       view
-      |> element("button[phx-click=\"change_page\"][phx-value-page=\"1\"]")
+      |> element(~s(button[phx-click="change_page"][phx-value-page="1"]))
       |> render_click()
 
       html = render(view)
@@ -333,7 +334,7 @@ defmodule PrismaticWeb.InvestigationsDashboardLiveV3Test do
       # Previous button should be disabled
       assert has_element?(
                view,
-               "button[phx-click=\"change_page\"][phx-value-page=\"0\"][disabled]"
+               ~s(button[phx-click="change_page"][phx-value-page="0"][disabled])
              )
     end
 
@@ -347,7 +348,7 @@ defmodule PrismaticWeb.InvestigationsDashboardLiveV3Test do
 
       # Change page
       view
-      |> element("button[phx-click=\"change_page\"][phx-value-page=\"2\"]")
+      |> element(~s(button[phx-click="change_page"][phx-value-page="2"]))
       |> render_click()
 
       html = render(view)
@@ -368,7 +369,7 @@ defmodule PrismaticWeb.InvestigationsDashboardLiveV3Test do
 
       # Click JSON export
       view
-      |> element("button[phx-click=\"export_data\"][phx-value-format=\"json\"]")
+      |> element(~s(button[phx-click="export_data"][phx-value-format="json"]))
       |> render_click()
 
       # Should trigger download event
@@ -387,7 +388,7 @@ defmodule PrismaticWeb.InvestigationsDashboardLiveV3Test do
 
       # Click CSV export
       view
-      |> element("button[phx-click=\"export_data\"][phx-value-format=\"csv\"]")
+      |> element(~s(button[phx-click="export_data"][phx-value-format="csv"]))
       |> render_click()
 
       # Should trigger download event
@@ -414,7 +415,7 @@ defmodule PrismaticWeb.InvestigationsDashboardLiveV3Test do
 
       # Export selected
       view
-      |> element("button[phx-click=\"bulk_action\"][phx-value-action=\"export_selected\"]")
+      |> element(~s(button[phx-click="bulk_action"][phx-value-action="export_selected"]))
       |> render_click()
 
       # Should trigger download
@@ -458,7 +459,7 @@ defmodule PrismaticWeb.InvestigationsDashboardLiveV3Test do
 
       # Delete selected
       view
-      |> element("button[phx-click=\"bulk_action\"][phx-value-action=\"delete_selected\"]")
+      |> element(~s(button[phx-click="bulk_action"][phx-value-action="delete_selected"]))
       |> render_click()
 
       html = render(view)
@@ -504,7 +505,7 @@ defmodule PrismaticWeb.InvestigationsDashboardLiveV3Test do
 
       # Click on "Completed" card
       view
-      |> element("div[phx-click=\"filter_by_status\"][phx-value-status=\"completed\"]")
+      |> element(~s(div[phx-click="filter_by_status"][phx-value-status="completed"]))
       |> render_click()
 
       html = render(view)
@@ -558,7 +559,8 @@ defmodule PrismaticWeb.InvestigationsDashboardLiveV3Test do
   defp insert(factory_name, attrs \\ %{}) do
     # This would normally use ExMachina or similar
     # For now, create directly with Repo
-    Investigation.create_changeset(attrs)
+    attrs
+    |> Investigation.create_changeset()
     |> Repo.insert!()
   end
 end

@@ -13,14 +13,17 @@ defmodule PrismaticWeb.Alerts.Engine do
 
   use GenServer
 
-  alias PrismaticWeb.Telemetry.Observability
+  alias PrismaticWeb.Alerts.Alert
+  alias PrismaticWeb.Alerts.Rule
   alias PrismaticWeb.PubSub
-  alias PrismaticWeb.Alerts.{Rule, Alert}
+  alias PrismaticWeb.Telemetry.Observability
 
   require Logger
 
-  @check_interval 5_000  # 5 seconds
-  @rate_limit_window 300_000  # 5 minutes
+  # 5 seconds
+  @check_interval 5_000
+  # 5 minutes
+  @rate_limit_window 300_000
   @max_alerts_per_window 10
 
   defstruct [
@@ -201,8 +204,9 @@ defmodule PrismaticWeb.Alerts.Engine do
         resolved_alert = Alert.resolve(alert, user_id, resolution_note)
 
         # Add to history
-        updated_history = [resolved_alert | state.alert_history]
-        |> Enum.take(1000)  # Keep last 1000 alerts
+        updated_history = Enum.take([resolved_alert | state.alert_history], 1000)
+
+        # Keep last 1000 alerts
 
         # Broadcast alert resolution
         PubSub.broadcast("observability_alerts", {:alert_resolved, resolved_alert})
@@ -236,8 +240,7 @@ defmodule PrismaticWeb.Alerts.Engine do
   def handle_info({:threshold_violation, metric_name, threshold, actual_value, metadata}, state) do
     # Find matching alert rules
     matching_rules =
-      state.alert_rules
-      |> Enum.filter(fn {_id, rule} ->
+      Enum.filter(state.alert_rules, fn {_id, rule} ->
         rule.metric_name == metric_name and rule.enabled
       end)
 
@@ -278,7 +281,10 @@ defmodule PrismaticWeb.Alerts.Engine do
   end
 
   defp handle_telemetry_event([:observability, :threshold, :violated], measurements, metadata, _config) do
-    send(self(), {:threshold_violation, metadata.metric_name, measurements.threshold, measurements.actual_value, metadata})
+    send(
+      self(),
+      {:threshold_violation, metadata.metric_name, measurements.threshold, measurements.actual_value, metadata}
+    )
   end
 
   defp handle_telemetry_event([:observability, :circuit_breaker, :state_change], _measurements, metadata, _config) do
@@ -318,14 +324,16 @@ defmodule PrismaticWeb.Alerts.Engine do
 
   defp should_trigger_alert?(rule_id, rate_limits) do
     case Map.get(rate_limits, rule_id) do
-      nil -> true
+      nil ->
+        true
 
       %{count: count, window_start: window_start} ->
         now = DateTime.utc_now()
         window_elapsed = DateTime.diff(now, window_start, :millisecond)
 
         if window_elapsed > @rate_limit_window do
-          true  # New window
+          # New window
+          true
         else
           count < @max_alerts_per_window
         end
@@ -404,49 +412,50 @@ defmodule PrismaticWeb.Alerts.Engine do
 
   defp load_default_alert_rules do
     %{
-      "high_latency" => Rule.new(%{
-        id: "high_latency",
-        name: "High Latency",
-        description: "Average response time is too high",
-        metric_name: "average_latency",
-        threshold: 2000,
-        operator: :gt,
-        severity: :warning,
-        enabled: true
-      }),
-
-      "high_error_rate" => Rule.new(%{
-        id: "high_error_rate",
-        name: "High Error Rate",
-        description: "Error rate is above acceptable threshold",
-        metric_name: "error_rate",
-        threshold: 5.0,
-        operator: :gt,
-        severity: :critical,
-        enabled: true
-      }),
-
-      "low_throughput" => Rule.new(%{
-        id: "low_throughput",
-        name: "Low Throughput",
-        description: "Request throughput is below expected levels",
-        metric_name: "throughput",
-        threshold: 1.0,
-        operator: :lt,
-        severity: :warning,
-        enabled: true
-      }),
-
-      "circuit_breaker_open" => Rule.new(%{
-        id: "circuit_breaker_open",
-        name: "Circuit Breaker Open",
-        description: "A circuit breaker has opened due to failures",
-        metric_name: "circuit_breaker_open",
-        threshold: 0,
-        operator: :gt,
-        severity: :critical,
-        enabled: true
-      })
+      "high_latency" =>
+        Rule.new(%{
+          id: "high_latency",
+          name: "High Latency",
+          description: "Average response time is too high",
+          metric_name: "average_latency",
+          threshold: 2000,
+          operator: :gt,
+          severity: :warning,
+          enabled: true
+        }),
+      "high_error_rate" =>
+        Rule.new(%{
+          id: "high_error_rate",
+          name: "High Error Rate",
+          description: "Error rate is above acceptable threshold",
+          metric_name: "error_rate",
+          threshold: 5.0,
+          operator: :gt,
+          severity: :critical,
+          enabled: true
+        }),
+      "low_throughput" =>
+        Rule.new(%{
+          id: "low_throughput",
+          name: "Low Throughput",
+          description: "Request throughput is below expected levels",
+          metric_name: "throughput",
+          threshold: 1.0,
+          operator: :lt,
+          severity: :warning,
+          enabled: true
+        }),
+      "circuit_breaker_open" =>
+        Rule.new(%{
+          id: "circuit_breaker_open",
+          name: "Circuit Breaker Open",
+          description: "A circuit breaker has opened due to failures",
+          metric_name: "circuit_breaker_open",
+          threshold: 0,
+          operator: :gt,
+          severity: :critical,
+          enabled: true
+        })
     }
   end
 

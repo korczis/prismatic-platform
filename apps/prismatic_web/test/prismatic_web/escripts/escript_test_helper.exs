@@ -19,7 +19,7 @@ defmodule PrismaticWeb.EscriptTestHelper do
         %{
           path: path,
           exists: true,
-          executable: File.stat!(path).mode |> is_executable?(),
+          executable: is_executable?(File.stat!(path).mode),
           content: content,
           has_shebang: has_shebang?(content),
           main_module: extract_main_module(content),

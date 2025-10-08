@@ -6,6 +6,7 @@ defmodule PrismaticWeb.StorageOsintEscriptsTest do
   """
 
   use ExUnit.Case, async: true
+
   alias PrismaticWeb.EscriptTestHelper
 
   @escript_base_path "scripts/features"
@@ -21,9 +22,10 @@ defmodule PrismaticWeb.StorageOsintEscriptsTest do
         # Find matching escript file
         case File.ls(@escript_base_path) do
           {:ok, files} ->
-            matching_file = Enum.find(files, fn file ->
-              String.starts_with?(file, "f#{String.pad_leading(Integer.to_string(unquote(feature_num)), 3, "0")}_")
-            end)
+            matching_file =
+              Enum.find(files, fn file ->
+                String.starts_with?(file, "f#{String.pad_leading(Integer.to_string(unquote(feature_num)), 3, "0")}_")
+              end)
 
             if matching_file do
               path = Path.join(@escript_base_path, matching_file)

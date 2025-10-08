@@ -43,6 +43,7 @@ defmodule PrismaticWeb.SSEConsumer do
   """
 
   use GenServer
+
   require Logger
 
   @reconnect_interval 5_000
@@ -167,12 +168,15 @@ defmodule PrismaticWeb.SSEConsumer do
         end
 
     # Use Req library for streaming HTTP
-    case Req.new(url: url, headers: headers)
+    case [url: url, headers: headers]
+         |> Req.new()
          |> Req.Request.put_private(:async, true)
-         |> Req.get(into: fn {:data, data}, {req, resp} ->
-           send(self(), {:http_response, data})
-           {:cont, {req, resp}}
-         end) do
+         |> Req.get(
+           into: fn {:data, data}, {req, resp} ->
+             send(self(), {:http_response, data})
+             {:cont, {req, resp}}
+           end
+         ) do
       {:ok, _response} ->
         {:ok, :connected}
 
@@ -271,7 +275,7 @@ defmodule PrismaticWeb.SSEConsumer do
 
   defp reconnect_interval(attempts) do
     # Exponential backoff: 5s, 10s, 20s, 40s, max 60s
-    min(@reconnect_interval * :math.pow(2, attempts), 60_000) |> trunc()
+    (@reconnect_interval * :math.pow(2, attempts)) |> min(60_000) |> trunc()
   end
 
   defp via_tuple(execution_id) do

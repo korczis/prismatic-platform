@@ -1,0 +1,289 @@
+<Layouts.app flash={@flash} current_scope={:monitoring}>
+  <div class="p-6 bg-gray-50 min-h-screen">
+    <div class="mb-6">
+      <h1 class="text-3xl font-bold text-gray-900">Route Performance Dashboard</h1>
+      <p class="text-gray-600">
+        Last updated: {@last_updated |> Calendar.strftime("%H:%M:%S UTC")}
+      </p>
+    </div>
+    
+<!-- Real-time Metrics Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+      <div class="bg-white p-6 rounded-lg shadow">
+        <h3 class="text-lg font-semibold text-gray-700">Total Requests/min</h3>
+        <p class="text-3xl font-bold text-blue-600">
+          {@route_metrics |> Enum.sum(& &1.requests_per_minute)}
+        </p>
+      </div>
+
+      <div class="bg-white p-6 rounded-lg shadow">
+        <h3 class="text-lg font-semibold text-gray-700">Avg Response Time</h3>
+        <p class="text-3xl font-bold text-green-600">{avg_response_time(@route_metrics)}ms</p>
+      </div>
+
+      <div class="bg-white p-6 rounded-lg shadow">
+        <h3 class="text-lg font-semibold text-gray-700">Error Rate</h3>
+        <p class="text-3xl font-bold text-red-600">
+          {calculate_overall_error_rate(@route_metrics)}%
+        </p>
+      </div>
+
+      <div class="bg-white p-6 rounded-lg shadow">
+        <h3 class="text-lg font-semibold text-gray-700">Active Connections</h3>
+        <p class="text-3xl font-bold text-purple-600">{@active_connections}</p>
+      </div>
+    </div>
+    
+<!-- System Health Overview -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+      <div class="bg-white p-6 rounded-lg shadow">
+        <h3 class="text-lg font-semibold text-gray-700">System Health</h3>
+        <div class="mt-4 space-y-2">
+          <div class="flex justify-between">
+            <span class="text-sm text-gray-600">CPU Usage</span>
+            <span class="text-sm font-medium">{@system_health.cpu_usage}%</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-sm text-gray-600">Memory Usage</span>
+            <span class="text-sm font-medium">{@system_health.memory_usage}%</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-sm text-gray-600">Uptime</span>
+            <span class="text-sm font-medium">
+              {format_uptime(@system_health.uptime_seconds)}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white p-6 rounded-lg shadow">
+        <h3 class="text-lg font-semibold text-gray-700">Response Times</h3>
+        <div class="mt-4 space-y-2">
+          <div class="flex justify-between">
+            <span class="text-sm text-gray-600">Average</span>
+            <span class="text-sm font-medium">{@response_times.avg}ms</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-sm text-gray-600">95th Percentile</span>
+            <span class="text-sm font-medium">{@response_times.p95}ms</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-sm text-gray-600">Min / Max</span>
+            <span class="text-sm font-medium">
+              {@response_times.min}ms / {@response_times.max}ms
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white p-6 rounded-lg shadow">
+        <h3 class="text-lg font-semibold text-gray-700">Cache Performance</h3>
+        <div class="mt-4 space-y-2">
+          <div class="flex justify-between">
+            <span class="text-sm text-gray-600">Hit Rate</span>
+            <span class={[
+              "text-sm font-medium",
+              if(@cache_stats.hit_rate >= 70, do: "text-green-600", else: "text-yellow-600")
+            ]}>
+              {@cache_stats.hit_rate}%
+            </span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-sm text-gray-600">Hits</span>
+            <span class="text-sm font-medium text-green-600">{@cache_stats.hits}</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-sm text-gray-600">Misses</span>
+            <span class="text-sm font-medium text-red-600">{@cache_stats.misses}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+<!-- Route-specific Metrics Table -->
+    <div class="bg-white rounded-lg shadow overflow-hidden">
+      <div class="px-6 py-4 border-b border-gray-200">
+        <h2 class="text-xl font-semibold">Route Performance Metrics</h2>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-200">
+          <thead class="bg-gray-50">
+            <tr>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                Route
+              </th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                Requests/min
+              </th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                Avg Response
+              </th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                Success Rate
+              </th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                Errors
+              </th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                Total Requests
+              </th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                Status
+              </th>
+            </tr>
+          </thead>
+          <tbody class="bg-white divide-y divide-gray-200">
+            <%= for metric <- @route_metrics do %>
+              <tr class="hover:bg-gray-50">
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                  {metric.path}
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                  {metric.requests_per_minute}
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                  <span class={[
+                    "font-medium",
+                    if(metric.avg_response_time < 200,
+                      do: "text-green-600",
+                      else:
+                        if(metric.avg_response_time < 500,
+                          do: "text-yellow-600",
+                          else: "text-red-600"
+                        )
+                    )
+                  ]}>
+                    {metric.avg_response_time}ms
+                  </span>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                  <span class={[
+                    "px-2 inline-flex text-xs leading-5 font-semibold rounded-full",
+                    if(metric.success_rate >= 98,
+                      do: "bg-green-100 text-green-800",
+                      else:
+                        if(metric.success_rate >= 95,
+                          do: "bg-yellow-100 text-yellow-800",
+                          else: "bg-red-100 text-red-800"
+                        )
+                    )
+                  ]}>
+                    {metric.success_rate}%
+                  </span>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                  <span class={[
+                    "font-medium",
+                    if(metric.error_count == 0,
+                      do: "text-green-600",
+                      else:
+                        if(metric.error_count < 5, do: "text-yellow-600", else: "text-red-600")
+                    )
+                  ]}>
+                    {metric.error_count}
+                  </span>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                  {metric.total_requests}
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <span class={[
+                    "px-2 inline-flex text-xs leading-5 font-semibold rounded-full",
+                    if(metric.success_rate >= 95 and metric.avg_response_time < 500,
+                      do: "bg-green-100 text-green-800",
+                      else:
+                        if(metric.success_rate >= 90,
+                          do: "bg-yellow-100 text-yellow-800",
+                          else: "bg-red-100 text-red-800"
+                        )
+                    )
+                  ]}>
+                    <%= cond do %>
+                      <% metric.success_rate >= 95 and metric.avg_response_time < 500 -> %>
+                        Healthy
+                      <% metric.success_rate >= 90 -> %>
+                        Warning
+                      <% true -> %>
+                        Critical
+                    <% end %>
+                  </span>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    
+<!-- Performance Alerts -->
+    <div class="mt-8 bg-white rounded-lg shadow overflow-hidden">
+      <div class="px-6 py-4 border-b border-gray-200">
+        <h2 class="text-xl font-semibold">Performance Alerts</h2>
+      </div>
+      <div class="p-6">
+        <%= cond do %>
+          <% avg_response_time(@route_metrics) > 1000 -> %>
+            <div class="bg-red-50 border border-red-200 rounded-md p-4 mb-4">
+              <div class="flex">
+                <div class="flex-shrink-0">
+                  <.icon name="hero-exclamation-triangle" class="h-5 w-5 text-red-400" />
+                </div>
+                <div class="ml-3">
+                  <h3 class="text-sm font-medium text-red-800">High Response Time Alert</h3>
+                  <div class="mt-2 text-sm text-red-700">
+                    <p>
+                      Average response time is {avg_response_time(@route_metrics)}ms, which exceeds the 1000ms threshold.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          <% @error_rates > 5 -> %>
+            <div class="bg-red-50 border border-red-200 rounded-md p-4 mb-4">
+              <div class="flex">
+                <div class="flex-shrink-0">
+                  <.icon name="hero-exclamation-triangle" class="h-5 w-5 text-red-400" />
+                </div>
+                <div class="ml-3">
+                  <h3 class="text-sm font-medium text-red-800">High Error Rate Alert</h3>
+                  <div class="mt-2 text-sm text-red-700">
+                    <p>Error rate is {@error_rates}%, which exceeds the 5% threshold.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          <% @cache_stats.hit_rate < 50 and (@cache_stats.hits + @cache_stats.misses) > 10 -> %>
+            <div class="bg-yellow-50 border border-yellow-200 rounded-md p-4 mb-4">
+              <div class="flex">
+                <div class="flex-shrink-0">
+                  <.icon name="hero-exclamation-triangle" class="h-5 w-5 text-yellow-400" />
+                </div>
+                <div class="ml-3">
+                  <h3 class="text-sm font-medium text-yellow-800">Low Cache Hit Rate</h3>
+                  <div class="mt-2 text-sm text-yellow-700">
+                    <p>
+                      Cache hit rate is {@cache_stats.hit_rate}%, which is below the recommended 50% threshold.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          <% true -> %>
+            <div class="bg-green-50 border border-green-200 rounded-md p-4">
+              <div class="flex">
+                <div class="flex-shrink-0">
+                  <.icon name="hero-check-circle" class="h-5 w-5 text-green-400" />
+                </div>
+                <div class="ml-3">
+                  <h3 class="text-sm font-medium text-green-800">All Systems Operational</h3>
+                  <div class="mt-2 text-sm text-green-700">
+                    <p>All performance metrics are within normal ranges.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</Layouts.app>

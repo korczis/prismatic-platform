@@ -27,15 +27,15 @@ defmodule PrismaticWeb.Docs.LinkValidator do
   ]
 
   @type t :: %__MODULE__{
-    link: String.t(),
-    type: :internal | :external | :anchor | :image,
-    status: :valid | :broken | :unreachable | :timeout,
-    error_reason: String.t() | nil,
-    response_time: integer() | nil,
-    checked_at: DateTime.t(),
-    source_file: String.t(),
-    line_number: integer() | nil
-  }
+          link: String.t(),
+          type: :internal | :external | :anchor | :image,
+          status: :valid | :broken | :unreachable | :timeout,
+          error_reason: String.t() | nil,
+          response_time: integer() | nil,
+          checked_at: DateTime.t(),
+          source_file: String.t(),
+          line_number: integer() | nil
+        }
 
   @doc """
   Validate all links in a list of documents.
@@ -67,11 +67,12 @@ defmodule PrismaticWeb.Docs.LinkValidator do
       internal_results = validate_internal_links(all_links, documents)
 
       # Validate external links if enabled
-      external_results = if check_external do
-        validate_external_links(all_links, timeout, max_concurrent)
-      else
-        []
-      end
+      external_results =
+        if check_external do
+          validate_external_links(all_links, timeout, max_concurrent)
+        else
+          []
+        end
 
       # Validate anchor links
       anchor_results = validate_anchor_links(all_links, documents)
@@ -129,29 +130,30 @@ defmodule PrismaticWeb.Docs.LinkValidator do
   # Private functions
 
   defp extract_all_links(documents) do
-    documents
-    |> Enum.flat_map(fn doc ->
+    Enum.flat_map(documents, fn doc ->
       # Extract regular links
-      regular_links = Enum.map(doc.links, fn link ->
-        %{
-          href: link.href,
-          text: link.text,
-          type: determine_link_type(link.href),
-          source_file: doc.path,
-          line_number: link.line
-        }
-      end)
+      regular_links =
+        Enum.map(doc.links, fn link ->
+          %{
+            href: link.href,
+            text: link.text,
+            type: determine_link_type(link.href),
+            source_file: doc.path,
+            line_number: link.line
+          }
+        end)
 
       # Extract image links
-      image_links = Enum.map(doc.images, fn image ->
-        %{
-          href: image.src,
-          text: image.alt,
-          type: :image,
-          source_file: doc.path,
-          line_number: image.line
-        }
-      end)
+      image_links =
+        Enum.map(doc.images, fn image ->
+          %{
+            href: image.src,
+            text: image.alt,
+            type: :image,
+            source_file: doc.path,
+            line_number: image.line
+          }
+        end)
 
       regular_links ++ image_links
     end)
@@ -162,21 +164,22 @@ defmodule PrismaticWeb.Docs.LinkValidator do
     doc_paths = MapSet.new(documents, & &1.path)
 
     all_links
-    |> Enum.filter(& &1.type == :internal)
+    |> Enum.filter(&(&1.type == :internal))
     |> Enum.map(fn link ->
       target_path = resolve_internal_path(link.href, link.source_file)
 
-      status = if MapSet.member?(doc_paths, target_path) do
-        :valid
-      else
-        :broken
-      end
+      status =
+        if MapSet.member?(doc_paths, target_path) do
+          :valid
+        else
+          :broken
+        end
 
       %__MODULE__{
         link: link.href,
         type: :internal,
         status: status,
-        error_reason: if(status == :broken, do: "File not found: #{target_path}", else: nil),
+        error_reason: if(status == :broken, do: "File not found: #{target_path}"),
         source_file: link.source_file,
         line_number: link.line_number,
         checked_at: DateTime.utc_now()
@@ -185,7 +188,7 @@ defmodule PrismaticWeb.Docs.LinkValidator do
   end
 
   defp validate_external_links(all_links, timeout, max_concurrent) do
-    external_links = Enum.filter(all_links, & &1.type == :external)
+    external_links = Enum.filter(all_links, &(&1.type == :external))
 
     external_links
     |> Enum.chunk_every(max_concurrent)
@@ -207,7 +210,9 @@ defmodule PrismaticWeb.Docs.LinkValidator do
         on_timeout: :kill_task
       )
       |> Enum.map(fn
-        {:ok, result} -> result
+        {:ok, result} ->
+          result
+
         {:exit, :timeout} ->
           %__MODULE__{
             link: "unknown",
@@ -223,28 +228,28 @@ defmodule PrismaticWeb.Docs.LinkValidator do
   defp validate_anchor_links(all_links, documents) do
     # Create a map of document anchors for quick lookup
     doc_anchors =
-      documents
-      |> Enum.into(%{}, fn doc ->
+      Map.new(documents, fn doc ->
         {doc.path, MapSet.new(doc.anchors)}
       end)
 
     all_links
-    |> Enum.filter(& &1.type == :anchor)
+    |> Enum.filter(&(&1.type == :anchor))
     |> Enum.map(fn link ->
       anchor = String.trim_leading(link.href, "#")
       source_anchors = Map.get(doc_anchors, link.source_file, MapSet.new())
 
-      status = if MapSet.member?(source_anchors, anchor) do
-        :valid
-      else
-        :broken
-      end
+      status =
+        if MapSet.member?(source_anchors, anchor) do
+          :valid
+        else
+          :broken
+        end
 
       %__MODULE__{
         link: link.href,
         type: :anchor,
         status: status,
-        error_reason: if(status == :broken, do: "Anchor not found: #{anchor}", else: nil),
+        error_reason: if(status == :broken, do: "Anchor not found: #{anchor}"),
         source_file: link.source_file,
         line_number: link.line_number,
         checked_at: DateTime.utc_now()
@@ -253,10 +258,8 @@ defmodule PrismaticWeb.Docs.LinkValidator do
   end
 
   defp validate_image_references(documents) do
-    documents
-    |> Enum.flat_map(fn doc ->
-      doc.images
-      |> Enum.map(fn image ->
+    Enum.flat_map(documents, fn doc ->
+      Enum.map(doc.images, fn image ->
         result = %__MODULE__{
           link: image.src,
           type: :image,
@@ -302,16 +305,14 @@ defmodule PrismaticWeb.Docs.LinkValidator do
   defp validate_internal_link(result, _documents) do
     target_path = resolve_internal_path(result.link, result.source_file)
 
-    status = if File.exists?(target_path) do
-      :valid
-    else
-      :broken
-    end
+    status =
+      if File.exists?(target_path) do
+        :valid
+      else
+        :broken
+      end
 
-    %{result |
-      status: status,
-      error_reason: if(status == :broken, do: "File not found: #{target_path}", else: nil)
-    }
+    %{result | status: status, error_reason: if(status == :broken, do: "File not found: #{target_path}")}
   end
 
   defp validate_anchor_link(result, content) do
@@ -321,14 +322,11 @@ defmodule PrismaticWeb.Docs.LinkValidator do
     anchor_exists =
       content
       |> extract_anchors_from_content()
-      |> Enum.any?(& &1 == anchor)
+      |> Enum.any?(&(&1 == anchor))
 
     status = if anchor_exists, do: :valid, else: :broken
 
-    %{result |
-      status: status,
-      error_reason: if(status == :broken, do: "Anchor not found: #{anchor}", else: nil)
-    }
+    %{result | status: status, error_reason: if(status == :broken, do: "Anchor not found: #{anchor}")}
   end
 
   defp validate_image_link(result) do
@@ -340,16 +338,14 @@ defmodule PrismaticWeb.Docs.LinkValidator do
       # Internal image
       image_path = resolve_internal_path(result.link, result.source_file)
 
-      status = if File.exists?(image_path) do
-        :valid
-      else
-        :broken
-      end
+      status =
+        if File.exists?(image_path) do
+          :valid
+        else
+          :broken
+        end
 
-      %{result |
-        status: status,
-        error_reason: if(status == :broken, do: "Image not found: #{image_path}", else: nil)
-      }
+      %{result | status: status, error_reason: if(status == :broken, do: "Image not found: #{image_path}")}
     end
   end
 
@@ -367,8 +363,8 @@ defmodule PrismaticWeb.Docs.LinkValidator do
 
       true ->
         # Relative path
-        href_without_anchor = String.split(href, "#") |> hd()
-        Path.join([source_dir, href_without_anchor]) |> Path.expand()
+        href_without_anchor = href |> String.split("#") |> hd()
+        [source_dir, href_without_anchor] |> Path.join() |> Path.expand()
     end
   end
 
@@ -390,7 +386,7 @@ defmodule PrismaticWeb.Docs.LinkValidator do
       |> Regex.scan(content)
       |> Enum.map(fn [_, anchor] -> anchor end)
 
-    (heading_anchors ++ html_anchors) |> Enum.uniq()
+    Enum.uniq(heading_anchors ++ html_anchors)
   end
 
   defp determine_link_type(href) do
@@ -404,10 +400,10 @@ defmodule PrismaticWeb.Docs.LinkValidator do
 
   defp generate_validation_summary(results) do
     total_links = length(results)
-    valid_count = Enum.count(results, & &1.status == :valid)
-    broken_count = Enum.count(results, & &1.status == :broken)
-    unreachable_count = Enum.count(results, & &1.status == :unreachable)
-    timeout_count = Enum.count(results, & &1.status == :timeout)
+    valid_count = Enum.count(results, &(&1.status == :valid))
+    broken_count = Enum.count(results, &(&1.status == :broken))
+    unreachable_count = Enum.count(results, &(&1.status == :unreachable))
+    timeout_count = Enum.count(results, &(&1.status == :timeout))
 
     # Group by type
     by_type = Enum.group_by(results, & &1.type)
@@ -418,7 +414,7 @@ defmodule PrismaticWeb.Docs.LinkValidator do
       broken_count: broken_count,
       unreachable_count: unreachable_count,
       timeout_count: timeout_count,
-      success_rate: if(total_links > 0, do: (valid_count / total_links * 100) |> Float.round(1), else: 0.0),
+      success_rate: if(total_links > 0, do: Float.round(valid_count / total_links * 100, 1), else: 0.0),
       by_type: %{
         internal: length(Map.get(by_type, :internal, [])),
         external: length(Map.get(by_type, :external, [])),

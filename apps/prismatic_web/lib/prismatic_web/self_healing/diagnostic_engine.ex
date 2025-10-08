@@ -9,12 +9,20 @@ defmodule PrismaticWeb.SelfHealing.DiagnosticEngine do
   - Process health monitoring
   - Migration conflict detection
   """
+
   # Self-Healing Subsystem: DiagnosticEngine
   #
   # This module implements a modular, extensible diagnostic engine for Prismatic.
   # - Diagnostic checks are registered as modules implementing `diagnose/1`.
   # - Telemetry events are emitted for all diagnostic and healing actions.
   # - All critical startup failures (e.g., missing/undefined modules) are proactively detected and remediated.
+
+  use GenServer
+
+  alias PrismaticWeb.SelfHealing.AutoHealer
+  alias PrismaticWeb.SelfHealing.DiagnosticEngine
+
+  require Logger
 
   @typedoc """
   A diagnostic check module must implement the `diagnose/1` callback, which receives the current issues list and returns an updated list.
@@ -41,7 +49,6 @@ defmodule PrismaticWeb.SelfHealing.DiagnosticEngine do
     :telemetry.execute([:prismatic, :self_healing, event], %{}, metadata)
   end
 
-
   @doc """
   Registry of diagnostic checks. Add new checks here to extend diagnostics.
   """
@@ -61,13 +68,10 @@ defmodule PrismaticWeb.SelfHealing.DiagnosticEngine do
     :telemetry.execute([:prismatic, :self_healing, event], %{}, metadata)
   end
 
-  use GenServer
-  require Logger
-
-  alias PrismaticWeb.SelfHealing.AutoHealer
-
-  @diagnostic_interval 30_000  # 30 seconds
-  @port_check_timeout 5_000    # 5 seconds
+  # 30 seconds
+  @diagnostic_interval 30_000
+  # 5 seconds
+  @port_check_timeout 5_000
 
   defstruct [
     :last_check,
@@ -120,23 +124,20 @@ defmodule PrismaticWeb.SelfHealing.DiagnosticEngine do
 
   @impl true
   def handle_call(:get_health_status, _from, state) do
-    {:reply, %{
-      status: state.health_status,
-      last_check: state.last_check,
-      issues: state.detected_issues,
-      auto_heal_enabled: state.auto_heal_enabled
-    }, state}
+    {:reply,
+     %{
+       status: state.health_status,
+       last_check: state.last_check,
+       issues: state.detected_issues,
+       auto_heal_enabled: state.auto_heal_enabled
+     }, state}
   end
 
   @impl true
   def handle_call(:run_diagnostics, _from, state) do
     {status, issues} = perform_comprehensive_diagnostics()
 
-    new_state = %{state |
-      last_check: DateTime.utc_now(),
-      health_status: status,
-      detected_issues: issues
-    }
+    new_state = %{state | last_check: DateTime.utc_now(), health_status: status, detected_issues: issues}
 
     # Trigger auto-healing if enabled and issues detected
     if state.auto_heal_enabled and status != :healthy do
@@ -162,11 +163,7 @@ defmodule PrismaticWeb.SelfHealing.DiagnosticEngine do
   def handle_info(:run_diagnostics, state) do
     {status, issues} = perform_comprehensive_diagnostics()
 
-    new_state = %{state |
-      last_check: DateTime.utc_now(),
-      health_status: status,
-      detected_issues: issues
-    }
+    new_state = %{state | last_check: DateTime.utc_now(), health_status: status, detected_issues: issues}
 
     # Log status changes
     if state.health_status != status do
@@ -198,11 +195,12 @@ defmodule PrismaticWeb.SelfHealing.DiagnosticEngine do
       end)
 
     # Determine overall health status
-    status = case length(issues) do
-      0 -> :healthy
-      n when n <= 2 -> :degraded
-      _ -> :critical
-    end
+    status =
+      case length(issues) do
+        0 -> :healthy
+        n when n <= 2 -> :degraded
+        _ -> :critical
+      end
 
     emit_telemetry(:diagnostics_run, %{status: status, issues: issues})
     {status, issues}
@@ -222,50 +220,51 @@ defmodule PrismaticWeb.SelfHealing.DiagnosticEngine do
 
     def diagnose(issues) do
       Enum.reduce(@critical_modules, issues, fn {mod, fun, arity}, acc ->
-        case Code.ensure_loaded?(mod) do
-          true ->
-            if function_exported?(mod, fun, arity) do
-              acc
-            else
-              issue = %{
-                type: :critical_module_undefined,
-                severity: :critical,
-                description: "Critical module #{inspect(mod)} is loaded but function #{fun}/#{arity} is undefined.",
-                module: mod,
-                function: fun,
-                arity: arity,
-                auto_heal: :remediate_critical_module
-              }
-              [issue | acc]
-            end
-
-          false ->
-            # Try to diagnose root cause: missing code, failed compilation, artifact corruption
-            mod_path = module_source_path(mod)
-            mod_exists = mod_path && File.exists?(mod_path)
-            compile_status =
-              if mod_exists do
-                try do
-                  Code.compile_file(mod_path)
-                  :compiled
-                rescue
-                  e -> {:compile_error, e}
-                end
-              else
-                :not_found
-              end
-
+        if Code.ensure_loaded?(mod) do
+          if function_exported?(mod, fun, arity) do
+            acc
+          else
             issue = %{
-              type: :critical_module_missing,
+              type: :critical_module_undefined,
               severity: :critical,
-              description: "Critical module #{inspect(mod)} is missing or failed to load.",
+              description: "Critical module #{inspect(mod)} is loaded but function #{fun}/#{arity} is undefined.",
               module: mod,
-              source_path: mod_path,
-              source_exists: mod_exists,
-              compile_status: compile_status,
+              function: fun,
+              arity: arity,
               auto_heal: :remediate_critical_module
             }
+
             [issue | acc]
+          end
+        else
+          # Try to diagnose root cause: missing code, failed compilation, artifact corruption
+          mod_path = module_source_path(mod)
+          mod_exists = mod_path && File.exists?(mod_path)
+
+          compile_status =
+            if mod_exists do
+              try do
+                Code.compile_file(mod_path)
+                :compiled
+              rescue
+                e -> {:compile_error, e}
+              end
+            else
+              :not_found
+            end
+
+          issue = %{
+            type: :critical_module_missing,
+            severity: :critical,
+            description: "Critical module #{inspect(mod)} is missing or failed to load.",
+            module: mod,
+            source_path: mod_path,
+            source_exists: mod_exists,
+            compile_status: compile_status,
+            auto_heal: :remediate_critical_module
+          }
+
+          [issue | acc]
         end
       end)
     end
@@ -279,7 +278,7 @@ defmodule PrismaticWeb.SelfHealing.DiagnosticEngine do
         |> then(&"lib/#{&1}.ex")
         |> Path.expand("apps/prismatic_mcp/")
 
-      if File.exists?(path), do: path, else: nil
+      if File.exists?(path), do: path
     end
   end
 
@@ -287,6 +286,7 @@ defmodule PrismaticWeb.SelfHealing.DiagnosticEngine do
     @moduledoc "Checks database connectivity for Prismatic.Repo and PrismaticWeb.Repo."
     def diagnose(issues) do
       Logger.debug("Checking database connectivity for Prismatic.Repo and PrismaticWeb.Repo")
+
       try do
         repo1_result =
           try do
@@ -295,6 +295,7 @@ defmodule PrismaticWeb.SelfHealing.DiagnosticEngine do
           rescue
             e -> {:error, e}
           end
+
         Logger.debug("Prismatic.Repo connectivity result: #{inspect(repo1_result)}")
 
         repo2_result =
@@ -304,6 +305,7 @@ defmodule PrismaticWeb.SelfHealing.DiagnosticEngine do
           rescue
             e -> {:error, e}
           end
+
         Logger.debug("PrismaticWeb.Repo connectivity result: #{inspect(repo2_result)}")
 
         if repo1_result == :ok and repo2_result == :ok do
@@ -313,6 +315,7 @@ defmodule PrismaticWeb.SelfHealing.DiagnosticEngine do
             prismatic_repo: repo1_result,
             prismatic_web_repo: repo2_result
           }
+
           issue = %{
             type: :database_connectivity,
             severity: :critical,
@@ -320,11 +323,13 @@ defmodule PrismaticWeb.SelfHealing.DiagnosticEngine do
             error: inspect(error_info),
             auto_heal: :restart_repos
           }
+
           [issue | issues]
         end
       rescue
         error ->
           Logger.error("Exception in check_database_connectivity: #{inspect(error)}")
+
           issue = %{
             type: :database_connectivity,
             severity: :critical,
@@ -332,6 +337,7 @@ defmodule PrismaticWeb.SelfHealing.DiagnosticEngine do
             error: inspect(error),
             auto_heal: :restart_repos
           }
+
           [issue | issues]
       end
     end
@@ -341,9 +347,11 @@ defmodule PrismaticWeb.SelfHealing.DiagnosticEngine do
     @moduledoc "Checks Phoenix endpoint process and TCP health."
     def diagnose(issues) do
       Logger.debug("Checking Phoenix endpoint process status")
+
       try do
         endpoint_pid = Process.whereis(PrismaticWeb.Endpoint)
         Logger.debug("PrismaticWeb.Endpoint PID: #{inspect(endpoint_pid)}")
+
         case endpoint_pid do
           nil ->
             issue = %{
@@ -352,11 +360,12 @@ defmodule PrismaticWeb.SelfHealing.DiagnosticEngine do
               description: "Phoenix endpoint not running",
               auto_heal: :restart_endpoint
             }
+
             [issue | issues]
 
           pid when is_pid(pid) ->
             # Perform a TCP health check on port 4000
-            case :gen_tcp.connect('localhost', 4000, [], 5_000) do
+            case :gen_tcp.connect(~c"localhost", 4000, [], 5_000) do
               {:ok, socket} ->
                 :gen_tcp.close(socket)
                 issues
@@ -368,12 +377,14 @@ defmodule PrismaticWeb.SelfHealing.DiagnosticEngine do
                   description: "Phoenix endpoint process running but not accepting connections on port 4000",
                   auto_heal: :restart_endpoint
                 }
+
                 [issue | issues]
             end
         end
       rescue
         error ->
           Logger.error("Exception in check_phoenix_endpoint: #{inspect(error)}")
+
           issue = %{
             type: :phoenix_endpoint_error,
             severity: :critical,
@@ -381,6 +392,7 @@ defmodule PrismaticWeb.SelfHealing.DiagnosticEngine do
             error: inspect(error),
             auto_heal: :restart_endpoint
           }
+
           [issue | issues]
       end
     end
@@ -389,7 +401,7 @@ defmodule PrismaticWeb.SelfHealing.DiagnosticEngine do
   defmodule PortAvailabilityCheck do
     @moduledoc "Checks if port 4000 is available and accepting connections."
     def diagnose(issues) do
-      case :gen_tcp.connect('localhost', 4000, [], 5_000) do
+      case :gen_tcp.connect(~c"localhost", 4000, [], 5_000) do
         {:ok, socket} ->
           :gen_tcp.close(socket)
           issues
@@ -401,6 +413,7 @@ defmodule PrismaticWeb.SelfHealing.DiagnosticEngine do
             description: "Port 4000 not accepting connections",
             auto_heal: :restart_endpoint
           }
+
           [issue | issues]
 
         {:error, reason} ->
@@ -410,6 +423,7 @@ defmodule PrismaticWeb.SelfHealing.DiagnosticEngine do
             description: "Port check failed: #{reason}",
             auto_heal: :investigate_network
           }
+
           [issue | issues]
       end
     end
@@ -418,71 +432,73 @@ defmodule PrismaticWeb.SelfHealing.DiagnosticEngine do
   defmodule MigrationConflictsCheck do
     @moduledoc "Checks for duplicate migration files between Prismatic and PrismaticWeb."
     def diagnose(issues) do
-      try do
-        prismatic_migrations = PrismaticWeb.SelfHealing.DiagnosticEngine.list_migration_files("apps/prismatic/priv/repo/migrations")
-        web_migrations = PrismaticWeb.SelfHealing.DiagnosticEngine.list_migration_files("apps/prismatic_web/priv/repo/migrations")
+      prismatic_migrations = DiagnosticEngine.list_migration_files("apps/prismatic/priv/repo/migrations")
+      web_migrations = DiagnosticEngine.list_migration_files("apps/prismatic_web/priv/repo/migrations")
 
-        conflicts = PrismaticWeb.SelfHealing.DiagnosticEngine.find_table_conflicts(prismatic_migrations, web_migrations)
+      conflicts = DiagnosticEngine.find_table_conflicts(prismatic_migrations, web_migrations)
 
-        case conflicts do
-          [] -> issues
-          conflicts ->
-            issue = %{
-              type: :migration_conflicts,
-              severity: :critical,
-              description: "Duplicate table migrations detected",
-              conflicts: conflicts,
-              auto_heal: :resolve_migration_conflicts
-            }
-            [issue | issues]
-        end
-      rescue
-        error ->
+      case conflicts do
+        [] ->
+          issues
+
+        conflicts ->
           issue = %{
-            type: :migration_check_failed,
-            severity: :warning,
-            description: "Migration conflict check failed",
-            error: inspect(error)
+            type: :migration_conflicts,
+            severity: :critical,
+            description: "Duplicate table migrations detected",
+            conflicts: conflicts,
+            auto_heal: :resolve_migration_conflicts
           }
+
           [issue | issues]
       end
+    rescue
+      error ->
+        issue = %{
+          type: :migration_check_failed,
+          severity: :warning,
+          description: "Migration conflict check failed",
+          error: inspect(error)
+        }
+
+        [issue | issues]
     end
   end
 
   defmodule DuplicateProcessesCheck do
     @moduledoc "Checks for multiple Phoenix server processes."
     def diagnose(issues) do
-      try do
-        {output, 0} = System.cmd("ps", ["aux"])
+      {output, 0} = System.cmd("ps", ["aux"])
 
-        phoenix_processes =
-          output
-          |> String.split("\n")
-          |> Enum.filter(&String.contains?(&1, "mix phx.server"))
-          |> length()
+      phoenix_processes =
+        output
+        |> String.split("\n")
+        |> Enum.filter(&String.contains?(&1, "mix phx.server"))
+        |> length()
 
-        if phoenix_processes > 1 do
-          issue = %{
-            type: :duplicate_processes,
-            severity: :warning,
-            description: "Multiple Phoenix server processes detected",
-            count: phoenix_processes,
-            auto_heal: :kill_duplicate_processes
-          }
-          [issue | issues]
-        else
-          issues
-        end
-      rescue
-        error ->
-          issue = %{
-            type: :process_check_failed,
-            severity: :warning,
-            description: "Process check failed",
-            error: inspect(error)
-          }
-          [issue | issues]
+      if phoenix_processes > 1 do
+        issue = %{
+          type: :duplicate_processes,
+          severity: :warning,
+          description: "Multiple Phoenix server processes detected",
+          count: phoenix_processes,
+          auto_heal: :kill_duplicate_processes
+        }
+
+        [issue | issues]
+      else
+        issues
       end
+    rescue
+      error ->
+        issue = %{
+          type: :process_check_failed,
+          severity: :warning,
+          description: "Process check failed",
+          error: inspect(error)
+        }
+
+        [issue | issues]
     end
   end
 
@@ -496,8 +512,7 @@ defmodule PrismaticWeb.SelfHealing.DiagnosticEngine do
       ]
 
       down_processes =
-        critical_processes
-        |> Enum.filter(fn process ->
+        Enum.filter(critical_processes, fn process ->
           case Process.whereis(process) do
             nil -> true
             _pid -> false
@@ -505,7 +520,9 @@ defmodule PrismaticWeb.SelfHealing.DiagnosticEngine do
         end)
 
       case down_processes do
-        [] -> issues
+        [] ->
+          issues
+
         down ->
           issue = %{
             type: :critical_processes_down,
@@ -514,6 +531,7 @@ defmodule PrismaticWeb.SelfHealing.DiagnosticEngine do
             processes: down,
             auto_heal: :restart_critical_processes
           }
+
           [issue | issues]
       end
     end
@@ -526,7 +544,8 @@ defmodule PrismaticWeb.SelfHealing.DiagnosticEngine do
         |> Enum.filter(&String.ends_with?(&1, ".exs"))
         |> Enum.map(&Path.join(path, &1))
 
-      {:error, _} -> []
+      {:error, _} ->
+        []
     end
   end
 
@@ -534,7 +553,8 @@ defmodule PrismaticWeb.SelfHealing.DiagnosticEngine do
     prismatic_tables = extract_table_names(prismatic_migrations)
     web_tables = extract_table_names(web_migrations)
 
-    MapSet.intersection(prismatic_tables, web_tables)
+    prismatic_tables
+    |> MapSet.intersection(web_tables)
     |> MapSet.to_list()
   end
 
@@ -543,10 +563,12 @@ defmodule PrismaticWeb.SelfHealing.DiagnosticEngine do
     |> Enum.flat_map(fn file ->
       case File.read(file) do
         {:ok, content} ->
-          Regex.scan(~r/create table\(:(\w+)/, content, capture: :all_but_first)
+          ~r/create table\(:(\w+)/
+          |> Regex.scan(content, capture: :all_but_first)
           |> List.flatten()
 
-        {:error, _} -> []
+        {:error, _} ->
+          []
       end
     end)
     |> MapSet.new()

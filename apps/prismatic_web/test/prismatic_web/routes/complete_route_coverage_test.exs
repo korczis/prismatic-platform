@@ -17,6 +17,7 @@ defmodule PrismaticWeb.Routes.CompleteRouteCoverageTest do
   """
 
   use PrismaticWeb.ConnCase, async: true
+
   import Phoenix.LiveViewTest
 
   # ============================================================================
@@ -107,9 +108,11 @@ defmodule PrismaticWeb.Routes.CompleteRouteCoverageTest do
       case live(conn, "/llm/society/#{society_id}") do
         {:ok, _view, html} ->
           assert html =~ "Society" or html =~ "LLM" or html =~ "Prismatic"
+
         {:error, {:live_redirect, %{to: _path}}} ->
           # Redirect is acceptable for non-existent society
           assert true
+
         {:error, _reason} ->
           # Error is acceptable if society doesn't exist
           assert true
@@ -122,8 +125,10 @@ defmodule PrismaticWeb.Routes.CompleteRouteCoverageTest do
       case live(conn, "/llm/agent/#{agent_id}") do
         {:ok, _view, html} ->
           assert html =~ "Agent" or html =~ "LLM" or html =~ "Prismatic"
+
         {:error, {:live_redirect, %{to: _path}}} ->
           assert true
+
         {:error, _reason} ->
           assert true
       end
@@ -135,8 +140,10 @@ defmodule PrismaticWeb.Routes.CompleteRouteCoverageTest do
       case live(conn, "/llm/conversation/#{conversation_id}") do
         {:ok, _view, html} ->
           assert html =~ "Conversation" or html =~ "LLM" or html =~ "Prismatic"
+
         {:error, {:live_redirect, %{to: _path}}} ->
           assert true
+
         {:error, _reason} ->
           assert true
       end
@@ -223,8 +230,10 @@ defmodule PrismaticWeb.Routes.CompleteRouteCoverageTest do
       case live(conn, "/adapters/test-adapter-id") do
         {:ok, _view, html} ->
           assert html =~ "Adapter" or html =~ "Prismatic"
+
         {:error, {:live_redirect, %{to: _path}}} ->
           assert true
+
         {:error, _reason} ->
           assert true
       end
@@ -234,8 +243,10 @@ defmodule PrismaticWeb.Routes.CompleteRouteCoverageTest do
       case live(conn, "/adapters/test-adapter-id/edit") do
         {:ok, _view, html} ->
           assert html =~ "Adapter" or html =~ "Edit" or html =~ "Prismatic"
+
         {:error, {:live_redirect, %{to: _path}}} ->
           assert true
+
         {:error, _reason} ->
           assert true
       end
@@ -256,8 +267,10 @@ defmodule PrismaticWeb.Routes.CompleteRouteCoverageTest do
       case live(conn, "/migrations/test-migration-123") do
         {:ok, _view, html} ->
           assert html =~ "Migration" or html =~ "Prismatic"
+
         {:error, {:live_redirect, %{to: _path}}} ->
           assert true
+
         {:error, _reason} ->
           assert true
       end
@@ -340,8 +353,10 @@ defmodule PrismaticWeb.Routes.CompleteRouteCoverageTest do
       case live(conn, "/osint/reports/test-report-123") do
         {:ok, _view, html} ->
           assert html =~ "Report" or html =~ "OSINT" or html =~ "Prismatic"
+
         {:error, {:live_redirect, %{to: _path}}} ->
           assert true
+
         {:error, _reason} ->
           assert true
       end
@@ -351,8 +366,10 @@ defmodule PrismaticWeb.Routes.CompleteRouteCoverageTest do
       case live(conn, "/osint/reports/test-report-123/edit") do
         {:ok, _view, html} ->
           assert html =~ "Report" or html =~ "Edit" or html =~ "Prismatic"
+
         {:error, {:live_redirect, %{to: _path}}} ->
           assert true
+
         {:error, _reason} ->
           assert true
       end
@@ -379,6 +396,7 @@ defmodule PrismaticWeb.Routes.CompleteRouteCoverageTest do
       case live(conn, "/legal/cases/new") do
         {:ok, _view, html} ->
           assert html =~ "Legal" or html =~ "Case" or html =~ "Prismatic"
+
         {:error, _reason} ->
           # Expected to fail until :new action is implemented
           assert true
@@ -389,8 +407,10 @@ defmodule PrismaticWeb.Routes.CompleteRouteCoverageTest do
       case live(conn, "/legal/cases/test-case-123") do
         {:ok, _view, html} ->
           assert html =~ "Legal" or html =~ "Case" or html =~ "Prismatic"
+
         {:error, {:live_redirect, %{to: _path}}} ->
           assert true
+
         {:error, _reason} ->
           assert true
       end
@@ -405,8 +425,10 @@ defmodule PrismaticWeb.Routes.CompleteRouteCoverageTest do
       case live(conn, "/legal/compliance/test-compliance-123") do
         {:ok, _view, html} ->
           assert html =~ "Compliance" or html =~ "Legal" or html =~ "Prismatic"
+
         {:error, {:live_redirect, %{to: _path}}} ->
           assert true
+
         {:error, _reason} ->
           assert true
       end
@@ -468,8 +490,10 @@ defmodule PrismaticWeb.Routes.CompleteRouteCoverageTest do
       case live(conn, "/agents/test-agent-123") do
         {:ok, _view, html} ->
           assert html =~ "Agent" or html =~ "Prismatic"
+
         {:error, {:live_redirect, %{to: _path}}} ->
           assert true
+
         {:error, _reason} ->
           assert true
       end
@@ -495,8 +519,10 @@ defmodule PrismaticWeb.Routes.CompleteRouteCoverageTest do
       case live(conn, "/osint/graph/test-inv-123") do
         {:ok, _view, html} ->
           assert html =~ "Graph" or html =~ "OSINT" or html =~ "Prismatic"
+
         {:error, {:live_redirect, %{to: _path}}} ->
           assert true
+
         {:error, _reason} ->
           assert true
       end
@@ -507,6 +533,7 @@ defmodule PrismaticWeb.Routes.CompleteRouteCoverageTest do
       case live(conn, "/osint/link-analysis") do
         {:ok, _view, html} ->
           assert html =~ "Link" or html =~ "Analysis" or html =~ "Prismatic"
+
         {:error, _reason} ->
           # Expected to fail due to layout issue
           assert true
@@ -517,6 +544,7 @@ defmodule PrismaticWeb.Routes.CompleteRouteCoverageTest do
       case live(conn, "/osint/link-analysis/test-case-123") do
         {:ok, _view, html} ->
           assert html =~ "Link" or html =~ "Analysis" or html =~ "Prismatic"
+
         {:error, _reason} ->
           assert true
       end
@@ -527,6 +555,7 @@ defmodule PrismaticWeb.Routes.CompleteRouteCoverageTest do
       case live(conn, "/osint/investigate") do
         {:ok, _view, html} ->
           assert html =~ "Investigate" or html =~ "OSINT" or html =~ "Prismatic"
+
         {:error, _reason} ->
           # Expected to fail - module not implemented
           assert true
@@ -537,6 +566,7 @@ defmodule PrismaticWeb.Routes.CompleteRouteCoverageTest do
       case live(conn, "/osint/investigate/test-inv-123") do
         {:ok, _view, html} ->
           assert html =~ "Investigate" or html =~ "OSINT" or html =~ "Prismatic"
+
         {:error, _reason} ->
           assert true
       end
@@ -546,8 +576,10 @@ defmodule PrismaticWeb.Routes.CompleteRouteCoverageTest do
       case live(conn, "/osint/person/test-person-123") do
         {:ok, _view, html} ->
           assert html =~ "Person" or html =~ "OSINT" or html =~ "Prismatic"
+
         {:error, {:live_redirect, %{to: _path}}} ->
           assert true
+
         {:error, _reason} ->
           assert true
       end
@@ -557,8 +589,10 @@ defmodule PrismaticWeb.Routes.CompleteRouteCoverageTest do
       case live(conn, "/osint/relationships/test-rel-123") do
         {:ok, _view, html} ->
           assert html =~ "Relationship" or html =~ "OSINT" or html =~ "Prismatic"
+
         {:error, {:live_redirect, %{to: _path}}} ->
           assert true
+
         {:error, _reason} ->
           assert true
       end
@@ -568,8 +602,10 @@ defmodule PrismaticWeb.Routes.CompleteRouteCoverageTest do
       case live(conn, "/osint/timeline/test-timeline-123") do
         {:ok, _view, html} ->
           assert html =~ "Timeline" or html =~ "OSINT" or html =~ "Prismatic"
+
         {:error, {:live_redirect, %{to: _path}}} ->
           assert true
+
         {:error, _reason} ->
           assert true
       end
@@ -590,8 +626,10 @@ defmodule PrismaticWeb.Routes.CompleteRouteCoverageTest do
       case live(conn, "/investigations/test-inv-123") do
         {:ok, _view, html} ->
           assert html =~ "Investigation" or html =~ "Prismatic"
+
         {:error, {:live_redirect, %{to: _path}}} ->
           assert true
+
         {:error, _reason} ->
           assert true
       end
@@ -606,8 +644,10 @@ defmodule PrismaticWeb.Routes.CompleteRouteCoverageTest do
       case live(conn, "/dd/test-dd-123") do
         {:ok, _view, html} ->
           assert html =~ "Due Diligence" or html =~ "DD" or html =~ "Prismatic"
+
         {:error, {:live_redirect, %{to: _path}}} ->
           assert true
+
         {:error, _reason} ->
           assert true
       end
@@ -685,8 +725,10 @@ defmodule PrismaticWeb.Routes.CompleteRouteCoverageTest do
       case live(conn, "/osint/email/#{test_email}") do
         {:ok, _view, html} ->
           assert html =~ "Email" or html =~ "OSINT" or html =~ "Prismatic"
+
         {:error, {:live_redirect, %{to: _path}}} ->
           assert true
+
         {:error, _reason} ->
           assert true
       end
@@ -712,8 +754,10 @@ defmodule PrismaticWeb.Routes.CompleteRouteCoverageTest do
       case live(conn, "/osint/darkweb/threats/test-entity-123") do
         {:ok, _view, html} ->
           assert html =~ "Dark Web" or html =~ "Threat" or html =~ "Prismatic"
+
         {:error, {:live_redirect, %{to: _path}}} ->
           assert true
+
         {:error, _reason} ->
           assert true
       end
@@ -723,8 +767,10 @@ defmodule PrismaticWeb.Routes.CompleteRouteCoverageTest do
       case live(conn, "/osint/darkweb/monitoring/test-entity-123") do
         {:ok, _view, html} ->
           assert html =~ "Monitoring" or html =~ "Dark Web" or html =~ "Prismatic"
+
         {:error, {:live_redirect, %{to: _path}}} ->
           assert true
+
         {:error, _reason} ->
           assert true
       end
@@ -734,8 +780,10 @@ defmodule PrismaticWeb.Routes.CompleteRouteCoverageTest do
       case live(conn, "/osint/darkweb/threats/test-entity-123") do
         {:ok, _view, html} ->
           assert html =~ "Threat" or html =~ "Dark Web" or html =~ "Prismatic"
+
         {:error, {:live_redirect, %{to: _path}}} ->
           assert true
+
         {:error, _reason} ->
           assert true
       end
@@ -745,8 +793,10 @@ defmodule PrismaticWeb.Routes.CompleteRouteCoverageTest do
       case live(conn, "/osint/darkweb/marketplace/test-entity-123") do
         {:ok, _view, html} ->
           assert html =~ "Marketplace" or html =~ "Dark Web" or html =~ "Prismatic"
+
         {:error, {:live_redirect, %{to: _path}}} ->
           assert true
+
         {:error, _reason} ->
           assert true
       end
@@ -756,8 +806,10 @@ defmodule PrismaticWeb.Routes.CompleteRouteCoverageTest do
       case live(conn, "/osint/darkweb/credentials/test-entity-123") do
         {:ok, _view, html} ->
           assert html =~ "Credential" or html =~ "Dark Web" or html =~ "Prismatic"
+
         {:error, {:live_redirect, %{to: _path}}} ->
           assert true
+
         {:error, _reason} ->
           assert true
       end
@@ -767,8 +819,10 @@ defmodule PrismaticWeb.Routes.CompleteRouteCoverageTest do
       case live(conn, "/osint/darkweb/forums/test-entity-123") do
         {:ok, _view, html} ->
           assert html =~ "Forum" or html =~ "Dark Web" or html =~ "Prismatic"
+
         {:error, {:live_redirect, %{to: _path}}} ->
           assert true
+
         {:error, _reason} ->
           assert true
       end
@@ -778,8 +832,10 @@ defmodule PrismaticWeb.Routes.CompleteRouteCoverageTest do
       case live(conn, "/osint/darkweb/reports/test-entity-123") do
         {:ok, _view, html} ->
           assert html =~ "Report" or html =~ "Dark Web" or html =~ "Prismatic"
+
         {:error, {:live_redirect, %{to: _path}}} ->
           assert true
+
         {:error, _reason} ->
           assert true
       end
@@ -811,8 +867,10 @@ defmodule PrismaticWeb.Routes.CompleteRouteCoverageTest do
       case live(conn, "/osint/google-dorks/test-dork-slug") do
         {:ok, _view, html} ->
           assert html =~ "Google" or html =~ "Dork" or html =~ "Prismatic"
+
         {:error, {:live_redirect, %{to: _path}}} ->
           assert true
+
         {:error, _reason} ->
           assert true
       end
@@ -833,8 +891,10 @@ defmodule PrismaticWeb.Routes.CompleteRouteCoverageTest do
       case live(conn, "/osint/eu/providers/test-provider-123") do
         {:ok, _view, html} ->
           assert html =~ "Provider" or html =~ "EU" or html =~ "Prismatic"
+
         {:error, {:live_redirect, %{to: _path}}} ->
           assert true
+
         {:error, _reason} ->
           assert true
       end
@@ -844,8 +904,10 @@ defmodule PrismaticWeb.Routes.CompleteRouteCoverageTest do
       case live(conn, "/osint/eu/providers/category/subcategory") do
         {:ok, _view, html} ->
           assert html =~ "Provider" or html =~ "EU" or html =~ "Prismatic"
+
         {:error, {:live_redirect, %{to: _path}}} ->
           assert true
+
         {:error, _reason} ->
           assert true
       end
@@ -876,8 +938,10 @@ defmodule PrismaticWeb.Routes.CompleteRouteCoverageTest do
       case live(conn, "/enterprise/financial/test-financial-123") do
         {:ok, _view, html} ->
           assert html =~ "Financial" or html =~ "Enterprise" or html =~ "Prismatic"
+
         {:error, {:live_redirect, %{to: _path}}} ->
           assert true
+
         {:error, _reason} ->
           assert true
       end
@@ -887,9 +951,11 @@ defmodule PrismaticWeb.Routes.CompleteRouteCoverageTest do
       case live(conn, "/enterprise/revenue") do
         {:ok, _view, html} ->
           assert html =~ "Revenue" or html =~ "Enterprise" or html =~ "Prismatic"
+
         {:error, {:live_redirect, %{to: _path}}} ->
           # Known issue: Revenue route may redirect
           assert true
+
         {:error, _reason} ->
           assert true
       end
@@ -899,8 +965,10 @@ defmodule PrismaticWeb.Routes.CompleteRouteCoverageTest do
       case live(conn, "/enterprise/revenue/overview") do
         {:ok, _view, html} ->
           assert html =~ "Revenue" or html =~ "Enterprise" or html =~ "Prismatic"
+
         {:error, {:live_redirect, %{to: _path}}} ->
           assert true
+
         {:error, _reason} ->
           assert true
       end
@@ -910,8 +978,10 @@ defmodule PrismaticWeb.Routes.CompleteRouteCoverageTest do
       case live(conn, "/enterprise/revenue/streams/test-stream-123") do
         {:ok, _view, html} ->
           assert html =~ "Revenue" or html =~ "Stream" or html =~ "Prismatic"
+
         {:error, {:live_redirect, %{to: _path}}} ->
           assert true
+
         {:error, _reason} ->
           assert true
       end
@@ -921,8 +991,10 @@ defmodule PrismaticWeb.Routes.CompleteRouteCoverageTest do
       case live(conn, "/enterprise/revenue/metrics/test-metric-123") do
         {:ok, _view, html} ->
           assert html =~ "Revenue" or html =~ "Metric" or html =~ "Prismatic"
+
         {:error, {:live_redirect, %{to: _path}}} ->
           assert true
+
         {:error, _reason} ->
           assert true
       end
@@ -932,8 +1004,10 @@ defmodule PrismaticWeb.Routes.CompleteRouteCoverageTest do
       case live(conn, "/enterprise/revenue/forecasts/test-model-123") do
         {:ok, _view, html} ->
           assert html =~ "Revenue" or html =~ "Forecast" or html =~ "Prismatic"
+
         {:error, {:live_redirect, %{to: _path}}} ->
           assert true
+
         {:error, _reason} ->
           assert true
       end
@@ -943,8 +1017,10 @@ defmodule PrismaticWeb.Routes.CompleteRouteCoverageTest do
       case live(conn, "/enterprise/revenue/cohorts/test-cohort-123") do
         {:ok, _view, html} ->
           assert html =~ "Revenue" or html =~ "Cohort" or html =~ "Prismatic"
+
         {:error, {:live_redirect, %{to: _path}}} ->
           assert true
+
         {:error, _reason} ->
           assert true
       end
@@ -954,8 +1030,10 @@ defmodule PrismaticWeb.Routes.CompleteRouteCoverageTest do
       case live(conn, "/enterprise/revenue/channels/test-channel-123") do
         {:ok, _view, html} ->
           assert html =~ "Revenue" or html =~ "Channel" or html =~ "Prismatic"
+
         {:error, {:live_redirect, %{to: _path}}} ->
           assert true
+
         {:error, _reason} ->
           assert true
       end
@@ -980,8 +1058,10 @@ defmodule PrismaticWeb.Routes.CompleteRouteCoverageTest do
       case live(conn, "/enterprise/market/segments/test-segment") do
         {:ok, _view, html} ->
           assert html =~ "Market" or html =~ "Segment" or html =~ "Prismatic"
+
         {:error, {:live_redirect, %{to: _path}}} ->
           assert true
+
         {:error, _reason} ->
           assert true
       end
@@ -991,8 +1071,10 @@ defmodule PrismaticWeb.Routes.CompleteRouteCoverageTest do
       case live(conn, "/enterprise/market/competitors/test-competitor") do
         {:ok, _view, html} ->
           assert html =~ "Market" or html =~ "Competitor" or html =~ "Prismatic"
+
         {:error, {:live_redirect, %{to: _path}}} ->
           assert true
+
         {:error, _reason} ->
           assert true
       end
@@ -1002,8 +1084,10 @@ defmodule PrismaticWeb.Routes.CompleteRouteCoverageTest do
       case live(conn, "/enterprise/market/trends/test-trend") do
         {:ok, _view, html} ->
           assert html =~ "Market" or html =~ "Trend" or html =~ "Prismatic"
+
         {:error, {:live_redirect, %{to: _path}}} ->
           assert true
+
         {:error, _reason} ->
           assert true
       end
@@ -1013,8 +1097,10 @@ defmodule PrismaticWeb.Routes.CompleteRouteCoverageTest do
       case live(conn, "/enterprise/market/regions/test-region") do
         {:ok, _view, html} ->
           assert html =~ "Market" or html =~ "Region" or html =~ "Prismatic"
+
         {:error, {:live_redirect, %{to: _path}}} ->
           assert true
+
         {:error, _reason} ->
           assert true
       end
@@ -1024,8 +1110,10 @@ defmodule PrismaticWeb.Routes.CompleteRouteCoverageTest do
       case live(conn, "/enterprise/market/analysis/test-type") do
         {:ok, _view, html} ->
           assert html =~ "Market" or html =~ "Analysis" or html =~ "Prismatic"
+
         {:error, {:live_redirect, %{to: _path}}} ->
           assert true
+
         {:error, _reason} ->
           assert true
       end
@@ -1040,8 +1128,10 @@ defmodule PrismaticWeb.Routes.CompleteRouteCoverageTest do
       case live(conn, "/enterprise-intelligence/test-target") do
         {:ok, _view, html} ->
           assert html =~ "Enterprise" or html =~ "Intelligence" or html =~ "Prismatic"
+
         {:error, {:live_redirect, %{to: _path}}} ->
           assert true
+
         {:error, _reason} ->
           assert true
       end
@@ -1051,8 +1141,10 @@ defmodule PrismaticWeb.Routes.CompleteRouteCoverageTest do
       case live(conn, "/financial-intelligence/test-target") do
         {:ok, _view, html} ->
           assert html =~ "Financial" or html =~ "Intelligence" or html =~ "Prismatic"
+
         {:error, {:live_redirect, %{to: _path}}} ->
           assert true
+
         {:error, _reason} ->
           assert true
       end
@@ -1217,10 +1309,12 @@ defmodule PrismaticWeb.Routes.CompleteRouteCoverageTest do
 
   describe "api due diligence investigations routes" do
     test "POST /api/investigations - Create investigation", %{conn: conn} do
-      conn = post(conn, "/api/investigations", %{
-        target: "test@example.com",
-        investigation_type: "email"
-      })
+      conn =
+        post(conn, "/api/investigations", %{
+          target: "test@example.com",
+          investigation_type: "email"
+        })
+
       assert conn.status in [200, 201, 400, 404, 422]
     end
 

@@ -53,8 +53,8 @@ defmodule PrismaticWeb.Components.OpsComponents do
           </div>
         </div>
       </div>
-
-      <!-- Card Body -->
+      
+    <!-- Card Body -->
       <div class="p-4">
         <div class="flex items-center justify-between text-sm text-gray-500 dark:text-gray-400">
           <div class="flex items-center space-x-4">
@@ -69,8 +69,8 @@ defmodule PrismaticWeb.Components.OpsComponents do
             <span>{@operation.estimated_duration_minutes}min</span>
           <% end %>
         </div>
-
-        <!-- Tags -->
+        
+    <!-- Tags -->
         <%= if @operation.tags && length(@operation.tags) > 0 do %>
           <div class="flex flex-wrap gap-1 mt-3">
             <%= for tag <- Enum.take(@operation.tags, 3) do %>
@@ -86,15 +86,14 @@ defmodule PrismaticWeb.Components.OpsComponents do
           </div>
         <% end %>
       </div>
-
-      <!-- Card Footer -->
+      
+    <!-- Card Footer -->
       <div class="px-4 py-3 bg-gray-50 dark:bg-gray-700/50 rounded-b-lg">
         <div class="flex items-center justify-between">
           <div class="flex items-center space-x-3">
             <%= if @operation.status == :in_progress do %>
               <div class="flex items-center text-xs text-blue-600 dark:text-blue-400">
-                <.icon name="hero-arrow-path" class="w-3 h-3 mr-1 animate-spin" />
-                In Progress
+                <.icon name="hero-arrow-path" class="w-3 h-3 mr-1 animate-spin" /> In Progress
               </div>
             <% end %>
           </div>
@@ -280,8 +279,8 @@ defmodule PrismaticWeb.Components.OpsComponents do
           class="block w-full pl-10 pr-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md leading-5 bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
         />
       </div>
-
-      <!-- Filter Controls -->
+      
+    <!-- Filter Controls -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <!-- Taxonomy Filter -->
         <div>
@@ -301,8 +300,8 @@ defmodule PrismaticWeb.Components.OpsComponents do
             <% end %>
           </select>
         </div>
-
-        <!-- Status Filter -->
+        
+    <!-- Status Filter -->
         <div>
           <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
             Status
@@ -314,15 +313,17 @@ defmodule PrismaticWeb.Components.OpsComponents do
           >
             <option value="all">All Statuses</option>
             <option value="pending" selected={@selected_status == :pending}>Pending</option>
-            <option value="in_progress" selected={@selected_status == :in_progress}>In Progress</option>
+            <option value="in_progress" selected={@selected_status == :in_progress}>
+              In Progress
+            </option>
             <option value="completed" selected={@selected_status == :completed}>Completed</option>
             <option value="failed" selected={@selected_status == :failed}>Failed</option>
             <option value="cancelled" selected={@selected_status == :cancelled}>Cancelled</option>
             <option value="on_hold" selected={@selected_status == :on_hold}>On Hold</option>
           </select>
         </div>
-
-        <!-- Priority Filter -->
+        
+    <!-- Priority Filter -->
         <div>
           <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
             Priority
@@ -340,8 +341,8 @@ defmodule PrismaticWeb.Components.OpsComponents do
             <option value="emergency" selected={@selected_priority == :emergency}>Emergency</option>
           </select>
         </div>
-
-        <!-- Classification Filter -->
+        
+    <!-- Classification Filter -->
         <div>
           <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
             Classification
@@ -493,8 +494,7 @@ defmodule PrismaticWeb.Components.OpsComponents do
             phx-click="create_operation"
             class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
           >
-            <.icon name="hero-plus" class="w-4 h-4 mr-2" />
-            Create Operation
+            <.icon name="hero-plus" class="w-4 h-4 mr-2" /> Create Operation
           </button>
         </div>
       <% end %>
@@ -512,11 +512,20 @@ defmodule PrismaticWeb.Components.OpsComponents do
   defp taxonomy_badge_classes(:cognitive), do: "bg-indigo-100 text-indigo-800 dark:bg-indigo-700 dark:text-indigo-300"
   defp taxonomy_badge_classes(:black), do: "bg-red-100 text-red-800 dark:bg-red-700 dark:text-red-300"
 
-  defp classification_badge_classes(:public), do: "bg-green-50 text-green-700 border-green-200 dark:bg-green-900/20 dark:text-green-300 dark:border-green-800"
-  defp classification_badge_classes(:internal), do: "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/20 dark:text-blue-300 dark:border-blue-800"
-  defp classification_badge_classes(:confidential), do: "bg-yellow-50 text-yellow-700 border-yellow-200 dark:bg-yellow-900/20 dark:text-yellow-300 dark:border-yellow-800"
-  defp classification_badge_classes(:secret), do: "bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-900/20 dark:text-orange-300 dark:border-orange-800"
-  defp classification_badge_classes(:top_secret), do: "bg-red-50 text-red-700 border-red-200 dark:bg-red-900/20 dark:text-red-300 dark:border-red-800"
+  defp classification_badge_classes(:public),
+    do: "bg-green-50 text-green-700 border-green-200 dark:bg-green-900/20 dark:text-green-300 dark:border-green-800"
+
+  defp classification_badge_classes(:internal),
+    do: "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/20 dark:text-blue-300 dark:border-blue-800"
+
+  defp classification_badge_classes(:confidential),
+    do: "bg-yellow-50 text-yellow-700 border-yellow-200 dark:bg-yellow-900/20 dark:text-yellow-300 dark:border-yellow-800"
+
+  defp classification_badge_classes(:secret),
+    do: "bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-900/20 dark:text-orange-300 dark:border-orange-800"
+
+  defp classification_badge_classes(:top_secret),
+    do: "bg-red-50 text-red-700 border-red-200 dark:bg-red-900/20 dark:text-red-300 dark:border-red-800"
 
   defp status_badge_classes(:pending), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
   defp status_badge_classes(:in_progress), do: "bg-blue-100 text-blue-800 dark:bg-blue-700 dark:text-blue-300"

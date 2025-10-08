@@ -9,9 +9,11 @@ defmodule PrismaticWeb.Ops.CommandFlowIntegrationTest do
 
   use PrismaticWeb.DataCase
 
-  alias PrismaticWeb.Ops.{CommandBroker, AuditStore, Command}
-  alias PrismaticWeb.Mock.RVEServer
   alias PrismaticWeb.Accounts
+  alias PrismaticWeb.Mock.RVEServer
+  alias PrismaticWeb.Ops.AuditStore
+  alias PrismaticWeb.Ops.Command
+  alias PrismaticWeb.Ops.CommandBroker
 
   @moduletag :integration
 
@@ -89,7 +91,7 @@ defmodule PrismaticWeb.Ops.CommandFlowIntegrationTest do
       # Update command with execution results
       execution_result = %{
         rve_response: rve_response,
-        executed_at: DateTime.utc_now() |> DateTime.to_iso8601(),
+        executed_at: DateTime.to_iso8601(DateTime.utc_now()),
         success: true
       }
 
@@ -104,7 +106,8 @@ defmodule PrismaticWeb.Ops.CommandFlowIntegrationTest do
       # Verify bundle contains all required elements
       assert bundle["command_id"] == command.id
       assert bundle["command_data"]["intent"] == "rve.generate_report"
-      assert length(bundle["audit_events"]) >= 3  # prepared, approval.requested, approved
+      # prepared, approval.requested, approved
+      assert length(bundle["audit_events"]) >= 3
       assert bundle["bundle_signature"]
 
       # Step 6: Verify replay capability
@@ -112,7 +115,11 @@ defmodule PrismaticWeb.Ops.CommandFlowIntegrationTest do
       assert replay_result.deterministic_match == true
     end
 
-    test "high priority command requires multiple approvers", %{operator: operator, approver: approver, compliance: compliance} do
+    test "high priority command requires multiple approvers", %{
+      operator: operator,
+      approver: approver,
+      compliance: compliance
+    } do
       # Prepare high priority command
       command_json = %{
         "intent" => "rve.generate_report",
@@ -163,10 +170,12 @@ defmodule PrismaticWeb.Ops.CommandFlowIntegrationTest do
           "method" => "POST"
         },
         "payload" => %{
-          "subject" => "john.doe@example.com",  # Contains PII
+          # Contains PII
+          "subject" => "john.doe@example.com",
           "scope" => "personal_data"
         },
-        "policy_tags" => ["no-pii"]  # Violation: claims no PII but contains email
+        # Violation: claims no PII but contains email
+        "policy_tags" => ["no-pii"]
       }
 
       # Should fail at preparation due to policy violation
@@ -191,7 +200,8 @@ defmodule PrismaticWeb.Ops.CommandFlowIntegrationTest do
         "policy_tags" => ["osint", "safe"],
         "audit_meta" => %{
           "correlation_id" => Ecto.UUID.generate(),
-          "ttl_seconds" => 1,  # Very short TTL
+          # Very short TTL
+          "ttl_seconds" => 1,
           "replay_seed" => "test_seed"
         }
       }
@@ -276,8 +286,10 @@ defmodule PrismaticWeb.Ops.CommandFlowIntegrationTest do
       # Verify command data is properly serialized
       command_data = bundle["command_data"]
       assert command_data["intent"] == "rve.generate_report"
-      assert command_data["payload_hash"]  # PII should be hashed
-      refute Map.has_key?(command_data, "payload")  # Raw payload should not be included
+      # PII should be hashed
+      assert command_data["payload_hash"]
+      # Raw payload should not be included
+      refute Map.has_key?(command_data, "payload")
     end
   end
 
@@ -297,6 +309,7 @@ defmodule PrismaticWeb.Ops.CommandFlowIntegrationTest do
         nil ->
           {:ok, role} = Accounts.create_role(%{name: role_name, description: "Test role"})
           Accounts.assign_role(user, role)
+
         role ->
           Accounts.assign_role(user, role)
       end
@@ -307,8 +320,8 @@ defmodule PrismaticWeb.Ops.CommandFlowIntegrationTest do
 
   defp generate_test_signature(command, approver) do
     # Generate a test signature (in production, this would be cryptographic)
-    data = "#{command.id}:#{approver.id}:#{DateTime.utc_now() |> DateTime.to_iso8601()}"
-    :crypto.hash(:sha256, data) |> Base.encode64()
+    data = "#{command.id}:#{approver.id}:#{DateTime.to_iso8601(DateTime.utc_now())}"
+    :sha256 |> :crypto.hash(data) |> Base.encode64()
   end
 
   defp update_command_status(command, new_status) do
@@ -337,8 +350,8 @@ defmodule PrismaticWeb.Ops.CommandFlowIntegrationTest do
       "subject" => payload["subject"],
       "summary" => "Mock report for #{payload["subject"]} with seed #{replay_seed}",
       "status" => "completed",
-      "hash" => :crypto.hash(:sha256, "#{payload["subject"]}:#{replay_seed}") |> Base.encode16(case: :lower),
-      "generated_at" => DateTime.utc_now() |> DateTime.to_iso8601()
+      "hash" => :sha256 |> :crypto.hash("#{payload["subject"]}:#{replay_seed}") |> Base.encode16(case: :lower),
+      "generated_at" => DateTime.to_iso8601(DateTime.utc_now())
     }
   end
 
@@ -380,7 +393,7 @@ defmodule PrismaticWeb.Ops.CommandFlowIntegrationTest do
     # Simulate execution
     execution_result = %{
       rve_response: simulate_rve_call(command),
-      executed_at: DateTime.utc_now() |> DateTime.to_iso8601(),
+      executed_at: DateTime.to_iso8601(DateTime.utc_now()),
       success: true
     }
 

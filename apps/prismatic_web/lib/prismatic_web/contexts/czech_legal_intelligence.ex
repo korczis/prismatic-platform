@@ -47,10 +47,15 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
       )
   """
 
-  require Logger
-
-  alias PrismaticWeb.CzechLegal.Clients.{Ares, JusticeCz, Cuzk, Rzp, InfoSoud, Isir}
   alias PrismaticWeb.Contexts.Osint
+  alias PrismaticWeb.CzechLegal.Clients.Ares
+  alias PrismaticWeb.CzechLegal.Clients.Cuzk
+  alias PrismaticWeb.CzechLegal.Clients.InfoSoud
+  alias PrismaticWeb.CzechLegal.Clients.Isir
+  alias PrismaticWeb.CzechLegal.Clients.JusticeCz
+  alias PrismaticWeb.CzechLegal.Clients.Rzp
+
+  require Logger
 
   @type investigation_type :: :company | :person | :property | :legal_proceedings | :insolvency | :comprehensive
   @type ico :: String.t()
@@ -85,7 +90,6 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
 
     with {:ok, report} <- create_investigation_report(:company, ico, opts),
          {:ok, _} <- Osint.start_investigation(report.id) do
-
       # Run parallel investigations
       tasks = [
         Task.async(fn -> fetch_ares_data(ico) end),
@@ -95,17 +99,19 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
       ]
 
       # Add conditional tasks
-      tasks = if opts[:include_properties] != false do
-        tasks ++ [Task.async(fn -> fetch_cuzk_data(:ico, ico) end)]
-      else
-        tasks
-      end
+      tasks =
+        if opts[:include_properties] == false do
+          tasks
+        else
+          tasks ++ [Task.async(fn -> fetch_cuzk_data(:ico, ico) end)]
+        end
 
-      tasks = if opts[:include_proceedings] != false do
-        tasks ++ [Task.async(fn -> fetch_infosoud_data(:ico, ico) end)]
-      else
-        tasks
-      end
+      tasks =
+        if opts[:include_proceedings] == false do
+          tasks
+        else
+          tasks ++ [Task.async(fn -> fetch_infosoud_data(:ico, ico) end)]
+        end
 
       # Wait for all results
       results = Task.await_many(tasks, 30_000)
@@ -163,24 +169,25 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
 
     with {:ok, report} <- create_investigation_report(:person, identifier, opts),
          {:ok, _} <- Osint.start_investigation(report.id) do
-
       # Run parallel investigations
       tasks = [
         Task.async(fn -> fetch_justice_cz_data(:person, opts) end),
         Task.async(fn -> fetch_isir_data(:person, opts) end)
       ]
 
-      tasks = if opts[:include_properties] != false do
-        tasks ++ [Task.async(fn -> fetch_cuzk_data(:person, opts) end)]
-      else
-        tasks
-      end
+      tasks =
+        if opts[:include_properties] == false do
+          tasks
+        else
+          tasks ++ [Task.async(fn -> fetch_cuzk_data(:person, opts) end)]
+        end
 
-      tasks = if opts[:include_proceedings] != false do
-        tasks ++ [Task.async(fn -> fetch_infosoud_data(:person, opts) end)]
-      else
-        tasks
-      end
+      tasks =
+        if opts[:include_proceedings] == false do
+          tasks
+        else
+          tasks ++ [Task.async(fn -> fetch_infosoud_data(:person, opts) end)]
+        end
 
       results = Task.await_many(tasks, 30_000)
 
@@ -224,13 +231,13 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
 
     with {:ok, report} <- create_investigation_report(:property, identifier, opts),
          {:ok, _} <- Osint.start_investigation(report.id) do
-
       {:ok, properties} = fetch_cuzk_data(determine_cuzk_search_type(opts), opts)
 
       # For each property, get cross-referenced data
-      enriched_properties = Enum.map(properties, fn property ->
-        enrich_property_data(property, opts)
-      end)
+      enriched_properties =
+        Enum.map(properties, fn property ->
+          enrich_property_data(property, opts)
+        end)
 
       consolidated = %{
         search_criteria: opts,
@@ -277,8 +284,10 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
     case type do
       :company ->
         comprehensive_company_investigation(identifier, depth, opts)
+
       :person ->
         comprehensive_person_investigation(identifier, depth, opts)
+
       _ ->
         {:error, :invalid_investigation_type}
     end
@@ -302,15 +311,16 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
   end
 
   defp determine_data_sources(type, opts) do
-    base = case type do
-      :company -> [:ares, :justice_cz, :rzp, :isir]
-      :person -> [:justice_cz, :isir]
-      :property -> [:cuzk]
-      _ -> []
-    end
+    base =
+      case type do
+        :company -> [:ares, :justice_cz, :rzp, :isir]
+        :person -> [:justice_cz, :isir]
+        :property -> [:cuzk]
+        _ -> []
+      end
 
-    base = if opts[:include_properties] != false, do: base ++ [:cuzk], else: base
-    base = if opts[:include_proceedings] != false, do: base ++ [:infosoud], else: base
+    base = if opts[:include_properties] == false, do: base, else: base ++ [:cuzk]
+    base = if opts[:include_proceedings] == false, do: base, else: base ++ [:infosoud]
 
     Enum.uniq(base)
   end
@@ -318,7 +328,9 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
   # ARES API Integration
   defp fetch_ares_data(ico) do
     case Ares.get_economic_subject(ico) do
-      {:ok, data} -> {:ares, data}
+      {:ok, data} ->
+        {:ares, data}
+
       {:error, reason} ->
         Logger.warning("ARES fetch failed for #{ico}: #{inspect(reason)}")
         {:ares, %{error: reason, ico: ico}}
@@ -328,7 +340,9 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
   # Justice.cz Integration
   defp fetch_justice_cz_data(:company, ico) do
     case JusticeCz.search_company_by_ico(ico) do
-      {:ok, data} -> {:justice_cz, data}
+      {:ok, data} ->
+        {:justice_cz, data}
+
       {:error, reason} ->
         Logger.warning("Justice.cz company fetch failed for #{ico}: #{inspect(reason)}")
         {:justice_cz, %{error: reason, ico: ico}}
@@ -337,7 +351,9 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
 
   defp fetch_justice_cz_data(:person, opts) do
     case JusticeCz.search_person(opts[:first_name], opts[:last_name], opts) do
-      {:ok, data} -> {:justice_cz, data}
+      {:ok, data} ->
+        {:justice_cz, data}
+
       {:error, reason} ->
         Logger.warning("Justice.cz person fetch failed: #{inspect(reason)}")
         {:justice_cz, %{error: reason}}
@@ -347,7 +363,9 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
   # ČÚZK Integration
   defp fetch_cuzk_data(:ico, ico) do
     case Cuzk.search_by_ico(ico) do
-      {:ok, data} -> {:cuzk, data}
+      {:ok, data} ->
+        {:cuzk, data}
+
       {:error, reason} ->
         Logger.warning("ČÚZK fetch failed for IČO #{ico}: #{inspect(reason)}")
         {:cuzk, %{error: reason, ico: ico}}
@@ -356,7 +374,9 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
 
   defp fetch_cuzk_data(:person, opts) do
     case Cuzk.search_by_person(opts) do
-      {:ok, data} -> {:cuzk, data}
+      {:ok, data} ->
+        {:cuzk, data}
+
       {:error, reason} ->
         Logger.warning("ČÚZK person fetch failed: #{inspect(reason)}")
         {:cuzk, %{error: reason}}
@@ -366,7 +386,9 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
   # RŽP Integration
   defp fetch_rzp_data(ico) do
     case Rzp.get_trade_licenses(ico) do
-      {:ok, data} -> {:rzp, data}
+      {:ok, data} ->
+        {:rzp, data}
+
       {:error, reason} ->
         Logger.warning("RŽP fetch failed for #{ico}: #{inspect(reason)}")
         {:rzp, %{error: reason, ico: ico}}
@@ -376,7 +398,9 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
   # InfoSoud.cz Integration
   defp fetch_infosoud_data(:ico, ico) do
     case InfoSoud.search_by_ico(ico) do
-      {:ok, data} -> {:infosoud, data}
+      {:ok, data} ->
+        {:infosoud, data}
+
       {:error, reason} ->
         Logger.warning("InfoSoud fetch failed for IČO #{ico}: #{inspect(reason)}")
         {:infosoud, %{error: reason, ico: ico}}
@@ -385,7 +409,9 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
 
   defp fetch_infosoud_data(:person, opts) do
     case InfoSoud.search_by_person(opts) do
-      {:ok, data} -> {:infosoud, data}
+      {:ok, data} ->
+        {:infosoud, data}
+
       {:error, reason} ->
         Logger.warning("InfoSoud person fetch failed: #{inspect(reason)}")
         {:infosoud, %{error: reason}}
@@ -395,7 +421,9 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
   # ISIR Integration
   defp fetch_isir_data(:company, ico) do
     case Isir.search_by_ico(ico) do
-      {:ok, data} -> {:isir, data}
+      {:ok, data} ->
+        {:isir, data}
+
       {:error, reason} ->
         Logger.warning("ISIR fetch failed for IČO #{ico}: #{inspect(reason)}")
         {:isir, %{error: reason, ico: ico}}
@@ -404,7 +432,9 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
 
   defp fetch_isir_data(:person, opts) do
     case Isir.search_by_person(opts) do
-      {:ok, data} -> {:isir, data}
+      {:ok, data} ->
+        {:isir, data}
+
       {:error, reason} ->
         Logger.warning("ISIR person fetch failed: #{inspect(reason)}")
         {:isir, %{error: reason}}
@@ -413,17 +443,17 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
 
   # Result Consolidation
   defp consolidate_company_results(ico, results, _opts) do
-    results_map = Enum.into(results, %{})
+    results_map = Map.new(results)
 
     %{
       ico: ico,
       investigation_type: :company,
-      ares_data: Map.get(results_map, :ares, %{}) |> ensure_map(),
-      commercial_register: Map.get(results_map, :justice_cz, %{}) |> ensure_map(),
-      trade_licenses: Map.get(results_map, :rzp, %{}) |> ensure_map(),
-      properties: Map.get(results_map, :cuzk, []) |> ensure_list(),
-      legal_proceedings: Map.get(results_map, :infosoud, []) |> ensure_list(),
-      insolvency_status: Map.get(results_map, :isir, %{}) |> ensure_map(),
+      ares_data: results_map |> Map.get(:ares, %{}) |> ensure_map(),
+      commercial_register: results_map |> Map.get(:justice_cz, %{}) |> ensure_map(),
+      trade_licenses: results_map |> Map.get(:rzp, %{}) |> ensure_map(),
+      properties: results_map |> Map.get(:cuzk, []) |> ensure_list(),
+      legal_proceedings: results_map |> Map.get(:infosoud, []) |> ensure_list(),
+      insolvency_status: results_map |> Map.get(:isir, %{}) |> ensure_map(),
       consolidated_at: DateTime.utc_now(),
       data_completeness: calculate_data_completeness(results_map)
     }
@@ -436,7 +466,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
   defp ensure_list(_), do: []
 
   defp consolidate_person_results(opts, results) do
-    results_map = Enum.into(results, %{})
+    results_map = Map.new(results)
 
     %{
       person: %{
@@ -462,9 +492,11 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
 
   defp calculate_data_completeness(results_map) do
     total_sources = map_size(results_map)
-    successful_sources = Enum.count(results_map, fn {_k, v} ->
-      not Map.has_key?(v, :error)
-    end)
+
+    successful_sources =
+      Enum.count(results_map, fn {_k, v} ->
+        not Map.has_key?(v, :error)
+      end)
 
     if total_sources > 0 do
       Float.round(successful_sources / total_sources * 100, 1)
@@ -493,18 +525,23 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
 
   defp comprehensive_company_investigation(ico, depth, opts) do
     # Phase 1: Core company data
-    {:ok, core_data} = investigate_company(ico, Keyword.merge(opts, [
-      include_financial: depth in [:standard, :comprehensive],
-      include_properties: depth in [:standard, :comprehensive],
-      include_proceedings: depth in [:standard, :comprehensive]
-    ]))
+    {:ok, core_data} =
+      investigate_company(
+        ico,
+        Keyword.merge(opts,
+          include_financial: depth in [:standard, :comprehensive],
+          include_properties: depth in [:standard, :comprehensive],
+          include_proceedings: depth in [:standard, :comprehensive]
+        )
+      )
 
     # Phase 2: Related entities (if comprehensive)
-    related_entities = if depth == :comprehensive and opts[:include_network] != false do
-      discover_related_entities(core_data)
-    else
-      %{}
-    end
+    related_entities =
+      if depth == :comprehensive and opts[:include_network] != false do
+        discover_related_entities(core_data)
+      else
+        %{}
+      end
 
     # Phase 3: Risk assessment
     risk_assessment = assess_company_risk(core_data)
@@ -519,12 +556,13 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
   defp comprehensive_person_investigation(identifier, depth, opts) do
     # Parse identifier and investigate
     # For now, simplified implementation
-    {:ok, %{
-      identifier: identifier,
-      depth: depth,
-      investigation_type: :person_comprehensive,
-      note: "Comprehensive person investigation - implementation pending"
-    }}
+    {:ok,
+     %{
+       identifier: identifier,
+       depth: depth,
+       investigation_type: :person_comprehensive,
+       note: "Comprehensive person investigation - implementation pending"
+     }}
   end
 
   defp discover_related_entities(core_data) do
@@ -573,7 +611,8 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
       insolvency_risk: assess_insolvency_risk(data),
       legal_risk: assess_legal_risk(data),
       financial_risk: assess_financial_risk(data),
-      overall_score: 0.0,  # Will be calculated
+      # Will be calculated
+      overall_score: 0.0,
       assessed_at: DateTime.utc_now()
     }
   end
@@ -587,7 +626,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
   end
 
   defp assess_legal_risk(data) do
-    proceedings_count = get_in(data, [:legal_proceedings, :items]) |> List.wrap() |> length()
+    proceedings_count = data |> get_in([:legal_proceedings, :items]) |> List.wrap() |> length()
 
     cond do
       proceedings_count > 10 -> :high

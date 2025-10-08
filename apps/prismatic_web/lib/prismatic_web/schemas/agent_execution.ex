@@ -4,23 +4,24 @@ defmodule PrismaticWeb.Schemas.AgentExecution do
   """
 
   use Ecto.Schema
+
   import Ecto.Changeset
 
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id
 
   schema "agent_executions" do
-    field :execution_id, :string
-    field :agent_id, :binary_id
-    field :task_type, :string
-    field :status, :string
-    field :duration_ms, :integer
-    field :started_at, :utc_datetime_usec
-    field :completed_at, :utc_datetime_usec
-    field :error_message, :string
+    field(:execution_id, :string)
+    field(:agent_id, :binary_id)
+    field(:task_type, :string)
+    field(:status, :string)
+    field(:duration_ms, :integer)
+    field(:started_at, :utc_datetime_usec)
+    field(:completed_at, :utc_datetime_usec)
+    field(:error_message, :string)
 
     # Association to agent registry
-    belongs_to :agent, PrismaticWeb.Schemas.AgentRegistry, foreign_key: :agent_id, define_field: false
+    belongs_to(:agent, PrismaticWeb.Schemas.AgentRegistry, foreign_key: :agent_id, define_field: false)
 
     timestamps(type: :utc_datetime_usec)
   end

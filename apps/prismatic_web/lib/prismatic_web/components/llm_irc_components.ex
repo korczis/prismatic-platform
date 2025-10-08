@@ -57,7 +57,9 @@ defmodule PrismaticWeb.Components.LlmIrcComponents do
   """
 
   use Phoenix.Component
+
   import PrismaticWeb.CoreComponents
+
   alias Phoenix.LiveView.JS
 
   # ============================================================================
@@ -129,36 +131,31 @@ defmodule PrismaticWeb.Components.LlmIrcComponents do
     """
   end
 
-  defp provider_button_classes(:claude, true),
-    do: "bg-purple-600 text-white hover:bg-purple-700 focus:ring-purple-500"
+  defp provider_button_classes(:claude, true), do: "bg-purple-600 text-white hover:bg-purple-700 focus:ring-purple-500"
 
   defp provider_button_classes(:claude, false),
     do:
       "bg-white text-purple-600 hover:bg-purple-50 dark:bg-gray-800 dark:text-purple-400 dark:hover:bg-gray-700 focus:ring-purple-500"
 
-  defp provider_button_classes(:chatgpt, true),
-    do: "bg-green-600 text-white hover:bg-green-700 focus:ring-green-500"
+  defp provider_button_classes(:chatgpt, true), do: "bg-green-600 text-white hover:bg-green-700 focus:ring-green-500"
 
   defp provider_button_classes(:chatgpt, false),
     do:
       "bg-white text-green-600 hover:bg-green-50 dark:bg-gray-800 dark:text-green-400 dark:hover:bg-gray-700 focus:ring-green-500"
 
-  defp provider_button_classes(:ollama, true),
-    do: "bg-blue-600 text-white hover:bg-blue-700 focus:ring-blue-500"
+  defp provider_button_classes(:ollama, true), do: "bg-blue-600 text-white hover:bg-blue-700 focus:ring-blue-500"
 
   defp provider_button_classes(:ollama, false),
     do:
       "bg-white text-blue-600 hover:bg-blue-50 dark:bg-gray-800 dark:text-blue-400 dark:hover:bg-gray-700 focus:ring-blue-500"
 
-  defp provider_button_classes(:lm_studio, true),
-    do: "bg-orange-600 text-white hover:bg-orange-700 focus:ring-orange-500"
+  defp provider_button_classes(:lm_studio, true), do: "bg-orange-600 text-white hover:bg-orange-700 focus:ring-orange-500"
 
   defp provider_button_classes(:lm_studio, false),
     do:
       "bg-white text-orange-600 hover:bg-orange-50 dark:bg-gray-800 dark:text-orange-400 dark:hover:bg-gray-700 focus:ring-orange-500"
 
-  defp provider_button_classes(_, true),
-    do: "bg-gray-600 text-white hover:bg-gray-700 focus:ring-gray-500"
+  defp provider_button_classes(_, true), do: "bg-gray-600 text-white hover:bg-gray-700 focus:ring-gray-500"
 
   defp provider_button_classes(_, false),
     do:
@@ -236,8 +233,8 @@ defmodule PrismaticWeb.Components.LlmIrcComponents do
           />
         </div>
       </div>
-
-      <!-- Society list -->
+      
+    <!-- Society list -->
       <div class="flex-1 overflow-y-auto p-4 space-y-2">
         <%= if @loading do %>
           <.society_skeleton />
@@ -302,8 +299,7 @@ defmodule PrismaticWeb.Components.LlmIrcComponents do
     end
   end
 
-  defp society_item_classes(_, _),
-    do: "bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700"
+  defp society_item_classes(_, _), do: "bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700"
 
   defp society_skeleton(assigns \\ %{}) do
     ~H"""
@@ -464,11 +460,14 @@ defmodule PrismaticWeb.Components.LlmIrcComponents do
           message_bubble_classes(@role)
         ]}>
           <div class="prose prose-sm dark:prose-invert max-w-none">
-            <%= Phoenix.HTML.raw(format_content(@content)) %>
+            {Phoenix.HTML.raw(format_content(@content))}
           </div>
         </div>
 
-        <div class={["flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400", timestamp_alignment(@role)]}>
+        <div class={[
+          "flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400",
+          timestamp_alignment(@role)
+        ]}>
           <time datetime={@timestamp}>
             {format_timestamp(@timestamp)}
           </time>
@@ -500,17 +499,13 @@ defmodule PrismaticWeb.Components.LlmIrcComponents do
   defp timestamp_alignment(:system), do: "justify-center"
   defp timestamp_alignment(_), do: "justify-start"
 
-  defp message_bubble_classes(:user),
-    do: "bg-blue-500 text-white dark:bg-blue-600"
+  defp message_bubble_classes(:user), do: "bg-blue-500 text-white dark:bg-blue-600"
 
-  defp message_bubble_classes(:system),
-    do: "bg-yellow-100 text-yellow-900 dark:bg-yellow-900 dark:text-yellow-100"
+  defp message_bubble_classes(:system), do: "bg-yellow-100 text-yellow-900 dark:bg-yellow-900 dark:text-yellow-100"
 
-  defp message_bubble_classes(:assistant),
-    do: "bg-gray-100 text-gray-900 dark:bg-gray-700 dark:text-gray-100"
+  defp message_bubble_classes(:assistant), do: "bg-gray-100 text-gray-900 dark:bg-gray-700 dark:text-gray-100"
 
-  defp message_bubble_classes(_),
-    do: "bg-gray-100 text-gray-900 dark:bg-gray-700 dark:text-gray-100"
+  defp message_bubble_classes(_), do: "bg-gray-100 text-gray-900 dark:bg-gray-700 dark:text-gray-100"
 
   defp avatar_bg(:user), do: "bg-blue-500"
   defp avatar_bg(:assistant), do: "bg-gray-500"
@@ -536,8 +531,8 @@ defmodule PrismaticWeb.Components.LlmIrcComponents do
         cond do
           diff < 60 -> "just now"
           diff < 3600 -> "#{div(diff, 60)}m ago"
-          diff < 86400 -> "#{div(diff, 3600)}h ago"
-          true -> "#{div(diff, 86400)}d ago"
+          diff < 86_400 -> "#{div(diff, 3600)}h ago"
+          true -> "#{div(diff, 86_400)}d ago"
         end
 
       _ ->
@@ -634,8 +629,7 @@ defmodule PrismaticWeb.Components.LlmIrcComponents do
                 <kbd class="px-2 py-1 text-xs font-semibold text-gray-800 bg-gray-100 border border-gray-200 rounded-lg dark:bg-gray-600 dark:text-gray-100 dark:border-gray-500">
                   Enter
                 </kbd>
-                to send
-                <span class="mx-2">•</span>
+                to send <span class="mx-2">•</span>
                 <kbd class="px-2 py-1 text-xs font-semibold text-gray-800 bg-gray-100 border border-gray-200 rounded-lg dark:bg-gray-600 dark:text-gray-100 dark:border-gray-500">
                   Shift+Enter
                 </kbd>
@@ -655,11 +649,9 @@ defmodule PrismaticWeb.Components.LlmIrcComponents do
             ]}
           >
             <%= if @disabled do %>
-              <.icon name="hero-arrow-path" class="w-4 h-4 mr-2 animate-spin" />
-              Sending...
+              <.icon name="hero-arrow-path" class="w-4 h-4 mr-2 animate-spin" /> Sending...
             <% else %>
-              <.icon name="hero-paper-airplane" class="w-4 h-4 mr-2" />
-              Send
+              <.icon name="hero-paper-airplane" class="w-4 h-4 mr-2" /> Send
             <% end %>
           </button>
         </div>
@@ -678,14 +670,13 @@ defmodule PrismaticWeb.Components.LlmIrcComponents do
     end
   end
 
-  defp submit_button_classes(true, _),
-    do: "bg-gray-400 cursor-not-allowed"
+  defp submit_button_classes(true, _), do: "bg-gray-400 cursor-not-allowed"
 
-  defp submit_button_classes(false, value) when value == "",
-    do: "bg-gray-400 cursor-not-allowed"
+  defp submit_button_classes(false, value) when value == "", do: "bg-gray-400 cursor-not-allowed"
 
   defp submit_button_classes(false, _),
-    do: "bg-blue-700 hover:bg-blue-800 focus:ring-blue-300 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
+    do:
+      "bg-blue-700 hover:bg-blue-800 focus:ring-blue-300 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
 
   # ============================================================================
   # MESSAGE STREAM
@@ -762,9 +753,12 @@ defmodule PrismaticWeb.Components.LlmIrcComponents do
         <.icon name="hero-sparkles" class="w-5 h-5 text-white" />
       </div>
       <div class="flex gap-1 px-4 py-3 bg-gray-100 dark:bg-gray-700 rounded-lg">
-        <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 0ms"></div>
-        <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 150ms"></div>
-        <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 300ms"></div>
+        <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 0ms">
+        </div>
+        <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 150ms">
+        </div>
+        <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 300ms">
+        </div>
       </div>
     </div>
     """

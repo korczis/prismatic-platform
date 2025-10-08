@@ -28,18 +28,19 @@ defmodule PrismaticWeb.CzechLegal.Clients.JusticeCz do
 
     # TODO: Implement real scraping or API call
     # For now, return mock data structure
-    {:ok, %{
-      ico: ico,
-      company_name: nil,
-      registration_court: nil,
-      file_number: nil,
-      shareholders: [],
-      directors: [],
-      registered_capital: nil,
-      source: "justice_cz",
-      retrieved_at: DateTime.utc_now(),
-      implementation_status: :mock
-    }}
+    {:ok,
+     %{
+       ico: ico,
+       company_name: nil,
+       registration_court: nil,
+       file_number: nil,
+       shareholders: [],
+       directors: [],
+       registered_capital: nil,
+       source: "justice_cz",
+       retrieved_at: DateTime.utc_now(),
+       implementation_status: :mock
+     }}
   end
 
   @doc """

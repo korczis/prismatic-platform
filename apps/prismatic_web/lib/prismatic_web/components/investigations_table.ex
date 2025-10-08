@@ -32,6 +32,7 @@ defmodule PrismaticWeb.Components.InvestigationsTable do
   """
 
   use PrismaticWeb, :html
+
   alias Phoenix.LiveView.JS
 
   @doc """
@@ -73,17 +74,27 @@ defmodule PrismaticWeb.Components.InvestigationsTable do
               OSINT Investigations
             </h3>
             <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-              Manage and monitor <%= @total_count %> investigation<%= if @total_count != 1, do: "s" %> across all types
+              Manage and monitor {@total_count} investigation{if @total_count != 1, do: "s"} across all types
             </p>
           </div>
-
-          <!-- Action Bar -->
+          
+    <!-- Action Bar -->
           <div class="flex flex-col sm:flex-row gap-3">
             <!-- Search -->
             <div class="relative flex-1 min-w-[200px]">
               <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <svg class="w-5 h-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                <svg
+                  class="w-5 h-5 text-gray-400"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                  />
                 </svg>
               </div>
               <input
@@ -96,8 +107,8 @@ defmodule PrismaticWeb.Components.InvestigationsTable do
                 class="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg bg-white dark:bg-gray-700 dark:border-gray-600 text-sm text-gray-900 dark:text-white placeholder-gray-500 focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
               />
             </div>
-
-            <!-- Bulk Actions (shown when items selected) -->
+            
+    <!-- Bulk Actions (shown when items selected) -->
             <%= if length(@selected_ids) > 0 do %>
               <div class="flex gap-2">
                 <button
@@ -107,9 +118,14 @@ defmodule PrismaticWeb.Components.InvestigationsTable do
                   class="inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 focus:ring-2 focus:ring-indigo-500"
                 >
                   <svg class="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+                    />
                   </svg>
-                  Export (<%= length(@selected_ids) %>)
+                  Export ({length(@selected_ids)})
                 </button>
                 <button
                   type="button"
@@ -118,14 +134,19 @@ defmodule PrismaticWeb.Components.InvestigationsTable do
                   class="inline-flex items-center px-4 py-2 border border-red-300 dark:border-red-600 rounded-lg text-sm font-medium text-red-700 dark:text-red-400 bg-white dark:bg-gray-700 hover:bg-red-50 dark:hover:bg-red-900/20 focus:ring-2 focus:ring-red-500"
                 >
                   <svg class="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                    />
                   </svg>
                   Delete
                 </button>
               </div>
             <% end %>
-
-            <!-- Export Dropdown -->
+            
+    <!-- Export Dropdown -->
             <div class="relative" phx-click-away={JS.hide(to: "#export-dropdown")}>
               <button
                 type="button"
@@ -133,11 +154,21 @@ defmodule PrismaticWeb.Components.InvestigationsTable do
                 class="inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 focus:ring-2 focus:ring-indigo-500"
               >
                 <svg class="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+                  />
                 </svg>
                 Export
                 <svg class="w-4 h-4 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M19 9l-7 7-7-7"
+                  />
                 </svg>
               </button>
               <div
@@ -166,8 +197,8 @@ defmodule PrismaticWeb.Components.InvestigationsTable do
             </div>
           </div>
         </div>
-
-        <!-- Filters -->
+        
+    <!-- Filters -->
         <div class="mt-4 flex flex-wrap gap-3">
           <!-- Status Filter -->
           <div class="flex items-center gap-2">
@@ -180,14 +211,16 @@ defmodule PrismaticWeb.Components.InvestigationsTable do
               <option value="all" selected={is_nil(@filter_status)}>All</option>
               <option value="created" selected={@filter_status == :created}>Created</option>
               <option value="pending" selected={@filter_status == :pending}>Pending</option>
-              <option value="in_progress" selected={@filter_status == :in_progress}>In Progress</option>
+              <option value="in_progress" selected={@filter_status == :in_progress}>
+                In Progress
+              </option>
               <option value="completed" selected={@filter_status == :completed}>Completed</option>
               <option value="failed" selected={@filter_status == :failed}>Failed</option>
               <option value="cancelled" selected={@filter_status == :cancelled}>Cancelled</option>
             </select>
           </div>
-
-          <!-- Type Filter -->
+          
+    <!-- Type Filter -->
           <div class="flex items-center gap-2">
             <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Type:</label>
             <select
@@ -203,13 +236,17 @@ defmodule PrismaticWeb.Components.InvestigationsTable do
               <option value="ip" selected={@filter_type == :ip}>IP Address</option>
               <option value="phone" selected={@filter_type == :phone}>Phone</option>
               <option value="address" selected={@filter_type == :address}>Address</option>
-              <option value="social_profile" selected={@filter_type == :social_profile}>Social Profile</option>
-              <option value="cryptocurrency" selected={@filter_type == :cryptocurrency}>Cryptocurrency</option>
+              <option value="social_profile" selected={@filter_type == :social_profile}>
+                Social Profile
+              </option>
+              <option value="cryptocurrency" selected={@filter_type == :cryptocurrency}>
+                Cryptocurrency
+              </option>
               <option value="document" selected={@filter_type == :document}>Document</option>
             </select>
           </div>
-
-          <!-- Active Filters Badge -->
+          
+    <!-- Active Filters Badge -->
           <%= if @filter_status || @filter_type || @search_query != "" do %>
             <button
               type="button"
@@ -218,14 +255,19 @@ defmodule PrismaticWeb.Components.InvestigationsTable do
             >
               Clear filters
               <svg class="w-3 h-3 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M6 18L18 6M6 6l12 12"
+                />
               </svg>
             </button>
           <% end %>
         </div>
       </div>
-
-      <!-- Table Container with Horizontal Scroll -->
+      
+    <!-- Table Container with Horizontal Scroll -->
       <div class="overflow-x-auto">
         <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
           <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
@@ -235,12 +277,14 @@ defmodule PrismaticWeb.Components.InvestigationsTable do
                 <input
                   type="checkbox"
                   phx-click={@on_select_all}
-                  checked={length(@selected_ids) == length(@investigations) && length(@investigations) > 0}
+                  checked={
+                    length(@selected_ids) == length(@investigations) && length(@investigations) > 0
+                  }
                   class="w-4 h-4 text-indigo-600 bg-gray-100 border-gray-300 rounded focus:ring-indigo-500 dark:focus:ring-indigo-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
                 />
               </th>
-
-              <!-- Case Number -->
+              
+    <!-- Case Number -->
               <.sortable_header
                 field={:case_number}
                 label="Case Number"
@@ -248,8 +292,8 @@ defmodule PrismaticWeb.Components.InvestigationsTable do
                 current_order={@sort_order}
                 on_sort={@on_sort}
               />
-
-              <!-- Target Type -->
+              
+    <!-- Target Type -->
               <.sortable_header
                 field={:target_type}
                 label="Type"
@@ -257,11 +301,11 @@ defmodule PrismaticWeb.Components.InvestigationsTable do
                 current_order={@sort_order}
                 on_sort={@on_sort}
               />
-
-              <!-- Target Value -->
+              
+    <!-- Target Value -->
               <th scope="col" class="px-6 py-3">Target Value</th>
-
-              <!-- Status -->
+              
+    <!-- Status -->
               <.sortable_header
                 field={:status}
                 label="Status"
@@ -269,8 +313,8 @@ defmodule PrismaticWeb.Components.InvestigationsTable do
                 current_order={@sort_order}
                 on_sort={@on_sort}
               />
-
-              <!-- Priority -->
+              
+    <!-- Priority -->
               <.sortable_header
                 field={:priority}
                 label="Priority"
@@ -278,8 +322,8 @@ defmodule PrismaticWeb.Components.InvestigationsTable do
                 current_order={@sort_order}
                 on_sort={@on_sort}
               />
-
-              <!-- Risk Score -->
+              
+    <!-- Risk Score -->
               <.sortable_header
                 field={:risk_score}
                 label="Risk"
@@ -287,8 +331,8 @@ defmodule PrismaticWeb.Components.InvestigationsTable do
                 current_order={@sort_order}
                 on_sort={@on_sort}
               />
-
-              <!-- Started At -->
+              
+    <!-- Started At -->
               <.sortable_header
                 field={:started_at}
                 label="Started"
@@ -296,8 +340,8 @@ defmodule PrismaticWeb.Components.InvestigationsTable do
                 current_order={@sort_order}
                 on_sort={@on_sort}
               />
-
-              <!-- Actions -->
+              
+    <!-- Actions -->
               <th scope="col" class="px-6 py-3">
                 <span class="sr-only">Actions</span>
               </th>
@@ -308,8 +352,18 @@ defmodule PrismaticWeb.Components.InvestigationsTable do
               <tr>
                 <td colspan="9" class="px-6 py-12 text-center">
                   <div class="flex flex-col items-center">
-                    <svg class="w-12 h-12 text-gray-400 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    <svg
+                      class="w-12 h-12 text-gray-400 mb-4"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                      />
                     </svg>
                     <p class="text-gray-500 dark:text-gray-400">No investigations found</p>
                     <%= if @search_query != "" || @filter_status || @filter_type do %>
@@ -337,19 +391,20 @@ defmodule PrismaticWeb.Components.InvestigationsTable do
           </tbody>
         </table>
       </div>
-
-      <!-- Pagination Footer -->
+      
+    <!-- Pagination Footer -->
       <%= if @total_count > 0 do %>
         <div class="px-6 py-4 border-t border-gray-200 dark:border-gray-700">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between space-y-3 sm:space-y-0">
             <!-- Results Info -->
             <div class="text-sm text-gray-700 dark:text-gray-300">
-              Showing <span class="font-medium"><%= @start_index %></span> to
-              <span class="font-medium"><%= @end_index %></span> of
-              <span class="font-medium"><%= @total_count %></span> results
+              Showing <span class="font-medium">{@start_index}</span>
+              to <span class="font-medium">{@end_index}</span>
+              of <span class="font-medium">{@total_count}</span>
+              results
             </div>
-
-            <!-- Pagination Controls -->
+            
+    <!-- Pagination Controls -->
             <div class="flex items-center gap-3">
               <!-- Per Page Selector -->
               <div class="flex items-center gap-2">
@@ -365,8 +420,8 @@ defmodule PrismaticWeb.Components.InvestigationsTable do
                   <option value="100" selected={@per_page == 100}>100</option>
                 </select>
               </div>
-
-              <!-- Page Navigation -->
+              
+    <!-- Page Navigation -->
               <nav class="inline-flex rounded-lg shadow-sm" aria-label="Pagination">
                 <!-- Previous Button -->
                 <button
@@ -377,11 +432,16 @@ defmodule PrismaticWeb.Components.InvestigationsTable do
                   class="relative inline-flex items-center px-3 py-2 rounded-l-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M15 19l-7-7 7-7"
+                    />
                   </svg>
                 </button>
-
-                <!-- Page Numbers -->
+                
+    <!-- Page Numbers -->
                 <%= for page_num <- @page_range do %>
                   <button
                     type="button"
@@ -390,16 +450,18 @@ defmodule PrismaticWeb.Components.InvestigationsTable do
                     class={[
                       "relative inline-flex items-center px-4 py-2 border text-sm font-medium",
                       if(page_num == @page,
-                        do: "z-10 bg-indigo-50 dark:bg-indigo-900 border-indigo-500 text-indigo-600 dark:text-indigo-200",
-                        else: "bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-600"
+                        do:
+                          "z-10 bg-indigo-50 dark:bg-indigo-900 border-indigo-500 text-indigo-600 dark:text-indigo-200",
+                        else:
+                          "bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-600"
                       )
                     ]}
                   >
-                    <%= page_num %>
+                    {page_num}
                   </button>
                 <% end %>
-
-                <!-- Next Button -->
+                
+    <!-- Next Button -->
                 <button
                   type="button"
                   phx-click={@on_page_change}
@@ -408,7 +470,12 @@ defmodule PrismaticWeb.Components.InvestigationsTable do
                   class="relative inline-flex items-center px-3 py-2 rounded-r-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M9 5l7 7-7 7"
+                    />
                   </svg>
                 </button>
               </nav>
@@ -436,20 +503,45 @@ defmodule PrismaticWeb.Components.InvestigationsTable do
         phx-value-field={@field}
         class="group inline-flex items-center gap-2 font-semibold hover:text-gray-900 dark:hover:text-white"
       >
-        <%= @label %>
+        {@label}
         <%= if @current_sort == @field do %>
           <%= if @current_order == :asc do %>
-            <svg class="w-4 h-4 text-gray-900 dark:text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg
+              class="w-4 h-4 text-gray-900 dark:text-white"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
             </svg>
           <% else %>
-            <svg class="w-4 h-4 text-gray-900 dark:text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            <svg
+              class="w-4 h-4 text-gray-900 dark:text-white"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M19 9l-7 7-7-7"
+              />
             </svg>
           <% end %>
         <% else %>
-          <svg class="w-4 h-4 text-gray-400 opacity-0 group-hover:opacity-100" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
+          <svg
+            class="w-4 h-4 text-gray-400 opacity-0 group-hover:opacity-100"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"
+            />
           </svg>
         <% end %>
       </button>
@@ -476,54 +568,57 @@ defmodule PrismaticWeb.Components.InvestigationsTable do
           class="w-4 h-4 text-indigo-600 bg-gray-100 border-gray-300 rounded focus:ring-indigo-500 dark:focus:ring-indigo-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
         />
       </td>
-
-      <!-- Case Number -->
+      
+    <!-- Case Number -->
       <td class="px-6 py-4 font-medium text-gray-900 dark:text-white whitespace-nowrap">
         <a
           href={~p"/investigations/#{@investigation.id}"}
           class="text-indigo-600 dark:text-indigo-400 hover:underline"
         >
-          <%= @investigation.case_number %>
+          {@investigation.case_number}
         </a>
       </td>
-
-      <!-- Target Type -->
+      
+    <!-- Target Type -->
       <td class="px-6 py-4">
         <.type_badge type={@investigation.target_type} />
       </td>
-
-      <!-- Target Value -->
+      
+    <!-- Target Value -->
       <td class="px-6 py-4 max-w-xs truncate" title={@investigation.target_value}>
-        <%= @investigation.target_value %>
+        {@investigation.target_value}
       </td>
-
-      <!-- Status -->
+      
+    <!-- Status -->
       <td class="px-6 py-4">
         <.inv_status_badge status={@investigation.status} />
       </td>
-
-      <!-- Priority -->
+      
+    <!-- Priority -->
       <td class="px-6 py-4">
         <.priority_badge priority={@investigation.priority} />
       </td>
-
-      <!-- Risk Score -->
+      
+    <!-- Risk Score -->
       <td class="px-6 py-4">
         <.risk_indicator score={@investigation.risk_score || 0} />
       </td>
-
-      <!-- Started At -->
+      
+    <!-- Started At -->
       <td class="px-6 py-4 whitespace-nowrap">
         <%= if @investigation.started_at do %>
-          <span class="text-gray-900 dark:text-white" title={format_datetime(@investigation.started_at)}>
-            <%= format_relative_time(@investigation.started_at) %>
+          <span
+            class="text-gray-900 dark:text-white"
+            title={format_datetime(@investigation.started_at)}
+          >
+            {format_relative_time(@investigation.started_at)}
           </span>
         <% else %>
           <span class="text-gray-400">Not started</span>
         <% end %>
       </td>
-
-      <!-- Actions Dropdown -->
+      
+    <!-- Actions Dropdown -->
       <td class="px-6 py-4">
         <div class="relative" phx-click-away={JS.hide(to: "#actions-#{@investigation.id}")}>
           <button
@@ -593,8 +688,8 @@ defmodule PrismaticWeb.Components.InvestigationsTable do
       "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
       @badge_config.class
     ]}>
-      <%= render_icon(@badge_config.icon) %>
-      <span class="ml-1"><%= @badge_config.label %></span>
+      {render_icon(@badge_config.icon)}
+      <span class="ml-1">{@badge_config.label}</span>
     </span>
     """
   end
@@ -610,8 +705,8 @@ defmodule PrismaticWeb.Components.InvestigationsTable do
       "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
       @badge_config.class
     ]}>
-      <%= render_icon(@badge_config.icon) %>
-      <span class="ml-1"><%= @badge_config.label %></span>
+      {render_icon(@badge_config.icon)}
+      <span class="ml-1">{@badge_config.label}</span>
     </span>
     """
   end
@@ -627,7 +722,7 @@ defmodule PrismaticWeb.Components.InvestigationsTable do
       "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
       @badge_config.class
     ]}>
-      <%= @badge_config.label %>
+      {@badge_config.label}
     </span>
     """
   end
@@ -648,7 +743,7 @@ defmodule PrismaticWeb.Components.InvestigationsTable do
         </div>
       </div>
       <span class={["text-xs font-medium", @risk_config.text_class]}>
-        <%= @score %>
+        {@score}
       </span>
     </div>
     """
@@ -873,8 +968,8 @@ defmodule PrismaticWeb.Components.InvestigationsTable do
     cond do
       diff < 60 -> "#{diff}s ago"
       diff < 3600 -> "#{div(diff, 60)}m ago"
-      diff < 86400 -> "#{div(diff, 3600)}h ago"
-      diff < 2_592_000 -> "#{div(diff, 86400)}d ago"
+      diff < 86_400 -> "#{div(diff, 3600)}h ago"
+      diff < 2_592_000 -> "#{div(diff, 86_400)}d ago"
       true -> Calendar.strftime(datetime, "%Y-%m-%d")
     end
   end

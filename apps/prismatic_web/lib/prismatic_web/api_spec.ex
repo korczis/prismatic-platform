@@ -29,9 +29,16 @@ defmodule PrismaticWeb.ApiSpec do
   - `/swaggerui` - Interactive Swagger UI documentation
   """
 
-  alias OpenApiSpex.{Contact, Info, License, OpenApi, Paths, Server}
-  alias PrismaticWeb.{Endpoint, Router}
-  @behaviour OpenApi
+  @behaviour OpenApiSpex.OpenApi
+
+  alias OpenApiSpex.Contact
+  alias OpenApiSpex.Info
+  alias OpenApiSpex.License
+  alias OpenApiSpex.OpenApi
+  alias OpenApiSpex.Paths
+  alias OpenApiSpex.Server
+  alias PrismaticWeb.Endpoint
+  alias PrismaticWeb.Router
 
   @impl OpenApi
   def spec do
@@ -91,7 +98,7 @@ defmodule PrismaticWeb.ApiSpec do
         All endpoints follow REST principles with comprehensive error handling,
         rate limiting, and detailed response schemas for reliable integration.
         """,
-        version: Application.spec(:prismatic_web, :vsn) |> to_string(),
+        version: :prismatic_web |> Application.spec(:vsn) |> to_string(),
         contact: %Contact{
           name: "Prismatic Platform Team",
           url: "https://github.com/your-org/prismatic-platform"
@@ -178,7 +185,7 @@ defmodule PrismaticWeb.ApiSpec do
               "status" => "healthy",
               "timestamp" => "2025-01-10T14:30:00Z",
               "version" => "0.1.0",
-              "uptime_seconds" => 86400,
+              "uptime_seconds" => 86_400,
               "checks" => %{
                 "database" => %{
                   "status" => "ok",

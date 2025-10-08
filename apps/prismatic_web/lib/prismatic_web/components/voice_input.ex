@@ -91,8 +91,8 @@ defmodule PrismaticWeb.Components.VoiceInput do
             <!-- Error: Mic with X -->
             <.icon name="hero-microphone" class={icon_size_class(@size)} />
         <% end %>
-
-        <!-- Recording indicator dot (absolute positioned) -->
+        
+    <!-- Recording indicator dot (absolute positioned) -->
         <%= if @state == :recording do %>
           <span class="absolute -top-1 -right-1 flex h-3 w-3">
             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75">
@@ -101,8 +101,8 @@ defmodule PrismaticWeb.Components.VoiceInput do
           </span>
         <% end %>
       </button>
-
-      <!-- Recording Timer Badge -->
+      
+    <!-- Recording Timer Badge -->
       <%= if @state == :recording do %>
         <div class="absolute -top-10 left-1/2 transform -translate-x-1/2">
           <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-red-100 text-red-800 text-xs font-medium rounded-full border border-red-200 shadow-sm">
@@ -115,8 +115,8 @@ defmodule PrismaticWeb.Components.VoiceInput do
           </span>
         </div>
       <% end %>
-
-      <!-- Processing Badge -->
+      
+    <!-- Processing Badge -->
       <%= if @state == :processing do %>
         <div class="absolute -top-10 left-1/2 transform -translate-x-1/2">
           <span class="inline-flex items-center gap-2 px-3 py-1 bg-indigo-100 text-indigo-800 text-xs font-medium rounded-full border border-indigo-200 shadow-sm">
@@ -125,8 +125,8 @@ defmodule PrismaticWeb.Components.VoiceInput do
           </span>
         </div>
       <% end %>
-
-      <!-- Error Tooltip -->
+      
+    <!-- Error Tooltip -->
       <%= if @state == :error && @error_message do %>
         <div
           role="tooltip"
@@ -169,13 +169,11 @@ defmodule PrismaticWeb.Components.VoiceInput do
     ~H"""
     <div class="inline-flex items-center gap-1 h-8">
       <%= for i <- 1..@bars do %>
-        <div
-          class={[
-            "w-1 rounded-full transition-all duration-75",
-            audio_bar_height(i, @bars, @level),
-            if(@active, do: "bg-indigo-500", else: "bg-gray-300")
-          ]}
-        >
+        <div class={[
+          "w-1 rounded-full transition-all duration-75",
+          audio_bar_height(i, @bars, @level),
+          if(@active, do: "bg-indigo-500", else: "bg-gray-300")
+        ]}>
         </div>
       <% end %>
     </div>
@@ -210,13 +208,11 @@ defmodule PrismaticWeb.Components.VoiceInput do
 
   def voice_settings(assigns) do
     ~H"""
-    <div
-      class={[
-        "bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 shadow-lg",
-        "transition-all duration-200",
-        unless(@open, do: "hidden")
-      ]}
-    >
+    <div class={[
+      "bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 shadow-lg",
+      "transition-all duration-200",
+      unless(@open, do: "hidden")
+    ]}>
       <!-- Header -->
       <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
         <div class="flex items-center justify-between">
@@ -230,8 +226,8 @@ defmodule PrismaticWeb.Components.VoiceInput do
           </button>
         </div>
       </div>
-
-      <!-- Settings Content -->
+      
+    <!-- Settings Content -->
       <div class="p-6 space-y-6">
         <!-- Auto-send Toggle -->
         <div class="flex items-center justify-between">
@@ -258,8 +254,8 @@ defmodule PrismaticWeb.Components.VoiceInput do
             </div>
           </label>
         </div>
-
-        <!-- Auto-play Toggle -->
+        
+    <!-- Auto-play Toggle -->
         <div class="flex items-center justify-between">
           <div class="flex-1">
             <label
@@ -284,8 +280,8 @@ defmodule PrismaticWeb.Components.VoiceInput do
             </div>
           </label>
         </div>
-
-        <!-- Language Selection -->
+        
+    <!-- Language Selection -->
         <div>
           <label
             for="language-select"
@@ -306,10 +302,13 @@ defmodule PrismaticWeb.Components.VoiceInput do
             <option value="cs-CZ" selected={@language == "cs-CZ"}>Czech</option>
           </select>
         </div>
-
-        <!-- Voice Selection -->
+        
+    <!-- Voice Selection -->
         <div>
-          <label for="voice-select" class="block text-sm font-medium text-gray-900 dark:text-white mb-2">
+          <label
+            for="voice-select"
+            class="block text-sm font-medium text-gray-900 dark:text-white mb-2"
+          >
             Voice
           </label>
           <select
@@ -327,8 +326,8 @@ defmodule PrismaticWeb.Components.VoiceInput do
           </select>
         </div>
       </div>
-
-      <!-- Footer Actions -->
+      
+    <!-- Footer Actions -->
       <div class="px-6 py-4 bg-gray-50 dark:bg-gray-700 border-t border-gray-200 dark:border-gray-700 rounded-b-lg">
         <div class="flex items-center justify-end gap-3">
           <button
@@ -423,16 +422,16 @@ defmodule PrismaticWeb.Components.VoiceInput do
       <%= if @show_meter && @state == :recording do %>
         <.audio_level_meter level={@audio_level} active={true} bars={5} />
       <% end %>
-
-      <!-- PTT Button -->
+      
+    <!-- PTT Button -->
       <.ptt_button
         state={@state}
         recording_duration={@recording_duration}
         disabled={@disabled}
         size="md"
       />
-
-      <!-- Voice Settings Trigger -->
+      
+    <!-- Voice Settings Trigger -->
       <button
         type="button"
         phx-click="open_voice_settings"

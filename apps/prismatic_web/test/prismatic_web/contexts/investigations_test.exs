@@ -62,8 +62,9 @@ defmodule PrismaticWeb.Contexts.InvestigationsTest do
 
     test "update_investigation/3 with valid data updates the investigation" do
       {:ok, investigation} = Investigations.create_investigation(@valid_attrs)
+
       assert {:ok, %Investigation{} = updated_investigation} =
-        Investigations.update_investigation(investigation, @update_attrs, "test_user")
+               Investigations.update_investigation(investigation, @update_attrs, "test_user")
 
       assert updated_investigation.status == @update_attrs["status"]
       assert updated_investigation.progress == @update_attrs["progress"]
@@ -75,7 +76,7 @@ defmodule PrismaticWeb.Contexts.InvestigationsTest do
       {:ok, investigation} = Investigations.create_investigation(@valid_attrs)
 
       assert {:ok, %Investigation{} = updated_investigation} =
-        Investigations.update_investigation_progress(investigation, 50, %{"modified_by" => "test_user"})
+               Investigations.update_investigation_progress(investigation, 50, %{"modified_by" => "test_user"})
 
       assert updated_investigation.progress == 50
       assert updated_investigation.status == "running"
@@ -91,25 +92,25 @@ defmodule PrismaticWeb.Contexts.InvestigationsTest do
       }
 
       assert {:ok, %Investigation{} = completed_investigation} =
-        Investigations.complete_investigation(investigation, final_data, "test_user")
+               Investigations.complete_investigation(investigation, final_data, "test_user")
 
       assert completed_investigation.status == "completed"
       assert completed_investigation.progress == 100
       assert completed_investigation.results == final_data["results"]
       assert completed_investigation.confidence_score == final_data["confidence_score"]
       assert completed_investigation.modified_by == "test_user"
-      assert not is_nil(completed_investigation.completed_at)
+      assert completed_investigation.completed_at
     end
 
     test "soft_delete_investigation/2 marks investigation as deleted" do
       {:ok, investigation} = Investigations.create_investigation(@valid_attrs)
 
       assert {:ok, %Investigation{} = deleted_investigation} =
-        Investigations.soft_delete_investigation(investigation, "test_user")
+               Investigations.soft_delete_investigation(investigation, "test_user")
 
       assert deleted_investigation.status == "deleted"
       assert deleted_investigation.modified_by == "test_user"
-      assert not is_nil(deleted_investigation.deleted_at)
+      assert deleted_investigation.deleted_at
 
       # Verify it's not returned in normal queries
       assert is_nil(Investigations.get_investigation(investigation.id))
@@ -119,11 +120,11 @@ defmodule PrismaticWeb.Contexts.InvestigationsTest do
       {:ok, investigation} = Investigations.create_investigation(@valid_attrs)
 
       assert {:ok, %Investigation{} = archived_investigation} =
-        Investigations.archive_investigation(investigation, "test_user")
+               Investigations.archive_investigation(investigation, "test_user")
 
       assert archived_investigation.status == "archived"
       assert archived_investigation.modified_by == "test_user"
-      assert not is_nil(archived_investigation.archived_at)
+      assert archived_investigation.archived_at
     end
 
     test "search_investigations/2 finds investigations by target" do
@@ -167,18 +168,20 @@ defmodule PrismaticWeb.Contexts.InvestigationsTest do
 
     test "email investigation compatibility - save_investigation/3" do
       analysis_id = "email_test_#{System.unique_integer()}"
+
       results = %{
         reputation_score: 85,
         risk_assessment: %{level: "medium"},
         breach_results: %{breaches_found: 2}
       }
+
       metadata = %{target_email: "test@example.com"}
 
       assert {:ok, ^analysis_id} = Investigations.save_investigation(analysis_id, results, metadata)
 
       # Verify it can be retrieved by analysis_id
       investigation = Investigations.get_investigation_by_analysis_id(analysis_id)
-      assert not is_nil(investigation)
+      assert investigation
       assert investigation.analysis_id == analysis_id
       assert investigation.type == "email"
       assert investigation.target == "test@example.com"

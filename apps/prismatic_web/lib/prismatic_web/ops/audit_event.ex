@@ -7,18 +7,19 @@ defmodule PrismaticWeb.Ops.AuditEvent do
   """
 
   use Ecto.Schema
+
   import Ecto.Changeset
 
   @primary_key {:id, :binary_id, autogenerate: true}
   schema "ops_audit_events" do
-    field :event_type, :string
-    field :metadata, :map
-    field :actor_id, :binary_id
-    field :correlation_id, :string
-    field :signature, :string
-    field :node, :string
-    field :process_id, :string
-    field :search_vector, :string, virtual: true
+    field(:event_type, :string)
+    field(:metadata, :map)
+    field(:actor_id, :binary_id)
+    field(:correlation_id, :string)
+    field(:signature, :string)
+    field(:node, :string)
+    field(:process_id, :string)
+    field(:search_vector, :string, virtual: true)
 
     timestamps(type: :utc_datetime, updated_at: false)
   end
@@ -189,16 +190,23 @@ defmodule PrismaticWeb.Ops.AuditEvent do
 
   defp contains_sensitive_data?(metadata) when is_map(metadata) do
     sensitive_keys = [
-      "password", "secret", "token", "key", "credential",
-      "ssn", "social_security", "credit_card", "bank_account"
+      "password",
+      "secret",
+      "token",
+      "key",
+      "credential",
+      "ssn",
+      "social_security",
+      "credit_card",
+      "bank_account"
     ]
 
-    metadata_string = Jason.encode!(metadata) |> String.downcase()
+    metadata_string = metadata |> Jason.encode!() |> String.downcase()
 
     Enum.any?(sensitive_keys, fn key ->
       String.contains?(metadata_string, key) and
-      not String.contains?(metadata_string, "#{key}_hash") and
-      not String.contains?(metadata_string, "#{key}_redacted")
+        not String.contains?(metadata_string, "#{key}_hash") and
+        not String.contains?(metadata_string, "#{key}_redacted")
     end)
   end
 

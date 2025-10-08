@@ -31,8 +31,8 @@ defmodule PrismaticWeb.LlmHubLive do
   alias Prismatic.Repo
   alias PrismaticWeb.LLM.BlackboardBridge
   alias PrismaticWeb.LLM.Graph.KuzuBridge
-  alias PrismaticWeb.PromptLibrary
   alias PrismaticWeb.LLM.Search.MeilisearchBridge
+  alias PrismaticWeb.PromptLibrary
   alias PrismaticWeb.Schemas.LlmAgents
   alias PrismaticWeb.Schemas.LlmConversations
   alias PrismaticWeb.Schemas.LlmSocieties
@@ -819,34 +819,37 @@ defmodule PrismaticWeb.LlmHubLive do
         page_title="LLM Hub"
       />
 
-    <div class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-    <.page_header subtitle="Central hub for agent societies, LLM chat, prompt management, and intelligent automation">
-      <:title_content>
-        <.icon name="hero-cpu-chip" class="w-6 h-6 inline-block mr-2 text-blue-600 dark:text-blue-400" /> LLM Hub
-      </:title_content>
-    </.page_header>
-    <div class="mt-4 flex items-center space-x-4">
-      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
-        {length(@societies)} Societies
-      </span>
-      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
-        {length(@agents)} Agents
-      </span>
-      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200">
-        {length(@conversations)} Conversations
-      </span>
-      <div class="flex-1"></div>
-      <button
-        type="button"
-        phx-click="new_conversation"
-        class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 dark:focus:ring-offset-gray-800"
-      >
-        <.icon name="hero-plus" class="w-4 h-4 mr-2" /> New Conversation
-      </button>
-    </div>
-  </div>
-</div>
+      <div class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+          <.page_header subtitle="Central hub for agent societies, LLM chat, prompt management, and intelligent automation">
+            <:title_content>
+              <.icon
+                name="hero-cpu-chip"
+                class="w-6 h-6 inline-block mr-2 text-blue-600 dark:text-blue-400"
+              /> LLM Hub
+            </:title_content>
+          </.page_header>
+          <div class="mt-4 flex items-center space-x-4">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+              {length(@societies)} Societies
+            </span>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+              {length(@agents)} Agents
+            </span>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200">
+              {length(@conversations)} Conversations
+            </span>
+            <div class="flex-1"></div>
+            <button
+              type="button"
+              phx-click="new_conversation"
+              class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 dark:focus:ring-offset-gray-800"
+            >
+              <.icon name="hero-plus" class="w-4 h-4 mr-2" /> New Conversation
+            </button>
+          </div>
+        </div>
+      </div>
       
     <!-- Main 3-Column Layout -->
       <div class="flex-1 flex overflow-hidden">

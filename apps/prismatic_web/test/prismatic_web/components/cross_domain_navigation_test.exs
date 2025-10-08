@@ -7,6 +7,7 @@ defmodule PrismaticWeb.Components.CrossDomainNavigationTest do
   """
 
   use PrismaticWeb.ConnCase, async: true
+
   import Phoenix.LiveViewTest
   import PrismaticWeb.Components.CrossDomainNavigation
 
@@ -126,10 +127,14 @@ defmodule PrismaticWeb.Components.CrossDomainNavigationTest do
       html = render_component(&cross_system_metrics/1, assigns)
 
       assert html =~ "System Overview"
-      assert html =~ "5"  # active_adapters
-      assert html =~ "12" # active_agents
-      assert html =~ "34" # osint_reports
-      assert html =~ "8"  # investigations
+      # active_adapters
+      assert html =~ "5"
+      # active_agents
+      assert html =~ "12"
+      # osint_reports
+      assert html =~ "34"
+      # investigations
+      assert html =~ "8"
       assert html =~ "Adapters"
       assert html =~ "Agents"
       assert html =~ "Reports"
@@ -145,7 +150,8 @@ defmodule PrismaticWeb.Components.CrossDomainNavigationTest do
       html = render_component(&cross_system_metrics/1, assigns)
 
       assert html =~ "System Overview"
-      assert html =~ "0" # default values
+      # default values
+      assert html =~ "0"
     end
 
     test "includes quick links" do

@@ -1,5 +1,6 @@
 defmodule PrismaticWeb.LandingLiveTest do
   use PrismaticWeb.ConnCase
+
   import Phoenix.LiveViewTest
 
   describe "Landing Page" do

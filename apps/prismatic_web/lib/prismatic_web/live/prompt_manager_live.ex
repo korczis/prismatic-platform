@@ -20,8 +20,9 @@ defmodule PrismaticWeb.PromptManagerLive do
 
   use PrismaticWeb, :live_view
 
-  alias PrismaticWeb.{PromptLibrary, PromptAnalytics}
   alias Prismatic.Prompts.DSL
+  alias PrismaticWeb.PromptAnalytics
+  alias PrismaticWeb.PromptLibrary
 
   require Logger
 
@@ -409,8 +410,8 @@ defmodule PrismaticWeb.PromptManagerLive do
           </div>
         </div>
       </div>
-
-      <!-- Main Content -->
+      
+    <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <!-- Left Panel: Prompt List (4 columns) -->
@@ -418,8 +419,8 @@ defmodule PrismaticWeb.PromptManagerLive do
             <!-- Search and Filters -->
             <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
               <h3 class="font-semibold text-gray-900 dark:text-white mb-4">Search & Filter</h3>
-
-              <!-- Search -->
+              
+    <!-- Search -->
               <input
                 type="text"
                 phx-change="search"
@@ -429,8 +430,8 @@ defmodule PrismaticWeb.PromptManagerLive do
                 placeholder="Search prompts..."
                 class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white mb-3"
               />
-
-              <!-- Status Filter -->
+              
+    <!-- Status Filter -->
               <select
                 phx-change="filter_status"
                 name="status"
@@ -442,8 +443,8 @@ defmodule PrismaticWeb.PromptManagerLive do
                 <option value="archived" selected={@status_filter == "archived"}>Archived</option>
               </select>
             </div>
-
-            <!-- Prompt List -->
+            
+    <!-- Prompt List -->
             <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
               <div class="p-4 border-b border-gray-200 dark:border-gray-700">
                 <h3 class="font-semibold text-gray-900 dark:text-white">
@@ -469,8 +470,8 @@ defmodule PrismaticWeb.PromptManagerLive do
                   </button>
                 <% end %>
               </div>
-
-              <!-- Pagination -->
+              
+    <!-- Pagination -->
               <%= if @total_prompts > @per_page do %>
                 <div class="p-4 border-t border-gray-200 dark:border-gray-700 flex justify-between">
                   <button
@@ -496,8 +497,8 @@ defmodule PrismaticWeb.PromptManagerLive do
               <% end %>
             </div>
           </div>
-
-          <!-- Right Panel: Details/Editor (8 columns) -->
+          
+    <!-- Right Panel: Details/Editor (8 columns) -->
           <div class="lg:col-span-8">
             <%= if @selected_prompt || @editing do %>
               <!-- Tabs -->
@@ -545,20 +546,20 @@ defmodule PrismaticWeb.PromptManagerLive do
                     <% end %>
                   </nav>
                 </div>
-
-                <!-- Tab Content -->
+                
+    <!-- Tab Content -->
                 <div class="p-6">
                   <%= case @active_tab do %>
                     <% :details -> %>
-                      <%= render_details_tab(assigns) %>
+                      {render_details_tab(assigns)}
                     <% :edit -> %>
-                      <%= render_edit_tab(assigns) %>
+                      {render_edit_tab(assigns)}
                     <% :test -> %>
-                      <%= render_test_tab(assigns) %>
+                      {render_test_tab(assigns)}
                     <% :versions -> %>
-                      <%= render_versions_tab(assigns) %>
+                      {render_versions_tab(assigns)}
                     <% :analytics -> %>
-                      <%= render_analytics_tab(assigns) %>
+                      {render_analytics_tab(assigns)}
                   <% end %>
                 </div>
               </div>
@@ -699,11 +700,12 @@ defmodule PrismaticWeb.PromptManagerLive do
     # Call API test endpoint
     case DSL.render(prompt, params) do
       {:ok, rendered} ->
-        {:ok, %{
-          rendered: rendered,
-          params_used: params,
-          validation: :passed
-        }}
+        {:ok,
+         %{
+           rendered: rendered,
+           params_used: params,
+           validation: :passed
+         }}
 
       {:error, reason} ->
         {:error, reason}
@@ -834,8 +836,8 @@ defmodule PrismaticWeb.PromptManagerLive do
     ~H"""
     <div class="space-y-6">
       <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Test Prompt</h2>
-
-      <!-- Test Parameters -->
+      
+    <!-- Test Parameters -->
       <%= if map_size(@test_params) > 0 do %>
         <div class="space-y-4">
           <h3 class="text-sm font-medium text-gray-700 dark:text-gray-300">Parameters</h3>
@@ -857,14 +859,14 @@ defmodule PrismaticWeb.PromptManagerLive do
           <% end %>
         </div>
       <% end %>
-
-      <!-- Preview -->
+      
+    <!-- Preview -->
       <div>
         <h3 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Rendered Preview</h3>
         <pre class="bg-gray-50 dark:bg-gray-900 p-4 rounded-lg overflow-x-auto text-sm"><code>{@rendered_preview}</code></pre>
       </div>
-
-      <!-- Test Button -->
+      
+    <!-- Test Button -->
       <div class="flex space-x-3">
         <button
           phx-click="test_prompt"
@@ -879,8 +881,8 @@ defmodule PrismaticWeb.PromptManagerLive do
           Clear
         </button>
       </div>
-
-      <!-- Test Result -->
+      
+    <!-- Test Result -->
       <%= if @test_result do %>
         <div class="p-4 bg-green-50 dark:bg-green-900/20 rounded-lg">
           <div class="flex items-center text-green-800 dark:text-green-200 mb-2">
@@ -893,7 +895,9 @@ defmodule PrismaticWeb.PromptManagerLive do
             </svg>
             <span class="font-medium">Test Passed</span>
           </div>
-          <p class="text-sm text-gray-700 dark:text-gray-300">Validation: {@test_result.validation}</p>
+          <p class="text-sm text-gray-700 dark:text-gray-300">
+            Validation: {@test_result.validation}
+          </p>
         </div>
       <% end %>
     </div>
@@ -990,18 +994,24 @@ defmodule PrismaticWeb.PromptManagerLive do
     "border-b-2 border-transparent py-4 px-1 text-sm font-medium text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
   end
 
-  defp status_badge_class("draft"), do: "px-2 py-1 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-200 rounded"
-  defp status_badge_class("stable"), do: "px-2 py-1 bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-200 rounded"
-  defp status_badge_class("archived"), do: "px-2 py-1 bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-300 rounded"
+  defp status_badge_class("draft"),
+    do: "px-2 py-1 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-200 rounded"
+
+  defp status_badge_class("stable"),
+    do: "px-2 py-1 bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-200 rounded"
+
+  defp status_badge_class("archived"),
+    do: "px-2 py-1 bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-300 rounded"
+
   defp status_badge_class(_), do: "px-2 py-1 bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-300 rounded"
 
   defp changeset_errors_to_string(changeset) do
-    Ecto.Changeset.traverse_errors(changeset, fn {msg, opts} ->
+    changeset
+    |> Ecto.Changeset.traverse_errors(fn {msg, opts} ->
       Enum.reduce(opts, msg, fn {key, value}, acc ->
         String.replace(acc, "%{#{key}}", to_string(value))
       end)
     end)
-    |> Enum.map(fn {key, errors} -> "#{key}: #{Enum.join(errors, ", ")}" end)
-    |> Enum.join("; ")
+    |> Enum.map_join("; ", fn {key, errors} -> "#{key}: #{Enum.join(errors, ", ")}" end)
   end
 end

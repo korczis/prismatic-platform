@@ -28,9 +28,12 @@ defmodule PrismaticWeb.Schemas.Prompt do
   """
 
   use Ecto.Schema
+
   import Ecto.Changeset
 
-  alias PrismaticWeb.Schemas.{PromptVersion, PromptRun, PromptCollection}
+  alias PrismaticWeb.Schemas.PromptCollection
+  alias PrismaticWeb.Schemas.PromptRun
+  alias PrismaticWeb.Schemas.PromptVersion
 
   @type t :: %__MODULE__{
           id: String.t(),
@@ -57,25 +60,26 @@ defmodule PrismaticWeb.Schemas.Prompt do
   @foreign_key_type :binary_id
 
   schema "prompts" do
-    field :slug, :string
-    field :title, :string
-    field :description, :string
-    field :body, :string
-    field :tags, {:array, :string}, default: []
-    field :variables, :map, default: %{}
-    field :draft, :boolean, default: true
-    field :version, :integer, default: 1
-    field :engine, :string, default: "eex"
-    field :created_by, :string
-    field :updated_by, :string
+    field(:slug, :string)
+    field(:title, :string)
+    field(:description, :string)
+    field(:body, :string)
+    field(:tags, {:array, :string}, default: [])
+    field(:variables, :map, default: %{})
+    field(:draft, :boolean, default: true)
+    field(:version, :integer, default: 1)
+    field(:engine, :string, default: "eex")
+    field(:created_by, :string)
+    field(:updated_by, :string)
 
     # Relationships
-    has_many :versions, PromptVersion, foreign_key: :prompt_id
-    has_many :runs, PromptRun, foreign_key: :prompt_id
+    has_many(:versions, PromptVersion, foreign_key: :prompt_id)
+    has_many(:runs, PromptRun, foreign_key: :prompt_id)
 
-    many_to_many :collections, PromptCollection,
+    many_to_many(:collections, PromptCollection,
       join_through: "prompt_collection_memberships",
       join_keys: [prompt_id: :id, collection_id: :id]
+    )
 
     timestamps(type: :utc_datetime_usec)
   end
@@ -274,8 +278,7 @@ defmodule PrismaticWeb.Schemas.Prompt do
       |> Enum.map(fn {name, _config} -> name end)
 
     missing_vars =
-      required_vars
-      |> Enum.reject(fn var_name -> Map.has_key?(provided_vars, var_name) end)
+      Enum.reject(required_vars, fn var_name -> Map.has_key?(provided_vars, var_name) end)
 
     case missing_vars do
       [] -> :ok
@@ -284,17 +287,15 @@ defmodule PrismaticWeb.Schemas.Prompt do
   end
 
   defp do_render(body, variables, "eex") do
-    try do
-      # Simple EEx rendering - replace {{var}} with values
-      rendered =
-        Enum.reduce(variables, body, fn {key, value}, acc ->
-          String.replace(acc, "{{#{key}}}", to_string(value))
-        end)
+    # Simple EEx rendering - replace {{var}} with values
+    rendered =
+      Enum.reduce(variables, body, fn {key, value}, acc ->
+        String.replace(acc, "{{#{key}}}", to_string(value))
+      end)
 
-      {:ok, rendered}
-    rescue
-      error -> {:error, "EEx rendering error: #{Exception.message(error)}"}
-    end
+    {:ok, rendered}
+  rescue
+    error -> {:error, "EEx rendering error: #{Exception.message(error)}"}
   end
 
   defp do_render(body, variables, "plain") do

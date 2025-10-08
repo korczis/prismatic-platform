@@ -26,11 +26,13 @@ defmodule PrismaticWeb.CzechLegal.Clients.Ares do
       {:ok, data} = Ares.search_by_name("Navigara AI")
   """
 
-  require Logger
   use GenServer
 
+  require Logger
+
   @base_url "https://ares.gov.cz/ekonomicke-subjekty-v-be/rest"
-  @cache_ttl 21_600  # 6 hours in seconds
+  # 6 hours in seconds
+  @cache_ttl 21_600
   @rate_limit_per_minute 60
 
   # Client API
@@ -114,19 +116,17 @@ defmodule PrismaticWeb.CzechLegal.Clients.Ares do
     full_url = if params == [], do: url, else: "#{url}?#{URI.encode_query(params)}"
 
     # Use Req library if available, otherwise fallback
-    case Code.ensure_loaded?(Req) do
-      true ->
-        case Req.get(full_url, headers: [{"accept", "application/json"}]) do
-          {:ok, %{status: status, body: body}} ->
-            {:ok, %{status: status, body: body}}
+    if Code.ensure_loaded?(Req) do
+      case Req.get(full_url, headers: [{"accept", "application/json"}]) do
+        {:ok, %{status: status, body: body}} ->
+          {:ok, %{status: status, body: body}}
 
-          {:error, reason} ->
-            {:error, reason}
-        end
-
-      false ->
-        # Fallback to simple HTTP client
-        simple_http_get(full_url)
+        {:error, reason} ->
+          {:error, reason}
+      end
+    else
+      # Fallback to simple HTTP client
+      simple_http_get(full_url)
     end
   end
 
@@ -135,7 +135,7 @@ defmodule PrismaticWeb.CzechLegal.Clients.Ares do
       {~c"accept", ~c"application/json"}
     ]
 
-    case :httpc.request(:get, {String.to_charlist(url), headers}, [], [body_format: :binary]) do
+    case :httpc.request(:get, {String.to_charlist(url), headers}, [], body_format: :binary) do
       {:ok, {{_, status, _}, _headers, body}} ->
         {:ok, %{status: status, body: body}}
 
@@ -171,44 +171,48 @@ defmodule PrismaticWeb.CzechLegal.Clients.Ares do
 
   defp parse_subject_response(body, ico) do
     # Body might already be decoded by Req library
-    json = if is_binary(body) do
-      case Jason.decode(body) do
-        {:ok, decoded} -> decoded
-        {:error, _} -> %{}
+    json =
+      if is_binary(body) do
+        case Jason.decode(body) do
+          {:ok, decoded} -> decoded
+          {:error, _} -> %{}
+        end
+      else
+        body
       end
-    else
-      body
-    end
 
     if map_size(json) > 0 do
-        # ARES returns legal form as string code, not nested object
-        legal_form = json["pravniForma"]
-        legal_form_info = if is_map(legal_form) do
+      # ARES returns legal form as string code, not nested object
+      legal_form = json["pravniForma"]
+
+      legal_form_info =
+        if is_map(legal_form) do
           {legal_form["kod"], legal_form["nazev"]}
         else
           {legal_form, get_legal_form_text(legal_form)}
         end
 
-        {legal_form_code, legal_form_text} = legal_form_info
+      {legal_form_code, legal_form_text} = legal_form_info
 
-        %{
-          ico: ico,
-          company_name: json["obchodniJmeno"],
-          legal_form: legal_form_code,
-          legal_form_text: legal_form_text,
-          status: determine_status(json),
-          address: parse_address(json["sidlo"]),
-          registration_date: parse_date(json["datumVzniku"]),
-          vat_number: json["dic"],
-          vat_payer: Map.get(json, "platceDph", false) == true,
-          activities: parse_activities(json["cinnosti"]),
-          statutory_body: parse_statutory_body(json["statutarniOrgan"]),
-          source: "ares",
-          retrieved_at: DateTime.utc_now(),
-          raw_data: json
-        }
+      %{
+        ico: ico,
+        company_name: json["obchodniJmeno"],
+        legal_form: legal_form_code,
+        legal_form_text: legal_form_text,
+        status: determine_status(json),
+        address: parse_address(json["sidlo"]),
+        registration_date: parse_date(json["datumVzniku"]),
+        vat_number: json["dic"],
+        vat_payer: Map.get(json, "platceDph", false) == true,
+        activities: parse_activities(json["cinnosti"]),
+        statutory_body: parse_statutory_body(json["statutarniOrgan"]),
+        source: "ares",
+        retrieved_at: DateTime.utc_now(),
+        raw_data: json
+      }
     else
       Logger.error("Empty or invalid ARES response")
+
       %{
         ico: ico,
         error: :parse_error,
@@ -239,6 +243,7 @@ defmodule PrismaticWeb.CzechLegal.Clients.Ares do
   end
 
   defp parse_address(nil), do: nil
+
   defp parse_address(address) when is_map(address) do
     parts = [
       address["nazevUlice"],
@@ -257,6 +262,7 @@ defmodule PrismaticWeb.CzechLegal.Clients.Ares do
   end
 
   defp parse_activities(nil), do: []
+
   defp parse_activities(activities) when is_list(activities) do
     Enum.map(activities, fn activity ->
       %{
@@ -267,6 +273,7 @@ defmodule PrismaticWeb.CzechLegal.Clients.Ares do
   end
 
   defp parse_statutory_body(nil), do: nil
+
   defp parse_statutory_body(body) when is_map(body) do
     %{
       type: body["nazev"],
@@ -275,6 +282,7 @@ defmodule PrismaticWeb.CzechLegal.Clients.Ares do
   end
 
   defp parse_statutory_members(nil), do: []
+
   defp parse_statutory_members(members) when is_list(members) do
     Enum.map(members, fn member ->
       %{
@@ -305,9 +313,11 @@ defmodule PrismaticWeb.CzechLegal.Clients.Ares do
       _ -> "Unknown legal form"
     end
   end
+
   defp get_legal_form_text(_), do: nil
 
   defp parse_date(nil), do: nil
+
   defp parse_date(date_string) when is_binary(date_string) do
     case Date.from_iso8601(String.slice(date_string, 0..9)) do
       {:ok, date} -> date

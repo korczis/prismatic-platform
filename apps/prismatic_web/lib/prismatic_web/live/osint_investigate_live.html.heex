@@ -34,7 +34,10 @@
     <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6 mb-8">
       <form phx-submit="search" class="space-y-4">
         <div>
-          <label for="query" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+          <label
+            for="query"
+            class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+          >
             Enter person to investigate
           </label>
           <div class="flex gap-3">
@@ -104,14 +107,14 @@
             <div class="flex-1">
               <div class="flex items-center gap-3 mb-2">
                 <h2 class="text-2xl font-bold text-gray-900 dark:text-white">
-                  <%= @investigation.target_name %>
+                  {@investigation.target_name}
                 </h2>
                 <span class={[
                   "inline-flex items-center px-3 py-1 rounded-full text-xs font-medium",
                   status_badge_class(@investigation.status)
                 ]}>
-                  <%= status_icon(@investigation.status) %>
-                  <%= String.upcase(@investigation.status) %>
+                  {status_icon(@investigation.status)}
+                  {String.upcase(@investigation.status)}
                 </span>
               </div>
 
@@ -125,11 +128,16 @@
                       d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
                     />
                   </svg>
-                  Started: <%= format_datetime(@investigation.started_at) %>
+                  Started: {format_datetime(@investigation.started_at)}
                 </div>
                 <%= if @investigation.completed_at do %>
                   <div class="flex items-center">
-                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg
+                      class="w-4 h-4 mr-1"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
                       <path
                         stroke-linecap="round"
                         stroke-linejoin="round"
@@ -137,12 +145,17 @@
                         d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
                       />
                     </svg>
-                    Completed: <%= format_datetime(@investigation.completed_at) %>
+                    Completed: {format_datetime(@investigation.completed_at)}
                   </div>
                 <% end %>
                 <%= if @investigation.metadata["political_party"] do %>
                   <div class="flex items-center">
-                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg
+                      class="w-4 h-4 mr-1"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
                       <path
                         stroke-linecap="round"
                         stroke-linejoin="round"
@@ -150,7 +163,7 @@
                         d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
                       />
                     </svg>
-                    Party: <%= @investigation.metadata["political_party"] %>
+                    Party: {@investigation.metadata["political_party"]}
                   </div>
                 <% end %>
               </div>
@@ -268,7 +281,7 @@
                     </div>
                     <div class="flex-1">
                       <p class="text-sm font-medium text-gray-900 dark:text-white">
-                        <%= format_source_name(source) %>
+                        {format_source_name(source)}
                       </p>
                       <div class="mt-1 w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
                         <div class="bg-blue-600 h-2 rounded-full animate-pulse" style="width: 45%">
@@ -384,20 +397,25 @@
                 <div class="flex-1">
                   <div class="flex items-center gap-3">
                     <p class="text-sm font-medium text-gray-900 dark:text-white">
-                      <%= inv.target_name %>
+                      {inv.target_name}
                     </p>
                     <span class={[
                       "inline-flex items-center px-2 py-0.5 rounded text-xs font-medium",
                       status_badge_class(inv.status)
                     ]}>
-                      <%= String.upcase(inv.status) %>
+                      {String.upcase(inv.status)}
                     </span>
                   </div>
                   <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                    <%= format_datetime(inv.started_at) %>
+                    {format_datetime(inv.started_at)}
                   </p>
                 </div>
-                <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg
+                  class="w-5 h-5 text-gray-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
                   <path
                     stroke-linecap="round"
                     stroke-linejoin="round"

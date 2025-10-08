@@ -26,6 +26,7 @@ defmodule PrismaticWeb.AgentEnterpriseLegalComprehensiveTest do
   """
 
   use PrismaticWeb.ConnCase, async: true
+
   import Phoenix.LiveViewTest
 
   describe "F061: Agent Coordination" do
@@ -39,8 +40,8 @@ defmodule PrismaticWeb.AgentEnterpriseLegalComprehensiveTest do
     test "displays coordination statistics", %{conn: conn} do
       {:ok, view, _html} = live(conn, "/agents/coordination")
 
-      assert view.assigns.stats != nil
-      assert view.assigns.last_updated != nil
+      assert view.assigns.stats
+      assert view.assigns.last_updated
     end
 
     test "updates statistics periodically", %{conn: conn} do
@@ -50,7 +51,7 @@ defmodule PrismaticWeb.AgentEnterpriseLegalComprehensiveTest do
       send(view.pid, :refresh)
       :timer.sleep(100)
 
-      assert view.assigns.stats != nil
+      assert view.assigns.stats
     end
 
     test "shows multi-agent workflow coordination", %{conn: conn} do
@@ -371,30 +372,30 @@ defmodule PrismaticWeb.AgentEnterpriseLegalComprehensiveTest do
     test "displays case list with filters", %{conn: conn} do
       {:ok, view, _html} = live(conn, "/legal/cases")
 
-      assert view.assigns.cases != nil
-      assert view.assigns.filters != nil
+      assert view.assigns.cases
+      assert view.assigns.filters
     end
 
     test "filters cases by status", %{conn: conn} do
       {:ok, view, _html} = live(conn, "/legal/cases")
 
       view
-        |> element("select#status-filter")
-        |> render_change(%{"value" => "active"})
+      |> element("select#status-filter")
+      |> render_change(%{"value" => "active"})
 
       # Filter applied (implementation specific)
-      assert view.assigns.filters != nil
+      assert view.assigns.filters
     end
 
     test "filters cases by type", %{conn: conn} do
       {:ok, view, _html} = live(conn, "/legal/cases")
 
       view
-        |> element("select#type-filter")
-        |> render_change(%{"value" => "contract"})
+      |> element("select#type-filter")
+      |> render_change(%{"value" => "contract"})
 
       # Filter applied
-      assert view.assigns.filters != nil
+      assert view.assigns.filters
     end
 
     test "displays individual case details", %{conn: conn} do
@@ -492,7 +493,7 @@ defmodule PrismaticWeb.AgentEnterpriseLegalComprehensiveTest do
     test "agent coordination to monitoring workflow", %{conn: conn} do
       # View coordination
       {:ok, view, _html} = live(conn, "/agents/coordination")
-      assert view.assigns.stats != nil
+      assert view.assigns.stats
 
       # Navigate to monitoring
       {:ok, _view, html} = live(conn, "/agents/monitoring")
@@ -536,7 +537,7 @@ defmodule PrismaticWeb.AgentEnterpriseLegalComprehensiveTest do
     test "legal case management to compliance tracking", %{conn: conn} do
       # Manage cases
       {:ok, view, _html} = live(conn, "/legal/cases")
-      assert view.assigns.cases != nil
+      assert view.assigns.cases
 
       # Track compliance
       {:ok, _view, html} = live(conn, "/legal/compliance")

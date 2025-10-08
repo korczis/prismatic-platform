@@ -1,4 +1,5 @@
 defmodule PrismaticWeb.Admin.DeployLive do
+  @moduledoc false
   use PrismaticWeb, :live_view
 
   alias PrismaticWeb.Deploy
@@ -10,14 +11,15 @@ defmodule PrismaticWeb.Admin.DeployLive do
       PrismaticWeb.PubSub.subscribe(PrismaticWeb.PubSub, "deployment_events")
     end
 
-    {:ok, assign(socket,
-      deployments: list_recent_deployments(),
-      current_version: Deploy.get_current_version(),
-      pipeline_status: Deploy.get_pipeline_status(),
-      deployment_logs: [],
-      health_status: get_health_status(),
-      page_title: "Deployment Management"
-    )}
+    {:ok,
+     assign(socket,
+       deployments: list_recent_deployments(),
+       current_version: Deploy.get_current_version(),
+       pipeline_status: Deploy.get_pipeline_status(),
+       deployment_logs: [],
+       health_status: get_health_status(),
+       page_title: "Deployment Management"
+     )}
   end
 
   @impl true
@@ -35,11 +37,12 @@ defmodule PrismaticWeb.Admin.DeployLive do
   end
 
   def handle_event("refresh_deployments", _params, socket) do
-    {:noreply, assign(socket,
-      deployments: list_recent_deployments(),
-      pipeline_status: Deploy.get_pipeline_status(),
-      health_status: get_health_status()
-    )}
+    {:noreply,
+     assign(socket,
+       deployments: list_recent_deployments(),
+       pipeline_status: Deploy.get_pipeline_status(),
+       health_status: get_health_status()
+     )}
   end
 
   def handle_event("run_health_check", _params, socket) do
@@ -61,11 +64,12 @@ defmodule PrismaticWeb.Admin.DeployLive do
   end
 
   def handle_info({:deployment_completed, deployment}, socket) do
-    {:noreply, assign(socket,
-      deployments: list_recent_deployments(),
-      current_version: Deploy.get_current_version(),
-      pipeline_status: Deploy.get_pipeline_status()
-    )}
+    {:noreply,
+     assign(socket,
+       deployments: list_recent_deployments(),
+       current_version: Deploy.get_current_version(),
+       pipeline_status: Deploy.get_pipeline_status()
+     )}
   end
 
   defp list_recent_deployments do
@@ -77,6 +81,7 @@ defmodule PrismaticWeb.Admin.DeployLive do
   end
 
   defp format_duration(nil), do: "N/A"
+
   defp format_duration(seconds) when is_integer(seconds) do
     cond do
       seconds < 60 -> "#{seconds}s"
@@ -86,6 +91,7 @@ defmodule PrismaticWeb.Admin.DeployLive do
   end
 
   defp format_datetime(nil), do: "N/A"
+
   defp format_datetime(%DateTime{} = dt) do
     Calendar.strftime(dt, "%Y-%m-%d %H:%M:%S UTC")
   end

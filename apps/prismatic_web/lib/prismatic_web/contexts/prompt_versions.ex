@@ -29,8 +29,10 @@ defmodule PrismaticWeb.Contexts.PromptVersions do
   """
 
   import Ecto.Query, warn: false
+
   alias PrismaticWeb.Repo
-  alias PrismaticWeb.Schemas.{Prompt, PromptVersion}
+  alias PrismaticWeb.Schemas.Prompt
+  alias PrismaticWeb.Schemas.PromptVersion
 
   @type version_filters :: %{
           optional(:prompt_id) => String.t(),
@@ -66,7 +68,8 @@ defmodule PrismaticWeb.Contexts.PromptVersions do
   @spec create_version(Prompt.t(), String.t(), String.t() | nil, String.t() | nil) ::
           {:ok, PromptVersion.t()} | {:error, Ecto.Changeset.t()}
   def create_version(%Prompt{} = prompt, version_number, published_by \\ nil, change_summary \\ nil) do
-    PromptVersion.from_prompt(prompt, version_number, published_by, change_summary)
+    prompt
+    |> PromptVersion.from_prompt(version_number, published_by, change_summary)
     |> Repo.insert()
   end
 
@@ -273,7 +276,7 @@ defmodule PrismaticWeb.Contexts.PromptVersions do
   @spec validate_checksum(PromptVersion.t()) :: :ok | {:error, String.t()}
   def validate_checksum(%PromptVersion{} = version) do
     content = "#{version.title}:#{version.body}"
-    calculated_checksum = :crypto.hash(:sha256, content) |> Base.encode16(case: :lower)
+    calculated_checksum = :sha256 |> :crypto.hash(content) |> Base.encode16(case: :lower)
 
     if calculated_checksum == version.checksum do
       :ok
@@ -300,7 +303,9 @@ defmodule PrismaticWeb.Contexts.PromptVersions do
   @spec get_next_version(String.t(), :major | :minor | :patch) :: String.t()
   def get_next_version(prompt_id, change_type) do
     case get_latest_version(prompt_id) do
-      nil -> "1.0.0"
+      nil ->
+        "1.0.0"
+
       %PromptVersion{version_number: current} ->
         PromptVersion.next_version(current, change_type)
     end
@@ -369,8 +374,8 @@ defmodule PrismaticWeb.Contexts.PromptVersions do
           end
 
         sorted_versions = Enum.sort_by(versions, & &1.inserted_at, DateTime)
-        first_date = List.first(sorted_versions).inserted_at |> DateTime.to_date()
-        latest_date = List.last(sorted_versions).inserted_at |> DateTime.to_date()
+        first_date = DateTime.to_date(List.first(sorted_versions).inserted_at)
+        latest_date = DateTime.to_date(List.last(sorted_versions).inserted_at)
 
         avg_days =
           if length(versions) > 1 do
@@ -411,44 +416,44 @@ defmodule PrismaticWeb.Contexts.PromptVersions do
     changes = %{}
 
     changes =
-      if version1.title != version2.title do
+      if version1.title == version2.title do
+        changes
+      else
         Map.put(changes, :title, %{old: version1.title, new: version2.title})
-      else
-        changes
       end
 
     changes =
-      if version1.description != version2.description do
+      if version1.description == version2.description do
+        changes
+      else
         Map.put(changes, :description, %{old: version1.description, new: version2.description})
-      else
-        changes
       end
 
     changes =
-      if version1.body != version2.body do
+      if version1.body == version2.body do
+        changes
+      else
         Map.put(changes, :body, %{old: version1.body, new: version2.body})
-      else
-        changes
       end
 
     changes =
-      if version1.tags != version2.tags do
+      if version1.tags == version2.tags do
+        changes
+      else
         Map.put(changes, :tags, %{old: version1.tags, new: version2.tags})
-      else
-        changes
       end
 
     changes =
-      if version1.variables != version2.variables do
-        Map.put(changes, :variables, %{old: version1.variables, new: version2.variables})
-      else
+      if version1.variables == version2.variables do
         changes
+      else
+        Map.put(changes, :variables, %{old: version1.variables, new: version2.variables})
       end
 
-    if version1.engine != version2.engine do
-      Map.put(changes, :engine, %{old: version1.engine, new: version2.engine})
-    else
+    if version1.engine == version2.engine do
       changes
+    else
+      Map.put(changes, :engine, %{old: version1.engine, new: version2.engine})
     end
   end
 

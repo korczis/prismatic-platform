@@ -656,21 +656,25 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   """
   def list_investigations(opts \\ []) do
     # Delegate to the new Investigations context
-    Investigations.list_investigations_paginated(%{
+    %{
       page: Keyword.get(opts, :page, 1),
       page_size: Keyword.get(opts, :page_size, 25),
       sort_by: Keyword.get(opts, :sort_by, "created_at_desc"),
       status: get_in(Keyword.get(opts, :filter, %{}), [:status]),
       type: get_in(Keyword.get(opts, :filter, %{}), [:type]),
       date_range: get_in(Keyword.get(opts, :filter, %{}), [:date_range])
-    })
+    }
+    |> Investigations.list_investigations_paginated()
     |> case do
       {:ok, result} ->
-        {:ok, %{
-          investigations: result.data,
-          total_count: result.total_count
-        }}
-      error -> error
+        {:ok,
+         %{
+           investigations: result.data,
+           total_count: result.total_count
+         }}
+
+      error ->
+        error
     end
   end
 
@@ -699,13 +703,14 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   """
   def get_investigation_details(id) do
     # Mock implementation
-    {:ok, %{
-      sources_analyzed: 25,
-      verification_results: [],
-      analysis_timeline: [],
-      risk_assessment: %{},
-      recommendations: []
-    }}
+    {:ok,
+     %{
+       sources_analyzed: 25,
+       verification_results: [],
+       analysis_timeline: [],
+       risk_assessment: %{},
+       recommendations: []
+     }}
   end
 
   @doc """
@@ -744,7 +749,9 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   """
   def update_investigation(id, params) do
     case Investigations.get_investigation(id) do
-      nil -> {:error, :not_found}
+      nil ->
+        {:error, :not_found}
+
       investigation ->
         case Investigations.update_investigation(investigation, params, "osint_persistent") do
           {:ok, updated_investigation} -> {:ok, format_investigation_for_compatibility(updated_investigation)}
@@ -758,7 +765,9 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   """
   def archive_investigation(id) do
     case Investigations.get_investigation(id) do
-      nil -> {:error, :not_found}
+      nil ->
+        {:error, :not_found}
+
       investigation ->
         case Investigations.archive_investigation(investigation, "osint_persistent") do
           {:ok, archived_investigation} -> {:ok, format_investigation_for_compatibility(archived_investigation)}
@@ -772,7 +781,9 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   """
   def soft_delete_investigation(id) do
     case Investigations.get_investigation(id) do
-      nil -> {:error, :not_found}
+      nil ->
+        {:error, :not_found}
+
       investigation ->
         case Investigations.soft_delete_investigation(investigation, "osint_persistent") do
           {:ok, deleted_investigation} -> {:ok, format_investigation_for_compatibility(deleted_investigation)}
@@ -825,6 +836,7 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
 
   defp filter_by_investigation_status(investigations, nil), do: investigations
   defp filter_by_investigation_status(investigations, "all"), do: investigations
+
   defp filter_by_investigation_status(investigations, status) do
     status_atom = String.to_atom(status)
     Enum.filter(investigations, fn inv -> inv.status == status_atom end)
@@ -832,14 +844,17 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
 
   defp filter_by_investigation_type(investigations, nil), do: investigations
   defp filter_by_investigation_type(investigations, "all"), do: investigations
+
   defp filter_by_investigation_type(investigations, type) do
     Enum.filter(investigations, fn inv -> inv.type == type end)
   end
 
   defp filter_by_date_range(investigations, nil), do: investigations
   defp filter_by_date_range(investigations, "all"), do: investigations
+
   defp filter_by_date_range(investigations, "today") do
-    today = DateTime.utc_now() |> DateTime.beginning_of_day()
+    today = DateTime.beginning_of_day(DateTime.utc_now())
+
     Enum.filter(investigations, fn inv ->
       DateTime.after?(inv.created_at, today)
     end)
@@ -848,12 +863,14 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   defp apply_investigation_sorting(investigations, "created_at_desc") do
     Enum.sort_by(investigations, & &1.created_at, {:desc, DateTime})
   end
+
   defp apply_investigation_sorting(investigations, "created_at_asc") do
     Enum.sort_by(investigations, & &1.created_at, {:asc, DateTime})
   end
+
   defp apply_investigation_sorting(investigations, "status") do
     Enum.sort_by(investigations, & &1.status)
   end
-  defp apply_investigation_sorting(investigations, _), do: investigations
 
+  defp apply_investigation_sorting(investigations, _), do: investigations
 end

@@ -37,11 +37,12 @@ defmodule PrismaticWeb.Ops.PolicyEngine do
     requirements = Enum.filter(results, &match?({:requirement, _}, &1))
 
     if Enum.empty?(violations) do
-      {:ok, %{
-        warnings: Enum.map(warnings, &elem(&1, 1)),
-        requirements: Enum.map(requirements, &elem(&1, 1)),
-        passed: true
-      }}
+      {:ok,
+       %{
+         warnings: Enum.map(warnings, &elem(&1, 1)),
+         requirements: Enum.map(requirements, &elem(&1, 1)),
+         passed: true
+       }}
     else
       {:error, Enum.map(violations, &elem(&1, 1))}
     end
@@ -89,8 +90,10 @@ defmodule PrismaticWeb.Ops.PolicyEngine do
       case get_consent_evidence(payload) do
         {:ok, _evidence} ->
           {:ok, "Consent evidence verified"}
+
         {:error, :missing} ->
           {:violation, "Consent required but no evidence provided"}
+
         {:error, :invalid} ->
           {:violation, "Invalid consent evidence"}
       end
@@ -113,9 +116,11 @@ defmodule PrismaticWeb.Ops.PolicyEngine do
         case check_rate_limit(intent, {:user, created_by}) do
           :ok ->
             {:ok, "Quota check passed"}
+
           {:error, :rate_limited} ->
             {:violation, "User rate limit exceeded for #{intent}"}
         end
+
       {:error, :rate_limited} ->
         {:violation, "Global rate limit exceeded for #{intent}"}
     end
@@ -133,11 +138,12 @@ defmodule PrismaticWeb.Ops.PolicyEngine do
       {:ok, created_datetime, _} ->
         expiry_time = DateTime.add(created_datetime, ttl_seconds, :second)
 
-        if DateTime.compare(DateTime.utc_now(), expiry_time) == :lt do
+        if DateTime.before?(DateTime.utc_now(), expiry_time) do
           {:ok, "TTL check passed"}
         else
           {:violation, "Command has expired (TTL: #{ttl_seconds}s)"}
         end
+
       {:error, _} ->
         {:violation, "Invalid created_at timestamp"}
     end
@@ -179,8 +185,10 @@ defmodule PrismaticWeb.Ops.PolicyEngine do
     case check_classification_access(created_by, classification_level) do
       :ok ->
         {:ok, "Classification access verified"}
+
       {:error, :insufficient_clearance} ->
         {:violation, "Insufficient clearance for #{classification_level} classification"}
+
       {:error, :user_not_found} ->
         {:violation, "User not found for classification check"}
     end
@@ -190,10 +198,14 @@ defmodule PrismaticWeb.Ops.PolicyEngine do
 
   defp contains_potential_pii?(payload) when is_map(payload) do
     pii_patterns = [
-      ~r/\b\d{3}-\d{2}-\d{4}\b/,  # SSN pattern
-      ~r/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b/,  # Email
-      ~r/\b\d{4}[\s-]?\d{4}[\s-]?\d{4}[\s-]?\d{4}\b/,  # Credit card
-      ~r/\b\+?1?[-.\s]?\(?[0-9]{3}\)?[-.\s]?[0-9]{3}[-.\s]?[0-9]{4}\b/  # Phone
+      # SSN pattern
+      ~r/\b\d{3}-\d{2}-\d{4}\b/,
+      # Email
+      ~r/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b/,
+      # Credit card
+      ~r/\b\d{4}[\s-]?\d{4}[\s-]?\d{4}[\s-]?\d{4}\b/,
+      # Phone
+      ~r/\b\+?1?[-.\s]?\(?[0-9]{3}\)?[-.\s]?[0-9]{3}[-.\s]?[0-9]{4}\b/
     ]
 
     payload_string = Jason.encode!(payload)
@@ -204,14 +216,18 @@ defmodule PrismaticWeb.Ops.PolicyEngine do
 
   defp get_consent_evidence(payload) do
     case payload["consent_evidence"] do
-      nil -> {:error, :missing}
+      nil ->
+        {:error, :missing}
+
       evidence when is_map(evidence) ->
         if valid_consent_evidence?(evidence) do
           {:ok, evidence}
         else
           {:error, :invalid}
         end
-      _ -> {:error, :invalid}
+
+      _ ->
+        {:error, :invalid}
     end
   end
 
@@ -226,13 +242,16 @@ defmodule PrismaticWeb.Ops.PolicyEngine do
     case get_rate_limit_config(intent, scope) do
       {:ok, limit, window} ->
         current_count = get_current_usage(intent, scope, window)
+
         if current_count < limit do
           :ok
         else
           {:error, :rate_limited}
         end
+
       {:error, :not_configured} ->
-        :ok  # No rate limit configured
+        # No rate limit configured
+        :ok
     end
   end
 
@@ -246,7 +265,9 @@ defmodule PrismaticWeb.Ops.PolicyEngine do
     }
 
     case defaults[intent] do
-      nil -> {:error, :not_configured}
+      nil ->
+        {:error, :not_configured}
+
       limits ->
         case scope do
           :global -> {:ok, elem(limits.global, 0), elem(limits.global, 1)}
@@ -270,20 +291,20 @@ defmodule PrismaticWeb.Ops.PolicyEngine do
     end
   end
 
+  # TODO: Implement actual classification access check
+  # For now, simulate access check
+  # This would normally check user's security clearance
   defp check_classification_access(user_id, classification_level) do
-    # TODO: Implement actual classification access check
-    # For now, simulate access check
-    try do
-      # This would normally check user's security clearance
-      case classification_level do
-        :public -> :ok
-        :internal -> :ok  # Most users have internal access
-        :confidential -> :ok  # Simulate approval for now
-        :secret -> {:error, :insufficient_clearance}
-        :top_secret -> {:error, :insufficient_clearance}
-      end
-    rescue
-      _ -> {:error, :user_not_found}
+    case classification_level do
+      :public -> :ok
+      # Most users have internal access
+      :internal -> :ok
+      # Simulate approval for now
+      :confidential -> :ok
+      :secret -> {:error, :insufficient_clearance}
+      :top_secret -> {:error, :insufficient_clearance}
     end
+  rescue
+    _ -> {:error, :user_not_found}
   end
 end

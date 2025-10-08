@@ -10,6 +10,7 @@ defmodule PrismaticWeb.Live.Helpers.RBAC do
   """
   def require_role(socket, role) do
     user = socket.assigns[:current_user]
+
     if Policy.can?(user, :admin) or has_role?(user, role) do
       socket
     else
@@ -20,7 +21,6 @@ defmodule PrismaticWeb.Live.Helpers.RBAC do
   end
 
   defp has_role?(user, role) do
-    user.role_bindings
-    |> Enum.any?(&(&1.role.name == role))
+    Enum.any?(user.role_bindings, &(&1.role.name == role))
   end
 end

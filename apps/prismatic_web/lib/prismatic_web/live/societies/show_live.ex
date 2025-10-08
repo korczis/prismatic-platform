@@ -7,23 +7,28 @@ defmodule PrismaticWeb.Societies.ShowLive do
 
   @impl true
   def mount(%{"id" => id}, _session, socket) do
-    result = try do
-      Societies.get_society(id)
-    rescue
-      error ->
-        require Logger
-        Logger.error("Failed to get society '#{id}': #{inspect(error)}")
-        :database_error
-    catch
-      :exit, reason ->
-        require Logger
-        Logger.error("Database connection failed while getting society '#{id}': #{inspect(reason)}")
-        :database_error
-      kind, reason ->
-        require Logger
-        Logger.error("Unexpected error getting society '#{id}': #{inspect(kind)} - #{inspect(reason)}")
-        :database_error
-    end
+    result =
+      try do
+        Societies.get_society(id)
+      rescue
+        error ->
+          require Logger
+
+          Logger.error("Failed to get society '#{id}': #{inspect(error)}")
+          :database_error
+      catch
+        :exit, reason ->
+          require Logger
+
+          Logger.error("Database connection failed while getting society '#{id}': #{inspect(reason)}")
+          :database_error
+
+        kind, reason ->
+          require Logger
+
+          Logger.error("Unexpected error getting society '#{id}': #{inspect(kind)} - #{inspect(reason)}")
+          :database_error
+      end
 
     case result do
       nil ->
@@ -132,7 +137,9 @@ defmodule PrismaticWeb.Societies.ShowLive do
                 {@society.name}
               </h1>
               <p class="mt-2 text-gray-600 dark:text-gray-300">
-                {String.capitalize(to_string(@society.kind))} society • {String.capitalize(to_string(@society.status))}
+                {String.capitalize(to_string(@society.kind))} society • {String.capitalize(
+                  to_string(@society.status)
+                )}
               </p>
             </div>
             <div class="flex space-x-3">
@@ -146,8 +153,8 @@ defmodule PrismaticWeb.Societies.ShowLive do
           </div>
         </div>
       </div>
-
-      <!-- Tab Navigation -->
+      
+    <!-- Tab Navigation -->
       <div class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav class="flex space-x-8">
@@ -182,8 +189,8 @@ defmodule PrismaticWeb.Societies.ShowLive do
           </nav>
         </div>
       </div>
-
-      <!-- Tab Content -->
+      
+    <!-- Tab Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <%= case @active_tab do %>
           <% "overview" -> %>
@@ -221,24 +228,32 @@ defmodule PrismaticWeb.Societies.ShowLive do
             </div>
             <div>
               <dt class="text-sm font-medium text-gray-600 dark:text-gray-300">Kind</dt>
-              <dd class="text-gray-900 dark:text-white">{String.capitalize(to_string(@society.kind))}</dd>
+              <dd class="text-gray-900 dark:text-white">
+                {String.capitalize(to_string(@society.kind))}
+              </dd>
             </div>
             <div>
               <dt class="text-sm font-medium text-gray-600 dark:text-gray-300">Status</dt>
-              <dd class="text-gray-900 dark:text-white">{String.capitalize(to_string(@society.status))}</dd>
+              <dd class="text-gray-900 dark:text-white">
+                {String.capitalize(to_string(@society.status))}
+              </dd>
             </div>
             <div>
               <dt class="text-sm font-medium text-gray-600 dark:text-gray-300">Created</dt>
-              <dd class="text-gray-900 dark:text-white">{Calendar.strftime(@society.inserted_at, "%Y-%m-%d %H:%M")}</dd>
+              <dd class="text-gray-900 dark:text-white">
+                {Calendar.strftime(@society.inserted_at, "%Y-%m-%d %H:%M")}
+              </dd>
             </div>
             <div>
               <dt class="text-sm font-medium text-gray-600 dark:text-gray-300">Updated</dt>
-              <dd class="text-gray-900 dark:text-white">{Calendar.strftime(@society.updated_at, "%Y-%m-%d %H:%M")}</dd>
+              <dd class="text-gray-900 dark:text-white">
+                {Calendar.strftime(@society.updated_at, "%Y-%m-%d %H:%M")}
+              </dd>
             </div>
           </dl>
         </div>
-
-        <!-- Recent Activity -->
+        
+    <!-- Recent Activity -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
           <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
             Recent Activity
@@ -249,7 +264,10 @@ defmodule PrismaticWeb.Societies.ShowLive do
                 <div>
                   <div class="font-medium text-gray-900 dark:text-white">{run.topic}</div>
                   <div class="text-sm text-gray-600 dark:text-gray-300">
-                    {String.capitalize(to_string(run.status))} • {Calendar.strftime(run.inserted_at, "%m/%d %H:%M")}
+                    {String.capitalize(to_string(run.status))} • {Calendar.strftime(
+                      run.inserted_at,
+                      "%m/%d %H:%M"
+                    )}
                   </div>
                 </div>
                 <span class={"inline-flex items-center px-2 py-1 rounded-full text-xs font-medium #{run_status_color(run.status)}"}>
@@ -267,8 +285,8 @@ defmodule PrismaticWeb.Societies.ShowLive do
           </div>
         </div>
       </div>
-
-      <!-- Sidebar -->
+      
+    <!-- Sidebar -->
       <div class="space-y-6">
         <!-- Quick Actions -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
@@ -293,8 +311,8 @@ defmodule PrismaticWeb.Societies.ShowLive do
             </.form>
           </div>
         </div>
-
-        <!-- Stats -->
+        
+    <!-- Stats -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
           <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
             Statistics
@@ -302,7 +320,9 @@ defmodule PrismaticWeb.Societies.ShowLive do
           <div class="space-y-3">
             <div class="flex justify-between">
               <span class="text-sm text-gray-600 dark:text-gray-300">Members</span>
-              <span class="text-sm font-medium text-gray-900 dark:text-white">{length(@members)}</span>
+              <span class="text-sm font-medium text-gray-900 dark:text-white">
+                {length(@members)}
+              </span>
             </div>
             <div class="flex justify-between">
               <span class="text-sm text-gray-600 dark:text-gray-300">Investigations</span>
@@ -310,7 +330,9 @@ defmodule PrismaticWeb.Societies.ShowLive do
             </div>
             <div class="flex justify-between">
               <span class="text-sm text-gray-600 dark:text-gray-300">Artifacts</span>
-              <span class="text-sm font-medium text-gray-900 dark:text-white">{length(@artifacts)}</span>
+              <span class="text-sm font-medium text-gray-900 dark:text-white">
+                {length(@artifacts)}
+              </span>
             </div>
             <div class="flex justify-between">
               <span class="text-sm text-gray-600 dark:text-gray-300">Success Rate</span>
@@ -352,7 +374,10 @@ defmodule PrismaticWeb.Societies.ShowLive do
             <div>
               <div class="font-medium text-gray-900 dark:text-white">{run.topic}</div>
               <div class="text-sm text-gray-600 dark:text-gray-300">
-                {String.capitalize(to_string(run.status))} • {Calendar.strftime(run.inserted_at, "%m/%d %H:%M")}
+                {String.capitalize(to_string(run.status))} • {Calendar.strftime(
+                  run.inserted_at,
+                  "%m/%d %H:%M"
+                )}
               </div>
             </div>
             <span class={"inline-flex items-center px-2 py-1 rounded-full text-xs font-medium #{run_status_color(run.status)}"}>
@@ -406,6 +431,7 @@ defmodule PrismaticWeb.Societies.ShowLive do
   defp run_status_color(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
 
   defp calculate_success_rate([]), do: 0
+
   defp calculate_success_rate(runs) do
     completed = Enum.count(runs, &(&1.status == :completed))
     total = length(runs)
@@ -414,22 +440,24 @@ defmodule PrismaticWeb.Societies.ShowLive do
 
   # Helper function to safely load society data with error handling
   defp safe_load_society_data(load_fn, default_value) do
-    try do
-      load_fn.()
-    rescue
-      error ->
-        require Logger
-        Logger.error("Failed to load society data: #{inspect(error)}")
-        default_value
-    catch
-      :exit, reason ->
-        require Logger
-        Logger.error("Database connection failed while loading society data: #{inspect(reason)}")
-        default_value
-      kind, reason ->
-        require Logger
-        Logger.error("Unexpected error loading society data: #{inspect(kind)} - #{inspect(reason)}")
-        default_value
-    end
+    load_fn.()
+  rescue
+    error ->
+      require Logger
+
+      Logger.error("Failed to load society data: #{inspect(error)}")
+      default_value
+  catch
+    :exit, reason ->
+      require Logger
+
+      Logger.error("Database connection failed while loading society data: #{inspect(reason)}")
+      default_value
+
+    kind, reason ->
+      require Logger
+
+      Logger.error("Unexpected error loading society data: #{inspect(kind)} - #{inspect(reason)}")
+      default_value
   end
 end

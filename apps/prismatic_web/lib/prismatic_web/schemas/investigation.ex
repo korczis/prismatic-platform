@@ -6,6 +6,7 @@ defmodule PrismaticWeb.Schemas.Investigation do
   and other OSINT analysis types with full persistence and audit trail.
   """
   use Ecto.Schema
+
   import Ecto.Changeset
 
   @primary_key {:id, :binary_id, autogenerate: true}
@@ -13,53 +14,88 @@ defmodule PrismaticWeb.Schemas.Investigation do
 
   schema "investigations" do
     # Core investigation fields
-    field(:investigation_id, :string)  # External UUID for API/UI references
-    field(:target, :string)           # Investigation target (email, domain, company, etc.)
-    field(:type, :string)             # Investigation type: email, domain, due_diligence, etc.
-    field(:subject, :map)             # Subject details (can be string or structured data)
-    field(:description, :string)      # Investigation description
+    # External UUID for API/UI references
+    field(:investigation_id, :string)
+    # Investigation target (email, domain, company, etc.)
+    field(:target, :string)
+    # Investigation type: email, domain, due_diligence, etc.
+    field(:type, :string)
+    # Subject details (can be string or structured data)
+    field(:subject, :map)
+    # Investigation description
+    field(:description, :string)
 
     # Status and progress tracking
-    field(:status, :string, default: "active")                    # active, completed, failed, archived, deleted
-    field(:verification_status, :string, default: "pending")      # pending, verified, failed
-    field(:progress, :integer, default: 0)                        # 0-100 progress percentage
-    field(:priority, :string, default: "normal")                  # low, normal, high, critical
+    # active, completed, failed, archived, deleted
+    field(:status, :string, default: "active")
+    # pending, verified, failed
+    field(:verification_status, :string, default: "pending")
+    # 0-100 progress percentage
+    field(:progress, :integer, default: 0)
+    # low, normal, high, critical
+    field(:priority, :string, default: "normal")
 
     # Investigation configuration
-    field(:operation_profile, :string)     # comprehensive, quick, targeted, etc.
-    field(:selected_modules, {:array, :string})  # List of enabled investigation modules
-    field(:providers_used, {:array, :string})    # List of providers/sources used
+    # comprehensive, quick, targeted, etc.
+    field(:operation_profile, :string)
+    # List of enabled investigation modules
+    field(:selected_modules, {:array, :string})
+    # List of providers/sources used
+    field(:providers_used, {:array, :string})
 
     # Results and findings
-    field(:results, :map)               # Complete investigation results
-    field(:findings, :map)              # Structured findings data
-    field(:summary, :map)               # Investigation summary
-    field(:recommendations, :map)       # Strategic recommendations
-    field(:risk_assessment, :map)       # Risk analysis results
-    field(:confidence_score, :float)    # Overall confidence score (0.0-1.0)
-    field(:quality_score, :integer)     # Investigation quality score (0-100)
+    # Complete investigation results
+    field(:results, :map)
+    # Structured findings data
+    field(:findings, :map)
+    # Investigation summary
+    field(:summary, :map)
+    # Strategic recommendations
+    field(:recommendations, :map)
+    # Risk analysis results
+    field(:risk_assessment, :map)
+    # Overall confidence score (0.0-1.0)
+    field(:confidence_score, :float)
+    # Investigation quality score (0-100)
+    field(:quality_score, :integer)
 
     # Specific investigation type results
-    field(:company_data, :map)          # Due diligence company intelligence
-    field(:financial_analysis, :map)    # Financial performance data
-    field(:market_analysis, :map)       # Market position assessment
-    field(:strategic_recommendation, :map)  # Strategic merger recommendations
+    # Due diligence company intelligence
+    field(:company_data, :map)
+    # Financial performance data
+    field(:financial_analysis, :map)
+    # Market position assessment
+    field(:market_analysis, :map)
+    # Strategic merger recommendations
+    field(:strategic_recommendation, :map)
 
     # Email investigation specific fields
-    field(:social_profiles, :map)       # Social media profiles found
-    field(:breach_records, :map)        # Data breach information
-    field(:domain_info, :map)           # Domain analysis results
-    field(:corporate_links, :map)       # Corporate connections
-    field(:geolocation, :map)           # Geographic information
-    field(:reputation_score, :map)      # Reputation analysis
+    # Social media profiles found
+    field(:social_profiles, :map)
+    # Data breach information
+    field(:breach_records, :map)
+    # Domain analysis results
+    field(:domain_info, :map)
+    # Corporate connections
+    field(:corporate_links, :map)
+    # Geographic information
+    field(:geolocation, :map)
+    # Reputation analysis
+    field(:reputation_score, :map)
 
     # Metadata and tracking
-    field(:metadata, :map)              # Additional metadata
-    field(:investigation_metadata, :map) # Investigation-specific metadata
-    field(:sources, :map)               # Data sources and references
-    field(:raw_data, :map)              # Raw investigation data
-    field(:notes, :string)              # Investigation notes
-    field(:tags, {:array, :string})     # Classification tags
+    # Additional metadata
+    field(:metadata, :map)
+    # Investigation-specific metadata
+    field(:investigation_metadata, :map)
+    # Data sources and references
+    field(:sources, :map)
+    # Raw investigation data
+    field(:raw_data, :map)
+    # Investigation notes
+    field(:notes, :string)
+    # Classification tags
+    field(:tags, {:array, :string})
 
     # Timing and execution
     field(:started_at, :utc_datetime)
@@ -69,13 +105,18 @@ defmodule PrismaticWeb.Schemas.Investigation do
 
     # Audit and versioning
     field(:version, :integer, default: 1)
-    field(:created_by, :string)         # User who created the investigation
-    field(:modified_by, :string)        # User who last modified
-    field(:deleted_at, :utc_datetime)   # Soft delete timestamp
-    field(:archived_at, :utc_datetime)  # Archive timestamp
+    # User who created the investigation
+    field(:created_by, :string)
+    # User who last modified
+    field(:modified_by, :string)
+    # Soft delete timestamp
+    field(:deleted_at, :utc_datetime)
+    # Archive timestamp
+    field(:archived_at, :utc_datetime)
 
     # Analysis session tracking (for compatibility with existing code)
-    field(:analysis_id, :string)        # Legacy analysis ID for email investigations
+    # Legacy analysis ID for email investigations
+    field(:analysis_id, :string)
 
     timestamps(type: :utc_datetime)
   end
@@ -131,7 +172,16 @@ defmodule PrismaticWeb.Schemas.Investigation do
       :analysis_id
     ])
     |> validate_required([:investigation_id, :target, :type, :status])
-    |> validate_inclusion(:status, ["active", "completed", "failed", "archived", "deleted", "running", "queued", "stopped"])
+    |> validate_inclusion(:status, [
+      "active",
+      "completed",
+      "failed",
+      "archived",
+      "deleted",
+      "running",
+      "queued",
+      "stopped"
+    ])
     |> validate_inclusion(:verification_status, ["pending", "verified", "failed"])
     |> validate_inclusion(:type, ["email", "domain", "ip", "due_diligence", "fraud", "legal", "social", "phone", "text"])
     |> validate_inclusion(:priority, ["low", "normal", "high", "critical"])
@@ -162,12 +212,10 @@ defmodule PrismaticWeb.Schemas.Investigation do
   def update_progress_changeset(investigation, progress, data \\ %{}) do
     # Ensure all keys are strings for consistency
     string_data =
-      data
-      |> Enum.map(fn
+      Map.new(data, fn
         {k, v} when is_atom(k) -> {to_string(k), v}
         {k, v} when is_binary(k) -> {k, v}
       end)
-      |> Map.new()
 
     attrs = %{
       "progress" => progress,
@@ -208,12 +256,10 @@ defmodule PrismaticWeb.Schemas.Investigation do
 
     # Ensure all keys are strings for consistency
     string_final_data =
-      final_data
-      |> Enum.map(fn
+      Map.new(final_data, fn
         {k, v} when is_atom(k) -> {to_string(k), v}
         {k, v} when is_binary(k) -> {k, v}
       end)
-      |> Map.new()
 
     attrs =
       Map.merge(string_final_data, %{
@@ -270,17 +316,17 @@ defmodule PrismaticWeb.Schemas.Investigation do
 
     # Store version history in metadata
     version_history = get_in(investigation.metadata, ["version_history"]) || []
+
     version_entry = %{
       version: investigation.version,
       changed_at: DateTime.utc_now(),
       changed_by: changed_by,
       summary: change_summary
     }
+
     updated_history = [version_entry | version_history]
 
-    metadata =
-      (investigation.metadata || %{})
-      |> Map.put("version_history", updated_history)
+    metadata = Map.put(investigation.metadata || %{}, "version_history", updated_history)
 
     changeset(investigation, %{
       version: new_version,
@@ -298,7 +344,8 @@ defmodule PrismaticWeb.Schemas.Investigation do
   defp maybe_set_completion_time(attrs, _progress), do: attrs
 
   defp generate_investigation_id do
-    :crypto.strong_rand_bytes(16)
+    16
+    |> :crypto.strong_rand_bytes()
     |> Base.encode16(case: :lower)
   end
 end

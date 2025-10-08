@@ -99,7 +99,8 @@ defmodule PrismaticWeb.Metrics.CollectorTest do
       metrics = GenServer.call(collector, :get_throughput_metrics)
 
       # Verify the metrics are properly calculated with zero values
-      assert metrics.current == 0.0  # Should be float, not integer
+      # Should be float, not integer
+      assert metrics.current == 0.0
       assert metrics.total == 0
       assert is_list(metrics.history)
     end

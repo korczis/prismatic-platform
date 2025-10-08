@@ -61,7 +61,7 @@ defmodule PrismaticWeb.Telemetry.Observability do
     :telemetry.execute(
       [:observability, :threshold, :violated],
       %{threshold: threshold, actual_value: actual_value},
-      Map.merge(metadata, %{metric_name: metric_name})
+      Map.put(metadata, :metric_name, metric_name)
     )
   end
 
@@ -87,7 +87,7 @@ defmodule PrismaticWeb.Telemetry.Observability do
     :telemetry.execute(
       [:observability, :latency, :measured],
       %{duration: duration_ms},
-      Map.merge(metadata, %{operation: operation})
+      Map.put(metadata, :operation, operation)
     )
   end
 
@@ -98,7 +98,7 @@ defmodule PrismaticWeb.Telemetry.Observability do
     :telemetry.execute(
       [:observability, :throughput, :measured],
       %{count: count},
-      Map.merge(metadata, %{operation: operation})
+      Map.put(metadata, :operation, operation)
     )
   end
 
@@ -111,7 +111,7 @@ defmodule PrismaticWeb.Telemetry.Observability do
     :telemetry.execute(
       [:observability, :error_rate, :measured],
       %{error_count: error_count, total_count: total_count, error_rate: error_rate},
-      Map.merge(metadata, %{operation: operation})
+      Map.put(metadata, :operation, operation)
     )
   end
 
@@ -133,7 +133,7 @@ defmodule PrismaticWeb.Telemetry.Observability do
     :telemetry.execute(
       [:observability, :metrics, :exported],
       %{metric_count: metric_count},
-      Map.merge(metadata, %{format: format})
+      Map.put(metadata, :format, format)
     )
   end
 end

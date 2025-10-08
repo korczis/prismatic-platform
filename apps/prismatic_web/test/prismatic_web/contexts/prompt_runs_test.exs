@@ -1,17 +1,20 @@
 defmodule PrismaticWeb.Contexts.PromptRunsTest do
   use PrismaticWeb.DataCase
 
-  alias PrismaticWeb.Contexts.{Prompts, PromptRuns}
-  alias PrismaticWeb.Schemas.{Prompt, PromptRun}
+  alias PrismaticWeb.Contexts.PromptRuns
+  alias PrismaticWeb.Contexts.Prompts
+  alias PrismaticWeb.Schemas.Prompt
+  alias PrismaticWeb.Schemas.PromptRun
 
   setup do
-    {:ok, prompt} = Prompts.create_prompt(%{
-      title: "Test Prompt",
-      body: "Hello {{NAME}}!",
-      description: "A test prompt",
-      tags: ["test"],
-      engine: "eex"
-    })
+    {:ok, prompt} =
+      Prompts.create_prompt(%{
+        title: "Test Prompt",
+        body: "Hello {{NAME}}!",
+        description: "A test prompt",
+        tags: ["test"],
+        engine: "eex"
+      })
 
     %{prompt: prompt}
   end
@@ -22,7 +25,7 @@ defmodule PrismaticWeb.Contexts.PromptRunsTest do
       metadata = %{"trace_id" => "abc123"}
 
       assert {:ok, %PromptRun{} = run} =
-        PromptRuns.start_execution(prompt, variables, "agent", "agent-123", metadata)
+               PromptRuns.start_execution(prompt, variables, "agent", "agent-123", metadata)
 
       assert run.prompt_id == prompt.id
       assert run.executor_type == "agent"
@@ -38,7 +41,7 @@ defmodule PrismaticWeb.Contexts.PromptRunsTest do
       variables = %{}
 
       assert {:error, errors} =
-        PromptRuns.start_execution(prompt, variables, "user", "user-456")
+               PromptRuns.start_execution(prompt, variables, "user", "user-456")
 
       assert is_map(errors)
     end
@@ -47,7 +50,7 @@ defmodule PrismaticWeb.Contexts.PromptRunsTest do
       variables = %{"NAME" => "Jane"}
 
       assert {:ok, %PromptRun{} = run} =
-        PromptRuns.start_execution(prompt, variables, "user")
+               PromptRuns.start_execution(prompt, variables, "user")
 
       assert run.executor_type == "user"
       assert run.executor_ref == nil
@@ -64,7 +67,7 @@ defmodule PrismaticWeb.Contexts.PromptRunsTest do
       assert {:ok, %PromptRun{} = updated_run} = PromptRuns.mark_running(run)
 
       assert updated_run.status == :running
-      assert updated_run.started_at != nil
+      assert updated_run.started_at
     end
 
     test "updates metadata when marking as running", %{prompt: prompt} do
@@ -83,21 +86,23 @@ defmodule PrismaticWeb.Contexts.PromptRunsTest do
       {:ok, running_run} = PromptRuns.mark_running(run)
 
       output = "Generated response"
+
       usage = %{
         "tokens_total" => 150,
         "cost_usd" => 0.003,
         "latency_ms" => 1200
       }
+
       metadata = %{"model" => "claude-sonnet-4"}
 
       assert {:ok, %PromptRun{} = completed_run} =
-        PromptRuns.complete_run(running_run, output, usage, metadata)
+               PromptRuns.complete_run(running_run, output, usage, metadata)
 
       assert completed_run.status == :completed
       assert completed_run.output == output
       assert completed_run.usage == usage
-      assert completed_run.completed_at != nil
-      assert completed_run.duration_ms != nil
+      assert completed_run.completed_at
+      assert completed_run.duration_ms
       assert Map.has_key?(completed_run.metadata, "model")
     end
 
@@ -119,17 +124,17 @@ defmodule PrismaticWeb.Contexts.PromptRunsTest do
       {:ok, running_run} = PromptRuns.mark_running(run)
 
       error_message = "API timeout"
-      usage = %{"latency_ms" => 30000}
+      usage = %{"latency_ms" => 30_000}
       metadata = %{"error_code" => "TIMEOUT"}
 
       assert {:ok, %PromptRun{} = failed_run} =
-        PromptRuns.fail_run(running_run, error_message, usage, metadata)
+               PromptRuns.fail_run(running_run, error_message, usage, metadata)
 
       assert failed_run.status == :failed
       assert failed_run.error_message == error_message
       assert failed_run.usage == usage
-      assert failed_run.completed_at != nil
-      assert failed_run.duration_ms != nil
+      assert failed_run.completed_at
+      assert failed_run.duration_ms
       assert Map.has_key?(failed_run.metadata, "error_code")
     end
   end
@@ -142,11 +147,11 @@ defmodule PrismaticWeb.Contexts.PromptRunsTest do
       metadata = %{"cancelled_by" => "user123"}
 
       assert {:ok, %PromptRun{} = cancelled_run} =
-        PromptRuns.cancel_run(running_run, metadata)
+               PromptRuns.cancel_run(running_run, metadata)
 
       assert cancelled_run.status == :cancelled
-      assert cancelled_run.completed_at != nil
-      assert cancelled_run.duration_ms != nil
+      assert cancelled_run.completed_at
+      assert cancelled_run.duration_ms
       assert Map.has_key?(cancelled_run.metadata, "cancelled_by")
     end
   end

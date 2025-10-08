@@ -13,6 +13,7 @@ defmodule PrismaticWeb.Integration.NavigationFlowTest do
   """
 
   use PrismaticWeb.ConnCase, async: true
+
   import Phoenix.LiveViewTest
 
   # ============================================================================
@@ -358,6 +359,7 @@ defmodule PrismaticWeb.Integration.NavigationFlowTest do
 
       for {path, expected_content} <- pages do
         {:ok, _view, html} = live(conn, path)
+
         assert html =~ expected_content,
                "Page #{path} should contain '#{expected_content}'"
       end

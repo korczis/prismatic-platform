@@ -47,14 +47,15 @@ defmodule PrismaticWeb.McpDashboardLive do
 
   @impl true
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
-    route = case tab do
-      "sessions" -> ~p"/mcp/sessions"
-      "tools" -> ~p"/mcp/tools"
-      "introspection" -> ~p"/mcp/introspection"
-      "events" -> ~p"/mcp/events"
-      "performance" -> ~p"/mcp/performance"
-      _ -> ~p"/mcp"
-    end
+    route =
+      case tab do
+        "sessions" -> ~p"/mcp/sessions"
+        "tools" -> ~p"/mcp/tools"
+        "introspection" -> ~p"/mcp/introspection"
+        "events" -> ~p"/mcp/events"
+        "performance" -> ~p"/mcp/performance"
+        _ -> ~p"/mcp"
+      end
 
     {:noreply, push_patch(socket, to: route)}
   end
@@ -86,30 +87,35 @@ defmodule PrismaticWeb.McpDashboardLive do
           page_title="MCP Dashboard"
         />
       </div>
-
-      <!-- Page Header -->
+      
+    <!-- Page Header -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <.page_header
           title="🔌 Model Context Protocol Dashboard"
           subtitle="Monitor and manage the MCP server, tools, and client connections"
         />
       </div>
-
-      <!-- Navigation Tabs -->
+      
+    <!-- Navigation Tabs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div class="bg-white dark:bg-gray-800 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700">
           <nav class="flex gap-x-6 px-6 -mb-px" aria-label="Tabs">
             <.tab_button tab="overview" active_tab={@active_tab} label="Overview" icon="🏠" />
             <.tab_button tab="sessions" active_tab={@active_tab} label="Sessions" icon="🔗" />
             <.tab_button tab="tools" active_tab={@active_tab} label="Tools" icon="🛠️" />
-            <.tab_button tab="introspection" active_tab={@active_tab} label="Introspection" icon="🔍" />
+            <.tab_button
+              tab="introspection"
+              active_tab={@active_tab}
+              label="Introspection"
+              icon="🔍"
+            />
             <.tab_button tab="events" active_tab={@active_tab} label="Events" icon="📡" />
             <.tab_button tab="performance" active_tab={@active_tab} label="Performance" icon="📊" />
           </nav>
         </div>
       </div>
-
-      <!-- Main Content -->
+      
+    <!-- Main Content -->
       <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
         <%= if @loading do %>
           <.loading_spinner />
@@ -148,7 +154,8 @@ defmodule PrismaticWeb.McpDashboardLive do
         "border-b-2 py-3 px-1 text-sm font-medium transition-colors whitespace-nowrap inline-flex items-center",
         if(@tab == @active_tab,
           do: "border-indigo-600 text-indigo-600 dark:border-indigo-400 dark:text-indigo-400",
-          else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+          else:
+            "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
         )
       ]}
       aria-current={if @tab == @active_tab, do: "page", else: false}
@@ -194,14 +201,14 @@ defmodule PrismaticWeb.McpDashboardLive do
           subtitle={"#{@total_events} total"}
         />
       </div>
-
-      <!-- Real-time Activity -->
+      
+    <!-- Real-time Activity -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <.activity_card title="Recent Tool Executions" items={@recent_executions} type="execution" />
         <.activity_card title="Recent Events" items={@recent_events} type="event" />
       </div>
-
-      <!-- Server Capabilities -->
+      
+    <!-- Server Capabilities -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
           Server Capabilities
@@ -249,12 +256,11 @@ defmodule PrismaticWeb.McpDashboardLive do
             phx-click="refresh_data"
             class="inline-flex items-center px-3 py-2 border border-gray-300 dark:border-gray-600 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600"
           >
-            <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" />
-            Refresh
+            <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
           </button>
         </div>
-
-        <!-- Sessions Statistics -->
+        
+    <!-- Sessions Statistics -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
           <.mcp_stat_card
             title="Total Sessions"
@@ -282,8 +288,8 @@ defmodule PrismaticWeb.McpDashboardLive do
           />
         </div>
       </div>
-
-      <!-- Sessions Table -->
+      
+    <!-- Sessions Table -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg overflow-hidden">
         <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
           <h4 class="text-base font-medium text-gray-900 dark:text-white">Session Details</h4>
@@ -373,8 +379,8 @@ defmodule PrismaticWeb.McpDashboardLive do
         <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">
           Available tools for MCP clients with execution capabilities
         </p>
-
-        <!-- Tools Statistics -->
+        
+    <!-- Tools Statistics -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
           <.mcp_stat_card
             title="Total Tools"
@@ -402,8 +408,8 @@ defmodule PrismaticWeb.McpDashboardLive do
           />
         </div>
       </div>
-
-      <!-- Tools Grid -->
+      
+    <!-- Tools Grid -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <%= for tool <- @available_tools do %>
           <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6 border border-gray-200 dark:border-gray-700">
@@ -420,8 +426,8 @@ defmodule PrismaticWeb.McpDashboardLive do
                 {tool.category || "General"}
               </span>
             </div>
-
-            <!-- Tool Actions -->
+            
+    <!-- Tool Actions -->
             <div class="mt-4 flex items-center justify-between">
               <div class="text-xs text-gray-500 dark:text-gray-400">
                 Executed: {tool.execution_count || 0} times
@@ -452,8 +458,8 @@ defmodule PrismaticWeb.McpDashboardLive do
         <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">
           Deep introspection capabilities for the Elixir/BEAM virtual machine
         </p>
-
-        <!-- Introspection Capabilities -->
+        
+    <!-- Introspection Capabilities -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <.mcp_stat_card
             title="Loaded Modules"
@@ -475,8 +481,8 @@ defmodule PrismaticWeb.McpDashboardLive do
           />
         </div>
       </div>
-
-      <!-- Introspection Tools -->
+      
+    <!-- Introspection Tools -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Module Analysis -->
         <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
@@ -502,8 +508,8 @@ defmodule PrismaticWeb.McpDashboardLive do
             </button>
           </div>
         </div>
-
-        <!-- Process Inspector -->
+        
+    <!-- Process Inspector -->
         <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
           <h4 class="text-base font-medium text-gray-900 dark:text-white mb-4">
             Process Inspector
@@ -554,8 +560,8 @@ defmodule PrismaticWeb.McpDashboardLive do
             </div>
           </div>
         </div>
-
-        <!-- Event Statistics -->
+        
+    <!-- Event Statistics -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
           <.mcp_stat_card
             title="Events/min"
@@ -583,8 +589,8 @@ defmodule PrismaticWeb.McpDashboardLive do
           />
         </div>
       </div>
-
-      <!-- Event Stream -->
+      
+    <!-- Event Stream -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h4 class="text-base font-medium text-gray-900 dark:text-white mb-4">
           Live Event Stream
@@ -625,8 +631,8 @@ defmodule PrismaticWeb.McpDashboardLive do
         <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
           MCP Performance Metrics
         </h3>
-
-        <!-- Performance KPIs -->
+        
+    <!-- Performance KPIs -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
           <.mcp_stat_card
             title="Requests/sec"
@@ -788,6 +794,7 @@ defmodule PrismaticWeb.McpDashboardLive do
 
   defp calculate_duration(start_time) do
     diff = DateTime.diff(DateTime.utc_now(), start_time, :second)
+
     cond do
       diff < 60 -> "#{diff}s"
       diff < 3600 -> "#{div(diff, 60)}m"

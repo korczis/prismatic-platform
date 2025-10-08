@@ -29,6 +29,7 @@ defmodule PrismaticWeb.Schemas.PromptVersion do
   """
 
   use Ecto.Schema
+
   import Ecto.Changeset
 
   alias PrismaticWeb.Schemas.Prompt
@@ -55,18 +56,18 @@ defmodule PrismaticWeb.Schemas.PromptVersion do
   @foreign_key_type :binary_id
 
   schema "prompt_versions" do
-    field :version_number, :string
-    field :title, :string
-    field :description, :string
-    field :body, :string
-    field :tags, {:array, :string}, default: []
-    field :variables, :map, default: %{}
-    field :engine, :string
-    field :published_by, :string
-    field :change_summary, :string
-    field :checksum, :string
+    field(:version_number, :string)
+    field(:title, :string)
+    field(:description, :string)
+    field(:body, :string)
+    field(:tags, {:array, :string}, default: [])
+    field(:variables, :map, default: %{})
+    field(:engine, :string)
+    field(:published_by, :string)
+    field(:change_summary, :string)
+    field(:checksum, :string)
 
-    belongs_to :prompt, Prompt, foreign_key: :prompt_id
+    belongs_to(:prompt, Prompt, foreign_key: :prompt_id)
 
     timestamps(type: :utc_datetime_usec, updated_at: false)
   end
@@ -134,8 +135,7 @@ defmodule PrismaticWeb.Schemas.PromptVersion do
       change_summary: change_summary
     }
 
-    %__MODULE__{}
-    |> changeset(attrs)
+    changeset(%__MODULE__{}, attrs)
   end
 
   @doc """
@@ -234,7 +234,7 @@ defmodule PrismaticWeb.Schemas.PromptVersion do
 
       {body, title} ->
         content = "#{title || get_field(changeset, :title)}:#{body || get_field(changeset, :body)}"
-        checksum = :crypto.hash(:sha256, content) |> Base.encode16(case: :lower)
+        checksum = :sha256 |> :crypto.hash(content) |> Base.encode16(case: :lower)
         put_change(changeset, :checksum, checksum)
     end
   end

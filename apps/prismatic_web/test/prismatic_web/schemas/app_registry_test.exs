@@ -111,6 +111,7 @@ defmodule PrismaticWeb.Schemas.AppRegistryTest do
   describe "metrics_changeset/2" do
     test "allows updating metrics fields" do
       app = %AppRegistry{}
+
       metrics = %{
         usage_count: 100,
         avg_response_time_ms: 250.5,
@@ -183,19 +184,19 @@ defmodule PrismaticWeb.Schemas.AppRegistryTest do
     end
 
     test "active/0 returns only active and deployed apps", %{active_app: active_app, inactive_app: _inactive_app} do
-      apps = AppRegistry.active() |> Repo.all()
+      apps = Repo.all(AppRegistry.active())
       app_ids = Enum.map(apps, & &1.id)
       assert active_app.id in app_ids
     end
 
     test "featured/0 returns only featured and active apps", %{featured_app: featured_app} do
-      apps = AppRegistry.featured() |> Repo.all()
+      apps = Repo.all(AppRegistry.featured())
       app_ids = Enum.map(apps, & &1.id)
       assert featured_app.id in app_ids
     end
 
     test "by_capability/1 returns apps with specific capability", %{ops_app: ops_app} do
-      apps = AppRegistry.by_capability("ops") |> Repo.all()
+      apps = "ops" |> AppRegistry.by_capability() |> Repo.all()
       app_ids = Enum.map(apps, & &1.id)
       assert ops_app.id in app_ids
     end
@@ -204,7 +205,7 @@ defmodule PrismaticWeb.Schemas.AppRegistryTest do
       public_app = insert(:app_registry, classification_level: "public")
       secret_app = insert(:app_registry, classification_level: "secret")
 
-      apps = AppRegistry.by_classification_levels(["public", "internal"]) |> Repo.all()
+      apps = ["public", "internal"] |> AppRegistry.by_classification_levels() |> Repo.all()
       app_ids = Enum.map(apps, & &1.id)
 
       assert public_app.id in app_ids
@@ -214,8 +215,8 @@ defmodule PrismaticWeb.Schemas.AppRegistryTest do
     test "search/1 finds apps by name and tags" do
       searchable_app = insert(:app_registry, name: "Searchable App", tags: ["searchable"])
 
-      apps_by_name = AppRegistry.search("Searchable") |> Repo.all()
-      apps_by_tag = AppRegistry.search("searchable") |> Repo.all()
+      apps_by_name = "Searchable" |> AppRegistry.search() |> Repo.all()
+      apps_by_tag = "searchable" |> AppRegistry.search() |> Repo.all()
 
       assert searchable_app.id in Enum.map(apps_by_name, & &1.id)
       assert searchable_app.id in Enum.map(apps_by_tag, & &1.id)

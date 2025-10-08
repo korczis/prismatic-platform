@@ -443,12 +443,12 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
           page_title="Intelligence Analysis"
         />
       </div>
-
-      <!-- Cross-link Dense Navigation -->
+      
+    <!-- Cross-link Dense Navigation -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <PrismaticWeb.Components.Navigation.cross_link_navigation current_page={:osint_analyze} />
       </div>
-
+      
     <!-- 2. PAGE HEADER -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <.page_header
@@ -467,10 +467,10 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
           </span>
         </div>
       </div>
-
+      
     <!-- 3. MAIN CONTENT -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
-
+        
     <!-- Analysis Type Cards -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           <.analysis_card
@@ -578,7 +578,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
             color="from-gray-600 to-gray-700"
           />
         </div>
-
+        
     <!-- Recent Activity -->
         <div class="mt-12">
           <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-6">
@@ -817,7 +817,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
 
             <.form for={%{}} as={:analysis} phx-submit="start_analysis" class="space-y-6">
               <input type="hidden" name="type" value={@type} />
-
+              
     <!-- Primary Target Input -->
               <div class="space-y-2">
                 <.input
@@ -830,7 +830,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                   class="block w-full p-3 text-sm text-gray-900 border border-gray-300 rounded-lg bg-gray-50 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
                 />
               </div>
-
+              
     <!-- Description -->
               <div class="space-y-2">
                 <.input
@@ -843,7 +843,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                   class="block w-full p-3 text-sm text-gray-900 border border-gray-300 rounded-lg bg-gray-50 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
                 />
               </div>
-
+              
     <!-- Analysis Options with Flowbite Cards -->
               <div class="space-y-4">
                 <h3 class="text-lg font-medium text-gray-900 dark:text-white">Analysis Options</h3>
@@ -865,7 +865,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                       </div>
                     </div>
                   </label>
-
+                  
     <!-- Save Raw Data Option -->
                   <label class="relative flex items-start p-4 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 dark:border-gray-600 dark:hover:bg-gray-700 group">
                     <div class="flex items-center h-5">
@@ -883,7 +883,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                       </div>
                     </div>
                   </label>
-
+                  
     <!-- Real-time Updates Option -->
                   <label class="relative flex items-start p-4 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 dark:border-gray-600 dark:hover:bg-gray-700 group">
                     <div class="flex items-center h-5">
@@ -903,7 +903,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                   </label>
                 </div>
               </div>
-
+              
     <!-- Action Buttons -->
               <div class="flex items-center justify-between pt-4 border-t border-gray-200 dark:border-gray-600">
                 <.link
@@ -1155,7 +1155,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
               </label>
             </div>
           </div>
-
+          
     <!-- CSV Format Help -->
           <div class="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-6">
             <h3 class="text-lg font-semibold text-blue-900 dark:text-blue-100 mb-3">
@@ -1177,7 +1177,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
               </div>
             </div>
           </div>
-
+          
     <!-- Bulk Options -->
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
             <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
@@ -1326,7 +1326,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
 
           <.form for={%{}} as={:email_osint} phx-submit="start_analysis" class="space-y-6">
             <input type="hidden" name="type" value="email" />
-
+            
     <!-- Email Input -->
             <div>
               <.input
@@ -1338,7 +1338,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                 help="The email address to investigate"
               />
             </div>
-
+            
     <!-- Operation Profile -->
             <div>
               <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
@@ -1373,7 +1373,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                 </label>
               </div>
             </div>
-
+            
     <!-- Intelligence Modules -->
             <div>
               <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
@@ -1442,7 +1442,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                 </label>
               </div>
             </div>
-
+            
     <!-- Advanced Options -->
             <div>
               <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
@@ -1487,7 +1487,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                 </label>
               </div>
             </div>
-
+            
     <!-- Action Buttons -->
             <div class="flex justify-between">
               <div class="flex space-x-3">
@@ -1516,7 +1516,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
           </.form>
         </div>
       </div>
-
+      
     <!-- Intelligence Briefing -->
       <div class="space-y-6">
         <.osint_capabilities_panel />
@@ -1637,7 +1637,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Real-time Intelligence Grid -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- Live Agent Activity -->
@@ -1697,7 +1697,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Intelligence Summary -->
         <div class="space-y-6">
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
@@ -1723,7 +1723,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
               </div>
             </div>
           </div>
-
+          
     <!-- Operation Controls -->
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
             <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
@@ -1752,7 +1752,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Real-time Results Grid -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <.intelligence_card
@@ -1857,7 +1857,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
             <.icon name="hero-clock" class="w-4 h-4 me-1" /> Active
           </span>
         </div>
-
+        
     <!-- Progress Bar -->
         <div class="mb-6">
           <div class="flex items-center justify-between mb-2">
@@ -1878,7 +1878,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
             <span>{if @progress >= 100, do: "Complete", else: "In Progress"}</span>
           </div>
         </div>
-
+        
     <!-- Status Messages -->
         <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4 mb-6">
           <div class="flex items-start">
@@ -1902,7 +1902,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Action Buttons -->
         <div class="flex items-center justify-between">
           <div class="flex space-x-3">
@@ -2535,7 +2535,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
 
             <.form for={%{}} as={:analysis} phx-submit="start_analysis" class="space-y-6">
               <input type="hidden" name="type" value="domain" />
-
+              
     <!-- Domain Input with Validation -->
               <div class="space-y-2">
                 <.input
@@ -2549,7 +2549,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                   class="block w-full p-3 text-sm text-gray-900 border border-gray-300 rounded-lg bg-gray-50 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
                 />
               </div>
-
+              
     <!-- Analysis Scope -->
               <div class="space-y-3">
                 <label class="block text-sm font-medium text-gray-900 dark:text-white">
@@ -2593,7 +2593,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                   </label>
                 </div>
               </div>
-
+              
     <!-- Intelligence Modules -->
               <div class="space-y-3">
                 <label class="block text-sm font-medium text-gray-900 dark:text-white">
@@ -2703,7 +2703,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                   </label>
                 </div>
               </div>
-
+              
     <!-- Advanced Options -->
               <div class="space-y-3">
                 <label class="block text-sm font-medium text-gray-900 dark:text-white">
@@ -2745,7 +2745,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                   </label>
                 </div>
               </div>
-
+              
     <!-- Action Buttons -->
               <div class="flex items-center justify-between pt-6 border-t border-gray-200 dark:border-gray-600">
                 <.link
@@ -2766,7 +2766,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Intelligence Briefing Sidebar -->
       <div class="space-y-6">
         <.domain_intelligence_capabilities />
@@ -2811,7 +2811,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Real-time Intelligence Grid -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- Live Analysis Stream -->
@@ -2899,7 +2899,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Intelligence Summary -->
         <div class="space-y-6">
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
@@ -2933,7 +2933,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
               </div>
             </div>
           </div>
-
+          
     <!-- Operation Controls -->
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
             <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
@@ -2962,7 +2962,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Real-time Results Grid -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <.domain_intelligence_card

@@ -4,9 +4,11 @@ defmodule PrismaticWeb.Schemas.LabAudit do
   """
 
   use Ecto.Schema
+
   import Ecto.Changeset
 
-  alias PrismaticWeb.Schemas.{User, LabSession}
+  alias PrismaticWeb.Schemas.LabSession
+  alias PrismaticWeb.Schemas.User
 
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id
@@ -21,16 +23,16 @@ defmodule PrismaticWeb.Schemas.LabAudit do
   )
 
   schema "labs_audit" do
-    belongs_to :session, LabSession
-    belongs_to :user, User
+    belongs_to(:session, LabSession)
+    belongs_to(:user, User)
 
-    field :action, :string
-    field :resource_type, :string
-    field :resource_id, :binary_id
-    field :metadata, :map, default: %{}
-    field :ip_address, :string
-    field :user_agent, :string
-    field :classification_level, :string
+    field(:action, :string)
+    field(:resource_type, :string)
+    field(:resource_id, :binary_id)
+    field(:metadata, :map, default: %{})
+    field(:ip_address, :string)
+    field(:user_agent, :string)
+    field(:classification_level, :string)
 
     timestamps(type: :utc_datetime_usec, updated_at: false)
   end
@@ -41,8 +43,15 @@ defmodule PrismaticWeb.Schemas.LabAudit do
   def create_changeset(audit, attrs) do
     audit
     |> cast(attrs, [
-      :session_id, :user_id, :action, :resource_type, :resource_id,
-      :metadata, :ip_address, :user_agent, :classification_level
+      :session_id,
+      :user_id,
+      :action,
+      :resource_type,
+      :resource_id,
+      :metadata,
+      :ip_address,
+      :user_agent,
+      :classification_level
     ])
     |> validate_required([:user_id, :action])
     |> validate_inclusion(:classification_level, @classification_levels)
@@ -113,6 +122,7 @@ defmodule PrismaticWeb.Schemas.LabAudit do
     else
       # Allow execution actions as they're also session-related
       execution_actions = ~w(execution_started execution_completed execution_failed execution_timeout)
+
       if action in execution_actions do
         changeset
       else
@@ -136,10 +146,13 @@ defmodule PrismaticWeb.Schemas.LabAudit do
     case get_field(changeset, :action) do
       "execution_started" ->
         validate_execution_started_metadata(changeset, metadata)
+
       "execution_completed" ->
         validate_execution_completed_metadata(changeset, metadata)
+
       "execution_failed" ->
         validate_execution_failed_metadata(changeset, metadata)
+
       _ ->
         changeset
     end
@@ -205,17 +218,13 @@ defmodule PrismaticWeb.Schemas.LabAudit do
   Creates a standardized audit entry for session events
   """
   def create_session_audit(session, user, action, metadata \\ %{}) do
-    %__MODULE__{}
-    |> session_changeset(%{
+    session_changeset(%__MODULE__{}, %{
       session_id: session.id,
       user_id: user.id,
       action: action,
       resource_type: "session",
       resource_id: session.id,
-      metadata: Map.merge(%{
-        lab_type: session.lab_type,
-        classification_level: session.classification_level
-      }, metadata),
+      metadata: Map.merge(%{lab_type: session.lab_type, classification_level: session.classification_level}, metadata),
       classification_level: session.classification_level
     })
   end
@@ -224,17 +233,13 @@ defmodule PrismaticWeb.Schemas.LabAudit do
   Creates a standardized audit entry for execution events
   """
   def create_execution_audit(execution, user, action, metadata \\ %{}) do
-    %__MODULE__{}
-    |> execution_changeset(%{
+    execution_changeset(%__MODULE__{}, %{
       session_id: execution.session_id,
       user_id: user.id,
       action: action,
       resource_type: "execution",
       resource_id: execution.id,
-      metadata: Map.merge(%{
-        execution_id: execution.id,
-        execution_type: execution.execution_type
-      }, metadata)
+      metadata: Map.merge(%{execution_id: execution.id, execution_type: execution.execution_type}, metadata)
     })
   end
 
@@ -242,8 +247,7 @@ defmodule PrismaticWeb.Schemas.LabAudit do
   Creates a standardized audit entry for security events
   """
   def create_security_audit(user, action, metadata, ip_address, user_agent) do
-    %__MODULE__{}
-    |> security_changeset(%{
+    security_changeset(%__MODULE__{}, %{
       user_id: user.id,
       action: action,
       resource_type: "security",

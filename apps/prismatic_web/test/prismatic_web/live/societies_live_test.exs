@@ -1,5 +1,6 @@
 defmodule PrismaticWeb.SocietiesLiveTest do
   use PrismaticWeb.ConnCase
+
   import Phoenix.LiveViewTest
 
   describe "Societies Placeholder Page" do

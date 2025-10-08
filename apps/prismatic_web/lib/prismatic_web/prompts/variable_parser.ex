@@ -85,24 +85,22 @@ defmodule PrismaticWeb.Prompts.VariableParser do
   """
   @spec parse(String.t()) :: parse_result()
   def parse(body) when is_binary(body) do
-    try do
-      variables =
-        @variable_regex
-        |> Regex.scan(body, capture: :all_but_first)
-        |> Enum.reduce(%{}, fn match, acc ->
-          case parse_variable_match(match) do
-            {:ok, var_name, var_spec} ->
-              Map.put(acc, var_name, var_spec)
+    variables =
+      @variable_regex
+      |> Regex.scan(body, capture: :all_but_first)
+      |> Enum.reduce(%{}, fn match, acc ->
+        case parse_variable_match(match) do
+          {:ok, var_name, var_spec} ->
+            Map.put(acc, var_name, var_spec)
 
-            {:error, reason} ->
-              throw({:parse_error, reason})
-          end
-        end)
+          {:error, reason} ->
+            throw({:parse_error, reason})
+        end
+      end)
 
-      {:ok, variables}
-    catch
-      {:parse_error, reason} -> {:error, reason}
-    end
+    {:ok, variables}
+  catch
+    {:parse_error, reason} -> {:error, reason}
   end
 
   def parse(_), do: {:error, "Body must be a string"}
@@ -327,56 +325,50 @@ defmodule PrismaticWeb.Prompts.VariableParser do
   end
 
   defp parse_list_string_default(value) do
-    try do
-      case Jason.decode(value) do
-        {:ok, list} when is_list(list) ->
-          if Enum.all?(list, &is_binary/1) do
-            {:ok, list}
-          else
-            {:error, "All list elements must be strings"}
-          end
+    case Jason.decode(value) do
+      {:ok, list} when is_list(list) ->
+        if Enum.all?(list, &is_binary/1) do
+          {:ok, list}
+        else
+          {:error, "All list elements must be strings"}
+        end
 
-        {:ok, _} ->
-          {:error, "Default value must be a JSON array"}
+      {:ok, _} ->
+        {:error, "Default value must be a JSON array"}
 
-        {:error, _} ->
-          {:error, "Invalid JSON array format"}
-      end
-    rescue
-      _ -> {:error, "Invalid JSON array format"}
+      {:error, _} ->
+        {:error, "Invalid JSON array format"}
     end
+  rescue
+    _ -> {:error, "Invalid JSON array format"}
   end
 
   defp parse_list_int_default(value) do
-    try do
-      case Jason.decode(value) do
-        {:ok, list} when is_list(list) ->
-          if Enum.all?(list, &is_integer/1) do
-            {:ok, list}
-          else
-            {:error, "All list elements must be integers"}
-          end
+    case Jason.decode(value) do
+      {:ok, list} when is_list(list) ->
+        if Enum.all?(list, &is_integer/1) do
+          {:ok, list}
+        else
+          {:error, "All list elements must be integers"}
+        end
 
-        {:ok, _} ->
-          {:error, "Default value must be a JSON array"}
+      {:ok, _} ->
+        {:error, "Default value must be a JSON array"}
 
-        {:error, _} ->
-          {:error, "Invalid JSON array format"}
-      end
-    rescue
-      _ -> {:error, "Invalid JSON array format"}
+      {:error, _} ->
+        {:error, "Invalid JSON array format"}
     end
+  rescue
+    _ -> {:error, "Invalid JSON array format"}
   end
 
   defp parse_json_default(value) do
-    try do
-      case Jason.decode(value) do
-        {:ok, parsed} -> {:ok, parsed}
-        {:error, _} -> {:error, "Invalid JSON format"}
-      end
-    rescue
-      _ -> {:error, "Invalid JSON format"}
+    case Jason.decode(value) do
+      {:ok, parsed} -> {:ok, parsed}
+      {:error, _} -> {:error, "Invalid JSON format"}
     end
+  rescue
+    _ -> {:error, "Invalid JSON format"}
   end
 
   defp create_variable_spec(name, type, required, default, enum_values) do

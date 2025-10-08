@@ -1,13 +1,15 @@
 defmodule PrismaticWeb.Accounts.Session do
+  @moduledoc false
   use Ecto.Schema
+
   import Ecto.Changeset
 
   schema "sessions" do
-    field :token, :string
-    field :data, :map, default: %{}
-    field :expires_at, :naive_datetime
+    field(:token, :string)
+    field(:data, :map, default: %{})
+    field(:expires_at, :naive_datetime)
 
-    belongs_to :user, PrismaticWeb.Accounts.User
+    belongs_to(:user, PrismaticWeb.Accounts.User)
 
     timestamps(type: :utc_datetime)
   end

@@ -4,6 +4,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
   """
 
   use PrismaticWeb, :live_view
+
   import PrismaticWeb.Components.Navigation
 
   @impl true
@@ -37,8 +38,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
               navigate="/labs/new"
               class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700"
             >
-              <.icon name="hero-plus" class="w-4 h-4 mr-2" />
-              New Concept
+              <.icon name="hero-plus" class="w-4 h-4 mr-2" /> New Concept
             </.link>
           </div>
         </div>
@@ -151,8 +151,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
             navigate={~p"/labs/#{@concept.id}"}
             class="flex-1 inline-flex justify-center items-center px-3 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50"
           >
-            <.icon name="hero-eye" class="w-4 h-4 mr-1" />
-            View
+            <.icon name="hero-eye" class="w-4 h-4 mr-1" /> View
           </.link>
 
           <button
@@ -160,8 +159,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
             phx-value-concept-id={@concept.id}
             class="flex-1 inline-flex justify-center items-center px-3 py-2 border border-green-300 shadow-sm text-sm font-medium rounded-md text-green-700 bg-green-50 hover:bg-green-100"
           >
-            <.icon name="hero-play" class="w-4 h-4 mr-1" />
-            Run
+            <.icon name="hero-play" class="w-4 h-4 mr-1" /> Run
           </button>
         </div>
       </div>
@@ -180,6 +178,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
       active_experiments: 2,
       successful_runs: 8
     }
+
     assign(socket, :stats, stats)
   end
 

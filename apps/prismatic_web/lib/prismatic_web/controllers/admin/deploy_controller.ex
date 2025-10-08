@@ -4,68 +4,77 @@ defmodule PrismaticWeb.Admin.DeployController do
 
   alias PrismaticWeb.Deploy
   alias PrismaticWeb.Health
+  alias PrismaticWeb.Telemetry.Deployment
 
-  tags ["Deployment Management"]
+  tags(["Deployment Management"])
 
-  operation :list_deployments,
+  operation(:list_deployments,
     summary: "List deployment history",
     responses: [
-      ok: {"Deployment history", "application/json", %OpenApiSpex.Schema{
-        type: :object,
-        properties: %{
-          deployments: %OpenApiSpex.Schema{
-            type: :array,
-            items: %OpenApiSpex.Schema{
-              type: :object,
-              properties: %{
-                id: %OpenApiSpex.Schema{type: :string},
-                deployment_id: %OpenApiSpex.Schema{type: :string},
-                version: %OpenApiSpex.Schema{type: :string},
-                status: %OpenApiSpex.Schema{type: :string},
-                started_at: %OpenApiSpex.Schema{type: :string, format: :datetime},
-                completed_at: %OpenApiSpex.Schema{type: :string, format: :datetime},
-                duration_seconds: %OpenApiSpex.Schema{type: :integer}
-              }
-            }
-          }
-        }
-      }}
+      ok:
+        {"Deployment history", "application/json",
+         %OpenApiSpex.Schema{
+           type: :object,
+           properties: %{
+             deployments: %OpenApiSpex.Schema{
+               type: :array,
+               items: %OpenApiSpex.Schema{
+                 type: :object,
+                 properties: %{
+                   id: %OpenApiSpex.Schema{type: :string},
+                   deployment_id: %OpenApiSpex.Schema{type: :string},
+                   version: %OpenApiSpex.Schema{type: :string},
+                   status: %OpenApiSpex.Schema{type: :string},
+                   started_at: %OpenApiSpex.Schema{type: :string, format: :datetime},
+                   completed_at: %OpenApiSpex.Schema{type: :string, format: :datetime},
+                   duration_seconds: %OpenApiSpex.Schema{type: :integer}
+                 }
+               }
+             }
+           }
+         }}
     ]
+  )
 
   def list_deployments(conn, _params) do
     deployments = Deploy.list_deployments()
     render(conn, :index, deployments: deployments)
   end
 
-  operation :create_deployment,
+  operation(:create_deployment,
     summary: "Create deployment record",
-    request_body: {"Deployment data", "application/json", %OpenApiSpex.Schema{
-      type: :object,
-      properties: %{
-        deployment_id: %OpenApiSpex.Schema{type: :string},
-        version: %OpenApiSpex.Schema{type: :string},
-        status: %OpenApiSpex.Schema{type: :string},
-        pipeline_id: %OpenApiSpex.Schema{type: :string},
-        metadata: %OpenApiSpex.Schema{type: :object}
-      },
-      required: [:deployment_id, :version, :status]
-    }},
+    request_body:
+      {"Deployment data", "application/json",
+       %OpenApiSpex.Schema{
+         type: :object,
+         properties: %{
+           deployment_id: %OpenApiSpex.Schema{type: :string},
+           version: %OpenApiSpex.Schema{type: :string},
+           status: %OpenApiSpex.Schema{type: :string},
+           pipeline_id: %OpenApiSpex.Schema{type: :string},
+           metadata: %OpenApiSpex.Schema{type: :object}
+         },
+         required: [:deployment_id, :version, :status]
+       }},
     responses: [
-      created: {"Deployment created", "application/json", %OpenApiSpex.Schema{
-        type: :object,
-        properties: %{
-          id: %OpenApiSpex.Schema{type: :string},
-          deployment_id: %OpenApiSpex.Schema{type: :string},
-          status: %OpenApiSpex.Schema{type: :string}
-        }
-      }}
+      created:
+        {"Deployment created", "application/json",
+         %OpenApiSpex.Schema{
+           type: :object,
+           properties: %{
+             id: %OpenApiSpex.Schema{type: :string},
+             deployment_id: %OpenApiSpex.Schema{type: :string},
+             status: %OpenApiSpex.Schema{type: :string}
+           }
+         }}
     ]
+  )
 
   def create_deployment(conn, params) do
     case Deploy.create_deployment(params) do
       {:ok, deployment} ->
         # Emit telemetry event
-        PrismaticWeb.Telemetry.Deployment.emit_deployment_started(
+        Deployment.emit_deployment_started(
           deployment.version,
           deployment.deployment_id
         )
@@ -81,28 +90,33 @@ defmodule PrismaticWeb.Admin.DeployController do
     end
   end
 
-  operation :update_deployment,
+  operation(:update_deployment,
     summary: "Update deployment record",
     parameters: [
       deployment_id: [in: :path, type: :string, description: "Deployment ID", required: true]
     ],
-    request_body: {"Deployment update", "application/json", %OpenApiSpex.Schema{
-      type: :object,
-      properties: %{
-        status: %OpenApiSpex.Schema{type: :string},
-        completed_at: %OpenApiSpex.Schema{type: :string, format: :datetime},
-        duration_seconds: %OpenApiSpex.Schema{type: :integer}
-      }
-    }},
+    request_body:
+      {"Deployment update", "application/json",
+       %OpenApiSpex.Schema{
+         type: :object,
+         properties: %{
+           status: %OpenApiSpex.Schema{type: :string},
+           completed_at: %OpenApiSpex.Schema{type: :string, format: :datetime},
+           duration_seconds: %OpenApiSpex.Schema{type: :integer}
+         }
+       }},
     responses: [
-      ok: {"Deployment updated", "application/json", %OpenApiSpex.Schema{
-        type: :object,
-        properties: %{
-          id: %OpenApiSpex.Schema{type: :string},
-          status: %OpenApiSpex.Schema{type: :string}
-        }
-      }}
+      ok:
+        {"Deployment updated", "application/json",
+         %OpenApiSpex.Schema{
+           type: :object,
+           properties: %{
+             id: %OpenApiSpex.Schema{type: :string},
+             status: %OpenApiSpex.Schema{type: :string}
+           }
+         }}
     ]
+  )
 
   def update_deployment(conn, %{"deployment_id" => deployment_id} = params) do
     case Deploy.get_deployment_by_deployment_id(deployment_id) do
@@ -117,14 +131,14 @@ defmodule PrismaticWeb.Admin.DeployController do
             # Emit telemetry event based on status
             case updated_deployment.status do
               "success" ->
-                PrismaticWeb.Telemetry.Deployment.emit_deployment_completed(
+                Deployment.emit_deployment_completed(
                   updated_deployment.version,
                   updated_deployment.deployment_id,
                   updated_deployment.duration_seconds || 0
                 )
 
               "failed" ->
-                PrismaticWeb.Telemetry.Deployment.emit_deployment_failed(
+                Deployment.emit_deployment_failed(
                   updated_deployment.version,
                   updated_deployment.deployment_id,
                   "Deployment failed"
@@ -144,31 +158,38 @@ defmodule PrismaticWeb.Admin.DeployController do
     end
   end
 
-  operation :trigger_rollback,
+  operation(:trigger_rollback,
     summary: "Trigger rollback to specific version",
-    request_body: {"Rollback request", "application/json", %OpenApiSpex.Schema{
-      type: :object,
-      properties: %{
-        version: %OpenApiSpex.Schema{type: :string}
-      },
-      required: [:version]
-    }},
+    request_body:
+      {"Rollback request", "application/json",
+       %OpenApiSpex.Schema{
+         type: :object,
+         properties: %{
+           version: %OpenApiSpex.Schema{type: :string}
+         },
+         required: [:version]
+       }},
     responses: [
-      accepted: {"Rollback initiated", "application/json", %OpenApiSpex.Schema{
-        type: :object,
-        properties: %{
-          rollback_id: %OpenApiSpex.Schema{type: :string},
-          from_version: %OpenApiSpex.Schema{type: :string},
-          to_version: %OpenApiSpex.Schema{type: :string}
-        }
-      }},
-      unprocessable_entity: {"Rollback failed", "application/json", %OpenApiSpex.Schema{
-        type: :object,
-        properties: %{
-          error: %OpenApiSpex.Schema{type: :string}
-        }
-      }}
+      accepted:
+        {"Rollback initiated", "application/json",
+         %OpenApiSpex.Schema{
+           type: :object,
+           properties: %{
+             rollback_id: %OpenApiSpex.Schema{type: :string},
+             from_version: %OpenApiSpex.Schema{type: :string},
+             to_version: %OpenApiSpex.Schema{type: :string}
+           }
+         }},
+      unprocessable_entity:
+        {"Rollback failed", "application/json",
+         %OpenApiSpex.Schema{
+           type: :object,
+           properties: %{
+             error: %OpenApiSpex.Schema{type: :string}
+           }
+         }}
     ]
+  )
 
   def trigger_rollback(conn, %{"version" => version}) do
     case Deploy.trigger_rollback(version) do
@@ -199,34 +220,39 @@ defmodule PrismaticWeb.Admin.DeployController do
     end
   end
 
-  operation :get_health_ready,
+  operation(:get_health_ready,
     summary: "Health check for deployment readiness",
     responses: [
-      ok: {"System ready", "application/json", %OpenApiSpex.Schema{
-        type: :object,
-        properties: %{
-          status: %OpenApiSpex.Schema{type: :string},
-          checks: %OpenApiSpex.Schema{
-            type: :array,
-            items: %OpenApiSpex.Schema{
-              type: :object,
-              properties: %{
-                component: %OpenApiSpex.Schema{type: :string},
-                status: %OpenApiSpex.Schema{type: :string},
-                response_time_ms: %OpenApiSpex.Schema{type: :integer}
-              }
-            }
-          }
-        }
-      }},
-      service_unavailable: {"System not ready", "application/json", %OpenApiSpex.Schema{
-        type: :object,
-        properties: %{
-          status: %OpenApiSpex.Schema{type: :string},
-          error: %OpenApiSpex.Schema{type: :string}
-        }
-      }}
+      ok:
+        {"System ready", "application/json",
+         %OpenApiSpex.Schema{
+           type: :object,
+           properties: %{
+             status: %OpenApiSpex.Schema{type: :string},
+             checks: %OpenApiSpex.Schema{
+               type: :array,
+               items: %OpenApiSpex.Schema{
+                 type: :object,
+                 properties: %{
+                   component: %OpenApiSpex.Schema{type: :string},
+                   status: %OpenApiSpex.Schema{type: :string},
+                   response_time_ms: %OpenApiSpex.Schema{type: :integer}
+                 }
+               }
+             }
+           }
+         }},
+      service_unavailable:
+        {"System not ready", "application/json",
+         %OpenApiSpex.Schema{
+           type: :object,
+           properties: %{
+             status: %OpenApiSpex.Schema{type: :string},
+             error: %OpenApiSpex.Schema{type: :string}
+           }
+         }}
     ]
+  )
 
   def get_health_ready(conn, _params) do
     health_result = Health.check_all_components()
@@ -238,18 +264,21 @@ defmodule PrismaticWeb.Admin.DeployController do
     |> render(:health, health: health_result)
   end
 
-  operation :get_pipeline_status,
+  operation(:get_pipeline_status,
     summary: "Get current pipeline status",
     responses: [
-      ok: {"Pipeline status", "application/json", %OpenApiSpex.Schema{
-        type: :object,
-        properties: %{
-          status: %OpenApiSpex.Schema{type: :string},
-          current_version: %OpenApiSpex.Schema{type: :string},
-          last_deploy_time: %OpenApiSpex.Schema{type: :string, format: :datetime}
-        }
-      }}
+      ok:
+        {"Pipeline status", "application/json",
+         %OpenApiSpex.Schema{
+           type: :object,
+           properties: %{
+             status: %OpenApiSpex.Schema{type: :string},
+             current_version: %OpenApiSpex.Schema{type: :string},
+             last_deploy_time: %OpenApiSpex.Schema{type: :string, format: :datetime}
+           }
+         }}
     ]
+  )
 
   def get_pipeline_status(conn, _params) do
     status = Deploy.get_pipeline_status()

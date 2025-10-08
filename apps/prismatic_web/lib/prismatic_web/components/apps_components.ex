@@ -59,8 +59,8 @@ defmodule PrismaticWeb.Components.AppsComponents do
             <.health_status_badge health_status={@app.health_status} size="sm" />
           </div>
         </div>
-
-        <!-- Capabilities -->
+        
+    <!-- Capabilities -->
         <div class="mb-4">
           <div class="flex flex-wrap gap-2">
             <%= for capability <- Enum.take(@app.capabilities, 3) do %>
@@ -74,8 +74,8 @@ defmodule PrismaticWeb.Components.AppsComponents do
           </div>
         </div>
       </div>
-
-      <!-- Card Body - Flexible space -->
+      
+    <!-- Card Body - Flexible space -->
       <div class="px-6 flex-1 flex flex-col justify-between">
         <!-- Metrics -->
         <div class="grid grid-cols-2 gap-4 mb-4">
@@ -99,8 +99,8 @@ defmodule PrismaticWeb.Components.AppsComponents do
             <% end %>
           </div>
         </div>
-
-        <!-- Tags -->
+        
+    <!-- Tags -->
         <%= if @app.tags && length(@app.tags) > 0 do %>
           <div class="mb-4">
             <div class="flex flex-wrap gap-1">
@@ -117,8 +117,8 @@ defmodule PrismaticWeb.Components.AppsComponents do
             </div>
           </div>
         <% end %>
-
-        <!-- Classification and Features -->
+        
+    <!-- Classification and Features -->
         <div class="mb-4">
           <div class="flex flex-wrap items-center gap-2">
             <.classification_badge classification={@app.classification_level} size="sm" />
@@ -135,8 +135,8 @@ defmodule PrismaticWeb.Components.AppsComponents do
           </div>
         </div>
       </div>
-
-      <!-- Card Footer -->
+      
+    <!-- Card Footer -->
       <div class="px-6 py-4 bg-gray-50 dark:bg-gray-700/50 rounded-b-xl border-t border-gray-100 dark:border-gray-600 flex-shrink-0">
         <div class="flex items-center justify-between">
           <div class="flex items-center space-x-3 text-xs text-gray-500 dark:text-gray-400">
@@ -157,8 +157,7 @@ defmodule PrismaticWeb.Components.AppsComponents do
               phx-value-app_id={@app.id}
               class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200 shadow-sm hover:shadow-md"
             >
-              <.icon name="hero-rocket-launch" class="w-4 h-4 mr-2" />
-              Launch
+              <.icon name="hero-rocket-launch" class="w-4 h-4 mr-2" /> Launch
             </button>
           </div>
         </div>
@@ -166,7 +165,6 @@ defmodule PrismaticWeb.Components.AppsComponents do
     </div>
     """
   end
-
 
   @doc """
   Renders apps in a table layout.
@@ -403,8 +401,8 @@ defmodule PrismaticWeb.Components.AppsComponents do
           class="block w-full pl-10 pr-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md leading-5 bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
         />
       </div>
-
-      <!-- Filter Controls -->
+      
+    <!-- Filter Controls -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <!-- Capability Filter -->
         <div>
@@ -424,8 +422,8 @@ defmodule PrismaticWeb.Components.AppsComponents do
             <% end %>
           </select>
         </div>
-
-        <!-- Status Filter -->
+        
+    <!-- Status Filter -->
         <div>
           <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
             Status
@@ -437,13 +435,15 @@ defmodule PrismaticWeb.Components.AppsComponents do
           >
             <option value="all">All Statuses</option>
             <option value="active" selected={@selected_status == :active}>Active</option>
-            <option value="maintenance" selected={@selected_status == :maintenance}>Maintenance</option>
+            <option value="maintenance" selected={@selected_status == :maintenance}>
+              Maintenance
+            </option>
             <option value="deprecated" selected={@selected_status == :deprecated}>Deprecated</option>
             <option value="disabled" selected={@selected_status == :disabled}>Disabled</option>
           </select>
         </div>
-
-        <!-- Classification Filter -->
+        
+    <!-- Classification Filter -->
         <div>
           <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
             Classification
@@ -455,14 +455,17 @@ defmodule PrismaticWeb.Components.AppsComponents do
           >
             <option value="all">All Classifications</option>
             <%= for classification <- @user_permissions.accessible_classifications do %>
-              <option value={classification} selected={@selected_classification == String.to_atom(classification)}>
+              <option
+                value={classification}
+                selected={@selected_classification == String.to_atom(classification)}
+              >
                 {String.capitalize(classification)}
               </option>
             <% end %>
           </select>
         </div>
-
-        <!-- Health Filter -->
+        
+    <!-- Health Filter -->
         <div>
           <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
             Health
@@ -658,7 +661,10 @@ defmodule PrismaticWeb.Components.AppsComponents do
               <% is_boolean(value) -> %>
                 <span class={[
                   "inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium",
-                  if(value, do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200", else: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200")
+                  if(value,
+                    do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
+                    else: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+                  )
                 ]}>
                   {if value, do: "Enabled", else: "Disabled"}
                 </span>
@@ -687,23 +693,40 @@ defmodule PrismaticWeb.Components.AppsComponents do
   defp capability_badge_classes(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
 
   defp app_status_badge_classes("active"), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-  defp app_status_badge_classes("maintenance"), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+
+  defp app_status_badge_classes("maintenance"),
+    do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+
   defp app_status_badge_classes("deprecated"), do: "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200"
   defp app_status_badge_classes("disabled"), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
   defp app_status_badge_classes(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
 
   defp health_status_badge_classes("healthy"), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-  defp health_status_badge_classes("degraded"), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+
+  defp health_status_badge_classes("degraded"),
+    do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+
   defp health_status_badge_classes("unhealthy"), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
   defp health_status_badge_classes("unknown"), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
   defp health_status_badge_classes(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
 
-  defp classification_badge_classes("public"), do: "bg-green-50 text-green-700 border-green-200 dark:bg-green-900/20 dark:text-green-300 dark:border-green-800"
-  defp classification_badge_classes("internal"), do: "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/20 dark:text-blue-300 dark:border-blue-800"
-  defp classification_badge_classes("confidential"), do: "bg-yellow-50 text-yellow-700 border-yellow-200 dark:bg-yellow-900/20 dark:text-yellow-300 dark:border-yellow-800"
-  defp classification_badge_classes("secret"), do: "bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-900/20 dark:text-orange-300 dark:border-orange-800"
-  defp classification_badge_classes("top_secret"), do: "bg-red-50 text-red-700 border-red-200 dark:bg-red-900/20 dark:text-red-300 dark:border-red-800"
-  defp classification_badge_classes(_), do: "bg-gray-50 text-gray-700 border-gray-200 dark:bg-gray-900/20 dark:text-gray-300 dark:border-gray-800"
+  defp classification_badge_classes("public"),
+    do: "bg-green-50 text-green-700 border-green-200 dark:bg-green-900/20 dark:text-green-300 dark:border-green-800"
+
+  defp classification_badge_classes("internal"),
+    do: "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/20 dark:text-blue-300 dark:border-blue-800"
+
+  defp classification_badge_classes("confidential"),
+    do: "bg-yellow-50 text-yellow-700 border-yellow-200 dark:bg-yellow-900/20 dark:text-yellow-300 dark:border-yellow-800"
+
+  defp classification_badge_classes("secret"),
+    do: "bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-900/20 dark:text-orange-300 dark:border-orange-800"
+
+  defp classification_badge_classes("top_secret"),
+    do: "bg-red-50 text-red-700 border-red-200 dark:bg-red-900/20 dark:text-red-300 dark:border-red-800"
+
+  defp classification_badge_classes(_),
+    do: "bg-gray-50 text-gray-700 border-gray-200 dark:bg-gray-900/20 dark:text-gray-300 dark:border-gray-800"
 
   defp stat_icon_bg_classes("gray"), do: "bg-gray-100 dark:bg-gray-700"
   defp stat_icon_bg_classes("blue"), do: "bg-blue-100 dark:bg-blue-700"

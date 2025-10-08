@@ -10,38 +10,48 @@ defmodule PrismaticWeb.CzechLegal.Schema.CachedEntity do
   """
 
   use Ecto.Schema
+
   import Ecto.Changeset
 
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id
 
   schema "czech_legal_cached_entities" do
-    field :cache_key, :string  # Format: "czech_legal:type:id"
-    field :entity_id, :string  # IČO, name, or identifier
-    field :entity_type, :string  # company, person, property
+    # Format: "czech_legal:type:id"
+    field(:cache_key, :string)
+    # IČO, name, or identifier
+    field(:entity_id, :string)
+    # company, person, property
+    field(:entity_type, :string)
 
     # Source data (JSONB for 150 sources)
-    field :data, :map
+    field(:data, :map)
 
     # Consolidated profile
-    field :consolidated_profile, :map
+    field(:consolidated_profile, :map)
 
     # Cache management
-    field :priority, :string  # hot, warm, cold
-    field :access_count, :integer, default: 0
-    field :last_accessed, :utc_datetime
+    # hot, warm, cold
+    field(:priority, :string)
+    field(:access_count, :integer, default: 0)
+    field(:last_accessed, :utc_datetime)
 
     # Data quality
-    field :data_completeness, :float  # 0.0 - 100.0
-    field :source_count, :integer  # How many of 150 sources responded
-    field :verification_score, :float  # Cross-validation score
+    # 0.0 - 100.0
+    field(:data_completeness, :float)
+    # How many of 150 sources responded
+    field(:source_count, :integer)
+    # Cross-validation score
+    field(:verification_score, :float)
 
     # Search optimization
-    field :search_vector, :string, virtual: true  # PostgreSQL tsvector
+    # PostgreSQL tsvector
+    field(:search_vector, :string, virtual: true)
 
     # Metadata
-    field :investigation_id, :binary_id  # Link to full investigation
-    field :expires_at, :utc_datetime
+    # Link to full investigation
+    field(:investigation_id, :binary_id)
+    field(:expires_at, :utc_datetime)
 
     timestamps()
   end

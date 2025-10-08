@@ -4,6 +4,7 @@ defmodule PrismaticWeb.Schemas.LabExecution do
   """
 
   use Ecto.Schema
+
   import Ecto.Changeset
 
   alias PrismaticWeb.Schemas.LabSession
@@ -15,17 +16,17 @@ defmodule PrismaticWeb.Schemas.LabExecution do
   @statuses ~w(pending running completed failed timeout)
 
   schema "labs_executions" do
-    belongs_to :session, LabSession
+    belongs_to(:session, LabSession)
 
-    field :execution_type, :string
-    field :input_data, :map
-    field :output_data, :map
-    field :status, :string, default: "pending"
-    field :error_message, :string
-    field :execution_time_ms, :integer
-    field :resource_usage, :map, default: %{}
-    field :started_at, :utc_datetime_usec
-    field :completed_at, :utc_datetime_usec
+    field(:execution_type, :string)
+    field(:input_data, :map)
+    field(:output_data, :map)
+    field(:status, :string, default: "pending")
+    field(:error_message, :string)
+    field(:execution_time_ms, :integer)
+    field(:resource_usage, :map, default: %{})
+    field(:started_at, :utc_datetime_usec)
+    field(:completed_at, :utc_datetime_usec)
 
     timestamps(type: :utc_datetime_usec, updated_at: false)
   end
@@ -117,10 +118,13 @@ defmodule PrismaticWeb.Schemas.LabExecution do
     case execution_type do
       "template_render" ->
         validate_template_input(changeset, data)
+
       "code_check" ->
         validate_code_check_input(changeset, data)
+
       "evaluate" ->
         validate_evaluate_input(changeset, data)
+
       _ ->
         changeset
     end
@@ -175,7 +179,9 @@ defmodule PrismaticWeb.Schemas.LabExecution do
 
   defp maybe_put_execution_time(changeset, nil, completed_at) do
     case get_field(changeset, :started_at) do
-      nil -> changeset
+      nil ->
+        changeset
+
       started_at ->
         execution_time = DateTime.diff(completed_at, started_at, :millisecond)
         put_change(changeset, :execution_time_ms, execution_time)

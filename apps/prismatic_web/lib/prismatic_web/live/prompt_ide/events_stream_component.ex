@@ -64,11 +64,9 @@ defmodule PrismaticWeb.PromptIde.EventsStreamComponent do
   def handle_event("export_events", %{"format" => format}, socket) do
     # Export events to file
     content = export_events(socket.assigns.events, format)
-    filename = "events_#{DateTime.utc_now() |> DateTime.to_unix()}.#{format}"
+    filename = "events_#{DateTime.to_unix(DateTime.utc_now())}.#{format}"
 
-    {:noreply,
-     socket
-     |> push_event("download_file", %{content: content, filename: filename})}
+    {:noreply, push_event(socket, "download_file", %{content: content, filename: filename})}
   end
 
   @impl true
@@ -90,13 +88,20 @@ defmodule PrismaticWeb.PromptIde.EventsStreamComponent do
                 "px-2 py-1 text-xs font-medium rounded transition-colors",
                 if(@auto_scroll,
                   do: "text-white bg-blue-600 hover:bg-blue-700",
-                  else: "text-gray-700 bg-white border border-gray-300 hover:bg-gray-50 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600"
+                  else:
+                    "text-gray-700 bg-white border border-gray-300 hover:bg-gray-50 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600"
                 )
               ]}
               title="Auto-scroll"
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M19 14l-7 7m0 0l-7-7m7 7V3"
+                >
+                </path>
               </svg>
             </button>
 
@@ -109,7 +114,13 @@ defmodule PrismaticWeb.PromptIde.EventsStreamComponent do
               title="Clear events"
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                >
+                </path>
               </svg>
             </button>
 
@@ -121,11 +132,20 @@ defmodule PrismaticWeb.PromptIde.EventsStreamComponent do
                 title="Export events"
               >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+                  >
+                  </path>
                 </svg>
               </button>
 
-              <div id="export-menu" class="hidden absolute right-0 mt-2 w-32 bg-white dark:bg-gray-700 rounded-lg shadow-lg border border-gray-200 dark:border-gray-600 z-10">
+              <div
+                id="export-menu"
+                class="hidden absolute right-0 mt-2 w-32 bg-white dark:bg-gray-700 rounded-lg shadow-lg border border-gray-200 dark:border-gray-600 z-10"
+              >
                 <button
                   type="button"
                   phx-click="export_events"
@@ -196,7 +216,7 @@ defmodule PrismaticWeb.PromptIde.EventsStreamComponent do
               <div class="flex items-start space-x-2">
                 <%!-- Timestamp --%>
                 <span class="text-gray-500 dark:text-gray-400 shrink-0">
-                  <%= format_timestamp(event.timestamp) %>
+                  {format_timestamp(event.timestamp)}
                 </span>
 
                 <%!-- Event Type Badge --%>
@@ -204,19 +224,19 @@ defmodule PrismaticWeb.PromptIde.EventsStreamComponent do
                   "px-1.5 py-0.5 rounded text-xs font-semibold shrink-0",
                   event_badge_class(event)
                 ]}>
-                  <%= event.type %>
+                  {event.type}
                 </span>
 
                 <%!-- Event Message --%>
                 <span class="text-gray-800 dark:text-gray-200 flex-1">
-                  <%= highlight_search(event.message, @search_query) %>
+                  {highlight_search(event.message, @search_query)}
                 </span>
               </div>
 
               <%!-- Event Data (if present) --%>
               <%= if event.data && map_size(event.data) > 0 do %>
                 <div class="ml-20 mt-1 text-gray-600 dark:text-gray-400">
-                  <%= Jason.encode!(event.data, pretty: true) %>
+                  {Jason.encode!(event.data, pretty: true)}
                 </div>
               <% end %>
             </div>
@@ -226,9 +246,8 @@ defmodule PrismaticWeb.PromptIde.EventsStreamComponent do
 
       <%!-- Event Count Footer --%>
       <div class="events-footer px-4 py-1 border-t border-gray-200 dark:border-gray-700 text-xs text-gray-500 dark:text-gray-400">
-        <%= length(@events) %> events
-        <%= if @filter != :all, do: "(filtered)", else: "" %>
-        <%= if @search_query != "", do: "(search: #{@search_query})", else: "" %>
+        {length(@events)} events {if @filter != :all, do: "(filtered)", else: ""}
+        {if @search_query != "", do: "(search: #{@search_query})", else: ""}
       </div>
     </div>
     """
@@ -245,8 +264,7 @@ defmodule PrismaticWeb.PromptIde.EventsStreamComponent do
       |> search_events(socket.assigns.search_query)
       |> Enum.take(@max_events)
 
-    socket
-    |> stream(:events_stream, filtered_events, reset: true)
+    stream(socket, :events_stream, filtered_events, reset: true)
   end
 
   defp filter_events(events, :all), do: events
@@ -296,14 +314,15 @@ defmodule PrismaticWeb.PromptIde.EventsStreamComponent do
     timestamp
     |> DateTime.from_unix!(:millisecond)
     |> Calendar.strftime("%H:%M:%S.%f")
-    |> String.slice(0..-4)
+    |> String.slice(0..-4//1)
   end
 
   defp highlight_search(message, ""), do: message
 
   defp highlight_search(message, query) do
     # Simple highlighting - in production use proper HTML escaping
-    String.replace(message, ~r/#{Regex.escape(query)}/i, fn match ->
+    message
+    |> String.replace(~r/#{Regex.escape(query)}/i, fn match ->
       "<mark class='bg-yellow-200 dark:bg-yellow-800'>#{match}</mark>"
     end)
     |> Phoenix.HTML.raw()

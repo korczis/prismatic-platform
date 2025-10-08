@@ -1,8 +1,10 @@
 defmodule PrismaticWeb.Ops.CommandBrokerTest do
   use PrismaticWeb.DataCase
 
-  alias PrismaticWeb.Ops.{CommandBroker, Command}
   alias PrismaticWeb.Mock.RVEServer
+  alias PrismaticWeb.Ops.AuditStore
+  alias PrismaticWeb.Ops.Command
+  alias PrismaticWeb.Ops.CommandBroker
 
   setup do
     # Start mock RVE server for integration tests
@@ -36,12 +38,12 @@ defmodule PrismaticWeb.Ops.CommandBrokerTest do
       {:ok, command} = CommandBroker.prepare_command(command_json, created_by)
 
       # Verify audit event was logged
-      events = PrismaticWeb.Ops.AuditStore.get_events_for_command(command.id)
+      events = AuditStore.get_events_for_command(command.id)
       assert Enum.any?(events, &(&1.event_type == "command.prepared"))
     end
 
     test "schedules dry run for dry_run commands" do
-      command_json = valid_command_json() |> Map.put("dry_run", true)
+      command_json = Map.put(valid_command_json(), "dry_run", true)
       created_by = "test_operator"
 
       {:ok, command} = CommandBroker.prepare_command(command_json, created_by)
@@ -72,7 +74,7 @@ defmodule PrismaticWeb.Ops.CommandBrokerTest do
 
       {:ok, _updated_command} = CommandBroker.request_approval(command.id)
 
-      events = PrismaticWeb.Ops.AuditStore.get_events_for_command(command.id)
+      events = AuditStore.get_events_for_command(command.id)
       assert Enum.any?(events, &(&1.event_type == "approval.requested"))
     end
   end
@@ -103,7 +105,7 @@ defmodule PrismaticWeb.Ops.CommandBrokerTest do
 
       {:ok, _updated_command} = CommandBroker.approve_command(command.id, approver_id, signature)
 
-      events = PrismaticWeb.Ops.AuditStore.get_events_for_command(command.id)
+      events = AuditStore.get_events_for_command(command.id)
       assert Enum.any?(events, &(&1.event_type == "command.approved"))
     end
   end
@@ -140,7 +142,7 @@ defmodule PrismaticWeb.Ops.CommandBrokerTest do
       {:ok, command} = create_prepared_command()
 
       assert {:ok, %{command: returned_command, audit_events: events}} =
-        CommandBroker.get_command_with_audit(command.id)
+               CommandBroker.get_command_with_audit(command.id)
 
       assert returned_command.id == command.id
       assert is_list(events)
@@ -181,7 +183,7 @@ defmodule PrismaticWeb.Ops.CommandBrokerTest do
 
       {:ok, _updated_command} = CommandBroker.cancel_command(command.id, cancelled_by, reason)
 
-      events = PrismaticWeb.Ops.AuditStore.get_events_for_command(command.id)
+      events = AuditStore.get_events_for_command(command.id)
       assert Enum.any?(events, &(&1.event_type == "command.cancelled"))
     end
   end

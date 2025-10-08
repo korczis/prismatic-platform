@@ -3,8 +3,8 @@ defmodule PrismaticWeb.Accounts.Audit do
   Audit logging.
   """
 
-  alias PrismaticWeb.Repo
   alias PrismaticWeb.Accounts.AuditEvent
+  alias PrismaticWeb.Repo
 
   @doc """
   Logs an audit event asynchronously.

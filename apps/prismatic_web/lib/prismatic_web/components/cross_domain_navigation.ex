@@ -8,6 +8,7 @@ defmodule PrismaticWeb.Components.CrossDomainNavigation do
   use Phoenix.Component
 
   import PrismaticWeb.CoreComponents, only: [icon: 1]
+
   alias Phoenix.LiveView.JS
 
   @doc """
@@ -20,7 +21,10 @@ defmodule PrismaticWeb.Components.CrossDomainNavigation do
 
   def cross_domain_sidebar(assigns) do
     ~H"""
-    <div class="fixed left-0 top-0 h-full w-80 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-700 shadow-lg z-40 transform transition-transform duration-300 ease-in-out" id="cross-domain-sidebar">
+    <div
+      class="fixed left-0 top-0 h-full w-80 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-700 shadow-lg z-40 transform transition-transform duration-300 ease-in-out"
+      id="cross-domain-sidebar"
+    >
       <!-- Header -->
       <div class="p-6 border-b border-gray-200 dark:border-gray-700">
         <div class="flex items-center justify-between">
@@ -36,8 +40,8 @@ defmodule PrismaticWeb.Components.CrossDomainNavigation do
           Intelligent cross-system navigation
         </p>
       </div>
-
-      <!-- Current Context -->
+      
+    <!-- Current Context -->
       <div class="p-4 bg-blue-50 dark:bg-blue-900/20 border-b border-gray-200 dark:border-gray-700">
         <div class="flex items-center space-x-2">
           <div class="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></div>
@@ -49,8 +53,8 @@ defmodule PrismaticWeb.Components.CrossDomainNavigation do
           {@current_path}
         </div>
       </div>
-
-      <!-- Navigation Sections -->
+      
+    <!-- Navigation Sections -->
       <div class="flex-1 overflow-y-auto">
         <!-- Core Systems -->
         <.navigation_section
@@ -60,26 +64,46 @@ defmodule PrismaticWeb.Components.CrossDomainNavigation do
           items={[
             %{name: "Dashboard", path: "/dashboard", icon: "hero-chart-bar", page: :dashboard},
             %{name: "System Health", path: "/system/cpu", icon: "hero-heart", page: :system},
-            %{name: "Analytics", path: "/analytics/operations", icon: "hero-chart-pie", page: :analytics},
+            %{
+              name: "Analytics",
+              path: "/analytics/operations",
+              icon: "hero-chart-pie",
+              page: :analytics
+            },
             %{name: "Adapters", path: "/adapters", icon: "hero-server-stack", page: :adapters}
           ]}
         />
-
-        <!-- Intelligence Operations -->
+        
+    <!-- Intelligence Operations -->
         <.navigation_section
           title="Intelligence Operations"
           icon="hero-magnifying-glass"
           current_page={@current_page}
           items={[
             %{name: "OSINT Hub", path: "/osint", icon: "hero-eye", page: :osint},
-            %{name: "Investigations", path: "/investigations", icon: "hero-document-magnifying-glass", page: :investigations},
+            %{
+              name: "Investigations",
+              path: "/investigations",
+              icon: "hero-document-magnifying-glass",
+              page: :investigations
+            },
             %{name: "Due Diligence", path: "/dd", icon: "hero-shield-check", page: :dd},
-            %{name: "Google Dorks", path: "/osint/google-dorks", icon: "hero-magnifying-glass-plus", page: :google_dorks},
-            %{name: "EU Providers", path: "/osint/eu/providers", icon: "hero-globe-europe-africa", page: :eu_providers}
+            %{
+              name: "Google Dorks",
+              path: "/osint/google-dorks",
+              icon: "hero-magnifying-glass-plus",
+              page: :google_dorks
+            },
+            %{
+              name: "EU Providers",
+              path: "/osint/eu/providers",
+              icon: "hero-globe-europe-africa",
+              page: :eu_providers
+            }
           ]}
         />
-
-        <!-- Agent Systems -->
+        
+    <!-- Agent Systems -->
         <.navigation_section
           title="Agent Systems"
           icon="hero-user-group"
@@ -87,11 +111,16 @@ defmodule PrismaticWeb.Components.CrossDomainNavigation do
           items={[
             %{name: "Agent Registry", path: "/agents", icon: "hero-identification", page: :agents},
             %{name: "Societies", path: "/societies", icon: "hero-users", page: :societies},
-            %{name: "Multi-Agent Chat", path: "/multi-agent-chat", icon: "hero-chat-bubble-left-right", page: :multi_agent_chat}
+            %{
+              name: "Multi-Agent Chat",
+              path: "/multi-agent-chat",
+              icon: "hero-chat-bubble-left-right",
+              page: :multi_agent_chat
+            }
           ]}
         />
-
-        <!-- Development Tools -->
+        
+    <!-- Development Tools -->
         <.navigation_section
           title="Development Tools"
           icon="hero-code-bracket"
@@ -99,45 +128,58 @@ defmodule PrismaticWeb.Components.CrossDomainNavigation do
           items={[
             %{name: "LLM Hub", path: "/llm", icon: "hero-cpu-chip", page: :llm},
             %{name: "Prompt IDE", path: "/prompt-ide", icon: "hero-command-line", page: :prompt_ide},
-            %{name: "Blackboard", path: "/blackboard", icon: "hero-rectangle-stack", page: :blackboard},
+            %{
+              name: "Blackboard",
+              path: "/blackboard",
+              icon: "hero-rectangle-stack",
+              page: :blackboard
+            },
             %{name: "Playground", path: "/playground", icon: "hero-beaker", page: :playground}
           ]}
         />
-
-        <!-- Enterprise Intelligence -->
+        
+    <!-- Enterprise Intelligence -->
         <.navigation_section
           title="Enterprise Intelligence"
           icon="hero-building-office"
           current_page={@current_page}
           items={[
-            %{name: "Enterprise", path: "/enterprise", icon: "hero-chart-bar-square", page: :enterprise},
-            %{name: "Financial Intel", path: "/financial-intelligence/overview", icon: "hero-banknotes", page: :financial_intelligence},
+            %{
+              name: "Enterprise",
+              path: "/enterprise",
+              icon: "hero-chart-bar-square",
+              page: :enterprise
+            },
+            %{
+              name: "Financial Intel",
+              path: "/financial-intelligence/overview",
+              icon: "hero-banknotes",
+              page: :financial_intelligence
+            },
             %{name: "Legal Performance", path: "/legal/performance", icon: "hero-scale", page: :legal}
           ]}
         />
-
-        <!-- Contextual Suggestions -->
+        
+    <!-- Contextual Suggestions -->
         <%= if @show_suggestions do %>
           <.contextual_suggestions current_page={@current_page} user_context={@user_context} />
         <% end %>
       </div>
-
-      <!-- Footer Actions -->
+      
+    <!-- Footer Actions -->
       <div class="p-4 border-t border-gray-200 dark:border-gray-700">
         <div class="grid grid-cols-2 gap-2">
           <.link
             navigate="/settings/system"
             class="flex items-center justify-center px-3 py-2 text-xs font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-800 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
           >
-            <.icon name="hero-cog-6-tooth" class="w-4 h-4 mr-1" />
-            Settings
+            <.icon name="hero-cog-6-tooth" class="w-4 h-4 mr-1" /> Settings
           </.link>
           <.link
             navigate="/dev/phoenix-dashboard"
             class="flex items-center justify-center px-3 py-2 text-xs font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-800 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
           >
-            <.icon name="hero-wrench-screwdriver" class="w-4 h-4 mr-1" />
-            Debug
+            <.icon name="hero-wrench-screwdriver" class="w-4 h-4 mr-1" /> Debug
           </.link>
         </div>
       </div>
@@ -169,8 +211,10 @@ defmodule PrismaticWeb.Components.CrossDomainNavigation do
             class={[
               "flex items-center space-x-3 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200",
               if(@current_page == item.page,
-                do: "bg-blue-100 dark:bg-blue-900/30 text-blue-900 dark:text-blue-300 border-l-4 border-blue-500",
-                else: "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-white"
+                do:
+                  "bg-blue-100 dark:bg-blue-900/30 text-blue-900 dark:text-blue-300 border-l-4 border-blue-500",
+                else:
+                  "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-white"
               )
             ]}
           >
@@ -212,7 +256,10 @@ defmodule PrismaticWeb.Components.CrossDomainNavigation do
               class="block p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg hover:bg-amber-100 dark:hover:bg-amber-900/30 transition-colors"
             >
               <div class="flex items-start space-x-2">
-                <.icon name={suggestion.icon} class="w-4 h-4 text-amber-600 dark:text-amber-400 mt-0.5 flex-shrink-0" />
+                <.icon
+                  name={suggestion.icon}
+                  class="w-4 h-4 text-amber-600 dark:text-amber-400 mt-0.5 flex-shrink-0"
+                />
                 <div>
                   <div class="text-sm font-medium text-amber-900 dark:text-amber-300">
                     {suggestion.title}
@@ -247,8 +294,8 @@ defmodule PrismaticWeb.Components.CrossDomainNavigation do
         >
           <.icon name="hero-squares-2x2" class="w-6 h-6 group-hover:scale-110 transition-transform" />
         </button>
-
-        <!-- Quick Actions Menu -->
+        
+    <!-- Quick Actions Menu -->
         <div class="absolute bottom-16 right-0 space-y-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
           <.quick_action_button
             path="/osint/analyze"
@@ -317,24 +364,24 @@ defmodule PrismaticWeb.Components.CrossDomainNavigation do
           </div>
           <div class="text-xs text-gray-600 dark:text-gray-400">Adapters</div>
         </div>
-
-        <!-- Agent Metrics -->
+        
+    <!-- Agent Metrics -->
         <div class="text-center p-2 bg-purple-50 dark:bg-purple-900/20 rounded">
           <div class="text-lg font-bold text-purple-600 dark:text-purple-400">
             {@metrics[:active_agents] || 0}
           </div>
           <div class="text-xs text-gray-600 dark:text-gray-400">Agents</div>
         </div>
-
-        <!-- OSINT Metrics -->
+        
+    <!-- OSINT Metrics -->
         <div class="text-center p-2 bg-emerald-50 dark:bg-emerald-900/20 rounded">
           <div class="text-lg font-bold text-emerald-600 dark:text-emerald-400">
             {@metrics[:osint_reports] || 0}
           </div>
           <div class="text-xs text-gray-600 dark:text-gray-400">Reports</div>
         </div>
-
-        <!-- Investigation Metrics -->
+        
+    <!-- Investigation Metrics -->
         <div class="text-center p-2 bg-amber-50 dark:bg-amber-900/20 rounded">
           <div class="text-lg font-bold text-amber-600 dark:text-amber-400">
             {@metrics[:investigations] || 0}
@@ -342,8 +389,8 @@ defmodule PrismaticWeb.Components.CrossDomainNavigation do
           <div class="text-xs text-gray-600 dark:text-gray-400">Cases</div>
         </div>
       </div>
-
-      <!-- Quick Links -->
+      
+    <!-- Quick Links -->
       <div class="mt-4 pt-3 border-t border-gray-200 dark:border-gray-700">
         <div class="flex flex-wrap gap-1">
           <.mini_link path="/dashboard" label="Dashboard" />
@@ -384,7 +431,10 @@ defmodule PrismaticWeb.Components.CrossDomainNavigation do
 
     ~H"""
     <nav class="flex items-center space-x-2 text-sm" aria-label="Breadcrumb">
-      <.link navigate="/" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300">
+      <.link
+        navigate="/"
+        class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
+      >
         <.icon name="hero-home" class="w-4 h-4" />
       </.link>
 
@@ -452,23 +502,27 @@ defmodule PrismaticWeb.Components.CrossDomainNavigation do
     |> String.split("/")
     |> Enum.reject(&(&1 == ""))
     |> Enum.reduce([], fn segment, acc ->
-      parent_path = case acc do
-        [] -> "/#{segment}"
-        items -> "#{List.last(items).path}/#{segment}"
-      end
+      parent_path =
+        case acc do
+          [] -> "/#{segment}"
+          items -> "#{List.last(items).path}/#{segment}"
+        end
 
-      name = case segment do
-        "osint" -> "OSINT"
-        "dd" -> "Due Diligence"
-        "eu" -> "EU"
-        "google-dorks" -> "Google Dorks"
-        segment -> Phoenix.Naming.humanize(segment)
-      end
+      name =
+        case segment do
+          "osint" -> "OSINT"
+          "dd" -> "Due Diligence"
+          "eu" -> "EU"
+          "google-dorks" -> "Google Dorks"
+          segment -> Phoenix.Naming.humanize(segment)
+        end
 
       acc ++ [%{name: name, path: parent_path}]
     end)
     |> case do
-      [] -> [%{name: page_title, path: path}]
+      [] ->
+        [%{name: page_title, path: path}]
+
       items ->
         # Update last item with actual page title
         List.update_at(items, -1, &Map.put(&1, :name, page_title))
@@ -601,7 +655,12 @@ defmodule PrismaticWeb.Components.CrossDomainNavigation do
 
   defp get_related_links(:osint) do
     [
-      %{name: "Investigate", path: "/investigations", icon: "hero-document-magnifying-glass", description: "Investigation management"},
+      %{
+        name: "Investigate",
+        path: "/investigations",
+        icon: "hero-document-magnifying-glass",
+        description: "Investigation management"
+      },
       %{name: "Agents", path: "/agents", icon: "hero-user-group", description: "Deploy OSINT agents"}
     ]
   end
@@ -609,7 +668,12 @@ defmodule PrismaticWeb.Components.CrossDomainNavigation do
   defp get_related_links(:agents) do
     [
       %{name: "Societies", path: "/societies", icon: "hero-users", description: "Agent societies"},
-      %{name: "Chat", path: "/multi-agent-chat", icon: "hero-chat-bubble-left-right", description: "Multi-agent coordination"}
+      %{
+        name: "Chat",
+        path: "/multi-agent-chat",
+        icon: "hero-chat-bubble-left-right",
+        description: "Multi-agent coordination"
+      }
     ]
   end
 

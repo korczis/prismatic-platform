@@ -33,10 +33,14 @@ defmodule PrismaticWeb.Prompts.ExecutorRegistry do
   """
 
   use GenServer
-  require Logger
 
-  alias PrismaticWeb.Prompts.{Executor, ExecutionSupervisor}
-  alias PrismaticWeb.Prompts.Adapters.{ProviderAdapter, AgentAdapter, SocietyAdapter}
+  alias PrismaticWeb.Prompts.Adapters.AgentAdapter
+  alias PrismaticWeb.Prompts.Adapters.ProviderAdapter
+  alias PrismaticWeb.Prompts.Adapters.SocietyAdapter
+  alias PrismaticWeb.Prompts.ExecutionSupervisor
+  alias PrismaticWeb.Prompts.Executor
+
+  require Logger
 
   @registry_name __MODULE__
   @health_check_interval 30_000
@@ -93,8 +97,6 @@ defmodule PrismaticWeb.Prompts.ExecutorRegistry do
       # Update load counters
       GenServer.cast(@registry_name, {:update_load, executor})
       {:ok, result}
-    else
-      {:error, reason} -> {:error, reason}
     end
   end
 
@@ -189,6 +191,7 @@ defmodule PrismaticWeb.Prompts.ExecutorRegistry do
       load_balance_strategy: state.load_balance_strategy,
       total_executions: Enum.sum(Map.values(state.load_counters))
     }
+
     {:reply, stats, state}
   end
 
@@ -245,11 +248,12 @@ defmodule PrismaticWeb.Prompts.ExecutorRegistry do
   defp determine_required_capabilities(opts) do
     capabilities = []
 
-    capabilities = if opts.mode == :stream do
-      [:stream_execution | capabilities]
-    else
-      [:sync_execution | capabilities]
-    end
+    capabilities =
+      if opts.mode == :stream do
+        [:stream_execution | capabilities]
+      else
+        [:sync_execution | capabilities]
+      end
 
     # Add other capability requirements based on options
     capabilities
@@ -294,16 +298,14 @@ defmodule PrismaticWeb.Prompts.ExecutorRegistry do
   end
 
   defp select_least_loaded(executors, state) do
-    executors
-    |> Enum.min_by(fn executor ->
+    Enum.min_by(executors, fn executor ->
       Map.get(state.load_counters, executor, 0)
     end)
   end
 
   defp select_health_based(executors, state) do
     # Select based on health score and load
-    executors
-    |> Enum.max_by(fn executor ->
+    Enum.max_by(executors, fn executor ->
       health_score = get_health_score(executor, state)
       load_penalty = Map.get(state.load_counters, executor, 0) * 0.1
       health_score - load_penalty
@@ -315,10 +317,15 @@ defmodule PrismaticWeb.Prompts.ExecutorRegistry do
       %{response_time_ms: rt, error_rate: er} ->
         # Higher score is better
         base_score = 100
-        time_penalty = min(rt / 100, 50)  # Penalize slow response times
-        error_penalty = er * 100         # Penalize high error rates
+        # Penalize slow response times
+        time_penalty = min(rt / 100, 50)
+        # Penalize high error rates
+        error_penalty = er * 100
         base_score - time_penalty - error_penalty
-      _ -> 50  # Default score for unknown health
+
+      # Default score for unknown health
+      _ ->
+        50
     end
   end
 
@@ -326,14 +333,16 @@ defmodule PrismaticWeb.Prompts.ExecutorRegistry do
     Logger.debug("Performing health check for all executors")
 
     new_executors =
-      state.executors
-      |> Enum.into(%{}, fn {executor, info} ->
+      Map.new(state.executors, fn {executor, info} ->
         try do
           executor_info = executor.get_info()
-          new_info = Map.merge(info, %{
-            status: executor_info.status,
-            info: executor_info
-          })
+
+          new_info =
+            Map.merge(info, %{
+              status: executor_info.status,
+              info: executor_info
+            })
+
           {executor, new_info}
         rescue
           error ->
@@ -344,17 +353,12 @@ defmodule PrismaticWeb.Prompts.ExecutorRegistry do
       end)
 
     new_health_status =
-      new_executors
-      |> Enum.into(%{}, fn {executor, info} ->
+      Map.new(new_executors, fn {executor, info} ->
         health = get_in(info, [:info, :health]) || %{}
         {executor, health}
       end)
 
-    %{state |
-      executors: new_executors,
-      health_status: new_health_status,
-      last_health_check: DateTime.utc_now()
-    }
+    %{state | executors: new_executors, health_status: new_health_status, last_health_check: DateTime.utc_now()}
   end
 
   # INTEGRATION_SEAM: External systems can register additional executors

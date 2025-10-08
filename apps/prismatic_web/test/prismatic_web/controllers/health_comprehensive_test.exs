@@ -18,10 +18,8 @@ defmodule PrismaticWeb.HealthComprehensiveTest do
   use PrismaticWeb.ConnCase
   use ExUnitProperties
 
-  import PrismaticWeb.RouteTestHelpers
   import PrismaticWeb.PropertyGenerators
-
-  alias PrismaticStorage
+  import PrismaticWeb.RouteTestHelpers
 
   # ============================================================================
   # Basic Functionality Tests
@@ -266,8 +264,8 @@ defmodule PrismaticWeb.HealthComprehensiveTest do
 
   describe "GET /health - edge cases" do
     test "returns consistent results across multiple calls", %{conn: conn} do
-      response1 = get(build_conn(), "/health") |> json_response(200)
-      response2 = get(build_conn(), "/health") |> json_response(200)
+      response1 = build_conn() |> get("/health") |> json_response(200)
+      response2 = build_conn() |> get("/health") |> json_response(200)
 
       # Status should be consistent within a short time window
       assert response1["status"] == response2["status"]

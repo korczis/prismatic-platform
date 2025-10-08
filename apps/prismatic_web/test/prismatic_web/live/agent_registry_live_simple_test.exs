@@ -171,8 +171,8 @@ defmodule PrismaticWeb.AgentRegistryLiveSimpleTest do
 
           # At least one should be present
           assert Enum.any?(hierarchy_fields, fn field ->
-            modal_html =~ field
-          end)
+                   modal_html =~ field
+                 end)
         end
       end
     end

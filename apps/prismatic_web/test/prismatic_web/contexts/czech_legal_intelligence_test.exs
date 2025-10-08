@@ -251,8 +251,8 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligenceTest do
 
       # Should have empty or minimal related entities
       assert result.related_entities == %{} or
-             (result.related_entities.shareholders == [] and
-              result.related_entities.directors == [])
+               (result.related_entities.shareholders == [] and
+                  result.related_entities.directors == [])
     end
   end
 end

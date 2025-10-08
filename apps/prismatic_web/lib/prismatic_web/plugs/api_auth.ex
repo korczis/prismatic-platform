@@ -4,6 +4,7 @@ defmodule PrismaticWeb.Plugs.APIAuth do
   """
 
   import Plug.Conn
+
   alias PrismaticWeb.Accounts.ApiTokens
 
   def init(opts), do: opts
@@ -14,6 +15,7 @@ defmodule PrismaticWeb.Plugs.APIAuth do
         case ApiTokens.verify_token(token) do
           {user, scopes} ->
             user = PrismaticWeb.Repo.preload(user, role_bindings: :role)
+
             conn
             |> assign(:current_user, user)
             |> assign(:current_scopes, scopes)

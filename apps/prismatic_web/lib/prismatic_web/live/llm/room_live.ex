@@ -57,6 +57,7 @@ defmodule PrismaticWeb.LLM.RoomLive do
   """
 
   use PrismaticWeb, :live_view
+
   require Logger
 
   # Behaviour modules (configured via Application env)
@@ -86,11 +87,7 @@ defmodule PrismaticWeb.LLM.RoomLive do
   # ----------------------------------------------------------------------------
 
   @impl true
-  def mount(
-        %{"provider" => provider_str, "society" => society_id, "channel" => channel_id},
-        session,
-        socket
-      ) do
+  def mount(%{"provider" => provider_str, "society" => society_id, "channel" => channel_id}, session, socket) do
     provider = String.to_existing_atom(provider_str)
 
     if connected?(socket) do
@@ -234,8 +231,7 @@ defmodule PrismaticWeb.LLM.RoomLive do
         {:noreply, socket}
 
       {:error, _} ->
-        {:noreply,
-         put_flash(socket, :error, "Failed to fetch agents") |> assign(:message_draft, "")}
+        {:noreply, socket |> put_flash(:error, "Failed to fetch agents") |> assign(:message_draft, "")}
     end
   end
 
@@ -243,8 +239,7 @@ defmodule PrismaticWeb.LLM.RoomLive do
     # Navigate to different channel
     socket =
       push_navigate(socket,
-        to:
-          ~p"/llm/#{socket.assigns.provider}/#{socket.assigns.society_id}/#{String.trim(channel_name)}"
+        to: ~p"/llm/#{socket.assigns.provider}/#{socket.assigns.society_id}/#{String.trim(channel_name)}"
       )
 
     {:noreply, socket}
@@ -286,7 +281,7 @@ defmodule PrismaticWeb.LLM.RoomLive do
 
   defp handle_slash_command("/clear", socket) do
     # Clear local message history
-    {:noreply, stream(socket, :messages, [], reset: true) |> assign(:message_draft, "")}
+    {:noreply, socket |> stream(:messages, [], reset: true) |> assign(:message_draft, "")}
   end
 
   defp handle_slash_command("/quit", socket) do
@@ -455,13 +450,13 @@ defmodule PrismaticWeb.LLM.RoomLive do
   defp get_current_user(session) do
     # Extract user from session (stub for now)
     %{
-      id: Map.get(session, "user_id", "user_#{:rand.uniform(10000)}"),
+      id: Map.get(session, "user_id", "user_#{:rand.uniform(10_000)}"),
       name: Map.get(session, "user_name", "Anonymous"),
       avatar: nil
     }
   end
 
-  defp get_user_id(session), do: Map.get(session, "user_id", "user_#{:rand.uniform(10000)}")
+  defp get_user_id(session), do: Map.get(session, "user_id", "user_#{:rand.uniform(10_000)}")
 
   defp generate_message_id, do: "msg_#{System.unique_integer([:positive, :monotonic])}"
 
@@ -499,45 +494,61 @@ defmodule PrismaticWeb.LLM.RoomLive do
             </.link>
             <div>
               <h1 class="text-xl font-bold">
-                <span class="text-gray-500">#</span><%= @channel_name %>
+                <span class="text-gray-500">#</span>{@channel_name}
               </h1>
-              <p class="text-sm text-gray-400"><%= @society_name %> · <%= @provider %></p>
+              <p class="text-sm text-gray-400">{@society_name} · {@provider}</p>
             </div>
           </div>
 
           <div class="flex items-center space-x-4">
             <span class="text-sm text-gray-400">
-              <%= length(@online_users) %> online
+              {length(@online_users)} online
             </span>
           </div>
         </div>
-
-        <!-- Messages Area -->
+        
+    <!-- Messages Area -->
         <div
           id="messages-container"
           class="flex-1 overflow-y-auto p-4 space-y-4"
           phx-hook="ScrollToBottom"
         >
           <div id="messages" phx-update="stream">
-            <.message_item :for={{dom_id, message} <- @streams.messages} id={dom_id} message={message} />
+            <.message_item
+              :for={{dom_id, message} <- @streams.messages}
+              id={dom_id}
+              message={message}
+            />
           </div>
-
-          <!-- Typing Indicators -->
+          
+    <!-- Typing Indicators -->
           <%= if length(@typing_users) > 0 do %>
             <div class="flex items-center space-x-2 text-sm text-gray-400 italic">
               <div class="flex space-x-1">
-                <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 0ms"></div>
-                <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 150ms"></div>
-                <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 300ms"></div>
+                <div
+                  class="w-2 h-2 bg-gray-400 rounded-full animate-bounce"
+                  style="animation-delay: 0ms"
+                >
+                </div>
+                <div
+                  class="w-2 h-2 bg-gray-400 rounded-full animate-bounce"
+                  style="animation-delay: 150ms"
+                >
+                </div>
+                <div
+                  class="w-2 h-2 bg-gray-400 rounded-full animate-bounce"
+                  style="animation-delay: 300ms"
+                >
+                </div>
               </div>
               <span>
-                <%= typing_indicator_text(@typing_users) %>
+                {typing_indicator_text(@typing_users)}
               </span>
             </div>
           <% end %>
         </div>
-
-        <!-- Message Input -->
+        
+    <!-- Message Input -->
         <div class="p-4 border-t border-gray-700">
           <form phx-submit="send_message" class="flex items-end space-x-2">
             <div class="flex-1">
@@ -566,11 +577,11 @@ defmodule PrismaticWeb.LLM.RoomLive do
           </form>
         </div>
       </div>
-
-      <!-- Right Sidebar - Online Users -->
+      
+    <!-- Right Sidebar - Online Users -->
       <div class="w-64 bg-gray-800 border-l border-gray-700 p-4">
         <h2 class="text-sm font-semibold text-gray-300 uppercase tracking-wide mb-4">
-          Online - <%= length(@online_users) %>
+          Online - {length(@online_users)}
         </h2>
 
         <div class="space-y-2">
@@ -591,26 +602,26 @@ defmodule PrismaticWeb.LLM.RoomLive do
       <!-- Avatar -->
       <div class="flex-shrink-0 mt-1">
         <div class="w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center text-white font-semibold">
-          <%= avatar_initials(@message) %>
+          {avatar_initials(@message)}
         </div>
       </div>
-
-      <!-- Message Content -->
+      
+    <!-- Message Content -->
       <div class="flex-1 min-w-0">
         <div class="flex items-baseline space-x-2">
           <span class="text-sm font-medium text-gray-100">
-            <%= message_author(@message) %>
+            {message_author(@message)}
           </span>
           <span class="text-xs text-gray-500">
-            <%= format_message_time(@message.timestamp) %>
+            {format_message_time(@message.timestamp)}
           </span>
         </div>
         <div class="text-sm text-gray-300 mt-1 whitespace-pre-wrap break-words">
-          <%= @message.content %>
+          {@message.content}
         </div>
       </div>
-
-      <!-- Message Actions (visible on hover) -->
+      
+    <!-- Message Actions (visible on hover) -->
       <div class="opacity-0 group-hover:opacity-100 transition-opacity">
         <button class="text-gray-500 hover:text-gray-300 p-1">
           <svg
@@ -638,11 +649,12 @@ defmodule PrismaticWeb.LLM.RoomLive do
     <div class="flex items-center space-x-2 p-2 rounded hover:bg-gray-700 transition-colors">
       <div class="relative">
         <div class="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center text-white text-xs font-semibold">
-          <%= String.first(@user.name || "?") %>
+          {String.first(@user.name || "?")}
         </div>
-        <div class="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-gray-800"></div>
+        <div class="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-gray-800">
+        </div>
       </div>
-      <span class="text-sm text-gray-100 truncate"><%= @user.name %></span>
+      <span class="text-sm text-gray-100 truncate">{@user.name}</span>
     </div>
     """
   end

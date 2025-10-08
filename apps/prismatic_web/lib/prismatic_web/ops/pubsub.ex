@@ -43,6 +43,7 @@ defmodule PrismaticWeb.Ops.PubSub do
   @spec broadcast_metric_recorded(map()) :: :ok
   def broadcast_metric_recorded(metric) do
     PubSub.broadcast(@pubsub_name, "ops:metrics", {:metric_recorded, metric})
+
     if metric.operation_id do
       PubSub.broadcast(@pubsub_name, "ops:operation:#{metric.operation_id}", {:metric_recorded, metric})
     end
@@ -54,6 +55,7 @@ defmodule PrismaticWeb.Ops.PubSub do
   @spec broadcast_execution_created(map()) :: :ok
   def broadcast_execution_created(execution) do
     PubSub.broadcast(@pubsub_name, "ops:executions", {:execution_created, execution})
+
     if execution.operation_id do
       PubSub.broadcast(@pubsub_name, "ops:operation:#{execution.operation_id}", {:execution_created, execution})
     end
@@ -65,6 +67,7 @@ defmodule PrismaticWeb.Ops.PubSub do
   @spec broadcast_execution_updated(map()) :: :ok
   def broadcast_execution_updated(execution) do
     PubSub.broadcast(@pubsub_name, "ops:executions", {:execution_updated, execution})
+
     if execution.operation_id do
       PubSub.broadcast(@pubsub_name, "ops:operation:#{execution.operation_id}", {:execution_updated, execution})
     end

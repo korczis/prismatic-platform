@@ -99,7 +99,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalCacheTest do
 
       assert fetched = CzechLegalCache.get_by_cache_key("test:track_access")
       assert fetched.access_count == 1
-      assert fetched.last_accessed != nil
+      assert fetched.last_accessed
 
       # Fetch again
       assert fetched2 = CzechLegalCache.get_by_cache_key("test:track_access")
@@ -121,10 +121,11 @@ defmodule PrismaticWeb.Contexts.CzechLegalCacheTest do
 
   describe "get_by_entity/3" do
     test "returns entity by entity_id and type" do
-      {:ok, entity} = create_test_entity(
-        entity_id: "ENTITY123",
-        entity_type: "company"
-      )
+      {:ok, entity} =
+        create_test_entity(
+          entity_id: "ENTITY123",
+          entity_type: "company"
+        )
 
       assert fetched = CzechLegalCache.get_by_entity("ENTITY123", "company")
       assert fetched.entity_id == "ENTITY123"
@@ -132,10 +133,11 @@ defmodule PrismaticWeb.Contexts.CzechLegalCacheTest do
     end
 
     test "tracks access by default" do
-      {:ok, entity} = create_test_entity(
-        entity_id: "ENTITY456",
-        entity_type: "person"
-      )
+      {:ok, entity} =
+        create_test_entity(
+          entity_id: "ENTITY456",
+          entity_type: "person"
+        )
 
       assert fetched = CzechLegalCache.get_by_entity("ENTITY456", "person")
       assert fetched.access_count == 1
@@ -189,10 +191,11 @@ defmodule PrismaticWeb.Contexts.CzechLegalCacheTest do
     end
 
     test "combines multiple filters", %{entities: _entities} do
-      result = CzechLegalCache.list_cached_entities(
-        priority: "hot",
-        entity_type: "company"
-      )
+      result =
+        CzechLegalCache.list_cached_entities(
+          priority: "hot",
+          entity_type: "company"
+        )
 
       assert length(result) == 1
       entity = List.first(result)
@@ -217,11 +220,12 @@ defmodule PrismaticWeb.Contexts.CzechLegalCacheTest do
     end
 
     test "orders by specified field and direction", %{entities: _entities} do
-      result = CzechLegalCache.list_cached_entities(
-        order_by: :data_completeness,
-        order: :asc,
-        limit: 100
-      )
+      result =
+        CzechLegalCache.list_cached_entities(
+          order_by: :data_completeness,
+          order: :asc,
+          limit: 100
+        )
 
       completeness_values = Enum.map(result, & &1.data_completeness)
       assert completeness_values == Enum.sort(completeness_values)
@@ -259,10 +263,11 @@ defmodule PrismaticWeb.Contexts.CzechLegalCacheTest do
     test "updates entity with valid attributes" do
       {:ok, entity} = create_test_entity()
 
-      assert {:ok, updated} = CzechLegalCache.update_cached_entity(entity, %{
-        priority: "hot",
-        data_completeness: 0.95
-      })
+      assert {:ok, updated} =
+               CzechLegalCache.update_cached_entity(entity, %{
+                 priority: "hot",
+                 data_completeness: 0.95
+               })
 
       assert updated.priority == "hot"
       assert updated.data_completeness == 0.95
@@ -271,9 +276,10 @@ defmodule PrismaticWeb.Contexts.CzechLegalCacheTest do
     test "returns error with invalid attributes" do
       {:ok, entity} = create_test_entity()
 
-      assert {:error, changeset} = CzechLegalCache.update_cached_entity(entity, %{
-        priority: "invalid"
-      })
+      assert {:error, changeset} =
+               CzechLegalCache.update_cached_entity(entity, %{
+                 priority: "invalid"
+               })
 
       refute changeset.valid?
     end
@@ -286,7 +292,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalCacheTest do
 
       {:ok, updated} = CzechLegalCache.track_access(entity)
       assert updated.access_count == 1
-      assert updated.last_accessed != nil
+      assert updated.last_accessed
     end
 
     test "auto-promotes to warm at 10 accesses" do
@@ -324,18 +330,21 @@ defmodule PrismaticWeb.Contexts.CzechLegalCacheTest do
 
   describe "refresh_cache/3" do
     test "updates data and quality metrics" do
-      {:ok, entity} = create_test_entity(
-        data: %{version: 1},
-        data_completeness: 0.5,
-        source_count: 2
-      )
+      {:ok, entity} =
+        create_test_entity(
+          data: %{version: 1},
+          data_completeness: 0.5,
+          source_count: 2
+        )
 
       new_data = %{version: 2, additional: "info"}
-      {:ok, updated} = CzechLegalCache.refresh_cache(entity, new_data,
-        data_completeness: 0.9,
-        source_count: 5,
-        verification_score: 0.88
-      )
+
+      {:ok, updated} =
+        CzechLegalCache.refresh_cache(entity, new_data,
+          data_completeness: 0.9,
+          source_count: 5,
+          verification_score: 0.88
+        )
 
       assert updated.data == %{"version" => 2, "additional" => "info"}
       assert updated.data_completeness == 0.9
@@ -344,16 +353,18 @@ defmodule PrismaticWeb.Contexts.CzechLegalCacheTest do
     end
 
     test "ignores nil optional fields" do
-      {:ok, entity} = create_test_entity(
-        data: %{version: 1},
-        source_count: 3
-      )
+      {:ok, entity} =
+        create_test_entity(
+          data: %{version: 1},
+          source_count: 3
+        )
 
       new_data = %{version: 2}
       {:ok, updated} = CzechLegalCache.refresh_cache(entity, new_data)
 
       assert updated.data == %{"version" => 2}
-      assert updated.source_count == 3  # Unchanged
+      # Unchanged
+      assert updated.source_count == 3
     end
   end
 
@@ -387,17 +398,19 @@ defmodule PrismaticWeb.Contexts.CzechLegalCacheTest do
 
   describe "search/2" do
     test "finds entities by full-text search" do
-      {:ok, _e1} = create_test_entity(
-        cache_key: "search:1",
-        entity_id: "TEST123",
-        data: %{company_name: "Acme Corporation"}
-      )
+      {:ok, _e1} =
+        create_test_entity(
+          cache_key: "search:1",
+          entity_id: "TEST123",
+          data: %{company_name: "Acme Corporation"}
+        )
 
-      {:ok, _e2} = create_test_entity(
-        cache_key: "search:2",
-        entity_id: "TEST456",
-        data: %{company_name: "Global Industries"}
-      )
+      {:ok, _e2} =
+        create_test_entity(
+          cache_key: "search:2",
+          entity_id: "TEST456",
+          data: %{company_name: "Global Industries"}
+        )
 
       # Allow time for search_vector to be generated
       :timer.sleep(100)
@@ -425,8 +438,8 @@ defmodule PrismaticWeb.Contexts.CzechLegalCacheTest do
 
   describe "evict_expired/0" do
     test "deletes expired entries" do
-      past = DateTime.utc_now() |> DateTime.add(-1, :day)
-      future = DateTime.utc_now() |> DateTime.add(1, :day)
+      past = DateTime.add(DateTime.utc_now(), -1, :day)
+      future = DateTime.add(DateTime.utc_now(), 1, :day)
 
       {:ok, _expired} = create_test_entity(cache_key: "expired:1", expires_at: past)
       {:ok, _valid} = create_test_entity(cache_key: "valid:1", expires_at: future)
@@ -439,36 +452,40 @@ defmodule PrismaticWeb.Contexts.CzechLegalCacheTest do
 
   describe "evict_stale/1" do
     test "deletes cold entries not accessed recently" do
-      old_date = DateTime.utc_now() |> DateTime.add(-40, :day)
+      old_date = DateTime.add(DateTime.utc_now(), -40, :day)
 
-      {:ok, _stale} = create_test_entity(
-        cache_key: "stale:1",
-        priority: "cold",
-        last_accessed: old_date
-      )
+      {:ok, _stale} =
+        create_test_entity(
+          cache_key: "stale:1",
+          priority: "cold",
+          last_accessed: old_date
+        )
 
-      {:ok, _active} = create_test_entity(
-        cache_key: "active:1",
-        priority: "cold",
-        last_accessed: DateTime.utc_now()
-      )
+      {:ok, _active} =
+        create_test_entity(
+          cache_key: "active:1",
+          priority: "cold",
+          last_accessed: DateTime.utc_now()
+        )
 
       assert {1, nil} = CzechLegalCache.evict_stale(days: 30)
       assert CzechLegalCache.count_cached_entities() == 1
     end
 
     test "respects priority filter" do
-      old_date = DateTime.utc_now() |> DateTime.add(-40, :day)
+      old_date = DateTime.add(DateTime.utc_now(), -40, :day)
 
-      {:ok, _cold_stale} = create_test_entity(
-        priority: "cold",
-        last_accessed: old_date
-      )
+      {:ok, _cold_stale} =
+        create_test_entity(
+          priority: "cold",
+          last_accessed: old_date
+        )
 
-      {:ok, _hot_stale} = create_test_entity(
-        priority: "hot",
-        last_accessed: old_date
-      )
+      {:ok, _hot_stale} =
+        create_test_entity(
+          priority: "hot",
+          last_accessed: old_date
+        )
 
       # Only evict cold
       assert {1, nil} = CzechLegalCache.evict_stale(days: 30, priority: "cold")
@@ -476,7 +493,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalCacheTest do
     end
 
     test "respects limit option" do
-      old_date = DateTime.utc_now() |> DateTime.add(-40, :day)
+      old_date = DateTime.add(DateTime.utc_now(), -40, :day)
 
       for i <- 1..5 do
         create_test_entity(
@@ -570,8 +587,8 @@ defmodule PrismaticWeb.Contexts.CzechLegalCacheTest do
 
   describe "get_recently_accessed/1" do
     test "returns recently accessed entities" do
-      old = DateTime.utc_now() |> DateTime.add(-10, :day)
-      recent = DateTime.utc_now() |> DateTime.add(-1, :hour)
+      old = DateTime.add(DateTime.utc_now(), -10, :day)
+      recent = DateTime.add(DateTime.utc_now(), -1, :hour)
 
       {:ok, _old} = create_test_entity(cache_key: "recent:old", last_accessed: old)
       {:ok, new} = create_test_entity(cache_key: "recent:new", last_accessed: recent)

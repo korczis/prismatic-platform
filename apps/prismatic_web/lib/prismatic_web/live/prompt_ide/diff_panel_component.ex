@@ -59,7 +59,7 @@ defmodule PrismaticWeb.PromptIde.DiffPanelComponent do
             phx-target={@myself}
             class="px-2 py-1 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded hover:bg-gray-50 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600"
           >
-            <%= if @diff_mode == :side_by_side, do: "Unified View", else: "Side-by-Side" %>
+            {if @diff_mode == :side_by_side, do: "Unified View", else: "Side-by-Side"}
           </button>
         <% end %>
       </div>
@@ -72,13 +72,13 @@ defmodule PrismaticWeb.PromptIde.DiffPanelComponent do
               <div class="flex items-center space-x-4 text-sm">
                 <div class="flex items-center space-x-1">
                   <span class="font-medium text-gray-700 dark:text-gray-300">Files:</span>
-                  <span class="text-gray-900 dark:text-white"><%= @diff_summary.total_files %></span>
+                  <span class="text-gray-900 dark:text-white">{@diff_summary.total_files}</span>
                 </div>
                 <div class="flex items-center space-x-1 text-green-600 dark:text-green-400">
-                  <span>+<%= @diff_summary.total_additions %></span>
+                  <span>+{@diff_summary.total_additions}</span>
                 </div>
                 <div class="flex items-center space-x-1 text-red-600 dark:text-red-400">
-                  <span>-<%= @diff_summary.total_deletions %></span>
+                  <span>-{@diff_summary.total_deletions}</span>
                 </div>
               </div>
             </div>
@@ -112,22 +112,40 @@ defmodule PrismaticWeb.PromptIde.DiffPanelComponent do
                         </span>
                     <% end %>
 
-                    <span class="text-sm font-mono text-gray-900 dark:text-white"><%= change.file_path %></span>
+                    <span class="text-sm font-mono text-gray-900 dark:text-white">
+                      {change.file_path}
+                    </span>
                   </div>
 
                   <div class="flex items-center space-x-2">
                     <%= if change.stats do %>
                       <div class="flex items-center space-x-2 text-xs">
-                        <span class="text-green-600 dark:text-green-400">+<%= change.stats.additions %></span>
-                        <span class="text-red-600 dark:text-red-400">-<%= change.stats.deletions %></span>
+                        <span class="text-green-600 dark:text-green-400">
+                          +{change.stats.additions}
+                        </span>
+                        <span class="text-red-600 dark:text-red-400">-{change.stats.deletions}</span>
                       </div>
                     <% end %>
 
-                    <svg class={[
-                      "w-4 h-4 text-gray-500 transition-transform",
-                      if(MapSet.member?(@expanded_files, change.file_path), do: "rotate-180", else: "rotate-0")
-                    ]} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                    <svg
+                      class={[
+                        "w-4 h-4 text-gray-500 transition-transform",
+                        if(MapSet.member?(@expanded_files, change.file_path),
+                          do: "rotate-180",
+                          else: "rotate-0"
+                        )
+                      ]}
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M19 9l-7 7-7-7"
+                      >
+                      </path>
                     </svg>
                   </div>
                 </button>
@@ -169,11 +187,24 @@ defmodule PrismaticWeb.PromptIde.DiffPanelComponent do
       <% else %>
         <div class="diff-empty flex-1 flex items-center justify-center text-center p-4">
           <div>
-            <svg class="w-16 h-16 mx-auto text-gray-300 dark:text-gray-600 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+            <svg
+              class="w-16 h-16 mx-auto text-gray-300 dark:text-gray-600 mb-3"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+              >
+              </path>
             </svg>
             <p class="text-gray-500 dark:text-gray-400">No changes yet</p>
-            <p class="text-sm text-gray-400 dark:text-gray-500 mt-1">Execute the prompt to see changes</p>
+            <p class="text-sm text-gray-400 dark:text-gray-500 mt-1">
+              Execute the prompt to see changes
+            </p>
           </div>
         </div>
       <% end %>
@@ -208,7 +239,8 @@ defmodule PrismaticWeb.PromptIde.DiffPanelComponent do
     after_lines = String.split(change.after || "", "\n")
 
     # Generate unified diff format (simplified)
-    Enum.zip_with([before_lines, after_lines], fn
+    [before_lines, after_lines]
+    |> Enum.zip_with(fn
       [same, same] -> "  #{same}"
       [old, _new] when old != "" -> "- #{old}"
       ["", new] -> "+ #{new}"

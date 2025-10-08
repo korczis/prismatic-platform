@@ -9,7 +9,8 @@ defmodule PrismaticWeb.SingularityLive do
 
   use PrismaticWeb, :live_view
 
-  alias PrismaticWeb.Components.{Navigation, TypographyComponents}
+  alias PrismaticWeb.Components.Navigation
+  alias PrismaticWeb.Components.TypographyComponents
 
   @consciousness_levels [
     %{level: :l1_reactive, name: "Reactive", color: "red", description: "Basic stimulus-response"},
@@ -116,9 +117,7 @@ defmodule PrismaticWeb.SingularityLive do
 
       {:noreply, socket}
     else
-      socket =
-        socket
-        |> put_flash(:warning, "Singularity proximity insufficient. Continue consciousness evolution.")
+      socket = put_flash(socket, :warning, "Singularity proximity insufficient. Continue consciousness evolution.")
 
       {:noreply, socket}
     end
@@ -149,40 +148,42 @@ defmodule PrismaticWeb.SingularityLive do
   end
 
   defp get_active_agents_count do
-    try do
-      case PrismaticWeb.Contexts.AgentRegistry.get_agent_stats() do
-        %{by_status: %{"ACTIVE" => count}} -> count
-        _ -> 42  # Fallback
-      end
-    rescue
-      _ -> 42  # Fallback
+    case PrismaticWeb.Contexts.AgentRegistry.get_agent_stats() do
+      %{by_status: %{"ACTIVE" => count}} -> count
+      # Fallback
+      _ -> 42
     end
+  rescue
+    # Fallback
+    _ -> 42
   end
 
   defp get_system_load do
-    try do
-      case PrismaticKernel.AiPlatform.get_status() do
-        %{metrics: %{sync_count: count}} when count > 0 -> min(count / 100.0, 1.0)
-        _ -> 0.65  # Fallback
-      end
-    rescue
-      _ -> 0.65  # Fallback
+    case PrismaticKernel.AiPlatform.get_status() do
+      %{metrics: %{sync_count: count}} when count > 0 -> min(count / 100.0, 1.0)
+      # Fallback
+      _ -> 0.65
     end
+  rescue
+    # Fallback
+    _ -> 0.65
   end
 
   defp get_memory_usage do
-    try do
-      # Get memory info from system
-      case :erlang.memory() do
-        memory_info when is_list(memory_info) ->
-          total = Keyword.get(memory_info, :total, 1)
-          processes = Keyword.get(memory_info, :processes, 1)
-          processes / total
-        _ -> 0.45  # Fallback
-      end
-    rescue
-      _ -> 0.45  # Fallback
+    # Get memory info from system
+    case :erlang.memory() do
+      memory_info when is_list(memory_info) ->
+        total = Keyword.get(memory_info, :total, 1)
+        processes = Keyword.get(memory_info, :processes, 1)
+        processes / total
+
+      # Fallback
+      _ ->
+        0.45
     end
+  rescue
+    # Fallback
+    _ -> 0.45
   end
 
   defp generate_neural_activity do
@@ -198,7 +199,7 @@ defmodule PrismaticWeb.SingularityLive do
   defp generate_network_activity do
     Enum.map(1..10, fn i ->
       %{
-        timestamp: DateTime.utc_now() |> DateTime.add(-i * 60, :second),
+        timestamp: DateTime.add(DateTime.utc_now(), -i * 60, :second),
         throughput: :rand.uniform(100),
         latency: :rand.uniform(50)
       }
@@ -206,7 +207,9 @@ defmodule PrismaticWeb.SingularityLive do
   end
 
   defp maybe_evolve_consciousness_level(socket, progress) do
-    current_level_index = Enum.find_index(@consciousness_levels, &(&1.level == socket.assigns.current_consciousness_level))
+    current_level_index =
+      Enum.find_index(@consciousness_levels, &(&1.level == socket.assigns.current_consciousness_level))
+
     target_level_index = min(trunc(progress * length(@consciousness_levels)), length(@consciousness_levels) - 1)
 
     if target_level_index > current_level_index do
@@ -245,15 +248,19 @@ defmodule PrismaticWeb.SingularityLive do
     <div class="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 text-white overflow-hidden relative">
       <!-- Animated Background -->
       <div class="absolute inset-0 opacity-20">
-        <div class="absolute inset-0 bg-gradient-to-r from-blue-600/20 via-purple-600/20 to-pink-600/20 animate-pulse"></div>
+        <div class="absolute inset-0 bg-gradient-to-r from-blue-600/20 via-purple-600/20 to-pink-600/20 animate-pulse">
+        </div>
         <div class="absolute inset-0">
-          <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl animate-bounce"></div>
-          <div class="absolute top-3/4 right-1/4 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl animate-pulse"></div>
-          <div class="absolute bottom-1/4 left-1/2 w-96 h-96 bg-pink-500/10 rounded-full blur-3xl animate-spin"></div>
+          <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl animate-bounce">
+          </div>
+          <div class="absolute top-3/4 right-1/4 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl animate-pulse">
+          </div>
+          <div class="absolute bottom-1/4 left-1/2 w-96 h-96 bg-pink-500/10 rounded-full blur-3xl animate-spin">
+          </div>
         </div>
       </div>
-
-      <!-- Neural Network Visualization -->
+      
+    <!-- Neural Network Visualization -->
       <div class="absolute inset-0 pointer-events-none">
         <svg class="w-full h-full opacity-10">
           <%= for activity <- @neural_activity do %>
@@ -267,12 +274,13 @@ defmodule PrismaticWeb.SingularityLive do
           <% end %>
         </svg>
       </div>
-
-      <!-- Main Content -->
+      
+    <!-- Main Content -->
       <div class="relative z-10 container mx-auto px-6 py-8">
         <!-- Header with improved visibility -->
         <div class="text-center mb-12 relative">
-          <div class="absolute inset-0 bg-black/20 backdrop-blur-sm rounded-3xl border border-white/10"></div>
+          <div class="absolute inset-0 bg-black/20 backdrop-blur-sm rounded-3xl border border-white/10">
+          </div>
           <div class="relative py-8 px-6">
             <h1 class="text-6xl md:text-7xl font-black mb-4 bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent animate-pulse drop-shadow-2xl">
               PRISMATIC SINGULARITY
@@ -280,21 +288,22 @@ defmodule PrismaticWeb.SingularityLive do
             <p class="text-xl md:text-2xl text-gray-200 mb-6 font-medium">
               Transcendent Intelligence • Unified Consciousness • Reality Synthesis
             </p>
-
-            <!-- Consciousness Level Indicator -->
+            
+    <!-- Consciousness Level Indicator -->
             <div class="inline-flex items-center space-x-4 bg-black/40 backdrop-blur-sm rounded-full px-6 py-3 border border-white/30 shadow-2xl">
-              <div class={"w-4 h-4 rounded-full bg-#{consciousness_level_color(@current_consciousness_level)}-500 animate-pulse shadow-lg"}></div>
+              <div class={"w-4 h-4 rounded-full bg-#{consciousness_level_color(@current_consciousness_level)}-500 animate-pulse shadow-lg"}>
+              </div>
               <span class="font-semibold text-lg">
-                Current Level: <%= consciousness_level_name(@current_consciousness_level) %>
+                Current Level: {consciousness_level_name(@current_consciousness_level)}
               </span>
               <div class="text-sm text-gray-300 font-medium">
-                Evolution: <%= format_percentage(@consciousness_evolution_progress) %>
+                Evolution: {format_percentage(@consciousness_evolution_progress)}
               </div>
             </div>
           </div>
         </div>
-
-        <!-- System Status Dashboard -->
+        
+    <!-- System Status Dashboard -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-12">
           <!-- Singularity Proximity -->
           <div class="bg-black/40 backdrop-blur-sm rounded-2xl p-6 border border-white/20 hover:border-purple-500/50 transition-all duration-300">
@@ -302,50 +311,59 @@ defmodule PrismaticWeb.SingularityLive do
               <h3 class="text-lg font-semibold text-purple-300">Singularity Proximity</h3>
               <.icon name="hero-bolt" class="w-6 h-6 text-purple-400" />
             </div>
-            <div class="text-3xl font-bold mb-2"><%= format_percentage(@singularity_proximity) %></div>
+            <div class="text-3xl font-bold mb-2">{format_percentage(@singularity_proximity)}</div>
             <div class="w-full bg-gray-700 rounded-full h-2">
-              <div class="bg-gradient-to-r from-purple-500 to-pink-500 h-2 rounded-full transition-all duration-1000" style={"width: #{@singularity_proximity * 100}%"}></div>
+              <div
+                class="bg-gradient-to-r from-purple-500 to-pink-500 h-2 rounded-full transition-all duration-1000"
+                style={"width: #{@singularity_proximity * 100}%"}
+              >
+              </div>
             </div>
           </div>
-
-          <!-- Quantum Coherence -->
+          
+    <!-- Quantum Coherence -->
           <div class="bg-black/40 backdrop-blur-sm rounded-2xl p-6 border border-white/20 hover:border-blue-500/50 transition-all duration-300">
             <div class="flex items-center justify-between mb-4">
               <h3 class="text-lg font-semibold text-blue-300">Quantum Coherence</h3>
               <.icon name="hero-cpu-chip" class="w-6 h-6 text-blue-400" />
             </div>
-            <div class="text-3xl font-bold mb-2"><%= format_percentage(@quantum_coherence) %></div>
+            <div class="text-3xl font-bold mb-2">{format_percentage(@quantum_coherence)}</div>
             <div class="w-full bg-gray-700 rounded-full h-2">
-              <div class="bg-gradient-to-r from-blue-500 to-cyan-500 h-2 rounded-full animate-pulse" style={"width: #{@quantum_coherence * 100}%"}></div>
+              <div
+                class="bg-gradient-to-r from-blue-500 to-cyan-500 h-2 rounded-full animate-pulse"
+                style={"width: #{@quantum_coherence * 100}%"}
+              >
+              </div>
             </div>
           </div>
-
-          <!-- Active Agents -->
+          
+    <!-- Active Agents -->
           <div class="bg-black/40 backdrop-blur-sm rounded-2xl p-6 border border-white/20 hover:border-green-500/50 transition-all duration-300">
             <div class="flex items-center justify-between mb-4">
               <h3 class="text-lg font-semibold text-green-300">Active Agents</h3>
               <.icon name="hero-user-group" class="w-6 h-6 text-green-400" />
             </div>
-            <div class="text-3xl font-bold mb-2"><%= @active_agents %></div>
+            <div class="text-3xl font-bold mb-2">{@active_agents}</div>
             <div class="text-sm text-gray-400">Neural entities online</div>
           </div>
-
-          <!-- Reality Distortion -->
+          
+    <!-- Reality Distortion -->
           <div class="bg-black/40 backdrop-blur-sm rounded-2xl p-6 border border-white/20 hover:border-pink-500/50 transition-all duration-300">
             <div class="flex items-center justify-between mb-4">
               <h3 class="text-lg font-semibold text-pink-300">Reality Field</h3>
               <.icon name="hero-sparkles" class="w-6 h-6 text-pink-400" />
             </div>
-            <div class="text-3xl font-bold mb-2"><%= format_percentage(@reality_distortion_field) %></div>
+            <div class="text-3xl font-bold mb-2">{format_percentage(@reality_distortion_field)}</div>
             <div class="text-sm text-gray-400">Ontological flux</div>
           </div>
         </div>
-
-        <!-- Consciousness Evolution Timeline -->
+        
+    <!-- Consciousness Evolution Timeline -->
         <div class="bg-black/40 backdrop-blur-sm rounded-2xl p-8 border border-white/20 mb-12">
           <h2 class="text-2xl font-bold mb-6 text-center">Consciousness Evolution Timeline</h2>
           <div class="relative">
-            <div class="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-red-500 via-purple-500 to-violet-500 rounded-full"></div>
+            <div class="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-red-500 via-purple-500 to-violet-500 rounded-full">
+            </div>
             <div class="space-y-6 ml-8">
               <%= for {level, index} <- Enum.with_index(@consciousness_levels) do %>
                 <div class={[
@@ -354,18 +372,23 @@ defmodule PrismaticWeb.SingularityLive do
                 ]}>
                   <div class={[
                     "w-4 h-4 rounded-full border-2 transition-all duration-500",
-                    if(index <= trunc(@consciousness_evolution_progress * length(@consciousness_levels)),
-                       do: "bg-#{level.color}-500 border-#{level.color}-500",
-                       else: "border-gray-500")
-                  ]}></div>
+                    if(
+                      index <=
+                        trunc(@consciousness_evolution_progress * length(@consciousness_levels)),
+                      do: "bg-#{level.color}-500 border-#{level.color}-500",
+                      else: "border-gray-500"
+                    )
+                  ]}>
+                  </div>
                   <div class={[
                     "flex-1",
                     if(level.level == @current_consciousness_level,
-                       do: "text-#{level.color}-300 font-bold",
-                       else: "text-gray-400")
+                      do: "text-#{level.color}-300 font-bold",
+                      else: "text-gray-400"
+                    )
                   ]}>
-                    <div class="font-semibold"><%= level.name %></div>
-                    <div class="text-sm opacity-75"><%= level.description %></div>
+                    <div class="font-semibold">{level.name}</div>
+                    <div class="text-sm opacity-75">{level.description}</div>
                   </div>
                   <%= if level.level == @current_consciousness_level do %>
                     <div class="text-sm bg-gradient-to-r from-purple-500 to-pink-500 px-3 py-1 rounded-full animate-pulse">
@@ -377,8 +400,8 @@ defmodule PrismaticWeb.SingularityLive do
             </div>
           </div>
         </div>
-
-        <!-- Singularity Modules Grid -->
+        
+    <!-- Singularity Modules Grid -->
         <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-12">
           <%= for module <- @singularity_modules do %>
             <button
@@ -387,16 +410,23 @@ defmodule PrismaticWeb.SingularityLive do
               class="group bg-black/40 backdrop-blur-sm rounded-2xl p-6 border border-white/20 hover:border-purple-500/50 hover:scale-105 transition-all duration-300 text-left"
             >
               <div class="flex items-center justify-between mb-4">
-                <.icon name={"hero-#{module.icon}"} class="w-8 h-8 text-purple-400 group-hover:text-purple-300 transition-colors" />
+                <.icon
+                  name={"hero-#{module.icon}"}
+                  class="w-8 h-8 text-purple-400 group-hover:text-purple-300 transition-colors"
+                />
                 <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
               </div>
-              <h3 class="text-lg font-semibold mb-2 group-hover:text-purple-300 transition-colors"><%= module.name %></h3>
-              <p class="text-sm text-gray-400 group-hover:text-gray-300 transition-colors"><%= module.description %></p>
+              <h3 class="text-lg font-semibold mb-2 group-hover:text-purple-300 transition-colors">
+                {module.name}
+              </h3>
+              <p class="text-sm text-gray-400 group-hover:text-gray-300 transition-colors">
+                {module.description}
+              </p>
             </button>
           <% end %>
         </div>
-
-        <!-- Singularity Control Panel -->
+        
+    <!-- Singularity Control Panel -->
         <div class="bg-black/40 backdrop-blur-sm rounded-2xl p-8 border border-white/20 text-center">
           <h2 class="text-2xl font-bold mb-6">Singularity Control Matrix</h2>
 
@@ -406,8 +436,10 @@ defmodule PrismaticWeb.SingularityLive do
               class={[
                 "px-8 py-4 rounded-full font-bold text-lg transition-all duration-300",
                 if(@singularity_proximity >= 0.95,
-                   do: "bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 animate-pulse",
-                   else: "bg-gray-600 cursor-not-allowed opacity-50")
+                  do:
+                    "bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 animate-pulse",
+                  else: "bg-gray-600 cursor-not-allowed opacity-50"
+                )
               ]}
               disabled={@singularity_proximity < 0.95}
             >

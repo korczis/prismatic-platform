@@ -15,52 +15,56 @@ defmodule PrismaticWeb.ObservabilityController do
   use PrismaticWeb, :controller
   use OpenApiSpex.ControllerSpecs
 
+  alias PrismaticWeb.Alerts.Engine
+  alias PrismaticWeb.Alerts.Rule
   alias PrismaticWeb.Metrics.Collector
-  alias PrismaticWeb.Alerts.{Engine, Rule}
   alias PrismaticWeb.Telemetry.Observability
 
-  tags ["Observability"]
+  tags(["Observability"])
 
-  operation :get_metrics,
+  operation(:get_metrics,
     summary: "Get all system metrics",
     description: "Returns comprehensive system metrics including latency, throughput, errors, and circuit breaker status",
     responses: [
-      ok: {"System metrics", "application/json", %OpenApiSpex.Schema{
-        type: :object,
-        properties: %{
-          latency: %OpenApiSpex.Schema{
-            type: :object,
-            properties: %{
-              avg: %OpenApiSpex.Schema{type: :number, description: "Average latency in milliseconds"},
-              p50: %OpenApiSpex.Schema{type: :number, description: "50th percentile latency"},
-              p95: %OpenApiSpex.Schema{type: :number, description: "95th percentile latency"},
-              p99: %OpenApiSpex.Schema{type: :number, description: "99th percentile latency"}
-            }
-          },
-          throughput: %OpenApiSpex.Schema{
-            type: :object,
-            properties: %{
-              current: %OpenApiSpex.Schema{type: :number, description: "Current requests per second"},
-              total: %OpenApiSpex.Schema{type: :integer, description: "Total requests in time window"}
-            }
-          },
-          errors: %OpenApiSpex.Schema{
-            type: :object,
-            properties: %{
-              rate: %OpenApiSpex.Schema{type: :number, description: "Error rate percentage"},
-              total: %OpenApiSpex.Schema{type: :integer, description: "Total errors in time window"}
-            }
-          },
-          circuit_breakers: %OpenApiSpex.Schema{
-            type: :object,
-            properties: %{
-              healthy_count: %OpenApiSpex.Schema{type: :integer},
-              total_count: %OpenApiSpex.Schema{type: :integer}
-            }
-          }
-        }
-      }}
+      ok:
+        {"System metrics", "application/json",
+         %OpenApiSpex.Schema{
+           type: :object,
+           properties: %{
+             latency: %OpenApiSpex.Schema{
+               type: :object,
+               properties: %{
+                 avg: %OpenApiSpex.Schema{type: :number, description: "Average latency in milliseconds"},
+                 p50: %OpenApiSpex.Schema{type: :number, description: "50th percentile latency"},
+                 p95: %OpenApiSpex.Schema{type: :number, description: "95th percentile latency"},
+                 p99: %OpenApiSpex.Schema{type: :number, description: "99th percentile latency"}
+               }
+             },
+             throughput: %OpenApiSpex.Schema{
+               type: :object,
+               properties: %{
+                 current: %OpenApiSpex.Schema{type: :number, description: "Current requests per second"},
+                 total: %OpenApiSpex.Schema{type: :integer, description: "Total requests in time window"}
+               }
+             },
+             errors: %OpenApiSpex.Schema{
+               type: :object,
+               properties: %{
+                 rate: %OpenApiSpex.Schema{type: :number, description: "Error rate percentage"},
+                 total: %OpenApiSpex.Schema{type: :integer, description: "Total errors in time window"}
+               }
+             },
+             circuit_breakers: %OpenApiSpex.Schema{
+               type: :object,
+               properties: %{
+                 healthy_count: %OpenApiSpex.Schema{type: :integer},
+                 total_count: %OpenApiSpex.Schema{type: :integer}
+               }
+             }
+           }
+         }}
     ]
+  )
 
   def get_metrics(conn, _params) do
     metrics = Collector.get_all_metrics()
@@ -70,70 +74,82 @@ defmodule PrismaticWeb.ObservabilityController do
     json(conn, metrics)
   end
 
-  operation :get_health,
+  operation(:get_health,
     summary: "Get system health status",
     description: "Returns overall system health including component status and readiness",
     responses: [
-      ok: {"System healthy", "application/json", %OpenApiSpex.Schema{
-        type: :object,
-        properties: %{
-          status: %OpenApiSpex.Schema{type: :string, description: "System health status (healthy, degraded, unhealthy)"},
-          components: %OpenApiSpex.Schema{
-            type: :object,
-            additionalProperties: %OpenApiSpex.Schema{
-              type: :object,
-              properties: %{
-                status: %OpenApiSpex.Schema{type: :string},
-                details: %OpenApiSpex.Schema{type: :object}
-              }
-            }
-          },
-          timestamp: %OpenApiSpex.Schema{type: :string, format: :"date-time"}
-        }
-      }},
-      service_unavailable: {"System unhealthy", "application/json", %OpenApiSpex.Schema{
-        type: :object,
-        properties: %{
-          status: %OpenApiSpex.Schema{type: :string, description: "System health status"},
-          components: %OpenApiSpex.Schema{type: :object},
-          timestamp: %OpenApiSpex.Schema{type: :string, format: :"date-time"}
-        }
-      }}
+      ok:
+        {"System healthy", "application/json",
+         %OpenApiSpex.Schema{
+           type: :object,
+           properties: %{
+             status: %OpenApiSpex.Schema{
+               type: :string,
+               description: "System health status (healthy, degraded, unhealthy)"
+             },
+             components: %OpenApiSpex.Schema{
+               type: :object,
+               additionalProperties: %OpenApiSpex.Schema{
+                 type: :object,
+                 properties: %{
+                   status: %OpenApiSpex.Schema{type: :string},
+                   details: %OpenApiSpex.Schema{type: :object}
+                 }
+               }
+             },
+             timestamp: %OpenApiSpex.Schema{type: :string, format: :"date-time"}
+           }
+         }},
+      service_unavailable:
+        {"System unhealthy", "application/json",
+         %OpenApiSpex.Schema{
+           type: :object,
+           properties: %{
+             status: %OpenApiSpex.Schema{type: :string, description: "System health status"},
+             components: %OpenApiSpex.Schema{type: :object},
+             timestamp: %OpenApiSpex.Schema{type: :string, format: :"date-time"}
+           }
+         }}
     ]
+  )
 
   def get_health(conn, _params) do
     health_status = perform_comprehensive_health_check()
 
-    status_code = case health_status.status do
-      "healthy" -> 200
-      "degraded" -> 200
-      "unhealthy" -> 503
-    end
+    status_code =
+      case health_status.status do
+        "healthy" -> 200
+        "degraded" -> 200
+        "unhealthy" -> 503
+      end
 
     conn
     |> put_status(status_code)
     |> json(health_status)
   end
 
-  operation :list_alerts,
+  operation(:list_alerts,
     summary: "List active alerts",
     description: "Returns all currently active alerts with their status and details",
     responses: [
-      ok: {"Active alerts", "application/json", %OpenApiSpex.Schema{
-        type: :array,
-        items: %OpenApiSpex.Schema{
-          type: :object,
-          properties: %{
-            id: %OpenApiSpex.Schema{type: :string},
-            title: %OpenApiSpex.Schema{type: :string},
-            description: %OpenApiSpex.Schema{type: :string},
-            severity: %OpenApiSpex.Schema{type: :string, description: "Alert severity level"},
-            status: %OpenApiSpex.Schema{type: :string, description: "Alert status"},
-            triggered_at: %OpenApiSpex.Schema{type: :string, format: :"date-time"}
-          }
-        }
-      }}
+      ok:
+        {"Active alerts", "application/json",
+         %OpenApiSpex.Schema{
+           type: :array,
+           items: %OpenApiSpex.Schema{
+             type: :object,
+             properties: %{
+               id: %OpenApiSpex.Schema{type: :string},
+               title: %OpenApiSpex.Schema{type: :string},
+               description: %OpenApiSpex.Schema{type: :string},
+               severity: %OpenApiSpex.Schema{type: :string, description: "Alert severity level"},
+               status: %OpenApiSpex.Schema{type: :string, description: "Alert status"},
+               triggered_at: %OpenApiSpex.Schema{type: :string, format: :"date-time"}
+             }
+           }
+         }}
     ]
+  )
 
   def list_alerts(conn, _params) do
     alerts = Engine.list_active_alerts()
@@ -142,42 +158,49 @@ defmodule PrismaticWeb.ObservabilityController do
     json(conn, formatted_alerts)
   end
 
-  operation :create_alert_rule,
+  operation(:create_alert_rule,
     summary: "Create alert rule",
     description: "Creates a new alert rule with specified thresholds and conditions",
-    request_body: {"Alert rule", "application/json", %OpenApiSpex.Schema{
-      type: :object,
-      required: [:name, :metric_name, :threshold, :operator],
-      properties: %{
-        name: %OpenApiSpex.Schema{type: :string, description: "Alert rule name"},
-        description: %OpenApiSpex.Schema{type: :string, description: "Alert rule description"},
-        metric_name: %OpenApiSpex.Schema{type: :string, description: "Metric to monitor"},
-        threshold: %OpenApiSpex.Schema{type: :number, description: "Threshold value"},
-        operator: %OpenApiSpex.Schema{type: :string, description: "Comparison operator (gt, gte, lt, lte, eq, neq)"},
-        severity: %OpenApiSpex.Schema{type: :string, description: "Alert severity (info, warning, critical)"},
-        enabled: %OpenApiSpex.Schema{type: :boolean, description: "Whether the rule is enabled"}
-      }
-    }},
+    request_body:
+      {"Alert rule", "application/json",
+       %OpenApiSpex.Schema{
+         type: :object,
+         required: [:name, :metric_name, :threshold, :operator],
+         properties: %{
+           name: %OpenApiSpex.Schema{type: :string, description: "Alert rule name"},
+           description: %OpenApiSpex.Schema{type: :string, description: "Alert rule description"},
+           metric_name: %OpenApiSpex.Schema{type: :string, description: "Metric to monitor"},
+           threshold: %OpenApiSpex.Schema{type: :number, description: "Threshold value"},
+           operator: %OpenApiSpex.Schema{type: :string, description: "Comparison operator (gt, gte, lt, lte, eq, neq)"},
+           severity: %OpenApiSpex.Schema{type: :string, description: "Alert severity (info, warning, critical)"},
+           enabled: %OpenApiSpex.Schema{type: :boolean, description: "Whether the rule is enabled"}
+         }
+       }},
     responses: [
-      created: {"Alert rule created", "application/json", %OpenApiSpex.Schema{
-        type: :object,
-        properties: %{
-          id: %OpenApiSpex.Schema{type: :string},
-          name: %OpenApiSpex.Schema{type: :string},
-          metric_name: %OpenApiSpex.Schema{type: :string},
-          threshold: %OpenApiSpex.Schema{type: :number},
-          operator: %OpenApiSpex.Schema{type: :string},
-          severity: %OpenApiSpex.Schema{type: :string},
-          enabled: %OpenApiSpex.Schema{type: :boolean}
-        }
-      }},
-      unprocessable_entity: {"Validation errors", "application/json", %OpenApiSpex.Schema{
-        type: :object,
-        properties: %{
-          error: %OpenApiSpex.Schema{type: :string}
-        }
-      }}
+      created:
+        {"Alert rule created", "application/json",
+         %OpenApiSpex.Schema{
+           type: :object,
+           properties: %{
+             id: %OpenApiSpex.Schema{type: :string},
+             name: %OpenApiSpex.Schema{type: :string},
+             metric_name: %OpenApiSpex.Schema{type: :string},
+             threshold: %OpenApiSpex.Schema{type: :number},
+             operator: %OpenApiSpex.Schema{type: :string},
+             severity: %OpenApiSpex.Schema{type: :string},
+             enabled: %OpenApiSpex.Schema{type: :boolean}
+           }
+         }},
+      unprocessable_entity:
+        {"Validation errors", "application/json",
+         %OpenApiSpex.Schema{
+           type: :object,
+           properties: %{
+             error: %OpenApiSpex.Schema{type: :string}
+           }
+         }}
     ]
+  )
 
   def create_alert_rule(conn, %{"alert_rule" => rule_params}) do
     # Convert string keys to atoms for operator
@@ -206,27 +229,32 @@ defmodule PrismaticWeb.ObservabilityController do
     end
   end
 
-  operation :acknowledge_alert,
+  operation(:acknowledge_alert,
     summary: "Acknowledge alert",
     description: "Acknowledges an active alert to indicate it has been seen",
     parameters: [
       alert_id: [in: :path, type: :string, description: "Alert ID", required: true]
     ],
     responses: [
-      ok: {"Alert acknowledged", "application/json", %OpenApiSpex.Schema{
-        type: :object,
-        properties: %{
-          id: %OpenApiSpex.Schema{type: :string},
-          status: %OpenApiSpex.Schema{type: :string},
-          acknowledged_at: %OpenApiSpex.Schema{type: :string, format: :"date-time"},
-          acknowledged_by: %OpenApiSpex.Schema{type: :string}
-        }
-      }},
-      not_found: {"Alert not found", "application/json", %OpenApiSpex.Schema{
-        type: :object,
-        properties: %{error: %OpenApiSpex.Schema{type: :string}}
-      }}
+      ok:
+        {"Alert acknowledged", "application/json",
+         %OpenApiSpex.Schema{
+           type: :object,
+           properties: %{
+             id: %OpenApiSpex.Schema{type: :string},
+             status: %OpenApiSpex.Schema{type: :string},
+             acknowledged_at: %OpenApiSpex.Schema{type: :string, format: :"date-time"},
+             acknowledged_by: %OpenApiSpex.Schema{type: :string}
+           }
+         }},
+      not_found:
+        {"Alert not found", "application/json",
+         %OpenApiSpex.Schema{
+           type: :object,
+           properties: %{error: %OpenApiSpex.Schema{type: :string}}
+         }}
     ]
+  )
 
   def acknowledge_alert(conn, %{"alert_id" => alert_id}) do
     user_id = get_current_user_id(conn)
@@ -252,52 +280,61 @@ defmodule PrismaticWeb.ObservabilityController do
     end
   end
 
-  operation :get_circuit_breakers,
+  operation(:get_circuit_breakers,
     summary: "Get circuit breaker status",
     description: "Returns the current status of all circuit breakers in the system",
     responses: [
-      ok: {"Circuit breaker status", "application/json", %OpenApiSpex.Schema{
-        type: :object,
-        properties: %{
-          healthy_count: %OpenApiSpex.Schema{type: :integer},
-          total_count: %OpenApiSpex.Schema{type: :integer},
-          breakers: %OpenApiSpex.Schema{
-            type: :array,
-            items: %OpenApiSpex.Schema{
-              type: :object,
-              properties: %{
-                name: %OpenApiSpex.Schema{type: :string},
-                state: %OpenApiSpex.Schema{type: :string, description: "Circuit breaker state (closed, open, half_open)"},
-                last_updated: %OpenApiSpex.Schema{type: :string, format: :"date-time"}
-              }
-            }
-          }
-        }
-      }}
+      ok:
+        {"Circuit breaker status", "application/json",
+         %OpenApiSpex.Schema{
+           type: :object,
+           properties: %{
+             healthy_count: %OpenApiSpex.Schema{type: :integer},
+             total_count: %OpenApiSpex.Schema{type: :integer},
+             breakers: %OpenApiSpex.Schema{
+               type: :array,
+               items: %OpenApiSpex.Schema{
+                 type: :object,
+                 properties: %{
+                   name: %OpenApiSpex.Schema{type: :string},
+                   state: %OpenApiSpex.Schema{
+                     type: :string,
+                     description: "Circuit breaker state (closed, open, half_open)"
+                   },
+                   last_updated: %OpenApiSpex.Schema{type: :string, format: :"date-time"}
+                 }
+               }
+             }
+           }
+         }}
     ]
+  )
 
   def get_circuit_breakers(conn, _params) do
     circuit_breaker_status = Collector.get_circuit_breaker_status()
     json(conn, circuit_breaker_status)
   end
 
-  operation :get_performance,
+  operation(:get_performance,
     summary: "Get performance metrics",
     description: "Returns detailed performance metrics including latency percentiles and throughput analysis",
     parameters: [
       time_range: [in: :query, type: :string, description: "Time range for metrics (5m, 1h, 24h)", example: "1h"]
     ],
     responses: [
-      ok: {"Performance metrics", "application/json", %OpenApiSpex.Schema{
-        type: :object,
-        properties: %{
-          latency: %OpenApiSpex.Schema{type: :object},
-          throughput: %OpenApiSpex.Schema{type: :object},
-          errors: %OpenApiSpex.Schema{type: :object},
-          time_range: %OpenApiSpex.Schema{type: :string}
-        }
-      }}
+      ok:
+        {"Performance metrics", "application/json",
+         %OpenApiSpex.Schema{
+           type: :object,
+           properties: %{
+             latency: %OpenApiSpex.Schema{type: :object},
+             throughput: %OpenApiSpex.Schema{type: :object},
+             errors: %OpenApiSpex.Schema{type: :object},
+             time_range: %OpenApiSpex.Schema{type: :string}
+           }
+         }}
     ]
+  )
 
   def get_performance(conn, params) do
     time_range = Map.get(params, "time_range", "1h")
@@ -313,7 +350,7 @@ defmodule PrismaticWeb.ObservabilityController do
     json(conn, performance_metrics)
   end
 
-  operation :export_metrics,
+  operation(:export_metrics,
     summary: "Export metrics in Prometheus format",
     description: "Exports all metrics in Prometheus text exposition format for external monitoring systems",
     parameters: [
@@ -322,6 +359,7 @@ defmodule PrismaticWeb.ObservabilityController do
     responses: [
       ok: {"Prometheus metrics", "text/plain", %OpenApiSpex.Schema{type: :string}}
     ]
+  )
 
   def export_metrics(conn, params) do
     include_help = Map.get(params, "include_help", "true") == "true"
@@ -439,96 +477,105 @@ defmodule PrismaticWeb.ObservabilityController do
     lines = []
 
     # Latency metrics
-    lines = if include_help do
-      [
-        "# HELP prismatic_latency_avg_ms Average response latency in milliseconds",
-        "# TYPE prismatic_latency_avg_ms gauge" | lines
-      ]
-    else
-      lines
-    end
+    lines =
+      if include_help do
+        [
+          "# HELP prismatic_latency_avg_ms Average response latency in milliseconds",
+          "# TYPE prismatic_latency_avg_ms gauge" | lines
+        ]
+      else
+        lines
+      end
 
     lines = ["prismatic_latency_avg_ms #{metrics.latency.avg} #{timestamp}" | lines]
 
-    lines = if include_help do
-      [
-        "# HELP prismatic_latency_p95_ms 95th percentile response latency in milliseconds",
-        "# TYPE prismatic_latency_p95_ms gauge" | lines
-      ]
-    else
-      lines
-    end
+    lines =
+      if include_help do
+        [
+          "# HELP prismatic_latency_p95_ms 95th percentile response latency in milliseconds",
+          "# TYPE prismatic_latency_p95_ms gauge" | lines
+        ]
+      else
+        lines
+      end
 
     lines = ["prismatic_latency_p95_ms #{metrics.latency.p95} #{timestamp}" | lines]
 
     # Throughput metrics
-    lines = if include_help do
-      [
-        "# HELP prismatic_throughput_rps Current requests per second",
-        "# TYPE prismatic_throughput_rps gauge" | lines
-      ]
-    else
-      lines
-    end
+    lines =
+      if include_help do
+        [
+          "# HELP prismatic_throughput_rps Current requests per second",
+          "# TYPE prismatic_throughput_rps gauge" | lines
+        ]
+      else
+        lines
+      end
 
     lines = ["prismatic_throughput_rps #{metrics.throughput.current} #{timestamp}" | lines]
 
     # Error metrics
-    lines = if include_help do
-      [
-        "# HELP prismatic_error_rate_percent Error rate as percentage",
-        "# TYPE prismatic_error_rate_percent gauge" | lines
-      ]
-    else
-      lines
-    end
+    lines =
+      if include_help do
+        [
+          "# HELP prismatic_error_rate_percent Error rate as percentage",
+          "# TYPE prismatic_error_rate_percent gauge" | lines
+        ]
+      else
+        lines
+      end
 
     lines = ["prismatic_error_rate_percent #{metrics.errors.rate} #{timestamp}" | lines]
 
     # Circuit breaker metrics
-    lines = if include_help do
-      [
-        "# HELP prismatic_circuit_breakers_healthy Number of healthy circuit breakers",
-        "# TYPE prismatic_circuit_breakers_healthy gauge" | lines
-      ]
-    else
-      lines
-    end
+    lines =
+      if include_help do
+        [
+          "# HELP prismatic_circuit_breakers_healthy Number of healthy circuit breakers",
+          "# TYPE prismatic_circuit_breakers_healthy gauge" | lines
+        ]
+      else
+        lines
+      end
 
     lines = ["prismatic_circuit_breakers_healthy #{metrics.circuit_breakers.healthy_count} #{timestamp}" | lines]
 
-    lines = if include_help do
-      [
-        "# HELP prismatic_circuit_breakers_total Total number of circuit breakers",
-        "# TYPE prismatic_circuit_breakers_total gauge" | lines
-      ]
-    else
-      lines
-    end
+    lines =
+      if include_help do
+        [
+          "# HELP prismatic_circuit_breakers_total Total number of circuit breakers",
+          "# TYPE prismatic_circuit_breakers_total gauge" | lines
+        ]
+      else
+        lines
+      end
 
     lines = ["prismatic_circuit_breakers_total #{metrics.circuit_breakers.total_count} #{timestamp}" | lines]
 
     # Individual circuit breaker states
-    lines = Enum.reduce(metrics.circuit_breakers.breakers, lines, fn breaker, acc_lines ->
-      state_value = case breaker.state do
-        "closed" -> 0
-        "half_open" -> 1
-        "open" -> 2
-      end
+    lines =
+      Enum.reduce(metrics.circuit_breakers.breakers, lines, fn breaker, acc_lines ->
+        state_value =
+          case breaker.state do
+            "closed" -> 0
+            "half_open" -> 1
+            "open" -> 2
+          end
 
-      help_lines = if include_help do
-        [
-          "# HELP prismatic_circuit_breaker_state Circuit breaker state (0=closed, 1=half_open, 2=open)",
-          "# TYPE prismatic_circuit_breaker_state gauge"
-        ]
-      else
-        []
-      end
+        help_lines =
+          if include_help do
+            [
+              "# HELP prismatic_circuit_breaker_state Circuit breaker state (0=closed, 1=half_open, 2=open)",
+              "# TYPE prismatic_circuit_breaker_state gauge"
+            ]
+          else
+            []
+          end
 
-      metric_line = "prismatic_circuit_breaker_state{name=\"#{breaker.name}\"} #{state_value} #{timestamp}"
+        metric_line = "prismatic_circuit_breaker_state{name=\"#{breaker.name}\"} #{state_value} #{timestamp}"
 
-      help_lines ++ [metric_line | acc_lines]
-    end)
+        help_lines ++ [metric_line | acc_lines]
+      end)
 
     lines
     |> Enum.reverse()

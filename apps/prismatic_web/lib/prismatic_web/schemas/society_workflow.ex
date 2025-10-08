@@ -7,11 +7,14 @@ defmodule PrismaticWeb.Schemas.SocietyWorkflow do
   """
 
   use Ecto.Schema
+
   import Ecto.Changeset
   import Ecto.Query
 
   alias Prismatic.Repo
-  alias PrismaticWeb.Schemas.{Society, SocietyExecution, SocietyTask}
+  alias PrismaticWeb.Schemas.Society
+  alias PrismaticWeb.Schemas.SocietyExecution
+  alias PrismaticWeb.Schemas.SocietyTask
 
   @type workflow_status :: :draft | :active | :deprecated | :archived
   @type execution_pattern :: :sequential | :parallel | :conditional | :hybrid | :event_driven
@@ -124,6 +127,7 @@ defmodule PrismaticWeb.Schemas.SocietyWorkflow do
           else
             [definition: "missing required keys: #{Enum.join(missing_keys, ", ")}"]
           end
+
         _ ->
           [definition: "must be a map"]
       end
@@ -131,10 +135,12 @@ defmodule PrismaticWeb.Schemas.SocietyWorkflow do
   end
 
   defp validate_workflow_steps(steps) when is_list(steps) do
-    invalid_steps = Enum.with_index(steps)
-    |> Enum.reject(fn {step, _index} ->
-      is_map(step) and Map.has_key?(step, "id") and Map.has_key?(step, "type")
-    end)
+    invalid_steps =
+      steps
+      |> Enum.with_index()
+      |> Enum.reject(fn {step, _index} ->
+        is_map(step) and Map.has_key?(step, "id") and Map.has_key?(step, "type")
+      end)
 
     if Enum.empty?(invalid_steps) do
       []
@@ -142,6 +148,7 @@ defmodule PrismaticWeb.Schemas.SocietyWorkflow do
       [definition: "steps must contain 'id' and 'type' fields"]
     end
   end
+
   defp validate_workflow_steps(_), do: [definition: "steps must be a list"]
 
   defp validate_dependencies(changeset) do
@@ -150,6 +157,7 @@ defmodule PrismaticWeb.Schemas.SocietyWorkflow do
         deps when is_list(deps) ->
           invalid_deps = Enum.reject(deps, &is_binary(&1))
           if Enum.empty?(invalid_deps), do: [], else: [dependencies: "must be a list of strings"]
+
         _ ->
           [dependencies: "must be a list"]
       end
@@ -162,6 +170,7 @@ defmodule PrismaticWeb.Schemas.SocietyWorkflow do
         caps when is_list(caps) ->
           invalid_caps = Enum.reject(caps, &(is_binary(&1) and String.length(&1) > 0 and String.length(&1) <= 100))
           if Enum.empty?(invalid_caps), do: [], else: [required_capabilities: "contains invalid capabilities"]
+
         _ ->
           [required_capabilities: "must be a list"]
       end
@@ -245,7 +254,8 @@ defmodule PrismaticWeb.Schemas.SocietyWorkflow do
   Gets a society workflow by ID with preloaded associations.
   """
   def get_society_workflow_with_associations!(id) do
-    Repo.get!(__MODULE__, id)
+    __MODULE__
+    |> Repo.get!(id)
     |> Repo.preload([:society, :executions])
   end
 
@@ -253,36 +263,34 @@ defmodule PrismaticWeb.Schemas.SocietyWorkflow do
   Lists all workflows for a society.
   """
   def list_workflows_by_society(society_id) do
-    from(w in __MODULE__, where: w.society_id == ^society_id)
-    |> Repo.all()
+    Repo.all(from(w in __MODULE__, where: w.society_id == ^society_id))
   end
 
   @doc """
   Lists active workflows for a society.
   """
   def list_active_workflows_by_society(society_id) do
-    from(w in __MODULE__, where: w.society_id == ^society_id and w.status == "active")
-    |> Repo.all()
+    Repo.all(from(w in __MODULE__, where: w.society_id == ^society_id and w.status == "active"))
   end
 
   @doc """
   Lists workflows by status.
   """
   def list_workflows_by_status(status) do
-    from(w in __MODULE__, where: w.status == ^status)
-    |> Repo.all()
+    Repo.all(from(w in __MODULE__, where: w.status == ^status))
   end
 
   @doc """
   Finds workflows with required capabilities.
   """
   def find_workflows_with_capabilities(society_id, capabilities) when is_list(capabilities) do
-    from(w in __MODULE__,
-      where: w.society_id == ^society_id and
-             w.status == "active" and
-             fragment("? && ?", w.required_capabilities, ^capabilities)
+    Repo.all(
+      from(w in __MODULE__,
+        where:
+          w.society_id == ^society_id and w.status == "active" and
+            fragment("? && ?", w.required_capabilities, ^capabilities)
+      )
     )
-    |> Repo.all()
   end
 
   @doc """
@@ -337,11 +345,12 @@ defmodule PrismaticWeb.Schemas.SocietyWorkflow do
   Gets workflow statistics.
   """
   def get_workflow_stats(%__MODULE__{} = workflow) do
-    success_rate = if workflow.execution_count > 0 do
-      workflow.success_count / workflow.execution_count * 100
-    else
-      0.0
-    end
+    success_rate =
+      if workflow.execution_count > 0 do
+        workflow.success_count / workflow.execution_count * 100
+      else
+        0.0
+      end
 
     %{
       execution_count: workflow.execution_count,
@@ -366,20 +375,25 @@ defmodule PrismaticWeb.Schemas.SocietyWorkflow do
     case Enum.reject(required_fields, &Map.has_key?(definition, &1)) do
       [] ->
         validate_steps_structure(definition["steps"])
+
       missing ->
         {:error, "Missing required fields: #{Enum.join(missing, ", ")}"}
     end
   end
+
   def validate_workflow_definition(_), do: {:error, "Definition must be a map"}
 
   defp validate_steps_structure(steps) when is_list(steps) do
-    case Enum.with_index(steps) |> Enum.find(fn {step, _} ->
-      not (is_map(step) and Map.has_key?(step, "id") and Map.has_key?(step, "type"))
-    end) do
+    case steps
+         |> Enum.with_index()
+         |> Enum.find(fn {step, _} ->
+           not (is_map(step) and Map.has_key?(step, "id") and Map.has_key?(step, "type"))
+         end) do
       nil -> :ok
       {_step, index} -> {:error, "Step at index #{index} missing required 'id' or 'type' field"}
     end
   end
+
   defp validate_steps_structure(_), do: {:error, "Steps must be a list"}
 
   @doc """
@@ -387,7 +401,7 @@ defmodule PrismaticWeb.Schemas.SocietyWorkflow do
   """
   def executable?(%__MODULE__{} = workflow) do
     workflow.status == "active" and is_map(workflow.definition) and
-    Map.has_key?(workflow.definition, "steps") and is_list(workflow.definition["steps"])
+      Map.has_key?(workflow.definition, "steps") and is_list(workflow.definition["steps"])
   end
 
   @doc """
@@ -397,8 +411,7 @@ defmodule PrismaticWeb.Schemas.SocietyWorkflow do
     if Enum.empty?(workflow.dependencies) do
       []
     else
-      from(w in __MODULE__, where: w.id in ^workflow.dependencies)
-      |> Repo.all()
+      Repo.all(from(w in __MODULE__, where: w.id in ^workflow.dependencies))
     end
   end
 end

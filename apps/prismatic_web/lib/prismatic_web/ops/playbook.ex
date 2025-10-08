@@ -33,10 +33,12 @@ defmodule PrismaticWeb.Ops.Playbook do
   """
 
   use Ecto.Schema
+
   import Ecto.Changeset
 
   alias PrismaticWeb.Accounts.User
-  alias PrismaticWeb.Ops.{Execution, Metric}
+  alias PrismaticWeb.Ops.Execution
+  alias PrismaticWeb.Ops.Metric
 
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id
@@ -48,26 +50,26 @@ defmodule PrismaticWeb.Ops.Playbook do
   @status_values ~w(draft review approved active deprecated archived)a
 
   schema "ops_playbooks" do
-    field :name, :string
-    field :description, :string
-    field :taxonomy, Ecto.Enum, values: @taxonomy_values
-    field :classification_level, Ecto.Enum, values: @classification_levels
-    field :template_content, :string
-    field :template_variables, {:array, :string}, default: []
-    field :version, :string, default: "1.0.0"
-    field :status, Ecto.Enum, values: @status_values, default: :draft
-    field :tags, {:array, :string}, default: []
-    field :metadata, :map, default: %{}
-    field :approved_at, :utc_datetime_usec
-    field :execution_count, :integer, default: 0
-    field :success_rate, :float, default: 0.0
-    field :average_duration_minutes, :float
+    field(:name, :string)
+    field(:description, :string)
+    field(:taxonomy, Ecto.Enum, values: @taxonomy_values)
+    field(:classification_level, Ecto.Enum, values: @classification_levels)
+    field(:template_content, :string)
+    field(:template_variables, {:array, :string}, default: [])
+    field(:version, :string, default: "1.0.0")
+    field(:status, Ecto.Enum, values: @status_values, default: :draft)
+    field(:tags, {:array, :string}, default: [])
+    field(:metadata, :map, default: %{})
+    field(:approved_at, :utc_datetime_usec)
+    field(:execution_count, :integer, default: 0)
+    field(:success_rate, :float, default: 0.0)
+    field(:average_duration_minutes, :float)
 
-    belongs_to :creator, User, foreign_key: :created_by
-    belongs_to :approver, User, foreign_key: :approved_by
+    belongs_to(:creator, User, foreign_key: :created_by)
+    belongs_to(:approver, User, foreign_key: :approved_by)
 
-    has_many :executions, Execution, foreign_key: :playbook_id
-    has_many :metrics, Metric, foreign_key: :playbook_id
+    has_many(:executions, Execution, foreign_key: :playbook_id)
+    has_many(:metrics, Metric, foreign_key: :playbook_id)
 
     timestamps(type: :utc_datetime_usec)
   end
@@ -171,12 +173,10 @@ defmodule PrismaticWeb.Ops.Playbook do
   """
   @spec render_template(t(), map()) :: {:ok, String.t()} | {:error, String.t()}
   def render_template(%__MODULE__{template_content: template}, variables) when is_map(variables) do
-    try do
-      rendered = EEx.eval_string(template, assigns: variables)
-      {:ok, rendered}
-    rescue
-      error -> {:error, "Template rendering failed: #{inspect(error)}"}
-    end
+    rendered = EEx.eval_string(template, assigns: variables)
+    {:ok, rendered}
+  rescue
+    error -> {:error, "Template rendering failed: #{inspect(error)}"}
   end
 
   @doc """
@@ -184,7 +184,7 @@ defmodule PrismaticWeb.Ops.Playbook do
   """
   @spec validate_template_variables(t(), map()) :: :ok | {:error, [String.t()]}
   def validate_template_variables(%__MODULE__{template_variables: required}, provided) do
-    missing = required -- Map.keys(provided) |> Enum.map(&to_string/1)
+    missing = Enum.map(required -- Map.keys(provided), &to_string/1)
 
     case missing do
       [] -> :ok
@@ -228,7 +228,9 @@ defmodule PrismaticWeb.Ops.Playbook do
 
   defp validate_version_format(changeset) do
     case get_change(changeset, :version) do
-      nil -> changeset
+      nil ->
+        changeset
+
       version ->
         if Regex.match?(~r/^\d+\.\d+\.\d+$/, version) do
           changeset
@@ -243,13 +245,20 @@ defmodule PrismaticWeb.Ops.Playbook do
     new_status = get_change(changeset, :status)
 
     case {old_status, new_status} do
-      {_, nil} -> changeset
-      {:archived, _} -> add_error(changeset, :status, "Cannot change status of archived playbook")
+      {_, nil} ->
+        changeset
+
+      {:archived, _} ->
+        add_error(changeset, :status, "Cannot change status of archived playbook")
+
       {:draft, status} when status not in [:review, :archived] ->
         add_error(changeset, :status, "Draft playbooks can only move to review or archived")
+
       {:review, status} when status not in [:approved, :draft, :archived] ->
         add_error(changeset, :status, "Review playbooks can only move to approved, draft, or archived")
-      _ -> changeset
+
+      _ ->
+        changeset
     end
   end
 
@@ -261,6 +270,7 @@ defmodule PrismaticWeb.Ops.Playbook do
         else
           changeset
         end
+
       _ ->
         changeset
     end
@@ -268,7 +278,9 @@ defmodule PrismaticWeb.Ops.Playbook do
 
   defp validate_template_syntax(changeset) do
     case get_change(changeset, :template_content) do
-      nil -> changeset
+      nil ->
+        changeset
+
       template ->
         try do
           EEx.compile_string(template)
@@ -281,7 +293,9 @@ defmodule PrismaticWeb.Ops.Playbook do
 
   defp extract_template_variables(changeset) do
     case get_change(changeset, :template_content) do
-      nil -> changeset
+      nil ->
+        changeset
+
       template ->
         variables = extract_variables_from_template(template)
         put_change(changeset, :template_variables, variables)
@@ -290,7 +304,8 @@ defmodule PrismaticWeb.Ops.Playbook do
 
   defp extract_variables_from_template(template) do
     # Extract variables from <%= @variable %> patterns
-    Regex.scan(~r/<%= @(\w+) %>/, template, capture: :all_but_first)
+    ~r/<%= @(\w+) %>/
+    |> Regex.scan(template, capture: :all_but_first)
     |> List.flatten()
     |> Enum.uniq()
   end

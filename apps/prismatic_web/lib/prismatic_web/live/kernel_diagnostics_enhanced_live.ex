@@ -28,7 +28,7 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
       Process.send_after(self(), :update_enhanced_diagnostics, 1000)
       Process.send_after(self(), :run_predictive_health_analysis, 5000)
       Process.send_after(self(), :update_anomaly_detection, 3000)
-      Process.send_after(self(), :generate_health_insights, 15000)
+      Process.send_after(self(), :generate_health_insights, 15_000)
     end
 
     {:ok,
@@ -45,17 +45,17 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
     case find_enhanced_diagnostic_by_id(socket.assigns.diagnostic_results, diagnostic_id) do
       nil ->
         {:noreply,
-          socket
-          |> put_flash(:error, "Enhanced diagnostic result not found")
-          |> push_navigate(to: "/kernel/diagnostics")}
+         socket
+         |> put_flash(:error, "Enhanced diagnostic result not found")
+         |> push_navigate(to: "/kernel/diagnostics")}
 
       diagnostic ->
         {:noreply,
-          socket
-          |> assign(:selected_diagnostic, diagnostic)
-          |> assign(:show_details, true)
-          |> assign(:view, :show)
-          |> assign(:page_title, "Enhanced Diagnostic Details")}
+         socket
+         |> assign(:selected_diagnostic, diagnostic)
+         |> assign(:show_details, true)
+         |> assign(:view, :show)
+         |> assign(:page_title, "Enhanced Diagnostic Details")}
     end
   end
 
@@ -78,7 +78,7 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
 
   @impl true
   def handle_info(:run_predictive_health_analysis, socket) do
-    Process.send_after(self(), :run_predictive_health_analysis, 30000)
+    Process.send_after(self(), :run_predictive_health_analysis, 30_000)
 
     # Run predictive health analysis in background
     Task.start(fn -> execute_predictive_health_analysis(self()) end)
@@ -95,7 +95,7 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
 
   @impl true
   def handle_info(:generate_health_insights, socket) do
-    Process.send_after(self(), :generate_health_insights, 60000)
+    Process.send_after(self(), :generate_health_insights, 60_000)
 
     # Generate AI-powered health insights
     Task.start(fn -> generate_ai_health_insights(self()) end)
@@ -154,8 +154,17 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
      socket
      |> put_flash(:info, "🚀 Ultimate diagnostic analysis initiated: #{operation_id}")
      |> update(:active_diagnostic_operations, fn ops ->
-       [%{id: operation_id, type: "ultimate_diagnostics", status: "running",
-         started_at: DateTime.utc_now(), progress: 0, current_step: "Initializing"} | ops]
+       [
+         %{
+           id: operation_id,
+           type: "ultimate_diagnostics",
+           status: "running",
+           started_at: DateTime.utc_now(),
+           progress: 0,
+           current_step: "Initializing"
+         }
+         | ops
+       ]
      end)}
   end
 
@@ -174,27 +183,21 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
     # Generate comprehensive health report
     Task.start(fn -> generate_comprehensive_health_report(report_id, self()) end)
 
-    {:noreply,
-     socket
-     |> put_flash(:info, "📊 Generating comprehensive health report: #{report_id}")}
+    {:noreply, put_flash(socket, :info, "📊 Generating comprehensive health report: #{report_id}")}
   end
 
   @impl true
   def handle_event("trigger_predictive_maintenance", _params, socket) do
     maintenance_id = "pred_maint_#{System.unique_integer()}"
 
-    {:noreply,
-     socket
-     |> put_flash(:info, "🔮 Predictive maintenance scheduled: #{maintenance_id}")}
+    {:noreply, put_flash(socket, :info, "🔮 Predictive maintenance scheduled: #{maintenance_id}")}
   end
 
   @impl true
   def handle_event("export_diagnostic_data", %{"format" => format}, socket) do
     export_id = "export_#{System.unique_integer()}"
 
-    {:noreply,
-     socket
-     |> put_flash(:success, "📤 Diagnostic data exported as #{format}: #{export_id}")}
+    {:noreply, put_flash(socket, :success, "📤 Diagnostic data exported as #{format}: #{export_id}")}
   end
 
   @impl true
@@ -247,13 +250,14 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
     categories = [:system_health, :performance, :security, :data_integrity, :network, :resources]
 
     Map.new(categories, fn category ->
-      {category, %{
-        status: Enum.random([:excellent, :good, :warning, :critical]),
-        score: :rand.uniform(40) + 60,
-        metrics: generate_category_metrics(category),
-        trends: generate_category_trends(),
-        recommendations: generate_category_recommendations(category)
-      }}
+      {category,
+       %{
+         status: Enum.random([:excellent, :good, :warning, :critical]),
+         score: :rand.uniform(40) + 60,
+         metrics: generate_category_metrics(category),
+         trends: generate_category_trends(),
+         recommendations: generate_category_recommendations(category)
+       }}
     end)
   end
 
@@ -361,6 +365,7 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
       automated_actions: generate_automated_actions(status)
     }
   end
+
   defp generate_risk_assessment(:excellent) do
     %{immediate: 0.02, short_term: 0.05, long_term: 0.12}
   end
@@ -421,6 +426,7 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
       "Network latency improvements detected in EU regions"
     ]
   end
+
   defp generate_automated_actions(:warning) do
     [
       "Scheduled memory cleanup in 30 minutes",
@@ -500,12 +506,13 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
   defp generate_health_trends do
     %{
       overall_trend: :improving,
-      trend_data: Enum.map(0..23, fn i ->
-        %{
-          timestamp: DateTime.add(DateTime.utc_now(), -i * 3600, :second),
-          score: :rand.uniform(20) + 75 + (:rand.uniform() - 0.5) * 10
-        }
-      end),
+      trend_data:
+        Enum.map(0..23, fn i ->
+          %{
+            timestamp: DateTime.add(DateTime.utc_now(), -i * 3600, :second),
+            score: :rand.uniform(20) + 75 + (:rand.uniform() - 0.5) * 10
+          }
+        end),
       trend_analysis: %{
         slope: 0.15,
         correlation: 0.89,
@@ -538,6 +545,7 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
 
     Enum.map(0..9, fn i ->
       timestamp = DateTime.add(now, -i * 3600, :second)
+
       %{
         timestamp: timestamp,
         overall_score: :rand.uniform(30) + 70,
@@ -552,14 +560,12 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
   # Background Processing Functions
 
   defp subscribe_to_diagnostic_events do
-    try do
-      Phoenix.PubSub.subscribe(PrismaticKernel.PubSub, "kernel:diagnostics_enhanced")
-      Phoenix.PubSub.subscribe(PrismaticKernel.PubSub, "kernel:anomaly_detection")
-      Phoenix.PubSub.subscribe(PrismaticKernel.PubSub, "kernel:predictive_health")
-    rescue
-      _ ->
-        Phoenix.PubSub.subscribe(Prismatic.PubSub, "kernel:diagnostics_enhanced")
-    end
+    Phoenix.PubSub.subscribe(PrismaticKernel.PubSub, "kernel:diagnostics_enhanced")
+    Phoenix.PubSub.subscribe(PrismaticKernel.PubSub, "kernel:anomaly_detection")
+    Phoenix.PubSub.subscribe(PrismaticKernel.PubSub, "kernel:predictive_health")
+  rescue
+    _ ->
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "kernel:diagnostics_enhanced")
   end
 
   defp execute_predictive_health_analysis(parent_pid) do
@@ -671,30 +677,34 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
   defp update_real_time_metrics(socket) do
     current_metrics = socket.assigns.real_time_metrics
 
-    updated_metrics = %{current_metrics |
-      system_load: Map.new(current_metrics.system_load, fn {key, value} ->
-        variation = (:rand.uniform() - 0.5) * 5
-        {key, max(0, min(100, value + variation))}
-      end),
-      application_metrics: Map.new(current_metrics.application_metrics, fn {key, value} ->
-        variation = (:rand.uniform() - 0.5) * (if key == :error_rate, do: 0.01, else: 10)
-        {key, max(0, value + variation)}
-      end)
+    updated_metrics = %{
+      current_metrics
+      | system_load:
+          Map.new(current_metrics.system_load, fn {key, value} ->
+            variation = (:rand.uniform() - 0.5) * 5
+            {key, max(0, min(100, value + variation))}
+          end),
+        application_metrics:
+          Map.new(current_metrics.application_metrics, fn {key, value} ->
+            variation = (:rand.uniform() - 0.5) * if key == :error_rate, do: 0.01, else: 10
+            {key, max(0, value + variation)}
+          end)
     }
 
     assign(socket, :real_time_metrics, updated_metrics)
   end
 
   defp update_diagnostic_progress(socket) do
-    updated_ops = Enum.map(socket.assigns.active_diagnostic_operations, fn op ->
-      if op.status == "running" do
-        new_progress = min(100, op.progress + :rand.uniform(20))
-        status = if new_progress >= 100, do: "completed", else: "running"
-        %{op | progress: new_progress, status: status}
-      else
-        op
-      end
-    end)
+    updated_ops =
+      Enum.map(socket.assigns.active_diagnostic_operations, fn op ->
+        if op.status == "running" do
+          new_progress = min(100, op.progress + :rand.uniform(20))
+          status = if new_progress >= 100, do: "completed", else: "running"
+          %{op | progress: new_progress, status: status}
+        else
+          op
+        end
+      end)
 
     assign(socket, :active_diagnostic_operations, updated_ops)
   end
@@ -708,9 +718,10 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
     current_anomalies = socket.assigns.anomaly_detection
 
     # Simulate anomaly detection updates
-    updated_anomalies = %{current_anomalies |
-      detection_accuracy: current_anomalies.detection_accuracy + (:rand.uniform() - 0.5) * 2,
-      response_time: current_anomalies.response_time + (:rand.uniform() - 0.5) * 0.5
+    updated_anomalies = %{
+      current_anomalies
+      | detection_accuracy: current_anomalies.detection_accuracy + (:rand.uniform() - 0.5) * 2,
+        response_time: current_anomalies.response_time + (:rand.uniform() - 0.5) * 0.5
     }
 
     assign(socket, :anomaly_detection, updated_anomalies)
@@ -718,13 +729,11 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
 
   defp maybe_trigger_predictive_healing(socket, insights) do
     if socket.assigns.auto_healing_enabled and
-       insights.health_forecast.next_24h < 85 do
-
+         insights.health_forecast.next_24h < 85 do
       operation_id = "predictive_heal_#{System.unique_integer()}"
       Task.start(fn -> execute_predictive_healing(operation_id, self()) end)
 
-      socket
-      |> put_flash(:info, "🤖 Predictive healing triggered based on health forecast")
+      put_flash(socket, :info, "🤖 Predictive healing triggered based on health forecast")
     else
       socket
     end
@@ -737,9 +746,9 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
 
   defp create_anomaly_alert(anomaly) do
     %{
-      id: :crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower),
+      id: 8 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower),
       level: severity_to_level(anomaly.severity),
-      title: "Anomaly Detected: #{String.replace(anomaly.type, "_", " ") |> String.capitalize()}",
+      title: "Anomaly Detected: #{anomaly.type |> String.replace("_", " ") |> String.capitalize()}",
       message: anomaly.description,
       timestamp: anomaly.detected_at,
       actions: anomaly.suggested_actions,
@@ -876,8 +885,8 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
           subtitle="AI-powered comprehensive system health analysis with predictive insights and self-healing capabilities"
         />
       </div>
-
-      <!-- Enhanced Alerts -->
+      
+    <!-- Enhanced Alerts -->
       <%= if length(@alerts) > 0 do %>
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
           <div class="space-y-3">
@@ -898,7 +907,9 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
                       <h4 class="font-medium">{alert.title}</h4>
                       <p class="text-sm opacity-90">{alert.message}</p>
                       <%= if Map.get(alert, :confidence) do %>
-                        <p class="text-xs opacity-75">Confidence: {Float.round(alert.confidence * 100, 1)}%</p>
+                        <p class="text-xs opacity-75">
+                          Confidence: {Float.round(alert.confidence * 100, 1)}%
+                        </p>
                       <% end %>
                     </div>
                   </div>
@@ -922,8 +933,8 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
           </div>
         </div>
       <% end %>
-
-      <!-- Navigation Tabs -->
+      
+    <!-- Navigation Tabs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div class="bg-white dark:bg-gray-800 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700">
           <nav class="flex gap-x-6 px-6 -mb-px" aria-label="Tabs">
@@ -936,8 +947,8 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
           </nav>
         </div>
       </div>
-
-      <!-- Main Content -->
+      
+    <!-- Main Content -->
       <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
         <%= case @active_tab do %>
           <% "overview" -> %>
@@ -972,7 +983,8 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
         "border-b-2 py-3 px-1 text-sm font-medium transition-colors whitespace-nowrap inline-flex items-center",
         if(@tab == @active_tab,
           do: "border-indigo-600 text-indigo-600 dark:border-indigo-400 dark:text-indigo-400",
-          else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+          else:
+            "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
         )
       ]}
       aria-current={if @tab == @active_tab, do: "page", else: false}
@@ -1021,8 +1033,8 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
           </button>
         </div>
       </div>
-
-      <!-- Real-time Health Overview -->
+      
+    <!-- Real-time Health Overview -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <.enhanced_metric_card
           title="Overall Health"
@@ -1049,8 +1061,8 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
           color="purple"
         />
       </div>
-
-      <!-- Recent Diagnostic Results -->
+      
+    <!-- Recent Diagnostic Results -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
           Recent Diagnostic Results
@@ -1104,8 +1116,8 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
         <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
           📊 Real-time System Metrics
         </h3>
-
-        <!-- System Load Metrics -->
+        
+    <!-- System Load Metrics -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
           <%= for {metric, value} <- @real_time_metrics.system_load do %>
             <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
@@ -1121,13 +1133,14 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
                 <div
                   class="bg-gradient-to-r from-indigo-500 to-purple-600 h-2 rounded-full transition-all duration-300"
                   style={"width: #{min(100, value)}%"}
-                ></div>
+                >
+                </div>
               </div>
             </div>
           <% end %>
         </div>
-
-        <!-- Application Metrics -->
+        
+    <!-- Application Metrics -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           <%= for {metric, value} <- @real_time_metrics.application_metrics do %>
             <div class="text-center p-4 bg-blue-50 dark:bg-blue-900 rounded-lg">
@@ -1202,8 +1215,8 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
         <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
           🚨 Anomaly Detection System
         </h3>
-
-        <!-- Detection Statistics -->
+        
+    <!-- Detection Statistics -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
           <.enhanced_metric_card
             title="Active Anomalies"
@@ -1230,8 +1243,8 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
             color="purple"
           />
         </div>
-
-        <!-- Active Anomalies -->
+        
+    <!-- Active Anomalies -->
         <div class="space-y-4">
           <h4 class="font-medium text-gray-900 dark:text-white">Active Anomalies</h4>
           <%= for anomaly <- @anomaly_detection.active_anomalies do %>
@@ -1284,8 +1297,8 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
         <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
           🩺 Self-Healing Operations
         </h3>
-
-        <!-- Auto-healing Status -->
+        
+    <!-- Auto-healing Status -->
         <div class="flex items-center justify-between mb-6 p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
           <div class="flex items-center space-x-3">
             <span class={[
@@ -1310,8 +1323,8 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
             </button>
           <% end %>
         </div>
-
-        <!-- Active Healing Operations -->
+        
+    <!-- Active Healing Operations -->
         <%= if length(@active_diagnostic_operations) > 0 do %>
           <div class="space-y-4">
             <h4 class="font-medium text-gray-900 dark:text-white">Active Operations</h4>
@@ -1334,7 +1347,8 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
                   <div
                     class="bg-gradient-to-r from-blue-600 to-indigo-600 h-3 rounded-full transition-all duration-500"
                     style={"width: #{operation.progress}%"}
-                  ></div>
+                  >
+                  </div>
                 </div>
               </div>
             <% end %>
@@ -1353,8 +1367,8 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
         <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
           📋 Diagnostic Reports & Documentation
         </h3>
-
-        <!-- Report Generation -->
+        
+    <!-- Report Generation -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
           <button
             phx-click="generate_health_report"
@@ -1377,18 +1391,22 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
             📄 Export CSV
           </button>
         </div>
-
-        <!-- AI-Generated Insights -->
+        
+    <!-- AI-Generated Insights -->
         <%= if Map.get(@ai_health_insights, :system_analysis) do %>
           <div class="bg-purple-50 dark:bg-purple-900 rounded-lg p-4 border border-purple-200 dark:border-purple-700">
-            <h4 class="font-medium text-purple-900 dark:text-purple-100 mb-3">🤖 AI-Generated Health Insights</h4>
+            <h4 class="font-medium text-purple-900 dark:text-purple-100 mb-3">
+              🤖 AI-Generated Health Insights
+            </h4>
             <p class="text-sm text-purple-800 dark:text-purple-200 mb-4">
               {@ai_health_insights.system_analysis.health_summary}
             </p>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <h5 class="text-sm font-medium text-purple-800 dark:text-purple-200 mb-2">Key Strengths</h5>
+                <h5 class="text-sm font-medium text-purple-800 dark:text-purple-200 mb-2">
+                  Key Strengths
+                </h5>
                 <ul class="space-y-1">
                   <%= for strength <- @ai_health_insights.system_analysis.key_strengths do %>
                     <li class="text-xs text-purple-700 dark:text-purple-300 flex items-center">
@@ -1400,7 +1418,9 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
               </div>
 
               <div>
-                <h5 class="text-sm font-medium text-purple-800 dark:text-purple-200 mb-2">Improvement Areas</h5>
+                <h5 class="text-sm font-medium text-purple-800 dark:text-purple-200 mb-2">
+                  Improvement Areas
+                </h5>
                 <ul class="space-y-1">
                   <%= for area <- @ai_health_insights.system_analysis.improvement_areas do %>
                     <li class="text-xs text-purple-700 dark:text-purple-300 flex items-center">

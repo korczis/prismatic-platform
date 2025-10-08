@@ -4,6 +4,7 @@ defmodule PrismaticWeb.Schemas.LabQuota do
   """
 
   use Ecto.Schema
+
   import Ecto.Changeset
 
   alias PrismaticWeb.Schemas.User
@@ -14,15 +15,15 @@ defmodule PrismaticWeb.Schemas.LabQuota do
   @lab_types ~w(playbook blackboard lean4 smalltalk)
 
   schema "labs_quotas" do
-    belongs_to :user, User
+    belongs_to(:user, User)
 
-    field :role_name, :string
-    field :lab_type, :string
-    field :max_concurrent_sessions, :integer, default: 1
-    field :max_memory_mb, :integer, default: 512
-    field :max_cpu_percent, :integer, default: 50
-    field :max_execution_time_ms, :integer, default: 30000
-    field :max_daily_executions, :integer, default: 100
+    field(:role_name, :string)
+    field(:lab_type, :string)
+    field(:max_concurrent_sessions, :integer, default: 1)
+    field(:max_memory_mb, :integer, default: 512)
+    field(:max_cpu_percent, :integer, default: 50)
+    field(:max_execution_time_ms, :integer, default: 30_000)
+    field(:max_daily_executions, :integer, default: 100)
 
     timestamps(type: :utc_datetime_usec)
   end
@@ -32,10 +33,23 @@ defmodule PrismaticWeb.Schemas.LabQuota do
   """
   def create_user_changeset(quota, attrs) do
     quota
-    |> cast(attrs, [:user_id, :lab_type, :max_concurrent_sessions, :max_memory_mb,
-                    :max_cpu_percent, :max_execution_time_ms, :max_daily_executions])
-    |> validate_required([:user_id, :max_concurrent_sessions, :max_memory_mb,
-                         :max_cpu_percent, :max_execution_time_ms, :max_daily_executions])
+    |> cast(attrs, [
+      :user_id,
+      :lab_type,
+      :max_concurrent_sessions,
+      :max_memory_mb,
+      :max_cpu_percent,
+      :max_execution_time_ms,
+      :max_daily_executions
+    ])
+    |> validate_required([
+      :user_id,
+      :max_concurrent_sessions,
+      :max_memory_mb,
+      :max_cpu_percent,
+      :max_execution_time_ms,
+      :max_daily_executions
+    ])
     |> validate_inclusion(:lab_type, @lab_types)
     |> validate_positive_limits()
     |> validate_quota_target()
@@ -47,10 +61,23 @@ defmodule PrismaticWeb.Schemas.LabQuota do
   """
   def create_role_changeset(quota, attrs) do
     quota
-    |> cast(attrs, [:role_name, :lab_type, :max_concurrent_sessions, :max_memory_mb,
-                    :max_cpu_percent, :max_execution_time_ms, :max_daily_executions])
-    |> validate_required([:role_name, :max_concurrent_sessions, :max_memory_mb,
-                         :max_cpu_percent, :max_execution_time_ms, :max_daily_executions])
+    |> cast(attrs, [
+      :role_name,
+      :lab_type,
+      :max_concurrent_sessions,
+      :max_memory_mb,
+      :max_cpu_percent,
+      :max_execution_time_ms,
+      :max_daily_executions
+    ])
+    |> validate_required([
+      :role_name,
+      :max_concurrent_sessions,
+      :max_memory_mb,
+      :max_cpu_percent,
+      :max_execution_time_ms,
+      :max_daily_executions
+    ])
     |> validate_inclusion(:lab_type, @lab_types)
     |> validate_positive_limits()
     |> validate_quota_target()
@@ -62,8 +89,13 @@ defmodule PrismaticWeb.Schemas.LabQuota do
   """
   def update_changeset(quota, attrs) do
     quota
-    |> cast(attrs, [:max_concurrent_sessions, :max_memory_mb, :max_cpu_percent,
-                    :max_execution_time_ms, :max_daily_executions])
+    |> cast(attrs, [
+      :max_concurrent_sessions,
+      :max_memory_mb,
+      :max_cpu_percent,
+      :max_execution_time_ms,
+      :max_daily_executions
+    ])
     |> validate_positive_limits()
   end
 
@@ -85,8 +117,10 @@ defmodule PrismaticWeb.Schemas.LabQuota do
     case {user_id, role_name} do
       {nil, nil} ->
         add_error(changeset, :base, "Either user_id or role_name must be specified")
+
       {user_id, role_name} when not is_nil(user_id) and not is_nil(role_name) ->
         add_error(changeset, :base, "Cannot specify both user_id and role_name")
+
       _ ->
         changeset
     end
@@ -126,7 +160,7 @@ defmodule PrismaticWeb.Schemas.LabQuota do
       max_concurrent_sessions: 10,
       max_memory_mb: 2048,
       max_cpu_percent: 80,
-      max_execution_time_ms: 120000,
+      max_execution_time_ms: 120_000,
       max_daily_executions: 1000
     }
   end
@@ -136,7 +170,7 @@ defmodule PrismaticWeb.Schemas.LabQuota do
       max_concurrent_sessions: 5,
       max_memory_mb: 1024,
       max_cpu_percent: 60,
-      max_execution_time_ms: 60000,
+      max_execution_time_ms: 60_000,
       max_daily_executions: 500
     }
   end
@@ -146,7 +180,7 @@ defmodule PrismaticWeb.Schemas.LabQuota do
       max_concurrent_sessions: 2,
       max_memory_mb: 512,
       max_cpu_percent: 40,
-      max_execution_time_ms: 30000,
+      max_execution_time_ms: 30_000,
       max_daily_executions: 100
     }
   end
@@ -156,7 +190,7 @@ defmodule PrismaticWeb.Schemas.LabQuota do
       max_concurrent_sessions: 1,
       max_memory_mb: 256,
       max_cpu_percent: 20,
-      max_execution_time_ms: 15000,
+      max_execution_time_ms: 15_000,
       max_daily_executions: 25
     }
   end

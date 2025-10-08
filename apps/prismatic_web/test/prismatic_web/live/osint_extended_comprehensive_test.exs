@@ -21,6 +21,7 @@ defmodule PrismaticWeb.OsintExtendedComprehensiveTest do
   """
 
   use PrismaticWeb.ConnCase, async: true
+
   import Phoenix.LiveViewTest
 
   describe "F041: OSINT Reports" do
@@ -34,7 +35,7 @@ defmodule PrismaticWeb.OsintExtendedComprehensiveTest do
     test "displays report list with pagination", %{conn: conn} do
       {:ok, view, _html} = live(conn, "/osint/reports")
 
-      assert view.assigns.reports != nil
+      assert view.assigns.reports
       assert view.assigns.page == 1
       assert view.assigns.per_page == 20
     end
@@ -42,7 +43,8 @@ defmodule PrismaticWeb.OsintExtendedComprehensiveTest do
     test "supports report search functionality", %{conn: conn} do
       {:ok, view, _html} = live(conn, "/osint/reports")
 
-      result = view
+      result =
+        view
         |> element("form")
         |> render_submit(%{"search" => %{"query" => "test"}})
 
@@ -54,8 +56,8 @@ defmodule PrismaticWeb.OsintExtendedComprehensiveTest do
       {:ok, view, _html} = live(conn, "/osint/reports")
 
       view
-        |> element("button[phx-click='filter_type']")
-        |> render_click(%{"type" => "legal"})
+      |> element("button[phx-click='filter_type']")
+      |> render_click(%{"type" => "legal"})
 
       assert view.assigns.filter_type == "legal"
     end
@@ -64,8 +66,8 @@ defmodule PrismaticWeb.OsintExtendedComprehensiveTest do
       {:ok, view, _html} = live(conn, "/osint/reports")
 
       view
-        |> element("button[phx-click='filter_status']")
-        |> render_click(%{"status" => "completed"})
+      |> element("button[phx-click='filter_status']")
+      |> render_click(%{"status" => "completed"})
 
       assert view.assigns.filter_status == "completed"
     end
@@ -74,17 +76,17 @@ defmodule PrismaticWeb.OsintExtendedComprehensiveTest do
       {:ok, view, html} = live(conn, "/osint/reports/demo-report")
 
       assert html =~ "Report" or html =~ "OSINT"
-      assert view.assigns.report != nil
+      assert view.assigns.report
     end
 
     test "supports report export functionality", %{conn: conn} do
       {:ok, view, _html} = live(conn, "/osint/reports")
 
       view
-        |> element("button[phx-click='export_report']")
-        |> render_click(%{"id" => "1", "format" => "pdf"})
+      |> element("button[phx-click='export_report']")
+      |> render_click(%{"id" => "1", "format" => "pdf"})
 
-      assert view.assigns[:flash] != nil
+      assert view.assigns[:flash]
     end
   end
 
@@ -99,28 +101,28 @@ defmodule PrismaticWeb.OsintExtendedComprehensiveTest do
       {:ok, view, html} = live(conn, "/osint/google-dork/demo-dork")
 
       assert html =~ "Google" or html =~ "Dork"
-      assert view.assigns.dork != nil
-      assert view.assigns.variables != nil
-      assert view.assigns.variable_values != nil
+      assert view.assigns.dork
+      assert view.assigns.variables
+      assert view.assigns.variable_values
     end
 
     test "updates query on variable change", %{conn: conn} do
       {:ok, view, _html} = live(conn, "/osint/google-dork/demo-dork")
 
       view
-        |> element("input[phx-change='update_variable']")
-        |> render_change(%{"name" => "domain", "value" => "example.com"})
+      |> element("input[phx-change='update_variable']")
+      |> render_change(%{"name" => "domain", "value" => "example.com"})
 
       assert Map.get(view.assigns.variable_values, "domain") == "example.com"
-      assert view.assigns.built_query != nil
+      assert view.assigns.built_query
     end
 
     test "executes search and updates popularity", %{conn: conn} do
       {:ok, view, _html} = live(conn, "/osint/google-dork/demo-dork")
 
       view
-        |> element("button[phx-click='execute_search']")
-        |> render_click()
+      |> element("button[phx-click='execute_search']")
+      |> render_click()
 
       assert view.assigns.executing == true
     end
@@ -129,22 +131,22 @@ defmodule PrismaticWeb.OsintExtendedComprehensiveTest do
       {:ok, view, _html} = live(conn, "/osint/google-dork/demo-dork")
 
       view
-        |> element("button[phx-click='open_google_search']")
-        |> render_click()
+      |> element("button[phx-click='open_google_search']")
+      |> render_click()
 
       # Verify push_event was called (implementation specific)
-      assert view.assigns.built_query != nil
+      assert view.assigns.built_query
     end
 
     test "copies query to clipboard", %{conn: conn} do
       {:ok, view, _html} = live(conn, "/osint/google-dork/demo-dork")
 
       view
-        |> element("button[phx-click='copy_query']")
-        |> render_click()
+      |> element("button[phx-click='copy_query']")
+      |> render_click()
 
       # Verify clipboard event sent
-      assert view.assigns.built_query != nil
+      assert view.assigns.built_query
     end
   end
 
@@ -159,42 +161,42 @@ defmodule PrismaticWeb.OsintExtendedComprehensiveTest do
     test "displays threat overview and monitoring data", %{conn: conn} do
       {:ok, view, _html} = live(conn, "/osint/darkweb/monitoring")
 
-      assert view.assigns.threat_overview != nil
-      assert view.assigns.monitoring_data != nil
+      assert view.assigns.threat_overview
+      assert view.assigns.monitoring_data
     end
 
     test "shows marketplace intelligence", %{conn: conn} do
       {:ok, view, _html} = live(conn, "/osint/darkweb/marketplace")
 
-      assert view.assigns.marketplace_intelligence != nil
+      assert view.assigns.marketplace_intelligence
       assert view.assigns.sub_route == "marketplace"
     end
 
     test "displays threat actor profiles", %{conn: conn} do
       {:ok, view, _html} = live(conn, "/osint/darkweb/actors")
 
-      assert view.assigns.threat_actors != nil
+      assert view.assigns.threat_actors
       assert view.assigns.sub_route == "actors"
     end
 
     test "shows credential leak detection", %{conn: conn} do
       {:ok, view, _html} = live(conn, "/osint/darkweb/credentials")
 
-      assert view.assigns.credential_leaks != nil
+      assert view.assigns.credential_leaks
       assert view.assigns.sub_route == "credentials"
     end
 
     test "displays forum intelligence", %{conn: conn} do
       {:ok, view, _html} = live(conn, "/osint/darkweb/forums")
 
-      assert view.assigns.forum_intelligence != nil
+      assert view.assigns.forum_intelligence
     end
 
     test "shows threat analytics with charts", %{conn: conn} do
       {:ok, view, _html} = live(conn, "/osint/darkweb/analytics")
 
-      assert view.assigns.threat_analytics != nil
-      assert view.assigns.chart_data != nil
+      assert view.assigns.threat_analytics
+      assert view.assigns.chart_data
     end
 
     test "updates threat data periodically", %{conn: conn} do
@@ -205,7 +207,7 @@ defmodule PrismaticWeb.OsintExtendedComprehensiveTest do
       :timer.sleep(100)
 
       # Verify data still present
-      assert view.assigns.threat_overview != nil
+      assert view.assigns.threat_overview
     end
   end
 
@@ -463,7 +465,7 @@ defmodule PrismaticWeb.OsintExtendedComprehensiveTest do
     test "Google Dork execution to analysis pipeline", %{conn: conn} do
       # Execute dork
       {:ok, view, _html} = live(conn, "/osint/google-dork/demo-dork")
-      assert view.assigns.dork != nil
+      assert view.assigns.dork
 
       # Analyze results
       {:ok, _view, html} = live(conn, "/osint/analyze")
@@ -473,11 +475,11 @@ defmodule PrismaticWeb.OsintExtendedComprehensiveTest do
     test "dark web intelligence to threat analytics", %{conn: conn} do
       # Monitor dark web
       {:ok, view, _html} = live(conn, "/osint/darkweb/monitoring")
-      assert view.assigns.monitoring_data != nil
+      assert view.assigns.monitoring_data
 
       # View analytics
       {:ok, view, _html} = live(conn, "/osint/darkweb/analytics")
-      assert view.assigns.threat_analytics != nil
+      assert view.assigns.threat_analytics
     end
   end
 end

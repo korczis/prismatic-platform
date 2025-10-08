@@ -12,14 +12,15 @@ defmodule PrismaticWeb.Contexts.CzechLegalCachePropertyTest do
   use PrismaticWeb.DataCase, async: false
   use ExUnitProperties
 
+  alias Ecto.Adapters.SQL.Sandbox
   alias PrismaticWeb.Contexts.CzechLegalCache
   alias PrismaticWeb.CzechLegal.Schema.CachedEntity
 
   setup do
     # Set sandbox mode to :shared for property-based tests
     # This allows StreamData's generated processes to access the database
-    :ok = Ecto.Adapters.SQL.Sandbox.checkout(PrismaticWeb.Repo)
-    Ecto.Adapters.SQL.Sandbox.mode(PrismaticWeb.Repo, {:shared, self()})
+    :ok = Sandbox.checkout(PrismaticWeb.Repo)
+    Sandbox.mode(PrismaticWeb.Repo, {:shared, self()})
     :ok
   end
 
@@ -28,8 +29,10 @@ defmodule PrismaticWeb.Contexts.CzechLegalCachePropertyTest do
   # ============================================================================
 
   defp cache_key_generator do
-    gen all prefix <- StreamData.member_of(["company", "person", "court_case", "enforcement", "property"]),
-            id <- StreamData.string(:alphanumeric, min_length: 1, max_length: 20) do
+    gen all(
+          prefix <- StreamData.member_of(["company", "person", "court_case", "enforcement", "property"]),
+          id <- StreamData.string(:alphanumeric, min_length: 1, max_length: 20)
+        ) do
       "#{prefix}:#{id}"
     end
   end
@@ -43,20 +46,22 @@ defmodule PrismaticWeb.Contexts.CzechLegalCachePropertyTest do
   end
 
   defp cached_entity_generator do
-    gen all cache_key <- cache_key_generator(),
-            entity_type <- entity_type_generator(),
-            priority <- priority_generator(),
-            data_completeness <- StreamData.float(min: 0.0, max: 1.0),
-            source_count <- StreamData.positive_integer(),
-            verification_score <- StreamData.float(min: 0.0, max: 1.0) do
+    gen all(
+          cache_key <- cache_key_generator(),
+          entity_type <- entity_type_generator(),
+          priority <- priority_generator(),
+          data_completeness <- StreamData.float(min: 0.0, max: 1.0),
+          source_count <- StreamData.positive_integer(),
+          verification_score <- StreamData.float(min: 0.0, max: 1.0)
+        ) do
       %{
         cache_key: cache_key,
         entity_type: entity_type,
-        entity_id: String.split(cache_key, ":") |> List.last(),
+        entity_id: cache_key |> String.split(":") |> List.last(),
         priority: priority,
         data: %{
           name: "Test Entity #{cache_key}",
-          created_at: DateTime.utc_now() |> DateTime.to_iso8601()
+          created_at: DateTime.to_iso8601(DateTime.utc_now())
         },
         data_completeness: data_completeness,
         source_count: min(source_count, 100),
@@ -70,7 +75,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalCachePropertyTest do
   # ============================================================================
 
   property "access count always increases or stays the same" do
-    check all entity_attrs <- cached_entity_generator() do
+    check all(entity_attrs <- cached_entity_generator()) do
       # Create entity
       {:ok, entity} = CzechLegalCache.create_cached_entity(entity_attrs)
       initial_count = entity.access_count
@@ -95,7 +100,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalCachePropertyTest do
   # ============================================================================
 
   property "priority promotion happens at consistent thresholds" do
-    check all cache_key <- cache_key_generator() do
+    check all(cache_key <- cache_key_generator()) do
       # Create cold entity
       {:ok, entity} =
         CzechLegalCache.create_cached_entity(%{
@@ -122,7 +127,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalCachePropertyTest do
   end
 
   property "warm to hot promotion happens at 100 accesses" do
-    check all cache_key <- cache_key_generator() do
+    check all(cache_key <- cache_key_generator()) do
       # Create warm entity with 99 accesses
       {:ok, _entity} =
         CzechLegalCache.create_cached_entity(%{
@@ -153,7 +158,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalCachePropertyTest do
   # ============================================================================
 
   property "duplicate cache keys are rejected" do
-    check all entity_attrs <- cached_entity_generator() do
+    check all(entity_attrs <- cached_entity_generator()) do
       # Create first entity
       {:ok, _entity1} = CzechLegalCache.create_cached_entity(entity_attrs)
 
@@ -171,7 +176,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalCachePropertyTest do
   # ============================================================================
 
   property "upsert updates existing entity with same cache_key" do
-    check all cache_key <- cache_key_generator() do
+    check all(cache_key <- cache_key_generator()) do
       entity_attrs = %{
         cache_key: cache_key,
         data: %{"name" => "Test Entity", "value" => "original"}
@@ -191,8 +196,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalCachePropertyTest do
 
       # Verify only one entity exists with this cache_key
       all_with_key =
-        CzechLegalCache.list_cached_entities()
-        |> Enum.filter(fn e -> e.cache_key == cache_key end)
+        Enum.filter(CzechLegalCache.list_cached_entities(), fn e -> e.cache_key == cache_key end)
 
       assert length(all_with_key) == 1
 
@@ -210,9 +214,9 @@ defmodule PrismaticWeb.Contexts.CzechLegalCachePropertyTest do
   # ============================================================================
 
   property "expired entries are evicted correctly" do
-    check all cache_key <- cache_key_generator() do
+    check all(cache_key <- cache_key_generator()) do
       # Create expired entity
-      past_time = DateTime.utc_now() |> DateTime.add(-3600, :second)
+      past_time = DateTime.add(DateTime.utc_now(), -3600, :second)
 
       {:ok, expired_entity} =
         CzechLegalCache.create_cached_entity(%{
@@ -222,7 +226,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalCachePropertyTest do
         })
 
       # Create non-expired entity
-      future_time = DateTime.utc_now() |> DateTime.add(3600, :second)
+      future_time = DateTime.add(DateTime.utc_now(), 3600, :second)
 
       {:ok, valid_entity} =
         CzechLegalCache.create_cached_entity(%{
@@ -239,7 +243,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalCachePropertyTest do
       assert CzechLegalCache.get_by_cache_key(expired_entity.cache_key) == nil
 
       # Verify valid still exists
-      assert CzechLegalCache.get_by_cache_key(valid_entity.cache_key) != nil
+      assert CzechLegalCache.get_by_cache_key(valid_entity.cache_key)
 
       # Cleanup
       CzechLegalCache.delete_cached_entity(valid_entity)
@@ -247,9 +251,9 @@ defmodule PrismaticWeb.Contexts.CzechLegalCachePropertyTest do
   end
 
   property "stale cold entries are evicted" do
-    check all cache_key <- cache_key_generator() do
+    check all(cache_key <- cache_key_generator()) do
       # Create stale cold entity (last accessed 60 days ago)
-      old_time = DateTime.utc_now() |> DateTime.add(-60 * 24 * 60 * 60, :second)
+      old_time = DateTime.add(DateTime.utc_now(), -60 * 24 * 60 * 60, :second)
 
       {:ok, stale_entity} =
         CzechLegalCache.create_cached_entity(%{
@@ -276,9 +280,9 @@ defmodule PrismaticWeb.Contexts.CzechLegalCachePropertyTest do
   # ============================================================================
 
   property "search finds entities with matching text in data" do
-    check all entity_attrs <- cached_entity_generator() do
+    check all(entity_attrs <- cached_entity_generator()) do
       # Use a known search term
-      search_term = "TestCompany#{:rand.uniform(10000)}"
+      search_term = "TestCompany#{:rand.uniform(10_000)}"
 
       # Add search term to data
       entity_with_search =
@@ -310,7 +314,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalCachePropertyTest do
   # ============================================================================
 
   property "statistics reflect actual entity counts" do
-    check all entity_count <- StreamData.integer(1..10) do
+    check all(entity_count <- StreamData.integer(1..10)) do
       # Clean up existing entities
       CzechLegalCache.delete_by_pattern("%")
 
@@ -319,7 +323,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalCachePropertyTest do
         for i <- 1..entity_count do
           {:ok, entity} =
             CzechLegalCache.create_cached_entity(%{
-              cache_key: "test_stat_#{i}_#{:rand.uniform(100000)}",
+              cache_key: "test_stat_#{i}_#{:rand.uniform(100_000)}",
               data: %{test: "data"},
               priority: Enum.random(["hot", "warm", "cold"])
             })
@@ -347,7 +351,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalCachePropertyTest do
   # ============================================================================
 
   property "data completeness always between 0.0 and 1.0" do
-    check all entity_attrs <- cached_entity_generator() do
+    check all(entity_attrs <- cached_entity_generator()) do
       {:ok, entity} = CzechLegalCache.create_cached_entity(entity_attrs)
 
       assert entity.data_completeness >= 0.0
@@ -363,7 +367,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalCachePropertyTest do
   # ============================================================================
 
   property "verification score always between 0.0 and 1.0" do
-    check all entity_attrs <- cached_entity_generator() do
+    check all(entity_attrs <- cached_entity_generator()) do
       {:ok, entity} = CzechLegalCache.create_cached_entity(entity_attrs)
 
       assert entity.verification_score >= 0.0
@@ -379,14 +383,16 @@ defmodule PrismaticWeb.Contexts.CzechLegalCachePropertyTest do
   # ============================================================================
 
   property "pattern deletion removes all matching entries" do
-    check all prefix <- StreamData.member_of(["company", "person", "court_case"]),
-              count <- StreamData.integer(2..5) do
+    check all(
+            prefix <- StreamData.member_of(["company", "person", "court_case"]),
+            count <- StreamData.integer(2..5)
+          ) do
       # Create entities with pattern
       entities =
         for i <- 1..count do
           {:ok, entity} =
             CzechLegalCache.create_cached_entity(%{
-              cache_key: "#{prefix}:pattern_test_#{i}_#{:rand.uniform(100000)}",
+              cache_key: "#{prefix}:pattern_test_#{i}_#{:rand.uniform(100_000)}",
               data: %{test: "data"}
             })
 
@@ -410,14 +416,14 @@ defmodule PrismaticWeb.Contexts.CzechLegalCachePropertyTest do
   # ============================================================================
 
   property "list filtering by priority returns only matching priorities" do
-    check all priority <- priority_generator() do
+    check all(priority <- priority_generator()) do
       # Clean up
       CzechLegalCache.delete_by_pattern("%")
 
       # Create entities with different priorities
       {:ok, matching} =
         CzechLegalCache.create_cached_entity(%{
-          cache_key: "test_filter_match_#{:rand.uniform(100000)}",
+          cache_key: "test_filter_match_#{:rand.uniform(100_000)}",
           data: %{test: "data"},
           priority: priority
         })
@@ -426,7 +432,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalCachePropertyTest do
 
       {:ok, non_matching} =
         CzechLegalCache.create_cached_entity(%{
-          cache_key: "test_filter_no_match_#{:rand.uniform(100000)}",
+          cache_key: "test_filter_no_match_#{:rand.uniform(100_000)}",
           data: %{test: "data"},
           priority: other_priority
         })
@@ -454,14 +460,14 @@ defmodule PrismaticWeb.Contexts.CzechLegalCachePropertyTest do
   # ============================================================================
 
   property "auto promotion correctly promotes cold to warm and warm to hot" do
-    check all _value <- StreamData.constant(true) do
+    check all(_value <- StreamData.constant(true)) do
       # Clean up
       CzechLegalCache.delete_by_pattern("%")
 
       # Create cold entity and set to 10 accesses (threshold for warm)
       {:ok, cold_entity} =
         CzechLegalCache.create_cached_entity(%{
-          cache_key: "auto_promo_cold_#{:rand.uniform(100000)}",
+          cache_key: "auto_promo_cold_#{:rand.uniform(100_000)}",
           data: %{test: "data"},
           priority: "cold"
         })
@@ -471,7 +477,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalCachePropertyTest do
       # Create warm entity and set to 100 accesses (threshold for hot)
       {:ok, warm_entity} =
         CzechLegalCache.create_cached_entity(%{
-          cache_key: "auto_promo_warm_#{:rand.uniform(100000)}",
+          cache_key: "auto_promo_warm_#{:rand.uniform(100_000)}",
           data: %{test: "data"},
           priority: "warm"
         })

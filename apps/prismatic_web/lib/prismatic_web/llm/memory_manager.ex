@@ -45,11 +45,11 @@ defmodule PrismaticWeb.LLM.MemoryManager do
 
   use GenServer
 
-  @vsn "1.0.0"
-
   alias PrismaticWeb.LLM.BlackboardBridge
 
   require Logger
+
+  @vsn "1.0.0"
 
   # alias PrismaticWeb.Repo  # Unused alias
   # alias PrismaticWeb.Schemas.{LlmAgents, LlmConversations, LlmTurns}  # Unused aliases
@@ -470,9 +470,7 @@ defmodule PrismaticWeb.LLM.MemoryManager do
     }
 
     # 5. Add schema version tracking
-    final_state =
-      new_state
-      |> Map.put(:ets_schema_version, "1.2.0")
+    final_state = Map.put(new_state, :ets_schema_version, "1.2.0")
 
     {:ok, final_state}
   end
@@ -483,7 +481,14 @@ defmodule PrismaticWeb.LLM.MemoryManager do
 
     # Check if ETS table is valid
     new_state =
-      if state.short_term_memories != nil do
+      if state.short_term_memories == nil do
+        Logger.warning("No ETS table reference in state, creating new one")
+
+        new_table =
+          :ets.new(:short_term_memories, [:set, :public, read_concurrency: true, write_concurrency: true])
+
+        %{state | short_term_memories: new_table}
+      else
         case :ets.info(state.short_term_memories) do
           :undefined ->
             Logger.error("ETS table for short-term memories not found, creating new one")
@@ -496,13 +501,6 @@ defmodule PrismaticWeb.LLM.MemoryManager do
           _info ->
             state
         end
-      else
-        Logger.warning("No ETS table reference in state, creating new one")
-
-        new_table =
-          :ets.new(:short_term_memories, [:set, :public, read_concurrency: true, write_concurrency: true])
-
-        %{state | short_term_memories: new_table}
       end
 
     {:ok, new_state}

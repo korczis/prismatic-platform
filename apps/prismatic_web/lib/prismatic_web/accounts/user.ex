@@ -1,18 +1,20 @@
 defmodule PrismaticWeb.Accounts.User do
+  @moduledoc false
   use Ecto.Schema
+
   import Ecto.Changeset
 
   @primary_key {:id, :binary_id, autogenerate: true}
   schema "users" do
-    field :email, :string
-    field :hashed_password, :string
-    field :password, :string, virtual: true, redact: true
-    field :password_reset_required, :boolean, default: false
-    field :confirmed_at, :naive_datetime
+    field(:email, :string)
+    field(:hashed_password, :string)
+    field(:password, :string, virtual: true, redact: true)
+    field(:password_reset_required, :boolean, default: false)
+    field(:confirmed_at, :naive_datetime)
 
-    has_many :api_tokens, PrismaticWeb.Accounts.ApiToken
-    has_many :role_bindings, PrismaticWeb.Accounts.RoleBinding
-    has_many :audit_events, PrismaticWeb.Accounts.AuditEvent, foreign_key: :actor_id
+    has_many(:api_tokens, PrismaticWeb.Accounts.ApiToken)
+    has_many(:role_bindings, PrismaticWeb.Accounts.RoleBinding)
+    has_many(:audit_events, PrismaticWeb.Accounts.AuditEvent, foreign_key: :actor_id)
 
     timestamps(type: :utc_datetime)
   end
@@ -85,7 +87,7 @@ defmodule PrismaticWeb.Accounts.User do
   Confirms the account by setting `confirmed_at`.
   """
   def confirm_changeset(user) do
-    now = NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second)
+    now = NaiveDateTime.truncate(NaiveDateTime.utc_now(), :second)
     change(user, confirmed_at: now)
   end
 

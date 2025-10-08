@@ -82,9 +82,12 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
       |> assign(:page_title, "EU OSINT Providers")
       |> assign(:current_page, :osint_providers)
       |> assign(:selected_provider_id, nil)
-      |> assign(:view_mode, "tiles")  # Default, will be overridden by handle_params
-      |> assign(:sort_by, "name")     # Default sort column
-      |> assign(:sort_direction, "asc")  # Default sort direction
+      # Default, will be overridden by handle_params
+      |> assign(:view_mode, "tiles")
+      # Default sort column
+      |> assign(:sort_by, "name")
+      # Default sort direction
+      |> assign(:sort_direction, "asc")
       |> assign(:loading, true)
       |> assign(:filters, %{})
       |> assign(:pagination, %{page: 1, per_page: 50})
@@ -147,7 +150,8 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
     # Standard query parameter URL: /osint/eu/providers?country=au&tier=tier-1
     filters = extract_filters_from_params(params)
     page = String.to_integer(params["page"] || "1")
-    view = params["view"] || "tiles"  # Default to tiles if not specified
+    # Default to tiles if not specified
+    view = params["view"] || "tiles"
 
     # Check if filters, pagination, or view actually changed to avoid unnecessary reload
     filters_changed = socket.assigns.filters != filters
@@ -448,17 +452,13 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
     if processed < total do
       # Calculate estimated remaining time
       progress_ratio = processed / total
-      elapsed_ms = 1000 * processed / 250  # 250 per second
+      # 250 per second
+      elapsed_ms = 1000 * processed / 250
       total_estimated_ms = elapsed_ms / progress_ratio
       remaining_ms = total_estimated_ms - elapsed_ms
 
       socket =
-        socket
-        |> assign(:sync_progress, %{
-          processed: processed,
-          total: total,
-          estimated_remaining_ms: round(remaining_ms)
-        })
+        assign(socket, :sync_progress, %{processed: processed, total: total, estimated_remaining_ms: round(remaining_ms)})
 
       # Schedule next update
       Process.send_after(self(), {:sync_progress, min(processed + 250, total)}, 1000)
@@ -832,7 +832,8 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
     |> maybe_put_filter(:country, params["country"])
     |> maybe_put_filter(:tier, params["tier"])
     |> maybe_put_filter(:category, params["category"])
-    |> maybe_put_filter(:health_status, params["status"])  # URL uses 'status', internal uses 'health_status'
+    # URL uses 'status', internal uses 'health_status'
+    |> maybe_put_filter(:health_status, params["status"])
     |> maybe_put_filter(:language, params["language"])
   end
 
@@ -848,8 +849,8 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
       %{}
       |> maybe_put_filter(:search, filters[:search])
       |> maybe_put_filter(:language, filters[:language])
-      |> maybe_put_filter(:page, if(pagination.page != 1, do: pagination.page, else: nil))
-      |> maybe_put_filter(:view, if(view && view != "tiles", do: view, else: nil))
+      |> maybe_put_filter(:page, if(pagination.page == 1, do: nil, else: pagination.page))
+      |> maybe_put_filter(:view, if(view && view != "tiles", do: view))
       |> Enum.reject(fn {_k, v} -> is_nil(v) or v == "" end)
       |> Map.new()
 
@@ -904,7 +905,8 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
 
   defp build_url_params(filters, pagination, view) do
     filters
-    |> rename_filter_key(:health_status, :status)  # Transform for URL
+    # Transform for URL
+    |> rename_filter_key(:health_status, :status)
     |> Map.put(:page, pagination.page)
     |> Map.put(:view, view)
     |> Enum.reject(fn {_k, v} -> is_nil(v) or v == "" end)

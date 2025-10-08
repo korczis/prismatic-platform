@@ -17,6 +17,7 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptPreviewComponent do
   """
 
   use Phoenix.Component
+
   import PrismaticWeb.CoreComponents
 
   alias PrismaticWeb.Prompts.Renderer
@@ -48,15 +49,18 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptPreviewComponent do
     <div class="space-y-4">
       <!-- Preview content -->
       <div class="bg-gray-50 dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 min-h-[300px]">
-        <div :if={@content == "" and @errors == []} class="flex items-center justify-center h-64 text-gray-500 dark:text-gray-400">
+        <div
+          :if={@content == "" and @errors == []}
+          class="flex items-center justify-center h-64 text-gray-500 dark:text-gray-400"
+        >
           <div class="text-center">
             <.icon name="hero-eye" class="mx-auto h-12 w-12 mb-3 text-gray-300 dark:text-gray-600" />
             <h3 class="text-sm font-medium mb-1">Preview will appear here</h3>
             <p class="text-xs">Start typing your prompt to see the live preview</p>
           </div>
         </div>
-
-        <!-- Error display -->
+        
+    <!-- Error display -->
         <div :if={@errors != []} class="p-4">
           <div class="bg-red-50 border border-red-200 rounded-md p-3 dark:bg-red-900/20 dark:border-red-800">
             <div class="flex">
@@ -76,23 +80,25 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptPreviewComponent do
             </div>
           </div>
         </div>
-
-        <!-- Content display -->
+        
+    <!-- Content display -->
         <div :if={@content != "" and @errors == []} class="p-4">
           <%= case @mode do %>
             <% "raw" -> %>
               <.raw_preview content={@content} />
-
             <% "html" -> %>
               <.html_preview content={@content} />
-
             <% _ -> %>
-              <.rendered_preview content={@content} variables={@variables} variable_values={@variable_values} />
+              <.rendered_preview
+                content={@content}
+                variables={@variables}
+                variable_values={@variable_values}
+              />
           <% end %>
         </div>
       </div>
-
-      <!-- Statistics and metadata -->
+      
+    <!-- Statistics and metadata -->
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-xs">
         <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-3">
           <div class="text-gray-500 dark:text-gray-400 mb-1">Variables</div>
@@ -122,16 +128,26 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptPreviewComponent do
           </div>
         </div>
       </div>
-
-      <!-- Variable status indicators -->
-      <div :if={map_size(@variables) > 0} class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-3">
+      
+    <!-- Variable status indicators -->
+      <div
+        :if={map_size(@variables) > 0}
+        class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-3"
+      >
         <h4 class="text-xs font-medium text-gray-700 dark:text-gray-300 mb-2">Variable Status</h4>
         <div class="flex flex-wrap gap-2">
-          <div :for={{var_name, var_spec} <- @variables} class={[
-            "inline-flex items-center px-2 py-1 rounded-full text-xs",
-            get_variable_status_class(var_name, var_spec, @variable_values)
-          ]}>
-            <span class="w-1.5 h-1.5 rounded-full mr-1.5" class={get_variable_dot_class(var_name, var_spec, @variable_values)}></span>
+          <div
+            :for={{var_name, var_spec} <- @variables}
+            class={[
+              "inline-flex items-center px-2 py-1 rounded-full text-xs",
+              get_variable_status_class(var_name, var_spec, @variable_values)
+            ]}
+          >
+            <span
+              class="w-1.5 h-1.5 rounded-full mr-1.5"
+              class={get_variable_dot_class(var_name, var_spec, @variable_values)}
+            >
+            </span>
             {var_name}
           </div>
         </div>
@@ -210,10 +226,13 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptPreviewComponent do
   defp highlight_variables(content, variables) when is_binary(content) and is_map(variables) do
     # Highlight variable substitutions in the rendered content
     # This is a simple implementation - could be enhanced with more sophisticated highlighting
-    variables
-    |> Enum.reduce(content, fn {variable_name, _spec}, acc ->
+    Enum.reduce(variables, content, fn {variable_name, _spec}, acc ->
       # Look for the variable name in the content and wrap it with highlighting
-      String.replace(acc, variable_name, "<mark class=\"bg-blue-100 dark:bg-blue-900 px-1 rounded\">#{variable_name}</mark>")
+      String.replace(
+        acc,
+        variable_name,
+        "<mark class=\"bg-blue-100 dark:bg-blue-900 px-1 rounded\">#{variable_name}</mark>"
+      )
     end)
   end
 
@@ -244,5 +263,4 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptPreviewComponent do
       true -> "bg-gray-400"
     end
   end
-
 end

@@ -12,6 +12,7 @@ defmodule PrismaticWeb.Contexts.OsintTest do
   """
 
   use ExUnit.Case, async: false
+
   alias PrismaticWeb.Contexts.Osint
 
   setup do
@@ -87,8 +88,7 @@ defmodule PrismaticWeb.Contexts.OsintTest do
 
     test "generates unique IDs for concurrent reports" do
       tasks =
-        1..10
-        |> Enum.map(fn i ->
+        Enum.map(1..10, fn i ->
           Task.async(fn ->
             Osint.create_report(%{target: "concurrent#{i}@test.com"})
           end)
@@ -169,7 +169,7 @@ defmodule PrismaticWeb.Contexts.OsintTest do
       assert updated.status == "running"
       assert updated.progress == 50
       assert %DateTime{} = updated.updated_at
-      assert DateTime.compare(updated.updated_at, report.created_at) == :gt
+      assert DateTime.after?(updated.updated_at, report.created_at)
     end
 
     test "updates report by struct" do
@@ -184,15 +184,17 @@ defmodule PrismaticWeb.Contexts.OsintTest do
     end
 
     test "merges new attributes with existing data" do
-      {:ok, report} = Osint.create_report(%{
-        target: "merge@test.com",
-        selected_modules: ["breach"]
-      })
+      {:ok, report} =
+        Osint.create_report(%{
+          target: "merge@test.com",
+          selected_modules: ["breach"]
+        })
 
-      assert {:ok, updated} = Osint.update_report(report, %{
-        social_profiles: %{linkedin: "profile_url"},
-        breach_records: [%{source: "collection1"}]
-      })
+      assert {:ok, updated} =
+               Osint.update_report(report, %{
+                 social_profiles: %{linkedin: "profile_url"},
+                 breach_records: [%{source: "collection1"}]
+               })
 
       assert updated.social_profiles == %{linkedin: "profile_url"}
       assert updated.breach_records == [%{source: "collection1"}]
@@ -213,9 +215,10 @@ defmodule PrismaticWeb.Contexts.OsintTest do
       {:ok, report} = Osint.create_report(%{target: "complete@test.com"})
       Osint.start_investigation(report.id)
 
-      assert {:ok, updated} = Osint.update_investigation_progress(report.analysis_id, 100, %{
-        findings: ["Finding 1", "Finding 2"]
-      })
+      assert {:ok, updated} =
+               Osint.update_investigation_progress(report.analysis_id, 100, %{
+                 findings: ["Finding 1", "Finding 2"]
+               })
 
       assert updated.progress == 100
       assert updated.status == "completed"
@@ -227,10 +230,11 @@ defmodule PrismaticWeb.Contexts.OsintTest do
     test "merges investigation data" do
       {:ok, report} = Osint.create_report(%{target: "data@test.com"})
 
-      {:ok, updated} = Osint.update_investigation_progress(report.analysis_id, 30, %{
-        social_profiles: %{twitter: "@user"},
-        breach_records: [%{database: "leak1"}]
-      })
+      {:ok, updated} =
+        Osint.update_investigation_progress(report.analysis_id, 30, %{
+          social_profiles: %{twitter: "@user"},
+          breach_records: [%{database: "leak1"}]
+        })
 
       assert updated.social_profiles == %{twitter: "@user"}
       assert updated.breach_records == [%{database: "leak1"}]
@@ -474,8 +478,7 @@ defmodule PrismaticWeb.Contexts.OsintTest do
       {:ok, report} = Osint.create_report(%{target: "concurrent@test.com"})
 
       tasks =
-        1..10
-        |> Enum.map(fn i ->
+        Enum.map(1..10, fn i ->
           Task.async(fn ->
             Osint.update_report(report.id, %{progress: i * 10})
           end)
@@ -496,10 +499,11 @@ defmodule PrismaticWeb.Contexts.OsintTest do
       {:ok, report} = Osint.create_report(%{target: "test@test.com"})
 
       # Update with unexpected data structure
-      {:ok, updated} = Osint.update_report(report, %{
-        custom_field: "value",
-        nested: %{deep: %{data: "here"}}
-      })
+      {:ok, updated} =
+        Osint.update_report(report, %{
+          custom_field: "value",
+          nested: %{deep: %{data: "here"}}
+        })
 
       assert updated.custom_field == "value"
       assert updated.nested.deep.data == "here"
@@ -524,8 +528,10 @@ defmodule PrismaticWeb.Contexts.OsintTest do
       list_time = System.monotonic_time(:millisecond) - list_start
 
       assert length(reports) == 1000
-      assert creation_time < 5000  # Less than 5 seconds
-      assert list_time < 100       # Less than 100ms
+      # Less than 5 seconds
+      assert creation_time < 5000
+      # Less than 100ms
+      assert list_time < 100
     end
 
     @tag :performance
@@ -542,7 +548,8 @@ defmodule PrismaticWeb.Contexts.OsintTest do
       search_time = System.monotonic_time(:millisecond) - start_time
 
       assert length(results) == 250
-      assert search_time < 50  # Less than 50ms
+      # Less than 50ms
+      assert search_time < 50
     end
   end
 end

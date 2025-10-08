@@ -26,6 +26,7 @@ defmodule PrismaticWeb.SettingsAdditionalComprehensiveTest do
   """
 
   use PrismaticWeb.ConnCase, async: true
+
   import Phoenix.LiveViewTest
 
   describe "F081: Revenue Streams" do
@@ -232,7 +233,7 @@ defmodule PrismaticWeb.SettingsAdditionalComprehensiveTest do
       {:ok, view, html} = live(conn, "/")
 
       assert html =~ "Prismatic"
-      assert view.assigns.page_title != nil
+      assert view.assigns.page_title
     end
   end
 

@@ -4,6 +4,7 @@ defmodule PrismaticWeb.Plugs.Auth do
   """
 
   import Plug.Conn
+
   alias PrismaticWeb.Accounts.Sessions
 
   def init(opts), do: opts

@@ -53,6 +53,7 @@ defmodule PrismaticWeb.Schemas.PromptRun do
   """
 
   use Ecto.Schema
+
   import Ecto.Changeset
 
   alias PrismaticWeb.Schemas.Prompt
@@ -86,30 +87,31 @@ defmodule PrismaticWeb.Schemas.PromptRun do
 
   schema "prompt_runs" do
     # Execution context
-    field :executor_type, :string
-    field :executor_ref, :string
-    field :vars, :map, default: %{}
-    field :rendered_content, :string
+    field(:executor_type, :string)
+    field(:executor_ref, :string)
+    field(:vars, :map, default: %{})
+    field(:rendered_content, :string)
 
     # Execution status and timing
-    field :status, Ecto.Enum,
+    field(:status, Ecto.Enum,
       values: [:pending, :running, :completed, :failed, :cancelled, :timeout],
       default: :pending
+    )
 
-    field :started_at, :utc_datetime_usec
-    field :completed_at, :utc_datetime_usec
-    field :duration_ms, :integer
+    field(:started_at, :utc_datetime_usec)
+    field(:completed_at, :utc_datetime_usec)
+    field(:duration_ms, :integer)
 
     # Results and metrics
-    field :usage, :map, default: %{}
-    field :output, :string
-    field :error_message, :string
+    field(:usage, :map, default: %{})
+    field(:output, :string)
+    field(:error_message, :string)
 
     # Additional metadata
-    field :metadata, :map, default: %{}
+    field(:metadata, :map, default: %{})
 
     # Relationships
-    belongs_to :prompt, Prompt, foreign_key: :prompt_id
+    belongs_to(:prompt, Prompt, foreign_key: :prompt_id)
 
     timestamps(type: :utc_datetime_usec)
   end
@@ -179,7 +181,7 @@ defmodule PrismaticWeb.Schemas.PromptRun do
   """
   @spec start_changeset(t(), map()) :: Ecto.Changeset.t()
   def start_changeset(run, attrs \\ %{}) do
-    now = DateTime.utc_now() |> DateTime.truncate(:microsecond)
+    now = DateTime.truncate(DateTime.utc_now(), :microsecond)
 
     run
     |> cast(attrs, [:rendered_content, :metadata])
@@ -194,7 +196,7 @@ defmodule PrismaticWeb.Schemas.PromptRun do
   """
   @spec complete_changeset(t(), map()) :: Ecto.Changeset.t()
   def complete_changeset(run, attrs) do
-    now = DateTime.utc_now() |> DateTime.truncate(:microsecond)
+    now = DateTime.truncate(DateTime.utc_now(), :microsecond)
 
     run
     |> cast(attrs, [:output, :usage, :metadata])
@@ -212,7 +214,7 @@ defmodule PrismaticWeb.Schemas.PromptRun do
   """
   @spec fail_changeset(t(), String.t(), map()) :: Ecto.Changeset.t()
   def fail_changeset(run, error_message, attrs \\ %{}) do
-    now = DateTime.utc_now() |> DateTime.truncate(:microsecond)
+    now = DateTime.truncate(DateTime.utc_now(), :microsecond)
 
     run
     |> cast(attrs, [:usage, :metadata])
@@ -231,7 +233,7 @@ defmodule PrismaticWeb.Schemas.PromptRun do
   """
   @spec cancel_changeset(t(), map()) :: Ecto.Changeset.t()
   def cancel_changeset(run, attrs \\ %{}) do
-    now = DateTime.utc_now() |> DateTime.truncate(:microsecond)
+    now = DateTime.truncate(DateTime.utc_now(), :microsecond)
 
     run
     |> cast(attrs, [:metadata])

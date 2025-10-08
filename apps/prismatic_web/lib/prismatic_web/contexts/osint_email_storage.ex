@@ -4,8 +4,8 @@ defmodule PrismaticWeb.Contexts.OsintEmailStorage do
   Handles data persistence, export, and historical analysis tracking.
   """
 
-  alias PrismaticWeb.Contexts.Osint
   alias PrismaticWeb.Contexts.Investigations
+  alias PrismaticWeb.Contexts.Osint
 
   require Logger
 
@@ -46,8 +46,11 @@ defmodule PrismaticWeb.Contexts.OsintEmailStorage do
         filtered = apply_legacy_filters(formatted, filters)
         {:ok, filtered}
 
-      [] -> {:ok, []}
-      error -> error
+      [] ->
+        {:ok, []}
+
+      error ->
+        error
     end
   end
 
@@ -78,8 +81,11 @@ defmodule PrismaticWeb.Contexts.OsintEmailStorage do
         formatted = Enum.map(investigations, &format_investigation_for_email_compatibility/1)
         {:ok, formatted}
 
-      [] -> {:ok, []}
-      error -> error
+      [] ->
+        {:ok, []}
+
+      error ->
+        error
     end
   end
 
@@ -88,7 +94,9 @@ defmodule PrismaticWeb.Contexts.OsintEmailStorage do
   """
   def delete_investigation(analysis_id) do
     case Investigations.get_investigation_by_analysis_id(analysis_id) do
-      nil -> {:error, "Investigation not found"}
+      nil ->
+        {:error, "Investigation not found"}
+
       investigation ->
         case Investigations.soft_delete_investigation(investigation, "email_storage") do
           {:ok, _deleted} -> {:ok, "Investigation deleted"}
@@ -104,6 +112,7 @@ defmodule PrismaticWeb.Contexts.OsintEmailStorage do
     case Investigations.list_investigations(type: "email", limit: 1000) do
       investigations when is_list(investigations) ->
         formatted = Enum.map(investigations, &format_investigation_for_email_compatibility/1)
+
         stats = %{
           total_investigations: length(formatted),
           completed_today: count_investigations_today(formatted),
@@ -111,10 +120,15 @@ defmodule PrismaticWeb.Contexts.OsintEmailStorage do
           top_domains: get_top_domains(formatted),
           risk_distribution: get_risk_distribution(formatted)
         }
+
         {:ok, stats}
 
-      [] -> {:ok, %{total_investigations: 0, completed_today: 0, avg_reputation_score: 0, top_domains: [], risk_distribution: %{}}}
-      error -> error
+      [] ->
+        {:ok,
+         %{total_investigations: 0, completed_today: 0, avg_reputation_score: 0, top_domains: [], risk_distribution: %{}}}
+
+      error ->
+        error
     end
   end
 

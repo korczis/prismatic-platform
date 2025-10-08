@@ -13,13 +13,15 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
 
   use PrismaticWeb, :live_view
 
-  require Logger
+  import Ecto.Query
 
-  alias Prismatic.Crawler.{IdnerCz, Workers.IdnerCzWorker}
-  alias Prismatic.Crawler.Idner.{Article, CrawlJob}
+  alias Prismatic.Crawler.Idner.Article
+  alias Prismatic.Crawler.Idner.CrawlJob
+  alias Prismatic.Crawler.IdnerCz
+  alias Prismatic.Crawler.Workers.IdnerCzWorker
   alias Prismatic.Repo
 
-  import Ecto.Query
+  require Logger
 
   @update_interval 5_000
 
@@ -51,8 +53,7 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
   end
 
   defp apply_action(socket, :index, _params) do
-    socket
-    |> assign(:page_title, "idner.cz Crawler Dashboard")
+    assign(socket, :page_title, "idner.cz Crawler Dashboard")
   end
 
   @impl true
@@ -67,9 +68,7 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
          |> load_recent_jobs()}
 
       {:error, reason} ->
-        {:noreply,
-         socket
-         |> put_flash(:error, "Failed to enqueue crawl: #{inspect(reason)}")}
+        {:noreply, put_flash(socket, :error, "Failed to enqueue crawl: #{inspect(reason)}")}
     end
   end
 
@@ -83,9 +82,7 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
          |> load_recent_jobs()}
 
       {:error, reason} ->
-        {:noreply,
-         socket
-         |> put_flash(:error, "Failed to enqueue crawl: #{inspect(reason)}")}
+        {:noreply, put_flash(socket, :error, "Failed to enqueue crawl: #{inspect(reason)}")}
     end
   end
 
@@ -99,9 +96,7 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
          |> load_recent_jobs()}
 
       {:error, reason} ->
-        {:noreply,
-         socket
-         |> put_flash(:error, "Failed to enqueue crawl: #{inspect(reason)}")}
+        {:noreply, put_flash(socket, :error, "Failed to enqueue crawl: #{inspect(reason)}")}
     end
   end
 
@@ -115,9 +110,7 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
          |> load_running_jobs()}
 
       {:error, reason} ->
-        {:noreply,
-         socket
-         |> put_flash(:error, "Failed to cancel: #{inspect(reason)}")}
+        {:noreply, put_flash(socket, :error, "Failed to cancel: #{inspect(reason)}")}
     end
   end
 
@@ -178,20 +171,13 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
   end
 
   defp load_running_jobs(socket) do
-    running =
-      CrawlJob.running_jobs()
-      |> Repo.all()
+    running = Repo.all(CrawlJob.running_jobs())
 
     assign(socket, :running_jobs, running)
   end
 
   defp load_recent_jobs(socket) do
-    recent =
-      from(j in CrawlJob,
-        order_by: [desc: j.inserted_at],
-        limit: 20
-      )
-      |> Repo.all()
+    recent = Repo.all(from(j in CrawlJob, order_by: [desc: j.inserted_at], limit: 20))
 
     assign(socket, :recent_jobs, recent)
   end
@@ -215,19 +201,20 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
 
   defp load_crawl_history(socket) do
     history =
-      from(j in CrawlJob,
-        where: j.status in ["completed", "failed"],
-        order_by: [desc: j.completed_at],
-        limit: 50,
-        select: %{
-          completed_at: j.completed_at,
-          articles_created: j.articles_created,
-          places_created: j.places_created,
-          duration_seconds: j.duration_seconds,
-          status: j.status
-        }
+      Repo.all(
+        from(j in CrawlJob,
+          where: j.status in ["completed", "failed"],
+          order_by: [desc: j.completed_at],
+          limit: 50,
+          select: %{
+            completed_at: j.completed_at,
+            articles_created: j.articles_created,
+            places_created: j.places_created,
+            duration_seconds: j.duration_seconds,
+            status: j.status
+          }
+        )
       )
-      |> Repo.all()
 
     assign(socket, :crawl_history, history)
   end
@@ -246,20 +233,14 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
   end
 
   defp count_articles_today do
-    today = DateTime.utc_now() |> DateTime.to_date()
+    today = DateTime.to_date(DateTime.utc_now())
     tomorrow = Date.add(today, 1)
 
-    from(a in Article,
-      where: a.inserted_at >= ^today and a.inserted_at < ^tomorrow
-    )
-    |> Repo.aggregate(:count, :id)
+    Repo.aggregate(from(a in Article, where: a.inserted_at >= ^today and a.inserted_at < ^tomorrow), :count, :id)
   end
 
   defp count_jobs_by_status(status) do
-    from(j in CrawlJob,
-      where: j.status == ^status
-    )
-    |> Repo.aggregate(:count, :id)
+    Repo.aggregate(from(j in CrawlJob, where: j.status == ^status), :count, :id)
   end
 
   @impl true
@@ -281,12 +262,11 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
           phx-click="refresh"
           class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2"
         >
-          <.icon name="hero-arrow-path" class="w-5 h-5" />
-          Refresh
+          <.icon name="hero-arrow-path" class="w-5 h-5" /> Refresh
         </button>
       </div>
-
-      <!-- Stats Overview -->
+      
+    <!-- Stats Overview -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
         <.crawler_stat_card
           title="Total Articles"
@@ -319,8 +299,8 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
           color="red"
         />
       </div>
-
-      <!-- Quick Actions -->
+      
+    <!-- Quick Actions -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
         <h2 class="text-xl font-semibold mb-4 text-gray-900 dark:text-white">
           Quick Actions
@@ -354,12 +334,12 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
           />
         </div>
       </div>
-
-      <!-- Running Jobs -->
+      
+    <!-- Running Jobs -->
       <%= if @running_jobs != [] do %>
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
           <h2 class="text-xl font-semibold mb-4 text-gray-900 dark:text-white">
-            Running Jobs (<%= length(@running_jobs) %>)
+            Running Jobs ({length(@running_jobs)})
           </h2>
 
           <div class="space-y-4">
@@ -369,8 +349,8 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
           </div>
         </div>
       <% end %>
-
-      <!-- Queue Stats -->
+      
+    <!-- Queue Stats -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
         <div class="flex justify-between items-center mb-4">
           <h2 class="text-xl font-semibold text-gray-900 dark:text-white">
@@ -420,8 +400,8 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
           />
         </div>
       </div>
-
-      <!-- Crawl History Chart -->
+      
+    <!-- Crawl History Chart -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
         <h2 class="text-xl font-semibold mb-4 text-gray-900 dark:text-white">
           Crawl History (Last 50 Jobs)
@@ -431,8 +411,8 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
           <canvas id="crawl-history-canvas"></canvas>
         </div>
       </div>
-
-      <!-- Recent Jobs Table -->
+      
+    <!-- Recent Jobs Table -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
         <div class="p-6">
           <h2 class="text-xl font-semibold text-gray-900 dark:text-white">
@@ -474,7 +454,7 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
               <%= for job <- @recent_jobs do %>
                 <tr class="hover:bg-gray-50 dark:hover:bg-gray-700">
                   <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">
-                    <%= job.job_type %>
+                    {job.job_type}
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap">
                     <.crawler_status_badge status={job.status} />
@@ -485,16 +465,16 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
                     </div>
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">
-                    <%= job.articles_created %>
+                    {job.articles_created}
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">
-                    <%= job.places_created %>
+                    {job.places_created}
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                    <%= format_datetime(job.started_at) %>
+                    {format_datetime(job.started_at)}
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                    <%= format_duration(job.duration_seconds) %>
+                    {format_duration(job.duration_seconds)}
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap text-sm">
                     <%= if job.status == "running" do %>
@@ -525,10 +505,10 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
       <div class="flex items-center justify-between">
         <div>
           <p class="text-sm font-medium text-gray-600 dark:text-gray-400">
-            <%= @title %>
+            {@title}
           </p>
           <p class="mt-2 text-3xl font-semibold text-gray-900 dark:text-white">
-            <%= @value %>
+            {@value}
           </p>
         </div>
         <div class={"p-3 rounded-full bg-#{@color}-100 dark:bg-#{@color}-900"}>
@@ -546,17 +526,17 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
         <.icon name={@icon} class="w-6 h-6 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-1" />
         <div class="flex-1">
           <h3 class="font-semibold text-gray-900 dark:text-white">
-            <%= @title %>
+            {@title}
           </h3>
           <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
-            <%= @description %>
+            {@description}
           </p>
           <button
             phx-click={@button_event}
             phx-value={Map.get(assigns, :button_params, %{})}
             class="mt-3 px-4 py-2 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 w-full"
           >
-            <%= @button_text %>
+            {@button_text}
           </button>
         </div>
       </div>
@@ -570,10 +550,10 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
       <div class="flex justify-between items-start mb-2">
         <div>
           <h3 class="font-semibold text-gray-900 dark:text-white">
-            <%= @job.job_name || @job.job_type %>
+            {@job.job_name || @job.job_type}
           </h3>
           <p class="text-sm text-gray-600 dark:text-gray-400">
-            Started: <%= format_datetime(@job.started_at) %>
+            Started: {format_datetime(@job.started_at)}
           </p>
         </div>
         <.crawler_status_badge status={@job.status} />
@@ -585,19 +565,19 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
         <div>
           <span class="text-gray-600 dark:text-gray-400">Pages:</span>
           <span class="ml-1 font-semibold text-gray-900 dark:text-white">
-            <%= @job.pages_crawled %>
+            {@job.pages_crawled}
           </span>
         </div>
         <div>
           <span class="text-gray-600 dark:text-gray-400">Articles:</span>
           <span class="ml-1 font-semibold text-gray-900 dark:text-white">
-            <%= @job.articles_created %>
+            {@job.articles_created}
           </span>
         </div>
         <div>
           <span class="text-gray-600 dark:text-gray-400">Places:</span>
           <span class="ml-1 font-semibold text-gray-900 dark:text-white">
-            <%= @job.places_created %>
+            {@job.places_created}
           </span>
         </div>
       </div>
@@ -609,10 +589,10 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
     ~H"""
     <div class="text-center">
       <p class="text-sm text-gray-600 dark:text-gray-400">
-        <%= @label %>
+        {@label}
       </p>
       <p class={"mt-1 text-2xl font-semibold text-#{@color}-600 dark:text-#{@color}-400"}>
-        <%= @value %>
+        {@value}
       </p>
     </div>
     """
@@ -633,7 +613,7 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
 
     ~H"""
     <span class={"inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-#{@color}-100 text-#{@color}-800 dark:bg-#{@color}-900 dark:text-#{@color}-200"}>
-      <%= String.capitalize(@status) %>
+      {String.capitalize(@status)}
     </span>
     """
   end
@@ -643,12 +623,12 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
 
     ~H"""
     <div class="w-full">
-      <div class="flex justify-between mb-1" :if={@show_label}>
+      <div :if={@show_label} class="flex justify-between mb-1">
         <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
           Progress
         </span>
         <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
-          <%= @progress %>%
+          {@progress}%
         </span>
       </div>
       <div class="w-full bg-gray-200 rounded-full h-2 dark:bg-gray-700">

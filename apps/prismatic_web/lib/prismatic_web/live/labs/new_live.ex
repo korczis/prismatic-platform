@@ -86,16 +86,16 @@ defmodule PrismaticWeb.Labs.NewLive do
           page_title="Create New Lab"
         />
       </div>
-
-      <!-- Page Header -->
+      
+    <!-- Page Header -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <.page_header
           title="🧪 Create New Concept Lab"
           subtitle="Set up experimental cognitive model development environment"
         />
       </div>
-
-      <!-- Progress Indicator -->
+      
+    <!-- Progress Indicator -->
       <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
           <div class="flex items-center justify-between mb-4">
@@ -110,12 +110,13 @@ defmodule PrismaticWeb.Labs.NewLive do
             <div
               class="bg-gradient-to-r from-indigo-500 to-purple-600 h-2 rounded-full transition-all duration-300"
               style={"width: #{(@step / @total_steps) * 100}%"}
-            ></div>
+            >
+            </div>
           </div>
         </div>
       </div>
-
-      <!-- Main Content -->
+      
+    <!-- Main Content -->
       <div class="max-w-3xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
         <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
           <%= case @step do %>
@@ -130,8 +131,8 @@ defmodule PrismaticWeb.Labs.NewLive do
             <% _ -> %>
               <.step_basic_info {assigns} />
           <% end %>
-
-          <!-- Navigation Buttons -->
+          
+    <!-- Navigation Buttons -->
           <div class="flex items-center justify-between mt-8 pt-6 border-t border-gray-200 dark:border-gray-700">
             <div>
               <%= if @step > 1 do %>
@@ -139,16 +140,14 @@ defmodule PrismaticWeb.Labs.NewLive do
                   phx-click="prev_step"
                   class="inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 text-sm font-medium rounded-md text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600"
                 >
-                  <.icon name="hero-arrow-left" class="w-4 h-4 mr-2" />
-                  Previous
+                  <.icon name="hero-arrow-left" class="w-4 h-4 mr-2" /> Previous
                 </button>
               <% else %>
                 <button
                   phx-click="cancel_creation"
                   class="inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 text-sm font-medium rounded-md text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600"
                 >
-                  <.icon name="hero-x-mark" class="w-4 h-4 mr-2" />
-                  Cancel
+                  <.icon name="hero-x-mark" class="w-4 h-4 mr-2" /> Cancel
                 </button>
               <% end %>
             </div>
@@ -158,8 +157,7 @@ defmodule PrismaticWeb.Labs.NewLive do
                   phx-click="next_step"
                   class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700"
                 >
-                  Next
-                  <.icon name="hero-arrow-right" class="w-4 h-4 ml-2" />
+                  Next <.icon name="hero-arrow-right" class="w-4 h-4 ml-2" />
                 </button>
               <% else %>
                 <button
@@ -167,8 +165,7 @@ defmodule PrismaticWeb.Labs.NewLive do
                   phx-value-lab={Jason.encode!(@form_data)}
                   class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-green-600 hover:bg-green-700"
                 >
-                  <.icon name="hero-beaker" class="w-4 h-4 mr-2" />
-                  Create Lab
+                  <.icon name="hero-beaker" class="w-4 h-4 mr-2" /> Create Lab
                 </button>
               <% end %>
             </div>
@@ -231,11 +228,21 @@ defmodule PrismaticWeb.Labs.NewLive do
             class="mt-1 block w-full border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
           >
             <option value="">Select a domain</option>
-            <option value="osint" selected={Map.get(@form_data, "domain") == "osint"}>OSINT & Intelligence</option>
-            <option value="nlp" selected={Map.get(@form_data, "domain") == "nlp"}>Natural Language Processing</option>
-            <option value="reasoning" selected={Map.get(@form_data, "domain") == "reasoning"}>Logical Reasoning</option>
-            <option value="multimodal" selected={Map.get(@form_data, "domain") == "multimodal"}>Multimodal AI</option>
-            <option value="agents" selected={Map.get(@form_data, "domain") == "agents"}>Agent Systems</option>
+            <option value="osint" selected={Map.get(@form_data, "domain") == "osint"}>
+              OSINT & Intelligence
+            </option>
+            <option value="nlp" selected={Map.get(@form_data, "domain") == "nlp"}>
+              Natural Language Processing
+            </option>
+            <option value="reasoning" selected={Map.get(@form_data, "domain") == "reasoning"}>
+              Logical Reasoning
+            </option>
+            <option value="multimodal" selected={Map.get(@form_data, "domain") == "multimodal"}>
+              Multimodal AI
+            </option>
+            <option value="agents" selected={Map.get(@form_data, "domain") == "agents"}>
+              Agent Systems
+            </option>
           </select>
         </div>
 
@@ -248,10 +255,18 @@ defmodule PrismaticWeb.Labs.NewLive do
             phx-value-field="priority"
             class="mt-1 block w-full border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
           >
-            <option value="low" selected={Map.get(@form_data, "priority") == "low"}>Low Priority</option>
-            <option value="medium" selected={Map.get(@form_data, "priority") == "medium"}>Medium Priority</option>
-            <option value="high" selected={Map.get(@form_data, "priority") == "high"}>High Priority</option>
-            <option value="critical" selected={Map.get(@form_data, "priority") == "critical"}>Critical Priority</option>
+            <option value="low" selected={Map.get(@form_data, "priority") == "low"}>
+              Low Priority
+            </option>
+            <option value="medium" selected={Map.get(@form_data, "priority") == "medium"}>
+              Medium Priority
+            </option>
+            <option value="high" selected={Map.get(@form_data, "priority") == "high"}>
+              High Priority
+            </option>
+            <option value="critical" selected={Map.get(@form_data, "priority") == "critical"}>
+              Critical Priority
+            </option>
           </select>
         </div>
       </div>
@@ -278,13 +293,18 @@ defmodule PrismaticWeb.Labs.NewLive do
           </label>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <%= for model <- @available_models do %>
-              <div class={[
-                "border-2 rounded-lg p-4 cursor-pointer transition-colors",
-                if(Map.get(@form_data, "model") == model.id, do: "border-indigo-500 bg-indigo-50 dark:bg-indigo-900/20", else: "border-gray-200 dark:border-gray-700 hover:border-gray-300")
-              ]}
-              phx-click="update_form"
-              phx-value-field="model"
-              phx-value-value={model.id}>
+              <div
+                class={[
+                  "border-2 rounded-lg p-4 cursor-pointer transition-colors",
+                  if(Map.get(@form_data, "model") == model.id,
+                    do: "border-indigo-500 bg-indigo-50 dark:bg-indigo-900/20",
+                    else: "border-gray-200 dark:border-gray-700 hover:border-gray-300"
+                  )
+                ]}
+                phx-click="update_form"
+                phx-value-field="model"
+                phx-value-value={model.id}
+              >
                 <div class="flex items-center justify-between mb-2">
                   <h4 class="text-base font-medium text-gray-900 dark:text-white">
                     {model.name}
@@ -366,10 +386,27 @@ defmodule PrismaticWeb.Labs.NewLive do
             class="mt-1 block w-full border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
           >
             <option value="">Select experiment type</option>
-            <option value="training" selected={Map.get(@form_data, "experiment_type") == "training"}>Model Training</option>
-            <option value="evaluation" selected={Map.get(@form_data, "experiment_type") == "evaluation"}>Model Evaluation</option>
-            <option value="comparison" selected={Map.get(@form_data, "experiment_type") == "comparison"}>Model Comparison</option>
-            <option value="optimization" selected={Map.get(@form_data, "experiment_type") == "optimization"}>Hyperparameter Optimization</option>
+            <option value="training" selected={Map.get(@form_data, "experiment_type") == "training"}>
+              Model Training
+            </option>
+            <option
+              value="evaluation"
+              selected={Map.get(@form_data, "experiment_type") == "evaluation"}
+            >
+              Model Evaluation
+            </option>
+            <option
+              value="comparison"
+              selected={Map.get(@form_data, "experiment_type") == "comparison"}
+            >
+              Model Comparison
+            </option>
+            <option
+              value="optimization"
+              selected={Map.get(@form_data, "experiment_type") == "optimization"}
+            >
+              Hyperparameter Optimization
+            </option>
           </select>
         </div>
 
@@ -461,19 +498,27 @@ defmodule PrismaticWeb.Labs.NewLive do
         <dl class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Name</dt>
-            <dd class="text-sm text-gray-900 dark:text-white">{Map.get(@form_data, "name", "Not specified")}</dd>
+            <dd class="text-sm text-gray-900 dark:text-white">
+              {Map.get(@form_data, "name", "Not specified")}
+            </dd>
           </div>
           <div>
             <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Domain</dt>
-            <dd class="text-sm text-gray-900 dark:text-white">{Map.get(@form_data, "domain", "Not specified")}</dd>
+            <dd class="text-sm text-gray-900 dark:text-white">
+              {Map.get(@form_data, "domain", "Not specified")}
+            </dd>
           </div>
           <div>
             <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Model</dt>
-            <dd class="text-sm text-gray-900 dark:text-white">{Map.get(@form_data, "model", "Not specified")}</dd>
+            <dd class="text-sm text-gray-900 dark:text-white">
+              {Map.get(@form_data, "model", "Not specified")}
+            </dd>
           </div>
           <div>
             <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Priority</dt>
-            <dd class="text-sm text-gray-900 dark:text-white">{Map.get(@form_data, "priority", "Not specified")}</dd>
+            <dd class="text-sm text-gray-900 dark:text-white">
+              {Map.get(@form_data, "priority", "Not specified")}
+            </dd>
           </div>
           <div>
             <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Resources</dt>
@@ -483,7 +528,9 @@ defmodule PrismaticWeb.Labs.NewLive do
           </div>
           <div>
             <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Duration</dt>
-            <dd class="text-sm text-gray-900 dark:text-white">{Map.get(@form_data, "duration", "Not specified")}</dd>
+            <dd class="text-sm text-gray-900 dark:text-white">
+              {Map.get(@form_data, "duration", "Not specified")}
+            </dd>
           </div>
         </dl>
       </div>
@@ -544,6 +591,6 @@ defmodule PrismaticWeb.Labs.NewLive do
       }
     ]
 
-    socket |> assign(:available_models, available_models)
+    assign(socket, :available_models, available_models)
   end
 end

@@ -1,4 +1,3 @@
-
 defmodule PrismaticWeb.Components.NavigationTest do
   @moduledoc """
   Comprehensive tests for navigation components to prevent regressions.
@@ -13,8 +12,11 @@ defmodule PrismaticWeb.Components.NavigationTest do
   """
 
   use PrismaticWeb.ConnCase, async: true
+
   import Phoenix.LiveViewTest
   import PrismaticWeb.Components.Navigation
+
+  alias PrismaticWeb.Components.Navigation
 
   describe "main_navbar/1" do
     test "renders main navigation bar with logo and brand" do
@@ -201,11 +203,16 @@ defmodule PrismaticWeb.Components.NavigationTest do
       html = render_component(&cross_link_navigation/1, assigns)
 
       # Test responsive classes
-      assert html =~ "grid-cols-3"      # mobile
-      assert html =~ "sm:grid-cols-4"   # small
-      assert html =~ "md:grid-cols-6"   # medium
-      assert html =~ "lg:grid-cols-6"   # large
-      assert html =~ "xl:grid-cols-8"   # extra large
+      # mobile
+      assert html =~ "grid-cols-3"
+      # small
+      assert html =~ "sm:grid-cols-4"
+      # medium
+      assert html =~ "md:grid-cols-6"
+      # large
+      assert html =~ "lg:grid-cols-6"
+      # extra large
+      assert html =~ "xl:grid-cols-8"
     end
   end
 
@@ -277,14 +284,14 @@ defmodule PrismaticWeb.Components.NavigationTest do
   describe "active page detection" do
     test "correctly identifies active pages" do
       # Test various page combinations
-      assert PrismaticWeb.Components.Navigation.is_current_nav_page?(:dashboard, "/dashboard") == true
-      assert PrismaticWeb.Components.Navigation.is_current_nav_page?(:due_diligence, "/dd") == true
-      assert PrismaticWeb.Components.Navigation.is_current_nav_page?(:osint, "/osint") == true
-      assert PrismaticWeb.Components.Navigation.is_current_nav_page?(:llm, "/llm") == true
+      assert Navigation.is_current_nav_page?(:dashboard, "/dashboard") == true
+      assert Navigation.is_current_nav_page?(:due_diligence, "/dd") == true
+      assert Navigation.is_current_nav_page?(:osint, "/osint") == true
+      assert Navigation.is_current_nav_page?(:llm, "/llm") == true
 
       # Test non-matching pages
-      assert PrismaticWeb.Components.Navigation.is_current_nav_page?(:dashboard, "/osint") == false
-      assert PrismaticWeb.Components.Navigation.is_current_nav_page?(:osint, "/dashboard") == false
+      assert Navigation.is_current_nav_page?(:dashboard, "/osint") == false
+      assert Navigation.is_current_nav_page?(:osint, "/dashboard") == false
     end
   end
 

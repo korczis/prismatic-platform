@@ -41,16 +41,15 @@ defmodule PrismaticWeb.LLM.PricingTiers do
       billing_period: "month",
       display_name: "Basic",
       description: "Pro jednotlivce a malé týmy",
-
       limits: %{
         max_requests_per_month: 10_000,
         max_tokens_per_request: 4_000,
         max_tokens_per_month: 1_000_000,
         max_concurrent_requests: 2,
         rate_limit_per_minute: 20,
-        max_cost_per_month_usd: 200  # $150 + $50 overage allowance
+        # $150 + $50 overage allowance
+        max_cost_per_month_usd: 200
       },
-
       features: [
         "10,000 požadavků měsíčně",
         "1M tokenů měsíčně",
@@ -60,28 +59,25 @@ defmodule PrismaticWeb.LLM.PricingTiers do
         "API přístup",
         "Základní analytics"
       ],
-
       providers: [:openai, :anthropic, :ollama],
-
       models: %{
         openai: ["gpt-3.5-turbo", "gpt-4o-mini"],
         anthropic: ["claude-3-haiku-20240307"],
-        ollama: [:all]  # All local models allowed
+        # All local models allowed
+        ollama: [:all]
       },
-
       overage: %{
         enabled: true,
-        cost_per_1k_tokens: 0.002,  # $0.002 per 1K tokens over limit
+        # $0.002 per 1K tokens over limit
+        cost_per_1k_tokens: 0.002,
         max_overage_usd: 50
       },
-
       support: %{
         channels: [:email],
         sla_hours: 48,
         priority: :normal
       }
     },
-
     standard: %{
       name: :standard,
       price_usd: 1_500,
@@ -89,16 +85,15 @@ defmodule PrismaticWeb.LLM.PricingTiers do
       billing_period: "month",
       display_name: "Standard",
       description: "Pro rostoucí firmy a týmy",
-
       limits: %{
         max_requests_per_month: 100_000,
         max_tokens_per_request: 8_000,
         max_tokens_per_month: 15_000_000,
         max_concurrent_requests: 10,
         rate_limit_per_minute: 100,
-        max_cost_per_month_usd: 2_000  # $1500 + $500 overage
+        # $1500 + $500 overage
+        max_cost_per_month_usd: 2_000
       },
-
       features: [
         "100,000 požadavků měsíčně",
         "15M tokenů měsíčně",
@@ -112,36 +107,31 @@ defmodule PrismaticWeb.LLM.PricingTiers do
         "Dedikovaná cache",
         "99.5% SLA"
       ],
-
       providers: [:openai, :anthropic, :ollama, :google],
-
       models: %{
         openai: ["gpt-3.5-turbo", "gpt-4o-mini", "gpt-4", "gpt-4-turbo", "gpt-4o"],
         anthropic: ["claude-3-haiku-20240307", "claude-3-sonnet-20240229"],
         google: ["gemini-pro", "gemini-1.5-flash"],
         ollama: [:all]
       },
-
       overage: %{
         enabled: true,
-        cost_per_1k_tokens: 0.0015,  # Better rate than basic
+        # Better rate than basic
+        cost_per_1k_tokens: 0.0015,
         max_overage_usd: 500
       },
-
       support: %{
         channels: [:email, :chat],
         sla_hours: 12,
         priority: :high,
         dedicated_manager: false
       },
-
       extras: %{
         custom_models: true,
         fine_tuning: false,
         on_premise: false
       }
     },
-
     premium: %{
       name: :premium,
       price_usd: 15_000,
@@ -149,7 +139,6 @@ defmodule PrismaticWeb.LLM.PricingTiers do
       billing_period: "month",
       display_name: "Premium",
       description: "Enterprise řešení s neomezenými možnostmi",
-
       limits: %{
         max_requests_per_month: :unlimited,
         max_tokens_per_request: 128_000,
@@ -158,7 +147,6 @@ defmodule PrismaticWeb.LLM.PricingTiers do
         rate_limit_per_minute: 500,
         max_cost_per_month_usd: :unlimited
       },
-
       features: [
         "Neomezené požadavky",
         "Neomezené tokeny",
@@ -177,24 +165,23 @@ defmodule PrismaticWeb.LLM.PricingTiers do
         "Custom integrace a vývoj",
         "Quarterly business reviews"
       ],
-
       providers: [:openai, :anthropic, :ollama, :google, :mistral, :cohere],
-
       models: %{
-        openai: :all,  # All models including latest
+        # All models including latest
+        openai: :all,
         anthropic: :all,
         google: :all,
         mistral: :all,
         cohere: :all,
         ollama: :all
       },
-
       overage: %{
-        enabled: false,  # No overage - unlimited
-        cost_per_1k_tokens: 0.001,  # Best rate if custom billing needed
+        # No overage - unlimited
+        enabled: false,
+        # Best rate if custom billing needed
+        cost_per_1k_tokens: 0.001,
         max_overage_usd: :unlimited
       },
-
       support: %{
         channels: [:email, :chat, :phone, :slack],
         sla_hours: 2,
@@ -202,7 +189,6 @@ defmodule PrismaticWeb.LLM.PricingTiers do
         dedicated_manager: true,
         on_call: true
       },
-
       extras: %{
         custom_models: true,
         fine_tuning: true,
@@ -317,8 +303,7 @@ defmodule PrismaticWeb.LLM.PricingTiers do
 
           # Check token per request limit
           Map.get(request_estimate, :tokens, 0) > limits.max_tokens_per_request ->
-            {:error, :quota_exceeded,
-             "Request token limit (#{limits.max_tokens_per_request}) exceeded"}
+            {:error, :quota_exceeded, "Request token limit (#{limits.max_tokens_per_request}) exceeded"}
 
           # Check concurrent requests
           user_usage.concurrent_requests >= limits.max_concurrent_requests ->

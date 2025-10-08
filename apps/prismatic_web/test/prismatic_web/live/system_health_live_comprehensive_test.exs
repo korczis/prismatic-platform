@@ -12,6 +12,7 @@ defmodule PrismaticWeb.SystemHealthLiveComprehensiveTest do
   """
 
   use PrismaticWeb.ConnCase, async: true
+
   import Phoenix.LiveViewTest
 
   describe "F003: System Health Status Cards" do
@@ -36,8 +37,10 @@ defmodule PrismaticWeb.SystemHealthLiveComprehensiveTest do
       cond do
         usage < 50 ->
           assert html =~ "bg-green" or html =~ "text-green"
+
         usage < 80 ->
           assert html =~ "bg-yellow" or html =~ "text-yellow"
+
         true ->
           assert html =~ "bg-red" or html =~ "text-red"
       end
@@ -256,8 +259,10 @@ defmodule PrismaticWeb.SystemHealthLiveComprehensiveTest do
       cond do
         usage > 80 ->
           assert html =~ "bg-red" or html =~ "text-red"
+
         usage > 60 ->
           assert html =~ "bg-yellow" or html =~ "text-yellow"
+
         true ->
           assert html =~ "bg-blue" or html =~ "text-blue" or html =~ "bg-green"
       end
@@ -358,8 +363,10 @@ defmodule PrismaticWeb.SystemHealthLiveComprehensiveTest do
       cond do
         usage > 85 ->
           assert html =~ "bg-red" or html =~ "text-red"
+
         usage > 70 ->
           assert html =~ "bg-yellow" or html =~ "text-yellow"
+
         true ->
           assert html =~ "bg-gray" or html =~ "bg-green"
       end
@@ -408,7 +415,7 @@ defmodule PrismaticWeb.SystemHealthLiveComprehensiveTest do
 
       # Should show flash message
       assert view |> element(".flash") |> has_element?() or
-             render(view) =~ "refreshed"
+               render(view) =~ "refreshed"
     end
 
     test "displays breadcrumb navigation for context", %{conn: conn} do

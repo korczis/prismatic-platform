@@ -1,8 +1,10 @@
 defmodule PrismaticWeb.GoogleDorksLiveTest do
   use PrismaticWeb.ConnCase
+
   import Phoenix.LiveViewTest
 
-  alias Prismatic.OSINT.{GoogleDorks, GoogleDork}
+  alias Prismatic.OSINT.GoogleDork
+  alias Prismatic.OSINT.GoogleDorks
 
   @valid_attrs %{
     name: "Test Dork",
@@ -499,14 +501,15 @@ defmodule PrismaticWeb.GoogleDorksLiveTest do
 
   describe "Grid view display" do
     test "displays dork cards with all information", %{conn: conn} do
-      dork = create_google_dork(%{
-        name: "Find PDF Files",
-        description: "Searches for PDF documents",
-        category: "Files",
-        difficulty: "beginner",
-        query_template: "site:{{domain}} filetype:pdf",
-        tags: ["pdf", "files", "documents"]
-      })
+      dork =
+        create_google_dork(%{
+          name: "Find PDF Files",
+          description: "Searches for PDF documents",
+          category: "Files",
+          difficulty: "beginner",
+          query_template: "site:{{domain}} filetype:pdf",
+          tags: ["pdf", "files", "documents"]
+        })
 
       {:ok, _index_live, html} = live(conn, ~p"/osint/google-dorks")
 
@@ -521,10 +524,11 @@ defmodule PrismaticWeb.GoogleDorksLiveTest do
     end
 
     test "limits tags display to 3 with +more indicator", %{conn: conn} do
-      _dork = create_google_dork(%{
-        name: "Many Tags Dork",
-        tags: ["tag1", "tag2", "tag3", "tag4", "tag5"]
-      })
+      _dork =
+        create_google_dork(%{
+          name: "Many Tags Dork",
+          tags: ["tag1", "tag2", "tag3", "tag4", "tag5"]
+        })
 
       {:ok, _index_live, html} = live(conn, ~p"/osint/google-dorks")
 
@@ -548,13 +552,14 @@ defmodule PrismaticWeb.GoogleDorksLiveTest do
 
   describe "List view display" do
     test "displays dork rows with essential information", %{conn: conn} do
-      dork = create_google_dork(%{
-        name: "Find PDF Files",
-        description: "Searches for PDF documents",
-        category: "Files",
-        difficulty: "beginner",
-        tags: ["pdf", "files"]
-      })
+      dork =
+        create_google_dork(%{
+          name: "Find PDF Files",
+          description: "Searches for PDF documents",
+          category: "Files",
+          difficulty: "beginner",
+          tags: ["pdf", "files"]
+        })
 
       {:ok, index_live, _html} = live(conn, ~p"/osint/google-dorks")
 
@@ -574,10 +579,11 @@ defmodule PrismaticWeb.GoogleDorksLiveTest do
     end
 
     test "limits tags display to 2 in list view", %{conn: conn} do
-      _dork = create_google_dork(%{
-        name: "Many Tags Dork",
-        tags: ["tag1", "tag2", "tag3", "tag4"]
-      })
+      _dork =
+        create_google_dork(%{
+          name: "Many Tags Dork",
+          tags: ["tag1", "tag2", "tag3", "tag4"]
+        })
 
       {:ok, index_live, _html} = live(conn, ~p"/osint/google-dorks")
 

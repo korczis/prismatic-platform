@@ -17,19 +17,19 @@ defmodule PrismaticWeb.OpenApiTest do
       conn = get(conn, ~p"/api/openapi")
 
       assert %{
-        "openapi" => "3.0.0",
-        "info" => info,
-        "paths" => paths,
-        "components" => components,
-        "tags" => tags
-      } = json_response(conn, 200)
+               "openapi" => "3.0.0",
+               "info" => info,
+               "paths" => paths,
+               "components" => components,
+               "tags" => tags
+             } = json_response(conn, 200)
 
       # Verify basic info structure
       assert %{
-        "title" => "Prismatic Platform API",
-        "version" => version,
-        "description" => description
-      } = info
+               "title" => "Prismatic Platform API",
+               "version" => version,
+               "description" => description
+             } = info
 
       assert is_binary(version)
       assert String.contains?(description, "Comprehensive Intelligence Platform API")
@@ -64,17 +64,17 @@ defmodule PrismaticWeb.OpenApiTest do
       assert %{"components" => %{"securitySchemes" => security_schemes}} = spec
 
       assert %{
-        "ApiKeyAuth" => %{
-          "type" => "apiKey",
-          "in" => "header",
-          "name" => "X-API-Key"
-        },
-        "BearerAuth" => %{
-          "type" => "http",
-          "scheme" => "bearer",
-          "bearerFormat" => "JWT"
-        }
-      } = security_schemes
+               "ApiKeyAuth" => %{
+                 "type" => "apiKey",
+                 "in" => "header",
+                 "name" => "X-API-Key"
+               },
+               "BearerAuth" => %{
+                 "type" => "http",
+                 "scheme" => "bearer",
+                 "bearerFormat" => "JWT"
+               }
+             } = security_schemes
     end
 
     test "OpenAPI spec includes server configurations", %{conn: conn} do
@@ -86,11 +86,11 @@ defmodule PrismaticWeb.OpenApiTest do
 
       # Should include localhost for development
       localhost_server = Enum.find(servers, &String.contains?(&1["url"], "localhost"))
-      assert localhost_server != nil
+      assert localhost_server
 
       # Should include production server
       prod_server = Enum.find(servers, &String.contains?(&1["url"], "prismatic.fly.dev"))
-      assert prod_server != nil
+      assert prod_server
     end
 
     test "OpenAPI spec caching headers are set correctly", %{conn: conn} do
@@ -110,11 +110,11 @@ defmodule PrismaticWeb.OpenApiTest do
       describe_path = get_in(spec, ["paths", "/api/mcp/describe", "get"])
 
       assert %{
-        "summary" => "Get System Manifest",
-        "description" => description,
-        "tags" => ["MCP"],
-        "responses" => responses
-      } = describe_path
+               "summary" => "Get System Manifest",
+               "description" => description,
+               "tags" => ["MCP"],
+               "responses" => responses
+             } = describe_path
 
       assert String.contains?(description, "Claude Code introspection")
       assert String.contains?(description, "System Information")
@@ -134,16 +134,16 @@ defmodule PrismaticWeb.OpenApiTest do
       state_path = get_in(spec, ["paths", "/api/mcp/state", "get"])
 
       assert %{
-        "summary" => "Get Runtime State Snapshot",
-        "parameters" => parameters
-      } = state_path
+               "summary" => "Get Runtime State Snapshot",
+               "parameters" => parameters
+             } = state_path
 
       # Should have scope and detail parameters
       scope_param = Enum.find(parameters, &(&1["name"] == "scope"))
       detail_param = Enum.find(parameters, &(&1["name"] == "detail"))
 
-      assert scope_param != nil
-      assert detail_param != nil
+      assert scope_param
+      assert detail_param
 
       assert scope_param["in"] == "query"
       assert detail_param["in"] == "query"
@@ -159,14 +159,14 @@ defmodule PrismaticWeb.OpenApiTest do
       exec_path = get_in(spec, ["paths", "/api/mcp/exec", "post"])
 
       assert %{
-        "summary" => "Execute Tool",
-        "requestBody" => request_body,
-        "responses" => responses
-      } = exec_path
+               "summary" => "Execute Tool",
+               "requestBody" => request_body,
+               "responses" => responses
+             } = exec_path
 
       # Verify request body
       assert get_in(request_body, ["description"]) =~ "Tool execution request"
-      assert get_in(request_body, ["content", "application/json", "schema"]) != nil
+      assert get_in(request_body, ["content", "application/json", "schema"])
 
       # Verify comprehensive error responses
       expected_status_codes = ["200", "400", "401", "403", "404", "408", "429", "500"]
@@ -188,17 +188,17 @@ defmodule PrismaticWeb.OpenApiTest do
       events_path = get_in(spec, ["paths", "/api/mcp/events", "get"])
 
       assert %{
-        "summary" => "Event Stream (Server-Sent Events)",
-        "responses" => responses
-      } = events_path
+               "summary" => "Event Stream (Server-Sent Events)",
+               "responses" => responses
+             } = events_path
 
       # Should have text/event-stream response
-      assert get_in(responses, ["200", "content", "text/event-stream"]) != nil
+      assert get_in(responses, ["200", "content", "text/event-stream"])
 
       # Should have filter parameter
-      assert events_path["parameters"] != nil
+      assert events_path["parameters"]
       filter_param = Enum.find(events_path["parameters"], &(&1["name"] == "filter"))
-      assert filter_param != nil
+      assert filter_param
       assert filter_param["description"] =~ "Event type filter"
     end
   end
@@ -237,11 +237,11 @@ defmodule PrismaticWeb.OpenApiTest do
       error_schema = get_in(spec, ["components", "schemas", "Error"])
 
       assert %{
-        "title" => "Error Response",
-        "type" => "object",
-        "properties" => properties,
-        "required" => ["error"]
-      } = error_schema
+               "title" => "Error Response",
+               "type" => "object",
+               "properties" => properties,
+               "required" => ["error"]
+             } = error_schema
 
       assert Map.has_key?(properties, "error")
       assert Map.has_key?(properties, "code")
@@ -258,11 +258,11 @@ defmodule PrismaticWeb.OpenApiTest do
       health_schema = get_in(spec, ["components", "schemas", "HealthCheck"])
 
       assert %{
-        "title" => "Health Check Response",
-        "type" => "object",
-        "properties" => properties,
-        "required" => required
-      } = health_schema
+               "title" => "Health Check Response",
+               "type" => "object",
+               "properties" => properties,
+               "required" => required
+             } = health_schema
 
       assert Map.has_key?(properties, "status")
       assert Map.has_key?(properties, "timestamp")
@@ -276,7 +276,7 @@ defmodule PrismaticWeb.OpenApiTest do
 
       # Verify example is comprehensive
       example = Map.get(health_schema, "example")
-      assert example != nil
+      assert example
       assert Map.has_key?(example, "status")
       assert Map.has_key?(example, "checks")
     end
@@ -349,7 +349,7 @@ defmodule PrismaticWeb.OpenApiTest do
 
           # Should have at least one successful response
           responses = operation["responses"]
-          success_responses = Map.keys(responses) |> Enum.filter(&String.starts_with?(&1, "2"))
+          success_responses = responses |> Map.keys() |> Enum.filter(&String.starts_with?(&1, "2"))
           assert length(success_responses) > 0, "#{method} #{path} has no success responses"
         end
       end

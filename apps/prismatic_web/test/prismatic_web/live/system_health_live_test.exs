@@ -5,6 +5,7 @@ defmodule PrismaticWeb.SystemHealthLiveTest do
   """
 
   use PrismaticWeb.ConnCase, async: true
+
   import Phoenix.LiveViewTest
 
   describe "/system/health LiveView" do
@@ -37,10 +38,11 @@ defmodule PrismaticWeb.SystemHealthLiveTest do
 
       # Wait up to 2s for async to finish
       assert eventually(fn ->
-        html = render(view)
-        html =~ "Overall Status" and
-          (html =~ "GREEN" or html =~ "YELLOW" or html =~ "RED")
-      end)
+               html = render(view)
+
+               html =~ "Overall Status" and
+                 (html =~ "GREEN" or html =~ "YELLOW" or html =~ "RED")
+             end)
     end
 
     test "shows at least a minimal test history table or empty state", %{conn: conn} do
@@ -55,6 +57,7 @@ defmodule PrismaticWeb.SystemHealthLiveTest do
   # Helper to retry assertion with a small backoff (for async UI state)
   defp eventually(fun, retries \\ 20)
   defp eventually(_fun, 0), do: flunk("expected condition not met in time")
+
   defp eventually(fun, retries) do
     if fun.() do
       true

@@ -47,20 +47,25 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
 
   @impl true
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
-    route = case tab do
-      "sessions" -> ~p"/validation/sessions"
-      "agents" -> ~p"/validation/agents"
-      "workflows" -> ~p"/validation/workflows"
-      "results" -> ~p"/validation/results"
-      "performance" -> ~p"/validation/performance"
-      _ -> ~p"/validation"
-    end
+    route =
+      case tab do
+        "sessions" -> ~p"/validation/sessions"
+        "agents" -> ~p"/validation/agents"
+        "workflows" -> ~p"/validation/workflows"
+        "results" -> ~p"/validation/results"
+        "performance" -> ~p"/validation/performance"
+        _ -> ~p"/validation"
+      end
 
     {:noreply, push_patch(socket, to: route)}
   end
 
   @impl true
-  def handle_event("start_validation", %{"investigation_id" => investigation_id, "validation_type" => validation_type}, socket) do
+  def handle_event(
+        "start_validation",
+        %{"investigation_id" => investigation_id, "validation_type" => validation_type},
+        socket
+      ) do
     # Mock validation start
     session_id = "val_session_#{System.unique_integer()}"
 
@@ -68,14 +73,17 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
       socket
       |> put_flash(:info, "Validation session started: #{session_id}")
       |> update(:active_sessions, fn sessions ->
-        [%{
-          id: session_id,
-          investigation_id: investigation_id,
-          validation_type: validation_type,
-          status: :running,
-          started_at: DateTime.utc_now(),
-          progress: 0
-        } | sessions]
+        [
+          %{
+            id: session_id,
+            investigation_id: investigation_id,
+            validation_type: validation_type,
+            status: :running,
+            started_at: DateTime.utc_now(),
+            progress: 0
+          }
+          | sessions
+        ]
       end)
 
     {:noreply, socket}
@@ -120,16 +128,16 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
           page_title="Validation Orchestrator"
         />
       </div>
-
-      <!-- Page Header -->
+      
+    <!-- Page Header -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <.page_header
           title="🔬 Validation Orchestrator Dashboard"
           subtitle="Tri-modal validation system with Prolog, Lean4, and Nabla agents"
         />
       </div>
-
-      <!-- Navigation Tabs -->
+      
+    <!-- Navigation Tabs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div class="bg-white dark:bg-gray-800 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700">
           <nav class="flex gap-x-6 px-6 -mb-px" aria-label="Tabs">
@@ -142,8 +150,8 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
           </nav>
         </div>
       </div>
-
-      <!-- Main Content -->
+      
+    <!-- Main Content -->
       <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
         <%= if @loading do %>
           <.loading_spinner />
@@ -182,7 +190,8 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
         "border-b-2 py-3 px-1 text-sm font-medium transition-colors whitespace-nowrap inline-flex items-center",
         if(@tab == @active_tab,
           do: "border-indigo-600 text-indigo-600 dark:border-indigo-400 dark:text-indigo-400",
-          else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+          else:
+            "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
         )
       ]}
       aria-current={if @tab == @active_tab, do: "page", else: false}
@@ -228,8 +237,8 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
           subtitle={"#{@total_validations} total"}
         />
       </div>
-
-      <!-- Agent Health Status -->
+      
+    <!-- Agent Health Status -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <.agent_health_card
           agent_name="Prolog Agent"
@@ -253,8 +262,8 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
           color="purple"
         />
       </div>
-
-      <!-- Quick Start Validation -->
+      
+    <!-- Quick Start Validation -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
           Quick Start Validation
@@ -293,14 +302,13 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
               type="submit"
               class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700"
             >
-              <.icon name="hero-play" class="w-4 h-4 mr-2" />
-              Start Validation
+              <.icon name="hero-play" class="w-4 h-4 mr-2" /> Start Validation
             </button>
           </div>
         </form>
       </div>
-
-      <!-- Recent Validation Results -->
+      
+    <!-- Recent Validation Results -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
           Recent Validation Results
@@ -321,10 +329,17 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
                 <span class={[
                   "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
                   case result.overall_status do
-                    :validated -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
-                    :requires_review -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
-                    :failed -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
-                    _ -> "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
+                    :validated ->
+                      "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+
+                    :requires_review ->
+                      "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+
+                    :failed ->
+                      "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+
+                    _ ->
+                      "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
                   end
                 ]}>
                   {result.overall_status |> to_string() |> String.upcase()}
@@ -364,12 +379,11 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
             phx-click="refresh_data"
             class="inline-flex items-center px-3 py-2 border border-gray-300 dark:border-gray-600 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600"
           >
-            <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" />
-            Refresh
+            <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
           </button>
         </div>
-
-        <!-- Sessions Statistics -->
+        
+    <!-- Sessions Statistics -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
           <.validation_stat_card
             title="Active Sessions"
@@ -397,8 +411,8 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
           />
         </div>
       </div>
-
-      <!-- Active Sessions -->
+      
+    <!-- Active Sessions -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg overflow-hidden">
         <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
           <h4 class="text-base font-medium text-gray-900 dark:text-white">Active Sessions</h4>
@@ -430,10 +444,17 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
                     <span class={[
                       "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
                       case session.status do
-                        :running -> "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
-                        :completed -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
-                        :failed -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
-                        _ -> "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
+                        :running ->
+                          "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
+
+                        :completed ->
+                          "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+
+                        :failed ->
+                          "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+
+                        _ ->
+                          "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
                       end
                     ]}>
                       {session.status |> to_string() |> String.upcase()}
@@ -490,8 +511,8 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
           color="purple"
         />
       </div>
-
-      <!-- Agent Coordination Status -->
+      
+    <!-- Agent Coordination Status -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
           Agent Coordination Status
@@ -533,8 +554,8 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
         <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">
           Predefined validation workflows for different investigation types
         </p>
-
-        <!-- Workflow Statistics -->
+        
+    <!-- Workflow Statistics -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
           <.validation_stat_card
             title="Available Workflows"
@@ -562,8 +583,8 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
           />
         </div>
       </div>
-
-      <!-- Workflow Definitions -->
+      
+    <!-- Workflow Definitions -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <%= for workflow <- @available_workflows do %>
           <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6 border border-gray-200 dark:border-gray-700">
@@ -580,8 +601,8 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
                 {workflow.execution_strategy}
               </span>
             </div>
-
-            <!-- Workflow Steps -->
+            
+    <!-- Workflow Steps -->
             <div class="space-y-2">
               <h5 class="text-sm font-medium text-gray-700 dark:text-gray-300">Validation Steps:</h5>
               <%= for step <- workflow.steps do %>
@@ -776,8 +797,7 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
       }
     ]
 
-    socket
-    |> assign(:recent_results, results)
+    assign(socket, :recent_results, results)
   end
 
   defp load_performance_data(socket) do
@@ -861,8 +881,8 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
           {@status |> to_string() |> String.upcase()}
         </span>
       </div>
-
-      <!-- Capabilities -->
+      
+    <!-- Capabilities -->
       <div class="mb-4">
         <h5 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Capabilities</h5>
         <div class="space-y-1">
@@ -873,8 +893,8 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
           <% end %>
         </div>
       </div>
-
-      <!-- Metrics -->
+      
+    <!-- Metrics -->
       <div class="grid grid-cols-3 gap-2 text-center">
         <div>
           <div class="text-sm font-medium text-gray-900 dark:text-white">

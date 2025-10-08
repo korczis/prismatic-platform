@@ -29,9 +29,11 @@ defmodule PrismaticWeb.Contexts.PromptRuns do
   """
 
   import Ecto.Query, warn: false
-  alias PrismaticWeb.Repo
-  alias PrismaticWeb.Schemas.{Prompt, PromptRun}
+
   alias PrismaticWeb.Prompts.Renderer
+  alias PrismaticWeb.Repo
+  alias PrismaticWeb.Schemas.Prompt
+  alias PrismaticWeb.Schemas.PromptRun
 
   @type run_filters :: %{
           optional(:prompt_id) => String.t(),
@@ -275,10 +277,10 @@ defmodule PrismaticWeb.Contexts.PromptRuns do
   @spec get_run_analytics(run_filters(), analytics_opts()) :: map()
   def get_run_analytics(filters \\ %{}, opts \\ %{}) do
     days = Map.get(opts, :days, 30)
-    since = DateTime.utc_now() |> DateTime.add(-days, :day)
+    since = DateTime.add(DateTime.utc_now(), -days, :day)
 
     base_filters = Map.put(filters, :date_from, since)
-    base_query = PromptRun |> apply_run_filters(base_filters)
+    base_query = apply_run_filters(PromptRun, base_filters)
 
     # Basic counts
     total_runs = Repo.aggregate(base_query, :count, :id)
@@ -396,7 +398,7 @@ defmodule PrismaticWeb.Contexts.PromptRuns do
   """
   @spec cleanup_old_runs(integer()) :: {:ok, integer()}
   def cleanup_old_runs(days_to_keep) do
-    cutoff_date = DateTime.utc_now() |> DateTime.add(-days_to_keep, :day)
+    cutoff_date = DateTime.add(DateTime.utc_now(), -days_to_keep, :day)
 
     {count, _} =
       PromptRun
@@ -489,11 +491,12 @@ defmodule PrismaticWeb.Contexts.PromptRuns do
   defp calculate_total_cost(query) do
     # Sum cost from usage field
     runs_with_cost =
-      from(r in query,
-        where: fragment("?->>'cost_usd' IS NOT NULL", r.usage),
-        select: fragment("(?->>'cost_usd')::float", r.usage)
+      Repo.all(
+        from(r in query,
+          where: fragment("?->>'cost_usd' IS NOT NULL", r.usage),
+          select: fragment("(?->>'cost_usd')::float", r.usage)
+        )
       )
-      |> Repo.all()
 
     runs_with_cost
     |> Enum.sum()
@@ -501,51 +504,45 @@ defmodule PrismaticWeb.Contexts.PromptRuns do
   end
 
   defp get_daily_breakdown(query) do
-    from(r in query,
-      group_by: fragment("date_trunc('day', ?)", r.inserted_at),
-      select: %{
-        date: fragment("date_trunc('day', ?)", r.inserted_at),
-        count: count(r.id),
-        completed: count(r.id) |> filter(r.status == :completed),
-        failed: count(r.id) |> filter(r.status == :failed)
-      },
-      order_by: fragment("date_trunc('day', ?)", r.inserted_at)
+    Repo.all(
+      from(r in query,
+        group_by: fragment("date_trunc('day', ?)", r.inserted_at),
+        select: %{
+          date: fragment("date_trunc('day', ?)", r.inserted_at),
+          count: count(r.id),
+          completed: r.id |> count() |> filter(r.status == :completed),
+          failed: r.id |> count() |> filter(r.status == :failed)
+        },
+        order_by: fragment("date_trunc('day', ?)", r.inserted_at)
+      )
     )
-    |> Repo.all()
   end
 
   defp get_hourly_breakdown(query) do
-    from(r in query,
-      group_by: fragment("date_trunc('hour', ?)", r.inserted_at),
-      select: %{
-        hour: fragment("date_trunc('hour', ?)", r.inserted_at),
-        count: count(r.id)
-      },
-      order_by: fragment("date_trunc('hour', ?)", r.inserted_at)
+    Repo.all(
+      from(r in query,
+        group_by: fragment("date_trunc('hour', ?)", r.inserted_at),
+        select: %{hour: fragment("date_trunc('hour', ?)", r.inserted_at), count: count(r.id)},
+        order_by: fragment("date_trunc('hour', ?)", r.inserted_at)
+      )
     )
-    |> Repo.all()
   end
 
   defp get_executor_breakdown(query) do
-    from(r in query,
-      group_by: r.executor_type,
-      select: %{
-        executor_type: r.executor_type,
-        count: count(r.id),
-        success_rate: fragment("ROUND(COUNT(CASE WHEN ? = 'completed' THEN 1 END)::float / COUNT(*)::float, 3)", r.status)
-      }
+    Repo.all(
+      from(r in query,
+        group_by: r.executor_type,
+        select: %{
+          executor_type: r.executor_type,
+          count: count(r.id),
+          success_rate:
+            fragment("ROUND(COUNT(CASE WHEN ? = 'completed' THEN 1 END)::float / COUNT(*)::float, 3)", r.status)
+        }
+      )
     )
-    |> Repo.all()
   end
 
   defp get_status_breakdown(query) do
-    from(r in query,
-      group_by: r.status,
-      select: %{
-        status: r.status,
-        count: count(r.id)
-      }
-    )
-    |> Repo.all()
+    Repo.all(from(r in query, group_by: r.status, select: %{status: r.status, count: count(r.id)}))
   end
 end

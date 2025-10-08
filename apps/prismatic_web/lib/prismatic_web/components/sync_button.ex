@@ -14,6 +14,7 @@ defmodule PrismaticWeb.Components.SyncButton do
   """
 
   use Phoenix.Component
+
   import PrismaticWeb.CoreComponents
 
   @doc """
@@ -84,8 +85,8 @@ defmodule PrismaticWeb.Components.SyncButton do
         </svg>
         <span>{if @syncing, do: "Syncing...", else: "Sync"}</span>
       </button>
-
-      <!-- Progress indicator (appears below button when syncing) -->
+      
+    <!-- Progress indicator (appears below button when syncing) -->
       <div
         :if={@syncing && @progress}
         class="mt-3 w-80 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg p-4 animate-slide-down"
@@ -100,8 +101,8 @@ defmodule PrismaticWeb.Components.SyncButton do
             {format_progress_text(@progress)}
           </span>
         </div>
-
-        <!-- Progress bar -->
+        
+    <!-- Progress bar -->
         <div class="w-full bg-gray-200 rounded-full h-2.5 dark:bg-gray-700 overflow-hidden">
           <div
             class="bg-blue-600 h-2.5 rounded-full transition-all duration-300 ease-out"
@@ -113,8 +114,8 @@ defmodule PrismaticWeb.Components.SyncButton do
           >
           </div>
         </div>
-
-        <!-- Detailed stats -->
+        
+    <!-- Detailed stats -->
         <div
           :if={@progress.current && @progress.total}
           class="mt-2 flex items-center justify-between text-xs text-gray-500 dark:text-gray-400"
@@ -138,7 +139,7 @@ defmodule PrismaticWeb.Components.SyncButton do
   end
 
   defp format_progress_text(%{current: current, total: total})
-      when is_number(current) and is_number(total) and total > 0 do
+       when is_number(current) and is_number(total) and total > 0 do
     percent = current / total * 100
     "#{Float.round(percent, 1)}%"
   end

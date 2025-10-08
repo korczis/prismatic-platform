@@ -22,10 +22,10 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
 
   import Ecto.Query
 
+  alias PrismaticWeb.Contexts.AgentRegistry, as: FileAgentRegistry
+  alias PrismaticWeb.Repo
   alias PrismaticWeb.Schemas.AgentExecution
   alias PrismaticWeb.Schemas.AgentRegistry
-  alias PrismaticWeb.Repo
-  alias PrismaticWeb.Contexts.AgentRegistry, as: FileAgentRegistry
 
   require Logger
 
@@ -122,6 +122,7 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
         :exit, reason ->
           Logger.error("Database connection failed while getting risk assessment: #{inspect(reason)}")
           get_fallback_risk_assessment()
+
         kind, reason ->
           Logger.error("Unexpected error getting risk assessment: #{inspect(kind)} - #{inspect(reason)}")
           get_fallback_risk_assessment()
@@ -175,6 +176,7 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
         :exit, reason ->
           Logger.error("Database connection failed while getting market intelligence: #{inspect(reason)}")
           get_fallback_market_intelligence()
+
         kind, reason ->
           Logger.error("Unexpected error getting market intelligence: #{inspect(kind)} - #{inspect(reason)}")
           get_fallback_market_intelligence()
@@ -243,51 +245,51 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
   Gets real-time status of all active agents.
   """
   def get_active_agents_status do
-    try do
-      query =
-        from(a in AgentRegistry,
-          where: a.status in ["active", "busy"],
-          order_by: [desc: a.last_execution_at]
-        )
+    query =
+      from(a in AgentRegistry,
+        where: a.status in ["active", "busy"],
+        order_by: [desc: a.last_execution_at]
+      )
 
-      agents = Repo.all(query)
+    agents = Repo.all(query)
 
-      Enum.map(agents, fn agent ->
-        # Extract capabilities as a list of strings for the template
-        capabilities = case agent.capabilities do
+    Enum.map(agents, fn agent ->
+      # Extract capabilities as a list of strings for the template
+      capabilities =
+        case agent.capabilities do
           nil -> []
           caps when is_map(caps) -> Map.keys(caps)
           _ -> []
         end
 
-        %{
-          id: agent.id,
-          agent_key: agent.agent_key,
-          name: agent.name,
-          status: agent.status,
-          type: agent.type,
-          domain: agent.specialization_domain,
-          capabilities: capabilities,
-          executions_today: count_agent_executions_today(agent.id),
-          last_execution: agent.last_execution_at,
-          health_score: agent.health_score || 1.0,
-          avg_response_time: agent.avg_execution_time_ms,
-          last_heartbeat: agent.last_health_check_at,
-          task_count: agent.total_executions || 0
-        }
-      end)
-    rescue
-      error ->
-        Logger.error("Failed to get active agents status: #{inspect(error)}")
-        []
-    catch
-      :exit, reason ->
-        Logger.error("Database connection failed while getting active agents: #{inspect(reason)}")
-        []
-      kind, reason ->
-        Logger.error("Unexpected error getting active agents: #{inspect(kind)} - #{inspect(reason)}")
-        []
-    end
+      %{
+        id: agent.id,
+        agent_key: agent.agent_key,
+        name: agent.name,
+        status: agent.status,
+        type: agent.type,
+        domain: agent.specialization_domain,
+        capabilities: capabilities,
+        executions_today: count_agent_executions_today(agent.id),
+        last_execution: agent.last_execution_at,
+        health_score: agent.health_score || 1.0,
+        avg_response_time: agent.avg_execution_time_ms,
+        last_heartbeat: agent.last_health_check_at,
+        task_count: agent.total_executions || 0
+      }
+    end)
+  rescue
+    error ->
+      Logger.error("Failed to get active agents status: #{inspect(error)}")
+      []
+  catch
+    :exit, reason ->
+      Logger.error("Database connection failed while getting active agents: #{inspect(reason)}")
+      []
+
+    kind, reason ->
+      Logger.error("Unexpected error getting active agents: #{inspect(kind)} - #{inspect(reason)}")
+      []
   end
 
   @doc """
@@ -547,6 +549,7 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
 
   defp get_avg_response_time do
     query = from(e in AgentExecution, where: not is_nil(e.duration_ms))
+
     case Repo.aggregate(query, :avg, :duration_ms) do
       nil -> 0
       avg -> Float.round(avg, 1)
@@ -568,7 +571,7 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
 
   defp get_agents_by_type_count do
     query = from(a in AgentRegistry, group_by: a.type, select: {a.type, count(a.id)})
-    Repo.all(query) |> Enum.into(%{})
+    query |> Repo.all() |> Map.new()
   end
 
   defp get_top_performing_agents(limit) do
@@ -584,6 +587,7 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
           avg_time: a.avg_execution_time_ms
         }
       )
+
     Repo.all(query)
   end
 
@@ -594,7 +598,9 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
         limit: ^limit,
         preload: [:agent]
       )
-    Repo.all(query)
+
+    query
+    |> Repo.all()
     |> Enum.map(fn e ->
       %{
         agent_name: e.agent.name,
@@ -607,6 +613,7 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
 
   defp calculate_overall_health do
     query = from(a in AgentRegistry, where: not is_nil(a.health_score))
+
     case Repo.aggregate(query, :avg, :health_score) do
       nil -> 1.0
       avg -> Float.round(avg, 2)
@@ -722,10 +729,28 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
         %{category: "strategic", score: 0.4, trend: "stable", factors: ["Market position"]}
       ],
       active_threats: [
-        %{id: "t1", name: "Market volatility", probability: 0.6, impact: 0.7, risk_score: 0.42,
-          status: "Active", mitigation_strategy: "Diversification", timeline: "3-6 months", threat_type: "external"},
-        %{id: "t2", name: "Resource constraints", probability: 0.4, impact: 0.5, risk_score: 0.2,
-          status: "Monitoring", mitigation_strategy: "Capacity planning", timeline: "6-12 months", threat_type: "internal"}
+        %{
+          id: "t1",
+          name: "Market volatility",
+          probability: 0.6,
+          impact: 0.7,
+          risk_score: 0.42,
+          status: "Active",
+          mitigation_strategy: "Diversification",
+          timeline: "3-6 months",
+          threat_type: "external"
+        },
+        %{
+          id: "t2",
+          name: "Resource constraints",
+          probability: 0.4,
+          impact: 0.5,
+          risk_score: 0.2,
+          status: "Monitoring",
+          mitigation_strategy: "Capacity planning",
+          timeline: "6-12 months",
+          threat_type: "internal"
+        }
       ],
       mitigation_status: get_mitigation_status([]),
       risk_trends: get_risk_trends(),
@@ -754,22 +779,63 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
         %{region_name: "Asia Pacific", market_size: 10_000_000_000, growth_rate: 12.1, share_percentage: 20}
       ],
       competitor_analysis: [
-        %{name: "Market Leader A", market_share: 28.5, estimated_revenue: 14_250_000_000, growth_rate: 6.8,
-          strengths: ["Market dominance", "Strong ecosystem"], weaknesses: ["Legacy systems"], threat_level: "high"},
-        %{name: "Competitor B", market_share: 15.7, estimated_revenue: 7_850_000_000, growth_rate: 12.4,
-          strengths: ["Innovation", "Customer satisfaction"], weaknesses: ["Limited scale"], threat_level: "medium"},
-        %{name: "Emerging Player C", market_share: 8.2, estimated_revenue: 4_100_000_000, growth_rate: 24.1,
-          strengths: ["Technology", "Agility"], weaknesses: ["Brand recognition"], threat_level: "medium"}
+        %{
+          name: "Market Leader A",
+          market_share: 28.5,
+          estimated_revenue: 14_250_000_000,
+          growth_rate: 6.8,
+          strengths: ["Market dominance", "Strong ecosystem"],
+          weaknesses: ["Legacy systems"],
+          threat_level: "high"
+        },
+        %{
+          name: "Competitor B",
+          market_share: 15.7,
+          estimated_revenue: 7_850_000_000,
+          growth_rate: 12.4,
+          strengths: ["Innovation", "Customer satisfaction"],
+          weaknesses: ["Limited scale"],
+          threat_level: "medium"
+        },
+        %{
+          name: "Emerging Player C",
+          market_share: 8.2,
+          estimated_revenue: 4_100_000_000,
+          growth_rate: 24.1,
+          strengths: ["Technology", "Agility"],
+          weaknesses: ["Brand recognition"],
+          threat_level: "medium"
+        }
       ],
       market_trends: [
-        %{name: "AI Integration", impact_level: "high", expected_timeline: "12-18 months",
-          adoption_rate: 0.72, description: "Widespread AI adoption across industries"},
-        %{name: "Cloud Migration", impact_level: "high", expected_timeline: "6-12 months",
-          adoption_rate: 0.85, description: "Accelerated cloud infrastructure adoption"},
-        %{name: "Sustainability Focus", impact_level: "medium", expected_timeline: "18-24 months",
-          adoption_rate: 0.58, description: "Growing emphasis on sustainable practices"},
-        %{name: "Remote Work Solutions", impact_level: "high", expected_timeline: "3-6 months",
-          adoption_rate: 0.91, description: "Continued remote/hybrid work model adoption"}
+        %{
+          name: "AI Integration",
+          impact_level: "high",
+          expected_timeline: "12-18 months",
+          adoption_rate: 0.72,
+          description: "Widespread AI adoption across industries"
+        },
+        %{
+          name: "Cloud Migration",
+          impact_level: "high",
+          expected_timeline: "6-12 months",
+          adoption_rate: 0.85,
+          description: "Accelerated cloud infrastructure adoption"
+        },
+        %{
+          name: "Sustainability Focus",
+          impact_level: "medium",
+          expected_timeline: "18-24 months",
+          adoption_rate: 0.58,
+          description: "Growing emphasis on sustainable practices"
+        },
+        %{
+          name: "Remote Work Solutions",
+          impact_level: "high",
+          expected_timeline: "3-6 months",
+          adoption_rate: 0.91,
+          description: "Continued remote/hybrid work model adoption"
+        }
       ],
       market_position: calculate_market_position([]),
       competitive_landscape: get_competitive_analysis([]),

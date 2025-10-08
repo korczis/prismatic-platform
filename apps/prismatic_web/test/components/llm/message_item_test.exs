@@ -1,5 +1,6 @@
 defmodule PrismaticWeb.Components.LLM.MessageItemTest do
   use PrismaticWeb.ConnCase
+
   import Phoenix.LiveViewTest
 
   alias PrismaticWeb.Components.LLM.MessageItem

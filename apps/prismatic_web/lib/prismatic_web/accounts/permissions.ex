@@ -63,7 +63,7 @@ defmodule PrismaticWeb.Accounts.Permissions do
   Checks if a role has a specific capability.
   """
   def has_capability?(role, capability) do
-    capabilities(role) |> Enum.member?(capability)
+    role |> capabilities() |> Enum.member?(capability)
   end
 
   @doc """

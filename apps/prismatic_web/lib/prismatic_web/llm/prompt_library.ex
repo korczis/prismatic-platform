@@ -32,9 +32,11 @@ defmodule PrismaticWeb.PromptLibrary do
   """
 
   import Ecto.Query, warn: false
-  alias PrismaticWeb.Repo
-  alias PrismaticWeb.Schemas.{LlmPrompts, LlmPromptVersions}
+
   alias Prismatic.Prompts.Core.Types
+  alias PrismaticWeb.Repo
+  alias PrismaticWeb.Schemas.LlmPrompts
+  alias PrismaticWeb.Schemas.LlmPromptVersions
 
   # ============================================================================
   # List & Search
@@ -57,10 +59,11 @@ defmodule PrismaticWeb.PromptLibrary do
 
   """
   def list_prompts(opts \\ []) do
-    query = LlmPrompts
-    |> apply_filters(opts)
-    |> apply_limit_offset(opts)
-    |> order_by([p], desc: p.updated_at)
+    query =
+      LlmPrompts
+      |> apply_filters(opts)
+      |> apply_limit_offset(opts)
+      |> order_by([p], desc: p.updated_at)
 
     {:ok, Repo.all(query)}
   end
@@ -79,16 +82,22 @@ defmodule PrismaticWeb.PromptLibrary do
   def search(query_text, opts \\ []) when is_binary(query_text) do
     limit = opts[:limit] || 20
 
-    query = from p in LlmPrompts,
-      where: fragment(
-        "to_tsvector('english', title || ' ' || COALESCE(description, '')) @@ plainto_tsquery('english', ?)",
-        ^query_text
-      ),
-      order_by: [desc: fragment(
-        "ts_rank(to_tsvector('english', title || ' ' || COALESCE(description, '')), plainto_tsquery('english', ?))",
-        ^query_text
-      )],
-      limit: ^limit
+    query =
+      from(p in LlmPrompts,
+        where:
+          fragment(
+            "to_tsvector('english', title || ' ' || COALESCE(description, '')) @@ plainto_tsquery('english', ?)",
+            ^query_text
+          ),
+        order_by: [
+          desc:
+            fragment(
+              "ts_rank(to_tsvector('english', title || ' ' || COALESCE(description, '')), plainto_tsquery('english', ?))",
+              ^query_text
+            )
+        ],
+        limit: ^limit
+      )
 
     {:ok, Repo.all(query)}
   end
@@ -97,10 +106,12 @@ defmodule PrismaticWeb.PromptLibrary do
     limit = Map.get(filters, :limit, 20)
     status = Map.get(filters, "status", "published")
 
-    query = from p in LlmPrompts,
-      where: p.status == ^status,
-      order_by: [desc: p.updated_at],
-      limit: ^limit
+    query =
+      from(p in LlmPrompts,
+        where: p.status == ^status,
+        order_by: [desc: p.updated_at],
+        limit: ^limit
+      )
 
     prompts = Repo.all(query)
     total = Repo.aggregate(from(p in LlmPrompts, where: p.status == ^status), :count)
@@ -174,9 +185,11 @@ defmodule PrismaticWeb.PromptLibrary do
             author: attrs["author"] || "system"
           }
         )
+
         result
 
-      error -> error
+      error ->
+        error
     end
   end
 
@@ -222,9 +235,11 @@ defmodule PrismaticWeb.PromptLibrary do
 
   """
   def list_versions(prompt_id) do
-    query = from v in LlmPromptVersions,
-      where: v.prompt_id == ^prompt_id,
-      order_by: [desc: v.created_at]
+    query =
+      from(v in LlmPromptVersions,
+        where: v.prompt_id == ^prompt_id,
+        order_by: [desc: v.created_at]
+      )
 
     {:ok, Repo.all(query)}
   end
@@ -313,16 +328,16 @@ defmodule PrismaticWeb.PromptLibrary do
     page = opts[:page] || 1
     per_page = min(opts[:per_page] || 20, 100)
 
-    query = LlmPrompts
-    |> apply_filters(opts)
+    query = apply_filters(LlmPrompts, opts)
 
     total = Repo.aggregate(query, :count)
 
-    prompts = query
-    |> limit(^per_page)
-    |> offset(^((page - 1) * per_page))
-    |> order_by([p], desc: p.updated_at)
-    |> Repo.all()
+    prompts =
+      query
+      |> limit(^per_page)
+      |> offset(^((page - 1) * per_page))
+      |> order_by([p], desc: p.updated_at)
+      |> Repo.all()
 
     meta = %{
       total: total,
@@ -345,14 +360,16 @@ defmodule PrismaticWeb.PromptLibrary do
   end
 
   defp maybe_filter_status(query, nil), do: query
+
   defp maybe_filter_status(query, status) when is_atom(status) do
-    from p in query, where: p.status == ^status
+    from(p in query, where: p.status == ^status)
   end
 
   defp maybe_filter_tags(query, nil), do: query
   defp maybe_filter_tags(query, []), do: query
+
   defp maybe_filter_tags(query, tags) when is_list(tags) do
-    from p in query, where: fragment("? && ?", p.tags, ^tags)
+    from(p in query, where: fragment("? && ?", p.tags, ^tags))
   end
 
   defp apply_limit_offset(query, opts) do
@@ -362,12 +379,14 @@ defmodule PrismaticWeb.PromptLibrary do
   end
 
   defp maybe_apply_limit(query, nil), do: query
+
   defp maybe_apply_limit(query, limit) when is_integer(limit) do
-    from q in query, limit: ^limit
+    from(q in query, limit: ^limit)
   end
 
   defp maybe_apply_offset(query, nil), do: query
+
   defp maybe_apply_offset(query, offset) when is_integer(offset) do
-    from q in query, offset: ^offset
+    from(q in query, offset: ^offset)
   end
 end

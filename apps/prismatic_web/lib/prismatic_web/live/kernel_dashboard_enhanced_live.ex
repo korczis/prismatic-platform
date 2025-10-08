@@ -26,7 +26,7 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
       # Start enhanced periodic updates
       Process.send_after(self(), :update_enhanced_metrics, 1000)
       Process.send_after(self(), :run_predictive_analysis, 5000)
-      Process.send_after(self(), :update_self_documentation, 10000)
+      Process.send_after(self(), :update_self_documentation, 10_000)
     end
 
     {:ok,
@@ -57,7 +57,7 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
 
   @impl true
   def handle_info(:run_predictive_analysis, socket) do
-    Process.send_after(self(), :run_predictive_analysis, 30000)
+    Process.send_after(self(), :run_predictive_analysis, 30_000)
 
     # Run predictive analysis in background
     Task.start(fn -> run_predictive_healing_analysis(self()) end)
@@ -67,7 +67,7 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
 
   @impl true
   def handle_info(:update_self_documentation, socket) do
-    Process.send_after(self(), :update_self_documentation, 60000)
+    Process.send_after(self(), :update_self_documentation, 60_000)
 
     {:noreply, update_self_documentation_insights(socket)}
   end
@@ -82,8 +82,12 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
 
   @impl true
   def handle_info({:self_healing_triggered, operation_id, reason}, socket) do
-    alert = create_enhanced_alert("info", "Self-Healing Activated",
-      "Predictive healing operation #{operation_id} started: #{reason}")
+    alert =
+      create_enhanced_alert(
+        "info",
+        "Self-Healing Activated",
+        "Predictive healing operation #{operation_id} started: #{reason}"
+      )
 
     {:noreply,
      socket
@@ -93,29 +97,35 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
 
   @impl true
   def handle_info({:healing_progress, operation_id, step, progress}, socket) do
-    updated_ops = Enum.map(socket.assigns.active_healing_operations, fn op ->
-      if op.id == operation_id do
-        %{op | progress: progress, current_step: step}
-      else
-        op
-      end
-    end)
+    updated_ops =
+      Enum.map(socket.assigns.active_healing_operations, fn op ->
+        if op.id == operation_id do
+          %{op | progress: progress, current_step: step}
+        else
+          op
+        end
+      end)
 
     {:noreply, assign(socket, :active_healing_operations, updated_ops)}
   end
 
   @impl true
   def handle_info({:healing_complete, operation_id, result}, socket) do
-    updated_ops = Enum.map(socket.assigns.active_healing_operations, fn op ->
-      if op.id == operation_id do
-        %{op | status: "completed", progress: 100}
-      else
-        op
-      end
-    end)
+    updated_ops =
+      Enum.map(socket.assigns.active_healing_operations, fn op ->
+        if op.id == operation_id do
+          %{op | status: "completed", progress: 100}
+        else
+          op
+        end
+      end)
 
-    alert = create_enhanced_alert("success", "Healing Complete",
-      "Ultimate healing operation #{operation_id} completed successfully")
+    alert =
+      create_enhanced_alert(
+        "success",
+        "Healing Complete",
+        "Ultimate healing operation #{operation_id} completed successfully"
+      )
 
     {:noreply,
      socket
@@ -140,8 +150,17 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
      socket
      |> put_flash(:info, "🚀 Ultimate healing sequence initiated: #{operation_id}")
      |> update(:active_healing_operations, fn ops ->
-       [%{id: operation_id, type: "ultimate_heal", status: "running",
-         started_at: DateTime.utc_now(), progress: 0, current_step: "Initializing"} | ops]
+       [
+         %{
+           id: operation_id,
+           type: "ultimate_heal",
+           status: "running",
+           started_at: DateTime.utc_now(),
+           progress: 0,
+           current_step: "Initializing"
+         }
+         | ops
+       ]
      end)}
   end
 
@@ -157,27 +176,21 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
   def handle_event("generate_documentation", _params, socket) do
     Task.start(fn -> generate_ai_documentation(self()) end)
 
-    {:noreply,
-     socket
-     |> put_flash(:info, "📚 AI-powered documentation generation started")}
+    {:noreply, put_flash(socket, :info, "📚 AI-powered documentation generation started")}
   end
 
   @impl true
   def handle_event("export_health_report", _params, socket) do
     report_id = "health_report_#{System.unique_integer()}"
 
-    {:noreply,
-     socket
-     |> put_flash(:success, "📊 Health report exported: #{report_id}.pdf")}
+    {:noreply, put_flash(socket, :success, "📊 Health report exported: #{report_id}.pdf")}
   end
 
   @impl true
   def handle_event("rollback_to_checkpoint", %{"checkpoint_id" => checkpoint_id}, socket) do
     Task.start(fn -> execute_system_rollback(checkpoint_id, self()) end)
 
-    {:noreply,
-     socket
-     |> put_flash(:warning, "⏪ Rolling back to checkpoint: #{checkpoint_id}")}
+    {:noreply, put_flash(socket, :warning, "⏪ Rolling back to checkpoint: #{checkpoint_id}")}
   end
 
   @impl true
@@ -216,7 +229,7 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
         resource_utilization: 89.6
       },
       trend: :improving,
-      last_incident: DateTime.add(DateTime.utc_now(), -86400 * 3, :second),
+      last_incident: DateTime.add(DateTime.utc_now(), -86_400 * 3, :second),
       healing_success_rate: 98.7,
       predictive_accuracy: 87.3
     }
@@ -262,17 +275,18 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
       false_negatives: 8,
       learning_accuracy: 94.3,
       adaptation_rate: 0.87,
-      knowledge_base_size: 15678,
+      knowledge_base_size: 15_678,
       pattern_recognition_score: 91.2
     }
   end
 
   defp generate_rollback_checkpoints do
     now = DateTime.utc_now()
+
     [
       %{id: "cp_001", name: "Pre-deployment stable", created_at: DateTime.add(now, -3600, :second), size: "2.3GB"},
       %{id: "cp_002", name: "Post-healing checkpoint", created_at: DateTime.add(now, -7200, :second), size: "2.1GB"},
-      %{id: "cp_003", name: "Weekly backup", created_at: DateTime.add(now, -86400, :second), size: "2.5GB"}
+      %{id: "cp_003", name: "Weekly backup", created_at: DateTime.add(now, -86_400, :second), size: "2.5GB"}
     ]
   end
 
@@ -297,11 +311,13 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
     # Simulate real-time health metric updates
     current_health = socket.assigns.enhanced_health_status
 
-    updated_health = %{current_health |
-      overall_score: current_health.overall_score + (:rand.uniform() - 0.5) * 2,
-      dimensions: Map.new(current_health.dimensions, fn {key, value} ->
-        {key, max(0, min(100, value + (:rand.uniform() - 0.5) * 3))}
-      end)
+    updated_health = %{
+      current_health
+      | overall_score: current_health.overall_score + (:rand.uniform() - 0.5) * 2,
+        dimensions:
+          Map.new(current_health.dimensions, fn {key, value} ->
+            {key, max(0, min(100, value + (:rand.uniform() - 0.5) * 3))}
+          end)
     }
 
     assign(socket, :enhanced_health_status, updated_health)
@@ -311,34 +327,36 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
     # Update performance metrics with trends
     current_perf = socket.assigns.system_performance
 
-    updated_perf = Map.new(current_perf, fn {key, %{current: current} = metric} ->
-      variation = (:rand.uniform() - 0.5) * 5
-      new_current = max(0, current + variation)
+    updated_perf =
+      Map.new(current_perf, fn {key, %{current: current} = metric} ->
+        variation = (:rand.uniform() - 0.5) * 5
+        new_current = max(0, current + variation)
 
-      {key, %{metric | current: new_current}}
-    end)
+        {key, %{metric | current: new_current}}
+      end)
 
     assign(socket, :system_performance, updated_perf)
   end
 
   defp update_healing_operations(socket) do
     # Update active healing operations progress
-    updated_ops = Enum.map(socket.assigns.active_healing_operations, fn op ->
-      if op.status == "running" do
-        new_progress = min(100, op.progress + :rand.uniform(15))
-        status = if new_progress >= 100, do: "completed", else: "running"
-        %{op | progress: new_progress, status: status}
-      else
-        op
-      end
-    end)
+    updated_ops =
+      Enum.map(socket.assigns.active_healing_operations, fn op ->
+        if op.status == "running" do
+          new_progress = min(100, op.progress + :rand.uniform(15))
+          status = if new_progress >= 100, do: "completed", else: "running"
+          %{op | progress: new_progress, status: status}
+        else
+          op
+        end
+      end)
 
     assign(socket, :active_healing_operations, updated_ops)
   end
 
   defp update_predictive_insights(socket) do
     insights = %{
-      next_maintenance_window: DateTime.add(DateTime.utc_now(), 86400 * 7, :second),
+      next_maintenance_window: DateTime.add(DateTime.utc_now(), 86_400 * 7, :second),
       predicted_issues: [
         %{type: "memory_pressure", probability: 0.23, eta: "2 hours"},
         %{type: "disk_space", probability: 0.15, eta: "3 days"}
@@ -356,9 +374,14 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
   defp update_self_documentation_insights(socket) do
     current_doc = socket.assigns.self_documentation
 
-    updated_doc = %{current_doc |
-      recent_changes: ["Auto-generated performance optimization recommendations" | Enum.take(current_doc.recent_changes, 2)],
-      learning_insights: ["Detected new pattern in system behavior - investigating" | Enum.take(current_doc.learning_insights, 2)]
+    updated_doc = %{
+      current_doc
+      | recent_changes: [
+          "Auto-generated performance optimization recommendations" | Enum.take(current_doc.recent_changes, 2)
+        ],
+        learning_insights: [
+          "Detected new pattern in system behavior - investigating" | Enum.take(current_doc.learning_insights, 2)
+        ]
     }
 
     assign(socket, :self_documentation, updated_doc)
@@ -367,14 +390,12 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
   # Background Processing Functions
 
   defp subscribe_to_kernel_events do
-    try do
-      Phoenix.PubSub.subscribe(PrismaticKernel.PubSub, "kernel:enhanced")
-      Phoenix.PubSub.subscribe(PrismaticKernel.PubSub, "kernel:predictive")
-      Phoenix.PubSub.subscribe(PrismaticKernel.PubSub, "kernel:learning")
-    rescue
-      _ ->
-        Phoenix.PubSub.subscribe(Prismatic.PubSub, "kernel:enhanced")
-    end
+    Phoenix.PubSub.subscribe(PrismaticKernel.PubSub, "kernel:enhanced")
+    Phoenix.PubSub.subscribe(PrismaticKernel.PubSub, "kernel:predictive")
+    Phoenix.PubSub.subscribe(PrismaticKernel.PubSub, "kernel:learning")
+  rescue
+    _ ->
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "kernel:enhanced")
   end
 
   defp run_predictive_healing_analysis(parent_pid) do
@@ -444,8 +465,7 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
 
   defp maybe_trigger_predictive_healing(socket, insights) do
     if socket.assigns.predictive_mode_enabled and
-       insights.risk_assessment.immediate > 0.3 do
-
+         insights.risk_assessment.immediate > 0.3 do
       operation_id = "predictive_heal_#{System.unique_integer()}"
       reason = "High immediate risk detected (#{insights.risk_assessment.immediate})"
 
@@ -458,7 +478,7 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
 
   defp create_enhanced_alert(level, title, message) do
     %{
-      id: :crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower),
+      id: 8 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower),
       level: level,
       title: title,
       message: message,
@@ -490,8 +510,8 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
           subtitle="AI-powered predictive healing with comprehensive self-documentation and real-time insights"
         />
       </div>
-
-      <!-- Enhanced Alerts -->
+      
+    <!-- Enhanced Alerts -->
       <%= if length(@alerts) > 0 do %>
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
           <div class="space-y-3">
@@ -534,8 +554,8 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
           </div>
         </div>
       <% end %>
-
-      <!-- Navigation Tabs -->
+      
+    <!-- Navigation Tabs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div class="bg-white dark:bg-gray-800 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700">
           <nav class="flex gap-x-6 px-6 -mb-px" aria-label="Tabs">
@@ -548,8 +568,8 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
           </nav>
         </div>
       </div>
-
-      <!-- Main Content -->
+      
+    <!-- Main Content -->
       <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
         <%= case @active_tab do %>
           <% "overview" -> %>
@@ -584,7 +604,8 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
         "border-b-2 py-3 px-1 text-sm font-medium transition-colors whitespace-nowrap inline-flex items-center",
         if(@tab == @active_tab,
           do: "border-indigo-600 text-indigo-600 dark:border-indigo-400 dark:text-indigo-400",
-          else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+          else:
+            "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
         )
       ]}
       aria-current={if @tab == @active_tab, do: "page", else: false}
@@ -619,8 +640,8 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
           color="purple"
         />
       </div>
-
-      <!-- Multi-dimensional Health Metrics -->
+      
+    <!-- Multi-dimensional Health Metrics -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
           Multi-dimensional Health Analysis
@@ -640,14 +661,15 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
                 <div
                   class="bg-gradient-to-r from-indigo-500 to-purple-600 h-2 rounded-full transition-all duration-300"
                   style={"width: #{score}%"}
-                ></div>
+                >
+                </div>
               </div>
             </div>
           <% end %>
         </div>
       </div>
-
-      <!-- Ultimate Healing Controls -->
+      
+    <!-- Ultimate Healing Controls -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
           Ultimate Healing Controls
@@ -682,8 +704,8 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
           </button>
         </div>
       </div>
-
-      <!-- Active Healing Operations -->
+      
+    <!-- Active Healing Operations -->
       <%= if length(@active_healing_operations) > 0 do %>
         <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
           <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
@@ -709,15 +731,16 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
                   <div
                     class="bg-gradient-to-r from-blue-600 to-indigo-600 h-3 rounded-full transition-all duration-500 ease-out"
                     style={"width: #{operation.progress}%"}
-                  ></div>
+                  >
+                  </div>
                 </div>
               </div>
             <% end %>
           </div>
         </div>
       <% end %>
-
-      <!-- System Performance Overview -->
+      
+    <!-- System Performance Overview -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
           📊 Real-time Performance Metrics
@@ -769,8 +792,8 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
         <p class="text-sm text-purple-700 dark:text-purple-300 mb-6">
           AI-powered predictive insights for proactive system maintenance and optimization
         </p>
-
-        <!-- Predictive Mode Status -->
+        
+    <!-- Predictive Mode Status -->
         <div class="flex items-center justify-between">
           <div class="flex items-center space-x-3">
             <span class={[
@@ -796,8 +819,8 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
           <% end %>
         </div>
       </div>
-
-      <!-- Risk Assessment -->
+      
+    <!-- Risk Assessment -->
       <%= if Map.get(@predictive_insights, :risk_assessment) do %>
         <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
           <h4 class="text-base font-medium text-gray-900 dark:text-white mb-4">
@@ -824,8 +847,8 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
           </div>
         </div>
       <% end %>
-
-      <!-- Predicted Issues -->
+      
+    <!-- Predicted Issues -->
       <%= if Map.get(@predictive_insights, :predicted_issues) do %>
         <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
           <h4 class="text-base font-medium text-gray-900 dark:text-white mb-4">
@@ -865,8 +888,8 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
         <p class="text-sm text-gray-600 dark:text-gray-400 mb-6">
           Comprehensive healing operations with detailed progress tracking and AI-powered optimization
         </p>
-
-        <!-- Healing Statistics -->
+        
+    <!-- Healing Statistics -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
           <.enhanced_metric_card
             title="Success Rate"
@@ -893,8 +916,8 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
             color="purple"
           />
         </div>
-
-        <!-- Healing Controls -->
+        
+    <!-- Healing Controls -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <button
             phx-click="trigger_ultimate_heal"
@@ -902,14 +925,10 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
           >
             🚀 Ultimate Heal
           </button>
-          <button
-            class="inline-flex items-center justify-center px-6 py-4 border border-gray-300 rounded-lg shadow-sm text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50"
-          >
+          <button class="inline-flex items-center justify-center px-6 py-4 border border-gray-300 rounded-lg shadow-sm text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50">
             🔧 Targeted Repair
           </button>
-          <button
-            class="inline-flex items-center justify-center px-6 py-4 border border-gray-300 rounded-lg shadow-sm text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50"
-          >
+          <button class="inline-flex items-center justify-center px-6 py-4 border border-gray-300 rounded-lg shadow-sm text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50">
             🛡️ Preventive Maintenance
           </button>
         </div>
@@ -929,8 +948,8 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
         <p class="text-sm text-gray-600 dark:text-gray-400 mb-6">
           AI-generated documentation and system insights with continuous learning
         </p>
-
-        <!-- Documentation Actions -->
+        
+    <!-- Documentation Actions -->
         <div class="flex space-x-4 mb-6">
           <button
             phx-click="generate_documentation"
@@ -945,8 +964,8 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
             📊 Export Report
           </button>
         </div>
-
-        <!-- Documentation Insights -->
+        
+    <!-- Documentation Insights -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div class="bg-blue-50 dark:bg-blue-900 rounded-lg p-4">
             <h4 class="font-medium text-blue-900 dark:text-blue-100 mb-3">Recent Changes</h4>
@@ -988,8 +1007,8 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
         <p class="text-sm text-gray-600 dark:text-gray-400 mb-6">
           Continuous learning and adaptation metrics with pattern recognition
         </p>
-
-        <!-- Learning Metrics -->
+        
+    <!-- Learning Metrics -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <.enhanced_metric_card
             title="Learning Accuracy"
@@ -1032,8 +1051,8 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
         <p class="text-sm text-gray-600 dark:text-gray-400 mb-6">
           Comprehensive recovery mechanisms with automated rollback points
         </p>
-
-        <!-- Rollback Checkpoints -->
+        
+    <!-- Rollback Checkpoints -->
         <div class="space-y-4">
           <%= for checkpoint <- @rollback_checkpoints do %>
             <div class="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-700 rounded-lg border border-gray-200 dark:border-gray-600">
@@ -1070,11 +1089,16 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
         <div class="flex items-center space-x-2">
           <span class="text-3xl">
             <%= case @status do %>
-              <% :excellent -> %>🟢
-              <% :good -> %>🟡
-              <% :warning -> %>🟠
-              <% :critical -> %>🔴
-              <% _ -> %>⚪
+              <% :excellent -> %>
+                🟢
+              <% :good -> %>
+                🟡
+              <% :warning -> %>
+                🟠
+              <% :critical -> %>
+                🔴
+              <% _ -> %>
+                ⚪
             <% end %>
           </span>
         </div>
@@ -1137,6 +1161,7 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
   defp safe_round(value, precision) when is_number(value) do
     Float.round(value / 1, precision)
   end
+
   defp safe_round(value, _precision), do: value
 
   defp format_trend(:improving), do: "↗️"

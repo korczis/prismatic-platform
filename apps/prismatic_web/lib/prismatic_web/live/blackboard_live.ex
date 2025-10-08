@@ -50,7 +50,8 @@ defmodule PrismaticWeb.BlackboardLive do
     socket =
       socket
       |> assign(:page_title, "Blackboard Dashboard")
-      |> assign(:active_tab, "overview")  # Default tab
+      # Default tab
+      |> assign(:active_tab, "overview")
       |> assign(:loading, true)
       |> assign(:error, nil)
       |> load_initial_data()
@@ -61,14 +62,16 @@ defmodule PrismaticWeb.BlackboardLive do
   @impl true
   def handle_params(params, _url, socket) do
     # Handle route-based tab switching
-    tab = case socket.assigns.live_action do
-      :knowledge_sources -> "knowledge_sources"
-      :activations -> "activations"
-      :performance -> "performance"
-      :playground -> "playground"
-      :tab -> params["tab"] || "overview"  # Handle generic tab route
-      _ -> "overview"
-    end
+    tab =
+      case socket.assigns.live_action do
+        :knowledge_sources -> "knowledge_sources"
+        :activations -> "activations"
+        :performance -> "performance"
+        :playground -> "playground"
+        # Handle generic tab route
+        :tab -> params["tab"] || "overview"
+        _ -> "overview"
+      end
 
     {:noreply, assign(socket, :active_tab, tab)}
   end
@@ -76,14 +79,16 @@ defmodule PrismaticWeb.BlackboardLive do
   @impl true
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
     # Navigate to the appropriate route based on the tab
-    route = case tab do
-      "knowledge_sources" -> ~p"/blackboard/knowledge_sources"
-      "activations" -> ~p"/blackboard/activations"
-      "performance" -> ~p"/blackboard/performance"
-      "playground" -> ~p"/blackboard/playground"
-      "frames" -> ~p"/blackboard/frames"  # This goes to BlackboardFramesLive
-      _ -> ~p"/blackboard"
-    end
+    route =
+      case tab do
+        "knowledge_sources" -> ~p"/blackboard/knowledge_sources"
+        "activations" -> ~p"/blackboard/activations"
+        "performance" -> ~p"/blackboard/performance"
+        "playground" -> ~p"/blackboard/playground"
+        # This goes to BlackboardFramesLive
+        "frames" -> ~p"/blackboard/frames"
+        _ -> ~p"/blackboard"
+      end
 
     # For frames tab, use push_navigate since it goes to a different LiveView
     if tab == "frames" do
@@ -108,30 +113,28 @@ defmodule PrismaticWeb.BlackboardLive do
   @impl true
   def handle_event("register_ks", %{"ks_module" => module_name}, socket) do
     # Security: Validate module_name against whitelist
-    cond do
-      module_name not in @allowed_ks_modules ->
-        {:noreply, put_flash(socket, :error, "Module not in allowed whitelist: #{module_name}")}
+    if module_name in @allowed_ks_modules do
+      try do
+        module = String.to_existing_atom("Elixir.#{module_name}")
 
-      true ->
-        try do
-          module = String.to_existing_atom("Elixir.#{module_name}")
+        case Blackboard.register_ks(module) do
+          {:ok, registration_info} ->
+            socket =
+              socket
+              |> put_flash(:info, "Knowledge Source registered: #{module_name}")
+              |> load_knowledge_sources()
 
-          case Blackboard.register_ks(module) do
-            {:ok, registration_info} ->
-              socket =
-                socket
-                |> put_flash(:info, "Knowledge Source registered: #{module_name}")
-                |> load_knowledge_sources()
+            {:noreply, socket}
 
-              {:noreply, socket}
-
-            {:error, reason} ->
-              {:noreply, put_flash(socket, :error, "Failed to register KS: #{inspect(reason)}")}
-          end
-        rescue
-          ArgumentError ->
-            {:noreply, put_flash(socket, :error, "Invalid module name: #{module_name}")}
+          {:error, reason} ->
+            {:noreply, put_flash(socket, :error, "Failed to register KS: #{inspect(reason)}")}
         end
+      rescue
+        ArgumentError ->
+          {:noreply, put_flash(socket, :error, "Invalid module name: #{module_name}")}
+      end
+    else
+      {:noreply, put_flash(socket, :error, "Module not in allowed whitelist: #{module_name}")}
     end
   end
 
@@ -217,16 +220,16 @@ defmodule PrismaticWeb.BlackboardLive do
           page_title="Blackboard Dashboard"
         />
       </div>
-
-      <!-- 2. PAGE HEADER -->
+      
+    <!-- 2. PAGE HEADER -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <.page_header
           title="🧠 Blackboard Dashboard"
           subtitle="Real-time monitoring and management of the Prismatic Blackboard system"
         />
       </div>
-
-      <!-- Navigation Tabs - Styled to match page header -->
+      
+    <!-- Navigation Tabs - Styled to match page header -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div class="bg-white dark:bg-gray-800 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700">
           <nav class="flex gap-x-6 px-6 -mb-px" aria-label="Tabs">
@@ -244,8 +247,8 @@ defmodule PrismaticWeb.BlackboardLive do
           </nav>
         </div>
       </div>
-
-      <!-- Main Content -->
+      
+    <!-- Main Content -->
       <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
         <%= if @loading do %>
           <.loading_spinner />
@@ -330,14 +333,14 @@ defmodule PrismaticWeb.BlackboardLive do
           color="yellow"
         />
       </div>
-
-      <!-- Real-time Activity -->
+      
+    <!-- Real-time Activity -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <.activity_card title="Recent Frames" items={@recent_frames} type="frame" />
         <.activity_card title="Recent Activations" items={@recent_activations} type="activation" />
       </div>
-
-      <!-- Performance Overview -->
+      
+    <!-- Performance Overview -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
           Performance Overview
@@ -379,8 +382,8 @@ defmodule PrismaticWeb.BlackboardLive do
         <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">
           Monitor and manage blackboard frames in real-time
         </p>
-
-        <!-- Frame Statistics -->
+        
+    <!-- Frame Statistics -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
           <.simple_stat_card
             title="Total Frames"
@@ -408,8 +411,8 @@ defmodule PrismaticWeb.BlackboardLive do
           />
         </div>
       </div>
-
-      <!-- Frames Table -->
+      
+    <!-- Frames Table -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg overflow-hidden">
         <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
           <h4 class="text-base font-medium text-gray-900 dark:text-white">Recent Frames</h4>
@@ -466,13 +469,17 @@ defmodule PrismaticWeb.BlackboardLive do
             class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
           >
             <svg class="-ml-1 mr-2 h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
-              <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" />
+              <path
+                fill-rule="evenodd"
+                d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+                clip-rule="evenodd"
+              />
             </svg>
             Add Knowledge Source
           </button>
         </div>
-
-        <!-- Statistics -->
+        
+    <!-- Statistics -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
           <.simple_stat_card
             title="Total KS"
@@ -482,29 +489,31 @@ defmodule PrismaticWeb.BlackboardLive do
           />
           <.simple_stat_card
             title="Active"
-            value={Enum.count(@knowledge_sources, & &1.status == :active)}
+            value={Enum.count(@knowledge_sources, &(&1.status == :active))}
             icon="✅"
             color="green"
           />
           <.simple_stat_card
             title="Inactive"
-            value={Enum.count(@knowledge_sources, & &1.status == :inactive)}
+            value={Enum.count(@knowledge_sources, &(&1.status == :inactive))}
             icon="⏸️"
             color="yellow"
           />
           <.simple_stat_card
             title="Error"
-            value={Enum.count(@knowledge_sources, & &1.status == :error)}
+            value={Enum.count(@knowledge_sources, &(&1.status == :error))}
             icon="❌"
             color="red"
           />
         </div>
       </div>
-
-      <!-- Knowledge Sources Table -->
+      
+    <!-- Knowledge Sources Table -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg overflow-hidden">
         <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-          <h4 class="text-base font-medium text-gray-900 dark:text-white">Registered Knowledge Sources</h4>
+          <h4 class="text-base font-medium text-gray-900 dark:text-white">
+            Registered Knowledge Sources
+          </h4>
         </div>
         <div class="p-6">
           <%= if Enum.empty?(@knowledge_sources) do %>
@@ -528,10 +537,17 @@ defmodule PrismaticWeb.BlackboardLive do
                     <span class={[
                       "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
                       case ks.status do
-                        :active -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
-                        :inactive -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
-                        :error -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
-                        _ -> "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
+                        :active ->
+                          "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+
+                        :inactive ->
+                          "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+
+                        :error ->
+                          "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+
+                        _ ->
+                          "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
                       end
                     ]}>
                       {ks.status |> to_string() |> String.upcase()}
@@ -550,8 +566,8 @@ defmodule PrismaticWeb.BlackboardLive do
           <% end %>
         </div>
       </div>
-
-      <!-- Add KS Modal -->
+      
+    <!-- Add KS Modal -->
       <div
         id="add-ks-modal"
         class="hidden fixed inset-0 z-50 overflow-y-auto"
@@ -643,14 +659,19 @@ defmodule PrismaticWeb.BlackboardLive do
               class="inline-flex items-center px-3 py-2 border border-gray-300 dark:border-gray-600 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600"
             >
               <svg class="-ml-0.5 mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                />
               </svg>
               Refresh
             </button>
           </div>
         </div>
-
-        <!-- Activation Statistics -->
+        
+    <!-- Activation Statistics -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
           <.simple_stat_card
             title="Total Activations"
@@ -674,7 +695,8 @@ defmodule PrismaticWeb.BlackboardLive do
             title="Success Rate"
             value={
               if @completed_activations + @failed_activations > 0,
-                do: "#{Float.round(@completed_activations / (@completed_activations + @failed_activations) * 100, 1)}%",
+                do:
+                  "#{Float.round(@completed_activations / (@completed_activations + @failed_activations) * 100, 1)}%",
                 else: "N/A"
             }
             icon="📊"
@@ -682,8 +704,8 @@ defmodule PrismaticWeb.BlackboardLive do
           />
         </div>
       </div>
-
-      <!-- Activation Timeline -->
+      
+    <!-- Activation Timeline -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h4 class="text-base font-medium text-gray-900 dark:text-white mb-4">
           Recent Activations
@@ -709,10 +731,17 @@ defmodule PrismaticWeb.BlackboardLive do
                   <span class={[
                     "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
                     case activation.status do
-                      :completed -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
-                      :failed -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
-                      :active -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
-                      _ -> "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
+                      :completed ->
+                        "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+
+                      :failed ->
+                        "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+
+                      :active ->
+                        "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+
+                      _ ->
+                        "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
                     end
                   ]}>
                     {activation.status |> to_string() |> String.upcase()}
@@ -726,8 +755,8 @@ defmodule PrismaticWeb.BlackboardLive do
           </div>
         <% end %>
       </div>
-
-      <!-- Add KS Modal -->
+      
+    <!-- Add KS Modal -->
       <div
         id="add-ks-modal"
         class="hidden fixed inset-0 z-50 overflow-y-auto"
@@ -805,8 +834,8 @@ defmodule PrismaticWeb.BlackboardLive do
         <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">
           Real-time performance metrics and system health monitoring
         </p>
-
-        <!-- Key Performance Indicators -->
+        
+    <!-- Key Performance Indicators -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
           <.simple_stat_card
             title="Avg Execution Time"
@@ -834,16 +863,26 @@ defmodule PrismaticWeb.BlackboardLive do
           />
         </div>
       </div>
-
-      <!-- Performance Charts Placeholder -->
+      
+    <!-- Performance Charts Placeholder -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h4 class="text-base font-medium text-gray-900 dark:text-white mb-4">
           Performance Trends
         </h4>
         <div class="h-64 flex items-center justify-center border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg">
           <div class="text-center">
-            <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            <svg
+              class="mx-auto h-12 w-12 text-gray-400"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
+              />
             </svg>
             <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-white">
               Performance Chart
@@ -854,8 +893,8 @@ defmodule PrismaticWeb.BlackboardLive do
           </div>
         </div>
       </div>
-
-      <!-- System Health Details -->
+      
+    <!-- System Health Details -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
           <h4 class="text-base font-medium text-gray-900 dark:text-white mb-4">
@@ -940,8 +979,8 @@ defmodule PrismaticWeb.BlackboardLive do
           Test and experiment with blackboard frames and knowledge sources
         </p>
       </div>
-
-      <!-- Create Frame Form -->
+      
+    <!-- Create Frame Form -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h4 class="text-base font-medium text-gray-900 dark:text-white mb-4">
           Create Test Frame
@@ -949,7 +988,10 @@ defmodule PrismaticWeb.BlackboardLive do
         <form phx-submit="create_frame" class="space-y-4">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label for="frame_type" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+              <label
+                for="frame_type"
+                class="block text-sm font-medium text-gray-700 dark:text-gray-300"
+              >
                 Frame Type
               </label>
               <select
@@ -964,7 +1006,10 @@ defmodule PrismaticWeb.BlackboardLive do
               </select>
             </div>
             <div>
-              <label for="frame_level" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+              <label
+                for="frame_level"
+                class="block text-sm font-medium text-gray-700 dark:text-gray-300"
+              >
                 Frame Level
               </label>
               <select
@@ -998,15 +1043,19 @@ defmodule PrismaticWeb.BlackboardLive do
               class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
             >
               <svg class="-ml-1 mr-2 h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
-                <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" />
+                <path
+                  fill-rule="evenodd"
+                  d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+                  clip-rule="evenodd"
+                />
               </svg>
               Create Frame
             </button>
           </div>
         </form>
       </div>
-
-      <!-- Query Interface -->
+      
+    <!-- Query Interface -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h4 class="text-base font-medium text-gray-900 dark:text-white mb-4">
           Query Blackboard
@@ -1028,7 +1077,10 @@ defmodule PrismaticWeb.BlackboardLive do
             </select>
           </div>
           <div>
-            <label for="query_params" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+            <label
+              for="query_params"
+              class="block text-sm font-medium text-gray-700 dark:text-gray-300"
+            >
               Query Parameters
             </label>
             <input
@@ -1044,15 +1096,20 @@ defmodule PrismaticWeb.BlackboardLive do
               class="inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 shadow-sm text-sm font-medium rounded-md text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600"
             >
               <svg class="-ml-1 mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                />
               </svg>
               Execute Query
             </button>
           </div>
         </form>
       </div>
-
-      <!-- Query Results -->
+      
+    <!-- Query Results -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h4 class="text-base font-medium text-gray-900 dark:text-white mb-4">
           Query Results

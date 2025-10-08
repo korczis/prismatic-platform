@@ -13,6 +13,8 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
 
   import PrismaticWeb.Components.Navigation
 
+  alias PrismaticKernel.Health.Monitor
+
   @impl true
   def mount(_params, _session, socket) do
     if connected?(socket) do
@@ -70,7 +72,7 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
 
   @impl true
   def handle_info(:update_diagnostics, socket) do
-    Process.send_after(self(), :update_diagnostics, 10000)
+    Process.send_after(self(), :update_diagnostics, 10_000)
 
     {:noreply, load_diagnostics(socket)}
   end
@@ -96,12 +98,12 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
   @impl true
   def handle_info({:deep_analysis_complete, diagnostic_id, category, analysis_results}, socket) do
     if socket.assigns.selected_diagnostic &&
-       socket.assigns.selected_diagnostic.id == diagnostic_id do
-
+         socket.assigns.selected_diagnostic.id == diagnostic_id do
       # Update selected diagnostic with deep analysis results
-      updated_diagnostic = Map.put(socket.assigns.selected_diagnostic, :deep_analysis, %{
-        category => analysis_results
-      })
+      updated_diagnostic =
+        Map.put(socket.assigns.selected_diagnostic, :deep_analysis, %{
+          category => analysis_results
+        })
 
       {:noreply,
        socket
@@ -117,8 +119,7 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
   @impl true
   def handle_info({:deep_analysis_error, diagnostic_id, category, error_message}, socket) do
     if socket.assigns.selected_diagnostic &&
-       socket.assigns.selected_diagnostic.id == diagnostic_id do
-
+         socket.assigns.selected_diagnostic.id == diagnostic_id do
       {:noreply,
        socket
        |> assign(:deep_analysis_running, false)
@@ -131,7 +132,7 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
 
   @impl true
   def handle_event("run_diagnostics", _params, socket) do
-    case PrismaticKernel.Health.Monitor.run_health_check() do
+    case Monitor.run_health_check() do
       {:ok, _result} ->
         {:noreply,
          socket
@@ -139,9 +140,7 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
          |> load_diagnostics()}
 
       {:error, reason} ->
-        {:noreply,
-         socket
-         |> put_flash(:error, "Failed to start diagnostics: #{inspect(reason)}")}
+        {:noreply, put_flash(socket, :error, "Failed to start diagnostics: #{inspect(reason)}")}
     end
   end
 
@@ -157,6 +156,7 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
 
       # Start deep analysis in background
       pid = self()
+
       Task.start(fn ->
         execute_deep_diagnostic_analysis(diagnostic_id, category, pid)
       end)
@@ -167,9 +167,7 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
        |> assign(:deep_analysis_category, category)
        |> put_flash(:info, "🔍 Starting deep #{category} analysis...")}
     else
-      {:noreply,
-       socket
-       |> put_flash(:error, "No diagnostic selected for deep analysis")}
+      {:noreply, put_flash(socket, :error, "No diagnostic selected for deep analysis")}
     end
   end
 
@@ -183,13 +181,11 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
 
   @impl true
   def handle_event("export_diagnostic", %{"format" => format}, socket) do
-    {:noreply,
-     socket
-     |> put_flash(:info, "Exporting diagnostic results as #{format}...")}
+    {:noreply, put_flash(socket, :info, "Exporting diagnostic results as #{format}...")}
   end
 
   defp load_diagnostics(socket) do
-    case PrismaticKernel.Health.Monitor.get_history(20) do
+    case Monitor.get_history(20) do
       history when is_list(history) ->
         # Convert health results to diagnostic format
         diagnostic_results = Enum.map(history, &convert_health_to_diagnostic/1)
@@ -218,7 +214,7 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
 
   defp generate_diagnostic_id(health_result) do
     timestamp = DateTime.to_unix(health_result.timestamp, :millisecond)
-    "diag_#{timestamp}_#{:crypto.strong_rand_bytes(4) |> Base.encode16(case: :lower)}"
+    "diag_#{timestamp}_#{4 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)}"
   end
 
   defp group_checks_by_category(checks) do
@@ -261,14 +257,17 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
     Enum.map(0..4, fn i ->
       timestamp = DateTime.add(now, -i * 3600, :second)
       status = Enum.random([:healthy, :warning, :critical])
-      score = case status do
-        :healthy -> :rand.uniform(20) + 80
-        :warning -> :rand.uniform(20) + 60
-        :critical -> :rand.uniform(30) + 20
-      end
+
+      score =
+        case status do
+          :healthy -> :rand.uniform(20) + 80
+          :warning -> :rand.uniform(20) + 60
+          :critical -> :rand.uniform(30) + 20
+        end
 
       %{
-        id: "diag_#{DateTime.to_unix(timestamp, :millisecond)}_#{:crypto.strong_rand_bytes(4) |> Base.encode16(case: :lower)}",
+        id:
+          "diag_#{DateTime.to_unix(timestamp, :millisecond)}_#{4 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)}",
         timestamp: timestamp,
         overall_status: status,
         overall_score: score,
@@ -296,11 +295,13 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
 
   defp generate_mock_category_checks(category) do
     status = Enum.random(["passed", "warning", "failed"])
-    score = case status do
-      "passed" -> :rand.uniform(20) + 80
-      "warning" -> :rand.uniform(20) + 60
-      "failed" -> :rand.uniform(30) + 20
-    end
+
+    score =
+      case status do
+        "passed" -> :rand.uniform(20) + 80
+        "warning" -> :rand.uniform(20) + 60
+        "failed" -> :rand.uniform(30) + 20
+      end
 
     %{
       diagnostic_type: to_string(category),
@@ -314,36 +315,76 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
     }
   end
 
-  defp generate_mock_check_details(:build, "passed"), do: %{message: "All apps compiled successfully", warnings: 0, errors: 0}
-  defp generate_mock_check_details(:build, "warning"), do: %{message: "Compilation completed with warnings", warnings: 3, errors: 0}
+  defp generate_mock_check_details(:build, "passed"),
+    do: %{message: "All apps compiled successfully", warnings: 0, errors: 0}
+
+  defp generate_mock_check_details(:build, "warning"),
+    do: %{message: "Compilation completed with warnings", warnings: 3, errors: 0}
+
   defp generate_mock_check_details(:build, "failed"), do: %{message: "Compilation failed", warnings: 2, errors: 5}
 
-  defp generate_mock_check_details(:test, "passed"), do: %{message: "All tests passed", passed: 245, failed: 0, coverage: 89.5}
-  defp generate_mock_check_details(:test, "warning"), do: %{message: "Some tests failed", passed: 240, failed: 5, coverage: 85.2}
-  defp generate_mock_check_details(:test, "failed"), do: %{message: "Multiple test failures", passed: 220, failed: 25, coverage: 78.1}
+  defp generate_mock_check_details(:test, "passed"),
+    do: %{message: "All tests passed", passed: 245, failed: 0, coverage: 89.5}
 
-  defp generate_mock_check_details(:dependencies, "passed"), do: %{message: "All dependencies up to date", outdated: 0, vulnerabilities: 0}
-  defp generate_mock_check_details(:dependencies, "warning"), do: %{message: "Some outdated dependencies", outdated: 3, vulnerabilities: 0}
-  defp generate_mock_check_details(:dependencies, "failed"), do: %{message: "Security vulnerabilities found", outdated: 5, vulnerabilities: 2}
+  defp generate_mock_check_details(:test, "warning"),
+    do: %{message: "Some tests failed", passed: 240, failed: 5, coverage: 85.2}
 
-  defp generate_mock_check_details(:performance, "passed"), do: %{message: "Performance within normal range", cpu: 25, memory: 45, response_time: 120}
-  defp generate_mock_check_details(:performance, "warning"), do: %{message: "Performance degradation detected", cpu: 75, memory: 80, response_time: 350}
-  defp generate_mock_check_details(:performance, "failed"), do: %{message: "Performance issues critical", cpu: 95, memory: 90, response_time: 1200}
+  defp generate_mock_check_details(:test, "failed"),
+    do: %{message: "Multiple test failures", passed: 220, failed: 25, coverage: 78.1}
 
-  defp generate_mock_check_details(:quality, "passed"), do: %{message: "Code quality excellent", credo_score: 9.2, issues: 2}
-  defp generate_mock_check_details(:quality, "warning"), do: %{message: "Code quality needs attention", credo_score: 7.8, issues: 8}
+  defp generate_mock_check_details(:dependencies, "passed"),
+    do: %{message: "All dependencies up to date", outdated: 0, vulnerabilities: 0}
+
+  defp generate_mock_check_details(:dependencies, "warning"),
+    do: %{message: "Some outdated dependencies", outdated: 3, vulnerabilities: 0}
+
+  defp generate_mock_check_details(:dependencies, "failed"),
+    do: %{message: "Security vulnerabilities found", outdated: 5, vulnerabilities: 2}
+
+  defp generate_mock_check_details(:performance, "passed"),
+    do: %{message: "Performance within normal range", cpu: 25, memory: 45, response_time: 120}
+
+  defp generate_mock_check_details(:performance, "warning"),
+    do: %{message: "Performance degradation detected", cpu: 75, memory: 80, response_time: 350}
+
+  defp generate_mock_check_details(:performance, "failed"),
+    do: %{message: "Performance issues critical", cpu: 95, memory: 90, response_time: 1200}
+
+  defp generate_mock_check_details(:quality, "passed"),
+    do: %{message: "Code quality excellent", credo_score: 9.2, issues: 2}
+
+  defp generate_mock_check_details(:quality, "warning"),
+    do: %{message: "Code quality needs attention", credo_score: 7.8, issues: 8}
+
   defp generate_mock_check_details(:quality, "failed"), do: %{message: "Code quality poor", credo_score: 5.1, issues: 25}
 
-  defp generate_mock_check_details(:security, "passed"), do: %{message: "No security issues found", vulnerabilities: 0, warnings: 1}
-  defp generate_mock_check_details(:security, "warning"), do: %{message: "Minor security warnings", vulnerabilities: 0, warnings: 4}
-  defp generate_mock_check_details(:security, "failed"), do: %{message: "Security vulnerabilities detected", vulnerabilities: 3, warnings: 7}
+  defp generate_mock_check_details(:security, "passed"),
+    do: %{message: "No security issues found", vulnerabilities: 0, warnings: 1}
 
-  defp generate_mock_check_recommendations(:build, "failed"), do: %{actions: ["Fix compilation errors", "Update deprecated syntax", "Check dependency conflicts"]}
-  defp generate_mock_check_recommendations(:test, "failed"), do: %{actions: ["Fix failing tests", "Improve test coverage", "Review test data setup"]}
-  defp generate_mock_check_recommendations(:dependencies, "failed"), do: %{actions: ["Update vulnerable packages", "Review dependency tree", "Run security audit"]}
-  defp generate_mock_check_recommendations(:performance, "failed"), do: %{actions: ["Optimize resource usage", "Scale infrastructure", "Profile bottlenecks"]}
-  defp generate_mock_check_recommendations(:quality, "failed"), do: %{actions: ["Refactor problematic code", "Add documentation", "Improve test coverage"]}
-  defp generate_mock_check_recommendations(:security, "failed"), do: %{actions: ["Patch security vulnerabilities", "Update security policies", "Review access controls"]}
+  defp generate_mock_check_details(:security, "warning"),
+    do: %{message: "Minor security warnings", vulnerabilities: 0, warnings: 4}
+
+  defp generate_mock_check_details(:security, "failed"),
+    do: %{message: "Security vulnerabilities detected", vulnerabilities: 3, warnings: 7}
+
+  defp generate_mock_check_recommendations(:build, "failed"),
+    do: %{actions: ["Fix compilation errors", "Update deprecated syntax", "Check dependency conflicts"]}
+
+  defp generate_mock_check_recommendations(:test, "failed"),
+    do: %{actions: ["Fix failing tests", "Improve test coverage", "Review test data setup"]}
+
+  defp generate_mock_check_recommendations(:dependencies, "failed"),
+    do: %{actions: ["Update vulnerable packages", "Review dependency tree", "Run security audit"]}
+
+  defp generate_mock_check_recommendations(:performance, "failed"),
+    do: %{actions: ["Optimize resource usage", "Scale infrastructure", "Profile bottlenecks"]}
+
+  defp generate_mock_check_recommendations(:quality, "failed"),
+    do: %{actions: ["Refactor problematic code", "Add documentation", "Improve test coverage"]}
+
+  defp generate_mock_check_recommendations(:security, "failed"),
+    do: %{actions: ["Patch security vulnerabilities", "Update security policies", "Review access controls"]}
+
   defp generate_mock_check_recommendations(_, _), do: %{actions: ["Continue monitoring", "Maintain current practices"]}
 
   defp find_diagnostic_by_id(diagnostics, id) do
@@ -363,113 +404,113 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
       :timer.sleep(3000)
 
       # Generate deep analysis results based on category
-      analysis_results = case String.to_atom(category) do
-        :build ->
-          %{
-            compilation_details: %{
-              total_files: 1247,
-              compiled_successfully: 1245,
-              warnings: 2,
-              errors: 0,
-              compilation_time: "12.3s",
-              memory_usage: "245MB"
-            },
-            dependency_analysis: %{
-              total_deps: 67,
-              direct_deps: 23,
-              transitive_deps: 44,
-              outdated_deps: 0,
-              security_advisories: 0
-            },
-            build_optimization: %{
-              suggestions: [
-                "Enable parallel compilation for faster builds",
-                "Consider using incremental compilation",
-                "Optimize dependency tree for faster resolution"
-              ],
-              estimated_improvement: "15-20% faster builds"
+      analysis_results =
+        case String.to_atom(category) do
+          :build ->
+            %{
+              compilation_details: %{
+                total_files: 1247,
+                compiled_successfully: 1245,
+                warnings: 2,
+                errors: 0,
+                compilation_time: "12.3s",
+                memory_usage: "245MB"
+              },
+              dependency_analysis: %{
+                total_deps: 67,
+                direct_deps: 23,
+                transitive_deps: 44,
+                outdated_deps: 0,
+                security_advisories: 0
+              },
+              build_optimization: %{
+                suggestions: [
+                  "Enable parallel compilation for faster builds",
+                  "Consider using incremental compilation",
+                  "Optimize dependency tree for faster resolution"
+                ],
+                estimated_improvement: "15-20% faster builds"
+              }
             }
-          }
 
-        :test ->
-          %{
-            test_execution: %{
-              total_tests: 1456,
-              passed: 1451,
-              failed: 5,
-              skipped: 0,
-              execution_time: "45.7s",
-              coverage_percentage: 87.3
-            },
-            test_quality: %{
-              flaky_tests: 2,
-              slow_tests: 8,
-              test_debt_score: 7.8,
-              missing_coverage_areas: ["error handling", "edge cases"]
-            },
-            recommendations: [
-              "Fix 5 failing tests in authentication module",
-              "Improve coverage in error handling scenarios",
-              "Optimize slow-running integration tests"
-            ]
-          }
+          :test ->
+            %{
+              test_execution: %{
+                total_tests: 1456,
+                passed: 1451,
+                failed: 5,
+                skipped: 0,
+                execution_time: "45.7s",
+                coverage_percentage: 87.3
+              },
+              test_quality: %{
+                flaky_tests: 2,
+                slow_tests: 8,
+                test_debt_score: 7.8,
+                missing_coverage_areas: ["error handling", "edge cases"]
+              },
+              recommendations: [
+                "Fix 5 failing tests in authentication module",
+                "Improve coverage in error handling scenarios",
+                "Optimize slow-running integration tests"
+              ]
+            }
 
-        :performance ->
-          %{
-            system_metrics: %{
-              cpu_usage_avg: 34.2,
-              memory_usage_avg: 67.8,
-              disk_io_avg: 12.5,
-              network_io_avg: 8.9,
-              response_time_p95: 245,
-              throughput_rps: 1247
-            },
-            bottlenecks: [
-              %{component: "Database queries", impact: "high", suggestion: "Add indexes for frequent queries"},
-              %{component: "Image processing", impact: "medium", suggestion: "Implement async processing"},
-              %{component: "Cache invalidation", impact: "low", suggestion: "Optimize cache strategy"}
-            ],
-            optimization_opportunities: [
-              "Database query optimization could improve response time by 30%",
-              "Memory usage optimization could reduce costs by 15%",
-              "CDN implementation could improve global performance"
-            ]
-          }
+          :performance ->
+            %{
+              system_metrics: %{
+                cpu_usage_avg: 34.2,
+                memory_usage_avg: 67.8,
+                disk_io_avg: 12.5,
+                network_io_avg: 8.9,
+                response_time_p95: 245,
+                throughput_rps: 1247
+              },
+              bottlenecks: [
+                %{component: "Database queries", impact: "high", suggestion: "Add indexes for frequent queries"},
+                %{component: "Image processing", impact: "medium", suggestion: "Implement async processing"},
+                %{component: "Cache invalidation", impact: "low", suggestion: "Optimize cache strategy"}
+              ],
+              optimization_opportunities: [
+                "Database query optimization could improve response time by 30%",
+                "Memory usage optimization could reduce costs by 15%",
+                "CDN implementation could improve global performance"
+              ]
+            }
 
-        :security ->
-          %{
-            vulnerability_scan: %{
-              critical: 0,
-              high: 1,
-              medium: 3,
-              low: 7,
-              total_scanned: 1247,
-              scan_duration: "8.2s"
-            },
-            security_policies: %{
-              authentication: "strong",
-              authorization: "adequate",
-              encryption: "excellent",
-              audit_logging: "good"
-            },
-            recommendations: [
-              "Update dependency with medium-severity vulnerability",
-              "Implement additional rate limiting on API endpoints",
-              "Review and rotate API keys older than 90 days"
-            ]
-          }
+          :security ->
+            %{
+              vulnerability_scan: %{
+                critical: 0,
+                high: 1,
+                medium: 3,
+                low: 7,
+                total_scanned: 1247,
+                scan_duration: "8.2s"
+              },
+              security_policies: %{
+                authentication: "strong",
+                authorization: "adequate",
+                encryption: "excellent",
+                audit_logging: "good"
+              },
+              recommendations: [
+                "Update dependency with medium-severity vulnerability",
+                "Implement additional rate limiting on API endpoints",
+                "Review and rotate API keys older than 90 days"
+              ]
+            }
 
-        _ ->
-          %{
-            analysis_type: category,
-            status: "completed",
-            findings: ["Deep analysis completed for #{category}"],
-            recommendations: ["Continue monitoring #{category} metrics"]
-          }
-      end
+          _ ->
+            %{
+              analysis_type: category,
+              status: "completed",
+              findings: ["Deep analysis completed for #{category}"],
+              recommendations: ["Continue monitoring #{category} metrics"]
+            }
+        end
 
       send(parent_pid, {:deep_analysis_complete, diagnostic_id, category, analysis_results})
-
     rescue
       error ->
         error_message = Exception.message(error)
@@ -527,16 +568,16 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
           page_title="Kernel Diagnostics"
         />
       </div>
-
-      <!-- Page Header -->
+      
+    <!-- Page Header -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <.page_header
           title="Kernel Diagnostics"
           subtitle="Comprehensive system health analysis with deep diagnostic capabilities and AI-powered insights"
         />
       </div>
-
-      <!-- Main Content -->
+      
+    <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <!-- Quick Actions -->
         <div class="bg-white rounded-lg shadow-md border border-gray-200 p-6 mb-8">
@@ -547,34 +588,38 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
                 phx-click="run_diagnostics"
                 class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
               >
-                <.icon name="hero-magnifying-glass" class="w-4 h-4 mr-2" />
-                Run Full Diagnostics
+                <.icon name="hero-magnifying-glass" class="w-4 h-4 mr-2" /> Run Full Diagnostics
               </button>
 
               <button
                 phx-click="refresh"
                 class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
               >
-                <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" />
-                Refresh
+                <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
               </button>
             </div>
           </div>
         </div>
-
-        <!-- Diagnostic Results -->
+        
+    <!-- Diagnostic Results -->
         <div class="space-y-6">
           <%= for diagnostic <- @diagnostic_results do %>
             <div class={"bg-white rounded-lg shadow-md border-2 p-6 #{get_status_bg(diagnostic.overall_status)}"}>
               <div class="flex items-center justify-between mb-4">
                 <div class="flex items-center space-x-3">
-                  <.icon name="hero-clipboard-document-check" class={"w-6 h-6 #{get_status_color(diagnostic.overall_status)}"} />
+                  <.icon
+                    name="hero-clipboard-document-check"
+                    class={"w-6 h-6 #{get_status_color(diagnostic.overall_status)}"}
+                  />
                   <div>
                     <h3 class="text-lg font-semibold text-gray-900">
                       Diagnostic Check - {format_timestamp(diagnostic.timestamp)}
                     </h3>
                     <p class="text-sm text-gray-500">
-                      Duration: {format_duration(diagnostic.duration_ms)} | Score: {Float.round(diagnostic.overall_score, 1)}%
+                      Duration: {format_duration(diagnostic.duration_ms)} | Score: {Float.round(
+                        diagnostic.overall_score,
+                        1
+                      )}%
                     </p>
                   </div>
                 </div>
@@ -590,13 +635,18 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
                   </.link>
                 </div>
               </div>
-
-              <!-- Category Summary -->
+              
+    <!-- Category Summary -->
               <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
                 <%= for {category, checks} <- diagnostic.categories do %>
                   <div class="text-center">
-                    <.icon name={get_category_icon(category)} class="w-6 h-6 mx-auto mb-2 text-gray-500" />
-                    <p class="text-xs font-medium text-gray-600">{String.capitalize(to_string(category))}</p>
+                    <.icon
+                      name={get_category_icon(category)}
+                      class="w-6 h-6 mx-auto mb-2 text-gray-500"
+                    />
+                    <p class="text-xs font-medium text-gray-600">
+                      {String.capitalize(to_string(category))}
+                    </p>
                     <p class={"text-sm font-bold #{get_status_color(List.first(checks).status)}"}>
                       {String.capitalize(List.first(checks).status)}
                     </p>
@@ -608,7 +658,10 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
 
           <%= if length(@diagnostic_results) == 0 do %>
             <div class="text-center py-12 bg-white rounded-lg shadow-md border border-gray-200">
-              <.icon name="hero-clipboard-document-check" class="w-12 h-12 text-gray-400 mx-auto mb-4" />
+              <.icon
+                name="hero-clipboard-document-check"
+                class="w-12 h-12 text-gray-400 mx-auto mb-4"
+              />
               <h3 class="text-sm font-medium text-gray-900 mb-2">No diagnostic results</h3>
               <p class="text-sm text-gray-500 mb-4">
                 Run your first diagnostic check to see system health analysis
@@ -617,8 +670,7 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
                 phx-click="run_diagnostics"
                 class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700"
               >
-                <.icon name="hero-magnifying-glass" class="w-4 h-4 mr-2" />
-                Run Diagnostics
+                <.icon name="hero-magnifying-glass" class="w-4 h-4 mr-2" /> Run Diagnostics
               </button>
             </div>
           <% end %>
@@ -642,8 +694,8 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
           page_title="Diagnostic Details"
         />
       </div>
-
-      <!-- Page Header -->
+      
+    <!-- Page Header -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div class="flex items-center justify-between">
           <div>
@@ -657,14 +709,17 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
           </.link>
         </div>
       </div>
-
-      <!-- Main Content -->
+      
+    <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <!-- Summary Card -->
         <div class={"bg-white rounded-lg shadow-md border-2 p-6 mb-8 #{get_status_bg(@selected_diagnostic.overall_status)}"}>
           <div class="flex items-center justify-between mb-4">
             <div class="flex items-center space-x-3">
-              <.icon name="hero-clipboard-document-check" class={"w-8 h-8 #{get_status_color(@selected_diagnostic.overall_status)}"} />
+              <.icon
+                name="hero-clipboard-document-check"
+                class={"w-8 h-8 #{get_status_color(@selected_diagnostic.overall_status)}"}
+              />
               <div>
                 <h2 class="text-xl font-semibold text-gray-900">
                   System Health Diagnostic
@@ -692,8 +747,8 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
               </button>
             </div>
           </div>
-
-          <!-- Recommendations -->
+          
+    <!-- Recommendations -->
           <div class="mt-4">
             <h4 class="text-sm font-medium text-gray-900 mb-2">Recommendations</h4>
             <ul class="space-y-1">
@@ -706,8 +761,8 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
             </ul>
           </div>
         </div>
-
-        <!-- Tabbed Interface -->
+        
+    <!-- Tabbed Interface -->
         <div class="mb-6">
           <div class="border-b border-gray-200 dark:border-gray-700">
             <nav class="flex space-x-8" aria-label="Tabs">
@@ -736,12 +791,12 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
             </nav>
           </div>
         </div>
-
-        <!-- Tab Content -->
+        
+    <!-- Tab Content -->
         <%= if @active_tab == :overview do %>
-          <%= render_overview_tab(assigns) %>
+          {render_overview_tab(assigns)}
         <% else %>
-          <%= render_category_tab(assigns, @active_tab) %>
+          {render_category_tab(assigns, @active_tab)}
         <% end %>
       </div>
     </div>
@@ -786,8 +841,8 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
           </div>
         <% end %>
       </div>
-
-      <!-- System Health Chart Placeholder -->
+      
+    <!-- System Health Chart Placeholder -->
       <div class="bg-white rounded-lg shadow-md border border-gray-200 p-6">
         <h3 class="text-lg font-semibold text-gray-900 mb-4">Health Trend</h3>
         <div class="h-64 flex items-center justify-center bg-gray-50 rounded-lg">
@@ -820,15 +875,14 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
             class={"px-4 py-2 rounded-lg text-sm font-medium #{if @deep_analysis_running, do: "bg-gray-400 text-white cursor-not-allowed", else: "bg-purple-600 text-white hover:bg-purple-700"}"}
           >
             <%= if @deep_analysis_running && @deep_analysis_category == to_string(@category) do %>
-              <.icon name="hero-arrow-path" class="w-4 h-4 mr-2 animate-spin" />
-              Analyzing...
+              <.icon name="hero-arrow-path" class="w-4 h-4 mr-2 animate-spin" /> Analyzing...
             <% else %>
               🔍 Deep Analysis
             <% end %>
           </button>
         </div>
-
-        <!-- Category Metrics -->
+        
+    <!-- Category Metrics -->
         <%= for check <- @category_checks do %>
           <div class="border rounded-lg p-4 mb-4">
             <div class="flex items-center justify-between mb-3">
@@ -864,8 +918,8 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
             <% end %>
           </div>
         <% end %>
-
-        <!-- Deep Analysis Results -->
+        
+    <!-- Deep Analysis Results -->
         <%= if Map.has_key?(@selected_diagnostic.deep_analysis, @category) do %>
           <div class="mt-6 p-4 bg-purple-50 border border-purple-200 rounded-lg">
             <h4 class="font-medium text-purple-900 mb-3">🔍 Deep Analysis Results</h4>
@@ -873,7 +927,9 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
             <div class="space-y-3">
               <%= for {section, data} <- analysis do %>
                 <div>
-                  <h5 class="text-sm font-medium text-purple-800">{String.capitalize(to_string(section))}</h5>
+                  <h5 class="text-sm font-medium text-purple-800">
+                    {String.capitalize(to_string(section))}
+                  </h5>
                   <%= if is_map(data) do %>
                     <div class="grid grid-cols-2 gap-2 text-xs">
                       <%= for {key, value} <- data do %>

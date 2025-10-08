@@ -6,6 +6,7 @@ defmodule PrismaticWeb.Navigation.NavigationRoutesTest do
   """
 
   use PrismaticWeb.ConnCase, async: false
+
   import Phoenix.LiveViewTest
 
   @moduletag :navigation
@@ -431,7 +432,7 @@ defmodule PrismaticWeb.Navigation.NavigationRoutesTest do
         end_time = System.monotonic_time(:millisecond)
 
         # Should load within reasonable time (< 1 second)
-        assert (end_time - start_time) < 1000
+        assert end_time - start_time < 1000
       end
     end
   end

@@ -8,79 +8,81 @@ defmodule PrismaticWeb.Prompts.VariableParserTest do
       assert {:ok, variables} = VariableParser.parse("Hello {{NAME}}")
 
       assert %{
-        "NAME" => %{
-          "name" => "NAME",
-          "type" => "string",
-          "required" => true,
-          "default" => nil,
-          "description" => "Text value for name",
-          "enum_values" => nil
-        }
-      } = variables
+               "NAME" => %{
+                 "name" => "NAME",
+                 "type" => "string",
+                 "required" => true,
+                 "default" => nil,
+                 "description" => "Text value for name",
+                 "enum_values" => nil
+               }
+             } = variables
     end
 
     test "parses typed variables" do
       assert {:ok, variables} = VariableParser.parse("Age: {{AGE:int}}")
 
       assert %{
-        "AGE" => %{
-          "name" => "AGE",
-          "type" => "int",
-          "required" => true,
-          "default" => nil,
-          "description" => "Integer value for age",
-          "enum_values" => nil
-        }
-      } = variables
+               "AGE" => %{
+                 "name" => "AGE",
+                 "type" => "int",
+                 "required" => true,
+                 "default" => nil,
+                 "description" => "Integer value for age",
+                 "enum_values" => nil
+               }
+             } = variables
     end
 
     test "parses variables with defaults" do
       assert {:ok, variables} = VariableParser.parse("Count: {{COUNT:int=42}}")
 
       assert %{
-        "COUNT" => %{
-          "name" => "COUNT",
-          "type" => "int",
-          "required" => false,
-          "default" => 42,
-          "description" => "Integer value for count",
-          "enum_values" => nil
-        }
-      } = variables
+               "COUNT" => %{
+                 "name" => "COUNT",
+                 "type" => "int",
+                 "required" => false,
+                 "default" => 42,
+                 "description" => "Integer value for count",
+                 "enum_values" => nil
+               }
+             } = variables
     end
 
     test "parses enum variables" do
       assert {:ok, variables} = VariableParser.parse("Status: {{STATUS:enum(active,inactive,pending)}}")
 
       assert %{
-        "STATUS" => %{
-          "name" => "STATUS",
-          "type" => "enum",
-          "required" => true,
-          "default" => nil,
-          "description" => "Selection value for status",
-          "enum_values" => ["active", "inactive", "pending"]
-        }
-      } = variables
+               "STATUS" => %{
+                 "name" => "STATUS",
+                 "type" => "enum",
+                 "required" => true,
+                 "default" => nil,
+                 "description" => "Selection value for status",
+                 "enum_values" => ["active", "inactive", "pending"]
+               }
+             } = variables
     end
 
     test "parses list variables" do
       assert {:ok, variables} = VariableParser.parse("Tags: {{TAGS:list[string]}}")
 
       assert %{
-        "TAGS" => %{
-          "name" => "TAGS",
-          "type" => "list[string]",
-          "required" => true,
-          "default" => nil,
-          "description" => "List of text values for tags",
-          "enum_values" => nil
-        }
-      } = variables
+               "TAGS" => %{
+                 "name" => "TAGS",
+                 "type" => "list[string]",
+                 "required" => true,
+                 "default" => nil,
+                 "description" => "List of text values for tags",
+                 "enum_values" => nil
+               }
+             } = variables
     end
 
     test "parses multiple variables" do
-      prompt = "Hello {{NAME:string}}, you are {{AGE:int}} years old and your status is {{STATUS:enum(active,inactive)=active}}"
+      prompt =
+        "Hello {{NAME:string}}, you are {{AGE:int}} years old and your status is {{STATUS:enum(active,inactive)=active}}"
+
       assert {:ok, variables} = VariableParser.parse(prompt)
 
       assert map_size(variables) == 3
@@ -96,13 +98,13 @@ defmodule PrismaticWeb.Prompts.VariableParserTest do
       assert {:ok, variables} = VariableParser.parse("{{ NAME : string = default }}")
 
       assert %{
-        "NAME" => %{
-          "name" => "NAME",
-          "type" => "string",
-          "required" => false,
-          "default" => "default"
-        }
-      } = variables
+               "NAME" => %{
+                 "name" => "NAME",
+                 "type" => "string",
+                 "required" => false,
+                 "default" => "default"
+               }
+             } = variables
     end
 
     test "parses complex default values" do

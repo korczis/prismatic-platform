@@ -39,7 +39,9 @@ defmodule PrismaticWeb.Prompts.Renderer do
   - Escapes content appropriately for different contexts
   """
 
-  alias PrismaticWeb.Prompts.{VariableParser, EexTransformer, VariableValidator}
+  alias PrismaticWeb.Prompts.EexTransformer
+  alias PrismaticWeb.Prompts.VariableParser
+  alias PrismaticWeb.Prompts.VariableValidator
 
   @type render_context :: :text | :html | :raw
   @type render_mode :: :production | :preview
@@ -83,11 +85,8 @@ defmodule PrismaticWeb.Prompts.Renderer do
 
     with {:ok, variable_specs} <- VariableParser.parse(prompt_body),
          {:ok, validated_vars} <- validate_variables(variable_specs, variables, mode),
-         {:ok, template} <- EexTransformer.transform(prompt_body),
-         {:ok, result} <- EexTransformer.render(template, validated_vars, context) do
-      {:ok, result}
-    else
-      {:error, reason} -> {:error, reason}
+         {:ok, template} <- EexTransformer.transform(prompt_body) do
+      EexTransformer.render(template, validated_vars, context)
     end
   end
 
@@ -114,22 +113,24 @@ defmodule PrismaticWeb.Prompts.Renderer do
   def preview(prompt_body, variables \\ %{}, opts \\ []) do
     context = Keyword.get(opts, :context, :text)
 
-    with {:ok, variable_specs} <- VariableParser.parse(prompt_body) do
-      # In preview mode, we create a safe version with error placeholders
-      preview_vars = create_preview_variables(variable_specs, variables)
+    case VariableParser.parse(prompt_body) do
+      {:ok, variable_specs} ->
+        # In preview mode, we create a safe version with error placeholders
+        preview_vars = create_preview_variables(variable_specs, variables)
 
-      case EexTransformer.transform(prompt_body) do
-        {:ok, template} ->
-          case EexTransformer.render(template, preview_vars, context) do
-            {:ok, result} -> {:ok, result}
-            {:error, reason} -> {:ok, "[RENDER ERROR: #{reason}]"}
-          end
+        case EexTransformer.transform(prompt_body) do
+          {:ok, template} ->
+            case EexTransformer.render(template, preview_vars, context) do
+              {:ok, result} -> {:ok, result}
+              {:error, reason} -> {:ok, "[RENDER ERROR: #{reason}]"}
+            end
 
-        {:error, reason} ->
-          {:ok, "[TRANSFORM ERROR: #{reason}]"}
-      end
-    else
-      {:error, reason} -> {:ok, "[PARSE ERROR: #{reason}]"}
+          {:error, reason} ->
+            {:ok, "[TRANSFORM ERROR: #{reason}]"}
+        end
+
+      {:error, reason} ->
+        {:ok, "[PARSE ERROR: #{reason}]"}
     end
   end
 
@@ -248,7 +249,6 @@ defmodule PrismaticWeb.Prompts.Renderer do
   def get_prompt_info(prompt_body) do
     with :ok <- validate_security(prompt_body),
          {:ok, variable_specs} <- VariableParser.parse(prompt_body) do
-
       required_vars =
         variable_specs
         |> Enum.filter(fn {_name, spec} -> Map.get(spec, "required", false) end)
@@ -260,8 +260,7 @@ defmodule PrismaticWeb.Prompts.Renderer do
         |> Enum.map(fn {name, _spec} -> name end)
 
       has_defaults =
-        variable_specs
-        |> Enum.any?(fn {_name, spec} -> Map.has_key?(spec, "default") end)
+        Enum.any?(variable_specs, fn {_name, spec} -> Map.has_key?(spec, "default") end)
 
       info = %{
         variables: variable_specs,
@@ -275,15 +274,16 @@ defmodule PrismaticWeb.Prompts.Renderer do
       {:ok, info}
     else
       {:error, reason} ->
-        {:ok, %{
-          variables: %{},
-          variable_count: 0,
-          required_variables: [],
-          optional_variables: [],
-          has_defaults: false,
-          security_status: :unsafe,
-          security_error: reason
-        }}
+        {:ok,
+         %{
+           variables: %{},
+           variable_count: 0,
+           required_variables: [],
+           optional_variables: [],
+           has_defaults: false,
+           security_status: :unsafe,
+           security_error: reason
+         }}
     end
   end
 
@@ -297,7 +297,9 @@ defmodule PrismaticWeb.Prompts.Renderer do
   defp validate_variables(variable_specs, variables, :preview) do
     # Preview mode: more lenient, apply defaults and continue
     case VariableValidator.validate_variables(variable_specs, variables) do
-      {:ok, validated} -> {:ok, validated}
+      {:ok, validated} ->
+        {:ok, validated}
+
       {:error, _errors} ->
         # In preview mode, create safe defaults for invalid variables
         safe_vars = create_safe_variables(variable_specs, variables)
@@ -306,8 +308,7 @@ defmodule PrismaticWeb.Prompts.Renderer do
   end
 
   defp create_preview_variables(variable_specs, provided_variables) do
-    variable_specs
-    |> Enum.into(%{}, fn {var_name, spec} ->
+    Map.new(variable_specs, fn {var_name, spec} ->
       cond do
         Map.has_key?(provided_variables, var_name) ->
           # Try to validate the provided value
@@ -332,8 +333,7 @@ defmodule PrismaticWeb.Prompts.Renderer do
   end
 
   defp create_safe_variables(variable_specs, provided_variables) do
-    variable_specs
-    |> Enum.into(%{}, fn {var_name, spec} ->
+    Map.new(variable_specs, fn {var_name, spec} ->
       cond do
         Map.has_key?(provided_variables, var_name) ->
           # Try to use provided value, fall back to safe default
@@ -374,22 +374,44 @@ defmodule PrismaticWeb.Prompts.Renderer do
     type = Map.get(spec, "type", "string")
 
     case type do
-      "string" -> ""
-      "text" -> ""
-      "int" -> 0
-      "float" -> 0.0
-      "bool" -> false
-      "date" -> Date.to_iso8601(Date.utc_today())
-      "datetime" -> DateTime.to_iso8601(DateTime.utc_now())
+      "string" ->
+        ""
+
+      "text" ->
+        ""
+
+      "int" ->
+        0
+
+      "float" ->
+        0.0
+
+      "bool" ->
+        false
+
+      "date" ->
+        Date.to_iso8601(Date.utc_today())
+
+      "datetime" ->
+        DateTime.to_iso8601(DateTime.utc_now())
+
       "enum" ->
         case Map.get(spec, "enum_values", []) do
           [first | _] -> first
           [] -> ""
         end
-      "list[string]" -> []
-      "list[int]" -> []
-      "json" -> %{}
-      _ -> ""
+
+      "list[string]" ->
+        []
+
+      "list[int]" ->
+        []
+
+      "json" ->
+        %{}
+
+      _ ->
+        ""
     end
   end
 

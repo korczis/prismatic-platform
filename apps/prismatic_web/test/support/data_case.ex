@@ -20,8 +20,8 @@ defmodule PrismaticWeb.DataCase do
       import Ecto
       import Ecto.Changeset
       import Ecto.Query
-      import PrismaticWeb.DataCase
       import PrismaticWeb.AppsFixtures
+      import PrismaticWeb.DataCase
 
       alias PrismaticWeb.Repo
     end

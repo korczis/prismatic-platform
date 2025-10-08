@@ -1,8 +1,12 @@
 defmodule PrismaticWeb.LLM.HubLiveTest do
   use PrismaticWeb.ConnCase, async: true
+
   import Phoenix.LiveViewTest
 
-  alias PrismaticWeb.LLM.{Client, ChatLog, SocietyDirectory, Presence}
+  alias PrismaticWeb.LLM.ChatLog
+  alias PrismaticWeb.LLM.Client
+  alias PrismaticWeb.LLM.Presence
+  alias PrismaticWeb.LLM.SocietyDirectory
 
   @default_provider :openai
 
@@ -35,10 +39,12 @@ defmodule PrismaticWeb.LLM.HubLiveTest do
       {:ok, view, _html} = live(conn, ~p"/llm/#{@default_provider}")
 
       # Should be subscribed to presence and societies topics
-      assert Phoenix.PubSub.subscribers(PrismaticWeb.PubSub, "llm:presence")
+      assert PrismaticWeb.PubSub
+             |> Phoenix.PubSub.subscribers("llm:presence")
              |> length() > 0
 
-      assert Phoenix.PubSub.subscribers(PrismaticWeb.PubSub, "llm:societies")
+      assert PrismaticWeb.PubSub
+             |> Phoenix.PubSub.subscribers("llm:societies")
              |> length() > 0
     end
 

@@ -16,7 +16,7 @@ defmodule PrismaticWeb.Ops.CommandTest do
       valid_command = %{
         "id" => Ecto.UUID.generate(),
         "created_by" => "test_operator",
-        "created_at" => DateTime.utc_now() |> DateTime.to_iso8601(),
+        "created_at" => DateTime.to_iso8601(DateTime.utc_now()),
         "intent" => "rve.generate_report",
         "priority" => "medium",
         "target" => %{
@@ -58,24 +58,21 @@ defmodule PrismaticWeb.Ops.CommandTest do
     end
 
     test "rejects command with invalid priority" do
-      command = valid_command_base()
-      |> Map.put("priority", "invalid_priority")
+      command = Map.put(valid_command_base(), "priority", "invalid_priority")
 
       assert {:error, errors} = Command.validate_json(command)
       assert Enum.any?(errors, &String.contains?(&1, "priority"))
     end
 
     test "rejects command with invalid intent format" do
-      command = valid_command_base()
-      |> Map.put("intent", "invalid-intent-format")
+      command = Map.put(valid_command_base(), "intent", "invalid-intent-format")
 
       assert {:error, errors} = Command.validate_json(command)
       assert Enum.any?(errors, &String.contains?(&1, "intent"))
     end
 
     test "rejects command with invalid policy tags" do
-      command = valid_command_base()
-      |> Map.put("policy_tags", ["invalid_tag"])
+      command = Map.put(valid_command_base(), "policy_tags", ["invalid_tag"])
 
       assert {:error, errors} = Command.validate_json(command)
       assert Enum.any?(errors, &String.contains?(&1, "policy_tags"))
@@ -210,14 +207,25 @@ defmodule PrismaticWeb.Ops.CommandTest do
       changeset = Command.changeset(%Command{}, %{})
       refute changeset.valid?
 
-      required_fields = [:created_by, :intent, :priority, :target, :payload, :dry_run, :policy_tags, :approval, :audit_meta]
+      required_fields = [
+        :created_by,
+        :intent,
+        :priority,
+        :target,
+        :payload,
+        :dry_run,
+        :policy_tags,
+        :approval,
+        :audit_meta
+      ]
+
       Enum.each(required_fields, fn field ->
         assert Keyword.has_key?(changeset.errors, field)
       end)
     end
 
     test "validates intent format" do
-      attrs = valid_changeset_attrs() |> Map.put(:intent, "invalid_format")
+      attrs = Map.put(valid_changeset_attrs(), :intent, "invalid_format")
       changeset = Command.changeset(%Command{}, attrs)
 
       refute changeset.valid?
@@ -225,7 +233,7 @@ defmodule PrismaticWeb.Ops.CommandTest do
     end
 
     test "validates target structure" do
-      attrs = valid_changeset_attrs() |> Map.put(:target, %{"invalid" => "target"})
+      attrs = Map.put(valid_changeset_attrs(), :target, %{"invalid" => "target"})
       changeset = Command.changeset(%Command{}, attrs)
 
       refute changeset.valid?
@@ -233,7 +241,7 @@ defmodule PrismaticWeb.Ops.CommandTest do
     end
 
     test "validates policy tags" do
-      attrs = valid_changeset_attrs() |> Map.put(:policy_tags, ["invalid_tag"])
+      attrs = Map.put(valid_changeset_attrs(), :policy_tags, ["invalid_tag"])
       changeset = Command.changeset(%Command{}, attrs)
 
       refute changeset.valid?
@@ -247,7 +255,7 @@ defmodule PrismaticWeb.Ops.CommandTest do
     %{
       "id" => Ecto.UUID.generate(),
       "created_by" => "test_operator",
-      "created_at" => DateTime.utc_now() |> DateTime.to_iso8601(),
+      "created_at" => DateTime.to_iso8601(DateTime.utc_now()),
       "intent" => "rve.generate_report",
       "priority" => "medium",
       "target" => %{

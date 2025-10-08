@@ -34,6 +34,7 @@ defmodule PrismaticWeb.Schemas.AppRegistry do
   """
 
   use Ecto.Schema
+
   import Ecto.Changeset
   import Ecto.Query
 
@@ -81,42 +82,42 @@ defmodule PrismaticWeb.Schemas.AppRegistry do
   @valid_capabilities ~w(ops osint lean smalltalk analytics monitoring coordination intelligence)
 
   schema "apps_registry" do
-    field :slug, :string
-    field :name, :string
-    field :summary, :string
-    field :description, :string
-    field :version, :string, default: "1.0.0"
-    field :status, :string, default: "active"
-    field :route, :string
-    field :icon, :string
-    field :tags, {:array, :string}, default: []
-    field :capabilities, {:array, :string}, default: []
-    field :classification_level, :string, default: "public"
-    field :metadata, :map, default: %{}
-    field :config, :map, default: %{}
+    field(:slug, :string)
+    field(:name, :string)
+    field(:summary, :string)
+    field(:description, :string)
+    field(:version, :string, default: "1.0.0")
+    field(:status, :string, default: "active")
+    field(:route, :string)
+    field(:icon, :string)
+    field(:tags, {:array, :string}, default: [])
+    field(:capabilities, {:array, :string}, default: [])
+    field(:classification_level, :string, default: "public")
+    field(:metadata, :map, default: %{})
+    field(:config, :map, default: %{})
 
     # Metrics and analytics
-    field :usage_count, :integer, default: 0
-    field :avg_response_time_ms, :float
-    field :success_rate, :float, default: 1.0
-    field :user_rating, :float
-    field :total_ratings, :integer, default: 0
+    field(:usage_count, :integer, default: 0)
+    field(:avg_response_time_ms, :float)
+    field(:success_rate, :float, default: 1.0)
+    field(:user_rating, :float)
+    field(:total_ratings, :integer, default: 0)
 
     # Deployment and health
-    field :health_status, :string, default: "healthy"
-    field :last_health_check_at, :utc_datetime_usec
-    field :deployment_status, :string, default: "deployed"
-    field :last_deployed_at, :utc_datetime_usec
+    field(:health_status, :string, default: "healthy")
+    field(:last_health_check_at, :utc_datetime_usec)
+    field(:deployment_status, :string, default: "deployed")
+    field(:last_deployed_at, :utc_datetime_usec)
 
     # Ownership and management
-    field :created_by, :binary_id
-    field :maintained_by, :binary_id
+    field(:created_by, :binary_id)
+    field(:maintained_by, :binary_id)
 
     # Feature flags
-    field :is_featured, :boolean, default: false
-    field :is_beta, :boolean, default: false
-    field :is_deprecated, :boolean, default: false
-    field :requires_auth, :boolean, default: true
+    field(:is_featured, :boolean, default: false)
+    field(:is_beta, :boolean, default: false)
+    field(:is_deprecated, :boolean, default: false)
+    field(:requires_auth, :boolean, default: true)
 
     timestamps(type: :utc_datetime_usec)
   end
@@ -247,8 +248,9 @@ defmodule PrismaticWeb.Schemas.AppRegistry do
   """
   @spec active() :: Ecto.Query.t()
   def active do
-    from a in __MODULE__,
+    from(a in __MODULE__,
       where: a.status == "active" and a.deployment_status == "deployed"
+    )
   end
 
   @doc """
@@ -256,8 +258,9 @@ defmodule PrismaticWeb.Schemas.AppRegistry do
   """
   @spec featured() :: Ecto.Query.t()
   def featured do
-    from a in __MODULE__,
+    from(a in __MODULE__,
       where: a.is_featured == true and a.status == "active"
+    )
   end
 
   @doc """
@@ -265,8 +268,9 @@ defmodule PrismaticWeb.Schemas.AppRegistry do
   """
   @spec by_capability(String.t()) :: Ecto.Query.t()
   def by_capability(capability) do
-    from a in __MODULE__,
+    from(a in __MODULE__,
       where: ^capability in a.capabilities and a.status == "active"
+    )
   end
 
   @doc """
@@ -274,8 +278,9 @@ defmodule PrismaticWeb.Schemas.AppRegistry do
   """
   @spec by_classification_levels([String.t()]) :: Ecto.Query.t()
   def by_classification_levels(levels) do
-    from a in __MODULE__,
+    from(a in __MODULE__,
       where: a.classification_level in ^levels
+    )
   end
 
   @doc """
@@ -283,10 +288,11 @@ defmodule PrismaticWeb.Schemas.AppRegistry do
   """
   @spec top_rated(integer()) :: Ecto.Query.t()
   def top_rated(limit \\ 10) do
-    from a in __MODULE__,
+    from(a in __MODULE__,
       where: not is_nil(a.user_rating) and a.total_ratings > 0,
       order_by: [desc: a.user_rating, desc: a.total_ratings],
       limit: ^limit
+    )
   end
 
   @doc """
@@ -294,10 +300,11 @@ defmodule PrismaticWeb.Schemas.AppRegistry do
   """
   @spec most_used(integer()) :: Ecto.Query.t()
   def most_used(limit \\ 10) do
-    from a in __MODULE__,
+    from(a in __MODULE__,
       where: a.usage_count > 0,
       order_by: [desc: a.usage_count],
       limit: ^limit
+    )
   end
 
   @doc """
@@ -307,11 +314,12 @@ defmodule PrismaticWeb.Schemas.AppRegistry do
   def search(term) do
     search_term = "%#{term}%"
 
-    from a in __MODULE__,
+    from(a in __MODULE__,
       where:
         ilike(a.name, ^search_term) or
-        ilike(a.summary, ^search_term) or
-        fragment("? && string_to_array(?, ' ')", a.tags, ^term)
+          ilike(a.summary, ^search_term) or
+          fragment("? && string_to_array(?, ' ')", a.tags, ^term)
+    )
   end
 
   # Private functions

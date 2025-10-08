@@ -1,4 +1,4 @@
-  defmodule PrismaticWeb.Prompts.ExecutionSupervisor do
+defmodule PrismaticWeb.Prompts.ExecutionSupervisor do
   @moduledoc """
   Dedicated Task.Supervisor for prompt executions in the Prompt Hub system.
 
@@ -45,6 +45,7 @@
   """
 
   alias PrismaticWeb.Prompts.Executor
+
   require Logger
 
   @default_timeout 60_000
@@ -87,37 +88,42 @@
     # Validate timeout
     timeout = min(timeout, @max_timeout)
 
-    task = Task.Supervisor.async_nolink(__MODULE__, fn ->
-      try do
-        # Set up timeout monitoring
-        timeout_ref = if timeout > 0 do
-          Process.send_after(self(), :execution_timeout, timeout)
+    task =
+      Task.Supervisor.async_nolink(__MODULE__, fn ->
+        try do
+          # Set up timeout monitoring
+          timeout_ref =
+            if timeout > 0 do
+              Process.send_after(self(), :execution_timeout, timeout)
+            end
+
+          # Execute the function
+          result = fun.()
+
+          # Cancel timeout if execution completed
+          if timeout_ref, do: Process.cancel_timer(timeout_ref)
+
+          result
+        rescue
+          error ->
+            Logger.error("Execution failed: #{Exception.message(error)}")
+
+            if run_id do
+              Executor.publish_event(run_id, :error, %{
+                reason: :internal_error,
+                details: Exception.message(error)
+              })
+            end
+
+            {:error, :execution_failed}
         end
-
-        # Execute the function
-        result = fun.()
-
-        # Cancel timeout if execution completed
-        if timeout_ref, do: Process.cancel_timer(timeout_ref)
-
-        result
-      rescue
-        error ->
-          Logger.error("Execution failed: #{Exception.message(error)}")
-          if run_id do
-            Executor.publish_event(run_id, :error, %{
-              reason: :internal_error,
-              details: Exception.message(error)
-            })
-          end
-          {:error, :execution_failed}
-      end
-    end)
+      end)
 
     # Set up cleanup if requested
     if cleanup_on_exit and run_id do
       Task.start(fn ->
         ref = Process.monitor(task.pid)
+
         receive do
           {:DOWN, ^ref, :process, _pid, _reason} ->
             cleanup_execution(run_id)
@@ -136,41 +142,46 @@
 
   """
   def start_stream_execution(fun, opts \\ []) when is_function(fun, 0) do
-    timeout = Keyword.get(opts, :timeout, @default_timeout * 2)  # Longer timeout for streams
+    # Longer timeout for streams
+    timeout = Keyword.get(opts, :timeout, @default_timeout * 2)
     run_id = Keyword.get(opts, :run_id)
     stream_ref = Keyword.get(opts, :stream_ref)
 
-    task = Task.Supervisor.start_child(__MODULE__, fn ->
-      try do
-        # Set up stream timeout monitoring
-        timeout_ref = if timeout > 0 do
-          Process.send_after(self(), {:stream_timeout, stream_ref}, timeout)
+    task =
+      Task.Supervisor.start_child(__MODULE__, fn ->
+        try do
+          # Set up stream timeout monitoring
+          timeout_ref =
+            if timeout > 0 do
+              Process.send_after(self(), {:stream_timeout, stream_ref}, timeout)
+            end
+
+          # Set up periodic heartbeat for long-running streams
+          heartbeat_ref = Process.send_after(self(), :heartbeat, 30_000)
+
+          # Execute the streaming function
+          result = fun.()
+
+          # Cancel timers
+          if timeout_ref, do: Process.cancel_timer(timeout_ref)
+          if heartbeat_ref, do: Process.cancel_timer(heartbeat_ref)
+
+          result
+        rescue
+          error ->
+            Logger.error("Stream execution failed: #{Exception.message(error)}")
+
+            if run_id do
+              Executor.publish_event(run_id, :error, %{
+                reason: :stream_error,
+                details: Exception.message(error),
+                stream_ref: stream_ref
+              })
+            end
+
+            {:error, :stream_failed}
         end
-
-        # Set up periodic heartbeat for long-running streams
-        heartbeat_ref = Process.send_after(self(), :heartbeat, 30_000)
-
-        # Execute the streaming function
-        result = fun.()
-
-        # Cancel timers
-        if timeout_ref, do: Process.cancel_timer(timeout_ref)
-        if heartbeat_ref, do: Process.cancel_timer(heartbeat_ref)
-
-        result
-      rescue
-        error ->
-          Logger.error("Stream execution failed: #{Exception.message(error)}")
-          if run_id do
-            Executor.publish_event(run_id, :error, %{
-              reason: :stream_error,
-              details: Exception.message(error),
-              stream_ref: stream_ref
-            })
-          end
-          {:error, :stream_failed}
-      end
-    end)
+      end)
 
     {:ok, task}
   end
@@ -314,7 +325,8 @@
 
   defp check_memory_usage do
     memory = get_memory_usage()
-    if memory > 100_000_000 do  # 100MB threshold
+    # 100MB threshold
+    if memory > 100_000_000 do
       Logger.warning("High memory usage in execution supervisor: #{memory} bytes")
     end
   end

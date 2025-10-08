@@ -1,8 +1,8 @@
 defmodule PrismaticWeb.KernelDashboardLiveTest do
   use PrismaticWeb.ConnCase
 
-  import Phoenix.LiveViewTest
   import LazyHTML
+  import Phoenix.LiveViewTest
 
   describe "Kernel Dashboard LiveView" do
     test "renders kernel dashboard with system health overview", %{conn: conn} do

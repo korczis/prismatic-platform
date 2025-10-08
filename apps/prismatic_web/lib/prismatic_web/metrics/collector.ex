@@ -278,14 +278,14 @@ defmodule PrismaticWeb.Metrics.Collector do
   @impl true
   def handle_info({:threshold_violation, metric_name, threshold, actual_value, metadata}, state) do
     # Handle threshold violation messages from telemetry events
-    Logger.warn("Threshold violation detected: #{metric_name} - #{actual_value} vs threshold #{threshold}")
+    Logger.warning("Threshold violation detected: #{metric_name} - #{actual_value} vs threshold #{threshold}")
     {:noreply, state}
   end
 
   @impl true
   def handle_info({:threshold_violation, metric_name, threshold, actual_value}, state) do
     # Handle threshold violation messages from telemetry events (3-arity version)
-    Logger.warn("Threshold violation detected: #{metric_name} - #{actual_value} vs threshold #{threshold}")
+    Logger.warning("Threshold violation detected: #{metric_name} - #{actual_value} vs threshold #{threshold}")
     {:noreply, state}
   end
 
@@ -447,12 +447,14 @@ defmodule PrismaticWeb.Metrics.Collector do
             # Ensure we get a float for division
             total = Enum.sum(Enum.map(group, & &1.duration))
             total / length(group)
-          :count -> Enum.sum(Enum.map(group, & &1.count))
+
+          :count ->
+            Enum.sum(Enum.map(group, & &1.count))
         end
 
       %{
         timestamp: DateTime.to_unix(timestamp, :millisecond),
-        value: (if is_integer(value), do: value * 1.0, else: Float.round(value, 2))
+        value: if(is_integer(value), do: value * 1.0, else: Float.round(value, 2))
       }
     end)
     |> Enum.sort_by(& &1.timestamp)

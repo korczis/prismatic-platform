@@ -8,8 +8,8 @@ defmodule PrismaticWeb.AgentRegistryLive do
 
   use PrismaticWeb, :live_view
 
-  import PrismaticWeb.CoreComponents
   import PrismaticWeb.Components.Navigation
+  import PrismaticWeb.CoreComponents
 
   alias PrismaticWeb.Contexts.AgentRegistry
 
@@ -282,26 +282,49 @@ defmodule PrismaticWeb.AgentRegistryLive do
         <nav class="flex" aria-label="Breadcrumb">
           <ol class="inline-flex items-center space-x-1 md:space-x-3">
             <li class="inline-flex items-center">
-              <a href="/" class="inline-flex items-center text-sm font-medium text-gray-700 hover:text-blue-600 dark:text-gray-400 dark:hover:text-white">
-                <svg class="w-3 h-3 mr-2.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
-                  <path d="m19.707 9.293-2-2-7-7a1 1 0 0 0-1.414 0l-7 7-2 2a1 1 0 0 0 1.414 1.414L2 10.414V18a2 2 0 0 0 2 2h3a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h3a2 2 0 0 0 2-2v-7.586l.293.293a1 1 0 0 0 1.414-1.414Z"/>
+              <a
+                href="/"
+                class="inline-flex items-center text-sm font-medium text-gray-700 hover:text-blue-600 dark:text-gray-400 dark:hover:text-white"
+              >
+                <svg
+                  class="w-3 h-3 mr-2.5"
+                  aria-hidden="true"
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="currentColor"
+                  viewBox="0 0 20 20"
+                >
+                  <path d="m19.707 9.293-2-2-7-7a1 1 0 0 0-1.414 0l-7 7-2 2a1 1 0 0 0 1.414 1.414L2 10.414V18a2 2 0 0 0 2 2h3a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h3a2 2 0 0 0 2-2v-7.586l.293.293a1 1 0 0 0 1.414-1.414Z" />
                 </svg>
                 Home
               </a>
             </li>
             <li aria-current="page">
               <div class="flex items-center">
-                <svg class="w-3 h-3 mx-1 text-gray-400" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 6 10">
-                  <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 9 4-4-4-4"/>
+                <svg
+                  class="w-3 h-3 mx-1 text-gray-400"
+                  aria-hidden="true"
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 6 10"
+                >
+                  <path
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="m1 9 4-4-4-4"
+                  />
                 </svg>
-                <span class="ml-1 text-sm font-medium text-gray-500 md:ml-2 dark:text-gray-400">Agent Registry</span>
+                <span class="ml-1 text-sm font-medium text-gray-500 md:ml-2 dark:text-gray-400">
+                  Agent Registry
+                </span>
               </div>
             </li>
           </ol>
         </nav>
       </div>
-
-      <!-- Page Header -->
+      
+    <!-- Page Header -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div>
           <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
@@ -312,7 +335,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
           </p>
         </div>
       </div>
-
+      
     <!-- Stats Overview -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -342,7 +365,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Main Content Area -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <!-- Advanced Filters and Controls -->
@@ -389,7 +412,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
                     <.icon name="hero-squares-2x2" class="w-4 h-4" />
                   </button>
                 </div>
-
+                
     <!-- Per Page Selector -->
                 <select
                   phx-change="change_per_page"
@@ -404,7 +427,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
               </div>
             </div>
           </div>
-
+          
     <!-- Filters -->
           <div class="p-6">
             <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
@@ -423,7 +446,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
                   />
                 </form>
               </div>
-
+              
     <!-- Classification Filter -->
               <div>
                 <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
@@ -448,7 +471,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
                   <% end %>
                 </select>
               </div>
-
+              
     <!-- Tier Filter -->
               <div>
                 <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
@@ -468,7 +491,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
                   <% end %>
                 </select>
               </div>
-
+              
     <!-- Status Filter -->
               <div>
                 <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
@@ -489,7 +512,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
                 </select>
               </div>
             </div>
-
+            
     <!-- Filter Actions -->
             <div class="mt-4 flex justify-between items-center">
               <div class="text-sm text-gray-500 dark:text-gray-400">
@@ -504,7 +527,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
             </div>
           </div>
         </div>
-
+        
     <!-- Content Display -->
         <%= if @view_mode == "table" do %>
           <.agents_table
@@ -521,14 +544,14 @@ defmodule PrismaticWeb.AgentRegistryLive do
         <% else %>
           <.agents_grid agents_stream={@streams.agents_stream} />
         <% end %>
-
+        
     <!-- Pagination -->
         <.pagination_controls
           filtered_agents={@filtered_agents}
           page={@page}
           per_page={@per_page}
         />
-
+        
     <!-- Empty State -->
         <%= if length(@filtered_agents) == 0 do %>
           <div class="text-center py-12">
@@ -548,7 +571,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
           </div>
         <% end %>
       </div>
-
+      
     <!-- Agent Details Modal -->
       <%= if @show_details && @selected_agent do %>
         <div
@@ -572,7 +595,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
                   <.icon name="hero-x-mark" class="w-6 h-6" />
                 </button>
               </div>
-
+              
     <!-- Agent Details -->
               <div data-testid="agent-detail-modal">
                 <.agent_detail_view agent={@selected_agent} />
@@ -615,7 +638,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Specialization -->
       <%= if @agent.specialization do %>
         <div>
@@ -623,7 +646,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
           <p class="text-sm text-gray-600 dark:text-gray-300">{@agent.specialization}</p>
         </div>
       <% end %>
-
+      
     <!-- Mission Statement -->
       <%= if @agent.mission_statement do %>
         <div>
@@ -631,7 +654,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
           <p class="text-sm text-gray-600 dark:text-gray-300 italic">{@agent.mission_statement}</p>
         </div>
       <% end %>
-
+      
     <!-- Capabilities -->
       <%= if @agent.capabilities && length(@agent.capabilities) > 0 do %>
         <div>
@@ -646,7 +669,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
           </ul>
         </div>
       <% end %>
-
+      
     <!-- Primary Sources -->
       <%= if @agent.primary_sources && length(@agent.primary_sources) > 0 do %>
         <div>
@@ -661,7 +684,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
           </ul>
         </div>
       <% end %>
-
+      
     <!-- Success Metrics -->
       <%= if @agent.success_metrics && length(@agent.success_metrics) > 0 do %>
         <div>
@@ -676,7 +699,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
           </ul>
         </div>
       <% end %>
-
+      
     <!-- Additional Information -->
       <div>
         <h4 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">
@@ -699,7 +722,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
           <% end %>
         </div>
       </div>
-
+      
     <!-- Agent Hierarchy -->
       <%= if @agent.reports_to || (@agent.manages && length(@agent.manages) > 0) ||
              (@agent.peers && length(@agent.peers) > 0) || @agent.coordinates_with do %>
@@ -721,7 +744,9 @@ defmodule PrismaticWeb.AgentRegistryLive do
 
             <%= if @agent.manages && length(@agent.manages) > 0 do %>
               <div>
-                <span class="text-sm font-medium text-gray-500 dark:text-gray-400 block mb-2">Manages:</span>
+                <span class="text-sm font-medium text-gray-500 dark:text-gray-400 block mb-2">
+                  Manages:
+                </span>
                 <div class="flex flex-wrap gap-2">
                   <%= for subordinate <- @agent.manages do %>
                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
@@ -734,7 +759,9 @@ defmodule PrismaticWeb.AgentRegistryLive do
 
             <%= if @agent.coordinates_with do %>
               <div>
-                <span class="text-sm font-medium text-gray-500 dark:text-gray-400 block mb-2">Coordinates With:</span>
+                <span class="text-sm font-medium text-gray-500 dark:text-gray-400 block mb-2">
+                  Coordinates With:
+                </span>
                 <div class="flex flex-wrap gap-2">
                   <%= cond do %>
                     <% is_list(@agent.coordinates_with) -> %>
@@ -755,7 +782,9 @@ defmodule PrismaticWeb.AgentRegistryLive do
 
             <%= if @agent.peers && length(@agent.peers) > 0 do %>
               <div>
-                <span class="text-sm font-medium text-gray-500 dark:text-gray-400 block mb-2">Peers:</span>
+                <span class="text-sm font-medium text-gray-500 dark:text-gray-400 block mb-2">
+                  Peers:
+                </span>
                 <div class="flex flex-wrap gap-2">
                   <%= for peer <- @agent.peers do %>
                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200">
@@ -939,7 +968,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Enhanced Table -->
       <div class="overflow-x-auto">
         <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
@@ -1219,7 +1248,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
                 {agent.specialization}
               </p>
             </div>
-
+            
     <!-- Status Badge -->
             <span class={[
               "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
@@ -1228,7 +1257,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
               {agent.status}
             </span>
           </div>
-
+          
     <!-- Classification and Tier -->
           <div class="flex items-center space-x-4 mb-4">
             <div class="flex items-center">
@@ -1244,7 +1273,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
               </div>
             <% end %>
           </div>
-
+          
     <!-- Capabilities Preview -->
           <%= if agent.capabilities && length(agent.capabilities) > 0 do %>
             <div class="mb-4">
@@ -1265,7 +1294,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
               </div>
             </div>
           <% end %>
-
+          
     <!-- Languages and Authority -->
           <div class="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
             <div>

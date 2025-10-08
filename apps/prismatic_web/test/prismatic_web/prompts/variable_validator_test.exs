@@ -16,7 +16,8 @@ defmodule PrismaticWeb.Prompts.VariableValidatorTest do
       assert {:ok, validated} = VariableValidator.validate_variables(specs, values)
       assert validated["NAME"] == "John"
       assert validated["AGE"] == 25
-      assert validated["ACTIVE"] == true  # default applied
+      # default applied
+      assert validated["ACTIVE"] == true
     end
 
     test "returns errors for missing required variables" do
@@ -25,7 +26,8 @@ defmodule PrismaticWeb.Prompts.VariableValidatorTest do
         "AGE" => %{"type" => "int", "required" => true}
       }
 
-      values = %{"NAME" => "John"}  # AGE missing
+      # AGE missing
+      values = %{"NAME" => "John"}
 
       assert {:error, errors} = VariableValidator.validate_variables(specs, values)
       assert errors["AGE"] == "is required"
@@ -59,7 +61,8 @@ defmodule PrismaticWeb.Prompts.VariableValidatorTest do
 
     test "normalizes string keys" do
       specs = %{"NAME" => %{"type" => "string", "required" => true}}
-      values = %{:NAME => "John"}  # atom key
+      # atom key
+      values = %{:NAME => "John"}
 
       assert {:ok, validated} = VariableValidator.validate_variables(specs, values)
       assert validated["NAME"] == "John"
@@ -112,19 +115,22 @@ defmodule PrismaticWeb.Prompts.VariableValidatorTest do
       spec = %{"type" => "date", "required" => true}
 
       assert {:ok, "2024-01-01"} = VariableValidator.validate_value("2024-01-01", spec)
+
       assert {:error, "must be a valid date in YYYY-MM-DD format"} =
-        VariableValidator.validate_value("invalid-date", spec)
+               VariableValidator.validate_value("invalid-date", spec)
+
       assert {:error, "must be a valid date in YYYY-MM-DD format"} =
-        VariableValidator.validate_value(123, spec)
+               VariableValidator.validate_value(123, spec)
     end
 
     test "validates datetime values" do
       spec = %{"type" => "datetime", "required" => true}
 
       assert {:ok, "2024-01-01T12:00:00Z"} =
-        VariableValidator.validate_value("2024-01-01T12:00:00Z", spec)
+               VariableValidator.validate_value("2024-01-01T12:00:00Z", spec)
+
       assert {:error, "must be a valid datetime in ISO 8601 format"} =
-        VariableValidator.validate_value("invalid-datetime", spec)
+               VariableValidator.validate_value("invalid-datetime", spec)
     end
 
     test "validates enum values" do
@@ -135,9 +141,11 @@ defmodule PrismaticWeb.Prompts.VariableValidatorTest do
       }
 
       assert {:ok, "red"} = VariableValidator.validate_value("red", spec)
-      assert {:ok, "green"} = VariableValidator.validate_value(" green ", spec)  # trimmed
+      # trimmed
+      assert {:ok, "green"} = VariableValidator.validate_value(" green ", spec)
+
       assert {:error, "must be one of: red, green, blue"} =
-        VariableValidator.validate_value("yellow", spec)
+               VariableValidator.validate_value("yellow", spec)
     end
 
     test "validates list[string] values" do
@@ -147,9 +155,10 @@ defmodule PrismaticWeb.Prompts.VariableValidatorTest do
       assert {:ok, ["a", "b"]} = VariableValidator.validate_value(~s(["a", "b"]), spec)
 
       assert {:error, "all list elements must be strings"} =
-        VariableValidator.validate_value([1, 2], spec)
+               VariableValidator.validate_value([1, 2], spec)
+
       assert {:error, "must be a valid JSON array"} =
-        VariableValidator.validate_value("invalid json", spec)
+               VariableValidator.validate_value("invalid json", spec)
     end
 
     test "validates list[int] values" do
@@ -159,20 +168,22 @@ defmodule PrismaticWeb.Prompts.VariableValidatorTest do
       assert {:ok, [1, 2, 3]} = VariableValidator.validate_value("[1, 2, 3]", spec)
 
       assert {:error, "all list elements must be integers"} =
-        VariableValidator.validate_value(["a", "b"], spec)
+               VariableValidator.validate_value(["a", "b"], spec)
     end
 
     test "validates json values" do
       spec = %{"type" => "json", "required" => true}
 
       assert {:ok, %{"key" => "value"}} =
-        VariableValidator.validate_value(~s({"key": "value"}), spec)
+               VariableValidator.validate_value(~s({"key": "value"}), spec)
+
       assert {:ok, [1, 2, 3]} = VariableValidator.validate_value("[1, 2, 3]", spec)
+
       assert {:ok, %{"key" => "value"}} =
-        VariableValidator.validate_value(%{"key" => "value"}, spec)
+               VariableValidator.validate_value(%{"key" => "value"}, spec)
 
       assert {:error, "must be valid JSON"} =
-        VariableValidator.validate_value("invalid json", spec)
+               VariableValidator.validate_value("invalid json", spec)
     end
   end
 
@@ -270,22 +281,22 @@ defmodule PrismaticWeb.Prompts.VariableValidatorTest do
       spec = %{"type" => "unsupported", "required" => true}
 
       assert {:error, "unsupported type: unsupported"} =
-        VariableValidator.validate_value("value", spec)
+               VariableValidator.validate_value("value", spec)
     end
   end
 
   describe "error handling" do
     test "handles invalid input types" do
       assert {:error, %{"_form" => "Invalid input format"}} =
-        VariableValidator.validate_variables("not_a_map", %{})
+               VariableValidator.validate_variables("not_a_map", %{})
 
       assert {:error, %{"_form" => "Invalid input format"}} =
-        VariableValidator.validate_variables(%{}, "not_a_map")
+               VariableValidator.validate_variables(%{}, "not_a_map")
     end
 
     test "handles invalid specification format" do
       assert {:error, "Invalid specification format"} =
-        VariableValidator.validate_value("value", "not_a_map")
+               VariableValidator.validate_value("value", "not_a_map")
     end
   end
 end

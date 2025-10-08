@@ -13,8 +13,8 @@ defmodule PrismaticWeb.Apps.AppLive do
   use PrismaticWeb, :live_view
 
   alias PrismaticWeb.Apps
-  alias PrismaticWeb.Schemas.AppRegistry
   alias PrismaticWeb.Components.AppsComponents
+  alias PrismaticWeb.Schemas.AppRegistry
 
   @impl true
   def mount(%{"slug" => slug}, _session, socket) do
@@ -27,34 +27,41 @@ defmodule PrismaticWeb.Apps.AppLive do
     user = socket.assigns[:current_user]
 
     # Use mock user if no authenticated user
-    effective_user = if user do
-      user
-    else
-      alias PrismaticWeb.Accounts.User
-      %User{
-        id: nil,
-        email: "guest@example.com",
-        role_bindings: []
-      }
-    end
+    effective_user =
+      if user do
+        user
+      else
+        alias PrismaticWeb.Accounts.User
 
-    result = try do
-      Apps.get_app_by_slug(effective_user, slug)
-    rescue
-      error ->
-        require Logger
-        Logger.error("Failed to get app by slug '#{slug}': #{inspect(error)}")
-        {:error, :database_error}
-    catch
-      :exit, reason ->
-        require Logger
-        Logger.error("Database connection failed while getting app '#{slug}': #{inspect(reason)}")
-        {:error, :database_error}
-      kind, reason ->
-        require Logger
-        Logger.error("Unexpected error getting app '#{slug}': #{inspect(kind)} - #{inspect(reason)}")
-        {:error, :database_error}
-    end
+        %User{
+          id: nil,
+          email: "guest@example.com",
+          role_bindings: []
+        }
+      end
+
+    result =
+      try do
+        Apps.get_app_by_slug(effective_user, slug)
+      rescue
+        error ->
+          require Logger
+
+          Logger.error("Failed to get app by slug '#{slug}': #{inspect(error)}")
+          {:error, :database_error}
+      catch
+        :exit, reason ->
+          require Logger
+
+          Logger.error("Database connection failed while getting app '#{slug}': #{inspect(reason)}")
+          {:error, :database_error}
+
+        kind, reason ->
+          require Logger
+
+          Logger.error("Unexpected error getting app '#{slug}': #{inspect(kind)} - #{inspect(reason)}")
+          {:error, :database_error}
+      end
 
     case result do
       {:ok, app} ->
@@ -104,11 +111,12 @@ defmodule PrismaticWeb.Apps.AppLive do
     app = socket.assigns.app
 
     # Record usage only if we have a real user
-    result = if user do
-      Apps.record_app_usage(user, app)
-    else
-      {:ok, app}
-    end
+    result =
+      if user do
+        Apps.record_app_usage(user, app)
+      else
+        {:ok, app}
+      end
 
     case result do
       {:ok, updated_app} ->
@@ -131,34 +139,41 @@ defmodule PrismaticWeb.Apps.AppLive do
     app = socket.assigns.app
 
     # Use mock user if no authenticated user
-    effective_user = if user do
-      user
-    else
-      alias PrismaticWeb.Accounts.User
-      %User{
-        id: nil,
-        email: "guest@example.com",
-        role_bindings: []
-      }
-    end
+    effective_user =
+      if user do
+        user
+      else
+        alias PrismaticWeb.Accounts.User
 
-    result = try do
-      Apps.get_app_by_slug(effective_user, app.slug)
-    rescue
-      error ->
-        require Logger
-        Logger.error("Failed to refresh app '#{app.slug}': #{inspect(error)}")
-        {:error, :database_error}
-    catch
-      :exit, reason ->
-        require Logger
-        Logger.error("Database connection failed while refreshing app '#{app.slug}': #{inspect(reason)}")
-        {:error, :database_error}
-      kind, reason ->
-        require Logger
-        Logger.error("Unexpected error refreshing app '#{app.slug}': #{inspect(kind)} - #{inspect(reason)}")
-        {:error, :database_error}
-    end
+        %User{
+          id: nil,
+          email: "guest@example.com",
+          role_bindings: []
+        }
+      end
+
+    result =
+      try do
+        Apps.get_app_by_slug(effective_user, app.slug)
+      rescue
+        error ->
+          require Logger
+
+          Logger.error("Failed to refresh app '#{app.slug}': #{inspect(error)}")
+          {:error, :database_error}
+      catch
+        :exit, reason ->
+          require Logger
+
+          Logger.error("Database connection failed while refreshing app '#{app.slug}': #{inspect(reason)}")
+          {:error, :database_error}
+
+        kind, reason ->
+          require Logger
+
+          Logger.error("Unexpected error refreshing app '#{app.slug}': #{inspect(kind)} - #{inspect(reason)}")
+          {:error, :database_error}
+      end
 
     case result do
       {:ok, updated_app} ->
@@ -242,8 +257,7 @@ defmodule PrismaticWeb.Apps.AppLive do
                   navigate={~p"/"}
                   class="inline-flex items-center text-sm font-medium text-gray-700 hover:text-indigo-600 dark:text-gray-400 dark:hover:text-white"
                 >
-                  <.icon name="hero-home" class="w-3 h-3 mr-2.5" />
-                  Home
+                  <.icon name="hero-home" class="w-3 h-3 mr-2.5" /> Home
                 </.link>
               </li>
               <li>
@@ -267,8 +281,8 @@ defmodule PrismaticWeb.Apps.AppLive do
               </li>
             </ol>
           </nav>
-
-          <!-- App Header -->
+          
+    <!-- App Header -->
           <div class="bg-white dark:bg-gray-800 shadow-sm rounded-lg border border-gray-200 dark:border-gray-700">
             <div class="px-6 py-6">
               <div class="flex items-start justify-between">
@@ -294,8 +308,8 @@ defmodule PrismaticWeb.Apps.AppLive do
                       <% end %>
                     </div>
                   </div>
-
-                  <!-- Badges -->
+                  
+    <!-- Badges -->
                   <div class="flex flex-wrap gap-2 mb-4">
                     <AppsComponents.app_status_badge status={@app.status} />
                     <AppsComponents.health_status_badge health_status={@app.health_status} />
@@ -311,37 +325,35 @@ defmodule PrismaticWeb.Apps.AppLive do
                       </span>
                     <% end %>
                   </div>
-
-                  <!-- Capabilities -->
+                  
+    <!-- Capabilities -->
                   <div class="flex flex-wrap gap-2">
                     <%= for capability <- @app.capabilities do %>
                       <AppsComponents.capability_badge capability={capability} />
                     <% end %>
                   </div>
                 </div>
-
-                <!-- Action Buttons -->
+                
+    <!-- Action Buttons -->
                 <div class="flex flex-col space-y-3">
                   <button
                     phx-click="launch_app"
                     class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200"
                   >
-                    <.icon name="hero-rocket-launch" class="w-5 h-5 mr-2" />
-                    Launch App
+                    <.icon name="hero-rocket-launch" class="w-5 h-5 mr-2" /> Launch App
                   </button>
                   <button
                     phx-click="refresh"
                     class="inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 shadow-sm text-sm font-medium rounded-md text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                   >
-                    <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" />
-                    Refresh
+                    <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
                   </button>
                 </div>
               </div>
             </div>
           </div>
-
-          <!-- App Details Grid -->
+          
+    <!-- App Details Grid -->
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <!-- Main Content -->
             <div class="lg:col-span-2 space-y-6">
@@ -358,8 +370,8 @@ defmodule PrismaticWeb.Apps.AppLive do
                   </div>
                 </div>
               <% end %>
-
-              <!-- Usage Metrics -->
+              
+    <!-- Usage Metrics -->
               <div class="bg-white dark:bg-gray-800 shadow-sm rounded-lg border border-gray-200 dark:border-gray-700">
                 <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
                   <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Usage Metrics</h2>
@@ -368,8 +380,8 @@ defmodule PrismaticWeb.Apps.AppLive do
                   <AppsComponents.app_metrics_display app={@app} />
                 </div>
               </div>
-
-              <!-- Tags -->
+              
+    <!-- Tags -->
               <%= if @app.tags && length(@app.tags) > 0 do %>
                 <div class="bg-white dark:bg-gray-800 shadow-sm rounded-lg border border-gray-200 dark:border-gray-700">
                   <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
@@ -387,8 +399,8 @@ defmodule PrismaticWeb.Apps.AppLive do
                 </div>
               <% end %>
             </div>
-
-            <!-- Sidebar -->
+            
+    <!-- Sidebar -->
             <div class="space-y-6">
               <!-- App Information -->
               <div class="bg-white dark:bg-gray-800 shadow-sm rounded-lg border border-gray-200 dark:border-gray-700">
@@ -418,7 +430,9 @@ defmodule PrismaticWeb.Apps.AppLive do
                   </div>
                   <%= if @app.last_health_check_at do %>
                     <div>
-                      <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Last Health Check</dt>
+                      <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">
+                        Last Health Check
+                      </dt>
                       <dd class="mt-1 text-sm text-gray-900 dark:text-white">
                         {format_datetime(@app.last_health_check_at)}
                       </dd>
@@ -426,8 +440,8 @@ defmodule PrismaticWeb.Apps.AppLive do
                   <% end %>
                 </div>
               </div>
-
-              <!-- Requirements -->
+              
+    <!-- Requirements -->
               <%= if @app.requires_auth do %>
                 <div class="bg-white dark:bg-gray-800 shadow-sm rounded-lg border border-gray-200 dark:border-gray-700">
                   <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
@@ -441,8 +455,8 @@ defmodule PrismaticWeb.Apps.AppLive do
                   </div>
                 </div>
               <% end %>
-
-              <!-- Configuration -->
+              
+    <!-- Configuration -->
               <%= if @app.config && map_size(@app.config) > 0 do %>
                 <div class="bg-white dark:bg-gray-800 shadow-sm rounded-lg border border-gray-200 dark:border-gray-700">
                   <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
@@ -478,6 +492,7 @@ defmodule PrismaticWeb.Apps.AppLive do
   end
 
   defp get_accessible_classifications(nil), do: ["public"]
+
   defp get_accessible_classifications(user) do
     # This would integrate with actual RBAC system
     case get_user_role(user) do
@@ -489,6 +504,7 @@ defmodule PrismaticWeb.Apps.AppLive do
   end
 
   defp get_user_role(nil), do: :viewer
+
   defp get_user_role(user) do
     # Extract primary role from user - this would integrate with actual RBAC
     case user.role_bindings do

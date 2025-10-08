@@ -45,8 +45,8 @@ defmodule PrismaticWeb.SocietiesLive do
             Hierarchical agent organizations with coordinated multi-agent operations,
             collaboration patterns, and distributed intelligence workflows.
           </p>
-
-          <!-- Coming Online Badge -->
+          
+    <!-- Coming Online Badge -->
           <div class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-2xl shadow-lg">
             <svg
               class="w-5 h-5 mr-2 animate-spin"
@@ -64,8 +64,8 @@ defmodule PrismaticWeb.SocietiesLive do
             <span class="font-semibold">Coming Online - Full Implementation Pending</span>
           </div>
         </div>
-
-        <!-- Feature Preview -->
+        
+    <!-- Feature Preview -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-lg border border-gray-200 dark:border-gray-700">
             <div class="text-indigo-600 dark:text-indigo-400 text-3xl font-bold mb-2">180+</div>
@@ -91,8 +91,8 @@ defmodule PrismaticWeb.SocietiesLive do
             </div>
           </div>
         </div>
-
-        <!-- TODO Notice -->
+        
+    <!-- TODO Notice -->
         <div class="mt-12 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-700 rounded-2xl p-6">
           <div class="flex items-start">
             <svg

@@ -85,10 +85,10 @@ defmodule PrismaticWeb do
 
       # HTML escaping functionality
       import Phoenix.HTML
+      import PrismaticWeb.Components.CrossDomainNavigation
       import PrismaticWeb.Components.PageHeader
       import PrismaticWeb.Components.TypographyComponents
       import PrismaticWeb.Components.UIComponents
-      import PrismaticWeb.Components.CrossDomainNavigation
 
       # Core UI components and layouts
       import PrismaticWeb.CoreComponents

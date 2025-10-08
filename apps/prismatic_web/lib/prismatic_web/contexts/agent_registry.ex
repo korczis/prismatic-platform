@@ -465,7 +465,8 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
 
   defp load_agents_from_directory(agents, directory, default_classification) do
     if File.exists?(directory) do
-      load_agents_recursively(directory, default_classification)
+      directory
+      |> load_agents_recursively(default_classification)
       |> Enum.concat(agents)
     else
       agents
@@ -667,6 +668,7 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
     case extract_frontmatter_field(content, "coordinates_with") do
       nil ->
         nil
+
       value when is_binary(value) ->
         # Check if it's a bracketed list
         if String.starts_with?(value, "[") and String.ends_with?(value, "]") do
@@ -676,22 +678,22 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
           |> String.split(",")
           |> Enum.map(&String.trim/1)
           |> Enum.reject(&(&1 == ""))
-      else
-        # Single value or comma-separated
-        if String.contains?(value, ",") do
-          value
-          |> String.split(",")
-          |> Enum.map(fn item ->
-            item
-            |> String.trim()
-            |> String.trim("\"")
-            |> String.trim("'")
-          end)
-          |> Enum.reject(&(&1 == ""))
         else
-          value
+          # Single value or comma-separated
+          if String.contains?(value, ",") do
+            value
+            |> String.split(",")
+            |> Enum.map(fn item ->
+              item
+              |> String.trim()
+              |> String.trim("\"")
+              |> String.trim("'")
+            end)
+            |> Enum.reject(&(&1 == ""))
+          else
+            value
+          end
         end
-      end
     end
   end
 

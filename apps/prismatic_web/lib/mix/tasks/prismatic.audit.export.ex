@@ -9,9 +9,9 @@ defmodule Mix.Tasks.Prismatic.Audit.Export do
 
   use Mix.Task
 
-  alias PrismaticWeb.Repo
   alias PrismaticWeb.Accounts.AuditEvent
   alias PrismaticWeb.Accounts.AuditExport
+  alias PrismaticWeb.Repo
 
   @impl Mix.Task
   def run([format, file_path]) do

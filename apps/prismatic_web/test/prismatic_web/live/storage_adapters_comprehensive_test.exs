@@ -21,6 +21,7 @@ defmodule PrismaticWeb.StorageAdaptersComprehensiveTest do
   """
 
   use PrismaticWeb.ConnCase, async: true
+
   import Phoenix.LiveViewTest
 
   describe "F021: Adapter List View" do
@@ -229,7 +230,8 @@ defmodule PrismaticWeb.StorageAdaptersComprehensiveTest do
       {:ok, view, _html} = live(conn, "/adapters/ets")
 
       # Test connection event
-      result = view
+      result =
+        view
         |> element("button", "Test Connection")
         |> render_click()
 
@@ -682,6 +684,7 @@ defmodule PrismaticWeb.StorageAdaptersComprehensiveTest do
 
       # Test specific adapter
       {:ok, view, _html} = live(conn, "/adapters/postgresql")
+
       view
       |> element("button", "Test Connection")
       |> render_click()

@@ -6,9 +6,11 @@ defmodule PrismaticWeb.Schemas.ValidationChain do
   dependency tracking and consciousness-level awareness.
   """
   use Ecto.Schema
+
   import Ecto.Changeset
 
-  alias PrismaticWeb.Schemas.{Investigation, ValidationSession}
+  alias PrismaticWeb.Schemas.Investigation
+  alias PrismaticWeb.Schemas.ValidationSession
 
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id
@@ -99,21 +101,24 @@ defmodule PrismaticWeb.Schemas.ValidationChain do
       failed_steps: failed_steps
     }
 
-    attrs = if confidence_aggregate do
-      Map.put(attrs, :confidence_aggregate, confidence_aggregate)
-    else
-      attrs
-    end
+    attrs =
+      if confidence_aggregate do
+        Map.put(attrs, :confidence_aggregate, confidence_aggregate)
+      else
+        attrs
+      end
 
     # Check if chain is complete
     total_processed = completed_steps + failed_steps
-    attrs = if total_processed >= chain.total_steps do
-      attrs
-      |> Map.put(:final_result, completed_steps > failed_steps)
-      |> Map.put(:completed_at, DateTime.utc_now())
-    else
-      attrs
-    end
+
+    attrs =
+      if total_processed >= chain.total_steps do
+        attrs
+        |> Map.put(:final_result, completed_steps > failed_steps)
+        |> Map.put(:completed_at, DateTime.utc_now())
+      else
+        attrs
+      end
 
     changeset(chain, attrs)
   end

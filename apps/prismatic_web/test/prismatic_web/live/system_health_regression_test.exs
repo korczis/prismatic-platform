@@ -14,6 +14,7 @@ defmodule PrismaticWeb.SystemHealthRegressionTest do
   """
 
   use PrismaticWeb.ConnCase, async: true
+
   import Phoenix.LiveViewTest
 
   describe "System Health: CPU Dashboard" do
@@ -318,7 +319,7 @@ defmodule PrismaticWeb.SystemHealthRegressionTest do
       {:ok, view, _html} = live(conn, "/system/cpu")
 
       # Wait through multiple update cycles
-      Process.sleep(10000)
+      Process.sleep(10_000)
 
       # Verify LiveView is still alive and updating
       assert Process.alive?(view.pid)
@@ -331,7 +332,8 @@ defmodule PrismaticWeb.SystemHealthRegressionTest do
       {:ok, view, _html} = live(conn, "/system/cpu")
 
       # Wait for many update cycles to accumulate data
-      Process.sleep(90000)  # 30 updates at 3s intervals
+      # 30 updates at 3s intervals
+      Process.sleep(90_000)
 
       # Verify historical data doesn't grow indefinitely
       # (JavaScript hook limits to 30 data points)
@@ -351,7 +353,8 @@ defmodule PrismaticWeb.SystemHealthRegressionTest do
 
       # Update should complete within reasonable time
       duration = end_time - start_time
-      assert duration < 4000  # Should be close to 3000ms
+      # Should be close to 3000ms
+      assert duration < 4000
     end
 
     test "concurrent users don't interfere", %{conn: conn} do

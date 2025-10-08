@@ -74,7 +74,7 @@ defmodule PrismaticWeb.SystemHealthPanelLive do
     |> assign(:metrics, metrics)
     |> update(:history, fn history ->
       # Keep last 30 data points for charts
-      [metrics | history] |> Enum.take(30)
+      Enum.take([metrics | history], 30)
     end)
   end
 
@@ -172,8 +172,8 @@ defmodule PrismaticWeb.SystemHealthPanelLive do
   defp format_bytes(bytes), do: "#{Float.round(bytes / 1_073_741_824, 2)} GB"
 
   defp format_uptime(seconds) do
-    days = div(seconds, 86400)
-    hours = div(rem(seconds, 86400), 3600)
+    days = div(seconds, 86_400)
+    hours = div(rem(seconds, 86_400), 3600)
     minutes = div(rem(seconds, 3600), 60)
 
     cond do
@@ -218,90 +218,100 @@ defmodule PrismaticWeb.SystemHealthPanelLive do
           <% end %>
         </button>
       </div>
-
-      <!-- Health Status Cards -->
+      
+    <!-- Health Status Cards -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
         <!-- CPU Card -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
           <div class="flex items-center justify-between mb-4">
             <h3 class="text-lg font-semibold text-gray-900 dark:text-white">CPU</h3>
             <span class={"inline-flex items-center px-3 py-1 rounded-full text-sm font-medium #{status_color(@metrics.cpu.status)}"}>
-              <%= status_icon(@metrics.cpu.status) %> <%= @metrics.cpu.status %>
+              {status_icon(@metrics.cpu.status)} {@metrics.cpu.status}
             </span>
           </div>
 
           <div class="space-y-2">
             <div class="flex justify-between">
               <span class="text-gray-600 dark:text-gray-400">Utilization:</span>
-              <span class="font-semibold text-gray-900 dark:text-white"><%= @metrics.cpu.utilization %>%</span>
+              <span class="font-semibold text-gray-900 dark:text-white">
+                {@metrics.cpu.utilization}%
+              </span>
             </div>
             <div class="flex justify-between">
               <span class="text-gray-600 dark:text-gray-400">Load Average:</span>
-              <span class="font-semibold text-gray-900 dark:text-white"><%= @metrics.cpu.load_average %></span>
+              <span class="font-semibold text-gray-900 dark:text-white">
+                {@metrics.cpu.load_average}
+              </span>
             </div>
             <div class="flex justify-between">
               <span class="text-gray-600 dark:text-gray-400">Cores:</span>
-              <span class="font-semibold text-gray-900 dark:text-white"><%= @metrics.cpu.count %></span>
+              <span class="font-semibold text-gray-900 dark:text-white">{@metrics.cpu.count}</span>
             </div>
           </div>
         </div>
-
-        <!-- Memory Card -->
+        
+    <!-- Memory Card -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
           <div class="flex items-center justify-between mb-4">
             <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Memory</h3>
             <span class={"inline-flex items-center px-3 py-1 rounded-full text-sm font-medium #{status_color(@metrics.memory.status)}"}>
-              <%= status_icon(@metrics.memory.status) %> <%= @metrics.memory.status %>
+              {status_icon(@metrics.memory.status)} {@metrics.memory.status}
             </span>
           </div>
 
           <div class="space-y-2">
             <div class="flex justify-between">
               <span class="text-gray-600 dark:text-gray-400">Used:</span>
-              <span class="font-semibold text-gray-900 dark:text-white"><%= @metrics.memory.used %></span>
+              <span class="font-semibold text-gray-900 dark:text-white">{@metrics.memory.used}</span>
             </div>
             <div class="flex justify-between">
               <span class="text-gray-600 dark:text-gray-400">Free:</span>
-              <span class="font-semibold text-gray-900 dark:text-white"><%= @metrics.memory.free %></span>
+              <span class="font-semibold text-gray-900 dark:text-white">{@metrics.memory.free}</span>
             </div>
             <div class="flex justify-between">
               <span class="text-gray-600 dark:text-gray-400">Utilization:</span>
-              <span class="font-semibold text-gray-900 dark:text-white"><%= @metrics.memory.used_percent %>%</span>
+              <span class="font-semibold text-gray-900 dark:text-white">
+                {@metrics.memory.used_percent}%
+              </span>
             </div>
           </div>
         </div>
-
-        <!-- Storage Card -->
+        
+    <!-- Storage Card -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
           <div class="flex items-center justify-between mb-4">
             <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Storage</h3>
             <span class={"inline-flex items-center px-3 py-1 rounded-full text-sm font-medium #{status_color(@metrics.storage.status)}"}>
-              <%= status_icon(@metrics.storage.status) %> <%= @metrics.storage.status %>
+              {status_icon(@metrics.storage.status)} {@metrics.storage.status}
             </span>
           </div>
 
           <div class="space-y-2">
             <div class="flex justify-between">
               <span class="text-gray-600 dark:text-gray-400">Used:</span>
-              <span class="font-semibold text-gray-900 dark:text-white"><%= @metrics.storage.used %></span>
+              <span class="font-semibold text-gray-900 dark:text-white">{@metrics.storage.used}</span>
             </div>
             <div class="flex justify-between">
               <span class="text-gray-600 dark:text-gray-400">Free:</span>
-              <span class="font-semibold text-gray-900 dark:text-white"><%= @metrics.storage.free %></span>
+              <span class="font-semibold text-gray-900 dark:text-white">{@metrics.storage.free}</span>
             </div>
             <div class="flex justify-between">
               <span class="text-gray-600 dark:text-gray-400">Utilization:</span>
-              <span class="font-semibold text-gray-900 dark:text-white"><%= @metrics.storage.used_percent %>%</span>
+              <span class="font-semibold text-gray-900 dark:text-white">
+                {@metrics.storage.used_percent}%
+              </span>
             </div>
           </div>
         </div>
       </div>
-
-      <!-- Trending Charts -->
+      
+    <!-- Trending Charts -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
         <!-- CPU Trend Chart -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6" data-system-type="cpu">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">CPU Utilization Trend</h3>
+          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+            CPU Utilization Trend
+          </h3>
           <div class="h-64">
             <canvas
               id="cpu-trend-chart"
@@ -312,8 +322,8 @@ defmodule PrismaticWeb.SystemHealthPanelLive do
             </canvas>
           </div>
         </div>
-
-        <!-- Memory Trend Chart -->
+        
+    <!-- Memory Trend Chart -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6" data-system-type="memory">
           <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Memory Usage Trend</h3>
           <div class="h-64">
@@ -326,10 +336,12 @@ defmodule PrismaticWeb.SystemHealthPanelLive do
             </canvas>
           </div>
         </div>
-
-        <!-- Storage Trend Chart -->
+        
+    <!-- Storage Trend Chart -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6" data-system-type="storage">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Storage Capacity Trend</h3>
+          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+            Storage Capacity Trend
+          </h3>
           <div class="h-64">
             <canvas
               id="storage-trend-chart"
@@ -341,43 +353,44 @@ defmodule PrismaticWeb.SystemHealthPanelLive do
           </div>
         </div>
       </div>
-
-      <!-- System Information -->
+      
+    <!-- System Information -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">System Information</h3>
 
         <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
           <div>
             <span class="text-sm text-gray-600 dark:text-gray-400">Uptime</span>
-            <p class="font-semibold text-gray-900 dark:text-white"><%= @metrics.system.uptime %></p>
+            <p class="font-semibold text-gray-900 dark:text-white">{@metrics.system.uptime}</p>
           </div>
           <div>
             <span class="text-sm text-gray-600 dark:text-gray-400">Elixir Version</span>
-            <p class="font-semibold text-gray-900 dark:text-white"><%= @metrics.system.elixir_version %></p>
+            <p class="font-semibold text-gray-900 dark:text-white">
+              {@metrics.system.elixir_version}
+            </p>
           </div>
           <div>
             <span class="text-sm text-gray-600 dark:text-gray-400">OTP Release</span>
-            <p class="font-semibold text-gray-900 dark:text-white"><%= @metrics.system.otp_release %></p>
+            <p class="font-semibold text-gray-900 dark:text-white">{@metrics.system.otp_release}</p>
           </div>
           <div>
             <span class="text-sm text-gray-600 dark:text-gray-400">Schedulers</span>
-            <p class="font-semibold text-gray-900 dark:text-white"><%= @metrics.system.schedulers %></p>
+            <p class="font-semibold text-gray-900 dark:text-white">{@metrics.system.schedulers}</p>
           </div>
           <div>
             <span class="text-sm text-gray-600 dark:text-gray-400">Processes</span>
-            <p class="font-semibold text-gray-900 dark:text-white"><%= @metrics.system.process_count %></p>
+            <p class="font-semibold text-gray-900 dark:text-white">{@metrics.system.process_count}</p>
           </div>
           <div>
             <span class="text-sm text-gray-600 dark:text-gray-400">Ports</span>
-            <p class="font-semibold text-gray-900 dark:text-white"><%= @metrics.system.port_count %></p>
+            <p class="font-semibold text-gray-900 dark:text-white">{@metrics.system.port_count}</p>
           </div>
         </div>
       </div>
-
-      <!-- Footer -->
+      
+    <!-- Footer -->
       <div class="mt-6 text-center text-sm text-gray-500 dark:text-gray-400">
-        Last updated: <%= DateTime.to_string(@metrics.timestamp) %>
-        • Auto-refresh every 2 seconds
+        Last updated: {DateTime.to_string(@metrics.timestamp)} • Auto-refresh every 2 seconds
       </div>
     </div>
     """

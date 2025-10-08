@@ -1,9 +1,11 @@
 defmodule PrismaticWeb.ObservabilityLiveTest do
   use PrismaticWeb.ConnCase
+
   import Phoenix.LiveViewTest
 
-  alias PrismaticWeb.Metrics.Collector
+  alias PrismaticWeb.Alerts.Alert
   alias PrismaticWeb.Alerts.Engine
+  alias PrismaticWeb.Metrics.Collector
 
   setup do
     # Create a test user (assuming we have user fixtures)
@@ -94,7 +96,7 @@ defmodule PrismaticWeb.ObservabilityLiveTest do
       {:ok, view, _html} = live(conn, ~p"/observability")
 
       # Create a test alert
-      test_alert = %PrismaticWeb.Alerts.Alert{
+      test_alert = %Alert{
         id: "test_alert_123",
         rule_id: "test_rule",
         title: "Test Alert",
@@ -125,7 +127,7 @@ defmodule PrismaticWeb.ObservabilityLiveTest do
       {:ok, view, _html} = live(conn, ~p"/observability")
 
       # Add an alert first
-      test_alert = %PrismaticWeb.Alerts.Alert{
+      test_alert = %Alert{
         id: "test_alert_123",
         rule_id: "test_rule",
         title: "Test Alert",
@@ -145,11 +147,7 @@ defmodule PrismaticWeb.ObservabilityLiveTest do
       assert render(view) =~ "Test Alert"
 
       # Now resolve it
-      resolved_alert = %{test_alert |
-        status: :resolved,
-        resolved_at: DateTime.utc_now(),
-        resolved_by: "test_user"
-      }
+      resolved_alert = %{test_alert | status: :resolved, resolved_at: DateTime.utc_now(), resolved_by: "test_user"}
 
       send(view.pid, {:alert_resolved, resolved_alert})
 
@@ -164,7 +162,7 @@ defmodule PrismaticWeb.ObservabilityLiveTest do
       {:ok, view, _html} = live(conn, ~p"/observability")
 
       # Add an active alert
-      test_alert = %PrismaticWeb.Alerts.Alert{
+      test_alert = %Alert{
         id: "test_alert_123",
         rule_id: "test_rule",
         title: "Test Alert",
@@ -199,7 +197,7 @@ defmodule PrismaticWeb.ObservabilityLiveTest do
       {:ok, view, _html} = live(conn, ~p"/observability")
 
       # Add an active alert
-      test_alert = %PrismaticWeb.Alerts.Alert{
+      test_alert = %Alert{
         id: "test_alert_123",
         rule_id: "test_rule",
         title: "Test Alert",

@@ -79,7 +79,7 @@ defmodule PrismaticWeb.PropertyGenerators do
 
   """
   def parameterized_route_path do
-    one_of([
+    [
       tuple({constant("/adapters/"), uuid_string()}),
       tuple({constant("/osint/reports/"), uuid_string()}),
       tuple({constant("/osint/investigate/"), uuid_string()}),
@@ -89,7 +89,8 @@ defmodule PrismaticWeb.PropertyGenerators do
       tuple({constant("/investigations/"), uuid_string()}),
       tuple({constant("/dd/"), uuid_string()}),
       tuple({constant("/enterprise/financial/"), uuid_string()})
-    ])
+    ]
+    |> one_of()
     |> map(fn {prefix, id} -> prefix <> id end)
   end
 
@@ -109,7 +110,8 @@ defmodule PrismaticWeb.PropertyGenerators do
       constant("/admin/secret"),
       constant("/../../../etc/passwd"),
       constant("/%2e%2e%2f%2e%2e%2f"),
-      string(:alphanumeric, min_length: 1, max_length: 50)
+      :alphanumeric
+      |> string(min_length: 1, max_length: 50)
       |> map(fn s -> "/" <> s end)
     ])
   end
@@ -158,7 +160,7 @@ defmodule PrismaticWeb.PropertyGenerators do
   defp query_param_value do
     one_of([
       string(:alphanumeric, min_length: 1, max_length: 50),
-      integer(1..1000) |> map(&Integer.to_string/1),
+      1..1000 |> integer() |> map(&Integer.to_string/1),
       member_of(["true", "false", "asc", "desc", "json", "xml"])
     ])
   end
@@ -207,15 +209,18 @@ defmodule PrismaticWeb.PropertyGenerators do
   def auth_headers do
     one_of([
       constant([]),
-      tuple({constant("authorization"), bearer_token()})
+      {constant("authorization"), bearer_token()}
+      |> tuple()
       |> map(fn header -> [header] end),
-      tuple({constant("x-api-key"), api_key()})
+      {constant("x-api-key"), api_key()}
+      |> tuple()
       |> map(fn header -> [header] end)
     ])
   end
 
   defp bearer_token do
-    string(:alphanumeric, length: 32)
+    :alphanumeric
+    |> string(length: 32)
     |> map(fn token -> "Bearer " <> token end)
   end
 
@@ -263,11 +268,12 @@ defmodule PrismaticWeb.PropertyGenerators do
     fixed_map(%{
       "name" => string(:alphanumeric, min_length: 3, max_length: 30),
       "type" => member_of(["ets", "postgresql", "meilisearch", "redis"]),
-      "config" => map_of(
-        string(:alphanumeric, min_length: 1, max_length: 20),
-        one_of([string(:printable), integer(), boolean()]),
-        max_length: 5
-      )
+      "config" =>
+        map_of(
+          string(:alphanumeric, min_length: 1, max_length: 20),
+          one_of([string(:printable), integer(), boolean()]),
+          max_length: 5
+        )
     })
   end
 
@@ -350,13 +356,14 @@ defmodule PrismaticWeb.PropertyGenerators do
   Generates UUID-format strings.
   """
   def uuid_string do
-    tuple({
+    {
       string(:alphanumeric, length: 8),
       string(:alphanumeric, length: 4),
       string(:alphanumeric, length: 4),
       string(:alphanumeric, length: 4),
       string(:alphanumeric, length: 12)
-    })
+    }
+    |> tuple()
     |> map(fn {a, b, c, d, e} ->
       "#{a}-#{b}-#{c}-#{d}-#{e}"
     end)
@@ -366,18 +373,20 @@ defmodule PrismaticWeb.PropertyGenerators do
   Generates email addresses.
   """
   def email_address do
-    tuple({
+    {
       string(:alphanumeric, min_length: 1, max_length: 20),
       domain_name()
-    })
+    }
+    |> tuple()
     |> map(fn {local, domain} -> "#{local}@#{domain}" end)
   end
 
   defp domain_name do
-    tuple({
+    {
       string(:alphanumeric, min_length: 1, max_length: 20),
       member_of(["com", "org", "net", "io", "cz", "eu"])
-    })
+    }
+    |> tuple()
     |> map(fn {name, tld} -> "#{name}.#{tld}" end)
   end
 
@@ -389,14 +398,15 @@ defmodule PrismaticWeb.PropertyGenerators do
   Generates ISO 8601 date-time strings.
   """
   def iso8601_datetime do
-    tuple({
+    {
       integer(2020..2025),
       integer(1..12),
       integer(1..28),
       integer(0..23),
       integer(0..59),
       integer(0..59)
-    })
+    }
+    |> tuple()
     |> map(fn {year, month, day, hour, min, sec} ->
       date = Date.new!(year, month, day)
       time = Time.new!(hour, min, sec)

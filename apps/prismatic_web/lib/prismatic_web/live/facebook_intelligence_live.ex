@@ -21,7 +21,6 @@ defmodule PrismaticWeb.FacebookIntelligenceLive do
 
   use PrismaticWeb, :live_view
 
-
   @impl true
   def mount(_params, _session, socket) do
     if connected?(socket) do

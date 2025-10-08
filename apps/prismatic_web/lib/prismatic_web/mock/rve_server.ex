@@ -7,6 +7,7 @@ defmodule PrismaticWeb.Mock.RVEServer do
   """
 
   use GenServer
+
   require Logger
 
   @default_port 4001
@@ -32,6 +33,7 @@ defmodule PrismaticWeb.Mock.RVEServer do
       {:ok, pid} ->
         Logger.info("Mock RVE server started on port #{port}")
         {:ok, %{port: port, cowboy_pid: pid}}
+
       {:error, reason} ->
         Logger.error("Failed to start mock RVE server: #{inspect(reason)}")
         {:stop, reason}
@@ -52,16 +54,19 @@ defmodule PrismaticWeb.Mock.RVEServer do
   # HTTP handlers
 
   defp start_cowboy_server(port) do
-    dispatch = :cowboy_router.compile([
-      {:_, [
-        {"/v1/reports/generate", __MODULE__.ReportHandler, []},
-        {"/v1/test-inject", __MODULE__.TestInjectHandler, []},
-        {"/health", __MODULE__.HealthHandler, []},
-        {:_, __MODULE__.NotFoundHandler, []}
-      ]}
-    ])
+    dispatch =
+      :cowboy_router.compile([
+        {:_,
+         [
+           {"/v1/reports/generate", __MODULE__.ReportHandler, []},
+           {"/v1/test-inject", __MODULE__.TestInjectHandler, []},
+           {"/health", __MODULE__.HealthHandler, []},
+           {:_, __MODULE__.NotFoundHandler, []}
+         ]}
+      ])
 
-    :cowboy.start_clear(:mock_rve_server,
+    :cowboy.start_clear(
+      :mock_rve_server,
       [{:port, port}],
       %{env: %{dispatch: dispatch}}
     )
@@ -89,11 +94,13 @@ defmodule PrismaticWeb.Mock.RVEServer.ReportHandler do
       {:ok, payload} ->
         response = generate_deterministic_response(payload, replay_seed)
 
-        req3 = :cowboy_req.reply(200,
-          %{"content-type" => "application/json"},
-          Jason.encode!(response),
-          req2
-        )
+        req3 =
+          :cowboy_req.reply(
+            200,
+            %{"content-type" => "application/json"},
+            Jason.encode!(response),
+            req2
+          )
 
         {:ok, req3, state}
 
@@ -103,22 +110,27 @@ defmodule PrismaticWeb.Mock.RVEServer.ReportHandler do
           message: "Request body must be valid JSON"
         }
 
-        req3 = :cowboy_req.reply(400,
-          %{"content-type" => "application/json"},
-          Jason.encode!(error_response),
-          req2
-        )
+        req3 =
+          :cowboy_req.reply(
+            400,
+            %{"content-type" => "application/json"},
+            Jason.encode!(error_response),
+            req2
+          )
 
         {:ok, req3, state}
     end
   end
 
   defp handle_request(_, req, state) do
-    req2 = :cowboy_req.reply(405,
-      %{"content-type" => "application/json"},
-      Jason.encode!(%{error: "method_not_allowed"}),
-      req
-    )
+    req2 =
+      :cowboy_req.reply(
+        405,
+        %{"content-type" => "application/json"},
+        Jason.encode!(%{error: "method_not_allowed"}),
+        req
+      )
+
     {:ok, req2, state}
   end
 
@@ -141,7 +153,7 @@ defmodule PrismaticWeb.Mock.RVEServer.ReportHandler do
       depth: depth,
       summary: summary,
       status: "completed",
-      generated_at: DateTime.utc_now() |> DateTime.to_iso8601(),
+      generated_at: DateTime.to_iso8601(DateTime.utc_now()),
       hash: generate_content_hash(summary),
       metadata: %{
         replay_seed: replay_seed,
@@ -152,6 +164,7 @@ defmodule PrismaticWeb.Mock.RVEServer.ReportHandler do
 
     # Truncate summary for audit preview (max 500 chars)
     truncated_summary = String.slice(summary, 0, 500)
+
     if String.length(summary) > 500 do
       Map.put(response, :summary_preview, truncated_summary <> "...")
     else
@@ -161,37 +174,43 @@ defmodule PrismaticWeb.Mock.RVEServer.ReportHandler do
 
   defp generate_summary(subject, scope, depth, seed) do
     # Generate deterministic content based on inputs
-    base_content = case scope do
-      "public_records" ->
-        "Public records search for #{subject} revealed standard information available through official channels."
-      "corporate" ->
-        "Corporate analysis of #{subject} shows business registration and public filings."
-      "social_media" ->
-        "Social media presence analysis for #{subject} based on publicly available information."
-      _ ->
-        "Standard information gathering for #{subject} completed successfully."
-    end
+    base_content =
+      case scope do
+        "public_records" ->
+          "Public records search for #{subject} revealed standard information available through official channels."
+
+        "corporate" ->
+          "Corporate analysis of #{subject} shows business registration and public filings."
+
+        "social_media" ->
+          "Social media presence analysis for #{subject} based on publicly available information."
+
+        _ ->
+          "Standard information gathering for #{subject} completed successfully."
+      end
 
     # Add depth-specific content
-    depth_content = case depth do
-      "basic" -> " Basic verification completed."
-      "standard" -> " Standard analysis with cross-referencing completed."
-      "comprehensive" -> " Comprehensive analysis with multiple source verification completed."
-      _ -> " Analysis completed."
-    end
+    depth_content =
+      case depth do
+        "basic" -> " Basic verification completed."
+        "standard" -> " Standard analysis with cross-referencing completed."
+        "comprehensive" -> " Comprehensive analysis with multiple source verification completed."
+        _ -> " Analysis completed."
+      end
 
     # Add deterministic variation based on seed
-    seed_variation = case rem(:erlang.phash2(seed), 3) do
-      0 -> " All sources verified and consistent."
-      1 -> " Minor discrepancies noted and flagged for review."
-      2 -> " Additional verification recommended for complete accuracy."
-    end
+    seed_variation =
+      case rem(:erlang.phash2(seed), 3) do
+        0 -> " All sources verified and consistent."
+        1 -> " Minor discrepancies noted and flagged for review."
+        2 -> " Additional verification recommended for complete accuracy."
+      end
 
     base_content <> depth_content <> seed_variation
   end
 
   defp generate_content_hash(content) do
-    :crypto.hash(:sha256, content) |> Base.encode16(case: :lower)
+    :sha256 |> :crypto.hash(content) |> Base.encode16(case: :lower)
   end
 end
 
@@ -203,24 +222,27 @@ defmodule PrismaticWeb.Mock.RVEServer.TestInjectHandler do
   def init(req, state) do
     query_params = :cowboy_req.parse_qs(req)
 
-    code = get_param(query_params, "code", "200") |> String.to_integer()
-    delay = get_param(query_params, "delay", "0") |> String.to_integer()
+    code = query_params |> get_param("code", "200") |> String.to_integer()
+    delay = query_params |> get_param("delay", "0") |> String.to_integer()
 
     # Simulate delay if requested
     if delay > 0 do
       :timer.sleep(delay)
     end
 
-    response = case code do
-      200 -> %{status: "ok", injected: false}
-      _ -> %{error: "injected_error", code: code, message: "Test error injection"}
-    end
+    response =
+      case code do
+        200 -> %{status: "ok", injected: false}
+        _ -> %{error: "injected_error", code: code, message: "Test error injection"}
+      end
 
-    req2 = :cowboy_req.reply(code,
-      %{"content-type" => "application/json"},
-      Jason.encode!(response),
-      req
-    )
+    req2 =
+      :cowboy_req.reply(
+        code,
+        %{"content-type" => "application/json"},
+        Jason.encode!(response),
+        req
+      )
 
     {:ok, req2, state}
   end
@@ -243,14 +265,16 @@ defmodule PrismaticWeb.Mock.RVEServer.HealthHandler do
       status: "healthy",
       service: "mock-rve-server",
       version: "1.0.0",
-      timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
+      timestamp: DateTime.to_iso8601(DateTime.utc_now())
     }
 
-    req2 = :cowboy_req.reply(200,
-      %{"content-type" => "application/json"},
-      Jason.encode!(response),
-      req
-    )
+    req2 =
+      :cowboy_req.reply(
+        200,
+        %{"content-type" => "application/json"},
+        Jason.encode!(response),
+        req
+      )
 
     {:ok, req2, state}
   end
@@ -275,11 +299,13 @@ defmodule PrismaticWeb.Mock.RVEServer.NotFoundHandler do
       ]
     }
 
-    req2 = :cowboy_req.reply(404,
-      %{"content-type" => "application/json"},
-      Jason.encode!(response),
-      req
-    )
+    req2 =
+      :cowboy_req.reply(
+        404,
+        %{"content-type" => "application/json"},
+        Jason.encode!(response),
+        req
+      )
 
     {:ok, req2, state}
   end

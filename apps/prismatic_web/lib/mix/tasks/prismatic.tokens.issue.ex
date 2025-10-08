@@ -9,8 +9,9 @@ defmodule Mix.Tasks.Prismatic.Tokens.Issue do
 
   use Mix.Task
 
+  alias PrismaticWeb.Accounts.ApiTokens
+  alias PrismaticWeb.Accounts.User
   alias PrismaticWeb.Repo
-  alias PrismaticWeb.Accounts.{User, ApiTokens}
 
   @impl Mix.Task
   def run([email, name, type | scopes]) do

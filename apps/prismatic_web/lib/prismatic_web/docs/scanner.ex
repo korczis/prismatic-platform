@@ -30,18 +30,18 @@ defmodule PrismaticWeb.Docs.Scanner do
   ]
 
   @type t :: %__MODULE__{
-    path: String.t(),
-    type: :markdown | :other,
-    title: String.t() | nil,
-    content: String.t(),
-    links: list(map()),
-    images: list(map()),
-    anchors: list(String.t()),
-    metadata: map(),
-    last_modified: DateTime.t(),
-    size: integer(),
-    status: :valid | :broken | :orphan
-  }
+          path: String.t(),
+          type: :markdown | :other,
+          title: String.t() | nil,
+          content: String.t(),
+          links: list(map()),
+          images: list(map()),
+          anchors: list(String.t()),
+          metadata: map(),
+          last_modified: DateTime.t(),
+          size: integer(),
+          status: :valid | :broken | :orphan
+        }
 
   @doc """
   Scan all documentation files and return structured analysis.
@@ -66,7 +66,6 @@ defmodule PrismaticWeb.Docs.Scanner do
            {:ok, documents} <- analyze_files(file_paths),
            {:ok, cross_references} <- analyze_cross_references(documents),
            {:ok, orphans} <- detect_orphaned_files(documents, cross_references) do
-
         summary = generate_summary(documents, orphans)
 
         result = %{
@@ -92,31 +91,28 @@ defmodule PrismaticWeb.Docs.Scanner do
   """
   @spec scan_file(String.t()) :: {:ok, t()} | {:error, term()}
   def scan_file(file_path) do
-    try do
-      with {:ok, content} <- File.read(file_path),
-           {:ok, file_stat} <- File.stat(file_path) do
+    with {:ok, content} <- File.read(file_path),
+         {:ok, file_stat} <- File.stat(file_path) do
+      document = %__MODULE__{
+        path: file_path,
+        type: determine_file_type(file_path),
+        title: extract_title(content),
+        content: content,
+        links: extract_links(content),
+        images: extract_images(content),
+        anchors: extract_anchors(content),
+        metadata: extract_metadata(content),
+        last_modified: DateTime.from_unix!(file_stat.mtime),
+        size: file_stat.size,
+        status: :valid
+      }
 
-        document = %__MODULE__{
-          path: file_path,
-          type: determine_file_type(file_path),
-          title: extract_title(content),
-          content: content,
-          links: extract_links(content),
-          images: extract_images(content),
-          anchors: extract_anchors(content),
-          metadata: extract_metadata(content),
-          last_modified: DateTime.from_unix!(file_stat.mtime),
-          size: file_stat.size,
-          status: :valid
-        }
-
-        {:ok, document}
-      end
-    rescue
-      error ->
-        Logger.error("Failed to scan file #{file_path}: #{inspect(error)}")
-        {:error, {:file_scan_failed, error}}
+      {:ok, document}
     end
+  rescue
+    error ->
+      Logger.error("Failed to scan file #{file_path}: #{inspect(error)}")
+      {:error, {:file_scan_failed, error}}
   end
 
   @doc """
@@ -124,25 +120,24 @@ defmodule PrismaticWeb.Docs.Scanner do
   """
   @spec discover_files(String.t(), boolean()) :: {:ok, list(String.t())} | {:error, term()}
   def discover_files(root_path, recursive \\ true) do
-    try do
-      pattern = if recursive do
+    pattern =
+      if recursive do
         Path.join([root_path, "**", "*"])
       else
         Path.join([root_path, "*"])
       end
 
-      files =
-        pattern
-        |> Path.wildcard()
-        |> Enum.filter(&File.regular?/1)
-        |> Enum.filter(&is_documentation_file?/1)
-        |> Enum.sort()
+    files =
+      pattern
+      |> Path.wildcard()
+      |> Enum.filter(&File.regular?/1)
+      |> Enum.filter(&is_documentation_file?/1)
+      |> Enum.sort()
 
-      {:ok, files}
-    rescue
-      error ->
-        {:error, {:discovery_failed, error}}
-    end
+    {:ok, files}
+  rescue
+    error ->
+      {:error, {:discovery_failed, error}}
   end
 
   # Private functions
@@ -152,7 +147,9 @@ defmodule PrismaticWeb.Docs.Scanner do
       file_paths
       |> Enum.map(&scan_file/1)
       |> Enum.reduce([], fn
-        {:ok, document}, acc -> [document | acc]
+        {:ok, document}, acc ->
+          [document | acc]
+
         {:error, reason}, acc ->
           Logger.warning("Skipping file due to error: #{inspect(reason)}")
           acc
@@ -164,8 +161,7 @@ defmodule PrismaticWeb.Docs.Scanner do
 
   defp analyze_cross_references(documents) do
     cross_refs =
-      documents
-      |> Enum.flat_map(fn doc ->
+      Enum.flat_map(documents, fn doc ->
         doc.links
         |> Enum.filter(&is_internal_link?/1)
         |> Enum.map(fn link ->
@@ -191,7 +187,7 @@ defmodule PrismaticWeb.Docs.Scanner do
       |> MapSet.difference(referenced_paths)
       |> Enum.filter(fn path ->
         not String.ends_with?(path, "README.md") and
-        not String.ends_with?(path, "_index.md")
+          not String.ends_with?(path, "_index.md")
       end)
       |> Enum.sort()
 
@@ -200,8 +196,8 @@ defmodule PrismaticWeb.Docs.Scanner do
 
   defp generate_summary(documents, orphans) do
     total_count = length(documents)
-    valid_count = Enum.count(documents, & &1.status == :valid)
-    broken_count = Enum.count(documents, & &1.status == :broken)
+    valid_count = Enum.count(documents, &(&1.status == :valid))
+    broken_count = Enum.count(documents, &(&1.status == :broken))
     orphan_count = length(orphans)
 
     %{
@@ -209,7 +205,7 @@ defmodule PrismaticWeb.Docs.Scanner do
       valid_count: valid_count,
       broken_count: broken_count,
       orphan_count: orphan_count,
-      coverage_percentage: if(total_count > 0, do: (valid_count / total_count * 100) |> Float.round(1), else: 0.0)
+      coverage_percentage: if(total_count > 0, do: Float.round(valid_count / total_count * 100, 1), else: 0.0)
     }
   end
 
@@ -226,7 +222,9 @@ defmodule PrismaticWeb.Docs.Scanner do
   defp extract_title(content) do
     # Try to extract title from first H1 heading
     case Regex.run(~r/^#\s+(.+)$/m, content) do
-      [_, title] -> String.trim(title)
+      [_, title] ->
+        String.trim(title)
+
       nil ->
         # Try frontmatter title
         case Regex.run(~r/^title\s*[:=]\s*["\']?([^"\'\n]+)["\']?/m, content) do
@@ -246,7 +244,8 @@ defmodule PrismaticWeb.Docs.Scanner do
           type: :markdown,
           text: text,
           href: href,
-          line: nil  # TODO: Add line number tracking
+          # TODO: Add line number tracking
+          line: nil
         }
       end)
 
@@ -310,33 +309,39 @@ defmodule PrismaticWeb.Docs.Scanner do
       |> Regex.scan(content)
       |> Enum.map(fn [_, anchor] -> anchor end)
 
-    (heading_anchors ++ html_anchors) |> Enum.uniq()
+    Enum.uniq(heading_anchors ++ html_anchors)
   end
 
   defp extract_metadata(content) do
     metadata = %{}
 
     # Extract frontmatter (YAML or TOML)
-    frontmatter = case Regex.run(~r/^---\s*\n(.*?)\n---\s*\n/s, content) do
-      [_, _yaml_content] ->
-        # YAML parsing would require additional dependency
-        # For now, just return empty map
-        %{}
-      nil ->
-        case Regex.run(~r/^\+\+\+\s*\n(.*?)\n\+\+\+\s*\n/s, content) do
-          [_, _toml_content] ->
-            # TOML parsing would require additional dependency
-            # For now, just return empty map
-            %{}
-          nil -> %{}
-        end
-    end
+    frontmatter =
+      case Regex.run(~r/^---\s*\n(.*?)\n---\s*\n/s, content) do
+        [_, _yaml_content] ->
+          # YAML parsing would require additional dependency
+          # For now, just return empty map
+          %{}
+
+        nil ->
+          case Regex.run(~r/^\+\+\+\s*\n(.*?)\n\+\+\+\s*\n/s, content) do
+            [_, _toml_content] ->
+              # TOML parsing would require additional dependency
+              # For now, just return empty map
+              %{}
+
+            nil ->
+              %{}
+          end
+      end
 
     # Extract word count
     word_count =
       content
-      |> String.replace(~r/```.*?```/s, "")  # Remove code blocks
-      |> String.replace(~r/`[^`]+`/, "")     # Remove inline code
+      # Remove code blocks
+      |> String.replace(~r/```.*?```/s, "")
+      # Remove inline code
+      |> String.replace(~r/`[^`]+`/, "")
       |> String.split(~r/\s+/)
       |> Enum.reject(&(&1 == ""))
       |> length()
@@ -349,9 +354,9 @@ defmodule PrismaticWeb.Docs.Scanner do
 
   defp is_internal_link?(%{href: href}) do
     not String.starts_with?(href, "http://") and
-    not String.starts_with?(href, "https://") and
-    not String.starts_with?(href, "mailto:") and
-    not String.starts_with?(href, "ftp://")
+      not String.starts_with?(href, "https://") and
+      not String.starts_with?(href, "mailto:") and
+      not String.starts_with?(href, "ftp://")
   end
 
   defp resolve_link_path(href, current_file_path) do
@@ -368,8 +373,8 @@ defmodule PrismaticWeb.Docs.Scanner do
 
       true ->
         # Relative path
-        href_without_anchor = String.split(href, "#") |> hd()
-        Path.join([current_dir, href_without_anchor]) |> Path.expand()
+        href_without_anchor = href |> String.split("#") |> hd()
+        [current_dir, href_without_anchor] |> Path.join() |> Path.expand()
     end
   end
 

@@ -1,10 +1,12 @@
 defmodule PrismaticWeb.Integration.SecurityTest do
   use PrismaticWeb.ConnCase, async: true
 
+  alias PrismaticWeb.Accounts.ApiTokens
+  alias PrismaticWeb.Accounts.User
+
   test "login flow" do
     # Create user
-    user = %PrismaticWeb.Accounts.User{email: "test@example.com", hashed_password: "password"}
-    |> PrismaticWeb.Repo.insert!()
+    user = PrismaticWeb.Repo.insert!(%User{email: "test@example.com", hashed_password: "password"})
 
     # Login
     conn = post(build_conn(), "/login", %{"email" => "test@example.com", "password" => "password"})
@@ -17,10 +19,9 @@ defmodule PrismaticWeb.Integration.SecurityTest do
 
   test "API auth" do
     # Create user and token
-    user = %PrismaticWeb.Accounts.User{email: "api@example.com", hashed_password: "password"}
-    |> PrismaticWeb.Repo.insert!()
+    user = PrismaticWeb.Repo.insert!(%User{email: "api@example.com", hashed_password: "password"})
 
-    {:ok, token} = PrismaticWeb.Accounts.ApiTokens.generate_token(user, "test")
+    {:ok, token} = ApiTokens.generate_token(user, "test")
 
     # API call
     conn = put_req_header(build_conn(), "authorization", "Bearer #{token}")
@@ -30,10 +31,9 @@ defmodule PrismaticWeb.Integration.SecurityTest do
 
   test "RBAC deny" do
     # Viewer user
-    user = %PrismaticWeb.Accounts.User{email: "viewer@example.com", hashed_password: "password"}
-    |> PrismaticWeb.Repo.insert!()
+    user = PrismaticWeb.Repo.insert!(%User{email: "viewer@example.com", hashed_password: "password"})
 
-    {:ok, token} = PrismaticWeb.Accounts.ApiTokens.generate_token(user, "test")
+    {:ok, token} = ApiTokens.generate_token(user, "test")
 
     # Try admin endpoint
     conn = put_req_header(build_conn(), "authorization", "Bearer #{token}")

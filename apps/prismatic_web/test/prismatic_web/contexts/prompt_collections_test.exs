@@ -1,8 +1,11 @@
 defmodule PrismaticWeb.Contexts.PromptCollectionsTest do
   use PrismaticWeb.DataCase
 
-  alias PrismaticWeb.Contexts.{Prompts, PromptCollections}
-  alias PrismaticWeb.Schemas.{Prompt, PromptCollection}
+  alias Ecto.Association.NotLoaded
+  alias PrismaticWeb.Contexts.PromptCollections
+  alias PrismaticWeb.Contexts.Prompts
+  alias PrismaticWeb.Schemas.Prompt
+  alias PrismaticWeb.Schemas.PromptCollection
 
   describe "create_collection/2" do
     test "creates a collection with valid attributes" do
@@ -68,8 +71,8 @@ defmodule PrismaticWeb.Contexts.PromptCollectionsTest do
       {:ok, collection} = PromptCollections.create_collection(%{name: "Test"})
 
       found_collection = PromptCollections.get_collection(collection.id, [:prompts, :children])
-      assert %Ecto.Association.NotLoaded{} != found_collection.prompts
-      assert %Ecto.Association.NotLoaded{} != found_collection.children
+      assert %NotLoaded{} != found_collection.prompts
+      assert %NotLoaded{} != found_collection.children
     end
   end
 
@@ -97,7 +100,7 @@ defmodule PrismaticWeb.Contexts.PromptCollectionsTest do
       }
 
       assert {:ok, %PromptCollection{} = updated_collection} =
-        PromptCollections.update_collection(collection, attrs, "user456")
+               PromptCollections.update_collection(collection, attrs, "user456")
 
       assert updated_collection.name == "Updated Name"
       assert updated_collection.description == "Updated description"
@@ -111,7 +114,8 @@ defmodule PrismaticWeb.Contexts.PromptCollectionsTest do
       attrs = %{name: ""}
 
       assert {:error, %Ecto.Changeset{} = changeset} =
-        PromptCollections.update_collection(collection, attrs)
+               PromptCollections.update_collection(collection, attrs)
+
       assert changeset.errors[:name]
     end
   end
@@ -136,17 +140,19 @@ defmodule PrismaticWeb.Contexts.PromptCollectionsTest do
 
   describe "list_collections/2" do
     setup do
-      {:ok, collection1} = PromptCollections.create_collection(%{
-        name: "First Collection",
-        tags: ["tag1", "common"],
-        visibility: :public
-      })
+      {:ok, collection1} =
+        PromptCollections.create_collection(%{
+          name: "First Collection",
+          tags: ["tag1", "common"],
+          visibility: :public
+        })
 
-      {:ok, collection2} = PromptCollections.create_collection(%{
-        name: "Second Collection",
-        tags: ["tag2", "common"],
-        visibility: :private
-      })
+      {:ok, collection2} =
+        PromptCollections.create_collection(%{
+          name: "Second Collection",
+          tags: ["tag2", "common"],
+          visibility: :private
+        })
 
       %{collection1: collection1, collection2: collection2}
     end
@@ -231,7 +237,7 @@ defmodule PrismaticWeb.Contexts.PromptCollectionsTest do
       {:ok, child} = PromptCollections.create_collection(%{name: "Child", parent_id: parent1.id})
 
       assert {:ok, %PromptCollection{} = moved_collection} =
-        PromptCollections.move_collection(child, parent2.id, 5)
+               PromptCollections.move_collection(child, parent2.id, 5)
 
       assert moved_collection.parent_id == parent2.id
       assert moved_collection.sort_order == 5
@@ -243,7 +249,7 @@ defmodule PrismaticWeb.Contexts.PromptCollectionsTest do
 
       # Try to make parent a child of child (circular reference)
       assert {:error, %Ecto.Changeset{} = changeset} =
-        PromptCollections.move_collection(parent, child.id)
+               PromptCollections.move_collection(parent, child.id)
 
       # Should have validation error about circular reference
       assert changeset.errors[:parent_id]
@@ -256,7 +262,7 @@ defmodule PrismaticWeb.Contexts.PromptCollectionsTest do
       {:ok, prompt} = Prompts.create_prompt(%{title: "Test Prompt", body: "Body"})
 
       assert {:ok, %PromptCollection{}} =
-        PromptCollections.add_prompt_to_collection(collection, prompt)
+               PromptCollections.add_prompt_to_collection(collection, prompt)
 
       # Verify prompt is in collection
       updated_collection = PromptCollections.get_collection(collection.id, [:prompts])
@@ -285,7 +291,7 @@ defmodule PrismaticWeb.Contexts.PromptCollectionsTest do
       {:ok, _} = PromptCollections.add_prompt_to_collection(collection, prompt)
 
       assert {:ok, %PromptCollection{}} =
-        PromptCollections.remove_prompt_from_collection(collection, prompt)
+               PromptCollections.remove_prompt_from_collection(collection, prompt)
 
       # Verify prompt is no longer in collection
       updated_collection = PromptCollections.get_collection(collection.id, [:prompts])
@@ -402,10 +408,11 @@ defmodule PrismaticWeb.Contexts.PromptCollectionsTest do
     end
 
     test "searches collections by description" do
-      {:ok, collection} = PromptCollections.create_collection(%{
-        name: "Test",
-        description: "Customer support templates"
-      })
+      {:ok, collection} =
+        PromptCollections.create_collection(%{
+          name: "Test",
+          description: "Customer support templates"
+        })
 
       results = PromptCollections.search_collections("support")
 
@@ -414,10 +421,11 @@ defmodule PrismaticWeb.Contexts.PromptCollectionsTest do
     end
 
     test "searches collections by tags" do
-      {:ok, collection} = PromptCollections.create_collection(%{
-        name: "Test",
-        tags: ["customer", "service"]
-      })
+      {:ok, collection} =
+        PromptCollections.create_collection(%{
+          name: "Test",
+          tags: ["customer", "service"]
+        })
 
       results = PromptCollections.search_collections("customer")
 
@@ -484,7 +492,8 @@ defmodule PrismaticWeb.Contexts.PromptCollectionsTest do
       assert {:ok, _} = PromptCollections.bulk_add_prompts(collection, prompts)
 
       updated_collection = PromptCollections.get_collection(collection.id, [:prompts])
-      assert length(updated_collection.prompts) == 2  # No duplicates
+      # No duplicates
+      assert length(updated_collection.prompts) == 2
     end
   end
 

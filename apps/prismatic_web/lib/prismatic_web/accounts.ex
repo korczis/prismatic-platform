@@ -4,9 +4,15 @@ defmodule PrismaticWeb.Accounts do
   """
 
   import Ecto.Query, warn: false
-  alias PrismaticWeb.Repo
 
-  alias PrismaticWeb.Accounts.{User, UserToken, UserNotifier, Role, RoleBinding, ApiToken, AuditEvent}
+  alias PrismaticWeb.Accounts.ApiToken
+  alias PrismaticWeb.Accounts.AuditEvent
+  alias PrismaticWeb.Accounts.Role
+  alias PrismaticWeb.Accounts.RoleBinding
+  alias PrismaticWeb.Accounts.User
+  alias PrismaticWeb.Accounts.UserNotifier
+  alias PrismaticWeb.Accounts.UserToken
+  alias PrismaticWeb.Repo
 
   ## Database getters
 
@@ -38,9 +44,9 @@ defmodule PrismaticWeb.Accounts do
       {:error, :invalid_credentials}
 
   """
-  def get_user_by_email_and_password(email, password)
-      when is_binary(email) and is_binary(password) do
+  def get_user_by_email_and_password(email, password) when is_binary(email) and is_binary(password) do
     user = Repo.get_by(User, email: email)
+
     if User.valid_password?(user, password) do
       {:ok, user}
     else

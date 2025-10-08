@@ -72,8 +72,7 @@ defmodule PrismaticWeb.LLM.Client.Stub do
   def list_agents(_provider, _society_id, _channel_id) do
     # Return mock agents with randomized status
     agents =
-      @agents
-      |> Enum.map(fn agent ->
+      Enum.map(@agents, fn agent ->
         %{agent | status: Enum.random([:active, :idle, :offline])}
       end)
 

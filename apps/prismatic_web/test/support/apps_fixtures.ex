@@ -3,8 +3,8 @@ defmodule PrismaticWeb.AppsFixtures do
   This module defines test fixtures for the Apps Registry.
   """
 
-  alias PrismaticWeb.Schemas.AppRegistry
   alias PrismaticWeb.Repo
+  alias PrismaticWeb.Schemas.AppRegistry
 
   @doc """
   Generate a unique app slug.
@@ -119,11 +119,13 @@ defmodule PrismaticWeb.AppsFixtures do
   Generate an ops app fixture.
   """
   def ops_app_fixture(attrs \\ %{}) do
-    attrs = Map.merge(attrs, %{
-      capabilities: ["ops", "monitoring"],
-      tags: ["operations", "playbooks"],
-      route: "/ops"
-    })
+    attrs =
+      Map.merge(attrs, %{
+        capabilities: ["ops", "monitoring"],
+        tags: ["operations", "playbooks"],
+        route: "/ops"
+      })
+
     app_registry_fixture(attrs)
   end
 
@@ -131,12 +133,14 @@ defmodule PrismaticWeb.AppsFixtures do
   Generate an OSINT app fixture.
   """
   def osint_app_fixture(attrs \\ %{}) do
-    attrs = Map.merge(attrs, %{
-      capabilities: ["osint", "intelligence", "analytics"],
-      tags: ["osint", "intelligence"],
-      classification_level: "confidential",
-      route: "/osint"
-    })
+    attrs =
+      Map.merge(attrs, %{
+        capabilities: ["osint", "intelligence", "analytics"],
+        tags: ["osint", "intelligence"],
+        classification_level: "confidential",
+        route: "/osint"
+      })
+
     app_registry_fixture(attrs)
   end
 
@@ -144,12 +148,14 @@ defmodule PrismaticWeb.AppsFixtures do
   Generate a Lean app fixture.
   """
   def lean_app_fixture(attrs \\ %{}) do
-    attrs = Map.merge(attrs, %{
-      capabilities: ["lean", "analytics"],
-      tags: ["lean4", "verification", "formal-methods"],
-      route: "/labs/lean",
-      is_beta: true
-    })
+    attrs =
+      Map.merge(attrs, %{
+        capabilities: ["lean", "analytics"],
+        tags: ["lean4", "verification", "formal-methods"],
+        route: "/labs/lean",
+        is_beta: true
+      })
+
     app_registry_fixture(attrs)
   end
 
@@ -157,12 +163,14 @@ defmodule PrismaticWeb.AppsFixtures do
   Generate a Smalltalk app fixture.
   """
   def smalltalk_app_fixture(attrs \\ %{}) do
-    attrs = Map.merge(attrs, %{
-      capabilities: ["smalltalk", "analytics"],
-      tags: ["smalltalk", "cognitive-modeling"],
-      route: "/labs/smalltalk",
-      is_beta: true
-    })
+    attrs =
+      Map.merge(attrs, %{
+        capabilities: ["smalltalk", "analytics"],
+        tags: ["smalltalk", "cognitive-modeling"],
+        route: "/labs/smalltalk",
+        is_beta: true
+      })
+
     app_registry_fixture(attrs)
   end
 
@@ -170,13 +178,15 @@ defmodule PrismaticWeb.AppsFixtures do
   Generate an app with high usage.
   """
   def high_usage_app_fixture(attrs \\ %{}) do
-    attrs = Map.merge(attrs, %{
-      usage_count: 1000,
-      avg_response_time_ms: 150.5,
-      success_rate: 0.98,
-      user_rating: 4.7,
-      total_ratings: 50
-    })
+    attrs =
+      Map.merge(attrs, %{
+        usage_count: 1000,
+        avg_response_time_ms: 150.5,
+        success_rate: 0.98,
+        user_rating: 4.7,
+        total_ratings: 50
+      })
+
     app_registry_fixture(attrs)
   end
 
@@ -184,12 +194,14 @@ defmodule PrismaticWeb.AppsFixtures do
   Generate an app with poor health.
   """
   def unhealthy_app_fixture(attrs \\ %{}) do
-    attrs = Map.merge(attrs, %{
-      health_status: "unhealthy",
-      last_health_check_at: DateTime.utc_now(),
-      success_rate: 0.60,
-      avg_response_time_ms: 2500.0
-    })
+    attrs =
+      Map.merge(attrs, %{
+        health_status: "unhealthy",
+        last_health_check_at: DateTime.utc_now(),
+        success_rate: 0.60,
+        avg_response_time_ms: 2500.0
+      })
+
     app_registry_fixture(attrs)
   end
 end

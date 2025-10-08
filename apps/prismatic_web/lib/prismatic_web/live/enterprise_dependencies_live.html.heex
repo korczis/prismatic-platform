@@ -7,8 +7,8 @@
       page_title="Enterprise Dependencies"
     />
   </div>
-
-  <!-- 2. PAGE HEADER -->
+  
+<!-- 2. PAGE HEADER -->
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
     <.page_header
       title="Enterprise Dependencies Management"
@@ -20,22 +20,20 @@
           phx-click="refresh_dependencies"
           class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
         >
-          <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" />
-          Refresh
+          <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
         </button>
         <button
           type="button"
           phx-click="export_dependency_report"
           class="inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 text-sm font-medium rounded-md text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
         >
-          <.icon name="hero-document-arrow-down" class="w-4 h-4 mr-2" />
-          Export Report
+          <.icon name="hero-document-arrow-down" class="w-4 h-4 mr-2" /> Export Report
         </button>
       </:actions>
     </.page_header>
   </div>
-
-  <!-- 3. TAB NAVIGATION -->
+  
+<!-- 3. TAB NAVIGATION -->
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
     <div class="border-b border-gray-200 dark:border-gray-700">
       <nav class="-mb-px flex space-x-8" aria-label="Tabs">
@@ -51,14 +49,14 @@
               "whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm capitalize"
             ]}
           >
-            <%= String.replace(tab, "-", " ") %>
+            {String.replace(tab, "-", " ")}
           </button>
         <% end %>
       </nav>
     </div>
   </div>
-
-  <!-- 4. MAIN CONTENT -->
+  
+<!-- 4. MAIN CONTENT -->
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
     <%= case @active_tab do %>
       <% "overview" -> %>
@@ -78,7 +76,7 @@
                     </dt>
                     <dd>
                       <div class="text-2xl font-semibold text-gray-900 dark:text-white">
-                        <%= Map.get(@dependency_data, :total_dependencies, 0) %>
+                        {Map.get(@dependency_data, :total_dependencies, 0)}
                       </div>
                     </dd>
                   </dl>
@@ -103,7 +101,7 @@
                     </dt>
                     <dd>
                       <div class="text-2xl font-semibold text-gray-900 dark:text-white">
-                        <%= Map.get(@dependency_data, :critical_dependencies, 0) %>
+                        {Map.get(@dependency_data, :critical_dependencies, 0)}
                       </div>
                     </dd>
                   </dl>
@@ -116,7 +114,10 @@
             <div class="p-5">
               <div class="flex items-center">
                 <div class="flex-shrink-0">
-                  <.icon name="hero-shield-exclamation" class="h-6 w-6 text-orange-600 dark:text-orange-400" />
+                  <.icon
+                    name="hero-shield-exclamation"
+                    class="h-6 w-6 text-orange-600 dark:text-orange-400"
+                  />
                 </div>
                 <div class="ml-5 w-0 flex-1">
                   <dl>
@@ -125,7 +126,7 @@
                     </dt>
                     <dd>
                       <div class="text-2xl font-semibold text-gray-900 dark:text-white">
-                        <%= Map.get(@dependency_data, :high_risk_dependencies, 0) %>
+                        {Map.get(@dependency_data, :high_risk_dependencies, 0)}
                       </div>
                     </dd>
                   </dl>
@@ -147,7 +148,7 @@
                     </dt>
                     <dd>
                       <div class="text-2xl font-semibold text-gray-900 dark:text-white">
-                        <%= Map.get(@dependency_data, :outdated_dependencies, 0) %>
+                        {Map.get(@dependency_data, :outdated_dependencies, 0)}
                       </div>
                     </dd>
                   </dl>
@@ -166,10 +167,10 @@
               <div>
                 <div class="flex items-center justify-between mb-2">
                   <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
-                    <%= category.name %>
+                    {category.name}
                   </span>
                   <span class="text-sm font-medium text-gray-900 dark:text-white">
-                    <%= category.count %> dependencies
+                    {category.count} dependencies
                   </span>
                 </div>
                 <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2.5">
@@ -215,11 +216,11 @@
                       <div class="flex min-w-0 flex-1 justify-between space-x-4 pt-1.5">
                         <div>
                           <p class="text-sm text-gray-900 dark:text-white">
-                            <%= change.description %>
+                            {change.description}
                           </p>
                         </div>
                         <div class="whitespace-nowrap text-right text-sm text-gray-500 dark:text-gray-400">
-                          <%= change.timestamp %>
+                          {change.timestamp}
                         </div>
                       </div>
                     </div>
@@ -257,25 +258,32 @@
             <%= for path <- Map.get(@critical_paths, :paths, []) do %>
               <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-4">
                 <h4 class="text-sm font-medium text-gray-900 dark:text-white">
-                  <%= path.name %>
+                  {path.name}
                 </h4>
                 <p class="text-sm text-gray-500 dark:text-gray-400 mt-2">
-                  <%= path.description %>
+                  {path.description}
                 </p>
                 <div class="mt-3 flex items-center gap-2">
                   <span class={[
                     "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
                     case path.risk_level do
-                      "high" -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
-                      "medium" -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
-                      "low" -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-                      _ -> "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200"
+                      "high" ->
+                        "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+
+                      "medium" ->
+                        "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+
+                      "low" ->
+                        "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+
+                      _ ->
+                        "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200"
                     end
                   ]}>
-                    Risk: <%= path.risk_level %>
+                    Risk: {path.risk_level}
                   </span>
                   <span class="text-sm text-gray-500 dark:text-gray-400">
-                    <%= path.dependency_count %> dependencies
+                    {path.dependency_count} dependencies
                   </span>
                 </div>
               </div>
@@ -300,26 +308,35 @@
                   <div class="flex items-center justify-between">
                     <div class="flex-1">
                       <h4 class="text-sm font-medium text-gray-900 dark:text-white">
-                        <%= risk.dependency %>
+                        {risk.dependency}
                       </h4>
                       <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                        <%= risk.description %>
+                        {risk.description}
                       </p>
                       <div class="mt-2 flex items-center gap-2">
                         <span class={[
                           "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
                           case risk.severity do
-                            "critical" -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
-                            "high" -> "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200"
-                            "medium" -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
-                            "low" -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-                            _ -> "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200"
+                            "critical" ->
+                              "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+
+                            "high" ->
+                              "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200"
+
+                            "medium" ->
+                              "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+
+                            "low" ->
+                              "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+
+                            _ ->
+                              "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200"
                           end
                         ]}>
-                          <%= risk.severity %>
+                          {risk.severity}
                         </span>
                         <span class="text-xs text-gray-500 dark:text-gray-400">
-                          Impact: <%= risk.impact %>
+                          Impact: {risk.impact}
                         </span>
                       </div>
                     </div>

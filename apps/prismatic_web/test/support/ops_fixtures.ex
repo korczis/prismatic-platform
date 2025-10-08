@@ -3,7 +3,10 @@ defmodule PrismaticWeb.OpsFixtures do
   This module defines test fixtures for the Ops Suite.
   """
 
-  alias PrismaticWeb.Ops.{Operation, Playbook, Execution, Metric}
+  alias PrismaticWeb.Ops.Execution
+  alias PrismaticWeb.Ops.Metric
+  alias PrismaticWeb.Ops.Operation
+  alias PrismaticWeb.Ops.Playbook
   alias PrismaticWeb.Repo
 
   @doc """

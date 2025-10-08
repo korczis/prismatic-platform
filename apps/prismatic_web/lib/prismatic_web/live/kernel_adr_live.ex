@@ -73,7 +73,7 @@ defmodule PrismaticWeb.KernelAdrLive do
 
   @impl true
   def handle_info(:update_adrs, socket) do
-    Process.send_after(self(), :update_adrs, 30000)
+    Process.send_after(self(), :update_adrs, 30_000)
 
     {:noreply, load_adrs(socket)}
   end
@@ -88,9 +88,10 @@ defmodule PrismaticWeb.KernelAdrLive do
   @impl true
   def handle_info({:deep_analysis_complete, adr_id, category, analysis_results}, socket) do
     if socket.assigns.selected_adr && socket.assigns.selected_adr.id == adr_id do
-      updated_adr = Map.update(socket.assigns.selected_adr, :deep_analysis, %{}, fn existing ->
-        Map.put(existing, category, analysis_results)
-      end)
+      updated_adr =
+        Map.update(socket.assigns.selected_adr, :deep_analysis, %{}, fn existing ->
+          Map.put(existing, category, analysis_results)
+        end)
 
       {:noreply,
        socket
@@ -146,6 +147,7 @@ defmodule PrismaticWeb.KernelAdrLive do
 
       # Start deep analysis in background
       pid = self()
+
       Task.start(fn ->
         execute_deep_adr_analysis(adr_id, category, socket.assigns.selected_adr, pid)
       end)
@@ -156,9 +158,7 @@ defmodule PrismaticWeb.KernelAdrLive do
        |> assign(:deep_analysis_category, category)
        |> put_flash(:info, "🔍 Starting deep #{category} analysis...")}
     else
-      {:noreply,
-       socket
-       |> put_flash(:error, "No ADR selected for deep analysis")}
+      {:noreply, put_flash(socket, :error, "No ADR selected for deep analysis")}
     end
   end
 
@@ -169,6 +169,7 @@ defmodule PrismaticWeb.KernelAdrLive do
 
       # Start prompt-based analysis
       pid = self()
+
       Task.start(fn ->
         execute_prompt_adr_analysis(adr_id, socket.assigns.selected_adr, pid)
       end)
@@ -178,9 +179,7 @@ defmodule PrismaticWeb.KernelAdrLive do
        |> assign(:prompt_analysis_running, true)
        |> put_flash(:info, "🤖 Starting AI-powered ADR analysis...")}
     else
-      {:noreply,
-       socket
-       |> put_flash(:error, "No ADR selected for prompt analysis")}
+      {:noreply, put_flash(socket, :error, "No ADR selected for prompt analysis")}
     end
   end
 
@@ -194,9 +193,7 @@ defmodule PrismaticWeb.KernelAdrLive do
          |> put_flash(:success, "ADR created successfully")}
 
       {:error, reason} ->
-        {:noreply,
-         socket
-         |> put_flash(:error, "Failed to create ADR: #{inspect(reason)}")}
+        {:noreply, put_flash(socket, :error, "Failed to create ADR: #{inspect(reason)}")}
     end
   end
 
@@ -213,10 +210,11 @@ defmodule PrismaticWeb.KernelAdrLive do
     adrs = generate_mock_adrs()
 
     # Apply filters
-    filtered_adrs = adrs
-    |> filter_by_search(socket.assigns.search_query)
-    |> filter_by_status(socket.assigns.filter_status)
-    |> Enum.sort_by(& &1.created_at, {:desc, DateTime})
+    filtered_adrs =
+      adrs
+      |> filter_by_search(socket.assigns.search_query)
+      |> filter_by_status(socket.assigns.filter_status)
+      |> Enum.sort_by(& &1.created_at, {:desc, DateTime})
 
     assign(socket, :adrs, filtered_adrs)
   end
@@ -232,8 +230,8 @@ defmodule PrismaticWeb.KernelAdrLive do
         context: "System experiencing frequent minor issues requiring manual intervention",
         decision: "Enable AUTO mode for non-critical healing operations during off-peak hours",
         consequences: "Reduced manual intervention, faster issue resolution, potential for automated fixes",
-        created_at: DateTime.add(now, -86400, :second),
-        updated_at: DateTime.add(now, -82800, :second),
+        created_at: DateTime.add(now, -86_400, :second),
+        updated_at: DateTime.add(now, -82_800, :second),
         author: "Kernel System",
         category: "operational",
         impact: "high",
@@ -247,8 +245,8 @@ defmodule PrismaticWeb.KernelAdrLive do
         context: "Need safety mechanism for automated fixes to prevent system degradation",
         decision: "Create rollback points before any automated fix application",
         consequences: "Increased storage usage, improved safety, ability to revert problematic changes",
-        created_at: DateTime.add(now, -172800, :second),
-        updated_at: DateTime.add(now, -172800, :second),
+        created_at: DateTime.add(now, -172_800, :second),
+        updated_at: DateTime.add(now, -172_800, :second),
         author: "Safety Controller",
         category: "safety",
         impact: "critical",
@@ -262,8 +260,8 @@ defmodule PrismaticWeb.KernelAdrLive do
         context: "Current reactive healing could be improved with predictive capabilities",
         decision: "Implement ML models to predict system issues before they occur",
         consequences: "Proactive issue prevention, reduced downtime, increased complexity",
-        created_at: DateTime.add(now, -259200, :second),
-        updated_at: DateTime.add(now, -259200, :second),
+        created_at: DateTime.add(now, -259_200, :second),
+        updated_at: DateTime.add(now, -259_200, :second),
         author: "Decision Engine",
         category: "enhancement",
         impact: "medium",
@@ -274,16 +272,19 @@ defmodule PrismaticWeb.KernelAdrLive do
   end
 
   defp filter_by_search(adrs, ""), do: adrs
+
   defp filter_by_search(adrs, query) do
     query_lower = String.downcase(query)
+
     Enum.filter(adrs, fn adr ->
       String.contains?(String.downcase(adr.title), query_lower) ||
-      String.contains?(String.downcase(adr.context), query_lower) ||
-      String.contains?(String.downcase(adr.decision), query_lower)
+        String.contains?(String.downcase(adr.context), query_lower) ||
+        String.contains?(String.downcase(adr.decision), query_lower)
     end)
   end
 
   defp filter_by_status(adrs, "all"), do: adrs
+
   defp filter_by_status(adrs, status) do
     Enum.filter(adrs, &(&1.status == status))
   end
@@ -305,103 +306,103 @@ defmodule PrismaticWeb.KernelAdrLive do
     try do
       :timer.sleep(2500)
 
-      analysis_results = case String.to_atom(category) do
-        :impact ->
-          %{
-            system_impact: %{
-              performance_impact: "Low - minimal overhead from rollback points",
-              reliability_impact: "High - significantly improved system reliability",
-              maintainability_impact: "Medium - additional complexity in rollback management",
-              scalability_impact: "Low - rollback storage scales linearly"
-            },
-            stakeholder_impact: %{
-              developers: "Positive - reduced manual intervention required",
-              operations: "Positive - automated issue resolution",
-              users: "Positive - improved system uptime and stability",
-              management: "Positive - reduced operational costs"
-            },
-            risk_assessment: %{
-              implementation_risk: "Medium - requires careful testing",
-              operational_risk: "Low - rollback provides safety net",
-              business_risk: "Low - improves business continuity"
-            }
-          }
-
-        :alternatives ->
-          %{
-            considered_alternatives: [
-              %{
-                name: "Manual healing only",
-                pros: ["Full human control", "No automation risks"],
-                cons: ["Slow response time", "Human error prone", "24/7 staffing required"],
-                rejected_reason: "Does not scale with system growth"
+      analysis_results =
+        case String.to_atom(category) do
+          :impact ->
+            %{
+              system_impact: %{
+                performance_impact: "Low - minimal overhead from rollback points",
+                reliability_impact: "High - significantly improved system reliability",
+                maintainability_impact: "Medium - additional complexity in rollback management",
+                scalability_impact: "Low - rollback storage scales linearly"
               },
-              %{
-                name: "Reactive monitoring only",
-                pros: ["Simple implementation", "Well understood"],
-                cons: ["Issues detected after impact", "No prevention capability"],
-                rejected_reason: "Insufficient for modern system requirements"
+              stakeholder_impact: %{
+                developers: "Positive - reduced manual intervention required",
+                operations: "Positive - automated issue resolution",
+                users: "Positive - improved system uptime and stability",
+                management: "Positive - reduced operational costs"
               },
-              %{
-                name: "Third-party monitoring tools",
-                pros: ["Proven solutions", "External expertise"],
-                cons: ["Vendor lock-in", "Limited customization", "Additional costs"],
-                rejected_reason: "Does not integrate with Prismatic architecture"
+              risk_assessment: %{
+                implementation_risk: "Medium - requires careful testing",
+                operational_risk: "Low - rollback provides safety net",
+                business_risk: "Low - improves business continuity"
               }
-            ],
-            decision_rationale: "Self-healing kernel provides optimal balance of automation and safety",
-            trade_offs: %{
-              automation_vs_control: "Chose automation with safety controls",
-              speed_vs_safety: "Prioritized safety with acceptable speed",
-              complexity_vs_capability: "Accepted complexity for enhanced capability"
             }
-          }
 
-        :implementation ->
-          %{
-            technical_details: %{
-              architecture_changes: [
-                "Added Health Monitor GenServer for continuous monitoring",
-                "Implemented Operations Manager for state tracking",
-                "Created Safety Controller for rollback management",
-                "Added Decision Engine for automated decision making"
+          :alternatives ->
+            %{
+              considered_alternatives: [
+                %{
+                  name: "Manual healing only",
+                  pros: ["Full human control", "No automation risks"],
+                  cons: ["Slow response time", "Human error prone", "24/7 staffing required"],
+                  rejected_reason: "Does not scale with system growth"
+                },
+                %{
+                  name: "Reactive monitoring only",
+                  pros: ["Simple implementation", "Well understood"],
+                  cons: ["Issues detected after impact", "No prevention capability"],
+                  rejected_reason: "Insufficient for modern system requirements"
+                },
+                %{
+                  name: "Third-party monitoring tools",
+                  pros: ["Proven solutions", "External expertise"],
+                  cons: ["Vendor lock-in", "Limited customization", "Additional costs"],
+                  rejected_reason: "Does not integrate with Prismatic architecture"
+                }
               ],
-              database_changes: [
-                "kernel_operations table for operation tracking",
-                "diagnostic_results table for health check results",
-                "rollback_points table for system snapshots"
-              ],
-              api_changes: [
-                "Added kernel health endpoints",
-                "Implemented real-time PubSub for status updates",
-                "Created Mix tasks for CLI interaction"
-              ]
-            },
-            implementation_phases: [
-              %{phase: 1, description: "Core monitoring infrastructure", status: "completed"},
-              %{phase: 2, description: "Automated healing capabilities", status: "completed"},
-              %{phase: 3, description: "Safety and rollback systems", status: "completed"},
-              %{phase: 4, description: "Web interface integration", status: "in_progress"}
-            ],
-            testing_strategy: %{
-              unit_tests: "Comprehensive test coverage for all components",
-              integration_tests: "End-to-end testing of healing workflows",
-              performance_tests: "Load testing of monitoring overhead",
-              safety_tests: "Rollback and recovery scenario testing"
+              decision_rationale: "Self-healing kernel provides optimal balance of automation and safety",
+              trade_offs: %{
+                automation_vs_control: "Chose automation with safety controls",
+                speed_vs_safety: "Prioritized safety with acceptable speed",
+                complexity_vs_capability: "Accepted complexity for enhanced capability"
+              }
             }
-          }
 
-        _ ->
-          %{
-            analysis_type: category,
-            status: "completed",
-            findings: ["Deep analysis completed for #{category}"],
-            recommendations: ["Continue monitoring #{category} aspects"]
-          }
-      end
+          :implementation ->
+            %{
+              technical_details: %{
+                architecture_changes: [
+                  "Added Health Monitor GenServer for continuous monitoring",
+                  "Implemented Operations Manager for state tracking",
+                  "Created Safety Controller for rollback management",
+                  "Added Decision Engine for automated decision making"
+                ],
+                database_changes: [
+                  "kernel_operations table for operation tracking",
+                  "diagnostic_results table for health check results",
+                  "rollback_points table for system snapshots"
+                ],
+                api_changes: [
+                  "Added kernel health endpoints",
+                  "Implemented real-time PubSub for status updates",
+                  "Created Mix tasks for CLI interaction"
+                ]
+              },
+              implementation_phases: [
+                %{phase: 1, description: "Core monitoring infrastructure", status: "completed"},
+                %{phase: 2, description: "Automated healing capabilities", status: "completed"},
+                %{phase: 3, description: "Safety and rollback systems", status: "completed"},
+                %{phase: 4, description: "Web interface integration", status: "in_progress"}
+              ],
+              testing_strategy: %{
+                unit_tests: "Comprehensive test coverage for all components",
+                integration_tests: "End-to-end testing of healing workflows",
+                performance_tests: "Load testing of monitoring overhead",
+                safety_tests: "Rollback and recovery scenario testing"
+              }
+            }
+
+          _ ->
+            %{
+              analysis_type: category,
+              status: "completed",
+              findings: ["Deep analysis completed for #{category}"],
+              recommendations: ["Continue monitoring #{category} aspects"]
+            }
+        end
 
       send(parent_pid, {:deep_analysis_complete, adr_id, category, analysis_results})
-
     rescue
       error ->
         error_message = Exception.message(error)
@@ -421,7 +422,8 @@ defmodule PrismaticWeb.KernelAdrLive do
       :timer.sleep(3000)
 
       analysis_results = %{
-        executive_summary: "This ADR represents a well-reasoned decision to implement automated healing capabilities with appropriate safety controls.",
+        executive_summary:
+          "This ADR represents a well-reasoned decision to implement automated healing capabilities with appropriate safety controls.",
         strengths: [
           "Clear problem statement and context",
           "Comprehensive consideration of alternatives",
@@ -447,7 +449,6 @@ defmodule PrismaticWeb.KernelAdrLive do
       }
 
       send(parent_pid, {:prompt_analysis_complete, adr_id, analysis_results})
-
     rescue
       error ->
         error_message = Exception.message(error)
@@ -534,16 +535,16 @@ defmodule PrismaticWeb.KernelAdrLive do
           page_title="Kernel ADRs"
         />
       </div>
-
-      <!-- Page Header -->
+      
+    <!-- Page Header -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <.page_header
           title="Architecture Decision Records"
           subtitle="Track and manage kernel architecture decisions with AI-powered analysis and deep insights"
         />
       </div>
-
-      <!-- Main Content -->
+      
+    <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <!-- Search and Filters -->
         <div class="bg-white rounded-lg shadow-md border border-gray-200 p-6 mb-8">
@@ -561,8 +562,8 @@ defmodule PrismaticWeb.KernelAdrLive do
                   class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm text-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
                 />
               </div>
-
-              <!-- Status Filter -->
+              
+    <!-- Status Filter -->
               <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
                 <select
@@ -575,7 +576,9 @@ defmodule PrismaticWeb.KernelAdrLive do
                   <option value="proposed" selected={@filter_status == "proposed"}>Proposed</option>
                   <option value="accepted" selected={@filter_status == "accepted"}>Accepted</option>
                   <option value="rejected" selected={@filter_status == "rejected"}>Rejected</option>
-                  <option value="superseded" selected={@filter_status == "superseded"}>Superseded</option>
+                  <option value="superseded" selected={@filter_status == "superseded"}>
+                    Superseded
+                  </option>
                 </select>
               </div>
             </div>
@@ -584,13 +587,12 @@ defmodule PrismaticWeb.KernelAdrLive do
               phx-click="refresh"
               class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
             >
-              <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" />
-              Refresh
+              <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
             </button>
           </div>
         </div>
-
-        <!-- ADR List -->
+        
+    <!-- ADR List -->
         <div class="space-y-6">
           <%= for adr <- @adrs do %>
             <div class="bg-white rounded-lg shadow-md border border-gray-200 p-6 hover:shadow-lg transition-shadow">
@@ -665,8 +667,8 @@ defmodule PrismaticWeb.KernelAdrLive do
           page_title="ADR Details"
         />
       </div>
-
-      <!-- Page Header -->
+      
+    <!-- Page Header -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div class="flex items-center justify-between">
           <div>
@@ -680,8 +682,8 @@ defmodule PrismaticWeb.KernelAdrLive do
           </.link>
         </div>
       </div>
-
-      <!-- Main Content -->
+      
+    <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <!-- ADR Summary Card -->
         <div class="bg-white rounded-lg shadow-md border border-gray-200 p-6 mb-8">
@@ -691,7 +693,9 @@ defmodule PrismaticWeb.KernelAdrLive do
               <div>
                 <h2 class="text-xl font-semibold text-gray-900">{@selected_adr.title}</h2>
                 <p class="text-sm text-gray-500">
-                  {String.capitalize(@selected_adr.category)} • {String.capitalize(@selected_adr.impact)} Impact
+                  {String.capitalize(@selected_adr.category)} • {String.capitalize(
+                    @selected_adr.impact
+                  )} Impact
                 </p>
               </div>
             </div>
@@ -705,16 +709,15 @@ defmodule PrismaticWeb.KernelAdrLive do
                 class={"px-4 py-2 rounded-lg text-sm font-medium #{if @prompt_analysis_running, do: "bg-gray-400 text-white cursor-not-allowed", else: "bg-purple-600 text-white hover:bg-purple-700"}"}
               >
                 <%= if @prompt_analysis_running do %>
-                  <.icon name="hero-arrow-path" class="w-4 h-4 mr-2 animate-spin" />
-                  Analyzing...
+                  <.icon name="hero-arrow-path" class="w-4 h-4 mr-2 animate-spin" /> Analyzing...
                 <% else %>
                   🤖 AI Analysis
                 <% end %>
               </button>
             </div>
           </div>
-
-          <!-- ADR Metadata -->
+          
+    <!-- ADR Metadata -->
           <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
             <div>
               <p class="text-sm text-gray-500">Created</p>
@@ -734,8 +737,8 @@ defmodule PrismaticWeb.KernelAdrLive do
             </div>
           </div>
         </div>
-
-        <!-- Tabbed Interface -->
+        
+    <!-- Tabbed Interface -->
         <div class="mb-6">
           <div class="border-b border-gray-200">
             <nav class="flex space-x-8" aria-label="Tabs">
@@ -773,12 +776,12 @@ defmodule PrismaticWeb.KernelAdrLive do
             </nav>
           </div>
         </div>
-
-        <!-- Tab Content -->
+        
+    <!-- Tab Content -->
         <%= if @active_tab == :overview do %>
-          <%= render_adr_overview_tab(assigns) %>
+          {render_adr_overview_tab(assigns)}
         <% else %>
-          <%= render_adr_analysis_tab(assigns, @active_tab) %>
+          {render_adr_analysis_tab(assigns, @active_tab)}
         <% end %>
       </div>
     </div>
@@ -802,15 +805,15 @@ defmodule PrismaticWeb.KernelAdrLive do
             <p class="text-gray-700 whitespace-pre-wrap">{@selected_adr.decision}</p>
           </div>
         </div>
-
-        <!-- Consequences and Analysis -->
+        
+    <!-- Consequences and Analysis -->
         <div class="space-y-6">
           <div class="bg-white rounded-lg shadow-md border border-gray-200 p-6">
             <h3 class="text-lg font-semibold text-gray-900 mb-4">Consequences</h3>
             <p class="text-gray-700 whitespace-pre-wrap">{@selected_adr.consequences}</p>
           </div>
-
-          <!-- AI Analysis Results -->
+          
+    <!-- AI Analysis Results -->
           <%= if Map.get(@selected_adr, :prompt_analysis) do %>
             <div class="bg-purple-50 border border-purple-200 rounded-lg p-6">
               <h3 class="text-lg font-semibold text-purple-900 mb-4">🤖 AI Analysis</h3>
@@ -825,7 +828,9 @@ defmodule PrismaticWeb.KernelAdrLive do
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <h4 class="font-medium text-purple-800 mb-2">Quality Score</h4>
-                    <p class="text-2xl font-bold text-purple-900">{analysis.decision_quality_score}/10</p>
+                    <p class="text-2xl font-bold text-purple-900">
+                      {analysis.decision_quality_score}/10
+                    </p>
                   </div>
                   <div>
                     <h4 class="font-medium text-purple-800 mb-2">Risk Level</h4>
@@ -871,16 +876,15 @@ defmodule PrismaticWeb.KernelAdrLive do
             class={"px-4 py-2 rounded-lg text-sm font-medium #{if @deep_analysis_running && @deep_analysis_category == to_string(@analysis_tab), do: "bg-gray-400 text-white cursor-not-allowed", else: "bg-blue-600 text-white hover:bg-blue-700"}"}
           >
             <%= if @deep_analysis_running && @deep_analysis_category == to_string(@analysis_tab) do %>
-              <.icon name="hero-arrow-path" class="w-4 h-4 mr-2 animate-spin" />
-              Analyzing...
+              <.icon name="hero-arrow-path" class="w-4 h-4 mr-2 animate-spin" /> Analyzing...
             <% else %>
               🔍 Deep Analysis
             <% end %>
           </button>
         </div>
       </div>
-
-      <!-- Analysis Results -->
+      
+    <!-- Analysis Results -->
       <%= if Map.has_key?(@selected_adr.deep_analysis, @analysis_tab) do %>
         <div class="bg-blue-50 border border-blue-200 rounded-lg p-6">
           <h4 class="font-medium text-blue-900 mb-4">🔍 Deep Analysis Results</h4>
@@ -889,13 +893,19 @@ defmodule PrismaticWeb.KernelAdrLive do
           <div class="space-y-4">
             <%= for {section, data} <- analysis do %>
               <div class="bg-white rounded-lg p-4">
-                <h5 class="text-sm font-medium text-blue-800 mb-3">{String.capitalize(to_string(section))}</h5>
+                <h5 class="text-sm font-medium text-blue-800 mb-3">
+                  {String.capitalize(to_string(section))}
+                </h5>
                 <%= if is_map(data) do %>
                   <div class="space-y-2">
                     <%= for {key, value} <- data do %>
                       <div class="flex justify-between items-start">
-                        <span class="text-sm text-blue-600 font-medium">{String.capitalize(to_string(key))}:</span>
-                        <span class="text-sm text-blue-900 text-right max-w-md">{format_analysis_value(value)}</span>
+                        <span class="text-sm text-blue-600 font-medium">
+                          {String.capitalize(to_string(key))}:
+                        </span>
+                        <span class="text-sm text-blue-900 text-right max-w-md">
+                          {format_analysis_value(value)}
+                        </span>
                       </div>
                     <% end %>
                   </div>
@@ -930,14 +940,12 @@ defmodule PrismaticWeb.KernelAdrLive do
     case List.first(value) do
       item when is_map(item) ->
         # Handle list of maps (like alternatives)
-        value
-        |> Enum.map(fn item ->
+        Enum.map_join(value, ", ", fn item ->
           case Map.get(item, :name) || Map.get(item, "name") do
             nil -> inspect(item)
             name -> name
           end
         end)
-        |> Enum.join(", ")
 
       _ ->
         Enum.join(value, ", ")

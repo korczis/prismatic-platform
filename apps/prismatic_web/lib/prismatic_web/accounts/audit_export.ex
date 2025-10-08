@@ -3,14 +3,11 @@ defmodule PrismaticWeb.Accounts.AuditExport do
   Audit export utilities.
   """
 
-
   @doc """
   Exports audit events to NDJSON.
   """
   def to_ndjson(events) do
-    events
-    |> Enum.map(&Jason.encode!/1)
-    |> Enum.join("\n")
+    Enum.map_join(events, "\n", &Jason.encode!/1)
   end
 
   @doc """
@@ -18,17 +15,19 @@ defmodule PrismaticWeb.Accounts.AuditExport do
   """
   def to_csv(events) do
     headers = ["id", "actor_id", "action", "subject_type", "subject_id", "meta", "inserted_at"]
-    rows = Enum.map(events, fn event ->
-      [
-        event.id,
-        event.actor_id,
-        event.action,
-        event.subject_type,
-        event.subject_id,
-        Jason.encode!(event.meta),
-        event.inserted_at
-      ]
-    end)
+
+    rows =
+      Enum.map(events, fn event ->
+        [
+          event.id,
+          event.actor_id,
+          event.action,
+          event.subject_type,
+          event.subject_id,
+          Jason.encode!(event.meta),
+          event.inserted_at
+        ]
+      end)
 
     [headers | rows]
     |> CSV.encode()

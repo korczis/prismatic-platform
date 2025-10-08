@@ -77,16 +77,16 @@ defmodule PrismaticWeb.Apps.ShowLive do
           page_title={"App: #{@app_id}"}
         />
       </div>
-
-      <!-- Page Header -->
+      
+    <!-- Page Header -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <.page_header
           title={"📱 App: #{@app_data.name}"}
           subtitle={"#{@app_data.type} • #{@app_data.status |> to_string() |> String.capitalize()}"}
         />
       </div>
-
-      <!-- Main Content -->
+      
+    <!-- Main Content -->
       <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
         <%= if @loading do %>
           <.loading_spinner />
@@ -130,8 +130,8 @@ defmodule PrismaticWeb.Apps.ShowLive do
           color="yellow"
         />
       </div>
-
-      <!-- Performance Overview -->
+      
+    <!-- Performance Overview -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
           Performance Overview
@@ -157,8 +157,8 @@ defmodule PrismaticWeb.Apps.ShowLive do
           </div>
         </div>
       </div>
-
-      <!-- Quick Actions -->
+      
+    <!-- Quick Actions -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
           Quick Actions
@@ -168,28 +168,22 @@ defmodule PrismaticWeb.Apps.ShowLive do
             navigate={"/apps/#{@app_id}/settings"}
             class="inline-flex items-center justify-center px-4 py-3 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700"
           >
-            <.icon name="hero-cog-6-tooth" class="w-4 h-4 mr-2" />
-            Settings
+            <.icon name="hero-cog-6-tooth" class="w-4 h-4 mr-2" /> Settings
           </.link>
           <.link
             navigate={"/apps/#{@app_id}/telemetry"}
             class="inline-flex items-center justify-center px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600"
           >
-            <.icon name="hero-chart-bar" class="w-4 h-4 mr-2" />
-            Telemetry
+            <.icon name="hero-chart-bar" class="w-4 h-4 mr-2" /> Telemetry
           </.link>
           <button
             phx-click="refresh_data"
             class="inline-flex items-center justify-center px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600"
           >
-            <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" />
-            Refresh
+            <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
           </button>
-          <button
-            class="inline-flex items-center justify-center px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600"
-          >
-            <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" />
-            Restart
+          <button class="inline-flex items-center justify-center px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
+            <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Restart
           </button>
         </div>
       </div>
@@ -218,11 +212,11 @@ defmodule PrismaticWeb.Apps.ShowLive do
       version: "v2.1.3",
       status: :running,
       instances: 3,
-      started_at: DateTime.add(DateTime.utc_now(), -86400 * 7, :second),
+      started_at: DateTime.add(DateTime.utc_now(), -86_400 * 7, :second),
       deployment_status: :deployed
     }
 
-    socket |> assign(:app_data, app_data)
+    assign(socket, :app_data, app_data)
   end
 
   defp load_app_metrics(socket) do
@@ -234,7 +228,7 @@ defmodule PrismaticWeb.Apps.ShowLive do
       error_count: 23
     }
 
-    socket |> assign(:metrics, metrics)
+    assign(socket, :metrics, metrics)
   end
 
   defp load_performance_data(socket) do
@@ -244,7 +238,7 @@ defmodule PrismaticWeb.Apps.ShowLive do
       error_rate: 0.02
     }
 
-    socket |> assign(:performance, performance)
+    assign(socket, :performance, performance)
   end
 
   defp update_app_metrics(socket), do: socket

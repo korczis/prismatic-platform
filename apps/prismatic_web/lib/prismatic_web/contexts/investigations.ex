@@ -7,6 +7,7 @@ defmodule PrismaticWeb.Contexts.Investigations do
   """
 
   import Ecto.Query, warn: false
+
   alias PrismaticWeb.Repo
   alias PrismaticWeb.Schemas.Investigation
 
@@ -88,7 +89,8 @@ defmodule PrismaticWeb.Contexts.Investigations do
 
   """
   def create_investigation(attrs \\ %{}) do
-    Investigation.create_changeset(attrs)
+    attrs
+    |> Investigation.create_changeset()
     |> Repo.insert()
     |> case do
       {:ok, investigation} ->
@@ -247,6 +249,7 @@ defmodule PrismaticWeb.Contexts.Investigations do
 
     # Apply pagination
     offset = (page - 1) * page_size
+
     investigations =
       query
       |> limit(^page_size)
@@ -255,15 +258,16 @@ defmodule PrismaticWeb.Contexts.Investigations do
 
     total_pages = div(total_count + page_size - 1, page_size)
 
-    {:ok, %{
-      data: investigations,
-      total_count: total_count,
-      page: page,
-      page_size: page_size,
-      total_pages: total_pages,
-      has_next: page < total_pages,
-      has_prev: page > 1
-    }}
+    {:ok,
+     %{
+       data: investigations,
+       total_count: total_count,
+       page: page,
+       page_size: page_size,
+       total_pages: total_pages,
+       has_next: page < total_pages,
+       has_prev: page > 1
+     }}
   end
 
   @doc """
@@ -285,15 +289,16 @@ defmodule PrismaticWeb.Contexts.Investigations do
     completed = Repo.aggregate(Investigation, :count, :id, where: [status: "completed", deleted_at: nil])
     failed = Repo.aggregate(Investigation, :count, :id, where: [status: "failed", deleted_at: nil])
 
-    success_rate = if total > 0, do: (completed / total) * 100, else: 0.0
+    success_rate = if total > 0, do: completed / total * 100, else: 0.0
 
-    {:ok, %{
-      total: total,
-      active: active,
-      completed: completed,
-      failed: failed,
-      success_rate: Float.round(success_rate, 1)
-    }}
+    {:ok,
+     %{
+       total: total,
+       active: active,
+       completed: completed,
+       failed: failed,
+       success_rate: Float.round(success_rate, 1)
+     }}
   end
 
   @doc """
@@ -304,10 +309,11 @@ defmodule PrismaticWeb.Contexts.Investigations do
 
     Investigation
     |> where([i], is_nil(i.deleted_at))
-    |> where([i],
+    |> where(
+      [i],
       ilike(i.target, ^search_term) or
-      ilike(i.description, ^search_term) or
-      ilike(i.notes, ^search_term)
+        ilike(i.description, ^search_term) or
+        ilike(i.notes, ^search_term)
     )
     |> apply_filters(opts)
     |> apply_sorting(Keyword.get(opts, :sort_by, :inserted_at))
@@ -325,7 +331,8 @@ defmodule PrismaticWeb.Contexts.Investigations do
   def save_investigation(analysis_id, results, metadata \\ %{}) do
     investigation_attrs = %{
       "analysis_id" => analysis_id,
-      "investigation_id" => analysis_id, # Use analysis_id as investigation_id for compatibility
+      # Use analysis_id as investigation_id for compatibility
+      "investigation_id" => analysis_id,
       "type" => "email",
       "target" => metadata[:target_email] || Map.get(metadata, "target_email"),
       "results" => results,
@@ -362,6 +369,7 @@ defmodule PrismaticWeb.Contexts.Investigations do
   defp filter_by_created_by(query, created_by), do: where(query, [i], i.created_by == ^created_by)
 
   defp filter_by_date_range(query, nil), do: query
+
   defp filter_by_date_range(query, {start_date, end_date}) do
     where(query, [i], i.inserted_at >= ^start_date and i.inserted_at <= ^end_date)
   end
@@ -378,6 +386,7 @@ defmodule PrismaticWeb.Contexts.Investigations do
   defp apply_pagination(query, nil, nil), do: query
   defp apply_pagination(query, limit, nil), do: limit(query, ^(limit || 50))
   defp apply_pagination(query, nil, offset), do: offset(query, ^(offset || 0))
+
   defp apply_pagination(query, limit, offset) do
     query
     |> limit(^(limit || 50))
@@ -395,31 +404,37 @@ defmodule PrismaticWeb.Contexts.Investigations do
 
   defp filter_by_investigation_status(query, nil), do: query
   defp filter_by_investigation_status(query, "all"), do: query
+
   defp filter_by_investigation_status(query, status) when is_binary(status) do
     where(query, [i], i.status == ^status)
   end
 
   defp filter_by_investigation_type(query, nil), do: query
   defp filter_by_investigation_type(query, "all"), do: query
+
   defp filter_by_investigation_type(query, type) when is_binary(type) do
     where(query, [i], i.type == ^type)
   end
 
   defp filter_by_investigation_date_range(query, nil), do: query
   defp filter_by_investigation_date_range(query, "all"), do: query
+
   defp filter_by_investigation_date_range(query, "today") do
-    today = DateTime.utc_now() |> DateTime.beginning_of_day()
+    today = DateTime.beginning_of_day(DateTime.utc_now())
     where(query, [i], i.inserted_at >= ^today)
   end
 
   defp apply_investigation_sorting(query, "created_at_desc") do
     order_by(query, [i], desc: i.inserted_at)
   end
+
   defp apply_investigation_sorting(query, "created_at_asc") do
     order_by(query, [i], asc: i.inserted_at)
   end
+
   defp apply_investigation_sorting(query, "status") do
     order_by(query, [i], asc: i.status)
   end
+
   defp apply_investigation_sorting(query, _), do: order_by(query, [i], desc: i.inserted_at)
 end

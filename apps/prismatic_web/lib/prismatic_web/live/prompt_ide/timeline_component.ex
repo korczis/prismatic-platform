@@ -73,12 +73,18 @@ defmodule PrismaticWeb.PromptIde.TimelineComponent do
               class="px-2 py-1 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600"
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M15 19l-7-7 7-7"
+                >
+                </path>
               </svg>
             </button>
 
             <span class="text-xs text-gray-600 dark:text-gray-400">
-              Page <%= @page %> of <%= @total_pages %>
+              Page {@page} of {@total_pages}
             </span>
 
             <button
@@ -89,7 +95,8 @@ defmodule PrismaticWeb.PromptIde.TimelineComponent do
               class="px-2 py-1 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600"
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7">
+                </path>
               </svg>
             </button>
           </div>
@@ -115,7 +122,8 @@ defmodule PrismaticWeb.PromptIde.TimelineComponent do
                     "timeline-item relative pl-10 pr-4 py-3 w-full text-left rounded-lg border transition-all",
                     if(@selected == execution.id,
                       do: "bg-blue-50 dark:bg-blue-900/20 border-blue-500 shadow-md",
-                      else: "bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600"
+                      else:
+                        "bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600"
                     )
                   ]}
                 >
@@ -135,23 +143,23 @@ defmodule PrismaticWeb.PromptIde.TimelineComponent do
                           "px-2 py-0.5 text-xs font-semibold rounded",
                           status_badge_class(execution.status)
                         ]}>
-                          <%= format_status(execution.status) %>
+                          {format_status(execution.status)}
                         </span>
 
                         <%!-- Execution ID --%>
                         <span class="text-xs font-mono text-gray-600 dark:text-gray-400">
-                          <%= execution.id %>
+                          {execution.id}
                         </span>
                       </div>
 
                       <%!-- Prompt Name --%>
                       <div class="text-sm font-medium text-gray-900 dark:text-white mb-1">
-                        <%= execution.prompt_name || "Untitled Prompt" %>
+                        {execution.prompt_name || "Untitled Prompt"}
                       </div>
 
                       <%!-- Timestamp --%>
                       <div class="text-xs text-gray-500 dark:text-gray-400">
-                        <%= format_relative_time(execution.created_at) %>
+                        {format_relative_time(execution.created_at)}
                       </div>
 
                       <%!-- Execution Stats --%>
@@ -159,26 +167,54 @@ defmodule PrismaticWeb.PromptIde.TimelineComponent do
                         <div class="flex items-center space-x-3 mt-2 text-xs text-gray-600 dark:text-gray-400">
                           <div class="flex items-center space-x-1">
                             <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                              <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                              >
+                              </path>
                             </svg>
-                            <span><%= format_duration(execution.stats.duration) %></span>
+                            <span>{format_duration(execution.stats.duration)}</span>
                           </div>
 
                           <%= if execution.stats.steps_completed do %>
                             <div class="flex items-center space-x-1">
-                              <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                              <svg
+                                class="w-3 h-3"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                              >
+                                <path
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  stroke-width="2"
+                                  d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
+                                >
+                                </path>
                               </svg>
-                              <span><%= execution.stats.steps_completed %> steps</span>
+                              <span>{execution.stats.steps_completed} steps</span>
                             </div>
                           <% end %>
 
                           <%= if execution.stats.changes do %>
                             <div class="flex items-center space-x-1">
-                              <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                              <svg
+                                class="w-3 h-3"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                              >
+                                <path
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  stroke-width="2"
+                                  d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"
+                                >
+                                </path>
                               </svg>
-                              <span><%= execution.stats.changes %> files changed</span>
+                              <span>{execution.stats.changes} files changed</span>
                             </div>
                           <% end %>
                         </div>
@@ -188,8 +224,17 @@ defmodule PrismaticWeb.PromptIde.TimelineComponent do
                     <%!-- Action Icons --%>
                     <%= if @selected == execution.id do %>
                       <div class="flex items-center space-x-2">
-                        <svg class="w-5 h-5 text-blue-600 dark:text-blue-400" fill="currentColor" viewBox="0 0 20 20">
-                          <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                        <svg
+                          class="w-5 h-5 text-blue-600 dark:text-blue-400"
+                          fill="currentColor"
+                          viewBox="0 0 20 20"
+                        >
+                          <path
+                            fill-rule="evenodd"
+                            d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                            clip-rule="evenodd"
+                          >
+                          </path>
                         </svg>
                       </div>
                     <% end %>
@@ -202,11 +247,24 @@ defmodule PrismaticWeb.PromptIde.TimelineComponent do
       <% else %>
         <div class="timeline-empty flex-1 flex items-center justify-center text-center p-4">
           <div>
-            <svg class="w-16 h-16 mx-auto text-gray-300 dark:text-gray-600 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            <svg
+              class="w-16 h-16 mx-auto text-gray-300 dark:text-gray-600 mb-3"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+              >
+              </path>
             </svg>
             <p class="text-gray-500 dark:text-gray-400">No execution history</p>
-            <p class="text-sm text-gray-400 dark:text-gray-500 mt-1">Execute a prompt to start building history</p>
+            <p class="text-sm text-gray-400 dark:text-gray-500 mt-1">
+              Execute a prompt to start building history
+            </p>
           </div>
         </div>
       <% end %>
@@ -265,7 +323,7 @@ defmodule PrismaticWeb.PromptIde.TimelineComponent do
     cond do
       diff_seconds < 60 -> "#{diff_seconds}s ago"
       diff_seconds < 3600 -> "#{div(diff_seconds, 60)}m ago"
-      diff_seconds < 86400 -> "#{div(diff_seconds, 3600)}h ago"
+      diff_seconds < 86_400 -> "#{div(diff_seconds, 3600)}h ago"
       true -> Calendar.strftime(datetime, "%Y-%m-%d %H:%M")
     end
   end

@@ -13,8 +13,8 @@ defmodule PrismaticWeb.Ops.OperationLive do
   """
   use PrismaticWeb, :live_view
 
-  alias PrismaticWeb.Ops
   alias PrismaticWeb.Accounts.Permissions
+  alias PrismaticWeb.Ops
 
   @impl true
   def mount(%{"slug" => slug}, _session, socket) do
@@ -229,11 +229,11 @@ defmodule PrismaticWeb.Ops.OperationLive do
           user_permissions={@user_permissions}
           executing_playbook={@executing_playbook}
         />
-
-        <!-- Navigation Tabs -->
+        
+    <!-- Navigation Tabs -->
         <.operation_tabs active_tab={@active_tab} operation={@operation} />
-
-        <!-- Tab Content -->
+        
+    <!-- Tab Content -->
         <div class="bg-white dark:bg-gray-800 shadow-sm rounded-lg border border-gray-200 dark:border-gray-700">
           <%= case @active_tab do %>
             <% :overview -> %>
@@ -301,7 +301,8 @@ defmodule PrismaticWeb.Ops.OperationLive do
     %{
       can_view: Permissions.can_access_classification?(role, operation.classification_level),
       can_edit: can_modify_operation?(user, operation),
-      can_execute: can_execute_operations?(user) && Permissions.can_access_classification?(role, operation.classification_level),
+      can_execute:
+        can_execute_operations?(user) && Permissions.can_access_classification?(role, operation.classification_level),
       can_assign: can_modify_operation?(user, operation),
       can_view_metrics: Permissions.can_view_ops_metrics?(role),
       can_view_audit: Permissions.can_view_ops_audit?(role),
@@ -312,8 +313,9 @@ defmodule PrismaticWeb.Ops.OperationLive do
 
   defp can_modify_operation?(user, operation) do
     role = get_user_role(user)
+
     Permissions.can_access_classification?(role, operation.classification_level) &&
-    (operation.created_by == user.id || operation.assigned_to == user.id || role == :admin)
+      (operation.created_by == user.id || operation.assigned_to == user.id || role == :admin)
   end
 
   defp can_execute_operations?(user) do
@@ -332,7 +334,7 @@ defmodule PrismaticWeb.Ops.OperationLive do
 
   defp maybe_clear_executing_playbook(socket, execution) do
     if execution.status in [:completed, :failed] &&
-       socket.assigns.executing_playbook == execution.playbook_id do
+         socket.assigns.executing_playbook == execution.playbook_id do
       assign(socket, :executing_playbook, nil)
     else
       socket
@@ -373,8 +375,7 @@ defmodule PrismaticWeb.Ops.OperationLive do
           <div class="flex items-center space-x-3">
             <%= if @executing_playbook do %>
               <div class="flex items-center text-sm text-blue-600 dark:text-blue-400">
-                <.icon name="hero-arrow-path" class="w-4 h-4 mr-2 animate-spin" />
-                Executing...
+                <.icon name="hero-arrow-path" class="w-4 h-4 mr-2 animate-spin" /> Executing...
               </div>
             <% end %>
             <%= if @user_permissions.can_edit do %>
@@ -392,20 +393,16 @@ defmodule PrismaticWeb.Ops.OperationLive do
     <div class="border-b border-gray-200 dark:border-gray-700">
       <nav class="-mb-px flex space-x-8" aria-label="Tabs">
         <.tab_link tab={:overview} active_tab={@active_tab} operation={@operation}>
-          <.icon name="hero-eye" class="w-5 h-5 mr-2" />
-          Overview
+          <.icon name="hero-eye" class="w-5 h-5 mr-2" /> Overview
         </.tab_link>
         <.tab_link tab={:playbooks} active_tab={@active_tab} operation={@operation}>
-          <.icon name="hero-document-text" class="w-5 h-5 mr-2" />
-          Playbooks
+          <.icon name="hero-document-text" class="w-5 h-5 mr-2" /> Playbooks
         </.tab_link>
         <.tab_link tab={:metrics} active_tab={@active_tab} operation={@operation}>
-          <.icon name="hero-chart-bar" class="w-5 h-5 mr-2" />
-          Metrics
+          <.icon name="hero-chart-bar" class="w-5 h-5 mr-2" /> Metrics
         </.tab_link>
         <.tab_link tab={:audit} active_tab={@active_tab} operation={@operation}>
-          <.icon name="hero-clipboard-document-list" class="w-5 h-5 mr-2" />
-          Audit Trail
+          <.icon name="hero-clipboard-document-list" class="w-5 h-5 mr-2" /> Audit Trail
         </.tab_link>
       </nav>
     </div>
@@ -421,7 +418,8 @@ defmodule PrismaticWeb.Ops.OperationLive do
         "flex items-center py-2 px-1 border-b-2 font-medium text-sm transition-colors duration-200",
         if(@active_tab == @tab,
           do: "border-indigo-500 text-indigo-600 dark:text-indigo-400",
-          else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+          else:
+            "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
         )
       ]}
     >
@@ -440,8 +438,8 @@ defmodule PrismaticWeb.Ops.OperationLive do
           <.operation_details operation={@operation} />
           <.recent_executions executions={@executions} />
         </div>
-
-        <!-- Sidebar -->
+        
+    <!-- Sidebar -->
         <div class="space-y-6">
           <.operation_stats operation={@operation} metrics={@metrics} />
           <.quick_actions operation={@operation} user_permissions={@user_permissions} />
@@ -536,7 +534,10 @@ defmodule PrismaticWeb.Ops.OperationLive do
 
   defp classification_badge_classes(:public), do: "bg-green-100 text-green-800 dark:bg-green-700 dark:text-green-300"
   defp classification_badge_classes(:internal), do: "bg-blue-100 text-blue-800 dark:bg-blue-700 dark:text-blue-300"
-  defp classification_badge_classes(:confidential), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-700 dark:text-yellow-300"
+
+  defp classification_badge_classes(:confidential),
+    do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-700 dark:text-yellow-300"
+
   defp classification_badge_classes(:secret), do: "bg-orange-100 text-orange-800 dark:bg-orange-700 dark:text-orange-300"
   defp classification_badge_classes(:top_secret), do: "bg-red-100 text-red-800 dark:bg-red-700 dark:text-red-300"
 

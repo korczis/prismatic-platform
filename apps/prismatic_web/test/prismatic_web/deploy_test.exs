@@ -17,7 +17,7 @@ defmodule PrismaticWeb.DeployTest do
       assert deployment.version == "v1.0.0"
       assert deployment.status == "in_progress"
       assert deployment.pipeline_id == "pipeline-456"
-      assert deployment.started_at != nil
+      assert deployment.started_at
     end
 
     test "create_deployment/1 returns error with invalid attributes" do
@@ -35,17 +35,19 @@ defmodule PrismaticWeb.DeployTest do
 
     test "list_deployments/1 returns deployments ordered by started_at desc" do
       # Create test deployments
-      {:ok, deployment1} = Deploy.create_deployment(%{
-        deployment_id: "deploy-1",
-        version: "v1.0.0",
-        status: "success"
-      })
+      {:ok, deployment1} =
+        Deploy.create_deployment(%{
+          deployment_id: "deploy-1",
+          version: "v1.0.0",
+          status: "success"
+        })
 
-      {:ok, deployment2} = Deploy.create_deployment(%{
-        deployment_id: "deploy-2",
-        version: "v1.1.0",
-        status: "in_progress"
-      })
+      {:ok, deployment2} =
+        Deploy.create_deployment(%{
+          deployment_id: "deploy-2",
+          version: "v1.1.0",
+          status: "in_progress"
+        })
 
       deployments = Deploy.list_deployments()
 
@@ -55,11 +57,12 @@ defmodule PrismaticWeb.DeployTest do
     end
 
     test "get_deployment_by_deployment_id/1 returns deployment when exists" do
-      {:ok, deployment} = Deploy.create_deployment(%{
-        deployment_id: "unique-deploy-123",
-        version: "v2.0.0",
-        status: "success"
-      })
+      {:ok, deployment} =
+        Deploy.create_deployment(%{
+          deployment_id: "unique-deploy-123",
+          version: "v2.0.0",
+          status: "success"
+        })
 
       found = Deploy.get_deployment_by_deployment_id("unique-deploy-123")
       assert found.id == deployment.id
@@ -72,29 +75,33 @@ defmodule PrismaticWeb.DeployTest do
 
     test "get_current_version/0 returns version of latest successful deployment" do
       # Create a successful deployment
-      {:ok, _deployment} = Deploy.create_deployment(%{
-        deployment_id: "success-deploy",
-        version: "v3.0.0",
-        status: "success"
-      })
+      {:ok, _deployment} =
+        Deploy.create_deployment(%{
+          deployment_id: "success-deploy",
+          version: "v3.0.0",
+          status: "success"
+        })
 
       # Update to mark as completed
       deployment = Deploy.get_deployment_by_deployment_id("success-deploy")
-      {:ok, _updated} = Deploy.update_deployment(deployment, %{
-        status: "success",
-        completed_at: DateTime.utc_now()
-      })
+
+      {:ok, _updated} =
+        Deploy.update_deployment(deployment, %{
+          status: "success",
+          completed_at: DateTime.utc_now()
+        })
 
       assert Deploy.get_current_version() == "v3.0.0"
     end
 
     test "trigger_rollback/1 creates rollback for valid version" do
       # Create a successful deployment to rollback to
-      {:ok, _deployment} = Deploy.create_deployment(%{
-        deployment_id: "rollback-target",
-        version: "v2.5.0",
-        status: "success"
-      })
+      {:ok, _deployment} =
+        Deploy.create_deployment(%{
+          deployment_id: "rollback-target",
+          version: "v2.5.0",
+          status: "success"
+        })
 
       assert {:ok, rollback_id} = Deploy.trigger_rollback("v2.5.0")
       assert is_binary(rollback_id)

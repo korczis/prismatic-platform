@@ -9,8 +9,10 @@ defmodule Mix.Tasks.Prismatic.Roles.Grant do
 
   use Mix.Task
 
+  alias PrismaticWeb.Accounts.Role
+  alias PrismaticWeb.Accounts.RoleBinding
+  alias PrismaticWeb.Accounts.User
   alias PrismaticWeb.Repo
-  alias PrismaticWeb.Accounts.{User, Role, RoleBinding}
 
   @impl Mix.Task
   def run([email, role_name]) do

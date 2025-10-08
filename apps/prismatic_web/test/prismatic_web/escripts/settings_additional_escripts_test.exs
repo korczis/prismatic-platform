@@ -4,6 +4,7 @@ defmodule PrismaticWeb.SettingsAdditionalEscriptsTest do
   """
 
   use ExUnit.Case, async: true
+
   alias PrismaticWeb.EscriptTestHelper
 
   @escript_base_path "scripts/features"

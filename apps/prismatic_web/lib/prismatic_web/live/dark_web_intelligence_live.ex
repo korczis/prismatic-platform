@@ -1160,7 +1160,10 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
         />
         <.metric_card
           title="Market Health"
-          value={Map.get(@marketplace_intelligence, :market_health, %{}) |> (fn mh -> "#{Map.get(mh, :active_markets, 0)}/#{Map.get(mh, :total_markets, 0)}" end).()}
+          value={
+            Map.get(@marketplace_intelligence, :market_health, %{})
+            |> (fn mh -> "#{Map.get(mh, :active_markets, 0)}/#{Map.get(mh, :total_markets, 0)}" end).()
+          }
           icon="❤️"
           color="green"
         />
@@ -1305,7 +1308,9 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
       <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
         <.metric_card
           title="Total Leaked Accounts"
-          value={Number.Delimit.number_to_delimited(Map.get(@credential_leaks, :total_leaked_accounts, 0))}
+          value={
+            Number.Delimit.number_to_delimited(Map.get(@credential_leaks, :total_leaked_accounts, 0))
+          }
           icon="🔐"
           color="red"
         />

@@ -1,5 +1,6 @@
 defmodule PrismaticWeb.Components.LLM.InputBarTest do
   use PrismaticWeb.ConnCase
+
   import Phoenix.LiveViewTest
 
   alias PrismaticWeb.Components.LLM.InputBar

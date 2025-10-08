@@ -107,8 +107,10 @@ defmodule PrismaticWeb.SelfHealing.ADRSEngine do
       cond do
         status == :critical and length(issues) > 0 ->
           {:ok, %{action: :trigger_self_healing, issues: issues, reason: "Critical system health"}}
+
         status == :degraded and length(issues) > 0 ->
           {:ok, %{action: :monitor_and_alert, issues: issues, reason: "Degraded system health"}}
+
         true ->
           :no_decision
       end
@@ -171,5 +173,4 @@ defmodule PrismaticWeb.SelfHealing.ADRSEngine do
 
     def respond(_), do: :no_response
   end
-
 end

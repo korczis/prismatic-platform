@@ -68,16 +68,16 @@ defmodule PrismaticWeb.Apps.SettingsLive do
           page_title="App Settings"
         />
       </div>
-
-      <!-- Page Header -->
+      
+    <!-- Page Header -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <.page_header
           title={"⚙️ Settings: #{@app_data.name}"}
           subtitle="Configure application settings and preferences"
         />
       </div>
-
-      <!-- Main Content -->
+      
+    <!-- Main Content -->
       <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
         <%= if @loading do %>
           <.loading_spinner />
@@ -162,8 +162,8 @@ defmodule PrismaticWeb.Apps.SettingsLive do
           </div>
         </form>
       </div>
-
-      <!-- Feature Flags -->
+      
+    <!-- Feature Flags -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
           Feature Flags
@@ -181,14 +181,15 @@ defmodule PrismaticWeb.Apps.SettingsLive do
               </div>
               <label class="relative inline-flex items-center cursor-pointer">
                 <input type="checkbox" checked={flag.enabled} class="sr-only peer" />
-                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 dark:peer-focus:ring-blue-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-blue-600"></div>
+                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 dark:peer-focus:ring-blue-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-blue-600">
+                </div>
               </label>
             </div>
           <% end %>
         </div>
       </div>
-
-      <!-- Environment Variables -->
+      
+    <!-- Environment Variables -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
           Environment Variables
@@ -226,7 +227,7 @@ defmodule PrismaticWeb.Apps.SettingsLive do
       status: :running
     }
 
-    socket |> assign(:app_data, app_data)
+    assign(socket, :app_data, app_data)
   end
 
   defp load_app_settings(socket) do
@@ -237,7 +238,7 @@ defmodule PrismaticWeb.Apps.SettingsLive do
       cache_enabled: true
     }
 
-    socket |> assign(:app_settings, settings)
+    assign(socket, :app_settings, settings)
   end
 
   defp load_feature_flags(socket) do
@@ -248,7 +249,7 @@ defmodule PrismaticWeb.Apps.SettingsLive do
       %{name: "Debug Mode", description: "Enable debug logging and tools", enabled: false}
     ]
 
-    socket |> assign(:feature_flags, flags)
+    assign(socket, :feature_flags, flags)
   end
 
   # Loading Spinner

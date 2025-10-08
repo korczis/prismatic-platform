@@ -64,7 +64,7 @@ defmodule PrismaticWeb.Property.AgentRegistryPropertyTest do
         search_agents: fn q ->
           Enum.filter(agents, fn agent ->
             String.contains?(String.downcase(agent.name), String.downcase(q)) or
-            String.contains?(String.downcase(agent.description || ""), String.downcase(q))
+              String.contains?(String.downcase(agent.description || ""), String.downcase(q))
           end)
         end
       ) do
@@ -169,14 +169,13 @@ defmodule PrismaticWeb.Property.AgentRegistryPropertyTest do
 
   property "filtering by multiple criteria works correctly" do
     forall {agents, filters} <- {non_empty(list(agent_generator())), filter_generator()} do
-      with_mock(AgentRegistry, [:passthrough],
-        list_agents: fn -> agents end
-      ) do
+      with_mock(AgentRegistry, [:passthrough], list_agents: fn -> agents end) do
         # Simulate multi-criteria filtering
-        filtered = agents
-        |> filter_by_classification(filters.classification)
-        |> filter_by_tier(filters.tier)
-        |> filter_by_status(filters.status)
+        filtered =
+          agents
+          |> filter_by_classification(filters.classification)
+          |> filter_by_tier(filters.tier)
+          |> filter_by_status(filters.status)
 
         # Each agent in result should match all criteria
         if filters.classification != "all" do
@@ -202,10 +201,11 @@ defmodule PrismaticWeb.Property.AgentRegistryPropertyTest do
       name <- non_empty(utf8()),
       classification <- classification_generator(),
       status <- status_generator(),
-      tier <- frequency([
-        {3, integer(1, 10)},
-        {1, nil}
-      ]),
+      tier <-
+        frequency([
+          {3, integer(1, 10)},
+          {1, nil}
+        ]),
       authority_level <- authority_level_generator(),
       specialization <- specialization_generator(),
       capabilities <- list(capability_generator(), min_length: 1, max_length: 10),
@@ -218,7 +218,7 @@ defmodule PrismaticWeb.Property.AgentRegistryPropertyTest do
       last_updated <- date_generator()
     ] do
       %{
-        id: "agent_#{:crypto.hash(:sha256, id) |> Base.encode16() |> String.slice(0, 8)}",
+        id: "agent_#{:sha256 |> :crypto.hash(id) |> Base.encode16() |> String.slice(0, 8)}",
         name: String.trim(name),
         classification: classification,
         status: status,
@@ -350,18 +350,21 @@ defmodule PrismaticWeb.Property.AgentRegistryPropertyTest do
 
   defp filter_generator do
     let [
-      classification <- frequency([
-        {3, "all"},
-        {1, classification_generator()}
-      ]),
-      tier <- frequency([
-        {3, "all"},
-        {1, integer(1, 10) |> to_string()}
-      ]),
-      status <- frequency([
-        {3, "all"},
-        {1, status_generator()}
-      ])
+      classification <-
+        frequency([
+          {3, "all"},
+          {1, classification_generator()}
+        ]),
+      tier <-
+        frequency([
+          {3, "all"},
+          {1, 1 |> integer(10) |> to_string()}
+        ]),
+      status <-
+        frequency([
+          {3, "all"},
+          {1, status_generator()}
+        ])
     ] do
       %{
         classification: classification,
@@ -380,22 +383,24 @@ defmodule PrismaticWeb.Property.AgentRegistryPropertyTest do
   defp count_by_field(agents, field) do
     agents
     |> Enum.group_by(&Map.get(&1, field))
-    |> Enum.map(fn {key, values} -> {key || "unknown", length(values)} end)
-    |> Map.new()
+    |> Map.new(fn {key, values} -> {key || "unknown", length(values)} end)
   end
 
   defp filter_by_classification(agents, "all"), do: agents
+
   defp filter_by_classification(agents, classification) do
     Enum.filter(agents, &(&1.classification == classification))
   end
 
   defp filter_by_tier(agents, "all"), do: agents
+
   defp filter_by_tier(agents, tier) do
     tier_int = String.to_integer(tier)
     Enum.filter(agents, &(&1.tier == tier_int))
   end
 
   defp filter_by_status(agents, "all"), do: agents
+
   defp filter_by_status(agents, status) do
     Enum.filter(agents, &(&1.status == status))
   end

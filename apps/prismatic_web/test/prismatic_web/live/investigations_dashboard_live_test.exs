@@ -1,6 +1,8 @@
 defmodule PrismaticWeb.InvestigationsDashboardLiveTest do
   use PrismaticWeb.ConnCase, async: true
+
   import Phoenix.LiveViewTest
+
   alias Prismatic.OSINT.Investigations
 
   # NOTE: Tests for database-backed investigations dashboard

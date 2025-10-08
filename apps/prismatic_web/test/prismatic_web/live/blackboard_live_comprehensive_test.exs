@@ -31,12 +31,18 @@ defmodule PrismaticWeb.BlackboardLiveComprehensiveTest do
       assert html =~ "Playground"
 
       # Check tab icons are present
-      assert html =~ "🏠"  # Overview
-      assert html =~ "📄"  # Frames
-      assert html =~ "🧩"  # Knowledge Sources
-      assert html =~ "⚡"  # Activations
-      assert html =~ "📊"  # Performance
-      assert html =~ "🎮"  # Playground
+      # Overview
+      assert html =~ "🏠"
+      # Frames
+      assert html =~ "📄"
+      # Knowledge Sources
+      assert html =~ "🧩"
+      # Activations
+      assert html =~ "⚡"
+      # Performance
+      assert html =~ "📊"
+      # Playground
+      assert html =~ "🎮"
     end
 
     test "overview tab is active by default", %{conn: conn} do
@@ -276,7 +282,8 @@ defmodule PrismaticWeb.BlackboardLiveComprehensiveTest do
       assert html =~ "Resource Utilization"
       assert html =~ "Memory"
       assert html =~ "Active Workers"
-      assert html =~ "bg-purple-600" or html =~ "bg-yellow-600"  # Progress bars
+      # Progress bars
+      assert html =~ "bg-purple-600" or html =~ "bg-yellow-600"
     end
   end
 
@@ -331,7 +338,7 @@ defmodule PrismaticWeb.BlackboardLiveComprehensiveTest do
         frame: %{
           type: "test",
           level: "raw",
-          data: "{\"test\": \"data\"}"
+          data: ~s({"test": "data"})
         }
       })
       |> render_submit()

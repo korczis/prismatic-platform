@@ -7,11 +7,14 @@ defmodule PrismaticWeb.Schemas.SocietyAgent do
   """
 
   use Ecto.Schema
+
   import Ecto.Changeset
   import Ecto.Query
 
   alias Prismatic.Repo
-  alias PrismaticWeb.Schemas.{Society, SocietyTask, SocietyCollaboration}
+  alias PrismaticWeb.Schemas.Society
+  alias PrismaticWeb.Schemas.SocietyCollaboration
+  alias PrismaticWeb.Schemas.SocietyTask
 
   @type agent_role :: :leader | :specialist | :worker | :advisor | :observer | :coordinator
   @type agent_status :: :active | :inactive | :busy | :unavailable | :suspended
@@ -96,8 +99,11 @@ defmodule PrismaticWeb.Schemas.SocietyAgent do
     validate_change(changeset, :capabilities, fn :capabilities, capabilities ->
       case capabilities do
         capabilities when is_list(capabilities) ->
-          invalid_caps = Enum.reject(capabilities, &(is_binary(&1) and String.length(&1) > 0 and String.length(&1) <= 100))
+          invalid_caps =
+            Enum.reject(capabilities, &(is_binary(&1) and String.length(&1) > 0 and String.length(&1) <= 100))
+
           if Enum.empty?(invalid_caps), do: [], else: [capabilities: "contains invalid capabilities"]
+
         _ ->
           [capabilities: "must be a list"]
       end
@@ -169,44 +175,40 @@ defmodule PrismaticWeb.Schemas.SocietyAgent do
   Gets a society agent by society and agent ID.
   """
   def get_society_agent_by_ids!(society_id, agent_id) do
-    from(sa in __MODULE__, where: sa.society_id == ^society_id and sa.agent_id == ^agent_id)
-    |> Repo.one!()
+    Repo.one!(from(sa in __MODULE__, where: sa.society_id == ^society_id and sa.agent_id == ^agent_id))
   end
 
   @doc """
   Lists all agents for a society.
   """
   def list_agents_by_society(society_id) do
-    from(sa in __MODULE__, where: sa.society_id == ^society_id)
-    |> Repo.all()
+    Repo.all(from(sa in __MODULE__, where: sa.society_id == ^society_id))
   end
 
   @doc """
   Lists active agents for a society.
   """
   def list_active_agents_by_society(society_id) do
-    from(sa in __MODULE__, where: sa.society_id == ^society_id and sa.status == "active")
-    |> Repo.all()
+    Repo.all(from(sa in __MODULE__, where: sa.society_id == ^society_id and sa.status == "active"))
   end
 
   @doc """
   Lists agents by role.
   """
   def list_agents_by_role(society_id, role) do
-    from(sa in __MODULE__, where: sa.society_id == ^society_id and sa.role == ^role)
-    |> Repo.all()
+    Repo.all(from(sa in __MODULE__, where: sa.society_id == ^society_id and sa.role == ^role))
   end
 
   @doc """
   Lists agents with specific capabilities.
   """
   def list_agents_with_capabilities(society_id, capabilities) when is_list(capabilities) do
-    from(sa in __MODULE__,
-      where: sa.society_id == ^society_id and
-             sa.status == "active" and
-             fragment("? && ?", sa.capabilities, ^capabilities)
+    Repo.all(
+      from(sa in __MODULE__,
+        where:
+          sa.society_id == ^society_id and sa.status == "active" and fragment("? && ?", sa.capabilities, ^capabilities)
+      )
     )
-    |> Repo.all()
   end
 
   @doc """
@@ -257,15 +259,17 @@ defmodule PrismaticWeb.Schemas.SocietyAgent do
   def calculate_contribution_score(%__MODULE__{} = society_agent) do
     total_tasks = society_agent.tasks_completed + society_agent.tasks_failed
 
-    score = if total_tasks > 0 do
-      base_score = society_agent.tasks_completed / total_tasks
+    score =
+      if total_tasks > 0 do
+        base_score = society_agent.tasks_completed / total_tasks
 
-      # Adjust score based on total task volume (more tasks = higher confidence)
-      volume_factor = min(total_tasks / 10, 1.0)
-      base_score * (0.5 + 0.5 * volume_factor)
-    else
-      0.5  # Neutral score for new agents
-    end
+        # Adjust score based on total task volume (more tasks = higher confidence)
+        volume_factor = min(total_tasks / 10, 1.0)
+        base_score * (0.5 + 0.5 * volume_factor)
+      else
+        # Neutral score for new agents
+        0.5
+      end
 
     society_agent
     |> changeset(%{contribution_score: Decimal.from_float(score)})

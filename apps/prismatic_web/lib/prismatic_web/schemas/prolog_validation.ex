@@ -6,6 +6,7 @@ defmodule PrismaticWeb.Schemas.PrologValidation do
   queries, and logical consistency analysis.
   """
   use Ecto.Schema
+
   import Ecto.Changeset
 
   alias PrismaticWeb.Schemas.ValidationResult

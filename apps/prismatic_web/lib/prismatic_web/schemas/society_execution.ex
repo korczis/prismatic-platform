@@ -7,11 +7,14 @@ defmodule PrismaticWeb.Schemas.SocietyExecution do
   """
 
   use Ecto.Schema
+
   import Ecto.Changeset
   import Ecto.Query
 
   alias Prismatic.Repo
-  alias PrismaticWeb.Schemas.{Society, SocietyWorkflow, SocietyCollaboration}
+  alias PrismaticWeb.Schemas.Society
+  alias PrismaticWeb.Schemas.SocietyCollaboration
+  alias PrismaticWeb.Schemas.SocietyWorkflow
 
   @type execution_status :: :pending | :initializing | :running | :paused | :completed | :failed | :cancelled | :timeout
   @type execution_mode :: :normal | :debug | :simulation | :test | :recovery
@@ -122,7 +125,16 @@ defmodule PrismaticWeb.Schemas.SocietyExecution do
       :actual_duration_ms
     ])
     |> validate_required([:society_id, :workflow_id, :status, :execution_mode, :trigger_type])
-    |> validate_inclusion(:status, ["pending", "initializing", "running", "paused", "completed", "failed", "cancelled", "timeout"])
+    |> validate_inclusion(:status, [
+      "pending",
+      "initializing",
+      "running",
+      "paused",
+      "completed",
+      "failed",
+      "cancelled",
+      "timeout"
+    ])
     |> validate_inclusion(:execution_mode, ["normal", "debug", "simulation", "test", "recovery"])
     |> validate_inclusion(:trigger_type, ["manual", "scheduled", "event", "api", "webhook", "dependency"])
     |> validate_number(:progress_percentage, greater_than_or_equal_to: 0, less_than_or_equal_to: 100)
@@ -216,6 +228,7 @@ defmodule PrismaticWeb.Schemas.SocietyExecution do
         agents when is_list(agents) ->
           invalid_agents = Enum.reject(agents, &(is_binary(&1) and String.length(&1) > 0))
           if Enum.empty?(invalid_agents), do: [], else: [participating_agents: "contains invalid agent IDs"]
+
         _ ->
           [participating_agents: "must be a list"]
       end
@@ -233,8 +246,9 @@ defmodule PrismaticWeb.Schemas.SocietyExecution do
 
   defp validate_start_before_completion(changeset, nil, _), do: changeset
   defp validate_start_before_completion(changeset, _, nil), do: changeset
+
   defp validate_start_before_completion(changeset, started_at, completed_at) do
-    if DateTime.compare(started_at, completed_at) == :gt do
+    if DateTime.after?(started_at, completed_at) do
       add_error(changeset, :completed_at, "must be after started_at")
     else
       changeset
@@ -297,7 +311,8 @@ defmodule PrismaticWeb.Schemas.SocietyExecution do
   Gets a society execution by ID with preloaded associations.
   """
   def get_society_execution_with_associations!(id) do
-    Repo.get!(__MODULE__, id)
+    __MODULE__
+    |> Repo.get!(id)
     |> Repo.preload([:society, :workflow, :parent_execution, :child_executions, :collaborations])
   end
 
@@ -324,8 +339,9 @@ defmodule PrismaticWeb.Schemas.SocietyExecution do
   """
   def list_active_executions(society_id) do
     from(e in __MODULE__,
-      where: e.society_id == ^society_id and
-             e.status in ["pending", "initializing", "running", "paused"]
+      where:
+        e.society_id == ^society_id and
+          e.status in ["pending", "initializing", "running", "paused"]
     )
     |> order_by([e], desc: e.inserted_at)
     |> Repo.all()
@@ -385,11 +401,11 @@ defmodule PrismaticWeb.Schemas.SocietyExecution do
   """
   def complete_execution(%__MODULE__{} = execution, result \\ %{}) do
     now = DateTime.utc_now()
-    actual_duration = if execution.started_at do
-      DateTime.diff(now, execution.started_at, :millisecond)
-    else
-      nil
-    end
+
+    actual_duration =
+      if execution.started_at do
+        DateTime.diff(now, execution.started_at, :millisecond)
+      end
 
     execution
     |> changeset(%{
@@ -407,11 +423,11 @@ defmodule PrismaticWeb.Schemas.SocietyExecution do
   """
   def fail_execution(%__MODULE__{} = execution, error_details \\ %{}) do
     now = DateTime.utc_now()
-    actual_duration = if execution.started_at do
-      DateTime.diff(now, execution.started_at, :millisecond)
-    else
-      nil
-    end
+
+    actual_duration =
+      if execution.started_at do
+        DateTime.diff(now, execution.started_at, :millisecond)
+      end
 
     execution
     |> changeset(%{
@@ -428,11 +444,11 @@ defmodule PrismaticWeb.Schemas.SocietyExecution do
   """
   def cancel_execution(%__MODULE__{} = execution) do
     now = DateTime.utc_now()
-    actual_duration = if execution.started_at do
-      DateTime.diff(now, execution.started_at, :millisecond)
-    else
-      nil
-    end
+
+    actual_duration =
+      if execution.started_at do
+        DateTime.diff(now, execution.started_at, :millisecond)
+      end
 
     execution
     |> changeset(%{
@@ -481,7 +497,7 @@ defmodule PrismaticWeb.Schemas.SocietyExecution do
   Adds participating agents to an execution.
   """
   def add_participating_agents(%__MODULE__{} = execution, agent_ids) when is_list(agent_ids) do
-    updated_agents = (execution.participating_agents ++ agent_ids) |> Enum.uniq()
+    updated_agents = Enum.uniq(execution.participating_agents ++ agent_ids)
 
     execution
     |> changeset(%{participating_agents: updated_agents})
@@ -492,17 +508,19 @@ defmodule PrismaticWeb.Schemas.SocietyExecution do
   Gets execution statistics.
   """
   def get_execution_stats(%__MODULE__{} = execution) do
-    duration = if execution.started_at and execution.completed_at do
-      DateTime.diff(execution.completed_at, execution.started_at, :millisecond)
-    else
-      execution.actual_duration_ms
-    end
+    duration =
+      if execution.started_at and execution.completed_at do
+        DateTime.diff(execution.completed_at, execution.started_at, :millisecond)
+      else
+        execution.actual_duration_ms
+      end
 
-    success_rate = if execution.steps_total > 0 do
-      execution.steps_completed / execution.steps_total * 100
-    else
-      0.0
-    end
+    success_rate =
+      if execution.steps_total > 0 do
+        execution.steps_completed / execution.steps_total * 100
+      else
+        0.0
+      end
 
     %{
       status: execution.status,
@@ -540,12 +558,17 @@ defmodule PrismaticWeb.Schemas.SocietyExecution do
   """
   def get_duration_ms(%__MODULE__{} = execution) do
     cond do
-      execution.actual_duration_ms -> execution.actual_duration_ms
+      execution.actual_duration_ms ->
+        execution.actual_duration_ms
+
       execution.started_at and execution.completed_at ->
         DateTime.diff(execution.completed_at, execution.started_at, :millisecond)
+
       execution.started_at ->
         DateTime.diff(DateTime.utc_now(), execution.started_at, :millisecond)
-      true -> 0
+
+      true ->
+        0
     end
   end
 
@@ -553,11 +576,6 @@ defmodule PrismaticWeb.Schemas.SocietyExecution do
   Gets recent executions for a society.
   """
   def get_recent_executions(society_id, limit \\ 10) do
-    from(e in __MODULE__,
-      where: e.society_id == ^society_id,
-      order_by: [desc: e.inserted_at],
-      limit: ^limit
-    )
-    |> Repo.all()
+    Repo.all(from(e in __MODULE__, where: e.society_id == ^society_id, order_by: [desc: e.inserted_at], limit: ^limit))
   end
 end

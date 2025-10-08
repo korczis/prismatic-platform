@@ -1,5 +1,6 @@
 defmodule PrismaticWeb.LLM.HubLiveTest do
   use PrismaticWeb.ConnCase
+
   import Phoenix.LiveViewTest
 
   @moduletag :llm_ui

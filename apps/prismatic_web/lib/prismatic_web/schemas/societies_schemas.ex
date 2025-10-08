@@ -6,8 +6,9 @@ defmodule PrismaticWeb.Schemas.SocietiesSchemas do
   including societies, members, tasks, and runtime management.
   """
 
-  require OpenApiSpex
   alias OpenApiSpex.Schema
+
+  require OpenApiSpex
 
   defmodule Society do
     @moduledoc "Society schema"
@@ -19,7 +20,11 @@ defmodule PrismaticWeb.Schemas.SocietiesSchemas do
         id: %Schema{type: :string, format: :uuid, description: "Unique society identifier"},
         name: %Schema{type: :string, description: "Society name"},
         type: %Schema{type: :string, enum: ["osint", "threat", "compliance", "custom"], description: "Society type"},
-        status: %Schema{type: :string, enum: ["created", "active", "idle", "paused", "archived"], description: "Society status"},
+        status: %Schema{
+          type: :string,
+          enum: ["created", "active", "idle", "paused", "archived"],
+          description: "Society status"
+        },
         description: %Schema{type: :string, description: "Society description", nullable: true},
         goals: %Schema{type: :array, items: %Schema{type: :string}, description: "Society goals"},
         capabilities: %Schema{type: :array, items: %Schema{type: :string}, description: "Society capabilities"},
@@ -28,8 +33,17 @@ defmodule PrismaticWeb.Schemas.SocietiesSchemas do
         total_tasks: %Schema{type: :integer, description: "Total number of tasks"},
         completed_tasks: %Schema{type: :integer, description: "Number of completed tasks"},
         failed_tasks: %Schema{type: :integer, description: "Number of failed tasks"},
-        avg_completion_time_ms: %Schema{type: :number, description: "Average task completion time in milliseconds", nullable: true},
-        last_active_at: %Schema{type: :string, format: :"date-time", description: "Last activity timestamp", nullable: true},
+        avg_completion_time_ms: %Schema{
+          type: :number,
+          description: "Average task completion time in milliseconds",
+          nullable: true
+        },
+        last_active_at: %Schema{
+          type: :string,
+          format: :"date-time",
+          description: "Last activity timestamp",
+          nullable: true
+        },
         inserted_at: %Schema{type: :string, format: :"date-time", description: "Creation timestamp"},
         updated_at: %Schema{type: :string, format: :"date-time", description: "Last update timestamp"}
       },
@@ -47,7 +61,7 @@ defmodule PrismaticWeb.Schemas.SocietiesSchemas do
         total_tasks: 15,
         completed_tasks: 12,
         failed_tasks: 1,
-        avg_completion_time_ms: 3600000,
+        avg_completion_time_ms: 3_600_000,
         last_active_at: "2024-01-01T12:00:00Z",
         inserted_at: "2024-01-01T10:00:00Z",
         updated_at: "2024-01-01T12:00:00Z"
@@ -65,7 +79,11 @@ defmodule PrismaticWeb.Schemas.SocietiesSchemas do
         id: %Schema{type: :string, format: :uuid, description: "Unique member identifier"},
         society_id: %Schema{type: :string, format: :uuid, description: "Society identifier"},
         agent_id: %Schema{type: :string, description: "Agent identifier"},
-        role: %Schema{type: :string, enum: ["leader", "specialist", "worker", "advisor", "observer"], description: "Member role"},
+        role: %Schema{
+          type: :string,
+          enum: ["leader", "specialist", "worker", "advisor", "observer"],
+          description: "Member role"
+        },
         status: %Schema{type: :string, enum: ["active", "inactive", "busy", "unavailable"], description: "Member status"},
         capabilities: %Schema{type: :array, items: %Schema{type: :string}, description: "Member capabilities"},
         configuration: %Schema{type: :object, description: "Member configuration"},
@@ -73,7 +91,12 @@ defmodule PrismaticWeb.Schemas.SocietiesSchemas do
         tasks_failed: %Schema{type: :integer, description: "Number of failed tasks"},
         contribution_score: %Schema{type: :number, description: "Contribution score (0.0-1.0)", nullable: true},
         joined_at: %Schema{type: :string, format: :"date-time", description: "Join timestamp"},
-        last_active_at: %Schema{type: :string, format: :"date-time", description: "Last activity timestamp", nullable: true},
+        last_active_at: %Schema{
+          type: :string,
+          format: :"date-time",
+          description: "Last activity timestamp",
+          nullable: true
+        },
         inserted_at: %Schema{type: :string, format: :"date-time", description: "Creation timestamp"},
         updated_at: %Schema{type: :string, format: :"date-time", description: "Last update timestamp"}
       },
@@ -108,13 +131,21 @@ defmodule PrismaticWeb.Schemas.SocietiesSchemas do
         society_id: %Schema{type: :string, format: :uuid, description: "Society identifier"},
         title: %Schema{type: :string, description: "Task title"},
         description: %Schema{type: :string, description: "Task description", nullable: true},
-        status: %Schema{type: :string, enum: ["pending", "planning", "in_progress", "review", "completed", "failed", "cancelled"], description: "Task status"},
+        status: %Schema{
+          type: :string,
+          enum: ["pending", "planning", "in_progress", "review", "completed", "failed", "cancelled"],
+          description: "Task status"
+        },
         priority: %Schema{type: :string, enum: ["critical", "high", "normal", "low"], description: "Task priority"},
         requirements: %Schema{type: :object, description: "Task requirements"},
         plan: %Schema{type: :object, description: "Execution plan", nullable: true},
         result: %Schema{type: :object, description: "Task result", nullable: true},
         assigned_members: %Schema{type: :array, items: %Schema{type: :string}, description: "Assigned member IDs"},
-        dependencies: %Schema{type: :array, items: %Schema{type: :string, format: :uuid}, description: "Task dependencies"},
+        dependencies: %Schema{
+          type: :array,
+          items: %Schema{type: :string, format: :uuid},
+          description: "Task dependencies"
+        },
         progress_percentage: %Schema{type: :integer, minimum: 0, maximum: 100, description: "Progress percentage"},
         estimated_duration_ms: %Schema{type: :integer, description: "Estimated duration in milliseconds", nullable: true},
         actual_duration_ms: %Schema{type: :integer, description: "Actual duration in milliseconds", nullable: true},
@@ -144,7 +175,7 @@ defmodule PrismaticWeb.Schemas.SocietiesSchemas do
         assigned_members: ["osint-analyst-001", "data-collector-001"],
         dependencies: [],
         progress_percentage: 45,
-        estimated_duration_ms: 28800000,
+        estimated_duration_ms: 28_800_000,
         actual_duration_ms: nil,
         started_at: "2024-01-01T10:00:00Z",
         completed_at: nil,
@@ -198,7 +229,11 @@ defmodule PrismaticWeb.Schemas.SocietiesSchemas do
           properties: %{
             name: %Schema{type: :string, description: "Society name"},
             description: %Schema{type: :string, description: "Society description", nullable: true},
-            status: %Schema{type: :string, enum: ["created", "active", "idle", "paused", "archived"], description: "Society status"},
+            status: %Schema{
+              type: :string,
+              enum: ["created", "active", "idle", "paused", "archived"],
+              description: "Society status"
+            },
             goals: %Schema{type: :array, items: %Schema{type: :string}, description: "Society goals"},
             capabilities: %Schema{type: :array, items: %Schema{type: :string}, description: "Society capabilities"},
             configuration: %Schema{type: :object, description: "Society configuration"},
@@ -218,7 +253,11 @@ defmodule PrismaticWeb.Schemas.SocietiesSchemas do
       type: :object,
       properties: %{
         agent_id: %Schema{type: :string, description: "Agent identifier"},
-        role: %Schema{type: :string, enum: ["leader", "specialist", "worker", "advisor", "observer"], description: "Member role"}
+        role: %Schema{
+          type: :string,
+          enum: ["leader", "specialist", "worker", "advisor", "observer"],
+          description: "Member role"
+        }
       },
       required: [:agent_id, :role],
       example: %{
@@ -238,7 +277,11 @@ defmodule PrismaticWeb.Schemas.SocietiesSchemas do
         topic: %Schema{type: :string, description: "Investigation topic"},
         target: %Schema{type: :string, description: "Investigation target", nullable: true},
         scope: %Schema{type: :array, items: %Schema{type: :string}, description: "Investigation scope"},
-        priority: %Schema{type: :string, enum: ["critical", "high", "normal", "low"], description: "Investigation priority"},
+        priority: %Schema{
+          type: :string,
+          enum: ["critical", "high", "normal", "low"],
+          description: "Investigation priority"
+        },
         deadline: %Schema{type: :string, format: :"date-time", description: "Investigation deadline", nullable: true}
       },
       required: [:topic],

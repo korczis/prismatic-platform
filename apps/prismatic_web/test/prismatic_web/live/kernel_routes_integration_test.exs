@@ -1,8 +1,8 @@
 defmodule PrismaticWeb.KernelRoutesIntegrationTest do
   use PrismaticWeb.ConnCase
 
-  import Phoenix.LiveViewTest
   import LazyHTML
+  import Phoenix.LiveViewTest
 
   describe "Kernel Routes Integration" do
     test "all kernel routes are accessible and render properly", %{conn: conn} do

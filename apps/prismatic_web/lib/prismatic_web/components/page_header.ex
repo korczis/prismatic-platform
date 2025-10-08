@@ -7,8 +7,8 @@ defmodule PrismaticWeb.Components.PageHeader do
   """
   use Phoenix.Component
 
-  import PrismaticWeb.Components.TypographyComponents
   import PrismaticWeb.Components.SyncButton
+  import PrismaticWeb.Components.TypographyComponents
 
   @doc """
   Renders a standardized Flowbite page header.
@@ -37,7 +37,10 @@ defmodule PrismaticWeb.Components.PageHeader do
         </:title_content>
       </.page_header>
   """
-  attr :title, :string, default: nil, doc: "the page title with optional emoji/icon (use :title_content slot for components)"
+  attr :title, :string,
+    default: nil,
+    doc: "the page title with optional emoji/icon (use :title_content slot for components)"
+
   attr :subtitle, :string, default: nil, doc: "the page subtitle/description"
   attr :show_sync, :boolean, default: false, doc: "show sync button in header"
   attr :syncing, :boolean, default: false, doc: "whether sync is in progress"
@@ -60,7 +63,7 @@ defmodule PrismaticWeb.Components.PageHeader do
         <div class="flex-1">
           <.heading level={1} class="mb-2">
             <%= if @title_content != [] do %>
-              <%= render_slot(@title_content) %>
+              {render_slot(@title_content)}
             <% else %>
               {@title}
             <% end %>

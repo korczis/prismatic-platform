@@ -102,16 +102,16 @@ defmodule PrismaticWeb.Labs.ShowLive do
           page_title={"Lab: #{@lab_id}"}
         />
       </div>
-
-      <!-- Page Header -->
+      
+    <!-- Page Header -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <.page_header
           title={"🧪 Lab: #{@lab_data.name}"}
           subtitle={"#{@lab_data.domain} • #{@lab_data.status |> to_string() |> String.capitalize()}"}
         />
       </div>
-
-      <!-- Main Content -->
+      
+    <!-- Main Content -->
       <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
         <%= if @loading do %>
           <.loading_spinner />
@@ -160,8 +160,8 @@ defmodule PrismaticWeb.Labs.ShowLive do
           />
         </div>
       </div>
-
-      <!-- Resource Utilization -->
+      
+    <!-- Resource Utilization -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
           Resource Utilization
@@ -187,8 +187,8 @@ defmodule PrismaticWeb.Labs.ShowLive do
           </div>
         </div>
       </div>
-
-      <!-- Running Experiments -->
+      
+    <!-- Running Experiments -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
           Running Experiments
@@ -247,10 +247,10 @@ defmodule PrismaticWeb.Labs.ShowLive do
       model_type: "transformer",
       priority: "high",
       status: :active,
-      created_at: DateTime.add(DateTime.utc_now(), -86400 * 3, :second)
+      created_at: DateTime.add(DateTime.utc_now(), -86_400 * 3, :second)
     }
 
-    socket |> assign(:lab_data, lab_data)
+    assign(socket, :lab_data, lab_data)
   end
 
   defp load_experiments(socket) do
@@ -282,21 +282,22 @@ defmodule PrismaticWeb.Labs.ShowLive do
       storage: 23
     }
 
-    socket |> assign(:resource_usage, resource_usage)
+    assign(socket, :resource_usage, resource_usage)
   end
 
   defp update_lab_metrics(socket), do: socket
 
   defp update_experiment_progress(socket) do
     # Update progress for running experiments
-    updated_experiments = Enum.map(socket.assigns.running_experiments, fn experiment ->
-      if experiment.status == :running do
-        new_progress = min(100, experiment.progress + :rand.uniform(5))
-        %{experiment | progress: new_progress}
-      else
-        experiment
-      end
-    end)
+    updated_experiments =
+      Enum.map(socket.assigns.running_experiments, fn experiment ->
+        if experiment.status == :running do
+          new_progress = min(100, experiment.progress + :rand.uniform(5))
+          %{experiment | progress: new_progress}
+        else
+          experiment
+        end
+      end)
 
     assign(socket, :running_experiments, updated_experiments)
   end

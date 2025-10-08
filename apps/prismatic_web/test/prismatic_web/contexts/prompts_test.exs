@@ -1,8 +1,11 @@
 defmodule PrismaticWeb.Contexts.PromptsTest do
   use PrismaticWeb.DataCase
 
+  alias Ecto.Association.NotLoaded
   alias PrismaticWeb.Contexts.Prompts
-  alias PrismaticWeb.Schemas.{Prompt, PromptVersion, PromptRun}
+  alias PrismaticWeb.Schemas.Prompt
+  alias PrismaticWeb.Schemas.PromptRun
+  alias PrismaticWeb.Schemas.PromptVersion
 
   describe "create_prompt/2" do
     test "creates a prompt with valid attributes" do
@@ -84,8 +87,8 @@ defmodule PrismaticWeb.Contexts.PromptsTest do
       {:ok, prompt} = Prompts.create_prompt(%{title: "Test", body: "Body"})
 
       found_prompt = Prompts.get_prompt(prompt.id, [:versions, :runs])
-      assert %Ecto.Association.NotLoaded{} != found_prompt.versions
-      assert %Ecto.Association.NotLoaded{} != found_prompt.runs
+      assert %NotLoaded{} != found_prompt.versions
+      assert %NotLoaded{} != found_prompt.runs
     end
   end
 
@@ -161,19 +164,21 @@ defmodule PrismaticWeb.Contexts.PromptsTest do
 
   describe "list_prompts/2" do
     setup do
-      {:ok, prompt1} = Prompts.create_prompt(%{
-        title: "First Prompt",
-        body: "Body 1",
-        tags: ["tag1", "common"],
-        engine: "eex"
-      })
+      {:ok, prompt1} =
+        Prompts.create_prompt(%{
+          title: "First Prompt",
+          body: "Body 1",
+          tags: ["tag1", "common"],
+          engine: "eex"
+        })
 
-      {:ok, prompt2} = Prompts.create_prompt(%{
-        title: "Second Prompt",
-        body: "Body 2",
-        tags: ["tag2", "common"],
-        engine: "liquid"
-      })
+      {:ok, prompt2} =
+        Prompts.create_prompt(%{
+          title: "Second Prompt",
+          body: "Body 2",
+          tags: ["tag2", "common"],
+          engine: "liquid"
+        })
 
       %{prompt1: prompt1, prompt2: prompt2}
     end
@@ -224,11 +229,12 @@ defmodule PrismaticWeb.Contexts.PromptsTest do
 
   describe "search_prompts/2" do
     test "searches prompts with filters" do
-      {:ok, _prompt} = Prompts.create_prompt(%{
-        title: "Customer Service Prompt",
-        body: "Hello {{CUSTOMER_NAME}}",
-        tags: ["customer", "service"]
-      })
+      {:ok, _prompt} =
+        Prompts.create_prompt(%{
+          title: "Customer Service Prompt",
+          body: "Hello {{CUSTOMER_NAME}}",
+          tags: ["customer", "service"]
+        })
 
       results = Prompts.search_prompts(%{search: "customer"})
       assert length(results) == 1
@@ -258,10 +264,11 @@ defmodule PrismaticWeb.Contexts.PromptsTest do
 
   describe "render_prompt/3" do
     test "renders prompt with valid variables" do
-      {:ok, prompt} = Prompts.create_prompt(%{
-        title: "Test",
-        body: "Hello {{NAME}}, welcome to {{PLATFORM}}!"
-      })
+      {:ok, prompt} =
+        Prompts.create_prompt(%{
+          title: "Test",
+          body: "Hello {{NAME}}, welcome to {{PLATFORM}}!"
+        })
 
       variables = %{"NAME" => "John", "PLATFORM" => "Prismatic"}
 
@@ -270,10 +277,11 @@ defmodule PrismaticWeb.Contexts.PromptsTest do
     end
 
     test "returns error with missing required variables" do
-      {:ok, prompt} = Prompts.create_prompt(%{
-        title: "Test",
-        body: "Hello {{NAME}}!"
-      })
+      {:ok, prompt} =
+        Prompts.create_prompt(%{
+          title: "Test",
+          body: "Hello {{NAME}}!"
+        })
 
       assert {:error, errors} = Prompts.render_prompt(prompt, %{})
       assert is_map(errors)
@@ -282,33 +290,37 @@ defmodule PrismaticWeb.Contexts.PromptsTest do
 
   describe "preview_prompt/3" do
     test "renders prompt preview with placeholders for missing variables" do
-      {:ok, prompt} = Prompts.create_prompt(%{
-        title: "Test",
-        body: "Hello {{NAME}}, age {{AGE:int=25}}!"
-      })
+      {:ok, prompt} =
+        Prompts.create_prompt(%{
+          title: "Test",
+          body: "Hello {{NAME}}, age {{AGE:int=25}}!"
+        })
 
       assert {:ok, preview} = Prompts.preview_prompt(prompt, %{"NAME" => "John"})
       assert preview =~ "Hello John"
-      assert preview =~ "25"  # Default value used
+      # Default value used
+      assert preview =~ "25"
     end
   end
 
   describe "validate_prompt_variables/2" do
     test "validates variables successfully" do
-      {:ok, prompt} = Prompts.create_prompt(%{
-        title: "Test",
-        body: "Hello {{NAME}}!"
-      })
+      {:ok, prompt} =
+        Prompts.create_prompt(%{
+          title: "Test",
+          body: "Hello {{NAME}}!"
+        })
 
       assert {:ok, validated} = Prompts.validate_prompt_variables(prompt, %{"NAME" => "John"})
       assert validated["NAME"] == "John"
     end
 
     test "returns validation errors" do
-      {:ok, prompt} = Prompts.create_prompt(%{
-        title: "Test",
-        body: "Hello {{NAME}}!"
-      })
+      {:ok, prompt} =
+        Prompts.create_prompt(%{
+          title: "Test",
+          body: "Hello {{NAME}}!"
+        })
 
       assert {:error, errors} = Prompts.validate_prompt_variables(prompt, %{})
       assert errors["NAME"]
@@ -337,7 +349,8 @@ defmodule PrismaticWeb.Contexts.PromptsTest do
       assert "tag1" in tags
       assert "tag2" in tags
       assert "common" in tags
-      assert length(Enum.uniq(tags)) == length(tags)  # All tags are unique
+      # All tags are unique
+      assert length(Enum.uniq(tags)) == length(tags)
     end
   end
 

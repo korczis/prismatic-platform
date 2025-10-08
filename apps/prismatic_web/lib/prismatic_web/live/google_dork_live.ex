@@ -12,7 +12,9 @@ defmodule PrismaticWeb.GoogleDorkLive do
   """
 
   use PrismaticWeb, :live_view
-  alias Prismatic.OSINT.{GoogleDorks, GoogleDork}
+
+  alias Prismatic.OSINT.GoogleDork
+  alias Prismatic.OSINT.GoogleDorks
 
   @impl true
   def mount(%{"slug" => slug}, _session, socket) do
@@ -72,6 +74,7 @@ defmodule PrismaticWeb.GoogleDorkLive do
       case perform_google_search(query) do
         {:ok, results} ->
           send(parent, {:search_results, results})
+
         {:error, error} ->
           send(parent, {:search_error, error})
       end
@@ -90,9 +93,7 @@ defmodule PrismaticWeb.GoogleDorkLive do
     query = URI.encode_www_form(socket.assigns.built_query)
     google_url = "https://www.google.com/search?q=#{query}"
 
-    {:noreply,
-     socket
-     |> push_event("open_url", %{url: google_url})}
+    {:noreply, push_event(socket, "open_url", %{url: google_url})}
   end
 
   @impl true
@@ -124,25 +125,19 @@ defmodule PrismaticWeb.GoogleDorkLive do
 
   defp initialize_variable_values(variable_defs, variable_names) do
     metadata_map =
-      variable_defs
-      |> Enum.map(fn def ->
+      Map.new(variable_defs, fn def ->
         {def["name"], def["example"] || ""}
       end)
-      |> Enum.into(%{})
 
-    variable_names
-    |> Enum.map(fn name ->
+    Map.new(variable_names, fn name ->
       {name, Map.get(metadata_map, name, "")}
     end)
-    |> Enum.into(%{})
   end
 
   defp build_variable_metadata(variable_defs) do
-    variable_defs
-    |> Enum.map(fn def ->
+    Map.new(variable_defs, fn def ->
       {def["name"], def}
     end)
-    |> Enum.into(%{})
   end
 
   defp build_query(dork, variable_values) do
@@ -159,13 +154,15 @@ defmodule PrismaticWeb.GoogleDorkLive do
     # Simulate Google search with mock results for demonstration
     # In production, this would use a real search API like Custom Search API
 
-    Process.sleep(1000) # Simulate network delay
+    # Simulate network delay
+    Process.sleep(1000)
 
     mock_results = [
       %{
         title: "Example Document - #{String.slice(query, 0..30)}",
         url: "https://example.com/document.pdf",
-        snippet: "This is a mock search result for the query: #{query}. In a real implementation, this would be actual search results from Google.",
+        snippet:
+          "This is a mock search result for the query: #{query}. In a real implementation, this would be actual search results from Google.",
         display_url: "example.com"
       },
       %{

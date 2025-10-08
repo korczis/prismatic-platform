@@ -26,6 +26,7 @@ defmodule PrismaticWeb.DashboardAnalyticsEscriptsTest do
   """
 
   use ExUnit.Case, async: true
+
   alias PrismaticWeb.EscriptTestHelper
 
   @escript_base_path "scripts/features"
@@ -65,7 +66,7 @@ defmodule PrismaticWeb.DashboardAnalyticsEscriptsTest do
 
     test "contains module definition" do
       {:ok, escript} = EscriptTestHelper.validate_escript_file(@escript_path)
-      assert escript.main_module != nil
+      assert escript.main_module
     end
   end
 

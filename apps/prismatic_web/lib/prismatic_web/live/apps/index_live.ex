@@ -4,6 +4,7 @@ defmodule PrismaticWeb.Apps.IndexLive do
   """
 
   use PrismaticWeb, :live_view
+
   import PrismaticWeb.Components.Navigation
 
   @impl true
@@ -140,15 +141,11 @@ defmodule PrismaticWeb.Apps.IndexLive do
             navigate={~p"/apps/#{@app.id}"}
             class="flex-1 inline-flex justify-center items-center px-3 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50"
           >
-            <.icon name="hero-eye" class="w-4 h-4 mr-1" />
-            View
+            <.icon name="hero-eye" class="w-4 h-4 mr-1" /> View
           </.link>
 
-          <button
-            class="flex-1 inline-flex justify-center items-center px-3 py-2 border border-blue-300 shadow-sm text-sm font-medium rounded-md text-blue-700 bg-blue-50 hover:bg-blue-100"
-          >
-            <.icon name="hero-play" class="w-4 h-4 mr-1" />
-            Launch
+          <button class="flex-1 inline-flex justify-center items-center px-3 py-2 border border-blue-300 shadow-sm text-sm font-medium rounded-md text-blue-700 bg-blue-50 hover:bg-blue-100">
+            <.icon name="hero-play" class="w-4 h-4 mr-1" /> Launch
           </button>
         </div>
       </div>

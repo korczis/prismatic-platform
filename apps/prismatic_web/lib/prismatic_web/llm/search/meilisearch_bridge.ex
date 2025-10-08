@@ -245,6 +245,7 @@ defmodule PrismaticWeb.LLM.Search.MeilisearchBridge do
     url = System.get_env("MEILISEARCH_URL", "http://localhost:7700")
     key = System.get_env("MEILISEARCH_MASTER_KEY", "")
     index = "llm_turns"
+
     doc = %{
       id: turn.id,
       content: turn.content,
@@ -254,6 +255,7 @@ defmodule PrismaticWeb.LLM.Search.MeilisearchBridge do
       model: turn.model,
       created_at: turn.inserted_at
     }
+
     headers = [{"X-Meili-API-Key", key}]
     Req.post!("#{url}/indexes/#{index}/documents", json: [doc], headers: headers)
     :ok
@@ -263,6 +265,7 @@ defmodule PrismaticWeb.LLM.Search.MeilisearchBridge do
     url = System.get_env("MEILISEARCH_URL", "http://localhost:7700")
     key = System.get_env("MEILISEARCH_MASTER_KEY", "")
     index = "llm_prompts"
+
     doc = %{
       id: prompt.id,
       body: prompt.body,
@@ -270,6 +273,7 @@ defmodule PrismaticWeb.LLM.Search.MeilisearchBridge do
       tags: prompt.tags,
       created_at: prompt.inserted_at
     }
+
     headers = [{"X-Meili-API-Key", key}]
     Req.post!("#{url}/indexes/#{index}/documents", json: [doc], headers: headers)
     :ok
@@ -285,6 +289,7 @@ defmodule PrismaticWeb.LLM.Search.MeilisearchBridge do
     params = %{q: query, limit: limit, offset: offset}
     headers = [{"X-Meili-API-Key", key}]
     resp = Req.get!("#{url}/indexes/#{index}/search", params: params, headers: headers)
+
     results =
       Enum.map(resp.body["hits"], fn hit ->
         %{
@@ -295,6 +300,7 @@ defmodule PrismaticWeb.LLM.Search.MeilisearchBridge do
           metadata: Map.drop(hit, ["id", "content", "body"])
         }
       end)
+
     {:ok, results}
   end
 

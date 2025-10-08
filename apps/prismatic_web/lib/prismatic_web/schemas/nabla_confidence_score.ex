@@ -6,6 +6,7 @@ defmodule PrismaticWeb.Schemas.NablaConfidenceScore do
   uncertainty measures, and belief coherence analysis.
   """
   use Ecto.Schema
+
   import Ecto.Changeset
 
   alias PrismaticWeb.Schemas.ValidationResult
@@ -151,8 +152,13 @@ defmodule PrismaticWeb.Schemas.NablaConfidenceScore do
       # Overall confidence should not exceed the minimum of coherence and strength
       max_expected = min(coherence, strength)
 
-      if overall > max_expected + 0.1 do  # Allow small tolerance
-        add_error(changeset, :overall_confidence, "overall confidence cannot significantly exceed belief coherence or evidence strength")
+      # Allow small tolerance
+      if overall > max_expected + 0.1 do
+        add_error(
+          changeset,
+          :overall_confidence,
+          "overall confidence cannot significantly exceed belief coherence or evidence strength"
+        )
       else
         changeset
       end

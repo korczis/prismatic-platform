@@ -79,17 +79,17 @@ defmodule PrismaticWeb.RouterTest do
         case result do
           {:ok, _view, html} ->
             assert html =~ expected_content || html =~ "404",
-              "Route #{path} should contain '#{expected_content}' but got: #{String.slice(html, 0, 200)}..."
+                   "Route #{path} should contain '#{expected_content}' but got: #{String.slice(html, 0, 200)}..."
 
           {:error, {:live_redirect, %{to: redirect_path}}} ->
             # Live redirect is acceptable for some routes
             assert is_binary(redirect_path),
-              "Route #{path} redirected to #{redirect_path}"
+                   "Route #{path} redirected to #{redirect_path}"
 
           {:error, {:redirect, %{to: redirect_path}}} ->
             # Regular redirect is acceptable
             assert is_binary(redirect_path),
-              "Route #{path} redirected to #{redirect_path}"
+                   "Route #{path} redirected to #{redirect_path}"
 
           error ->
             flunk("Route #{path} failed with unexpected error: #{inspect(error)}")
@@ -148,12 +148,12 @@ defmodule PrismaticWeb.RouterTest do
           {:ok, view, html} ->
             # Check for navigation elements
             assert html =~ "Dashboard" || html =~ "navigation" || html =~ "navbar",
-              "Page #{path} should have navigation"
+                   "Page #{path} should have navigation"
 
             # Check for dropdown functionality
             assert has_element?(view, "[phx-click*='toggle']") ||
-                   has_element?(view, "[data-dropdown-toggle]"),
-              "Page #{path} should have dropdown toggles"
+                     has_element?(view, "[data-dropdown-toggle]"),
+                   "Page #{path} should have dropdown toggles"
 
           _ ->
             # Skip if route has issues
@@ -215,7 +215,7 @@ defmodule PrismaticWeb.RouterTest do
         case result do
           {:ok, _view, html} ->
             assert html =~ "Ops" || html =~ "Operations",
-              "Route #{path} should contain Ops-related content"
+                   "Route #{path} should contain Ops-related content"
 
           error ->
             # Ops routes might not be fully implemented yet
@@ -246,7 +246,7 @@ defmodule PrismaticWeb.RouterTest do
           {:error, {:redirect, %{to: login_path}}} ->
             # Should redirect to login
             assert login_path =~ "/login" || login_path =~ "/auth",
-              "Protected route #{path} should redirect to login"
+                   "Protected route #{path} should redirect to login"
 
           _ ->
             # Other responses are acceptable
@@ -273,7 +273,7 @@ defmodule PrismaticWeb.RouterTest do
 
         # API routes should return JSON or redirect to auth
         assert conn.status in [200, 401, 403, 404],
-          "API route #{path} returned unexpected status: #{conn.status}"
+               "API route #{path} returned unexpected status: #{conn.status}"
       end
     end
   end
@@ -306,20 +306,22 @@ defmodule PrismaticWeb.RouterTest do
       # This test verifies our route naming is consistent
       routes = PrismaticWeb.Router.__routes__()
 
-      live_routes = Enum.filter(routes, & &1.plug == Phoenix.LiveView.Plug)
+      live_routes = Enum.filter(routes, &(&1.plug == Phoenix.LiveView.Plug))
 
       # Check that LiveView routes follow naming conventions
       for route <- live_routes do
         case route.path do
-          "/" -> assert true
+          "/" ->
+            assert true
+
           path ->
             # Routes should use hyphens, not underscores
             refute path =~ "_",
-              "Route #{path} should use hyphens instead of underscores"
+                   "Route #{path} should use hyphens instead of underscores"
 
             # Routes should be lowercase
             assert path == String.downcase(path),
-              "Route #{path} should be lowercase"
+                   "Route #{path} should be lowercase"
         end
       end
     end

@@ -8,18 +8,16 @@ defmodule PrismaticWeb.OpsDashboardLive do
 
   use PrismaticWeb, :live_view
 
-  alias Prismatic.Societies.{
-    WhiteOpsSociety,
-    BlackOpsSociety,
-    GrayOpsSociety,
-    TacticalOpsSociety,
-    StrategicOpsSociety,
-    PsychologicalOpsSociety,
-    CognitiveOpsSociety,
-    DefensiveOpsSociety,
-    ReconOpsSociety,
-    SynthesisOpsSociety
-  }
+  alias Prismatic.Societies.BlackOpsSociety
+  alias Prismatic.Societies.CognitiveOpsSociety
+  alias Prismatic.Societies.DefensiveOpsSociety
+  alias Prismatic.Societies.GrayOpsSociety
+  alias Prismatic.Societies.PsychologicalOpsSociety
+  alias Prismatic.Societies.ReconOpsSociety
+  alias Prismatic.Societies.StrategicOpsSociety
+  alias Prismatic.Societies.SynthesisOpsSociety
+  alias Prismatic.Societies.TacticalOpsSociety
+  alias Prismatic.Societies.WhiteOpsSociety
 
   @ops_categories [
     %{
@@ -193,12 +191,13 @@ defmodule PrismaticWeb.OpsDashboardLive do
     # Update relevant society status based on broadcast
     society_id = message[:society]
 
-    new_statuses = Map.update(
-      socket.assigns.society_statuses,
-      society_id,
-      %{last_activity: DateTime.utc_now()},
-      fn status -> Map.put(status, :last_activity, DateTime.utc_now()) end
-    )
+    new_statuses =
+      Map.update(
+        socket.assigns.society_statuses,
+        society_id,
+        %{last_activity: DateTime.utc_now()},
+        fn status -> Map.put(status, :last_activity, DateTime.utc_now()) end
+      )
 
     {:noreply, assign(socket, :society_statuses, new_statuses)}
   end
@@ -231,7 +230,8 @@ defmodule PrismaticWeb.OpsDashboardLive do
                     "px-3 py-2 text-sm font-medium rounded-l-lg",
                     if(@view_mode == "grid",
                       do: "bg-blue-600 text-white",
-                      else: "bg-white text-gray-700 hover:bg-gray-50 dark:bg-gray-700 dark:text-gray-200"
+                      else:
+                        "bg-white text-gray-700 hover:bg-gray-50 dark:bg-gray-700 dark:text-gray-200"
                     )
                   ]}
                 >
@@ -244,7 +244,8 @@ defmodule PrismaticWeb.OpsDashboardLive do
                     "px-3 py-2 text-sm font-medium rounded-r-lg",
                     if(@view_mode == "list",
                       do: "bg-blue-600 text-white",
-                      else: "bg-white text-gray-700 hover:bg-gray-50 dark:bg-gray-700 dark:text-gray-200"
+                      else:
+                        "bg-white text-gray-700 hover:bg-gray-50 dark:bg-gray-700 dark:text-gray-200"
                     )
                   ]}
                 >
@@ -255,8 +256,8 @@ defmodule PrismaticWeb.OpsDashboardLive do
           </div>
         </div>
       </div>
-
-      <!-- Filters and Search -->
+      
+    <!-- Filters and Search -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -275,8 +276,8 @@ defmodule PrismaticWeb.OpsDashboardLive do
                 />
               </form>
             </div>
-
-            <!-- Filter -->
+            
+    <!-- Filter -->
             <div>
               <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                 Filter by Status
@@ -288,16 +289,20 @@ defmodule PrismaticWeb.OpsDashboardLive do
               >
                 <option value="all" selected={@selected_filter == "all"}>All Operations</option>
                 <option value="active" selected={@selected_filter == "active"}>Active Only</option>
-                <option value="classified" selected={@selected_filter == "classified"}>Classified</option>
+                <option value="classified" selected={@selected_filter == "classified"}>
+                  Classified
+                </option>
                 <option value="tactical" selected={@selected_filter == "tactical"}>Tactical</option>
-                <option value="strategic" selected={@selected_filter == "strategic"}>Strategic</option>
+                <option value="strategic" selected={@selected_filter == "strategic"}>
+                  Strategic
+                </option>
               </select>
             </div>
           </div>
         </div>
       </div>
-
-      <!-- Ops Categories Display -->
+      
+    <!-- Ops Categories Display -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <%= if @view_mode == "grid" do %>
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -410,25 +415,28 @@ defmodule PrismaticWeb.OpsDashboardLive do
   # Private functions
 
   defp load_society_statuses(socket) do
-    statuses = Enum.reduce(@ops_categories, %{}, fn ops, acc ->
-      status = try do
-        case GenServer.call(ops.society, :health_check, 5000) do
-          %{status: status, agents_online: agents, last_activity: activity} ->
-            %{
-              status: status,
-              agents_online: agents,
-              last_activity: activity,
-              operational: true
-            }
-          _ ->
-            %{status: :unknown, operational: false}
-        end
-      catch
-        :exit, _ -> %{status: :offline, operational: false}
-      end
+    statuses =
+      Enum.reduce(@ops_categories, %{}, fn ops, acc ->
+        status =
+          try do
+            case GenServer.call(ops.society, :health_check, 5000) do
+              %{status: status, agents_online: agents, last_activity: activity} ->
+                %{
+                  status: status,
+                  agents_online: agents,
+                  last_activity: activity,
+                  operational: true
+                }
 
-      Map.put(acc, ops.id, status)
-    end)
+              _ ->
+                %{status: :unknown, operational: false}
+            end
+          catch
+            :exit, _ -> %{status: :offline, operational: false}
+          end
+
+        Map.put(acc, ops.id, status)
+      end)
 
     assign(socket, :society_statuses, statuses)
   end
@@ -452,7 +460,7 @@ defmodule PrismaticWeb.OpsDashboardLive do
 
     Enum.filter(ops_list, fn ops ->
       String.contains?(String.downcase(ops.name), query) or
-      String.contains?(String.downcase(ops.description), query)
+        String.contains?(String.downcase(ops.description), query)
     end)
   end
 
@@ -500,11 +508,20 @@ defmodule PrismaticWeb.OpsDashboardLive do
   defp background_color("pink"), do: "bg-pink-600"
   defp background_color(_), do: "bg-gray-600"
 
-  defp status_badge_class(%{status: :healthy}), do: "px-2 py-1 text-xs rounded-full bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-  defp status_badge_class(%{status: :degraded}), do: "px-2 py-1 text-xs rounded-full bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
-  defp status_badge_class(%{status: :critical}), do: "px-2 py-1 text-xs rounded-full bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
-  defp status_badge_class(%{status: :offline}), do: "px-2 py-1 text-xs rounded-full bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
-  defp status_badge_class(_), do: "px-2 py-1 text-xs rounded-full bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400"
+  defp status_badge_class(%{status: :healthy}),
+    do: "px-2 py-1 text-xs rounded-full bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+
+  defp status_badge_class(%{status: :degraded}),
+    do: "px-2 py-1 text-xs rounded-full bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+
+  defp status_badge_class(%{status: :critical}),
+    do: "px-2 py-1 text-xs rounded-full bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+
+  defp status_badge_class(%{status: :offline}),
+    do: "px-2 py-1 text-xs rounded-full bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
+
+  defp status_badge_class(_),
+    do: "px-2 py-1 text-xs rounded-full bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400"
 
   defp status_text(%{status: :healthy}), do: "Operational"
   defp status_text(%{status: :degraded}), do: "Degraded"
@@ -513,14 +530,15 @@ defmodule PrismaticWeb.OpsDashboardLive do
   defp status_text(_), do: "Unknown"
 
   defp format_last_activity(nil), do: "Never"
+
   defp format_last_activity(datetime) do
     diff = DateTime.diff(DateTime.utc_now(), datetime, :second)
 
     cond do
       diff < 60 -> "#{diff}s ago"
       diff < 3600 -> "#{div(diff, 60)}m ago"
-      diff < 86400 -> "#{div(diff, 3600)}h ago"
-      true -> "#{div(diff, 86400)}d ago"
+      diff < 86_400 -> "#{div(diff, 3600)}h ago"
+      true -> "#{div(diff, 86_400)}d ago"
     end
   end
 end

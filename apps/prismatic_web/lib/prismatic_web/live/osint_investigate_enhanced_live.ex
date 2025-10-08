@@ -13,11 +13,11 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
 
   use PrismaticWeb, :live_view
 
-  require Logger
-
   alias Prismatic.OSINT.InvestigationOrchestrator
   alias Prismatic.OSINT.Sources.EmailIntelligenceAdapter
   alias PrismaticWeb.Endpoint
+
+  require Logger
 
   @investigation_types [
     %{id: :person, name: "Person Intelligence", icon: "user", color: "blue"},
@@ -62,7 +62,7 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
 
   @impl true
   def handle_params(params, _url, socket) do
-    investigation_type = params["type"] |> parse_investigation_type()
+    investigation_type = parse_investigation_type(params["type"])
 
     socket =
       socket
@@ -209,6 +209,7 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
           state: new_state,
           progress: progress
         }
+
         [event | events]
       end)
 
@@ -227,17 +228,19 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
           progress: progress,
           metadata: metadata
         }
+
         [event | events]
       end)
 
     # Update UI with source completion
     if Map.has_key?(metadata, :source) do
-      socket = update(socket, :source_results, fn results ->
-        Map.put(results, metadata.source, %{
-          completed: true,
-          timestamp: DateTime.utc_now()
-        })
-      end)
+      socket =
+        update(socket, :source_results, fn results ->
+          Map.put(results, metadata.source, %{
+            completed: true,
+            timestamp: DateTime.utc_now()
+          })
+        end)
 
       {:noreply, socket}
     else
@@ -298,8 +301,7 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
                   phx-click="stop_investigation"
                   class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
                 >
-                  <.icon name="hero-stop" class="w-5 h-5 mr-2" />
-                  Stop Investigation
+                  <.icon name="hero-stop" class="w-5 h-5 mr-2" /> Stop Investigation
                 </button>
               <% end %>
 
@@ -307,8 +309,7 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
                 navigate={~p"/osint"}
                 class="inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm text-sm font-medium text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600"
               >
-                <.icon name="hero-arrow-left" class="w-5 h-5 mr-2" />
-                Back to Hub
+                <.icon name="hero-arrow-left" class="w-5 h-5 mr-2" /> Back to Hub
               </.link>
             </div>
           </div>
@@ -330,8 +331,7 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
                   class={[
                     "relative p-6 rounded-lg border-2 transition-all duration-200",
                     if(@investigation_type == type.id,
-                      do:
-                        "border-#{type.color}-600 bg-#{type.color}-50 dark:bg-#{type.color}-900/20",
+                      do: "border-#{type.color}-600 bg-#{type.color}-50 dark:bg-#{type.color}-900/20",
                       else: "border-gray-200 dark:border-gray-700 hover:border-#{type.color}-400"
                     )
                   ]}
@@ -353,8 +353,8 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
               <% end %>
             </div>
           </div>
-
-          <!-- Operation Profile Selector -->
+          
+    <!-- Operation Profile Selector -->
           <div class="mb-8">
             <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
               Operation Profile
@@ -387,8 +387,8 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
               <% end %>
             </div>
           </div>
-
-          <!-- Target Input -->
+          
+    <!-- Target Input -->
           <div class="mb-8">
             <.investigation_form
               type={@investigation_type}
@@ -397,8 +397,8 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
             />
           </div>
         <% end %>
-
-        <!-- Investigation Progress -->
+        
+    <!-- Investigation Progress -->
         <%= if @investigation_running do %>
           <.investigation_progress
             progress={@progress}
@@ -407,13 +407,13 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
             timeline_events={@timeline_events}
           />
         <% end %>
-
-        <!-- Investigation Results -->
+        
+    <!-- Investigation Results -->
         <%= if @current_state == :completed and map_size(@results) > 0 do %>
           <.investigation_results results={@results} type={@investigation_type} />
         <% end %>
-
-        <!-- Recent Investigations -->
+        
+    <!-- Recent Investigations -->
         <%= if !@investigation_running and length(@recent_investigations) > 0 do %>
           <div class="mt-12">
             <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
@@ -431,7 +431,10 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
 
   defp investigation_form(assigns) do
     ~H"""
-    <form phx-submit={@on_submit} class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+    <form
+      phx-submit={@on_submit}
+      class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 border border-gray-200 dark:border-gray-700"
+    >
       <div class="space-y-4">
         <div>
           <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
@@ -454,8 +457,7 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
           type="submit"
           class="w-full inline-flex items-center justify-center px-6 py-3 border border-transparent rounded-lg shadow-sm text-base font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200"
         >
-          <.icon name="hero-magnifying-glass" class="w-5 h-5 mr-2" />
-          Start Investigation
+          <.icon name="hero-magnifying-glass" class="w-5 h-5 mr-2" /> Start Investigation
         </button>
       </div>
     </form>
@@ -474,8 +476,8 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
             {format_state(@state)}
           </span>
         </div>
-
-        <!-- Progress Bar -->
+        
+    <!-- Progress Bar -->
         <div class="relative pt-1">
           <div class="flex mb-2 items-center justify-between">
             <div>
@@ -493,8 +495,8 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
           </div>
         </div>
       </div>
-
-      <!-- Source Results -->
+      
+    <!-- Source Results -->
       <%= if map_size(@source_results) > 0 do %>
         <div class="mb-6">
           <h4 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
@@ -506,7 +508,10 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
                 <%= if status.completed do %>
                   <.icon name="hero-check-circle" class="w-4 h-4 text-green-500 flex-shrink-0" />
                 <% else %>
-                  <.icon name="hero-arrow-path" class="w-4 h-4 text-yellow-500 flex-shrink-0 animate-spin" />
+                  <.icon
+                    name="hero-arrow-path"
+                    class="w-4 h-4 text-yellow-500 flex-shrink-0 animate-spin"
+                  />
                 <% end %>
                 <span class="text-gray-700 dark:text-gray-300 truncate">{source}</span>
               </div>
@@ -514,8 +519,8 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
           </div>
         </div>
       <% end %>
-
-      <!-- Timeline -->
+      
+    <!-- Timeline -->
       <%= if length(@timeline_events) > 0 do %>
         <div>
           <h4 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
@@ -553,8 +558,7 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
             phx-value-format="json"
             class="inline-flex items-center px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm text-sm font-medium text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600"
           >
-            <.icon name="hero-document-arrow-down" class="w-4 h-4 mr-2" />
-            Export JSON
+            <.icon name="hero-document-arrow-down" class="w-4 h-4 mr-2" /> Export JSON
           </button>
         </div>
       </div>
@@ -582,8 +586,8 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
             </dl>
           </div>
         <% end %>
-
-        <!-- Corroborated Facts -->
+        
+    <!-- Corroborated Facts -->
         <%= if Map.has_key?(@results, :corroborated_facts) and map_size(@results.corroborated_facts) > 0 do %>
           <div class="border-b border-gray-200 dark:border-gray-700 pb-4">
             <h4 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
@@ -609,8 +613,8 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
             </div>
           </div>
         <% end %>
-
-        <!-- Unique Findings -->
+        
+    <!-- Unique Findings -->
         <%= if Map.has_key?(@results, :unique_findings) and length(@results.unique_findings) > 0 do %>
           <div>
             <h4 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
@@ -634,8 +638,8 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
             </div>
           </div>
         <% end %>
-
-        <!-- Overall Confidence Score -->
+        
+    <!-- Overall Confidence Score -->
         <%= if Map.has_key?(@results, :overall_confidence) do %>
           <div class="bg-indigo-50 dark:bg-indigo-900/20 rounded-lg p-4 border border-indigo-200 dark:border-indigo-800">
             <div class="flex items-center justify-between">
@@ -713,6 +717,7 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
   ## Helper Functions
 
   defp parse_investigation_type(nil), do: :email
+
   defp parse_investigation_type(type) when is_binary(type) do
     String.to_existing_atom(type)
   rescue
@@ -749,10 +754,10 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
   end
 
   defp validate_target(target, _type) do
-    if String.trim(target) != "" do
-      {:ok, String.trim(target)}
-    else
+    if String.trim(target) == "" do
       {:error, "Target cannot be empty"}
+    else
+      {:ok, String.trim(target)}
     end
   end
 
@@ -782,6 +787,7 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
   defp format_timeline_event(_event), do: "Event"
 
   defp humanize_key(key) when is_atom(key), do: key |> Atom.to_string() |> humanize_key()
+
   defp humanize_key(key) when is_binary(key) do
     key
     |> String.replace("_", " ")

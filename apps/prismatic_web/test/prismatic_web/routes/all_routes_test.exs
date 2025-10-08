@@ -15,6 +15,7 @@ defmodule PrismaticWeb.Routes.AllRoutesTest do
   """
 
   use PrismaticWeb.ConnCase, async: true
+
   import Phoenix.LiveViewTest
   import PrismaticWeb.RouteTestHelpers
 

@@ -222,9 +222,10 @@ defmodule PrismaticWeb.Prompts.EexTransformerTest do
       assert {:error, "Body must be a string"} = EexTransformer.transform(123)
 
       assert {:error, "Template must be a string and variables must be a map"} =
-        EexTransformer.render(nil, %{})
+               EexTransformer.render(nil, %{})
+
       assert {:error, "Template must be a string and variables must be a map"} =
-        EexTransformer.render("template", "not_a_map")
+               EexTransformer.render("template", "not_a_map")
     end
   end
 end

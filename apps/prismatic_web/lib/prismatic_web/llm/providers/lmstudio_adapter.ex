@@ -233,15 +233,19 @@ defmodule PrismaticWeb.LLM.Providers.LMStudioAdapter do
     url = config.base_url || "http://localhost:1234/v1/chat/completions"
     timeout = config.timeout || 120_000
     headers = [{"content-type", "application/json"}]
+
     payload = %{
       model: opts.model,
       max_tokens: opts.max_tokens || 1024,
       messages: Enum.map(messages, fn m -> %{role: m.role, content: m.content} end)
     }
+
     resp = Req.post!(url, json: payload, headers: headers, receive_timeout: timeout)
+
     case resp.status do
       200 ->
         body = resp.body
+
         {:ok,
          %{
            stream?: false,
@@ -250,6 +254,7 @@ defmodule PrismaticWeb.LLM.Providers.LMStudioAdapter do
            usage: body["usage"],
            model: body["model"]
          }}
+
       _ ->
         Behaviour.error_response(:error, resp.body)
     end
@@ -259,20 +264,24 @@ defmodule PrismaticWeb.LLM.Providers.LMStudioAdapter do
     url = config.base_url || "http://localhost:1234/v1/chat/completions"
     timeout = config.timeout || 120_000
     headers = [{"content-type", "application/json"}]
+
     payload = %{
       model: opts.model,
       max_tokens: opts.max_tokens || 1024,
       stream: true,
       messages: Enum.map(messages, fn m -> %{role: m.role, content: m.content} end)
     }
+
     # NOTE: Real streaming would require chunked response parsing.
     # Here we simulate as a single response for simplicity.
     resp = Req.post!(url, json: payload, headers: headers, receive_timeout: timeout)
+
     case resp.status do
       200 ->
         body = resp.body
         content = body["choices"] |> List.first() |> Map.get("message") |> Map.get("content")
-        chunks = String.split(content || "", " ") |> Enum.map(&(&1 <> " "))
+        chunks = (content || "") |> String.split(" ") |> Enum.map(&(&1 <> " "))
+
         {:ok,
          %{
            stream?: true,
@@ -281,6 +290,7 @@ defmodule PrismaticWeb.LLM.Providers.LMStudioAdapter do
            usage: body["usage"],
            model: body["model"]
          }}
+
       _ ->
         Behaviour.error_response(:error, resp.body)
     end

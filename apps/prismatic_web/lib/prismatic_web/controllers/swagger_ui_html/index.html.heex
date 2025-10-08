@@ -1,390 +1,486 @@
 <!DOCTYPE html>
 <html lang="en" class="h-full">
-<head>
-  <meta charset="UTF-8">
-  <title><%= @page_title %> - Prismatic Platform</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <title>{@page_title} - Prismatic Platform</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    
+<!-- Flowbite CSS -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/flowbite@2.5.2/dist/flowbite.min.css"
+      rel="stylesheet"
+    />
+    
+<!-- Swagger UI CSS -->
+    <link
+      rel="stylesheet"
+      type="text/css"
+      href="https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/5.17.14/swagger-ui.css"
+    />
+    
+<!-- Custom Prismatic Theming -->
+    <style>
+      :root {
+        /* Prismatic Platform Colors */
+        --prismatic-primary: #3B82F6;
+        --prismatic-secondary: #1E40AF;
+        --prismatic-accent: #06B6D4;
+        --prismatic-success: #10B981;
+        --prismatic-warning: #F59E0B;
+        --prismatic-error: #EF4444;
+        --prismatic-dark: #1F2937;
+        --prismatic-light: #F9FAFB;
+      }
 
-  <!-- Flowbite CSS -->
-  <link href="https://cdn.jsdelivr.net/npm/flowbite@2.5.2/dist/flowbite.min.css" rel="stylesheet" />
+      /* Flowbite Integration */
+      body {
+        @apply bg-gray-50 dark:bg-gray-900;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      }
 
-  <!-- Swagger UI CSS -->
-  <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/5.17.14/swagger-ui.css" />
+      /* Custom Header Styling */
+      .prismatic-header {
+        @apply bg-white dark:bg-gray-800 shadow-lg border-b border-gray-200 dark:border-gray-700;
+      }
 
-  <!-- Custom Prismatic Theming -->
-  <style>
-    :root {
-      /* Prismatic Platform Colors */
-      --prismatic-primary: #3B82F6;
-      --prismatic-secondary: #1E40AF;
-      --prismatic-accent: #06B6D4;
-      --prismatic-success: #10B981;
-      --prismatic-warning: #F59E0B;
-      --prismatic-error: #EF4444;
-      --prismatic-dark: #1F2937;
-      --prismatic-light: #F9FAFB;
-    }
+      .prismatic-logo {
+        @apply text-2xl font-bold text-gray-900 dark:text-white;
+        background: linear-gradient(135deg, var(--prismatic-primary), var(--prismatic-accent));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
 
-    /* Flowbite Integration */
-    body {
-      @apply bg-gray-50 dark:bg-gray-900;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    }
+      /* Swagger UI Customizations */
+      .swagger-ui {
+        font-family: inherit !important;
+      }
 
-    /* Custom Header Styling */
-    .prismatic-header {
-      @apply bg-white dark:bg-gray-800 shadow-lg border-b border-gray-200 dark:border-gray-700;
-    }
+      .swagger-ui .topbar {
+        display: none !important;
+      }
 
-    .prismatic-logo {
-      @apply text-2xl font-bold text-gray-900 dark:text-white;
-      background: linear-gradient(135deg, var(--prismatic-primary), var(--prismatic-accent));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
+      .swagger-ui .info {
+        @apply bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6 mb-6;
+      }
 
-    /* Swagger UI Customizations */
-    .swagger-ui {
-      font-family: inherit !important;
-    }
+      .swagger-ui .info .title {
+        @apply text-3xl font-bold text-gray-900 dark:text-white mb-4;
+      }
 
-    .swagger-ui .topbar {
-      display: none !important;
-    }
+      .swagger-ui .info .description {
+        @apply text-gray-600 dark:text-gray-300 prose prose-blue dark:prose-invert max-w-none;
+      }
 
-    .swagger-ui .info {
-      @apply bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6 mb-6;
-    }
+      /* Operation Styling */
+      .swagger-ui .opblock {
+        @apply rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 mb-4 overflow-hidden;
+        background: white !important;
+      }
 
-    .swagger-ui .info .title {
-      @apply text-3xl font-bold text-gray-900 dark:text-white mb-4;
-    }
+      .swagger-ui .opblock.opblock-get {
+        border-left: 4px solid var(--prismatic-success) !important;
+      }
 
-    .swagger-ui .info .description {
-      @apply text-gray-600 dark:text-gray-300 prose prose-blue dark:prose-invert max-w-none;
-    }
+      .swagger-ui .opblock.opblock-post {
+        border-left: 4px solid var(--prismatic-primary) !important;
+      }
 
-    /* Operation Styling */
-    .swagger-ui .opblock {
-      @apply rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 mb-4 overflow-hidden;
-      background: white !important;
-    }
+      .swagger-ui .opblock.opblock-put {
+        border-left: 4px solid var(--prismatic-warning) !important;
+      }
 
-    .swagger-ui .opblock.opblock-get {
-      border-left: 4px solid var(--prismatic-success) !important;
-    }
+      .swagger-ui .opblock.opblock-delete {
+        border-left: 4px solid var(--prismatic-error) !important;
+      }
 
-    .swagger-ui .opblock.opblock-post {
-      border-left: 4px solid var(--prismatic-primary) !important;
-    }
+      .swagger-ui .opblock-summary {
+        @apply px-4 py-3 bg-gray-50 dark:bg-gray-700;
+      }
 
-    .swagger-ui .opblock.opblock-put {
-      border-left: 4px solid var(--prismatic-warning) !important;
-    }
+      .swagger-ui .opblock-summary-method {
+        @apply px-3 py-1 rounded-md font-medium text-sm;
+      }
 
-    .swagger-ui .opblock.opblock-delete {
-      border-left: 4px solid var(--prismatic-error) !important;
-    }
+      .swagger-ui .opblock-tag {
+        @apply text-lg font-semibold text-gray-800 dark:text-gray-200 mb-4;
+      }
 
-    .swagger-ui .opblock-summary {
-      @apply px-4 py-3 bg-gray-50 dark:bg-gray-700;
-    }
+      /* Tags Styling */
+      .swagger-ui .opblock-tag-section {
+        @apply bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 mb-6 overflow-hidden;
+      }
 
-    .swagger-ui .opblock-summary-method {
-      @apply px-3 py-1 rounded-md font-medium text-sm;
-    }
+      /* Response Styling */
+      .swagger-ui .responses-wrapper {
+        @apply bg-gray-50 dark:bg-gray-700 rounded-lg p-4;
+      }
 
-    .swagger-ui .opblock-tag {
-      @apply text-lg font-semibold text-gray-800 dark:text-gray-200 mb-4;
-    }
+      /* Try it out button */
+      .swagger-ui .btn.try-out__btn {
+        @apply bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg transition-colors;
+      }
 
-    /* Tags Styling */
-    .swagger-ui .opblock-tag-section {
-      @apply bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 mb-6 overflow-hidden;
-    }
+      .swagger-ui .btn.execute {
+        @apply bg-green-600 hover:bg-green-700 text-white font-medium py-2 px-4 rounded-lg transition-colors;
+      }
 
-    /* Response Styling */
-    .swagger-ui .responses-wrapper {
-      @apply bg-gray-50 dark:bg-gray-700 rounded-lg p-4;
-    }
+      /* Dark mode adjustments */
+      .dark .swagger-ui {
+        color: #F3F4F6;
+      }
 
-    /* Try it out button */
-    .swagger-ui .btn.try-out__btn {
-      @apply bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg transition-colors;
-    }
+      .dark .swagger-ui .opblock {
+        background: #374151 !important;
+      }
 
-    .swagger-ui .btn.execute {
-      @apply bg-green-600 hover:bg-green-700 text-white font-medium py-2 px-4 rounded-lg transition-colors;
-    }
+      .dark .swagger-ui .opblock-summary {
+        background: #4B5563 !important;
+      }
 
-    /* Dark mode adjustments */
-    .dark .swagger-ui {
-      color: #F3F4F6;
-    }
+      /* Breadcrumb styling */
+      .prismatic-breadcrumb {
+        @apply text-sm text-gray-500 dark:text-gray-400 mb-6;
+      }
 
-    .dark .swagger-ui .opblock {
-      background: #374151 !important;
-    }
+      .prismatic-breadcrumb a {
+        @apply text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 transition-colors;
+      }
 
-    .dark .swagger-ui .opblock-summary {
-      background: #4B5563 !important;
-    }
+      /* Custom scrollbar */
+      ::-webkit-scrollbar {
+        width: 8px;
+      }
 
-    /* Breadcrumb styling */
-    .prismatic-breadcrumb {
-      @apply text-sm text-gray-500 dark:text-gray-400 mb-6;
-    }
+      ::-webkit-scrollbar-track {
+        @apply bg-gray-100 dark:bg-gray-800;
+      }
 
-    .prismatic-breadcrumb a {
-      @apply text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 transition-colors;
-    }
+      ::-webkit-scrollbar-thumb {
+        @apply bg-gray-300 dark:bg-gray-600 rounded-full;
+      }
 
-    /* Custom scrollbar */
-    ::-webkit-scrollbar {
-      width: 8px;
-    }
-
-    ::-webkit-scrollbar-track {
-      @apply bg-gray-100 dark:bg-gray-800;
-    }
-
-    ::-webkit-scrollbar-thumb {
-      @apply bg-gray-300 dark:bg-gray-600 rounded-full;
-    }
-
-    ::-webkit-scrollbar-thumb:hover {
-      @apply bg-gray-400 dark:bg-gray-500;
-    }
-  </style>
-</head>
-<body class="h-full">
-  <!-- Prismatic Header -->
-  <header class="prismatic-header">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex items-center justify-between h-16">
-        <!-- Logo and Title -->
-        <div class="flex items-center space-x-4">
-          <div class="flex items-center space-x-2">
-            <!-- Crystal Logo -->
-            <div class="w-8 h-8 bg-gradient-to-br from-blue-500 to-cyan-400 rounded-lg flex items-center justify-center shadow-lg">
-              <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
-              </svg>
+      ::-webkit-scrollbar-thumb:hover {
+        @apply bg-gray-400 dark:bg-gray-500;
+      }
+    </style>
+  </head>
+  <body class="h-full">
+    <!-- Prismatic Header -->
+    <header class="prismatic-header">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16">
+          <!-- Logo and Title -->
+          <div class="flex items-center space-x-4">
+            <div class="flex items-center space-x-2">
+              <!-- Crystal Logo -->
+              <div class="w-8 h-8 bg-gradient-to-br from-blue-500 to-cyan-400 rounded-lg flex items-center justify-center shadow-lg">
+                <svg
+                  class="w-5 h-5 text-white"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M13 10V3L4 14h7v7l9-11h-7z"
+                  >
+                  </path>
+                </svg>
+              </div>
+              <span class="prismatic-logo">Prismatic</span>
             </div>
-            <span class="prismatic-logo">Prismatic</span>
+            <span class="text-gray-300 dark:text-gray-600">|</span>
+            <h1 class="text-xl font-semibold text-gray-900 dark:text-white">API Documentation</h1>
           </div>
-          <span class="text-gray-300 dark:text-gray-600">|</span>
-          <h1 class="text-xl font-semibold text-gray-900 dark:text-white">API Documentation</h1>
-        </div>
-
-        <!-- Navigation Links -->
-        <div class="flex items-center space-x-6">
-          <a href="/" class="text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white font-medium transition-colors">
-            Dashboard
-          </a>
-          <a href="/adapters" class="text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white font-medium transition-colors">
-            Platform
-          </a>
-          <!-- Dark mode toggle -->
-          <button
-            type="button"
-            id="theme-toggle"
-            class="text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:focus:ring-gray-700 rounded-lg text-sm p-2.5"
-          >
-            <svg id="theme-toggle-dark-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-              <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
-            </svg>
-            <svg id="theme-toggle-light-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-              <path d="M10 2L13.09 8.26L20 9L14 14.74L15.18 21.02L10 17.77L4.82 21.02L6 14.74L0 9L6.91 8.26L10 2Z"></path>
-            </svg>
-          </button>
+          
+<!-- Navigation Links -->
+          <div class="flex items-center space-x-6">
+            <a
+              href="/"
+              class="text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white font-medium transition-colors"
+            >
+              Dashboard
+            </a>
+            <a
+              href="/adapters"
+              class="text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white font-medium transition-colors"
+            >
+              Platform
+            </a>
+            <!-- Dark mode toggle -->
+            <button
+              type="button"
+              id="theme-toggle"
+              class="text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:focus:ring-gray-700 rounded-lg text-sm p-2.5"
+            >
+              <svg
+                id="theme-toggle-dark-icon"
+                class="hidden w-5 h-5"
+                fill="currentColor"
+                viewBox="0 0 20 20"
+              >
+                <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z">
+                </path>
+              </svg>
+              <svg
+                id="theme-toggle-light-icon"
+                class="hidden w-5 h-5"
+                fill="currentColor"
+                viewBox="0 0 20 20"
+              >
+                <path d="M10 2L13.09 8.26L20 9L14 14.74L15.18 21.02L10 17.77L4.82 21.02L6 14.74L0 9L6.91 8.26L10 2Z">
+                </path>
+              </svg>
+            </button>
+          </div>
         </div>
       </div>
-    </div>
-  </header>
-
-  <!-- Main Content -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-    <!-- Breadcrumb -->
-    <nav class="prismatic-breadcrumb" aria-label="Breadcrumb">
-      <ol class="inline-flex items-center space-x-1 md:space-x-3">
-        <li class="inline-flex items-center">
-          <a href="/" class="inline-flex items-center">
-            <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
-              <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"></path>
+    </header>
+    
+<!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <!-- Breadcrumb -->
+      <nav class="prismatic-breadcrumb" aria-label="Breadcrumb">
+        <ol class="inline-flex items-center space-x-1 md:space-x-3">
+          <li class="inline-flex items-center">
+            <a href="/" class="inline-flex items-center">
+              <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z">
+                </path>
+              </svg>
+              Home
+            </a>
+          </li>
+          <li>
+            <div class="flex items-center">
+              <svg class="w-6 h-6 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                <path
+                  fill-rule="evenodd"
+                  d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
+                  clip-rule="evenodd"
+                >
+                </path>
+              </svg>
+              <a href="/adapters" class="ml-1 md:ml-2">Platform</a>
+            </div>
+          </li>
+          <li aria-current="page">
+            <div class="flex items-center">
+              <svg class="w-6 h-6 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                <path
+                  fill-rule="evenodd"
+                  d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
+                  clip-rule="evenodd"
+                >
+                </path>
+              </svg>
+              <span class="ml-1 md:ml-2 text-gray-500 dark:text-gray-400">API Documentation</span>
+            </div>
+          </li>
+        </ol>
+      </nav>
+      
+<!-- API Description Banner -->
+      <div class="bg-gradient-to-r from-blue-600 to-cyan-600 rounded-lg shadow-lg p-6 mb-8 text-white">
+        <div class="flex items-center space-x-4">
+          <div class="flex-shrink-0">
+            <svg
+              class="w-12 h-12 text-white"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+              >
+              </path>
             </svg>
-            Home
-          </a>
-        </li>
-        <li>
-          <div class="flex items-center">
-            <svg class="w-6 h-6 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
-              <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
-            </svg>
-            <a href="/adapters" class="ml-1 md:ml-2">Platform</a>
           </div>
-        </li>
-        <li aria-current="page">
-          <div class="flex items-center">
-            <svg class="w-6 h-6 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
-              <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
-            </svg>
-            <span class="ml-1 md:ml-2 text-gray-500 dark:text-gray-400">API Documentation</span>
+          <div>
+            <h2 class="text-2xl font-bold mb-2">Prismatic Platform API</h2>
+            <p class="text-blue-100 leading-relaxed">
+              Comprehensive Intelligence Platform API with Model Context Protocol (MCP) integration,
+              OSINT operations, due diligence workflows, and multi-agent system coordination.
+            </p>
           </div>
-        </li>
-      </ol>
-    </nav>
-
-    <!-- API Description Banner -->
-    <div class="bg-gradient-to-r from-blue-600 to-cyan-600 rounded-lg shadow-lg p-6 mb-8 text-white">
-      <div class="flex items-center space-x-4">
-        <div class="flex-shrink-0">
-          <svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-          </svg>
         </div>
-        <div>
-          <h2 class="text-2xl font-bold mb-2">Prismatic Platform API</h2>
-          <p class="text-blue-100 leading-relaxed">
-            Comprehensive Intelligence Platform API with Model Context Protocol (MCP) integration,
-            OSINT operations, due diligence workflows, and multi-agent system coordination.
+      </div>
+      
+<!-- Quick Links -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+          <div class="flex items-center space-x-3 mb-3">
+            <div class="w-10 h-10 bg-green-100 dark:bg-green-900 rounded-lg flex items-center justify-center">
+              <svg
+                class="w-6 h-6 text-green-600 dark:text-green-400"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                >
+                </path>
+              </svg>
+            </div>
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">MCP Integration</h3>
+          </div>
+          <p class="text-gray-600 dark:text-gray-300 text-sm">
+            Claude Code introspection, tool execution, and real-time event streaming for development workflows.
+          </p>
+        </div>
+
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+          <div class="flex items-center space-x-3 mb-3">
+            <div class="w-10 h-10 bg-blue-100 dark:bg-blue-900 rounded-lg flex items-center justify-center">
+              <svg
+                class="w-6 h-6 text-blue-600 dark:text-blue-400"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                >
+                </path>
+              </svg>
+            </div>
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">OSINT Operations</h3>
+          </div>
+          <p class="text-gray-600 dark:text-gray-300 text-sm">
+            27,000+ EU data sources, real-time analysis, and comprehensive intelligence gathering workflows.
+          </p>
+        </div>
+
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+          <div class="flex items-center space-x-3 mb-3">
+            <div class="w-10 h-10 bg-purple-100 dark:bg-purple-900 rounded-lg flex items-center justify-center">
+              <svg
+                class="w-6 h-6 text-purple-600 dark:text-purple-400"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
+                >
+                </path>
+              </svg>
+            </div>
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+              Agent Coordination
+            </h3>
+          </div>
+          <p class="text-gray-600 dark:text-gray-300 text-sm">
+            180+ specialized AI agents for intelligence gathering, analysis, and automated workflows.
           </p>
         </div>
       </div>
-    </div>
-
-    <!-- Quick Links -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-        <div class="flex items-center space-x-3 mb-3">
-          <div class="w-10 h-10 bg-green-100 dark:bg-green-900 rounded-lg flex items-center justify-center">
-            <svg class="w-6 h-6 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
-            </svg>
-          </div>
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white">MCP Integration</h3>
-        </div>
-        <p class="text-gray-600 dark:text-gray-300 text-sm">
-          Claude Code introspection, tool execution, and real-time event streaming for development workflows.
-        </p>
+      
+<!-- Swagger UI Container -->
+      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
+        <div id="swagger-ui"></div>
       </div>
-
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-        <div class="flex items-center space-x-3 mb-3">
-          <div class="w-10 h-10 bg-blue-100 dark:bg-blue-900 rounded-lg flex items-center justify-center">
-            <svg class="w-6 h-6 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-            </svg>
-          </div>
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white">OSINT Operations</h3>
-        </div>
-        <p class="text-gray-600 dark:text-gray-300 text-sm">
-          27,000+ EU data sources, real-time analysis, and comprehensive intelligence gathering workflows.
-        </p>
-      </div>
-
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-        <div class="flex items-center space-x-3 mb-3">
-          <div class="w-10 h-10 bg-purple-100 dark:bg-purple-900 rounded-lg flex items-center justify-center">
-            <svg class="w-6 h-6 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
-            </svg>
-          </div>
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Agent Coordination</h3>
-        </div>
-        <p class="text-gray-600 dark:text-gray-300 text-sm">
-          180+ specialized AI agents for intelligence gathering, analysis, and automated workflows.
-        </p>
-      </div>
-    </div>
-
-    <!-- Swagger UI Container -->
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
-      <div id="swagger-ui"></div>
-    </div>
-  </main>
-
-  <!-- Swagger UI JavaScript -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/5.17.14/swagger-ui-bundle.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/5.17.14/swagger-ui-standalone-preset.js"></script>
-
-  <!-- Flowbite JavaScript -->
-  <script src="https://cdn.jsdelivr.net/npm/flowbite@2.5.2/dist/flowbite.min.js"></script>
-
-  <!-- Custom JavaScript -->
-  <script>
-    // Initialize Swagger UI
-    window.ui = SwaggerUIBundle({
-      url: '<%= @spec_url %>',
-      dom_id: '#swagger-ui',
-      presets: [
-        SwaggerUIBundle.presets.apis,
-        SwaggerUIStandalonePreset
-      ],
-      plugins: [
-        SwaggerUIBundle.plugins.DownloadUrl
-      ],
-      layout: "StandaloneLayout",
-      deepLinking: true,
-      defaultModelsExpandDepth: 3,
-      defaultModelExpandDepth: 3,
-      docExpansion: 'list',
-      filter: true,
-      tryItOutEnabled: true,
-      requestInterceptor: function(request) {
-        // Add custom headers if needed
-        return request;
-      },
-      responseInterceptor: function(response) {
-        return response;
-      }
-    });
-
-    // Dark mode toggle functionality
-    const themeToggleBtn = document.getElementById('theme-toggle');
-    const themeToggleDarkIcon = document.getElementById('theme-toggle-dark-icon');
-    const themeToggleLightIcon = document.getElementById('theme-toggle-light-icon');
-
-    // Check for saved theme preference or default to light mode
-    if (localStorage.getItem('color-theme') === 'dark' || (!localStorage.getItem('color-theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-      document.documentElement.classList.add('dark');
-      themeToggleLightIcon.classList.remove('hidden');
-    } else {
-      themeToggleDarkIcon.classList.remove('hidden');
-    }
-
-    themeToggleBtn.addEventListener('click', function() {
-      // Toggle icons
-      themeToggleDarkIcon.classList.toggle('hidden');
-      themeToggleLightIcon.classList.toggle('hidden');
-
-      // Toggle dark mode
-      if (document.documentElement.classList.contains('dark')) {
-        document.documentElement.classList.remove('dark');
-        localStorage.setItem('color-theme', 'light');
-      } else {
-        document.documentElement.classList.add('dark');
-        localStorage.setItem('color-theme', 'dark');
-      }
-    });
-
-    // Add custom styling after Swagger UI loads
-    window.addEventListener('load', function() {
-      setTimeout(function() {
-        // Hide the default Swagger topbar if it exists
-        const topbar = document.querySelector('.swagger-ui .topbar');
-        if (topbar) {
-          topbar.style.display = 'none';
+    </main>
+    
+<!-- Swagger UI JavaScript -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/5.17.14/swagger-ui-bundle.js">
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/5.17.14/swagger-ui-standalone-preset.js">
+    </script>
+    
+<!-- Flowbite JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/flowbite@2.5.2/dist/flowbite.min.js">
+    </script>
+    
+<!-- Custom JavaScript -->
+    <script>
+      // Initialize Swagger UI
+      window.ui = SwaggerUIBundle({
+        url: '<%= @spec_url %>',
+        dom_id: '#swagger-ui',
+        presets: [
+          SwaggerUIBundle.presets.apis,
+          SwaggerUIStandalonePreset
+        ],
+        plugins: [
+          SwaggerUIBundle.plugins.DownloadUrl
+        ],
+        layout: "StandaloneLayout",
+        deepLinking: true,
+        defaultModelsExpandDepth: 3,
+        defaultModelExpandDepth: 3,
+        docExpansion: 'list',
+        filter: true,
+        tryItOutEnabled: true,
+        requestInterceptor: function(request) {
+          // Add custom headers if needed
+          return request;
+        },
+        responseInterceptor: function(response) {
+          return response;
         }
+      });
 
-        // Add custom styling to operation blocks
-        const operations = document.querySelectorAll('.swagger-ui .opblock');
-        operations.forEach(function(operation) {
-          operation.style.marginBottom = '1rem';
-        });
-      }, 1000);
-    });
-  </script>
-</body>
+      // Dark mode toggle functionality
+      const themeToggleBtn = document.getElementById('theme-toggle');
+      const themeToggleDarkIcon = document.getElementById('theme-toggle-dark-icon');
+      const themeToggleLightIcon = document.getElementById('theme-toggle-light-icon');
+
+      // Check for saved theme preference or default to light mode
+      if (localStorage.getItem('color-theme') === 'dark' || (!localStorage.getItem('color-theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+        themeToggleLightIcon.classList.remove('hidden');
+      } else {
+        themeToggleDarkIcon.classList.remove('hidden');
+      }
+
+      themeToggleBtn.addEventListener('click', function() {
+        // Toggle icons
+        themeToggleDarkIcon.classList.toggle('hidden');
+        themeToggleLightIcon.classList.toggle('hidden');
+
+        // Toggle dark mode
+        if (document.documentElement.classList.contains('dark')) {
+          document.documentElement.classList.remove('dark');
+          localStorage.setItem('color-theme', 'light');
+        } else {
+          document.documentElement.classList.add('dark');
+          localStorage.setItem('color-theme', 'dark');
+        }
+      });
+
+      // Add custom styling after Swagger UI loads
+      window.addEventListener('load', function() {
+        setTimeout(function() {
+          // Hide the default Swagger topbar if it exists
+          const topbar = document.querySelector('.swagger-ui .topbar');
+          if (topbar) {
+            topbar.style.display = 'none';
+          }
+
+          // Add custom styling to operation blocks
+          const operations = document.querySelectorAll('.swagger-ui .opblock');
+          operations.forEach(function(operation) {
+            operation.style.marginBottom = '1rem';
+          });
+        }, 1000);
+      });
+    </script>
+  </body>
 </html>

@@ -7,10 +7,12 @@ defmodule PrismaticWeb.Docs.HealthChecker do
   """
 
   use GenServer
-  require Logger
 
-  alias PrismaticWeb.Docs.{Scanner, LinkValidator}
+  alias PrismaticWeb.Docs.LinkValidator
+  alias PrismaticWeb.Docs.Scanner
   alias PrismaticWeb.Telemetry.DocsHealth
+
+  require Logger
 
   defstruct [
     :last_check_id,
@@ -20,7 +22,7 @@ defmodule PrismaticWeb.Docs.HealthChecker do
     :check_in_progress
   ]
 
-  @default_check_interval :timer.hours(1)
+  @default_check_interval to_timeout(hour: 1)
 
   def start_link(opts \\ []) do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
@@ -44,7 +46,7 @@ defmodule PrismaticWeb.Docs.HealthChecker do
   Run a health check synchronously and return the report.
   """
   def run_health_check_sync(opts \\ []) do
-    GenServer.call(__MODULE__, {:run_health_check_sync, opts}, :timer.minutes(5))
+    GenServer.call(__MODULE__, {:run_health_check_sync, opts}, to_timeout(minute: 5))
   end
 
   @doc """
@@ -98,10 +100,7 @@ defmodule PrismaticWeb.Docs.HealthChecker do
         perform_health_check(check_id, opts)
       end)
 
-      updated_state = %{state |
-        last_check_id: check_id,
-        check_in_progress: true
-      }
+      updated_state = %{state | last_check_id: check_id, check_in_progress: true}
 
       {:reply, {:ok, check_id}, updated_state}
     end
@@ -116,11 +115,7 @@ defmodule PrismaticWeb.Docs.HealthChecker do
 
       case perform_health_check(check_id, opts) do
         {:ok, report} ->
-          updated_state = %{state |
-            last_check_id: check_id,
-            last_report: report,
-            check_in_progress: false
-          }
+          updated_state = %{state | last_check_id: check_id, last_report: report, check_in_progress: false}
 
           {:reply, {:ok, report}, updated_state}
 
@@ -143,10 +138,7 @@ defmodule PrismaticWeb.Docs.HealthChecker do
       # Schedule next check
       Process.send_after(self(), :run_scheduled_check, state.check_interval)
 
-      {:noreply, %{state |
-        last_check_id: check_id,
-        check_in_progress: true
-      }}
+      {:noreply, %{state | last_check_id: check_id, check_in_progress: true}}
     else
       # Reschedule if check in progress
       Process.send_after(self(), :run_scheduled_check, 30_000)
@@ -164,10 +156,7 @@ defmodule PrismaticWeb.Docs.HealthChecker do
         {:health_check_completed, report}
       )
 
-      updated_state = %{state |
-        last_report: report,
-        check_in_progress: false
-      }
+      updated_state = %{state | last_report: report, check_in_progress: false}
 
       {:noreply, updated_state}
     else
@@ -219,16 +208,11 @@ defmodule PrismaticWeb.Docs.HealthChecker do
   defp generate_health_report(scan_result, validation_result, check_id) do
     # Combine scan and validation results
     documents_with_validation =
-      scan_result.documents
-      |> Enum.map(fn doc ->
+      Enum.map(scan_result.documents, fn doc ->
         # Find validation results for this document
-        doc_validations =
-          validation_result.results
-          |> Enum.filter(& &1.source_file == doc.path)
-
+        doc_validations = Enum.filter(validation_result.results, &(&1.source_file == doc.path))
         # Determine document status based on validation results
         status = determine_document_status(doc, doc_validations, scan_result.orphans)
-
         # Add validation issues
         issues = extract_validation_issues(doc_validations)
 
@@ -244,8 +228,8 @@ defmodule PrismaticWeb.Docs.HealthChecker do
     # Generate summary
     summary = %{
       total_documents: length(documents_with_validation),
-      valid_documents: Enum.count(documents_with_validation, & &1.status == :valid),
-      broken_documents: Enum.count(documents_with_validation, & &1.status == :broken),
+      valid_documents: Enum.count(documents_with_validation, &(&1.status == :valid)),
+      broken_documents: Enum.count(documents_with_validation, &(&1.status == :broken)),
       orphaned_files: length(scan_result.orphans),
       total_links: validation_result.summary.total_links,
       valid_links: validation_result.summary.valid_count,
@@ -264,7 +248,8 @@ defmodule PrismaticWeb.Docs.HealthChecker do
       validation_summary: validation_result.summary,
       summary: summary,
       generated_at: DateTime.utc_now(),
-      scan_duration: nil,  # TODO: Track individual durations
+      # TODO: Track individual durations
+      scan_duration: nil,
       validation_duration: nil
     }
   end
@@ -272,82 +257,72 @@ defmodule PrismaticWeb.Docs.HealthChecker do
   defp determine_document_status(doc, validations, orphans) do
     cond do
       doc.path in orphans -> :orphan
-      Enum.any?(validations, & &1.status in [:broken, :unreachable, :timeout]) -> :broken
+      Enum.any?(validations, &(&1.status in [:broken, :unreachable, :timeout])) -> :broken
       true -> :valid
     end
   end
 
   defp extract_validation_issues(validations) do
     validations
-    |> Enum.filter(& &1.status != :valid)
+    |> Enum.filter(&(&1.status != :valid))
     |> Enum.map(fn validation ->
       "#{String.capitalize(to_string(validation.type))} link '#{validation.link}': #{validation.error_reason}"
     end)
   end
 
   defp generate_check_id do
-    "check_" <> (:crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower))
+    "check_" <> (8 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower))
   end
 
   # Export functions
 
   defp export_csv(report) do
-    try do
-      headers = ["Path", "Type", "Status", "Issues", "Links", "Images", "Last Modified"]
+    headers = ["Path", "Type", "Status", "Issues", "Links", "Images", "Last Modified"]
 
-      rows =
-        report.documents
-        |> Enum.map(fn doc ->
-          [
-            doc.path,
-            to_string(doc.type),
-            to_string(doc.status),
-            Enum.join(doc.issues, "; "),
-            doc.link_count,
-            doc.image_count,
-            DateTime.to_iso8601(doc.last_modified)
-          ]
-        end)
+    rows =
+      Enum.map(report.documents, fn doc ->
+        [
+          doc.path,
+          to_string(doc.type),
+          to_string(doc.status),
+          Enum.join(doc.issues, "; "),
+          doc.link_count,
+          doc.image_count,
+          DateTime.to_iso8601(doc.last_modified)
+        ]
+      end)
 
-      csv_content =
-        [headers | rows]
-        |> Enum.map(&Enum.join(&1, ","))
-        |> Enum.join("\n")
+    csv_content = Enum.map_join([headers | rows], "\n", &Enum.join(&1, ","))
 
-      file_path = "/tmp/docs_health_report_#{report.check_id}.csv"
-      File.write!(file_path, csv_content)
+    file_path = "/tmp/docs_health_report_#{report.check_id}.csv"
+    File.write!(file_path, csv_content)
 
-      {:ok, file_path}
-    rescue
-      error ->
-        {:error, "CSV export failed: #{inspect(error)}"}
-    end
+    {:ok, file_path}
+  rescue
+    error ->
+      {:error, "CSV export failed: #{inspect(error)}"}
   end
 
   defp export_json(report) do
-    try do
-      json_content = Jason.encode!(report, pretty: true)
-      file_path = "/tmp/docs_health_report_#{report.check_id}.json"
-      File.write!(file_path, json_content)
+    json_content = Jason.encode!(report, pretty: true)
+    file_path = "/tmp/docs_health_report_#{report.check_id}.json"
+    File.write!(file_path, json_content)
 
-      {:ok, file_path}
-    rescue
-      error ->
-        {:error, "JSON export failed: #{inspect(error)}"}
-    end
+    {:ok, file_path}
+  rescue
+    error ->
+      {:error, "JSON export failed: #{inspect(error)}"}
   end
 
   defp export_html(report) do
-    try do
-      html_content = generate_html_report(report)
-      file_path = "/tmp/docs_health_report_#{report.check_id}.html"
-      File.write!(file_path, html_content)
+    html_content = generate_html_report(report)
+    file_path = "/tmp/docs_health_report_#{report.check_id}.html"
+    File.write!(file_path, html_content)
 
-      {:ok, file_path}
-    rescue
-      error ->
-        {:error, "HTML export failed: #{inspect(error)}"}
-    end
+    {:ok, file_path}
+  rescue
+    error ->
+      {:error, "HTML export failed: #{inspect(error)}"}
   end
 
   defp generate_html_report(report) do
@@ -395,16 +370,14 @@ defmodule PrismaticWeb.Docs.HealthChecker do
                 </tr>
             </thead>
             <tbody>
-                #{Enum.map(report.documents, fn doc ->
-                  "<tr>
+                #{Enum.map_join(report.documents, "\n", fn doc -> "<tr>
                     <td>#{doc.path}</td>
                     <td class=\"status-#{doc.status}\">#{String.capitalize(to_string(doc.status))}</td>
                     <td>#{Enum.join(doc.issues, "<br>")}</td>
                     <td>#{doc.link_count}</td>
                     <td>#{doc.image_count}</td>
                     <td>#{DateTime.to_iso8601(doc.last_modified)}</td>
-                  </tr>"
-                end) |> Enum.join("\n")}
+                  </tr>" end)}
             </tbody>
         </table>
     </body>

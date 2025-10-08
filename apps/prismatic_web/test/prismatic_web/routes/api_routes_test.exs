@@ -11,6 +11,7 @@ defmodule PrismaticWeb.Routes.ApiRoutesTest do
   """
 
   use PrismaticWeb.ConnCase, async: true
+
   import PrismaticWeb.RouteTestHelpers
 
   # ============================================================================
@@ -382,7 +383,7 @@ defmodule PrismaticWeb.Routes.ApiRoutesTest do
     test "API endpoints return JSON content-type", %{conn: conn} do
       conn = get(conn, "/api/health")
       assert conn.status == 200
-      assert get_resp_header(conn, "content-type") |> hd() =~ "application/json"
+      assert conn |> get_resp_header("content-type") |> hd() =~ "application/json"
     end
 
     test "API endpoints accept JSON content-type", %{conn: conn} do
@@ -405,7 +406,7 @@ defmodule PrismaticWeb.Routes.ApiRoutesTest do
       conn = get(conn, "/api/health")
 
       # Check for common security headers
-      headers = conn.resp_headers |> Enum.into(%{})
+      headers = Map.new(conn.resp_headers)
 
       # These are optional but good to verify if present
       # assert Map.has_key?(headers, "x-frame-options")

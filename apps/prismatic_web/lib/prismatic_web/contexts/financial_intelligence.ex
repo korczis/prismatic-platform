@@ -178,7 +178,20 @@ defmodule PrismaticWeb.Contexts.FinancialIntelligence do
           datasets: [
             %{
               label: "Monthly Revenue",
-              data: [180_000, 195_000, 210_000, 198_000, 225_000, 240_000, 235_000, 250_000, 265_000, 245_000, 270_000, 285_000],
+              data: [
+                180_000,
+                195_000,
+                210_000,
+                198_000,
+                225_000,
+                240_000,
+                235_000,
+                250_000,
+                265_000,
+                245_000,
+                270_000,
+                285_000
+              ],
               borderColor: "rgb(34, 197, 94)",
               backgroundColor: "rgba(34, 197, 94, 0.1)",
               fill: true,
@@ -186,6 +199,7 @@ defmodule PrismaticWeb.Contexts.FinancialIntelligence do
             }
           ]
         }
+
       "quarterly" ->
         %{
           labels: ["Q1 2023", "Q2 2023", "Q3 2023", "Q4 2023", "Q1 2024", "Q2 2024"],
@@ -219,6 +233,7 @@ defmodule PrismaticWeb.Contexts.FinancialIntelligence do
             }
           ]
         }
+
       "quarterly" ->
         %{
           labels: ["Q1 2023", "Q2 2023", "Q3 2023", "Q4 2023", "Q1 2024", "Q2 2024"],
@@ -282,7 +297,20 @@ defmodule PrismaticWeb.Contexts.FinancialIntelligence do
           datasets: [
             %{
               label: "Total Costs",
-              data: [165_000, 172_000, 168_000, 175_000, 180_000, 185_000, 178_000, 188_000, 192_000, 186_000, 195_000, 200_000],
+              data: [
+                165_000,
+                172_000,
+                168_000,
+                175_000,
+                180_000,
+                185_000,
+                178_000,
+                188_000,
+                192_000,
+                186_000,
+                195_000,
+                200_000
+              ],
               borderColor: "rgb(239, 68, 68)",
               backgroundColor: "rgba(239, 68, 68, 0.1)",
               fill: true,
@@ -290,6 +318,7 @@ defmodule PrismaticWeb.Contexts.FinancialIntelligence do
             }
           ]
         }
+
       "quarterly" ->
         %{
           labels: ["Q1 2023", "Q2 2023", "Q3 2023", "Q4 2023", "Q1 2024", "Q2 2024"],
@@ -327,6 +356,7 @@ defmodule PrismaticWeb.Contexts.FinancialIntelligence do
             }
           ]
         }
+
       "quarterly" ->
         %{
           labels: ["Q1 2023", "Q2 2023", "Q3 2023", "Q4 2023", "Q1 2024", "Q2 2024"],
@@ -471,6 +501,7 @@ defmodule PrismaticWeb.Contexts.FinancialIntelligence do
             }
           ]
         }
+
       "quarterly" ->
         %{
           labels: ["Q1 2023", "Q2 2023", "Q3 2023", "Q4 2023", "Q1 2024", "Q2 2024"],

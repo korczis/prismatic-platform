@@ -26,7 +26,6 @@ defmodule PrismaticWeb.InvestigationsController do
     with {:ok, validated_params} <- validate_investigation_params(investigation_params),
          {:ok, rate_limit} <- check_rate_limit(conn),
          {:ok, investigation} <- create_investigation(validated_params) do
-
       conn
       |> put_status(:created)
       |> put_resp_header("location", ~p"/api/investigations/#{investigation.id}")
@@ -81,7 +80,6 @@ defmodule PrismaticWeb.InvestigationsController do
   def show(conn, %{"id" => id}) do
     with {:ok, investigation} <- get_investigation_with_details(id),
          {:ok, _permission} <- check_investigation_access(conn, investigation) do
-
       json(conn, %{
         data: format_investigation_response(investigation),
         meta: %{
@@ -118,7 +116,6 @@ defmodule PrismaticWeb.InvestigationsController do
   def index(conn, params) do
     with {:ok, filter_params} <- validate_filter_params(params),
          {:ok, investigations} <- list_investigations(filter_params) do
-
       json(conn, %{
         data: Enum.map(investigations.data, &format_investigation_response/1),
         meta: %{
@@ -159,7 +156,6 @@ defmodule PrismaticWeb.InvestigationsController do
          {:ok, _permission} <- check_investigation_access(conn, investigation),
          {:ok, validated_params} <- validate_update_params(update_params),
          {:ok, updated_investigation} <- update_investigation(investigation, validated_params) do
-
       json(conn, %{
         data: format_investigation_response(updated_investigation),
         meta: %{
@@ -205,7 +201,6 @@ defmodule PrismaticWeb.InvestigationsController do
     with {:ok, investigation} <- get_investigation_with_details(id),
          {:ok, _permission} <- check_investigation_access(conn, investigation),
          {:ok, _deleted} <- soft_delete_investigation(investigation) do
-
       send_resp(conn, :no_content, "")
     else
       {:error, :not_found} ->
@@ -246,8 +241,7 @@ defmodule PrismaticWeb.InvestigationsController do
 
   defp validate_required_fields(params, required_fields) do
     missing_fields =
-      required_fields
-      |> Enum.filter(fn field -> is_nil(params[to_string(field)]) end)
+      Enum.filter(required_fields, fn field -> is_nil(params[to_string(field)]) end)
 
     if Enum.empty?(missing_fields) do
       validated = Map.take(params, Enum.map(required_fields, &to_string/1))
@@ -287,18 +281,20 @@ defmodule PrismaticWeb.InvestigationsController do
 
   defp parse_integer(nil, default), do: default
   defp parse_integer(value, default) when is_integer(value), do: value
+
   defp parse_integer(value, default) when is_binary(value) do
     case Integer.parse(value) do
       {int, ""} -> int
       _ -> default
     end
   end
+
   defp parse_integer(_, default), do: default
 
   defp check_rate_limit(conn) do
     # Implement rate limiting logic
     # For now, return success with mock data
-    {:ok, %{remaining: 59, reset_at: DateTime.utc_now() |> DateTime.add(60, :second)}}
+    {:ok, %{remaining: 59, reset_at: DateTime.add(DateTime.utc_now(), 60, :second)}}
   end
 
   defp check_investigation_access(_conn, _investigation) do
@@ -378,12 +374,15 @@ defmodule PrismaticWeb.InvestigationsController do
       "email" ->
         # Process email investigation
         :ok
+
       "domain" ->
         # Process domain investigation
         :ok
+
       "ip" ->
         # Process IP investigation
         :ok
+
       _ ->
         :ok
     end
@@ -391,7 +390,8 @@ defmodule PrismaticWeb.InvestigationsController do
 
   defp generate_investigation_id do
     # Generate a unique investigation ID
-    :crypto.strong_rand_bytes(16)
+    16
+    |> :crypto.strong_rand_bytes()
     |> Base.encode16(case: :lower)
   end
 
@@ -418,7 +418,8 @@ defmodule PrismaticWeb.InvestigationsController do
     # Calculate investigation progress based on status and modules
     case investigation.status do
       :completed -> 100
-      :active -> 50  # Placeholder logic
+      # Placeholder logic
+      :active -> 50
       :failed -> 0
       _ -> 0
     end

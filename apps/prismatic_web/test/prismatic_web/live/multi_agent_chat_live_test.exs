@@ -1,5 +1,6 @@
 defmodule PrismaticWeb.MultiAgentChatLiveTest do
   use PrismaticWeb.ConnCase
+
   import Phoenix.LiveViewTest
 
   describe "Multi-Agent Chat Placeholder Page" do

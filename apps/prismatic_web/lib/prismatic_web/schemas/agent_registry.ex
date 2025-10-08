@@ -7,6 +7,7 @@ defmodule PrismaticWeb.Schemas.AgentRegistry do
   """
 
   use Ecto.Schema
+
   import Ecto.Changeset
   import Ecto.Query
 
@@ -38,24 +39,24 @@ defmodule PrismaticWeb.Schemas.AgentRegistry do
         }
 
   schema "agent_registry" do
-    field :agent_key, :string
-    field :name, :string
-    field :type, :string
-    field :status, :string, default: "active"
-    field :version, :string
-    field :capabilities, :map
-    field :configuration, :map
-    field :metadata, :map
-    field :parent_agent_id, :binary_id
-    field :hierarchy_level, :integer, default: 0
-    field :specialization_domain, :string
-    field :total_executions, :integer, default: 0
-    field :successful_executions, :integer, default: 0
-    field :failed_executions, :integer, default: 0
-    field :avg_execution_time_ms, :float
-    field :last_health_check_at, :utc_datetime_usec
-    field :last_execution_at, :utc_datetime_usec
-    field :health_score, :float, default: 1.0
+    field(:agent_key, :string)
+    field(:name, :string)
+    field(:type, :string)
+    field(:status, :string, default: "active")
+    field(:version, :string)
+    field(:capabilities, :map)
+    field(:configuration, :map)
+    field(:metadata, :map)
+    field(:parent_agent_id, :binary_id)
+    field(:hierarchy_level, :integer, default: 0)
+    field(:specialization_domain, :string)
+    field(:total_executions, :integer, default: 0)
+    field(:successful_executions, :integer, default: 0)
+    field(:failed_executions, :integer, default: 0)
+    field(:avg_execution_time_ms, :float)
+    field(:last_health_check_at, :utc_datetime_usec)
+    field(:last_execution_at, :utc_datetime_usec)
+    field(:health_score, :float, default: 1.0)
 
     timestamps(type: :utc_datetime_usec)
   end
@@ -101,13 +102,13 @@ defmodule PrismaticWeb.Schemas.AgentRegistry do
   """
   @spec top_performers(integer()) :: Ecto.Query.t()
   def top_performers(limit \\ 10) do
-    from a in __MODULE__,
+    from(a in __MODULE__,
       where: a.total_executions > 0,
       order_by: [
-        desc:
-          fragment("CAST(? AS FLOAT) / NULLIF(?, 0)", a.successful_executions, a.total_executions)
+        desc: fragment("CAST(? AS FLOAT) / NULLIF(?, 0)", a.successful_executions, a.total_executions)
       ],
       limit: ^limit
+    )
   end
 
   # Private functions

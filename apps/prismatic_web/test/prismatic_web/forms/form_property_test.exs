@@ -86,12 +86,8 @@ defmodule PrismaticWeb.Forms.FormPropertyTest do
   end
 
   defp valid_ipv6 do
-    gen all(
-          parts <- list_of(integer(0..65535), length: 8)
-        ) do
-      parts
-      |> Enum.map(&Integer.to_string(&1, 16))
-      |> Enum.join(":")
+    gen all(parts <- list_of(integer(0..65_535), length: 8)) do
+      Enum.map_join(parts, ":", &Integer.to_string(&1, 16))
     end
   end
 
@@ -143,14 +139,15 @@ defmodule PrismaticWeb.Forms.FormPropertyTest do
   # Unicode text generator
   defp unicode_text do
     gen all(
-          text <- one_of([
-            constant("Tomáš Novák"),
-            constant("Žižkov Praha"),
-            constant("日本語テキスト"),
-            constant("Москва Россия"),
-            constant("مرحبا بك"),
-            constant("😀🎉🚀")
-          ])
+          text <-
+            one_of([
+              constant("Tomáš Novák"),
+              constant("Žižkov Praha"),
+              constant("日本語テキスト"),
+              constant("Москва Россия"),
+              constant("مرحبا بك"),
+              constant("😀🎉🚀")
+            ])
         ) do
       text
     end

@@ -1,7 +1,10 @@
 # Integration verification script for Prompt Hub parsing and rendering engine
 # Run with: elixir -r lib/prismatic_web/prompts/*.ex test/prismatic_web/prompts/integration_verification.exs
 
-alias PrismaticWeb.Prompts.{VariableParser, EexTransformer, VariableValidator, Renderer}
+alias PrismaticWeb.Prompts.EexTransformer
+alias PrismaticWeb.Prompts.Renderer
+alias PrismaticWeb.Prompts.VariableParser
+alias PrismaticWeb.Prompts.VariableValidator
 
 IO.puts("=== Prompt Hub Integration Verification ===\n")
 
@@ -12,13 +15,10 @@ IO.inspect(vars, label: "Parsed variables")
 
 # Test 2: Security Validation
 IO.puts("\n2. Testing Security Controls...")
-case EexTransformer.validate_security("Safe {{VAR}}") do
-  :ok -> IO.puts("✓ Safe content passed")
-end
-
-case EexTransformer.validate_security("Unsafe <% code %>") do
-  {:error, reason} -> IO.puts("✓ Unsafe content rejected: #{reason}")
-end
+:ok = EexTransformer.validate_security("Safe {{VAR}}")
+IO.puts("✓ Safe content passed")
+{:error, reason} = EexTransformer.validate_security("Unsafe <% code %>")
+IO.puts("✓ Unsafe content rejected: #{reason}")
 
 # Test 3: EEx Transformation
 IO.puts("\n3. Testing EEx Transformation...")
@@ -50,6 +50,7 @@ for {description, prompt, variables} <- test_cases do
   case Renderer.render(prompt, variables) do
     {:ok, result} ->
       IO.puts("  ✓ Result: #{result}")
+
     {:error, errors} ->
       IO.puts("  ✗ Errors: #{inspect(errors)}")
   end
@@ -62,12 +63,12 @@ IO.puts("Preview with missing variable: #{preview}")
 
 # Test 7: Security Rejection
 IO.puts("\n7. Testing Security Rejection...")
-case Renderer.render("Unsafe <% System.cmd('ls') %>", %{}) do
-  {:error, reason} -> IO.puts("✓ Security violation rejected: #{reason}")
-end
+{:error, reason} = Renderer.render("Unsafe <% System.cmd('ls') %>", %{})
+IO.puts("✓ Security violation rejected: #{reason}")
 
 # Test 8: Type Coercion
 IO.puts("\n8. Testing Type Coercion...")
+
 type_tests = [
   {"String to int", "{{NUM:int}}", %{"NUM" => "42"}},
   {"String to bool", "{{FLAG:bool}}", %{"FLAG" => "true"}},

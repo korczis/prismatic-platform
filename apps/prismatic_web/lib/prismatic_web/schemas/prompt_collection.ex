@@ -39,6 +39,7 @@ defmodule PrismaticWeb.Schemas.PromptCollection do
   """
 
   use Ecto.Schema
+
   import Ecto.Changeset
 
   alias PrismaticWeb.Schemas.Prompt
@@ -68,23 +69,24 @@ defmodule PrismaticWeb.Schemas.PromptCollection do
   @foreign_key_type :binary_id
 
   schema "prompt_collections" do
-    field :name, :string
-    field :description, :string
-    field :slug, :string
-    field :tags, {:array, :string}, default: []
-    field :sort_order, :integer, default: 0
-    field :visibility, Ecto.Enum, values: [:private, :public, :shared], default: :private
-    field :created_by, :string
-    field :updated_by, :string
+    field(:name, :string)
+    field(:description, :string)
+    field(:slug, :string)
+    field(:tags, {:array, :string}, default: [])
+    field(:sort_order, :integer, default: 0)
+    field(:visibility, Ecto.Enum, values: [:private, :public, :shared], default: :private)
+    field(:created_by, :string)
+    field(:updated_by, :string)
 
     # Self-referential relationship for hierarchy
-    belongs_to :parent, __MODULE__, foreign_key: :parent_id
-    has_many :children, __MODULE__, foreign_key: :parent_id
+    belongs_to(:parent, __MODULE__, foreign_key: :parent_id)
+    has_many(:children, __MODULE__, foreign_key: :parent_id)
 
     # Many-to-many relationship with prompts
-    many_to_many :prompts, Prompt,
+    many_to_many(:prompts, Prompt,
       join_through: "prompt_collection_memberships",
       join_keys: [collection_id: :id, prompt_id: :id]
+    )
 
     timestamps(type: :utc_datetime_usec)
   end

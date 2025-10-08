@@ -37,19 +37,21 @@ defmodule PrismaticWeb.CzechLegal.CacheManager do
   """
 
   use GenServer
-  require Logger
+
   import Ecto.Query
 
   alias Prismatic.Repo
   alias PrismaticWeb.CzechLegal.Schema.CachedEntity
 
+  require Logger
+
   # L1: ETS hot cache configuration
   @l1_table :czech_legal_hot_cache
   @l1_max_size 1_000
-  @l1_ttl :timer.hours(1)
+  @l1_ttl to_timeout(hour: 1)
 
   # L2: Redis warm cache configuration
-  @l2_ttl :timer.hours(6)
+  @l2_ttl to_timeout(hour: 6)
   @l2_max_size 5_000
 
   # L3: PostgreSQL cold storage (permanent)
@@ -104,7 +106,8 @@ defmodule PrismaticWeb.CzechLegal.CacheManager do
     case priority do
       :hot ->
         put_l1(cache_key, data)
-        put_l2(cache_key, data)  # Also in L2 for redundancy
+        # Also in L2 for redundancy
+        put_l2(cache_key, data)
         put_l3(cache_key, data, priority)
 
       :warm ->
@@ -209,6 +212,7 @@ defmodule PrismaticWeb.CzechLegal.CacheManager do
       case get_l3(cache_key) do
         {:hit, :l3, data} ->
           priority = calculate_priority(cache_key, data)
+
           if priority in [:hot, :warm] do
             put_l1(cache_key, data)
             put_l2(cache_key, data)
@@ -245,7 +249,7 @@ defmodule PrismaticWeb.CzechLegal.CacheManager do
   defp get_l1(cache_key) do
     case :ets.lookup(@l1_table, cache_key) do
       [{^cache_key, data, expires_at}] ->
-        if DateTime.compare(DateTime.utc_now(), expires_at) == :lt do
+        if DateTime.before?(DateTime.utc_now(), expires_at) do
           {:hit, :l1, data}
         else
           :ets.delete(@l1_table, cache_key)
@@ -274,17 +278,18 @@ defmodule PrismaticWeb.CzechLegal.CacheManager do
 
   defp evict_lru_l1 do
     # Find and delete oldest entry
-    oldest = :ets.foldl(
-      fn {key, _data, expires_at}, acc ->
-        if acc == nil or DateTime.compare(expires_at, elem(acc, 2)) == :lt do
-          {key, nil, expires_at}
-        else
-          acc
-        end
-      end,
-      nil,
-      @l1_table
-    )
+    oldest =
+      :ets.foldl(
+        fn {key, _data, expires_at}, acc ->
+          if acc == nil or DateTime.before?(expires_at, elem(acc, 2)) do
+            {key, nil, expires_at}
+          else
+            acc
+          end
+        end,
+        nil,
+        @l1_table
+      )
 
     if oldest do
       :ets.delete(@l1_table, elem(oldest, 0))
@@ -296,7 +301,7 @@ defmodule PrismaticWeb.CzechLegal.CacheManager do
 
     :ets.foldl(
       fn {key, _data, expires_at}, count ->
-        if DateTime.compare(now, expires_at) == :gt do
+        if DateTime.after?(now, expires_at) do
           :ets.delete(@l1_table, key)
           count + 1
         else
@@ -378,7 +383,7 @@ defmodule PrismaticWeb.CzechLegal.CacheManager do
   end
 
   defp delete_l3(cache_key) do
-    Repo.delete_all(from c in CachedEntity, where: c.cache_key == ^cache_key)
+    Repo.delete_all(from(c in CachedEntity, where: c.cache_key == ^cache_key))
     :ok
   end
 
@@ -389,10 +394,7 @@ defmodule PrismaticWeb.CzechLegal.CacheManager do
   defp cleanup_l3 do
     cutoff = DateTime.add(DateTime.utc_now(), -@l3_retention_days, :day)
 
-    from(c in CachedEntity,
-      where: c.last_accessed < ^cutoff and c.priority == "cold"
-    )
-    |> Repo.delete_all()
+    Repo.delete_all(from(c in CachedEntity, where: c.last_accessed < ^cutoff and c.priority == "cold"))
   end
 
   ## Private Functions - Cache Management
@@ -409,9 +411,9 @@ defmodule PrismaticWeb.CzechLegal.CacheManager do
 
     score =
       access_freq * 0.4 +
-      completeness / 100 * 0.3 +
-      importance * 0.2 +
-      recency * 0.1
+        completeness / 100 * 0.3 +
+        importance * 0.2 +
+        recency * 0.1
 
     cond do
       score > 0.8 -> :hot
@@ -424,7 +426,8 @@ defmodule PrismaticWeb.CzechLegal.CacheManager do
     case Repo.get_by(CachedEntity, cache_key: cache_key) do
       %CachedEntity{access_count: count, inserted_at: inserted} ->
         days = DateTime.diff(DateTime.utc_now(), inserted, :day) + 1
-        min(count / days / 10, 1.0)  # Normalize to 0-1
+        # Normalize to 0-1
+        min(count / days / 10, 1.0)
 
       nil ->
         0.0
@@ -443,10 +446,13 @@ defmodule PrismaticWeb.CzechLegal.CacheManager do
 
   defp calculate_recency(data) do
     case Map.get(data, :consolidated_at) do
-      nil -> 0.0
+      nil ->
+        0.0
+
       timestamp ->
         days_old = DateTime.diff(DateTime.utc_now(), timestamp, :day)
-        max(1.0 - days_old / 30, 0.0)  # Decay over 30 days
+        # Decay over 30 days
+        max(1.0 - days_old / 30, 0.0)
     end
   end
 
@@ -491,18 +497,21 @@ defmodule PrismaticWeb.CzechLegal.CacheManager do
   ## Private Functions - Statistics
 
   defp record_hit(cache_key, tier) do
-    counter_key = case tier do
-      :l1 -> :l1_hits
-      :l2 -> :l2_hits
-      :l3 -> :l3_hits
-    end
+    counter_key =
+      case tier do
+        :l1 -> :l1_hits
+        :l2 -> :l2_hits
+        :l3 -> :l3_hits
+      end
 
     :ets.update_counter(@stats_table, counter_key, 1)
 
     # Increment L3 access count for priority calculation
     if tier == :l3 do
-      from(c in CachedEntity, where: c.cache_key == ^cache_key)
-      |> Repo.update_all(inc: [access_count: 1], set: [last_accessed: DateTime.utc_now()])
+      Repo.update_all(from(c in CachedEntity, where: c.cache_key == ^cache_key),
+        inc: [access_count: 1],
+        set: [last_accessed: DateTime.utc_now()]
+      )
     end
   end
 
@@ -510,13 +519,16 @@ defmodule PrismaticWeb.CzechLegal.CacheManager do
     :ets.update_counter(@stats_table, :misses, 1, {:misses, 0})
 
     # Track miss in L3 for analytics
-    Repo.insert(%CachedEntity{
-      cache_key: cache_key,
-      data: %{},
-      priority: "cold",
-      access_count: 1,
-      last_accessed: DateTime.utc_now()
-    }, on_conflict: :nothing)
+    Repo.insert(
+      %CachedEntity{
+        cache_key: cache_key,
+        data: %{},
+        priority: "cold",
+        access_count: 1,
+        last_accessed: DateTime.utc_now()
+      },
+      on_conflict: :nothing
+    )
   end
 
   defp get_counter(key) do
@@ -539,6 +551,6 @@ defmodule PrismaticWeb.CzechLegal.CacheManager do
 
   defp schedule_cleanup do
     # Run cleanup every 5 minutes
-    Process.send_after(self(), :cleanup, :timer.minutes(5))
+    Process.send_after(self(), :cleanup, to_timeout(minute: 5))
   end
 end

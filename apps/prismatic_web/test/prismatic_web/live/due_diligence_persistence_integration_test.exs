@@ -8,31 +8,33 @@ defmodule PrismaticWeb.DueDiligencePersistenceIntegrationTest do
   describe "Due Diligence LiveView with persistent investigations" do
     test "index page loads recent investigations from database", %{conn: conn} do
       # Create test investigations in database
-      {:ok, investigation1} = Investigations.create_investigation(%{
-        "target" => "test_company_1.com",
-        "type" => "due_diligence",
-        "status" => "completed",
-        "summary" => %{
-          "recommendation" => "go",
-          "overall_risk" => "low",
-          "findings_count" => 3
-        },
-        "completed_at" => DateTime.utc_now(),
-        "duration_seconds" => 45
-      })
+      {:ok, investigation1} =
+        Investigations.create_investigation(%{
+          "target" => "test_company_1.com",
+          "type" => "due_diligence",
+          "status" => "completed",
+          "summary" => %{
+            "recommendation" => "go",
+            "overall_risk" => "low",
+            "findings_count" => 3
+          },
+          "completed_at" => DateTime.utc_now(),
+          "duration_seconds" => 45
+        })
 
-      {:ok, investigation2} = Investigations.create_investigation(%{
-        "target" => "test_company_2.com",
-        "type" => "due_diligence",
-        "status" => "completed",
-        "summary" => %{
-          "recommendation" => "conditional_go",
-          "overall_risk" => "medium",
-          "findings_count" => 5
-        },
-        "completed_at" => DateTime.utc_now(),
-        "duration_seconds" => 67
-      })
+      {:ok, investigation2} =
+        Investigations.create_investigation(%{
+          "target" => "test_company_2.com",
+          "type" => "due_diligence",
+          "status" => "completed",
+          "summary" => %{
+            "recommendation" => "conditional_go",
+            "overall_risk" => "medium",
+            "findings_count" => 5
+          },
+          "completed_at" => DateTime.utc_now(),
+          "duration_seconds" => 67
+        })
 
       # Visit the due diligence index page
       {:ok, _view, html} = live(conn, ~p"/dd")
@@ -53,23 +55,24 @@ defmodule PrismaticWeb.DueDiligencePersistenceIntegrationTest do
 
     test "investigation detail page loads from database", %{conn: conn} do
       # Create investigation in database
-      {:ok, investigation} = Investigations.create_investigation(%{
-        "investigation_id" => "test_detail_123",
-        "target" => "detail_test.com",
-        "type" => "due_diligence",
-        "status" => "completed",
-        "summary" => %{
-          "recommendation" => "go",
-          "overall_risk" => "low",
-          "findings_count" => 4
-        },
-        "results" => %{
-          "company_data" => %{"name" => "Detail Test Company"},
-          "financial_analysis" => %{"revenue" => "growing"}
-        },
-        "confidence_score" => 0.89,
-        "completed_at" => DateTime.utc_now()
-      })
+      {:ok, investigation} =
+        Investigations.create_investigation(%{
+          "investigation_id" => "test_detail_123",
+          "target" => "detail_test.com",
+          "type" => "due_diligence",
+          "status" => "completed",
+          "summary" => %{
+            "recommendation" => "go",
+            "overall_risk" => "low",
+            "findings_count" => 4
+          },
+          "results" => %{
+            "company_data" => %{"name" => "Detail Test Company"},
+            "financial_analysis" => %{"revenue" => "growing"}
+          },
+          "confidence_score" => 0.89,
+          "completed_at" => DateTime.utc_now()
+        })
 
       # Visit investigation detail page
       {:ok, _view, html} = live(conn, ~p"/dd/#{investigation.investigation_id}")
@@ -93,23 +96,26 @@ defmodule PrismaticWeb.DueDiligencePersistenceIntegrationTest do
 
       # Verify investigation was saved to database
       investigations = Investigations.list_investigations(type: "due_diligence")
-      persistence_investigation = Enum.find(investigations, fn inv ->
-        inv.target == "persistence_test.com"
-      end)
 
-      assert persistence_investigation != nil
+      persistence_investigation =
+        Enum.find(investigations, fn inv ->
+          inv.target == "persistence_test.com"
+        end)
+
+      assert persistence_investigation
       assert persistence_investigation.type == "due_diligence"
       assert persistence_investigation.target == "persistence_test.com"
     end
 
     test "investigation progress updates are persisted", %{conn: conn} do
       # Create investigation
-      {:ok, investigation} = Investigations.create_investigation(%{
-        "investigation_id" => "progress_test_123",
-        "target" => "progress_test.com",
-        "type" => "due_diligence",
-        "status" => "running"
-      })
+      {:ok, investigation} =
+        Investigations.create_investigation(%{
+          "investigation_id" => "progress_test_123",
+          "target" => "progress_test.com",
+          "type" => "due_diligence",
+          "status" => "running"
+        })
 
       {:ok, view, _html} = live(conn, ~p"/dd/#{investigation.investigation_id}")
 
@@ -128,12 +134,13 @@ defmodule PrismaticWeb.DueDiligencePersistenceIntegrationTest do
 
     test "completed investigation results are persisted", %{conn: conn} do
       # Create running investigation
-      {:ok, investigation} = Investigations.create_investigation(%{
-        "investigation_id" => "completion_test_123",
-        "target" => "completion_test.com",
-        "type" => "due_diligence",
-        "status" => "running"
-      })
+      {:ok, investigation} =
+        Investigations.create_investigation(%{
+          "investigation_id" => "completion_test_123",
+          "target" => "completion_test.com",
+          "type" => "due_diligence",
+          "status" => "running"
+        })
 
       {:ok, view, _html} = live(conn, ~p"/dd/#{investigation.investigation_id}")
 
@@ -188,12 +195,13 @@ defmodule PrismaticWeb.DueDiligencePersistenceIntegrationTest do
 
   describe "real-time updates with persistence" do
     test "investigation findings are displayed correctly", %{conn: conn} do
-      {:ok, investigation} = Investigations.create_investigation(%{
-        "investigation_id" => "realtime_test_123",
-        "target" => "realtime_test.com",
-        "type" => "due_diligence",
-        "status" => "running"
-      })
+      {:ok, investigation} =
+        Investigations.create_investigation(%{
+          "investigation_id" => "realtime_test_123",
+          "target" => "realtime_test.com",
+          "type" => "due_diligence",
+          "status" => "running"
+        })
 
       {:ok, view, _html} = live(conn, ~p"/dd/#{investigation.investigation_id}")
 
@@ -215,24 +223,26 @@ defmodule PrismaticWeb.DueDiligencePersistenceIntegrationTest do
     end
 
     test "tab switching works with persistent data", %{conn: conn} do
-      {:ok, investigation} = Investigations.create_investigation(%{
-        "investigation_id" => "tab_test_123",
-        "target" => "tab_test.com",
-        "type" => "due_diligence",
-        "status" => "completed",
-        "summary" => %{
-          "recommendation" => "go",
-          "overall_risk" => "low",
-          "findings_count" => 2
-        }
-      })
+      {:ok, investigation} =
+        Investigations.create_investigation(%{
+          "investigation_id" => "tab_test_123",
+          "target" => "tab_test.com",
+          "type" => "due_diligence",
+          "status" => "completed",
+          "summary" => %{
+            "recommendation" => "go",
+            "overall_risk" => "low",
+            "findings_count" => 2
+          }
+        })
 
       {:ok, view, _html} = live(conn, ~p"/dd/#{investigation.investigation_id}")
 
       # Test tab switching
-      html = view
-      |> element("button[phx-value-tab='financial']")
-      |> render_click()
+      html =
+        view
+        |> element("button[phx-value-tab='financial']")
+        |> render_click()
 
       assert html =~ "Financial" or html =~ "Investigation"
     end

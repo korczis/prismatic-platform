@@ -6,6 +6,7 @@ defmodule PrismaticWeb.Schemas.ConsusConsensus do
   with unified truth and contradiction resolution.
   """
   use Ecto.Schema
+
   import Ecto.Changeset
 
   @primary_key {:id, :binary_id, autogenerate: true}
@@ -44,7 +45,14 @@ defmodule PrismaticWeb.Schemas.ConsusConsensus do
       :resolution_method,
       :consensus_metadata
     ])
-    |> validate_required([:consensus_domain, :knowledge_claims, :unified_truth, :validation_result, :confidence, :consciousness_level])
+    |> validate_required([
+      :consensus_domain,
+      :knowledge_claims,
+      :unified_truth,
+      :validation_result,
+      :confidence,
+      :consciousness_level
+    ])
     |> validate_inclusion(:consciousness_level, @consciousness_levels)
     |> validate_inclusion(:resolution_method, @resolution_methods)
     |> validate_number(:confidence, greater_than_or_equal_to: 0, less_than_or_equal_to: 1)
@@ -69,7 +77,15 @@ defmodule PrismaticWeb.Schemas.ConsusConsensus do
   @doc """
   Creates a consensus for successful unification.
   """
-  def success_consensus_changeset(domain, knowledge_claims, unified_truth, validation_result, confidence, consciousness_level, societies) do
+  def success_consensus_changeset(
+        domain,
+        knowledge_claims,
+        unified_truth,
+        validation_result,
+        confidence,
+        consciousness_level,
+        societies
+      ) do
     attrs = %{
       consensus_domain: domain,
       knowledge_claims: knowledge_claims,
@@ -124,10 +140,10 @@ defmodule PrismaticWeb.Schemas.ConsusConsensus do
         required_keys = ["domain", "unified_claims"]
         missing_keys = required_keys -- Map.keys(truth)
 
-        if missing_keys != [] do
-          add_error(changeset, :unified_truth, "missing required keys: #{Enum.join(missing_keys, ", ")}")
-        else
+        if missing_keys == [] do
           changeset
+        else
+          add_error(changeset, :unified_truth, "missing required keys: #{Enum.join(missing_keys, ", ")}")
         end
 
       _ ->

@@ -6,22 +6,23 @@ defmodule PrismaticWeb.Schemas.LlmPromptVersions do
   """
 
   use Ecto.Schema
+
   import Ecto.Changeset
 
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id
 
   schema "llm_prompt_versions" do
-    field :version, :string
-    field :checksum, :string
-    field :author, :string
-    field :message, :string
-    field :content, :string
-    field :metadata, :map, default: %{}
+    field(:version, :string)
+    field(:checksum, :string)
+    field(:author, :string)
+    field(:message, :string)
+    field(:content, :string)
+    field(:metadata, :map, default: %{})
 
-    belongs_to :prompt, PrismaticWeb.Schemas.LlmPrompts, foreign_key: :prompt_id
+    belongs_to(:prompt, PrismaticWeb.Schemas.LlmPrompts, foreign_key: :prompt_id)
 
-    field :created_at, :utc_datetime
+    field(:created_at, :utc_datetime)
   end
 
   @doc false
@@ -36,7 +37,7 @@ defmodule PrismaticWeb.Schemas.LlmPromptVersions do
 
   defp put_timestamp(changeset) do
     case get_field(changeset, :created_at) do
-      nil -> put_change(changeset, :created_at, DateTime.utc_now() |> DateTime.truncate(:second))
+      nil -> put_change(changeset, :created_at, DateTime.truncate(DateTime.utc_now(), :second))
       _ -> changeset
     end
   end

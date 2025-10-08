@@ -39,7 +39,8 @@ defmodule PrismaticWeb.KernelSettingsLive do
   @impl true
   def handle_event("update_setting", %{"section" => section, "key" => key, "value" => value}, socket) do
     # Update setting in memory
-    updated_settings = put_in(socket.assigns.settings, [String.to_atom(section), String.to_atom(key)], parse_setting_value(value))
+    updated_settings =
+      put_in(socket.assigns.settings, [String.to_atom(section), String.to_atom(key)], parse_setting_value(value))
 
     {:noreply,
      socket
@@ -58,9 +59,7 @@ defmodule PrismaticWeb.KernelSettingsLive do
          |> put_flash(:success, "Settings saved successfully")}
 
       {:error, reason} ->
-        {:noreply,
-         socket
-         |> put_flash(:error, "Failed to save settings: #{inspect(reason)}")}
+        {:noreply, put_flash(socket, :error, "Failed to save settings: #{inspect(reason)}")}
     end
   end
 
@@ -75,9 +74,7 @@ defmodule PrismaticWeb.KernelSettingsLive do
 
   @impl true
   def handle_event("export_config", _params, socket) do
-    {:noreply,
-     socket
-     |> put_flash(:info, "Configuration exported to clipboard")}
+    {:noreply, put_flash(socket, :info, "Configuration exported to clipboard")}
   end
 
   defp load_settings(socket) do
@@ -95,7 +92,7 @@ defmodule PrismaticWeb.KernelSettingsLive do
         health_threshold_warning: 70.0,
         health_threshold_critical: 50.0,
         max_concurrent_checks: 3,
-        check_timeout: 30000
+        check_timeout: 30_000
       },
       safety: %{
         rollback_retention_days: 30,
@@ -132,9 +129,12 @@ defmodule PrismaticWeb.KernelSettingsLive do
 
   defp parse_setting_value("true"), do: true
   defp parse_setting_value("false"), do: false
+
   defp parse_setting_value(value) do
     case Integer.parse(value) do
-      {int, ""} -> int
+      {int, ""} ->
+        int
+
       _ ->
         case Float.parse(value) do
           {float, ""} -> float
@@ -155,16 +155,16 @@ defmodule PrismaticWeb.KernelSettingsLive do
           page_title="Kernel Settings"
         />
       </div>
-
-      <!-- Page Header -->
+      
+    <!-- Page Header -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <.page_header
           title="Kernel Configuration"
           subtitle="Manage kernel settings, operational modes, and system preferences"
         />
       </div>
-
-      <!-- Main Content -->
+      
+    <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <!-- Save/Reset Actions -->
         <%= if @unsaved_changes do %>
@@ -191,8 +191,8 @@ defmodule PrismaticWeb.KernelSettingsLive do
             </div>
           </div>
         <% end %>
-
-        <!-- Tabbed Interface -->
+        
+    <!-- Tabbed Interface -->
         <div class="mb-6">
           <div class="border-b border-gray-200">
             <nav class="flex space-x-8" aria-label="Tabs">
@@ -238,19 +238,19 @@ defmodule PrismaticWeb.KernelSettingsLive do
             </nav>
           </div>
         </div>
-
-        <!-- Tab Content -->
+        
+    <!-- Tab Content -->
         <%= case @active_tab do %>
           <% :general -> %>
-            <%= render_general_settings(assigns) %>
+            {render_general_settings(assigns)}
           <% :monitoring -> %>
-            <%= render_monitoring_settings(assigns) %>
+            {render_monitoring_settings(assigns)}
           <% :safety -> %>
-            <%= render_safety_settings(assigns) %>
+            {render_safety_settings(assigns)}
           <% :notifications -> %>
-            <%= render_notifications_settings(assigns) %>
+            {render_notifications_settings(assigns)}
           <% :advanced -> %>
-            <%= render_advanced_settings(assigns) %>
+            {render_advanced_settings(assigns)}
         <% end %>
       </div>
     </div>
@@ -272,9 +272,15 @@ defmodule PrismaticWeb.KernelSettingsLive do
               phx-value-key="mode"
               class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
             >
-              <option value="auto" selected={@settings.general.mode == :auto}>AUTO - Automatic healing</option>
-              <option value="assist" selected={@settings.general.mode == :assist}>ASSIST - Human approval required</option>
-              <option value="drive" selected={@settings.general.mode == :drive}>DRIVE - Manual control</option>
+              <option value="auto" selected={@settings.general.mode == :auto}>
+                AUTO - Automatic healing
+              </option>
+              <option value="assist" selected={@settings.general.mode == :assist}>
+                ASSIST - Human approval required
+              </option>
+              <option value="drive" selected={@settings.general.mode == :drive}>
+                DRIVE - Manual control
+              </option>
             </select>
             <p class="mt-1 text-sm text-gray-500">
               Controls how the kernel responds to detected issues
@@ -282,7 +288,9 @@ defmodule PrismaticWeb.KernelSettingsLive do
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">Health Check Interval (ms)</label>
+            <label class="block text-sm font-medium text-gray-700 mb-2">
+              Health Check Interval (ms)
+            </label>
             <input
               type="number"
               phx-change="update_setting"
@@ -356,7 +364,9 @@ defmodule PrismaticWeb.KernelSettingsLive do
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-2">Warning Threshold (%)</label>
+              <label class="block text-sm font-medium text-gray-700 mb-2">
+                Warning Threshold (%)
+              </label>
               <input
                 type="number"
                 phx-change="update_setting"
@@ -370,7 +380,9 @@ defmodule PrismaticWeb.KernelSettingsLive do
             </div>
 
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-2">Critical Threshold (%)</label>
+              <label class="block text-sm font-medium text-gray-700 mb-2">
+                Critical Threshold (%)
+              </label>
               <input
                 type="number"
                 phx-change="update_setting"
@@ -412,7 +424,9 @@ defmodule PrismaticWeb.KernelSettingsLive do
         <div class="space-y-4">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-2">Rollback Retention (days)</label>
+              <label class="block text-sm font-medium text-gray-700 mb-2">
+                Rollback Retention (days)
+              </label>
               <input
                 type="number"
                 phx-change="update_setting"
@@ -656,8 +670,8 @@ defmodule PrismaticWeb.KernelSettingsLive do
           </div>
         </div>
       </div>
-
-      <!-- Export Configuration -->
+      
+    <!-- Export Configuration -->
       <div class="bg-white rounded-lg shadow-md border border-gray-200 p-6">
         <h3 class="text-lg font-semibold text-gray-900 mb-4">Configuration Export</h3>
         <div class="flex space-x-4">
@@ -665,8 +679,7 @@ defmodule PrismaticWeb.KernelSettingsLive do
             phx-click="export_config"
             class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
           >
-            <.icon name="hero-document-arrow-down" class="w-4 h-4 mr-2" />
-            Export Configuration
+            <.icon name="hero-document-arrow-down" class="w-4 h-4 mr-2" /> Export Configuration
           </button>
         </div>
       </div>

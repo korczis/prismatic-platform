@@ -24,36 +24,34 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
   # ============================================================================
 
   @impl true
+  # Show specific investigation detail
   def mount(%{"investigation_id" => investigation_id}, _session, socket) do
-    # Show specific investigation detail
-    try do
-      case Investigation.get(investigation_id) do
-        nil ->
-          socket =
-            socket
-            |> put_flash(:error, "Investigation not found")
-            |> push_navigate(to: ~p"/investigations")
-
-          {:ok, socket}
-
-        investigation ->
-          socket =
-            socket
-            |> assign(:page_title, "Investigation: #{investigation.case_number}")
-            |> assign(:view, :show)
-            |> assign(:investigation, investigation)
-
-          {:ok, socket}
-      end
-    rescue
-      Ecto.Query.CastError ->
+    case Investigation.get(investigation_id) do
+      nil ->
         socket =
           socket
-          |> put_flash(:error, "Invalid investigation ID format")
+          |> put_flash(:error, "Investigation not found")
           |> push_navigate(to: ~p"/investigations")
 
         {:ok, socket}
+
+      investigation ->
+        socket =
+          socket
+          |> assign(:page_title, "Investigation: #{investigation.case_number}")
+          |> assign(:view, :show)
+          |> assign(:investigation, investigation)
+
+        {:ok, socket}
     end
+  rescue
+    Ecto.Query.CastError ->
+      socket =
+        socket
+        |> put_flash(:error, "Invalid investigation ID format")
+        |> push_navigate(to: ~p"/investigations")
+
+      {:ok, socket}
   end
 
   @impl true
@@ -183,25 +181,25 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
             Refresh
           </button>
         </div>
-
-        <!-- Statistics Cards (Flowbite style) -->
-        <%= inv_render_stats(assigns) %>
+        
+    <!-- Statistics Cards (Flowbite style) -->
+        {inv_render_stats(assigns)}
       </div>
-
-      <!-- Filters Section (Flowbite) -->
-      <%= inv_render_filters(assigns) %>
-
-      <!-- View Mode Toggle -->
-      <%= inv_render_view_mode_toggle(assigns) %>
-
-      <!-- Investigations Display (Table/List/Grid) -->
+      
+    <!-- Filters Section (Flowbite) -->
+      {inv_render_filters(assigns)}
+      
+    <!-- View Mode Toggle -->
+      {inv_render_view_mode_toggle(assigns)}
+      
+    <!-- Investigations Display (Table/List/Grid) -->
       <%= case @view_mode do %>
         <% :table -> %>
-          <%= inv_render_table(assigns) %>
+          {inv_render_table(assigns)}
         <% :list -> %>
-          <%= inv_render_list(assigns) %>
+          {inv_render_list(assigns)}
         <% :grid -> %>
-          <%= inv_render_grid(assigns) %>
+          {inv_render_grid(assigns)}
       <% end %>
     </div>
     """
@@ -227,11 +225,11 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
           Back to Investigations
         </.link>
       </div>
-
-      <!-- Investigation Header -->
-      <%= inv_render_detail_header(assigns) %>
-
-      <!-- Metadata -->
+      
+    <!-- Investigation Header -->
+      {inv_render_detail_header(assigns)}
+      
+    <!-- Metadata -->
       <%= if @investigation.metadata && map_size(@investigation.metadata) > 0 do %>
         <div class="bg-white shadow-lg rounded-lg border border-gray-200 p-6 mb-6">
           <h2 class="text-xl font-bold text-gray-900 mb-4">Metadata</h2>
@@ -240,8 +238,8 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
           </div>
         </div>
       <% end %>
-
-      <!-- Placeholder for future timeline -->
+      
+    <!-- Placeholder for future timeline -->
       <div class="bg-white shadow-lg rounded-lg border border-gray-200 p-6">
         <h2 class="text-xl font-bold text-gray-900 mb-4">Investigation Timeline</h2>
         <p class="text-gray-600">Timeline events will appear here as the investigation progresses.</p>
@@ -261,7 +259,7 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
         <div class="flex items-center justify-between">
           <div>
             <p class="text-sm font-medium text-gray-600">Total Investigations</p>
-            <p class="text-2xl font-bold text-gray-900"><%= @stats.total %></p>
+            <p class="text-2xl font-bold text-gray-900">{@stats.total}</p>
           </div>
           <div class="p-3 bg-indigo-100 rounded-lg">
             <svg class="w-6 h-6 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -280,7 +278,7 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
         <div class="flex items-center justify-between">
           <div>
             <p class="text-sm font-medium text-gray-600">In Progress</p>
-            <p class="text-2xl font-bold text-blue-600"><%= @stats.in_progress %></p>
+            <p class="text-2xl font-bold text-blue-600">{@stats.in_progress}</p>
           </div>
           <div class="p-3 bg-blue-100 rounded-lg">
             <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -299,10 +297,15 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
         <div class="flex items-center justify-between">
           <div>
             <p class="text-sm font-medium text-gray-600">Completed</p>
-            <p class="text-2xl font-bold text-emerald-600"><%= @stats.completed %></p>
+            <p class="text-2xl font-bold text-emerald-600">{@stats.completed}</p>
           </div>
           <div class="p-3 bg-emerald-100 rounded-lg">
-            <svg class="w-6 h-6 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg
+              class="w-6 h-6 text-emerald-600"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
               <path
                 stroke-linecap="round"
                 stroke-linejoin="round"
@@ -318,7 +321,7 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
         <div class="flex items-center justify-between">
           <div>
             <p class="text-sm font-medium text-gray-600">Failed</p>
-            <p class="text-2xl font-bold text-red-600"><%= @stats.failed %></p>
+            <p class="text-2xl font-bold text-red-600">{@stats.failed}</p>
           </div>
           <div class="p-3 bg-red-100 rounded-lg">
             <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -352,14 +355,16 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
             <option value="all" selected={@filter_status == "all"}>All Status</option>
             <option value="created" selected={@filter_status == "created"}>Created</option>
             <option value="pending" selected={@filter_status == "pending"}>Pending</option>
-            <option value="in_progress" selected={@filter_status == "in_progress"}>In Progress</option>
+            <option value="in_progress" selected={@filter_status == "in_progress"}>
+              In Progress
+            </option>
             <option value="completed" selected={@filter_status == "completed"}>Completed</option>
             <option value="failed" selected={@filter_status == "failed"}>Failed</option>
             <option value="cancelled" selected={@filter_status == "cancelled"}>Cancelled</option>
           </select>
         </div>
-
-        <!-- Priority Filter -->
+        
+    <!-- Priority Filter -->
         <div>
           <label class="block mb-2 text-sm font-medium text-gray-900">Priority</label>
           <select
@@ -374,8 +379,8 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
             <option value="critical" selected={@filter_priority == "critical"}>Critical</option>
           </select>
         </div>
-
-        <!-- Target Type Filter -->
+        
+    <!-- Target Type Filter -->
         <div>
           <label class="block mb-2 text-sm font-medium text-gray-900">Target Type</label>
           <select
@@ -413,7 +418,12 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
             class={"px-4 py-2 text-sm font-medium rounded-lg transition-colors #{if @view_mode == :table, do: "bg-indigo-600 text-white", else: "text-gray-700 hover:bg-gray-100"}"}
           >
             <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"
+              />
             </svg>
             Table
           </button>
@@ -423,7 +433,12 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
             class={"px-4 py-2 text-sm font-medium rounded-lg transition-colors #{if @view_mode == :list, do: "bg-indigo-600 text-white", else: "text-gray-700 hover:bg-gray-100"}"}
           >
             <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M4 6h16M4 10h16M4 14h16M4 18h16"
+              />
             </svg>
             List
           </button>
@@ -433,7 +448,12 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
             class={"px-4 py-2 text-sm font-medium rounded-lg transition-colors #{if @view_mode == :grid, do: "bg-indigo-600 text-white", else: "text-gray-700 hover:bg-gray-100"}"}
           >
             <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zM14 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z" />
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zM14 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z"
+              />
             </svg>
             Grid
           </button>
@@ -448,7 +468,7 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
     <div class="bg-white shadow-lg rounded-lg border border-gray-200 overflow-hidden">
       <div class="px-6 py-4 border-b border-gray-200">
         <h3 class="text-lg font-semibold text-gray-900">
-          Investigations (<%= length(@filtered_investigations) %>)
+          Investigations ({length(@filtered_investigations)})
         </h3>
       </div>
 
@@ -462,8 +482,7 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
                   phx-value-by="case_number"
                   class="flex items-center hover:text-indigo-600"
                 >
-                  Case Number
-                  <%= inv_sort_icon(@sort_by, "case_number", @sort_direction) %>
+                  Case Number {inv_sort_icon(@sort_by, "case_number", @sort_direction)}
                 </button>
               </th>
               <th scope="col" class="px-6 py-3">
@@ -472,15 +491,17 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
                   phx-value-by="target_type"
                   class="flex items-center hover:text-indigo-600"
                 >
-                  Target Type
-                  <%= inv_sort_icon(@sort_by, "target_type", @sort_direction) %>
+                  Target Type {inv_sort_icon(@sort_by, "target_type", @sort_direction)}
                 </button>
               </th>
               <th scope="col" class="px-6 py-3">Target Value</th>
               <th scope="col" class="px-6 py-3">
-                <button phx-click="sort" phx-value-by="status" class="flex items-center hover:text-indigo-600">
-                  Status
-                  <%= inv_sort_icon(@sort_by, "status", @sort_direction) %>
+                <button
+                  phx-click="sort"
+                  phx-value-by="status"
+                  class="flex items-center hover:text-indigo-600"
+                >
+                  Status {inv_sort_icon(@sort_by, "status", @sort_direction)}
                 </button>
               </th>
               <th scope="col" class="px-6 py-3">
@@ -489,8 +510,7 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
                   phx-value-by="priority"
                   class="flex items-center hover:text-indigo-600"
                 >
-                  Priority
-                  <%= inv_sort_icon(@sort_by, "priority", @sort_direction) %>
+                  Priority {inv_sort_icon(@sort_by, "priority", @sort_direction)}
                 </button>
               </th>
               <th scope="col" class="px-6 py-3">
@@ -499,8 +519,7 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
                   phx-value-by="inserted_at"
                   class="flex items-center hover:text-indigo-600"
                 >
-                  Created
-                  <%= inv_sort_icon(@sort_by, "inserted_at", @sort_direction) %>
+                  Created {inv_sort_icon(@sort_by, "inserted_at", @sort_direction)}
                 </button>
               </th>
               <th scope="col" class="px-6 py-3 text-right">Actions</th>
@@ -511,7 +530,12 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
               <tr>
                 <td colspan="7" class="px-6 py-8 text-center text-gray-500">
                   <div class="flex flex-col items-center justify-center">
-                    <svg class="w-12 h-12 mb-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg
+                      class="w-12 h-12 mb-4 text-gray-400"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
                       <path
                         stroke-linecap="round"
                         stroke-linejoin="round"
@@ -520,7 +544,9 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
                       />
                     </svg>
                     <p class="text-lg font-medium">No investigations found</p>
-                    <p class="text-sm mt-2">Try adjusting your filters or create a new investigation</p>
+                    <p class="text-sm mt-2">
+                      Try adjusting your filters or create a new investigation
+                    </p>
                   </div>
                 </td>
               </tr>
@@ -528,22 +554,22 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
               <%= for investigation <- @filtered_investigations do %>
                 <tr class="bg-white border-b border-gray-200 hover:bg-gray-50">
                   <td class="px-6 py-4 font-medium text-gray-900">
-                    <%= investigation.case_number %>
+                    {investigation.case_number}
                   </td>
                   <td class="px-6 py-4">
-                    <%= inv_format_badge(investigation.target_type, "target_type") %>
+                    {inv_format_badge(investigation.target_type, "target_type")}
                   </td>
                   <td class="px-6 py-4 text-gray-900 max-w-xs truncate">
-                    <%= investigation.target_value %>
+                    {investigation.target_value}
                   </td>
                   <td class="px-6 py-4">
-                    <%= inv_format_badge(investigation.status, "status") %>
+                    {inv_format_badge(investigation.status, "status")}
                   </td>
                   <td class="px-6 py-4">
-                    <%= inv_format_badge(investigation.priority, "priority") %>
+                    {inv_format_badge(investigation.priority, "priority")}
                   </td>
                   <td class="px-6 py-4 text-gray-500">
-                    <%= inv_format_date(investigation.inserted_at) %>
+                    {inv_format_date(investigation.inserted_at)}
                   </td>
                   <td class="px-6 py-4 text-right">
                     <.link
@@ -568,14 +594,19 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
     <div class="bg-white shadow-lg rounded-lg border border-gray-200 overflow-hidden">
       <div class="px-6 py-4 border-b border-gray-200">
         <h3 class="text-lg font-semibold text-gray-900">
-          Investigations (<%= length(@filtered_investigations) %>)
+          Investigations ({length(@filtered_investigations)})
         </h3>
       </div>
 
       <div class="divide-y divide-gray-200">
         <%= if Enum.empty?(@filtered_investigations) do %>
           <div class="px-6 py-12 text-center text-gray-500">
-            <svg class="w-12 h-12 mx-auto mb-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg
+              class="w-12 h-12 mx-auto mb-4 text-gray-400"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
               <path
                 stroke-linecap="round"
                 stroke-linejoin="round"
@@ -593,23 +624,25 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
                 <div class="flex-1">
                   <div class="flex items-center gap-3 mb-2">
                     <h4 class="text-lg font-semibold text-gray-900">
-                      <%= investigation.case_number %>
+                      {investigation.case_number}
                     </h4>
-                    <%= inv_format_badge(investigation.status, "status") %>
-                    <%= inv_format_badge(investigation.priority, "priority") %>
+                    {inv_format_badge(investigation.status, "status")}
+                    {inv_format_badge(investigation.priority, "priority")}
                   </div>
                   <div class="grid grid-cols-2 gap-4 mt-3">
                     <div>
                       <span class="text-sm font-medium text-gray-600">Target Type:</span>
-                      <%= inv_format_badge(investigation.target_type, "target_type") %>
+                      {inv_format_badge(investigation.target_type, "target_type")}
                     </div>
                     <div>
                       <span class="text-sm font-medium text-gray-600">Target Value:</span>
-                      <span class="text-sm text-gray-900"><%= investigation.target_value %></span>
+                      <span class="text-sm text-gray-900">{investigation.target_value}</span>
                     </div>
                     <div>
                       <span class="text-sm font-medium text-gray-600">Created:</span>
-                      <span class="text-sm text-gray-500"><%= inv_format_date(investigation.inserted_at) %></span>
+                      <span class="text-sm text-gray-500">
+                        {inv_format_date(investigation.inserted_at)}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -635,13 +668,18 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
     <div class="bg-white shadow-lg rounded-lg border border-gray-200 p-6">
       <div class="mb-4">
         <h3 class="text-lg font-semibold text-gray-900">
-          Investigations (<%= length(@filtered_investigations) %>)
+          Investigations ({length(@filtered_investigations)})
         </h3>
       </div>
 
       <%= if Enum.empty?(@filtered_investigations) do %>
         <div class="py-12 text-center text-gray-500">
-          <svg class="w-12 h-12 mx-auto mb-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg
+            class="w-12 h-12 mx-auto mb-4 text-gray-400"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
             <path
               stroke-linecap="round"
               stroke-linejoin="round"
@@ -658,23 +696,23 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
             <div class="bg-white border border-gray-200 rounded-lg p-6 hover:shadow-xl transition-shadow">
               <div class="mb-4">
                 <h4 class="text-lg font-bold text-gray-900 mb-2">
-                  <%= investigation.case_number %>
+                  {investigation.case_number}
                 </h4>
                 <div class="flex flex-wrap gap-2 mb-3">
-                  <%= inv_format_badge(investigation.status, "status") %>
-                  <%= inv_format_badge(investigation.priority, "priority") %>
-                  <%= inv_format_badge(investigation.target_type, "target_type") %>
+                  {inv_format_badge(investigation.status, "status")}
+                  {inv_format_badge(investigation.priority, "priority")}
+                  {inv_format_badge(investigation.target_type, "target_type")}
                 </div>
               </div>
 
               <div class="space-y-2 mb-4">
                 <div>
                   <span class="text-xs font-medium text-gray-600">Target Value</span>
-                  <p class="text-sm text-gray-900 truncate"><%= investigation.target_value %></p>
+                  <p class="text-sm text-gray-900 truncate">{investigation.target_value}</p>
                 </div>
                 <div>
                   <span class="text-xs font-medium text-gray-600">Created</span>
-                  <p class="text-sm text-gray-500"><%= inv_format_date(investigation.inserted_at) %></p>
+                  <p class="text-sm text-gray-500">{inv_format_date(investigation.inserted_at)}</p>
                 </div>
               </div>
 
@@ -698,12 +736,12 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
       <div class="flex items-start justify-between mb-4">
         <div>
           <h1 class="text-3xl font-bold text-gray-900 mb-2">
-            <%= @investigation.case_number %>
+            {@investigation.case_number}
           </h1>
           <div class="flex items-center gap-3">
-            <%= inv_format_badge(@investigation.status, "status") %>
-            <%= inv_format_badge(@investigation.priority, "priority") %>
-            <%= inv_format_badge(@investigation.target_type, "target_type") %>
+            {inv_format_badge(@investigation.status, "status")}
+            {inv_format_badge(@investigation.priority, "priority")}
+            {inv_format_badge(@investigation.target_type, "target_type")}
           </div>
         </div>
       </div>
@@ -711,13 +749,13 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
         <div>
           <h3 class="text-sm font-medium text-gray-600 mb-2">Target Value</h3>
-          <p class="text-lg font-semibold text-gray-900"><%= @investigation.target_value %></p>
+          <p class="text-lg font-semibold text-gray-900">{@investigation.target_value}</p>
         </div>
 
         <div>
           <h3 class="text-sm font-medium text-gray-600 mb-2">Created</h3>
           <p class="text-lg text-gray-900">
-            <%= inv_format_date(@investigation.inserted_at) %>
+            {inv_format_date(@investigation.inserted_at)}
           </p>
         </div>
 
@@ -725,7 +763,7 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
           <div>
             <h3 class="text-sm font-medium text-gray-600 mb-2">Completed</h3>
             <p class="text-lg text-gray-900">
-              <%= inv_format_date(@investigation.completed_at) %>
+              {inv_format_date(@investigation.completed_at)}
             </p>
           </div>
         <% end %>
@@ -734,7 +772,7 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
           <div class="md:col-span-2">
             <h3 class="text-sm font-medium text-red-600 mb-2">Error Message</h3>
             <p class="text-sm text-red-800 bg-red-50 p-4 rounded-lg border border-red-200">
-              <%= @investigation.error_message %>
+              {@investigation.error_message}
             </p>
           </div>
         <% end %>
@@ -803,8 +841,8 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
   defp inv_sort_investigations(investigations, sort_by, direction) do
     sort_field = String.to_existing_atom(sort_by)
 
-    investigations
-    |> Enum.sort_by(
+    Enum.sort_by(
+      investigations,
       fn inv ->
         case Map.get(inv, sort_field) do
           %DateTime{} = dt -> DateTime.to_unix(dt)

@@ -23,6 +23,7 @@ defmodule PrismaticWeb.Forms.ComprehensiveFormTest do
   """
 
   use PrismaticWeb.ConnCase, async: true
+
   import Phoenix.LiveViewTest
 
   # ============================================================================
@@ -51,8 +52,8 @@ defmodule PrismaticWeb.Forms.ComprehensiveFormTest do
       |> render_submit()
 
       assert has_element?(view, ".analysis_running") or
-             render(view) =~ "Analysis" or
-             render(view) =~ "OSINT"
+               render(view) =~ "Analysis" or
+               render(view) =~ "OSINT"
     end
 
     test "rejects invalid email format", %{conn: conn} do

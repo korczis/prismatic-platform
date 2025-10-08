@@ -3,10 +3,10 @@
   <div class="ide-topbar flex items-center justify-between px-4 py-2 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
     <div class="flex items-center space-x-4">
       <h1 class="text-lg font-semibold text-gray-900 dark:text-white">
-        <%= @prompt.name %>
+        {@prompt.name}
       </h1>
       <span class="text-sm text-gray-500 dark:text-gray-400">
-        <%= if @execution, do: "Execution: #{@execution.id}", else: "No active execution" %>
+        {if @execution, do: "Execution: #{@execution.id}", else: "No active execution"}
       </span>
     </div>
 
@@ -15,7 +15,8 @@
       <%= if @last_heartbeat do %>
         <div class="flex items-center space-x-2 text-green-600 dark:text-green-400">
           <span class="relative flex h-3 w-3">
-            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75">
+            </span>
             <span class="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span>
           </span>
           <span class="text-xs">Connected</span>
@@ -56,7 +57,13 @@
         title="Command Palette (Cmd+K)"
       >
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+          >
+          </path>
         </svg>
       </button>
     </div>
@@ -70,9 +77,9 @@
       <div class="editor-header flex items-center justify-between px-4 py-2 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
         <h2 class="text-sm font-medium text-gray-900 dark:text-white">Prompt Editor</h2>
         <div class="flex items-center space-x-2 text-xs text-gray-500 dark:text-gray-400">
-          <span>Lines: <%= String.split(@prompt.content, "\n") |> length() %></span>
+          <span>Lines: {String.split(@prompt.content, "\n") |> length()}</span>
           <span>|</span>
-          <span>Characters: <%= String.length(@prompt.content) %></span>
+          <span>Characters: {String.length(@prompt.content)}</span>
         </div>
       </div>
 
@@ -104,12 +111,14 @@
               class={[
                 "flex-1 px-4 py-2 text-sm font-medium transition-colors",
                 if(@active_right_panel == panel,
-                  do: "text-blue-600 border-b-2 border-blue-600 dark:text-blue-400 dark:border-blue-400",
-                  else: "text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
+                  do:
+                    "text-blue-600 border-b-2 border-blue-600 dark:text-blue-400 dark:border-blue-400",
+                  else:
+                    "text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
                 )
               ]}
             >
-              <%= String.capitalize(to_string(panel)) %>
+              {String.capitalize(to_string(panel))}
             </button>
           <% end %>
         </div>
@@ -187,7 +196,13 @@
     title="Toggle Timeline"
   >
     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+      <path
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="2"
+        d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+      >
+      </path>
     </svg>
   </button>
 </div>

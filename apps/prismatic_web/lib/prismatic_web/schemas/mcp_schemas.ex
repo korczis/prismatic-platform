@@ -6,8 +6,10 @@ defmodule PrismaticWeb.Schemas.MCPSchemas do
   system introspection, state management, tool execution, and event streaming.
   """
 
+  alias OpenApiSpex.Reference
+  alias OpenApiSpex.Schema
+
   require OpenApiSpex
-  alias OpenApiSpex.{Schema, Reference}
 
   defmodule MCPManifest do
     @moduledoc "System manifest containing capabilities and metadata"
@@ -25,7 +27,7 @@ defmodule PrismaticWeb.Schemas.MCPSchemas do
             name: %Schema{type: :string, example: "Prismatic Platform"},
             version: %Schema{type: :string, example: "0.1.0"},
             environment: %Schema{type: :string, enum: ["dev", "test", "prod"], example: "dev"},
-            uptime_seconds: %Schema{type: :integer, example: 86400},
+            uptime_seconds: %Schema{type: :integer, example: 86_400},
             node_name: %Schema{type: :string, example: "prismatic@localhost"},
             otp_release: %Schema{type: :string, example: "27.1.2"}
           },
@@ -60,7 +62,7 @@ defmodule PrismaticWeb.Schemas.MCPSchemas do
             osint: %Schema{
               type: :object,
               properties: %{
-                sources_count: %Schema{type: :integer, example: 27000},
+                sources_count: %Schema{type: :integer, example: 27_000},
                 providers: %Schema{
                   type: :array,
                   items: %Schema{type: :string},
@@ -100,7 +102,7 @@ defmodule PrismaticWeb.Schemas.MCPSchemas do
           "name" => "Prismatic Platform",
           "version" => "0.1.0",
           "environment" => "dev",
-          "uptime_seconds" => 86400,
+          "uptime_seconds" => 86_400,
           "node_name" => "prismatic@localhost",
           "otp_release" => "27.1.2"
         },
@@ -305,10 +307,10 @@ defmodule PrismaticWeb.Schemas.MCPSchemas do
         timeout_ms: %Schema{
           type: :integer,
           description: "Execution timeout in milliseconds",
-          example: 30000,
-          default: 30000,
+          example: 30_000,
+          default: 30_000,
           minimum: 1000,
-          maximum: 300000
+          maximum: 300_000
         }
       },
       required: [:tool],
@@ -316,7 +318,7 @@ defmodule PrismaticWeb.Schemas.MCPSchemas do
         "tool" => "system.health",
         "args" => %{"scope" => "detailed"},
         "dry_run" => false,
-        "timeout_ms" => 30000
+        "timeout_ms" => 30_000
       }
     })
   end
@@ -430,9 +432,15 @@ defmodule PrismaticWeb.Schemas.MCPSchemas do
             type: %Schema{
               type: :string,
               enum: [
-                "not_found", "unauthorized", "forbidden", "rate_limit_exceeded",
-                "invalid_tool", "invalid_arguments", "concurrency_limit",
-                "timeout", "internal_error"
+                "not_found",
+                "unauthorized",
+                "forbidden",
+                "rate_limit_exceeded",
+                "invalid_tool",
+                "invalid_arguments",
+                "concurrency_limit",
+                "timeout",
+                "internal_error"
               ],
               description: "Error type for programmatic handling"
             },
@@ -457,7 +465,7 @@ defmodule PrismaticWeb.Schemas.MCPSchemas do
         "error" => %{
           "type" => "rate_limit_exceeded",
           "message" => "Rate limit exceeded. Please retry after 60 seconds.",
-          "retry_after_ms" => 60000
+          "retry_after_ms" => 60_000
         }
       }
     })

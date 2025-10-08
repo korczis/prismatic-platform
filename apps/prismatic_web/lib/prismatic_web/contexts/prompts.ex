@@ -32,9 +32,14 @@ defmodule PrismaticWeb.Contexts.Prompts do
   """
 
   import Ecto.Query, warn: false
+
+  alias PrismaticWeb.Prompts.Renderer
+  alias PrismaticWeb.Prompts.VariableParser
+  alias PrismaticWeb.Prompts.VariableValidator
   alias PrismaticWeb.Repo
-  alias PrismaticWeb.Schemas.{Prompt, PromptVersion, PromptRun}
-  alias PrismaticWeb.Prompts.{VariableParser, VariableValidator, Renderer}
+  alias PrismaticWeb.Schemas.Prompt
+  alias PrismaticWeb.Schemas.PromptRun
+  alias PrismaticWeb.Schemas.PromptVersion
 
   @type prompt_filters :: %{
           optional(:search) => String.t(),
@@ -168,7 +173,7 @@ defmodule PrismaticWeb.Contexts.Prompts do
 
   """
   @spec publish_prompt(Prompt.t(), String.t() | nil, String.t() | nil) ::
-    {:ok, Prompt.t()} | {:error, String.t() | Ecto.Changeset.t()}
+          {:ok, Prompt.t()} | {:error, String.t() | Ecto.Changeset.t()}
   def publish_prompt(%Prompt{draft: false}, _published_by, _change_summary) do
     {:error, "Prompt is already published"}
   end
@@ -326,7 +331,7 @@ defmodule PrismaticWeb.Contexts.Prompts do
 
   """
   @spec execute_prompt(Prompt.t(), map(), String.t(), String.t() | nil, map()) ::
-    {:ok, PromptRun.t()} | {:error, Ecto.Changeset.t()}
+          {:ok, PromptRun.t()} | {:error, Ecto.Changeset.t()}
   def execute_prompt(%Prompt{} = prompt, variables, executor_type, executor_ref \\ nil, metadata \\ %{}) do
     # INTEGRATION_SEAM: This will be implemented by the PromptRuns context
     # For now, create a basic run record
@@ -365,7 +370,7 @@ defmodule PrismaticWeb.Contexts.Prompts do
   @spec get_prompt_analytics(String.t(), map()) :: map()
   def get_prompt_analytics(prompt_id, opts \\ %{}) do
     days = Map.get(opts, :days, 30)
-    since = DateTime.utc_now() |> DateTime.add(-days, :day)
+    since = DateTime.add(DateTime.utc_now(), -days, :day)
 
     # INTEGRATION_SEAM: This will be enhanced with proper analytics queries
     base_query = from(r in PromptRun, where: r.prompt_id == ^prompt_id and r.inserted_at >= ^since)
@@ -379,9 +384,12 @@ defmodule PrismaticWeb.Contexts.Prompts do
       total_runs: total_runs,
       successful_runs: successful_runs,
       success_rate: success_rate,
-      avg_latency_ms: 0, # TODO: Calculate from run data
-      total_cost_usd: 0.0, # TODO: Calculate from usage data
-      runs_by_day: [], # TODO: Implement daily breakdown
+      # TODO: Calculate from run data
+      avg_latency_ms: 0,
+      # TODO: Calculate from usage data
+      total_cost_usd: 0.0,
+      # TODO: Implement daily breakdown
+      runs_by_day: [],
       period_days: days
     }
   end
@@ -459,7 +467,8 @@ defmodule PrismaticWeb.Contexts.Prompts do
   defp generate_slug(_), do: "untitled-#{System.unique_integer([:positive])}"
 
   defp create_version_snapshot(prompt, version_number, published_by, change_summary) do
-    PromptVersion.from_prompt(prompt, version_number, published_by, change_summary)
+    prompt
+    |> PromptVersion.from_prompt(version_number, published_by, change_summary)
     |> Repo.insert()
   end
 
@@ -473,9 +482,10 @@ defmodule PrismaticWeb.Contexts.Prompts do
     search_pattern = "%#{search_term}%"
 
     from(p in query,
-      where: ilike(p.title, ^search_pattern) or
-             ilike(p.description, ^search_pattern) or
-             ilike(p.body, ^search_pattern)
+      where:
+        ilike(p.title, ^search_pattern) or
+          ilike(p.description, ^search_pattern) or
+          ilike(p.body, ^search_pattern)
     )
   end
 

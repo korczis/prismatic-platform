@@ -4,6 +4,7 @@ defmodule PrismaticWeb.Deploy do
   """
 
   import Ecto.Query, warn: false
+
   alias PrismaticWeb.Repo
   alias PrismaticWeb.Schemas.Deployment
 
@@ -82,8 +83,8 @@ defmodule PrismaticWeb.Deploy do
     latest = get_latest_deployment()
 
     %{
-      status: latest && latest.status || "unknown",
-      last_deploy_time: latest && latest.completed_at || latest && latest.started_at,
+      status: (latest && latest.status) || "unknown",
+      last_deploy_time: (latest && latest.completed_at) || (latest && latest.started_at),
       current_version: get_current_version()
     }
   end
@@ -101,6 +102,7 @@ defmodule PrismaticWeb.Deploy do
 
   defp create_rollback_event(attrs) do
     require Logger
+
     Logger.info("Rollback event created: #{inspect(attrs)}")
     {:ok, attrs}
   end

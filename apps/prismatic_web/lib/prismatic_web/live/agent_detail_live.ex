@@ -96,8 +96,8 @@ defmodule PrismaticWeb.AgentDetailLive do
           ]}
         />
       </div>
-
-      <!-- Agent Header -->
+      
+    <!-- Agent Header -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
           <div class="flex items-start justify-between">
@@ -134,19 +134,17 @@ defmodule PrismaticWeb.AgentDetailLive do
             </div>
             <div class="flex space-x-3">
               <button class="inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
-                <.icon name="hero-cog-6-tooth" class="w-4 h-4 mr-2" />
-                Configure
+                <.icon name="hero-cog-6-tooth" class="w-4 h-4 mr-2" /> Configure
               </button>
               <button class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700">
-                <.icon name="hero-play" class="w-4 h-4 mr-2" />
-                Activate
+                <.icon name="hero-play" class="w-4 h-4 mr-2" /> Activate
               </button>
             </div>
           </div>
         </div>
       </div>
-
-      <!-- Navigation Tabs -->
+      
+    <!-- Navigation Tabs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="border-b border-gray-200 dark:border-gray-700">
           <nav class="-mb-px flex space-x-8">
@@ -157,7 +155,9 @@ defmodule PrismaticWeb.AgentDetailLive do
                 "py-2 px-1 border-b-2 font-medium text-sm",
                 if(@active_tab == "overview",
                   do: "border-blue-500 text-blue-600 dark:text-blue-400",
-                  else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300")
+                  else:
+                    "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+                )
               ]}
             >
               Overview
@@ -169,7 +169,9 @@ defmodule PrismaticWeb.AgentDetailLive do
                 "py-2 px-1 border-b-2 font-medium text-sm",
                 if(@active_tab == "chat",
                   do: "border-blue-500 text-blue-600 dark:text-blue-400",
-                  else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300")
+                  else:
+                    "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+                )
               ]}
             >
               Chat & Interact
@@ -181,7 +183,9 @@ defmodule PrismaticWeb.AgentDetailLive do
                 "py-2 px-1 border-b-2 font-medium text-sm",
                 if(@active_tab == "performance",
                   do: "border-blue-500 text-blue-600 dark:text-blue-400",
-                  else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300")
+                  else:
+                    "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+                )
               ]}
             >
               Performance
@@ -193,7 +197,9 @@ defmodule PrismaticWeb.AgentDetailLive do
                 "py-2 px-1 border-b-2 font-medium text-sm",
                 if(@active_tab == "history",
                   do: "border-blue-500 text-blue-600 dark:text-blue-400",
-                  else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300")
+                  else:
+                    "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+                )
               ]}
             >
               History
@@ -201,8 +207,8 @@ defmodule PrismaticWeb.AgentDetailLive do
           </nav>
         </div>
       </div>
-
-      <!-- Tab Content -->
+      
+    <!-- Tab Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <%= case @active_tab do %>
           <% "overview" -> %>
@@ -229,15 +235,19 @@ defmodule PrismaticWeb.AgentDetailLive do
         <!-- Mission Statement -->
         <%= if @agent.mission_statement do %>
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Mission Statement</h3>
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+              Mission Statement
+            </h3>
             <p class="text-gray-600 dark:text-gray-300 italic">"{@agent.mission_statement}"</p>
           </div>
         <% end %>
-
-        <!-- Capabilities -->
+        
+    <!-- Capabilities -->
         <%= if @agent.capabilities && length(@agent.capabilities) > 0 do %>
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Core Capabilities</h3>
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+              Core Capabilities
+            </h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
               <%= for capability <- @agent.capabilities do %>
                 <div class="flex items-center space-x-2">
@@ -248,8 +258,8 @@ defmodule PrismaticWeb.AgentDetailLive do
             </div>
           </div>
         <% end %>
-
-        <!-- Primary Sources -->
+        
+    <!-- Primary Sources -->
         <%= if @agent.primary_sources && length(@agent.primary_sources) > 0 do %>
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
             <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Primary Sources</h3>
@@ -264,8 +274,8 @@ defmodule PrismaticWeb.AgentDetailLive do
           </div>
         <% end %>
       </div>
-
-      <!-- Sidebar -->
+      
+    <!-- Sidebar -->
       <div class="space-y-6">
         <!-- Agent Details -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
@@ -277,12 +287,16 @@ defmodule PrismaticWeb.AgentDetailLive do
             </div>
             <div>
               <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Authority Level</dt>
-              <dd class="text-sm text-gray-900 dark:text-white">{@agent.authority_level || @agent.clearance_level || "Standard"}</dd>
+              <dd class="text-sm text-gray-900 dark:text-white">
+                {@agent.authority_level || @agent.clearance_level || "Standard"}
+              </dd>
             </div>
             <%= if @agent.languages && length(@agent.languages) > 0 do %>
               <div>
                 <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Languages</dt>
-                <dd class="text-sm text-gray-900 dark:text-white">{Enum.join(@agent.languages, ", ")}</dd>
+                <dd class="text-sm text-gray-900 dark:text-white">
+                  {Enum.join(@agent.languages, ", ")}
+                </dd>
               </div>
             <% end %>
             <%= if @agent.last_updated do %>
@@ -293,8 +307,8 @@ defmodule PrismaticWeb.AgentDetailLive do
             <% end %>
           </dl>
         </div>
-
-        <!-- Success Metrics -->
+        
+    <!-- Success Metrics -->
         <%= if @agent.success_metrics && length(@agent.success_metrics) > 0 do %>
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
             <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Success Metrics</h3>
@@ -326,8 +340,8 @@ defmodule PrismaticWeb.AgentDetailLive do
           Clear Chat
         </button>
       </div>
-
-      <!-- Messages -->
+      
+    <!-- Messages -->
       <div class="flex-1 overflow-y-auto p-6 space-y-4">
         <%= if length(@messages) == 0 do %>
           <div class="text-center text-gray-500 dark:text-gray-400">
@@ -350,7 +364,10 @@ defmodule PrismaticWeb.AgentDetailLive do
                 <p class="text-sm">{message.content}</p>
                 <p class={[
                   "text-xs mt-1",
-                  if(message.type == "user", do: "text-blue-100", else: "text-gray-500 dark:text-gray-400")
+                  if(message.type == "user",
+                    do: "text-blue-100",
+                    else: "text-gray-500 dark:text-gray-400"
+                  )
                 ]}>
                   {Calendar.strftime(message.timestamp, "%H:%M")}
                 </p>
@@ -359,8 +376,8 @@ defmodule PrismaticWeb.AgentDetailLive do
           <% end %>
         <% end %>
       </div>
-
-      <!-- Input -->
+      
+    <!-- Input -->
       <div class="px-6 py-4 border-t border-gray-200 dark:border-gray-700">
         <form phx-submit="send_message" class="flex space-x-3">
           <input
@@ -474,7 +491,7 @@ defmodule PrismaticWeb.AgentDetailLive do
     responses = [
       "I understand your request regarding '#{String.slice(message, 0, 20)}...'. As #{agent.name}, I can help you with #{agent.specialization}.",
       "Thank you for reaching out. Based on my expertise in #{agent.specialization}, I can provide insights on your query.",
-      "I'm processing your request. My capabilities include #{Enum.take(agent.capabilities || [], 2) |> Enum.join(" and ")}.",
+      "I'm processing your request. My capabilities include #{(agent.capabilities || []) |> Enum.take(2) |> Enum.join(" and ")}.",
       "As a #{agent.classification} agent, I'm well-equipped to handle this type of inquiry. Let me analyze your request."
     ]
 

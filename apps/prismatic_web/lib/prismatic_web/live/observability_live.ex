@@ -14,11 +14,12 @@ defmodule PrismaticWeb.ObservabilityLive do
 
   use PrismaticWeb, :live_view
 
-  alias PrismaticWeb.Metrics.Collector
   alias PrismaticWeb.Alerts.Engine
+  alias PrismaticWeb.Metrics.Collector
   alias PrismaticWeb.Telemetry.Observability
 
-  @update_interval 1_000  # 1 second updates
+  # 1 second updates
+  @update_interval 1_000
 
   @impl true
   def mount(_params, _session, socket) do
@@ -71,17 +72,14 @@ defmodule PrismaticWeb.ObservabilityLive do
   @impl true
   def handle_info({:alert_acknowledged, alert}, socket) do
     updated_alerts =
-      socket.assigns.active_alerts
-      |> Enum.map(fn a -> if a.id == alert.id, do: alert, else: a end)
+      Enum.map(socket.assigns.active_alerts, fn a -> if a.id == alert.id, do: alert, else: a end)
 
     {:noreply, assign(socket, :active_alerts, updated_alerts)}
   end
 
   @impl true
   def handle_info({:alert_resolved, alert}, socket) do
-    updated_alerts =
-      socket.assigns.active_alerts
-      |> Enum.reject(&(&1.id == alert.id))
+    updated_alerts = Enum.reject(socket.assigns.active_alerts, &(&1.id == alert.id))
 
     {:noreply, assign(socket, :active_alerts, updated_alerts)}
   end
@@ -114,7 +112,7 @@ defmodule PrismaticWeb.ObservabilityLive do
   @impl true
   def handle_event("resolve_alert", %{"id" => alert_id, "note" => note}, socket) do
     user_id = get_user_id(socket)
-    resolution_note = if note != "", do: note, else: nil
+    resolution_note = if note == "", do: nil, else: note
 
     case Engine.resolve_alert(alert_id, user_id, resolution_note) do
       {:ok, _alert} ->
@@ -198,11 +196,12 @@ defmodule PrismaticWeb.ObservabilityLive do
   end
 
   defp get_circuit_breaker_status(cb_status) do
-    healthy_ratio = if cb_status.total_count > 0 do
-      cb_status.healthy_count / cb_status.total_count
-    else
-      1.0
-    end
+    healthy_ratio =
+      if cb_status.total_count > 0 do
+        cb_status.healthy_count / cb_status.total_count
+      else
+        1.0
+      end
 
     cond do
       healthy_ratio >= 0.9 -> :healthy
@@ -234,7 +233,9 @@ defmodule PrismaticWeb.ObservabilityLive do
               phx-value-range="5m"
               class={[
                 "px-3 py-1 text-sm font-medium rounded-md transition-colors",
-                @time_range == "5m" && "bg-white dark:bg-gray-600 text-gray-900 dark:text-white shadow-sm" || "text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white"
+                (@time_range == "5m" &&
+                   "bg-white dark:bg-gray-600 text-gray-900 dark:text-white shadow-sm") ||
+                  "text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white"
               ]}
             >
               5m
@@ -244,7 +245,9 @@ defmodule PrismaticWeb.ObservabilityLive do
               phx-value-range="1h"
               class={[
                 "px-3 py-1 text-sm font-medium rounded-md transition-colors",
-                @time_range == "1h" && "bg-white dark:bg-gray-600 text-gray-900 dark:text-white shadow-sm" || "text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white"
+                (@time_range == "1h" &&
+                   "bg-white dark:bg-gray-600 text-gray-900 dark:text-white shadow-sm") ||
+                  "text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white"
               ]}
             >
               1h
@@ -254,7 +257,9 @@ defmodule PrismaticWeb.ObservabilityLive do
               phx-value-range="24h"
               class={[
                 "px-3 py-1 text-sm font-medium rounded-md transition-colors",
-                @time_range == "24h" && "bg-white dark:bg-gray-600 text-gray-900 dark:text-white shadow-sm" || "text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white"
+                (@time_range == "24h" &&
+                   "bg-white dark:bg-gray-600 text-gray-900 dark:text-white shadow-sm") ||
+                  "text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white"
               ]}
             >
               24h
@@ -267,17 +272,15 @@ defmodule PrismaticWeb.ObservabilityLive do
             disabled={@loading}
           >
             <%= if @loading do %>
-              <.icon name="hero-arrow-path" class="h-4 w-4 animate-spin mr-2" />
-              Refreshing...
+              <.icon name="hero-arrow-path" class="h-4 w-4 animate-spin mr-2" /> Refreshing...
             <% else %>
-              <.icon name="hero-arrow-path" class="h-4 w-4 mr-2" />
-              Refresh
+              <.icon name="hero-arrow-path" class="h-4 w-4 mr-2" /> Refresh
             <% end %>
           </button>
         </div>
       </div>
-
-      <!-- Main Metrics Cards -->
+      
+    <!-- Main Metrics Cards -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <!-- Latency Card -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
@@ -290,8 +293,11 @@ defmodule PrismaticWeb.ObservabilityLive do
               "inline-flex items-center px-3 py-1 rounded-full text-sm font-medium",
               status_color(get_latency_status(@metrics.latency.avg))
             ]}>
-              <.icon name={status_icon(get_latency_status(@metrics.latency.avg))} class="h-4 w-4 mr-1" />
-              <%= get_latency_status(@metrics.latency.avg) %>
+              <.icon
+                name={status_icon(get_latency_status(@metrics.latency.avg))}
+                class="h-4 w-4 mr-1"
+              />
+              {get_latency_status(@metrics.latency.avg)}
             </span>
           </div>
 
@@ -299,16 +305,16 @@ defmodule PrismaticWeb.ObservabilityLive do
             <div class="flex justify-between items-center">
               <span class="text-sm text-gray-600 dark:text-gray-400">Average</span>
               <span class="text-2xl font-bold text-gray-900 dark:text-white">
-                <%= format_number(@metrics.latency.avg) %>ms
+                {format_number(@metrics.latency.avg)}ms
               </span>
             </div>
             <div class="flex justify-between text-sm">
               <span class="text-gray-600 dark:text-gray-400">P95:</span>
-              <span class="font-medium"><%= format_number(@metrics.latency.p95) %>ms</span>
+              <span class="font-medium">{format_number(@metrics.latency.p95)}ms</span>
             </div>
             <div class="flex justify-between text-sm">
               <span class="text-gray-600 dark:text-gray-400">P99:</span>
-              <span class="font-medium"><%= format_number(@metrics.latency.p99) %>ms</span>
+              <span class="font-medium">{format_number(@metrics.latency.p99)}ms</span>
             </div>
           </div>
 
@@ -320,11 +326,12 @@ defmodule PrismaticWeb.ObservabilityLive do
               data-metric-type="latency"
               phx-update="ignore"
               class="w-full h-full"
-            ></canvas>
+            >
+            </canvas>
           </div>
         </div>
-
-        <!-- Throughput Card -->
+        
+    <!-- Throughput Card -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
           <div class="flex items-center justify-between mb-4">
             <div class="flex items-center">
@@ -335,8 +342,11 @@ defmodule PrismaticWeb.ObservabilityLive do
               "inline-flex items-center px-3 py-1 rounded-full text-sm font-medium",
               status_color(get_throughput_status(@metrics.throughput.current))
             ]}>
-              <.icon name={status_icon(get_throughput_status(@metrics.throughput.current))} class="h-4 w-4 mr-1" />
-              <%= get_throughput_status(@metrics.throughput.current) %>
+              <.icon
+                name={status_icon(get_throughput_status(@metrics.throughput.current))}
+                class="h-4 w-4 mr-1"
+              />
+              {get_throughput_status(@metrics.throughput.current)}
             </span>
           </div>
 
@@ -344,12 +354,12 @@ defmodule PrismaticWeb.ObservabilityLive do
             <div class="flex justify-between items-center">
               <span class="text-sm text-gray-600 dark:text-gray-400">Requests/sec</span>
               <span class="text-2xl font-bold text-gray-900 dark:text-white">
-                <%= format_number(@metrics.throughput.current) %>
+                {format_number(@metrics.throughput.current)}
               </span>
             </div>
             <div class="flex justify-between text-sm">
               <span class="text-gray-600 dark:text-gray-400">Total:</span>
-              <span class="font-medium"><%= format_number(@metrics.throughput.total) %></span>
+              <span class="font-medium">{format_number(@metrics.throughput.total)}</span>
             </div>
           </div>
 
@@ -361,11 +371,12 @@ defmodule PrismaticWeb.ObservabilityLive do
               data-metric-type="throughput"
               phx-update="ignore"
               class="w-full h-full"
-            ></canvas>
+            >
+            </canvas>
           </div>
         </div>
-
-        <!-- Error Rate Card -->
+        
+    <!-- Error Rate Card -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
           <div class="flex items-center justify-between mb-4">
             <div class="flex items-center">
@@ -377,7 +388,7 @@ defmodule PrismaticWeb.ObservabilityLive do
               status_color(get_error_status(@metrics.errors.rate))
             ]}>
               <.icon name={status_icon(get_error_status(@metrics.errors.rate))} class="h-4 w-4 mr-1" />
-              <%= get_error_status(@metrics.errors.rate) %>
+              {get_error_status(@metrics.errors.rate)}
             </span>
           </div>
 
@@ -385,12 +396,12 @@ defmodule PrismaticWeb.ObservabilityLive do
             <div class="flex justify-between items-center">
               <span class="text-sm text-gray-600 dark:text-gray-400">Error Rate</span>
               <span class="text-2xl font-bold text-gray-900 dark:text-white">
-                <%= format_number(@metrics.errors.rate) %>%
+                {format_number(@metrics.errors.rate)}%
               </span>
             </div>
             <div class="flex justify-between text-sm">
               <span class="text-gray-600 dark:text-gray-400">Total Errors:</span>
-              <span class="font-medium"><%= format_number(@metrics.errors.total) %></span>
+              <span class="font-medium">{format_number(@metrics.errors.total)}</span>
             </div>
           </div>
 
@@ -402,11 +413,12 @@ defmodule PrismaticWeb.ObservabilityLive do
               data-metric-type="errors"
               phx-update="ignore"
               class="w-full h-full"
-            ></canvas>
+            >
+            </canvas>
           </div>
         </div>
-
-        <!-- Circuit Breakers Card -->
+        
+    <!-- Circuit Breakers Card -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
           <div class="flex items-center justify-between mb-4">
             <div class="flex items-center">
@@ -417,8 +429,11 @@ defmodule PrismaticWeb.ObservabilityLive do
               "inline-flex items-center px-3 py-1 rounded-full text-sm font-medium",
               status_color(get_circuit_breaker_status(@metrics.circuit_breakers))
             ]}>
-              <.icon name={status_icon(get_circuit_breaker_status(@metrics.circuit_breakers))} class="h-4 w-4 mr-1" />
-              <%= get_circuit_breaker_status(@metrics.circuit_breakers) %>
+              <.icon
+                name={status_icon(get_circuit_breaker_status(@metrics.circuit_breakers))}
+                class="h-4 w-4 mr-1"
+              />
+              {get_circuit_breaker_status(@metrics.circuit_breakers)}
             </span>
           </div>
 
@@ -426,61 +441,70 @@ defmodule PrismaticWeb.ObservabilityLive do
             <div class="flex justify-between items-center">
               <span class="text-sm text-gray-600 dark:text-gray-400">Healthy</span>
               <span class="text-2xl font-bold text-gray-900 dark:text-white">
-                <%= @metrics.circuit_breakers.healthy_count %>/<%= @metrics.circuit_breakers.total_count %>
+                {@metrics.circuit_breakers.healthy_count}/{@metrics.circuit_breakers.total_count}
               </span>
             </div>
           </div>
 
           <div class="mt-4 space-y-2">
-            <div :for={breaker <- @metrics.circuit_breakers.breakers} class="flex justify-between items-center text-sm">
-              <span class="text-gray-600 dark:text-gray-400"><%= breaker.name %></span>
+            <div
+              :for={breaker <- @metrics.circuit_breakers.breakers}
+              class="flex justify-between items-center text-sm"
+            >
+              <span class="text-gray-600 dark:text-gray-400">{breaker.name}</span>
               <span class={[
                 "px-2 py-1 rounded-full text-xs font-medium",
                 breaker.state == "closed" && "bg-green-100 text-green-800",
                 breaker.state == "open" && "bg-red-100 text-red-800",
                 breaker.state == "half_open" && "bg-yellow-100 text-yellow-800"
               ]}>
-                <%= breaker.state %>
+                {breaker.state}
               </span>
             </div>
           </div>
         </div>
       </div>
-
-      <!-- Active Alerts Section -->
+      
+    <!-- Active Alerts Section -->
       <div :if={length(@active_alerts) > 0} class="bg-white dark:bg-gray-800 rounded-lg shadow">
         <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
           <h3 class="text-lg font-semibold text-gray-900 dark:text-white flex items-center">
             <.icon name="hero-bell" class="h-5 w-5 text-red-500 mr-2" />
-            Active Alerts (<%= length(@active_alerts) %>)
+            Active Alerts ({length(@active_alerts)})
           </h3>
         </div>
 
         <div class="p-6">
           <div class="space-y-4">
-            <div :for={alert <- @active_alerts} class="flex items-start p-4 bg-red-50 dark:bg-red-900/20 rounded-lg border border-red-200 dark:border-red-800">
-              <.icon name={alert |> PrismaticWeb.Alerts.Alert.severity_icon()} class="h-5 w-5 text-red-500 mt-0.5 mr-3 flex-shrink-0" />
+            <div
+              :for={alert <- @active_alerts}
+              class="flex items-start p-4 bg-red-50 dark:bg-red-900/20 rounded-lg border border-red-200 dark:border-red-800"
+            >
+              <.icon
+                name={alert |> PrismaticWeb.Alerts.Alert.severity_icon()}
+                class="h-5 w-5 text-red-500 mt-0.5 mr-3 flex-shrink-0"
+              />
 
               <div class="flex-1 min-w-0">
                 <div class="flex items-center justify-between">
                   <h4 class="text-sm font-medium text-red-800 dark:text-red-200">
-                    <%= alert.title %>
+                    {alert.title}
                   </h4>
                   <div class="flex items-center space-x-2">
                     <span class={[
                       "px-2 py-1 text-xs font-medium rounded-full",
                       "bg-#{alert |> PrismaticWeb.Alerts.Alert.severity_color()}-100 text-#{alert |> PrismaticWeb.Alerts.Alert.severity_color()}-800"
                     ]}>
-                      <%= alert.severity %>
+                      {alert.severity}
                     </span>
                     <span class="text-xs text-gray-500">
-                      <%= DateTime.to_string(alert.triggered_at) %>
+                      {DateTime.to_string(alert.triggered_at)}
                     </span>
                   </div>
                 </div>
 
                 <p :if={alert.description} class="mt-1 text-sm text-red-700 dark:text-red-300">
-                  <%= alert.description %>
+                  {alert.description}
                 </p>
 
                 <div class="mt-3 flex items-center space-x-3">
@@ -507,11 +531,10 @@ defmodule PrismaticWeb.ObservabilityLive do
           </div>
         </div>
       </div>
-
-      <!-- Footer -->
+      
+    <!-- Footer -->
       <div class="text-center text-sm text-gray-500 dark:text-gray-400">
-        Last updated: <%= DateTime.to_string(@metrics.timestamp) %>
-        • Auto-refresh every second
+        Last updated: {DateTime.to_string(@metrics.timestamp)} • Auto-refresh every second
       </div>
     </div>
     """

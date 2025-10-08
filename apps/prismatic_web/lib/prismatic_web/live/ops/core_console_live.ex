@@ -12,8 +12,9 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
 
   use PrismaticWeb, :live_view
 
-  alias PrismaticWeb.Ops.{CommandBroker, AuditStore}
   alias PrismaticWeb.Accounts
+  alias PrismaticWeb.Ops.AuditStore
+  alias PrismaticWeb.Ops.CommandBroker
 
   @impl true
   def mount(_params, _session, socket) do
@@ -151,32 +152,28 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
               <ul class="space-y-2">
                 <li>
                   <.nav_link active={@active_tab == "commands"} href={~p"/ops/core?tab=commands"}>
-                    <.icon name="hero-queue-list" class="w-5 h-5 mr-2" />
-                    Commands
+                    <.icon name="hero-queue-list" class="w-5 h-5 mr-2" /> Commands
                   </.nav_link>
                 </li>
                 <li>
                   <.nav_link active={@active_tab == "audit"} href={~p"/ops/core?tab=audit"}>
-                    <.icon name="hero-document-text" class="w-5 h-5 mr-2" />
-                    Audit Bundles
+                    <.icon name="hero-document-text" class="w-5 h-5 mr-2" /> Audit Bundles
                   </.nav_link>
                 </li>
                 <li>
                   <.nav_link active={@active_tab == "policies"} href={~p"/ops/core?tab=policies"}>
-                    <.icon name="hero-shield-check" class="w-5 h-5 mr-2" />
-                    Policies
+                    <.icon name="hero-shield-check" class="w-5 h-5 mr-2" /> Policies
                   </.nav_link>
                 </li>
                 <li>
                   <.nav_link active={@active_tab == "rbac"} href={~p"/ops/core?tab=rbac"}>
-                    <.icon name="hero-users" class="w-5 h-5 mr-2" />
-                    RBAC
+                    <.icon name="hero-users" class="w-5 h-5 mr-2" /> RBAC
                   </.nav_link>
                 </li>
               </ul>
             </nav>
-
-            <!-- Main Content -->
+            
+    <!-- Main Content -->
             <div class="flex-1">
               <%= case @active_tab do %>
                 <% "commands" -> %>
@@ -195,8 +192,8 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
             </div>
           </div>
         </div>
-
-        <!-- Command Inspector Slide-over -->
+        
+    <!-- Command Inspector Slide-over -->
         <%= if @selected_command do %>
           <.command_inspector
             command_data={@selected_command}
@@ -220,7 +217,7 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
         :critical -> "bg-red-100 text-red-800"
       end
     ]}>
-      <%= String.capitalize(to_string(@health.status)) %>
+      {String.capitalize(to_string(@health.status))}
     </span>
     """
   end
@@ -229,15 +226,15 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
     ~H"""
     <div class="flex items-center space-x-4 text-sm text-gray-600">
       <div>
-        <span class="font-medium"><%= @metrics.commands_per_hour %></span>
+        <span class="font-medium">{@metrics.commands_per_hour}</span>
         <span>cmd/hr</span>
       </div>
       <div>
-        <span class="font-medium"><%= @metrics.avg_approval_time %>s</span>
+        <span class="font-medium">{@metrics.avg_approval_time}s</span>
         <span>avg approval</span>
       </div>
       <div>
-        <span class="font-medium"><%= @metrics.policy_violation_rate %>%</span>
+        <span class="font-medium">{@metrics.policy_violation_rate}%</span>
         <span>violations</span>
       </div>
     </div>
@@ -253,7 +250,7 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
         if(@active, do: "bg-blue-100 text-blue-700", else: "text-gray-600 hover:bg-gray-100")
       ]}
     >
-      <%= render_slot(@inner_block) %>
+      {render_slot(@inner_block)}
     </a>
     """
   end
@@ -295,10 +292,10 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
                 <td class="px-6 py-4 whitespace-nowrap">
                   <div>
                     <div class="text-sm font-medium text-gray-900">
-                      <%= command.intent %>
+                      {command.intent}
                     </div>
                     <div class="text-sm text-gray-500">
-                      by <%= command.created_by %>
+                      by {command.created_by}
                     </div>
                   </div>
                 </td>
@@ -309,7 +306,7 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
                   <.priority_badge priority={command.priority} />
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                  <%= Calendar.strftime(command.inserted_at, "%Y-%m-%d %H:%M") %>
+                  {Calendar.strftime(command.inserted_at, "%Y-%m-%d %H:%M")}
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
                   <.command_actions command={command} myself={@myself} />
@@ -348,7 +345,7 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
         :replayed -> "bg-indigo-100 text-indigo-800"
       end
     ]}>
-      <%= String.capitalize(to_string(@status)) %>
+      {String.capitalize(to_string(@status))}
     </span>
     """
   end
@@ -364,7 +361,7 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
         :critical -> "bg-red-100 text-red-800"
       end
     ]}>
-      <%= String.capitalize(to_string(@priority)) %>
+      {String.capitalize(to_string(@priority))}
     </span>
     """
   end
@@ -432,11 +429,11 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
                   <div class="mb-6">
                     <h3 class="text-sm font-medium text-gray-900 mb-2">Command Details</h3>
                     <pre class="bg-gray-100 p-4 rounded-md text-sm overflow-x-auto">
-<%= Jason.encode!(@command_data.command, pretty: true) %>
+    <%= Jason.encode!(@command_data.command, pretty: true) %>
                     </pre>
                   </div>
-
-                  <!-- Audit events -->
+                  
+    <!-- Audit events -->
                   <div class="mb-6">
                     <h3 class="text-sm font-medium text-gray-900 mb-2">Audit Trail</h3>
                     <div class="space-y-2">
@@ -444,23 +441,23 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
                         <div class="bg-gray-50 p-3 rounded-md">
                           <div class="flex justify-between items-start">
                             <span class="text-sm font-medium text-gray-900">
-                              <%= event.event_type %>
+                              {event.event_type}
                             </span>
                             <span class="text-xs text-gray-500">
-                              <%= Calendar.strftime(event.inserted_at, "%Y-%m-%d %H:%M:%S") %>
+                              {Calendar.strftime(event.inserted_at, "%Y-%m-%d %H:%M:%S")}
                             </span>
                           </div>
                           <%= if event.metadata != %{} do %>
                             <pre class="text-xs text-gray-600 mt-1">
-<%= Jason.encode!(event.metadata, pretty: true) %>
+    <%= Jason.encode!(event.metadata, pretty: true) %>
                             </pre>
                           <% end %>
                         </div>
                       <% end %>
                     </div>
                   </div>
-
-                  <!-- Actions -->
+                  
+    <!-- Actions -->
                   <div class="flex space-x-3">
                     <button
                       phx-click="download_bundle"

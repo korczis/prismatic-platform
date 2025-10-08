@@ -14,6 +14,7 @@ defmodule PrismaticWeb.DashboardLiveComprehensiveTest do
   """
 
   use PrismaticWeb.ConnCase, async: true
+
   import Phoenix.LiveViewTest
 
   describe "F001: Real-time System Health Dashboard" do
@@ -63,8 +64,10 @@ defmodule PrismaticWeb.DashboardLiveComprehensiveTest do
       cond do
         cpu_usage > 80 ->
           assert html =~ "bg-red-100" or html =~ "text-red-700"
+
         cpu_usage > 50 ->
           assert html =~ "bg-yellow-100" or html =~ "text-yellow-700"
+
         true ->
           assert html =~ "bg-green-100" or html =~ "text-green-700"
       end
@@ -183,14 +186,16 @@ defmodule PrismaticWeb.DashboardLiveComprehensiveTest do
       {:ok, view, _html} = live(conn, "/dashboard")
 
       # Trigger multiple updates and collect values
-      values = Enum.map(1..5, fn _ ->
-        send(view.pid, :update_metrics)
-        :timer.sleep(100)
-        view.assigns.metrics[:ops_per_sec] || 0
-      end)
+      values =
+        Enum.map(1..5, fn _ ->
+          send(view.pid, :update_metrics)
+          :timer.sleep(100)
+          view.assigns.metrics[:ops_per_sec] || 0
+        end)
 
       # Should have some variability (realistic simulation)
-      assert length(Enum.uniq(values)) >= 1  # At least some values
+      # At least some values
+      assert length(Enum.uniq(values)) >= 1
     end
 
     test "updates latency metrics in real-time", %{conn: conn} do
@@ -200,7 +205,7 @@ defmodule PrismaticWeb.DashboardLiveComprehensiveTest do
       :timer.sleep(100)
 
       latency = view.assigns.metrics[:avg_latency]
-      assert latency != nil
+      assert latency
     end
 
     test "updates system health metrics (CPU, Memory, Disk)", %{conn: conn} do
@@ -315,9 +320,10 @@ defmodule PrismaticWeb.DashboardLiveComprehensiveTest do
       {:ok, view, _html} = live(conn, "/dashboard")
 
       # Create 6 adapters
-      adapters = Enum.map(1..6, fn i ->
-        %{id: i, name: "adapter-#{i}", type: "ets", operations: 500 - (i * 50), healthy: true}
-      end)
+      adapters =
+        Enum.map(1..6, fn i ->
+          %{id: i, name: "adapter-#{i}", type: "ets", operations: 500 - i * 50, healthy: true}
+        end)
 
       send(view.pid, {:run, fn socket -> Phoenix.LiveView.assign(socket, :adapters, adapters) end})
       :timer.sleep(50)
@@ -450,7 +456,7 @@ defmodule PrismaticWeb.DashboardLiveComprehensiveTest do
 
       # Should show flash message
       assert view |> element(".flash") |> has_element?() or
-             render(view) =~ "refreshed"
+               render(view) =~ "refreshed"
     end
 
     test "provides action buttons for dashboard management", %{conn: conn} do

@@ -26,13 +26,11 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
   use PrismaticWeb, :live_view
 
   alias PrismaticKernel.AiPlatform
-  alias PrismaticKernel.AiPlatform.{
-    PromptGenerator,
-    AgentDeployer,
-    BlackboardSync,
-    LlmOptimizer,
-    SocietyCoordinator
-  }
+  alias PrismaticKernel.AiPlatform.AgentDeployer
+  alias PrismaticKernel.AiPlatform.BlackboardSync
+  alias PrismaticKernel.AiPlatform.LlmOptimizer
+  alias PrismaticKernel.AiPlatform.PromptGenerator
+  alias PrismaticKernel.AiPlatform.SocietyCoordinator
 
   @impl true
   def mount(_params, _session, socket) do
@@ -46,7 +44,7 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
 
       # Start periodic updates
       :timer.send_interval(5000, self(), :update_metrics)
-      :timer.send_interval(10000, self(), :sync_systems)
+      :timer.send_interval(10_000, self(), :sync_systems)
     end
 
     {:ok,
@@ -151,6 +149,7 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
     if socket.assigns.auto_mode do
       spawn(fn -> AiPlatform.auto_sync_systems() end)
     end
+
     {:noreply, socket}
   end
 
@@ -159,10 +158,11 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
   end
 
   def handle_info({:system_sync_complete, system, result}, socket) do
-    message = case result do
-      :ok -> "#{String.capitalize(system)} sync completed successfully"
-      {:error, reason} -> "#{String.capitalize(system)} sync failed: #{reason}"
-    end
+    message =
+      case result do
+        :ok -> "#{String.capitalize(system)} sync completed successfully"
+        {:error, reason} -> "#{String.capitalize(system)} sync failed: #{reason}"
+      end
 
     {:noreply, put_flash(socket, if(result == :ok, do: :info, else: :error), message)}
   end
@@ -374,7 +374,7 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
         system: "Blackboard",
         type: "Knowledge Indexing",
         improvement: "+15% query speed",
-        timestamp: DateTime.add(DateTime.utc_now(), -10800, :second)
+        timestamp: DateTime.add(DateTime.utc_now(), -10_800, :second)
       }
     ]
   end
@@ -383,132 +383,122 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
   def render(assigns) do
     ~H"""
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <PrismaticWeb.Components.Navigation.auto_breadcrumb
-          current_page={:kernel_ai_platform}
-          current_path="/kernel/ai-platform"
-          page_title="Kernel AI Platform"
-        />
+      <PrismaticWeb.Components.Navigation.auto_breadcrumb
+        current_page={:kernel_ai_platform}
+        current_path="/kernel/ai-platform"
+        page_title="Kernel AI Platform"
+      />
+      
+    <!-- Page Header -->
+      <div class="bg-white dark:bg-gray-900 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700 p-6 mb-8">
+        <div class="flex items-start justify-between">
+          <div class="flex-1">
+            <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">
+              🚀 Kernel AI Platform Integration
+            </h1>
+            <p class="text-lg text-gray-600 dark:text-gray-400">
+              Comprehensive AI system coordination and automated platform development
+            </p>
+          </div>
 
-        <!-- Page Header -->
-        <div class="bg-white dark:bg-gray-900 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700 p-6 mb-8">
-          <div class="flex items-start justify-between">
-            <div class="flex-1">
-              <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">
-                🚀 Kernel AI Platform Integration
-              </h1>
-              <p class="text-lg text-gray-600 dark:text-gray-400">
-                Comprehensive AI system coordination and automated platform development
-              </p>
-            </div>
-
-            <div class="flex items-center space-x-4 ml-6">
-              <!-- Auto Mode Toggle -->
-              <div class="flex items-center">
-                <label class="inline-flex items-center">
-                  <input
-                    type="checkbox"
-                    checked={@auto_mode}
-                    phx-click="toggle_auto_mode"
-                    class="form-checkbox h-5 w-5 text-indigo-600 transition duration-150 ease-in-out"
-                  />
-                  <span class="ml-2 text-sm font-medium text-gray-700 dark:text-gray-300">
-                    Auto Mode
-                  </span>
-                </label>
-              </div>
-
-              <!-- Platform Status -->
-              <div class="flex items-center space-x-2">
-                <div class={[
-                  "w-3 h-3 rounded-full",
-                  case @platform_status do
-                    :healthy -> "bg-green-400"
-                    :warning -> "bg-yellow-400"
-                    :critical -> "bg-red-400"
-                    :emergency_stopped -> "bg-gray-400"
-                    _ -> "bg-blue-400"
-                  end
-                ]}>
-                </div>
-                <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
-                  {String.capitalize(to_string(@platform_status))}
+          <div class="flex items-center space-x-4 ml-6">
+            <!-- Auto Mode Toggle -->
+            <div class="flex items-center">
+              <label class="inline-flex items-center">
+                <input
+                  type="checkbox"
+                  checked={@auto_mode}
+                  phx-click="toggle_auto_mode"
+                  class="form-checkbox h-5 w-5 text-indigo-600 transition duration-150 ease-in-out"
+                />
+                <span class="ml-2 text-sm font-medium text-gray-700 dark:text-gray-300">
+                  Auto Mode
                 </span>
-              </div>
-
-              <!-- Emergency Stop -->
-              <button
-                phx-click="emergency_stop"
-                class="inline-flex items-center px-3 py-2 border border-red-300 shadow-sm text-sm leading-4 font-medium rounded-md text-red-700 bg-white hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 dark:bg-red-900 dark:text-red-200 dark:border-red-700 dark:hover:bg-red-800"
-              >
-                <.icon name="hero-stop" class="w-4 h-4 mr-2" />
-                Emergency Stop
-              </button>
+              </label>
             </div>
+            
+    <!-- Platform Status -->
+            <div class="flex items-center space-x-2">
+              <div class={[
+                "w-3 h-3 rounded-full",
+                case @platform_status do
+                  :healthy -> "bg-green-400"
+                  :warning -> "bg-yellow-400"
+                  :critical -> "bg-red-400"
+                  :emergency_stopped -> "bg-gray-400"
+                  _ -> "bg-blue-400"
+                end
+              ]}>
+              </div>
+              <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                {String.capitalize(to_string(@platform_status))}
+              </span>
+            </div>
+            
+    <!-- Emergency Stop -->
+            <button
+              phx-click="emergency_stop"
+              class="inline-flex items-center px-3 py-2 border border-red-300 shadow-sm text-sm leading-4 font-medium rounded-md text-red-700 bg-white hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 dark:bg-red-900 dark:text-red-200 dark:border-red-700 dark:hover:bg-red-800"
+            >
+              <.icon name="hero-stop" class="w-4 h-4 mr-2" /> Emergency Stop
+            </button>
           </div>
         </div>
-
-        <!-- Tab Navigation -->
-        <div class="border-b border-gray-200 dark:border-gray-700 mb-6">
-          <nav class="-mb-px flex space-x-8">
-            <.tab_link active={@active_tab == "overview"} tab="overview">
-              <.icon name="hero-squares-2x2" class="w-5 h-5 mr-2" />
-              Overview
-            </.tab_link>
-            <.tab_link active={@active_tab == "systems"} tab="systems">
-              <.icon name="hero-cog-6-tooth" class="w-5 h-5 mr-2" />
-              AI Systems
-            </.tab_link>
-            <.tab_link active={@active_tab == "automation"} tab="automation">
-              <.icon name="hero-bolt" class="w-5 h-5 mr-2" />
-              Automation
-            </.tab_link>
-            <.tab_link active={@active_tab == "analytics"} tab="analytics">
-              <.icon name="hero-chart-bar" class="w-5 h-5 mr-2" />
-              Analytics
-            </.tab_link>
-            <.tab_link active={@active_tab == "integration"} tab="integration">
-              <.icon name="hero-link" class="w-5 h-5 mr-2" />
-              Integration
-            </.tab_link>
-          </nav>
-        </div>
-
-        <!-- Tab Content -->
-        <div class="space-y-6">
-          <%= case @active_tab do %>
-            <% "overview" -> %>
-              <.overview_tab
-                system_metrics={@system_metrics}
-                integration_status={@integration_status}
-                platform_status={@platform_status}
-                auto_mode={@auto_mode}
-              />
-
-            <% "systems" -> %>
-              <.systems_tab
-                system_metrics={@system_metrics}
-                integration_status={@integration_status}
-              />
-
-            <% "automation" -> %>
-              <.automation_tab
-                automation_workflows={@automation_workflows}
-                auto_mode={@auto_mode}
-              />
-
-            <% "analytics" -> %>
-              <.analytics_tab
-                performance_analytics={@performance_analytics}
-                system_metrics={@system_metrics}
-              />
-
-            <% "integration" -> %>
-              <.integration_tab
-                integration_status={@integration_status}
-                system_metrics={@system_metrics}
-              />
-          <% end %>
-        </div>
+      </div>
+      
+    <!-- Tab Navigation -->
+      <div class="border-b border-gray-200 dark:border-gray-700 mb-6">
+        <nav class="-mb-px flex space-x-8">
+          <.tab_link active={@active_tab == "overview"} tab="overview">
+            <.icon name="hero-squares-2x2" class="w-5 h-5 mr-2" /> Overview
+          </.tab_link>
+          <.tab_link active={@active_tab == "systems"} tab="systems">
+            <.icon name="hero-cog-6-tooth" class="w-5 h-5 mr-2" /> AI Systems
+          </.tab_link>
+          <.tab_link active={@active_tab == "automation"} tab="automation">
+            <.icon name="hero-bolt" class="w-5 h-5 mr-2" /> Automation
+          </.tab_link>
+          <.tab_link active={@active_tab == "analytics"} tab="analytics">
+            <.icon name="hero-chart-bar" class="w-5 h-5 mr-2" /> Analytics
+          </.tab_link>
+          <.tab_link active={@active_tab == "integration"} tab="integration">
+            <.icon name="hero-link" class="w-5 h-5 mr-2" /> Integration
+          </.tab_link>
+        </nav>
+      </div>
+      
+    <!-- Tab Content -->
+      <div class="space-y-6">
+        <%= case @active_tab do %>
+          <% "overview" -> %>
+            <.overview_tab
+              system_metrics={@system_metrics}
+              integration_status={@integration_status}
+              platform_status={@platform_status}
+              auto_mode={@auto_mode}
+            />
+          <% "systems" -> %>
+            <.systems_tab
+              system_metrics={@system_metrics}
+              integration_status={@integration_status}
+            />
+          <% "automation" -> %>
+            <.automation_tab
+              automation_workflows={@automation_workflows}
+              auto_mode={@auto_mode}
+            />
+          <% "analytics" -> %>
+            <.analytics_tab
+              performance_analytics={@performance_analytics}
+              system_metrics={@system_metrics}
+            />
+          <% "integration" -> %>
+            <.integration_tab
+              integration_status={@integration_status}
+              system_metrics={@system_metrics}
+            />
+        <% end %>
+      </div>
     </div>
     """
   end
@@ -523,7 +513,8 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
         "group inline-flex items-center py-4 px-1 border-b-2 font-medium text-sm transition-colors duration-200",
         if(@active,
           do: "border-indigo-500 text-indigo-600 dark:text-indigo-400",
-          else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+          else:
+            "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
         )
       ]}
     >
@@ -574,8 +565,8 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
           icon="hero-shield-check"
         />
       </div>
-
-      <!-- Integration Health -->
+      
+    <!-- Integration Health -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
           Integration Health Overview
@@ -603,8 +594,8 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
           />
         </div>
       </div>
-
-      <!-- Quick Actions -->
+      
+    <!-- Quick Actions -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
           Quick Actions
@@ -712,8 +703,8 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
           <% end %>
         </div>
       </div>
-
-      <!-- Automation Controls -->
+      
+    <!-- Automation Controls -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <.automation_control
           title="Prompt Automation"
@@ -769,8 +760,8 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
           color="orange"
         />
       </div>
-
-      <!-- Recent Optimizations -->
+      
+    <!-- Recent Optimizations -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
           Recent Optimizations
@@ -781,8 +772,8 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
           <% end %>
         </div>
       </div>
-
-      <!-- Resource Utilization Chart -->
+      
+    <!-- Resource Utilization Chart -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
           Resource Utilization
@@ -827,8 +818,8 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
           system_metrics={@system_metrics}
         />
       </div>
-
-      <!-- Integration Health Details -->
+      
+    <!-- Integration Health Details -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <.integration_detail_card
           title="Data Flow Health"
@@ -947,10 +938,17 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
       class={[
         "p-4 border-2 border-dashed rounded-lg text-center hover:border-solid transition-all duration-200",
         case @color do
-          "blue" -> "border-blue-300 hover:border-blue-500 hover:bg-blue-50 dark:border-blue-700 dark:hover:border-blue-500 dark:hover:bg-blue-900/20"
-          "green" -> "border-green-300 hover:border-green-500 hover:bg-green-50 dark:border-green-700 dark:hover:border-green-500 dark:hover:bg-green-900/20"
-          "purple" -> "border-purple-300 hover:border-purple-500 hover:bg-purple-50 dark:border-purple-700 dark:hover:border-purple-500 dark:hover:bg-purple-900/20"
-          _ -> "border-gray-300 hover:border-gray-500 hover:bg-gray-50 dark:border-gray-700 dark:hover:border-gray-500 dark:hover:bg-gray-900/20"
+          "blue" ->
+            "border-blue-300 hover:border-blue-500 hover:bg-blue-50 dark:border-blue-700 dark:hover:border-blue-500 dark:hover:bg-blue-900/20"
+
+          "green" ->
+            "border-green-300 hover:border-green-500 hover:bg-green-50 dark:border-green-700 dark:hover:border-green-500 dark:hover:bg-green-900/20"
+
+          "purple" ->
+            "border-purple-300 hover:border-purple-500 hover:bg-purple-50 dark:border-purple-700 dark:hover:border-purple-500 dark:hover:bg-purple-900/20"
+
+          _ ->
+            "border-gray-300 hover:border-gray-500 hover:bg-gray-50 dark:border-gray-700 dark:hover:border-gray-500 dark:hover:bg-gray-900/20"
         end
       ]}
     >
@@ -978,16 +976,14 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
           phx-value-system={@system}
           class="w-full inline-flex items-center justify-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:bg-gray-700 dark:text-gray-200 dark:border-gray-600 dark:hover:bg-gray-600"
         >
-          <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" />
-          Sync System
+          <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Sync System
         </button>
         <button
           phx-click="optimize_system"
           phx-value-system={@system}
           class="w-full inline-flex items-center justify-center px-4 py-2 border border-indigo-300 shadow-sm text-sm font-medium rounded-md text-indigo-700 bg-indigo-50 hover:bg-indigo-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:bg-indigo-900 dark:text-indigo-200 dark:border-indigo-700 dark:hover:bg-indigo-800"
         >
-          <.icon name="hero-sparkles" class="w-4 h-4 mr-2" />
-          Optimize
+          <.icon name="hero-sparkles" class="w-4 h-4 mr-2" /> Optimize
         </button>
       </div>
     </div>
@@ -1050,16 +1046,19 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
     <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
       <div class="flex items-center">
         <div class="flex-shrink-0">
-          <.icon name={@icon} class={[
-            "w-8 h-8",
-            case @color do
-              "green" -> "text-green-600 dark:text-green-400"
-              "blue" -> "text-blue-600 dark:text-blue-400"
-              "purple" -> "text-purple-600 dark:text-purple-400"
-              "orange" -> "text-orange-600 dark:text-orange-400"
-              _ -> "text-gray-600 dark:text-gray-400"
-            end
-          ]} />
+          <.icon
+            name={@icon}
+            class={[
+              "w-8 h-8",
+              case @color do
+                "green" -> "text-green-600 dark:text-green-400"
+                "blue" -> "text-blue-600 dark:text-blue-400"
+                "purple" -> "text-purple-600 dark:text-purple-400"
+                "orange" -> "text-orange-600 dark:text-orange-400"
+                _ -> "text-gray-600 dark:text-gray-400"
+              end
+            ]}
+          />
         </div>
         <div class="ml-4">
           <p class="text-sm font-medium text-gray-500 dark:text-gray-400">{@title}</p>
@@ -1241,16 +1240,14 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
     |> to_string()
     |> String.replace("_", " ")
     |> String.split()
-    |> Enum.map(&String.capitalize/1)
-    |> Enum.join(" ")
+    |> Enum.map_join(" ", &String.capitalize/1)
   end
 
   defp humanize_action(action) do
     action
     |> String.replace("_", " ")
     |> String.split()
-    |> Enum.map(&String.capitalize/1)
-    |> Enum.join(" ")
+    |> Enum.map_join(" ", &String.capitalize/1)
   end
 
   defp format_duration(duration) when is_integer(duration) do
@@ -1267,8 +1264,8 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
     case DateTime.diff(DateTime.utc_now(), timestamp, :second) do
       diff when diff < 60 -> "#{diff}s ago"
       diff when diff < 3600 -> "#{div(diff, 60)}m ago"
-      diff when diff < 86400 -> "#{div(diff, 3600)}h ago"
-      _ -> "#{div(DateTime.diff(DateTime.utc_now(), timestamp, :second), 86400)}d ago"
+      diff when diff < 86_400 -> "#{div(diff, 3600)}h ago"
+      _ -> "#{div(DateTime.diff(DateTime.utc_now(), timestamp, :second), 86_400)}d ago"
     end
   end
 end

@@ -10,6 +10,11 @@ defmodule PrismaticWeb.SelfHealing.AutoHealer do
   - Port binding issues
   """
 
+  alias PrismaticWeb.Metrics.Collector
+  alias PrismaticWeb.SelfHealing.AutoHealer
+
+  require Logger
+
   @typedoc """
   A healing strategy module must implement the `heal/1` callback, which receives an issue map and returns :success, :failure, or :skipped.
   """
@@ -28,7 +33,6 @@ defmodule PrismaticWeb.SelfHealing.AutoHealer do
     remediate_critical_module: __MODULE__.CriticalModuleRemediation
   }
 
-
   @doc """
   Registry of healing strategies. Add new strategies here to extend auto-healing.
   """
@@ -41,8 +45,6 @@ defmodule PrismaticWeb.SelfHealing.AutoHealer do
     investigate_network: __MODULE__.NetworkIssues
   }
 
-  require Logger
-
   @doc """
   Heals a list of detected issues automatically.
   """
@@ -52,7 +54,7 @@ defmodule PrismaticWeb.SelfHealing.AutoHealer do
     results =
       issues
       |> Enum.map(&heal_issue/1)
-      |> Enum.filter(& &1 != :skipped)
+      |> Enum.filter(&(&1 != :skipped))
 
     success_count = Enum.count(results, &(&1 == :success))
     failure_count = Enum.count(results, &(&1 == :failure))
@@ -76,19 +78,17 @@ defmodule PrismaticWeb.SelfHealing.AutoHealer do
     # Look up strategy module in registry
     strategy_mod = Map.get(@healing_strategies, strategy)
 
-    cond do
-      is_atom(strategy_mod) and function_exported?(strategy_mod, :heal, 1) ->
-        try do
-          strategy_mod.heal(issue)
-        rescue
-          error ->
-            Logger.error("Healing strategy #{inspect(strategy_mod)} failed: #{inspect(error)}")
-            :failure
-        end
-
-      true ->
-        Logger.warning("Unknown or unimplemented healing strategy: #{strategy}")
-        :skipped
+    if is_atom(strategy_mod) and function_exported?(strategy_mod, :heal, 1) do
+      try do
+        strategy_mod.heal(issue)
+      rescue
+        error ->
+          Logger.error("Healing strategy #{inspect(strategy_mod)} failed: #{inspect(error)}")
+          :failure
+      end
+    else
+      Logger.warning("Unknown or unimplemented healing strategy: #{strategy}")
+      :skipped
     end
   end
 
@@ -108,22 +108,34 @@ defmodule PrismaticWeb.SelfHealing.AutoHealer do
 
     def heal(%{module: mod, source_path: source, source_exists: true, compile_status: :compiled} = issue) do
       # Module source exists and compiles, but module is not loaded: try loading
-      Logger.error("Critical module #{inspect(mod)} source exists and compiles, but is not loaded. Attempting to load and start application.")
+      Logger.error(
+        "Critical module #{inspect(mod)} source exists and compiles, but is not loaded. Attempting to load and start application."
+      )
+
       try_load_and_start(mod, 0)
     end
 
     def heal(%{module: mod, source_path: source, source_exists: true, compile_status: {:compile_error, error}} = issue) do
-      Logger.error("Critical module #{inspect(mod)} source exists but failed to compile: #{inspect(error)}. Attempting to recompile.")
+      Logger.error(
+        "Critical module #{inspect(mod)} source exists but failed to compile: #{inspect(error)}. Attempting to recompile."
+      )
+
       recompile_and_retry(mod, source, 0)
     end
 
     def heal(%{module: mod, source_path: source, source_exists: false} = issue) do
-      Logger.error("Critical module #{inspect(mod)} source file missing (expected at #{inspect(source)}). Attempting redeploy or rollback.")
+      Logger.error(
+        "Critical module #{inspect(mod)} source file missing (expected at #{inspect(source)}). Attempting redeploy or rollback."
+      )
+
       redeploy_or_rollback(mod, 0)
     end
 
     def heal(%{type: :critical_module_undefined, module: mod, function: fun, arity: arity}) do
-      Logger.error("Critical module #{inspect(mod)} is loaded but function #{fun}/#{arity} is undefined. Attempting recompile.")
+      Logger.error(
+        "Critical module #{inspect(mod)} is loaded but function #{fun}/#{arity} is undefined. Attempting recompile."
+      )
+
       recompile_and_retry(mod, nil, 0)
     end
 
@@ -134,36 +146,32 @@ defmodule PrismaticWeb.SelfHealing.AutoHealer do
     end
 
     defp try_load_and_start(mod, retry) when retry <= @max_retries do
-      try do
-        :code.purge(mod)
-        :code.load_file(mod)
-        Logger.info("Loaded module #{inspect(mod)}. Attempting to start application if applicable.")
-        app = app_for_module(mod)
-        if app, do: Application.ensure_all_started(app)
-        :success
-      rescue
-        error ->
-          Logger.error("Failed to load/start module #{inspect(mod)}: #{inspect(error)}")
-          if retry < @max_retries, do: try_load_and_start(mod, retry + 1), else: escalate()
-          :failure
-      end
+      :code.purge(mod)
+      :code.load_file(mod)
+      Logger.info("Loaded module #{inspect(mod)}. Attempting to start application if applicable.")
+      app = app_for_module(mod)
+      if app, do: Application.ensure_all_started(app)
+      :success
+    rescue
+      error ->
+        Logger.error("Failed to load/start module #{inspect(mod)}: #{inspect(error)}")
+        if retry < @max_retries, do: try_load_and_start(mod, retry + 1), else: escalate()
+        :failure
     end
 
     defp recompile_and_retry(mod, source, retry) when retry <= @max_retries do
-      try do
-        if source, do: Code.compile_file(source)
-        :code.purge(mod)
-        :code.load_file(mod)
-        Logger.info("Recompiled and loaded module #{inspect(mod)}. Attempting to start application if applicable.")
-        app = app_for_module(mod)
-        if app, do: Application.ensure_all_started(app)
-        :success
-      rescue
-        error ->
-          Logger.error("Failed to recompile/load module #{inspect(mod)}: #{inspect(error)}")
-          if retry < @max_retries, do: recompile_and_retry(mod, source, retry + 1), else: escalate()
-          :failure
-      end
+      if source, do: Code.compile_file(source)
+      :code.purge(mod)
+      :code.load_file(mod)
+      Logger.info("Recompiled and loaded module #{inspect(mod)}. Attempting to start application if applicable.")
+      app = app_for_module(mod)
+      if app, do: Application.ensure_all_started(app)
+      :success
+    rescue
+      error ->
+        Logger.error("Failed to recompile/load module #{inspect(mod)}: #{inspect(error)}")
+        if retry < @max_retries, do: recompile_and_retry(mod, source, retry + 1), else: escalate()
+        :failure
     end
 
     defp redeploy_or_rollback(mod, retry) when retry <= @max_retries do
@@ -175,16 +183,18 @@ defmodule PrismaticWeb.SelfHealing.AutoHealer do
     end
 
     defp escalate do
-      Logger.critical("Automated remediation failed for critical module. Escalating to operator and preventing server from entering inconsistent state.")
+      Logger.critical(
+        "Automated remediation failed for critical module. Escalating to operator and preventing server from entering inconsistent state."
+      )
+
       # Optionally: send alert, halt system, or trigger external escalation
       :failure
     end
 
     defp app_for_module(mod) do
       # Map module to OTP app atom if possible
-      cond do
-        to_string(mod) =~ "Prismatic.MCP" -> :prismatic_mcp
-        true -> nil
+      if to_string(mod) =~ "Prismatic.MCP" do
+        :prismatic_mcp
       end
     end
   end
@@ -207,6 +217,7 @@ defmodule PrismaticWeb.SelfHealing.AutoHealer do
 
         # Test connectivity
         Logger.debug("Testing Prismatic.Repo connectivity")
+
         repo1_result =
           try do
             Prismatic.Repo.query!("SELECT 1")
@@ -214,9 +225,11 @@ defmodule PrismaticWeb.SelfHealing.AutoHealer do
           rescue
             e -> {:error, e}
           end
+
         Logger.debug("Prismatic.Repo connectivity result: #{inspect(repo1_result)}")
 
         Logger.debug("Testing PrismaticWeb.Repo connectivity")
+
         repo2_result =
           try do
             PrismaticWeb.Repo.query!("SELECT 1")
@@ -224,13 +237,17 @@ defmodule PrismaticWeb.SelfHealing.AutoHealer do
           rescue
             e -> {:error, e}
           end
+
         Logger.debug("PrismaticWeb.Repo connectivity result: #{inspect(repo2_result)}")
 
         if repo1_result == :ok and repo2_result == :ok do
           Logger.info("Database connectivity restored")
           :success
         else
-          Logger.error("Database connectivity test failed: Prismatic.Repo: #{inspect(repo1_result)}, PrismaticWeb.Repo: #{inspect(repo2_result)}")
+          Logger.error(
+            "Database connectivity test failed: Prismatic.Repo: #{inspect(repo1_result)}, PrismaticWeb.Repo: #{inspect(repo2_result)}"
+          )
+
           :failure
         end
       rescue
@@ -250,6 +267,7 @@ defmodule PrismaticWeb.SelfHealing.AutoHealer do
         # Check if endpoint is already running
         endpoint_pid = Process.whereis(PrismaticWeb.Endpoint)
         Logger.debug("PrismaticWeb.Endpoint PID: #{inspect(endpoint_pid)}")
+
         case endpoint_pid do
           nil ->
             Logger.debug("Endpoint not running, attempting to start")
@@ -271,8 +289,9 @@ defmodule PrismaticWeb.SelfHealing.AutoHealer do
           pid when is_pid(pid) ->
             Logger.debug("Endpoint is running, checking health")
             # Endpoint is running, check if it's responsive
-            health = PrismaticWeb.SelfHealing.AutoHealer.check_endpoint_health()
+            health = AutoHealer.check_endpoint_health()
             Logger.debug("Endpoint health check result: #{inspect(health)}")
+
             case health do
               :ok ->
                 Logger.info("Phoenix endpoint is healthy")
@@ -280,7 +299,7 @@ defmodule PrismaticWeb.SelfHealing.AutoHealer do
 
               :error ->
                 Logger.warning("Phoenix endpoint unresponsive, restarting...")
-                restart_result = PrismaticWeb.SelfHealing.AutoHealer.restart_endpoint()
+                restart_result = AutoHealer.restart_endpoint()
                 Logger.debug("Result of restart_endpoint: #{inspect(restart_result)}")
                 restart_result
             end
@@ -300,9 +319,8 @@ defmodule PrismaticWeb.SelfHealing.AutoHealer do
 
       try do
         # For each conflict, remove the duplicate from Prismatic repo (keep PrismaticWeb version)
-        conflicts
-        |> Enum.each(fn table_name ->
-          PrismaticWeb.SelfHealing.AutoHealer.remove_duplicate_migration(table_name)
+        Enum.each(conflicts, fn table_name ->
+          AutoHealer.remove_duplicate_migration(table_name)
         end)
 
         Logger.info("Migration conflicts resolved")
@@ -324,8 +342,7 @@ defmodule PrismaticWeb.SelfHealing.AutoHealer do
           "apps/prismatic_web/priv/repo/migrations/20251006004630_create_investigations_table.exs"
         ]
 
-        duplicate_files
-        |> Enum.each(fn file ->
+        Enum.each(duplicate_files, fn file ->
           if File.exists?(file) do
             File.rm!(file)
             Logger.info("Removed duplicate migration: #{file}")
@@ -357,9 +374,10 @@ defmodule PrismaticWeb.SelfHealing.AutoHealer do
           |> Enum.map(fn line ->
             line
             |> String.split()
-            |> Enum.at(1)  # PID is second column
+            # PID is second column
+            |> Enum.at(1)
           end)
-          |> Enum.filter(& &1 != nil)
+          |> Enum.filter(&(&1 != nil))
 
         # Keep the most recent process, kill the rest
         case phoenix_pids do
@@ -372,8 +390,7 @@ defmodule PrismaticWeb.SelfHealing.AutoHealer do
             :success
 
           [_keep | kill_pids] ->
-            kill_pids
-            |> Enum.each(fn pid ->
+            Enum.each(kill_pids, fn pid ->
               System.cmd("kill", ["-TERM", pid])
               Logger.info("Killed duplicate Phoenix process: #{pid}")
             end)
@@ -394,9 +411,8 @@ defmodule PrismaticWeb.SelfHealing.AutoHealer do
       Logger.info("Healing critical processes: #{inspect(down_processes)}")
 
       try do
-        down_processes
-        |> Enum.each(fn process ->
-          PrismaticWeb.SelfHealing.AutoHealer.restart_critical_process(process)
+        Enum.each(down_processes, fn process ->
+          AutoHealer.restart_critical_process(process)
         end)
 
         :success
@@ -435,39 +451,37 @@ defmodule PrismaticWeb.SelfHealing.AutoHealer do
   ## Helper Functions
 
   defp check_endpoint_health do
-    try do
-      case :gen_tcp.connect('localhost', 4000, [], 5000) do
-        {:ok, socket} ->
-          :gen_tcp.close(socket)
-          :ok
+    case :gen_tcp.connect(~c"localhost", 4000, [], 5000) do
+      {:ok, socket} ->
+        :gen_tcp.close(socket)
+        :ok
 
-        {:error, _} ->
-          :error
-      end
-    rescue
-      _ -> :error
+      {:error, _} ->
+        :error
     end
+  rescue
+    _ -> :error
   end
 
   defp restart_endpoint do
-    try do
-      # Stop endpoint if running
-      case Process.whereis(PrismaticWeb.Endpoint) do
-        nil -> :ok
-        pid ->
-          Process.exit(pid, :kill)
-          :timer.sleep(1000)
-      end
+    # Stop endpoint if running
+    case Process.whereis(PrismaticWeb.Endpoint) do
+      nil ->
+        :ok
 
-      # Start endpoint
-      case PrismaticWeb.Endpoint.start_link() do
-        {:ok, _pid} -> :success
-        {:error, {:already_started, _pid}} -> :success
-        {:error, _reason} -> :failure
-      end
-    rescue
-      _ -> :failure
+      pid ->
+        Process.exit(pid, :kill)
+        :timer.sleep(1000)
     end
+
+    # Start endpoint
+    case PrismaticWeb.Endpoint.start_link() do
+      {:ok, _pid} -> :success
+      {:error, {:already_started, _pid}} -> :success
+      {:error, _reason} -> :failure
+    end
+  rescue
+    _ -> :failure
   end
 
   defp remove_duplicate_migration(table_name) do
@@ -488,11 +502,13 @@ defmodule PrismaticWeb.SelfHealing.AutoHealer do
                 Logger.info("Removed duplicate migration for table #{table_name}: #{file}")
               end
 
-            {:error, _} -> :ok
+            {:error, _} ->
+              :ok
           end
         end)
 
-      {:error, _} -> :ok
+      {:error, _} ->
+        :ok
     end
   end
 
@@ -503,8 +519,8 @@ defmodule PrismaticWeb.SelfHealing.AutoHealer do
       PrismaticWeb.Endpoint ->
         restart_endpoint()
 
-      PrismaticWeb.Metrics.Collector ->
-        case PrismaticWeb.Metrics.Collector.start_link() do
+      Collector ->
+        case Collector.start_link() do
           {:ok, _pid} -> Logger.info("Metrics collector restarted")
           {:error, {:already_started, _pid}} -> Logger.info("Metrics collector already running")
           {:error, reason} -> Logger.error("Failed to restart metrics collector: #{inspect(reason)}")

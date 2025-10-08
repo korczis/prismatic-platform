@@ -1,4 +1,5 @@
 defmodule Mix.Tasks.Users.CreateAdmin do
+  @shortdoc "Creates an admin user"
   @moduledoc """
   Creates an admin user.
 
@@ -9,26 +10,30 @@ defmodule Mix.Tasks.Users.CreateAdmin do
   """
 
   use Mix.Task
+
   import Ecto.Query
 
+  alias PrismaticWeb.Accounts.Role
+  alias PrismaticWeb.Accounts.RoleBinding
+  alias PrismaticWeb.Accounts.User
   alias PrismaticWeb.Repo
-  alias PrismaticWeb.Accounts.{User, Role, RoleBinding}
 
-  @shortdoc "Creates an admin user"
   def run(args) do
     Mix.Task.run("app.start")
 
-    {opts, _} = OptionParser.parse!(args,
-      strict: [email: :string, password: :string]
-    )
+    {opts, _} =
+      OptionParser.parse!(args,
+        strict: [email: :string, password: :string]
+      )
 
     email = opts[:email] || "admin@prismatic.storage"
     password = opts[:password] || "admin123"
 
     # Create user
-    user = %User{}
-    |> User.changeset(%{email: email, hashed_password: password})
-    |> Repo.insert!()
+    user =
+      %User{}
+      |> User.changeset(%{email: email, hashed_password: password})
+      |> Repo.insert!()
 
     # Get admin role
     admin_role = Repo.get_by!(Role, name: :admin)

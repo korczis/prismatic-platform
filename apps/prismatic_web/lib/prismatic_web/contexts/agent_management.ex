@@ -12,8 +12,11 @@ defmodule PrismaticWeb.Contexts.AgentManagement do
   """
 
   import Ecto.Query
+
   alias PrismaticWeb.Repo
-  alias PrismaticWeb.Schemas.{AgentRegistry, AgentExecution}
+  alias PrismaticWeb.Schemas.AgentExecution
+  alias PrismaticWeb.Schemas.AgentRegistry
+
   require Logger
 
   ## Agent CRUD Operations
@@ -101,7 +104,8 @@ defmodule PrismaticWeb.Contexts.AgentManagement do
   @doc """
   Updates agent status.
   """
-  def update_agent_status(agent_id, status) when status in ["active", "idle", "busy", "failed", "maintenance", "deprecated"] do
+  def update_agent_status(agent_id, status)
+      when status in ["active", "idle", "busy", "failed", "maintenance", "deprecated"] do
     case get_agent(agent_id) do
       {:ok, agent} ->
         agent
@@ -116,7 +120,8 @@ defmodule PrismaticWeb.Contexts.AgentManagement do
             {:error, changeset}
         end
 
-      error -> error
+      error ->
+        error
     end
   end
 
@@ -126,8 +131,7 @@ defmodule PrismaticWeb.Contexts.AgentManagement do
   def delete_agent(%AgentRegistry{} = agent) do
     Repo.transaction(fn ->
       # Delete all executions first
-      from(e in AgentExecution, where: e.agent_id == ^agent.id)
-      |> Repo.delete_all()
+      Repo.delete_all(from(e in AgentExecution, where: e.agent_id == ^agent.id))
 
       # Delete the agent
       case Repo.delete(agent) do
@@ -168,7 +172,8 @@ defmodule PrismaticWeb.Contexts.AgentManagement do
         update_agent_metrics(agent_id)
         {:ok, execution}
 
-      error -> error
+      error ->
+        error
     end
   end
 
@@ -205,7 +210,8 @@ defmodule PrismaticWeb.Contexts.AgentManagement do
         )
         |> Repo.update()
 
-      error -> error
+      error ->
+        error
     end
   end
 
@@ -220,36 +226,43 @@ defmodule PrismaticWeb.Contexts.AgentManagement do
     total_executions = Repo.aggregate(AgentExecution, :count, :id)
 
     today_start = DateTime.utc_now() |> DateTime.to_date() |> DateTime.new!(~T[00:00:00])
-    executions_today = Repo.aggregate(
-      from(e in AgentExecution, where: e.started_at >= ^today_start),
-      :count,
-      :id
-    )
 
-    avg_health_score = Repo.aggregate(
-      from(a in AgentRegistry, where: not is_nil(a.health_score)),
-      :avg,
-      :health_score
-    ) || 1.0
+    executions_today =
+      Repo.aggregate(
+        from(e in AgentExecution, where: e.started_at >= ^today_start),
+        :count,
+        :id
+      )
+
+    avg_health_score =
+      Repo.aggregate(
+        from(a in AgentRegistry, where: not is_nil(a.health_score)),
+        :avg,
+        :health_score
+      ) || 1.0
 
     # Calculate additional stats for compatibility
     total_tasks = total_executions
-    completed_tasks = Repo.aggregate(
-      from(e in AgentExecution, where: e.status == "completed"),
-      :count,
-      :id
-    )
 
-    average_tasks_per_agent = if total_agents > 0 do
-      Float.round(total_tasks / total_agents, 2)
-    else
-      0.0
-    end
+    completed_tasks =
+      Repo.aggregate(
+        from(e in AgentExecution, where: e.status == "completed"),
+        :count,
+        :id
+      )
+
+    average_tasks_per_agent =
+      if total_agents > 0 do
+        Float.round(total_tasks / total_agents, 2)
+      else
+        0.0
+      end
 
     %{
       total_agents: total_agents,
       active_agents: active_agents,
-      active_tasks: busy_agents,  # Add missing field
+      # Add missing field
+      active_tasks: busy_agents,
       total_executions: total_executions,
       total_tasks: total_tasks,
       completed_tasks: completed_tasks,
@@ -273,19 +286,17 @@ defmodule PrismaticWeb.Contexts.AgentManagement do
     avg_execution_time =
       if total_executions > 0 do
         executions
-        |> Enum.filter(&(&1.duration_ms))
-        |> Enum.map(&(&1.duration_ms))
+        |> Enum.filter(& &1.duration_ms)
+        |> Enum.map(& &1.duration_ms)
         |> case do
           [] -> nil
           durations -> Enum.sum(durations) / length(durations)
         end
-      else
-        nil
       end
 
     last_execution_at =
       executions
-      |> Enum.map(&(&1.started_at))
+      |> Enum.map(& &1.started_at)
       |> Enum.max(DateTime, fn -> nil end)
 
     # Update agent with calculated metrics
@@ -301,7 +312,8 @@ defmodule PrismaticWeb.Contexts.AgentManagement do
         })
         |> Repo.update()
 
-      error -> error
+      error ->
+        error
     end
   end
 
@@ -315,17 +327,19 @@ defmodule PrismaticWeb.Contexts.AgentManagement do
 
       # Factor in recency - more recent executions have higher weight
       now = DateTime.utc_now()
+
       recency_score =
         executions
         |> Enum.map(fn exec ->
           hours_ago = DateTime.diff(now, exec.started_at, :hour)
-          max(0.1, 1.0 - (hours_ago / 168))  # Decay over a week
+          # Decay over a week
+          max(0.1, 1.0 - hours_ago / 168)
         end)
         |> Enum.sum()
-        |> then(&(&1 / length(executions)))
+        |> Kernel./(length(executions))
 
       # Combine success rate and recency
-      health_score = (success_rate * 0.7) + (recency_score * 0.3)
+      health_score = success_rate * 0.7 + recency_score * 0.3
       Float.round(health_score, 3)
     end
   end
@@ -381,11 +395,14 @@ defmodule PrismaticWeb.Contexts.AgentManagement do
   def bulk_update_status(agent_ids, status) when is_list(agent_ids) do
     query = from(a in AgentRegistry, where: a.id in ^agent_ids)
 
-    {count, _} = Repo.update_all(query, set: [
-      status: status,
-      last_health_check_at: DateTime.utc_now(),
-      updated_at: DateTime.utc_now()
-    ])
+    {count, _} =
+      Repo.update_all(query,
+        set: [
+          status: status,
+          last_health_check_at: DateTime.utc_now(),
+          updated_at: DateTime.utc_now()
+        ]
+      )
 
     Logger.info("Bulk updated #{count} agents to status: #{status}")
     {:ok, count}
@@ -427,15 +444,20 @@ defmodule PrismaticWeb.Contexts.AgentManagement do
   def sync_claude_agents do
     # Try multiple possible paths for the .claude/agents directory
     possible_paths = [
-      ".claude/agents",                                    # Current directory
-      "../../.claude/agents",                              # From apps/prismatic_web
-      Path.join([File.cwd!(), ".claude", "agents"]),      # Absolute from cwd
-      Path.join([File.cwd!(), "..", "..", ".claude", "agents"])  # Up two levels
+      # Current directory
+      ".claude/agents",
+      # From apps/prismatic_web
+      "../../.claude/agents",
+      # Absolute from cwd
+      Path.join([File.cwd!(), ".claude", "agents"]),
+      # Up two levels
+      Path.join([File.cwd!(), "..", "..", ".claude", "agents"])
     ]
 
-    agents_dir = Enum.find(possible_paths, fn path ->
-      File.exists?(path) && File.dir?(path)
-    end)
+    agents_dir =
+      Enum.find(possible_paths, fn path ->
+        File.exists?(path) && File.dir?(path)
+      end)
 
     case agents_dir do
       nil ->
@@ -578,13 +600,14 @@ defmodule PrismaticWeb.Contexts.AgentManagement do
   end
 
   defp convert_frontmatter_to_agent_attrs(frontmatter, filename) do
-    try do
-      # Extract agent key from filename or frontmatter
-      agent_key = frontmatter["name"] || frontmatter["task_agent_name"] ||
-                  Path.basename(filename, ".md") |> String.replace("-", "_")
+    # Extract agent key from filename or frontmatter
+    agent_key =
+      frontmatter["name"] || frontmatter["task_agent_name"] ||
+        filename |> Path.basename(".md") |> String.replace("-", "_")
 
-      # Determine agent type based on category
-      agent_type = case frontmatter["category"] do
+    # Determine agent type based on category
+    agent_type =
+      case frontmatter["category"] do
         "Core" -> "supreme_coordinator"
         "UI/UX" -> "domain_specialist"
         "Infrastructure" -> "tactical_command"
@@ -594,94 +617,94 @@ defmodule PrismaticWeb.Contexts.AgentManagement do
         _ -> "tactical_squad"
       end
 
-      # Extract capabilities from tools and domains
-      capabilities = %{}
+    # Extract capabilities from tools and domains
+    capabilities =
+      %{}
       |> maybe_add_capabilities_from_tools(frontmatter["tools"])
       |> maybe_add_capabilities_from_domains(frontmatter["primary_domains"])
       |> maybe_add_capabilities_from_domains(frontmatter["knowledge_areas"])
 
-      # Build configuration from frontmatter
-      configuration = %{
-        "model" => frontmatter["model"],
-        "priority" => frontmatter["priority"],
-        "scope" => frontmatter["scope"],
-        "coordinates_with" => frontmatter["coordinates_with"] || [],
-        "delegates_to" => frontmatter["delegates_to"] || [],
-        "escalates_to" => frontmatter["escalates_to"] || []
-      }
+    # Build configuration from frontmatter
+    configuration = %{
+      "model" => frontmatter["model"],
+      "priority" => frontmatter["priority"],
+      "scope" => frontmatter["scope"],
+      "coordinates_with" => frontmatter["coordinates_with"] || [],
+      "delegates_to" => frontmatter["delegates_to"] || [],
+      "escalates_to" => frontmatter["escalates_to"] || []
+    }
 
-      # Build metadata
-      metadata = %{
-        "source" => "claude_agents_sync",
-        "filename" => filename,
-        "last_updated" => frontmatter["last_updated"],
-        "category" => frontmatter["category"],
-        "platform_components" => frontmatter["platform_components"] || [],
-        "compliance_requirements" => frontmatter["compliance_requirements"] || [],
-        "testing_requirements" => frontmatter["testing_requirements"] || []
-      }
+    # Build metadata
+    metadata = %{
+      "source" => "claude_agents_sync",
+      "filename" => filename,
+      "last_updated" => frontmatter["last_updated"],
+      "category" => frontmatter["category"],
+      "platform_components" => frontmatter["platform_components"] || [],
+      "compliance_requirements" => frontmatter["compliance_requirements"] || [],
+      "testing_requirements" => frontmatter["testing_requirements"] || []
+    }
 
-      # Determine specialization domain
-      specialization_domain = case frontmatter["primary_domains"] do
+    # Determine specialization domain
+    specialization_domain =
+      case frontmatter["primary_domains"] do
         [domain | _] -> domain
         _ -> frontmatter["category"] |> to_string() |> String.downcase()
       end
 
-      # Determine hierarchy level based on category and type
-      hierarchy_level = case frontmatter["category"] do
+    # Determine hierarchy level based on category and type
+    hierarchy_level =
+      case frontmatter["category"] do
         "Core" -> 0
         "Infrastructure" -> 1
         "Intelligence" -> 2
         _ -> 3
       end
 
-      attrs = %{
-        agent_key: agent_key,
-        name: frontmatter["description"] || agent_key |> String.replace("_", " ") |> String.split() |> Enum.map(&String.capitalize/1) |> Enum.join(" "),
-        type: agent_type,
-        status: "active",
-        version: frontmatter["version"] || "1.0.0",
-        capabilities: capabilities,
-        configuration: configuration,
-        metadata: metadata,
-        specialization_domain: specialization_domain,
-        hierarchy_level: hierarchy_level,
-        health_score: 1.0,
-        last_health_check_at: DateTime.utc_now()
-      }
+    attrs = %{
+      agent_key: agent_key,
+      name:
+        frontmatter["description"] ||
+          agent_key |> String.replace("_", " ") |> String.split() |> Enum.map_join(" ", &String.capitalize/1),
+      type: agent_type,
+      status: "active",
+      version: frontmatter["version"] || "1.0.0",
+      capabilities: capabilities,
+      configuration: configuration,
+      metadata: metadata,
+      specialization_domain: specialization_domain,
+      hierarchy_level: hierarchy_level,
+      health_score: 1.0,
+      last_health_check_at: DateTime.utc_now()
+    }
 
-      {:ok, attrs}
-    rescue
-      error ->
-        {:error, "Conversion failed: #{inspect(error)}"}
-    end
+    {:ok, attrs}
+  rescue
+    error ->
+      {:error, "Conversion failed: #{inspect(error)}"}
   end
 
   defp maybe_add_capabilities_from_tools(capabilities, nil), do: capabilities
+
   defp maybe_add_capabilities_from_tools(capabilities, tools) when is_list(tools) do
-    tool_capabilities =
-      tools
-      |> Enum.map(&{String.downcase(to_string(&1)), true})
-      |> Map.new()
+    tool_capabilities = Map.new(tools, &{String.downcase(to_string(&1)), true})
 
     Map.merge(capabilities, tool_capabilities)
   end
+
   defp maybe_add_capabilities_from_tools(capabilities, _), do: capabilities
 
   defp maybe_add_capabilities_from_domains(capabilities, nil), do: capabilities
+
   defp maybe_add_capabilities_from_domains(capabilities, domains) when is_list(domains) do
-    domain_capabilities =
-      domains
-      |> Enum.map(&{String.downcase(to_string(&1)), true})
-      |> Map.new()
+    domain_capabilities = Map.new(domains, &{String.downcase(to_string(&1)), true})
 
     Map.merge(capabilities, domain_capabilities)
   end
+
   defp maybe_add_capabilities_from_domains(capabilities, _), do: capabilities
 
   defp format_changeset_errors(changeset) do
-    changeset.errors
-    |> Enum.map(fn {field, {message, _}} -> "#{field}: #{message}" end)
-    |> Enum.join(", ")
+    Enum.map_join(changeset.errors, ", ", fn {field, {message, _}} -> "#{field}: #{message}" end)
   end
 end

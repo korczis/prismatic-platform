@@ -46,6 +46,7 @@ defmodule PrismaticWeb.LLM.HubLive do
   """
 
   use PrismaticWeb, :live_view
+
   require Logger
 
   # Behaviour modules (configured via Application env)
@@ -106,14 +107,14 @@ defmodule PrismaticWeb.LLM.HubLive do
     provider = String.to_existing_atom(provider_str)
 
     socket =
-      if provider != socket.assigns.current_provider do
+      if provider == socket.assigns.current_provider do
+        socket
+      else
         socket
         |> assign(:current_provider, provider)
         |> load_societies()
         |> load_channels()
         |> load_recent_messages()
-      else
-        socket
       end
 
     {:noreply, socket}
@@ -208,7 +209,8 @@ defmodule PrismaticWeb.LLM.HubLive do
   defp assign_providers(socket) do
     # Load configured providers from application config
     providers =
-      Application.get_env(:prismatic_web, PrismaticWeb.LLM.Providers, [])
+      :prismatic_web
+      |> Application.get_env(PrismaticWeb.LLM.Providers, [])
       |> Keyword.keys()
 
     assign(socket, :providers, providers)
@@ -279,8 +281,8 @@ defmodule PrismaticWeb.LLM.HubLive do
             providers={@providers}
           />
         </div>
-
-        <!-- Societies & Channels -->
+        
+    <!-- Societies & Channels -->
         <div class="flex-1 overflow-y-auto">
           <.society_list
             societies={@societies}
@@ -288,24 +290,24 @@ defmodule PrismaticWeb.LLM.HubLive do
             current_provider={@current_provider}
           />
         </div>
-
-        <!-- User Status -->
+        
+    <!-- User Status -->
         <div class="p-4 border-t border-gray-700">
           <.user_status_bar user_status={assigns[:user_status] || %{}} />
         </div>
       </div>
-
-      <!-- Right Panel - Welcome/Empty State -->
+      
+    <!-- Right Panel - Welcome/Empty State -->
       <div class="flex-1 flex flex-col">
         <!-- Header -->
         <div class="p-4 border-b border-gray-700">
-          <h1 class="text-2xl font-bold">LLM Hub - <%= format_provider(@current_provider) %></h1>
+          <h1 class="text-2xl font-bold">LLM Hub - {format_provider(@current_provider)}</h1>
           <p class="text-gray-400 text-sm">
             Select a channel to start chatting, or create a new society
           </p>
         </div>
-
-        <!-- Recent Activity -->
+        
+    <!-- Recent Activity -->
         <div class="flex-1 overflow-y-auto p-4">
           <h2 class="text-lg font-semibold mb-4">Recent Activity</h2>
 
@@ -344,7 +346,7 @@ defmodule PrismaticWeb.LLM.HubLive do
       >
         <%= for provider <- @providers do %>
           <option value={provider} selected={provider == @current_provider}>
-            <%= format_provider(provider) %>
+            {format_provider(provider)}
           </option>
         <% end %>
       </select>
@@ -358,7 +360,7 @@ defmodule PrismaticWeb.LLM.HubLive do
       <%= for society <- @societies do %>
         <div class="mb-4">
           <div class="px-4 py-2 font-semibold text-gray-300 text-sm uppercase tracking-wide">
-            <%= society.name %>
+            {society.name}
           </div>
 
           <%= for channel <- Map.get(@channels, society.id, []) do %>
@@ -369,10 +371,10 @@ defmodule PrismaticWeb.LLM.HubLive do
               phx-value-channel={channel.id}
             >
               <span class="text-gray-400">#</span>
-              <span class="text-gray-100"><%= channel.name %></span>
+              <span class="text-gray-100">{channel.name}</span>
               <%= if channel.unread_count > 0 do %>
                 <span class="ml-auto bg-blue-500 text-white text-xs rounded-full px-2 py-0.5">
-                  <%= channel.unread_count %>
+                  {channel.unread_count}
                 </span>
               <% end %>
             </button>
@@ -412,17 +414,17 @@ defmodule PrismaticWeb.LLM.HubLive do
       <div class="flex items-start space-x-3">
         <div class="flex-shrink-0">
           <div class="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center text-white text-xs font-semibold">
-            <%= String.first(@message.author || "?") %>
+            {String.first(@message.author || "?")}
           </div>
         </div>
         <div class="flex-1 min-w-0">
           <div class="flex items-baseline space-x-2">
-            <span class="text-sm font-medium text-gray-100"><%= @message.author %></span>
+            <span class="text-sm font-medium text-gray-100">{@message.author}</span>
             <span class="text-xs text-gray-500">
-              in #<%= @message.channel %> · <%= format_timestamp(@message.timestamp) %>
+              in #{@message.channel} · {format_timestamp(@message.timestamp)}
             </span>
           </div>
-          <p class="text-sm text-gray-300 mt-1 truncate"><%= @message.content %></p>
+          <p class="text-sm text-gray-300 mt-1 truncate">{@message.content}</p>
         </div>
       </div>
     </div>
@@ -443,8 +445,8 @@ defmodule PrismaticWeb.LLM.HubLive do
     cond do
       diff < 60 -> "just now"
       diff < 3600 -> "#{div(diff, 60)}m ago"
-      diff < 86400 -> "#{div(diff, 3600)}h ago"
-      true -> "#{div(diff, 86400)}d ago"
+      diff < 86_400 -> "#{div(diff, 3600)}h ago"
+      true -> "#{div(diff, 86_400)}d ago"
     end
   end
 end

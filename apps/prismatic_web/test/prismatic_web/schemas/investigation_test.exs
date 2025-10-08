@@ -90,6 +90,7 @@ defmodule PrismaticWeb.Schemas.InvestigationTest do
         status: "active",
         progress: 0
       }
+
       {:ok, investigation: investigation}
     end
 
@@ -108,13 +109,14 @@ defmodule PrismaticWeb.Schemas.InvestigationTest do
       assert changeset.valid?
       assert get_change(changeset, :progress) == 100
       assert get_change(changeset, :status) == "completed"
-      assert get_change(changeset, :completed_at) != nil
+      assert get_change(changeset, :completed_at)
     end
   end
 
   describe "complete_investigation_changeset/3" do
     setup do
       started_at = DateTime.add(DateTime.utc_now(), -300, :second)
+
       investigation = %Investigation{
         investigation_id: "test_123",
         target: "test@example.com",
@@ -122,6 +124,7 @@ defmodule PrismaticWeb.Schemas.InvestigationTest do
         status: "running",
         started_at: started_at
       }
+
       {:ok, investigation: investigation}
     end
 
@@ -139,7 +142,7 @@ defmodule PrismaticWeb.Schemas.InvestigationTest do
       assert get_change(changeset, :results) == final_data["results"]
       assert get_change(changeset, :confidence_score) == 0.95
       assert get_change(changeset, :modified_by) == "test_user"
-      assert get_change(changeset, :completed_at) != nil
+      assert get_change(changeset, :completed_at)
       assert get_change(changeset, :duration_seconds) > 0
     end
   end

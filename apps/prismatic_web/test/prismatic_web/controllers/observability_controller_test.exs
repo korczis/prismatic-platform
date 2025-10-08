@@ -1,13 +1,14 @@
 defmodule PrismaticWeb.ObservabilityControllerTest do
   use PrismaticWeb.ConnCase
+
   import OpenApiSpex.TestAssertions
 
-  alias PrismaticWeb.Metrics.Collector
   alias PrismaticWeb.Alerts.Engine
+  alias PrismaticWeb.Metrics.Collector
 
   setup do
     user = %{id: "test_user", email: "test@example.com", role: :admin}
-    conn = build_conn() |> assign(:current_user, user)
+    conn = assign(build_conn(), :current_user, user)
     %{conn: conn, user: user}
   end
 
@@ -16,12 +17,12 @@ defmodule PrismaticWeb.ObservabilityControllerTest do
       conn = get(conn, ~p"/api/observability/metrics")
 
       assert %{
-        "latency" => latency_metrics,
-        "throughput" => throughput_metrics,
-        "errors" => error_metrics,
-        "circuit_breakers" => cb_metrics,
-        "timestamp" => _timestamp
-      } = json_response(conn, 200)
+               "latency" => latency_metrics,
+               "throughput" => throughput_metrics,
+               "errors" => error_metrics,
+               "circuit_breakers" => cb_metrics,
+               "timestamp" => _timestamp
+             } = json_response(conn, 200)
 
       # Verify latency metrics structure
       assert Map.has_key?(latency_metrics, "avg")
@@ -58,10 +59,10 @@ defmodule PrismaticWeb.ObservabilityControllerTest do
       response = json_response(conn, 200)
 
       assert %{
-        "status" => status,
-        "components" => components,
-        "timestamp" => _timestamp
-      } = response
+               "status" => status,
+               "components" => components,
+               "timestamp" => _timestamp
+             } = response
 
       assert status in ["healthy", "degraded", "unhealthy"]
       assert is_map(components)
@@ -119,23 +120,26 @@ defmodule PrismaticWeb.ObservabilityControllerTest do
       response = json_response(conn, 201)
 
       assert %{
-        "id" => _id,
-        "name" => "Test High Latency",
-        "metric_name" => "average_latency",
-        "threshold" => 1000,
-        "operator" => "gt",
-        "severity" => "warning",
-        "enabled" => true
-      } = response
+               "id" => _id,
+               "name" => "Test High Latency",
+               "metric_name" => "average_latency",
+               "threshold" => 1000,
+               "operator" => "gt",
+               "severity" => "warning",
+               "enabled" => true
+             } = response
     end
 
     test "rejects invalid alert rule parameters", %{conn: conn} do
       invalid_params = %{
         "alert_rule" => %{
-          "name" => "",  # Invalid: empty name
+          # Invalid: empty name
+          "name" => "",
           "metric_name" => "test_metric",
-          "threshold" => "not_a_number",  # Invalid: not a number
-          "operator" => "invalid_op"  # Invalid: not a valid operator
+          # Invalid: not a number
+          "threshold" => "not_a_number",
+          # Invalid: not a valid operator
+          "operator" => "invalid_op"
         }
       }
 
@@ -164,10 +168,10 @@ defmodule PrismaticWeb.ObservabilityControllerTest do
       response = json_response(conn, 200)
 
       assert %{
-        "healthy_count" => _healthy_count,
-        "total_count" => _total_count,
-        "breakers" => breakers
-      } = response
+               "healthy_count" => _healthy_count,
+               "total_count" => _total_count,
+               "breakers" => breakers
+             } = response
 
       assert is_list(breakers)
 
@@ -188,12 +192,12 @@ defmodule PrismaticWeb.ObservabilityControllerTest do
       response = json_response(conn, 200)
 
       assert %{
-        "latency" => _latency,
-        "throughput" => _throughput,
-        "errors" => _errors,
-        "time_range" => "1h",
-        "generated_at" => _timestamp
-      } = response
+               "latency" => _latency,
+               "throughput" => _throughput,
+               "errors" => _errors,
+               "time_range" => "1h",
+               "generated_at" => _timestamp
+             } = response
     end
 
     test "defaults to 1h time range when not specified", %{conn: conn} do
@@ -207,7 +211,11 @@ defmodule PrismaticWeb.ObservabilityControllerTest do
       valid_ranges = ["5m", "1h", "24h"]
 
       Enum.each(valid_ranges, fn range ->
-        conn = get(build_conn() |> assign(:current_user, %{id: "test"}), ~p"/api/observability/performance?time_range=#{range}")
+        conn =
+          build_conn()
+          |> assign(:current_user, %{id: "test"})
+          |> get(~p"/api/observability/performance?time_range=#{range}")
+
         response = json_response(conn, 200)
         assert response["time_range"] == range
       end)

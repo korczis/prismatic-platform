@@ -80,8 +80,7 @@ defmodule PrismaticWeb.Prompts.VariableValidator do
 
     # Validate each variable
     {validated_values, errors} =
-      variable_specs
-      |> Enum.reduce({%{}, %{}}, fn {var_name, spec}, {values_acc, errors_acc} ->
+      Enum.reduce(variable_specs, {%{}, %{}}, fn {var_name, spec}, {values_acc, errors_acc} ->
         case validate_single_variable(var_name, spec, normalized_values) do
           {:ok, value} ->
             {Map.put(values_acc, var_name, value), errors_acc}
@@ -147,8 +146,7 @@ defmodule PrismaticWeb.Prompts.VariableValidator do
   """
   @spec apply_defaults(map(), map()) :: map()
   def apply_defaults(variable_specs, values) when is_map(variable_specs) and is_map(values) do
-    variable_specs
-    |> Enum.reduce(values, fn {var_name, spec}, acc ->
+    Enum.reduce(variable_specs, values, fn {var_name, spec}, acc ->
       if Map.has_key?(acc, var_name) do
         acc
       else
@@ -221,8 +219,7 @@ defmodule PrismaticWeb.Prompts.VariableValidator do
   end
 
   defp normalize_keys(map) when is_map(map) do
-    map
-    |> Enum.into(%{}, fn {key, value} -> {to_string(key), value} end)
+    Map.new(map, fn {key, value} -> {to_string(key), value} end)
   end
 
   defp coerce_value(value, type, spec) do
@@ -246,25 +243,30 @@ defmodule PrismaticWeb.Prompts.VariableValidator do
   defp coerce_string(value), do: {:ok, to_string(value)}
 
   defp coerce_integer(value) when is_integer(value), do: {:ok, value}
+
   defp coerce_integer(value) when is_binary(value) do
     case Integer.parse(value) do
       {int, ""} -> {:ok, int}
       _ -> {:error, "must be a valid integer"}
     end
   end
+
   defp coerce_integer(_), do: {:error, "must be a valid integer"}
 
   defp coerce_float(value) when is_float(value), do: {:ok, value}
   defp coerce_float(value) when is_integer(value), do: {:ok, value * 1.0}
+
   defp coerce_float(value) when is_binary(value) do
     case Float.parse(value) do
       {float, ""} -> {:ok, float}
       _ -> {:error, "must be a valid number"}
     end
   end
+
   defp coerce_float(_), do: {:error, "must be a valid number"}
 
   defp coerce_boolean(value) when is_boolean(value), do: {:ok, value}
+
   defp coerce_boolean(value) when is_binary(value) do
     case String.downcase(String.trim(value)) do
       "true" -> {:ok, true}
@@ -278,6 +280,7 @@ defmodule PrismaticWeb.Prompts.VariableValidator do
       _ -> {:error, "must be true or false"}
     end
   end
+
   defp coerce_boolean(_), do: {:error, "must be true or false"}
 
   defp coerce_date(value) when is_binary(value) do
@@ -286,6 +289,7 @@ defmodule PrismaticWeb.Prompts.VariableValidator do
       {:error, _} -> {:error, "must be a valid date in YYYY-MM-DD format"}
     end
   end
+
   defp coerce_date(_), do: {:error, "must be a valid date in YYYY-MM-DD format"}
 
   defp coerce_datetime(value) when is_binary(value) do
@@ -294,6 +298,7 @@ defmodule PrismaticWeb.Prompts.VariableValidator do
       {:error, _} -> {:error, "must be a valid datetime in ISO 8601 format"}
     end
   end
+
   defp coerce_datetime(_), do: {:error, "must be a valid datetime in ISO 8601 format"}
 
   defp coerce_enum(value, spec) when is_binary(value) do
@@ -306,6 +311,7 @@ defmodule PrismaticWeb.Prompts.VariableValidator do
       {:error, "must be one of: #{Enum.join(enum_values, ", ")}"}
     end
   end
+
   defp coerce_enum(_, spec) do
     enum_values = Map.get(spec, "enum_values", [])
     {:error, "must be one of: #{Enum.join(enum_values, ", ")}"}
@@ -318,22 +324,26 @@ defmodule PrismaticWeb.Prompts.VariableValidator do
       {:error, "all list elements must be strings"}
     end
   end
+
   defp coerce_list_string(value) when is_binary(value) do
-    try do
-      case Jason.decode(value) do
-        {:ok, list} when is_list(list) ->
-          if Enum.all?(list, &is_binary/1) do
-            {:ok, list}
-          else
-            {:error, "all list elements must be strings"}
-          end
-        {:ok, _} -> {:error, "must be a JSON array of strings"}
-        {:error, _} -> {:error, "must be a valid JSON array"}
-      end
-    rescue
-      _ -> {:error, "must be a valid JSON array"}
+    case Jason.decode(value) do
+      {:ok, list} when is_list(list) ->
+        if Enum.all?(list, &is_binary/1) do
+          {:ok, list}
+        else
+          {:error, "all list elements must be strings"}
+        end
+
+      {:ok, _} ->
+        {:error, "must be a JSON array of strings"}
+
+      {:error, _} ->
+        {:error, "must be a valid JSON array"}
     end
+  rescue
+    _ -> {:error, "must be a valid JSON array"}
   end
+
   defp coerce_list_string(_), do: {:error, "must be a list of strings"}
 
   defp coerce_list_integer(value) when is_list(value) do
@@ -343,34 +353,37 @@ defmodule PrismaticWeb.Prompts.VariableValidator do
       {:error, "all list elements must be integers"}
     end
   end
+
   defp coerce_list_integer(value) when is_binary(value) do
-    try do
-      case Jason.decode(value) do
-        {:ok, list} when is_list(list) ->
-          if Enum.all?(list, &is_integer/1) do
-            {:ok, list}
-          else
-            {:error, "all list elements must be integers"}
-          end
-        {:ok, _} -> {:error, "must be a JSON array of integers"}
-        {:error, _} -> {:error, "must be a valid JSON array"}
-      end
-    rescue
-      _ -> {:error, "must be a valid JSON array"}
+    case Jason.decode(value) do
+      {:ok, list} when is_list(list) ->
+        if Enum.all?(list, &is_integer/1) do
+          {:ok, list}
+        else
+          {:error, "all list elements must be integers"}
+        end
+
+      {:ok, _} ->
+        {:error, "must be a JSON array of integers"}
+
+      {:error, _} ->
+        {:error, "must be a valid JSON array"}
     end
+  rescue
+    _ -> {:error, "must be a valid JSON array"}
   end
+
   defp coerce_list_integer(_), do: {:error, "must be a list of integers"}
 
   defp coerce_json(value) when is_binary(value) do
-    try do
-      case Jason.decode(value) do
-        {:ok, parsed} -> {:ok, parsed}
-        {:error, _} -> {:error, "must be valid JSON"}
-      end
-    rescue
-      _ -> {:error, "must be valid JSON"}
+    case Jason.decode(value) do
+      {:ok, parsed} -> {:ok, parsed}
+      {:error, _} -> {:error, "must be valid JSON"}
     end
+  rescue
+    _ -> {:error, "must be valid JSON"}
   end
+
   defp coerce_json(value) when is_map(value) or is_list(value), do: {:ok, value}
   defp coerce_json(_), do: {:error, "must be valid JSON"}
 
@@ -398,6 +411,7 @@ defmodule PrismaticWeb.Prompts.VariableValidator do
         {:ok, value}
     end
   end
+
   defp validate_string_constraints(value, _spec), do: {:ok, value}
 
   defp validate_number_constraints(value, spec) when is_number(value) do
@@ -412,6 +426,7 @@ defmodule PrismaticWeb.Prompts.VariableValidator do
         {:ok, value}
     end
   end
+
   defp validate_number_constraints(value, _spec), do: {:ok, value}
 
   # INTEGRATION_SEAM: External systems can extend this module to support additional

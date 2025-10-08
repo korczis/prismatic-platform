@@ -69,19 +69,20 @@ defmodule PrismaticWeb.GoogleDorksLive do
   end
 
   def handle_event("execute_search", _params, socket) do
-    if socket.assigns.custom_query != "" do
+    if socket.assigns.custom_query == "" do
+      {:noreply, put_flash(socket, :error, "Please enter a search query")}
+
+      # Start async search execution
+    else
       socket =
         socket
         |> assign(:executing, true)
         |> assign(:search_results, [])
         |> assign(:results_count, 0)
 
-      # Start async search execution
       send(self(), {:execute_search_async, socket.assigns.custom_query})
 
       {:noreply, socket}
-    else
-      {:noreply, put_flash(socket, :error, "Please enter a search query")}
     end
   end
 
@@ -161,8 +162,8 @@ defmodule PrismaticWeb.GoogleDorksLive do
           </div>
         </div>
       </div>
-
-      <!-- Main Content -->
+      
+    <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
           <!-- Left Panel: Dork Templates -->
@@ -185,8 +186,8 @@ defmodule PrismaticWeb.GoogleDorksLive do
                 <% end %>
               </select>
             </div>
-
-            <!-- Dork Templates -->
+            
+    <!-- Dork Templates -->
             <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
               <div class="p-4 border-b border-gray-200 dark:border-gray-700">
                 <h3 class="font-semibold text-gray-900 dark:text-white">
@@ -200,7 +201,8 @@ defmodule PrismaticWeb.GoogleDorksLive do
                     phx-value-id={dork.id}
                     class={[
                       "w-full text-left p-4 border-b border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors",
-                      @selected_dork && @selected_dork.id == dork.id && "bg-blue-50 dark:bg-blue-900/20"
+                      @selected_dork && @selected_dork.id == dork.id &&
+                        "bg-blue-50 dark:bg-blue-900/20"
                     ]}
                   >
                     <div class="font-medium text-gray-900 dark:text-white text-sm">
@@ -217,16 +219,16 @@ defmodule PrismaticWeb.GoogleDorksLive do
               </div>
             </div>
           </div>
-
-          <!-- Center & Right Panel: Query Builder and Results -->
+          
+    <!-- Center & Right Panel: Query Builder and Results -->
           <div class="lg:col-span-3 space-y-6">
             <!-- Query Builder -->
             <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
               <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
                 ⚙️ Query Builder
               </h2>
-
-              <!-- Selected Dork Info -->
+              
+    <!-- Selected Dork Info -->
               <%= if @selected_dork do %>
                 <div class="mb-4 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
                   <h3 class="font-medium text-blue-900 dark:text-blue-100">
@@ -238,13 +240,15 @@ defmodule PrismaticWeb.GoogleDorksLive do
                   <%= if @selected_dork.example do %>
                     <div class="mt-2">
                       <span class="text-xs text-blue-700 dark:text-blue-300">Example: </span>
-                      <code class="text-xs text-blue-800 dark:text-blue-200">{@selected_dork.example}</code>
+                      <code class="text-xs text-blue-800 dark:text-blue-200">
+                        {@selected_dork.example}
+                      </code>
                     </div>
                   <% end %>
                 </div>
               <% end %>
-
-              <!-- Query Input -->
+              
+    <!-- Query Input -->
               <div class="space-y-4">
                 <div>
                   <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
@@ -259,8 +263,8 @@ defmodule PrismaticWeb.GoogleDorksLive do
                     class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white font-mono text-sm"
                   >{@custom_query}</textarea>
                 </div>
-
-                <!-- Execute Button -->
+                
+    <!-- Execute Button -->
                 <div class="flex justify-between items-center">
                   <button
                     phx-click="clear_results"
@@ -275,9 +279,26 @@ defmodule PrismaticWeb.GoogleDorksLive do
                   >
                     <%= if @executing do %>
                       <span class="flex items-center">
-                        <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
-                          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        <svg
+                          class="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                        >
+                          <circle
+                            class="opacity-25"
+                            cx="12"
+                            cy="12"
+                            r="10"
+                            stroke="currentColor"
+                            stroke-width="4"
+                          >
+                          </circle>
+                          <path
+                            class="opacity-75"
+                            fill="currentColor"
+                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                          >
+                          </path>
                         </svg>
                         Searching...
                       </span>
@@ -288,8 +309,8 @@ defmodule PrismaticWeb.GoogleDorksLive do
                 </div>
               </div>
             </div>
-
-            <!-- Search Results -->
+            
+    <!-- Search Results -->
             <%= if @results_count > 0 || @executing do %>
               <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
                 <div class="flex items-center justify-between mb-4">
@@ -317,9 +338,26 @@ defmodule PrismaticWeb.GoogleDorksLive do
 
                 <%= if @executing do %>
                   <div class="text-center py-8">
-                    <svg class="animate-spin h-8 w-8 text-blue-600 mx-auto mb-4" fill="none" viewBox="0 0 24 24">
-                      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    <svg
+                      class="animate-spin h-8 w-8 text-blue-600 mx-auto mb-4"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                    >
+                      <circle
+                        class="opacity-25"
+                        cx="12"
+                        cy="12"
+                        r="10"
+                        stroke="currentColor"
+                        stroke-width="4"
+                      >
+                      </circle>
+                      <path
+                        class="opacity-75"
+                        fill="currentColor"
+                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                      >
+                      </path>
                     </svg>
                     <p class="text-gray-600 dark:text-gray-400">Executing search...</p>
                   </div>
@@ -330,7 +368,11 @@ defmodule PrismaticWeb.GoogleDorksLive do
                         <div class="flex items-start justify-between">
                           <div class="flex-1">
                             <h3 class="font-medium text-gray-900 dark:text-white">
-                              <a href={result.url} target="_blank" class="text-blue-600 hover:text-blue-700 dark:text-blue-400">
+                              <a
+                                href={result.url}
+                                target="_blank"
+                                class="text-blue-600 hover:text-blue-700 dark:text-blue-400"
+                              >
                                 {result.title}
                               </a>
                             </h3>
@@ -402,7 +444,7 @@ defmodule PrismaticWeb.GoogleDorksLive do
         name: "Directory Listings",
         category: "directories",
         description: "Find open directory listings",
-        query: "intitle:\"Index of\" OR intitle:\"Directory listing\"",
+        query: ~s(intitle:"Index of" OR intitle:"Directory listing"),
         example: "site:target.com intitle:\"Index of\""
       },
       %{
@@ -426,7 +468,7 @@ defmodule PrismaticWeb.GoogleDorksLive do
         name: "Error Pages",
         category: "errors",
         description: "Locate error pages with information disclosure",
-        query: "intext:\"Warning: mysql_connect()\" OR intext:\"Fatal error\"",
+        query: ~s{intext:"Warning: mysql_connect()" OR intext:"Fatal error"},
         example: "site:target.com intext:\"Fatal error\""
       }
     ]
@@ -444,7 +486,8 @@ defmodule PrismaticWeb.GoogleDorksLive do
       %{
         title: "Example Result 1 - #{query}",
         url: "https://example.com/page1",
-        snippet: "This is a simulated search result for the query: #{query}. In a real implementation, this would be actual Google search results.",
+        snippet:
+          "This is a simulated search result for the query: #{query}. In a real implementation, this would be actual Google search results.",
         relevance: 95,
         type: "webpage"
       },

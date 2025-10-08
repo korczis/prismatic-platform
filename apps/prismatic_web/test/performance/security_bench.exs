@@ -1,12 +1,15 @@
 defmodule PrismaticWeb.Performance.SecurityBench do
+  @moduledoc false
   use Benchfella
+
+  alias PrismaticWeb.Accounts.ApiTokens
+  alias PrismaticWeb.Accounts.User
 
   setup_all do
     # Setup user and token
-    user = %PrismaticWeb.Accounts.User{email: "bench@example.com", hashed_password: "password"}
-    |> PrismaticWeb.Repo.insert!()
+    user = PrismaticWeb.Repo.insert!(%User{email: "bench@example.com", hashed_password: "password"})
 
-    {:ok, token} = PrismaticWeb.Accounts.ApiTokens.generate_token(user, "bench")
+    {:ok, token} = ApiTokens.generate_token(user, "bench")
 
     {:ok, user: user, token: token}
   end
@@ -17,11 +20,11 @@ defmodule PrismaticWeb.Performance.SecurityBench do
   end
 
   bench "RBAC check" do
-    user = %PrismaticWeb.Accounts.User{role_bindings: [%{role: %{name: :viewer}}]}
+    user = %User{role_bindings: [%{role: %{name: :viewer}}]}
     PrismaticWeb.Accounts.Policy.can?(user, :read_dashboards)
   end
 
   bench "token verify" do
-    PrismaticWeb.Accounts.ApiTokens.verify_token("prism_#{@token}")
+    ApiTokens.verify_token("prism_#{@token}")
   end
 end

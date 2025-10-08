@@ -26,6 +26,7 @@ defmodule PrismaticWeb.StorageOsintLivebooksTest do
   """
 
   use ExUnit.Case, async: true
+
   alias PrismaticWeb.LivebookTestHelper
 
   @livebook_base_path "livebooks/features"

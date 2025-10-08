@@ -16,7 +16,7 @@ defmodule PrismaticWeb.BlackboardPropertyTest do
 
   describe "tab navigation properties" do
     property "all valid tabs navigate successfully" do
-      check all tab <- member_of(["overview", "knowledge_sources", "activations", "performance", "playground"]) do
+      check all(tab <- member_of(["overview", "knowledge_sources", "activations", "performance", "playground"])) do
         {:ok, view, _html} = live(build_conn(), "/blackboard")
 
         # Click on the tab
@@ -32,8 +32,10 @@ defmodule PrismaticWeb.BlackboardPropertyTest do
     end
 
     property "invalid tabs default to overview" do
-      check all invalid_tab <- string(:alphanumeric, min_length: 1, max_length: 20),
-                invalid_tab not in ["overview", "knowledge_sources", "activations", "performance", "playground", "frames"] do
+      check all(
+              invalid_tab <- string(:alphanumeric, min_length: 1, max_length: 20),
+              invalid_tab not in ["overview", "knowledge_sources", "activations", "performance", "playground", "frames"]
+            ) do
         {:ok, view, _html} = live(build_conn(), "/blackboard")
 
         # Try to navigate to invalid tab
@@ -47,7 +49,7 @@ defmodule PrismaticWeb.BlackboardPropertyTest do
 
   describe "component rendering properties" do
     property "stat cards handle various numeric values" do
-      check all value <- integer(0..999_999) do
+      check all(value <- integer(0..999_999)) do
         {:ok, view, _html} = live(build_conn(), "/blackboard")
 
         # The view should handle various numeric values in stat cards
@@ -58,7 +60,7 @@ defmodule PrismaticWeb.BlackboardPropertyTest do
     end
 
     property "system status handles different states" do
-      check all status <- member_of([:healthy, :warning, :error, :unknown]) do
+      check all(status <- member_of([:healthy, :warning, :error, :unknown])) do
         {:ok, view, _html} = live(build_conn(), "/blackboard")
 
         # Simulate system status update
@@ -75,7 +77,7 @@ defmodule PrismaticWeb.BlackboardPropertyTest do
 
   describe "form input properties" do
     property "knowledge source module names are validated" do
-      check all module_name <- string(:alphanumeric, min_length: 1, max_length: 100) do
+      check all(module_name <- string(:alphanumeric, min_length: 1, max_length: 100)) do
         {:ok, view, _html} = live(build_conn(), "/blackboard/knowledge_sources")
 
         # Open modal
@@ -98,12 +100,15 @@ defmodule PrismaticWeb.BlackboardPropertyTest do
     end
 
     property "frame creation handles various JSON inputs" do
-      check all json_data <- one_of([
-        constant("{}"),
-        constant("{\"test\": true}"),
-        constant("{\"key\": \"value\"}"),
-        string(:alphanumeric, max_length: 50)
-      ]) do
+      check all(
+              json_data <-
+                one_of([
+                  constant("{}"),
+                  constant("{\"test\": true}"),
+                  constant(~s({"key": "value"})),
+                  string(:alphanumeric, max_length: 50)
+                ])
+            ) do
         {:ok, view, _html} = live(build_conn(), "/blackboard/playground")
 
         # Submit frame creation with various JSON inputs
@@ -125,8 +130,10 @@ defmodule PrismaticWeb.BlackboardPropertyTest do
 
   describe "real-time event properties" do
     property "handles various frame creation events" do
-      check all frame_id <- string(:alphanumeric, min_length: 1, max_length: 50),
-                frame_type <- member_of([:user_input, :sensor_data, :analysis, :decision]) do
+      check all(
+              frame_id <- string(:alphanumeric, min_length: 1, max_length: 50),
+              frame_type <- member_of([:user_input, :sensor_data, :analysis, :decision])
+            ) do
         {:ok, view, _html} = live(build_conn(), "/blackboard")
 
         # Simulate frame creation event
@@ -148,9 +155,11 @@ defmodule PrismaticWeb.BlackboardPropertyTest do
     end
 
     property "handles various activation events" do
-      check all activation_id <- string(:alphanumeric, min_length: 1, max_length: 50),
-                status <- member_of([:completed, :failed, :active, :pending]),
-                salience <- float(min: 0.0, max: 1.0) do
+      check all(
+              activation_id <- string(:alphanumeric, min_length: 1, max_length: 50),
+              status <- member_of([:completed, :failed, :active, :pending]),
+              salience <- float(min: 0.0, max: 1.0)
+            ) do
         {:ok, view, _html} = live(build_conn(), "/blackboard")
 
         # Simulate activation event
@@ -162,11 +171,12 @@ defmodule PrismaticWeb.BlackboardPropertyTest do
           timestamp: DateTime.utc_now()
         }
 
-        event_type = case status do
-          :completed -> :activation_completed
-          :failed -> :activation_failed
-          _ -> :activation_completed
-        end
+        event_type =
+          case status do
+            :completed -> :activation_completed
+            :failed -> :activation_failed
+            _ -> :activation_completed
+          end
 
         send(view.pid, {event_type, activation})
 
@@ -181,12 +191,15 @@ defmodule PrismaticWeb.BlackboardPropertyTest do
 
   describe "error resilience properties" do
     property "handles malformed events gracefully" do
-      check all bad_data <- one_of([
-        constant(nil),
-        constant("invalid"),
-        constant(%{}),
-        list_of(integer(), max_length: 5)
-      ]) do
+      check all(
+              bad_data <-
+                one_of([
+                  constant(nil),
+                  constant("invalid"),
+                  constant(%{}),
+                  list_of(integer(), max_length: 5)
+                ])
+            ) do
         {:ok, view, _html} = live(build_conn(), "/blackboard")
 
         # Send malformed event
@@ -201,8 +214,11 @@ defmodule PrismaticWeb.BlackboardPropertyTest do
     end
 
     property "handles unexpected message types" do
-      check all message_type <- atom(:alphanumeric),
-                message_data <- one_of([string(:alphanumeric), integer(), map_of(atom(:alphanumeric), string(:alphanumeric))]) do
+      check all(
+              message_type <- atom(:alphanumeric),
+              message_data <-
+                one_of([string(:alphanumeric), integer(), map_of(atom(:alphanumeric), string(:alphanumeric))])
+            ) do
         {:ok, view, _html} = live(build_conn(), "/blackboard")
 
         # Send unexpected message
@@ -219,7 +235,13 @@ defmodule PrismaticWeb.BlackboardPropertyTest do
 
   describe "UI state properties" do
     property "maintains consistent state across tab switches" do
-      check all tab_sequence <- list_of(member_of(["overview", "knowledge_sources", "activations", "performance", "playground"]), min_length: 2, max_length: 5) do
+      check all(
+              tab_sequence <-
+                list_of(member_of(["overview", "knowledge_sources", "activations", "performance", "playground"]),
+                  min_length: 2,
+                  max_length: 5
+                )
+            ) do
         {:ok, view, _html} = live(build_conn(), "/blackboard")
 
         # Navigate through sequence of tabs

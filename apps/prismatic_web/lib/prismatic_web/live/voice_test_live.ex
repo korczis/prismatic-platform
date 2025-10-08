@@ -46,8 +46,8 @@ defmodule PrismaticWeb.VoiceTestLive do
             Test voice input and output functionality with mock STT/TTS.
           </p>
         </div>
-
-        <!-- Status Panel -->
+        
+    <!-- Status Panel -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6 mb-6">
           <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Status</h2>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -64,13 +64,13 @@ defmodule PrismaticWeb.VoiceTestLive do
             <div>
               <p class="text-sm text-gray-500 dark:text-gray-400">Auto-send</p>
               <p class="font-medium text-gray-900 dark:text-white">
-                {@auto_send && "Enabled" || "Disabled"}
+                {(@auto_send && "Enabled") || "Disabled"}
               </p>
             </div>
           </div>
         </div>
-
-        <!-- Voice I/O Component -->
+        
+    <!-- Voice I/O Component -->
         <div class="mb-6">
           <VoiceIOComponent.voice_io
             session_id={@voice_session_id}
@@ -78,8 +78,8 @@ defmodule PrismaticWeb.VoiceTestLive do
             auto_send={@auto_send}
           />
         </div>
-
-        <!-- Instructions -->
+        
+    <!-- Instructions -->
         <div class="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-6 mb-6">
           <h2 class="text-lg font-semibold text-blue-900 dark:text-blue-300 mb-3">
             How to Test
@@ -88,42 +88,37 @@ defmodule PrismaticWeb.VoiceTestLive do
             <li class="flex items-start gap-2">
               <span class="font-bold">1.</span>
               <span>
-                <strong>Grant microphone permission</strong>
-                when prompted by your browser
+                <strong>Grant microphone permission</strong> when prompted by your browser
               </span>
             </li>
             <li class="flex items-start gap-2">
               <span class="font-bold">2.</span>
               <span>
-                <strong>Press and hold</strong>
-                the blue microphone button to start recording
+                <strong>Press and hold</strong> the blue microphone button to start recording
               </span>
             </li>
             <li class="flex items-start gap-2">
               <span class="font-bold">3.</span>
               <span>
-                <strong>Speak clearly</strong>
-                - watch the waveform visualization
+                <strong>Speak clearly</strong> - watch the waveform visualization
               </span>
             </li>
             <li class="flex items-start gap-2">
               <span class="font-bold">4.</span>
               <span>
-                <strong>Release the button</strong>
-                to stop recording
+                <strong>Release the button</strong> to stop recording
               </span>
             </li>
             <li class="flex items-start gap-2">
               <span class="font-bold">5.</span>
               <span>
-                <strong>Mock transcript</strong>
-                will appear in ~500ms (Phase 1: no real STT yet)
+                <strong>Mock transcript</strong> will appear in ~500ms (Phase 1: no real STT yet)
               </span>
             </li>
           </ol>
         </div>
-
-        <!-- Messages Log -->
+        
+    <!-- Messages Log -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
           <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
             Messages Log
@@ -151,8 +146,8 @@ defmodule PrismaticWeb.VoiceTestLive do
             </div>
           <% end %>
         </div>
-
-        <!-- Debug Info (Dev Only) -->
+        
+    <!-- Debug Info (Dev Only) -->
         <%= if Application.get_env(:prismatic_web, :env) == :dev do %>
           <div class="mt-6 bg-gray-100 dark:bg-gray-800 rounded-lg p-4 border border-gray-300 dark:border-gray-600">
             <h3 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
@@ -170,7 +165,7 @@ defmodule PrismaticWeb.VoiceTestLive do
   def handle_event("voice_send_message", %{"channel" => channel, "text" => text}, socket) do
     # Log the message
     message = %{
-      timestamp: DateTime.utc_now() |> DateTime.to_string(),
+      timestamp: DateTime.to_string(DateTime.utc_now()),
       channel: channel,
       text: text
     }
@@ -182,7 +177,7 @@ defmodule PrismaticWeb.VoiceTestLive do
   def handle_event("voice_error", %{"message" => message}, socket) do
     # Log error as message
     error_msg = %{
-      timestamp: DateTime.utc_now() |> DateTime.to_string(),
+      timestamp: DateTime.to_string(DateTime.utc_now()),
       channel: "ERROR",
       text: "⚠️ #{message}"
     }
@@ -199,6 +194,6 @@ defmodule PrismaticWeb.VoiceTestLive do
   # Private helpers
 
   defp generate_session_id do
-    "voice_test_#{:crypto.strong_rand_bytes(8) |> Base.url_encode64(padding: false)}"
+    "voice_test_#{8 |> :crypto.strong_rand_bytes() |> Base.url_encode64(padding: false)}"
   end
 end

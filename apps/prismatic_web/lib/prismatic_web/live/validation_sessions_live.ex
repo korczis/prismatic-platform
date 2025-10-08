@@ -131,16 +131,16 @@ defmodule PrismaticWeb.ValidationSessionsLive do
           page_title="Validation Sessions"
         />
       </div>
-
-      <!-- Page Header -->
+      
+    <!-- Page Header -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <.page_header
           title="🔄 Validation Sessions"
           subtitle="Monitor and manage tri-modal validation sessions across all investigations"
         />
       </div>
-
-      <!-- Navigation Tabs -->
+      
+    <!-- Navigation Tabs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div class="bg-white dark:bg-gray-800 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700">
           <nav class="flex gap-x-6 px-6 -mb-px" aria-label="Tabs">
@@ -151,8 +151,8 @@ defmodule PrismaticWeb.ValidationSessionsLive do
           </nav>
         </div>
       </div>
-
-      <!-- Main Content -->
+      
+    <!-- Main Content -->
       <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
         <%= if @loading do %>
           <.loading_spinner />
@@ -171,8 +171,8 @@ defmodule PrismaticWeb.ValidationSessionsLive do
           <% end %>
         <% end %>
       </div>
-
-      <!-- Create Session Modal -->
+      
+    <!-- Create Session Modal -->
       <%= if @show_create_modal do %>
         <.create_session_modal {assigns} />
       <% end %>
@@ -192,7 +192,8 @@ defmodule PrismaticWeb.ValidationSessionsLive do
         "border-b-2 py-3 px-1 text-sm font-medium transition-colors whitespace-nowrap inline-flex items-center",
         if(@tab == @active_tab,
           do: "border-indigo-600 text-indigo-600 dark:border-indigo-400 dark:text-indigo-400",
-          else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+          else:
+            "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
         )
       ]}
       aria-current={if @tab == @active_tab, do: "page", else: false}
@@ -222,12 +223,11 @@ defmodule PrismaticWeb.ValidationSessionsLive do
             phx-click="show_create_modal"
             class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700"
           >
-            <.icon name="hero-plus" class="w-4 h-4 mr-2" />
-            New Session
+            <.icon name="hero-plus" class="w-4 h-4 mr-2" /> New Session
           </button>
         </div>
-
-        <!-- Session Statistics -->
+        
+    <!-- Session Statistics -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
           <.session_stat_card
             title="Active Sessions"
@@ -255,8 +255,8 @@ defmodule PrismaticWeb.ValidationSessionsLive do
           />
         </div>
       </div>
-
-      <!-- Active Sessions List -->
+      
+    <!-- Active Sessions List -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg overflow-hidden">
         <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
           <h4 class="text-base font-medium text-gray-900 dark:text-white">Running Sessions</h4>
@@ -289,10 +289,17 @@ defmodule PrismaticWeb.ValidationSessionsLive do
                       <span class={[
                         "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
                         case session.status do
-                          :running -> "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
-                          :completed -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
-                          :failed -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
-                          _ -> "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
+                          :running ->
+                            "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
+
+                          :completed ->
+                            "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+
+                          :failed ->
+                            "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+
+                          _ ->
+                            "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
                         end
                       ]}>
                         {session.status |> to_string() |> String.upcase()}
@@ -313,22 +320,25 @@ defmodule PrismaticWeb.ValidationSessionsLive do
                       </button>
                     </div>
                   </div>
-
-                  <!-- Progress Bar -->
+                  
+    <!-- Progress Bar -->
                   <div class="mb-3">
                     <div class="flex items-center justify-between text-sm mb-1">
                       <span class="text-gray-600 dark:text-gray-400">Progress</span>
-                      <span class="font-medium text-gray-900 dark:text-white">{session.progress}%</span>
+                      <span class="font-medium text-gray-900 dark:text-white">
+                        {session.progress}%
+                      </span>
                     </div>
                     <div class="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-2">
                       <div
                         class="bg-gradient-to-r from-blue-500 to-indigo-600 h-2 rounded-full transition-all duration-500"
                         style={"width: #{session.progress}%"}
-                      ></div>
+                      >
+                      </div>
                     </div>
                   </div>
-
-                  <!-- Agent Status -->
+                  
+    <!-- Agent Status -->
                   <div class="flex items-center space-x-4">
                     <%= for agent <- session.agents_assigned do %>
                       <div class="flex items-center space-x-1">
@@ -359,8 +369,8 @@ defmodule PrismaticWeb.ValidationSessionsLive do
         <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">
           Review completed validation sessions and their results
         </p>
-
-        <!-- Completed Statistics -->
+        
+    <!-- Completed Statistics -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
           <.session_stat_card
             title="Completed Today"
@@ -388,8 +398,8 @@ defmodule PrismaticWeb.ValidationSessionsLive do
           />
         </div>
       </div>
-
-      <!-- Completed Sessions List -->
+      
+    <!-- Completed Sessions List -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg overflow-hidden">
         <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
           <h4 class="text-base font-medium text-gray-900 dark:text-white">Recent Completions</h4>
@@ -444,8 +454,8 @@ defmodule PrismaticWeb.ValidationSessionsLive do
         <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">
           Analyze failed sessions and troubleshoot issues
         </p>
-
-        <!-- Failed Statistics -->
+        
+    <!-- Failed Statistics -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
           <.session_stat_card
             title="Failed Today"
@@ -473,8 +483,8 @@ defmodule PrismaticWeb.ValidationSessionsLive do
           />
         </div>
       </div>
-
-      <!-- Failed Sessions List -->
+      
+    <!-- Failed Sessions List -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg overflow-hidden">
         <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
           <h4 class="text-base font-medium text-gray-900 dark:text-white">Recent Failures</h4>
@@ -510,9 +520,7 @@ defmodule PrismaticWeb.ValidationSessionsLive do
                     >
                       Debug
                     </button>
-                    <button
-                      class="text-green-600 hover:text-green-900 dark:text-green-400 dark:hover:text-green-300 text-sm"
-                    >
+                    <button class="text-green-600 hover:text-green-900 dark:text-green-400 dark:hover:text-green-300 text-sm">
                       Retry
                     </button>
                   </div>
@@ -550,9 +558,15 @@ defmodule PrismaticWeb.ValidationSessionsLive do
 
   defp create_session_modal(assigns) do
     ~H"""
-    <div class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+    <div
+      class="fixed inset-0 z-50 overflow-y-auto"
+      aria-labelledby="modal-title"
+      role="dialog"
+      aria-modal="true"
+    >
       <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-        <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true"></div>
+        <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true">
+        </div>
         <div class="inline-block align-bottom bg-white dark:bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
           <div class="p-6">
             <div class="flex items-center justify-between mb-4">
@@ -727,14 +741,15 @@ defmodule PrismaticWeb.ValidationSessionsLive do
 
   defp update_session_progress(socket) do
     # Update progress for active sessions
-    updated_sessions = Enum.map(socket.assigns.active_sessions, fn session ->
-      if session.status == :running do
-        new_progress = min(100, session.progress + :rand.uniform(10))
-        %{session | progress: new_progress}
-      else
-        session
-      end
-    end)
+    updated_sessions =
+      Enum.map(socket.assigns.active_sessions, fn session ->
+        if session.status == :running do
+          new_progress = min(100, session.progress + :rand.uniform(10))
+          %{session | progress: new_progress}
+        else
+          session
+        end
+      end)
 
     assign(socket, :active_sessions, updated_sessions)
   end

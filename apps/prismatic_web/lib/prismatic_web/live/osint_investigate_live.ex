@@ -166,11 +166,11 @@ defmodule PrismaticWeb.OsintInvestigateLive do
     socket = assign(socket, :loading, true)
 
     case OsintPersistent.list_investigations(
-      filter: filter,
-      sort_by: sort_by,
-      page: page,
-      page_size: page_size
-    ) do
+           filter: filter,
+           sort_by: sort_by,
+           page: page,
+           page_size: page_size
+         ) do
       {:ok, %{investigations: investigations, total_count: total_count}} ->
         socket
         |> assign(:investigations, investigations)
@@ -226,8 +226,7 @@ defmodule PrismaticWeb.OsintInvestigateLive do
 
   defp update_investigation_in_list(socket, updated_investigation) do
     investigations =
-      socket.assigns.investigations
-      |> Enum.map(fn inv ->
+      Enum.map(socket.assigns.investigations, fn inv ->
         if inv.id == updated_investigation.id do
           updated_investigation
         else
@@ -258,9 +257,11 @@ defmodule PrismaticWeb.OsintInvestigateLive do
   defp verification_status_icon(_), do: "⏳"
 
   defp format_date(date) when is_nil(date), do: "N/A"
+
   defp format_date(%DateTime{} = date) do
     Calendar.strftime(date, "%Y-%m-%d %H:%M")
   end
+
   defp format_date(date), do: to_string(date)
 
   # Template
@@ -276,7 +277,7 @@ defmodule PrismaticWeb.OsintInvestigateLive do
             <div class="md:flex md:items-center md:justify-between">
               <div class="flex-1 min-w-0">
                 <h1 class="text-2xl font-bold leading-7 text-gray-900 dark:text-white sm:text-3xl sm:truncate">
-                  <%= @page_title %>
+                  {@page_title}
                 </h1>
                 <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
                   Enterprise-grade OSINT investigation management and analysis
@@ -290,7 +291,12 @@ defmodule PrismaticWeb.OsintInvestigateLive do
                   class="inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
                 >
                   <svg class="mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                    />
                   </svg>
                   Refresh
                 </button>
@@ -300,7 +306,12 @@ defmodule PrismaticWeb.OsintInvestigateLive do
                   class="ml-3 inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
                 >
                   <svg class="mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M12 6v6m0 0v6m0-6h6m-6 0H6"
+                    />
                   </svg>
                   New Investigation
                 </.link>
@@ -309,13 +320,13 @@ defmodule PrismaticWeb.OsintInvestigateLive do
           </div>
         </div>
       </div>
-
-      <!-- Main Content -->
+      
+    <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <%= if @live_action == :index do %>
-          <%= render_investigation_list(assigns) %>
+          {render_investigation_list(assigns)}
         <% else %>
-          <%= render_investigation_detail(assigns) %>
+          {render_investigation_detail(assigns)}
         <% end %>
       </div>
     </div>
@@ -331,15 +342,29 @@ defmodule PrismaticWeb.OsintInvestigateLive do
           <div class="flex items-center">
             <div class="flex-shrink-0">
               <div class="w-8 h-8 bg-blue-100 dark:bg-blue-900 rounded-md flex items-center justify-center">
-                <svg class="w-5 h-5 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                <svg
+                  class="w-5 h-5 text-blue-600 dark:text-blue-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                  />
                 </svg>
               </div>
             </div>
             <div class="ml-5 w-0 flex-1">
               <dl>
-                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">Total Investigations</dt>
-                <dd class="text-lg font-medium text-gray-900 dark:text-white"><%= @metrics[:total] || 0 %></dd>
+                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
+                  Total Investigations
+                </dt>
+                <dd class="text-lg font-medium text-gray-900 dark:text-white">
+                  {@metrics[:total] || 0}
+                </dd>
               </dl>
             </div>
           </div>
@@ -351,15 +376,27 @@ defmodule PrismaticWeb.OsintInvestigateLive do
           <div class="flex items-center">
             <div class="flex-shrink-0">
               <div class="w-8 h-8 bg-yellow-100 dark:bg-yellow-900 rounded-md flex items-center justify-center">
-                <svg class="w-5 h-5 text-yellow-600 dark:text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                <svg
+                  class="w-5 h-5 text-yellow-600 dark:text-yellow-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                  />
                 </svg>
               </div>
             </div>
             <div class="ml-5 w-0 flex-1">
               <dl>
                 <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">Active</dt>
-                <dd class="text-lg font-medium text-gray-900 dark:text-white"><%= @metrics[:active] || 0 %></dd>
+                <dd class="text-lg font-medium text-gray-900 dark:text-white">
+                  {@metrics[:active] || 0}
+                </dd>
               </dl>
             </div>
           </div>
@@ -371,15 +408,29 @@ defmodule PrismaticWeb.OsintInvestigateLive do
           <div class="flex items-center">
             <div class="flex-shrink-0">
               <div class="w-8 h-8 bg-green-100 dark:bg-green-900 rounded-md flex items-center justify-center">
-                <svg class="w-5 h-5 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                <svg
+                  class="w-5 h-5 text-green-600 dark:text-green-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M5 13l4 4L19 7"
+                  />
                 </svg>
               </div>
             </div>
             <div class="ml-5 w-0 flex-1">
               <dl>
-                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">Completed</dt>
-                <dd class="text-lg font-medium text-gray-900 dark:text-white"><%= @metrics[:completed] || 0 %></dd>
+                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
+                  Completed
+                </dt>
+                <dd class="text-lg font-medium text-gray-900 dark:text-white">
+                  {@metrics[:completed] || 0}
+                </dd>
               </dl>
             </div>
           </div>
@@ -391,15 +442,29 @@ defmodule PrismaticWeb.OsintInvestigateLive do
           <div class="flex items-center">
             <div class="flex-shrink-0">
               <div class="w-8 h-8 bg-blue-100 dark:bg-blue-900 rounded-md flex items-center justify-center">
-                <svg class="w-5 h-5 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                <svg
+                  class="w-5 h-5 text-blue-600 dark:text-blue-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
+                  />
                 </svg>
               </div>
             </div>
             <div class="ml-5 w-0 flex-1">
               <dl>
-                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">Success Rate</dt>
-                <dd class="text-lg font-medium text-gray-900 dark:text-white"><%= Float.round(@metrics[:success_rate] || 0.0, 1) %>%</dd>
+                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
+                  Success Rate
+                </dt>
+                <dd class="text-lg font-medium text-gray-900 dark:text-white">
+                  {Float.round(@metrics[:success_rate] || 0.0, 1)}%
+                </dd>
               </dl>
             </div>
           </div>
@@ -421,9 +486,20 @@ defmodule PrismaticWeb.OsintInvestigateLive do
       <%= if @loading do %>
         <div class="p-8 text-center">
           <div class="inline-flex items-center">
-            <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-blue-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            <svg
+              class="animate-spin -ml-1 mr-3 h-5 w-5 text-blue-500"
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+            >
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
+              </circle>
+              <path
+                class="opacity-75"
+                fill="currentColor"
+                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+              >
+              </path>
             </svg>
             Loading investigations...
           </div>
@@ -431,18 +507,39 @@ defmodule PrismaticWeb.OsintInvestigateLive do
       <% else %>
         <%= if Enum.empty?(@investigations) do %>
           <div class="p-8 text-center">
-            <svg class="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48">
-              <path d="M34 40h10v-4a6 6 0 00-10.712-3.714M34 40H14m20 0v-4a9.971 9.971 0 00-.712-3.714M14 40H4v-4a6 6 0 0110.713-3.714M14 40v-4c0-1.313.253-2.566.713-3.714m0 0A10.003 10.003 0 0124 26c4.21 0 7.813 2.602 9.288 6.286M30 14a6 6 0 11-12 0 6 6 0 0112 0zm12 6a4 4 0 11-8 0 4 4 0 018 0zm-28 0a4 4 0 11-8 0 4 4 0 018 0z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            <svg
+              class="mx-auto h-12 w-12 text-gray-400"
+              stroke="currentColor"
+              fill="none"
+              viewBox="0 0 48 48"
+            >
+              <path
+                d="M34 40h10v-4a6 6 0 00-10.712-3.714M34 40H14m20 0v-4a9.971 9.971 0 00-.712-3.714M14 40H4v-4a6 6 0 0110.713-3.714M14 40v-4c0-1.313.253-2.566.713-3.714m0 0A10.003 10.003 0 0124 26c4.21 0 7.813 2.602 9.288 6.286M30 14a6 6 0 11-12 0 6 6 0 0112 0zm12 6a4 4 0 11-8 0 4 4 0 018 0zm-28 0a4 4 0 11-8 0 4 4 0 018 0z"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
             </svg>
             <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-white">No investigations</h3>
-            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Get started by creating a new investigation.</p>
+            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+              Get started by creating a new investigation.
+            </p>
             <div class="mt-6">
               <.link
                 navigate={~p"/osint"}
                 class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
               >
-                <svg class="-ml-1 mr-2 h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                  <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" />
+                <svg
+                  class="-ml-1 mr-2 h-5 w-5"
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 20 20"
+                  fill="currentColor"
+                >
+                  <path
+                    fill-rule="evenodd"
+                    d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+                    clip-rule="evenodd"
+                  />
                 </svg>
                 New Investigation
               </.link>
@@ -452,33 +549,47 @@ defmodule PrismaticWeb.OsintInvestigateLive do
           <ul class="divide-y divide-gray-200 dark:divide-gray-700">
             <%= for investigation <- @investigations do %>
               <li class="hover:bg-gray-50 dark:hover:bg-gray-700">
-                <.link navigate={~p"/osint/investigate/#{investigation.id}"} class="block px-4 py-4 sm:px-6">
+                <.link
+                  navigate={~p"/osint/investigate/#{investigation.id}"}
+                  class="block px-4 py-4 sm:px-6"
+                >
                   <div class="flex items-center justify-between">
                     <div class="flex items-center">
                       <div class="flex-shrink-0">
                         <span class={"inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium #{status_color(investigation.status)}"}>
-                          <%= verification_status_icon(investigation.verification_status) %> <%= format_status(investigation.status) %>
+                          {verification_status_icon(investigation.verification_status)} {format_status(
+                            investigation.status
+                          )}
                         </span>
                       </div>
                       <div class="ml-4">
                         <div class="text-sm font-medium text-gray-900 dark:text-white">
-                          <%= investigation.target %>
+                          {investigation.target}
                         </div>
                         <div class="text-sm text-gray-500 dark:text-gray-400">
-                          <%= investigation.type %> • Created <%= format_date(investigation.created_at) %>
+                          {investigation.type} • Created {format_date(investigation.created_at)}
                         </div>
                       </div>
                     </div>
                     <div class="flex items-center">
                       <div class="text-sm text-gray-500 dark:text-gray-400">
                         <%= if investigation.completed_at do %>
-                          Completed <%= format_date(investigation.completed_at) %>
+                          Completed {format_date(investigation.completed_at)}
                         <% else %>
                           In progress
                         <% end %>
                       </div>
-                      <svg class="ml-2 h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                        <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" />
+                      <svg
+                        class="ml-2 h-5 w-5 text-gray-400"
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 20 20"
+                        fill="currentColor"
+                      >
+                        <path
+                          fill-rule="evenodd"
+                          d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
+                          clip-rule="evenodd"
+                        />
                       </svg>
                     </div>
                   </div>
@@ -509,32 +620,42 @@ defmodule PrismaticWeb.OsintInvestigateLive do
           <dl class="sm:divide-y sm:divide-gray-200 dark:sm:divide-gray-700">
             <div class="py-4 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
               <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Target</dt>
-              <dd class="mt-1 text-sm text-gray-900 dark:text-white sm:mt-0 sm:col-span-2"><%= @investigation.target %></dd>
+              <dd class="mt-1 text-sm text-gray-900 dark:text-white sm:mt-0 sm:col-span-2">
+                {@investigation.target}
+              </dd>
             </div>
 
             <div class="py-4 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
               <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Type</dt>
-              <dd class="mt-1 text-sm text-gray-900 dark:text-white sm:mt-0 sm:col-span-2"><%= @investigation.type %></dd>
+              <dd class="mt-1 text-sm text-gray-900 dark:text-white sm:mt-0 sm:col-span-2">
+                {@investigation.type}
+              </dd>
             </div>
 
             <div class="py-4 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
               <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Status</dt>
               <dd class="mt-1 text-sm text-gray-900 dark:text-white sm:mt-0 sm:col-span-2">
                 <span class={"inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium #{status_color(@investigation.status)}"}>
-                  <%= verification_status_icon(@investigation.verification_status) %> <%= format_status(@investigation.status) %>
+                  {verification_status_icon(@investigation.verification_status)} {format_status(
+                    @investigation.status
+                  )}
                 </span>
               </dd>
             </div>
 
             <div class="py-4 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
               <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Created</dt>
-              <dd class="mt-1 text-sm text-gray-900 dark:text-white sm:mt-0 sm:col-span-2"><%= format_date(@investigation.created_at) %></dd>
+              <dd class="mt-1 text-sm text-gray-900 dark:text-white sm:mt-0 sm:col-span-2">
+                {format_date(@investigation.created_at)}
+              </dd>
             </div>
 
             <%= if @investigation.completed_at do %>
               <div class="py-4 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
                 <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Completed</dt>
-                <dd class="mt-1 text-sm text-gray-900 dark:text-white sm:mt-0 sm:col-span-2"><%= format_date(@investigation.completed_at) %></dd>
+                <dd class="mt-1 text-sm text-gray-900 dark:text-white sm:mt-0 sm:col-span-2">
+                  {format_date(@investigation.completed_at)}
+                </dd>
               </div>
             <% end %>
           </dl>

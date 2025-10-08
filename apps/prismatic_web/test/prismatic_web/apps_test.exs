@@ -22,7 +22,12 @@ defmodule PrismaticWeb.AppsTest do
       }
     end
 
-    test "returns apps accessible to user based on classification", %{user: user, public_app: public_app, internal_app: internal_app, secret_app: secret_app} do
+    test "returns apps accessible to user based on classification", %{
+      user: user,
+      public_app: public_app,
+      internal_app: internal_app,
+      secret_app: secret_app
+    } do
       apps = Apps.list_apps(user)
       app_ids = Enum.map(apps, & &1.id)
 
@@ -31,7 +36,12 @@ defmodule PrismaticWeb.AppsTest do
       refute secret_app.id in app_ids
     end
 
-    test "admin user can see all apps", %{admin_user: admin_user, public_app: public_app, internal_app: internal_app, secret_app: secret_app} do
+    test "admin user can see all apps", %{
+      admin_user: admin_user,
+      public_app: public_app,
+      internal_app: internal_app,
+      secret_app: secret_app
+    } do
       apps = Apps.list_apps(admin_user)
       app_ids = Enum.map(apps, & &1.id)
 
@@ -114,6 +124,7 @@ defmodule PrismaticWeb.AppsTest do
   describe "register_app/2" do
     test "creates app with valid attributes" do
       user = insert(:user)
+
       attrs = %{
         slug: "new-app",
         name: "New App",

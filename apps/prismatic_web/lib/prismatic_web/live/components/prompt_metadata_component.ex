@@ -20,6 +20,7 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptMetadataComponent do
   """
 
   use Phoenix.Component
+
   import PrismaticWeb.CoreComponents
 
   @doc """
@@ -77,8 +78,8 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptMetadataComponent do
           </div>
         </div>
       </div>
-
-      <!-- Description -->
+      
+    <!-- Description -->
       <div>
         <.input
           field={@changeset[:description]}
@@ -89,8 +90,8 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptMetadataComponent do
           help={description_help_text(@changeset)}
         />
       </div>
-
-      <!-- Tags -->
+      
+    <!-- Tags -->
       <div>
         <.input
           field={@changeset[:tags]}
@@ -99,8 +100,8 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptMetadataComponent do
           placeholder="Enter tags separated by commas..."
           help="Use tags to organize and categorize your prompts"
         />
-
-        <!-- Tag suggestions -->
+        
+    <!-- Tag suggestions -->
         <div :if={@available_tags != []} class="mt-2">
           <p class="text-xs text-gray-500 dark:text-gray-400 mb-2">Suggested tags:</p>
           <div class="flex flex-wrap gap-1">
@@ -118,8 +119,8 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptMetadataComponent do
           </div>
         </div>
       </div>
-
-      <!-- Engine Selection -->
+      
+    <!-- Engine Selection -->
       <div>
         <.input
           field={@changeset[:engine]}
@@ -128,16 +129,16 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptMetadataComponent do
           options={engine_options()}
           help="Choose the template engine for rendering this prompt"
         />
-
-        <!-- Engine description -->
+        
+    <!-- Engine description -->
         <div class="mt-2 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-md">
           <p class="text-xs text-blue-700 dark:text-blue-300">
             {get_engine_description(Ecto.Changeset.get_field(@changeset, :engine, "eex"))}
           </p>
         </div>
       </div>
-
-      <!-- Status and Version Info -->
+      
+    <!-- Status and Version Info -->
       <div class="border-t border-gray-200 dark:border-gray-600 pt-4">
         <div class="space-y-3">
           <!-- Draft status -->
@@ -151,16 +152,16 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptMetadataComponent do
               {if @prompt.draft, do: "Draft", else: "Published"}
             </span>
           </div>
-
-          <!-- Version info -->
+          
+    <!-- Version info -->
           <div :if={@prompt.id} class="flex items-center justify-between">
             <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Version</span>
             <span class="text-sm text-gray-600 dark:text-gray-400">
               v{@prompt.version || 1}
             </span>
           </div>
-
-          <!-- Created/Updated info -->
+          
+    <!-- Created/Updated info -->
           <div :if={@prompt.inserted_at} class="text-xs text-gray-500 dark:text-gray-400 space-y-1">
             <div class="flex justify-between">
               <span>Created:</span>
@@ -236,10 +237,10 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptMetadataComponent do
   end
 
   defp format_datetime(nil), do: "Never"
+
   defp format_datetime(datetime) do
     datetime
     |> DateTime.to_date()
     |> Date.to_string()
   end
-
 end

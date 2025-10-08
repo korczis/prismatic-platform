@@ -10,14 +10,18 @@ defmodule PrismaticWeb.PromptEditorLiveTest do
   describe "PromptEditorLive" do
     setup do
       # Create a test prompt
-      {:ok, prompt} = Prompts.create_prompt(%{
-        title: "Test Prompt",
-        slug: "test-prompt",
-        description: "A test prompt for testing",
-        body: "Hello {{NAME:string}}, your age is {{AGE:int=25}}",
-        tags: ["test", "example"],
-        engine: "eex"
-      }, "test_user")
+      {:ok, prompt} =
+        Prompts.create_prompt(
+          %{
+            title: "Test Prompt",
+            slug: "test-prompt",
+            description: "A test prompt for testing",
+            body: "Hello {{NAME:string}}, your age is {{AGE:int=25}}",
+            tags: ["test", "example"],
+            engine: "eex"
+          },
+          "test_user"
+        )
 
       %{prompt: prompt}
     end
@@ -50,7 +54,7 @@ defmodule PrismaticWeb.PromptEditorLiveTest do
 
       # Check that variables are detected
       assert has_element?(view, "[data-variable='NAME']") or
-             render(view) =~ "NAME"
+               render(view) =~ "NAME"
     end
 
     test "extracts variables from prompt body", %{conn: conn} do
@@ -58,9 +62,11 @@ defmodule PrismaticWeb.PromptEditorLiveTest do
 
       # Enter a prompt with multiple variables
       view
-      |> form("#prompt-form", prompt: %{
-        body: "Hello {{NAME:string}}, you are {{AGE:int}} years old and your status is {{STATUS:enum(active,inactive)}}"
-      })
+      |> form("#prompt-form",
+        prompt: %{
+          body: "Hello {{NAME:string}}, you are {{AGE:int}} years old and your status is {{STATUS:enum(active,inactive)}}"
+        }
+      )
       |> render_change()
 
       html = render(view)
@@ -70,7 +76,8 @@ defmodule PrismaticWeb.PromptEditorLiveTest do
       assert html =~ "AGE"
       assert html =~ "STATUS"
       assert html =~ "Variables"
-      assert html =~ "3" # Variable count
+      # Variable count
+      assert html =~ "3"
     end
 
     test "validates EEx security", %{conn: conn} do
@@ -78,9 +85,11 @@ defmodule PrismaticWeb.PromptEditorLiveTest do
 
       # Try to enter dangerous EEx code
       view
-      |> form("#prompt-form", prompt: %{
-        body: "Dangerous <% System.cmd(\"rm\", [\"-rf\", \"/\"]) %> code"
-      })
+      |> form("#prompt-form",
+        prompt: %{
+          body: ~s{Dangerous <% System.cmd("rm", ["-rf", "/"]) %> code}
+        }
+      )
       |> render_change()
 
       html = render(view)
@@ -95,12 +104,14 @@ defmodule PrismaticWeb.PromptEditorLiveTest do
 
       # Fill in prompt data
       view
-      |> form("#prompt-form", prompt: %{
-        title: "New Test Prompt",
-        slug: "new-test-prompt",
-        body: "Hello {{NAME}}",
-        description: "A new test prompt"
-      })
+      |> form("#prompt-form",
+        prompt: %{
+          title: "New Test Prompt",
+          slug: "new-test-prompt",
+          body: "Hello {{NAME}}",
+          description: "A new test prompt"
+        }
+      )
       |> render_change()
 
       # Save as draft
@@ -147,9 +158,11 @@ defmodule PrismaticWeb.PromptEditorLiveTest do
 
       # Enter a prompt with variables
       view
-      |> form("#prompt-form", prompt: %{
-        body: "Hello {{NAME:string}}, age {{AGE:int=25}}"
-      })
+      |> form("#prompt-form",
+        prompt: %{
+          body: "Hello {{NAME:string}}, age {{AGE:int=25}}"
+        }
+      )
       |> render_change()
 
       # Update a variable value
@@ -159,7 +172,8 @@ defmodule PrismaticWeb.PromptEditorLiveTest do
 
       # Check that preview is updated
       html = render(view)
-      assert html =~ "John" # Should appear in preview
+      # Should appear in preview
+      assert html =~ "John"
     end
 
     test "toggles panels on mobile", %{conn: conn} do
@@ -172,7 +186,8 @@ defmodule PrismaticWeb.PromptEditorLiveTest do
 
       # Check that panel is collapsed (this would need to check CSS classes)
       html = render(view)
-      assert html =~ "metadata-panel" # Panel toggle functionality
+      # Panel toggle functionality
+      assert html =~ "metadata-panel"
     end
 
     test "auto-generates slug from title", %{conn: conn} do
@@ -190,7 +205,8 @@ defmodule PrismaticWeb.PromptEditorLiveTest do
 
       # Check that slug is generated
       html = render(view)
-      assert html =~ "my-awesome-prompt" # Generated slug
+      # Generated slug
+      assert html =~ "my-awesome-prompt"
     end
 
     test "handles prompt not found", %{conn: conn} do
@@ -202,15 +218,17 @@ defmodule PrismaticWeb.PromptEditorLiveTest do
 
       # Enter prompt with different variable types
       view
-      |> form("#prompt-form", prompt: %{
-        body: """
-        String: {{NAME:string}}
-        Integer: {{COUNT:int=10}}
-        Boolean: {{ACTIVE:bool=true}}
-        Date: {{BIRTHDAY:date}}
-        Enum: {{STATUS:enum(active,inactive,pending)}}
-        """
-      })
+      |> form("#prompt-form",
+        prompt: %{
+          body: """
+          String: {{NAME:string}}
+          Integer: {{COUNT:int=10}}
+          Boolean: {{ACTIVE:bool=true}}
+          Date: {{BIRTHDAY:date}}
+          Enum: {{STATUS:enum(active,inactive,pending)}}
+          """
+        }
+      )
       |> render_change()
 
       html = render(view)
@@ -228,9 +246,11 @@ defmodule PrismaticWeb.PromptEditorLiveTest do
 
       # Enter a prompt
       view
-      |> form("#prompt-form", prompt: %{
-        body: "Hello {{NAME:string}}"
-      })
+      |> form("#prompt-form",
+        prompt: %{
+          body: "Hello {{NAME:string}}"
+        }
+      )
       |> render_change()
 
       # Set a variable value
@@ -261,9 +281,11 @@ defmodule PrismaticWeb.PromptEditorLiveTest do
 
       # Enter prompt with typed variable
       view
-      |> form("#prompt-form", prompt: %{
-        body: "Age: {{AGE:int}}"
-      })
+      |> form("#prompt-form",
+        prompt: %{
+          body: "Age: {{AGE:int}}"
+        }
+      )
       |> render_change()
 
       # Enter invalid value for integer variable
@@ -296,9 +318,11 @@ defmodule PrismaticWeb.PromptEditorLiveTest do
 
       # Enter prompt with enum variable
       view
-      |> form("#prompt-form", prompt: %{
-        body: "Status: {{STATUS:enum(active,inactive)}}"
-      })
+      |> form("#prompt-form",
+        prompt: %{
+          body: "Status: {{STATUS:enum(active,inactive)}}"
+        }
+      )
       |> render_change()
 
       html = render(view)
@@ -314,9 +338,11 @@ defmodule PrismaticWeb.PromptEditorLiveTest do
 
       # Enter a prompt
       view
-      |> form("#prompt-form", prompt: %{
-        body: "This is a test prompt with {{VARIABLE}} substitution."
-      })
+      |> form("#prompt-form",
+        prompt: %{
+          body: "This is a test prompt with {{VARIABLE}} substitution."
+        }
+      )
       |> render_change()
 
       html = render(view)
@@ -335,14 +361,17 @@ defmodule PrismaticWeb.PromptEditorLiveTest do
 
       # Enter prompt with malformed variables
       view
-      |> form("#prompt-form", prompt: %{
-        body: "Bad variable {{UNCLOSED and {{MALFORMED:badtype}}"
-      })
+      |> form("#prompt-form",
+        prompt: %{
+          body: "Bad variable {{UNCLOSED and {{MALFORMED:badtype}}"
+        }
+      )
       |> render_change()
 
       # Should not crash and should handle gracefully
       html = render(view)
-      assert html =~ "Preview" # Should still render
+      # Should still render
+      assert html =~ "Preview"
     end
 
     test "handles empty variable values gracefully", %{conn: conn} do
@@ -350,9 +379,11 @@ defmodule PrismaticWeb.PromptEditorLiveTest do
 
       # Enter prompt with variables
       view
-      |> form("#prompt-form", prompt: %{
-        body: "Hello {{NAME}}, age {{AGE:int}}"
-      })
+      |> form("#prompt-form",
+        prompt: %{
+          body: "Hello {{NAME}}, age {{AGE:int}}"
+        }
+      )
       |> render_change()
 
       # Don't set any variable values - should show placeholders

@@ -37,10 +37,12 @@ defmodule PrismaticWeb.Ops.Operation do
   """
 
   use Ecto.Schema
+
   import Ecto.Changeset
 
   alias PrismaticWeb.Accounts.User
-  alias PrismaticWeb.Ops.{Execution, Metric}
+  alias PrismaticWeb.Ops.Execution
+  alias PrismaticWeb.Ops.Metric
 
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id
@@ -53,24 +55,34 @@ defmodule PrismaticWeb.Ops.Operation do
   @priority_values ~w(low medium high critical emergency)a
 
   schema "ops_operations" do
-    field :name, :string
-    field :description, :string
-    field :taxonomy, Ecto.Enum, values: @taxonomy_values
-    field :classification_level, Ecto.Enum, values: @classification_levels
-    field :status, Ecto.Enum, values: @status_values, default: :pending
-    field :priority, Ecto.Enum, values: @priority_values, default: :medium
-    field :tags, {:array, :string}, default: []
-    field :metadata, :map, default: %{}
-    field :started_at, :utc_datetime_usec
-    field :completed_at, :utc_datetime_usec
-    field :estimated_duration_minutes, :integer
-    field :actual_duration_minutes, :integer
+    field(:name, :string)
+    field(:description, :string)
+    field(:taxonomy, Ecto.Enum, values: @taxonomy_values)
+    field(:classification_level, Ecto.Enum, values: @classification_levels)
+    field(:status, Ecto.Enum, values: @status_values, default: :pending)
+    field(:priority, Ecto.Enum, values: @priority_values, default: :medium)
+    field(:tags, {:array, :string}, default: [])
+    field(:metadata, :map, default: %{})
+    field(:started_at, :utc_datetime_usec)
+    field(:completed_at, :utc_datetime_usec)
+    field(:estimated_duration_minutes, :integer)
+    field(:actual_duration_minutes, :integer)
 
-    belongs_to :creator, User, foreign_key: :created_by
-    belongs_to :assignee, User, foreign_key: :assigned_to
+    # Enhanced fields for 90 operations system
+    field(:operation_type, :string)
+    field(:execution_context, :map, default: %{})
+    field(:dependency_graph, :map, default: %{})
+    field(:success_criteria, :map, default: %{})
+    field(:approval_required, :boolean, default: false)
+    field(:multi_signature_required, :boolean, default: false)
+    field(:legal_review_required, :boolean, default: false)
+    field(:oversight_board_approval, :map, default: %{})
 
-    has_many :executions, Execution, foreign_key: :operation_id
-    has_many :metrics, Metric, foreign_key: :operation_id
+    belongs_to(:creator, User, foreign_key: :created_by)
+    belongs_to(:assignee, User, foreign_key: :assigned_to)
+
+    has_many(:executions, Execution, foreign_key: :operation_id)
+    has_many(:metrics, Metric, foreign_key: :operation_id)
 
     timestamps(type: :utc_datetime_usec)
   end
@@ -92,7 +104,15 @@ defmodule PrismaticWeb.Ops.Operation do
       :metadata,
       :created_by,
       :assigned_to,
-      :estimated_duration_minutes
+      :estimated_duration_minutes,
+      :operation_type,
+      :execution_context,
+      :dependency_graph,
+      :success_criteria,
+      :approval_required,
+      :multi_signature_required,
+      :legal_review_required,
+      :oversight_board_approval
     ])
     |> validate_required([:name, :taxonomy, :classification_level])
     |> validate_length(:name, min: 1, max: 255)
@@ -196,11 +216,13 @@ defmodule PrismaticWeb.Ops.Operation do
   """
   @spec duration_minutes(t()) :: integer() | nil
   def duration_minutes(%__MODULE__{started_at: nil}), do: nil
+
   def duration_minutes(%__MODULE__{started_at: started_at, completed_at: nil}) do
-    DateTime.diff(DateTime.utc_now(), started_at, :second) |> div(60)
+    DateTime.utc_now() |> DateTime.diff(started_at, :second) |> div(60)
   end
+
   def duration_minutes(%__MODULE__{started_at: started_at, completed_at: completed_at}) do
-    DateTime.diff(completed_at, started_at, :second) |> div(60)
+    completed_at |> DateTime.diff(started_at, :second) |> div(60)
   end
 
   # Private validation functions
@@ -242,6 +264,7 @@ defmodule PrismaticWeb.Ops.Operation do
         else
           changeset
         end
+
       _ ->
         changeset
     end
@@ -255,6 +278,7 @@ defmodule PrismaticWeb.Ops.Operation do
         else
           changeset
         end
+
       _ ->
         changeset
     end
@@ -265,7 +289,7 @@ defmodule PrismaticWeb.Ops.Operation do
     completed_at = get_field(changeset, :completed_at)
 
     if started_at && completed_at && is_nil(get_field(changeset, :actual_duration_minutes)) do
-      duration = DateTime.diff(completed_at, started_at, :second) |> div(60)
+      duration = completed_at |> DateTime.diff(started_at, :second) |> div(60)
       put_change(changeset, :actual_duration_minutes, duration)
     else
       changeset

@@ -1,4 +1,5 @@
 defmodule PrismaticWeb.Accounts.UserNotifier do
+  @moduledoc false
   require Logger
 
   # Simple email delivery stub - in production, integrate with your email service

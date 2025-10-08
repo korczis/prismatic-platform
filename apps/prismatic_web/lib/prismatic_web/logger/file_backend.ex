@@ -126,7 +126,7 @@ defmodule PrismaticWeb.Logger.FileBackend do
   defp check_date_rollover(state) do
     today = Date.utc_today()
 
-    if Date.compare(today, state.current_date) == :gt do
+    if Date.after?(today, state.current_date) do
       # Date changed, close old files and open new ones
       close_files(state)
       state = %{state | current_date: today}
@@ -205,7 +205,7 @@ defmodule PrismaticWeb.Logger.FileBackend do
   defp write_structured_log(device, level, msg, metadata) do
     structured =
       Jason.encode!(%{
-        timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+        timestamp: DateTime.to_iso8601(DateTime.utc_now()),
         level: level,
         message: IO.iodata_to_binary(msg),
         metadata: sanitize_metadata(metadata)
@@ -217,9 +217,7 @@ defmodule PrismaticWeb.Logger.FileBackend do
   end
 
   defp sanitize_metadata(metadata) do
-    metadata
-    |> Enum.map(fn {k, v} -> {k, sanitize_value(v)} end)
-    |> Enum.into(%{})
+    Map.new(metadata, fn {k, v} -> {k, sanitize_value(v)} end)
   end
 
   defp sanitize_value(v) when is_binary(v), do: v

@@ -14,10 +14,12 @@ defmodule PrismaticWeb.Apps.AppsLive do
   """
   use PrismaticWeb, :live_view
 
-  alias PrismaticWeb.Apps
-  alias PrismaticWeb.Schemas.AppRegistry
   alias PrismaticWeb.Accounts.Permissions
+  alias PrismaticWeb.Apps
   alias PrismaticWeb.Components.AppsComponents
+  alias PrismaticWeb.Schemas.AppRegistry
+
+  require Logger
 
   @impl true
   def mount(_params, _session, socket) do
@@ -43,10 +45,30 @@ defmodule PrismaticWeb.Apps.AppsLive do
       |> assign(:sort_order, :asc)
       |> assign(:view_mode, :cards)
       |> assign(:stats, %{})
+      |> assign(:error_message, nil)
+      |> assign(:error_details, nil)
+      |> assign(:retry_count, 0)
       |> assign(:user_permissions, get_user_permissions(socket.assigns[:current_user]))
-      |> load_apps()
+      |> load_apps_safely()
 
     {:ok, socket}
+  rescue
+    error ->
+      Logger.error("Critical error during LiveView mount: #{inspect(error)}")
+
+      socket =
+        socket
+        |> assign(:current_page, :apps)
+        |> assign(:page_title, "Apps Catalog - Error")
+        |> assign(:loading, false)
+        |> assign(:apps, [])
+        |> assign(:filtered_apps, [])
+        |> assign(:error_message, "Failed to initialize the application catalog")
+        |> assign(:error_details, "Please refresh the page or contact support if the issue persists")
+        |> assign(:retry_count, 0)
+        |> put_flash(:error, "There was an error loading the apps catalog. Please try refreshing the page.")
+
+      {:ok, socket}
   end
 
   @impl true
@@ -67,6 +89,16 @@ defmodule PrismaticWeb.Apps.AppsLive do
       |> filter_apps()
 
     {:noreply, socket}
+  rescue
+    error ->
+      Logger.error("Search event failed: #{inspect(error)}")
+
+      socket =
+        socket
+        |> put_flash(:error, "Search operation failed. Please try again.")
+        |> assign(:error_message, "Search functionality temporarily unavailable")
+
+      {:noreply, socket}
   end
 
   @impl true
@@ -80,6 +112,16 @@ defmodule PrismaticWeb.Apps.AppsLive do
       |> push_patch(to: build_filter_url(socket, %{capability: capability}))
 
     {:noreply, socket}
+  rescue
+    error ->
+      Logger.error("Filter capability event failed: #{inspect(error)}")
+
+      socket =
+        socket
+        |> put_flash(:error, "Filter operation failed. Please try again.")
+        |> assign(:error_message, "Filtering functionality temporarily unavailable")
+
+      {:noreply, socket}
   end
 
   @impl true
@@ -93,6 +135,13 @@ defmodule PrismaticWeb.Apps.AppsLive do
       |> push_patch(to: build_filter_url(socket, %{status: status}))
 
     {:noreply, socket}
+  rescue
+    error ->
+      Logger.error("Filter status event failed: #{inspect(error)}")
+
+      socket = put_flash(socket, :error, "Status filter operation failed. Please try again.")
+
+      {:noreply, socket}
   end
 
   @impl true
@@ -106,6 +155,13 @@ defmodule PrismaticWeb.Apps.AppsLive do
       |> push_patch(to: build_filter_url(socket, %{classification: classification}))
 
     {:noreply, socket}
+  rescue
+    error ->
+      Logger.error("Filter classification event failed: #{inspect(error)}")
+
+      socket = put_flash(socket, :error, "Classification filter operation failed. Please try again.")
+
+      {:noreply, socket}
   end
 
   @impl true
@@ -119,6 +175,13 @@ defmodule PrismaticWeb.Apps.AppsLive do
       |> push_patch(to: build_filter_url(socket, %{health: health}))
 
     {:noreply, socket}
+  rescue
+    error ->
+      Logger.error("Filter health event failed: #{inspect(error)}")
+
+      socket = put_flash(socket, :error, "Health filter operation failed. Please try again.")
+
+      {:noreply, socket}
   end
 
   @impl true
@@ -133,6 +196,13 @@ defmodule PrismaticWeb.Apps.AppsLive do
       |> sort_apps()
 
     {:noreply, socket}
+  rescue
+    error ->
+      Logger.error("Sort event failed: #{inspect(error)}")
+
+      socket = put_flash(socket, :error, "Sort operation failed. Please try again.")
+
+      {:noreply, socket}
   end
 
   @impl true
@@ -141,6 +211,13 @@ defmodule PrismaticWeb.Apps.AppsLive do
 
     socket = assign(socket, :view_mode, mode_atom)
     {:noreply, socket}
+  rescue
+    error ->
+      Logger.error("Toggle view event failed: #{inspect(error)}")
+
+      socket = put_flash(socket, :error, "View toggle operation failed. Please try again.")
+
+      {:noreply, socket}
   end
 
   @impl true
@@ -148,22 +225,30 @@ defmodule PrismaticWeb.Apps.AppsLive do
     user = socket.assigns[:current_user]
 
     # Use mock user if no authenticated user
-    effective_user = if user do
-      user
-    else
-      alias PrismaticWeb.Accounts.User
-      %User{
-        id: nil,
-        email: "guest@example.com",
-        role_bindings: []
-      }
-    end
+    effective_user =
+      if user do
+        user
+      else
+        alias PrismaticWeb.Accounts.User
+
+        %User{
+          id: nil,
+          email: "guest@example.com",
+          role_bindings: []
+        }
+      end
 
     case Apps.get_app(effective_user, app_id) do
       {:ok, app} ->
         # Record usage only if we have a real user
         if user do
-          Apps.record_app_usage(user, app)
+          try do
+            Apps.record_app_usage(user, app)
+          rescue
+            usage_error ->
+              Logger.warning("Failed to record app usage: #{inspect(usage_error)}")
+              # Continue with launch even if usage recording fails
+          end
         end
 
         # Redirect to app route
@@ -174,7 +259,21 @@ defmodule PrismaticWeb.Apps.AppsLive do
 
       {:error, :unauthorized} ->
         {:noreply, put_flash(socket, :error, "You don't have permission to access this app")}
+
+      {:error, reason} ->
+        Logger.error("Failed to launch app #{app_id}: #{inspect(reason)}")
+        {:noreply, put_flash(socket, :error, "Unable to launch app. Please try again.")}
     end
+  rescue
+    error ->
+      Logger.error("Launch app event failed for app_id #{app_id}: #{inspect(error)}")
+
+      socket =
+        socket
+        |> put_flash(:error, "App launch failed. Please try again.")
+        |> assign(:error_message, "App launch functionality temporarily unavailable")
+
+      {:noreply, socket}
   end
 
   @impl true
@@ -182,44 +281,80 @@ defmodule PrismaticWeb.Apps.AppsLive do
     socket =
       socket
       |> assign(:loading, true)
-      |> load_apps()
+      |> assign(:error_message, nil)
+      |> assign(:error_details, nil)
+      |> load_apps_with_retry()
 
     {:noreply, socket}
+  rescue
+    error ->
+      Logger.error("Refresh event failed: #{inspect(error)}")
+
+      socket =
+        socket
+        |> assign(:loading, false)
+        |> put_flash(:error, "Failed to refresh apps. Please try again.")
+        |> assign(:error_message, "Refresh functionality temporarily unavailable")
+
+      {:noreply, socket}
   end
 
-  # PubSub message handlers
+  # PubSub message handlers with error boundaries
   @impl true
   def handle_info({:app_registered, app}, socket) do
-    socket = if can_view_app?(socket.assigns[:current_user], app) do
-      apps = [app | socket.assigns.apps]
-      socket
-      |> assign(:apps, apps)
-      |> filter_apps()
-      |> update_stats()
-    else
-      socket
-    end
+    socket =
+      if can_view_app?(socket.assigns[:current_user], app) do
+        apps = [app | socket.assigns.apps]
+
+        socket
+        |> assign(:apps, apps)
+        |> filter_apps()
+        |> update_stats()
+      else
+        socket
+      end
 
     {:noreply, socket}
+  rescue
+    error ->
+      Logger.error("Failed to handle app_registered message: #{inspect(error)}")
+
+      socket =
+        socket
+        |> assign(:error_message, "Real-time updates temporarily unavailable")
+        |> put_flash(:info, "App registry updated, but some features may be temporarily unavailable")
+
+      {:noreply, socket}
   end
 
   @impl true
   def handle_info({:app_updated, app}, socket) do
-    socket = if can_view_app?(socket.assigns[:current_user], app) do
-      apps =
-        Enum.map(socket.assigns.apps, fn existing_app ->
-          if existing_app.id == app.id, do: app, else: existing_app
-        end)
+    socket =
+      if can_view_app?(socket.assigns[:current_user], app) do
+        apps =
+          Enum.map(socket.assigns.apps, fn existing_app ->
+            if existing_app.id == app.id, do: app, else: existing_app
+          end)
 
-      socket
-      |> assign(:apps, apps)
-      |> filter_apps()
-      |> update_stats()
-    else
-      socket
-    end
+        socket
+        |> assign(:apps, apps)
+        |> filter_apps()
+        |> update_stats()
+      else
+        socket
+      end
 
     {:noreply, socket}
+  rescue
+    error ->
+      Logger.error("Failed to handle app_updated message: #{inspect(error)}")
+
+      socket =
+        socket
+        |> assign(:error_message, "Real-time updates temporarily unavailable")
+        |> put_flash(:info, "App updated, but display may not reflect latest changes")
+
+      {:noreply, socket}
   end
 
   @impl true
@@ -233,42 +368,113 @@ defmodule PrismaticWeb.Apps.AppsLive do
       |> update_stats()
 
     {:noreply, socket}
+  rescue
+    error ->
+      Logger.error("Failed to handle app_deleted message: #{inspect(error)}")
+
+      socket =
+        socket
+        |> assign(:error_message, "Real-time updates temporarily unavailable")
+        |> put_flash(:info, "App may have been removed, please refresh to see current state")
+
+      {:noreply, socket}
   end
 
   @impl true
   def handle_info({:health_status_changed, app}, socket) do
-    socket = if can_view_app?(socket.assigns[:current_user], app) do
-      apps =
-        Enum.map(socket.assigns.apps, fn existing_app ->
-          if existing_app.id == app.id, do: app, else: existing_app
-        end)
+    socket =
+      if can_view_app?(socket.assigns[:current_user], app) do
+        apps =
+          Enum.map(socket.assigns.apps, fn existing_app ->
+            if existing_app.id == app.id, do: app, else: existing_app
+          end)
 
-      socket
-      |> assign(:apps, apps)
-      |> filter_apps()
-    else
-      socket
+        socket
+        |> assign(:apps, apps)
+        |> filter_apps()
+      else
+        socket
+      end
+
+    {:noreply, socket}
+  rescue
+    error ->
+      Logger.error("Failed to handle health_status_changed message: #{inspect(error)}")
+
+      socket = assign(socket, :error_message, "Real-time health updates temporarily unavailable")
+
+      {:noreply, socket}
+  end
+
+  @impl true
+  def handle_info({:metrics_updated, app}, socket) do
+    socket =
+      if can_view_app?(socket.assigns[:current_user], app) do
+        apps =
+          Enum.map(socket.assigns.apps, fn existing_app ->
+            if existing_app.id == app.id, do: app, else: existing_app
+          end)
+
+        socket
+        |> assign(:apps, apps)
+        |> filter_apps()
+        |> update_stats()
+      else
+        socket
+      end
+
+    {:noreply, socket}
+  rescue
+    error ->
+      Logger.error("Failed to handle metrics_updated message: #{inspect(error)}")
+
+      socket = assign(socket, :error_message, "Real-time metrics updates temporarily unavailable")
+
+      {:noreply, socket}
+  end
+
+  @impl true
+  def handle_info({:retry_load_apps, attempt}, socket) when attempt <= 3 do
+    Logger.info("Retrying to load apps (attempt #{attempt})")
+
+    try do
+      socket =
+        socket
+        |> assign(:loading, true)
+        |> load_apps()
+
+      if Enum.empty?(socket.assigns.apps) do
+        # Retry after exponential backoff
+        Process.send_after(self(), {:retry_load_apps, attempt + 1}, to_timeout(second: attempt * 2))
+        {:noreply, socket}
+      else
+        {:noreply, assign(socket, :retry_count, 0)}
+      end
+    rescue
+      error ->
+        Logger.error("Retry load apps failed (attempt #{attempt}): #{inspect(error)}")
+        Process.send_after(self(), {:retry_load_apps, attempt + 1}, to_timeout(second: attempt * 2))
+        {:noreply, socket}
     end
+  end
+
+  @impl true
+  def handle_info({:retry_load_apps, attempt}, socket) when attempt > 3 do
+    Logger.error("Failed to load apps after #{attempt - 1} retry attempts")
+
+    socket =
+      socket
+      |> assign(:loading, false)
+      |> assign(:error_message, "Unable to load applications after multiple attempts")
+      |> assign(:error_details, "Please check your connection and try refreshing the page")
+      |> put_flash(:error, "Unable to load applications. Please try refreshing the page or contact support.")
 
     {:noreply, socket}
   end
 
   @impl true
-  def handle_info({:metrics_updated, app}, socket) do
-    socket = if can_view_app?(socket.assigns[:current_user], app) do
-      apps =
-        Enum.map(socket.assigns.apps, fn existing_app ->
-          if existing_app.id == app.id, do: app, else: existing_app
-        end)
-
-      socket
-      |> assign(:apps, apps)
-      |> filter_apps()
-      |> update_stats()
-    else
-      socket
-    end
-
+  def handle_info(_message, socket) do
+    # Catch-all for unexpected messages to prevent crashes
     {:noreply, socket}
   end
 
@@ -284,8 +490,10 @@ defmodule PrismaticWeb.Apps.AppsLive do
               <div class="flex items-center justify-between">
                 <div>
                   <h1 class="text-2xl font-bold text-gray-900 dark:text-white flex items-center">
-                    <.icon name="hero-squares-2x2" class="w-8 h-8 mr-3 text-indigo-600 dark:text-indigo-400" />
-                    Apps Catalog
+                    <.icon
+                      name="hero-squares-2x2"
+                      class="w-8 h-8 mr-3 text-indigo-600 dark:text-indigo-400"
+                    /> Apps Catalog
                   </h1>
                   <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
                     Discover and launch applications across all capability categories
@@ -296,18 +504,17 @@ defmodule PrismaticWeb.Apps.AppsLive do
                     phx-click="refresh"
                     class="inline-flex items-center px-3 py-2 border border-gray-300 dark:border-gray-600 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                   >
-                    <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" />
-                    Refresh
+                    <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
                   </button>
                 </div>
               </div>
             </div>
-
-            <!-- Stats Overview -->
+            
+    <!-- Stats Overview -->
             <AppsComponents.apps_stats_overview stats={@stats} />
           </div>
-
-          <!-- Filters and Search -->
+          
+    <!-- Filters and Search -->
           <div class="bg-white dark:bg-gray-800 shadow-sm rounded-lg border border-gray-200 dark:border-gray-700">
             <div class="px-6 py-4">
               <AppsComponents.apps_filters_section
@@ -320,8 +527,8 @@ defmodule PrismaticWeb.Apps.AppsLive do
               />
             </div>
           </div>
-
-          <!-- View Controls -->
+          
+    <!-- View Controls -->
           <div class="flex items-center justify-between">
             <div class="flex items-center space-x-4">
               <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
@@ -329,8 +536,7 @@ defmodule PrismaticWeb.Apps.AppsLive do
               </span>
               <%= if @loading do %>
                 <div class="flex items-center text-sm text-gray-500 dark:text-gray-400">
-                  <.icon name="hero-arrow-path" class="w-4 h-4 mr-2 animate-spin" />
-                  Loading...
+                  <.icon name="hero-arrow-path" class="w-4 h-4 mr-2 animate-spin" /> Loading...
                 </div>
               <% end %>
             </div>
@@ -344,8 +550,10 @@ defmodule PrismaticWeb.Apps.AppsLive do
                   class={[
                     "px-3 py-2 text-sm font-medium border rounded-l-md focus:z-10 focus:ring-2 focus:ring-indigo-500",
                     if(@view_mode == :cards,
-                      do: "text-indigo-600 bg-indigo-50 border-indigo-200 dark:bg-indigo-900 dark:text-indigo-400 dark:border-indigo-700",
-                      else: "text-gray-700 bg-white border-gray-300 hover:bg-gray-50 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600"
+                      do:
+                        "text-indigo-600 bg-indigo-50 border-indigo-200 dark:bg-indigo-900 dark:text-indigo-400 dark:border-indigo-700",
+                      else:
+                        "text-gray-700 bg-white border-gray-300 hover:bg-gray-50 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600"
                     )
                   ]}
                 >
@@ -357,28 +565,30 @@ defmodule PrismaticWeb.Apps.AppsLive do
                   class={[
                     "px-3 py-2 text-sm font-medium border-t border-b border-r rounded-r-md focus:z-10 focus:ring-2 focus:ring-indigo-500",
                     if(@view_mode == :table,
-                      do: "text-indigo-600 bg-indigo-50 border-indigo-200 dark:bg-indigo-900 dark:text-indigo-400 dark:border-indigo-700",
-                      else: "text-gray-700 bg-white border-gray-300 hover:bg-gray-50 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600"
+                      do:
+                        "text-indigo-600 bg-indigo-50 border-indigo-200 dark:bg-indigo-900 dark:text-indigo-400 dark:border-indigo-700",
+                      else:
+                        "text-gray-700 bg-white border-gray-300 hover:bg-gray-50 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600"
                     )
                   ]}
                 >
                   <.icon name="hero-list-bullet" class="w-4 h-4" />
                 </button>
               </div>
-
-              <!-- Sort Controls -->
+              
+    <!-- Sort Controls -->
               <.sort_controls sort_by={@sort_by} sort_order={@sort_order} />
             </div>
           </div>
-
-          <!-- Apps Display -->
+          
+    <!-- Apps Display -->
           <%= if @view_mode == :cards do %>
             <AppsComponents.apps_cards apps={@filtered_apps} current_user={assigns[:current_user]} />
           <% else %>
             <AppsComponents.apps_table apps={@filtered_apps} current_user={assigns[:current_user]} />
           <% end %>
-
-          <!-- Empty State -->
+          
+    <!-- Empty State -->
           <%= if Enum.empty?(@filtered_apps) and not @loading do %>
             <AppsComponents.apps_empty_state
               search_query={@search_query}
@@ -397,50 +607,107 @@ defmodule PrismaticWeb.Apps.AppsLive do
     user = socket.assigns[:current_user]
 
     # For now, create a mock user if none exists to allow viewing public apps
-    apps = try do
-      if user do
-        Apps.list_apps(user)
-      else
-        # Create a minimal mock user struct for public app access
-        alias PrismaticWeb.Accounts.User
-        mock_user = %User{
-          id: nil,
-          email: "guest@example.com",
-          role_bindings: []
-        }
-        Apps.list_apps(mock_user)
+    apps =
+      try do
+        if user do
+          Apps.list_apps(user)
+        else
+          # Create a minimal mock user struct for public app access
+          alias PrismaticWeb.Accounts.User
+
+          mock_user = %User{
+            id: nil,
+            email: "guest@example.com",
+            role_bindings: []
+          }
+
+          Apps.list_apps(mock_user)
+        end
+      rescue
+        error ->
+          require Logger
+
+          Logger.error("Failed to load apps: #{inspect(error)}")
+          # Return empty apps list and show error message
+          []
+      catch
+        :exit, reason ->
+          require Logger
+
+          Logger.error("Database connection failed while loading apps: #{inspect(reason)}")
+          []
+
+        kind, reason ->
+          require Logger
+
+          Logger.error("Unexpected error loading apps: #{inspect(kind)} - #{inspect(reason)}")
+          []
       end
-    rescue
-      error ->
-        require Logger
-        Logger.error("Failed to load apps: #{inspect(error)}")
-        # Return empty apps list and show error message
-        []
-    catch
-      :exit, reason ->
-        require Logger
-        Logger.error("Database connection failed while loading apps: #{inspect(reason)}")
-        []
-      kind, reason ->
-        require Logger
-        Logger.error("Unexpected error loading apps: #{inspect(kind)} - #{inspect(reason)}")
-        []
-    end
 
     socket =
       socket
       |> assign(:apps, apps)
       |> assign(:loading, false)
 
-    socket = if Enum.empty?(apps) and is_nil(socket.assigns[:current_user]) do
-      put_flash(socket, :error, "Unable to load applications. Database tables may not be initialized.")
-    else
-      socket
-    end
+    socket =
+      if Enum.empty?(apps) and is_nil(socket.assigns[:current_user]) do
+        put_flash(socket, :error, "Unable to load applications. Database tables may not be initialized.")
+      else
+        socket
+      end
 
     socket
     |> filter_apps()
     |> update_stats()
+  end
+
+  # Enhanced error-handling helper functions
+  defp load_apps_safely(socket) do
+    load_apps(socket)
+  rescue
+    error ->
+      Logger.error("Failed to load apps: #{inspect(error)}")
+
+      socket
+      |> assign(:loading, false)
+      |> assign(:apps, [])
+      |> assign(:error_message, "Unable to load applications")
+      |> assign(:error_details, get_user_friendly_error_message(error))
+      |> put_flash(:error, "Unable to load applications. Please try refreshing the page.")
+  end
+
+  defp get_user_friendly_error_message(%Postgrex.Error{}), do: "Database connection issue. Please try again in a moment."
+
+  defp get_user_friendly_error_message(%DBConnection.ConnectionError{}),
+    do: "Database connection issue. Please try again in a moment."
+
+  defp get_user_friendly_error_message(_error),
+    do: "An unexpected error occurred. Please contact support if the issue persists."
+
+  # Load apps with retry mechanism
+  defp load_apps_with_retry(socket) do
+    load_apps(socket)
+  rescue
+    error ->
+      Logger.error("Failed to load apps, initiating retry mechanism: #{inspect(error)}")
+
+      retry_count = socket.assigns[:retry_count] || 0
+
+      if retry_count < 3 do
+        # Start retry process
+        Process.send_after(self(), {:retry_load_apps, 1}, to_timeout(second: 2))
+
+        socket
+        |> assign(:retry_count, retry_count + 1)
+        |> assign(:error_message, "Loading applications, please wait...")
+        |> assign(:error_details, "Attempting to reconnect...")
+      else
+        socket
+        |> assign(:loading, false)
+        |> assign(:error_message, "Unable to load applications")
+        |> assign(:error_details, get_user_friendly_error_message(error))
+        |> put_flash(:error, "Unable to load applications. Please try refreshing the page.")
+      end
   end
 
   defp filter_apps(socket) do
@@ -459,32 +726,38 @@ defmodule PrismaticWeb.Apps.AppsLive do
   end
 
   defp filter_by_search(apps, ""), do: apps
+
   defp filter_by_search(apps, query) do
     query_lower = String.downcase(query)
+
     Enum.filter(apps, fn app ->
       String.contains?(String.downcase(app.name), query_lower) or
-      (app.summary && String.contains?(String.downcase(app.summary), query_lower)) or
-      Enum.any?(app.tags, &String.contains?(String.downcase(&1), query_lower))
+        (app.summary && String.contains?(String.downcase(app.summary), query_lower)) or
+        Enum.any?(app.tags, &String.contains?(String.downcase(&1), query_lower))
     end)
   end
 
   defp filter_by_capability(apps, :all), do: apps
+
   defp filter_by_capability(apps, capability) do
     capability_str = to_string(capability)
     Enum.filter(apps, &(capability_str in &1.capabilities))
   end
 
   defp filter_by_status(apps, :all), do: apps
+
   defp filter_by_status(apps, status) do
     Enum.filter(apps, &(&1.status == to_string(status)))
   end
 
   defp filter_by_classification(apps, :all), do: apps
+
   defp filter_by_classification(apps, classification) do
     Enum.filter(apps, &(&1.classification_level == to_string(classification)))
   end
 
   defp filter_by_health(apps, :all), do: apps
+
   defp filter_by_health(apps, health) do
     Enum.filter(apps, &(&1.health_status == to_string(health)))
   end
@@ -494,11 +767,13 @@ defmodule PrismaticWeb.Apps.AppsLive do
   end
 
   defp sort_apps(socket) do
-    filtered = sort_apps(
-      socket.assigns.filtered_apps,
-      socket.assigns.sort_by,
-      socket.assigns.sort_order
-    )
+    filtered =
+      sort_apps(
+        socket.assigns.filtered_apps,
+        socket.assigns.sort_by,
+        socket.assigns.sort_order
+      )
+
     assign(socket, :filtered_apps, filtered)
   end
 
@@ -510,12 +785,13 @@ defmodule PrismaticWeb.Apps.AppsLive do
       active: Enum.count(apps, &(&1.status == "active")),
       healthy: Enum.count(apps, &(&1.health_status == "healthy")),
       featured: Enum.count(apps, &(&1.is_featured == true)),
-      by_capability: Enum.reduce(apps, %{}, fn app, acc ->
-        Enum.reduce(app.capabilities, acc, fn capability, inner_acc ->
-          Map.update(inner_acc, capability, 1, &(&1 + 1))
-        end)
-      end),
-      by_classification: Enum.group_by(apps, & &1.classification_level) |> Enum.map(fn {k, v} -> {k, length(v)} end) |> Enum.into(%{})
+      by_capability:
+        Enum.reduce(apps, %{}, fn app, acc ->
+          Enum.reduce(app.capabilities, acc, fn capability, inner_acc ->
+            Map.update(inner_acc, capability, 1, &(&1 + 1))
+          end)
+        end),
+      by_classification: apps |> Enum.group_by(& &1.classification_level) |> Map.new(fn {k, v} -> {k, length(v)} end)
     }
 
     assign(socket, :stats, stats)
@@ -537,6 +813,7 @@ defmodule PrismaticWeb.Apps.AppsLive do
 
   defp parse_filter_param(nil, _valid_values), do: :all
   defp parse_filter_param("all", _valid_values), do: :all
+
   defp parse_filter_param(value, valid_values) do
     if value in valid_values, do: String.to_existing_atom(value), else: :all
   rescue
@@ -547,7 +824,8 @@ defmodule PrismaticWeb.Apps.AppsLive do
     current_params = %{
       capability: if(socket.assigns.selected_capability == :all, do: nil, else: socket.assigns.selected_capability),
       status: if(socket.assigns.selected_status == :all, do: nil, else: socket.assigns.selected_status),
-      classification: if(socket.assigns.selected_classification == :all, do: nil, else: socket.assigns.selected_classification),
+      classification:
+        if(socket.assigns.selected_classification == :all, do: nil, else: socket.assigns.selected_classification),
       health: if(socket.assigns.selected_health == :all, do: nil, else: socket.assigns.selected_health),
       q: if(socket.assigns.search_query == "", do: nil, else: socket.assigns.search_query)
     }
@@ -556,7 +834,7 @@ defmodule PrismaticWeb.Apps.AppsLive do
       current_params
       |> Map.merge(new_params)
       |> Enum.reject(fn {_k, v} -> is_nil(v) end)
-      |> Enum.into(%{})
+      |> Map.new()
 
     ~p"/apps?#{params}"
   end
@@ -564,18 +842,37 @@ defmodule PrismaticWeb.Apps.AppsLive do
   defp get_user_permissions(nil) do
     %{
       accessible_classifications: ["public"],
-      accessible_capabilities: ["ops", "osint", "lean", "smalltalk", "analytics", "monitoring", "coordination", "intelligence"]
+      accessible_capabilities: [
+        "ops",
+        "osint",
+        "lean",
+        "smalltalk",
+        "analytics",
+        "monitoring",
+        "coordination",
+        "intelligence"
+      ]
     }
   end
 
   defp get_user_permissions(user) do
     %{
       accessible_classifications: get_accessible_classifications(user),
-      accessible_capabilities: ["ops", "osint", "lean", "smalltalk", "analytics", "monitoring", "coordination", "intelligence"]
+      accessible_capabilities: [
+        "ops",
+        "osint",
+        "lean",
+        "smalltalk",
+        "analytics",
+        "monitoring",
+        "coordination",
+        "intelligence"
+      ]
     }
   end
 
   defp get_accessible_classifications(nil), do: ["public"]
+
   defp get_accessible_classifications(user) do
     # This would integrate with actual RBAC system
     case get_user_role(user) do
@@ -587,6 +884,7 @@ defmodule PrismaticWeb.Apps.AppsLive do
   end
 
   defp get_user_role(nil), do: :viewer
+
   defp get_user_role(user) do
     # Extract primary role from user - this would integrate with actual RBAC
     case user.role_bindings do
@@ -598,6 +896,7 @@ defmodule PrismaticWeb.Apps.AppsLive do
   end
 
   defp can_view_app?(nil, _app), do: false
+
   defp can_view_app?(user, app) do
     accessible_levels = get_accessible_classifications(user)
     app.classification_level in accessible_levels
@@ -605,10 +904,10 @@ defmodule PrismaticWeb.Apps.AppsLive do
 
   defp has_active_filters?(assigns) do
     assigns.selected_capability != :all or
-    assigns.selected_status != :all or
-    assigns.selected_classification != :all or
-    assigns.selected_health != :all or
-    assigns.search_query != ""
+      assigns.selected_status != :all or
+      assigns.selected_classification != :all or
+      assigns.selected_health != :all or
+      assigns.search_query != ""
   end
 
   # Component functions

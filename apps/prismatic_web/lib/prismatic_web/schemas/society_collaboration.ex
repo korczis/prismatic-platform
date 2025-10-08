@@ -7,13 +7,17 @@ defmodule PrismaticWeb.Schemas.SocietyCollaboration do
   """
 
   use Ecto.Schema
+
   import Ecto.Changeset
   import Ecto.Query
 
   alias Prismatic.Repo
-  alias PrismaticWeb.Schemas.{Society, SocietyExecution, SocietyTask}
+  alias PrismaticWeb.Schemas.Society
+  alias PrismaticWeb.Schemas.SocietyExecution
+  alias PrismaticWeb.Schemas.SocietyTask
 
-  @type collaboration_type :: :task_sharing | :knowledge_sharing | :decision_making | :consensus_building | :peer_review | :mentoring
+  @type collaboration_type ::
+          :task_sharing | :knowledge_sharing | :decision_making | :consensus_building | :peer_review | :mentoring
   @type collaboration_status :: :active | :paused | :completed | :failed | :cancelled
 
   @type t :: %__MODULE__{
@@ -111,7 +115,14 @@ defmodule PrismaticWeb.Schemas.SocietyCollaboration do
       :last_interaction_at
     ])
     |> validate_required([:society_id, :collaboration_type, :status, :participants, :started_at])
-    |> validate_inclusion(:collaboration_type, ["task_sharing", "knowledge_sharing", "decision_making", "consensus_building", "peer_review", "mentoring"])
+    |> validate_inclusion(:collaboration_type, [
+      "task_sharing",
+      "knowledge_sharing",
+      "decision_making",
+      "consensus_building",
+      "peer_review",
+      "mentoring"
+    ])
     |> validate_inclusion(:status, ["active", "paused", "completed", "failed", "cancelled"])
     |> validate_participants()
     |> validate_coordinator_agent()
@@ -135,8 +146,10 @@ defmodule PrismaticWeb.Schemas.SocietyCollaboration do
         participants when is_list(participants) and length(participants) > 0 ->
           invalid_participants = Enum.reject(participants, &(is_binary(&1) and String.length(&1) > 0))
           if Enum.empty?(invalid_participants), do: [], else: [participants: "contains invalid participant IDs"]
+
         [] ->
           [participants: "must not be empty"]
+
         _ ->
           [participants: "must be a non-empty list"]
       end
@@ -146,14 +159,18 @@ defmodule PrismaticWeb.Schemas.SocietyCollaboration do
   defp validate_coordinator_agent(changeset) do
     validate_change(changeset, :coordinator_agent, fn :coordinator_agent, coordinator ->
       case coordinator do
-        nil -> []
+        nil ->
+          []
+
         coordinator when is_binary(coordinator) and byte_size(coordinator) > 0 ->
           participants = get_field(changeset, :participants) || []
+
           if coordinator in participants do
             []
           else
             [coordinator_agent: "must be one of the participants"]
           end
+
         _ ->
           [coordinator_agent: "must be a string"]
       end
@@ -184,6 +201,7 @@ defmodule PrismaticWeb.Schemas.SocietyCollaboration do
         log when is_list(log) ->
           invalid_entries = Enum.reject(log, &is_map(&1))
           if Enum.empty?(invalid_entries), do: [], else: [communication_log: "must be a list of maps"]
+
         _ ->
           [communication_log: "must be a list"]
       end
@@ -196,6 +214,7 @@ defmodule PrismaticWeb.Schemas.SocietyCollaboration do
         decisions when is_list(decisions) ->
           invalid_decisions = Enum.reject(decisions, &is_map(&1))
           if Enum.empty?(invalid_decisions), do: [], else: [decisions: "must be a list of maps"]
+
         _ ->
           [decisions: "must be a list"]
       end
@@ -240,8 +259,9 @@ defmodule PrismaticWeb.Schemas.SocietyCollaboration do
 
   defp validate_start_before_end(changeset, nil, _), do: changeset
   defp validate_start_before_end(changeset, _, nil), do: changeset
+
   defp validate_start_before_end(changeset, started_at, ended_at) do
-    if DateTime.compare(started_at, ended_at) == :gt do
+    if DateTime.after?(started_at, ended_at) do
       add_error(changeset, :ended_at, "must be after started_at")
     else
       changeset
@@ -250,8 +270,9 @@ defmodule PrismaticWeb.Schemas.SocietyCollaboration do
 
   defp validate_interaction_timing(changeset, nil, _), do: changeset
   defp validate_interaction_timing(changeset, _, nil), do: changeset
+
   defp validate_interaction_timing(changeset, started_at, last_interaction_at) do
-    if DateTime.compare(started_at, last_interaction_at) == :gt do
+    if DateTime.after?(started_at, last_interaction_at) do
       add_error(changeset, :last_interaction_at, "must be after started_at")
     else
       changeset
@@ -298,7 +319,8 @@ defmodule PrismaticWeb.Schemas.SocietyCollaboration do
   Gets a society collaboration by ID with preloaded associations.
   """
   def get_society_collaboration_with_associations!(id) do
-    Repo.get!(__MODULE__, id)
+    __MODULE__
+    |> Repo.get!(id)
     |> Repo.preload([:society, :execution, :task])
   end
 
@@ -432,16 +454,19 @@ defmodule PrismaticWeb.Schemas.SocietyCollaboration do
   Calculates and updates consensus score based on decisions.
   """
   def calculate_consensus_score(%__MODULE__{} = collaboration) do
-    score = if length(collaboration.decisions) > 0 do
-      # Simple consensus calculation - could be enhanced with more sophisticated algorithms
-      unanimous_decisions = Enum.count(collaboration.decisions, fn decision ->
-        Map.get(decision, "unanimous", false)
-      end)
+    score =
+      if length(collaboration.decisions) > 0 do
+        # Simple consensus calculation - could be enhanced with more sophisticated algorithms
+        unanimous_decisions =
+          Enum.count(collaboration.decisions, fn decision ->
+            Map.get(decision, "unanimous", false)
+          end)
 
-      unanimous_decisions / length(collaboration.decisions)
-    else
-      0.5  # Neutral score for new collaborations
-    end
+        unanimous_decisions / length(collaboration.decisions)
+      else
+        # Neutral score for new collaborations
+        0.5
+      end
 
     collaboration
     |> changeset(%{consensus_score: Decimal.from_float(score)})
@@ -452,13 +477,16 @@ defmodule PrismaticWeb.Schemas.SocietyCollaboration do
   Calculates and updates efficiency score based on interactions and outcomes.
   """
   def calculate_efficiency_score(%__MODULE__{} = collaboration) do
-    score = if collaboration.interaction_count > 0 and collaboration.decision_count > 0 do
-      # Simple efficiency calculation: decisions per interaction
-      decision_rate = collaboration.decision_count / collaboration.interaction_count
-      min(decision_rate, 1.0)  # Cap at 1.0
-    else
-      0.5  # Neutral score
-    end
+    score =
+      if collaboration.interaction_count > 0 and collaboration.decision_count > 0 do
+        # Simple efficiency calculation: decisions per interaction
+        decision_rate = collaboration.decision_count / collaboration.interaction_count
+        # Cap at 1.0
+        min(decision_rate, 1.0)
+      else
+        # Neutral score
+        0.5
+      end
 
     collaboration
     |> changeset(%{efficiency_score: Decimal.from_float(score)})
@@ -469,11 +497,10 @@ defmodule PrismaticWeb.Schemas.SocietyCollaboration do
   Gets collaboration statistics.
   """
   def get_collaboration_stats(%__MODULE__{} = collaboration) do
-    duration = if collaboration.started_at and collaboration.ended_at do
-      DateTime.diff(collaboration.ended_at, collaboration.started_at, :millisecond)
-    else
-      nil
-    end
+    duration =
+      if collaboration.started_at and collaboration.ended_at do
+        DateTime.diff(collaboration.ended_at, collaboration.started_at, :millisecond)
+      end
 
     %{
       collaboration_type: collaboration.collaboration_type,

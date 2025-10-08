@@ -87,9 +87,9 @@ defmodule PrismaticWeb.Investigations.DashboardLive do
       <div class="mb-6">
         <div class="flex items-center justify-between">
           <div>
-            <h1 class="text-2xl font-bold text-gray-900"><%= @investigation.template.name %></h1>
+            <h1 class="text-2xl font-bold text-gray-900">{@investigation.template.name}</h1>
             <p class="text-sm text-gray-500">
-              Investigation ID: <%= String.slice(@investigation.id, 0..7) %>
+              Investigation ID: {String.slice(@investigation.id, 0..7)}
             </p>
           </div>
 
@@ -114,21 +114,21 @@ defmodule PrismaticWeb.Investigations.DashboardLive do
           </div>
         </div>
       </div>
-
-      <!-- Status Cards -->
+      
+    <!-- Status Cards -->
       <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
         <div class="bg-white rounded-lg shadow p-4">
           <div class="text-sm text-gray-500">Status</div>
           <div class="text-2xl font-bold">
             <span class={status_color(@investigation.status)}>
-              <%= String.upcase(@investigation.status) %>
+              {String.upcase(@investigation.status)}
             </span>
           </div>
         </div>
 
         <div class="bg-white rounded-lg shadow p-4">
           <div class="text-sm text-gray-500">Progress</div>
-          <div class="text-2xl font-bold"><%= @investigation.progress_percentage %>%</div>
+          <div class="text-2xl font-bold">{@investigation.progress_percentage}%</div>
           <div class="w-full bg-gray-200 rounded-full h-2 mt-2">
             <div
               class="bg-blue-600 h-2 rounded-full"
@@ -140,35 +140,35 @@ defmodule PrismaticWeb.Investigations.DashboardLive do
 
         <div class="bg-white rounded-lg shadow p-4">
           <div class="text-sm text-gray-500">Current Stage</div>
-          <div class="text-lg font-semibold"><%= @investigation.current_stage || "Pending" %></div>
+          <div class="text-lg font-semibold">{@investigation.current_stage || "Pending"}</div>
         </div>
 
         <div class="bg-white rounded-lg shadow p-4">
           <div class="text-sm text-gray-500">Due Date</div>
           <div class="text-lg font-semibold">
             <%= if @investigation.due_at do %>
-              <%= Calendar.strftime(@investigation.due_at, "%Y-%m-%d %H:%M") %>
+              {Calendar.strftime(@investigation.due_at, "%Y-%m-%d %H:%M")}
             <% else %>
               N/A
             <% end %>
           </div>
         </div>
       </div>
-
-      <!-- Target Information -->
+      
+    <!-- Target Information -->
       <div class="bg-white rounded-lg shadow p-6 mb-6">
         <h2 class="text-lg font-semibold mb-4">Target Information</h2>
         <dl class="grid grid-cols-2 gap-4">
           <%= for {key, value} <- @investigation.target_data do %>
             <div>
-              <dt class="text-sm text-gray-500"><%= humanize_key(key) %></dt>
-              <dd class="text-sm font-medium text-gray-900"><%= value %></dd>
+              <dt class="text-sm text-gray-500">{humanize_key(key)}</dt>
+              <dd class="text-sm font-medium text-gray-900">{value}</dd>
             </div>
           <% end %>
         </dl>
       </div>
-
-      <!-- Data Sources Status -->
+      
+    <!-- Data Sources Status -->
       <div class="bg-white rounded-lg shadow p-6 mb-6">
         <h2 class="text-lg font-semibold mb-4">Data Sources</h2>
         <div class="space-y-3">
@@ -181,10 +181,10 @@ defmodule PrismaticWeb.Investigations.DashboardLive do
                 ]}>
                 </div>
                 <div>
-                  <div class="font-medium"><%= source.connector_name %></div>
+                  <div class="font-medium">{source.connector_name}</div>
                   <div class="text-xs text-gray-500">
-                    <%= source.status %> <%= if source.fetched_at,
-                      do: "at #{Calendar.strftime(source.fetched_at, "%H:%M")}" %>
+                    {source.status} {if source.fetched_at,
+                      do: "at #{Calendar.strftime(source.fetched_at, "%H:%M")}"}
                   </div>
                 </div>
               </div>
@@ -204,18 +204,18 @@ defmodule PrismaticWeb.Investigations.DashboardLive do
           <% end %>
         </div>
       </div>
-
-      <!-- Findings Summary -->
+      
+    <!-- Findings Summary -->
       <%= if map_size(@investigation.findings) > 0 do %>
         <div class="bg-white rounded-lg shadow p-6">
           <h2 class="text-lg font-semibold mb-4">Key Findings</h2>
           <div class="space-y-4">
             <%= for {section_id, findings} <- @investigation.findings do %>
               <div>
-                <h3 class="font-medium text-gray-900 mb-2"><%= humanize_key(section_id) %></h3>
+                <h3 class="font-medium text-gray-900 mb-2">{humanize_key(section_id)}</h3>
                 <ul class="list-disc list-inside space-y-1 text-sm text-gray-600">
                   <%= for finding <- findings do %>
-                    <li><%= inspect(finding) %></li>
+                    <li>{inspect(finding)}</li>
                   <% end %>
                 </ul>
               </div>
@@ -223,16 +223,16 @@ defmodule PrismaticWeb.Investigations.DashboardLive do
           </div>
         </div>
       <% end %>
-
-      <!-- Report Status -->
+      
+    <!-- Report Status -->
       <%= if @investigation.report_generated_at do %>
         <div class="bg-green-50 border border-green-200 rounded-lg p-6 mt-6">
           <h2 class="text-lg font-semibold text-green-900 mb-2">Report Generated</h2>
           <p class="text-sm text-green-700 mb-4">
-            Report was generated at <%= Calendar.strftime(
+            Report was generated at {Calendar.strftime(
               @investigation.report_generated_at,
               "%Y-%m-%d %H:%M:%S"
-            ) %>
+            )}
           </p>
           <a
             href={~p"/investigations/#{@investigation.id}/report"}

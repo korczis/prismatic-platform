@@ -7,25 +7,30 @@ defmodule PrismaticWeb.Ops.Command do
   """
 
   use Ecto.Schema
+
   import Ecto.Changeset
 
   @primary_key {:id, :binary_id, autogenerate: true}
   schema "ops_commands" do
-    field :created_by, :string
-    field :intent, :string
-    field :priority, Ecto.Enum, values: [:low, :medium, :high, :critical]
-    field :target, :map
-    field :payload, :map
-    field :dry_run, :boolean, default: true
-    field :policy_tags, {:array, :string}
-    field :approval, :map
-    field :audit_meta, :map
-    field :status, Ecto.Enum, values: [:prepared, :awaiting_approval, :approved, :executing, :executed, :failed, :replayed], default: :prepared
+    field(:created_by, :string)
+    field(:intent, :string)
+    field(:priority, Ecto.Enum, values: [:low, :medium, :high, :critical])
+    field(:target, :map)
+    field(:payload, :map)
+    field(:dry_run, :boolean, default: true)
+    field(:policy_tags, {:array, :string})
+    field(:approval, :map)
+    field(:audit_meta, :map)
+
+    field(:status, Ecto.Enum,
+      values: [:prepared, :awaiting_approval, :approved, :executing, :executed, :failed, :replayed],
+      default: :prepared
+    )
 
     # Audit fields
-    field :dry_run_report, :map
-    field :execution_result, :map
-    field :bundle_signature, :string
+    field(:dry_run_report, :map)
+    field(:execution_result, :map)
+    field(:bundle_signature, :string)
 
     timestamps(type: :utc_datetime)
   end
@@ -38,8 +43,10 @@ defmodule PrismaticWeb.Ops.Command do
 
     case File.read(schema_path) do
       {:ok, content} ->
-        Jason.decode!(content)
+        content
+        |> Jason.decode!()
         |> ExJsonSchema.Schema.resolve()
+
       {:error, _} ->
         raise "Command JSON schema not found at #{schema_path}"
     end
@@ -65,12 +72,27 @@ defmodule PrismaticWeb.Ops.Command do
   def changeset(command, attrs) do
     command
     |> cast(attrs, [
-      :created_by, :intent, :priority, :target, :payload,
-      :dry_run, :policy_tags, :approval, :audit_meta, :status
+      :created_by,
+      :intent,
+      :priority,
+      :target,
+      :payload,
+      :dry_run,
+      :policy_tags,
+      :approval,
+      :audit_meta,
+      :status
     ])
     |> validate_required([
-      :created_by, :intent, :priority, :target, :payload,
-      :dry_run, :policy_tags, :approval, :audit_meta
+      :created_by,
+      :intent,
+      :priority,
+      :target,
+      :payload,
+      :dry_run,
+      :policy_tags,
+      :approval,
+      :audit_meta
     ])
     |> validate_intent()
     |> validate_target()
@@ -93,7 +115,7 @@ defmodule PrismaticWeb.Ops.Command do
   def new_command(attrs) do
     default_attrs = %{
       "id" => Ecto.UUID.generate(),
-      "created_at" => DateTime.utc_now() |> DateTime.to_iso8601(),
+      "created_at" => DateTime.to_iso8601(DateTime.utc_now()),
       "dry_run" => true,
       "approval" => %{
         "required" => true,
@@ -135,25 +157,27 @@ defmodule PrismaticWeb.Ops.Command do
   """
   def expired?(%{inserted_at: inserted_at, audit_meta: %{"ttl_seconds" => ttl}}) do
     expiry_time = DateTime.add(inserted_at, ttl, :second)
-    DateTime.compare(DateTime.utc_now(), expiry_time) == :gt
+    DateTime.after?(DateTime.utc_now(), expiry_time)
   end
 
   # Private functions
 
   defp validate_intent(changeset) do
     validate_format(changeset, :intent, ~r/^[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*$/,
-      message: "must be in format 'service.action' (e.g., 'rve.generate_report')")
+      message: "must be in format 'service.action' (e.g., 'rve.generate_report')"
+    )
   end
 
   defp validate_target(changeset) do
     case get_field(changeset, :target) do
       %{"service" => service, "endpoint" => endpoint, "method" => method}
-        when service in ["rve"] and method in ["GET", "POST", "PUT", "DELETE", "PATCH"] ->
+      when service in ["rve"] and method in ["GET", "POST", "PUT", "DELETE", "PATCH"] ->
         if String.match?(endpoint, ~r/^\/v[0-9]+\/.*/) do
           changeset
         else
           add_error(changeset, :target, "endpoint must start with version (e.g., '/v1/')")
         end
+
       _ ->
         add_error(changeset, :target, "must contain valid service, endpoint, and method")
     end
@@ -161,18 +185,26 @@ defmodule PrismaticWeb.Ops.Command do
 
   defp validate_policy_tags(changeset) do
     valid_tags = [
-      "osint", "no-pii", "pii-check", "consent-check", "safe",
-      "public-records", "legal-review", "compliance-required"
+      "osint",
+      "no-pii",
+      "pii-check",
+      "consent-check",
+      "safe",
+      "public-records",
+      "legal-review",
+      "compliance-required"
     ]
 
     case get_field(changeset, :policy_tags) do
       tags when is_list(tags) ->
         invalid_tags = Enum.reject(tags, &(&1 in valid_tags))
+
         if Enum.empty?(invalid_tags) do
           changeset
         else
           add_error(changeset, :policy_tags, "contains invalid tags: #{Enum.join(invalid_tags, ", ")}")
         end
+
       _ ->
         add_error(changeset, :policy_tags, "must be a list of valid policy tags")
     end
@@ -181,8 +213,9 @@ defmodule PrismaticWeb.Ops.Command do
   defp validate_audit_meta(changeset) do
     case get_field(changeset, :audit_meta) do
       %{"correlation_id" => id, "ttl_seconds" => ttl, "replay_seed" => seed}
-        when is_binary(id) and is_integer(ttl) and ttl > 0 and is_binary(seed) ->
+      when is_binary(id) and is_integer(ttl) and ttl > 0 and is_binary(seed) ->
         changeset
+
       _ ->
         add_error(changeset, :audit_meta, "must contain valid correlation_id, ttl_seconds, and replay_seed")
     end
@@ -206,7 +239,8 @@ defmodule PrismaticWeb.Ops.Command do
       :approved => [:executing, :failed],
       :executing => [:executed, :failed],
       :executed => [:replayed],
-      :failed => [:prepared],  # Allow retry
+      # Allow retry
+      :failed => [:prepared],
       :replayed => []
     }
 
@@ -214,15 +248,17 @@ defmodule PrismaticWeb.Ops.Command do
   end
 
   defp generate_replay_seed do
-    :crypto.strong_rand_bytes(16) |> Base.encode64()
+    16 |> :crypto.strong_rand_bytes() |> Base.encode64()
   end
 
   defp format_validation_errors(errors) do
     Enum.map(errors, fn
       {path, message} when is_list(path) ->
         "#{Enum.join(path, ".")}: #{message}"
+
       {path, message} ->
         "#{path}: #{message}"
+
       message when is_binary(message) ->
         message
     end)

@@ -32,18 +32,20 @@ defmodule PrismaticWeb.CognitiveChannel do
   """
 
   use PrismaticWeb, :channel
-  require Logger
 
-  alias Prismatic.Societies
   alias Prismatic.Cognition
+  alias Prismatic.Societies
+  alias Prismatic.Societies.Events
+
+  require Logger
 
   ## Channel Callbacks
 
   @impl true
   def join("cognitive:global", _payload, socket) do
     # Subscribe to global cognitive events
-    Prismatic.Societies.Events.subscribe_global()
-    Prismatic.Societies.Events.subscribe_runtime()
+    Events.subscribe_global()
+    Events.subscribe_runtime()
     Phoenix.PubSub.subscribe(Prismatic.PubSub, "cognition:*")
     Phoenix.PubSub.subscribe(Prismatic.PubSub, "blackboard:*")
 
@@ -59,7 +61,7 @@ defmodule PrismaticWeb.CognitiveChannel do
     case Societies.get_society!(society_id) do
       society ->
         # Subscribe to society-specific events
-        Prismatic.Societies.Events.subscribe_society(society_id)
+        Events.subscribe_society(society_id)
         Phoenix.PubSub.subscribe(Prismatic.PubSub, "societies:#{society_id}")
         Phoenix.PubSub.subscribe(Prismatic.PubSub, "societies:#{society_id}:*")
 
@@ -216,6 +218,7 @@ defmodule PrismaticWeb.CognitiveChannel do
       metadata: metadata,
       timestamp: DateTime.utc_now()
     })
+
     {:noreply, socket}
   end
 
@@ -226,6 +229,7 @@ defmodule PrismaticWeb.CognitiveChannel do
       event: inspect(event),
       timestamp: DateTime.utc_now()
     })
+
     {:noreply, socket}
   end
 

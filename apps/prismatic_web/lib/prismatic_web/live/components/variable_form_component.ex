@@ -31,6 +31,7 @@ defmodule PrismaticWeb.PromptEditorLive.Components.VariableFormComponent do
   """
 
   use Phoenix.Component
+
   import PrismaticWeb.CoreComponents
 
   alias PrismaticWeb.Prompts.VariableValidator
@@ -63,11 +64,16 @@ defmodule PrismaticWeb.PromptEditorLive.Components.VariableFormComponent do
           <p class="font-mono">Examples:</p>
           <p class="font-mono">{"{{NAME}} - Simple string variable"}</p>
           <p class="font-mono" phx-no-curly-interpolation>{{AGE:int=25}} - Integer with default</p>
-          <p class="font-mono" phx-no-curly-interpolation>{{STATUS:enum(active,inactive)}} - Enum selection</p>
+          <p class="font-mono" phx-no-curly-interpolation>
+            {{STATUS:enum(active,inactive)}} - Enum selection
+          </p>
         </div>
       </div>
 
-      <div :for={{var_name, var_spec} <- @variables} class="border border-gray-200 dark:border-gray-600 rounded-lg p-4 space-y-3">
+      <div
+        :for={{var_name, var_spec} <- @variables}
+        class="border border-gray-200 dark:border-gray-600 rounded-lg p-4 space-y-3"
+      >
         <div class="flex items-center justify-between">
           <div class="flex items-center space-x-2">
             <h4 class="text-sm font-medium text-gray-900 dark:text-white">
@@ -79,7 +85,10 @@ defmodule PrismaticWeb.PromptEditorLive.Components.VariableFormComponent do
             <span class="text-xs px-2 py-1 bg-blue-100 text-blue-800 rounded-full dark:bg-blue-900 dark:text-blue-200">
               {Map.get(var_spec, "type", "string")}
             </span>
-            <span :if={Map.has_key?(var_spec, "default")} class="text-xs px-2 py-1 bg-gray-100 text-gray-600 rounded-full dark:bg-gray-700 dark:text-gray-300">
+            <span
+              :if={Map.has_key?(var_spec, "default")}
+              class="text-xs px-2 py-1 bg-gray-100 text-gray-600 rounded-full dark:bg-gray-700 dark:text-gray-300"
+            >
               default
             </span>
           </div>
@@ -98,7 +107,10 @@ defmodule PrismaticWeb.PromptEditorLive.Components.VariableFormComponent do
             target={@target}
           />
 
-          <div :if={Map.get(@errors, var_name)} class="text-xs text-red-600 dark:text-red-400 flex items-center">
+          <div
+            :if={Map.get(@errors, var_name)}
+            class="text-xs text-red-600 dark:text-red-400 flex items-center"
+          >
             <.icon name="hero-exclamation-circle" class="w-3 h-3 mr-1" />
             {Map.get(@errors, var_name)}
           </div>
@@ -126,37 +138,43 @@ defmodule PrismaticWeb.PromptEditorLive.Components.VariableFormComponent do
       <%= case @input_type do %>
         <% "string" -> %>
           <.string_input var_name={@var_name} var_spec={@var_spec} value={@value} target={@target} />
-
         <% "text" -> %>
           <.text_input var_name={@var_name} var_spec={@var_spec} value={@value} target={@target} />
-
         <% "int" -> %>
-          <.number_input var_name={@var_name} var_spec={@var_spec} value={@value} target={@target} type="int" />
-
+          <.number_input
+            var_name={@var_name}
+            var_spec={@var_spec}
+            value={@value}
+            target={@target}
+            type="int"
+          />
         <% "float" -> %>
-          <.number_input var_name={@var_name} var_spec={@var_spec} value={@value} target={@target} type="float" />
-
+          <.number_input
+            var_name={@var_name}
+            var_spec={@var_spec}
+            value={@value}
+            target={@target}
+            type="float"
+          />
         <% "bool" -> %>
           <.boolean_input var_name={@var_name} var_spec={@var_spec} value={@value} target={@target} />
-
         <% "date" -> %>
           <.date_input var_name={@var_name} var_spec={@var_spec} value={@value} target={@target} />
-
         <% "datetime" -> %>
           <.datetime_input var_name={@var_name} var_spec={@var_spec} value={@value} target={@target} />
-
         <% "enum" -> %>
           <.enum_input var_name={@var_name} var_spec={@var_spec} value={@value} target={@target} />
-
         <% "list[string]" -> %>
-          <.list_string_input var_name={@var_name} var_spec={@var_spec} value={@value} target={@target} />
-
+          <.list_string_input
+            var_name={@var_name}
+            var_spec={@var_spec}
+            value={@value}
+            target={@target}
+          />
         <% "list[int]" -> %>
           <.list_int_input var_name={@var_name} var_spec={@var_spec} value={@value} target={@target} />
-
         <% "json" -> %>
           <.json_input var_name={@var_name} var_spec={@var_spec} value={@value} target={@target} />
-
         <% _ -> %>
           <.string_input var_name={@var_name} var_spec={@var_spec} value={@value} target={@target} />
       <% end %>
@@ -239,11 +257,13 @@ defmodule PrismaticWeb.PromptEditorLive.Components.VariableFormComponent do
   attr :target, :any, default: nil
 
   def boolean_input(assigns) do
-    checked = case assigns.value do
-      true -> true
-      "true" -> true
-      _ -> false
-    end
+    checked =
+      case assigns.value do
+        true -> true
+        "true" -> true
+        _ -> false
+      end
+
     assigns = assign(assigns, :checked, checked)
 
     ~H"""
@@ -339,11 +359,13 @@ defmodule PrismaticWeb.PromptEditorLive.Components.VariableFormComponent do
   attr :target, :any, default: nil
 
   def list_string_input(assigns) do
-    list_value = case assigns.value do
-      list when is_list(list) -> Enum.join(list, "\n")
-      str when is_binary(str) -> str
-      _ -> ""
-    end
+    list_value =
+      case assigns.value do
+        list when is_list(list) -> Enum.join(list, "\n")
+        str when is_binary(str) -> str
+        _ -> ""
+      end
+
     assigns = assign(assigns, :list_value, list_value)
 
     ~H"""
@@ -371,11 +393,13 @@ defmodule PrismaticWeb.PromptEditorLive.Components.VariableFormComponent do
   attr :target, :any, default: nil
 
   def list_int_input(assigns) do
-    list_value = case assigns.value do
-      list when is_list(list) -> list |> Enum.map(&to_string/1) |> Enum.join("\n")
-      str when is_binary(str) -> str
-      _ -> ""
-    end
+    list_value =
+      case assigns.value do
+        list when is_list(list) -> Enum.map_join(list, "\n", &to_string/1)
+        str when is_binary(str) -> str
+        _ -> ""
+      end
+
     assigns = assign(assigns, :list_value, list_value)
 
     ~H"""
@@ -403,11 +427,13 @@ defmodule PrismaticWeb.PromptEditorLive.Components.VariableFormComponent do
   attr :target, :any, default: nil
 
   def json_input(assigns) do
-    json_value = case assigns.value do
-      map when is_map(map) or is_list(map) -> Jason.encode!(map, pretty: true)
-      str when is_binary(str) -> str
-      _ -> "{}"
-    end
+    json_value =
+      case assigns.value do
+        map when is_map(map) or is_list(map) -> Jason.encode!(map, pretty: true)
+        str when is_binary(str) -> str
+        _ -> "{}"
+      end
+
     assigns = assign(assigns, :json_value, json_value)
 
     ~H"""
@@ -444,6 +470,7 @@ defmodule PrismaticWeb.PromptEditorLive.Components.VariableFormComponent do
 
   defp format_datetime_local(nil), do: ""
   defp format_datetime_local(""), do: ""
+
   defp format_datetime_local(datetime_str) when is_binary(datetime_str) do
     case DateTime.from_iso8601(datetime_str) do
       {:ok, datetime, _offset} ->
@@ -453,9 +480,10 @@ defmodule PrismaticWeb.PromptEditorLive.Components.VariableFormComponent do
         |> String.replace("T", "T")
         |> String.slice(0, 16)
 
-      {:error, _} -> datetime_str
+      {:error, _} ->
+        datetime_str
     end
   end
-  defp format_datetime_local(_), do: ""
 
+  defp format_datetime_local(_), do: ""
 end

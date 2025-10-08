@@ -5,9 +5,9 @@ defmodule PrismaticWeb.SystemMirrorLive do
 
   use PrismaticWeb, :live_view
 
-  require Logger
-
   alias Prismatic.Singularity
+
+  require Logger
 
   @impl true
   def mount(_params, _session, socket) do
@@ -101,8 +101,8 @@ defmodule PrismaticWeb.SystemMirrorLive do
           </div>
         </div>
       </div>
-
-      <!-- Tab Navigation -->
+      
+    <!-- Tab Navigation -->
       <div class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav class="flex space-x-8">
@@ -130,8 +130,8 @@ defmodule PrismaticWeb.SystemMirrorLive do
           </nav>
         </div>
       </div>
-
-      <!-- Tab Content -->
+      
+    <!-- Tab Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <%= case @active_tab do %>
           <% "overview" -> %>
@@ -163,8 +163,8 @@ defmodule PrismaticWeb.SystemMirrorLive do
           </div>
         </div>
       </div>
-
-      <!-- Subsystem Health -->
+      
+    <!-- Subsystem Health -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
         <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
           Subsystem Health

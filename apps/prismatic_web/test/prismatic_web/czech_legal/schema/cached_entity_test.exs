@@ -290,7 +290,7 @@ defmodule PrismaticWeb.CzechLegal.Schema.CachedEntityTest do
 
       assert changeset.valid?
       assert get_change(changeset, :access_count) == 6
-      assert get_change(changeset, :last_accessed) != nil
+      assert get_change(changeset, :last_accessed)
     end
 
     test "handles nil access_count" do
@@ -317,9 +317,9 @@ defmodule PrismaticWeb.CzechLegal.Schema.CachedEntityTest do
         priority: "cold"
       }
 
-      before = DateTime.utc_now() |> DateTime.add(-1, :second)
+      before = DateTime.add(DateTime.utc_now(), -1, :second)
       changeset = CachedEntity.access_changeset(entity)
-      after_time = DateTime.utc_now() |> DateTime.add(1, :second)
+      after_time = DateTime.add(DateTime.utc_now(), 1, :second)
 
       last_accessed = get_change(changeset, :last_accessed)
       assert DateTime.compare(last_accessed, before) in [:gt, :eq]

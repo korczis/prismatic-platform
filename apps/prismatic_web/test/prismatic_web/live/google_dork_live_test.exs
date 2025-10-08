@@ -1,8 +1,10 @@
 defmodule PrismaticWeb.GoogleDorkLiveTest do
   use PrismaticWeb.ConnCase
+
   import Phoenix.LiveViewTest
 
-  alias Prismatic.OSINT.{GoogleDorks, GoogleDork}
+  alias Prismatic.OSINT.GoogleDork
+  alias Prismatic.OSINT.GoogleDorks
 
   @valid_attrs %{
     name: "Find PDF Files",
@@ -54,13 +56,14 @@ defmodule PrismaticWeb.GoogleDorkLiveTest do
 
   describe "Mount and display" do
     test "displays dork information", %{conn: conn} do
-      dork = create_google_dork(%{
-        name: "Test PDF Search",
-        description: "Find PDF files on domains",
-        category: "Files",
-        difficulty: "beginner",
-        use_case: "OSINT investigations"
-      })
+      dork =
+        create_google_dork(%{
+          name: "Test PDF Search",
+          description: "Find PDF files on domains",
+          category: "Files",
+          difficulty: "beginner",
+          use_case: "OSINT investigations"
+        })
 
       slug = GoogleDork.slug_from_name(dork.name)
       {:ok, _detail_live, html} = live(conn, ~p"/osint/google-dorks/#{slug}")
@@ -73,10 +76,11 @@ defmodule PrismaticWeb.GoogleDorkLiveTest do
     end
 
     test "displays query template", %{conn: conn} do
-      dork = create_google_dork(%{
-        name: "Template Test",
-        query_template: "site:{{domain}} filetype:pdf"
-      })
+      dork =
+        create_google_dork(%{
+          name: "Template Test",
+          query_template: "site:{{domain}} filetype:pdf"
+        })
 
       slug = GoogleDork.slug_from_name(dork.name)
       {:ok, _detail_live, html} = live(conn, ~p"/osint/google-dorks/#{slug}")
@@ -85,10 +89,11 @@ defmodule PrismaticWeb.GoogleDorkLiveTest do
     end
 
     test "displays tags", %{conn: conn} do
-      dork = create_google_dork(%{
-        name: "Tags Test",
-        tags: ["pdf", "files", "search", "osint"]
-      })
+      dork =
+        create_google_dork(%{
+          name: "Tags Test",
+          tags: ["pdf", "files", "search", "osint"]
+        })
 
       slug = GoogleDork.slug_from_name(dork.name)
       {:ok, _detail_live, html} = live(conn, ~p"/osint/google-dorks/#{slug}")
@@ -100,11 +105,12 @@ defmodule PrismaticWeb.GoogleDorkLiveTest do
     end
 
     test "displays author information", %{conn: conn} do
-      dork = create_google_dork(%{
-        name: "Author Test",
-        author: "OSINT Expert",
-        source_url: "https://example.com/dorks"
-      })
+      dork =
+        create_google_dork(%{
+          name: "Author Test",
+          author: "OSINT Expert",
+          source_url: "https://example.com/dorks"
+        })
 
       slug = GoogleDork.slug_from_name(dork.name)
       {:ok, _detail_live, html} = live(conn, ~p"/osint/google-dorks/#{slug}")
@@ -159,13 +165,14 @@ defmodule PrismaticWeb.GoogleDorkLiveTest do
     end
 
     test "handles variables with no type specified", %{conn: conn} do
-      dork = create_google_dork(%{
-        name: "No Type Variable",
-        query_template: "search:{{query}}",
-        variables: [
-          %{"name" => "query", "description" => "Search query", "example" => "test"}
-        ]
-      })
+      dork =
+        create_google_dork(%{
+          name: "No Type Variable",
+          query_template: "search:{{query}}",
+          variables: [
+            %{"name" => "query", "description" => "Search query", "example" => "test"}
+          ]
+        })
 
       slug = GoogleDork.slug_from_name(dork.name)
       {:ok, _detail_live, html} = live(conn, ~p"/osint/google-dorks/#{slug}")
@@ -176,11 +183,12 @@ defmodule PrismaticWeb.GoogleDorkLiveTest do
     end
 
     test "handles empty variables array", %{conn: conn} do
-      dork = create_google_dork(%{
-        name: "No Variables",
-        query_template: "simple query without variables",
-        variables: []
-      })
+      dork =
+        create_google_dork(%{
+          name: "No Variables",
+          query_template: "simple query without variables",
+          variables: []
+        })
 
       slug = GoogleDork.slug_from_name(dork.name)
       {:ok, _detail_live, html} = live(conn, ~p"/osint/google-dorks/#{slug}")
@@ -252,7 +260,8 @@ defmodule PrismaticWeb.GoogleDorkLiveTest do
         |> render_change()
 
       # Should handle gracefully
-      assert html =~ "{{domain}}"  # Should show placeholder if empty
+      # Should show placeholder if empty
+      assert html =~ "{{domain}}"
     end
 
     test "ignores unknown variable names", %{conn: conn} do
@@ -596,7 +605,8 @@ defmodule PrismaticWeb.GoogleDorkLiveTest do
       end_time = System.monotonic_time(:millisecond)
 
       # Should load in reasonable time (adjust threshold as needed)
-      assert end_time - start_time < 1000  # Less than 1 second
+      # Less than 1 second
+      assert end_time - start_time < 1000
     end
 
     test "handles rapid variable updates without issues", %{conn: conn} do

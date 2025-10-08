@@ -10,10 +10,10 @@ defmodule PrismaticWeb.Observability.SecurityIntegration do
   - Compliance reporting integration
   """
 
-  alias PrismaticWeb.Telemetry.Observability
   alias PrismaticWeb.Alerts.Engine
   alias PrismaticWeb.Metrics.Collector
   alias PrismaticWeb.Ops.AuditStore
+  alias PrismaticWeb.Telemetry.Observability
 
   require Logger
 
@@ -174,7 +174,8 @@ defmodule PrismaticWeb.Observability.SecurityIntegration do
     if detect_brute_force_pattern(metadata) do
       Observability.emit_threshold_violation(
         "failed_login_rate",
-        5,  # threshold
+        # threshold
+        5,
         measurements.count,
         metadata
       )
@@ -189,7 +190,8 @@ defmodule PrismaticWeb.Observability.SecurityIntegration do
     if detect_privilege_escalation(metadata) do
       Observability.emit_threshold_violation(
         "privilege_escalation",
-        0,  # any attempt is a violation
+        # any attempt is a violation
+        0,
         1,
         metadata
       )
@@ -207,13 +209,11 @@ defmodule PrismaticWeb.Observability.SecurityIntegration do
   end
 
   defp count_failed_authentications(audit_stats) do
-    audit_stats.events_by_type
-    |> Map.get("authentication_failure", 0)
+    Map.get(audit_stats.events_by_type, "authentication_failure", 0)
   end
 
   defp count_privilege_violations(audit_stats) do
-    audit_stats.events_by_type
-    |> Map.get("authorization_denied", 0)
+    Map.get(audit_stats.events_by_type, "authorization_denied", 0)
   end
 
   defp detect_suspicious_activities(audit_stats) do
@@ -291,14 +291,18 @@ defmodule PrismaticWeb.Observability.SecurityIntegration do
   end
 
   defp log_security_event(alert) do
-    AuditStore.log_event("security_alert_triggered", %{
-      alert_id: alert.id,
-      alert_title: alert.title,
-      severity: alert.severity,
-      metric_name: alert.metric_name,
-      threshold: alert.threshold,
-      actual_value: alert.actual_value
-    }, actor_id: "observability_system")
+    AuditStore.log_event(
+      "security_alert_triggered",
+      %{
+        alert_id: alert.id,
+        alert_title: alert.title,
+        severity: alert.severity,
+        metric_name: alert.metric_name,
+        threshold: alert.threshold,
+        actual_value: alert.actual_value
+      },
+      actor_id: "observability_system"
+    )
   end
 
   defp record_compliance_event(alert) do
@@ -334,7 +338,7 @@ defmodule PrismaticWeb.Observability.SecurityIntegration do
     resource = metadata[:resource]
 
     String.contains?(to_string(resource), "admin") and
-    not String.contains?(to_string(action), "admin")
+      not String.contains?(to_string(action), "admin")
   end
 
   defp detect_unusual_access_times(_audit_stats), do: 0
@@ -379,7 +383,8 @@ defmodule PrismaticWeb.Observability.SecurityIntegration do
 
   defp get_recent_failures_by_ip(ip_address) do
     case ip_address do
-      "192.168.1.100" -> 6  # Simulated brute force
+      # Simulated brute force
+      "192.168.1.100" -> 6
       _ -> 1
     end
   end

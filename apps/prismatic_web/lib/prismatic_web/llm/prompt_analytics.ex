@@ -25,6 +25,7 @@ defmodule PrismaticWeb.PromptAnalytics do
   """
 
   import Ecto.Query, warn: false
+
   alias PrismaticWeb.Repo
   alias PrismaticWeb.Schemas.LlmPromptAnalytics
 
@@ -223,8 +224,10 @@ defmodule PrismaticWeb.PromptAnalytics do
       1.0
     else
       # Count executions without errors in result
-      success_query = base_query(prompt_id, "execution", start_date, end_date)
-      |> where([a], fragment("NOT (? ? 'error')", a.result, "?"))
+      success_query =
+        prompt_id
+        |> base_query("execution", start_date, end_date)
+        |> where([a], fragment("NOT (? ? 'error')", a.result, "?"))
 
       successes = Repo.aggregate(success_query, :count)
       successes / total
@@ -232,65 +235,73 @@ defmodule PrismaticWeb.PromptAnalytics do
   end
 
   defp usage_over_time(prompt_id, start_date, end_date, "hour") do
-    query = from a in LlmPromptAnalytics,
-      where: a.prompt_id == ^prompt_id,
-      where: a.created_at >= ^start_date,
-      where: a.created_at <= ^end_date,
-      where: a.event_type in ["execution", "test"],
-      group_by: fragment("date_trunc('hour', ?)", a.created_at),
-      select: %{
-        date: fragment("date_trunc('hour', ?)", a.created_at),
-        count: count(a.id)
-      },
-      order_by: [asc: fragment("date_trunc('hour', ?)", a.created_at)]
+    query =
+      from(a in LlmPromptAnalytics,
+        where: a.prompt_id == ^prompt_id,
+        where: a.created_at >= ^start_date,
+        where: a.created_at <= ^end_date,
+        where: a.event_type in ["execution", "test"],
+        group_by: fragment("date_trunc('hour', ?)", a.created_at),
+        select: %{
+          date: fragment("date_trunc('hour', ?)", a.created_at),
+          count: count(a.id)
+        },
+        order_by: [asc: fragment("date_trunc('hour', ?)", a.created_at)]
+      )
 
     Repo.all(query)
   end
 
   defp usage_over_time(prompt_id, start_date, end_date, "day") do
-    query = from a in LlmPromptAnalytics,
-      where: a.prompt_id == ^prompt_id,
-      where: a.created_at >= ^start_date,
-      where: a.created_at <= ^end_date,
-      where: a.event_type in ["execution", "test"],
-      group_by: fragment("DATE(?)", a.created_at),
-      select: %{
-        date: fragment("DATE(?)", a.created_at),
-        count: count(a.id)
-      },
-      order_by: [asc: fragment("DATE(?)", a.created_at)]
+    query =
+      from(a in LlmPromptAnalytics,
+        where: a.prompt_id == ^prompt_id,
+        where: a.created_at >= ^start_date,
+        where: a.created_at <= ^end_date,
+        where: a.event_type in ["execution", "test"],
+        group_by: fragment("DATE(?)", a.created_at),
+        select: %{
+          date: fragment("DATE(?)", a.created_at),
+          count: count(a.id)
+        },
+        order_by: [asc: fragment("DATE(?)", a.created_at)]
+      )
 
     Repo.all(query)
   end
 
   defp usage_over_time(prompt_id, start_date, end_date, "week") do
-    query = from a in LlmPromptAnalytics,
-      where: a.prompt_id == ^prompt_id,
-      where: a.created_at >= ^start_date,
-      where: a.created_at <= ^end_date,
-      where: a.event_type in ["execution", "test"],
-      group_by: fragment("date_trunc('week', ?)", a.created_at),
-      select: %{
-        date: fragment("date_trunc('week', ?)", a.created_at),
-        count: count(a.id)
-      },
-      order_by: [asc: fragment("date_trunc('week', ?)", a.created_at)]
+    query =
+      from(a in LlmPromptAnalytics,
+        where: a.prompt_id == ^prompt_id,
+        where: a.created_at >= ^start_date,
+        where: a.created_at <= ^end_date,
+        where: a.event_type in ["execution", "test"],
+        group_by: fragment("date_trunc('week', ?)", a.created_at),
+        select: %{
+          date: fragment("date_trunc('week', ?)", a.created_at),
+          count: count(a.id)
+        },
+        order_by: [asc: fragment("date_trunc('week', ?)", a.created_at)]
+      )
 
     Repo.all(query)
   end
 
   defp usage_over_time(prompt_id, start_date, end_date, "month") do
-    query = from a in LlmPromptAnalytics,
-      where: a.prompt_id == ^prompt_id,
-      where: a.created_at >= ^start_date,
-      where: a.created_at <= ^end_date,
-      where: a.event_type in ["execution", "test"],
-      group_by: fragment("date_trunc('month', ?)", a.created_at),
-      select: %{
-        date: fragment("date_trunc('month', ?)", a.created_at),
-        count: count(a.id)
-      },
-      order_by: [asc: fragment("date_trunc('month', ?)", a.created_at)]
+    query =
+      from(a in LlmPromptAnalytics,
+        where: a.prompt_id == ^prompt_id,
+        where: a.created_at >= ^start_date,
+        where: a.created_at <= ^end_date,
+        where: a.event_type in ["execution", "test"],
+        group_by: fragment("date_trunc('month', ?)", a.created_at),
+        select: %{
+          date: fragment("date_trunc('month', ?)", a.created_at),
+          count: count(a.id)
+        },
+        order_by: [asc: fragment("date_trunc('month', ?)", a.created_at)]
+      )
 
     Repo.all(query)
   end
@@ -300,26 +311,30 @@ defmodule PrismaticWeb.PromptAnalytics do
   defp top_users(prompt_id, start_date, end_date, opts) do
     limit = opts[:limit] || 10
 
-    query = from a in LlmPromptAnalytics,
-      where: a.prompt_id == ^prompt_id,
-      where: a.created_at >= ^start_date,
-      where: a.created_at <= ^end_date,
-      where: a.event_type in ["execution", "test"],
-      where: not is_nil(a.user_id),
-      group_by: a.user_id,
-      select: %{
-        user: a.user_id,
-        count: count(a.id)
-      },
-      order_by: [desc: count(a.id)],
-      limit: ^limit
+    query =
+      from(a in LlmPromptAnalytics,
+        where: a.prompt_id == ^prompt_id,
+        where: a.created_at >= ^start_date,
+        where: a.created_at <= ^end_date,
+        where: a.event_type in ["execution", "test"],
+        where: not is_nil(a.user_id),
+        group_by: a.user_id,
+        select: %{
+          user: a.user_id,
+          count: count(a.id)
+        },
+        order_by: [desc: count(a.id)],
+        limit: ^limit
+      )
 
     Repo.all(query)
   end
 
   defp total_tokens_used(prompt_id, start_date, end_date) do
-    query = base_query(prompt_id, "execution", start_date, end_date)
-    |> where([a], fragment("? ? 'usage'", a.result, "?"))
+    query =
+      prompt_id
+      |> base_query("execution", start_date, end_date)
+      |> where([a], fragment("? ? 'usage'", a.result, "?"))
 
     results = Repo.all(query)
 
@@ -334,14 +349,16 @@ defmodule PrismaticWeb.PromptAnalytics do
 
     # Rough estimate: $0.01 per 1000 tokens (GPT-4 pricing)
     # Real implementation would track provider/model for accurate pricing
-    (total_tokens / 1000) * 0.01
+    total_tokens / 1000 * 0.01
   end
 
   defp last_used_at(prompt_id) do
-    query = from a in LlmPromptAnalytics,
-      where: a.prompt_id == ^prompt_id,
-      where: a.event_type in ["execution", "test"],
-      select: max(a.created_at)
+    query =
+      from(a in LlmPromptAnalytics,
+        where: a.prompt_id == ^prompt_id,
+        where: a.event_type in ["execution", "test"],
+        select: max(a.created_at)
+      )
 
     Repo.one(query)
   end
@@ -375,21 +392,25 @@ defmodule PrismaticWeb.PromptAnalytics do
   end
 
   defp user_execution_count(user_id, start_date, end_date) do
-    query = from a in LlmPromptAnalytics,
-      where: a.user_id == ^user_id,
-      where: a.event_type == "execution",
-      where: a.created_at >= ^start_date,
-      where: a.created_at <= ^end_date
+    query =
+      from(a in LlmPromptAnalytics,
+        where: a.user_id == ^user_id,
+        where: a.event_type == "execution",
+        where: a.created_at >= ^start_date,
+        where: a.created_at <= ^end_date
+      )
 
     Repo.aggregate(query, :count)
   end
 
   defp user_test_count(user_id, start_date, end_date) do
-    query = from a in LlmPromptAnalytics,
-      where: a.user_id == ^user_id,
-      where: a.event_type == "test",
-      where: a.created_at >= ^start_date,
-      where: a.created_at <= ^end_date
+    query =
+      from(a in LlmPromptAnalytics,
+        where: a.user_id == ^user_id,
+        where: a.event_type == "test",
+        where: a.created_at >= ^start_date,
+        where: a.created_at <= ^end_date
+      )
 
     Repo.aggregate(query, :count)
   end
@@ -397,29 +418,33 @@ defmodule PrismaticWeb.PromptAnalytics do
   defp user_favorite_prompts(user_id, start_date, end_date, opts) do
     limit = opts[:limit] || 5
 
-    query = from a in LlmPromptAnalytics,
-      where: a.user_id == ^user_id,
-      where: a.event_type in ["execution", "test"],
-      where: a.created_at >= ^start_date,
-      where: a.created_at <= ^end_date,
-      group_by: a.prompt_id,
-      select: %{
-        prompt_id: a.prompt_id,
-        count: count(a.id)
-      },
-      order_by: [desc: count(a.id)],
-      limit: ^limit
+    query =
+      from(a in LlmPromptAnalytics,
+        where: a.user_id == ^user_id,
+        where: a.event_type in ["execution", "test"],
+        where: a.created_at >= ^start_date,
+        where: a.created_at <= ^end_date,
+        group_by: a.prompt_id,
+        select: %{
+          prompt_id: a.prompt_id,
+          count: count(a.id)
+        },
+        order_by: [desc: count(a.id)],
+        limit: ^limit
+      )
 
     Repo.all(query)
   end
 
   defp user_avg_execution_time(user_id, start_date, end_date) do
-    query = from a in LlmPromptAnalytics,
-      where: a.user_id == ^user_id,
-      where: a.event_type == "execution",
-      where: a.created_at >= ^start_date,
-      where: a.created_at <= ^end_date,
-      where: not is_nil(a.execution_time_ms)
+    query =
+      from(a in LlmPromptAnalytics,
+        where: a.user_id == ^user_id,
+        where: a.event_type == "execution",
+        where: a.created_at >= ^start_date,
+        where: a.created_at <= ^end_date,
+        where: not is_nil(a.execution_time_ms)
+      )
 
     case Repo.aggregate(query, :avg, :execution_time_ms) do
       nil -> 0
@@ -429,12 +454,14 @@ defmodule PrismaticWeb.PromptAnalytics do
   end
 
   defp user_total_tokens(user_id, start_date, end_date) do
-    query = from a in LlmPromptAnalytics,
-      where: a.user_id == ^user_id,
-      where: a.event_type == "execution",
-      where: a.created_at >= ^start_date,
-      where: a.created_at <= ^end_date,
-      where: fragment("? ? 'usage'", a.result, "?")
+    query =
+      from(a in LlmPromptAnalytics,
+        where: a.user_id == ^user_id,
+        where: a.event_type == "execution",
+        where: a.created_at >= ^start_date,
+        where: a.created_at <= ^end_date,
+        where: fragment("? ? 'usage'", a.result, "?")
+      )
 
     results = Repo.all(query)
 
@@ -459,17 +486,19 @@ defmodule PrismaticWeb.PromptAnalytics do
   end
 
   defp base_query(prompt_id, event_type, nil = _start_date, nil = _end_date) do
-    from a in LlmPromptAnalytics,
+    from(a in LlmPromptAnalytics,
       where: a.prompt_id == ^prompt_id,
       where: a.event_type == ^event_type
+    )
   end
 
   defp base_query(prompt_id, event_type, start_date, end_date) do
-    from a in LlmPromptAnalytics,
+    from(a in LlmPromptAnalytics,
       where: a.prompt_id == ^prompt_id,
       where: a.event_type == ^event_type,
       where: a.created_at >= ^start_date,
       where: a.created_at <= ^end_date
+    )
   end
 
   defp user_id_from_user(%{id: id}), do: id

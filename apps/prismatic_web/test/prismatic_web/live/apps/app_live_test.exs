@@ -162,23 +162,24 @@ defmodule PrismaticWeb.Apps.AppLiveTest do
       {:ok, show_live, _html} = live(conn, ~p"/apps/#{app.slug}")
 
       # Update app metrics
-  end
-      {:ok, updated_app} = Apps.update_app_metrics(user, app, %{usage_count: 100})
-
-      # Should receive the update and display new metrics
-      assert render(show_live) =~ "100"
     end
 
-    test "receives usage recording updates", %{conn: conn, app: app, user: user} do
-      {:ok, show_live, _html} = live(conn, ~p"/apps/#{app.slug}")
+    {:ok, updated_app} = Apps.update_app_metrics(user, app, %{usage_count: 100})
 
-      initial_usage = app.usage_count
+    # Should receive the update and display new metrics
+    assert render(show_live) =~ "100"
+  end
 
-      # Record usage from another source
-      {:ok, updated_app} = Apps.record_app_usage(user, app)
+  test "receives usage recording updates", %{conn: conn, app: app, user: user} do
+    {:ok, show_live, _html} = live(conn, ~p"/apps/#{app.slug}")
 
-      # Should receive the update and display new usage count
-      assert render(show_live) =~ to_string(initial_usage + 1)
+    initial_usage = app.usage_count
+
+    # Record usage from another source
+    {:ok, updated_app} = Apps.record_app_usage(user, app)
+
+    # Should receive the update and display new usage count
+    assert render(show_live) =~ to_string(initial_usage + 1)
   end
 
   describe "Security and permissions" do
@@ -186,12 +187,16 @@ defmodule PrismaticWeb.Apps.AppLiveTest do
 
     test "prevents access to unauthorized apps", %{conn: conn, user: user} do
       # Create a secret app
-      {:ok, secret_app} = Apps.register_app(user, Map.merge(@create_attrs, %{
-        slug: "secret-app",
-        name: "Secret App",
-        route: "/secret-app",
-        classification_level: "secret"
-      }))
+      {:ok, secret_app} =
+        Apps.register_app(
+          user,
+          Map.merge(@create_attrs, %{
+            slug: "secret-app",
+            name: "Secret App",
+            route: "/secret-app",
+            classification_level: "secret"
+          })
+        )
 
       # Assuming test user doesn't have secret clearance
       {:ok, show_live, _html} = live(conn, ~p"/apps/#{secret_app.slug}")
@@ -234,13 +239,14 @@ defmodule PrismaticWeb.Apps.AppLiveTest do
     end
 
     test "handles apps without optional fields", %{conn: conn, user: user} do
-      minimal_app = app_fixture(user, %{
-        slug: "minimal-app",
-        name: "Minimal App",
-        route: "/minimal-app",
-        capabilities: ["ops"],
-        classification_level: "public"
-      })
+      minimal_app =
+        app_fixture(user, %{
+          slug: "minimal-app",
+          name: "Minimal App",
+          route: "/minimal-app",
+          capabilities: ["ops"],
+          classification_level: "public"
+        })
 
       {:ok, _show_live, html} = live(conn, ~p"/apps/#{minimal_app.slug}")
 

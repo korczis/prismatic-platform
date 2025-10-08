@@ -1,17 +1,20 @@
 defmodule PrismaticWeb.Contexts.PromptVersionsTest do
   use PrismaticWeb.DataCase
 
-  alias PrismaticWeb.Contexts.{Prompts, PromptVersions}
-  alias PrismaticWeb.Schemas.{Prompt, PromptVersion}
+  alias PrismaticWeb.Contexts.Prompts
+  alias PrismaticWeb.Contexts.PromptVersions
+  alias PrismaticWeb.Schemas.Prompt
+  alias PrismaticWeb.Schemas.PromptVersion
 
   setup do
-    {:ok, prompt} = Prompts.create_prompt(%{
-      title: "Test Prompt",
-      body: "Hello {{NAME}}!",
-      description: "A test prompt",
-      tags: ["test"],
-      engine: "eex"
-    })
+    {:ok, prompt} =
+      Prompts.create_prompt(%{
+        title: "Test Prompt",
+        body: "Hello {{NAME}}!",
+        description: "A test prompt",
+        tags: ["test"],
+        engine: "eex"
+      })
 
     %{prompt: prompt}
   end
@@ -19,7 +22,7 @@ defmodule PrismaticWeb.Contexts.PromptVersionsTest do
   describe "create_version/4" do
     test "creates a version from a prompt", %{prompt: prompt} do
       assert {:ok, %PromptVersion{} = version} =
-        PromptVersions.create_version(prompt, "1.0.0", "user123", "Initial version")
+               PromptVersions.create_version(prompt, "1.0.0", "user123", "Initial version")
 
       assert version.prompt_id == prompt.id
       assert version.version_number == "1.0.0"
@@ -36,7 +39,7 @@ defmodule PrismaticWeb.Contexts.PromptVersionsTest do
 
     test "returns error with invalid version number", %{prompt: prompt} do
       assert {:error, %Ecto.Changeset{} = changeset} =
-        PromptVersions.create_version(prompt, "invalid", "user123")
+               PromptVersions.create_version(prompt, "invalid", "user123")
 
       assert changeset.errors[:version_number]
     end
@@ -45,7 +48,7 @@ defmodule PrismaticWeb.Contexts.PromptVersionsTest do
       assert {:ok, _version1} = PromptVersions.create_version(prompt, "1.0.0", "user123")
 
       assert {:error, %Ecto.Changeset{} = changeset} =
-        PromptVersions.create_version(prompt, "1.0.0", "user123")
+               PromptVersions.create_version(prompt, "1.0.0", "user123")
 
       assert changeset.errors[:version_number]
     end
@@ -75,8 +78,10 @@ defmodule PrismaticWeb.Contexts.PromptVersionsTest do
     test "returns version by prompt ID and version number", %{prompt: prompt} do
       {:ok, version} = PromptVersions.create_version(prompt, "1.0.0", "user123")
 
-      assert %PromptVersion{} = found_version =
-        PromptVersions.get_version_by_number(prompt.id, "1.0.0")
+      assert %PromptVersion{} =
+               found_version =
+               PromptVersions.get_version_by_number(prompt.id, "1.0.0")
+
       assert found_version.id == version.id
     end
 
@@ -139,10 +144,12 @@ defmodule PrismaticWeb.Contexts.PromptVersionsTest do
       {:ok, version1} = PromptVersions.create_version(prompt, "1.0.0", "user123")
 
       # Update prompt and create new version
-      {:ok, updated_prompt} = Prompts.update_prompt(prompt, %{
-        title: "Updated Title",
-        body: "Updated {{NAME}} body"
-      })
+      {:ok, updated_prompt} =
+        Prompts.update_prompt(prompt, %{
+          title: "Updated Title",
+          body: "Updated {{NAME}} body"
+        })
+
       {:ok, version2} = PromptVersions.create_version(updated_prompt, "1.1.0", "user123")
 
       assert {:ok, diff} = PromptVersions.compare_versions(version1, version2)
@@ -182,14 +189,15 @@ defmodule PrismaticWeb.Contexts.PromptVersionsTest do
       {:ok, version1} = PromptVersions.create_version(prompt, "1.0.0", "user123")
 
       # Update prompt
-      {:ok, updated_prompt} = Prompts.update_prompt(prompt, %{
-        title: "Updated Title",
-        body: "Updated body"
-      })
+      {:ok, updated_prompt} =
+        Prompts.update_prompt(prompt, %{
+          title: "Updated Title",
+          body: "Updated body"
+        })
 
       # Rollback to version1
       assert {:ok, %Prompt{} = rolled_back_prompt} =
-        PromptVersions.rollback_to_version(updated_prompt, version1.id, "user456")
+               PromptVersions.rollback_to_version(updated_prompt, version1.id, "user456")
 
       assert rolled_back_prompt.title == version1.title
       assert rolled_back_prompt.body == version1.body
@@ -198,7 +206,7 @@ defmodule PrismaticWeb.Contexts.PromptVersionsTest do
 
     test "returns error when version doesn't exist", %{prompt: prompt} do
       assert {:error, "Version not found"} =
-        PromptVersions.rollback_to_version(prompt, "nonexistent", "user123")
+               PromptVersions.rollback_to_version(prompt, "nonexistent", "user123")
     end
 
     test "returns error when version belongs to different prompt", %{prompt: prompt} do
@@ -207,7 +215,7 @@ defmodule PrismaticWeb.Contexts.PromptVersionsTest do
       {:ok, other_version} = PromptVersions.create_version(other_prompt, "1.0.0", "user123")
 
       assert {:error, "Version does not belong to this prompt"} =
-        PromptVersions.rollback_to_version(prompt, other_version.id, "user123")
+               PromptVersions.rollback_to_version(prompt, other_version.id, "user123")
     end
   end
 

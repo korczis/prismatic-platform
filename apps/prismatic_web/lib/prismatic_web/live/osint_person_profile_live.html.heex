@@ -19,7 +19,7 @@
               </svg>
             </.link>
             <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
-              <%= @person_data.basic_info.name %>
+              {@person_data.basic_info.name}
             </h1>
           </div>
           <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
@@ -153,7 +153,9 @@
           <!-- Basic Info Card -->
           <div class="lg:col-span-1">
             <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-              <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Basic Information</h3>
+              <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+                Basic Information
+              </h3>
 
               <div class="space-y-4">
                 <%= if length(@person_data.basic_info.photos) > 0 do %>
@@ -169,36 +171,44 @@
                 <dl class="space-y-2">
                   <%= if @person_data.basic_info.birth_date do %>
                     <div>
-                      <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Birth Date</dt>
+                      <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">
+                        Birth Date
+                      </dt>
                       <dd class="text-sm text-gray-900 dark:text-white">
-                        <%= format_date(@person_data.basic_info.birth_date) %>
+                        {format_date(@person_data.basic_info.birth_date)}
                       </dd>
                     </div>
                   <% end %>
 
                   <%= if @person_data.basic_info.location do %>
                     <div>
-                      <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Location</dt>
+                      <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">
+                        Location
+                      </dt>
                       <dd class="text-sm text-gray-900 dark:text-white">
-                        <%= @person_data.basic_info.location %>
+                        {@person_data.basic_info.location}
                       </dd>
                     </div>
                   <% end %>
 
                   <%= if @person_data.basic_info.occupation do %>
                     <div>
-                      <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Occupation</dt>
+                      <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">
+                        Occupation
+                      </dt>
                       <dd class="text-sm text-gray-900 dark:text-white">
-                        <%= @person_data.basic_info.occupation %>
+                        {@person_data.basic_info.occupation}
                       </dd>
                     </div>
                   <% end %>
 
                   <%= if length(@person_data.basic_info.aliases) > 0 do %>
                     <div>
-                      <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Known Aliases</dt>
+                      <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">
+                        Known Aliases
+                      </dt>
                       <dd class="text-sm text-gray-900 dark:text-white">
-                        <%= Enum.join(@person_data.basic_info.aliases, ", ") %>
+                        {Enum.join(@person_data.basic_info.aliases, ", ")}
                       </dd>
                     </div>
                   <% end %>
@@ -228,7 +238,7 @@
                   </div>
                   <div class="ml-4">
                     <p class="text-2xl font-bold text-gray-900 dark:text-white">
-                      <%= length(@person_data.business.companies) %>
+                      {length(@person_data.business.companies)}
                     </p>
                     <p class="text-sm text-gray-600 dark:text-gray-400">Business Connections</p>
                   </div>
@@ -254,7 +264,7 @@
                   </div>
                   <div class="ml-4">
                     <p class="text-2xl font-bold text-gray-900 dark:text-white">
-                      <%= length(@person_data.legal.court_cases) %>
+                      {length(@person_data.legal.court_cases)}
                     </p>
                     <p class="text-sm text-gray-600 dark:text-gray-400">Legal Proceedings</p>
                   </div>
@@ -280,7 +290,7 @@
                   </div>
                   <div class="ml-4">
                     <p class="text-2xl font-bold text-gray-900 dark:text-white">
-                      <%= length(@person_data.media.news_mentions) %>
+                      {length(@person_data.media.news_mentions)}
                     </p>
                     <p class="text-sm text-gray-600 dark:text-gray-400">Media Mentions</p>
                   </div>
@@ -306,7 +316,7 @@
                   </div>
                   <div class="ml-4">
                     <p class="text-2xl font-bold text-gray-900 dark:text-white">
-                      <%= length(@person_data.relationships) %>
+                      {length(@person_data.relationships)}
                     </p>
                     <p class="text-sm text-gray-600 dark:text-gray-400">Known Relationships</p>
                   </div>
@@ -327,7 +337,7 @@
             <div class="mb-6 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
               <p class="text-sm font-medium text-blue-900 dark:text-blue-300">Current Party</p>
               <p class="text-xl font-bold text-blue-600 dark:text-blue-400">
-                <%= @person_data.political.party %>
+                {@person_data.political.party}
               </p>
             </div>
           <% end %>
@@ -340,10 +350,10 @@
               <div class="space-y-2">
                 <%= for position <- @person_data.political.positions do %>
                   <div class="p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
-                    <p class="font-medium text-gray-900 dark:text-white"><%= position["title"] %></p>
+                    <p class="font-medium text-gray-900 dark:text-white">{position["title"]}</p>
                     <%= if position["organization"] do %>
                       <p class="text-sm text-gray-600 dark:text-gray-400">
-                        <%= position["organization"] %>
+                        {position["organization"]}
                       </p>
                     <% end %>
                   </div>
@@ -367,15 +377,17 @@
                   <div class="flex items-start justify-between">
                     <div>
                       <h4 class="font-semibold text-gray-900 dark:text-white">
-                        <%= company["name"] %>
+                        {company["name"]}
                       </h4>
                       <%= if company["ico"] do %>
-                        <p class="text-sm text-gray-600 dark:text-gray-400">IČO: <%= company["ico"] %></p>
+                        <p class="text-sm text-gray-600 dark:text-gray-400">
+                          IČO: {company["ico"]}
+                        </p>
                       <% end %>
                     </div>
                     <%= if company["role"] do %>
                       <span class="px-3 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 rounded-full text-sm">
-                        <%= company["role"] %>
+                        {company["role"]}
                       </span>
                     <% end %>
                   </div>
@@ -400,20 +412,20 @@
                 <div class="p-4 border border-gray-200 dark:border-gray-700 rounded-lg">
                   <div class="flex items-start justify-between mb-2">
                     <h4 class="font-semibold text-gray-900 dark:text-white">
-                      <%= case["case_number"] || "Unknown Case" %>
+                      {case["case_number"] || "Unknown Case"}
                     </h4>
                     <%= if case["status"] do %>
                       <span class="px-3 py-1 bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-200 rounded-full text-sm">
-                        <%= case["status"] %>
+                        {case["status"]}
                       </span>
                     <% end %>
                   </div>
                   <%= if case["court"] do %>
-                    <p class="text-sm text-gray-600 dark:text-gray-400">Court: <%= case["court"] %></p>
+                    <p class="text-sm text-gray-600 dark:text-gray-400">Court: {case["court"]}</p>
                   <% end %>
                   <%= if case["date"] do %>
                     <p class="text-sm text-gray-600 dark:text-gray-400">
-                      Date: <%= format_date(case["date"]) %>
+                      Date: {format_date(case["date"])}
                     </p>
                   <% end %>
                 </div>
@@ -436,11 +448,11 @@
               <%= for mention <- Enum.take(@person_data.media.news_mentions, 10) do %>
                 <div class="p-4 border border-gray-200 dark:border-gray-700 rounded-lg">
                   <h4 class="font-semibold text-gray-900 dark:text-white mb-1">
-                    <%= mention["title"] %>
+                    {mention["title"]}
                   </h4>
                   <%= if mention["source"] do %>
                     <p class="text-sm text-gray-600 dark:text-gray-400">
-                      <%= mention["source"] %> • <%= format_date(mention["date"]) %>
+                      {mention["source"]} • {format_date(mention["date"])}
                     </p>
                   <% end %>
                   <%= if mention["url"] do %>
@@ -475,11 +487,11 @@
                     <div class="w-10 h-10 rounded-full bg-gray-200 dark:bg-gray-700 mr-3"></div>
                     <div>
                       <h4 class="font-semibold text-gray-900 dark:text-white">
-                        <%= profile["platform"] %>
+                        {profile["platform"]}
                       </h4>
                       <%= if profile["username"] do %>
                         <p class="text-sm text-gray-600 dark:text-gray-400">
-                          @<%= profile["username"] %>
+                          @{profile["username"]}
                         </p>
                       <% end %>
                     </div>

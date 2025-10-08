@@ -42,16 +42,18 @@ defmodule PrismaticWeb.Apps.Registry do
   """
 
   use GenServer
-  require Logger
 
   alias PrismaticWeb.Schemas.AppRegistry
+
+  require Logger
 
   @table_apps_by_id :apps_registry_by_id
   @table_apps_by_slug :apps_registry_by_slug
   @table_apps_by_capability :apps_registry_by_capability
   @table_apps_metadata :apps_registry_metadata
 
-  @cache_ttl_ms 5 * 60 * 1000  # 5 minutes
+  # 5 minutes
+  @cache_ttl_ms 5 * 60 * 1000
   @warming_batch_size 100
 
   # Client API
@@ -269,10 +271,11 @@ defmodule PrismaticWeb.Apps.Registry do
 
     # Cache by capabilities
     Enum.each(app.capabilities, fn capability ->
-      existing_apps = case :ets.lookup(@table_apps_by_capability, capability) do
-        [{^capability, apps, _}] -> apps
-        [] -> []
-      end
+      existing_apps =
+        case :ets.lookup(@table_apps_by_capability, capability) do
+          [{^capability, apps, _}] -> apps
+          [] -> []
+        end
 
       updated_apps = [app | Enum.reject(existing_apps, &(&1.id == app.id))]
       :ets.insert(@table_apps_by_capability, {capability, updated_apps, now})
@@ -294,18 +297,22 @@ defmodule PrismaticWeb.Apps.Registry do
           case :ets.lookup(@table_apps_by_capability, capability) do
             [{^capability, apps, cached_at}] ->
               updated_apps = Enum.reject(apps, &(&1.id == app_id))
+
               if Enum.empty?(updated_apps) do
                 :ets.delete(@table_apps_by_capability, capability)
               else
                 :ets.insert(@table_apps_by_capability, {capability, updated_apps, cached_at})
               end
-            [] -> :ok
+
+            [] ->
+              :ok
           end
         end)
 
         increment_counter(:cache_evictions)
 
-      [] -> :ok
+      [] ->
+        :ok
     end
   end
 
@@ -313,7 +320,9 @@ defmodule PrismaticWeb.Apps.Registry do
     case :ets.lookup(@table_apps_by_slug, slug) do
       [{^slug, app, _}] ->
         evict_app_internal(app.id)
-      [] -> :ok
+
+      [] ->
+        :ok
     end
   end
 
@@ -347,14 +356,19 @@ defmodule PrismaticWeb.Apps.Registry do
   end
 
   defp cleanup_table(table, now) do
-    expired_keys = :ets.foldl(fn
-      {key, _value, cached_at}, acc ->
-        if cache_expired?(cached_at, now) do
-          [key | acc]
-        else
-          acc
-        end
-    end, [], table)
+    expired_keys =
+      :ets.foldl(
+        fn
+          {key, _value, cached_at}, acc ->
+            if cache_expired?(cached_at, now) do
+              [key | acc]
+            else
+              acc
+            end
+        end,
+        [],
+        table
+      )
 
     Enum.each(expired_keys, &:ets.delete(table, &1))
     length(expired_keys)
@@ -365,7 +379,7 @@ defmodule PrismaticWeb.Apps.Registry do
   end
 
   defp cache_expired?(cached_at, now) do
-    (now - cached_at) > @cache_ttl_ms
+    now - cached_at > @cache_ttl_ms
   end
 
   defp schedule_cleanup do
@@ -407,7 +421,7 @@ defmodule PrismaticWeb.Apps.Registry do
   end
 
   defp get_cache_stats do
-    stats = :ets.tab2list(@table_apps_metadata) |> Enum.into(%{})
+    stats = @table_apps_metadata |> :ets.tab2list() |> Map.new()
 
     total_hits = stats[:cache_hits_by_id] + stats[:cache_hits_by_slug] + stats[:cache_hits_by_capability]
     total_misses = stats[:cache_misses_by_id] + stats[:cache_misses_by_slug] + stats[:cache_misses_by_capability]

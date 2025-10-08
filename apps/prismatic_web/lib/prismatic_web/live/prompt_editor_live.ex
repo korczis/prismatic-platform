@@ -22,16 +22,16 @@ defmodule PrismaticWeb.PromptEditorLive do
 
   use PrismaticWeb, :live_view
 
-  alias PrismaticWeb.Contexts.Prompts
-  alias PrismaticWeb.Schemas.Prompt
-  alias PrismaticWeb.Prompts.{VariableParser, Renderer}
   alias PrismaticWeb.Components.CrossDomainNavigation
+  alias PrismaticWeb.Contexts.Prompts
+  alias PrismaticWeb.PromptEditorLive.Components.PromptMetadataComponent
+  alias PrismaticWeb.PromptEditorLive.Components.PromptPreviewComponent
+  alias PrismaticWeb.PromptEditorLive.Components.VariableFormComponent
+  alias PrismaticWeb.Prompts.Renderer
+  alias PrismaticWeb.Prompts.VariableParser
+  alias PrismaticWeb.Schemas.Prompt
 
   # Alias our custom components
-  alias PrismaticWeb.PromptEditorLive.Components.VariableFormComponent
-  alias PrismaticWeb.PromptEditorLive.Components.PromptPreviewComponent
-  alias PrismaticWeb.PromptEditorLive.Components.PromptMetadataComponent
-
   @impl true
   def mount(params, _session, socket) do
     prompt_id = Map.get(params, "id")
@@ -99,7 +99,6 @@ defmodule PrismaticWeb.PromptEditorLive do
   def handle_event("publish_prompt", %{"prompt" => prompt_params}, socket) do
     with {:ok, prompt} <- save_prompt_draft(socket.assigns.prompt, prompt_params, socket.assigns.current_user),
          {:ok, published_prompt} <- Prompts.publish_prompt(prompt, socket.assigns.current_user, "Published from editor") do
-
       socket =
         socket
         |> assign(:prompt, published_prompt)
@@ -117,9 +116,7 @@ defmodule PrismaticWeb.PromptEditorLive do
         {:noreply, socket}
 
       {:error, message} when is_binary(message) ->
-        socket =
-          socket
-          |> put_flash(:error, message)
+        socket = put_flash(socket, :error, message)
 
         {:noreply, socket}
     end
@@ -172,9 +169,7 @@ defmodule PrismaticWeb.PromptEditorLive do
   def handle_event("auto_generate_slug", %{"title" => title}, socket) do
     slug = generate_slug_from_title(title)
 
-    changeset =
-      socket.assigns.changeset
-      |> Ecto.Changeset.put_change(:slug, slug)
+    changeset = Ecto.Changeset.put_change(socket.assigns.changeset, :slug, slug)
 
     {:noreply, assign(socket, :changeset, changeset)}
   end
@@ -184,7 +179,8 @@ defmodule PrismaticWeb.PromptEditorLive do
   defp assign_initial_state(socket, prompt_id) do
     socket
     |> assign(:prompt_id, prompt_id)
-    |> assign(:current_user, "system") # TODO: Get from session
+    # TODO: Get from session
+    |> assign(:current_user, "system")
     |> assign(:extracted_variables, %{})
     |> assign(:variable_values, %{})
     |> assign(:preview_content, "")
@@ -231,18 +227,15 @@ defmodule PrismaticWeb.PromptEditorLive do
   end
 
   defp apply_action(socket, :new, _params) do
-    socket
-    |> assign(:page_title, "New Prompt")
+    assign(socket, :page_title, "New Prompt")
   end
 
   defp apply_action(socket, :edit, %{"id" => _id}) do
-    socket
-    |> assign(:page_title, "Edit Prompt")
+    assign(socket, :page_title, "Edit Prompt")
   end
 
   defp apply_action(socket, :show, %{"id" => _id}) do
-    socket
-    |> assign(:page_title, "View Prompt")
+    assign(socket, :page_title, "View Prompt")
   end
 
   defp extract_variables_from_body(body) when is_binary(body) do
@@ -321,8 +314,8 @@ defmodule PrismaticWeb.PromptEditorLive do
       <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
         <!-- Cross-domain navigation -->
         <CrossDomainNavigation.render current_domain="prompts" />
-
-        <!-- Main editor container -->
+        
+    <!-- Main editor container -->
         <div class="container mx-auto px-4 py-6">
           <!-- Header -->
           <div class="mb-6">
@@ -335,16 +328,15 @@ defmodule PrismaticWeb.PromptEditorLive do
                   Create and edit prompt templates with real-time variable detection
                 </p>
               </div>
-
-              <!-- Action buttons -->
+              
+    <!-- Action buttons -->
               <div class="flex items-center space-x-3">
                 <button
                   type="button"
                   phx-click="discard_changes"
                   class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700"
                 >
-                  <.icon name="hero-arrow-uturn-left" class="w-4 h-4 mr-2" />
-                  Discard
+                  <.icon name="hero-arrow-uturn-left" class="w-4 h-4 mr-2" /> Discard
                 </button>
 
                 <button
@@ -353,8 +345,7 @@ defmodule PrismaticWeb.PromptEditorLive do
                   phx-value-prompt={Jason.encode!(form_data(@changeset))}
                   class="px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
                 >
-                  <.icon name="hero-document-text" class="w-4 h-4 mr-2" />
-                  Save Draft
+                  <.icon name="hero-document-text" class="w-4 h-4 mr-2" /> Save Draft
                 </button>
 
                 <button
@@ -364,14 +355,13 @@ defmodule PrismaticWeb.PromptEditorLive do
                   class="px-4 py-2 text-sm font-medium text-white bg-green-600 border border-transparent rounded-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
                   disabled={@changeset.valid? == false or @security_errors != []}
                 >
-                  <.icon name="hero-rocket-launch" class="w-4 h-4 mr-2" />
-                  Publish
+                  <.icon name="hero-rocket-launch" class="w-4 h-4 mr-2" /> Publish
                 </button>
               </div>
             </div>
           </div>
-
-          <!-- Security errors -->
+          
+    <!-- Security errors -->
           <div :if={@security_errors != []} class="mb-6">
             <div class="bg-red-50 border border-red-200 rounded-md p-4 dark:bg-red-900/20 dark:border-red-800">
               <div class="flex">
@@ -391,8 +381,8 @@ defmodule PrismaticWeb.PromptEditorLive do
               </div>
             </div>
           </div>
-
-          <!-- Three-panel layout -->
+          
+    <!-- Three-panel layout -->
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <!-- Left Panel: Metadata -->
             <div class={[
@@ -424,8 +414,8 @@ defmodule PrismaticWeb.PromptEditorLive do
                 </div>
               </div>
             </div>
-
-            <!-- Center Panel: Editor -->
+            
+    <!-- Center Panel: Editor -->
             <div class="lg:col-span-6">
               <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
                 <div class="px-4 py-3 border-b border-gray-200 dark:border-gray-700">
@@ -455,8 +445,8 @@ defmodule PrismaticWeb.PromptEditorLive do
                   </.form>
                 </div>
               </div>
-
-              <!-- Preview Panel -->
+              
+    <!-- Preview Panel -->
               <div class="mt-6 bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
                 <div class="px-4 py-3 border-b border-gray-200 dark:border-gray-700">
                   <div class="flex items-center justify-between">
@@ -468,7 +458,9 @@ defmodule PrismaticWeb.PromptEditorLive do
                         phx-change="change_preview_mode"
                         class="text-xs border-gray-300 rounded-md dark:border-gray-600 dark:bg-gray-700"
                       >
-                        <option value="rendered" selected={@preview_mode == "rendered"}>Rendered</option>
+                        <option value="rendered" selected={@preview_mode == "rendered"}>
+                          Rendered
+                        </option>
                         <option value="raw" selected={@preview_mode == "raw"}>Raw</option>
                         <option value="html" selected={@preview_mode == "html"}>HTML</option>
                       </select>
@@ -486,8 +478,8 @@ defmodule PrismaticWeb.PromptEditorLive do
                 </div>
               </div>
             </div>
-
-            <!-- Right Panel: Variables -->
+            
+    <!-- Right Panel: Variables -->
             <div class={[
               "lg:col-span-3",
               "variables-panel" in @collapsed_panels && "hidden lg:block"
@@ -526,5 +518,4 @@ defmodule PrismaticWeb.PromptEditorLive do
     </Layouts.app>
     """
   end
-
 end

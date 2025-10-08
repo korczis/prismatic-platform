@@ -13,6 +13,10 @@ defmodule PrismaticWeb.KernelDashboardLive do
 
   import PrismaticWeb.Components.Navigation
 
+  alias PrismaticKernel.Core.ModeManager
+  alias PrismaticKernel.Health.Monitor
+  alias PrismaticKernel.Operations.Manager
+
   @impl true
   def mount(_params, _session, socket) do
     if connected?(socket) do
@@ -79,31 +83,27 @@ defmodule PrismaticWeb.KernelDashboardLive do
 
   @impl true
   def handle_event("heal_system", _params, socket) do
-    try do
-      case PrismaticKernel.Operations.Manager.start_operation(%{
-        operation_type: "heal",
-        mode: socket.assigns.current_mode,
-        issue_type: "manual_trigger",
-        issue_description: "Manual healing operation triggered from dashboard"
-      }) do
-        {:ok, operation_id} ->
-          {:noreply,
-           socket
-           |> put_flash(:info, "Healing operation started: #{operation_id}")
-           |> load_recent_operations()}
-
-        {:error, reason} ->
-          {:noreply,
-           socket
-           |> put_flash(:error, "Failed to start healing operation: #{inspect(reason)}")}
-      end
-    rescue
-      UndefinedFunctionError ->
+    case Manager.start_operation(%{
+           operation_type: "heal",
+           mode: socket.assigns.current_mode,
+           issue_type: "manual_trigger",
+           issue_description: "Manual healing operation triggered from dashboard"
+         }) do
+      {:ok, operation_id} ->
         {:noreply,
          socket
-         |> put_flash(:info, "Healing operation started (demo mode): op_demo_#{System.unique_integer()}")
+         |> put_flash(:info, "Healing operation started: #{operation_id}")
          |> load_recent_operations()}
+
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, "Failed to start healing operation: #{inspect(reason)}")}
     end
+  rescue
+    UndefinedFunctionError ->
+      {:noreply,
+       socket
+       |> put_flash(:info, "Healing operation started (demo mode): op_demo_#{System.unique_integer()}")
+       |> load_recent_operations()}
   end
 
   @impl true
@@ -111,7 +111,7 @@ defmodule PrismaticWeb.KernelDashboardLive do
     mode_atom = String.to_existing_atom(mode)
 
     try do
-      case PrismaticKernel.Core.ModeManager.set_mode(mode_atom, reason: "Dashboard mode change") do
+      case ModeManager.set_mode(mode_atom, reason: "Dashboard mode change") do
         :ok ->
           {:noreply,
            socket
@@ -119,9 +119,7 @@ defmodule PrismaticWeb.KernelDashboardLive do
            |> put_flash(:info, "Kernel mode changed to #{String.upcase(mode)}")}
 
         {:error, reason} ->
-          {:noreply,
-           socket
-           |> put_flash(:error, "Failed to change mode: #{inspect(reason)}")}
+          {:noreply, put_flash(socket, :error, "Failed to change mode: #{inspect(reason)}")}
       end
     rescue
       UndefinedFunctionError ->
@@ -134,33 +132,27 @@ defmodule PrismaticWeb.KernelDashboardLive do
 
   @impl true
   def handle_event("emergency_stop", _params, socket) do
-    {:noreply,
-     socket
-     |> put_flash(:info, "Emergency stop triggered - all kernel operations halted")}
+    {:noreply, put_flash(socket, :info, "Emergency stop triggered - all kernel operations halted")}
   end
 
   @impl true
   def handle_event("run_diagnostics", _params, socket) do
-    try do
-      case PrismaticKernel.Health.Monitor.run_health_check() do
-        {:ok, _result} ->
-          {:noreply,
-           socket
-           |> put_flash(:info, "Diagnostic check started")
-           |> load_health_status()}
-
-        {:error, reason} ->
-          {:noreply,
-           socket
-           |> put_flash(:error, "Failed to start diagnostics: #{inspect(reason)}")}
-      end
-    rescue
-      UndefinedFunctionError ->
+    case Monitor.run_health_check() do
+      {:ok, _result} ->
         {:noreply,
          socket
-         |> put_flash(:info, "Diagnostic check started (demo mode)")
+         |> put_flash(:info, "Diagnostic check started")
          |> load_health_status()}
+
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, "Failed to start diagnostics: #{inspect(reason)}")}
     end
+  rescue
+    UndefinedFunctionError ->
+      {:noreply,
+       socket
+       |> put_flash(:info, "Diagnostic check started (demo mode)")
+       |> load_health_status()}
   end
 
   @impl true
@@ -179,38 +171,32 @@ defmodule PrismaticWeb.KernelDashboardLive do
   end
 
   defp load_health_status(socket) do
-    try do
-      case PrismaticKernel.Health.Monitor.get_status() do
-        {:ok, status} ->
-          assign(socket, :health_status, status)
+    case Monitor.get_status() do
+      {:ok, status} ->
+        assign(socket, :health_status, status)
 
-        {:error, _} ->
-          assign(socket, :health_status, generate_mock_health_status())
-      end
-    rescue
-      UndefinedFunctionError ->
+      {:error, _} ->
         assign(socket, :health_status, generate_mock_health_status())
     end
+  rescue
+    UndefinedFunctionError ->
+      assign(socket, :health_status, generate_mock_health_status())
   end
 
   defp load_current_mode(socket) do
-    try do
-      mode = PrismaticKernel.Core.ModeManager.get_current_mode()
-      assign(socket, :current_mode, mode)
-    rescue
-      UndefinedFunctionError ->
-        assign(socket, :current_mode, :assist)
-    end
+    mode = ModeManager.get_current_mode()
+    assign(socket, :current_mode, mode)
+  rescue
+    UndefinedFunctionError ->
+      assign(socket, :current_mode, :assist)
   end
 
   defp load_recent_operations(socket) do
-    try do
-      operations = PrismaticKernel.Operations.Manager.list_operation_history(10)
-      assign(socket, :recent_operations, operations)
-    rescue
-      UndefinedFunctionError ->
-        assign(socket, :recent_operations, generate_mock_operations())
-    end
+    operations = Manager.list_operation_history(10)
+    assign(socket, :recent_operations, operations)
+  rescue
+    UndefinedFunctionError ->
+      assign(socket, :recent_operations, generate_mock_operations())
   end
 
   defp generate_mock_health_status do
@@ -224,6 +210,7 @@ defmodule PrismaticWeb.KernelDashboardLive do
 
   defp generate_mock_operations do
     now = DateTime.utc_now()
+
     [
       %{
         operation_id: "op_demo_001",
@@ -258,39 +245,42 @@ defmodule PrismaticWeb.KernelDashboardLive do
     # Generate alerts based on system status
     alerts = []
 
-    alerts = if socket.assigns.health_status[:status] == :critical do
-      [create_alert("critical", "System Health Critical", "Multiple diagnostic checks are failing") | alerts]
-    else
-      alerts
-    end
+    alerts =
+      if socket.assigns.health_status[:status] == :critical do
+        [create_alert("critical", "System Health Critical", "Multiple diagnostic checks are failing") | alerts]
+      else
+        alerts
+      end
 
-    alerts = if socket.assigns.system_metrics[:cpu_usage] > 80 do
-      [create_alert("warning", "High CPU Usage", "CPU usage is above 80%") | alerts]
-    else
-      alerts
-    end
+    alerts =
+      if socket.assigns.system_metrics[:cpu_usage] > 80 do
+        [create_alert("warning", "High CPU Usage", "CPU usage is above 80%") | alerts]
+      else
+        alerts
+      end
 
     assign(socket, :alerts, alerts)
   end
 
   defp update_alerts_from_health(socket, health_result) do
-    alerts = case health_result.status do
-      :critical ->
-        [create_alert("critical", "Health Check Failed", "Critical issues detected in system health")]
+    alerts =
+      case health_result.status do
+        :critical ->
+          [create_alert("critical", "Health Check Failed", "Critical issues detected in system health")]
 
-      :warning ->
-        [create_alert("warning", "Health Warning", "Some health checks are showing warnings")]
+        :warning ->
+          [create_alert("warning", "Health Warning", "Some health checks are showing warnings")]
 
-      _ ->
-        []
-    end
+        _ ->
+          []
+      end
 
     assign(socket, :alerts, alerts)
   end
 
   defp create_alert(level, title, message) do
     %{
-      id: :crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower),
+      id: 8 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower),
       level: level,
       title: title,
       message: message,
@@ -309,7 +299,9 @@ defmodule PrismaticWeb.KernelDashboardLive do
         assign(socket, :alerts, [alert | socket.assigns.alerts])
 
       :completed ->
-        alert = create_alert("success", "Operation Completed", "Operation #{operation.operation_id} completed successfully")
+        alert =
+          create_alert("success", "Operation Completed", "Operation #{operation.operation_id} completed successfully")
+
         assign(socket, :alerts, [alert | socket.assigns.alerts])
 
       _ ->
@@ -354,16 +346,16 @@ defmodule PrismaticWeb.KernelDashboardLive do
           page_title="Kernel Dashboard"
         />
       </div>
-
-      <!-- Page Header -->
+      
+    <!-- Page Header -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <.page_header
           title="Prismatic Self-Healing Kernel"
           subtitle="Real-time monitoring and control of the autonomous system health management"
         />
       </div>
-
-      <!-- Main Content -->
+      
+    <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <!-- Alerts Section -->
         <%= if length(@alerts) > 0 do %>
@@ -390,8 +382,8 @@ defmodule PrismaticWeb.KernelDashboardLive do
             <% end %>
           </div>
         <% end %>
-
-        <!-- Status Overview -->
+        
+    <!-- Status Overview -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           <!-- System Health -->
           <div class={"bg-white rounded-lg shadow-md border-2 p-6 #{get_status_bg(@health_status[:status])}"}>
@@ -408,8 +400,8 @@ defmodule PrismaticWeb.KernelDashboardLive do
               <.icon name="hero-heart" class={"w-8 h-8 #{get_status_color(@health_status[:status])}"} />
             </div>
           </div>
-
-          <!-- Current Mode -->
+          
+    <!-- Current Mode -->
           <div class="bg-white rounded-lg shadow-md border border-gray-200 p-6">
             <div class="flex items-center justify-between">
               <div>
@@ -419,18 +411,22 @@ defmodule PrismaticWeb.KernelDashboardLive do
                 </p>
                 <p class="text-xs text-gray-500 mt-1">
                   <%= case @current_mode do %>
-                    <% :auto -> %>Auto-healing enabled
-                    <% :assist -> %>Human approval required
-                    <% :drive -> %>Manual control
-                    <% _ -> %>Unknown mode
+                    <% :auto -> %>
+                      Auto-healing enabled
+                    <% :assist -> %>
+                      Human approval required
+                    <% :drive -> %>
+                      Manual control
+                    <% _ -> %>
+                      Unknown mode
                   <% end %>
                 </p>
               </div>
               <.icon name="hero-cog-6-tooth" class="w-8 h-8 text-indigo-500" />
             </div>
           </div>
-
-          <!-- Active Operations -->
+          
+    <!-- Active Operations -->
           <div class="bg-white rounded-lg shadow-md border border-gray-200 p-6">
             <div class="flex items-center justify-between">
               <div>
@@ -445,8 +441,8 @@ defmodule PrismaticWeb.KernelDashboardLive do
               <.icon name="hero-play" class="w-8 h-8 text-blue-500" />
             </div>
           </div>
-
-          <!-- System Uptime -->
+          
+    <!-- System Uptime -->
           <div class="bg-white rounded-lg shadow-md border border-gray-200 p-6">
             <div class="flex items-center justify-between">
               <div>
@@ -462,8 +458,8 @@ defmodule PrismaticWeb.KernelDashboardLive do
             </div>
           </div>
         </div>
-
-        <!-- Quick Actions -->
+        
+    <!-- Quick Actions -->
         <div class="bg-white rounded-lg shadow-md border border-gray-200 p-6 mb-8">
           <h3 class="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -471,16 +467,14 @@ defmodule PrismaticWeb.KernelDashboardLive do
               phx-click="heal_system"
               class="inline-flex items-center justify-center px-4 py-3 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
             >
-              <.icon name="hero-wrench-screwdriver" class="w-4 h-4 mr-2" />
-              Heal System
+              <.icon name="hero-wrench-screwdriver" class="w-4 h-4 mr-2" /> Heal System
             </button>
 
             <button
               phx-click="run_diagnostics"
               class="inline-flex items-center justify-center px-4 py-3 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
             >
-              <.icon name="hero-magnifying-glass" class="w-4 h-4 mr-2" />
-              Run Diagnostics
+              <.icon name="hero-magnifying-glass" class="w-4 h-4 mr-2" /> Run Diagnostics
             </button>
 
             <div class="relative">
@@ -499,13 +493,12 @@ defmodule PrismaticWeb.KernelDashboardLive do
               phx-click="emergency_stop"
               class="inline-flex items-center justify-center px-4 py-3 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
             >
-              <.icon name="hero-stop" class="w-4 h-4 mr-2" />
-              Emergency Stop
+              <.icon name="hero-stop" class="w-4 h-4 mr-2" /> Emergency Stop
             </button>
           </div>
         </div>
-
-        <!-- System Metrics and Recent Operations -->
+        
+    <!-- System Metrics and Recent Operations -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <!-- System Metrics -->
           <div class="bg-white rounded-lg shadow-md border border-gray-200">
@@ -521,7 +514,8 @@ defmodule PrismaticWeb.KernelDashboardLive do
                       <div
                         class="bg-blue-600 h-2 rounded-full"
                         style={"width: #{@system_metrics[:cpu_usage] || 0}%"}
-                      ></div>
+                      >
+                      </div>
                     </div>
                     <span class="text-sm text-gray-900">{@system_metrics[:cpu_usage] || 0}%</span>
                   </div>
@@ -534,7 +528,8 @@ defmodule PrismaticWeb.KernelDashboardLive do
                       <div
                         class="bg-green-600 h-2 rounded-full"
                         style={"width: #{@system_metrics[:memory_usage] || 0}%"}
-                      ></div>
+                      >
+                      </div>
                     </div>
                     <span class="text-sm text-gray-900">{@system_metrics[:memory_usage] || 0}%</span>
                   </div>
@@ -547,7 +542,8 @@ defmodule PrismaticWeb.KernelDashboardLive do
                       <div
                         class="bg-yellow-600 h-2 rounded-full"
                         style={"width: #{@system_metrics[:disk_usage] || 0}%"}
-                      ></div>
+                      >
+                      </div>
                     </div>
                     <span class="text-sm text-gray-900">{@system_metrics[:disk_usage] || 0}%</span>
                   </div>
@@ -560,13 +556,16 @@ defmodule PrismaticWeb.KernelDashboardLive do
               </div>
             </div>
           </div>
-
-          <!-- Recent Operations -->
+          
+    <!-- Recent Operations -->
           <div class="bg-white rounded-lg shadow-md border border-gray-200">
             <div class="px-6 py-4 border-b border-gray-200">
               <div class="flex items-center justify-between">
                 <h3 class="text-lg font-semibold text-gray-900">Recent Operations</h3>
-                <.link navigate="/kernel/operations" class="text-sm text-indigo-600 hover:text-indigo-500">
+                <.link
+                  navigate="/kernel/operations"
+                  class="text-sm text-indigo-600 hover:text-indigo-500"
+                >
                   View All
                 </.link>
               </div>

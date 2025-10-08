@@ -1,4 +1,9 @@
-<.live_component module={PrismaticWeb.Components.Layouts} id="app-layout" flash={@flash} current_scope="admin">
+<.live_component
+  module={PrismaticWeb.Components.Layouts}
+  id="app-layout"
+  flash={@flash}
+  current_scope="admin"
+>
   <div class="space-y-6">
     <!-- Page Header -->
     <div class="bg-white shadow rounded-lg">
@@ -6,25 +11,29 @@
         <div class="flex items-center justify-between">
           <div>
             <h1 class="text-2xl font-bold text-gray-900">Deployment Management</h1>
-            <p class="mt-1 text-sm text-gray-500">Monitor deployments, trigger rollbacks, and view system health</p>
+            <p class="mt-1 text-sm text-gray-500">
+              Monitor deployments, trigger rollbacks, and view system health
+            </p>
           </div>
           <div class="flex space-x-3">
-            <button phx-click="refresh_deployments" 
-                    class="bg-blue-600 text-white px-4 py-2 rounded-md text-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
-              <.icon name="hero-arrow-path" class="h-4 w-4 mr-2" />
-              Refresh
+            <button
+              phx-click="refresh_deployments"
+              class="bg-blue-600 text-white px-4 py-2 rounded-md text-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              <.icon name="hero-arrow-path" class="h-4 w-4 mr-2" /> Refresh
             </button>
-            <button phx-click="run_health_check"
-                    class="bg-green-600 text-white px-4 py-2 rounded-md text-sm hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500">
-              <.icon name="hero-heart" class="h-4 w-4 mr-2" />
-              Health Check
+            <button
+              phx-click="run_health_check"
+              class="bg-green-600 text-white px-4 py-2 rounded-md text-sm hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500"
+            >
+              <.icon name="hero-heart" class="h-4 w-4 mr-2" /> Health Check
             </button>
           </div>
         </div>
       </div>
     </div>
-
-    <!-- Current Status Cards -->
+    
+<!-- Current Status Cards -->
     <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
       <!-- Current Version -->
       <div class="bg-white overflow-hidden shadow rounded-lg">
@@ -37,15 +46,15 @@
               <dl>
                 <dt class="text-sm font-medium text-gray-500 truncate">Current Version</dt>
                 <dd class="text-lg font-medium text-gray-900" data-test="current-version">
-                  <%= @current_version %>
+                  {@current_version}
                 </dd>
               </dl>
             </div>
           </div>
         </div>
       </div>
-
-      <!-- Pipeline Status -->
+      
+<!-- Pipeline Status -->
       <div class="bg-white overflow-hidden shadow rounded-lg">
         <div class="p-5">
           <div class="flex items-center">
@@ -56,15 +65,15 @@
               <dl>
                 <dt class="text-sm font-medium text-gray-500 truncate">Pipeline Status</dt>
                 <dd class="text-lg font-medium text-gray-900" data-test="pipeline-status">
-                  <%= String.capitalize(@pipeline_status.status || "unknown") %>
+                  {String.capitalize(@pipeline_status.status || "unknown")}
                 </dd>
               </dl>
             </div>
           </div>
         </div>
       </div>
-
-      <!-- Last Deploy -->
+      
+<!-- Last Deploy -->
       <div class="bg-white overflow-hidden shadow rounded-lg">
         <div class="p-5">
           <div class="flex items-center">
@@ -75,26 +84,32 @@
               <dl>
                 <dt class="text-sm font-medium text-gray-500 truncate">Last Deploy</dt>
                 <dd class="text-sm font-medium text-gray-900" data-test="last-deploy">
-                  <%= format_datetime(@pipeline_status.last_deploy_time) %>
+                  {format_datetime(@pipeline_status.last_deploy_time)}
                 </dd>
               </dl>
             </div>
           </div>
         </div>
       </div>
-
-      <!-- System Health -->
+      
+<!-- System Health -->
       <div class="bg-white overflow-hidden shadow rounded-lg">
         <div class="p-5">
           <div class="flex items-center">
             <div class="flex-shrink-0">
-              <.icon name="hero-heart" class={["h-6 w-6", health_status_color(@health_status.overall)]} />
+              <.icon
+                name="hero-heart"
+                class={["h-6 w-6", health_status_color(@health_status.overall)]}
+              />
             </div>
             <div class="ml-5 w-0 flex-1">
               <dl>
                 <dt class="text-sm font-medium text-gray-500 truncate">System Health</dt>
-                <dd class={["text-lg font-medium", health_status_color(@health_status.overall)]} data-test="system-health">
-                  <%= String.capitalize(@health_status.overall) %>
+                <dd
+                  class={["text-lg font-medium", health_status_color(@health_status.overall)]}
+                  data-test="system-health"
+                >
+                  {String.capitalize(@health_status.overall)}
                 </dd>
               </dl>
             </div>
@@ -102,36 +117,40 @@
         </div>
       </div>
     </div>
-
-    <!-- Health Check Details -->
-    <div class="bg-white shadow rounded-lg" :if={@health_status.checks}>
+    
+<!-- Health Check Details -->
+    <div :if={@health_status.checks} class="bg-white shadow rounded-lg">
       <div class="px-4 py-5 sm:p-6">
         <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">Health Check Details</h3>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <div :for={check <- @health_status.checks} class="border rounded-lg p-4">
             <div class="flex items-center justify-between mb-2">
-              <h4 class="text-sm font-medium text-gray-900"><%= String.capitalize(check.component) %></h4>
-              <span class={["px-2 py-1 text-xs rounded-full", 
-                          check.status == "healthy" && "bg-green-100 text-green-800",
-                          check.status == "degraded" && "bg-yellow-100 text-yellow-800",
-                          check.status == "unhealthy" && "bg-red-100 text-red-800"]}>
-                <%= check.status %>
+              <h4 class="text-sm font-medium text-gray-900">
+                {String.capitalize(check.component)}
+              </h4>
+              <span class={[
+                "px-2 py-1 text-xs rounded-full",
+                check.status == "healthy" && "bg-green-100 text-green-800",
+                check.status == "degraded" && "bg-yellow-100 text-yellow-800",
+                check.status == "unhealthy" && "bg-red-100 text-red-800"
+              ]}>
+                {check.status}
               </span>
             </div>
-            <p class="text-xs text-gray-500"><%= check.message %></p>
+            <p class="text-xs text-gray-500">{check.message}</p>
             <p :if={check[:response_time_ms]} class="text-xs text-gray-400 mt-1">
-              Response: <%= check.response_time_ms %>ms
+              Response: {check.response_time_ms}ms
             </p>
           </div>
         </div>
       </div>
     </div>
-
-    <!-- Deployment History -->
+    
+<!-- Deployment History -->
     <div class="bg-white shadow rounded-lg">
       <div class="px-4 py-5 sm:p-6">
         <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">Deployment History</h3>
-        
+
         <div class="overflow-x-auto">
           <table class="min-w-full divide-y divide-gray-200">
             <thead class="bg-gray-50">
@@ -156,29 +175,37 @@
             <tbody class="bg-white divide-y divide-gray-200">
               <tr :for={deployment <- @deployments} data-test={"deployment-#{deployment.version}"}>
                 <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                  <%= deployment.version %>
+                  {deployment.version}
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap">
-                  <span class={["px-2 inline-flex text-xs leading-5 font-semibold rounded-full", status_color(deployment.status)]}>
-                    <%= String.capitalize(deployment.status) %>
+                  <span class={[
+                    "px-2 inline-flex text-xs leading-5 font-semibold rounded-full",
+                    status_color(deployment.status)
+                  ]}>
+                    {String.capitalize(deployment.status)}
                   </span>
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                  <%= format_datetime(deployment.started_at) %>
+                  {format_datetime(deployment.started_at)}
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                  <%= format_duration(deployment.duration_seconds) %>
+                  {format_duration(deployment.duration_seconds)}
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                  <button :if={deployment.status == "success" && deployment.version != @current_version}
-                          phx-click="trigger_rollback" 
-                          phx-value-version={deployment.version}
-                          data-test={"rollback-#{deployment.version}"}
-                          data-confirm="Are you sure you want to rollback to version #{deployment.version}?"
-                          class="text-red-600 hover:text-red-900 focus:outline-none focus:underline">
+                  <button
+                    :if={deployment.status == "success" && deployment.version != @current_version}
+                    phx-click="trigger_rollback"
+                    phx-value-version={deployment.version}
+                    data-test={"rollback-#{deployment.version}"}
+                    data-confirm="Are you sure you want to rollback to version #{deployment.version}?"
+                    class="text-red-600 hover:text-red-900 focus:outline-none focus:underline"
+                  >
                     Rollback
                   </button>
-                  <span :if={deployment.version == @current_version} class="text-green-600 text-xs">
+                  <span
+                    :if={deployment.version == @current_version}
+                    class="text-green-600 text-xs"
+                  >
                     Current
                   </span>
                 </td>
@@ -193,16 +220,18 @@
         </div>
       </div>
     </div>
-
-    <!-- Live Deployment Logs -->
-    <div class="bg-white shadow rounded-lg" :if={length(@deployment_logs) > 0}>
+    
+<!-- Live Deployment Logs -->
+    <div :if={length(@deployment_logs) > 0} class="bg-white shadow rounded-lg">
       <div class="px-4 py-5 sm:p-6">
         <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">Live Deployment Logs</h3>
-        <div class="bg-gray-900 text-green-400 p-4 rounded-lg font-mono text-sm max-h-96 overflow-y-auto" 
-             data-test="deployment-logs">
+        <div
+          class="bg-gray-900 text-green-400 p-4 rounded-lg font-mono text-sm max-h-96 overflow-y-auto"
+          data-test="deployment-logs"
+        >
           <div :for={log <- Enum.reverse(@deployment_logs)} class="mb-1">
-            <span class="text-gray-500"><%= log.timestamp %></span>
-            <span class="ml-2"><%= log.message %></span>
+            <span class="text-gray-500">{log.timestamp}</span>
+            <span class="ml-2">{log.message}</span>
           </div>
         </div>
       </div>

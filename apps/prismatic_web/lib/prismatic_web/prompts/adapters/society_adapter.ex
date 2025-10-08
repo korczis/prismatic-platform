@@ -60,6 +60,7 @@ defmodule PrismaticWeb.Prompts.Adapters.SocietyAdapter do
   @behaviour PrismaticWeb.Prompts.Executor
 
   alias PrismaticWeb.Prompts.Executor
+
   require Logger
 
   @supported_strategies [:sequential, :parallel, :consensus, :voting, :hierarchical]
@@ -82,8 +83,8 @@ defmodule PrismaticWeb.Prompts.Adapters.SocietyAdapter do
          :ok <- validate_society_options(opts),
          {:ok, society_info} <- get_society_info(opts.society_id),
          {:ok, agent_list} <- select_agents(society_info, opts) do
-
       run_id = opts.run_id
+
       Executor.publish_event(run_id, :start, %{
         society_id: opts.society_id,
         strategy: Map.get(opts, :strategy, :consensus),
@@ -121,9 +122,8 @@ defmodule PrismaticWeb.Prompts.Adapters.SocietyAdapter do
 
   @impl true
   def validate_options(opts) when is_map(opts) do
-    with :ok <- Executor.validate_common_options(opts),
-         :ok <- validate_society_options(opts) do
-      :ok
+    with :ok <- Executor.validate_common_options(opts) do
+      validate_society_options(opts)
     end
   end
 
@@ -173,9 +173,10 @@ defmodule PrismaticWeb.Prompts.Adapters.SocietyAdapter do
       task_supervisor = PrismaticWeb.Prompts.ExecutionSupervisor
       stream_ref = make_ref()
 
-      task = Task.Supervisor.async_nolink(task_supervisor, fn ->
-        stream_society_execute(rendered_text, opts, society_info, agent_list, stream_ref, start_time)
-      end)
+      task =
+        Task.Supervisor.async_nolink(task_supervisor, fn ->
+          stream_society_execute(rendered_text, opts, society_info, agent_list, stream_ref, start_time)
+        end)
 
       # Set up timeout monitoring
       timeout_ref = Process.send_after(self(), {:stream_timeout, stream_ref}, opts.timeout)
@@ -209,9 +210,8 @@ defmodule PrismaticWeb.Prompts.Adapters.SocietyAdapter do
   defp validate_society_options(opts) do
     with :ok <- validate_society_id(opts),
          :ok <- validate_strategy(opts),
-         :ok <- validate_coordination_mode(opts),
-         :ok <- validate_max_agents(opts) do
-      :ok
+         :ok <- validate_coordination_mode(opts) do
+      validate_max_agents(opts)
     end
   end
 
@@ -221,15 +221,24 @@ defmodule PrismaticWeb.Prompts.Adapters.SocietyAdapter do
 
   defp validate_strategy(%{strategy: strategy}) when strategy in @supported_strategies, do: :ok
   defp validate_strategy(%{strategy: strategy}), do: {:error, "Unsupported strategy: #{inspect(strategy)}"}
-  defp validate_strategy(_), do: :ok  # Strategy is optional
+  # Strategy is optional
+  defp validate_strategy(_), do: :ok
 
   defp validate_coordination_mode(%{coordination_mode: mode}) when mode in @supported_coordination_modes, do: :ok
-  defp validate_coordination_mode(%{coordination_mode: mode}), do: {:error, "Unsupported coordination mode: #{inspect(mode)}"}
-  defp validate_coordination_mode(_), do: :ok  # Coordination mode is optional
+
+  defp validate_coordination_mode(%{coordination_mode: mode}),
+    do: {:error, "Unsupported coordination mode: #{inspect(mode)}"}
+
+  # Coordination mode is optional
+  defp validate_coordination_mode(_), do: :ok
 
   defp validate_max_agents(%{max_agents: count}) when is_integer(count) and count > 0 and count <= 10, do: :ok
-  defp validate_max_agents(%{max_agents: count}), do: {:error, "max_agents must be between 1 and 10, got: #{inspect(count)}"}
-  defp validate_max_agents(_), do: :ok  # max_agents is optional
+
+  defp validate_max_agents(%{max_agents: count}),
+    do: {:error, "max_agents must be between 1 and 10, got: #{inspect(count)}"}
+
+  # max_agents is optional
+  defp validate_max_agents(_), do: :ok
 
   defp get_society_info(society_id) do
     # INTEGRATION_SEAM: This would fetch actual society information
@@ -244,7 +253,7 @@ defmodule PrismaticWeb.Prompts.Adapters.SocietyAdapter do
     max_agents = Map.get(opts, :max_agents, 3)
     available_agents = Map.get(society_info, :agents, [])
 
-    selected = available_agents |> Enum.take(max_agents)
+    selected = Enum.take(available_agents, max_agents)
     {:ok, selected}
   end
 
@@ -252,34 +261,37 @@ defmodule PrismaticWeb.Prompts.Adapters.SocietyAdapter do
     # Mock society registry - replace with actual society system integration
     case society_id do
       "legal-consensus-001" ->
-        {:ok, %{
-          id: society_id,
-          name: "Legal Consensus Society",
-          type: :consensus,
-          agents: ["legal-agent-001", "legal-agent-002", "legal-agent-003"],
-          coordination_strategy: :consensus,
-          status: :active
-        }}
+        {:ok,
+         %{
+           id: society_id,
+           name: "Legal Consensus Society",
+           type: :consensus,
+           agents: ["legal-agent-001", "legal-agent-002", "legal-agent-003"],
+           coordination_strategy: :consensus,
+           status: :active
+         }}
 
       "research-competitive-002" ->
-        {:ok, %{
-          id: society_id,
-          name: "Research Competitive Society",
-          type: :competitive,
-          agents: ["research-agent-001", "research-agent-002", "research-agent-003"],
-          coordination_strategy: :parallel,
-          status: :active
-        }}
+        {:ok,
+         %{
+           id: society_id,
+           name: "Research Competitive Society",
+           type: :competitive,
+           agents: ["research-agent-001", "research-agent-002", "research-agent-003"],
+           coordination_strategy: :parallel,
+           status: :active
+         }}
 
       "technical-hierarchical-003" ->
-        {:ok, %{
-          id: society_id,
-          name: "Technical Hierarchical Society",
-          type: :hierarchical,
-          agents: ["tech-manager-001", "tech-specialist-001", "tech-specialist-002"],
-          coordination_strategy: :hierarchical,
-          status: :active
-        }}
+        {:ok,
+         %{
+           id: society_id,
+           name: "Technical Hierarchical Society",
+           type: :hierarchical,
+           agents: ["tech-manager-001", "tech-specialist-001", "tech-specialist-002"],
+           coordination_strategy: :hierarchical,
+           status: :active
+         }}
 
       _ ->
         {:error, "Society not found"}
@@ -288,46 +300,54 @@ defmodule PrismaticWeb.Prompts.Adapters.SocietyAdapter do
 
   defp mock_society_execute(rendered_text, opts, society_info, agent_list) do
     # Mock implementation for testing - replace with actual society integration
-    Process.sleep(500)  # Simulate multi-agent coordination time
+    # Simulate multi-agent coordination time
+    Process.sleep(500)
 
     strategy = Map.get(opts, :strategy, :consensus)
     coordination_mode = Map.get(opts, :coordination_mode, :collaborative)
 
     case {strategy, coordination_mode} do
       {:consensus, :collaborative} ->
-        {:ok, %{
-          output: "Consensus society result for: #{String.slice(rendered_text, 0, 50)}...\n\nAfter collaborative discussion among #{length(agent_list)} agents, we reached consensus that...",
-          total_tokens: 400,
-          agent_results: generate_mock_agent_results(agent_list, "consensus"),
-          consensus_score: 0.85,
-          society_id: opts.society_id
-        }}
+        {:ok,
+         %{
+           output:
+             "Consensus society result for: #{String.slice(rendered_text, 0, 50)}...\n\nAfter collaborative discussion among #{length(agent_list)} agents, we reached consensus that...",
+           total_tokens: 400,
+           agent_results: generate_mock_agent_results(agent_list, "consensus"),
+           consensus_score: 0.85,
+           society_id: opts.society_id
+         }}
 
       {:parallel, :competitive} ->
-        {:ok, %{
-          output: "Competitive society result for: #{String.slice(rendered_text, 0, 50)}...\n\nAfter parallel competitive analysis by #{length(agent_list)} agents, the winning solution is...",
-          total_tokens: 350,
-          agent_results: generate_mock_agent_results(agent_list, "competitive"),
-          winner_agent: Enum.random(agent_list),
-          society_id: opts.society_id
-        }}
+        {:ok,
+         %{
+           output:
+             "Competitive society result for: #{String.slice(rendered_text, 0, 50)}...\n\nAfter parallel competitive analysis by #{length(agent_list)} agents, the winning solution is...",
+           total_tokens: 350,
+           agent_results: generate_mock_agent_results(agent_list, "competitive"),
+           winner_agent: Enum.random(agent_list),
+           society_id: opts.society_id
+         }}
 
       {:hierarchical, :collaborative} ->
-        {:ok, %{
-          output: "Hierarchical society result for: #{String.slice(rendered_text, 0, 50)}...\n\nManager agent coordinated #{length(agent_list)} specialist agents to produce...",
-          total_tokens: 450,
-          agent_results: generate_mock_agent_results(agent_list, "hierarchical"),
-          coordination_efficiency: 0.9,
-          society_id: opts.society_id
-        }}
+        {:ok,
+         %{
+           output:
+             "Hierarchical society result for: #{String.slice(rendered_text, 0, 50)}...\n\nManager agent coordinated #{length(agent_list)} specialist agents to produce...",
+           total_tokens: 450,
+           agent_results: generate_mock_agent_results(agent_list, "hierarchical"),
+           coordination_efficiency: 0.9,
+           society_id: opts.society_id
+         }}
 
       _ ->
-        {:ok, %{
-          output: "Society result for: #{String.slice(rendered_text, 0, 50)}...",
-          total_tokens: 300,
-          agent_results: generate_mock_agent_results(agent_list, "default"),
-          society_id: opts.society_id
-        }}
+        {:ok,
+         %{
+           output: "Society result for: #{String.slice(rendered_text, 0, 50)}...",
+           total_tokens: 300,
+           agent_results: generate_mock_agent_results(agent_list, "default"),
+           society_id: opts.society_id
+         }}
     end
   end
 
@@ -338,8 +358,8 @@ defmodule PrismaticWeb.Prompts.Adapters.SocietyAdapter do
       %{
         agent_id: agent_id,
         contribution: "Agent #{index + 1} #{strategy} contribution",
-        confidence: 0.7 + (index * 0.1),
-        tokens_used: 80 + (index * 10)
+        confidence: 0.7 + index * 0.1,
+        tokens_used: 80 + index * 10
       }
     end)
   end
@@ -349,44 +369,46 @@ defmodule PrismaticWeb.Prompts.Adapters.SocietyAdapter do
     strategy = Map.get(opts, :strategy, :consensus)
 
     # Mock streaming response - replace with actual society streaming
-    chunks = case strategy do
-      :consensus ->
-        [
-          "Initiating consensus society execution...\n",
-          "Distributing prompt to #{length(agent_list)} agents...\n",
-          "Agent 1: Initial analysis complete\n",
-          "Agent 2: Providing alternative perspective\n",
-          "Agent 3: Contributing domain expertise\n",
-          "Facilitating consensus discussion...\n",
-          "Consensus reached with 85% agreement\n",
-          "Final consensus result: Based on collaborative analysis..."
-        ]
+    chunks =
+      case strategy do
+        :consensus ->
+          [
+            "Initiating consensus society execution...\n",
+            "Distributing prompt to #{length(agent_list)} agents...\n",
+            "Agent 1: Initial analysis complete\n",
+            "Agent 2: Providing alternative perspective\n",
+            "Agent 3: Contributing domain expertise\n",
+            "Facilitating consensus discussion...\n",
+            "Consensus reached with 85% agreement\n",
+            "Final consensus result: Based on collaborative analysis..."
+          ]
 
-      :parallel ->
-        [
-          "Starting parallel competitive execution...\n",
-          "#{length(agent_list)} agents working simultaneously...\n",
-          "Agent 1: Solution approach A\n",
-          "Agent 2: Solution approach B\n",
-          "Agent 3: Solution approach C\n",
-          "Evaluating competitive results...\n",
-          "Winner selected based on quality metrics\n",
-          "Final competitive result: The winning solution is..."
-        ]
+        :parallel ->
+          [
+            "Starting parallel competitive execution...\n",
+            "#{length(agent_list)} agents working simultaneously...\n",
+            "Agent 1: Solution approach A\n",
+            "Agent 2: Solution approach B\n",
+            "Agent 3: Solution approach C\n",
+            "Evaluating competitive results...\n",
+            "Winner selected based on quality metrics\n",
+            "Final competitive result: The winning solution is..."
+          ]
 
-      _ ->
-        [
-          "Society execution in progress...\n",
-          "Coordinating #{length(agent_list)} agents...\n",
-          "Processing with #{strategy} strategy...\n",
-          "Agents collaborating on solution...\n",
-          "Aggregating results...\n",
-          "Final society result: Combined agent analysis..."
-        ]
-    end
+        _ ->
+          [
+            "Society execution in progress...\n",
+            "Coordinating #{length(agent_list)} agents...\n",
+            "Processing with #{strategy} strategy...\n",
+            "Agents collaborating on solution...\n",
+            "Aggregating results...\n",
+            "Final society result: Combined agent analysis..."
+          ]
+      end
 
     Enum.each(chunks, fn chunk ->
-      Process.sleep(400)  # Simulate society coordination delay
+      # Simulate society coordination delay
+      Process.sleep(400)
       Executor.publish_event(run_id, :chunk, %{content: chunk, stream_ref: stream_ref})
     end)
 
@@ -410,7 +432,7 @@ defmodule PrismaticWeb.Prompts.Adapters.SocietyAdapter do
 
     # Society execution costs more due to multi-agent coordination
     base_cost_per_token = 0.00008
-    coordination_multiplier = 1 + (agent_count * 0.2)
+    coordination_multiplier = 1 + agent_count * 0.2
 
     tokens * base_cost_per_token * coordination_multiplier
   end

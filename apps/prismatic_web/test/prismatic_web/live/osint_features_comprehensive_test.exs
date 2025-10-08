@@ -11,6 +11,7 @@ defmodule PrismaticWeb.OsintFeaturesComprehensiveTest do
   """
 
   use PrismaticWeb.ConnCase, async: true
+
   import Phoenix.LiveViewTest
 
   describe "F036: OSINT Investigation Dashboard" do
@@ -99,7 +100,8 @@ defmodule PrismaticWeb.OsintFeaturesComprehensiveTest do
       {:ok, view, _html} = live(conn, "/osint/email")
 
       # Attempt to start analysis (will validate email)
-      result = view
+      result =
+        view
         |> element("form")
         |> render_submit(%{
           "email_investigation" => %{
@@ -352,7 +354,7 @@ defmodule PrismaticWeb.OsintFeaturesComprehensiveTest do
       assert html =~ "Email"
 
       # Verify form structure
-      assert view.assigns.analysis_results != nil
+      assert view.assigns.analysis_results
     end
 
     test "dashboard to specific investigation type", %{conn: conn} do

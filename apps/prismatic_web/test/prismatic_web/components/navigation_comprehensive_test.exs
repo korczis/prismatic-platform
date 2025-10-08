@@ -10,6 +10,7 @@ defmodule PrismaticWeb.Components.NavigationComprehensiveTest do
   """
 
   use PrismaticWeb.ConnCase, async: true
+
   import Phoenix.LiveViewTest
   import PrismaticWeb.Components.Navigation
 

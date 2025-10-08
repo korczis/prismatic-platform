@@ -6,9 +6,11 @@ defmodule PrismaticWeb.Schemas.ValidationAuditLog do
   with detailed event tracking and metadata.
   """
   use Ecto.Schema
+
   import Ecto.Changeset
 
-  alias PrismaticWeb.Schemas.{ValidationRequest, ValidationSession}
+  alias PrismaticWeb.Schemas.ValidationRequest
+  alias PrismaticWeb.Schemas.ValidationSession
 
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id
@@ -59,9 +61,7 @@ defmodule PrismaticWeb.Schemas.ValidationAuditLog do
   Creates a changeset for a new audit log entry.
   """
   def create_changeset(attrs) do
-    attrs_with_defaults =
-      attrs
-      |> Map.put_new("metadata", %{})
+    attrs_with_defaults = Map.put_new(attrs, "metadata", %{})
 
     changeset(%__MODULE__{}, attrs_with_defaults)
   end

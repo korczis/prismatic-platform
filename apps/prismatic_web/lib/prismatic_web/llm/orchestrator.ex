@@ -29,8 +29,6 @@ defmodule PrismaticWeb.LLM.Orchestrator do
 
   use GenServer
 
-  @vsn "1.0.0"
-
   alias PrismaticWeb.LLM.CostTracker
   alias PrismaticWeb.LLM.MemoryManager
   alias PrismaticWeb.LLM.Providers.AnthropicAdapter
@@ -39,6 +37,8 @@ defmodule PrismaticWeb.LLM.Orchestrator do
   alias PrismaticWeb.LLM.Providers.OpenaiAdapter
 
   require Logger
+
+  @vsn "1.0.0"
 
   # Circuit breaker states
   # @circuit_states [:closed, :open, :half_open]  # Unused module attribute
@@ -321,7 +321,7 @@ defmodule PrismaticWeb.LLM.Orchestrator do
           breaker
           |> Map.put_new(:consecutive_successes, 0)
           |> Map.put_new(:last_success, nil)
-          |> Map.put_new(:half_open_timeout, :timer.seconds(30))
+          |> Map.put_new(:half_open_timeout, to_timeout(second: 30))
 
         {provider, enhanced_breaker}
       end)
@@ -345,7 +345,7 @@ defmodule PrismaticWeb.LLM.Orchestrator do
     final_state =
       new_state
       |> Map.put_new(:rate_limits, %{})
-      |> Map.put_new(:health_check_interval, :timer.seconds(60))
+      |> Map.put_new(:health_check_interval, to_timeout(minute: 1))
 
     Logger.info(
       "Orchestrator migration completed: #{:queue.len(final_state.request_queue)} queued, #{map_size(final_state.active_requests)} active"
@@ -397,9 +397,10 @@ defmodule PrismaticWeb.LLM.Orchestrator do
         state
       else
         # Still using single queue, ensure it's valid
-        case :queue.is_queue(state.request_queue) do
-          true -> state
-          false -> %{state | request_queue: :queue.new()}
+        if :queue.is_queue(state.request_queue) do
+          state
+        else
+          %{state | request_queue: :queue.new()}
         end
       end
 

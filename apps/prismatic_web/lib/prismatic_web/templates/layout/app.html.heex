@@ -1,0 +1,5 @@
+<!-- LiveView Content Area -->
+<div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+  {if assigns[:inner_block], do: render_slot(@inner_block)}
+  {if assigns[:inner_content], do: @inner_content}
+</div>

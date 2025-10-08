@@ -60,6 +60,7 @@ defmodule PrismaticWeb.Prompts.Adapters.AgentAdapter do
   @behaviour PrismaticWeb.Prompts.Executor
 
   alias PrismaticWeb.Prompts.Executor
+
   require Logger
 
   @supported_capabilities [
@@ -90,8 +91,8 @@ defmodule PrismaticWeb.Prompts.Adapters.AgentAdapter do
          :ok <- validate_agent_options(opts),
          {:ok, agent_info} <- get_agent_info(opts.agent_id),
          :ok <- validate_agent_capabilities(agent_info, opts) do
-
       run_id = opts.run_id
+
       Executor.publish_event(run_id, :start, %{
         agent_id: opts.agent_id,
         capabilities: Map.get(opts, :capabilities, [])
@@ -127,9 +128,8 @@ defmodule PrismaticWeb.Prompts.Adapters.AgentAdapter do
 
   @impl true
   def validate_options(opts) when is_map(opts) do
-    with :ok <- Executor.validate_common_options(opts),
-         :ok <- validate_agent_options(opts) do
-      :ok
+    with :ok <- Executor.validate_common_options(opts) do
+      validate_agent_options(opts)
     end
   end
 
@@ -179,9 +179,10 @@ defmodule PrismaticWeb.Prompts.Adapters.AgentAdapter do
       task_supervisor = PrismaticWeb.Prompts.ExecutionSupervisor
       stream_ref = make_ref()
 
-      task = Task.Supervisor.async_nolink(task_supervisor, fn ->
-        stream_agent_execute(rendered_text, opts, agent_info, stream_ref, start_time)
-      end)
+      task =
+        Task.Supervisor.async_nolink(task_supervisor, fn ->
+          stream_agent_execute(rendered_text, opts, agent_info, stream_ref, start_time)
+        end)
 
       # Set up timeout monitoring
       timeout_ref = Process.send_after(self(), {:stream_timeout, stream_ref}, opts.timeout)
@@ -214,9 +215,8 @@ defmodule PrismaticWeb.Prompts.Adapters.AgentAdapter do
 
   defp validate_agent_options(opts) do
     with :ok <- validate_agent_id(opts),
-         :ok <- validate_capabilities(opts),
-         :ok <- validate_context(opts) do
-      :ok
+         :ok <- validate_capabilities(opts) do
+      validate_context(opts)
     end
   end
 
@@ -226,18 +226,22 @@ defmodule PrismaticWeb.Prompts.Adapters.AgentAdapter do
 
   defp validate_capabilities(%{capabilities: caps}) when is_list(caps) do
     invalid_caps = caps -- @supported_capabilities
+
     if Enum.empty?(invalid_caps) do
       :ok
     else
       {:error, "Unsupported capabilities: #{inspect(invalid_caps)}"}
     end
   end
+
   defp validate_capabilities(%{capabilities: caps}), do: {:error, "Capabilities must be a list, got: #{inspect(caps)}"}
-  defp validate_capabilities(_), do: :ok  # Capabilities are optional
+  # Capabilities are optional
+  defp validate_capabilities(_), do: :ok
 
   defp validate_context(%{context: context}) when is_map(context), do: :ok
   defp validate_context(%{context: context}), do: {:error, "Context must be a map, got: #{inspect(context)}"}
-  defp validate_context(_), do: :ok  # Context is optional
+  # Context is optional
+  defp validate_context(_), do: :ok
 
   defp get_agent_info(agent_id) do
     # INTEGRATION_SEAM: This would fetch actual agent information
@@ -253,6 +257,7 @@ defmodule PrismaticWeb.Prompts.Adapters.AgentAdapter do
     agent_caps = Map.get(agent_info, :capabilities, [])
 
     missing_caps = required_caps -- agent_caps
+
     if Enum.empty?(missing_caps) do
       :ok
     else
@@ -264,34 +269,37 @@ defmodule PrismaticWeb.Prompts.Adapters.AgentAdapter do
     # Mock agent registry - replace with actual agent system integration
     case agent_id do
       "reasoning-agent-001" ->
-        {:ok, %{
-          id: agent_id,
-          name: "Advanced Reasoning Agent",
-          type: :reasoning,
-          capabilities: [:text_processing, :reasoning, :code_generation],
-          status: :active,
-          load: 0.3
-        }}
+        {:ok,
+         %{
+           id: agent_id,
+           name: "Advanced Reasoning Agent",
+           type: :reasoning,
+           capabilities: [:text_processing, :reasoning, :code_generation],
+           status: :active,
+           load: 0.3
+         }}
 
       "tool-agent-002" ->
-        {:ok, %{
-          id: agent_id,
-          name: "Tool Integration Agent",
-          type: :tool,
-          capabilities: [:text_processing, :tool_usage, :web_search, :file_operations],
-          status: :active,
-          load: 0.5
-        }}
+        {:ok,
+         %{
+           id: agent_id,
+           name: "Tool Integration Agent",
+           type: :tool,
+           capabilities: [:text_processing, :tool_usage, :web_search, :file_operations],
+           status: :active,
+           load: 0.5
+         }}
 
       "memory-agent-003" ->
-        {:ok, %{
-          id: agent_id,
-          name: "Memory-Enhanced Agent",
-          type: :memory,
-          capabilities: [:text_processing, :memory_access, :reasoning],
-          status: :active,
-          load: 0.2
-        }}
+        {:ok,
+         %{
+           id: agent_id,
+           name: "Memory-Enhanced Agent",
+           type: :memory,
+           capabilities: [:text_processing, :memory_access, :reasoning],
+           status: :active,
+           load: 0.2
+         }}
 
       _ ->
         {:error, "Agent not found"}
@@ -300,42 +308,50 @@ defmodule PrismaticWeb.Prompts.Adapters.AgentAdapter do
 
   defp mock_agent_execute(rendered_text, opts, agent_info) do
     # Mock implementation for testing - replace with actual agent integration
-    Process.sleep(200)  # Simulate agent processing time
+    # Simulate agent processing time
+    Process.sleep(200)
 
     case agent_info.type do
       :reasoning ->
-        {:ok, %{
-          output: "Reasoning agent analysis of: #{String.slice(rendered_text, 0, 50)}...\n\nAfter careful consideration, the key insights are...",
-          tokens_used: 250,
-          reasoning_steps: 5,
-          confidence: 0.85,
-          agent_id: opts.agent_id
-        }}
+        {:ok,
+         %{
+           output:
+             "Reasoning agent analysis of: #{String.slice(rendered_text, 0, 50)}...\n\nAfter careful consideration, the key insights are...",
+           tokens_used: 250,
+           reasoning_steps: 5,
+           confidence: 0.85,
+           agent_id: opts.agent_id
+         }}
 
       :tool ->
-        {:ok, %{
-          output: "Tool agent processed: #{String.slice(rendered_text, 0, 50)}...\n\nUsed tools: web_search, calculator\nResults: ...",
-          tokens_used: 180,
-          tools_used: ["web_search", "calculator"],
-          tool_calls: 3,
-          agent_id: opts.agent_id
-        }}
+        {:ok,
+         %{
+           output:
+             "Tool agent processed: #{String.slice(rendered_text, 0, 50)}...\n\nUsed tools: web_search, calculator\nResults: ...",
+           tokens_used: 180,
+           tools_used: ["web_search", "calculator"],
+           tool_calls: 3,
+           agent_id: opts.agent_id
+         }}
 
       :memory ->
-        {:ok, %{
-          output: "Memory agent response to: #{String.slice(rendered_text, 0, 50)}...\n\nBased on previous context and memory...",
-          tokens_used: 200,
-          memory_accessed: true,
-          context_used: Map.get(opts, :context, %{}),
-          agent_id: opts.agent_id
-        }}
+        {:ok,
+         %{
+           output:
+             "Memory agent response to: #{String.slice(rendered_text, 0, 50)}...\n\nBased on previous context and memory...",
+           tokens_used: 200,
+           memory_accessed: true,
+           context_used: Map.get(opts, :context, %{}),
+           agent_id: opts.agent_id
+         }}
 
       _ ->
-        {:ok, %{
-          output: "Agent response to: #{String.slice(rendered_text, 0, 50)}...",
-          tokens_used: 150,
-          agent_id: opts.agent_id
-        }}
+        {:ok,
+         %{
+           output: "Agent response to: #{String.slice(rendered_text, 0, 50)}...",
+           tokens_used: 150,
+           agent_id: opts.agent_id
+         }}
     end
   end
 
@@ -343,40 +359,42 @@ defmodule PrismaticWeb.Prompts.Adapters.AgentAdapter do
     run_id = opts.run_id
 
     # Mock streaming response - replace with actual agent streaming
-    chunks = case agent_info.type do
-      :reasoning ->
-        [
-          "Analyzing the prompt: ",
-          "#{String.slice(rendered_text, 0, 30)}...\n\n",
-          "Step 1: Understanding the context...\n",
-          "Step 2: Applying reasoning frameworks...\n",
-          "Step 3: Synthesizing conclusions...\n",
-          "Final analysis: Based on the reasoning process..."
-        ]
+    chunks =
+      case agent_info.type do
+        :reasoning ->
+          [
+            "Analyzing the prompt: ",
+            "#{String.slice(rendered_text, 0, 30)}...\n\n",
+            "Step 1: Understanding the context...\n",
+            "Step 2: Applying reasoning frameworks...\n",
+            "Step 3: Synthesizing conclusions...\n",
+            "Final analysis: Based on the reasoning process..."
+          ]
 
-      :tool ->
-        [
-          "Processing with tools: ",
-          "#{String.slice(rendered_text, 0, 30)}...\n\n",
-          "Calling web_search tool...\n",
-          "Search results obtained.\n",
-          "Calling calculator tool...\n",
-          "Calculations complete.\n",
-          "Final result: Combined tool outputs..."
-        ]
+        :tool ->
+          [
+            "Processing with tools: ",
+            "#{String.slice(rendered_text, 0, 30)}...\n\n",
+            "Calling web_search tool...\n",
+            "Search results obtained.\n",
+            "Calling calculator tool...\n",
+            "Calculations complete.\n",
+            "Final result: Combined tool outputs..."
+          ]
 
-      _ ->
-        [
-          "Agent processing: ",
-          "#{String.slice(rendered_text, 0, 30)}...\n\n",
-          "Analyzing request...\n",
-          "Generating response...\n",
-          "Response complete."
-        ]
-    end
+        _ ->
+          [
+            "Agent processing: ",
+            "#{String.slice(rendered_text, 0, 30)}...\n\n",
+            "Analyzing request...\n",
+            "Generating response...\n",
+            "Response complete."
+          ]
+      end
 
     Enum.each(chunks, fn chunk ->
-      Process.sleep(300)  # Simulate agent processing delay
+      # Simulate agent processing delay
+      Process.sleep(300)
       Executor.publish_event(run_id, :chunk, %{content: chunk, stream_ref: stream_ref})
     end)
 
@@ -396,11 +414,16 @@ defmodule PrismaticWeb.Prompts.Adapters.AgentAdapter do
   defp calculate_agent_cost(response, opts) do
     # Mock cost calculation - replace with actual agent pricing
     tokens = Map.get(response, :tokens_used, 0)
-    base_cost_per_token = case Map.get(opts, :agent_id, "") do
-      "reasoning-agent-" <> _ -> 0.00005  # Higher cost for reasoning
-      "tool-agent-" <> _ -> 0.00003      # Medium cost for tool usage
-      _ -> 0.00001                       # Base cost
-    end
+
+    base_cost_per_token =
+      case Map.get(opts, :agent_id, "") do
+        # Higher cost for reasoning
+        "reasoning-agent-" <> _ -> 0.00005
+        # Medium cost for tool usage
+        "tool-agent-" <> _ -> 0.00003
+        # Base cost
+        _ -> 0.00001
+      end
 
     tokens * base_cost_per_token
   end

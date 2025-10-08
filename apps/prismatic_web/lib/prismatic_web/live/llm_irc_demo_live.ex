@@ -26,6 +26,7 @@ defmodule PrismaticWeb.LlmIrcDemoLive do
   """
 
   use PrismaticWeb, :live_view
+
   import PrismaticWeb.Components.LlmIrcComponents
 
   @impl true
@@ -170,8 +171,8 @@ defmodule PrismaticWeb.LlmIrcDemoLive do
           </button>
         </div>
       </div>
-
-      <!-- Main content area -->
+      
+    <!-- Main content area -->
       <div class="flex-1 flex overflow-hidden">
         <!-- Left sidebar: Societies & Channels -->
         <div class="w-80 flex-none border-r border-gray-200 dark:border-gray-700 overflow-hidden flex flex-col">
@@ -192,8 +193,8 @@ defmodule PrismaticWeb.LlmIrcDemoLive do
             />
           <% end %>
         </div>
-
-        <!-- Center: Message area -->
+        
+    <!-- Center: Message area -->
         <div class="flex-1 flex flex-col overflow-hidden">
           <%= if @current_channel do %>
             <%= if Enum.empty?(@messages) do %>
@@ -264,7 +265,7 @@ defmodule PrismaticWeb.LlmIrcDemoLive do
   defp provider_label(_), do: "AI"
 
   defp generate_id do
-    :crypto.strong_rand_bytes(16) |> Base.encode16(case: :lower)
+    16 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)
   end
 
   defp generate_response(user_content) do

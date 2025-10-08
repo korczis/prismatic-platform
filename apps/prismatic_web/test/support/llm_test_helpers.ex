@@ -1,8 +1,4 @@
 defmodule PrismaticWeb.LLMTestHelpers do
-  import Phoenix.ConnTest
-  import Phoenix.LiveViewTest
-  # Removed incorrect import - ConnCase is used, not imported
-  use PrismaticWeb, :verified_routes
   @moduledoc """
   Test helpers for LLM IRC-style UI testing.
 
@@ -13,8 +9,12 @@ defmodule PrismaticWeb.LLMTestHelpers do
   - Command testing
   """
 
-  import Phoenix.LiveViewTest
+  use PrismaticWeb, :verified_routes
+
   import ExUnit.Assertions
+  import Phoenix.ConnTest
+  # Removed incorrect import - ConnCase is used, not imported
+  import Phoenix.LiveViewTest
 
   @doc """
   Navigates to LLM hub page.
@@ -90,11 +90,12 @@ defmodule PrismaticWeb.LLMTestHelpers do
     role = Keyword.get(opts, :role)
     content = Keyword.get(opts, :content)
 
-    selector = if role do
-      "[data-role=#{role}]"
-    else
-      "[data-testid=message-item]"
-    end
+    selector =
+      if role do
+        "[data-role=#{role}]"
+      else
+        "[data-testid=message-item]"
+      end
 
     assert has_element?(view, selector)
 
@@ -236,6 +237,7 @@ defmodule PrismaticWeb.LLMTestHelpers do
         :ok
       else
         now = System.monotonic_time(:millisecond)
+
         if now - start_time > timeout do
           raise "Element #{selector} not found after #{timeout}ms"
         else
@@ -271,11 +273,12 @@ defmodule PrismaticWeb.LLMTestHelpers do
   def count_messages(view, opts \\ []) do
     role = Keyword.get(opts, :role)
 
-    selector = if role do
-      "[data-role=#{role}]"
-    else
-      "[data-testid=message-item]"
-    end
+    selector =
+      if role do
+        "[data-role=#{role}]"
+      else
+        "[data-testid=message-item]"
+      end
 
     view
     |> render()
@@ -372,7 +375,7 @@ defmodule PrismaticWeb.LLMTestHelpers do
     actual_count = document |> Floki.find(selector) |> length()
 
     assert actual_count == expected_count,
-      "Expected #{expected_count} elements matching '#{selector}', found #{actual_count}"
+           "Expected #{expected_count} elements matching '#{selector}', found #{actual_count}"
   end
 
   @doc """

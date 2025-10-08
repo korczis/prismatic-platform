@@ -180,9 +180,7 @@ defmodule PrismaticWeb.AudioChannel do
     )
 
     # Combine audio chunks
-    audio_blob =
-      socket.assigns.audio_buffer
-      |> IO.iodata_to_binary()
+    audio_blob = IO.iodata_to_binary(socket.assigns.audio_buffer)
 
     # TODO Phase 2: Process with real STT
     # Task.start(fn ->
@@ -370,15 +368,11 @@ defmodule PrismaticWeb.AudioChannel do
   #   end
   # end
 
-  defp format_error_message(:stt_error, _reason),
-    do: "Speech recognition failed. Please try again."
+  defp format_error_message(:stt_error, _reason), do: "Speech recognition failed. Please try again."
 
-  defp format_error_message(:tts_error, _reason),
-    do: "Audio generation failed. Please try again."
+  defp format_error_message(:tts_error, _reason), do: "Audio generation failed. Please try again."
 
-  defp format_error_message(:session_invalid, _reason),
-    do: "Session expired. Please reload and try again."
+  defp format_error_message(:session_invalid, _reason), do: "Session expired. Please reload and try again."
 
-  defp format_error_message(_type, reason),
-    do: "An error occurred: #{inspect(reason)}"
+  defp format_error_message(_type, reason), do: "An error occurred: #{inspect(reason)}"
 end

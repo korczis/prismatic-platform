@@ -159,9 +159,7 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
     # Perform health check
     status = ProviderRegistry.health_check(provider_atom)
 
-    socket =
-      socket
-      |> update(:health_statuses, &Map.put(&1, provider_atom, status))
+    socket = update(socket, :health_statuses, &Map.put(&1, provider_atom, status))
 
     {:noreply, socket}
   end
@@ -181,7 +179,7 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
     end)
 
     # Schedule next check
-    Process.send_after(self(), :health_check_all, :timer.minutes(5))
+    Process.send_after(self(), :health_check_all, to_timeout(minute: 5))
 
     {:noreply, socket}
   end
@@ -191,9 +189,7 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
     # Task completed
     Process.demonitor(ref, [:flush])
 
-    socket =
-      socket
-      |> assign(:health_statuses, statuses)
+    socket = assign(socket, :health_statuses, statuses)
 
     {:noreply, socket}
   end
@@ -334,15 +330,25 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
             phx-click="refresh_all"
             class="inline-flex items-center justify-center rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
           >
-            <svg class="-ml-0.5 mr-1.5 h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" />
+            <svg
+              class="-ml-0.5 mr-1.5 h-5 w-5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke-width="1.5"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99"
+              />
             </svg>
             Refresh All
           </button>
         </div>
       </div>
-
-      <!-- Provider Cards Grid -->
+      
+    <!-- Provider Cards Grid -->
       <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         <%= for provider <- @providers do %>
           <div class="relative group bg-white overflow-hidden shadow rounded-lg border-2 border-gray-200 hover:border-indigo-500 transition-colors duration-200">
@@ -351,34 +357,57 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
               <div class="flex items-center justify-between mb-4">
                 <div class="flex items-center">
                   <%= if provider[:type] == :cloud do %>
-                    <svg class="h-8 w-8 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15a4.5 4.5 0 0 0 4.5 4.5H18a3.75 3.75 0 0 0 1.332-7.257 3 3 0 0 0-3.758-3.848 5.25 5.25 0 0 0-10.233 2.33A4.502 4.502 0 0 0 2.25 15Z" />
+                    <svg
+                      class="h-8 w-8 text-indigo-600"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke-width="1.5"
+                      stroke="currentColor"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M2.25 15a4.5 4.5 0 0 0 4.5 4.5H18a3.75 3.75 0 0 0 1.332-7.257 3 3 0 0 0-3.758-3.848 5.25 5.25 0 0 0-10.233 2.33A4.502 4.502 0 0 0 2.25 15Z"
+                      />
                     </svg>
                   <% else %>
-                    <svg class="h-8 w-8 text-green-600" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 14.25h13.5m-13.5 0a3 3 0 0 1-3-3m3 3a3 3 0 1 0 0 6h13.5a3 3 0 1 0 0-6m-16.5-3a3 3 0 0 1 3-3h13.5a3 3 0 0 1 3 3m-19.5 0a4.5 4.5 0 0 1 .9-2.7L5.737 5.1a3.375 3.375 0 0 1 2.7-1.35h7.126c1.062 0 2.062.5 2.7 1.35l2.587 3.45a4.5 4.5 0 0 1 .9 2.7m0 0a3 3 0 0 1-3 3m0 3h.008v.008h-.008v-.008Zm0-6h.008v.008h-.008v-.008Zm-3 6h.008v.008h-.008v-.008Zm0-6h.008v.008h-.008v-.008Z" />
+                    <svg
+                      class="h-8 w-8 text-green-600"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke-width="1.5"
+                      stroke="currentColor"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M5.25 14.25h13.5m-13.5 0a3 3 0 0 1-3-3m3 3a3 3 0 1 0 0 6h13.5a3 3 0 1 0 0-6m-16.5-3a3 3 0 0 1 3-3h13.5a3 3 0 0 1 3 3m-19.5 0a4.5 4.5 0 0 1 .9-2.7L5.737 5.1a3.375 3.375 0 0 1 2.7-1.35h7.126c1.062 0 2.062.5 2.7 1.35l2.587 3.45a4.5 4.5 0 0 1 .9 2.7m0 0a3 3 0 0 1-3 3m0 3h.008v.008h-.008v-.008Zm0-6h.008v.008h-.008v-.008Zm-3 6h.008v.008h-.008v-.008Zm0-6h.008v.008h-.008v-.008Z"
+                      />
                     </svg>
                   <% end %>
                   <div class="ml-3">
-                    <h3 class="text-lg font-medium text-gray-900"><%= provider[:name] %></h3>
-                    <p class="text-xs text-gray-500 uppercase tracking-wide"><%= provider[:type] %></p>
+                    <h3 class="text-lg font-medium text-gray-900">{provider[:name]}</h3>
+                    <p class="text-xs text-gray-500 uppercase tracking-wide">{provider[:type]}</p>
                   </div>
                 </div>
-                <%= provider_status_badge(%{configured: provider[:configured], health_status: Map.get(@health_statuses, provider[:id])}) %>
+                {provider_status_badge(%{
+                  configured: provider[:configured],
+                  health_status: Map.get(@health_statuses, provider[:id])
+                })}
               </div>
-
-              <!-- Provider Details -->
+              
+    <!-- Provider Details -->
               <dl class="mt-4 space-y-2">
                 <div>
                   <dt class="text-sm font-medium text-gray-500">Default Model</dt>
-                  <dd class="mt-1 text-sm text-gray-900"><%= provider[:default_model] || "N/A" %></dd>
+                  <dd class="mt-1 text-sm text-gray-900">{provider[:default_model] || "N/A"}</dd>
                 </div>
                 <div>
                   <dt class="text-sm font-medium text-gray-500">Capabilities</dt>
                   <dd class="mt-1 flex flex-wrap gap-1">
                     <%= for capability <- provider[:capabilities] || [] do %>
                       <span class="inline-flex items-center rounded-md bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700 ring-1 ring-inset ring-blue-700/10">
-                        <%= capability %>
+                        {capability}
                       </span>
                     <% end %>
                   </dd>
@@ -386,12 +415,12 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
                 <div>
                   <dt class="text-sm font-medium text-gray-500">Cost Tier</dt>
                   <dd class="mt-1">
-                    <%= cost_tier_badge(%{tier: provider[:cost_tier]}) %>
+                    {cost_tier_badge(%{tier: provider[:cost_tier]})}
                   </dd>
                 </div>
               </dl>
-
-              <!-- Action Buttons -->
+              
+    <!-- Action Buttons -->
               <div class="mt-6 flex gap-3">
                 <%= if provider[:requires_api_key] do %>
                   <button
@@ -400,9 +429,23 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
                     phx-value-provider={provider[:id]}
                     class="flex-1 inline-flex justify-center items-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50"
                   >
-                    <svg class="-ml-0.5 mr-1.5 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.325.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.431l-1.003.827c-.293.241-.438.613-.43.992a7.723 7.723 0 0 1 0 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.955.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.47 6.47 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.94-1.11.94h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.431l1.004-.827c.292-.24.437-.613.43-.991a6.932 6.932 0 0 1 0-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.086.22-.128.332-.183.582-.495.644-.869l.214-1.28Z" />
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                    <svg
+                      class="-ml-0.5 mr-1.5 h-4 w-4"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke-width="1.5"
+                      stroke="currentColor"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.325.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.431l-1.003.827c-.293.241-.438.613-.43.992a7.723 7.723 0 0 1 0 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.955.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.47 6.47 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.94-1.11.94h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.431l1.004-.827c.292-.24.437-.613.43-.991a6.932 6.932 0 0 1 0-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.086.22-.128.332-.183.582-.495.644-.869l.214-1.28Z"
+                      />
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"
+                      />
                     </svg>
                     Configure
                   </button>
@@ -414,8 +457,18 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
                   class="flex-1 inline-flex justify-center items-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50"
                   disabled={!provider[:configured]}
                 >
-                  <svg class="-ml-0.5 mr-1.5 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                  <svg
+                    class="-ml-0.5 mr-1.5 h-4 w-4"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke-width="1.5"
+                    stroke="currentColor"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
+                    />
                   </svg>
                   Test
                 </button>
@@ -424,8 +477,8 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
           </div>
         <% end %>
       </div>
-
-      <!-- Configuration Modal -->
+      
+    <!-- Configuration Modal -->
       <%= if @show_api_key_modal do %>
         <div class="relative z-50" role="dialog" aria-modal="true">
           <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity"></div>
@@ -438,7 +491,13 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
                     phx-click="close_modal"
                     class="rounded-md bg-white text-gray-400 hover:text-gray-500 focus:outline-none"
                   >
-                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <svg
+                      class="h-6 w-6"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke-width="1.5"
+                      stroke="currentColor"
+                    >
                       <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
                     </svg>
                   </button>
@@ -446,10 +505,13 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
                 <div class="sm:flex sm:items-start">
                   <div class="mt-3 text-center sm:mt-0 sm:text-left w-full">
                     <h3 class="text-base font-semibold leading-6 text-gray-900">
-                      Configure <%= if @selected_provider, do: Atom.to_string(@selected_provider) |> String.upcase() %>
+                      Configure {if @selected_provider,
+                        do: Atom.to_string(@selected_provider) |> String.upcase()}
                     </h3>
                     <div class="mt-4">
-                      <label for="api-key" class="block text-sm font-medium text-gray-700">API Key</label>
+                      <label for="api-key" class="block text-sm font-medium text-gray-700">
+                        API Key
+                      </label>
                       <input
                         type="password"
                         id="api-key"
@@ -468,22 +530,38 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
                           <% {:success, message} -> %>
                             <div class="mt-4 rounded-md bg-green-50 p-4">
                               <div class="flex">
-                                <svg class="h-5 w-5 text-green-400" viewBox="0 0 20 20" fill="currentColor">
-                                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd" />
+                                <svg
+                                  class="h-5 w-5 text-green-400"
+                                  viewBox="0 0 20 20"
+                                  fill="currentColor"
+                                >
+                                  <path
+                                    fill-rule="evenodd"
+                                    d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z"
+                                    clip-rule="evenodd"
+                                  />
                                 </svg>
                                 <div class="ml-3">
-                                  <p class="text-sm text-green-800"><%= message %></p>
+                                  <p class="text-sm text-green-800">{message}</p>
                                 </div>
                               </div>
                             </div>
                           <% {:error, message} -> %>
                             <div class="mt-4 rounded-md bg-red-50 p-4">
                               <div class="flex">
-                                <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
-                                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.28 7.22a.75.75 0 00-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 101.06 1.06L10 11.06l1.72 1.72a.75.75 0 101.06-1.06L11.06 10l1.72-1.72a.75.75 0 00-1.06-1.06L10 8.94 8.28 7.22z" clip-rule="evenodd" />
+                                <svg
+                                  class="h-5 w-5 text-red-400"
+                                  viewBox="0 0 20 20"
+                                  fill="currentColor"
+                                >
+                                  <path
+                                    fill-rule="evenodd"
+                                    d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.28 7.22a.75.75 0 00-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 101.06 1.06L10 11.06l1.72 1.72a.75.75 0 101.06-1.06L11.06 10l1.72-1.72a.75.75 0 00-1.06-1.06L10 8.94 8.28 7.22z"
+                                    clip-rule="evenodd"
+                                  />
                                 </svg>
                                 <div class="ml-3">
-                                  <p class="text-sm text-red-800"><%= message %></p>
+                                  <p class="text-sm text-red-800">{message}</p>
                                 </div>
                               </div>
                             </div>

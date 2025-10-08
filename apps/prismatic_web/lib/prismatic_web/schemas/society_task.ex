@@ -7,11 +7,14 @@ defmodule PrismaticWeb.Schemas.SocietyTask do
   """
 
   use Ecto.Schema
+
   import Ecto.Changeset
   import Ecto.Query
 
   alias Prismatic.Repo
-  alias PrismaticWeb.Schemas.{Society, SocietyWorkflow, SocietyExecution}
+  alias PrismaticWeb.Schemas.Society
+  alias PrismaticWeb.Schemas.SocietyExecution
+  alias PrismaticWeb.Schemas.SocietyWorkflow
 
   @type task_status :: :pending | :planning | :in_progress | :review | :completed | :failed | :cancelled | :blocked
   @type task_priority :: :critical | :high | :normal | :low | :deferred
@@ -117,7 +120,16 @@ defmodule PrismaticWeb.Schemas.SocietyTask do
     |> validate_length(:title, min: 1, max: 255)
     |> validate_length(:description, max: 2000)
     |> validate_length(:type, min: 1, max: 100)
-    |> validate_inclusion(:status, ["pending", "planning", "in_progress", "review", "completed", "failed", "cancelled", "blocked"])
+    |> validate_inclusion(:status, [
+      "pending",
+      "planning",
+      "in_progress",
+      "review",
+      "completed",
+      "failed",
+      "cancelled",
+      "blocked"
+    ])
     |> validate_inclusion(:priority, ["critical", "high", "normal", "low", "deferred"])
     |> validate_number(:progress_percentage, greater_than_or_equal_to: 0, less_than_or_equal_to: 100)
     |> validate_requirements()
@@ -169,6 +181,7 @@ defmodule PrismaticWeb.Schemas.SocietyTask do
         agents when is_list(agents) ->
           invalid_agents = Enum.reject(agents, &(is_binary(&1) and String.length(&1) > 0))
           if Enum.empty?(invalid_agents), do: [], else: [assigned_agents: "contains invalid agent IDs"]
+
         _ ->
           [assigned_agents: "must be a list"]
       end
@@ -181,6 +194,7 @@ defmodule PrismaticWeb.Schemas.SocietyTask do
         deps when is_list(deps) ->
           invalid_deps = Enum.reject(deps, &is_binary(&1))
           if Enum.empty?(invalid_deps), do: [], else: [dependencies: "must be a list of strings"]
+
         _ ->
           [dependencies: "must be a list"]
       end
@@ -218,8 +232,9 @@ defmodule PrismaticWeb.Schemas.SocietyTask do
 
   defp validate_start_before_completion(changeset, nil, _), do: changeset
   defp validate_start_before_completion(changeset, _, nil), do: changeset
+
   defp validate_start_before_completion(changeset, started_at, completed_at) do
-    if DateTime.compare(started_at, completed_at) == :gt do
+    if DateTime.after?(started_at, completed_at) do
       add_error(changeset, :completed_at, "must be after started_at")
     else
       changeset
@@ -228,8 +243,9 @@ defmodule PrismaticWeb.Schemas.SocietyTask do
 
   defp validate_deadline_consistency(changeset, nil, _), do: changeset
   defp validate_deadline_consistency(changeset, _, nil), do: changeset
+
   defp validate_deadline_consistency(changeset, started_at, deadline_at) do
-    if DateTime.compare(started_at, deadline_at) == :gt do
+    if DateTime.after?(started_at, deadline_at) do
       add_error(changeset, :deadline_at, "must be after started_at")
     else
       changeset
@@ -283,7 +299,8 @@ defmodule PrismaticWeb.Schemas.SocietyTask do
   Gets a society task by ID with preloaded associations.
   """
   def get_society_task_with_associations!(id) do
-    Repo.get!(__MODULE__, id)
+    __MODULE__
+    |> Repo.get!(id)
     |> Repo.preload([:society, :workflow, :parent_task, :subtasks])
   end
 
@@ -291,45 +308,39 @@ defmodule PrismaticWeb.Schemas.SocietyTask do
   Lists all tasks for a society.
   """
   def list_tasks_by_society(society_id) do
-    from(t in __MODULE__, where: t.society_id == ^society_id)
-    |> Repo.all()
+    Repo.all(from(t in __MODULE__, where: t.society_id == ^society_id))
   end
 
   @doc """
   Lists tasks by status.
   """
   def list_tasks_by_status(society_id, status) do
-    from(t in __MODULE__, where: t.society_id == ^society_id and t.status == ^status)
-    |> Repo.all()
+    Repo.all(from(t in __MODULE__, where: t.society_id == ^society_id and t.status == ^status))
   end
 
   @doc """
   Lists tasks by priority.
   """
   def list_tasks_by_priority(society_id, priority) do
-    from(t in __MODULE__, where: t.society_id == ^society_id and t.priority == ^priority)
-    |> Repo.all()
+    Repo.all(from(t in __MODULE__, where: t.society_id == ^society_id and t.priority == ^priority))
   end
 
   @doc """
   Lists tasks assigned to a specific agent.
   """
   def list_tasks_by_agent(society_id, agent_id) do
-    from(t in __MODULE__,
-      where: t.society_id == ^society_id and ^agent_id in t.assigned_agents
-    )
-    |> Repo.all()
+    Repo.all(from(t in __MODULE__, where: t.society_id == ^society_id and ^agent_id in t.assigned_agents))
   end
 
   @doc """
   Lists active tasks (not completed, failed, or cancelled).
   """
   def list_active_tasks(society_id) do
-    from(t in __MODULE__,
-      where: t.society_id == ^society_id and
-             t.status in ["pending", "planning", "in_progress", "review", "blocked"]
+    Repo.all(
+      from(t in __MODULE__,
+        where: t.society_id == ^society_id and t.status in ["pending", "planning", "in_progress", "review", "blocked"]
+      )
     )
-    |> Repo.all()
   end
 
   @doc """
@@ -338,29 +349,27 @@ defmodule PrismaticWeb.Schemas.SocietyTask do
   def list_overdue_tasks(society_id) do
     now = DateTime.utc_now()
 
-    from(t in __MODULE__,
-      where: t.society_id == ^society_id and
-             not is_nil(t.deadline_at) and
-             t.deadline_at < ^now and
-             t.status not in ["completed", "cancelled"]
+    Repo.all(
+      from(t in __MODULE__,
+        where:
+          t.society_id == ^society_id and not is_nil(t.deadline_at) and t.deadline_at < ^now and
+            t.status not in ["completed", "cancelled"]
+      )
     )
-    |> Repo.all()
   end
 
   @doc """
   Lists tasks by workflow.
   """
   def list_tasks_by_workflow(workflow_id) do
-    from(t in __MODULE__, where: t.workflow_id == ^workflow_id)
-    |> Repo.all()
+    Repo.all(from(t in __MODULE__, where: t.workflow_id == ^workflow_id))
   end
 
   @doc """
   Lists subtasks of a parent task.
   """
   def list_subtasks(parent_task_id) do
-    from(t in __MODULE__, where: t.parent_task_id == ^parent_task_id)
-    |> Repo.all()
+    Repo.all(from(t in __MODULE__, where: t.parent_task_id == ^parent_task_id))
   end
 
   @doc """
@@ -390,11 +399,11 @@ defmodule PrismaticWeb.Schemas.SocietyTask do
   """
   def complete_task(%__MODULE__{} = task, result \\ %{}) do
     now = DateTime.utc_now()
-    actual_duration = if task.started_at do
-      DateTime.diff(now, task.started_at, :millisecond)
-    else
-      nil
-    end
+
+    actual_duration =
+      if task.started_at do
+        DateTime.diff(now, task.started_at, :millisecond)
+      end
 
     task
     |> changeset(%{
@@ -412,16 +421,17 @@ defmodule PrismaticWeb.Schemas.SocietyTask do
   """
   def fail_task(%__MODULE__{} = task, error_details \\ %{}) do
     now = DateTime.utc_now()
-    actual_duration = if task.started_at do
-      DateTime.diff(now, task.started_at, :millisecond)
-    else
-      nil
-    end
 
-    result = Map.merge(task.result || %{}, %{
-      "error" => error_details,
-      "failed_at" => now
-    })
+    actual_duration =
+      if task.started_at do
+        DateTime.diff(now, task.started_at, :millisecond)
+      end
+
+    result =
+      Map.merge(task.result || %{}, %{
+        "error" => error_details,
+        "failed_at" => now
+      })
 
     task
     |> changeset(%{
@@ -446,7 +456,7 @@ defmodule PrismaticWeb.Schemas.SocietyTask do
   Adds an agent to a task.
   """
   def add_agent(%__MODULE__{} = task, agent_id) do
-    updated_agents = [agent_id | task.assigned_agents] |> Enum.uniq()
+    updated_agents = Enum.uniq([agent_id | task.assigned_agents])
 
     task
     |> changeset(%{assigned_agents: updated_agents})
@@ -468,13 +478,14 @@ defmodule PrismaticWeb.Schemas.SocietyTask do
   Gets task statistics.
   """
   def get_task_stats(%__MODULE__{} = task) do
-    duration = if task.started_at and task.completed_at do
-      DateTime.diff(task.completed_at, task.started_at, :millisecond)
-    else
-      task.actual_duration_ms
-    end
+    duration =
+      if task.started_at and task.completed_at do
+        DateTime.diff(task.completed_at, task.started_at, :millisecond)
+      else
+        task.actual_duration_ms
+      end
 
-    is_overdue = task.deadline_at && DateTime.compare(DateTime.utc_now(), task.deadline_at) == :gt
+    is_overdue = task.deadline_at && DateTime.after?(DateTime.utc_now(), task.deadline_at)
 
     %{
       status: task.status,
@@ -498,10 +509,8 @@ defmodule PrismaticWeb.Schemas.SocietyTask do
     if Enum.empty?(task.dependencies) do
       true
     else
-      completed_dependencies = from(t in __MODULE__,
-        where: t.id in ^task.dependencies and t.status == "completed"
-      )
-      |> Repo.aggregate(:count)
+      completed_dependencies =
+        Repo.aggregate(from(t in __MODULE__, where: t.id in ^task.dependencies and t.status == "completed"), :count)
 
       completed_dependencies == length(task.dependencies)
     end
@@ -514,10 +523,11 @@ defmodule PrismaticWeb.Schemas.SocietyTask do
     if Enum.empty?(task.dependencies) do
       false
     else
-      failed_dependencies = from(t in __MODULE__,
-        where: t.id in ^task.dependencies and t.status in ["failed", "cancelled"]
-      )
-      |> Repo.aggregate(:count)
+      failed_dependencies =
+        Repo.aggregate(
+          from(t in __MODULE__, where: t.id in ^task.dependencies and t.status in ["failed", "cancelled"]),
+          :count
+        )
 
       failed_dependencies > 0
     end

@@ -15,7 +15,9 @@ defmodule PrismaticWeb.CognitionDashboardLive do
 
   import PrismaticWeb.Components.Navigation
 
-  alias Prismatic.{Cognition, Traits, Modalities}
+  alias Prismatic.Cognition
+  alias Prismatic.Modalities
+  alias Prismatic.Traits
 
   @impl true
   def mount(_params, _session, socket) do
@@ -49,14 +51,15 @@ defmodule PrismaticWeb.CognitionDashboardLive do
 
   @impl true
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
-    route = case tab do
-      "traits" -> "/cognition/traits"
-      "modalities" -> "/cognition/modalities"
-      "entities" -> "/cognition/entities"
-      "snapshots" -> "/cognition/snapshots"
-      "analytics" -> "/cognition/analytics"
-      _ -> "/cognition"
-    end
+    route =
+      case tab do
+        "traits" -> "/cognition/traits"
+        "modalities" -> "/cognition/modalities"
+        "entities" -> "/cognition/entities"
+        "snapshots" -> "/cognition/snapshots"
+        "analytics" -> "/cognition/analytics"
+        _ -> "/cognition"
+      end
 
     {:noreply, push_navigate(socket, to: route)}
   end
@@ -94,13 +97,17 @@ defmodule PrismaticWeb.CognitionDashboardLive do
   end
 
   @impl true
-  def handle_event("update_entity_modality", %{"entity_type" => entity_type, "entity_id" => entity_id, "modality" => modality, "value" => value}, socket) do
+  def handle_event(
+        "update_entity_modality",
+        %{"entity_type" => entity_type, "entity_id" => entity_id, "modality" => modality, "value" => value},
+        socket
+      ) do
     entity_type_atom = String.to_existing_atom(entity_type)
 
     case Modalities.set_state(entity_type_atom, entity_id, modality, String.to_float(value), %{
-      actor: "dashboard_user",
-      reason: "manual_update"
-    }) do
+           actor: "dashboard_user",
+           reason: "manual_update"
+         }) do
       {:ok, _event} ->
         socket =
           socket
@@ -116,10 +123,11 @@ defmodule PrismaticWeb.CognitionDashboardLive do
 
   @impl true
   def handle_event("create_snapshot", %{"entities" => entities}, socket) do
-    entities_list = case entities do
-      "all" -> :all
-      _ -> []
-    end
+    entities_list =
+      case entities do
+        "all" -> :all
+        _ -> []
+      end
 
     case Cognition.create_snapshot(entities: entities_list, include_history: true) do
       {:ok, snapshot} ->
@@ -157,16 +165,16 @@ defmodule PrismaticWeb.CognitionDashboardLive do
           page_title="Cognition Dashboard"
         />
       </div>
-
-      <!-- Page Header -->
+      
+    <!-- Page Header -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <.page_header
           title="🧠 Cognition Management Dashboard"
           subtitle="Monitor and manage traits, modalities, and cognitive states across all entities"
         />
       </div>
-
-      <!-- Navigation Tabs -->
+      
+    <!-- Navigation Tabs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div class="bg-white dark:bg-gray-800 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700">
           <nav class="flex gap-x-6 px-6 -mb-px" aria-label="Tabs">
@@ -179,8 +187,8 @@ defmodule PrismaticWeb.CognitionDashboardLive do
           </nav>
         </div>
       </div>
-
-      <!-- Main Content -->
+      
+    <!-- Main Content -->
       <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
         <%= if @loading do %>
           <.loading_spinner />
@@ -219,7 +227,8 @@ defmodule PrismaticWeb.CognitionDashboardLive do
         "border-b-2 py-3 px-1 text-sm font-medium transition-colors whitespace-nowrap inline-flex items-center",
         if(@tab == @active_tab,
           do: "border-indigo-600 text-indigo-600 dark:border-indigo-400 dark:text-indigo-400",
-          else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+          else:
+            "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
         )
       ]}
       aria-current={if @tab == @active_tab, do: "page", else: false}
@@ -265,14 +274,18 @@ defmodule PrismaticWeb.CognitionDashboardLive do
           subtitle={"#{@total_state_changes} total"}
         />
       </div>
-
-      <!-- Real-time Cognitive Activity -->
+      
+    <!-- Real-time Cognitive Activity -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <.activity_card title="Recent Trait Changes" items={@recent_trait_changes} type="trait" />
-        <.activity_card title="Recent Modality Changes" items={@recent_modality_changes} type="modality" />
+        <.activity_card
+          title="Recent Modality Changes"
+          items={@recent_modality_changes}
+          type="modality"
+        />
       </div>
-
-      <!-- Cognitive Health Overview -->
+      
+    <!-- Cognitive Health Overview -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
           Cognitive System Health
@@ -298,8 +311,8 @@ defmodule PrismaticWeb.CognitionDashboardLive do
           </div>
         </div>
       </div>
-
-      <!-- Quick Actions -->
+      
+    <!-- Quick Actions -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
           Quick Actions
@@ -310,30 +323,26 @@ defmodule PrismaticWeb.CognitionDashboardLive do
             phx-value-entities="all"
             class="inline-flex items-center justify-center px-4 py-3 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700"
           >
-            <.icon name="hero-camera" class="w-4 h-4 mr-2" />
-            Create Snapshot
+            <.icon name="hero-camera" class="w-4 h-4 mr-2" /> Create Snapshot
           </button>
           <.link
             navigate="/cognition/traits"
             class="inline-flex items-center justify-center px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600"
           >
-            <.icon name="hero-tag" class="w-4 h-4 mr-2" />
-            Manage Traits
+            <.icon name="hero-tag" class="w-4 h-4 mr-2" /> Manage Traits
           </.link>
           <.link
             navigate="/cognition/modalities"
             class="inline-flex items-center justify-center px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600"
           >
-            <.icon name="hero-chart-bar" class="w-4 h-4 mr-2" />
-            Manage Modalities
+            <.icon name="hero-chart-bar" class="w-4 h-4 mr-2" /> Manage Modalities
           </.link>
           <button
             type="button"
             phx-click="refresh_data"
             class="inline-flex items-center justify-center px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600"
           >
-            <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" />
-            Refresh
+            <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
           </button>
         </div>
       </div>
@@ -361,12 +370,11 @@ defmodule PrismaticWeb.CognitionDashboardLive do
             phx-click={JS.show(to: "#create-trait-modal")}
             class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700"
           >
-            <.icon name="hero-plus" class="w-4 h-4 mr-2" />
-            Create Trait
+            <.icon name="hero-plus" class="w-4 h-4 mr-2" /> Create Trait
           </button>
         </div>
-
-        <!-- Traits Statistics -->
+        
+    <!-- Traits Statistics -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
           <.cognitive_stat_card
             title="Total Traits"
@@ -394,8 +402,8 @@ defmodule PrismaticWeb.CognitionDashboardLive do
           />
         </div>
       </div>
-
-      <!-- Traits Grid -->
+      
+    <!-- Traits Grid -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <%= for trait <- @available_traits do %>
           <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6 border border-gray-200 dark:border-gray-700">
@@ -416,7 +424,9 @@ defmodule PrismaticWeb.CognitionDashboardLive do
             <div class="mt-4">
               <div class="flex items-center justify-between text-sm">
                 <span class="text-gray-500 dark:text-gray-400">Assignments:</span>
-                <span class="font-medium text-gray-900 dark:text-white">{trait.assignment_count || 0}</span>
+                <span class="font-medium text-gray-900 dark:text-white">
+                  {trait.assignment_count || 0}
+                </span>
               </div>
               <div class="flex items-center justify-between text-sm mt-1">
                 <span class="text-gray-500 dark:text-gray-400">Strength Range:</span>
@@ -428,8 +438,8 @@ defmodule PrismaticWeb.CognitionDashboardLive do
           </div>
         <% end %>
       </div>
-
-      <!-- Create Trait Modal -->
+      
+    <!-- Create Trait Modal -->
       <div
         id="create-trait-modal"
         class="hidden fixed inset-0 z-50 overflow-y-auto"
@@ -438,7 +448,8 @@ defmodule PrismaticWeb.CognitionDashboardLive do
         aria-modal="true"
       >
         <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-          <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true"></div>
+          <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true">
+          </div>
           <div class="inline-block align-bottom bg-white dark:bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
             <div class="p-6">
               <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
@@ -529,12 +540,11 @@ defmodule PrismaticWeb.CognitionDashboardLive do
             phx-click={JS.show(to: "#create-modality-modal")}
             class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700"
           >
-            <.icon name="hero-plus" class="w-4 h-4 mr-2" />
-            Create Modality
+            <.icon name="hero-plus" class="w-4 h-4 mr-2" /> Create Modality
           </button>
         </div>
-
-        <!-- Modalities Statistics -->
+        
+    <!-- Modalities Statistics -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
           <.cognitive_stat_card
             title="Total Modalities"
@@ -562,8 +572,8 @@ defmodule PrismaticWeb.CognitionDashboardLive do
           />
         </div>
       </div>
-
-      <!-- Modalities Grid -->
+      
+    <!-- Modalities Grid -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <%= for modality <- @available_modalities do %>
           <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6 border border-gray-200 dark:border-gray-700">
@@ -607,8 +617,8 @@ defmodule PrismaticWeb.CognitionDashboardLive do
           </div>
         <% end %>
       </div>
-
-      <!-- Create Modality Modal -->
+      
+    <!-- Create Modality Modal -->
       <div
         id="create-modality-modal"
         class="hidden fixed inset-0 z-50 overflow-y-auto"
@@ -617,7 +627,8 @@ defmodule PrismaticWeb.CognitionDashboardLive do
         aria-modal="true"
       >
         <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-          <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true"></div>
+          <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true">
+          </div>
           <div class="inline-block align-bottom bg-white dark:bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
             <div class="p-6">
               <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
@@ -700,8 +711,8 @@ defmodule PrismaticWeb.CognitionDashboardLive do
         <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">
           Monitor cognitive states of agents, societies, and other entities
         </p>
-
-        <!-- Entity Statistics -->
+        
+    <!-- Entity Statistics -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
           <.cognitive_stat_card
             title="Total Entities"
@@ -729,8 +740,8 @@ defmodule PrismaticWeb.CognitionDashboardLive do
           />
         </div>
       </div>
-
-      <!-- Entity State Overview -->
+      
+    <!-- Entity State Overview -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h4 class="text-base font-medium text-gray-900 dark:text-white mb-4">
           Real-time Entity States
@@ -754,8 +765,8 @@ defmodule PrismaticWeb.CognitionDashboardLive do
                   View Details
                 </.link>
               </div>
-
-              <!-- Modality Values -->
+              
+    <!-- Modality Values -->
               <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
                 <%= for {modality, value} <- entity.modalities do %>
                   <div class="text-center">
@@ -799,12 +810,11 @@ defmodule PrismaticWeb.CognitionDashboardLive do
             phx-value-entities="all"
             class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700"
           >
-            <.icon name="hero-camera" class="w-4 h-4 mr-2" />
-            Create Snapshot
+            <.icon name="hero-camera" class="w-4 h-4 mr-2" /> Create Snapshot
           </button>
         </div>
-
-        <!-- Snapshots Statistics -->
+        
+    <!-- Snapshots Statistics -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
           <.cognitive_stat_card
             title="Total Snapshots"
@@ -832,8 +842,8 @@ defmodule PrismaticWeb.CognitionDashboardLive do
           />
         </div>
       </div>
-
-      <!-- Recent Snapshots -->
+      
+    <!-- Recent Snapshots -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h4 class="text-base font-medium text-gray-900 dark:text-white mb-4">
           Recent Snapshots
@@ -849,7 +859,9 @@ defmodule PrismaticWeb.CognitionDashboardLive do
                   Created: {format_timestamp(snapshot.created_at)}
                 </p>
                 <p class="text-xs text-gray-500 dark:text-gray-400">
-                  Entities: {count_entities_in_snapshot(snapshot)} • Size: {calculate_snapshot_size(snapshot)}KB
+                  Entities: {count_entities_in_snapshot(snapshot)} • Size: {calculate_snapshot_size(
+                    snapshot
+                  )}KB
                 </p>
               </div>
               <div class="flex items-center space-x-2">
@@ -892,8 +904,8 @@ defmodule PrismaticWeb.CognitionDashboardLive do
         <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">
           Advanced analytics and insights into cognitive system behavior
         </p>
-
-        <!-- Analytics KPIs -->
+        
+    <!-- Analytics KPIs -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
           <.cognitive_stat_card
             title="Cognitive Load"
@@ -921,16 +933,26 @@ defmodule PrismaticWeb.CognitionDashboardLive do
           />
         </div>
       </div>
-
-      <!-- Analytics Charts Placeholder -->
+      
+    <!-- Analytics Charts Placeholder -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h4 class="text-base font-medium text-gray-900 dark:text-white mb-4">
           Cognitive Trends
         </h4>
         <div class="h-64 flex items-center justify-center border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg">
           <div class="text-center">
-            <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            <svg
+              class="mx-auto h-12 w-12 text-gray-400"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
+              />
             </svg>
             <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-white">
               Cognitive Analytics Chart
@@ -992,8 +1014,8 @@ defmodule PrismaticWeb.CognitionDashboardLive do
     socket
     |> assign(:available_modalities, modalities)
     |> assign(:modalities_count, length(modalities))
-    |> assign(:scalar_modalities, Enum.count(modalities, & &1.dtype == :scalar))
-    |> assign(:vector_modalities, Enum.count(modalities, & &1.dtype == :vector))
+    |> assign(:scalar_modalities, Enum.count(modalities, &(&1.dtype == :scalar)))
+    |> assign(:vector_modalities, Enum.count(modalities, &(&1.dtype == :vector)))
     |> assign(:avg_volatility, 35.2)
   end
 

@@ -144,12 +144,13 @@ defmodule PrismaticWeb.AgentMonitoringLive do
     degraded_agents = Enum.count(agents, &(&1.health_score && &1.health_score > 0.5 && &1.health_score <= 0.8))
     unhealthy_agents = Enum.count(agents, &(&1.health_score && &1.health_score <= 0.5))
 
-    overall_status = cond do
-      total_agents == 0 -> :no_agents
-      unhealthy_agents > total_agents * 0.3 -> :critical
-      degraded_agents > total_agents * 0.5 -> :degraded
-      true -> :healthy
-    end
+    overall_status =
+      cond do
+        total_agents == 0 -> :no_agents
+        unhealthy_agents > total_agents * 0.3 -> :critical
+        degraded_agents > total_agents * 0.5 -> :degraded
+        true -> :healthy
+      end
 
     %{
       total_agents: total_agents,
@@ -168,14 +169,15 @@ defmodule PrismaticWeb.AgentMonitoringLive do
     total_agents = length(agents)
     total_tasks_executed = Enum.sum(Enum.map(agents, & &1.executions_today))
 
-    average_tasks_per_agent = if total_agents > 0 do
-      Float.round(total_tasks_executed / total_agents, 2)
-    else
-      0.0
-    end
+    average_tasks_per_agent =
+      if total_agents > 0 do
+        Float.round(total_tasks_executed / total_agents, 2)
+      else
+        0.0
+      end
 
-    agents_by_status = Enum.group_by(agents, & &1.status) |> Enum.map(fn {k, v} -> {k, length(v)} end) |> Map.new()
-    agents_by_type = Enum.group_by(agents, & &1.type) |> Enum.map(fn {k, v} -> {k, length(v)} end) |> Map.new()
+    agents_by_status = agents |> Enum.group_by(& &1.status) |> Map.new(fn {k, v} -> {k, length(v)} end)
+    agents_by_type = agents |> Enum.group_by(& &1.type) |> Map.new(fn {k, v} -> {k, length(v)} end)
 
     %{
       total_agents: total_agents,
@@ -193,16 +195,18 @@ defmodule PrismaticWeb.AgentMonitoringLive do
     busy_agents = Enum.count(agents, &(&1.status == "busy"))
 
     total_tasks = Enum.sum(Enum.map(agents, & &1.executions_today))
-    completed_tasks = total_tasks  # For now, assume all today's executions are completed
+    # For now, assume all today's executions are completed
+    completed_tasks = total_tasks
 
-    average_tasks_per_agent = if total_agents > 0 do
-      Float.round(total_tasks / total_agents, 2)
-    else
-      0.0
-    end
+    average_tasks_per_agent =
+      if total_agents > 0 do
+        Float.round(total_tasks / total_agents, 2)
+      else
+        0.0
+      end
 
-    by_status = Enum.group_by(agents, & &1.status) |> Enum.map(fn {k, v} -> {k, length(v)} end) |> Map.new()
-    by_type = Enum.group_by(agents, & &1.type) |> Enum.map(fn {k, v} -> {k, length(v)} end) |> Map.new()
+    by_status = agents |> Enum.group_by(& &1.status) |> Map.new(fn {k, v} -> {k, length(v)} end)
+    by_type = agents |> Enum.group_by(& &1.type) |> Map.new(fn {k, v} -> {k, length(v)} end)
 
     %{
       total_agents: total_agents,

@@ -63,18 +63,14 @@ defmodule PrismaticWeb.ValidationSessionLive do
 
   @impl true
   def handle_event("retry_step", %{"step_id" => step_id}, socket) do
-    socket =
-      socket
-      |> put_flash(:info, "Retrying validation step: #{step_id}")
+    socket = put_flash(socket, :info, "Retrying validation step: #{step_id}")
 
     {:noreply, socket}
   end
 
   @impl true
   def handle_event("export_results", _params, socket) do
-    socket =
-      socket
-      |> put_flash(:success, "Validation results exported successfully")
+    socket = put_flash(socket, :success, "Validation results exported successfully")
 
     {:noreply, socket}
   end
@@ -106,16 +102,16 @@ defmodule PrismaticWeb.ValidationSessionLive do
           page_title={"Session: #{@session_id}"}
         />
       </div>
-
-      <!-- Page Header -->
+      
+    <!-- Page Header -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <.page_header
           title={"🔬 Validation Session: #{@session_id}"}
-          subtitle={"Detailed monitoring and control for validation session"}
+          subtitle="Detailed monitoring and control for validation session"
         />
       </div>
-
-      <!-- Session Status Bar -->
+      
+    <!-- Session Status Bar -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
         <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-4">
           <div class="flex items-center justify-between">
@@ -155,8 +151,8 @@ defmodule PrismaticWeb.ValidationSessionLive do
           </div>
         </div>
       </div>
-
-      <!-- Navigation Tabs -->
+      
+    <!-- Navigation Tabs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div class="bg-white dark:bg-gray-800 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700">
           <nav class="flex gap-x-6 px-6 -mb-px" aria-label="Tabs">
@@ -168,8 +164,8 @@ defmodule PrismaticWeb.ValidationSessionLive do
           </nav>
         </div>
       </div>
-
-      <!-- Main Content -->
+      
+    <!-- Main Content -->
       <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
         <%= if @loading do %>
           <.loading_spinner />
@@ -206,7 +202,8 @@ defmodule PrismaticWeb.ValidationSessionLive do
         "border-b-2 py-3 px-1 text-sm font-medium transition-colors whitespace-nowrap inline-flex items-center",
         if(@tab == @active_tab,
           do: "border-indigo-600 text-indigo-600 dark:border-indigo-400 dark:text-indigo-400",
-          else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+          else:
+            "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
         )
       ]}
       aria-current={if @tab == @active_tab, do: "page", else: false}
@@ -226,8 +223,8 @@ defmodule PrismaticWeb.ValidationSessionLive do
         <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
           Session Progress
         </h3>
-
-        <!-- Progress Bar -->
+        
+    <!-- Progress Bar -->
         <div class="mb-6">
           <div class="flex items-center justify-between text-sm mb-2">
             <span class="text-gray-600 dark:text-gray-400">Overall Progress</span>
@@ -237,11 +234,12 @@ defmodule PrismaticWeb.ValidationSessionLive do
             <div
               class="bg-gradient-to-r from-blue-500 to-indigo-600 h-4 rounded-full transition-all duration-500"
               style={"width: #{@session_data.progress}%"}
-            ></div>
+            >
+            </div>
           </div>
         </div>
-
-        <!-- Session Metrics -->
+        
+    <!-- Session Metrics -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
           <.session_metric_card
             title="Duration"
@@ -269,8 +267,8 @@ defmodule PrismaticWeb.ValidationSessionLive do
           />
         </div>
       </div>
-
-      <!-- Agent Status -->
+      
+    <!-- Agent Status -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <%= for agent <- @agent_status do %>
           <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6 border border-gray-200 dark:border-gray-700">
@@ -316,21 +314,22 @@ defmodule PrismaticWeb.ValidationSessionLive do
                 </span>
               </div>
             </div>
-
-            <!-- Agent Progress Bar -->
+            
+    <!-- Agent Progress Bar -->
             <div class="mt-4">
               <div class="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-2">
                 <div
                   class="bg-gradient-to-r from-green-500 to-blue-600 h-2 rounded-full transition-all duration-300"
                   style={"width: #{agent.progress}%"}
-                ></div>
+                >
+                </div>
               </div>
             </div>
           </div>
         <% end %>
       </div>
-
-      <!-- Recent Activity -->
+      
+    <!-- Recent Activity -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
           Recent Activity
@@ -340,7 +339,9 @@ defmodule PrismaticWeb.ValidationSessionLive do
             <div class="flex items-center space-x-3 p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
               <div class="flex-shrink-0">
                 <span class="inline-flex items-center justify-center h-8 w-8 rounded-full bg-blue-100 dark:bg-blue-900">
-                  <span class="text-sm font-medium text-blue-600 dark:text-blue-400">{activity.agent_initial}</span>
+                  <span class="text-sm font-medium text-blue-600 dark:text-blue-400">
+                    {activity.agent_initial}
+                  </span>
                 </span>
               </div>
               <div class="flex-1 min-w-0">
@@ -383,8 +384,8 @@ defmodule PrismaticWeb.ValidationSessionLive do
         <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">
           Step-by-step validation workflow execution
         </p>
-
-        <!-- Workflow Steps -->
+        
+    <!-- Workflow Steps -->
         <div class="space-y-4">
           <%= for {step, index} <- Enum.with_index(@workflow_steps) do %>
             <div class="flex items-center space-x-4">
@@ -401,8 +402,8 @@ defmodule PrismaticWeb.ValidationSessionLive do
               ]}>
                 {index + 1}
               </div>
-
-              <!-- Step Content -->
+              
+    <!-- Step Content -->
               <div class="flex-1 min-w-0">
                 <div class="flex items-center justify-between">
                   <h4 class="text-sm font-medium text-gray-900 dark:text-white">
@@ -432,13 +433,14 @@ defmodule PrismaticWeb.ValidationSessionLive do
                       <div
                         class="bg-blue-500 h-1 rounded-full transition-all duration-300"
                         style={"width: #{step.progress}%"}
-                      ></div>
+                      >
+                      </div>
                     </div>
                   </div>
                 <% end %>
               </div>
-
-              <!-- Step Status Icon -->
+              
+    <!-- Step Status Icon -->
               <div class="flex-shrink-0">
                 <%= case step.status do %>
                   <% :completed -> %>
@@ -491,8 +493,8 @@ defmodule PrismaticWeb.ValidationSessionLive do
           </div>
         </div>
       </div>
-
-      <!-- Detailed Agent Status -->
+      
+    <!-- Detailed Agent Status -->
       <div class="space-y-4">
         <%= for agent <- @agent_status do %>
           <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6 border border-gray-200 dark:border-gray-700">
@@ -521,8 +523,8 @@ defmodule PrismaticWeb.ValidationSessionLive do
                 {agent.status |> to_string() |> String.upcase()}
               </span>
             </div>
-
-            <!-- Agent Details -->
+            
+    <!-- Agent Details -->
             <div class="grid grid-cols-2 gap-4 text-sm">
               <div>
                 <span class="text-gray-500 dark:text-gray-400">Current Task:</span>
@@ -545,14 +547,15 @@ defmodule PrismaticWeb.ValidationSessionLive do
                 </p>
               </div>
             </div>
-
-            <!-- Agent Progress -->
+            
+    <!-- Agent Progress -->
             <div class="mt-4">
               <div class="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-2">
                 <div
                   class="bg-gradient-to-r from-green-500 to-blue-600 h-2 rounded-full transition-all duration-300"
                   style={"width: #{agent.progress}%"}
-                ></div>
+                >
+                </div>
               </div>
             </div>
           </div>
@@ -626,7 +629,9 @@ defmodule PrismaticWeb.ValidationSessionLive do
                   :error -> "text-red-400"
                   _ -> "text-gray-400"
                 end
-              ]}>[{log.level |> to_string() |> String.upcase()}]</span>
+              ]}>
+                [{log.level |> to_string() |> String.upcase()}]
+              </span>
               <span class="text-cyan-400">{log.agent}:</span>
               <span class="text-white">{log.message}</span>
             </div>
@@ -705,31 +710,93 @@ defmodule PrismaticWeb.ValidationSessionLive do
       }
     ]
 
-    socket |> assign(:agent_status, agents)
+    assign(socket, :agent_status, agents)
   end
 
   defp load_workflow_steps(socket) do
     steps = [
-      %{id: "step_1", name: "Initialize Validation", description: "Prepare validation environment", status: :completed, agent: "orchestrator", progress: 100},
-      %{id: "step_2", name: "Prolog Analysis", description: "Logical consistency validation", status: :completed, agent: "prolog", progress: 100},
-      %{id: "step_3", name: "Lean4 Verification", description: "Formal proof verification", status: :completed, agent: "lean4", progress: 100},
-      %{id: "step_4", name: "Nabla Confidence", description: "Confidence scoring and uncertainty analysis", status: :running, agent: "nabla", progress: 45},
-      %{id: "step_5", name: "Result Aggregation", description: "Combine agent results", status: :pending, agent: "orchestrator", progress: 0},
-      %{id: "step_6", name: "Final Validation", description: "Generate final validation report", status: :pending, agent: "orchestrator", progress: 0}
+      %{
+        id: "step_1",
+        name: "Initialize Validation",
+        description: "Prepare validation environment",
+        status: :completed,
+        agent: "orchestrator",
+        progress: 100
+      },
+      %{
+        id: "step_2",
+        name: "Prolog Analysis",
+        description: "Logical consistency validation",
+        status: :completed,
+        agent: "prolog",
+        progress: 100
+      },
+      %{
+        id: "step_3",
+        name: "Lean4 Verification",
+        description: "Formal proof verification",
+        status: :completed,
+        agent: "lean4",
+        progress: 100
+      },
+      %{
+        id: "step_4",
+        name: "Nabla Confidence",
+        description: "Confidence scoring and uncertainty analysis",
+        status: :running,
+        agent: "nabla",
+        progress: 45
+      },
+      %{
+        id: "step_5",
+        name: "Result Aggregation",
+        description: "Combine agent results",
+        status: :pending,
+        agent: "orchestrator",
+        progress: 0
+      },
+      %{
+        id: "step_6",
+        name: "Final Validation",
+        description: "Generate final validation report",
+        status: :pending,
+        agent: "orchestrator",
+        progress: 0
+      }
     ]
 
-    socket |> assign(:workflow_steps, steps)
+    assign(socket, :workflow_steps, steps)
   end
 
   defp load_session_logs(socket) do
     logs = [
-      %{timestamp: DateTime.add(DateTime.utc_now(), -30, :second), level: :info, agent: "prolog", message: "Logical consistency check in progress"},
-      %{timestamp: DateTime.add(DateTime.utc_now(), -60, :second), level: :success, agent: "lean4", message: "Formal proof verification completed successfully"},
-      %{timestamp: DateTime.add(DateTime.utc_now(), -90, :second), level: :info, agent: "nabla", message: "Starting confidence scoring analysis"},
-      %{timestamp: DateTime.add(DateTime.utc_now(), -120, :second), level: :info, agent: "orchestrator", message: "Validation session initialized"}
+      %{
+        timestamp: DateTime.add(DateTime.utc_now(), -30, :second),
+        level: :info,
+        agent: "prolog",
+        message: "Logical consistency check in progress"
+      },
+      %{
+        timestamp: DateTime.add(DateTime.utc_now(), -60, :second),
+        level: :success,
+        agent: "lean4",
+        message: "Formal proof verification completed successfully"
+      },
+      %{
+        timestamp: DateTime.add(DateTime.utc_now(), -90, :second),
+        level: :info,
+        agent: "nabla",
+        message: "Starting confidence scoring analysis"
+      },
+      %{
+        timestamp: DateTime.add(DateTime.utc_now(), -120, :second),
+        level: :info,
+        agent: "orchestrator",
+        message: "Validation session initialized"
+      }
     ]
 
-    socket |> assign(:session_logs, logs)
+    assign(socket, :session_logs, logs)
   end
 
   defp load_coordination_metrics(socket) do
@@ -742,8 +809,20 @@ defmodule PrismaticWeb.ValidationSessionLive do
     socket
     |> assign(:coordination_metrics, metrics)
     |> assign(:recent_activity, [
-      %{agent: "prolog", agent_initial: "P", message: "Logical consistency check completed", timestamp: DateTime.add(DateTime.utc_now(), -45, :second), level: :success},
-      %{agent: "nabla", agent_initial: "N", message: "Confidence scoring in progress", timestamp: DateTime.add(DateTime.utc_now(), -30, :second), level: :info}
+      %{
+        agent: "prolog",
+        agent_initial: "P",
+        message: "Logical consistency check completed",
+        timestamp: DateTime.add(DateTime.utc_now(), -45, :second),
+        level: :success
+      },
+      %{
+        agent: "nabla",
+        agent_initial: "N",
+        message: "Confidence scoring in progress",
+        timestamp: DateTime.add(DateTime.utc_now(), -30, :second),
+        level: :info
+      }
     ])
     |> assign(:final_confidence, 0.89)
     |> assign(:consensus_score, 92)

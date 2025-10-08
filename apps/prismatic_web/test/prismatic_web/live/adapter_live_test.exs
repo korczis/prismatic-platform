@@ -11,6 +11,7 @@ defmodule PrismaticWeb.AdapterLiveTest do
   """
 
   use PrismaticWeb.ConnCase, async: true
+
   import Phoenix.LiveViewTest
 
   describe "mount/3" do
@@ -106,9 +107,10 @@ defmodule PrismaticWeb.AdapterLiveTest do
       {:ok, view, _html} = live(conn, "/adapters/new")
 
       # Submit empty form
-      result = view
-      |> form("#adapter-form", adapter: %{})
-      |> render_submit()
+      result =
+        view
+        |> form("#adapter-form", adapter: %{})
+        |> render_submit()
 
       assert result =~ "can&#39;t be blank" or result =~ "required"
     end
@@ -125,9 +127,10 @@ defmodule PrismaticWeb.AdapterLiveTest do
         }
       }
 
-      result = view
-      |> form("#adapter-form", adapter: valid_adapter)
-      |> render_submit()
+      result =
+        view
+        |> form("#adapter-form", adapter: valid_adapter)
+        |> render_submit()
 
       # Should redirect or show success
       assert result =~ "success" or result =~ "created"
@@ -187,7 +190,7 @@ defmodule PrismaticWeb.AdapterLiveTest do
 
       updated_config = %{
         pool_size: 20,
-        timeout: 10000
+        timeout: 10_000
       }
 
       view
@@ -227,11 +230,15 @@ defmodule PrismaticWeb.AdapterLiveTest do
       {:ok, view, _html} = live(conn, "/adapters/ets")
 
       # Simulate PubSub message
-      send(view.pid, {:adapter_update, %{
-        adapter_id: "ets",
-        status: "healthy",
-        metrics: %{latency_ms: 1.5}
-      }})
+      send(
+        view.pid,
+        {:adapter_update,
+         %{
+           adapter_id: "ets",
+           status: "healthy",
+           metrics: %{latency_ms: 1.5}
+         }}
+      )
 
       # Allow time for processing
       :timer.sleep(50)
@@ -276,9 +283,10 @@ defmodule PrismaticWeb.AdapterLiveTest do
         config: "not_a_map"
       }
 
-      result = view
-      |> form("#adapter-form", adapter: malformed_config)
-      |> render_submit()
+      result =
+        view
+        |> form("#adapter-form", adapter: malformed_config)
+        |> render_submit()
 
       assert result =~ "invalid" or result =~ "error"
     end
@@ -333,13 +341,14 @@ defmodule PrismaticWeb.AdapterLiveTest do
       {:ok, view, _html} = live(conn, "/adapters/health")
 
       # Simulate multiple concurrent requests
-      tasks = for i <- 1..5 do
-        Task.async(fn ->
-          view
-          |> element("button[phx-click='check_health']")
-          |> render_click(%{"adapter_id" => "adapter-#{i}"})
-        end)
-      end
+      tasks =
+        for i <- 1..5 do
+          Task.async(fn ->
+            view
+            |> element("button[phx-click='check_health']")
+            |> render_click(%{"adapter_id" => "adapter-#{i}"})
+          end)
+        end
 
       Task.await_many(tasks, 5000)
 

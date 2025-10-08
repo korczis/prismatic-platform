@@ -18,17 +18,19 @@ defmodule PrismaticWeb.Societies.IndexLive do
   """
 
   use PrismaticWeb, :live_view
+
   import PrismaticWeb.Components.Navigation
 
   alias Prismatic.Societies
+  alias Prismatic.Societies.Events
   alias Prismatic.Societies.Schema.Society
 
   @impl true
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to society events for real-time updates
-      Prismatic.Societies.Events.subscribe_global()
-      Prismatic.Societies.Events.subscribe_runtime()
+      Events.subscribe_global()
+      Events.subscribe_runtime()
     end
 
     socket =
@@ -226,291 +228,312 @@ defmodule PrismaticWeb.Societies.IndexLive do
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
-        <%!-- Breadcrumbs --%>
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <.auto_breadcrumb
-            current_page={:societies}
-            current_path="/societies"
-            page_title="Agent Societies"
-          />
-        </div>
+      <%!-- Breadcrumbs --%>
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <.auto_breadcrumb
+          current_page={:societies}
+          current_path="/societies"
+          page_title="Agent Societies"
+        />
+      </div>
 
-        <%!-- Page Header --%>
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div class="md:flex md:items-center md:justify-between">
-            <div class="min-w-0 flex-1">
-              <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
-                🤝 Agent Societies
-              </h1>
-              <p class="mt-2 text-gray-600 dark:text-gray-400">
-                Coordinate multi-agent operations and collaborative intelligence workflows
-              </p>
-            </div>
-            <div class="mt-4 flex md:ml-4 md:mt-0 space-x-3">
-              <button
-                phx-click="refresh"
-                class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700"
-              >
-                <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" />
-                Refresh
-              </button>
-              <button
-                phx-click="show_create_modal"
-                class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-              >
-                <.icon name="hero-plus" class="w-4 h-4 mr-2" />
-                Create Society
-              </button>
-            </div>
+      <%!-- Page Header --%>
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div class="md:flex md:items-center md:justify-between">
+          <div class="min-w-0 flex-1">
+            <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+              🤝 Agent Societies
+            </h1>
+            <p class="mt-2 text-gray-600 dark:text-gray-400">
+              Coordinate multi-agent operations and collaborative intelligence workflows
+            </p>
+          </div>
+          <div class="mt-4 flex md:ml-4 md:mt-0 space-x-3">
+            <button
+              phx-click="refresh"
+              class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700"
+            >
+              <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
+            </button>
+            <button
+              phx-click="show_create_modal"
+              class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+            >
+              <.icon name="hero-plus" class="w-4 h-4 mr-2" /> Create Society
+            </button>
           </div>
         </div>
-
-        <!-- Statistics Cards -->
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8">
-          <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg">
-              <div class="p-5">
-                <div class="flex items-center">
-                  <div class="flex-shrink-0">
-                    <.icon name="hero-user-group" class="h-6 w-6 text-gray-400" />
-                  </div>
-                  <div class="ml-5 w-0 flex-1">
-                    <dl>
-                      <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
-                        Total Societies
-                      </dt>
-                      <dd class="text-lg font-medium text-gray-900 dark:text-white">
-                        {@stats[:total_societies] || 0}
-                      </dd>
-                    </dl>
-                  </div>
+      </div>
+      
+    <!-- Statistics Cards -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+          <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg">
+            <div class="p-5">
+              <div class="flex items-center">
+                <div class="flex-shrink-0">
+                  <.icon name="hero-user-group" class="h-6 w-6 text-gray-400" />
+                </div>
+                <div class="ml-5 w-0 flex-1">
+                  <dl>
+                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
+                      Total Societies
+                    </dt>
+                    <dd class="text-lg font-medium text-gray-900 dark:text-white">
+                      {@stats[:total_societies] || 0}
+                    </dd>
+                  </dl>
                 </div>
               </div>
             </div>
+          </div>
 
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg">
-              <div class="p-5">
-                <div class="flex items-center">
-                  <div class="flex-shrink-0">
-                    <.icon name="hero-play" class="h-6 w-6 text-green-400" />
-                  </div>
-                  <div class="ml-5 w-0 flex-1">
-                    <dl>
-                      <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
-                        Active Societies
-                      </dt>
-                      <dd class="text-lg font-medium text-gray-900 dark:text-white">
-                        {@stats[:active_societies] || 0}
-                      </dd>
-                    </dl>
-                  </div>
+          <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg">
+            <div class="p-5">
+              <div class="flex items-center">
+                <div class="flex-shrink-0">
+                  <.icon name="hero-play" class="h-6 w-6 text-green-400" />
+                </div>
+                <div class="ml-5 w-0 flex-1">
+                  <dl>
+                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
+                      Active Societies
+                    </dt>
+                    <dd class="text-lg font-medium text-gray-900 dark:text-white">
+                      {@stats[:active_societies] || 0}
+                    </dd>
+                  </dl>
                 </div>
               </div>
             </div>
+          </div>
 
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg">
-              <div class="p-5">
-                <div class="flex items-center">
-                  <div class="flex-shrink-0">
-                    <.icon name="hero-clipboard-document-list" class="h-6 w-6 text-blue-400" />
-                  </div>
-                  <div class="ml-5 w-0 flex-1">
-                    <dl>
-                      <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
-                        Total Tasks
-                      </dt>
-                      <dd class="text-lg font-medium text-gray-900 dark:text-white">
-                        {@stats[:task_stats][:total] || 0}
-                      </dd>
-                    </dl>
-                  </div>
+          <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg">
+            <div class="p-5">
+              <div class="flex items-center">
+                <div class="flex-shrink-0">
+                  <.icon name="hero-clipboard-document-list" class="h-6 w-6 text-blue-400" />
+                </div>
+                <div class="ml-5 w-0 flex-1">
+                  <dl>
+                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
+                      Total Tasks
+                    </dt>
+                    <dd class="text-lg font-medium text-gray-900 dark:text-white">
+                      {@stats[:task_stats][:total] || 0}
+                    </dd>
+                  </dl>
                 </div>
               </div>
             </div>
+          </div>
 
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg">
-              <div class="p-5">
-                <div class="flex items-center">
-                  <div class="flex-shrink-0">
-                    <.icon name="hero-users" class="h-6 w-6 text-purple-400" />
-                  </div>
-                  <div class="ml-5 w-0 flex-1">
-                    <dl>
-                      <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
-                        Total Members
-                      </dt>
-                      <dd class="text-lg font-medium text-gray-900 dark:text-white">
-                        {@stats[:member_stats][:total] || 0}
-                      </dd>
-                    </dl>
-                  </div>
+          <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg">
+            <div class="p-5">
+              <div class="flex items-center">
+                <div class="flex-shrink-0">
+                  <.icon name="hero-users" class="h-6 w-6 text-purple-400" />
+                </div>
+                <div class="ml-5 w-0 flex-1">
+                  <dl>
+                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
+                      Total Members
+                    </dt>
+                    <dd class="text-lg font-medium text-gray-900 dark:text-white">
+                      {@stats[:member_stats][:total] || 0}
+                    </dd>
+                  </dl>
                 </div>
               </div>
             </div>
           </div>
         </div>
+      </div>
+      
+    <!-- Filters and Search -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
+        <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- Search -->
+            <div>
+              <label
+                for="search"
+                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+              >
+                Search Societies
+              </label>
+              <form phx-change="search" id="search-form">
+                <input
+                  name="search[query]"
+                  type="text"
+                  placeholder="Search by name or description..."
+                  value={@search_query}
+                  class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                />
+              </form>
+            </div>
+            
+    <!-- Status Filter -->
+            <div>
+              <label
+                for="status-filter"
+                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+              >
+                Status
+              </label>
+              <select
+                id="status-filter"
+                phx-change="filter_status"
+                class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+              >
+                <option value="all" selected={@status_filter == "all"}>All Status</option>
+                <option value="active" selected={@status_filter == "active"}>Active</option>
+                <option value="idle" selected={@status_filter == "idle"}>Idle</option>
+                <option value="created" selected={@status_filter == "created"}>Created</option>
+                <option value="paused" selected={@status_filter == "paused"}>Paused</option>
+              </select>
+            </div>
+            
+    <!-- Type Filter -->
+            <div>
+              <label
+                for="type-filter"
+                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+              >
+                Type
+              </label>
+              <select
+                id="type-filter"
+                phx-change="filter_type"
+                class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+              >
+                <option value="all" selected={@type_filter == "all"}>All Types</option>
+                <option value="osint" selected={@type_filter == "osint"}>OSINT</option>
+                <option value="threat" selected={@type_filter == "threat"}>Threat Analysis</option>
+                <option value="compliance" selected={@type_filter == "compliance"}>Compliance</option>
+                <option value="custom" selected={@type_filter == "custom"}>Custom</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+    <!-- Societies Grid -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+        <%= if Enum.empty?(@filtered_societies) do %>
+          <div class="text-center py-12">
+            <.icon name="hero-user-group" class="mx-auto h-12 w-12 text-gray-400" />
+            <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-white">No societies found</h3>
+            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+              <%= if @search_query != "" or @status_filter != "all" or @type_filter != "all" do %>
+                Try adjusting your filters or search query.
+              <% else %>
+                Get started by creating your first society.
+              <% end %>
+            </p>
+            <%= if @search_query == "" and @status_filter == "all" and @type_filter == "all" do %>
+              <div class="mt-6">
+                <button
+                  phx-click="show_create_modal"
+                  class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                >
+                  <.icon name="hero-plus" class="w-4 h-4 mr-2" /> Create Society
+                </button>
+              </div>
+            <% end %>
+          </div>
+        <% else %>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <%= for society <- @filtered_societies do %>
+              <.society_card society={society} />
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+      
+    <!-- Create Society Modal -->
+      <%= if @show_create_modal do %>
+        <div
+          class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50"
+          phx-click="hide_create_modal"
+        >
+          <div
+            class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white dark:bg-gray-800"
+            phx-click-away="hide_create_modal"
+          >
+            <div class="mt-3">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-medium text-gray-900 dark:text-white">Create New Society</h3>
+                <button
+                  phx-click="hide_create_modal"
+                  class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                >
+                  <.icon name="hero-x-mark" class="w-6 h-6" />
+                </button>
+              </div>
 
-        <!-- Filters and Search -->
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
-          <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <!-- Search -->
-              <div>
-                <label for="search" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  Search Societies
-                </label>
-                <form phx-change="search" id="search-form">
-                  <input
-                    name="search[query]"
+              <.form
+                for={@form}
+                phx-submit="create_society"
+                phx-change="validate_society"
+                id="create-society-form"
+                class="space-y-4"
+              >
+                <div>
+                  <.input
+                    field={@form[:name]}
                     type="text"
-                    placeholder="Search by name or description..."
-                    value={@search_query}
-                    class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                    label="Society Name"
+                    placeholder="e.g., OSINT Alpha Team"
+                    required
                   />
-                </form>
-              </div>
+                </div>
 
-              <!-- Status Filter -->
-              <div>
-                <label for="status-filter" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  Status
-                </label>
-                <select
-                  id="status-filter"
-                  phx-change="filter_status"
-                  class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
-                >
-                  <option value="all" selected={@status_filter == "all"}>All Status</option>
-                  <option value="active" selected={@status_filter == "active"}>Active</option>
-                  <option value="idle" selected={@status_filter == "idle"}>Idle</option>
-                  <option value="created" selected={@status_filter == "created"}>Created</option>
-                  <option value="paused" selected={@status_filter == "paused"}>Paused</option>
-                </select>
-              </div>
+                <div>
+                  <.input
+                    field={@form[:type]}
+                    type="select"
+                    label="Society Type"
+                    options={[
+                      {"OSINT Investigation", "osint"},
+                      {"Threat Analysis", "threat"},
+                      {"Compliance Monitoring", "compliance"},
+                      {"Custom", "custom"}
+                    ]}
+                    required
+                  />
+                </div>
 
-              <!-- Type Filter -->
-              <div>
-                <label for="type-filter" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  Type
-                </label>
-                <select
-                  id="type-filter"
-                  phx-change="filter_type"
-                  class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
-                >
-                  <option value="all" selected={@type_filter == "all"}>All Types</option>
-                  <option value="osint" selected={@type_filter == "osint"}>OSINT</option>
-                  <option value="threat" selected={@type_filter == "threat"}>Threat Analysis</option>
-                  <option value="compliance" selected={@type_filter == "compliance"}>Compliance</option>
-                  <option value="custom" selected={@type_filter == "custom"}>Custom</option>
-                </select>
-              </div>
-            </div>
-          </div>
-        </div>
+                <div>
+                  <.input
+                    field={@form[:description]}
+                    type="textarea"
+                    label="Description"
+                    placeholder="Describe the society's purpose and goals..."
+                    rows="3"
+                  />
+                </div>
 
-        <!-- Societies Grid -->
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
-          <%= if Enum.empty?(@filtered_societies) do %>
-            <div class="text-center py-12">
-              <.icon name="hero-user-group" class="mx-auto h-12 w-12 text-gray-400" />
-              <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-white">No societies found</h3>
-              <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                <%= if @search_query != "" or @status_filter != "all" or @type_filter != "all" do %>
-                  Try adjusting your filters or search query.
-                <% else %>
-                  Get started by creating your first society.
-                <% end %>
-              </p>
-              <%= if @search_query == "" and @status_filter == "all" and @type_filter == "all" do %>
-                <div class="mt-6">
+                <div class="flex justify-end space-x-3 pt-4">
                   <button
-                    phx-click="show_create_modal"
-                    class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                    type="button"
+                    phx-click="hide_create_modal"
+                    class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600"
                   >
-                    <.icon name="hero-plus" class="w-4 h-4 mr-2" />
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 border border-transparent rounded-md shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                  >
                     Create Society
                   </button>
                 </div>
-              <% end %>
-            </div>
-          <% else %>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              <%= for society <- @filtered_societies do %>
-                <.society_card society={society} />
-              <% end %>
-            </div>
-          <% end %>
-        </div>
-
-        <!-- Create Society Modal -->
-        <%= if @show_create_modal do %>
-          <div class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50" phx-click="hide_create_modal">
-            <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white dark:bg-gray-800" phx-click-away="hide_create_modal">
-              <div class="mt-3">
-                <div class="flex items-center justify-between mb-4">
-                  <h3 class="text-lg font-medium text-gray-900 dark:text-white">Create New Society</h3>
-                  <button phx-click="hide_create_modal" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
-                    <.icon name="hero-x-mark" class="w-6 h-6" />
-                  </button>
-                </div>
-
-                <.form for={@form} phx-submit="create_society" phx-change="validate_society" id="create-society-form" class="space-y-4">
-                  <div>
-                    <.input
-                      field={@form[:name]}
-                      type="text"
-                      label="Society Name"
-                      placeholder="e.g., OSINT Alpha Team"
-                      required
-                    />
-                  </div>
-
-                  <div>
-                    <.input
-                      field={@form[:type]}
-                      type="select"
-                      label="Society Type"
-                      options={[
-                        {"OSINT Investigation", "osint"},
-                        {"Threat Analysis", "threat"},
-                        {"Compliance Monitoring", "compliance"},
-                        {"Custom", "custom"}
-                      ]}
-                      required
-                    />
-                  </div>
-
-                  <div>
-                    <.input
-                      field={@form[:description]}
-                      type="textarea"
-                      label="Description"
-                      placeholder="Describe the society's purpose and goals..."
-                      rows="3"
-                    />
-                  </div>
-
-                  <div class="flex justify-end space-x-3 pt-4">
-                    <button
-                      type="button"
-                      phx-click="hide_create_modal"
-                      class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600"
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      type="submit"
-                      class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 border border-transparent rounded-md shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                    >
-                      Create Society
-                    </button>
-                  </div>
-                </.form>
-              </div>
+              </.form>
             </div>
           </div>
-        <% end %>
+        </div>
+      <% end %>
     </div>
     """
   end
@@ -546,8 +569,8 @@ defmodule PrismaticWeb.Societies.IndexLive do
             {@society.description}
           </p>
         <% end %>
-
-        <!-- Metrics -->
+        
+    <!-- Metrics -->
         <div class="grid grid-cols-3 gap-4 mb-4">
           <div class="text-center">
             <div class="text-lg font-semibold text-gray-900 dark:text-white">
@@ -568,15 +591,14 @@ defmodule PrismaticWeb.Societies.IndexLive do
             <div class="text-xs text-gray-500 dark:text-gray-400">Completed</div>
           </div>
         </div>
-
-        <!-- Actions -->
+        
+    <!-- Actions -->
         <div class="flex space-x-2">
           <.link
             navigate={~p"/societies/#{@society.id}"}
             class="flex-1 inline-flex justify-center items-center px-3 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600"
           >
-            <.icon name="hero-eye" class="w-4 h-4 mr-1" />
-            View
+            <.icon name="hero-eye" class="w-4 h-4 mr-1" /> View
           </.link>
 
           <%= if runtime_running?(@society.id) do %>
@@ -585,8 +607,7 @@ defmodule PrismaticWeb.Societies.IndexLive do
               phx-value-society-id={@society.id}
               class="flex-1 inline-flex justify-center items-center px-3 py-2 border border-red-300 shadow-sm text-sm font-medium rounded-md text-red-700 bg-red-50 hover:bg-red-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 dark:bg-red-900 dark:text-red-300 dark:border-red-700 dark:hover:bg-red-800"
             >
-              <.icon name="hero-stop" class="w-4 h-4 mr-1" />
-              Stop
+              <.icon name="hero-stop" class="w-4 h-4 mr-1" /> Stop
             </button>
           <% else %>
             <button
@@ -594,8 +615,7 @@ defmodule PrismaticWeb.Societies.IndexLive do
               phx-value-society-id={@society.id}
               class="flex-1 inline-flex justify-center items-center px-3 py-2 border border-green-300 shadow-sm text-sm font-medium rounded-md text-green-700 bg-green-50 hover:bg-green-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 dark:bg-green-900 dark:text-green-300 dark:border-green-700 dark:hover:bg-green-800"
             >
-              <.icon name="hero-play" class="w-4 h-4 mr-1" />
-              Start
+              <.icon name="hero-play" class="w-4 h-4 mr-1" /> Start
             </button>
           <% end %>
         </div>
@@ -607,71 +627,82 @@ defmodule PrismaticWeb.Societies.IndexLive do
   ## Private Helpers
 
   defp load_societies(socket) do
-    societies = try do
-      Societies.list_societies()
-    rescue
-      error ->
-        require Logger
-        Logger.error("Failed to load societies: #{inspect(error)}")
-        []
-    catch
-      :exit, reason ->
-        require Logger
-        Logger.error("Database connection failed while loading societies: #{inspect(reason)}")
-        []
-      kind, reason ->
-        require Logger
-        Logger.error("Unexpected error loading societies: #{inspect(kind)} - #{inspect(reason)}")
-        []
-    end
+    societies =
+      try do
+        Societies.list_societies()
+      rescue
+        error ->
+          require Logger
+
+          Logger.error("Failed to load societies: #{inspect(error)}")
+          []
+      catch
+        :exit, reason ->
+          require Logger
+
+          Logger.error("Database connection failed while loading societies: #{inspect(reason)}")
+          []
+
+        kind, reason ->
+          require Logger
+
+          Logger.error("Unexpected error loading societies: #{inspect(kind)} - #{inspect(reason)}")
+          []
+      end
+
+    socket = assign(socket, :societies, societies)
 
     socket =
-      socket
-      |> assign(:societies, societies)
+      if Enum.empty?(societies) do
+        put_flash(socket, :error, "Unable to load societies. Database tables may not be initialized.")
+      else
+        socket
+      end
 
-    socket = if Enum.empty?(societies) do
-      put_flash(socket, :error, "Unable to load societies. Database tables may not be initialized.")
-    else
-      socket
-    end
-
-    socket
-    |> filter_societies()
+    filter_societies(socket)
   end
 
   defp load_stats(socket) do
-    stats = try do
-      Societies.get_stats()
-    rescue
-      error ->
-        require Logger
-        Logger.error("Failed to load societies stats: #{inspect(error)}")
-        %{
-          total_societies: 0,
-          active_societies: 0,
-          task_stats: %{total: 0},
-          member_stats: %{total: 0}
-        }
-    catch
-      :exit, reason ->
-        require Logger
-        Logger.error("Database connection failed while loading societies stats: #{inspect(reason)}")
-        %{
-          total_societies: 0,
-          active_societies: 0,
-          task_stats: %{total: 0},
-          member_stats: %{total: 0}
-        }
-      kind, reason ->
-        require Logger
-        Logger.error("Unexpected error loading societies stats: #{inspect(kind)} - #{inspect(reason)}")
-        %{
-          total_societies: 0,
-          active_societies: 0,
-          task_stats: %{total: 0},
-          member_stats: %{total: 0}
-        }
-    end
+    stats =
+      try do
+        Societies.get_stats()
+      rescue
+        error ->
+          require Logger
+
+          Logger.error("Failed to load societies stats: #{inspect(error)}")
+
+          %{
+            total_societies: 0,
+            active_societies: 0,
+            task_stats: %{total: 0},
+            member_stats: %{total: 0}
+          }
+      catch
+        :exit, reason ->
+          require Logger
+
+          Logger.error("Database connection failed while loading societies stats: #{inspect(reason)}")
+
+          %{
+            total_societies: 0,
+            active_societies: 0,
+            task_stats: %{total: 0},
+            member_stats: %{total: 0}
+          }
+
+        kind, reason ->
+          require Logger
+
+          Logger.error("Unexpected error loading societies stats: #{inspect(kind)} - #{inspect(reason)}")
+
+          %{
+            total_societies: 0,
+            active_societies: 0,
+            task_stats: %{total: 0},
+            member_stats: %{total: 0}
+          }
+      end
 
     assign(socket, :stats, stats)
   end
@@ -687,21 +718,24 @@ defmodule PrismaticWeb.Societies.IndexLive do
   end
 
   defp filter_by_search(societies, ""), do: societies
+
   defp filter_by_search(societies, query) do
     query_lower = String.downcase(query)
 
     Enum.filter(societies, fn society ->
       String.contains?(String.downcase(society.name), query_lower) or
-      String.contains?(String.downcase(society.description || ""), query_lower)
+        String.contains?(String.downcase(society.description || ""), query_lower)
     end)
   end
 
   defp filter_by_status(societies, "all"), do: societies
+
   defp filter_by_status(societies, status) do
     Enum.filter(societies, &(to_string(&1.status) == status))
   end
 
   defp filter_by_type(societies, "all"), do: societies
+
   defp filter_by_type(societies, type) do
     Enum.filter(societies, &(to_string(&1.type) == type))
   end
@@ -727,7 +761,8 @@ defmodule PrismaticWeb.Societies.IndexLive do
       <span class={[
         "w-1.5 h-1.5 mr-1.5 rounded-full",
         status_dot_class(@status)
-      ]}></span>
+      ]}>
+      </span>
       {String.capitalize(to_string(@status))}
     </span>
     """
@@ -759,9 +794,10 @@ defmodule PrismaticWeb.Societies.IndexLive do
 
   defp runtime_running?(society_id) do
     # Check if runtime is running for this society
-    case Prismatic.Societies.Runtime.SocietyRegistry.society_running?(society_id) do
-      true -> true
-      false -> false
+    if Prismatic.Societies.Runtime.SocietyRegistry.society_running?(society_id) do
+      true
+    else
+      false
     end
   rescue
     # Registry might not be available

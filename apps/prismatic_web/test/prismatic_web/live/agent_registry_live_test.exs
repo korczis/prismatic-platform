@@ -1,8 +1,8 @@
 defmodule PrismaticWeb.AgentRegistryLiveTest do
   use PrismaticWeb.ConnCase, async: false
 
-  import Phoenix.LiveViewTest
   import Mock
+  import Phoenix.LiveViewTest
 
   alias PrismaticWeb.Contexts.AgentRegistry
 
@@ -91,7 +91,8 @@ defmodule PrismaticWeb.AgentRegistryLiveTest do
 
       # Check stats are displayed
       assert html =~ "Total Agents"
-      assert html =~ "2"  # Total agents from mock
+      # Total agents from mock
+      assert html =~ "2"
 
       # Check filter controls exist
       assert has_element?(view, "[data-testid='classification-filter']")
@@ -289,7 +290,8 @@ defmodule PrismaticWeb.AgentRegistryLiveTest do
       assert html =~ "Active"
 
       # Check classifications count
-      assert html =~ "2"  # Total agents count
+      # Total agents count
+      assert html =~ "2"
     end
   end
 
@@ -319,7 +321,9 @@ defmodule PrismaticWeb.AgentRegistryLiveTest do
 
       with_mock(AgentRegistry, [:passthrough],
         list_agents: fn -> [test_agent] end,
-        get_agent_stats: fn -> %{total: 1, by_classification: %{"STANDARD" => 1}, by_status: %{"ACTIVE" => 1}, by_tier: %{1 => 1}} end
+        get_agent_stats: fn ->
+          %{total: 1, by_classification: %{"STANDARD" => 1}, by_status: %{"ACTIVE" => 1}, by_tier: %{1 => 1}}
+        end
       ) do
         {:ok, view, _html} = live(conn, "/agents")
 
@@ -364,7 +368,9 @@ defmodule PrismaticWeb.AgentRegistryLiveTest do
 
       with_mock(AgentRegistry, [:passthrough],
         list_agents: fn -> [test_agent] end,
-        get_agent_stats: fn -> %{total: 1, by_classification: %{"STANDARD" => 1}, by_status: %{"ACTIVE" => 1}, by_tier: %{1 => 1}} end
+        get_agent_stats: fn ->
+          %{total: 1, by_classification: %{"STANDARD" => 1}, by_status: %{"ACTIVE" => 1}, by_tier: %{1 => 1}}
+        end
       ) do
         {:ok, view, _html} = live(conn, "/agents")
 
@@ -403,7 +409,9 @@ defmodule PrismaticWeb.AgentRegistryLiveTest do
 
       with_mock(AgentRegistry, [:passthrough],
         list_agents: fn -> [test_agent] end,
-        get_agent_stats: fn -> %{total: 1, by_classification: %{"STANDARD" => 1}, by_status: %{"ACTIVE" => 1}, by_tier: %{1 => 1}} end
+        get_agent_stats: fn ->
+          %{total: 1, by_classification: %{"STANDARD" => 1}, by_status: %{"ACTIVE" => 1}, by_tier: %{1 => 1}}
+        end
       ) do
         {:ok, view, _html} = live(conn, "/agents")
 
@@ -441,9 +449,7 @@ defmodule PrismaticWeb.AgentRegistryLiveTest do
 
     test "handles agent loading errors", %{conn: conn} do
       # Override mock to simulate error
-      with_mock(AgentRegistry, [:passthrough],
-        list_agents: fn -> raise "Failed to load agents" end
-      ) do
+      with_mock(AgentRegistry, [:passthrough], list_agents: fn -> raise "Failed to load agents" end) do
         assert_raise RuntimeError, "Failed to load agents", fn ->
           live(conn, "/agents")
         end

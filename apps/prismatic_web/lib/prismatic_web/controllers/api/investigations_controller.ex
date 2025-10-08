@@ -79,7 +79,8 @@ defmodule PrismaticWeb.Api.InvestigationsController do
   use PrismaticWeb, :controller
 
   alias Prismatic.Agents.Societies.DueDiligenceSociety
-  alias Prismatic.OSINT.{Finding, Summary}
+  alias Prismatic.OSINT.Finding
+  alias Prismatic.OSINT.Summary
 
   action_fallback PrismaticWeb.FallbackController
 

@@ -13,9 +13,12 @@ defmodule PrismaticWeb.Ops.CommandBroker do
   """
 
   import Ecto.Query, warn: false
-  alias PrismaticWeb.Repo
-  alias PrismaticWeb.Ops.{Command, PolicyEngine, AuditStore}
+
   alias PrismaticWeb.Accounts
+  alias PrismaticWeb.Ops.AuditStore
+  alias PrismaticWeb.Ops.Command
+  alias PrismaticWeb.Ops.PolicyEngine
+  alias PrismaticWeb.Repo
 
   require Logger
 
@@ -35,7 +38,6 @@ defmodule PrismaticWeb.Ops.CommandBroker do
          {:ok, enriched_json} <- enrich_command(validated_json, created_by),
          {:ok, policy_result} <- PolicyEngine.check_policies(enriched_json),
          {:ok, command} <- create_command(enriched_json, policy_result) do
-
       # Log the preparation
       AuditStore.log_event("command.prepared", %{
         command_id: command.id,
@@ -57,6 +59,7 @@ defmodule PrismaticWeb.Ops.CommandBroker do
           created_by: created_by,
           errors: reasons
         })
+
         {:error, reasons}
     end
   end
@@ -72,7 +75,6 @@ defmodule PrismaticWeb.Ops.CommandBroker do
          :ok <- validate_state_transition(command, :awaiting_approval),
          {:ok, approvers} <- determine_required_approvers(command),
          {:ok, updated_command} <- update_command_status(command, :awaiting_approval) do
-
       # Notify approvers
       notify_approvers(updated_command, approvers)
 
@@ -97,7 +99,6 @@ defmodule PrismaticWeb.Ops.CommandBroker do
          :ok <- validate_approver_authority(command, approver_id),
          :ok <- validate_signature(command, approver_id, signature),
          {:ok, updated_command} <- add_approval(command, approver_id, signature) do
-
       AuditStore.log_event("command.approved", %{
         command_id: command_id,
         approved_by: approver_id,
@@ -119,7 +120,6 @@ defmodule PrismaticWeb.Ops.CommandBroker do
   def enqueue_for_execution(command) do
     with :ok <- validate_state_transition(command, :approved),
          {:ok, updated_command} <- update_command_status(command, :approved) do
-
       # Send to execution queue (using Oban or similar)
       schedule_execution(updated_command)
 
@@ -160,7 +160,6 @@ defmodule PrismaticWeb.Ops.CommandBroker do
     with {:ok, command} <- get_command(command_id),
          :ok <- validate_cancellable(command),
          {:ok, updated_command} <- update_command_status(command, :failed) do
-
       AuditStore.log_event("command.cancelled", %{
         command_id: command_id,
         cancelled_by: cancelled_by,
@@ -228,12 +227,13 @@ defmodule PrismaticWeb.Ops.CommandBroker do
 
   defp determine_required_approvers(command) do
     # Based on priority and policy tags, determine who needs to approve
-    base_approvers = case command.priority do
-      :low -> ["approver"]
-      :medium -> ["approver"]
-      :high -> ["approver", "compliance"]
-      :critical -> ["approver", "compliance", "legal"]
-    end
+    base_approvers =
+      case command.priority do
+        :low -> ["approver"]
+        :medium -> ["approver"]
+        :high -> ["approver", "compliance"]
+        :critical -> ["approver", "compliance", "legal"]
+      end
 
     # Add additional approvers based on policy tags
     additional_approvers =
@@ -245,15 +245,15 @@ defmodule PrismaticWeb.Ops.CommandBroker do
 
   defp validate_approver_authority(command, approver_id) do
     # Check if the approver has the right role for this command
-    with {:ok, user} <- Accounts.get_user!(approver_id) |> then(&{:ok, &1}),
+    with {:ok, user} <- approver_id |> Accounts.get_user!() |> then(&{:ok, &1}),
          {:ok, roles} <- {:ok, Accounts.get_user_roles(user)} do
-
-      required_roles = case command.priority do
-        :low -> ["approver", "compliance", "admin"]
-        :medium -> ["approver", "compliance", "admin"]
-        :high -> ["compliance", "admin"]
-        :critical -> ["admin"]
-      end
+      required_roles =
+        case command.priority do
+          :low -> ["approver", "compliance", "admin"]
+          :medium -> ["approver", "compliance", "admin"]
+          :high -> ["compliance", "admin"]
+          :critical -> ["admin"]
+        end
 
       if Enum.any?(roles, &(&1 in required_roles)) do
         :ok
@@ -278,11 +278,12 @@ defmodule PrismaticWeb.Ops.CommandBroker do
   defp add_approval(command, approver_id, signature) do
     current_approval = command.approval
 
-    updated_approval = Map.merge(current_approval, %{
-      "approved_by" => approver_id,
-      "approved_at" => DateTime.utc_now() |> DateTime.to_iso8601(),
-      "signature" => signature
-    })
+    updated_approval =
+      Map.merge(current_approval, %{
+        "approved_by" => approver_id,
+        "approved_at" => DateTime.to_iso8601(DateTime.utc_now()),
+        "signature" => signature
+      })
 
     command
     |> Command.update_changeset(%{approval: updated_approval})
@@ -318,7 +319,7 @@ defmodule PrismaticWeb.Ops.CommandBroker do
   end
 
   defp hash_signature(signature) do
-    :crypto.hash(:sha256, signature) |> Base.encode64()
+    :sha256 |> :crypto.hash(signature) |> Base.encode64()
   end
 
   defp apply_filters(query, filters) do

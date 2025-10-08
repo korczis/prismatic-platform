@@ -82,36 +82,34 @@ defmodule PrismaticWeb.Health do
       test_value = DateTime.utc_now()
 
       # Try to insert and retrieve from a test table
-      case :ets.insert(:health_check_test, {test_key, test_value}) do
-        true ->
-          case :ets.lookup(:health_check_test, test_key) do
-            [{^test_key, ^test_value}] ->
-              :ets.delete(:health_check_test, test_key)
-              response_time = System.monotonic_time(:millisecond) - start_time
+      if :ets.insert(:health_check_test, {test_key, test_value}) do
+        case :ets.lookup(:health_check_test, test_key) do
+          [{^test_key, ^test_value}] ->
+            :ets.delete(:health_check_test, test_key)
+            response_time = System.monotonic_time(:millisecond) - start_time
 
-              %{
-                component: "cache",
-                status: "healthy",
-                response_time_ms: response_time,
-                message: "Cache operations successful"
-              }
+            %{
+              component: "cache",
+              status: "healthy",
+              response_time_ms: response_time,
+              message: "Cache operations successful"
+            }
 
-            _ ->
-              %{
-                component: "cache",
-                status: "unhealthy",
-                response_time_ms: System.monotonic_time(:millisecond) - start_time,
-                message: "Cache read operation failed"
-              }
-          end
-
-        false ->
-          %{
-            component: "cache",
-            status: "unhealthy",
-            response_time_ms: System.monotonic_time(:millisecond) - start_time,
-            message: "Cache write operation failed"
-          }
+          _ ->
+            %{
+              component: "cache",
+              status: "unhealthy",
+              response_time_ms: System.monotonic_time(:millisecond) - start_time,
+              message: "Cache read operation failed"
+            }
+        end
+      else
+        %{
+          component: "cache",
+          status: "unhealthy",
+          response_time_ms: System.monotonic_time(:millisecond) - start_time,
+          message: "Cache write operation failed"
+        }
       end
     rescue
       exception ->

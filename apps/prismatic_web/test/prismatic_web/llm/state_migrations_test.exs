@@ -9,8 +9,8 @@ defmodule PrismaticWeb.LLM.StateMigrationsTest do
   use ExUnitProperties
 
   alias PrismaticWeb.LLM.ChatSession
-  alias PrismaticWeb.LLM.Orchestrator
   alias PrismaticWeb.LLM.MemoryManager
+  alias PrismaticWeb.LLM.Orchestrator
 
   describe "ChatSession PID cleanup migrations" do
     property "PID cleanup always sets PIDs to nil" do

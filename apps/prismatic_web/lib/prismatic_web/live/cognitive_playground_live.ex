@@ -45,19 +45,21 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
   """
 
   use PrismaticWeb, :live_view
+
   import PrismaticWeb.Components.Navigation
 
   alias Prismatic.Cognition
-  alias Prismatic.Societies
-  alias Prismatic.Traits
   alias Prismatic.Modalities
+  alias Prismatic.Societies
+  alias Prismatic.Societies.Events
+  alias Prismatic.Traits
 
   @impl true
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to cognitive system events
-      Prismatic.Societies.Events.subscribe_global()
-      Prismatic.Societies.Events.subscribe_runtime()
+      Events.subscribe_global()
+      Events.subscribe_runtime()
 
       # Subscribe to cognition events
       Phoenix.PubSub.subscribe(Prismatic.PubSub, "cognition:*")
@@ -91,19 +93,20 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
 
   @impl true
   def handle_params(params, _uri, socket) do
-    socket = case params do
-      %{"panel" => panel} ->
-        assign(socket, :active_panel, String.to_atom(panel))
+    socket =
+      case params do
+        %{"panel" => panel} ->
+          assign(socket, :active_panel, String.to_atom(panel))
 
-      %{"entity_type" => type, "entity_id" => id} ->
-        socket
-        |> assign(:selected_entity, {String.to_atom(type), id})
-        |> assign(:inspector_open, true)
-        |> load_entity_details()
+        %{"entity_type" => type, "entity_id" => id} ->
+          socket
+          |> assign(:selected_entity, {String.to_atom(type), id})
+          |> assign(:inspector_open, true)
+          |> load_entity_details()
 
-      _ ->
-        socket
-    end
+        _ ->
+          socket
+      end
 
     {:noreply, socket}
   end
@@ -150,7 +153,7 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
     socket =
       socket
       |> assign(:replay_mode, new_replay_mode)
-      |> assign(:replay_timestamp, if(new_replay_mode, do: DateTime.utc_now(), else: nil))
+      |> assign(:replay_timestamp, if(new_replay_mode, do: DateTime.utc_now()))
 
     {:noreply, socket}
   end
@@ -183,15 +186,19 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
   end
 
   @impl true
-  def handle_event("update_modality", %{"entity_type" => type, "entity_id" => id, "modality" => modality, "value" => value_str}, socket) do
+  def handle_event(
+        "update_modality",
+        %{"entity_type" => type, "entity_id" => id, "modality" => modality, "value" => value_str},
+        socket
+      ) do
     entity_type = String.to_atom(type)
 
     case Float.parse(value_str) do
       {value, _} ->
         case Modalities.set_state(entity_type, id, modality, value, %{
-          actor: "playground_user",
-          reason: "manual_adjustment"
-        }) do
+               actor: "playground_user",
+               reason: "manual_adjustment"
+             }) do
           {:ok, _event} ->
             socket =
               socket
@@ -234,31 +241,33 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
   @impl true
   def handle_info({:modality_changed, entity_type, entity_id, modality, old_value, new_value, metadata}, socket) do
     # Add to event stream if not paused
-    socket = if not socket.assigns.event_stream_paused do
-      event = %{
-        type: :modality_changed,
-        entity_type: entity_type,
-        entity_id: entity_id,
-        modality: modality,
-        old_value: old_value,
-        new_value: new_value,
-        metadata: metadata,
-        timestamp: DateTime.utc_now()
-      }
+    # Keep last 1000 events
+    socket =
+      if socket.assigns.event_stream_paused do
+        socket
+      else
+        event = %{
+          type: :modality_changed,
+          entity_type: entity_type,
+          entity_id: entity_id,
+          modality: modality,
+          old_value: old_value,
+          new_value: new_value,
+          metadata: metadata,
+          timestamp: DateTime.utc_now()
+        }
 
-      # Keep last 1000 events
-      new_buffer = [event | socket.assigns.event_buffer] |> Enum.take(1000)
-      assign(socket, :event_buffer, new_buffer)
-    else
-      socket
-    end
+        new_buffer = Enum.take([event | socket.assigns.event_buffer], 1000)
+        assign(socket, :event_buffer, new_buffer)
+      end
 
     # Update heatmap if this entity is being monitored
-    socket = if socket.assigns.selected_entity == {entity_type, entity_id} do
-      load_entity_details(socket)
-    else
-      socket
-    end
+    socket =
+      if socket.assigns.selected_entity == {entity_type, entity_id} do
+        load_entity_details(socket)
+      else
+        socket
+      end
 
     {:noreply, socket}
   end
@@ -266,17 +275,17 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
   @impl true
   def handle_info(event, socket) do
     # Handle other cognitive system events
-    if not socket.assigns.event_stream_paused do
+    if socket.assigns.event_stream_paused do
+      {:noreply, socket}
+    else
       generic_event = %{
         type: :system_event,
         event: event,
         timestamp: DateTime.utc_now()
       }
 
-      new_buffer = [generic_event | socket.assigns.event_buffer] |> Enum.take(1000)
+      new_buffer = Enum.take([generic_event | socket.assigns.event_buffer], 1000)
       socket = assign(socket, :event_buffer, new_buffer)
-      {:noreply, socket}
-    else
       {:noreply, socket}
     end
   end
@@ -308,13 +317,15 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
                   class={[
                     "inline-flex items-center px-3 py-2 border rounded-md text-sm font-medium transition-colors duration-200",
                     if(@replay_mode,
-                      do: "border-purple-300 text-purple-700 bg-purple-50 hover:bg-purple-100 dark:bg-purple-900 dark:text-purple-300",
-                      else: "border-gray-300 text-gray-700 bg-white hover:bg-gray-50 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600"
+                      do:
+                        "border-purple-300 text-purple-700 bg-purple-50 hover:bg-purple-100 dark:bg-purple-900 dark:text-purple-300",
+                      else:
+                        "border-gray-300 text-gray-700 bg-white hover:bg-gray-50 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600"
                     )
                   ]}
                 >
                   <.icon name="hero-clock" class="w-4 h-4 mr-2" />
-                  <%= if @replay_mode, do: "Exit Replay", else: "Replay Mode" %>
+                  {if @replay_mode, do: "Exit Replay", else: "Replay Mode"}
                 </button>
 
                 <%!-- Refresh Button --%>
@@ -322,8 +333,7 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
                   phx-click="refresh_data"
                   class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600"
                 >
-                  <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" />
-                  Refresh
+                  <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
                 </button>
               </div>
             </div>
@@ -408,17 +418,21 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
         "group inline-flex items-center py-4 px-1 border-b-2 font-medium text-sm transition-colors duration-200",
         if(@panel == @active_panel,
           do: "border-indigo-500 text-indigo-600 dark:text-indigo-400",
-          else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+          else:
+            "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
         )
       ]}
     >
-      <.icon name={@icon} class={[
-        "w-5 h-5 mr-2",
-        if(@panel == @active_panel,
-          do: "text-indigo-500 dark:text-indigo-400",
-          else: "text-gray-400 group-hover:text-gray-500 dark:group-hover:text-gray-300"
-        )
-      ]} />
+      <.icon
+        name={@icon}
+        class={[
+          "w-5 h-5 mr-2",
+          if(@panel == @active_panel,
+            do: "text-indigo-500 dark:text-indigo-400",
+            else: "text-gray-400 group-hover:text-gray-500 dark:group-hover:text-gray-300"
+          )
+        ]}
+      />
       {@label}
     </button>
     """
@@ -443,7 +457,9 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
         >
           <div class="text-center">
             <.icon name="hero-share" class="mx-auto h-12 w-12 text-gray-400" />
-            <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-white">Network Visualization</h3>
+            <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-white">
+              Network Visualization
+            </h3>
             <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
               Interactive agent network will render here
             </p>
@@ -541,7 +557,9 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
       <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
         <div class="flex justify-between items-center">
           <div>
-            <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Blackboard Event Stream</h2>
+            <h2 class="text-lg font-semibold text-gray-900 dark:text-white">
+              Blackboard Event Stream
+            </h2>
             <p class="text-sm text-gray-600 dark:text-gray-400">
               Live feed of cognitive system events and interactions
             </p>
@@ -560,15 +578,14 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
               ]}
             >
               <.icon name={if(@paused, do: "hero-play", else: "hero-pause")} class="w-4 h-4 mr-1" />
-              <%= if @paused, do: "Resume", else: "Pause" %>
+              {if @paused, do: "Resume", else: "Pause"}
             </button>
 
             <button
               phx-click="clear_event_buffer"
               class="inline-flex items-center px-3 py-1 rounded-md text-sm font-medium bg-gray-100 text-gray-800 hover:bg-gray-200 transition-colors duration-200"
             >
-              <.icon name="hero-trash" class="w-4 h-4 mr-1" />
-              Clear
+              <.icon name="hero-trash" class="w-4 h-4 mr-1" /> Clear
             </button>
           </div>
         </div>
@@ -593,7 +610,7 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
         <%!-- Stream Stats --%>
         <div class="mt-4 flex justify-between text-xs text-gray-500 dark:text-gray-400">
           <span>Buffer: {length(@event_buffer)} events</span>
-          <span>Status: <%= if @paused, do: "Paused", else: "Live" %></span>
+          <span>Status: {if @paused, do: "Paused", else: "Live"}</span>
         </div>
       </div>
     </div>
@@ -804,7 +821,9 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
 
   defp load_entity_details(socket) do
     case socket.assigns.selected_entity do
-      nil -> socket
+      nil ->
+        socket
+
       {entity_type, entity_id} ->
         case Cognition.observe(entity_type, entity_id) do
           {:ok, snapshot} ->
@@ -818,7 +837,9 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
 
   defp load_replay_data(socket, timestamp) do
     case socket.assigns.selected_entity do
-      nil -> socket
+      nil ->
+        socket
+
       {entity_type, entity_id} ->
         case Cognition.replay(entity_type, entity_id, timestamp) do
           {:ok, snapshot} ->
@@ -837,7 +858,8 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
       nodes: build_network_nodes(societies),
       edges: build_network_edges(societies),
       node_count: length(societies),
-      edge_count: 0 # TODO: Calculate actual edges
+      # TODO: Calculate actual edges
+      edge_count: 0
     }
   end
 
@@ -863,7 +885,7 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
 
     %{
       total_entities: societies_stats.total_societies,
-      active_processes: societies_stats.runtime_societies |> length(),
+      active_processes: length(societies_stats.runtime_societies),
       events_per_minute: calculate_events_per_minute(),
       memory_usage: :erlang.memory(:total),
       process_count: :erlang.system_info(:process_count)

@@ -117,8 +117,10 @@ defmodule PrismaticWeb.Apps.RegistryTest do
 
       # Generate some cache activity
       Registry.cache_app(app)
-      Registry.get_app_by_id(app.id)  # hit
-      Registry.get_app_by_id(Ecto.UUID.generate())  # miss
+      # hit
+      Registry.get_app_by_id(app.id)
+      # miss
+      Registry.get_app_by_id(Ecto.UUID.generate())
 
       stats = Registry.get_stats()
 
@@ -137,17 +139,19 @@ defmodule PrismaticWeb.Apps.RegistryTest do
       app = build_app_registry(id: Ecto.UUID.generate())
 
       # Spawn multiple processes to test concurrent access
-      tasks = for i <- 1..10 do
-        Task.async(fn ->
-          Registry.cache_app(%{app | name: "App #{i}"})
-          Registry.get_app_by_id(app.id)
-        end)
-      end
+      tasks =
+        for i <- 1..10 do
+          Task.async(fn ->
+            Registry.cache_app(%{app | name: "App #{i}"})
+            Registry.get_app_by_id(app.id)
+          end)
+        end
 
       results = Task.await_many(tasks)
 
       # All operations should complete successfully
       assert length(results) == 10
+
       Enum.each(results, fn result ->
         assert {:ok, _app} = result
       end)

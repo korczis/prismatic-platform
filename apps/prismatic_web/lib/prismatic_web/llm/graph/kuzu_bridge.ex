@@ -329,6 +329,7 @@ defmodule PrismaticWeb.LLM.Graph.KuzuBridge do
   defp real_link_turn(%LlmTurns{} = turn) do
     url = System.get_env("KUZUDB_URL", "http://localhost:8000")
     db = System.get_env("KUZUDB_DB", "prismatic")
+
     cypher = """
     MERGE (t:Turn {id: '#{turn.id}', content: '#{String.replace(turn.content, "'", "\\'")}'})
     WITH t
@@ -336,7 +337,9 @@ defmodule PrismaticWeb.LLM.Graph.KuzuBridge do
     MERGE (th)-[:HAS_TURN]->(t)
     RETURN t
     """
+
     resp = Req.post!(url, json: %{db: db, query: cypher})
+
     case resp.status do
       200 -> :ok
       _ -> {:error, resp.body}
@@ -346,6 +349,7 @@ defmodule PrismaticWeb.LLM.Graph.KuzuBridge do
   defp real_link_agent(%LlmAgents{} = agent) do
     url = System.get_env("KUZUDB_URL", "http://localhost:8000")
     db = System.get_env("KUZUDB_DB", "prismatic")
+
     cypher = """
     MERGE (a:Agent {id: '#{agent.id}', name: '#{String.replace(agent.name, "'", "\\'")}'})
     WITH a
@@ -353,7 +357,9 @@ defmodule PrismaticWeb.LLM.Graph.KuzuBridge do
     MERGE (s)-[:HAS_AGENT]->(a)
     RETURN a
     """
+
     resp = Req.post!(url, json: %{db: db, query: cypher})
+
     case resp.status do
       200 -> :ok
       _ -> {:error, resp.body}
@@ -364,11 +370,14 @@ defmodule PrismaticWeb.LLM.Graph.KuzuBridge do
     url = System.get_env("KUZUDB_URL", "http://localhost:8000")
     db = System.get_env("KUZUDB_DB", "prismatic")
     depth = Map.get(opts, :depth, 2)
+
     cypher = """
     MATCH (n {id: '#{entity_id}'})-[*1..#{depth}]-(m)
     RETURN n, m
     """
+
     resp = Req.post!(url, json: %{db: db, query: cypher})
+
     case resp.status do
       200 -> {:ok, resp.body}
       _ -> {:error, resp.body}
@@ -379,11 +388,14 @@ defmodule PrismaticWeb.LLM.Graph.KuzuBridge do
     url = System.get_env("KUZUDB_URL", "http://localhost:8000")
     db = System.get_env("KUZUDB_DB", "prismatic")
     max_depth = Map.get(opts, :max_depth, 5)
+
     cypher = """
     MATCH p=shortestPath((a {id: '#{from_id}'})-[*..#{max_depth}]-(b {id: '#{to_id}'}))
     RETURN p
     """
+
     resp = Req.post!(url, json: %{db: db, query: cypher})
+
     case resp.status do
       200 -> {:ok, resp.body}
       _ -> {:error, resp.body}
@@ -393,10 +405,13 @@ defmodule PrismaticWeb.LLM.Graph.KuzuBridge do
   defp real_get_graph_stats do
     url = System.get_env("KUZUDB_URL", "http://localhost:8000")
     db = System.get_env("KUZUDB_DB", "prismatic")
+
     cypher = """
     MATCH (n) RETURN count(n) as node_count
     """
+
     resp = Req.post!(url, json: %{db: db, query: cypher})
+
     case resp.status do
       200 -> {:ok, resp.body}
       _ -> {:error, resp.body}
@@ -406,10 +421,13 @@ defmodule PrismaticWeb.LLM.Graph.KuzuBridge do
   defp real_delete_node(node_id) do
     url = System.get_env("KUZUDB_URL", "http://localhost:8000")
     db = System.get_env("KUZUDB_DB", "prismatic")
+
     cypher = """
     MATCH (n {id: '#{node_id}'}) DETACH DELETE n
     """
+
     resp = Req.post!(url, json: %{db: db, query: cypher})
+
     case resp.status do
       200 -> :ok
       _ -> {:error, resp.body}

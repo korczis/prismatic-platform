@@ -32,8 +32,10 @@ defmodule PrismaticWeb.Contexts.PromptCollections do
   """
 
   import Ecto.Query, warn: false
+
   alias PrismaticWeb.Repo
-  alias PrismaticWeb.Schemas.{Prompt, PromptCollection}
+  alias PrismaticWeb.Schemas.Prompt
+  alias PrismaticWeb.Schemas.PromptCollection
 
   @type collection_filters :: %{
           optional(:name) => String.t(),
@@ -135,7 +137,7 @@ defmodule PrismaticWeb.Contexts.PromptCollections do
 
   """
   @spec update_collection(PromptCollection.t(), map(), String.t() | nil) ::
-    {:ok, PromptCollection.t()} | {:error, Ecto.Changeset.t()}
+          {:ok, PromptCollection.t()} | {:error, Ecto.Changeset.t()}
   def update_collection(%PromptCollection{} = collection, attrs, updated_by \\ nil) do
     attrs_with_user = Map.put(attrs, :updated_by, updated_by)
 
@@ -157,7 +159,7 @@ defmodule PrismaticWeb.Contexts.PromptCollections do
 
   """
   @spec delete_collection(PromptCollection.t(), keyword()) ::
-    {:ok, PromptCollection.t()} | {:error, Ecto.Changeset.t()}
+          {:ok, PromptCollection.t()} | {:error, Ecto.Changeset.t()}
   def delete_collection(%PromptCollection{} = collection, opts \\ []) do
     cascade = Keyword.get(opts, :cascade, false)
 
@@ -272,7 +274,7 @@ defmodule PrismaticWeb.Contexts.PromptCollections do
 
   """
   @spec move_collection(PromptCollection.t(), String.t() | nil, integer()) ::
-    {:ok, PromptCollection.t()} | {:error, Ecto.Changeset.t()}
+          {:ok, PromptCollection.t()} | {:error, Ecto.Changeset.t()}
   def move_collection(%PromptCollection{} = collection, new_parent_id, new_sort_order \\ 0) do
     collection
     |> PromptCollection.move_changeset(new_parent_id, new_sort_order)
@@ -292,7 +294,7 @@ defmodule PrismaticWeb.Contexts.PromptCollections do
 
   """
   @spec add_prompt_to_collection(PromptCollection.t(), Prompt.t()) ::
-    {:ok, PromptCollection.t()} | {:error, Ecto.Changeset.t()}
+          {:ok, PromptCollection.t()} | {:error, Ecto.Changeset.t()}
   def add_prompt_to_collection(%PromptCollection{} = collection, %Prompt{} = prompt) do
     collection = Repo.preload(collection, :prompts)
 
@@ -320,7 +322,7 @@ defmodule PrismaticWeb.Contexts.PromptCollections do
 
   """
   @spec remove_prompt_from_collection(PromptCollection.t(), Prompt.t()) ::
-    {:ok, PromptCollection.t()} | {:error, Ecto.Changeset.t()}
+          {:ok, PromptCollection.t()} | {:error, Ecto.Changeset.t()}
   def remove_prompt_from_collection(%PromptCollection{} = collection, %Prompt{} = prompt) do
     collection = Repo.preload(collection, :prompts)
 
@@ -377,12 +379,7 @@ defmodule PrismaticWeb.Contexts.PromptCollections do
     if recursive do
       count_collection_prompts_recursive(collection_id)
     else
-      from(p in Prompt,
-        join: c in assoc(p, :collections),
-        where: c.id == ^collection_id,
-        select: count(p.id)
-      )
-      |> Repo.one()
+      Repo.one(from(p in Prompt, join: c in assoc(p, :collections), where: c.id == ^collection_id, select: count(p.id)))
     end
   end
 
@@ -423,10 +420,11 @@ defmodule PrismaticWeb.Contexts.PromptCollections do
     search_pattern = "%#{search_term}%"
 
     PromptCollection
-    |> where([c],
+    |> where(
+      [c],
       ilike(c.name, ^search_pattern) or
-      ilike(c.description, ^search_pattern) or
-      fragment("? && ARRAY[?]::text[]", c.tags, ^search_term)
+        ilike(c.description, ^search_pattern) or
+        fragment("? && ARRAY[?]::text[]", c.tags, ^search_term)
     )
     |> apply_collection_filters(filters)
     |> order_by([c], asc: c.name)
@@ -489,7 +487,7 @@ defmodule PrismaticWeb.Contexts.PromptCollections do
 
   """
   @spec bulk_add_prompts(PromptCollection.t(), [Prompt.t()]) ::
-    {:ok, PromptCollection.t()} | {:error, Ecto.Changeset.t()}
+          {:ok, PromptCollection.t()} | {:error, Ecto.Changeset.t()}
   def bulk_add_prompts(%PromptCollection{} = collection, prompts) when is_list(prompts) do
     collection = Repo.preload(collection, :prompts)
 
@@ -515,7 +513,7 @@ defmodule PrismaticWeb.Contexts.PromptCollections do
 
   """
   @spec bulk_remove_prompts(PromptCollection.t(), [Prompt.t()]) ::
-    {:ok, PromptCollection.t()} | {:error, Ecto.Changeset.t()}
+          {:ok, PromptCollection.t()} | {:error, Ecto.Changeset.t()}
   def bulk_remove_prompts(%PromptCollection{} = collection, prompts) when is_list(prompts) do
     collection = Repo.preload(collection, :prompts)
 
@@ -614,12 +612,7 @@ defmodule PrismaticWeb.Contexts.PromptCollections do
     descendant_ids = get_descendant_ids(collection_id)
     all_collection_ids = [collection_id | descendant_ids]
 
-    from(p in Prompt,
-      join: c in assoc(p, :collections),
-      where: c.id in ^all_collection_ids,
-      distinct: p.id
-    )
-    |> Repo.all()
+    Repo.all(from(p in Prompt, join: c in assoc(p, :collections), where: c.id in ^all_collection_ids, distinct: p.id))
   end
 
   defp count_collection_prompts_recursive(collection_id) do
@@ -627,12 +620,13 @@ defmodule PrismaticWeb.Contexts.PromptCollections do
     descendant_ids = get_descendant_ids(collection_id)
     all_collection_ids = [collection_id | descendant_ids]
 
-    from(p in Prompt,
-      join: c in assoc(p, :collections),
-      where: c.id in ^all_collection_ids,
-      select: count(p.id, :distinct)
+    Repo.one(
+      from(p in Prompt,
+        join: c in assoc(p, :collections),
+        where: c.id in ^all_collection_ids,
+        select: count(p.id, :distinct)
+      )
     )
-    |> Repo.one()
   end
 
   defp get_descendant_ids(collection_id) do
@@ -651,7 +645,9 @@ defmodule PrismaticWeb.Contexts.PromptCollections do
     children = get_children(collection_id)
 
     case children do
-      [] -> current_depth
+      [] ->
+        current_depth
+
       children ->
         child_depths = Enum.map(children, &calculate_max_depth(&1.id, current_depth + 1))
         Enum.max(child_depths)

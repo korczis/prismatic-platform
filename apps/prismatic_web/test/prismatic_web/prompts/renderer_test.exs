@@ -217,7 +217,8 @@ defmodule PrismaticWeb.Prompts.RendererTest do
       assert result =~ "User: John Doe"
       assert result =~ "Age: 30"
       assert result =~ "Active: false"
-      assert result =~ "Tags: [\"user\",\"active\"]"  # JSON representation
+      # JSON representation
+      assert result =~ ~s(Tags: ["user","active"])
       assert result =~ "Status: active"
     end
 
@@ -229,7 +230,8 @@ defmodule PrismaticWeb.Prompts.RendererTest do
 
       assert Map.has_key?(errors, "AGE")
       assert Map.has_key?(errors, "RATE")
-      refute Map.has_key?(errors, "NAME")  # This one was valid
+      # This one was valid
+      refute Map.has_key?(errors, "NAME")
     end
   end
 end

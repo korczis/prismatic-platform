@@ -4,6 +4,7 @@ defmodule PrismaticWeb.Plugs.RBAC do
   """
 
   import Plug.Conn
+
   alias PrismaticWeb.Accounts.Policy
 
   def init(opts), do: opts

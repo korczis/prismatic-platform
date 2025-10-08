@@ -1,10 +1,12 @@
 defmodule PrismaticWeb.Accounts.RoleBinding do
+  @moduledoc false
   use Ecto.Schema
+
   import Ecto.Changeset
 
   schema "role_bindings" do
-    belongs_to :user, PrismaticWeb.Accounts.User
-    belongs_to :role, PrismaticWeb.Accounts.Role
+    belongs_to(:user, PrismaticWeb.Accounts.User)
+    belongs_to(:role, PrismaticWeb.Accounts.Role)
 
     timestamps(type: :utc_datetime)
   end

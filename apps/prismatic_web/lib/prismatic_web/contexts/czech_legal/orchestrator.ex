@@ -33,9 +33,13 @@ defmodule PrismaticWeb.CzechLegal.Orchestrator do
   """
 
   use GenServer
-  require Logger
 
-  alias PrismaticWeb.CzechLegal.{CacheManager, SourceRegistry, CircuitBreaker, RateLimiter}
+  alias PrismaticWeb.CzechLegal.CacheManager
+  alias PrismaticWeb.CzechLegal.CircuitBreaker
+  alias PrismaticWeb.CzechLegal.RateLimiter
+  alias PrismaticWeb.CzechLegal.SourceRegistry
+
+  require Logger
 
   @type entity_id :: String.t()
   @type entity_type :: :company | :person | :property
@@ -66,10 +70,10 @@ defmodule PrismaticWeb.CzechLegal.Orchestrator do
   - `:stream` - Return stream instead of waiting (default: false)
   """
   @spec investigate(entity_id(), entity_type(), keyword()) ::
-    {:ok, map()} | {:error, term()}
+          {:ok, map()} | {:error, term()}
   def investigate(entity_id, entity_type, opts \\ []) do
     # Check cache first (unless skipped)
-    unless opts[:skip_cache] do
+    if !opts[:skip_cache] do
       case CacheManager.get(entity_id, entity_type) do
         {:ok, cached_data} ->
           Logger.info("Cache hit for #{entity_type}:#{entity_id}")
@@ -199,11 +203,14 @@ defmodule PrismaticWeb.CzechLegal.Orchestrator do
         fetch_with_resilience(source, entity_id, entity_type, timeout)
       end,
       max_concurrency: max_concurrent,
-      timeout: timeout + 1000,  # Give extra time for cleanup
+      # Give extra time for cleanup
+      timeout: timeout + 1000,
       on_timeout: :kill_task
     )
     |> Enum.map(fn
-      {:ok, result} -> result
+      {:ok, result} ->
+        result
+
       {:exit, reason} ->
         Logger.warning("Task exit: #{inspect(reason)}")
         {:error, :task_exit}
@@ -212,31 +219,27 @@ defmodule PrismaticWeb.CzechLegal.Orchestrator do
 
   defp fetch_with_resilience(source, entity_id, entity_type, timeout) do
     # Check circuit breaker
-    case CircuitBreaker.allow?(source) do
-      false ->
-        Logger.warning("Circuit breaker open for #{source}")
-        {source, %{error: :circuit_breaker_open}}
+    if CircuitBreaker.allow?(source) do
+      # Check rate limiter
+      if RateLimiter.allow?(source) do
+        # Fetch from source
+        case fetch_from_source(source, entity_id, entity_type, timeout) do
+          {:ok, data} ->
+            CircuitBreaker.record_success(source)
+            {source, data}
 
-      true ->
-        # Check rate limiter
-        case RateLimiter.allow?(source) do
-          false ->
-            Logger.warning("Rate limit exceeded for #{source}")
-            {source, %{error: :rate_limited}}
-
-          true ->
-            # Fetch from source
-            case fetch_from_source(source, entity_id, entity_type, timeout) do
-              {:ok, data} ->
-                CircuitBreaker.record_success(source)
-                {source, data}
-
-              {:error, reason} ->
-                Logger.warning("Source #{source} failed: #{inspect(reason)}")
-                CircuitBreaker.record_failure(source)
-                {source, %{error: reason}}
-            end
+          {:error, reason} ->
+            Logger.warning("Source #{source} failed: #{inspect(reason)}")
+            CircuitBreaker.record_failure(source)
+            {source, %{error: reason}}
         end
+      else
+        Logger.warning("Rate limit exceeded for #{source}")
+        {source, %{error: :rate_limited}}
+      end
+    else
+      Logger.warning("Circuit breaker open for #{source}")
+      {source, %{error: :circuit_breaker_open}}
     end
   end
 
@@ -244,9 +247,10 @@ defmodule PrismaticWeb.CzechLegal.Orchestrator do
     source_module = SourceRegistry.get_module(source)
 
     # Call source-specific fetch function
-    Task.async(fn ->
+    fn ->
       apply(source_module, :fetch, [entity_id, entity_type, timeout: timeout])
-    end)
+    end
+    |> Task.async()
     |> Task.await(timeout)
   rescue
     error ->
@@ -256,26 +260,28 @@ defmodule PrismaticWeb.CzechLegal.Orchestrator do
   ## Private Functions - Result Consolidation
 
   defp consolidate_results(entity_id, entity_type, results, _opts) do
-    results_map = Enum.into(results, %{})
+    results_map = Map.new(results)
 
     # Separate successful and failed results
-    {successful, failed} = Enum.split_with(results_map, fn {_source, data} ->
-      not Map.has_key?(data, :error)
-    end)
+    {successful, failed} =
+      Enum.split_with(results_map, fn {_source, data} ->
+        not Map.has_key?(data, :error)
+      end)
 
-    successful_map = Enum.into(successful, %{})
-    failed_map = Enum.into(failed, %{})
+    successful_map = Map.new(successful)
+    failed_map = Map.new(failed)
 
     # Calculate metrics
     total_sources = map_size(results_map)
     successful_count = map_size(successful_map)
     failed_count = map_size(failed_map)
 
-    completeness = if total_sources > 0 do
-      Float.round(successful_count / total_sources * 100, 1)
-    else
-      0.0
-    end
+    completeness =
+      if total_sources > 0 do
+        Float.round(successful_count / total_sources * 100, 1)
+      else
+        0.0
+      end
 
     # Build consolidated profile
     profile = build_consolidated_profile(entity_type, successful_map)
@@ -391,10 +397,11 @@ defmodule PrismaticWeb.CzechLegal.Orchestrator do
     # Higher score = more agreement between sources
 
     # Example: Check if IČO matches across sources
-    icos = source_data
-    |> Enum.map(fn {_source, data} -> Map.get(data, :ico) end)
-    |> Enum.filter(&(&1 != nil))
-    |> Enum.uniq()
+    icos =
+      source_data
+      |> Enum.map(fn {_source, data} -> Map.get(data, :ico) end)
+      |> Enum.filter(&(&1 != nil))
+      |> Enum.uniq()
 
     ico_consistency = if length(icos) <= 1, do: 1.0, else: 0.0
 

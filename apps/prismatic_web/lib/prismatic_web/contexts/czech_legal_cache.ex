@@ -11,8 +11,9 @@ defmodule PrismaticWeb.Contexts.CzechLegalCache do
   """
 
   import Ecto.Query
-  alias PrismaticWeb.Repo
+
   alias PrismaticWeb.CzechLegal.Schema.CachedEntity
+  alias PrismaticWeb.Repo
 
   ## CREATE
 
@@ -187,15 +188,16 @@ defmodule PrismaticWeb.Contexts.CzechLegalCache do
   Refreshes cached entity data (updates data and quality metrics).
   """
   def refresh_cache(%CachedEntity{} = entity, new_data, opts \\ []) do
-    attrs = %{
-      data: new_data,
-      data_completeness: Keyword.get(opts, :data_completeness),
-      source_count: Keyword.get(opts, :source_count),
-      verification_score: Keyword.get(opts, :verification_score),
-      expires_at: Keyword.get(opts, :expires_at)
-    }
-    |> Enum.reject(fn {_k, v} -> is_nil(v) end)
-    |> Map.new()
+    attrs =
+      %{
+        data: new_data,
+        data_completeness: Keyword.get(opts, :data_completeness),
+        source_count: Keyword.get(opts, :source_count),
+        verification_score: Keyword.get(opts, :verification_score),
+        expires_at: Keyword.get(opts, :expires_at)
+      }
+      |> Enum.reject(fn {_k, v} -> is_nil(v) end)
+      |> Map.new()
 
     update_cached_entity(entity, attrs)
   end
@@ -230,8 +232,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalCache do
 
   """
   def delete_by_pattern(cache_key_pattern) do
-    from(e in CachedEntity, where: like(e.cache_key, ^cache_key_pattern))
-    |> Repo.delete_all()
+    Repo.delete_all(from(e in CachedEntity, where: like(e.cache_key, ^cache_key_pattern)))
   end
 
   ## SEARCH
@@ -257,13 +258,14 @@ defmodule PrismaticWeb.Contexts.CzechLegalCache do
     # Convert query to tsquery format
     tsquery = query_text |> String.split() |> Enum.join(" & ")
 
-    from(e in CachedEntity,
-      where: fragment("search_vector @@ to_tsquery('simple', ?)", ^tsquery),
-      limit: ^limit,
-      offset: ^offset,
-      order_by: [desc: :last_accessed]
+    Repo.all(
+      from(e in CachedEntity,
+        where: fragment("search_vector @@ to_tsquery('simple', ?)", ^tsquery),
+        limit: ^limit,
+        offset: ^offset,
+        order_by: [desc: :last_accessed]
+      )
     )
-    |> Repo.all()
   end
 
   @doc """
@@ -284,11 +286,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalCache do
     # Build dynamic JSONB query
     query = build_jsonb_query(path_parts, value)
 
-    from(e in CachedEntity,
-      where: ^query,
-      limit: ^limit
-    )
-    |> Repo.all()
+    Repo.all(from(e in CachedEntity, where: ^query, limit: ^limit))
   end
 
   ## CACHE MANAGEMENT
@@ -301,10 +299,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalCache do
   def evict_expired do
     now = DateTime.utc_now()
 
-    from(e in CachedEntity,
-      where: not is_nil(e.expires_at) and e.expires_at < ^now
-    )
-    |> Repo.delete_all()
+    Repo.delete_all(from(e in CachedEntity, where: not is_nil(e.expires_at) and e.expires_at < ^now))
   end
 
   @doc """
@@ -322,21 +317,21 @@ defmodule PrismaticWeb.Contexts.CzechLegalCache do
     priority = Keyword.get(opts, :priority, "cold")
     limit = Keyword.get(opts, :limit, 1000)
 
-    cutoff_date = DateTime.utc_now() |> DateTime.add(-days * 24 * 60 * 60, :second)
+    cutoff_date = DateTime.add(DateTime.utc_now(), -days * 24 * 60 * 60, :second)
 
     # First, select IDs to delete (with limit)
     ids_to_delete =
-      from(e in CachedEntity,
-        where: e.priority == ^priority,
-        where: is_nil(e.last_accessed) or e.last_accessed < ^cutoff_date,
-        select: e.id,
-        limit: ^limit
+      Repo.all(
+        from(e in CachedEntity,
+          where: e.priority == ^priority,
+          where: is_nil(e.last_accessed) or e.last_accessed < ^cutoff_date,
+          select: e.id,
+          limit: ^limit
+        )
       )
-      |> Repo.all()
 
     # Then delete those specific records
-    from(e in CachedEntity, where: e.id in ^ids_to_delete)
-    |> Repo.delete_all()
+    Repo.delete_all(from(e in CachedEntity, where: e.id in ^ids_to_delete))
   end
 
   @doc """
@@ -381,18 +376,19 @@ defmodule PrismaticWeb.Contexts.CzechLegalCache do
   """
   def get_statistics do
     stats =
-      from(e in CachedEntity,
-        select: %{
-          total: count(e.id),
-          hot: fragment("COUNT(CASE WHEN ? = 'hot' THEN 1 END)", e.priority),
-          warm: fragment("COUNT(CASE WHEN ? = 'warm' THEN 1 END)", e.priority),
-          cold: fragment("COUNT(CASE WHEN ? = 'cold' THEN 1 END)", e.priority),
-          avg_access_count: avg(e.access_count),
-          avg_completeness: avg(e.data_completeness),
-          total_sources: sum(e.source_count)
-        }
+      Repo.one(
+        from(e in CachedEntity,
+          select: %{
+            total: count(e.id),
+            hot: fragment("COUNT(CASE WHEN ? = 'hot' THEN 1 END)", e.priority),
+            warm: fragment("COUNT(CASE WHEN ? = 'warm' THEN 1 END)", e.priority),
+            cold: fragment("COUNT(CASE WHEN ? = 'cold' THEN 1 END)", e.priority),
+            avg_access_count: avg(e.access_count),
+            avg_completeness: avg(e.data_completeness),
+            total_sources: sum(e.source_count)
+          }
+        )
       )
-      |> Repo.one()
 
     %{
       total_entries: stats.total || 0,
@@ -411,23 +407,14 @@ defmodule PrismaticWeb.Contexts.CzechLegalCache do
   Returns list of most frequently accessed cached entities.
   """
   def get_top_accessed(limit \\ 10) do
-    from(e in CachedEntity,
-      order_by: [desc: :access_count],
-      limit: ^limit
-    )
-    |> Repo.all()
+    Repo.all(from(e in CachedEntity, order_by: [desc: :access_count], limit: ^limit))
   end
 
   @doc """
   Gets recently accessed entities.
   """
   def get_recently_accessed(limit \\ 10) do
-    from(e in CachedEntity,
-      where: not is_nil(e.last_accessed),
-      order_by: [desc: :last_accessed],
-      limit: ^limit
-    )
-    |> Repo.all()
+    Repo.all(from(e in CachedEntity, where: not is_nil(e.last_accessed), order_by: [desc: :last_accessed], limit: ^limit))
   end
 
   # Private helper functions

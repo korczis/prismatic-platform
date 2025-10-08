@@ -102,16 +102,16 @@ defmodule PrismaticWeb.Labs.SessionsLive do
           page_title="Lab Sessions"
         />
       </div>
-
-      <!-- Page Header -->
+      
+    <!-- Page Header -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <.page_header
           title={"🔬 Lab Sessions: #{@lab_data.name}"}
           subtitle="Monitor and manage experiment sessions for this lab"
         />
       </div>
-
-      <!-- Navigation Tabs -->
+      
+    <!-- Navigation Tabs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div class="bg-white dark:bg-gray-800 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700">
           <nav class="flex gap-x-6 px-6 -mb-px" aria-label="Tabs">
@@ -122,8 +122,8 @@ defmodule PrismaticWeb.Labs.SessionsLive do
           </nav>
         </div>
       </div>
-
-      <!-- Main Content -->
+      
+    <!-- Main Content -->
       <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
         <%= if @loading do %>
           <.loading_spinner />
@@ -158,7 +158,8 @@ defmodule PrismaticWeb.Labs.SessionsLive do
         "border-b-2 py-3 px-1 text-sm font-medium transition-colors whitespace-nowrap inline-flex items-center",
         if(@tab == @active_tab,
           do: "border-indigo-600 text-indigo-600 dark:border-indigo-400 dark:text-indigo-400",
-          else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+          else:
+            "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
         )
       ]}
       aria-current={if @tab == @active_tab, do: "page", else: false}
@@ -181,8 +182,8 @@ defmodule PrismaticWeb.Labs.SessionsLive do
         <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">
           Monitor currently running experiment sessions in this lab
         </p>
-
-        <!-- Session Statistics -->
+        
+    <!-- Session Statistics -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
           <.session_stat_card
             title="Active Sessions"
@@ -210,8 +211,8 @@ defmodule PrismaticWeb.Labs.SessionsLive do
           />
         </div>
       </div>
-
-      <!-- Active Sessions List -->
+      
+    <!-- Active Sessions List -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg overflow-hidden">
         <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
           <h4 class="text-base font-medium text-gray-900 dark:text-white">Running Sessions</h4>
@@ -260,22 +261,25 @@ defmodule PrismaticWeb.Labs.SessionsLive do
                       </button>
                     </div>
                   </div>
-
-                  <!-- Progress Bar -->
+                  
+    <!-- Progress Bar -->
                   <div class="mb-2">
                     <div class="flex items-center justify-between text-sm mb-1">
                       <span class="text-gray-600 dark:text-gray-400">Progress</span>
-                      <span class="font-medium text-gray-900 dark:text-white">{session.progress}%</span>
+                      <span class="font-medium text-gray-900 dark:text-white">
+                        {session.progress}%
+                      </span>
                     </div>
                     <div class="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-2">
                       <div
                         class="bg-gradient-to-r from-blue-500 to-indigo-600 h-2 rounded-full transition-all duration-500"
                         style={"width: #{session.progress}%"}
-                      ></div>
+                      >
+                      </div>
                     </div>
                   </div>
-
-                  <!-- Resource Usage -->
+                  
+    <!-- Resource Usage -->
                   <div class="grid grid-cols-3 gap-4 text-xs text-gray-500 dark:text-gray-400">
                     <div>CPU: {session.cpu_usage}%</div>
                     <div>Memory: {session.memory_usage}%</div>
@@ -371,7 +375,7 @@ defmodule PrismaticWeb.Labs.SessionsLive do
       status: :active
     }
 
-    socket |> assign(:lab_data, lab_data)
+    assign(socket, :lab_data, lab_data)
   end
 
   defp load_sessions(socket) do
@@ -415,14 +419,15 @@ defmodule PrismaticWeb.Labs.SessionsLive do
 
   defp update_session_progress(socket) do
     # Update progress for active sessions
-    updated_sessions = Enum.map(socket.assigns.active_sessions, fn session ->
-      if session.status == :running do
-        new_progress = min(100, session.progress + :rand.uniform(5))
-        %{session | progress: new_progress}
-      else
-        session
-      end
-    end)
+    updated_sessions =
+      Enum.map(socket.assigns.active_sessions, fn session ->
+        if session.status == :running do
+          new_progress = min(100, session.progress + :rand.uniform(5))
+          %{session | progress: new_progress}
+        else
+          session
+        end
+      end)
 
     assign(socket, :active_sessions, updated_sessions)
   end
