@@ -79,7 +79,10 @@ defmodule PrismaticWeb.MixProject do
       {:ex_json_schema, "~> 0.10"},
 
       # HTTP server for mocking (test/dev only)
-      {:cowboy, "~> 2.10", only: [:test, :dev]}
+      {:cowboy, "~> 2.10", only: [:test, :dev]},
+
+      # Mocking library for tests
+      {:mock, "~> 0.3.0", only: :test}
     ]
   end
 

@@ -37,10 +37,8 @@ defmodule Prismatic.Agents.Validation.DueDiligenceIntegration do
   use GenServer
   require Logger
 
-  alias Prismatic.Agents.Validation.{ValidationOrchestrator, BlackboardIntegration}
-  alias Prismatic.Blackboard
-
-  @behaviour GenServer
+  # alias Prismatic.Agents.Validation.{ValidationOrchestrator, BlackboardIntegration}
+  # alias Prismatic.Blackboard
 
   # Investigation types that support validation
   @supported_investigation_types [
@@ -99,15 +97,22 @@ defmodule Prismatic.Agents.Validation.DueDiligenceIntegration do
   """
   @spec register_investigation(String.t(), String.t(), keyword()) :: :ok | {:error, term()}
   def register_investigation(investigation_id, investigation_type, opts \\ []) do
-    GenServer.call(__MODULE__, {:register_investigation, investigation_id, investigation_type, opts})
+    GenServer.call(
+      __MODULE__,
+      {:register_investigation, investigation_id, investigation_type, opts}
+    )
   end
 
   @doc """
   Triggers validation for investigation findings.
   """
-  @spec validate_investigation_findings(String.t(), list(), keyword()) :: {:ok, String.t()} | {:error, term()}
+  @spec validate_investigation_findings(String.t(), list(), keyword()) ::
+          {:ok, String.t()} | {:error, term()}
   def validate_investigation_findings(investigation_id, findings, opts \\ []) do
-    GenServer.call(__MODULE__, {:validate_investigation_findings, investigation_id, findings, opts})
+    GenServer.call(
+      __MODULE__,
+      {:validate_investigation_findings, investigation_id, findings, opts}
+    )
   end
 
   @doc """
@@ -136,7 +141,11 @@ defmodule Prismatic.Agents.Validation.DueDiligenceIntegration do
   end
 
   @impl true
-  def handle_call({:register_investigation, investigation_id, investigation_type, opts}, _from, state) do
+  def handle_call(
+        {:register_investigation, investigation_id, investigation_type, opts},
+        _from,
+        state
+      ) do
     if investigation_type in @supported_investigation_types do
       investigation_info = %{
         investigation_id: investigation_id,
@@ -147,14 +156,21 @@ defmodule Prismatic.Agents.Validation.DueDiligenceIntegration do
         status: :registered
       }
 
-      updated_investigations = Map.put(state.registered_investigations, investigation_id, investigation_info)
+      updated_investigations =
+        Map.put(state.registered_investigations, investigation_id, investigation_info)
+
       updated_stats = update_integration_stats(state.integration_stats, :investigation_registered)
-      updated_state = %{state |
-        registered_investigations: updated_investigations,
-        integration_stats: updated_stats
+
+      updated_state = %{
+        state
+        | registered_investigations: updated_investigations,
+          integration_stats: updated_stats
       }
 
-      Logger.info("Registered investigation for validation: #{investigation_id} (#{investigation_type})")
+      Logger.info(
+        "Registered investigation for validation: #{investigation_id} (#{investigation_type})"
+      )
+
       {:reply, :ok, updated_state}
     else
       Logger.warning("Unsupported investigation type: #{investigation_type}")
@@ -163,7 +179,11 @@ defmodule Prismatic.Agents.Validation.DueDiligenceIntegration do
   end
 
   @impl true
-  def handle_call({:validate_investigation_findings, investigation_id, findings, opts}, _from, state) do
+  def handle_call(
+        {:validate_investigation_findings, investigation_id, findings, opts},
+        _from,
+        state
+      ) do
     case Map.get(state.registered_investigations, investigation_id) do
       nil ->
         Logger.warning("Investigation not registered for validation: #{investigation_id}")
@@ -173,31 +193,49 @@ defmodule Prismatic.Agents.Validation.DueDiligenceIntegration do
         validation_config = determine_validation_config(investigation_info, findings, opts)
 
         if should_trigger_validation?(investigation_info, findings, validation_config) do
-          case trigger_validation_orchestration(investigation_id, investigation_info, findings, validation_config) do
+          case trigger_validation_orchestration(
+                 investigation_id,
+                 investigation_info,
+                 findings,
+                 validation_config
+               ) do
             {:ok, session_id} ->
-              updated_sessions = Map.put(state.validation_sessions, session_id, %{
-                investigation_id: investigation_id,
-                session_id: session_id,
-                findings_count: length(findings),
-                started_at: DateTime.utc_now(),
-                status: :running
-              })
+              updated_sessions =
+                Map.put(state.validation_sessions, session_id, %{
+                  investigation_id: investigation_id,
+                  session_id: session_id,
+                  findings_count: length(findings),
+                  started_at: DateTime.utc_now(),
+                  status: :running
+                })
 
-              updated_stats = update_integration_stats(state.integration_stats, :validation_triggered)
-              updated_state = %{state |
-                validation_sessions: updated_sessions,
-                integration_stats: updated_stats
+              updated_stats =
+                update_integration_stats(state.integration_stats, :validation_triggered)
+
+              updated_state = %{
+                state
+                | validation_sessions: updated_sessions,
+                  integration_stats: updated_stats
               }
 
-              Logger.info("Triggered validation for investigation #{investigation_id}: session #{session_id}")
+              Logger.info(
+                "Triggered validation for investigation #{investigation_id}: session #{session_id}"
+              )
+
               {:reply, {:ok, session_id}, updated_state}
 
             {:error, reason} ->
-              Logger.error("Failed to trigger validation for investigation #{investigation_id}: #{inspect(reason)}")
+              Logger.error(
+                "Failed to trigger validation for investigation #{investigation_id}: #{inspect(reason)}"
+              )
+
               {:reply, {:error, reason}, state}
           end
         else
-          Logger.debug("Validation not triggered for investigation #{investigation_id}: conditions not met")
+          Logger.debug(
+            "Validation not triggered for investigation #{investigation_id}: conditions not met"
+          )
+
           {:reply, {:ok, :validation_not_triggered}, state}
         end
     end
@@ -210,15 +248,39 @@ defmodule Prismatic.Agents.Validation.DueDiligenceIntegration do
         {:reply, {:error, :investigation_not_registered}, state}
 
       investigation_info ->
-        investigation_sessions = get_investigation_validation_sessions(state.validation_sessions, investigation_id)
-        enhanced_report = build_enhanced_investigation_report(investigation_info, investigation_sessions)
+        investigation_sessions =
+          get_investigation_validation_sessions(state.validation_sessions, investigation_id)
+
+        enhanced_report =
+          build_enhanced_investigation_report(investigation_info, investigation_sessions)
 
         Logger.debug("Generated enhanced investigation report for #{investigation_id}")
         {:reply, {:ok, enhanced_report}, state}
     end
   end
 
-  ## Private Helper Functions
+  @impl true
+  def handle_call(:get_integration_stats, _from, state) do
+    stats = %{
+      registered_investigations: map_size(state.registered_investigations),
+      active_validation_sessions: map_size(state.validation_sessions),
+      integration_stats: state.integration_stats,
+      supported_investigation_types: @supported_investigation_types,
+      trigger_conditions: state.trigger_conditions
+    }
+
+    {:reply, {:ok, stats}, state}
+  end
+
+  # Private helper functions
+
+  defp get_investigation_validation_sessions(validation_sessions, investigation_id) do
+    validation_sessions
+    |> Enum.filter(fn {_session_id, session} ->
+      session.investigation_id == investigation_id
+    end)
+    |> Enum.map(fn {_session_id, session} -> session end)
+  end
 
   defp determine_validation_config(investigation_info, findings, opts) do
     investigation_type = investigation_info.investigation_type
@@ -243,8 +305,13 @@ defmodule Prismatic.Agents.Validation.DueDiligenceIntegration do
     findings_check && type_check && enabled_check
   end
 
-  defp trigger_validation_orchestration(investigation_id, investigation_info, findings, validation_config) do
-    validation_task = %{
+  defp trigger_validation_orchestration(
+         investigation_id,
+         investigation_info,
+         findings,
+         validation_config
+       ) do
+    _validation_task = %{
       type: "orchestrate_validation",
       investigation_id: investigation_id,
       validation_type: Map.get(validation_config, :validation_type, "comprehensive"),
@@ -262,14 +329,6 @@ defmodule Prismatic.Agents.Validation.DueDiligenceIntegration do
     session_id = "session_#{System.unique_integer()}_#{DateTime.utc_now() |> DateTime.to_unix()}"
     Logger.info("Mock validation orchestration for investigation #{investigation_id}")
     {:ok, session_id}
-  end
-
-  defp get_investigation_validation_sessions(validation_sessions, investigation_id) do
-    validation_sessions
-    |> Enum.filter(fn {_session_id, session_info} ->
-      session_info.investigation_id == investigation_id
-    end)
-    |> Enum.map(fn {_session_id, session_info} -> session_info end)
   end
 
   defp build_enhanced_investigation_report(investigation_info, validation_sessions) do
@@ -309,8 +368,10 @@ defmodule Prismatic.Agents.Validation.DueDiligenceIntegration do
         total_sessions: length(validation_sessions),
         completed_sessions: length(completed_sessions),
         failed_sessions: length(failed_sessions),
-        avg_confidence: 0.8,  # Mock value
-        avg_duration_ms: 5000.0  # Mock value
+        # Mock value
+        avg_confidence: 0.8,
+        # Mock value
+        avg_duration_ms: 5000.0
       }
     end
   end
@@ -372,13 +433,26 @@ defmodule Prismatic.Agents.Validation.DueDiligenceIntegration do
 
   defp update_integration_stats(stats, event_type) do
     case event_type do
-      :investigation_registered -> %{stats | investigations_registered: stats.investigations_registered + 1}
-      :validation_triggered -> %{stats | validations_triggered: stats.validations_triggered + 1}
-      :validation_completed -> %{stats | validations_completed: stats.validations_completed + 1}
-      :validation_failed -> %{stats | validations_failed: stats.validations_failed + 1}
-      :report_enhanced -> %{stats | reports_enhanced: stats.reports_enhanced + 1}
-      :integration_error -> %{stats | integration_errors: stats.integration_errors + 1}
-      _ -> stats
+      :investigation_registered ->
+        %{stats | investigations_registered: stats.investigations_registered + 1}
+
+      :validation_triggered ->
+        %{stats | validations_triggered: stats.validations_triggered + 1}
+
+      :validation_completed ->
+        %{stats | validations_completed: stats.validations_completed + 1}
+
+      :validation_failed ->
+        %{stats | validations_failed: stats.validations_failed + 1}
+
+      :report_enhanced ->
+        %{stats | reports_enhanced: stats.reports_enhanced + 1}
+
+      :integration_error ->
+        %{stats | integration_errors: stats.integration_errors + 1}
+
+      _ ->
+        stats
     end
   end
 
@@ -390,18 +464,5 @@ defmodule Prismatic.Agents.Validation.DueDiligenceIntegration do
   @spec get_integration_stats() :: {:ok, map()}
   def get_integration_stats do
     GenServer.call(__MODULE__, :get_integration_stats)
-  end
-
-  @impl true
-  def handle_call(:get_integration_stats, _from, state) do
-    stats = %{
-      registered_investigations: map_size(state.registered_investigations),
-      active_validation_sessions: map_size(state.validation_sessions),
-      integration_stats: state.integration_stats,
-      supported_investigation_types: @supported_investigation_types,
-      trigger_conditions: state.trigger_conditions
-    }
-
-    {:reply, {:ok, stats}, state}
   end
 end

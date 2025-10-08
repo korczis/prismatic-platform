@@ -1,0 +1,129 @@
+defmodule PrismaticStorageRedis.Adapters.RedisAdapter do
+  @moduledoc """
+  Redis-based storage adapter for Prismatic Storage Core.
+
+  Implements trait-based APIs for canonical, storable, queryable, streamable, and transactional operations.
+  """
+
+  @behaviour PrismaticStorageCore.Traits.CanonicalStorable
+  @behaviour PrismaticStorageCore.Traits.Storable
+  @behaviour PrismaticStorageCore.Traits.Queryable
+  @behaviour PrismaticStorageCore.Traits.Streamable
+  @behaviour PrismaticStorageCore.Traits.Transactional
+
+  require Logger
+
+  defstruct conn: nil, namespace: "prismatic"
+
+  @type t :: %__MODULE__{
+          conn: GenServer.server(),
+          namespace: String.t()
+        }
+
+  @doc """
+  Initializes a new RedisAdapter with the given options.
+  """
+  def new(opts) do
+    %__MODULE__{
+      conn: Keyword.fetch!(opts, :conn),
+      namespace: Keyword.get(opts, :namespace, "prismatic")
+    }
+  end
+
+  # CanonicalStorable trait
+  @impl true
+  def batch_operate(adapter, %{operations: ops}) do
+    Enum.map(ops, fn op ->
+      case op[:action] do
+        :insert -> put(adapter, op[:key], op[:value])
+        :update -> update(adapter, op[:key], op[:value])
+        :delete -> delete(adapter, op[:key])
+        _ -> {:error, :unsupported_operation}
+      end
+    end)
+  end
+
+  @impl true
+  def update_relationships(_adapter, _id, _relationships), do: {:error, :not_implemented}
+
+  @impl true
+  def performance_metrics(_adapter), do: %{latency: 0, throughput: 0, error_rate: 0}
+
+  # Storable trait
+  @impl true
+  def put(%__MODULE__{conn: conn, namespace: ns}, key, value) do
+    k = redis_key(ns, key)
+    :ok = Redix.command!(conn, ["SET", k, Jason.encode!(value)])
+    {:ok, value}
+  end
+
+  @impl true
+  def get(%__MODULE__{conn: conn, namespace: ns}, key) do
+    k = redis_key(ns, key)
+    case Redix.command!(conn, ["GET", k]) do
+      nil -> {:error, :not_found}
+      json -> {:ok, Jason.decode!(json)}
+    end
+  end
+
+  @impl true
+  def delete(%__MODULE__{conn: conn, namespace: ns}, key) do
+    k = redis_key(ns, key)
+    case Redix.command!(conn, ["DEL", k]) do
+      1 -> :ok
+      _ -> {:error, :not_found}
+    end
+  end
+
+  @impl true
+  def exists?(%__MODULE__{conn: conn, namespace: ns}, key) do
+    k = redis_key(ns, key)
+    Redix.command!(conn, ["EXISTS", k]) == 1
+  end
+
+  # Queryable trait
+  @impl true
+  def query(%__MODULE__{conn: conn, namespace: ns}, %{pattern: pattern}) do
+    keys = Redix.command!(conn, ["KEYS", "#{ns}:#{pattern}"])
+    results =
+      Enum.map(keys, fn k ->
+        {:ok, json} = Redix.command!(conn, ["GET", k])
+        Jason.decode!(json)
+      end)
+    {:ok, results}
+  end
+
+  @impl true
+  def count(adapter, query_spec) do
+    {:ok, results} = query(adapter, query_spec)
+    {:ok, length(results)}
+  end
+
+  @impl true
+  def aggregate(_adapter, _query_spec, _aggregation), do: {:error, :not_implemented}
+
+  # Streamable trait
+  @impl true
+  def stream(adapter, query_spec) do
+    {:ok, results} = query(adapter, query_spec)
+    Stream.map(results, & &1)
+  end
+
+  # Transactional trait
+  @impl true
+  def transaction(_adapter, fun, _opts \\ []) do
+    fun.()
+  end
+
+  @impl true
+  def rollback(_adapter, _reason) do
+    {:error, :not_implemented}
+  end
+
+  # Add missing update/3 for batch_operate
+  def update(adapter, key, value) do
+    put(adapter, key, value)
+  end
+
+  defp redis_key(ns, key), do: "#{ns}:#{key}"
+end

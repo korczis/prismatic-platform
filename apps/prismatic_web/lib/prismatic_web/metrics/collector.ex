@@ -15,14 +15,19 @@ defmodule PrismaticWeb.Metrics.Collector do
 
   use GenServer
 
+  alias Phoenix.PubSub
   alias PrismaticWeb.Telemetry.Observability
-  alias PrismaticWeb.PubSub
 
   require Logger
 
-  @update_interval 1_000  # 1 second
-  @retention_period 3600  # 1 hour of data points
-  @alert_check_interval 5_000  # 5 seconds
+  @pubsub_name PrismaticWeb.PubSub
+
+  # 1 second
+  @update_interval 1_000
+  # 1 hour of data points
+  @retention_period 3600
+  # 5 seconds
+  @alert_check_interval 5_000
 
   defstruct [
     :latency_metrics,
@@ -161,6 +166,7 @@ defmodule PrismaticWeb.Metrics.Collector do
       circuit_breakers: calculate_circuit_breaker_summary(state.circuit_breaker_status),
       timestamp: DateTime.utc_now()
     }
+
     {:reply, metrics, state}
   end
 
@@ -168,18 +174,18 @@ defmodule PrismaticWeb.Metrics.Collector do
   def handle_cast({:record_latency, operation, duration_ms, metadata}, state) do
     timestamp = DateTime.utc_now()
 
-    updated_metrics = Map.update(state.latency_metrics, operation, [], fn measurements ->
-      measurement = %{
-        duration: duration_ms,
-        timestamp: timestamp,
-        metadata: metadata
-      }
+    updated_metrics =
+      Map.update(state.latency_metrics, operation, [], fn measurements ->
+        measurement = %{
+          duration: duration_ms,
+          timestamp: timestamp,
+          metadata: metadata
+        }
 
-      # Keep only recent measurements
-      cutoff = DateTime.add(timestamp, -@retention_period, :second)
-      [measurement | measurements]
-      |> Enum.filter(&(DateTime.compare(&1.timestamp, cutoff) != :lt))
-    end)
+        # Keep only recent measurements
+        cutoff = DateTime.add(timestamp, -@retention_period, :second)
+        Enum.filter([measurement | measurements], &(DateTime.compare(&1.timestamp, cutoff) != :lt))
+      end)
 
     Observability.emit_latency_measurement(operation, duration_ms, metadata)
 
@@ -190,18 +196,18 @@ defmodule PrismaticWeb.Metrics.Collector do
   def handle_cast({:record_throughput, operation, count, metadata}, state) do
     timestamp = DateTime.utc_now()
 
-    updated_metrics = Map.update(state.throughput_metrics, operation, [], fn measurements ->
-      measurement = %{
-        count: count,
-        timestamp: timestamp,
-        metadata: metadata
-      }
+    updated_metrics =
+      Map.update(state.throughput_metrics, operation, [], fn measurements ->
+        measurement = %{
+          count: count,
+          timestamp: timestamp,
+          metadata: metadata
+        }
 
-      # Keep only recent measurements
-      cutoff = DateTime.add(timestamp, -@retention_period, :second)
-      [measurement | measurements]
-      |> Enum.filter(&(DateTime.compare(&1.timestamp, cutoff) != :lt))
-    end)
+        # Keep only recent measurements
+        cutoff = DateTime.add(timestamp, -@retention_period, :second)
+        Enum.filter([measurement | measurements], &(DateTime.compare(&1.timestamp, cutoff) != :lt))
+      end)
 
     Observability.emit_throughput_measurement(operation, count, metadata)
 
@@ -212,18 +218,18 @@ defmodule PrismaticWeb.Metrics.Collector do
   def handle_cast({:record_error, operation, error_type, metadata}, state) do
     timestamp = DateTime.utc_now()
 
-    updated_metrics = Map.update(state.error_metrics, operation, [], fn measurements ->
-      measurement = %{
-        error_type: error_type,
-        timestamp: timestamp,
-        metadata: metadata
-      }
+    updated_metrics =
+      Map.update(state.error_metrics, operation, [], fn measurements ->
+        measurement = %{
+          error_type: error_type,
+          timestamp: timestamp,
+          metadata: metadata
+        }
 
-      # Keep only recent measurements
-      cutoff = DateTime.add(timestamp, -@retention_period, :second)
-      [measurement | measurements]
-      |> Enum.filter(&(DateTime.compare(&1.timestamp, cutoff) != :lt))
-    end)
+        # Keep only recent measurements
+        cutoff = DateTime.add(timestamp, -@retention_period, :second)
+        Enum.filter([measurement | measurements], &(DateTime.compare(&1.timestamp, cutoff) != :lt))
+      end)
 
     {:noreply, %{state | error_metrics: updated_metrics}}
   end
@@ -232,11 +238,12 @@ defmodule PrismaticWeb.Metrics.Collector do
   def handle_cast({:update_circuit_breaker, name, new_state, metadata}, state) do
     old_state = Map.get(state.circuit_breaker_status, name, %{})[:state]
 
-    updated_status = Map.put(state.circuit_breaker_status, name, %{
-      state: new_state,
-      last_updated: DateTime.utc_now(),
-      metadata: metadata
-    })
+    updated_status =
+      Map.put(state.circuit_breaker_status, name, %{
+        state: new_state,
+        last_updated: DateTime.utc_now(),
+        metadata: metadata
+      })
 
     if old_state && old_state != new_state do
       Observability.emit_circuit_breaker_state_change(name, old_state, new_state)
@@ -256,7 +263,7 @@ defmodule PrismaticWeb.Metrics.Collector do
       timestamp: DateTime.utc_now()
     }
 
-    PubSub.broadcast("observability_metrics", {:metrics_update, metrics})
+    PubSub.broadcast(@pubsub_name, "observability_metrics", {:metrics_update, metrics})
 
     {:noreply, state}
   end
@@ -266,6 +273,20 @@ defmodule PrismaticWeb.Metrics.Collector do
     # Check alert thresholds and trigger alerts if needed
     check_alert_thresholds(state)
     {:noreply, %{state | last_alert_check: DateTime.utc_now()}}
+  end
+
+  @impl true
+  def handle_info({:threshold_violation, metric_name, threshold, actual_value, metadata}, state) do
+    # Handle threshold violation messages from telemetry events
+    Logger.warn("Threshold violation detected: #{metric_name} - #{actual_value} vs threshold #{threshold}")
+    {:noreply, state}
+  end
+
+  @impl true
+  def handle_info({:threshold_violation, metric_name, threshold, actual_value}, state) do
+    # Handle threshold violation messages from telemetry events (3-arity version)
+    Logger.warn("Threshold violation detected: #{metric_name} - #{actual_value} vs threshold #{threshold}")
+    {:noreply, state}
   end
 
   ## Private Functions
@@ -312,11 +333,11 @@ defmodule PrismaticWeb.Metrics.Collector do
 
   defp calculate_latency_summary(latency_metrics) do
     now = DateTime.utc_now()
-    recent_cutoff = DateTime.add(now, -60, :second)  # Last minute
+    # Last minute
+    recent_cutoff = DateTime.add(now, -60, :second)
 
     all_recent_measurements =
-      latency_metrics
-      |> Enum.flat_map(fn {_operation, measurements} ->
+      Enum.flat_map(latency_metrics, fn {_operation, measurements} ->
         Enum.filter(measurements, &(DateTime.compare(&1.timestamp, recent_cutoff) != :lt))
       end)
 
@@ -344,16 +365,16 @@ defmodule PrismaticWeb.Metrics.Collector do
 
   defp calculate_throughput_summary(throughput_metrics) do
     now = DateTime.utc_now()
-    recent_cutoff = DateTime.add(now, -60, :second)  # Last minute
+    # Last minute
+    recent_cutoff = DateTime.add(now, -60, :second)
 
     all_recent_measurements =
-      throughput_metrics
-      |> Enum.flat_map(fn {_operation, measurements} ->
+      Enum.flat_map(throughput_metrics, fn {_operation, measurements} ->
         Enum.filter(measurements, &(DateTime.compare(&1.timestamp, recent_cutoff) != :lt))
       end)
 
     total_count = Enum.sum(Enum.map(all_recent_measurements, & &1.count))
-    requests_per_second = if length(all_recent_measurements) > 0, do: total_count / 60, else: 0
+    requests_per_second = if length(all_recent_measurements) > 0, do: total_count / 60, else: 0.0
 
     %{
       current: Float.round(requests_per_second, 2),
@@ -364,22 +385,24 @@ defmodule PrismaticWeb.Metrics.Collector do
 
   defp calculate_error_summary(error_metrics) do
     now = DateTime.utc_now()
-    recent_cutoff = DateTime.add(now, -60, :second)  # Last minute
+    # Last minute
+    recent_cutoff = DateTime.add(now, -60, :second)
 
     all_recent_errors =
-      error_metrics
-      |> Enum.flat_map(fn {_operation, measurements} ->
+      Enum.flat_map(error_metrics, fn {_operation, measurements} ->
         Enum.filter(measurements, &(DateTime.compare(&1.timestamp, recent_cutoff) != :lt))
       end)
 
     error_count = length(all_recent_errors)
+
     error_breakdown =
       all_recent_errors
       |> Enum.group_by(& &1.error_type)
       |> Enum.map(fn {type, errors} -> %{type: type, count: length(errors)} end)
 
     %{
-      rate: Float.round(error_count / 60 * 100, 2),  # Errors per minute as percentage
+      # Errors per minute as percentage
+      rate: Float.round(error_count / 60 * 100, 2),
       total: error_count,
       breakdown: error_breakdown
     }
@@ -387,8 +410,7 @@ defmodule PrismaticWeb.Metrics.Collector do
 
   defp calculate_circuit_breaker_summary(circuit_breaker_status) do
     breakers =
-      circuit_breaker_status
-      |> Enum.map(fn {name, status} ->
+      Enum.map(circuit_breaker_status, fn {name, status} ->
         %{
           name: name,
           state: status.state,
@@ -419,14 +441,18 @@ defmodule PrismaticWeb.Metrics.Collector do
       DateTime.truncate(m.timestamp, :second)
     end)
     |> Enum.map(fn {timestamp, group} ->
-      value = case field do
-        :duration -> Enum.sum(Enum.map(group, & &1.duration)) / length(group)
-        :count -> Enum.sum(Enum.map(group, & &1.count))
-      end
+      value =
+        case field do
+          :duration ->
+            # Ensure we get a float for division
+            total = Enum.sum(Enum.map(group, & &1.duration))
+            total / length(group)
+          :count -> Enum.sum(Enum.map(group, & &1.count))
+        end
 
       %{
         timestamp: DateTime.to_unix(timestamp, :millisecond),
-        value: Float.round(value, 2)
+        value: (if is_integer(value), do: value * 1.0, else: Float.round(value, 2))
       }
     end)
     |> Enum.sort_by(& &1.timestamp)

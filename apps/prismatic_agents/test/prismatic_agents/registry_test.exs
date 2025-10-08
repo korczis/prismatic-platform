@@ -38,6 +38,21 @@ defmodule PrismaticAgents.RegistryTest do
       assert %DateTime{} = metadata.registered_at
       assert %DateTime{} = metadata.last_heartbeat
     end
+
+    test "dynamically registers and deregisters an agent at runtime" do
+      # Use the Loader's new register_agent/deregister_agent API
+      spec = %{@test_agent_spec | id: "test_agent_dynamic_#{:rand.uniform(1000000)}"}
+      {:ok, pid} = PrismaticAgents.Runtime.Loader.register_agent(spec)
+      assert Process.alive?(pid)
+      assert {:ok, ^pid} = Registry.lookup_agent(spec.id)
+      assert :ok = PrismaticAgents.Runtime.Loader.deregister_agent(spec.id)
+
+      # Wait for the process to actually terminate and be removed from Registry
+      ref = Process.monitor(pid)
+      assert_receive {:DOWN, ^ref, :process, ^pid, _}, 500
+
+      assert {:error, :not_found} = Registry.lookup_agent(spec.id)
+    end
   end
 
   describe "lookup_agent/1" do

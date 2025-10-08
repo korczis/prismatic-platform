@@ -207,7 +207,12 @@ defmodule PrismaticCore.Auth.JWTMiddleware do
 
       {:error, reason} ->
         Logger.info("JWT verification failed", reason: reason, token_prefix: String.slice(token, 0, 10))
-        handle_auth_error(conn, opts, reason, "Token verification failed")
+        if opts[:required] do
+          handle_auth_error(conn, opts, reason, "Token verification failed")
+        else
+          # For optional auth, just set anonymous user on invalid token
+          assign_anonymous_user(conn)
+        end
     end
   end
 
@@ -268,6 +273,8 @@ defmodule PrismaticCore.Auth.JWTMiddleware do
       :invalid_audience -> {401, "invalid_audience"}
       :signature_verification_failed -> {401, "invalid_signature"}
       :mcp_disabled -> {503, "service_unavailable"}
+      :invalid_format -> {401, "invalid_format"}
+      :multiple_headers -> {401, "multiple_headers"}
       _ -> {401, "authentication_failed"}
     end
   end
@@ -388,7 +395,10 @@ defmodule PrismaticCore.Auth.JWTMiddleware do
   def require_role!(conn, required_role) when is_binary(required_role) do
     conn = require_auth!(conn)
 
-    unless has_role?(conn, required_role) do
+    if conn.halted do
+      conn
+    else
+      unless has_role?(conn, required_role) do
       response = %{
         error: "insufficient_permissions",
         message: "Required role: #{required_role}",
@@ -399,8 +409,9 @@ defmodule PrismaticCore.Auth.JWTMiddleware do
       |> put_resp_content_type("application/json")
       |> send_resp(403, Jason.encode!(response))
       |> halt()
-    else
-      conn
+      else
+        conn
+      end
     end
   end
 end

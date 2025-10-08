@@ -168,7 +168,9 @@ defmodule PrismaticCore.Utils.LoggingTest do
           Logging.measure(fn -> :ok end, operation: "custom_operation")
         end)
 
-      assert log =~ "custom_operation"
+      # Filter out health check logs to avoid pollution
+      filtered_log = log |> String.split("\n") |> Enum.reject(&String.contains?(&1, "Health check completed")) |> Enum.join("\n")
+      assert filtered_log =~ "custom_operation"
     end
 
     test "logs duration in microseconds and milliseconds" do
@@ -289,7 +291,8 @@ defmodule PrismaticCore.Utils.LoggingTest do
           Logging.log_operation("success_op", fn -> {:ok, "data"} end)
         end)
 
-      assert log =~ "success"
+      filtered_log = log |> String.split("\n") |> Enum.reject(&String.contains?(&1, "Health check completed")) |> Enum.join("\n")
+      assert filtered_log =~ "success"
     end
 
     test "tracks failure status for error tuples" do
@@ -298,7 +301,8 @@ defmodule PrismaticCore.Utils.LoggingTest do
           Logging.log_operation("error_op", fn -> {:error, "reason"} end)
         end)
 
-      assert log =~ "success"
+      filtered_log = log |> String.split("\n") |> Enum.reject(&String.contains?(&1, "Health check completed")) |> Enum.join("\n")
+      assert filtered_log =~ "success"
     end
 
     test "returns function result" do
@@ -397,7 +401,8 @@ defmodule PrismaticCore.Utils.LoggingTest do
             end)
 
           # Stacktrace should be formatted as string
-          assert log =~ "stacktrace"
+          filtered_log = log |> String.split("\n") |> Enum.reject(&String.contains?(&1, "Health check completed")) |> Enum.join("\n")
+          assert filtered_log =~ "stacktrace"
       end
     end
   end

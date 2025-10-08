@@ -1,0 +1,50 @@
+{
+  "target": "societies_dashboard_prompt",
+  "origin": "apps/prismatic_web/lib/prismatic_web/live/societies_live.ex",
+  "domain": "ui/ai",
+  "type": "prompt+liveview",
+  "purpose": "Provides a governance and audit dashboard for all Agent Societies—multi-agent collectives coordinating via Blackboard, PubSub, and IRC-matrix communication. Enables visualization, monitoring, resilience testing, and E2E orchestration of societies in the Prismatic ecosystem.",
+  "dependencies": [
+    "Prismatic.Agents.Societies.Runtime (society processes, memory, state)",
+    "Prismatic.Kernel.Blackboard (shared memory substrate)",
+    "Phoenix.PubSub (agent + society event broadcasting)",
+    "Prismatic.Agents.Societies.Coordinator (Consus/consensus orchestration logic)",
+    "LiveView",
+    "Flowbite navigation"
+  ],
+  "phases": [
+    "Discovery & Metadata — Societies module is detected, indexed, and prompt metadata generated",
+    "Integration Scaffold — dashboard route enabled, AI dropdown integration in UI",
+    "Introspection — societies state, events, and health self-reported and surfaced",
+    "Evidence — all society actions, state transitions, and test runs logged in artifacts",
+    "UI Registration — navigation entry in AI → Agent Societies",
+    "Testing — property-based and contract tests for society lifecycle, coordination, and restarts",
+    "Documentation — module @moduledoc, dashboard usage, system context explanation",
+    "Registry — presence in prismatization/registry.json",
+    "Singularity Verification — dashboard contributes to system-wide self_awareness"
+  ],
+  "expected_evidence": [
+    "docs/prismatization/metadata/societies_dashboard_prompt.json (this file)",
+    "Registry entry in docs/prismatization/registry.json",
+    "Live state and actions in priv/artifacts/societies/",
+    "UI rendered in /societies, available from AI dropdown",
+    "Test/coverage logs for society E2E, contract, and property-based behavior"
+  ],
+  "outputs": {
+    "ui_paths": ["/societies"],
+    "artifact_types": [
+      "society/process state reports (priv/artifacts/societies/*.json)",
+      "contract test logs (priv/artifacts/societies_contract/*.json)",
+      "telemetry for society events (PubSub and self-heal operations)"
+    ]
+  },
+  "ui_visibility": "AI main navigation: Agent Societies. Central dashboard for all society activity, governance, and resilience.",
+  "coverage": "Full lifecycle coverage for: create, recover, communicate, survive restarts, and memory persistence. All flows tested.",
+  "self_awareness_hook": "Societies dashboard exposes real system state, emits self-heal and self-awareness status, integrates with Consus/consensus layer.",
+  "last_updated": "2024-06-10T00:00:00Z",
+  "notes": [
+    "The Societies dashboard is productized and prismatized: any missing evidence, registry, or audit makes society invisible to governance.",
+    "After prismatization, all society operations (init, recover, communicate, failover) are UI/audit traceable and registry-indexed.",
+    "The dashboard is a living product — introspection is recursive, and all coordination is visible in UI and artifacts."
+  ]
+}

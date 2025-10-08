@@ -354,7 +354,11 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
       :primary_sources,
       :last_updated,
       :mission_statement,
-      :success_metrics
+      :success_metrics,
+      :reports_to,
+      :manages,
+      :peers,
+      :coordinates_with
     ]
 
     @type t :: %__MODULE__{
@@ -372,7 +376,11 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
             primary_sources: [String.t()],
             last_updated: String.t() | nil,
             mission_statement: String.t() | nil,
-            success_metrics: [String.t()]
+            success_metrics: [String.t()],
+            reports_to: String.t() | nil,
+            manages: [String.t()],
+            peers: [String.t()],
+            coordinates_with: [String.t()] | String.t() | nil
           }
   end
 
@@ -503,7 +511,7 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
     end
   end
 
-  defp parse_agent_metadata(content, file_path, default_classification) do
+  def parse_agent_metadata(content, file_path, default_classification) do
     lines = String.split(content, "\n")
     agent_name = extract_title(lines)
 
@@ -531,7 +539,11 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
       primary_sources: extract_primary_sources(content),
       last_updated: extract_last_updated(content),
       mission_statement: extract_mission_statement(content),
-      success_metrics: extract_success_metrics(content)
+      success_metrics: extract_success_metrics(content),
+      reports_to: extract_reports_to(content),
+      manages: extract_manages(content),
+      peers: extract_peers(content),
+      coordinates_with: extract_coordinates_with(content)
     }
   end
 
@@ -638,6 +650,51 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
     end
   end
 
+  def extract_reports_to(content) do
+    extract_frontmatter_field(content, "reports_to")
+  end
+
+  def extract_manages(content) do
+    extract_frontmatter_list_field(content, "manages") || []
+  end
+
+  def extract_peers(content) do
+    extract_frontmatter_list_field(content, "peers") || []
+  end
+
+  def extract_coordinates_with(content) do
+    # coordinates_with can be either a string or a list
+    case extract_frontmatter_field(content, "coordinates_with") do
+      nil ->
+        nil
+      value when is_binary(value) ->
+        # Check if it's a bracketed list
+        if String.starts_with?(value, "[") and String.ends_with?(value, "]") do
+          value
+          |> String.trim_leading("[")
+          |> String.trim_trailing("]")
+          |> String.split(",")
+          |> Enum.map(&String.trim/1)
+          |> Enum.reject(&(&1 == ""))
+      else
+        # Single value or comma-separated
+        if String.contains?(value, ",") do
+          value
+          |> String.split(",")
+          |> Enum.map(fn item ->
+            item
+            |> String.trim()
+            |> String.trim("\"")
+            |> String.trim("'")
+          end)
+          |> Enum.reject(&(&1 == ""))
+        else
+          value
+        end
+      end
+    end
+  end
+
   defp extract_frontmatter_field(content, field) do
     patterns = [
       ~r/\*\*#{field}\*\*:?\s*(.+)/i,
@@ -659,7 +716,12 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
         list_content
         |> String.split(",")
         |> Enum.map(&String.trim/1)
-        |> Enum.map(&String.trim(&1, "\"'"))
+        |> Enum.map(fn item ->
+          item
+          |> String.trim()
+          |> String.trim("\"")
+          |> String.trim("'")
+        end)
 
       _ ->
         nil

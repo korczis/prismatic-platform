@@ -1,0 +1,137 @@
+defmodule PrismaticStorageMeilisearch.Adapters.MeilisearchAdapter do
+  @moduledoc """
+  Meilisearch-based storage adapter for Prismatic Storage Core.
+
+  Implements trait-based APIs for canonical, storable, queryable, streamable, and transactional operations.
+  """
+
+  @behaviour PrismaticStorageCore.Traits.CanonicalStorable
+  @behaviour PrismaticStorageCore.Traits.Storable
+  @behaviour PrismaticStorageCore.Traits.Queryable
+  @behaviour PrismaticStorageCore.Traits.Streamable
+  @behaviour PrismaticStorageCore.Traits.Transactional
+
+  alias Req
+  require Logger
+
+  defstruct url: nil, api_key: nil, index: nil
+
+  @type t :: %__MODULE__{
+          url: String.t(),
+          api_key: String.t() | nil,
+          index: String.t()
+        }
+
+  @doc """
+  Initializes a new MeilisearchAdapter with the given options.
+  """
+  def new(opts) do
+    %__MODULE__{
+      url: Keyword.fetch!(opts, :url),
+      api_key: Keyword.get(opts, :api_key),
+      index: Keyword.fetch!(opts, :index)
+    }
+  end
+
+  # CanonicalStorable trait
+  @impl true
+  def batch_operate(adapter, %{operations: ops}) do
+    Enum.map(ops, fn op ->
+      case op[:action] do
+        :insert -> put(adapter, op[:key], op[:value])
+        :update -> update(adapter, op[:key], op[:value])
+        :delete -> delete(adapter, op[:key])
+        _ -> {:error, :unsupported_operation}
+      end
+    end)
+  end
+
+  @impl true
+  def update_relationships(_adapter, _id, _relationships), do: {:error, :not_implemented}
+
+  @impl true
+  def performance_metrics(_adapter), do: %{latency: 0, throughput: 0, error_rate: 0}
+
+  # Storable trait
+  @impl true
+  def put(adapter, key, value) do
+    doc = Map.put(Map.from_struct(value), :id, key)
+    Req.post!(meili_url(adapter, "/documents"), json: [doc], headers: meili_headers(adapter))
+    {:ok, doc}
+  end
+
+  @impl true
+  def get(adapter, key) do
+    resp = Req.get!(meili_url(adapter, "/documents/#{key}"), headers: meili_headers(adapter))
+    case resp.status do
+      200 -> {:ok, hd(resp.body)}
+      404 -> {:error, :not_found}
+      _ -> {:error, resp.body}
+    end
+  end
+
+  @impl true
+  def delete(adapter, key) do
+    resp = Req.delete!(meili_url(adapter, "/documents/#{key}"), headers: meili_headers(adapter))
+    case resp.status do
+      204 -> :ok
+      404 -> {:error, :not_found}
+      _ -> {:error, resp.body}
+    end
+  end
+
+  @impl true
+  def exists?(adapter, key) do
+    case get(adapter, key) do
+      {:ok, _} -> true
+      _ -> false
+    end
+  end
+
+  # Queryable trait
+  @impl true
+  def query(adapter, query_spec) do
+    params = %{q: query_spec[:q] || "", filter: query_spec[:filter] || nil}
+    resp = Req.get!(meili_url(adapter, "/search"), params: params, headers: meili_headers(adapter))
+    {:ok, resp.body["hits"]}
+  end
+
+  @impl true
+  def count(adapter, query_spec) do
+    {:ok, results} = query(adapter, query_spec)
+    {:ok, length(results)}
+  end
+
+  @impl true
+  def aggregate(_adapter, _query_spec, _aggregation), do: {:error, :not_implemented}
+
+  # Streamable trait
+  @impl true
+  def stream(adapter, query_spec) do
+    {:ok, results} = query(adapter, query_spec)
+    Stream.map(results, & &1)
+  end
+
+  # Transactional trait
+  @impl true
+  def transaction(_adapter, fun, _opts \\ []) do
+    fun.()
+  end
+
+  @impl true
+  def rollback(_adapter, _reason) do
+    {:error, :not_implemented}
+  end
+
+  # Add missing update/3 for batch_operate
+  def update(adapter, key, value) do
+    put(adapter, key, value)
+  end
+
+  defp meili_url(%__MODULE__{url: url, index: index}, path) do
+    "#{url}/indexes/#{index}#{path}"
+  end
+
+  defp meili_headers(%__MODULE__{api_key: nil}), do: []
+  defp meili_headers(%__MODULE__{api_key: key}), do: [{"Authorization", "Bearer #{key}"}]
+end

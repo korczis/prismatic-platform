@@ -607,15 +607,72 @@ defmodule PrismaticWeb.Societies.IndexLive do
   ## Private Helpers
 
   defp load_societies(socket) do
-    societies = Societies.list_societies()
+    societies = try do
+      Societies.list_societies()
+    rescue
+      error ->
+        require Logger
+        Logger.error("Failed to load societies: #{inspect(error)}")
+        []
+    catch
+      :exit, reason ->
+        require Logger
+        Logger.error("Database connection failed while loading societies: #{inspect(reason)}")
+        []
+      kind, reason ->
+        require Logger
+        Logger.error("Unexpected error loading societies: #{inspect(kind)} - #{inspect(reason)}")
+        []
+    end
+
+    socket =
+      socket
+      |> assign(:societies, societies)
+
+    socket = if Enum.empty?(societies) do
+      put_flash(socket, :error, "Unable to load societies. Database tables may not be initialized.")
+    else
+      socket
+    end
 
     socket
-    |> assign(:societies, societies)
     |> filter_societies()
   end
 
   defp load_stats(socket) do
-    stats = Societies.get_stats()
+    stats = try do
+      Societies.get_stats()
+    rescue
+      error ->
+        require Logger
+        Logger.error("Failed to load societies stats: #{inspect(error)}")
+        %{
+          total_societies: 0,
+          active_societies: 0,
+          task_stats: %{total: 0},
+          member_stats: %{total: 0}
+        }
+    catch
+      :exit, reason ->
+        require Logger
+        Logger.error("Database connection failed while loading societies stats: #{inspect(reason)}")
+        %{
+          total_societies: 0,
+          active_societies: 0,
+          task_stats: %{total: 0},
+          member_stats: %{total: 0}
+        }
+      kind, reason ->
+        require Logger
+        Logger.error("Unexpected error loading societies stats: #{inspect(kind)} - #{inspect(reason)}")
+        %{
+          total_societies: 0,
+          active_societies: 0,
+          task_stats: %{total: 0},
+          member_stats: %{total: 0}
+        }
+    end
+
     assign(socket, :stats, stats)
   end
 

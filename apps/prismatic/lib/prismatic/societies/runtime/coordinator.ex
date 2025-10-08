@@ -174,12 +174,13 @@ defmodule Prismatic.Societies.Runtime.Coordinator do
 
   @impl GenServer
   def handle_call(:get_stats, _from, state) do
-    enhanced_stats = Map.merge(state.stats, %{
-      active_investigations: MapSet.size(state.active_investigations),
-      channels_count: length(state.channels),
-      blackboard_subscriptions: length(state.blackboard_subscriptions),
-      uptime_seconds: calculate_uptime(state)
-    })
+    enhanced_stats =
+      Map.merge(state.stats, %{
+        active_investigations: MapSet.size(state.active_investigations),
+        channels_count: length(state.channels),
+        blackboard_subscriptions: length(state.blackboard_subscriptions),
+        uptime_seconds: calculate_uptime(state)
+      })
 
     {:reply, enhanced_stats, state}
   end
@@ -288,7 +289,7 @@ defmodule Prismatic.Societies.Runtime.Coordinator do
     default_channels
   end
 
-  defp setup_blackboard_subscriptions(%Society{} = society) do
+  defp setup_blackboard_subscriptions(%Society{} = _society) do
     # Subscribe to relevant Blackboard frame types
     subscriptions = []
 
@@ -308,11 +309,12 @@ defmodule Prismatic.Societies.Runtime.Coordinator do
       nil ->
         {:error, :task_not_found}
 
-      task ->
+      _task ->
         # Get latest run number
-        query = from r in SocietyRun,
-          where: r.task_id == ^task_id,
-          select: max(r.run_number)
+        query =
+          from r in SocietyRun,
+            where: r.task_id == ^task_id,
+            select: max(r.run_number)
 
         run_number =
           query
@@ -470,7 +472,7 @@ defmodule Prismatic.Societies.Runtime.Coordinator do
 
   defp perform_health_check(state) do
     # Perform health check on society components
-    health_status = %{
+    _health_status = %{
       coordinator_healthy: true,
       channels_connected: length(state.channels),
       blackboard_connected: length(state.blackboard_subscriptions) > 0,
@@ -492,6 +494,7 @@ defmodule Prismatic.Societies.Runtime.Coordinator do
     case Repo.get(Society, state.society.id) do
       nil ->
         state
+
       society ->
         Repo.update(Society.changeset(society, %{last_active_at: DateTime.utc_now()}))
         %{state | society: %{state.society | last_active_at: DateTime.utc_now()}}

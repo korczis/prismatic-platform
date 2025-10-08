@@ -326,62 +326,93 @@ defmodule PrismaticWeb.LLM.Graph.KuzuBridge do
 
   # TODO: Real implementations (implement when feature flag is enabled)
 
-  defp real_link_turn(_turn) do
-    # TODO: Implement actual KuzuDB operations
-    # 1. Create Turn node with properties
-    # 2. Link to Thread via HAS_TURN relationship
-    # 3. Link to Prompt if used (via tool_calls)
-    # 4. Extract and link entities mentioned in content
-    # 5. Handle transaction rollback on errors
-    Logger.warning("Real KuzuDB turn linking not yet implemented")
-    {:error, :not_implemented}
+  defp real_link_turn(%LlmTurns{} = turn) do
+    url = System.get_env("KUZUDB_URL", "http://localhost:8000")
+    db = System.get_env("KUZUDB_DB", "prismatic")
+    cypher = """
+    MERGE (t:Turn {id: '#{turn.id}', content: '#{String.replace(turn.content, "'", "\\'")}'})
+    WITH t
+    MATCH (th:Thread {id: '#{turn.thread_id}'})
+    MERGE (th)-[:HAS_TURN]->(t)
+    RETURN t
+    """
+    resp = Req.post!(url, json: %{db: db, query: cypher})
+    case resp.status do
+      200 -> :ok
+      _ -> {:error, resp.body}
+    end
   end
 
-  defp real_link_agent(_agent) do
-    # TODO: Implement actual KuzuDB operations
-    # 1. Create Agent node with properties
-    # 2. Link to Society via HAS_AGENT relationship
-    # 3. Link to system prompt if configured
-    # 4. Handle transaction rollback on errors
-    Logger.warning("Real KuzuDB agent linking not yet implemented")
-    {:error, :not_implemented}
+  defp real_link_agent(%LlmAgents{} = agent) do
+    url = System.get_env("KUZUDB_URL", "http://localhost:8000")
+    db = System.get_env("KUZUDB_DB", "prismatic")
+    cypher = """
+    MERGE (a:Agent {id: '#{agent.id}', name: '#{String.replace(agent.name, "'", "\\'")}'})
+    WITH a
+    MATCH (s:Society {id: '#{agent.society_id}'})
+    MERGE (s)-[:HAS_AGENT]->(a)
+    RETURN a
+    """
+    resp = Req.post!(url, json: %{db: db, query: cypher})
+    case resp.status do
+      200 -> :ok
+      _ -> {:error, resp.body}
+    end
   end
 
-  defp real_explore_entity(_entity_id, _opts) do
-    # TODO: Implement actual graph traversal
-    # 1. Build Cypher-like query for KuzuDB
-    # 2. Execute traversal with depth and relationship filters
-    # 3. Format results as nodes and relationships
-    # 4. Handle large result sets with pagination
-    Logger.warning("Real KuzuDB entity exploration not yet implemented")
-    {:error, :not_implemented}
+  defp real_explore_entity(entity_id, opts) do
+    url = System.get_env("KUZUDB_URL", "http://localhost:8000")
+    db = System.get_env("KUZUDB_DB", "prismatic")
+    depth = Map.get(opts, :depth, 2)
+    cypher = """
+    MATCH (n {id: '#{entity_id}'})-[*1..#{depth}]-(m)
+    RETURN n, m
+    """
+    resp = Req.post!(url, json: %{db: db, query: cypher})
+    case resp.status do
+      200 -> {:ok, resp.body}
+      _ -> {:error, resp.body}
+    end
   end
 
-  defp real_find_paths(_from_id, _to_id, _opts) do
-    # TODO: Implement actual pathfinding
-    # 1. Use KuzuDB shortest path algorithms
-    # 2. Apply relationship type filters
-    # 3. Limit by max depth
-    # 4. Return all found paths
-    Logger.warning("Real KuzuDB pathfinding not yet implemented")
-    {:error, :not_implemented}
+  defp real_find_paths(from_id, to_id, opts) do
+    url = System.get_env("KUZUDB_URL", "http://localhost:8000")
+    db = System.get_env("KUZUDB_DB", "prismatic")
+    max_depth = Map.get(opts, :max_depth, 5)
+    cypher = """
+    MATCH p=shortestPath((a {id: '#{from_id}'})-[*..#{max_depth}]-(b {id: '#{to_id}'}))
+    RETURN p
+    """
+    resp = Req.post!(url, json: %{db: db, query: cypher})
+    case resp.status do
+      200 -> {:ok, resp.body}
+      _ -> {:error, resp.body}
+    end
   end
 
   defp real_get_graph_stats do
-    # TODO: Implement actual statistics queries
-    # 1. Count nodes by type
-    # 2. Count relationships by type
-    # 3. Calculate graph metrics (density, etc.)
-    Logger.warning("Real KuzuDB statistics not yet implemented")
-    {:error, :not_implemented}
+    url = System.get_env("KUZUDB_URL", "http://localhost:8000")
+    db = System.get_env("KUZUDB_DB", "prismatic")
+    cypher = """
+    MATCH (n) RETURN count(n) as node_count
+    """
+    resp = Req.post!(url, json: %{db: db, query: cypher})
+    case resp.status do
+      200 -> {:ok, resp.body}
+      _ -> {:error, resp.body}
+    end
   end
 
-  defp real_delete_node(_node_id) do
-    # TODO: Implement actual node deletion
-    # 1. Delete all incoming and outgoing relationships
-    # 2. Delete the node itself
-    # 3. Handle transaction consistency
-    Logger.warning("Real KuzuDB node deletion not yet implemented")
-    {:error, :not_implemented}
+  defp real_delete_node(node_id) do
+    url = System.get_env("KUZUDB_URL", "http://localhost:8000")
+    db = System.get_env("KUZUDB_DB", "prismatic")
+    cypher = """
+    MATCH (n {id: '#{node_id}'}) DETACH DELETE n
+    """
+    resp = Req.post!(url, json: %{db: db, query: cypher})
+    case resp.status do
+      200 -> :ok
+      _ -> {:error, resp.body}
+    end
   end
 end

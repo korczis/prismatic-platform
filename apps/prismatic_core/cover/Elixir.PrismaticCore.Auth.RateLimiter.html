@@ -140,7 +140,7 @@ td.source {
 </head>
 <body>
 <h1><code>cover/Elixir.PrismaticCore.Auth.RateLimiter.html</code></h1>
-<footer><p>File generated from <code>/Users/korczis/dev/prismatic-platform/apps/prismatic_core/lib/prismatic_core/auth/rate_limiter.ex</code> by <a href="http://erlang.org/doc/man/cover.html">cover</a> at 2025-10-06 at 07:08:07</p></footer>
+<footer><p>File generated from <code>/Users/korczis/dev/prismatic-platform/apps/prismatic_core/lib/prismatic_core/auth/rate_limiter.ex</code> by <a href="http://erlang.org/doc/man/cover.html">cover</a> at 2025-10-08 at 02:59:13</p></footer>
 <table>
 <tbody>
 <tr>
@@ -2170,7 +2170,7 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L406"><a href="#L406">406</a></td>
-<td class="hits">1</td>
+<td class="hits">2</td>
 <td class="source"><code>    current_time = System.system_time(:millisecond)</code></td>
 </tr>
 <tr>
@@ -2185,7 +2185,7 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L409"><a href="#L409">409</a></td>
-<td class="hits">1</td>
+<td class="hits">2</td>
 <td class="source"><code>    expired_entries = :ets.select(state.cleanup_table, [</code></td>
 </tr>
 <tr>
@@ -2210,7 +2210,7 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L414"><a href="#L414">414</a></td>
-<td class="hits">1</td>
+<td class="hits">2</td>
 <td class="source"><code>    Enum.each(expired_entries, fn key -&gt;</code></td>
 </tr>
 <tr class="hit">
@@ -2235,7 +2235,7 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L419"><a href="#L419">419</a></td>
-<td class="hits">1</td>
+<td class="hits">2</td>
 <td class="source"><code>    if length(expired_entries) &gt; 0 do</code></td>
 </tr>
 <tr class="hit">
@@ -2260,7 +2260,7 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L424"><a href="#L424">424</a></td>
-<td class="hits">1</td>
+<td class="hits">2</td>
 <td class="source"><code>    cleanup_timer_ref = schedule_cleanup(state.config.cleanup_interval_ms)</code></td>
 </tr>
 <tr>
@@ -2785,7 +2785,7 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L529"><a href="#L529">529</a></td>
-<td class="hits">65</td>
+<td class="hits">66</td>
 <td class="source"><code>    Process.send_after(self(), :cleanup, interval_ms)</code></td>
 </tr>
 <tr>

@@ -154,7 +154,7 @@ defmodule PrismaticWeb.Docs.Scanner do
       |> Enum.reduce([], fn
         {:ok, document}, acc -> [document | acc]
         {:error, reason}, acc ->
-          Logger.warn("Skipping file due to error: #{inspect(reason)}")
+          Logger.warning("Skipping file due to error: #{inspect(reason)}")
           acc
       end)
       |> Enum.reverse()
@@ -318,12 +318,10 @@ defmodule PrismaticWeb.Docs.Scanner do
 
     # Extract frontmatter (YAML or TOML)
     frontmatter = case Regex.run(~r/^---\s*\n(.*?)\n---\s*\n/s, content) do
-      [_, yaml_content] ->
-        try do
-          YamlElixir.read_from_string(yaml_content)
-        rescue
-          _ -> %{}
-        end
+      [_, _yaml_content] ->
+        # YAML parsing would require additional dependency
+        # For now, just return empty map
+        %{}
       nil ->
         case Regex.run(~r/^\+\+\+\s*\n(.*?)\n\+\+\+\s*\n/s, content) do
           [_, _toml_content] ->

@@ -74,8 +74,8 @@ defmodule PrismaticCore.Auth.JWTMiddlewareTest do
       assert conn.status == 401
 
       response = Jason.decode!(conn.resp_body)
-      assert response["error"] == "authentication_failed"
-      assert response["message"] == "Token verification failed"
+      assert response["error"] == "invalid_format"
+      assert response["message"] == "Invalid authorization header"
       assert Map.has_key?(response, "timestamp")
     end
 
@@ -157,7 +157,7 @@ defmodule PrismaticCore.Auth.JWTMiddlewareTest do
       assert conn.status == 401
 
       response = Jason.decode!(conn.resp_body)
-      assert response["error"] == "authentication_failed"
+      assert response["error"] == "token_revoked"
     end
 
     test "MCP disabled returns 503 when required=true" do
@@ -200,7 +200,7 @@ defmodule PrismaticCore.Auth.JWTMiddlewareTest do
       assert conn.status == 401
 
       response = Jason.decode!(conn.resp_body)
-      assert response["error"] == "authentication_failed"
+      assert response["error"] == "invalid_format"
       assert response["message"] == "Invalid authorization header"
     end
 

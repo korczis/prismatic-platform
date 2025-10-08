@@ -1,0 +1,50 @@
+{
+  "target": "validation_orchestrator_dashboard_prompt",
+  "origin": "apps/prismatic_web/lib/prismatic_web/live/validation_orchestrator_live.ex",
+  "domain": "ui/ai",
+  "type": "prompt+liveview",
+  "purpose": "Provides a comprehensive governance and evidence dashboard for Validation Orchestrator—full tri-modal (Lean4, Prolog, Nabla) validation management, workflow orchestration, and contract/property-based audit for the Prismatic ecosystem.",
+  "dependencies": [
+    "Prismatic.Validation.Orchestrator (core orchestrator, metrics, health)",
+    "Phoenix.PubSub (real-time validation event streaming)",
+    "Prismatic.Kernel.Blackboard (session/data storage)",
+    "Lean4/Prolog/Nabla validation agents",
+    "Prismatic.Validation.Session, Validation.Agent (session/agent lifecycles)"
+  ],
+  "phases": [
+    "Discovery & Metadata — orchestrator dashboard is registered and prompt metadata generated",
+    "Integration Scaffold — dashboard mounted, AI navigation integration, session/workflow load-up",
+    "Introspection — self-test of orchestrator, metrics, agent health, error reporting in dashboard",
+    "Evidence — workflow runs, validation results, error recoveries, metrics written into artifacts",
+    "UI Registration — navigation entry in AI → Validation Orchestrator, evidence visible",
+    "Testing — LiveView tests, session coverage, agent orchestration, error pipeline",
+    "Documentation — @moduledoc, UI usage, workflow/playbook coverage",
+    "Registry — entry tracked in docs/prismatization/registry.json",
+    "Singularity Verification — validation orchestrator participates in self-awareness, health ring"
+  ],
+  "expected_evidence": [
+    "docs/prismatization/metadata/validation_orchestrator_dashboard_prompt.json (this file)",
+    "Registry entry in docs/prismatization/registry.json",
+    "Run evidence in priv/artifacts/validation_runs/",
+    "Agent/session lifecycle logs and workflow artifacts",
+    "UI rendered in /validation, menu: AI → Validation Orchestrator",
+    "Test reports: LiveView, workflow, agent and property tests"
+  ],
+  "outputs": {
+    "ui_paths": ["/validation"],
+    "artifact_types": [
+      "validation/workflow run logs (priv/artifacts/validation_runs/*.json)",
+      "session/agent contract & property logs",
+      "telemetry for orchestrator/agent state, errors"
+    ]
+  },
+  "ui_visibility": "AI main navigation: Validation Orchestrator. Single source for orchestrator output, health, and workflow governance.",
+  "coverage": "Session/agent/workflow: full test suite, orchestrator contract/property, error recovery, self-test (≥95%).",
+  "self_awareness_hook": "Reports orchestrator and agent states to system health. Self-heal status published in telemetry and evidence.",
+  "last_updated": "2024-06-10T00:00:00Z",
+  "notes": [
+    "The orchestrator dashboard enables full audit and introspection of all validation pipelines in Prismatic.",
+    "Every workflow, run, recovery, and contract test must be visible in dashboard UI and history artifacts.",
+    "If any run, error, or agent is not evidentiary and introspectively visible, orchestrator is not considered prismatized."
+  ]
+}

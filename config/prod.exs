@@ -55,8 +55,6 @@ config :prismatic_web, PrismaticWeb.Endpoint,
   url: [host: "prismatic.fly.dev", port: 443, scheme: "https"],
   cache_static_manifest: "priv/static/cache_manifest.json",
   server: true,
-  # HTTP configuration for Bandit adapter
-  http: [port: String.to_integer(System.get_env("PORT") || "4000")],
   # Fly.io handles TLS termination and HTTPS enforcement at the edge
   # force_ssl removed to prevent redirect loop
   check_origin: [

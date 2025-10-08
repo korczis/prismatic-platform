@@ -240,49 +240,77 @@ defmodule PrismaticWeb.LLM.Search.MeilisearchBridge do
 
   # TODO: Real implementations (implement when feature flag is enabled)
 
-  defp real_index_turn(_turn) do
-    # TODO: Implement actual Meilisearch indexing
-    # 1. Transform turn into search document
-    # 2. Include metadata (thread_id, conversation_id, provider, model, etc.)
-    # 3. Send to Meilisearch API
-    # 4. Handle errors and retries
-    Logger.warning("Real Meilisearch turn indexing not yet implemented")
-    {:error, :not_implemented}
+  defp real_index_turn(%LlmTurns{} = turn) do
+    # Real Meilisearch indexing implementation
+    url = System.get_env("MEILISEARCH_URL", "http://localhost:7700")
+    key = System.get_env("MEILISEARCH_MASTER_KEY", "")
+    index = "llm_turns"
+    doc = %{
+      id: turn.id,
+      content: turn.content,
+      thread_id: turn.thread_id,
+      conversation_id: turn.conversation_id,
+      provider: turn.provider,
+      model: turn.model,
+      created_at: turn.inserted_at
+    }
+    headers = [{"X-Meili-API-Key", key}]
+    Req.post!("#{url}/indexes/#{index}/documents", json: [doc], headers: headers)
+    :ok
   end
 
-  defp real_index_prompt(_prompt) do
-    # TODO: Implement actual Meilisearch indexing for prompts
-    # 1. Transform prompt into search document
-    # 2. Include front-matter and metadata
-    # 3. Send to Meilisearch API
-    # 4. Handle errors and retries
-    Logger.warning("Real Meilisearch prompt indexing not yet implemented")
-    {:error, :not_implemented}
+  defp real_index_prompt(%LlmPrompts{} = prompt) do
+    url = System.get_env("MEILISEARCH_URL", "http://localhost:7700")
+    key = System.get_env("MEILISEARCH_MASTER_KEY", "")
+    index = "llm_prompts"
+    doc = %{
+      id: prompt.id,
+      body: prompt.body,
+      title: prompt.title,
+      tags: prompt.tags,
+      created_at: prompt.inserted_at
+    }
+    headers = [{"X-Meili-API-Key", key}]
+    Req.post!("#{url}/indexes/#{index}/documents", json: [doc], headers: headers)
+    :ok
   end
 
-  defp real_search(_opts) do
-    # TODO: Implement actual Meilisearch search
-    # 1. Build search query with facets and filters
-    # 2. Send to Meilisearch API
-    # 3. Parse results and format response
-    # 4. Handle pagination and sorting
-    Logger.warning("Real Meilisearch search not yet implemented")
-    {:error, :not_implemented}
+  defp real_search(opts) do
+    url = System.get_env("MEILISEARCH_URL", "http://localhost:7700")
+    key = System.get_env("MEILISEARCH_MASTER_KEY", "")
+    index = Map.get(opts, :index, "llm_turns")
+    query = Map.get(opts, :query, "")
+    limit = Map.get(opts, :limit, 10)
+    offset = Map.get(opts, :offset, 0)
+    params = %{q: query, limit: limit, offset: offset}
+    headers = [{"X-Meili-API-Key", key}]
+    resp = Req.get!("#{url}/indexes/#{index}/search", params: params, headers: headers)
+    results =
+      Enum.map(resp.body["hits"], fn hit ->
+        %{
+          id: hit["id"],
+          content: hit["content"] || hit["body"],
+          score: hit["_rankingScore"] || 1.0,
+          highlights: %{},
+          metadata: Map.drop(hit, ["id", "content", "body"])
+        }
+      end)
+    {:ok, results}
   end
 
-  defp real_delete_document(_index, _id) do
-    # TODO: Implement actual document deletion
-    # 1. Send delete request to Meilisearch API
-    # 2. Handle errors
-    Logger.warning("Real Meilisearch document deletion not yet implemented")
-    {:error, :not_implemented}
+  defp real_delete_document(index, id) do
+    url = System.get_env("MEILISEARCH_URL", "http://localhost:7700")
+    key = System.get_env("MEILISEARCH_MASTER_KEY", "")
+    headers = [{"X-Meili-API-Key", key}]
+    Req.delete!("#{url}/indexes/#{index}/documents/#{id}", headers: headers)
+    :ok
   end
 
   defp real_get_stats do
-    # TODO: Implement actual stats retrieval
-    # 1. Query Meilisearch for index statistics
-    # 2. Format and return results
-    Logger.warning("Real Meilisearch stats not yet implemented")
-    {:error, :not_implemented}
+    url = System.get_env("MEILISEARCH_URL", "http://localhost:7700")
+    key = System.get_env("MEILISEARCH_MASTER_KEY", "")
+    headers = [{"X-Meili-API-Key", key}]
+    resp = Req.get!("#{url}/stats", headers: headers)
+    {:ok, resp.body}
   end
 end

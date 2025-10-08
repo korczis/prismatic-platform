@@ -52,7 +52,12 @@ defmodule Prismatic.Agents.Validation.PrologAgent do
   alias Prismatic.Blackboard
 
   # Agent configuration
-  @agent_capabilities ["logical_inference", "fact_validation", "consistency_checking", "rule_application"]
+  @agent_capabilities [
+    "logical_inference",
+    "fact_validation",
+    "consistency_checking",
+    "rule_application"
+  ]
   @supported_domains ["osint", "financial", "legal", "compliance", "threat_analysis"]
 
   defstruct [
@@ -68,7 +73,7 @@ defmodule Prismatic.Agents.Validation.PrologAgent do
 
   ## Agent Behaviour Implementation
 
-  @impl Prismatic.Agents.Behaviour
+  @impl true
   def init(opts) do
     agent_id = Keyword.fetch!(opts, :agent_id)
     consciousness_level = Keyword.get(opts, :consciousness_level, :l6_abstraction)
@@ -94,7 +99,10 @@ defmodule Prismatic.Agents.Validation.PrologAgent do
         # Register with blackboard if available
         register_with_blackboard(agent_id, consciousness_level)
 
-        Logger.info("PrologAgent #{agent_id} initialized with consciousness level #{consciousness_level}")
+        Logger.info(
+          "PrologAgent #{agent_id} initialized with consciousness level #{consciousness_level}"
+        )
+
         {:ok, Map.put(opts, :custom_state, custom_state)}
 
       {:error, reason} ->
@@ -103,7 +111,7 @@ defmodule Prismatic.Agents.Validation.PrologAgent do
     end
   end
 
-  @impl Prismatic.Agents.Behaviour
+  @impl true
   def handle_task(task, state) do
     custom_state = Map.get(state, :custom_state, %__MODULE__{})
 
@@ -131,12 +139,12 @@ defmodule Prismatic.Agents.Validation.PrologAgent do
     end
   end
 
-  @impl Prismatic.Agents.Behaviour
+  @impl true
   def get_capabilities do
     @agent_capabilities
   end
 
-  @impl Prismatic.Agents.Behaviour
+  @impl true
   def health_check(state) do
     custom_state = Map.get(state, :custom_state, %__MODULE__{})
 
@@ -168,18 +176,19 @@ defmodule Prismatic.Agents.Validation.PrologAgent do
     findings = Map.get(task, :findings, [])
     requirements = Map.get(task, :validation_requirements, %{})
 
-    Logger.info("Starting investigation validation for #{investigation_id} with #{length(findings)} findings")
+    Logger.info(
+      "Starting investigation validation for #{investigation_id} with #{length(findings)} findings"
+    )
 
     with {:ok, facts} <- convert_findings_to_facts(findings),
          {:ok, _} <- assert_facts_to_engine(custom_state.prolog_engine, facts),
          {:ok, validation_result} <- execute_validation_queries(custom_state, requirements),
          {:ok, _} <- store_validation_result(investigation_id, validation_result),
          {:ok, _} <- publish_to_blackboard(investigation_id, validation_result) do
-
       updated_custom_state = %{
-        custom_state |
-        validation_count: custom_state.validation_count + 1,
-        last_validation_at: DateTime.utc_now()
+        custom_state
+        | validation_count: custom_state.validation_count + 1,
+          last_validation_at: DateTime.utc_now()
       }
 
       result = %{
@@ -208,7 +217,6 @@ defmodule Prismatic.Agents.Validation.PrologAgent do
     with {:ok, prolog_facts} <- convert_facts_to_prolog(facts),
          {:ok, _} <- assert_facts_to_engine(custom_state.prolog_engine, prolog_facts),
          {:ok, consistency_result} <- check_fact_consistency(custom_state.prolog_engine, domain) do
-
       result = %{
         facts_validated: length(facts),
         consistency_status: consistency_result.status,
@@ -229,12 +237,15 @@ defmodule Prismatic.Agents.Validation.PrologAgent do
     with {:ok, prolog_facts} <- convert_facts_to_prolog(facts),
          {:ok, _} <- assert_facts_to_engine(custom_state.prolog_engine, prolog_facts),
          {:ok, contradictions} <- detect_contradictions(custom_state.prolog_engine) do
-
-      updated_custom_state = if length(contradictions) > 0 do
-        %{custom_state | contradiction_count: custom_state.contradiction_count + length(contradictions)}
-      else
-        custom_state
-      end
+      updated_custom_state =
+        if length(contradictions) > 0 do
+          %{
+            custom_state
+            | contradiction_count: custom_state.contradiction_count + length(contradictions)
+          }
+        else
+          custom_state
+        end
 
       result = %{
         contradictions_found: length(contradictions),
@@ -257,10 +268,9 @@ defmodule Prismatic.Agents.Validation.PrologAgent do
     with {:ok, _} <- load_rules_to_engine(custom_state.prolog_engine, rules),
          {:ok, _} <- assert_facts_to_engine(custom_state.prolog_engine, facts),
          {:ok, query_results} <- execute_prolog_query(custom_state.prolog_engine, query) do
-
       updated_custom_state = %{
-        custom_state |
-        inference_count: custom_state.inference_count + 1
+        custom_state
+        | inference_count: custom_state.inference_count + 1
       }
 
       result = %{
@@ -282,7 +292,6 @@ defmodule Prismatic.Agents.Validation.PrologAgent do
 
     with {:ok, _} <- assert_facts_to_engine(custom_state.prolog_engine, facts),
          {:ok, explanation} <- generate_inference_explanation(custom_state.prolog_engine, query) do
-
       result = %{
         query: query,
         explanation: explanation,
@@ -363,13 +372,21 @@ defmodule Prismatic.Agents.Validation.PrologAgent do
     """
 
     case consciousness_level do
-      level when level in [:l8_epistemic_resonance, :l9_self_recursive, :l10_trans_ontological, :l11_annihilation, :l12_singularity] ->
-        base_rules <> """
+      level
+      when level in [
+             :l8_epistemic_resonance,
+             :l9_self_recursive,
+             :l10_trans_ontological,
+             :l11_annihilation,
+             :l12_singularity
+           ] ->
+        base_rules <>
+          """
 
-        % Advanced epistemic rules for higher consciousness levels
-        epistemic_confidence(X, C) :- fact(X), confidence(X, C), C > 0.8.
-        meta_validation(X) :- fact(X), validates(Y, X), epistemic_confidence(Y, C), C > 0.9.
-        """
+          % Advanced epistemic rules for higher consciousness levels
+          epistemic_confidence(X, C) :- fact(X), confidence(X, C), C > 0.8.
+          meta_validation(X) :- fact(X), validates(Y, X), epistemic_confidence(Y, C), C > 0.9.
+          """
 
       _ ->
         base_rules
@@ -388,15 +405,23 @@ defmodule Prismatic.Agents.Validation.PrologAgent do
     """
 
     case consciousness_level do
-      level when level in [:l8_epistemic_resonance, :l9_self_recursive, :l10_trans_ontological, :l11_annihilation, :l12_singularity] ->
-        base_rules <> """
+      level
+      when level in [
+             :l8_epistemic_resonance,
+             :l9_self_recursive,
+             :l10_trans_ontological,
+             :l11_annihilation,
+             :l12_singularity
+           ] ->
+        base_rules <>
+          """
 
-        % Advanced financial validation
-        suspicious_transaction(From, To, Amount) :-
-            transaction(From, To, Amount, _),
-            Amount > 10000,
-            not(reported_transaction(From, To, Amount)).
-        """
+          % Advanced financial validation
+          suspicious_transaction(From, To, Amount) :-
+              transaction(From, To, Amount, _),
+              Amount > 10000,
+              not(reported_transaction(From, To, Amount)).
+          """
 
       _ ->
         base_rules
@@ -451,35 +476,37 @@ defmodule Prismatic.Agents.Validation.PrologAgent do
   end
 
   defp convert_findings_to_facts(findings) do
-    facts = Enum.map(findings, fn finding ->
-      case finding do
-        %{type: type, name: name} ->
-          "#{type}(#{name})"
+    facts =
+      Enum.map(findings, fn finding ->
+        case finding do
+          %{type: type, name: name} ->
+            "#{type}(#{name})"
 
-        %{type: "connection", from: from, to: to, relation: relation} ->
-          "connection(#{from}, #{to}, #{relation})"
+          %{type: "connection", from: from, to: to, relation: relation} ->
+            "connection(#{from}, #{to}, #{relation})"
 
-        %{type: type} = finding ->
-          attrs = finding |> Map.delete(:type) |> Map.to_list()
-          attr_str = Enum.map_join(attrs, ", ", fn {k, v} -> "#{k}=#{v}" end)
-          "#{type}(#{attr_str})"
+          %{type: type} = finding ->
+            attrs = finding |> Map.delete(:type) |> Map.to_list()
+            attr_str = Enum.map_join(attrs, ", ", fn {k, v} -> "#{k}=#{v}" end)
+            "#{type}(#{attr_str})"
 
-        _ ->
-          "fact(#{inspect(finding)})"
-      end
-    end)
+          _ ->
+            "fact(#{inspect(finding)})"
+        end
+      end)
 
     {:ok, facts}
   end
 
   defp convert_facts_to_prolog(facts) do
-    prolog_facts = Enum.map(facts, fn fact ->
-      if is_binary(fact) do
-        fact
-      else
-        inspect(fact)
-      end
-    end)
+    prolog_facts =
+      Enum.map(facts, fn fact ->
+        if is_binary(fact) do
+          fact
+        else
+          inspect(fact)
+        end
+      end)
 
     {:ok, prolog_facts}
   end
@@ -492,15 +519,18 @@ defmodule Prismatic.Agents.Validation.PrologAgent do
     min_confidence = Map.get(requirements, "min_confidence", 0.5)
 
     # Execute consistency checks
-    with {:ok, consistency_result} <- check_fact_consistency(custom_state.prolog_engine, "general"),
+    with {:ok, consistency_result} <-
+           check_fact_consistency(custom_state.prolog_engine, "general"),
          {:ok, contradictions} <- detect_contradictions(custom_state.prolog_engine) do
+      confidence =
+        calculate_validation_confidence(consistency_result, contradictions, min_confidence)
 
-      confidence = calculate_validation_confidence(consistency_result, contradictions, min_confidence)
-      status = if confidence >= min_confidence and length(contradictions) == 0 do
-        :valid
-      else
-        :invalid
-      end
+      status =
+        if confidence >= min_confidence and length(contradictions) == 0 do
+          :valid
+        else
+          :invalid
+        end
 
       result = %{
         status: status,
@@ -518,20 +548,23 @@ defmodule Prismatic.Agents.Validation.PrologAgent do
     # Execute domain-specific consistency queries
     consistency_queries = get_consistency_queries(domain)
 
-    results = Enum.map(consistency_queries, fn query ->
-      case execute_prolog_query(engine_pid, query) do
-        {:ok, query_results} -> {query, :consistent, query_results}
-        {:error, reason} -> {query, :error, reason}
+    results =
+      Enum.map(consistency_queries, fn query ->
+        case execute_prolog_query(engine_pid, query) do
+          {:ok, query_results} -> {query, :consistent, query_results}
+          {:error, reason} -> {query, :error, reason}
+        end
+      end)
+
+    status =
+      if Enum.all?(results, fn {_, status, _} -> status == :consistent end) do
+        :consistent
+      else
+        :inconsistent
       end
-    end)
 
-    status = if Enum.all?(results, fn {_, status, _} -> status == :consistent end) do
-      :consistent
-    else
-      :inconsistent
-    end
-
-    {:ok, %{status: status, results: results, confidence: calculate_consistency_confidence(results)}}
+    {:ok,
+     %{status: status, results: results, confidence: calculate_consistency_confidence(results)}}
   end
 
   defp detect_contradictions(engine_pid) do
@@ -541,12 +574,13 @@ defmodule Prismatic.Agents.Validation.PrologAgent do
       "conflict(X, Y, Z)"
     ]
 
-    contradictions = Enum.flat_map(contradiction_queries, fn query ->
-      case execute_prolog_query(engine_pid, query) do
-        {:ok, results} -> results
-        {:error, _} -> []
-      end
-    end)
+    contradictions =
+      Enum.flat_map(contradiction_queries, fn query ->
+        case execute_prolog_query(engine_pid, query) do
+          {:ok, results} -> results
+          {:error, _} -> []
+        end
+      end)
 
     {:ok, contradictions}
   end

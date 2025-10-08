@@ -522,9 +522,9 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
     end
   end
 
-  defp execute_frequentist_confidence_scoring(findings, opts, state) do
+  defp execute_frequentist_confidence_scoring(findings, opts, _state) do
     # Implement frequentist confidence scoring based on historical accuracy
-    historical_data = Map.get(state.confidence_models, :frequentist, [])
+    historical_data = Map.get(_state.confidence_models, :frequentist, [])
 
     confidence_scores = Enum.map(findings, fn finding ->
       base_confidence = Map.get(finding, :confidence, 0.5)
@@ -554,9 +554,9 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
     {:ok, result}
   end
 
-  defp execute_fuzzy_confidence_scoring(findings, opts, state) do
+  defp execute_fuzzy_confidence_scoring(findings, opts, _state) do
     # Implement fuzzy logic confidence scoring
-    fuzzy_rules = Map.get(state.confidence_models, :fuzzy_rules, default_fuzzy_rules())
+    fuzzy_rules = Map.get(_state.confidence_models, :fuzzy_rules, default_fuzzy_rules())
 
     confidence_scores = Enum.map(findings, fn finding ->
       # Extract fuzzy variables
@@ -595,7 +595,7 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
     {:ok, result}
   end
 
-  defp execute_dempster_shafer_scoring(findings, opts, state) do
+  defp execute_dempster_shafer_scoring(findings, opts, _state) do
     # Implement Dempster-Shafer theory for belief and plausibility
     confidence_scores = Enum.map(findings, fn finding ->
       evidence_sources = Map.get(finding, :evidence, [])

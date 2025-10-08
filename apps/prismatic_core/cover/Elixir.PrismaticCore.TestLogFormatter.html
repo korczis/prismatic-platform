@@ -140,7 +140,7 @@ td.source {
 </head>
 <body>
 <h1><code>cover/Elixir.PrismaticCore.TestLogFormatter.html</code></h1>
-<footer><p>File generated from <code>/Users/korczis/dev/prismatic-platform/apps/prismatic_core/test/support/test_log_formatter.ex</code> by <a href="http://erlang.org/doc/man/cover.html">cover</a> at 2025-10-06 at 07:08:07</p></footer>
+<footer><p>File generated from <code>/Users/korczis/dev/prismatic-platform/apps/prismatic_core/test/support/test_log_formatter.ex</code> by <a href="http://erlang.org/doc/man/cover.html">cover</a> at 2025-10-08 at 02:59:13</p></footer>
 <table>
 <tbody>
 <tr>
@@ -175,7 +175,7 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L7"><a href="#L7">7</a></td>
-<td class="hits">3995</td>
+<td class="hits">466560</td>
 <td class="source"><code>  def format(level, message, timestamp, metadata) do</code></td>
 </tr>
 <tr>
@@ -185,7 +185,7 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L9"><a href="#L9">9</a></td>
-<td class="hits">3995</td>
+<td class="hits">466560</td>
 <td class="source"><code>    metadata_str =</code></td>
 </tr>
 <tr>
@@ -230,7 +230,7 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L18"><a href="#L18">18</a></td>
-<td class="hits">11479</td>
+<td class="hits">474040</td>
 <td class="source"><code>      |&gt; Enum.map(fn {k, v} -&gt; "#{k}=#{inspect(v)}" end)</code></td>
 </tr>
 <tr>
@@ -250,12 +250,12 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L22"><a href="#L22">22</a></td>
-<td class="hits">3995</td>
+<td class="hits">466560</td>
 <td class="source"><code>    time_str = format_time(timestamp)</code></td>
 </tr>
 <tr class="hit">
 <td class="line" id="L23"><a href="#L23">23</a></td>
-<td class="hits">3995</td>
+<td class="hits">466560</td>
 <td class="source"><code>    metadata_part = if metadata_str != "", do: " " &lt;&gt; metadata_str, else: ""</code></td>
 </tr>
 <tr>
@@ -265,7 +265,7 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L25"><a href="#L25">25</a></td>
-<td class="hits">3995</td>
+<td class="hits">466560</td>
 <td class="source"><code>    "#{time_str}#{metadata_part} [#{level}] #{message}\n"</code></td>
 </tr>
 <tr>
@@ -295,7 +295,7 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L31"><a href="#L31">31</a></td>
-<td class="hits">3995</td>
+<td class="hits">466560</td>
 <td class="source"><code>    "#{pad(h)}:#{pad(min)}:#{pad(s)}.#{pad(div(ms, 1000), 3)}"</code></td>
 </tr>
 <tr>
@@ -310,7 +310,7 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L34"><a href="#L34">34</a></td>
-<td class="hits">11985</td>
+<td class="hits">1399680</td>
 <td class="source"><code>  defp pad(int, count \\ 2) do</code></td>
 </tr>
 <tr>
@@ -325,7 +325,7 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L37"><a href="#L37">37</a></td>
-<td class="hits">15980</td>
+<td class="hits">1866240</td>
 <td class="source"><code>    |&gt; String.pad_leading(count, "0")</code></td>
 </tr>
 <tr>

@@ -1,6 +1,8 @@
 defmodule PrismaticWeb.Router do
   use PrismaticWeb, :router
 
+  alias PrismaticWeb.Plugs.RBAC
+
   pipeline :browser do
     plug :accepts, ["html"]
     plug :fetch_session
@@ -31,12 +33,12 @@ defmodule PrismaticWeb.Router do
 
   pipeline :protected_browser do
     plug :authenticated_browser
-    plug PrismaticWeb.Plugs.RBAC, action: :read_dashboards
+    plug RBAC, action: :read_dashboards
   end
 
   pipeline :protected_api do
     plug :authenticated_api
-    plug PrismaticWeb.Plugs.RBAC, action: :read_dashboards
+    plug RBAC, action: :read_dashboards
   end
 
   scope "/", PrismaticWeb do
@@ -68,6 +70,9 @@ defmodule PrismaticWeb.Router do
 
     # Voice I/O Test Page
     live "/voice-test", VoiceTestLive, :index
+
+    # LLM IRC Demo - Interactive chat interface demonstration
+    live "/llm-irc-demo", LlmIrcDemoLive, :index
 
     # Cross-Domain Integration Dashboard - Ultimate Platform Oversight
     # live "/cross-domain", CrossDomainDashboardLive, :index
@@ -137,6 +142,12 @@ defmodule PrismaticWeb.Router do
     live "/analytics/predictive", AnalyticsLive, :predictive
     live "/analytics/bi", AnalyticsLive, :bi
 
+    # System health monitoring
+    live "/system/health", System.HealthLive, :index
+
+    # ADR Runner
+    live "/adrs/run", Adrs.RunLive, :index
+
     # Kernel Management routes - Self-Healing Kernel Dashboard
     live "/kernel", KernelDashboardEnhancedLive, :index
     # Specific routes must come before parameterized routes
@@ -198,7 +209,7 @@ defmodule PrismaticWeb.Router do
     live "/crawler", CrawlerLive, :index
 
     # Agent System Monitoring
-    live "/agents", AgentMonitoringLive, :index
+    live "/agents/monitoring", AgentMonitoringLive, :index
     live "/agents/management", AgentManagementLive, :index
     live "/agents/coordination", AgentCoordinationLive, :index
     live "/agents/performance", AgentPerformanceLive, :index
@@ -298,15 +309,28 @@ defmodule PrismaticWeb.Router do
     # AGENT REGISTRY - Comprehensive agent directory and management
     live "/agents", AgentRegistryLive, :index
     live "/agents/:id", AgentDetailLive, :show
-    live "/agents/management", AgentRegistryLive, :index
-    live "/agents/coordination", AgentCoordinationLive, :index
-    live "/agents/performance", AgentPerformanceLive, :index
+
+    # OPERATIONS COMMAND CENTER - 10 Operational Domains
+    live "/ops", OpsDashboardLive, :index
+    live "/ops/white", WhiteOpsLive, :index
+    live "/ops/black", BlackOpsLive, :index
+    live "/ops/gray", GrayOpsLive, :index
+    live "/ops/tactical", TacticalOpsLive, :index
+    live "/ops/strategic", StrategicOpsLive, :index
+    live "/ops/psychological", PsychologicalOpsLive, :index
+    live "/ops/cognitive", CognitiveOpsLive, :index
+    live "/ops/defensive", DefensiveOpsLive, :index
+    live "/ops/recon", ReconOpsLive, :index
+    live "/ops/synthesis", SynthesisOpsLive, :index
 
     # SETTINGS AND CONFIGURATION routes
     live "/settings/system", SettingsSystemLive, :index
     live "/settings/users", SettingsUsersLive, :index
     live "/settings/security", SettingsSecurityLive, :index
     live "/settings/llm-providers", SettingsLlmProvidersLive, :index
+
+    # ROUTE STATUS CHECK - Debug route availability
+    live "/routes/status", RouteStatusLive, :index
 
     # AGENT SOCIETIES AND COLLABORATION routes
     live "/societies", Societies.IndexLive, :index

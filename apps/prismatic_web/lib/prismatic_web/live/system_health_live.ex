@@ -10,13 +10,16 @@ defmodule PrismaticWeb.SystemHealthLive do
       Process.send_after(self(), :update_metrics, 1000)
     end
 
+    # Initial load from real agent health monitor
     {:ok,
      socket
      |> assign(:current_page, :system)
      |> assign(:system_type, "")
      |> assign(:page_title, "System Health")
      |> assign(:metrics, %{})
-     |> assign(:historical_data, [])}
+     |> assign(:historical_data, [])
+     |> assign(:agent_health, fetch_agent_health())
+     |> assign(:system_performance, fetch_system_performance())}
   end
 
   @impl true
@@ -48,7 +51,11 @@ defmodule PrismaticWeb.SystemHealthLive do
   def handle_info(:update_metrics, socket) do
     Process.send_after(self(), :update_metrics, 3000)
 
-    # Generate realistic data for charts
+    # Fetch real agent health and system performance
+    agent_health = fetch_agent_health()
+    system_performance = fetch_system_performance()
+
+    # Optionally, merge with system_type-specific metrics for charting
     current_data = generate_current_metrics(socket.assigns.system_type)
 
     # Push data to JavaScript charts
@@ -57,6 +64,8 @@ defmodule PrismaticWeb.SystemHealthLive do
     {:noreply,
      socket
      |> assign(:metrics, current_data)
+     |> assign(:agent_health, agent_health)
+     |> assign(:system_performance, system_performance)
      |> update_historical_data(current_data)}
   end
 
@@ -70,7 +79,10 @@ defmodule PrismaticWeb.SystemHealthLive do
 
   defp load_system_metrics(socket) do
     metrics = generate_current_metrics(socket.assigns.system_type)
-    assign(socket, :metrics, metrics)
+    socket
+    |> assign(:metrics, metrics)
+    |> assign(:agent_health, fetch_agent_health())
+    |> assign(:system_performance, fetch_system_performance())
   end
 
   defp generate_current_metrics("cpu") do
@@ -155,6 +167,22 @@ defmodule PrismaticWeb.SystemHealthLive do
     assign(socket, :historical_data, updated_historical)
   end
 
+  # Fetches system-wide agent health from PrismaticAgents.Health.Monitor
+  defp fetch_agent_health do
+    case PrismaticAgents.Health.Monitor.system_health() do
+      {:ok, health} -> health
+      _ -> %{}
+    end
+  end
+
+  # Fetches system-wide agent performance from PrismaticAgents
+  defp fetch_system_performance do
+    case PrismaticAgents.system_performance() do
+      {:ok, perf} -> perf
+      _ -> %{}
+    end
+  end
+
   defp get_status_color(usage) when usage < 50, do: "text-green-600"
   defp get_status_color(usage) when usage < 80, do: "text-yellow-600"
   defp get_status_color(_), do: "text-red-600"
@@ -179,7 +207,7 @@ defmodule PrismaticWeb.SystemHealthLive do
           page_title={@page_title}
         />
       </div>
-      
+
     <!-- 2. PAGE HEADER -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <.page_header
@@ -187,7 +215,7 @@ defmodule PrismaticWeb.SystemHealthLive do
           subtitle={"Real-time monitoring and detailed analysis of #{String.replace(@system_type, "_", " ")} metrics"}
         />
       </div>
-      
+
     <!-- 3. MAIN CONTENT -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <!-- Quick actions -->
@@ -208,7 +236,7 @@ defmodule PrismaticWeb.SystemHealthLive do
             <span class="text-sm text-gray-600">Live updates every 3 seconds</span>
           </div>
         </div>
-        
+
     <!-- Current Status Overview -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           <div class={"bg-white rounded-lg shadow-md border-2 #{get_bg_color(@metrics[:current_usage] || 0)} p-6"}>
@@ -345,7 +373,7 @@ defmodule PrismaticWeb.SystemHealthLive do
             </div>
           <% end %>
         </div>
-        
+
     <!-- Real-time Chart -->
         <div class="bg-white rounded-lg shadow-md border border-gray-200 p-6 mb-8">
           <div class="flex items-center justify-between mb-4">
@@ -362,7 +390,7 @@ defmodule PrismaticWeb.SystemHealthLive do
             <canvas id="system-chart" phx-hook="SystemChart" class="w-full h-full"></canvas>
           </div>
         </div>
-        
+
     <!-- Detailed Metrics Table -->
         <div class="bg-white rounded-lg shadow-md border border-gray-200">
           <div class="px-6 py-4 border-b border-gray-200">

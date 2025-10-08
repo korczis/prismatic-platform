@@ -8,6 +8,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
 
   use PrismaticWeb, :live_view
 
+  import PrismaticWeb.CoreComponents
   import PrismaticWeb.Components.Navigation
 
   alias PrismaticWeb.Contexts.AgentRegistry
@@ -64,7 +65,14 @@ defmodule PrismaticWeb.AgentRegistryLive do
         status: socket.assigns.selected_status
       })
 
-    paginated_agents = paginate_and_sort_agents(filtered_agents, 1, socket.assigns.per_page, socket.assigns.sort_by, socket.assigns.sort_order)
+    paginated_agents =
+      paginate_and_sort_agents(
+        filtered_agents,
+        1,
+        socket.assigns.per_page,
+        socket.assigns.sort_by,
+        socket.assigns.sort_order
+      )
 
     {:noreply,
      socket
@@ -84,7 +92,14 @@ defmodule PrismaticWeb.AgentRegistryLive do
         status: socket.assigns.selected_status
       })
 
-    paginated_agents = paginate_and_sort_agents(filtered_agents, 1, socket.assigns.per_page, socket.assigns.sort_by, socket.assigns.sort_order)
+    paginated_agents =
+      paginate_and_sort_agents(
+        filtered_agents,
+        1,
+        socket.assigns.per_page,
+        socket.assigns.sort_by,
+        socket.assigns.sort_order
+      )
 
     {:noreply,
      socket
@@ -104,7 +119,14 @@ defmodule PrismaticWeb.AgentRegistryLive do
         status: socket.assigns.selected_status
       })
 
-    paginated_agents = paginate_and_sort_agents(filtered_agents, 1, socket.assigns.per_page, socket.assigns.sort_by, socket.assigns.sort_order)
+    paginated_agents =
+      paginate_and_sort_agents(
+        filtered_agents,
+        1,
+        socket.assigns.per_page,
+        socket.assigns.sort_by,
+        socket.assigns.sort_order
+      )
 
     {:noreply,
      socket
@@ -124,7 +146,14 @@ defmodule PrismaticWeb.AgentRegistryLive do
         status: status
       })
 
-    paginated_agents = paginate_and_sort_agents(filtered_agents, 1, socket.assigns.per_page, socket.assigns.sort_by, socket.assigns.sort_order)
+    paginated_agents =
+      paginate_and_sort_agents(
+        filtered_agents,
+        1,
+        socket.assigns.per_page,
+        socket.assigns.sort_by,
+        socket.assigns.sort_order
+      )
 
     {:noreply,
      socket
@@ -160,7 +189,17 @@ defmodule PrismaticWeb.AgentRegistryLive do
      |> assign(:selected_status, "all")
      |> assign(:filtered_agents, filtered_agents)
      |> assign(:page, 1)
-     |> stream(:agents_stream, paginate_and_sort_agents(filtered_agents, 1, socket.assigns.per_page, socket.assigns.sort_by, socket.assigns.sort_order), reset: true)}
+     |> stream(
+       :agents_stream,
+       paginate_and_sort_agents(
+         filtered_agents,
+         1,
+         socket.assigns.per_page,
+         socket.assigns.sort_by,
+         socket.assigns.sort_order
+       ),
+       reset: true
+     )}
   end
 
   @impl true
@@ -172,7 +211,14 @@ defmodule PrismaticWeb.AgentRegistryLive do
         {field, "asc"}
       end
 
-    sorted_agents = paginate_and_sort_agents(socket.assigns.filtered_agents, socket.assigns.page, socket.assigns.per_page, sort_by, sort_order)
+    sorted_agents =
+      paginate_and_sort_agents(
+        socket.assigns.filtered_agents,
+        socket.assigns.page,
+        socket.assigns.per_page,
+        sort_by,
+        sort_order
+      )
 
     {:noreply,
      socket
@@ -184,7 +230,15 @@ defmodule PrismaticWeb.AgentRegistryLive do
   @impl true
   def handle_event("paginate", %{"page" => page_str}, socket) do
     page = String.to_integer(page_str)
-    paginated_agents = paginate_and_sort_agents(socket.assigns.filtered_agents, page, socket.assigns.per_page, socket.assigns.sort_by, socket.assigns.sort_order)
+
+    paginated_agents =
+      paginate_and_sort_agents(
+        socket.assigns.filtered_agents,
+        page,
+        socket.assigns.per_page,
+        socket.assigns.sort_by,
+        socket.assigns.sort_order
+      )
 
     {:noreply,
      socket
@@ -195,8 +249,17 @@ defmodule PrismaticWeb.AgentRegistryLive do
   @impl true
   def handle_event("change_per_page", %{"per_page" => per_page_str}, socket) do
     per_page = String.to_integer(per_page_str)
-    page = 1  # Reset to first page when changing per_page
-    paginated_agents = paginate_and_sort_agents(socket.assigns.filtered_agents, page, per_page, socket.assigns.sort_by, socket.assigns.sort_order)
+    # Reset to first page when changing per_page
+    page = 1
+
+    paginated_agents =
+      paginate_and_sort_agents(
+        socket.assigns.filtered_agents,
+        page,
+        per_page,
+        socket.assigns.sort_by,
+        socket.assigns.sort_order
+      )
 
     {:noreply,
      socket
@@ -216,22 +279,41 @@ defmodule PrismaticWeb.AgentRegistryLive do
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
       <!-- Breadcrumbs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <.auto_breadcrumb
-          current_page={:agents}
-          current_path="/agents"
-          page_title="Agent Registry"
-        />
+        <nav class="flex" aria-label="Breadcrumb">
+          <ol class="inline-flex items-center space-x-1 md:space-x-3">
+            <li class="inline-flex items-center">
+              <a href="/" class="inline-flex items-center text-sm font-medium text-gray-700 hover:text-blue-600 dark:text-gray-400 dark:hover:text-white">
+                <svg class="w-3 h-3 mr-2.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
+                  <path d="m19.707 9.293-2-2-7-7a1 1 0 0 0-1.414 0l-7 7-2 2a1 1 0 0 0 1.414 1.414L2 10.414V18a2 2 0 0 0 2 2h3a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h3a2 2 0 0 0 2-2v-7.586l.293.293a1 1 0 0 0 1.414-1.414Z"/>
+                </svg>
+                Home
+              </a>
+            </li>
+            <li aria-current="page">
+              <div class="flex items-center">
+                <svg class="w-3 h-3 mx-1 text-gray-400" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 6 10">
+                  <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 9 4-4-4-4"/>
+                </svg>
+                <span class="ml-1 text-sm font-medium text-gray-500 md:ml-2 dark:text-gray-400">Agent Registry</span>
+              </div>
+            </li>
+          </ol>
+        </nav>
       </div>
 
       <!-- Page Header -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <.page_header
-          title="🤖 Agent Registry"
-          subtitle="Comprehensive directory of all Prismatic Platform agents"
-        />
+        <div>
+          <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+            🤖 Agent Registry
+          </h1>
+          <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+            Comprehensive directory of all Prismatic Platform agents
+          </p>
+        </div>
       </div>
 
-      <!-- Stats Overview -->
+    <!-- Stats Overview -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div class="bg-white dark:bg-gray-800 rounded-lg p-4 border border-gray-200 dark:border-gray-700">
@@ -261,14 +343,16 @@ defmodule PrismaticWeb.AgentRegistryLive do
         </div>
       </div>
 
-      <!-- Main Content Area -->
+    <!-- Main Content Area -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <!-- Advanced Filters and Controls -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 mb-6">
           <!-- Filter Header -->
           <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
             <div class="flex items-center justify-between">
-              <h3 class="text-lg font-medium text-gray-900 dark:text-white">Agent Filters & Controls</h3>
+              <h3 class="text-lg font-medium text-gray-900 dark:text-white">
+                Agent Filters & Controls
+              </h3>
               <div class="flex items-center space-x-3">
                 <!-- View Mode Toggle -->
                 <div class="flex rounded-md shadow-sm" role="group">
@@ -276,9 +360,14 @@ defmodule PrismaticWeb.AgentRegistryLive do
                     type="button"
                     phx-click="toggle_view"
                     phx-value-mode="table"
+                    data-testid="view-mode-table"
                     class={[
                       "px-4 py-2 text-sm font-medium border rounded-l-lg focus:z-10 focus:ring-2 focus:ring-blue-500",
-                      if(@view_mode == "table", do: "bg-blue-600 text-white border-blue-600", else: "bg-white text-gray-900 border-gray-200 hover:bg-gray-100 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:hover:bg-gray-600")
+                      if(@view_mode == "table",
+                        do: "bg-blue-600 text-white border-blue-600",
+                        else:
+                          "bg-white text-gray-900 border-gray-200 hover:bg-gray-100 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:hover:bg-gray-600"
+                      )
                     ]}
                   >
                     <.icon name="hero-table-cells" class="w-4 h-4" />
@@ -287,16 +376,21 @@ defmodule PrismaticWeb.AgentRegistryLive do
                     type="button"
                     phx-click="toggle_view"
                     phx-value-mode="grid"
+                    data-testid="view-mode-grid"
                     class={[
                       "px-4 py-2 text-sm font-medium border-t border-b border-r rounded-r-lg focus:z-10 focus:ring-2 focus:ring-blue-500",
-                      if(@view_mode == "grid", do: "bg-blue-600 text-white border-blue-600", else: "bg-white text-gray-900 border-gray-200 hover:bg-gray-100 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:hover:bg-gray-600")
+                      if(@view_mode == "grid",
+                        do: "bg-blue-600 text-white border-blue-600",
+                        else:
+                          "bg-white text-gray-900 border-gray-200 hover:bg-gray-100 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:hover:bg-gray-600"
+                      )
                     ]}
                   >
                     <.icon name="hero-squares-2x2" class="w-4 h-4" />
                   </button>
                 </div>
 
-                <!-- Per Page Selector -->
+    <!-- Per Page Selector -->
                 <select
                   phx-change="change_per_page"
                   name="per_page"
@@ -311,7 +405,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
             </div>
           </div>
 
-          <!-- Filters -->
+    <!-- Filters -->
           <div class="p-6">
             <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
               <!-- Search -->
@@ -330,7 +424,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
                 </form>
               </div>
 
-              <!-- Classification Filter -->
+    <!-- Classification Filter -->
               <div>
                 <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                   Classification
@@ -338,20 +432,24 @@ defmodule PrismaticWeb.AgentRegistryLive do
                 <select
                   phx-change="filter_classification"
                   name="classification"
-                  class="w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                  class="w-full px-3 py-2 border border-gray-200 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                  data-testid="classification-filter"
                 >
                   <option value="all" selected={@selected_classification == "all"}>
                     All Classifications
                   </option>
                   <%= for classification <- @classifications do %>
-                    <option value={classification} selected={@selected_classification == classification}>
+                    <option
+                      value={classification}
+                      selected={@selected_classification == classification}
+                    >
                       {classification}
                     </option>
                   <% end %>
                 </select>
               </div>
 
-              <!-- Tier Filter -->
+    <!-- Tier Filter -->
               <div>
                 <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                   Tier
@@ -359,7 +457,8 @@ defmodule PrismaticWeb.AgentRegistryLive do
                 <select
                   phx-change="filter_tier"
                   name="tier"
-                  class="w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                  class="w-full px-3 py-2 border border-gray-200 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                  data-testid="tier-filter"
                 >
                   <option value="all" selected={@selected_tier == "all"}>All Tiers</option>
                   <%= for tier <- @tiers do %>
@@ -370,7 +469,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
                 </select>
               </div>
 
-              <!-- Status Filter -->
+    <!-- Status Filter -->
               <div>
                 <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                   Status
@@ -378,7 +477,8 @@ defmodule PrismaticWeb.AgentRegistryLive do
                 <select
                   phx-change="filter_status"
                   name="status"
-                  class="w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                  class="w-full px-3 py-2 border border-gray-200 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                  data-testid="status-filter"
                 >
                   <option value="all" selected={@selected_status == "all"}>All Statuses</option>
                   <option value="ACTIVE" selected={@selected_status == "ACTIVE"}>Active</option>
@@ -390,7 +490,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
               </div>
             </div>
 
-            <!-- Filter Actions -->
+    <!-- Filter Actions -->
             <div class="mt-4 flex justify-between items-center">
               <div class="text-sm text-gray-500 dark:text-gray-400">
                 Showing {get_pagination_info(@filtered_agents, @page, @per_page)} agents
@@ -405,28 +505,31 @@ defmodule PrismaticWeb.AgentRegistryLive do
           </div>
         </div>
 
-        <!-- Content Display -->
+    <!-- Content Display -->
         <%= if @view_mode == "table" do %>
           <.agents_table
             agents_stream={@streams.agents_stream}
+            search_query={@search_query}
             sort_by={@sort_by}
             sort_order={@sort_order}
             filtered_agents={@filtered_agents}
             page={@page}
             per_page={@per_page}
+            data-sort-field={@sort_by}
+            data-sort-order={@sort_order}
           />
         <% else %>
           <.agents_grid agents_stream={@streams.agents_stream} />
         <% end %>
 
-        <!-- Pagination -->
+    <!-- Pagination -->
         <.pagination_controls
           filtered_agents={@filtered_agents}
           page={@page}
           per_page={@per_page}
         />
 
-        <!-- Empty State -->
+    <!-- Empty State -->
         <%= if length(@filtered_agents) == 0 do %>
           <div class="text-center py-12">
             <div class="text-gray-400 dark:text-gray-500 text-6xl mb-4">🤖</div>
@@ -446,7 +549,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
         <% end %>
       </div>
 
-      <!-- Agent Details Modal -->
+    <!-- Agent Details Modal -->
       <%= if @show_details && @selected_agent do %>
         <div
           class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50"
@@ -470,8 +573,10 @@ defmodule PrismaticWeb.AgentRegistryLive do
                 </button>
               </div>
 
-              <!-- Agent Details -->
-              <.agent_detail_view agent={@selected_agent} />
+    <!-- Agent Details -->
+              <div data-testid="agent-detail-modal">
+                <.agent_detail_view agent={@selected_agent} />
+              </div>
             </div>
           </div>
         </div>
@@ -594,6 +699,75 @@ defmodule PrismaticWeb.AgentRegistryLive do
           <% end %>
         </div>
       </div>
+
+    <!-- Agent Hierarchy -->
+      <%= if @agent.reports_to || (@agent.manages && length(@agent.manages) > 0) ||
+             (@agent.peers && length(@agent.peers) > 0) || @agent.coordinates_with do %>
+        <div>
+          <h4 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">
+            Agent Hierarchy & Relationships
+          </h4>
+          <div class="space-y-4">
+            <%= if @agent.reports_to do %>
+              <div>
+                <span class="text-sm font-medium text-gray-500 dark:text-gray-400">Reports To:</span>
+                <span class="ml-2 text-sm text-gray-900 dark:text-white">
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+                    {@agent.reports_to}
+                  </span>
+                </span>
+              </div>
+            <% end %>
+
+            <%= if @agent.manages && length(@agent.manages) > 0 do %>
+              <div>
+                <span class="text-sm font-medium text-gray-500 dark:text-gray-400 block mb-2">Manages:</span>
+                <div class="flex flex-wrap gap-2">
+                  <%= for subordinate <- @agent.manages do %>
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+                      {subordinate}
+                    </span>
+                  <% end %>
+                </div>
+              </div>
+            <% end %>
+
+            <%= if @agent.coordinates_with do %>
+              <div>
+                <span class="text-sm font-medium text-gray-500 dark:text-gray-400 block mb-2">Coordinates With:</span>
+                <div class="flex flex-wrap gap-2">
+                  <%= cond do %>
+                    <% is_list(@agent.coordinates_with) -> %>
+                      <%= for agent <- @agent.coordinates_with do %>
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200">
+                          {agent}
+                        </span>
+                      <% end %>
+                    <% is_binary(@agent.coordinates_with) -> %>
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200">
+                        {@agent.coordinates_with}
+                      </span>
+                    <% true -> %>
+                  <% end %>
+                </div>
+              </div>
+            <% end %>
+
+            <%= if @agent.peers && length(@agent.peers) > 0 do %>
+              <div>
+                <span class="text-sm font-medium text-gray-500 dark:text-gray-400 block mb-2">Peers:</span>
+                <div class="flex flex-wrap gap-2">
+                  <%= for peer <- @agent.peers do %>
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200">
+                      {peer}
+                    </span>
+                  <% end %>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
     </div>
     """
   end
@@ -697,6 +871,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
 
   defp paginate_agents(agents, page, per_page) do
     start_index = (page - 1) * per_page
+
     agents
     |> Enum.drop(start_index)
     |> Enum.take(per_page)
@@ -748,8 +923,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
             type="button"
             class="flex items-center justify-center px-4 py-2 text-sm font-medium text-gray-900 bg-white border border-gray-200 rounded-lg hover:bg-gray-100 hover:text-blue-700 focus:z-10 focus:ring-4 focus:ring-gray-200 dark:focus:ring-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700"
           >
-            <.icon name="hero-arrow-down-tray" class="w-4 h-4 mr-2" />
-            Export
+            <.icon name="hero-arrow-down-tray" class="w-4 h-4 mr-2" /> Export
           </button>
           <!-- Filter Dropdown -->
           <div class="relative">
@@ -759,45 +933,73 @@ defmodule PrismaticWeb.AgentRegistryLive do
               class="flex items-center justify-center w-full px-4 py-2 text-sm font-medium text-gray-900 bg-white border border-gray-200 rounded-lg md:w-auto focus:outline-none hover:bg-gray-100 hover:text-blue-700 focus:z-10 focus:ring-4 focus:ring-gray-200 dark:focus:ring-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700"
               type="button"
             >
-              <.icon name="hero-funnel" class="w-4 h-4 mr-2" />
-              Filter
+              <.icon name="hero-funnel" class="w-4 h-4 mr-2" /> Filter
               <.icon name="hero-chevron-down" class="w-4 h-4 ml-2" />
             </button>
           </div>
         </div>
       </div>
 
-      <!-- Enhanced Table -->
+    <!-- Enhanced Table -->
       <div class="overflow-x-auto">
         <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
           <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
             <tr>
               <!-- Agent Info Column -->
               <th scope="col" class="px-4 py-3">
-                <button phx-click="sort" phx-value-field="name" class="flex items-center space-x-1 hover:text-gray-900 dark:hover:text-white">
+                <button
+                  phx-click="sort"
+                  phx-value-field="name"
+                  class="flex items-center space-x-1 hover:text-gray-900 dark:hover:text-white"
+                  data-testid="sort-name"
+                >
                   <span>Agent</span>
                   <.sort_icon field="name" current_sort={@sort_by} current_order={@sort_order} />
                 </button>
               </th>
               <!-- Classification -->
               <th scope="col" class="px-4 py-3">
-                <button phx-click="sort" phx-value-field="classification" class="flex items-center space-x-1 hover:text-gray-900 dark:hover:text-white">
+                <button
+                  phx-click="sort"
+                  phx-value-field="classification"
+                  class="flex items-center space-x-1 hover:text-gray-900 dark:hover:text-white"
+                >
                   <span>Classification</span>
-                  <.sort_icon field="classification" current_sort={@sort_by} current_order={@sort_order} />
+                  <.sort_icon
+                    field="classification"
+                    current_sort={@sort_by}
+                    current_order={@sort_order}
+                  />
                 </button>
               </th>
               <!-- Authority & Tier -->
               <th scope="col" class="px-4 py-3">
-                <button phx-click="sort" phx-value-field="authority_level" class="flex items-center space-x-1 hover:text-gray-900 dark:hover:text-white">
+                <button
+                  phx-click="sort"
+                  phx-value-field="authority_level"
+                  class="flex items-center space-x-1 hover:text-gray-900 dark:hover:text-white"
+                >
                   <span>Authority</span>
-                  <.sort_icon field="authority_level" current_sort={@sort_by} current_order={@sort_order} />
+                  <.sort_icon
+                    field="authority_level"
+                    current_sort={@sort_by}
+                    current_order={@sort_order}
+                  />
                 </button>
               </th>
               <!-- Specialization -->
               <th scope="col" class="px-4 py-3">
-                <button phx-click="sort" phx-value-field="specialization" class="flex items-center space-x-1 hover:text-gray-900 dark:hover:text-white">
+                <button
+                  phx-click="sort"
+                  phx-value-field="specialization"
+                  class="flex items-center space-x-1 hover:text-gray-900 dark:hover:text-white"
+                >
                   <span>Specialization</span>
-                  <.sort_icon field="specialization" current_sort={@sort_by} current_order={@sort_order} />
+                  <.sort_icon
+                    field="specialization"
+                    current_sort={@sort_by}
+                    current_order={@sort_order}
+                  />
                 </button>
               </th>
               <!-- Capabilities -->
@@ -814,7 +1016,11 @@ defmodule PrismaticWeb.AgentRegistryLive do
               </th>
               <!-- Status -->
               <th scope="col" class="px-4 py-3">
-                <button phx-click="sort" phx-value-field="status" class="flex items-center space-x-1 hover:text-gray-900 dark:hover:text-white">
+                <button
+                  phx-click="sort"
+                  phx-value-field="status"
+                  class="flex items-center space-x-1 hover:text-gray-900 dark:hover:text-white"
+                >
                   <span>Status</span>
                   <.sort_icon field="status" current_sort={@sort_by} current_order={@sort_order} />
                 </button>
@@ -826,9 +1032,20 @@ defmodule PrismaticWeb.AgentRegistryLive do
             </tr>
           </thead>
           <tbody id="agents-table" phx-update="stream">
-            <tr :for={{id, agent} <- @agents_stream} id={id} class="border-b dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
+            <tr
+              :for={{id, agent} <- @agents_stream}
+              id={id}
+              class="border-b dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600"
+              data-testid="agent-row"
+              data-agent-name={String.downcase(agent.name)}
+              data-filter-classification={agent.classification}
+              data-filter-tier={agent.tier}
+            >
               <!-- Agent Info -->
-              <th scope="row" class="flex items-center px-4 py-4 text-gray-900 whitespace-nowrap dark:text-white">
+              <th
+                scope="row"
+                class="flex items-center px-4 py-4 text-gray-900 whitespace-nowrap dark:text-white"
+              >
                 <div class="flex-shrink-0 w-10 h-10">
                   <div class={[
                     "w-10 h-10 rounded-full flex items-center justify-center text-sm font-medium",
@@ -885,7 +1102,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
                   <div class="flex flex-wrap gap-1 max-w-xs">
                     <%= for capability <- Enum.take(agent.capabilities, 3) do %>
                       <span class="inline-flex items-center px-2 py-1 rounded-full text-xs bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
-                        {String.slice(capability, 0, 20)}<%= if String.length(capability) > 20, do: "..." %>
+                        {String.slice(capability, 0, 20)}{if String.length(capability) > 20, do: "..."}
                       </span>
                     <% end %>
                     <%= if length(agent.capabilities) > 3 do %>
@@ -923,7 +1140,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
                   <div class="flex flex-wrap gap-1 max-w-xs">
                     <%= for source <- Enum.take(agent.primary_sources, 2) do %>
                       <span class="inline-flex items-center px-2 py-1 rounded text-xs bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200">
-                        {String.slice(source, 0, 15)}<%= if String.length(source) > 15, do: "..." %>
+                        {String.slice(source, 0, 15)}{if String.length(source) > 15, do: "..."}
                       </span>
                     <% end %>
                     <%= if length(agent.primary_sources) > 2 do %>
@@ -942,7 +1159,8 @@ defmodule PrismaticWeb.AgentRegistryLive do
                   <div class={[
                     "h-2.5 w-2.5 rounded-full mr-2",
                     get_status_dot_class(agent.status)
-                  ]}></div>
+                  ]}>
+                  </div>
                   <span class="text-sm font-medium">{format_status(agent.status)}</span>
                 </div>
               </td>
@@ -974,8 +1192,22 @@ defmodule PrismaticWeb.AgentRegistryLive do
 
   defp agents_grid(assigns) do
     ~H"""
-    <div id="agents-grid" phx-update="stream" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-      <div :for={{id, agent} <- @agents_stream} id={id} class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow cursor-pointer" phx-click="show_agent" phx-value-agent_id={agent.id}>
+    <div
+      id="agents-grid"
+      phx-update="stream"
+      class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+    >
+      <div
+        :for={{id, agent} <- @agents_stream}
+        id={id}
+        class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow cursor-pointer"
+        phx-click="show_agent"
+        phx-value-agent_id={agent.id}
+        data-testid="agent-card"
+        data-agent-name={String.downcase(agent.name)}
+        data-filter-classification={agent.classification}
+        data-filter-tier={agent.tier}
+      >
         <div class="p-6">
           <!-- Agent Header -->
           <div class="flex items-start justify-between mb-4">
@@ -988,7 +1220,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
               </p>
             </div>
 
-            <!-- Status Badge -->
+    <!-- Status Badge -->
             <span class={[
               "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
               status_badge_class(agent.status)
@@ -997,7 +1229,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
             </span>
           </div>
 
-          <!-- Classification and Tier -->
+    <!-- Classification and Tier -->
           <div class="flex items-center space-x-4 mb-4">
             <div class="flex items-center">
               <span class="text-xs font-medium text-gray-500 dark:text-gray-400">
@@ -1013,7 +1245,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
             <% end %>
           </div>
 
-          <!-- Capabilities Preview -->
+    <!-- Capabilities Preview -->
           <%= if agent.capabilities && length(agent.capabilities) > 0 do %>
             <div class="mb-4">
               <div class="text-xs font-medium text-gray-500 dark:text-gray-400 mb-2">
@@ -1034,7 +1266,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
             </div>
           <% end %>
 
-          <!-- Languages and Authority -->
+    <!-- Languages and Authority -->
           <div class="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
             <div>
               <%= if agent.languages && length(agent.languages) > 0 do %>
@@ -1095,17 +1327,22 @@ defmodule PrismaticWeb.AgentRegistryLive do
         </div>
         <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
           <div>
-            <p class="text-sm text-gray-700 dark:text-gray-300">
-              Showing page <span class="font-medium">{@page}</span> of <span class="font-medium">{@total_pages}</span>
+            <p class="text-sm text-gray-700 dark:text-gray-300" data-current-page={@page}>
+              Showing page <span class="font-medium">{@page}</span>
+              of <span class="font-medium">{@total_pages}</span>
             </p>
           </div>
           <div>
-            <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+            <nav
+              class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px"
+              aria-label="Pagination"
+            >
               <%= if @page > 1 do %>
                 <button
                   phx-click="paginate"
                   phx-value-page={@page - 1}
                   class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-sm font-medium text-gray-500 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-600"
+                  data-testid="prev-page"
                 >
                   <.icon name="hero-chevron-left" class="h-5 w-5" />
                 </button>
@@ -1123,8 +1360,10 @@ defmodule PrismaticWeb.AgentRegistryLive do
                     class={[
                       "relative inline-flex items-center px-4 py-2 border text-sm font-medium",
                       if(page_num == @page,
-                        do: "z-10 bg-blue-50 dark:bg-blue-900 border-blue-500 text-blue-600 dark:text-blue-200",
-                        else: "bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-600"
+                        do:
+                          "z-10 bg-blue-50 dark:bg-blue-900 border-blue-500 text-blue-600 dark:text-blue-200",
+                        else:
+                          "bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-600"
                       )
                     ]}
                   >
@@ -1138,6 +1377,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
                   phx-click="paginate"
                   phx-value-page={@page + 1}
                   class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-sm font-medium text-gray-500 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-600"
+                  data-testid="next-page"
                 >
                   <.icon name="hero-chevron-right" class="h-5 w-5" />
                 </button>
@@ -1153,7 +1393,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
   defp get_page_numbers(current_page, total_pages) do
     cond do
       total_pages <= 7 ->
-        1..total_pages |> Enum.to_list()
+        Enum.to_list(1..total_pages)
 
       current_page <= 4 ->
         [1, 2, 3, 4, 5, "...", total_pages]
@@ -1170,8 +1410,13 @@ defmodule PrismaticWeb.AgentRegistryLive do
 
   defp get_agent_avatar_class("INTELLIGENCE_COMMANDER"), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
   defp get_agent_avatar_class("COORDINATOR"), do: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200"
-  defp get_agent_avatar_class("TACTICAL_SQUAD"), do: "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200"
-  defp get_agent_avatar_class("OSINT_SOURCE_AGENT"), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+
+  defp get_agent_avatar_class("TACTICAL_SQUAD"),
+    do: "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200"
+
+  defp get_agent_avatar_class("OSINT_SOURCE_AGENT"),
+    do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+
   defp get_agent_avatar_class(_), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
 
   defp get_agent_avatar_text(agent) do
@@ -1184,10 +1429,18 @@ defmodule PrismaticWeb.AgentRegistryLive do
     end
   end
 
-  defp get_classification_badge_class("INTELLIGENCE_COMMANDER"), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
-  defp get_classification_badge_class("COORDINATOR"), do: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200"
-  defp get_classification_badge_class("TACTICAL_SQUAD"), do: "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200"
-  defp get_classification_badge_class("OSINT_SOURCE_AGENT"), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+  defp get_classification_badge_class("INTELLIGENCE_COMMANDER"),
+    do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+
+  defp get_classification_badge_class("COORDINATOR"),
+    do: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200"
+
+  defp get_classification_badge_class("TACTICAL_SQUAD"),
+    do: "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200"
+
+  defp get_classification_badge_class("OSINT_SOURCE_AGENT"),
+    do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+
   defp get_classification_badge_class("STANDARD"), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
   defp get_classification_badge_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
 

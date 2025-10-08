@@ -397,22 +397,48 @@ defmodule PrismaticWeb.Apps.AppsLive do
     user = socket.assigns[:current_user]
 
     # For now, create a mock user if none exists to allow viewing public apps
-    apps = if user do
-      Apps.list_apps(user)
+    apps = try do
+      if user do
+        Apps.list_apps(user)
+      else
+        # Create a minimal mock user struct for public app access
+        alias PrismaticWeb.Accounts.User
+        mock_user = %User{
+          id: nil,
+          email: "guest@example.com",
+          role_bindings: []
+        }
+        Apps.list_apps(mock_user)
+      end
+    rescue
+      error ->
+        require Logger
+        Logger.error("Failed to load apps: #{inspect(error)}")
+        # Return empty apps list and show error message
+        []
+    catch
+      :exit, reason ->
+        require Logger
+        Logger.error("Database connection failed while loading apps: #{inspect(reason)}")
+        []
+      kind, reason ->
+        require Logger
+        Logger.error("Unexpected error loading apps: #{inspect(kind)} - #{inspect(reason)}")
+        []
+    end
+
+    socket =
+      socket
+      |> assign(:apps, apps)
+      |> assign(:loading, false)
+
+    socket = if Enum.empty?(apps) and is_nil(socket.assigns[:current_user]) do
+      put_flash(socket, :error, "Unable to load applications. Database tables may not be initialized.")
     else
-      # Create a minimal mock user struct for public app access
-      alias PrismaticWeb.Accounts.User
-      mock_user = %User{
-        id: nil,
-        email: "guest@example.com",
-        role_bindings: []
-      }
-      Apps.list_apps(mock_user)
+      socket
     end
 
     socket
-    |> assign(:apps, apps)
-    |> assign(:loading, false)
     |> filter_apps()
     |> update_stats()
   end

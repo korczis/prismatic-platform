@@ -38,7 +38,25 @@ defmodule PrismaticWeb.Apps.AppLive do
       }
     end
 
-    case Apps.get_app_by_slug(effective_user, slug) do
+    result = try do
+      Apps.get_app_by_slug(effective_user, slug)
+    rescue
+      error ->
+        require Logger
+        Logger.error("Failed to get app by slug '#{slug}': #{inspect(error)}")
+        {:error, :database_error}
+    catch
+      :exit, reason ->
+        require Logger
+        Logger.error("Database connection failed while getting app '#{slug}': #{inspect(reason)}")
+        {:error, :database_error}
+      kind, reason ->
+        require Logger
+        Logger.error("Unexpected error getting app '#{slug}': #{inspect(kind)} - #{inspect(reason)}")
+        {:error, :database_error}
+    end
+
+    case result do
       {:ok, app} ->
         if connected?(socket) do
           Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "apps:app:#{app.id}")
@@ -66,6 +84,14 @@ defmodule PrismaticWeb.Apps.AppLive do
         socket =
           socket
           |> put_flash(:error, "You don't have permission to view this app")
+          |> push_navigate(to: ~p"/apps")
+
+        {:ok, socket}
+
+      {:error, :database_error} ->
+        socket =
+          socket
+          |> put_flash(:error, "Unable to load app data. Database may not be available.")
           |> push_navigate(to: ~p"/apps")
 
         {:ok, socket}
@@ -116,10 +142,31 @@ defmodule PrismaticWeb.Apps.AppLive do
       }
     end
 
-    case Apps.get_app_by_slug(effective_user, app.slug) do
+    result = try do
+      Apps.get_app_by_slug(effective_user, app.slug)
+    rescue
+      error ->
+        require Logger
+        Logger.error("Failed to refresh app '#{app.slug}': #{inspect(error)}")
+        {:error, :database_error}
+    catch
+      :exit, reason ->
+        require Logger
+        Logger.error("Database connection failed while refreshing app '#{app.slug}': #{inspect(reason)}")
+        {:error, :database_error}
+      kind, reason ->
+        require Logger
+        Logger.error("Unexpected error refreshing app '#{app.slug}': #{inspect(kind)} - #{inspect(reason)}")
+        {:error, :database_error}
+    end
+
+    case result do
       {:ok, updated_app} ->
         socket = assign(socket, :app, updated_app)
         {:noreply, socket}
+
+      {:error, :database_error} ->
+        {:noreply, put_flash(socket, :error, "Unable to refresh app data. Database may not be available.")}
 
       {:error, _reason} ->
         {:noreply, put_flash(socket, :error, "Failed to refresh app data")}

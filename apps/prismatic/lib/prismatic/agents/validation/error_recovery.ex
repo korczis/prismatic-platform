@@ -58,12 +58,29 @@ defmodule Prismatic.Agents.Validation.ErrorRecovery do
     :escalation_thresholds
   ]
 
-  @error_types [:agent_unavailable, :agent_timeout, :agent_crash, :agent_overload,
-                :validation_failure, :inconsistent_results, :low_confidence, :incomplete_validation,
-                :database_error, :network_error, :resource_exhaustion, :configuration_error]
+  @error_types [
+    :agent_unavailable,
+    :agent_timeout,
+    :agent_crash,
+    :agent_overload,
+    :validation_failure,
+    :inconsistent_results,
+    :low_confidence,
+    :incomplete_validation,
+    :database_error,
+    :network_error,
+    :resource_exhaustion,
+    :configuration_error
+  ]
 
-  @recovery_strategies [:immediate_retry, :exponential_backoff, :alternative_agent,
-                       :fallback_validation, :graceful_degradation, :circuit_breaker]
+  @recovery_strategies [
+    :immediate_retry,
+    :exponential_backoff,
+    :alternative_agent,
+    :fallback_validation,
+    :graceful_degradation,
+    :circuit_breaker
+  ]
 
   @circuit_breaker_states [:closed, :open, :half_open]
 
@@ -101,10 +118,10 @@ defmodule Prismatic.Agents.Validation.ErrorRecovery do
   Handles an error and determines the appropriate recovery action.
   """
   @spec handle_error(%__MODULE__{}, term(), map()) ::
-    {:retry, %__MODULE__{}} |
-    {:fallback, map()} |
-    {:escalate, map()} |
-    {:abort, term()}
+          {:retry, %__MODULE__{}}
+          | {:fallback, map()}
+          | {:escalate, map()}
+          | {:abort, term()}
   def handle_error(recovery_manager, error, context) do
     # Classify the error
     error_classification = classify_error(error, context)
@@ -134,7 +151,9 @@ defmodule Prismatic.Agents.Validation.ErrorRecovery do
       updated_manager = %{recovery_manager | circuit_breaker_state: new_state}
 
       if new_state != recovery_manager.circuit_breaker_state do
-        Logger.info("Circuit breaker state changed: #{recovery_manager.circuit_breaker_state} -> #{new_state}")
+        Logger.info(
+          "Circuit breaker state changed: #{recovery_manager.circuit_breaker_state} -> #{new_state}"
+        )
       end
 
       {:ok, updated_manager}
@@ -225,7 +244,8 @@ defmodule Prismatic.Agents.Validation.ErrorRecovery do
   ## Recovery Action Determination
 
   defp determine_recovery_action(recovery_manager, error_classification, context) do
-    case {error_classification.recoverability, recovery_manager.current_retries >= recovery_manager.max_retries} do
+    case {error_classification.recoverability,
+          recovery_manager.current_retries >= recovery_manager.max_retries} do
       {:non_recoverable, _} ->
         escalation_info = prepare_escalation_info(recovery_manager, error_classification, context)
         {:escalate, escalation_info}
@@ -236,7 +256,9 @@ defmodule Prismatic.Agents.Validation.ErrorRecovery do
             {:fallback, fallback_strategy}
 
           {:error, :no_fallback_available} ->
-            escalation_info = prepare_escalation_info(recovery_manager, error_classification, context)
+            escalation_info =
+              prepare_escalation_info(recovery_manager, error_classification, context)
+
             {:escalate, escalation_info}
         end
 
@@ -259,22 +281,36 @@ defmodule Prismatic.Agents.Validation.ErrorRecovery do
                 {:retry, %{updated_manager | strategy: :immediate_retry}}
 
               {:error, :no_alternative_available} ->
-                updated_manager = %{increment_retry_count(recovery_manager) | strategy: :exponential_backoff}
+                updated_manager = %{
+                  increment_retry_count(recovery_manager)
+                  | strategy: :exponential_backoff
+                }
+
                 {:retry, updated_manager}
             end
 
           :graceful_degradation ->
-            case create_degraded_validation_strategy(recovery_manager, error_classification, context) do
+            case create_degraded_validation_strategy(
+                   recovery_manager,
+                   error_classification,
+                   context
+                 ) do
               {:ok, degraded_strategy} ->
                 {:fallback, degraded_strategy}
 
               {:error, :cannot_degrade} ->
-                escalation_info = prepare_escalation_info(recovery_manager, error_classification, context)
+                escalation_info =
+                  prepare_escalation_info(recovery_manager, error_classification, context)
+
                 {:escalate, escalation_info}
             end
 
           _ ->
-            updated_manager = %{increment_retry_count(recovery_manager) | strategy: :exponential_backoff}
+            updated_manager = %{
+              increment_retry_count(recovery_manager)
+              | strategy: :exponential_backoff
+            }
+
             {:retry, updated_manager}
         end
 
@@ -327,16 +363,32 @@ defmodule Prismatic.Agents.Validation.ErrorRecovery do
 
     case error_classification.type do
       :agent_unavailable ->
-        {:ok, Map.get(fallback_strategies, :agent_unavailable, create_default_agent_fallback(context))}
+        {:ok,
+         Map.get(fallback_strategies, :agent_unavailable, create_default_agent_fallback(context))}
 
       :validation_failure ->
-        {:ok, Map.get(fallback_strategies, :validation_failure, create_default_validation_fallback(context))}
+        {:ok,
+         Map.get(
+           fallback_strategies,
+           :validation_failure,
+           create_default_validation_fallback(context)
+         )}
 
       :low_confidence ->
-        {:ok, Map.get(fallback_strategies, :low_confidence, create_default_confidence_fallback(context))}
+        {:ok,
+         Map.get(
+           fallback_strategies,
+           :low_confidence,
+           create_default_confidence_fallback(context)
+         )}
 
       :inconsistent_results ->
-        {:ok, Map.get(fallback_strategies, :inconsistent_results, create_default_consistency_fallback(context))}
+        {:ok,
+         Map.get(
+           fallback_strategies,
+           :inconsistent_results,
+           create_default_consistency_fallback(context)
+         )}
 
       _ ->
         case Map.get(fallback_strategies, :default) do
@@ -369,63 +421,76 @@ defmodule Prismatic.Agents.Validation.ErrorRecovery do
 
     case consciousness_level do
       level when level in [:l1_reaction, :l2_pattern, :l3_prediction] ->
-        {:ok, %{
-          strategy: :skip_optional_validations,
-          required_only: true,
-          min_confidence: 0.5,
-          timeout_reduction: 0.5
-        }}
+        {:ok,
+         %{
+           strategy: :skip_optional_validations,
+           required_only: true,
+           min_confidence: 0.5,
+           timeout_reduction: 0.5
+         }}
 
       level when level in [:l4_reflection, :l5_meta_reflection, :l6_abstraction] ->
-        {:ok, %{
-          strategy: :reduced_scope_validation,
-          scope_reduction: 0.7,
-          min_confidence: 0.6,
-          parallel_execution: false
-        }}
+        {:ok,
+         %{
+           strategy: :reduced_scope_validation,
+           scope_reduction: 0.7,
+           min_confidence: 0.6,
+           parallel_execution: false
+         }}
 
       level when level in [:l7_transposition, :l8_epistemic_resonance] ->
-        {:ok, %{
-          strategy: :adaptive_scope_reduction,
-          adaptation_factor: 0.8,
-          min_confidence: 0.7,
-          fallback_agents: ["nabla"]
-        }}
+        {:ok,
+         %{
+           strategy: :adaptive_scope_reduction,
+           adaptation_factor: 0.8,
+           min_confidence: 0.7,
+           fallback_agents: ["nabla"]
+         }}
 
-      level when level in [:l9_self_recursive, :l10_trans_ontological, :l11_annihilation, :l12_singularity] ->
-        {:ok, %{
-          strategy: :meta_validation_fallback,
-          self_validation: true,
-          recursive_validation: true,
-          consciousness_aware_adaptation: true
-        }}
+      level
+      when level in [
+             :l9_self_recursive,
+             :l10_trans_ontological,
+             :l11_annihilation,
+             :l12_singularity
+           ] ->
+        {:ok,
+         %{
+           strategy: :meta_validation_fallback,
+           self_validation: true,
+           recursive_validation: true,
+           consciousness_aware_adaptation: true
+         }}
     end
   end
 
   defp attempt_partial_recovery(_recovery_manager, error_classification, _context) do
     case error_classification.type do
       :resource_exhaustion ->
-        {:ok, %{
-          strategy: :resource_cleanup,
-          cleanup_actions: [:clear_caches, :garbage_collect, :reduce_concurrency],
-          retry_after_cleanup: true
-        }}
+        {:ok,
+         %{
+           strategy: :resource_cleanup,
+           cleanup_actions: [:clear_caches, :garbage_collect, :reduce_concurrency],
+           retry_after_cleanup: true
+         }}
 
       :agent_overload ->
-        {:ok, %{
-          strategy: :load_reduction,
-          concurrency_limit: 1,
-          timeout_extension: 2.0,
-          priority_filtering: true
-        }}
+        {:ok,
+         %{
+           strategy: :load_reduction,
+           concurrency_limit: 1,
+           timeout_extension: 2.0,
+           priority_filtering: true
+         }}
 
       :incomplete_validation ->
-        {:ok, %{
-          strategy: :partial_validation,
-          use_available_data: true,
-          confidence_adjustment: 0.8,
-          mark_as_partial: true
-        }}
+        {:ok,
+         %{
+           strategy: :partial_validation,
+           use_available_data: true,
+           confidence_adjustment: 0.8,
+           mark_as_partial: true
+         }}
 
       _ ->
         {:error, :partial_recovery_failed}
@@ -443,14 +508,11 @@ defmodule Prismatic.Agents.Validation.ErrorRecovery do
     updated_history = [error_record | recovery_manager.error_history] |> Enum.take(100)
 
     updated_stats = %{
-      recovery_manager.recovery_stats |
-      total_errors: recovery_manager.recovery_stats.total_errors + 1
+      recovery_manager.recovery_stats
+      | total_errors: recovery_manager.recovery_stats.total_errors + 1
     }
 
-    %{recovery_manager |
-      error_history: updated_history,
-      recovery_stats: updated_stats
-    }
+    %{recovery_manager | error_history: updated_history, recovery_stats: updated_stats}
   end
 
   defp increment_retry_count(recovery_manager) do
@@ -488,9 +550,10 @@ defmodule Prismatic.Agents.Validation.ErrorRecovery do
     recent_errors = get_recent_errors(recovery_manager.error_history, 10)
 
     if length(recent_errors) >= 5 do
-      severe_errors = Enum.count(recent_errors, fn error ->
-        error.classification.severity in [:critical, :high]
-      end)
+      severe_errors =
+        Enum.count(recent_errors, fn error ->
+          error.classification.severity in [:critical, :high]
+        end)
 
       severe_error_rate = severe_errors / length(recent_errors)
       severe_error_rate > 0.6
@@ -509,7 +572,8 @@ defmodule Prismatic.Agents.Validation.ErrorRecovery do
       should_open_circuit_breaker?(recovery_manager) ->
         :open
 
-      recovery_manager.circuit_breaker_state == :open and should_attempt_half_open?(recovery_manager) ->
+      recovery_manager.circuit_breaker_state == :open and
+          should_attempt_half_open?(recovery_manager) ->
         :half_open
 
       true ->
@@ -594,7 +658,14 @@ defmodule Prismatic.Agents.Validation.ErrorRecovery do
     }
 
     case consciousness_level do
-      level when level in [:l8_epistemic_resonance, :l9_self_recursive, :l10_trans_ontological, :l11_annihilation, :l12_singularity] ->
+      level
+      when level in [
+             :l8_epistemic_resonance,
+             :l9_self_recursive,
+             :l10_trans_ontological,
+             :l11_annihilation,
+             :l12_singularity
+           ] ->
         Map.merge(base_strategies, %{
           meta_validation_failure: %{
             strategy: :recursive_self_validation,
@@ -713,15 +784,19 @@ defmodule Prismatic.Agents.Validation.ErrorRecovery do
   @spec record_successful_recovery(%__MODULE__{}, map()) :: {:ok, %__MODULE__{}}
   def record_successful_recovery(recovery_manager, recovery_info) do
     updated_stats = %{
-      recovery_manager.recovery_stats |
-      successful_recoveries: recovery_manager.recovery_stats.successful_recoveries + 1
+      recovery_manager.recovery_stats
+      | successful_recoveries: recovery_manager.recovery_stats.successful_recoveries + 1
     }
 
     updated_manager = %{
-      recovery_manager |
-      recovery_stats: updated_stats,
-      current_retries: 0,
-      circuit_breaker_state: if(recovery_manager.circuit_breaker_state == :half_open, do: :closed, else: recovery_manager.circuit_breaker_state)
+      recovery_manager
+      | recovery_stats: updated_stats,
+        current_retries: 0,
+        circuit_breaker_state:
+          if(recovery_manager.circuit_breaker_state == :half_open,
+            do: :closed,
+            else: recovery_manager.circuit_breaker_state
+          )
     }
 
     Logger.info("Successful recovery recorded: #{inspect(recovery_info)}")
@@ -734,8 +809,8 @@ defmodule Prismatic.Agents.Validation.ErrorRecovery do
   @spec record_failed_recovery(%__MODULE__{}, map()) :: {:ok, %__MODULE__{}}
   def record_failed_recovery(recovery_manager, failure_info) do
     updated_stats = %{
-      recovery_manager.recovery_stats |
-      failed_recoveries: recovery_manager.recovery_stats.failed_recoveries + 1
+      recovery_manager.recovery_stats
+      | failed_recoveries: recovery_manager.recovery_stats.failed_recoveries + 1
     }
 
     updated_manager = %{recovery_manager | recovery_stats: updated_stats}
@@ -750,8 +825,8 @@ defmodule Prismatic.Agents.Validation.ErrorRecovery do
   @spec record_escalation(%__MODULE__{}, map()) :: {:ok, %__MODULE__{}}
   def record_escalation(recovery_manager, escalation_info) do
     updated_stats = %{
-      recovery_manager.recovery_stats |
-      escalations: recovery_manager.recovery_stats.escalations + 1
+      recovery_manager.recovery_stats
+      | escalations: recovery_manager.recovery_stats.escalations + 1
     }
 
     updated_manager = %{recovery_manager | recovery_stats: updated_stats}
@@ -766,10 +841,10 @@ defmodule Prismatic.Agents.Validation.ErrorRecovery do
   @spec reset(%__MODULE__{}) :: {:ok, %__MODULE__{}}
   def reset(recovery_manager) do
     reset_manager = %{
-      recovery_manager |
-      current_retries: 0,
-      circuit_breaker_state: :closed,
-      error_history: []
+      recovery_manager
+      | current_retries: 0,
+        circuit_breaker_state: :closed,
+        error_history: []
     }
 
     Logger.info("Error recovery manager reset")

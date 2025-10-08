@@ -86,6 +86,23 @@ defmodule PrismaticWeb.Metrics.CollectorTest do
       assert metrics.current > 0
       assert metrics.total == 10
     end
+
+    test "handles empty throughput metrics without crashing", %{collector: collector} do
+      # This is a regression test for the Float.round/2 bug
+      # When there are no throughput measurements, requests_per_second should be 0.0 (float)
+      # not 0 (integer), to avoid FunctionClauseError in Float.round/2
+
+      # Don't record any throughput measurements - start with empty state
+      :timer.sleep(10)
+
+      # This should not crash with FunctionClauseError
+      metrics = GenServer.call(collector, :get_throughput_metrics)
+
+      # Verify the metrics are properly calculated with zero values
+      assert metrics.current == 0.0  # Should be float, not integer
+      assert metrics.total == 0
+      assert is_list(metrics.history)
+    end
   end
 
   describe "error metrics collection" do

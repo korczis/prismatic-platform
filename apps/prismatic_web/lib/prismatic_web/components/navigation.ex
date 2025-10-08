@@ -182,6 +182,11 @@ defmodule PrismaticWeb.Components.Navigation do
                 description: "Intelligence analysis tools"
               },
               %{
+                label: "Graph",
+                href: "/osint/graph",
+                description: "Knowledge Graph – interactive OSINT entity visualization"
+              },
+              %{
                 label: "EU OSINT Providers",
                 href: "/osint/eu/providers",
                 description: "27k European intelligence sources"
@@ -258,11 +263,15 @@ defmodule PrismaticWeb.Components.Navigation do
                 href: "/agents/management",
                 description: "Create, configure, and manage agents"
               },
+              %{label: "Agent Registry", href: "/agents", description: "Real-time agent system dashboard"},
+              %{label: "Agent Management", href: "/agents/management", description: "Create, configure, and manage agents"},
+              %{label: "Multi-Agent Chat", href: "/multi_agent_chat", description: "Interact with collaborating agents and LLMs (IRC-style live chat)"},
+              %{label: "LLM IRC Demo", href: "/llm-irc-demo", description: "Demonstration of IRC-style chat with real LLM providers and agent societies"},
+              %{label: "Agent Societies", href: "/societies", description: "Overview and governance of all agent societies (multi-agent organisms, coordination, resilience)"},
+              %{label: "Validation Orchestrator", href: "/validation", description: "Tri-modal validation system — coordinate Prolog, Lean4, Nabla agents, workflow and evidence dashboard"},
               %{label: "Blackboard System", href: "/blackboard", description: "Knowledge system"},
-              %{label: "Agent Societies", href: "/societies", description: "Multi-agent coordination"},
               %{label: "MCP Dashboard", href: "/mcp", description: "Model Context Protocol monitoring"},
               %{label: "Cognition Management", href: "/cognition", description: "Traits and modalities system"},
-              %{label: "Validation Orchestrator", href: "/validation", description: "Tri-modal validation system"},
               %{label: "System Mirror", href: "/mirror", description: "System introspection and self-awareness"},
               %{label: "Concept Labs", href: "/labs", description: "Experimental cognitive models"},
               %{label: "Concept Apps", href: "/apps", description: "Production cognitive applications"}
@@ -391,6 +400,16 @@ defmodule PrismaticWeb.Components.Navigation do
                 label: "Diagnostics",
                 href: "/kernel/diagnostics",
                 description: "System health analysis"
+              },
+              %{
+                label: "System Health",
+                href: "/system/health",
+                description: "System-wide self-test, traffic lights, health dashboard"
+              },
+              %{
+                label: "ADR Runner",
+                href: "/adrs/run",
+                description: "Pipeline for running and verifying ADRs with evidence"
               },
               %{
                 label: "ADR Management",

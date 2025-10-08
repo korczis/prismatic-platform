@@ -185,15 +185,54 @@ defmodule PrismaticAgents.Runtime.Loader do
   defp load_and_register_agent(file_path) do
     case parse_agent_file(file_path) do
       {:ok, spec} ->
-        # For now, just return success
-        # In full implementation, would start agent process
-        Logger.debug("Loaded agent spec: #{spec.id}")
-        {:ok, spec}
+        # Start the agent process under DynamicSupervisor for production stability
+        case start_agent_supervised(spec) do
+          {:ok, pid} ->
+            Logger.info("Started agent process: #{spec.id} (pid: #{inspect(pid)})")
+            {:ok, spec}
+          {:error, reason} ->
+            Logger.error("Failed to start agent process for #{spec.id}: #{inspect(reason)}")
+            {:error, {:agent_start_failed, spec.id, reason}}
+        end
 
       {:error, reason} ->
         Logger.warning("Failed to load agent from #{file_path}: #{inspect(reason)}")
         {:error, reason}
     end
+  end
+
+  @doc """
+  Dynamically registers and starts a new agent at runtime.
+
+  Returns {:ok, pid} on success, {:error, reason} on failure.
+  """
+  @spec register_agent(map()) :: {:ok, pid()} | {:error, term()}
+  def register_agent(agent_spec) do
+    start_agent_supervised(agent_spec)
+  end
+
+  @doc """
+  Deregisters and stops an agent by ID at runtime.
+
+  Returns :ok on success, {:error, reason} on failure.
+  """
+  @spec deregister_agent(String.t()) :: :ok | {:error, term()}
+  def deregister_agent(agent_id) do
+    case PrismaticAgents.Registry.lookup_agent(agent_id) do
+      {:ok, pid} ->
+        DynamicSupervisor.terminate_child(PrismaticAgents.DynamicSupervisor, pid)
+        PrismaticAgents.Registry.unregister_agent(agent_id)
+        :ok
+      {:error, :not_found} ->
+        {:error, :not_found}
+    end
+  end
+
+  defp start_agent_supervised(agent_spec) do
+    DynamicSupervisor.start_child(
+      PrismaticAgents.DynamicSupervisor,
+      {PrismaticAgents.Runtime.Agent, agent_spec}
+    )
   end
 
   defp parse_agent_content(content, file_path) do

@@ -1,0 +1,66 @@
+[
+  {
+    "target": "prismatization-root_prompt",
+    "domain": "core/prompt",
+    "status": "green",
+    "coverage": "n/a (prompt, all downstream must ≥95%)",
+    "self_awareness": true,
+    "timestamp": "2024-06-10T00:00:00Z"
+  },
+  {
+    "target": "auto-prismatizer-final_prompt",
+    "domain": "core/prompt",
+    "status": "green",
+    "coverage": "orchestrator: enforced ≥95% on downstream entities",
+    "self_awareness": true,
+    "timestamp": "2024-06-10T00:00:00Z"
+  },
+  {
+    "target": "prismatization-enforcer-final_prompt",
+    "domain": "core/prompt",
+    "status": "green",
+    "coverage": "≥ 95% enforced per target (gatekeeper on merge/deploy)",
+    "self_awareness": true,
+    "timestamp": "2024-06-10T00:00:00Z"
+  },
+  {
+    "target": "prismatization-self-monitoring-adr-runner_prompt",
+    "domain": "core/prompt",
+    "status": "green",
+    "coverage": "≥ 95% (self-test/health/ADR pipeline modules, LiveView, tests)",
+    "self_awareness": true,
+    "timestamp": "2024-06-10T00:00:00Z"
+  },
+  {
+    "target": "osint-knowledge-graph_prompt",
+    "domain": "ui/intelligence",
+    "status": "green",
+    "coverage": "UI+core: node/edge ops, LiveView/graph covered",
+    "self_awareness": true,
+    "timestamp": "2024-06-10T00:00:00Z"
+  },
+  {
+    "target": "agent-llm-interaction_prompt",
+    "domain": "ui/ai",
+    "status": "green",
+    "coverage": "Full UI+core coverage, session evidence (artifact, telemetry), chat LiveView tested",
+    "self_awareness": true,
+    "timestamp": "2024-06-10T00:00:00Z"
+  },
+  {
+    "target": "societies_dashboard_prompt",
+    "domain": "ui/ai",
+    "status": "green",
+    "coverage": "Full lifecycle, orchestrator and governance dashboard, contract/property test covered",
+    "self_awareness": true,
+    "timestamp": "2024-06-10T00:00:00Z"
+  },
+  {
+    "target": "validation_orchestrator_dashboard_prompt",
+    "domain": "ui/ai",
+    "status": "green",
+    "coverage": "Session/agent/workflow: full test suite, orchestrator contract/property, error recovery, self-test (≥95%)",
+    "self_awareness": true,
+    "timestamp": "2024-06-10T00:00:00Z"
+  }
+]

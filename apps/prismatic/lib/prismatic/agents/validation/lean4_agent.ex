@@ -66,8 +66,6 @@ defmodule Prismatic.Agents.Validation.Lean4Agent do
   alias Prismatic.Agents.Validation.Lean4Engine
   alias Prismatic.Blackboard
 
-  @behaviour Prismatic.Agents.Behaviour
-
   # Agent configuration
   @agent_capabilities [
     "formal_proof",
@@ -77,7 +75,14 @@ defmodule Prismatic.Agents.Validation.Lean4Agent do
     "compliance_verification"
   ]
   @default_timeout :timer.minutes(10)
-  @supported_domains ["financial_math", "legal_reasoning", "compliance_gdpr", "compliance_kyc_aml", "osint_verification", "threat_analysis"]
+  @supported_domains [
+    "financial_math",
+    "legal_reasoning",
+    "compliance_gdpr",
+    "compliance_kyc_aml",
+    "osint_verification",
+    "threat_analysis"
+  ]
 
   defstruct [
     :lean4_engine,
@@ -131,7 +136,10 @@ defmodule Prismatic.Agents.Validation.Lean4Agent do
         # Register with blackboard if available
         register_with_blackboard(agent_id, consciousness_level)
 
-        Logger.info("Lean4Agent #{agent_id} initialized with consciousness level #{consciousness_level}")
+        Logger.info(
+          "Lean4Agent #{agent_id} initialized with consciousness level #{consciousness_level}"
+        )
+
         {:ok, Map.put(opts, :custom_state, custom_state)}
 
       {:error, reason} ->
@@ -215,18 +223,24 @@ defmodule Prismatic.Agents.Validation.Lean4Agent do
     start_time = System.monotonic_time(:millisecond)
 
     with {:ok, _} <- ensure_domain_library_loaded(custom_state.lean4_engine, domain),
-         {:ok, verification_result} <- Lean4Engine.verify_theorem(custom_state.lean4_engine, theorem, requirements),
+         {:ok, verification_result} <-
+           Lean4Engine.verify_theorem(custom_state.lean4_engine, theorem, requirements),
          {:ok, _} <- store_verification_result(task, verification_result),
          {:ok, _} <- publish_to_blackboard(task, verification_result) do
-
       verification_time = System.monotonic_time(:millisecond) - start_time
 
-      updated_metrics = update_performance_metrics(custom_state.performance_metrics, :verification, verification_time)
+      updated_metrics =
+        update_performance_metrics(
+          custom_state.performance_metrics,
+          :verification,
+          verification_time
+        )
+
       updated_custom_state = %{
-        custom_state |
-        verification_count: custom_state.verification_count + 1,
-        last_verification_at: DateTime.utc_now(),
-        performance_metrics: updated_metrics
+        custom_state
+        | verification_count: custom_state.verification_count + 1,
+          last_verification_at: DateTime.utc_now(),
+          performance_metrics: updated_metrics
       }
 
       result = %{
@@ -251,22 +265,33 @@ defmodule Prismatic.Agents.Validation.Lean4Agent do
     proposition = Map.get(task, :proposition)
     domain = Map.get(task, :domain, "general")
     tactics = Map.get(task, :tactics, get_default_tactics_for_domain(domain))
-    max_depth = Map.get(task, :max_depth, get_search_depth_for_consciousness(custom_state.consciousness_level))
+
+    max_depth =
+      Map.get(
+        task,
+        :max_depth,
+        get_search_depth_for_consciousness(custom_state.consciousness_level)
+      )
 
     Logger.info("Starting proof synthesis for proposition in domain: #{domain}")
 
     start_time = System.monotonic_time(:millisecond)
 
     with {:ok, _} <- ensure_domain_library_loaded(custom_state.lean4_engine, domain),
-         {:ok, synthesis_result} <- Lean4Engine.synthesize_proof(custom_state.lean4_engine, proposition, tactics: tactics, max_depth: max_depth) do
-
+         {:ok, synthesis_result} <-
+           Lean4Engine.synthesize_proof(custom_state.lean4_engine, proposition,
+             tactics: tactics,
+             max_depth: max_depth
+           ) do
       synthesis_time = System.monotonic_time(:millisecond) - start_time
 
-      updated_metrics = update_performance_metrics(custom_state.performance_metrics, :synthesis, synthesis_time)
+      updated_metrics =
+        update_performance_metrics(custom_state.performance_metrics, :synthesis, synthesis_time)
+
       updated_custom_state = %{
-        custom_state |
-        proof_synthesis_count: custom_state.proof_synthesis_count + 1,
-        performance_metrics: updated_metrics
+        custom_state
+        | proof_synthesis_count: custom_state.proof_synthesis_count + 1,
+          performance_metrics: updated_metrics
       }
 
       result = %{
@@ -299,11 +324,17 @@ defmodule Prismatic.Agents.Validation.Lean4Agent do
       {:ok, type_result} ->
         type_check_time = System.monotonic_time(:millisecond) - start_time
 
-        updated_metrics = update_performance_metrics(custom_state.performance_metrics, :type_check, type_check_time)
+        updated_metrics =
+          update_performance_metrics(
+            custom_state.performance_metrics,
+            :type_check,
+            type_check_time
+          )
+
         updated_custom_state = %{
-          custom_state |
-          type_check_count: custom_state.type_check_count + 1,
-          performance_metrics: updated_metrics
+          custom_state
+          | type_check_count: custom_state.type_check_count + 1,
+            performance_metrics: updated_metrics
         }
 
         result = %{
@@ -328,20 +359,24 @@ defmodule Prismatic.Agents.Validation.Lean4Agent do
     assertions = Map.get(task, :assertions, [])
     domain = Map.get(task, :domain, "general")
 
-    Logger.info("Starting compliance validation for #{length(assertions)} assertions in domain: #{domain}")
+    Logger.info(
+      "Starting compliance validation for #{length(assertions)} assertions in domain: #{domain}"
+    )
 
     start_time = System.monotonic_time(:millisecond)
 
     with {:ok, _} <- ensure_compliance_library_loaded(custom_state.lean4_engine, domain),
-         {:ok, validation_result} <- Lean4Engine.validate_compliance(custom_state.lean4_engine, assertions, domain) do
-
+         {:ok, validation_result} <-
+           Lean4Engine.validate_compliance(custom_state.lean4_engine, assertions, domain) do
       validation_time = System.monotonic_time(:millisecond) - start_time
 
-      updated_metrics = update_performance_metrics(custom_state.performance_metrics, :compliance, validation_time)
+      updated_metrics =
+        update_performance_metrics(custom_state.performance_metrics, :compliance, validation_time)
+
       updated_custom_state = %{
-        custom_state |
-        compliance_verification_count: custom_state.compliance_verification_count + 1,
-        performance_metrics: updated_metrics
+        custom_state
+        | compliance_verification_count: custom_state.compliance_verification_count + 1,
+          performance_metrics: updated_metrics
       }
 
       result = %{
@@ -380,9 +415,12 @@ defmodule Prismatic.Agents.Validation.Lean4Agent do
         status: :already_loaded,
         theorem_count: Map.get(custom_state.theorem_libraries, domain, 0)
       }
+
       {:ok, result, state}
     else
-      case Lean4Engine.load_library(custom_state.lean4_engine, library_name, validate_theorems: true) do
+      case Lean4Engine.load_library(custom_state.lean4_engine, library_name,
+             validate_theorems: true
+           ) do
         :ok ->
           # Get theorem count from engine stats
           {:ok, stats} = Lean4Engine.get_stats(custom_state.lean4_engine)
@@ -413,18 +451,20 @@ defmodule Prismatic.Agents.Validation.Lean4Agent do
     findings = Map.get(task, :findings, [])
     requirements = Map.get(task, :verification_requirements, %{})
 
-    Logger.info("Starting formal investigation verification for #{investigation_id} with #{length(findings)} findings")
+    Logger.info(
+      "Starting formal investigation verification for #{investigation_id} with #{length(findings)} findings"
+    )
 
     # Convert investigation findings to formal assertions
     with {:ok, formal_assertions} <- convert_findings_to_formal_assertions(findings),
-         {:ok, verification_results} <- verify_formal_assertions(custom_state.lean4_engine, formal_assertions, requirements),
+         {:ok, verification_results} <-
+           verify_formal_assertions(custom_state.lean4_engine, formal_assertions, requirements),
          {:ok, _} <- store_investigation_verification(investigation_id, verification_results),
          {:ok, _} <- publish_investigation_to_blackboard(investigation_id, verification_results) do
-
       updated_custom_state = %{
-        custom_state |
-        verification_count: custom_state.verification_count + 1,
-        last_verification_at: DateTime.utc_now()
+        custom_state
+        | verification_count: custom_state.verification_count + 1,
+          last_verification_at: DateTime.utc_now()
       }
 
       result = %{
@@ -458,6 +498,7 @@ defmodule Prismatic.Agents.Validation.Lean4Agent do
           certificate: certificate,
           generated_at: DateTime.utc_now()
         }
+
         {:ok, result, state}
 
       {:error, reason} ->
@@ -478,7 +519,10 @@ defmodule Prismatic.Agents.Validation.Lean4Agent do
           Map.put(acc, domain, theorem_count)
 
         {:error, reason} ->
-          Logger.warning("Failed to load library #{library_name} for domain #{domain}: #{inspect(reason)}")
+          Logger.warning(
+            "Failed to load library #{library_name} for domain #{domain}: #{inspect(reason)}"
+          )
+
           acc
       end
     end)
@@ -493,12 +537,20 @@ defmodule Prismatic.Agents.Validation.Lean4Agent do
     ]
 
     case consciousness_level do
-      level when level in [:l8_epistemic_resonance, :l9_self_recursive, :l10_trans_ontological, :l11_annihilation, :l12_singularity] ->
-        base_libraries ++ [
-          {"meta_mathematics", "meta_math"},
-          {"epistemic_logic", "epistemic_reasoning"},
-          {"self_reference", "self_referential_logic"}
-        ]
+      level
+      when level in [
+             :l8_epistemic_resonance,
+             :l9_self_recursive,
+             :l10_trans_ontological,
+             :l11_annihilation,
+             :l12_singularity
+           ] ->
+        base_libraries ++
+          [
+            {"meta_mathematics", "meta_math"},
+            {"epistemic_logic", "epistemic_reasoning"},
+            {"self_reference", "self_referential_logic"}
+          ]
 
       _ ->
         base_libraries
@@ -508,13 +560,16 @@ defmodule Prismatic.Agents.Validation.Lean4Agent do
   defp get_memory_limit_for_consciousness(consciousness_level) do
     case consciousness_level do
       level when level in [:l10_trans_ontological, :l11_annihilation, :l12_singularity] ->
-        2 * 1024 * 1024 * 1024  # 2GB for highest levels
+        # 2GB for highest levels
+        2 * 1024 * 1024 * 1024
 
       level when level in [:l8_epistemic_resonance, :l9_self_recursive] ->
-        1024 * 1024 * 1024  # 1GB for advanced levels
+        # 1GB for advanced levels
+        1024 * 1024 * 1024
 
       _ ->
-        512 * 1024 * 1024  # 512MB for standard levels
+        # 512MB for standard levels
+        512 * 1024 * 1024
     end
   end
 
@@ -568,30 +623,34 @@ defmodule Prismatic.Agents.Validation.Lean4Agent do
   end
 
   defp convert_findings_to_formal_assertions(findings) do
-    assertions = Enum.map(findings, fn finding ->
-      case finding do
-        %{type: "person", name: name, attributes: attrs} ->
-          "Person(#{name}) ∧ " <> format_attributes_as_predicates(name, attrs)
+    assertions =
+      Enum.map(findings, fn finding ->
+        case finding do
+          %{type: "person", name: name, attributes: attrs} ->
+            "Person(#{name}) ∧ " <> format_attributes_as_predicates(name, attrs)
 
-        %{type: "transaction", from: from, to: to, amount: amount, date: date} ->
-          "Transaction(#{from}, #{to}, #{amount}, #{date}) ∧ ValidTransaction(#{from}, #{to}, #{amount})"
+          %{type: "transaction", from: from, to: to, amount: amount, date: date} ->
+            "Transaction(#{from}, #{to}, #{amount}, #{date}) ∧ ValidTransaction(#{from}, #{to}, #{amount})"
 
-        %{type: "compliance_check", subject: subject, regulation: regulation, status: status} ->
-          "ComplianceCheck(#{subject}, #{regulation}) → #{format_compliance_status(status)}"
+          %{type: "compliance_check", subject: subject, regulation: regulation, status: status} ->
+            "ComplianceCheck(#{subject}, #{regulation}) → #{format_compliance_status(status)}"
 
-        %{type: "connection", from: from, to: to, relation: relation} ->
-          "Connection(#{from}, #{to}, #{relation}) ∧ ValidConnection(#{from}, #{to})"
+          %{type: "connection", from: from, to: to, relation: relation} ->
+            "Connection(#{from}, #{to}, #{relation}) ∧ ValidConnection(#{from}, #{to})"
 
-        _ ->
-          "Fact(#{inspect(finding)})"
-      end
-    end)
+          _ ->
+            "Fact(#{inspect(finding)})"
+        end
+      end)
 
     {:ok, assertions}
   end
+
   defp format_attributes_as_predicates(subject, attributes) do
     attributes
-    |> Enum.map(fn {key, value} -> "#{String.capitalize(to_string(key))}(#{subject}, #{value})" end)
+    |> Enum.map(fn {key, value} ->
+      "#{String.capitalize(to_string(key))}(#{subject}, #{value})"
+    end)
     |> Enum.join(" ∧ ")
   end
 
@@ -601,12 +660,17 @@ defmodule Prismatic.Agents.Validation.Lean4Agent do
 
   defp verify_formal_assertions(engine_pid, assertions, requirements) do
     # Verify each assertion individually
-    results = Enum.map(assertions, fn assertion ->
-      case Lean4Engine.verify_theorem(engine_pid, "theorem assertion_check : #{assertion} := by sorry", requirements) do
-        {:ok, result} -> {:verified, assertion, result}
-        {:error, reason} -> {:failed, assertion, reason}
-      end
-    end)
+    results =
+      Enum.map(assertions, fn assertion ->
+        case Lean4Engine.verify_theorem(
+               engine_pid,
+               "theorem assertion_check : #{assertion} := by sorry",
+               requirements
+             ) do
+          {:ok, result} -> {:verified, assertion, result}
+          {:error, reason} -> {:failed, assertion, reason}
+        end
+      end)
 
     verified_count = Enum.count(results, fn {status, _, _} -> status == :verified end)
     failed_count = length(results) - verified_count
@@ -624,6 +688,7 @@ defmodule Prismatic.Agents.Validation.Lean4Agent do
 
     {:ok, verification_results}
   end
+
   defp generate_formal_proof_certificate(theorem_name, verification_result) do
     certificate = %{
       theorem_name: theorem_name,
@@ -718,7 +783,8 @@ defmodule Prismatic.Agents.Validation.Lean4Agent do
         task_id: Map.get(task, :id),
         validation_type: "lean4_formal_verification",
         result: verification_result,
-        confidence: 1.0,  # Lean 4 proofs are either valid or invalid
+        # Lean 4 proofs are either valid or invalid
+        confidence: 1.0,
         validated_at: DateTime.utc_now()
       }
 

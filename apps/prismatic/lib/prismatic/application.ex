@@ -77,8 +77,14 @@ defmodule Prismatic.Application do
       # Prismatic.PropertyIntelligence.Supervisor,
 
       # Due Diligence Society - M&A Quick Scan orchestrator
-      Prismatic.Agents.Societies.DueDiligenceSociety
+      Prismatic.Agents.Societies.DueDiligenceSociety,
       # Note: CrossDomain.Supervisor is managed by PrismaticWeb.Application (references PrismaticWeb modules)
+
+      # ADR Orchestrator - Architecture Decision Record execution pipeline
+      Prismatic.ADR.Orchestrator,
+
+      # Prismatization: SelfTestAdapter for system health introspection/evidence
+      Prismatic.Core.SelfTestAdapter
     ]
 
     # Start periodic cleanup for chat sessions (commented out for MCP demo)
