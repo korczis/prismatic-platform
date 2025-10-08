@@ -34,10 +34,22 @@ defmodule Prismatic.OSINT.PersonPoliticalActivity do
   def changeset(activity, attrs) do
     activity
     |> cast(attrs, [
-      :person_id, :activity_type, :activity_date, :session_number,
-      :voting_record, :bill_number, :committee_name, :title,
-      :description, :full_text, :political_alignment, :policy_area,
-      :official_url, :video_url, :document_urls, :impact_score,
+      :person_id,
+      :activity_type,
+      :activity_date,
+      :session_number,
+      :voting_record,
+      :bill_number,
+      :committee_name,
+      :title,
+      :description,
+      :full_text,
+      :political_alignment,
+      :policy_area,
+      :official_url,
+      :video_url,
+      :document_urls,
+      :impact_score,
       :controversy_level
     ])
     |> validate_required([:person_id, :activity_type, :activity_date])

@@ -73,7 +73,16 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
   alias PrismaticWeb.Endpoint
 
   # Investigation lifecycle states
-  @states [:queued, :initializing, :collecting, :analyzing, :correlating, :completed, :failed, :stopped]
+  @states [
+    :queued,
+    :initializing,
+    :collecting,
+    :analyzing,
+    :correlating,
+    :completed,
+    :failed,
+    :stopped
+  ]
 
   # Operation profiles with different source coverage
   @profiles %{
@@ -170,11 +179,12 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
 
     Logger.info("OSINT Investigation Orchestrator started")
 
-    {:ok, %{
-      investigations: %{},
-      active_count: 0,
-      total_count: 0
-    }}
+    {:ok,
+     %{
+       investigations: %{},
+       active_count: 0,
+       total_count: 0
+     }}
   end
 
   @impl true
@@ -194,10 +204,11 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
         # Broadcast start event
         broadcast_event(investigation.pubsub_topic, {:investigation_started, investigation_id})
 
-        new_state = %{state |
-          investigations: Map.put(state.investigations, investigation_id, investigation),
-          active_count: state.active_count + 1,
-          total_count: state.total_count + 1
+        new_state = %{
+          state
+          | investigations: Map.put(state.investigations, investigation_id, investigation),
+            active_count: state.active_count + 1,
+            total_count: state.total_count + 1
         }
 
         {:reply, {:ok, investigation_id}, new_state}
@@ -245,18 +256,21 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
           Process.demonitor(ref, [:flush])
         end)
 
-        updated_investigation = %{investigation |
-          state: :stopped,
-          completed_at: DateTime.utc_now()
+        updated_investigation = %{
+          investigation
+          | state: :stopped,
+            completed_at: DateTime.utc_now()
         }
 
         :ets.insert(:osint_investigations, {investigation_id, updated_investigation})
 
         broadcast_event(investigation.pubsub_topic, {:investigation_stopped, investigation_id})
 
-        new_state = %{state |
-          investigations: Map.put(state.investigations, investigation_id, updated_investigation),
-          active_count: state.active_count - 1
+        new_state = %{
+          state
+          | investigations:
+              Map.put(state.investigations, investigation_id, updated_investigation),
+            active_count: state.active_count - 1
         }
 
         {:reply, :ok, new_state}
@@ -265,9 +279,12 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
 
   @impl true
   def handle_call(:list_active, _from, state) do
-    active = state.investigations
-    |> Enum.filter(fn {_id, inv} -> inv.state in [:queued, :initializing, :collecting, :analyzing, :correlating] end)
-    |> Enum.map(fn {id, inv} -> {id, inv.state, inv.progress, inv.type, inv.target} end)
+    active =
+      state.investigations
+      |> Enum.filter(fn {_id, inv} ->
+        inv.state in [:queued, :initializing, :collecting, :analyzing, :correlating]
+      end)
+      |> Enum.map(fn {id, inv} -> {id, inv.state, inv.progress, inv.type, inv.target} end)
 
     {:reply, {:ok, active}, state}
   end
@@ -283,7 +300,12 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
         updated_investigation = update_investigation_state(investigation, :collecting, 10)
 
         # Determine sources to query
-        sources = select_sources(investigation.type, investigation.sources, investigation.operation_profile)
+        sources =
+          select_sources(
+            investigation.type,
+            investigation.sources,
+            investigation.operation_profile
+          )
 
         Logger.info("Starting investigation #{investigation_id} with #{length(sources)} sources",
           type: investigation.type,
@@ -297,8 +319,9 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
 
         :ets.insert(:osint_investigations, {investigation_id, final_investigation})
 
-        new_state = %{state |
-          investigations: Map.put(state.investigations, investigation_id, final_investigation)
+        new_state = %{
+          state
+          | investigations: Map.put(state.investigations, investigation_id, final_investigation)
         }
 
         {:noreply, new_state}
@@ -320,26 +343,32 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
         completed_sources = length(Map.keys(source_results))
         progress = min(90, 10 + trunc(completed_sources / total_sources * 80))
 
-        updated_investigation = %{investigation |
-          source_results: source_results,
-          progress: progress
+        updated_investigation = %{
+          investigation
+          | source_results: source_results,
+            progress: progress
         }
 
         :ets.insert(:osint_investigations, {investigation_id, updated_investigation})
 
-        broadcast_event(investigation.pubsub_topic, {:progress_update, investigation_id, progress, %{
-          source: source_name,
-          completed: completed_sources,
-          total: total_sources
-        }})
+        broadcast_event(
+          investigation.pubsub_topic,
+          {:progress_update, investigation_id, progress,
+           %{
+             source: source_name,
+             completed: completed_sources,
+             total: total_sources
+           }}
+        )
 
         # Check if all sources completed
         if completed_sources == total_sources do
           send(self(), {:correlate_results, investigation_id})
         end
 
-        new_state = %{state |
-          investigations: Map.put(state.investigations, investigation_id, updated_investigation)
+        new_state = %{
+          state
+          | investigations: Map.put(state.investigations, investigation_id, updated_investigation)
         }
 
         {:noreply, new_state}
@@ -364,23 +393,28 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
         results_with_confidence = calculate_confidence_scores(correlated_results)
 
         # Complete investigation
-        final_investigation = %{updated_investigation |
-          state: :completed,
-          progress: 100,
-          results: results_with_confidence,
-          completed_at: DateTime.utc_now()
+        final_investigation = %{
+          updated_investigation
+          | state: :completed,
+            progress: 100,
+            results: results_with_confidence,
+            completed_at: DateTime.utc_now()
         }
 
         :ets.insert(:osint_investigations, {investigation_id, final_investigation})
 
-        broadcast_event(investigation.pubsub_topic, {:investigation_completed, investigation_id, results_with_confidence})
+        broadcast_event(
+          investigation.pubsub_topic,
+          {:investigation_completed, investigation_id, results_with_confidence}
+        )
 
         # Persist to database
         persist_investigation_results(final_investigation)
 
-        new_state = %{state |
-          investigations: Map.put(state.investigations, investigation_id, final_investigation),
-          active_count: state.active_count - 1
+        new_state = %{
+          state
+          | investigations: Map.put(state.investigations, investigation_id, final_investigation),
+            active_count: state.active_count - 1
         }
 
         {:noreply, new_state}
@@ -419,8 +453,9 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
   defp validate_investigation_params(params) do
     required_fields = [:type, :target]
 
-    missing_fields = required_fields
-    |> Enum.filter(fn field -> !Map.has_key?(params, field) end)
+    missing_fields =
+      required_fields
+      |> Enum.filter(fn field -> !Map.has_key?(params, field) end)
 
     if missing_fields == [] do
       {:ok, params}
@@ -454,71 +489,78 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
 
   defp update_investigation_state(investigation, new_state, progress) do
     updated = %{investigation | state: new_state, progress: progress}
-    broadcast_event(investigation.pubsub_topic, {:state_change, investigation.investigation_id, new_state, progress})
+
+    broadcast_event(
+      investigation.pubsub_topic,
+      {:state_change, investigation.investigation_id, new_state, progress}
+    )
+
     updated
   end
 
   defp select_sources(type, source_spec, operation_profile) do
     profile_config = @profiles[operation_profile]
 
-    available_sources = case type do
-      :person ->
-        [
-          "czech_ares",
-          "czech_justice",
-          "czech_cuzk",
-          "linkedin",
-          "email_validation",
-          "breach_database",
-          "social_media_discovery",
-          "google_search"
-        ]
+    available_sources =
+      case type do
+        :person ->
+          [
+            "czech_ares",
+            "czech_justice",
+            "czech_cuzk",
+            "linkedin",
+            "email_validation",
+            "breach_database",
+            "social_media_discovery",
+            "google_search"
+          ]
 
-      :company ->
-        [
-          "czech_ares",
-          "czech_justice",
-          "companies_house_uk",
-          "eu_sanctions",
-          "business_registries"
-        ]
+        :company ->
+          [
+            "czech_ares",
+            "czech_justice",
+            "companies_house_uk",
+            "eu_sanctions",
+            "business_registries"
+          ]
 
-      :domain ->
-        [
-          "whois",
-          "dns_records",
-          "ssl_certificates",
-          "subdomain_discovery",
-          "website_analysis"
-        ]
+        :domain ->
+          [
+            "whois",
+            "dns_records",
+            "ssl_certificates",
+            "subdomain_discovery",
+            "website_analysis"
+          ]
 
-      :email ->
-        [
-          "email_validation",
-          "breach_database",
-          "social_profiles",
-          "domain_analysis",
-          "corporate_links"
-        ]
+        :email ->
+          [
+            "email_validation",
+            "breach_database",
+            "social_profiles",
+            "domain_analysis",
+            "corporate_links"
+          ]
 
-      :ip ->
-        [
-          "ip_geolocation",
-          "asn_lookup",
-          "reverse_dns",
-          "threat_intelligence",
-          "port_scan"
-        ]
+        :ip ->
+          [
+            "ip_geolocation",
+            "asn_lookup",
+            "reverse_dns",
+            "threat_intelligence",
+            "port_scan"
+          ]
 
-      _ ->
-        []
-    end
+        _ ->
+          []
+      end
 
-    sources = case source_spec do
-      :all -> available_sources
-      list when is_list(list) -> list
-      _ -> available_sources
-    end
+    sources =
+      case source_spec do
+        :all -> available_sources
+        list when is_list(list) -> list
+        _ -> available_sources
+      end
 
     Enum.take(sources, profile_config.source_limit)
   end
@@ -528,9 +570,10 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
 
     sources
     |> Enum.map(fn source_name ->
-      task = Task.async(fn ->
-        query_source_with_retry(investigation, source_name, profile_config)
-      end)
+      task =
+        Task.async(fn ->
+          query_source_with_retry(investigation, source_name, profile_config)
+        end)
 
       {source_name, task.ref}
     end)
@@ -587,59 +630,64 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
 
   defp query_czech_ares(target) do
     # Mock implementation - replace with actual ARES client
-    {:ok, %{
-      source: "czech_ares",
-      confidence: 0.95,
-      data: %{
-        business_name: "Example Company s.r.o.",
-        ico: "12345678",
-        registered_address: "Prague, Czech Republic"
-      }
-    }}
+    {:ok,
+     %{
+       source: "czech_ares",
+       confidence: 0.95,
+       data: %{
+         business_name: "Example Company s.r.o.",
+         ico: "12345678",
+         registered_address: "Prague, Czech Republic"
+       }
+     }}
   end
 
   defp query_czech_justice(target) do
-    {:ok, %{
-      source: "czech_justice",
-      confidence: 0.90,
-      data: %{
-        court_cases: [],
-        insolvencies: []
-      }
-    }}
+    {:ok,
+     %{
+       source: "czech_justice",
+       confidence: 0.90,
+       data: %{
+         court_cases: [],
+         insolvencies: []
+       }
+     }}
   end
 
   defp query_email_validation(email) do
-    {:ok, %{
-      source: "email_validation",
-      confidence: 0.98,
-      data: %{
-        valid: String.contains?(email, "@"),
-        format: "valid",
-        domain: email |> String.split("@") |> List.last()
-      }
-    }}
+    {:ok,
+     %{
+       source: "email_validation",
+       confidence: 0.98,
+       data: %{
+         valid: String.contains?(email, "@"),
+         format: "valid",
+         domain: email |> String.split("@") |> List.last()
+       }
+     }}
   end
 
   defp query_linkedin(target) do
-    {:ok, %{
-      source: "linkedin",
-      confidence: 0.80,
-      data: %{
-        profiles_found: 0
-      }
-    }}
+    {:ok,
+     %{
+       source: "linkedin",
+       confidence: 0.80,
+       data: %{
+         profiles_found: 0
+       }
+     }}
   end
 
   defp correlate_source_results(investigation) do
     # Group results by entity type
-    grouped = investigation.source_results
-    |> Enum.group_by(fn {_source, result} ->
-      case result do
-        {:ok, data} -> Map.get(data, :entity_type, :unknown)
-        _ -> :error
-      end
-    end)
+    grouped =
+      investigation.source_results
+      |> Enum.group_by(fn {_source, result} ->
+        case result do
+          {:ok, data} -> Map.get(data, :entity_type, :unknown)
+          _ -> :error
+        end
+      end)
 
     # Cross-reference findings
     %{

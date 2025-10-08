@@ -79,7 +79,7 @@ defmodule Mix.Tasks.Upgrade.Status do
       display_health_metrics()
     end
 
-    Mix.shell().info("\n" <> "=" |> String.duplicate(60))
+    Mix.shell().info(("\n" <> "=") |> String.duplicate(60))
   end
 
   defp display_module_versions(opts) do
@@ -165,10 +165,20 @@ defmodule Mix.Tasks.Upgrade.Status do
   defp get_module_version(module) do
     if Code.ensure_loaded?(module) do
       case module.module_info(:attributes) |> Keyword.get(:vsn, []) |> List.first() do
-        nil -> {:error, :no_version}
-        vsn when is_binary(vsn) -> {:ok, vsn}
-        vsn when is_list(vsn) -> {:ok, :crypto.hash(:sha256, :erlang.term_to_binary(vsn)) |> Base.encode16(case: :lower) |> String.slice(0..7)}
-        vsn -> {:ok, inspect(vsn)}
+        nil ->
+          {:error, :no_version}
+
+        vsn when is_binary(vsn) ->
+          {:ok, vsn}
+
+        vsn when is_list(vsn) ->
+          {:ok,
+           :crypto.hash(:sha256, :erlang.term_to_binary(vsn))
+           |> Base.encode16(case: :lower)
+           |> String.slice(0..7)}
+
+        vsn ->
+          {:ok, inspect(vsn)}
       end
     else
       {:error, :not_loaded}

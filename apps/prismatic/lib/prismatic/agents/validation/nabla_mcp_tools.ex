@@ -55,6 +55,7 @@ defmodule Prismatic.Agents.Validation.NablaMCPTools do
       case register_tool(mcp_server, tool, nabla_agent) do
         :ok ->
           Logger.info("Registered Nabla MCP tool: #{tool.name}")
+
         {:error, reason} ->
           Logger.error("Failed to register tool #{tool.name}: #{inspect(reason)}")
       end
@@ -68,7 +69,8 @@ defmodule Prismatic.Agents.Validation.NablaMCPTools do
   defp score_confidence_tool do
     %{
       name: "nabla.score_confidence",
-      description: "Calculate epistemic confidence scores for investigation findings using multiple methodologies",
+      description:
+        "Calculate epistemic confidence scores for investigation findings using multiple methodologies",
       input_schema: %{
         type: "object",
         properties: %{
@@ -77,12 +79,33 @@ defmodule Prismatic.Agents.Validation.NablaMCPTools do
             items: %{
               type: "object",
               properties: %{
-                type: %{type: "string", description: "Finding type (person, transaction, connection, etc.)"},
+                type: %{
+                  type: "string",
+                  description: "Finding type (person, transaction, connection, etc.)"
+                },
                 name: %{type: "string", description: "Finding identifier or name"},
-                evidence: %{type: "array", items: %{type: "string"}, description: "List of evidence sources"},
-                confidence: %{type: "number", minimum: 0.0, maximum: 1.0, description: "Initial confidence score"},
-                source_reliability: %{type: "number", minimum: 0.0, maximum: 1.0, description: "Source reliability score"},
-                created_at: %{type: "string", format: "date-time", description: "Finding creation timestamp"}
+                evidence: %{
+                  type: "array",
+                  items: %{type: "string"},
+                  description: "List of evidence sources"
+                },
+                confidence: %{
+                  type: "number",
+                  minimum: 0.0,
+                  maximum: 1.0,
+                  description: "Initial confidence score"
+                },
+                source_reliability: %{
+                  type: "number",
+                  minimum: 0.0,
+                  maximum: 1.0,
+                  description: "Source reliability score"
+                },
+                created_at: %{
+                  type: "string",
+                  format: "date-time",
+                  description: "Finding creation timestamp"
+                }
               },
               required: ["type"]
             },
@@ -134,7 +157,8 @@ defmodule Prismatic.Agents.Validation.NablaMCPTools do
   defp quantify_uncertainty_tool do
     %{
       name: "nabla.quantify_uncertainty",
-      description: "Quantify uncertainty in investigation findings using multiple uncertainty types and propagation methods",
+      description:
+        "Quantify uncertainty in investigation findings using multiple uncertainty types and propagation methods",
       input_schema: %{
         type: "object",
         properties: %{
@@ -144,9 +168,23 @@ defmodule Prismatic.Agents.Validation.NablaMCPTools do
               type: "object",
               properties: %{
                 type: %{type: "string", description: "Finding type"},
-                confidence: %{type: "number", minimum: 0.0, maximum: 1.0, description: "Confidence score"},
-                evidence: %{type: "array", items: %{type: "string"}, description: "Evidence sources"},
-                source_reliability: %{type: "number", minimum: 0.0, maximum: 1.0, description: "Source reliability"}
+                confidence: %{
+                  type: "number",
+                  minimum: 0.0,
+                  maximum: 1.0,
+                  description: "Confidence score"
+                },
+                evidence: %{
+                  type: "array",
+                  items: %{type: "string"},
+                  description: "Evidence sources"
+                },
+                source_reliability: %{
+                  type: "number",
+                  minimum: 0.0,
+                  maximum: 1.0,
+                  description: "Source reliability"
+                }
               },
               required: ["type", "confidence"]
             },
@@ -177,7 +215,7 @@ defmodule Prismatic.Agents.Validation.NablaMCPTools do
             type: "integer",
             description: "Number of Monte Carlo samples",
             minimum: 1000,
-            maximum: 100000,
+            maximum: 100_000,
             default: 10000
           }
         },
@@ -201,7 +239,12 @@ defmodule Prismatic.Agents.Validation.NablaMCPTools do
               properties: %{
                 type: %{type: "string", description: "Finding type"},
                 name: %{type: "string", description: "Finding identifier"},
-                confidence: %{type: "number", minimum: 0.0, maximum: 1.0, description: "Prior confidence"}
+                confidence: %{
+                  type: "number",
+                  minimum: 0.0,
+                  maximum: 1.0,
+                  description: "Prior confidence"
+                }
               },
               required: ["type", "confidence"]
             },
@@ -212,8 +255,17 @@ defmodule Prismatic.Agents.Validation.NablaMCPTools do
             properties: %{
               finding_id: %{type: "string", description: "ID of finding to update"},
               type: %{type: "string", description: "Evidence type"},
-              result: %{type: "string", enum: ["confirmed", "refuted", "uncertain"], description: "Evidence result"},
-              confidence: %{type: "number", minimum: 0.0, maximum: 1.0, description: "Evidence confidence"},
+              result: %{
+                type: "string",
+                enum: ["confirmed", "refuted", "uncertain"],
+                description: "Evidence result"
+              },
+              confidence: %{
+                type: "number",
+                minimum: 0.0,
+                maximum: 1.0,
+                description: "Evidence confidence"
+              },
               source: %{type: "string", description: "Evidence source"},
               timestamp: %{type: "string", format: "date-time", description: "Evidence timestamp"}
             },
@@ -258,10 +310,19 @@ defmodule Prismatic.Agents.Validation.NablaMCPTools do
             items: %{
               type: "object",
               properties: %{
-                confidence: %{type: "number", minimum: 0.0, maximum: 1.0, description: "Predicted confidence"},
+                confidence: %{
+                  type: "number",
+                  minimum: 0.0,
+                  maximum: 1.0,
+                  description: "Predicted confidence"
+                },
                 actual_outcome: %{type: "boolean", description: "Actual outcome (true/false)"},
                 finding_type: %{type: "string", description: "Type of finding"},
-                timestamp: %{type: "string", format: "date-time", description: "Prediction timestamp"}
+                timestamp: %{
+                  type: "string",
+                  format: "date-time",
+                  description: "Prediction timestamp"
+                }
               },
               required: ["confidence", "actual_outcome"]
             },
@@ -300,7 +361,8 @@ defmodule Prismatic.Agents.Validation.NablaMCPTools do
   defp aggregate_confidence_tool do
     %{
       name: "nabla.aggregate_confidence",
-      description: "Aggregate confidence scores from multiple validation sources with conflict resolution",
+      description:
+        "Aggregate confidence scores from multiple validation sources with conflict resolution",
       input_schema: %{
         type: "object",
         properties: %{
@@ -309,10 +371,28 @@ defmodule Prismatic.Agents.Validation.NablaMCPTools do
             items: %{
               type: "object",
               properties: %{
-                source: %{type: "string", description: "Source identifier (e.g., 'prolog_agent', 'lean4_agent')"},
-                confidence: %{type: "number", minimum: 0.0, maximum: 1.0, description: "Confidence score from source"},
-                weight: %{type: "number", minimum: 0.0, maximum: 1.0, description: "Source weight"},
-                reliability: %{type: "number", minimum: 0.0, maximum: 1.0, description: "Source reliability"},
+                source: %{
+                  type: "string",
+                  description: "Source identifier (e.g., 'prolog_agent', 'lean4_agent')"
+                },
+                confidence: %{
+                  type: "number",
+                  minimum: 0.0,
+                  maximum: 1.0,
+                  description: "Confidence score from source"
+                },
+                weight: %{
+                  type: "number",
+                  minimum: 0.0,
+                  maximum: 1.0,
+                  description: "Source weight"
+                },
+                reliability: %{
+                  type: "number",
+                  minimum: 0.0,
+                  maximum: 1.0,
+                  description: "Source reliability"
+                },
                 timestamp: %{type: "string", format: "date-time", description: "Score timestamp"}
               },
               required: ["source", "confidence"]
@@ -382,31 +462,36 @@ defmodule Prismatic.Agents.Validation.NablaMCPTools do
 
     case GenServer.call(nabla_agent, {:execute_task, task}, 60_000) do
       {:ok, result} ->
-        {:ok, %{
-          success: true,
-          findings_count: result.findings_count,
-          method: result.method,
-          domain: result.domain,
-          overall_confidence: result.overall_confidence,
-          individual_scores: result.individual_scores,
-          meta_confidence: result.meta_confidence,
-          network_complexity: result.network_complexity,
-          computation_time_ms: result.computation_time_ms,
-          scored_at: result.scored_at
-        }}
+        {:ok,
+         %{
+           success: true,
+           findings_count: result.findings_count,
+           method: result.method,
+           domain: result.domain,
+           overall_confidence: result.overall_confidence,
+           individual_scores: result.individual_scores,
+           meta_confidence: result.meta_confidence,
+           network_complexity: result.network_complexity,
+           computation_time_ms: result.computation_time_ms,
+           scored_at: result.scored_at
+         }}
 
       {:error, reason} ->
-        {:error, %{
-          success: false,
-          error: inspect(reason),
-          message: "Confidence scoring failed"
-        }}
+        {:error,
+         %{
+           success: false,
+           error: inspect(reason),
+           message: "Confidence scoring failed"
+         }}
     end
   end
 
   defp handle_quantify_uncertainty(params, nabla_agent) do
     findings = Map.get(params, "findings", [])
-    uncertainty_types = Map.get(params, "uncertainty_types", ["aleatory", "epistemic", "model", "measurement"])
+
+    uncertainty_types =
+      Map.get(params, "uncertainty_types", ["aleatory", "epistemic", "model", "measurement"])
+
     propagation_method = Map.get(params, "propagation_method", "monte_carlo")
     confidence_intervals = Map.get(params, "confidence_intervals", [0.68, 0.95, 0.99])
     samples = Map.get(params, "samples", 10_000)
@@ -427,26 +512,28 @@ defmodule Prismatic.Agents.Validation.NablaMCPTools do
 
     case GenServer.call(nabla_agent, {:execute_task, task}, 60_000) do
       {:ok, result} ->
-        {:ok, %{
-          success: true,
-          findings_count: result.findings_count,
-          aleatory_uncertainty: result.aleatory_uncertainty,
-          epistemic_uncertainty: result.epistemic_uncertainty,
-          model_uncertainty: result.model_uncertainty,
-          measurement_uncertainty: result.measurement_uncertainty,
-          total_uncertainty: result.total_uncertainty,
-          confidence_intervals: result.confidence_intervals,
-          propagation_method: result.propagation_method,
-          computation_time_ms: result.computation_time_ms,
-          quantified_at: result.quantified_at
-        }}
+        {:ok,
+         %{
+           success: true,
+           findings_count: result.findings_count,
+           aleatory_uncertainty: result.aleatory_uncertainty,
+           epistemic_uncertainty: result.epistemic_uncertainty,
+           model_uncertainty: result.model_uncertainty,
+           measurement_uncertainty: result.measurement_uncertainty,
+           total_uncertainty: result.total_uncertainty,
+           confidence_intervals: result.confidence_intervals,
+           propagation_method: result.propagation_method,
+           computation_time_ms: result.computation_time_ms,
+           quantified_at: result.quantified_at
+         }}
 
       {:error, reason} ->
-        {:error, %{
-          success: false,
-          error: inspect(reason),
-          message: "Uncertainty quantification failed"
-        }}
+        {:error,
+         %{
+           success: false,
+           error: inspect(reason),
+           message: "Uncertainty quantification failed"
+         }}
     end
   end
 
@@ -470,31 +557,41 @@ defmodule Prismatic.Agents.Validation.NablaMCPTools do
 
     case GenServer.call(nabla_agent, {:execute_task, task}, 60_000) do
       {:ok, result} ->
-        {:ok, %{
-          success: true,
-          prior_findings_count: result.prior_findings_count,
-          target_finding_id: result.target_finding_id,
-          evidence_incorporated: result.evidence_incorporated,
-          updated_findings: result.updated_findings,
-          update_method: result.update_method,
-          evidence_weight: result.evidence_weight,
-          temporal_factor: result.temporal_factor,
-          computation_time_ms: result.computation_time_ms,
-          updated_at: result.updated_at
-        }}
+        {:ok,
+         %{
+           success: true,
+           prior_findings_count: result.prior_findings_count,
+           target_finding_id: result.target_finding_id,
+           evidence_incorporated: result.evidence_incorporated,
+           updated_findings: result.updated_findings,
+           update_method: result.update_method,
+           evidence_weight: result.evidence_weight,
+           temporal_factor: result.temporal_factor,
+           computation_time_ms: result.computation_time_ms,
+           updated_at: result.updated_at
+         }}
 
       {:error, reason} ->
-        {:error, %{
-          success: false,
-          error: inspect(reason),
-          message: "Bayesian update failed"
-        }}
+        {:error,
+         %{
+           success: false,
+           error: inspect(reason),
+           message: "Bayesian update failed"
+         }}
     end
   end
 
   defp handle_meta_analysis(params, nabla_agent) do
     confidence_scores = Map.get(params, "confidence_scores", [])
-    analysis_types = Map.get(params, "analysis_types", ["calibration", "overconfidence", "underconfidence", "reliability"])
+
+    analysis_types =
+      Map.get(params, "analysis_types", [
+        "calibration",
+        "overconfidence",
+        "underconfidence",
+        "reliability"
+      ])
+
     calibration_bins = Map.get(params, "calibration_bins", 10)
     bootstrap_samples = Map.get(params, "bootstrap_samples", 1000)
 
@@ -513,25 +610,27 @@ defmodule Prismatic.Agents.Validation.NablaMCPTools do
 
     case GenServer.call(nabla_agent, {:execute_task, task}, 60_000) do
       {:ok, result} ->
-        {:ok, %{
-          success: true,
-          data_points: result.data_points,
-          calibration_score: result.calibration_score,
-          overconfidence_bias: result.overconfidence_bias,
-          underconfidence_bias: result.underconfidence_bias,
-          reliability_index: result.reliability_index,
-          brier_score: result.brier_score,
-          analysis_types: result.analysis_types,
-          computation_time_ms: result.computation_time_ms,
-          analyzed_at: result.analyzed_at
-        }}
+        {:ok,
+         %{
+           success: true,
+           data_points: result.data_points,
+           calibration_score: result.calibration_score,
+           overconfidence_bias: result.overconfidence_bias,
+           underconfidence_bias: result.underconfidence_bias,
+           reliability_index: result.reliability_index,
+           brier_score: result.brier_score,
+           analysis_types: result.analysis_types,
+           computation_time_ms: result.computation_time_ms,
+           analyzed_at: result.analyzed_at
+         }}
 
       {:error, reason} ->
-        {:error, %{
-          success: false,
-          error: inspect(reason),
-          message: "Meta-epistemic analysis failed"
-        }}
+        {:error,
+         %{
+           success: false,
+           error: inspect(reason),
+           message: "Meta-epistemic analysis failed"
+         }}
     end
   end
 
@@ -553,52 +652,56 @@ defmodule Prismatic.Agents.Validation.NablaMCPTools do
 
     case GenServer.call(nabla_agent, {:execute_task, task}, 60_000) do
       {:ok, result} ->
-        {:ok, %{
-          success: true,
-          source_count: result.source_count,
-          aggregated_confidence: result.aggregated_confidence,
-          aggregation_method: result.aggregation_method,
-          conflicts_detected: result.conflicts_detected,
-          conflicts_resolved: result.conflicts_resolved,
-          source_contributions: result.source_contributions,
-          computation_time_ms: result.computation_time_ms,
-          aggregated_at: result.aggregated_at
-        }}
+        {:ok,
+         %{
+           success: true,
+           source_count: result.source_count,
+           aggregated_confidence: result.aggregated_confidence,
+           aggregation_method: result.aggregation_method,
+           conflicts_detected: result.conflicts_detected,
+           conflicts_resolved: result.conflicts_resolved,
+           source_contributions: result.source_contributions,
+           computation_time_ms: result.computation_time_ms,
+           aggregated_at: result.aggregated_at
+         }}
 
       {:error, reason} ->
-        {:error, %{
-          success: false,
-          error: inspect(reason),
-          message: "Confidence aggregation failed"
-        }}
+        {:error,
+         %{
+           success: false,
+           error: inspect(reason),
+           message: "Confidence aggregation failed"
+         }}
     end
   end
 
   defp handle_get_stats(_params, nabla_agent) do
     case GenServer.call(nabla_agent, :health_check) do
       {:ok, health} ->
-        {:ok, %{
-          success: true,
-          status: health.status,
-          nabla_engine: health.nabla_engine,
-          scoring_count: health.scoring_count,
-          uncertainty_count: health.uncertainty_count,
-          bayesian_update_count: health.bayesian_update_count,
-          meta_analysis_count: health.meta_analysis_count,
-          aggregation_count: health.aggregation_count,
-          confidence_models_loaded: health.confidence_models_loaded,
-          consciousness_level: health.consciousness_level,
-          engine_stats: health.engine_stats,
-          performance_metrics: health.performance_metrics,
-          last_scoring: health.last_scoring
-        }}
+        {:ok,
+         %{
+           success: true,
+           status: health.status,
+           nabla_engine: health.nabla_engine,
+           scoring_count: health.scoring_count,
+           uncertainty_count: health.uncertainty_count,
+           bayesian_update_count: health.bayesian_update_count,
+           meta_analysis_count: health.meta_analysis_count,
+           aggregation_count: health.aggregation_count,
+           confidence_models_loaded: health.confidence_models_loaded,
+           consciousness_level: health.consciousness_level,
+           engine_stats: health.engine_stats,
+           performance_metrics: health.performance_metrics,
+           last_scoring: health.last_scoring
+         }}
 
       {:error, reason} ->
-        {:error, %{
-          success: false,
-          error: inspect(reason),
-          message: "Failed to get agent statistics"
-        }}
+        {:error,
+         %{
+           success: false,
+           error: inspect(reason),
+           message: "Failed to get agent statistics"
+         }}
     end
   end
 
@@ -607,12 +710,19 @@ defmodule Prismatic.Agents.Validation.NablaMCPTools do
   defp register_tool(mcp_server, tool, nabla_agent) do
     # Register tool with MCP server
     # This would integrate with the actual MCP server implementation
-    case GenServer.call(mcp_server, {:register_tool, tool.name, tool.description, tool.input_schema}) do
+    case GenServer.call(
+           mcp_server,
+           {:register_tool, tool.name, tool.description, tool.input_schema}
+         ) do
       :ok ->
         # Register handler
-        GenServer.call(mcp_server, {:register_handler, tool.name, fn params ->
-          tool.handler.(params, nabla_agent)
-        end})
+        GenServer.call(
+          mcp_server,
+          {:register_handler, tool.name,
+           fn params ->
+             tool.handler.(params, nabla_agent)
+           end}
+        )
 
       {:error, reason} ->
         {:error, reason}
@@ -746,10 +856,16 @@ defmodule Prismatic.Agents.Validation.NablaMCPTools do
   end
 
   defp get_tool_schema("nabla.score_confidence"), do: {:ok, score_confidence_tool().input_schema}
-  defp get_tool_schema("nabla.quantify_uncertainty"), do: {:ok, quantify_uncertainty_tool().input_schema}
+
+  defp get_tool_schema("nabla.quantify_uncertainty"),
+    do: {:ok, quantify_uncertainty_tool().input_schema}
+
   defp get_tool_schema("nabla.bayesian_update"), do: {:ok, bayesian_update_tool().input_schema}
   defp get_tool_schema("nabla.meta_analysis"), do: {:ok, meta_analysis_tool().input_schema}
-  defp get_tool_schema("nabla.aggregate_confidence"), do: {:ok, aggregate_confidence_tool().input_schema}
+
+  defp get_tool_schema("nabla.aggregate_confidence"),
+    do: {:ok, aggregate_confidence_tool().input_schema}
+
   defp get_tool_schema("nabla.get_stats"), do: {:ok, get_stats_tool().input_schema}
   defp get_tool_schema(_), do: {:error, :unknown_tool}
 
@@ -757,9 +873,10 @@ defmodule Prismatic.Agents.Validation.NablaMCPTools do
     required_fields = Map.get(schema, :required, [])
 
     # Check required fields
-    missing_fields = Enum.filter(required_fields, fn field ->
-      not Map.has_key?(params, field)
-    end)
+    missing_fields =
+      Enum.filter(required_fields, fn field ->
+        not Map.has_key?(params, field)
+      end)
 
     if Enum.empty?(missing_fields) do
       :ok

@@ -319,7 +319,7 @@ defmodule Prismatic.Analytics do
     %{
       tasks_completed: 5,
       success_rate: 0.92,
-      average_completion_time: 3600000,
+      average_completion_time: 3_600_000,
       quality_score: 0.88
     }
   end

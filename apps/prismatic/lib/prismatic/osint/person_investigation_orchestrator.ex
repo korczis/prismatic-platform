@@ -433,7 +433,9 @@ defmodule Prismatic.OSINT.PersonInvestigationOrchestrator do
       "Verify property valuations and acquisition methods"
     )
     |> maybe_add_recommendation(
-      Enum.any?(profile.financial_declarations, fn d -> d.net_worth && d.net_worth > 10_000_000 end),
+      Enum.any?(profile.financial_declarations, fn d ->
+        d.net_worth && d.net_worth > 10_000_000
+      end),
       "Review high-value asset declarations for accuracy"
     )
   end

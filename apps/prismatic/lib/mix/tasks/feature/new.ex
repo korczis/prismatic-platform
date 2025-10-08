@@ -59,8 +59,15 @@ defmodule Mix.Tasks.Feature.New do
     Mix.shell().info("✅ Feature '#{slug}' created successfully!")
     Mix.shell().info("")
     Mix.shell().info("Next steps:")
-    Mix.shell().info("  1. Implement the feature in apps/prismatic_web/lib/prismatic_web/live/#{context.file_name}")
-    Mix.shell().info("  2. Run tests: mix test apps/prismatic_web/test/prismatic_web/live/#{context.test_file_name}")
+
+    Mix.shell().info(
+      "  1. Implement the feature in apps/prismatic_web/lib/prismatic_web/live/#{context.file_name}"
+    )
+
+    Mix.shell().info(
+      "  2. Run tests: mix test apps/prismatic_web/test/prismatic_web/live/#{context.test_file_name}"
+    )
+
     Mix.shell().info("  3. Verify: mix feature.verify --slug #{slug}")
     Mix.shell().info("  4. Visit: http://localhost:4000#{context.route_path}")
   end
@@ -73,10 +80,11 @@ defmodule Mix.Tasks.Feature.New do
 
   defp build_context(slug, opts) do
     # Convert slug to module name: "system-health-panel" -> "SystemHealthPanel"
-    module_name = slug
-                  |> String.split("-")
-                  |> Enum.map(&String.capitalize/1)
-                  |> Enum.join("")
+    module_name =
+      slug
+      |> String.split("-")
+      |> Enum.map(&String.capitalize/1)
+      |> Enum.join("")
 
     file_name = "#{String.replace(slug, "-", "_")}_live.ex"
     test_file_name = "#{String.replace(slug, "-", "_")}_live_test.exs"
@@ -195,7 +203,9 @@ defmodule Mix.Tasks.Feature.New do
     end
     """
 
-    route_test_path = "apps/prismatic_web/test/prismatic_web/routes/#{context.slug}_route_test.exs"
+    route_test_path =
+      "apps/prismatic_web/test/prismatic_web/routes/#{context.slug}_route_test.exs"
+
     File.mkdir_p!("apps/prismatic_web/test/prismatic_web/routes")
     File.write!(route_test_path, route_test)
     Mix.shell().info("     ✓ Created #{route_test_path}")
@@ -227,9 +237,16 @@ defmodule Mix.Tasks.Feature.New do
 
   defp add_navigation(context) do
     Mix.shell().info("  🧭 Adding navigation item...")
-    Mix.shell().info("     ⚠ Manual step: Add navigation item to apps/prismatic_web/lib/prismatic_web/components/navigation.ex")
+
+    Mix.shell().info(
+      "     ⚠ Manual step: Add navigation item to apps/prismatic_web/lib/prismatic_web/components/navigation.ex"
+    )
+
     Mix.shell().info("        Suggested item:")
-    Mix.shell().info("        <.nav_link navigate=\"#{context.route_path}\">#{context.module_name}</.nav_link>")
+
+    Mix.shell().info(
+      "        <.nav_link navigate=\"#{context.route_path}\">#{context.module_name}</.nav_link>"
+    )
   end
 
   defp create_todo(context) do

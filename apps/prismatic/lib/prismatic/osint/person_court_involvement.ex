@@ -38,11 +38,27 @@ defmodule Prismatic.OSINT.PersonCourtInvolvement do
   def changeset(involvement, attrs) do
     involvement
     |> cast(attrs, [
-      :person_id, :case_number, :court_name, :court_type, :role,
-      :involvement_type, :case_type, :case_subject, :case_description,
-      :filing_date, :hearing_dates, :verdict_date, :verdict,
-      :verdict_summary, :penalties, :damages_awarded, :case_status,
-      :source_url, :source_document_id, :related_persons, :metadata
+      :person_id,
+      :case_number,
+      :court_name,
+      :court_type,
+      :role,
+      :involvement_type,
+      :case_type,
+      :case_subject,
+      :case_description,
+      :filing_date,
+      :hearing_dates,
+      :verdict_date,
+      :verdict,
+      :verdict_summary,
+      :penalties,
+      :damages_awarded,
+      :case_status,
+      :source_url,
+      :source_document_id,
+      :related_persons,
+      :metadata
     ])
     |> validate_required([:person_id, :case_number, :court_name, :role])
     |> foreign_key_constraint(:person_id)

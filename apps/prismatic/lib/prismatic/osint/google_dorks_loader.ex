@@ -19,7 +19,8 @@ defmodule Prismatic.OSINT.GoogleDorksLoader do
   alias Prismatic.Repo
 
   # Get the umbrella root directory (two levels up from apps/prismatic)
-  @dorks_base_path Path.join([File.cwd!(), "..", "..", "data", "dorks", "categories"]) |> Path.expand()
+  @dorks_base_path Path.join([File.cwd!(), "..", "..", "data", "dorks", "categories"])
+                   |> Path.expand()
   @batch_size 100
   @supported_extensions [".md", ".markdown"]
 
@@ -35,15 +36,15 @@ defmodule Prismatic.OSINT.GoogleDorksLoader do
   ]
 
   @type load_result :: %__MODULE__{
-    total_files: non_neg_integer(),
-    processed_files: non_neg_integer(),
-    successful_imports: non_neg_integer(),
-    failed_imports: non_neg_integer(),
-    skipped_files: non_neg_integer(),
-    errors: [map()],
-    start_time: DateTime.t(),
-    categories_processed: [String.t()]
-  }
+          total_files: non_neg_integer(),
+          processed_files: non_neg_integer(),
+          successful_imports: non_neg_integer(),
+          failed_imports: non_neg_integer(),
+          skipped_files: non_neg_integer(),
+          errors: [map()],
+          start_time: DateTime.t(),
+          categories_processed: [String.t()]
+        }
 
   @doc """
   Loads all Google Dorks from markdown files in the data/dorks/categories directory.
@@ -87,8 +88,8 @@ defmodule Prismatic.OSINT.GoogleDorksLoader do
     }
 
     with {:ok, result} <- maybe_clear_existing_dorks(result, force_reload, dry_run),
-         {:ok, result} <- discover_and_process_files(result, categories, batch_size, validate, dry_run) do
-
+         {:ok, result} <-
+           discover_and_process_files(result, categories, batch_size, validate, dry_run) do
       duration = DateTime.diff(DateTime.utc_now(), start_time, :millisecond)
 
       Logger.info("Google Dorks loading completed", %{
@@ -125,18 +126,19 @@ defmodule Prismatic.OSINT.GoogleDorksLoader do
     with {:ok, content} <- File.read(file_path),
          {:ok, frontmatter, _body} <- parse_frontmatter(content),
          {:ok, validated_data} <- validate_frontmatter(frontmatter, file_path) do
-
       # Add metadata about the file
-      data_with_metadata = Map.merge(validated_data, %{
-        "source_file" => file_path,
-        "file_modified_at" => get_file_modified_time(file_path),
-        "category_path" => extract_category_path(file_path)
-      })
+      data_with_metadata =
+        Map.merge(validated_data, %{
+          "source_file" => file_path,
+          "file_modified_at" => get_file_modified_time(file_path),
+          "category_path" => extract_category_path(file_path)
+        })
 
       {:ok, data_with_metadata}
     else
       {:error, :enoent} ->
         {:error, "File not found: #{file_path}"}
+
       {:error, reason} ->
         {:error, "Failed to parse #{file_path}: #{inspect(reason)}"}
     end
@@ -176,10 +178,12 @@ defmodule Prismatic.OSINT.GoogleDorksLoader do
   # Private functions
 
   defp maybe_clear_existing_dorks(result, false, _dry_run), do: {:ok, result}
+
   defp maybe_clear_existing_dorks(result, true, true) do
     Logger.info("Dry run: Would clear existing Google Dorks")
     {:ok, result}
   end
+
   defp maybe_clear_existing_dorks(result, true, false) do
     Logger.info("Clearing existing Google Dorks")
 
@@ -187,6 +191,7 @@ defmodule Prismatic.OSINT.GoogleDorksLoader do
       {count, _} ->
         Logger.info("Cleared #{count} existing Google Dorks")
         {:ok, result}
+
       error ->
         Logger.error("Failed to clear existing dorks: #{inspect(error)}")
         {:error, "Failed to clear existing dorks"}
@@ -194,11 +199,12 @@ defmodule Prismatic.OSINT.GoogleDorksLoader do
   end
 
   defp discover_and_process_files(result, categories, batch_size, validate, dry_run) do
-    target_dirs = if Enum.empty?(categories) do
-      list_all_category_directories()
-    else
-      filter_category_directories(categories)
-    end
+    target_dirs =
+      if Enum.empty?(categories) do
+        list_all_category_directories()
+      else
+        filter_category_directories(categories)
+      end
 
     case target_dirs do
       [] ->
@@ -221,9 +227,11 @@ defmodule Prismatic.OSINT.GoogleDorksLoader do
 
       case process_category_directory(acc_result, dir, batch_size, validate, dry_run) do
         {:ok, updated_result} ->
-          updated_result = %{updated_result |
-            categories_processed: [category_name | updated_result.categories_processed]
+          updated_result = %{
+            updated_result
+            | categories_processed: [category_name | updated_result.categories_processed]
           }
+
           {:cont, {:ok, updated_result}}
 
         {:error, reason} ->
@@ -248,27 +256,53 @@ defmodule Prismatic.OSINT.GoogleDorksLoader do
   end
 
   defp process_file_batch(result, file_batch, validate, dry_run) do
-    batch_results = Task.async_stream(file_batch, fn file_path ->
-      process_single_file(file_path, validate, dry_run)
-    end, max_concurrency: 4, timeout: 30_000)
-    |> Enum.to_list()
+    batch_results =
+      Task.async_stream(
+        file_batch,
+        fn file_path ->
+          process_single_file(file_path, validate, dry_run)
+        end,
+        max_concurrency: 4,
+        timeout: 30_000
+      )
+      |> Enum.to_list()
 
     # Aggregate results
     Enum.reduce(batch_results, {:ok, result}, fn
       {:ok, {:ok, :imported}}, {:ok, acc} ->
-        {:ok, %{acc | processed_files: acc.processed_files + 1, successful_imports: acc.successful_imports + 1}}
+        {:ok,
+         %{
+           acc
+           | processed_files: acc.processed_files + 1,
+             successful_imports: acc.successful_imports + 1
+         }}
 
       {:ok, {:ok, :skipped}}, {:ok, acc} ->
-        {:ok, %{acc | processed_files: acc.processed_files + 1, skipped_files: acc.skipped_files + 1}}
+        {:ok,
+         %{acc | processed_files: acc.processed_files + 1, skipped_files: acc.skipped_files + 1}}
 
       {:ok, {:error, error}}, {:ok, acc} ->
         updated_errors = [error | acc.errors]
-        {:ok, %{acc | processed_files: acc.processed_files + 1, failed_imports: acc.failed_imports + 1, errors: updated_errors}}
+
+        {:ok,
+         %{
+           acc
+           | processed_files: acc.processed_files + 1,
+             failed_imports: acc.failed_imports + 1,
+             errors: updated_errors
+         }}
 
       {:exit, reason}, {:ok, acc} ->
         error = %{type: :task_exit, reason: reason, file: "unknown"}
         updated_errors = [error | acc.errors]
-        {:ok, %{acc | processed_files: acc.processed_files + 1, failed_imports: acc.failed_imports + 1, errors: updated_errors}}
+
+        {:ok,
+         %{
+           acc
+           | processed_files: acc.processed_files + 1,
+             failed_imports: acc.failed_imports + 1,
+             errors: updated_errors
+         }}
 
       _, {:error, _} = error ->
         error
@@ -278,7 +312,6 @@ defmodule Prismatic.OSINT.GoogleDorksLoader do
   defp process_single_file(file_path, validate, dry_run) do
     with {:ok, dork_data} <- parse_markdown_file(file_path),
          {:ok, _validated_data} <- maybe_validate_dork(dork_data, validate) do
-
       if dry_run do
         {:ok, :skipped}
       else
@@ -294,6 +327,7 @@ defmodule Prismatic.OSINT.GoogleDorksLoader do
   end
 
   defp maybe_validate_dork(dork_data, false), do: {:ok, dork_data}
+
   defp maybe_validate_dork(dork_data, true) do
     # Additional validation beyond what's in the schema
     case GoogleDork.changeset(%GoogleDork{}, normalize_dork_data(dork_data)) do
@@ -338,10 +372,20 @@ defmodule Prismatic.OSINT.GoogleDorksLoader do
   defp extract_metadata(data) do
     # Extract additional metadata not covered by main schema
     metadata_keys = [
-      "risk_level", "legal_status", "effectiveness", "false_positive_rate",
-      "intelligence_value", "data_sensitivity", "collection_method",
-      "attribution_risk", "qa_status", "version", "created_date",
-      "last_updated", "category_path", "source_file"
+      "risk_level",
+      "legal_status",
+      "effectiveness",
+      "false_positive_rate",
+      "intelligence_value",
+      "data_sensitivity",
+      "collection_method",
+      "attribution_risk",
+      "qa_status",
+      "version",
+      "created_date",
+      "last_updated",
+      "category_path",
+      "source_file"
     ]
 
     Enum.reduce(metadata_keys, %{}, fn key, acc ->
@@ -375,13 +419,14 @@ defmodule Prismatic.OSINT.GoogleDorksLoader do
   defp validate_frontmatter(frontmatter, file_path) do
     required_fields = ["name", "query_template"]
 
-    missing_fields = Enum.filter(required_fields, fn field ->
-      case Map.get(frontmatter, field) do
-        nil -> true
-        "" -> true
-        _ -> false
-      end
-    end)
+    missing_fields =
+      Enum.filter(required_fields, fn field ->
+        case Map.get(frontmatter, field) do
+          nil -> true
+          "" -> true
+          _ -> false
+        end
+      end)
 
     if Enum.empty?(missing_fields) do
       {:ok, frontmatter}
@@ -428,22 +473,24 @@ defmodule Prismatic.OSINT.GoogleDorksLoader do
     if File.exists?(@dorks_base_path) do
       categories = list_all_category_directories()
 
-      structure = Enum.reduce(categories, %{}, fn category_dir, acc ->
-        category_name = Path.basename(category_dir)
-        files = find_markdown_files(category_dir)
+      structure =
+        Enum.reduce(categories, %{}, fn category_dir, acc ->
+          category_name = Path.basename(category_dir)
+          files = find_markdown_files(category_dir)
 
-        subcategories = analyze_subcategories(category_dir)
+          subcategories = analyze_subcategories(category_dir)
 
-        Map.put(acc, category_name, %{
-          path: category_dir,
-          files: length(files),
-          subcategories: subcategories
-        })
-      end)
+          Map.put(acc, category_name, %{
+            path: category_dir,
+            files: length(files),
+            subcategories: subcategories
+          })
+        end)
 
-      total_files = structure
-                   |> Map.values()
-                   |> Enum.reduce(0, fn %{files: count}, acc -> acc + count end)
+      total_files =
+        structure
+        |> Map.values()
+        |> Enum.reduce(0, fn %{files: count}, acc -> acc + count end)
 
       %{
         exists: true,

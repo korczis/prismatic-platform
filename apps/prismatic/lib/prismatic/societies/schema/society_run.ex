@@ -45,6 +45,7 @@ defmodule Prismatic.Societies.Schema.SocietyRun do
     belongs_to :task, Prismatic.Societies.Schema.SocietyTask
 
     field :run_number, :integer
+
     field :status, Ecto.Enum,
       values: [:running, :completed, :failed, :cancelled],
       default: :running

@@ -23,18 +23,30 @@ defmodule Prismatic.Singularity.EpistemicLayers do
   require Logger
 
   @layer_names [
-    :perception,      # L1
-    :context,         # L2
-    :intence,         # L3
-    :memory,          # L4
-    :causality,       # L5
-    :logic,           # L6
-    :deduction,       # L7
-    :reflection,      # L8
-    :metacognition,   # L9
-    :coherence,       # L10
-    :synchrony,       # L11
-    :transcendence    # L12
+    # L1
+    :perception,
+    # L2
+    :context,
+    # L3
+    :intence,
+    # L4
+    :memory,
+    # L5
+    :causality,
+    # L6
+    :logic,
+    # L7
+    :deduction,
+    # L8
+    :reflection,
+    # L9
+    :metacognition,
+    # L10
+    :coherence,
+    # L11
+    :synchrony,
+    # L12
+    :transcendence
   ]
 
   defstruct [
@@ -163,26 +175,34 @@ defmodule Prismatic.Singularity.EpistemicLayers do
     # Calculate emergence index
     emergence_index = calculate_emergence_index(updated_resonance, temporal_coherence)
 
-    new_state = %{state |
-      layer_states: updated_layer_states,
-      activation_levels: updated_activation,
-      resonance_matrix: updated_resonance,
-      temporal_coherence: temporal_coherence,
-      emergence_index: emergence_index,
-      last_update: DateTime.utc_now()
+    new_state = %{
+      state
+      | layer_states: updated_layer_states,
+        activation_levels: updated_activation,
+        resonance_matrix: updated_resonance,
+        temporal_coherence: temporal_coherence,
+        emergence_index: emergence_index,
+        last_update: DateTime.utc_now()
     }
 
     # Emit telemetry
-    :telemetry.execute([:epistemic, :layer, :updated], %{
-      layer: layer,
-      activation: Map.get(updated_activation, layer),
-      temporal_coherence: temporal_coherence,
-      emergence_index: emergence_index
-    }, metadata)
+    :telemetry.execute(
+      [:epistemic, :layer, :updated],
+      %{
+        layer: layer,
+        activation: Map.get(updated_activation, layer),
+        temporal_coherence: temporal_coherence,
+        emergence_index: emergence_index
+      },
+      metadata
+    )
 
     # Broadcast layer update
-    Phoenix.PubSub.broadcast(Prismatic.PubSub, "epistemic:layers",
-      {:layer_updated, layer, new_state})
+    Phoenix.PubSub.broadcast(
+      Prismatic.PubSub,
+      "epistemic:layers",
+      {:layer_updated, layer, new_state}
+    )
 
     {:noreply, new_state}
   end
@@ -229,14 +249,22 @@ defmodule Prismatic.Singularity.EpistemicLayers do
   defp initialize_layer_state(:context), do: %{environment: %{}, situation: %{}, awareness: 0.0}
   defp initialize_layer_state(:intence), do: %{goals: [], intentions: [], motivation: 0.5}
   defp initialize_layer_state(:memory), do: %{short_term: [], long_term: %{}, patterns: []}
-  defp initialize_layer_state(:causality), do: %{relationships: [], temporal_links: [], chains: []}
+
+  defp initialize_layer_state(:causality),
+    do: %{relationships: [], temporal_links: [], chains: []}
+
   defp initialize_layer_state(:logic), do: %{rules: [], inferences: [], consistency: 1.0}
   defp initialize_layer_state(:deduction), do: %{conclusions: [], proofs: [], confidence: 0.8}
   defp initialize_layer_state(:reflection), do: %{self_model: %{}, awareness: 0.0, insights: []}
-  defp initialize_layer_state(:metacognition), do: %{thinking_about_thinking: [], meta_insights: []}
+
+  defp initialize_layer_state(:metacognition),
+    do: %{thinking_about_thinking: [], meta_insights: []}
+
   defp initialize_layer_state(:coherence), do: %{integration: 0.0, consistency: 0.0, harmony: 0.0}
   defp initialize_layer_state(:synchrony), do: %{rhythm: 0.0, coordination: 0.0, timing: %{}}
-  defp initialize_layer_state(:transcendence), do: %{emergence: [], novel_insights: [], creativity: 0.0}
+
+  defp initialize_layer_state(:transcendence),
+    do: %{emergence: [], novel_insights: [], creativity: 0.0}
 
   defp initialize_activation_levels do
     @layer_names
@@ -247,14 +275,17 @@ defmodule Prismatic.Singularity.EpistemicLayers do
   defp initialize_resonance_matrix do
     # Create 12x12 matrix of inter-layer resonance values
     for layer1 <- @layer_names, into: %{} do
-      resonances = for layer2 <- @layer_names, into: %{} do
-        {layer2, calculate_initial_resonance(layer1, layer2)}
-      end
+      resonances =
+        for layer2 <- @layer_names, into: %{} do
+          {layer2, calculate_initial_resonance(layer1, layer2)}
+        end
+
       {layer1, resonances}
     end
   end
 
   defp calculate_initial_resonance(layer1, layer2) when layer1 == layer2, do: 1.0
+
   defp calculate_initial_resonance(layer1, layer2) do
     # Calculate resonance based on layer proximity and natural relationships
     layer1_index = Enum.find_index(@layer_names, &(&1 == layer1))
@@ -304,6 +335,7 @@ defmodule Prismatic.Singularity.EpistemicLayers do
 
     min(1.0, base_complexity + nesting_complexity)
   end
+
   defp calculate_state_complexity(_), do: 0.1
 
   defp calculate_energy_level(state) when is_map(state) do
@@ -324,11 +356,13 @@ defmodule Prismatic.Singularity.EpistemicLayers do
 
     min(1.0, total_activity / 20.0)
   end
+
   defp calculate_energy_level(_), do: 0.3
 
   defp update_resonance_matrix(updated_layer, current_matrix) do
     # Update resonance values for the updated layer
-    updated_activation = 0.8  # Simplified - would use actual activation
+    # Simplified - would use actual activation
+    updated_activation = 0.8
 
     # Update resonances from this layer to all others
     updated_resonances =
@@ -368,7 +402,7 @@ defmodule Prismatic.Singularity.EpistemicLayers do
     resonance_ratio = total_resonance / max_possible_resonance
 
     # Emergence is combination of resonance and temporal coherence
-    (resonance_ratio * 0.6 + temporal_coherence * 0.4)
+    resonance_ratio * 0.6 + temporal_coherence * 0.4
   end
 
   defp process_epistemic_cycle(input_data, state) do
@@ -392,18 +426,23 @@ defmodule Prismatic.Singularity.EpistemicLayers do
     emergence_index = calculate_emergence_index(state.resonance_matrix, temporal_coherence)
 
     # Emit telemetry for the complete cycle
-    :telemetry.execute([:epistemic, :cycle, :complete], %{
-      temporal_coherence: temporal_coherence,
-      emergence_index: emergence_index,
-      output_complexity: calculate_state_complexity(final_output)
-    }, %{input_type: classify_input(input_data)})
+    :telemetry.execute(
+      [:epistemic, :cycle, :complete],
+      %{
+        temporal_coherence: temporal_coherence,
+        emergence_index: emergence_index,
+        output_complexity: calculate_state_complexity(final_output)
+      },
+      %{input_type: classify_input(input_data)}
+    )
 
-    %{state |
-      layer_states: updated_states,
-      activation_levels: updated_activations,
-      temporal_coherence: temporal_coherence,
-      emergence_index: emergence_index,
-      last_update: DateTime.utc_now()
+    %{
+      state
+      | layer_states: updated_states,
+        activation_levels: updated_activations,
+        temporal_coherence: temporal_coherence,
+        emergence_index: emergence_index,
+        last_update: DateTime.utc_now()
     }
   end
 
@@ -556,7 +595,8 @@ defmodule Prismatic.Singularity.EpistemicLayers do
     }
 
     new_state = Map.put(layer_state, :transcendent_state, transcendent_data)
-    {transcendent_data, new_state}  # Return transcendent output as final result
+    # Return transcendent output as final result
+    {transcendent_data, new_state}
   end
 
   # Layer processing helper functions (simplified implementations)
@@ -641,5 +681,6 @@ defmodule Prismatic.Singularity.EpistemicLayers do
       true -> "unknown"
     end
   end
+
   defp classify_input(_), do: "unknown"
 end

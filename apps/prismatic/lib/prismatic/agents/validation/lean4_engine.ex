@@ -46,7 +46,8 @@ defmodule Prismatic.Agents.Validation.Lean4Engine do
   alias Prismatic.Agents.Validation.Lean4Engine.LSPClient
 
   @default_timeout :timer.seconds(60)
-  @default_memory_limit 512 * 1024 * 1024  # 512MB
+  # 512MB
+  @default_memory_limit 512 * 1024 * 1024
   @default_search_depth 10
   @lean4_executable "lean"
 
@@ -116,7 +117,8 @@ defmodule Prismatic.Agents.Validation.Lean4Engine do
       #   verification_time_ms: 150
       # }
   """
-  @spec verify_theorem(GenServer.server(), String.t(), keyword()) :: {:ok, map()} | {:error, term()}
+  @spec verify_theorem(GenServer.server(), String.t(), keyword()) ::
+          {:ok, map()} | {:error, term()}
   def verify_theorem(engine, theorem, opts \\ []) do
     GenServer.call(engine, {:verify_theorem, theorem, opts})
   end
@@ -147,7 +149,8 @@ defmodule Prismatic.Agents.Validation.Lean4Engine do
       #   synthesis_time_ms: 50
       # }
   """
-  @spec synthesize_proof(GenServer.server(), String.t(), keyword()) :: {:ok, map()} | {:error, term()}
+  @spec synthesize_proof(GenServer.server(), String.t(), keyword()) ::
+          {:ok, map()} | {:error, term()}
   def synthesize_proof(engine, proposition, opts \\ []) do
     GenServer.call(engine, {:synthesize_proof, proposition, opts})
   end
@@ -193,7 +196,8 @@ defmodule Prismatic.Agents.Validation.Lean4Engine do
       {:ok, type_info} = Lean4Engine.check_types(engine, "2 + 2", "ℕ")
       # => %{expression: "2 + 2", expected_type: "ℕ", actual_type: "ℕ", type_matches: true}
   """
-  @spec check_types(GenServer.server(), String.t(), String.t() | nil) :: {:ok, map()} | {:error, term()}
+  @spec check_types(GenServer.server(), String.t(), String.t() | nil) ::
+          {:ok, map()} | {:error, term()}
   def check_types(engine, expression, expected_type \\ nil) do
     GenServer.call(engine, {:check_types, expression, expected_type})
   end
@@ -216,7 +220,8 @@ defmodule Prismatic.Agents.Validation.Lean4Engine do
       ]
       {:ok, result} = Lean4Engine.validate_compliance(engine, assertions, "gdpr")
   """
-  @spec validate_compliance(GenServer.server(), [String.t()], String.t()) :: {:ok, map()} | {:error, term()}
+  @spec validate_compliance(GenServer.server(), [String.t()], String.t()) ::
+          {:ok, map()} | {:error, term()}
   def validate_compliance(engine, assertions, domain) do
     GenServer.call(engine, {:validate_compliance, assertions, domain})
   end
@@ -303,15 +308,22 @@ defmodule Prismatic.Agents.Validation.Lean4Engine do
 
     start_time = System.monotonic_time(:millisecond)
 
-    case execute_theorem_verification(state.lsp_client, theorem, timeout, check_types, generate_certificate) do
+    case execute_theorem_verification(
+           state.lsp_client,
+           theorem,
+           timeout,
+           check_types,
+           generate_certificate
+         ) do
       {:ok, result} ->
         verification_time = System.monotonic_time(:millisecond) - start_time
 
         new_stats = update_performance_stats(state.performance_stats, verification_time)
+
         new_state = %{
-          state |
-          verification_count: state.verification_count + 1,
-          performance_stats: new_stats
+          state
+          | verification_count: state.verification_count + 1,
+            performance_stats: new_stats
         }
 
         result_with_timing = Map.put(result, :verification_time_ms, verification_time)
@@ -355,14 +367,21 @@ defmodule Prismatic.Agents.Validation.Lean4Engine do
     if MapSet.member?(state.loaded_libraries, library_name) and not force_reload do
       {:reply, {:ok, :already_loaded}, state}
     else
-      case execute_library_loading(state.lsp_client, library_name, state.library_path, validate_theorems) do
+      case execute_library_loading(
+             state.lsp_client,
+             library_name,
+             state.library_path,
+             validate_theorems
+           ) do
         {:ok, theorem_count} ->
           new_loaded = MapSet.put(state.loaded_libraries, library_name)
+
           new_state = %{
-            state |
-            loaded_libraries: new_loaded,
-            theorem_count: state.theorem_count + theorem_count
+            state
+            | loaded_libraries: new_loaded,
+              theorem_count: state.theorem_count + theorem_count
           }
+
           {:reply, :ok, new_state}
 
         {:error, reason} ->
@@ -455,7 +474,13 @@ defmodule Prismatic.Agents.Validation.Lean4Engine do
     end
   end
 
-  defp execute_theorem_verification(lsp_client, theorem, timeout, check_types, generate_certificate) do
+  defp execute_theorem_verification(
+         lsp_client,
+         theorem,
+         timeout,
+         check_types,
+         generate_certificate
+       ) do
     # Parse theorem to extract name and content
     case parse_theorem(theorem) do
       {:ok, theorem_info} ->
@@ -466,9 +491,12 @@ defmodule Prismatic.Agents.Validation.Lean4Engine do
               status: :verified,
               theorem_name: theorem_info.name,
               type_signature: verification_result.type_signature,
-              proof_certificate: if(generate_certificate, do: verification_result.proof_certificate, else: nil),
-              type_check_passed: if(check_types, do: verification_result.type_check_passed, else: true)
+              proof_certificate:
+                if(generate_certificate, do: verification_result.proof_certificate, else: nil),
+              type_check_passed:
+                if(check_types, do: verification_result.type_check_passed, else: true)
             }
+
             {:ok, result}
 
           {:error, reason} ->
@@ -489,6 +517,7 @@ defmodule Prismatic.Agents.Validation.Lean4Engine do
           tactics_used: synthesis_result.tactics_used,
           search_depth: synthesis_result.search_depth
         }
+
         {:ok, result}
 
       {:error, reason} ->
@@ -520,14 +549,15 @@ defmodule Prismatic.Agents.Validation.Lean4Engine do
           well_typed: type_result.well_typed
         }
 
-        result = if expected_type do
-          Map.merge(result, %{
-            expected_type: expected_type,
-            type_matches: type_result.actual_type == expected_type
-          })
-        else
-          result
-        end
+        result =
+          if expected_type do
+            Map.merge(result, %{
+              expected_type: expected_type,
+              type_matches: type_result.actual_type == expected_type
+            })
+          else
+            result
+          end
 
         {:ok, result}
 
@@ -551,6 +581,7 @@ defmodule Prismatic.Agents.Validation.Lean4Engine do
           violations: validation_result.violations,
           confidence: validation_result.confidence
         }
+
         {:ok, result}
 
       {:error, reason} ->
@@ -562,12 +593,13 @@ defmodule Prismatic.Agents.Validation.Lean4Engine do
     # Simple theorem parsing - extract name and content
     case Regex.run(~r/theorem\s+(\w+).*?:(.+?)(?:by|:=)(.*)$/s, theorem_string) do
       [_, name, type_sig, proof] ->
-        {:ok, %{
-          name: String.trim(name),
-          type_signature: String.trim(type_sig),
-          proof: String.trim(proof),
-          full_theorem: theorem_string
-        }}
+        {:ok,
+         %{
+           name: String.trim(name),
+           type_signature: String.trim(type_sig),
+           proof: String.trim(proof),
+           full_theorem: theorem_string
+         }}
 
       nil ->
         {:error, :invalid_theorem_format}
@@ -576,14 +608,21 @@ defmodule Prismatic.Agents.Validation.Lean4Engine do
 
   defp update_performance_stats(stats, verification_time) do
     new_total = stats.total_verification_time_ms + verification_time
-    new_count = if stats.avg_verification_time_ms == 0.0, do: 1, else: round(new_total / stats.avg_verification_time_ms)
+
+    new_count =
+      if stats.avg_verification_time_ms == 0.0,
+        do: 1,
+        else: round(new_total / stats.avg_verification_time_ms)
+
     new_avg = new_total / (new_count + 1)
     new_max = max(stats.max_verification_time_ms, verification_time)
-    new_min = if stats.min_verification_time_ms == :infinity do
-      verification_time
-    else
-      min(stats.min_verification_time_ms, verification_time)
-    end
+
+    new_min =
+      if stats.min_verification_time_ms == :infinity do
+        verification_time
+      else
+        min(stats.min_verification_time_ms, verification_time)
+      end
 
     %{
       total_verification_time_ms: new_total,

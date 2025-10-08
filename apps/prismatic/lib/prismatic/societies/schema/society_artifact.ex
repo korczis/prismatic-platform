@@ -49,6 +49,7 @@ defmodule Prismatic.Societies.Schema.SocietyArtifact do
     belongs_to :run, Prismatic.Societies.Schema.SocietyRun
 
     field :name, :string
+
     field :type, Ecto.Enum,
       values: [:code, :documentation, :report, :test, :config, :data, :pr, :other],
       default: :other

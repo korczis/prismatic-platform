@@ -209,12 +209,13 @@ defmodule Prismatic.Agents.Validation.PrologEngine.Parser do
 
   defp is_quoted_string?(string) do
     (String.starts_with?(string, "\"") and String.ends_with?(string, "\"")) or
-    (String.starts_with?(string, "'") and String.ends_with?(string, "'"))
+      (String.starts_with?(string, "'") and String.ends_with?(string, "'"))
   end
 
   defp parse_quoted_string(string) do
     string
-    |> String.slice(1..-2)  # Remove quotes
+    # Remove quotes
+    |> String.slice(1..-2)
     |> unescape_string()
   end
 
@@ -230,7 +231,8 @@ defmodule Prismatic.Agents.Validation.PrologEngine.Parser do
   end
 
   defp parse_list(string) do
-    inner = String.slice(string, 1..-2)  # Remove brackets
+    # Remove brackets
+    inner = String.slice(string, 1..-2)
 
     if String.trim(inner) == "" do
       []
@@ -264,15 +266,17 @@ defmodule Prismatic.Agents.Validation.PrologEngine.Parser do
     case String.split(string, "(", parts: 2) do
       [functor, args_with_paren] ->
         functor = String.trim(functor)
-        args_string = String.slice(args_with_paren, 0..-2)  # Remove closing paren
+        # Remove closing paren
+        args_string = String.slice(args_with_paren, 0..-2)
 
-        args = if String.trim(args_string) == "" do
-          []
-        else
-          args_string
-          |> split_respecting_nesting(",")
-          |> Enum.map(&String.trim/1)
-        end
+        args =
+          if String.trim(args_string) == "" do
+            []
+          else
+            args_string
+            |> split_respecting_nesting(",")
+            |> Enum.map(&String.trim/1)
+          end
 
         {functor, args}
 
@@ -289,7 +293,8 @@ defmodule Prismatic.Agents.Validation.PrologEngine.Parser do
       trimmed == "false" -> false
       trimmed == "null" -> nil
       String.match?(trimmed, ~r/^[a-z][a-zA-Z0-9_]*$/) -> String.to_atom(trimmed)
-      true -> trimmed  # Keep as string if not a valid atom
+      # Keep as string if not a valid atom
+      true -> trimmed
     end
   end
 

@@ -218,7 +218,10 @@ defmodule Prismatic.OSINT.Summary do
   end
 
   defp determine_recommendation(:critical, _), do: :no_go
-  defp determine_recommendation(:high, critical_flags) when length(critical_flags) >= 2, do: :no_go
+
+  defp determine_recommendation(:high, critical_flags) when length(critical_flags) >= 2,
+    do: :no_go
+
   defp determine_recommendation(:high, _), do: :conditional_go
   defp determine_recommendation(:medium, _), do: :conditional_go
   defp determine_recommendation(:low, _), do: :go

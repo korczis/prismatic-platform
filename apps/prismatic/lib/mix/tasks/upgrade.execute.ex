@@ -101,7 +101,9 @@ defmodule Mix.Tasks.Upgrade.Execute do
         Mix.shell().error("✗ Safety checks failed:")
 
         Enum.each(failures, fn failure ->
-          Mix.shell().error("  - #{failure.gate}: #{failure.actual} (threshold: #{failure.threshold})")
+          Mix.shell().error(
+            "  - #{failure.gate}: #{failure.actual} (threshold: #{failure.threshold})"
+          )
         end)
 
         unless opts[:force] do
@@ -135,7 +137,10 @@ defmodule Mix.Tasks.Upgrade.Execute do
           case Executor.perform_rollback(plan, reason) do
             {:ok, rollback_result} ->
               Mix.shell().info("✓ Rollback completed successfully")
-              Mix.shell().info("  Modules rolled back: #{inspect(rollback_result.modules_rolled_back)}")
+
+              Mix.shell().info(
+                "  Modules rolled back: #{inspect(rollback_result.modules_rolled_back)}"
+              )
 
             {:error, rollback_error} ->
               Mix.shell().error("✗ Rollback failed: #{inspect(rollback_error)}")
@@ -196,7 +201,7 @@ defmodule Mix.Tasks.Upgrade.Execute do
   end
 
   defp display_execution_summary(plan) do
-    Mix.shell().info("\n" <> "=" |> String.duplicate(60))
+    Mix.shell().info(("\n" <> "=") |> String.duplicate(60))
     Mix.shell().info("UPGRADE EXECUTION PLAN")
     Mix.shell().info("=" |> String.duplicate(60))
     Mix.shell().info("\n📊 Summary:")
@@ -209,7 +214,10 @@ defmodule Mix.Tasks.Upgrade.Execute do
     |> Enum.with_index(1)
     |> Enum.each(fn {module, index} ->
       step = Enum.find(plan.modules, &(&1.module == module))
-      Mix.shell().info("  #{index}. #{inspect(module)} (#{step.from_version} → #{step.to_version})")
+
+      Mix.shell().info(
+        "  #{index}. #{inspect(module)} (#{step.from_version} → #{step.to_version})"
+      )
     end)
   end
 
@@ -222,11 +230,12 @@ defmodule Mix.Tasks.Upgrade.Execute do
       Mix.shell().info("    Consider backup and rollback procedures")
     end
 
-    Mix.shell().prompt("\nProceed with upgrade? (yes/no)") |> String.trim() |> String.downcase() == "yes"
+    Mix.shell().prompt("\nProceed with upgrade? (yes/no)") |> String.trim() |> String.downcase() ==
+      "yes"
   end
 
   defp display_success(result, duration_ms, opts) do
-    Mix.shell().info("\n" <> "=" |> String.duplicate(60))
+    Mix.shell().info(("\n" <> "=") |> String.duplicate(60))
     Mix.shell().info("✓ UPGRADE COMPLETED SUCCESSFULLY")
     Mix.shell().info("=" |> String.duplicate(60))
     Mix.shell().info("\n📊 Results:")
@@ -270,11 +279,15 @@ defmodule Mix.Tasks.Upgrade.Execute do
               :warning -> "🟡"
             end
 
-          Mix.shell().error("  #{severity_icon} #{failure.gate}: #{failure.actual} (threshold: #{failure.threshold})")
+          Mix.shell().error(
+            "  #{severity_icon} #{failure.gate}: #{failure.actual} (threshold: #{failure.threshold})"
+          )
         end)
 
         if opts[:verbose] do
-          Mix.shell().info("\n💡 Recommendation: Monitor system and consider rollback if issues persist")
+          Mix.shell().info(
+            "\n💡 Recommendation: Monitor system and consider rollback if issues persist"
+          )
         end
     end
   end

@@ -138,14 +138,18 @@ defmodule Prismatic.OSINT.MeilisearchSyncWorker do
   def init(opts) do
     # Get configuration
     config = Application.get_env(:prismatic, __MODULE__, [])
-    meilisearch_url = Keyword.get(opts, :meilisearch_url) ||
-                      Keyword.get(config, :meilisearch_url, "http://localhost:7700")
 
-    api_key = Keyword.get(opts, :meilisearch_api_key) ||
-              Keyword.get(config, :meilisearch_api_key)
+    meilisearch_url =
+      Keyword.get(opts, :meilisearch_url) ||
+        Keyword.get(config, :meilisearch_url, "http://localhost:7700")
 
-    index_name = Keyword.get(opts, :index_name) ||
-                 Keyword.get(config, :index_name, "investigations")
+    api_key =
+      Keyword.get(opts, :meilisearch_api_key) ||
+        Keyword.get(config, :meilisearch_api_key)
+
+    index_name =
+      Keyword.get(opts, :index_name) ||
+        Keyword.get(config, :index_name, "investigations")
 
     # Initialize Meilisearch client
     meilisearch_client = %{
@@ -202,12 +206,15 @@ defmodule Prismatic.OSINT.MeilisearchSyncWorker do
         case perform_sync(sync.operation, sync.record, state.meilisearch_client) do
           :ok ->
             {[sync | success_acc], fail_acc}
+
           {:error, _reason} ->
             {success_acc, [sync | fail_acc]}
         end
       end)
 
-    Logger.info("Retried #{count} syncs: #{length(successes)} succeeded, #{length(failures)} failed")
+    Logger.info(
+      "Retried #{count} syncs: #{length(successes)} succeeded, #{length(failures)} failed"
+    )
 
     {:reply, {:ok, length(successes)}, %{state | failed_syncs: failures}}
   end
@@ -232,7 +239,9 @@ defmodule Prismatic.OSINT.MeilisearchSyncWorker do
     success_count = Enum.count(results, fn result -> result == :ok end)
     error_count = Enum.count(results, fn result -> match?({:error, _}, result) end)
 
-    Logger.info("Full reindex complete: #{success_count} batches succeeded, #{error_count} failed")
+    Logger.info(
+      "Full reindex complete: #{success_count} batches succeeded, #{error_count} failed"
+    )
 
     {:reply, {:ok, %{success: success_count, errors: error_count}}, state}
   end
@@ -241,7 +250,8 @@ defmodule Prismatic.OSINT.MeilisearchSyncWorker do
   def handle_info({:notification, _conn_pid, _ref, @channel, payload}, state) do
     # Parse notification payload
     case Jason.decode(payload) do
-      {:ok, %{"operation" => operation, "record" => record}} when operation in ["INSERT", "UPDATE"] ->
+      {:ok, %{"operation" => operation, "record" => record}}
+      when operation in ["INSERT", "UPDATE"] ->
         handle_sync_operation(operation, record, state)
 
       {:ok, %{"operation" => "DELETE", "id" => id}} ->
@@ -341,11 +351,12 @@ defmodule Prismatic.OSINT.MeilisearchSyncWorker do
           error: reason
         }
 
-        {:noreply, %{
-          state
-          | error_count: state.error_count + 1,
-            failed_syncs: [failed_sync | state.failed_syncs]
-        }}
+        {:noreply,
+         %{
+           state
+           | error_count: state.error_count + 1,
+             failed_syncs: [failed_sync | state.failed_syncs]
+         }}
     end
   end
 
@@ -366,11 +377,12 @@ defmodule Prismatic.OSINT.MeilisearchSyncWorker do
           error: reason
         }
 
-        {:noreply, %{
-          state
-          | error_count: state.error_count + 1,
-            failed_syncs: [failed_sync | state.failed_syncs]
-        }}
+        {:noreply,
+         %{
+           state
+           | error_count: state.error_count + 1,
+             failed_syncs: [failed_sync | state.failed_syncs]
+         }}
     end
   end
 

@@ -164,7 +164,8 @@ defmodule Prismatic.Performance.ResultCache do
     case Cachex.get(@cache_name, key) do
       {:ok, nil} ->
         # Check Redis L2 if available
-        redis_result = if state.redis_conn, do: lookup_redis(state.redis_conn, key, state), else: :miss
+        redis_result =
+          if state.redis_conn, do: lookup_redis(state.redis_conn, key, state), else: :miss
 
         # NOTE: lookup_redis/3 currently always returns :miss
         # This case clause is here for future Redis integration

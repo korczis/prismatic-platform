@@ -57,7 +57,6 @@ defmodule Prismatic.OSINT.Sources.EmailIntelligenceAdapter do
          {:ok, social_profiles} <- discover_social_profiles(normalized_email, config),
          {:ok, breaches} <- lookup_breaches(normalized_email, config),
          {:ok, professional} <- gather_professional_intel(normalized_email, config) do
-
       results = %{
         email: normalized_email,
         validation: validation,
@@ -90,25 +89,27 @@ defmodule Prismatic.OSINT.Sources.EmailIntelligenceAdapter do
       disposable: check_disposable(email)
     }
 
-    results = case validation_level do
-      :comprehensive ->
-        Map.merge(results, %{
-          mx_records: check_mx_records(email),
-          smtp_verification: verify_smtp(email),
-          catch_all: check_catch_all(email)
-        })
+    results =
+      case validation_level do
+        :comprehensive ->
+          Map.merge(results, %{
+            mx_records: check_mx_records(email),
+            smtp_verification: verify_smtp(email),
+            catch_all: check_catch_all(email)
+          })
 
-      :standard ->
-        Map.put(results, :mx_records, check_mx_records(email))
+        :standard ->
+          Map.put(results, :mx_records, check_mx_records(email))
 
-      :basic ->
-        results
-    end
+        :basic ->
+          results
+      end
 
-    valid = results.format == :valid &&
-            results.domain == :valid &&
-            !results.disposable &&
-            Map.get(results, :mx_records, true)
+    valid =
+      results.format == :valid &&
+        results.domain == :valid &&
+        !results.disposable &&
+        Map.get(results, :mx_records, true)
 
     {:ok, Map.put(results, :valid, valid)}
   end
@@ -218,9 +219,10 @@ defmodule Prismatic.OSINT.Sources.EmailIntelligenceAdapter do
   ## Private Helper Functions
 
   defp normalize_email(email) when is_binary(email) do
-    normalized = email
-    |> String.trim()
-    |> String.downcase()
+    normalized =
+      email
+      |> String.trim()
+      |> String.downcase()
 
     if String.contains?(normalized, "@") do
       {:ok, normalized}
@@ -271,8 +273,12 @@ defmodule Prismatic.OSINT.Sources.EmailIntelligenceAdapter do
 
     # Common disposable email domains
     disposable_domains = [
-      "tempmail.com", "guerrillamail.com", "10minutemail.com",
-      "throwaway.email", "maildrop.cc", "mailinator.com"
+      "tempmail.com",
+      "guerrillamail.com",
+      "10minutemail.com",
+      "throwaway.email",
+      "maildrop.cc",
+      "mailinator.com"
     ]
 
     Enum.member?(disposable_domains, domain)

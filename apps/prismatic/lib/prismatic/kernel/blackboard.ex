@@ -8,6 +8,7 @@ defmodule Prismatic.Kernel.Blackboard do
 
   def get(key, field) do
     ensure_table()
+
     case :ets.lookup(@blackboard, {key, field}) do
       [{{^key, ^field}, value}] -> value
       _ -> nil

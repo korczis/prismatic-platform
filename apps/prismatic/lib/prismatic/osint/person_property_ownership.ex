@@ -39,14 +39,36 @@ defmodule Prismatic.OSINT.PersonPropertyOwnership do
   def changeset(property, attrs) do
     property
     |> cast(attrs, [
-      :person_id, :cadastral_unit, :parcel_number, :building_number,
-      :property_type, :address, :city, :postal_code, :ownership_type,
-      :ownership_share, :acquisition_date, :acquisition_method,
-      :purchase_price, :current_valuation, :valuation_date,
-      :property_size_m2, :encumbrances, :legal_restrictions,
-      :source_type, :source_url, :source_document_id, :last_verified
+      :person_id,
+      :cadastral_unit,
+      :parcel_number,
+      :building_number,
+      :property_type,
+      :address,
+      :city,
+      :postal_code,
+      :ownership_type,
+      :ownership_share,
+      :acquisition_date,
+      :acquisition_method,
+      :purchase_price,
+      :current_valuation,
+      :valuation_date,
+      :property_size_m2,
+      :encumbrances,
+      :legal_restrictions,
+      :source_type,
+      :source_url,
+      :source_document_id,
+      :last_verified
     ])
-    |> validate_required([:person_id, :cadastral_unit, :parcel_number, :property_type, :ownership_type])
+    |> validate_required([
+      :person_id,
+      :cadastral_unit,
+      :parcel_number,
+      :property_type,
+      :ownership_type
+    ])
     |> foreign_key_constraint(:person_id)
   end
 end

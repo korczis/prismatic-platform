@@ -41,12 +41,30 @@ defmodule Prismatic.OSINT.PersonInvestigationEvidence do
   def changeset(evidence, attrs) do
     evidence
     |> cast(attrs, [
-      :person_id, :evidence_type, :title, :description, :file_path,
-      :file_url, :file_type, :file_size_bytes, :file_hash, :source_type,
-      :source_name, :source_url, :acquisition_date, :classification_level,
-      :legal_status, :verified, :verified_by, :verification_date,
-      :verification_notes, :metadata, :tags, :extracted_text,
-      :extracted_data, :created_by
+      :person_id,
+      :evidence_type,
+      :title,
+      :description,
+      :file_path,
+      :file_url,
+      :file_type,
+      :file_size_bytes,
+      :file_hash,
+      :source_type,
+      :source_name,
+      :source_url,
+      :acquisition_date,
+      :classification_level,
+      :legal_status,
+      :verified,
+      :verified_by,
+      :verification_date,
+      :verification_notes,
+      :metadata,
+      :tags,
+      :extracted_text,
+      :extracted_data,
+      :created_by
     ])
     |> validate_required([:person_id, :evidence_type, :title])
     |> foreign_key_constraint(:person_id)

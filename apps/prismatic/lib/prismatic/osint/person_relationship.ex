@@ -32,10 +32,21 @@ defmodule Prismatic.OSINT.PersonRelationship do
   def changeset(relationship, attrs) do
     relationship
     |> cast(attrs, [
-      :person_a_id, :person_b_id, :relationship_type, :relationship_subtype,
-      :relationship_description, :strength_score, :relationship_start_date,
-      :relationship_end_date, :is_current, :evidence_sources,
-      :evidence_documents, :verified, :verification_date, :notes, :metadata
+      :person_a_id,
+      :person_b_id,
+      :relationship_type,
+      :relationship_subtype,
+      :relationship_description,
+      :strength_score,
+      :relationship_start_date,
+      :relationship_end_date,
+      :is_current,
+      :evidence_sources,
+      :evidence_documents,
+      :verified,
+      :verification_date,
+      :notes,
+      :metadata
     ])
     |> validate_required([:person_a_id, :person_b_id, :relationship_type])
     |> validate_number(:strength_score, greater_than_or_equal_to: 0, less_than_or_equal_to: 100)

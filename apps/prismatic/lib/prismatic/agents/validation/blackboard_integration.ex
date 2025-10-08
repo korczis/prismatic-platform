@@ -83,7 +83,10 @@ defmodule Prismatic.Agents.Validation.BlackboardIntegration do
   """
   @spec register_agent(String.t(), atom(), list(), atom()) :: :ok | {:error, term()}
   def register_agent(agent_id, agent_type, capabilities, consciousness_level) do
-    GenServer.call(__MODULE__, {:register_agent, agent_id, agent_type, capabilities, consciousness_level})
+    GenServer.call(
+      __MODULE__,
+      {:register_agent, agent_id, agent_type, capabilities, consciousness_level}
+    )
   end
 
   @doc """
@@ -158,7 +161,11 @@ defmodule Prismatic.Agents.Validation.BlackboardIntegration do
   end
 
   @impl true
-  def handle_call({:register_agent, agent_id, agent_type, capabilities, consciousness_level}, _from, state) do
+  def handle_call(
+        {:register_agent, agent_id, agent_type, capabilities, consciousness_level},
+        _from,
+        state
+      ) do
     agent_info = %{
       agent_id: agent_id,
       agent_type: agent_type,
@@ -173,9 +180,11 @@ defmodule Prismatic.Agents.Validation.BlackboardIntegration do
     case post_agent_registration_frame(agent_info) do
       :ok ->
         updated_stats = update_coordination_stats(state.coordination_stats, :agent_registered)
-        updated_state = %{state |
-          registered_agents: updated_agents,
-          coordination_stats: updated_stats
+
+        updated_state = %{
+          state
+          | registered_agents: updated_agents,
+            coordination_stats: updated_stats
         }
 
         Logger.info("Registered validation agent: #{agent_id} (#{agent_type})")
@@ -195,11 +204,12 @@ defmodule Prismatic.Agents.Validation.BlackboardIntegration do
       id: "validation_request_#{request_id}",
       type: :validation_request,
       level: :task,
-      content: Map.merge(request_data, %{
-        request_id: request_id,
-        posted_at: DateTime.utc_now(),
-        status: :pending
-      }),
+      content:
+        Map.merge(request_data, %{
+          request_id: request_id,
+          posted_at: DateTime.utc_now(),
+          status: :pending
+        }),
       metadata: %{
         source: "validation_orchestrator",
         frame_type: :validation_request
@@ -208,16 +218,20 @@ defmodule Prismatic.Agents.Validation.BlackboardIntegration do
 
     case Blackboard.post_frame(frame) do
       :ok ->
-        updated_validations = Map.put(state.active_validations, request_id, %{
-          request_data: request_data,
-          status: :pending,
-          started_at: DateTime.utc_now()
-        })
+        updated_validations =
+          Map.put(state.active_validations, request_id, %{
+            request_data: request_data,
+            status: :pending,
+            started_at: DateTime.utc_now()
+          })
 
-        updated_stats = update_coordination_stats(state.coordination_stats, :validation_request_posted)
-        updated_state = %{state |
-          active_validations: updated_validations,
-          coordination_stats: updated_stats
+        updated_stats =
+          update_coordination_stats(state.coordination_stats, :validation_request_posted)
+
+        updated_state = %{
+          state
+          | active_validations: updated_validations,
+            coordination_stats: updated_stats
         }
 
         Logger.debug("Posted validation request to blackboard: #{request_id}")
@@ -252,17 +266,22 @@ defmodule Prismatic.Agents.Validation.BlackboardIntegration do
 
     case Blackboard.post_frame(frame) do
       :ok ->
-        updated_knowledge_base = update_knowledge_base(state.knowledge_base, agent_id, result_data)
+        updated_knowledge_base =
+          update_knowledge_base(state.knowledge_base, agent_id, result_data)
+
         correlations = detect_evidence_correlations(updated_knowledge_base, result_data)
 
         if length(correlations) > 0 do
           post_evidence_correlations(correlations)
         end
 
-        updated_stats = update_coordination_stats(state.coordination_stats, :validation_result_shared)
-        updated_state = %{state |
-          knowledge_base: updated_knowledge_base,
-          coordination_stats: updated_stats
+        updated_stats =
+          update_coordination_stats(state.coordination_stats, :validation_result_shared)
+
+        updated_state = %{
+          state
+          | knowledge_base: updated_knowledge_base,
+            coordination_stats: updated_stats
         }
 
         Logger.debug("Shared validation result on blackboard: #{agent_id}")
@@ -298,7 +317,9 @@ defmodule Prismatic.Agents.Validation.BlackboardIntegration do
           Logger.debug("Subscribed to blackboard frame type: #{frame_type}")
 
         {:error, reason} ->
-          Logger.warning("Failed to subscribe to blackboard frame type #{frame_type}: #{inspect(reason)}")
+          Logger.warning(
+            "Failed to subscribe to blackboard frame type #{frame_type}: #{inspect(reason)}"
+          )
       end
     end)
   end
@@ -333,11 +354,16 @@ defmodule Prismatic.Agents.Validation.BlackboardIntegration do
 
   defp update_knowledge_base(knowledge_base, agent_id, result_data) do
     agent_knowledge = Map.get(knowledge_base, agent_id, [])
-    updated_knowledge = [%{
-      result: result_data,
-      timestamp: DateTime.utc_now()
-    } | agent_knowledge]
-    |> Enum.take(10)
+
+    updated_knowledge =
+      [
+        %{
+          result: result_data,
+          timestamp: DateTime.utc_now()
+        }
+        | agent_knowledge
+      ]
+      |> Enum.take(10)
 
     Map.put(knowledge_base, agent_id, updated_knowledge)
   end
@@ -351,11 +377,18 @@ defmodule Prismatic.Agents.Validation.BlackboardIntegration do
         overlapping_evidence = find_overlapping_evidence(new_evidence, existing_evidence)
 
         if length(overlapping_evidence) > 0 do
-          [%{
-            agent_id: agent_id,
-            overlapping_evidence: overlapping_evidence,
-            correlation_strength: calculate_correlation_strength(overlapping_evidence, new_evidence, existing_evidence)
-          }]
+          [
+            %{
+              agent_id: agent_id,
+              overlapping_evidence: overlapping_evidence,
+              correlation_strength:
+                calculate_correlation_strength(
+                  overlapping_evidence,
+                  new_evidence,
+                  existing_evidence
+                )
+            }
+          ]
         else
           []
         end
@@ -383,7 +416,9 @@ defmodule Prismatic.Agents.Validation.BlackboardIntegration do
 
     case Blackboard.post_frame(frame) do
       :ok ->
-        Logger.debug("Posted evidence correlations to blackboard: #{length(correlations)} correlations")
+        Logger.debug(
+          "Posted evidence correlations to blackboard: #{length(correlations)} correlations"
+        )
 
       {:error, reason} ->
         Logger.warning("Failed to post evidence correlations: #{inspect(reason)}")
@@ -405,24 +440,45 @@ defmodule Prismatic.Agents.Validation.BlackboardIntegration do
 
   defp update_coordination_stats(stats, event_type) do
     case event_type do
-      :agent_registered -> %{stats | agents_registered: stats.agents_registered + 1}
-      :validation_request_posted -> %{stats | validation_requests_posted: stats.validation_requests_posted + 1}
-      :validation_result_shared -> %{stats | validation_results_shared: stats.validation_results_shared + 1}
-      :conflict_posted -> %{stats | conflicts_posted: stats.conflicts_posted + 1}
-      :progress_posted -> %{stats | progress_updates_posted: stats.progress_updates_posted + 1}
-      :subscription_created -> %{stats | subscriptions_created: stats.subscriptions_created + 1}
-      :correlation_detected -> %{stats | correlations_detected: stats.correlations_detected + 1}
-      :reasoning_chain_updated -> %{stats | reasoning_chains_updated: stats.reasoning_chains_updated + 1}
-      _ -> stats
+      :agent_registered ->
+        %{stats | agents_registered: stats.agents_registered + 1}
+
+      :validation_request_posted ->
+        %{stats | validation_requests_posted: stats.validation_requests_posted + 1}
+
+      :validation_result_shared ->
+        %{stats | validation_results_shared: stats.validation_results_shared + 1}
+
+      :conflict_posted ->
+        %{stats | conflicts_posted: stats.conflicts_posted + 1}
+
+      :progress_posted ->
+        %{stats | progress_updates_posted: stats.progress_updates_posted + 1}
+
+      :subscription_created ->
+        %{stats | subscriptions_created: stats.subscriptions_created + 1}
+
+      :correlation_detected ->
+        %{stats | correlations_detected: stats.correlations_detected + 1}
+
+      :reasoning_chain_updated ->
+        %{stats | reasoning_chains_updated: stats.reasoning_chains_updated + 1}
+
+      _ ->
+        stats
     end
   end
 
   defp extract_evidence_from_result(result_data) do
     case result_data do
-      %{evidence: evidence} when is_list(evidence) -> evidence
+      %{evidence: evidence} when is_list(evidence) ->
+        evidence
+
       %{findings: findings} when is_list(findings) ->
         Enum.flat_map(findings, fn finding -> Map.get(finding, :evidence, []) end)
-      _ -> []
+
+      _ ->
+        []
     end
   end
 

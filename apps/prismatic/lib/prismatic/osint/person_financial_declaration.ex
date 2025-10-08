@@ -43,13 +43,32 @@ defmodule Prismatic.OSINT.PersonFinancialDeclaration do
   def changeset(declaration, attrs) do
     declaration
     |> cast(attrs, [
-      :person_id, :declaration_year, :declaration_date, :filing_deadline,
-      :declared_income, :income_sources, :real_estate, :vehicles,
-      :securities, :bank_accounts, :other_assets, :total_assets_value,
-      :loans, :mortgages, :other_liabilities, :total_liabilities_value,
-      :gifts_received, :travel_benefits, :other_benefits, :net_worth,
-      :year_over_year_change, :anomaly_flags, :filing_status,
-      :verification_status, :source_url, :source_document_id
+      :person_id,
+      :declaration_year,
+      :declaration_date,
+      :filing_deadline,
+      :declared_income,
+      :income_sources,
+      :real_estate,
+      :vehicles,
+      :securities,
+      :bank_accounts,
+      :other_assets,
+      :total_assets_value,
+      :loans,
+      :mortgages,
+      :other_liabilities,
+      :total_liabilities_value,
+      :gifts_received,
+      :travel_benefits,
+      :other_benefits,
+      :net_worth,
+      :year_over_year_change,
+      :anomaly_flags,
+      :filing_status,
+      :verification_status,
+      :source_url,
+      :source_document_id
     ])
     |> validate_required([:person_id, :declaration_year])
     |> unique_constraint([:person_id, :declaration_year])

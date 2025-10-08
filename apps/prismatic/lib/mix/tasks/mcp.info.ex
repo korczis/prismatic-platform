@@ -32,7 +32,9 @@ defmodule Mix.Tasks.Mcp.Info do
   def run(_args) do
     Mix.Task.run("app.start")
 
-    IO.puts("\n" <> IO.ANSI.cyan() <> "═══ MCP Endpoint Information ═══" <> IO.ANSI.reset() <> "\n")
+    IO.puts(
+      "\n" <> IO.ANSI.cyan() <> "═══ MCP Endpoint Information ═══" <> IO.ANSI.reset() <> "\n"
+    )
 
     print_configuration()
     print_endpoints()
@@ -53,14 +55,22 @@ defmodule Mix.Tasks.Mcp.Info do
     IO.puts("  Max Concurrent:  #{config[:max_exec_concurrency]}")
 
     rate_limit = config[:rate_limit] || %{}
-    IO.puts("  Rate Limit:      #{rate_limit[:max]} requests per #{div(rate_limit[:window_ms] || 60_000, 1000)}s")
+
+    IO.puts(
+      "  Rate Limit:      #{rate_limit[:max]} requests per #{div(rate_limit[:window_ms] || 60_000, 1000)}s"
+    )
+
     IO.puts("")
   end
 
   defp print_endpoints do
     IO.puts(IO.ANSI.yellow() <> "Available Endpoints:" <> IO.ANSI.reset())
     IO.puts("  #{IO.ANSI.green()}GET#{IO.ANSI.reset()}  /api/mcp/describe  - System manifest")
-    IO.puts("  #{IO.ANSI.green()}GET#{IO.ANSI.reset()}  /api/mcp/state     - Runtime state snapshot")
+
+    IO.puts(
+      "  #{IO.ANSI.green()}GET#{IO.ANSI.reset()}  /api/mcp/state     - Runtime state snapshot"
+    )
+
     IO.puts("  #{IO.ANSI.green()}GET#{IO.ANSI.reset()}  /api/mcp/tools     - Tools registry")
     IO.puts("  #{IO.ANSI.blue()}POST#{IO.ANSI.reset()} /api/mcp/exec      - Execute tools")
     IO.puts("  #{IO.ANSI.green()}GET#{IO.ANSI.reset()}  /api/mcp/events    - SSE event stream")
@@ -77,7 +87,9 @@ defmodule Mix.Tasks.Mcp.Info do
     by_category = Enum.group_by(tools, & &1.category)
 
     for {category, category_tools} <- by_category |> Enum.sort() do
-      IO.puts("  #{String.capitalize(category)}:#{String.duplicate(" ", 10 - String.length(category))}#{length(category_tools)} tools")
+      IO.puts(
+        "  #{String.capitalize(category)}:#{String.duplicate(" ", 10 - String.length(category))}#{length(category_tools)} tools"
+      )
     end
 
     IO.puts("")
@@ -87,7 +99,11 @@ defmodule Mix.Tasks.Mcp.Info do
 
     for tool <- Enum.sort_by(tools, & &1.name) do
       auth_badge = if tool.requires_auth, do: IO.ANSI.red() <> "🔒" <> IO.ANSI.reset(), else: "  "
-      exec_badge = if tool.requires_exec_permission, do: IO.ANSI.magenta() <> "⚡" <> IO.ANSI.reset(), else: "  "
+
+      exec_badge =
+        if tool.requires_exec_permission,
+          do: IO.ANSI.magenta() <> "⚡" <> IO.ANSI.reset(),
+          else: "  "
 
       IO.puts("  #{auth_badge}#{exec_badge} #{tool.name}")
       IO.puts("      #{IO.ANSI.faint()}#{tool.description}#{IO.ANSI.reset()}")
@@ -105,8 +121,15 @@ defmodule Mix.Tasks.Mcp.Info do
     IO.puts(IO.ANSI.yellow() <> "System Capabilities:" <> IO.ANSI.reset())
     IO.puts("  Blackboard:      #{if capabilities.blackboard, do: "✓", else: "✗"}")
     IO.puts("  PubSub:          #{if capabilities.pubsub, do: "✓", else: "✗"}")
-    IO.puts("  LLM Providers:   #{length(capabilities.llm_providers)} (#{Enum.join(capabilities.llm_providers, ", ")})")
-    IO.puts("  Storage:         #{length(capabilities.storage_adapters)} adapters (#{Enum.join(capabilities.storage_adapters, ", ")})")
+
+    IO.puts(
+      "  LLM Providers:   #{length(capabilities.llm_providers)} (#{Enum.join(capabilities.llm_providers, ", ")})"
+    )
+
+    IO.puts(
+      "  Storage:         #{length(capabilities.storage_adapters)} adapters (#{Enum.join(capabilities.storage_adapters, ", ")})"
+    )
+
     IO.puts("")
   end
 

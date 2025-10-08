@@ -69,9 +69,15 @@ defmodule Mix.Tasks.Mcp.Exec do
 
         json_string ->
           case Jason.decode(json_string) do
-            {:ok, decoded} -> decoded
+            {:ok, decoded} ->
+              decoded
+
             {:error, reason} ->
-              IO.puts(IO.ANSI.red() <> "Error: Invalid JSON arguments - #{inspect(reason)}" <> IO.ANSI.reset())
+              IO.puts(
+                IO.ANSI.red() <>
+                  "Error: Invalid JSON arguments - #{inspect(reason)}" <> IO.ANSI.reset()
+              )
+
               exit({:shutdown, 1})
           end
       end

@@ -121,9 +121,14 @@ defmodule Prismatic.Agents.Validation.Lean4Engine.LSPClient do
 
       {:ok, result} = LSPClient.synthesize_proof(client, "∀ x : ℕ, x + 0 = x", ["simp"], 5, 30000)
   """
-  @spec synthesize_proof(GenServer.server(), String.t(), [String.t()], integer(), integer()) :: {:ok, map()} | {:error, term()}
+  @spec synthesize_proof(GenServer.server(), String.t(), [String.t()], integer(), integer()) ::
+          {:ok, map()} | {:error, term()}
   def synthesize_proof(client, proposition, tactics, max_depth, timeout) do
-    GenServer.call(client, {:synthesize_proof, proposition, tactics, max_depth, timeout}, timeout + 5000)
+    GenServer.call(
+      client,
+      {:synthesize_proof, proposition, tactics, max_depth, timeout},
+      timeout + 5000
+    )
   end
 
   @doc """
@@ -139,7 +144,8 @@ defmodule Prismatic.Agents.Validation.Lean4Engine.LSPClient do
 
       {:ok, theorem_count} = LSPClient.load_library(client, "path/to/library.lean", true)
   """
-  @spec load_library(GenServer.server(), String.t(), boolean()) :: {:ok, integer()} | {:error, term()}
+  @spec load_library(GenServer.server(), String.t(), boolean()) ::
+          {:ok, integer()} | {:error, term()}
   def load_library(client, library_file, validate_theorems) do
     GenServer.call(client, {:load_library, library_file, validate_theorems})
   end
@@ -177,9 +183,14 @@ defmodule Prismatic.Agents.Validation.Lean4Engine.LSPClient do
       assertions = ["data_subject_consent_obtained(user_123)"]
       {:ok, result} = LSPClient.validate_compliance(client, assertions, "compliance_gdpr", 30000)
   """
-  @spec validate_compliance(GenServer.server(), [String.t()], String.t(), integer()) :: {:ok, map()} | {:error, term()}
+  @spec validate_compliance(GenServer.server(), [String.t()], String.t(), integer()) ::
+          {:ok, map()} | {:error, term()}
   def validate_compliance(client, assertions, compliance_library, timeout) do
-    GenServer.call(client, {:validate_compliance, assertions, compliance_library, timeout}, timeout + 5000)
+    GenServer.call(
+      client,
+      {:validate_compliance, assertions, compliance_library, timeout},
+      timeout + 5000
+    )
   end
 
   @doc """
@@ -333,17 +344,21 @@ defmodule Prismatic.Agents.Validation.Lean4Engine.LSPClient do
   defp start_lean4_server(lean4_path, memory_limit) do
     args = [
       "--server",
-      "--memory", "#{div(memory_limit, 1024 * 1024)}",  # Convert to MB
-      "--threads", "4"
+      # Convert to MB
+      "--memory",
+      "#{div(memory_limit, 1024 * 1024)}",
+      "--threads",
+      "4"
     ]
 
     try do
-      port = Port.open({:spawn_executable, lean4_path}, [
-        :binary,
-        :exit_status,
-        {:args, args},
-        {:packet, 4}
-      ])
+      port =
+        Port.open({:spawn_executable, lean4_path}, [
+          :binary,
+          :exit_status,
+          {:args, args},
+          {:packet, 4}
+        ])
 
       {:ok, port}
     rescue
@@ -434,10 +449,11 @@ defmodule Prismatic.Agents.Validation.Lean4Engine.LSPClient do
     case send_lsp_notification(state, notification) do
       :ok ->
         new_state = %{
-          state |
-          document_uri: document_uri,
-          document_version: 1
+          state
+          | document_uri: document_uri,
+            document_version: 1
         }
+
         {:ok, new_state}
 
       {:error, reason} ->
@@ -468,11 +484,12 @@ defmodule Prismatic.Agents.Validation.Lean4Engine.LSPClient do
         # Try each tactic in sequence
         case try_tactics(new_state, tactics, max_depth, timeout) do
           {:ok, successful_proof} ->
-            {:ok, %{
-              proof: successful_proof.proof,
-              tactics_used: successful_proof.tactics_used,
-              search_depth: successful_proof.search_depth
-            }}
+            {:ok,
+             %{
+               proof: successful_proof.proof,
+               tactics_used: successful_proof.tactics_used,
+               search_depth: successful_proof.search_depth
+             }}
 
           {:error, reason} ->
             {:error, reason}
@@ -524,10 +541,11 @@ defmodule Prismatic.Agents.Validation.Lean4Engine.LSPClient do
         # Request hover information for type details
         case request_hover_info(new_state, expression, timeout) do
           {:ok, hover_info} ->
-            {:ok, %{
-              actual_type: extract_type_from_hover(hover_info),
-              well_typed: true
-            }}
+            {:ok,
+             %{
+               actual_type: extract_type_from_hover(hover_info),
+               well_typed: true
+             }}
 
           {:error, reason} ->
             {:error, reason}
@@ -543,9 +561,7 @@ defmodule Prismatic.Agents.Validation.Lean4Engine.LSPClient do
     document_content = """
     import #{compliance_library}
 
-    #{Enum.map_join(assertions, "\n", fn assertion ->
-      "#check #{assertion}"
-    end)}
+    #{Enum.map_join(assertions, "\n", fn assertion -> "#check #{assertion}" end)}
     """
 
     case create_temporary_document(state, document_content) do
@@ -585,10 +601,11 @@ defmodule Prismatic.Agents.Validation.Lean4Engine.LSPClient do
     case send_lsp_notification(state, notification) do
       :ok ->
         new_state = %{
-          state |
-          document_uri: document_uri,
-          document_version: 1
+          state
+          | document_uri: document_uri,
+            document_version: 1
         }
+
         {:ok, new_state}
 
       {:error, reason} ->
@@ -604,14 +621,23 @@ defmodule Prismatic.Agents.Validation.Lean4Engine.LSPClient do
     {:error, :no_tactics_succeeded}
   end
 
-  defp try_tactics_recursive(state, [tactic | remaining_tactics], max_depth, timeout, used_tactics, depth) when depth < max_depth do
+  defp try_tactics_recursive(
+         state,
+         [tactic | remaining_tactics],
+         max_depth,
+         timeout,
+         used_tactics,
+         depth
+       )
+       when depth < max_depth do
     case try_single_tactic(state, tactic, timeout) do
       {:ok, proof} ->
-        {:ok, %{
-          proof: proof,
-          tactics_used: used_tactics ++ [tactic],
-          search_depth: depth + 1
-        }}
+        {:ok,
+         %{
+           proof: proof,
+           tactics_used: used_tactics ++ [tactic],
+           search_depth: depth + 1
+         }}
 
       {:error, _reason} ->
         try_tactics_recursive(state, remaining_tactics, max_depth, timeout, used_tactics, depth)

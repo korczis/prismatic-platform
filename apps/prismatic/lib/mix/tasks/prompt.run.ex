@@ -164,7 +164,10 @@ defmodule Mix.Tasks.Prompt.Run do
           Mix.shell().info("\nTags: #{Enum.join(metadata.tags, ", ")}")
         end
 
-        Mix.shell().info("\nLoaded: #{Calendar.strftime(metadata.loaded_at, "%Y-%m-%d %H:%M:%S")}")
+        Mix.shell().info(
+          "\nLoaded: #{Calendar.strftime(metadata.loaded_at, "%Y-%m-%d %H:%M:%S")}"
+        )
+
         Mix.shell().info("\n")
 
       {:error, {:prompt_not_found, _}} ->

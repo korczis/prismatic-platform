@@ -282,7 +282,8 @@ defmodule Prismatic.Investigations.Template do
           {:ok, template} ->
             {:ok, template}
 
-          {:error, %Ecto.Changeset{errors: [slug: {_, [constraint: :unique, constraint_name: _]}]}} ->
+          {:error,
+           %Ecto.Changeset{errors: [slug: {_, [constraint: :unique, constraint_name: _]}]}} ->
             # Race condition: template was inserted between get_by and insert
             # Fetch it and update instead
             existing = Repo.get_by(__MODULE__, slug: slug)

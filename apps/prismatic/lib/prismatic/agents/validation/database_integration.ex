@@ -43,6 +43,7 @@ defmodule Prismatic.Agents.Validation.DatabaseIntegration do
     Lean4Validation,
     NablaConfidenceScore
   }
+
   alias PrismaticWeb.Repo
   alias Ecto.Multi
 
@@ -70,7 +71,8 @@ defmodule Prismatic.Agents.Validation.DatabaseIntegration do
   @doc """
   Updates a validation session.
   """
-  @spec update_session(ValidationSession.t(), map()) :: {:ok, ValidationSession.t()} | {:error, Ecto.Changeset.t()}
+  @spec update_session(ValidationSession.t(), map()) ::
+          {:ok, ValidationSession.t()} | {:error, Ecto.Changeset.t()}
   def update_session(session, updates) do
     session
     |> ValidationSession.changeset(updates)
@@ -89,7 +91,8 @@ defmodule Prismatic.Agents.Validation.DatabaseIntegration do
   @doc """
   Completes a validation session.
   """
-  @spec complete_session(ValidationSession.t(), map()) :: {:ok, ValidationSession.t()} | {:error, Ecto.Changeset.t()}
+  @spec complete_session(ValidationSession.t(), map()) ::
+          {:ok, ValidationSession.t()} | {:error, Ecto.Changeset.t()}
   def complete_session(session, final_metadata \\ %{}) do
     session
     |> ValidationSession.complete_session_changeset(final_metadata)
@@ -129,7 +132,8 @@ defmodule Prismatic.Agents.Validation.DatabaseIntegration do
   @doc """
   Starts a validation request.
   """
-  @spec start_request(ValidationRequest.t()) :: {:ok, ValidationRequest.t()} | {:error, Ecto.Changeset.t()}
+  @spec start_request(ValidationRequest.t()) ::
+          {:ok, ValidationRequest.t()} | {:error, Ecto.Changeset.t()}
   def start_request(request) do
     request
     |> ValidationRequest.start_request_changeset()
@@ -148,7 +152,8 @@ defmodule Prismatic.Agents.Validation.DatabaseIntegration do
   @doc """
   Completes a validation request.
   """
-  @spec complete_request(ValidationRequest.t(), map()) :: {:ok, ValidationRequest.t()} | {:error, Ecto.Changeset.t()}
+  @spec complete_request(ValidationRequest.t(), map()) ::
+          {:ok, ValidationRequest.t()} | {:error, Ecto.Changeset.t()}
   def complete_request(request, final_metadata \\ %{}) do
     request
     |> ValidationRequest.complete_request_changeset(final_metadata)
@@ -169,7 +174,8 @@ defmodule Prismatic.Agents.Validation.DatabaseIntegration do
   @doc """
   Stores a validation result from an agent.
   """
-  @spec store_result(String.t(), atom(), String.t(), map(), keyword()) :: {:ok, ValidationResult.t()} | {:error, Ecto.Changeset.t()}
+  @spec store_result(String.t(), atom(), String.t(), map(), keyword()) ::
+          {:ok, ValidationResult.t()} | {:error, Ecto.Changeset.t()}
   def store_result(request_id, validator_type, agent_id, result_data, opts \\ []) do
     confidence_score = Keyword.get(opts, :confidence_score, 0.5)
     execution_time_ms = Keyword.get(opts, :execution_time_ms, 0)
@@ -178,18 +184,19 @@ defmodule Prismatic.Agents.Validation.DatabaseIntegration do
     proof_steps = Keyword.get(opts, :proof_steps)
     metadata = Keyword.get(opts, :metadata, %{})
 
-    result_changeset = ValidationResult.success_changeset(
-      request_id,
-      validator_type,
-      agent_id,
-      result_data,
-      confidence_score,
-      execution_time_ms,
-      memory_usage_mb: memory_usage_mb,
-      cpu_time_ms: cpu_time_ms,
-      proof_steps: proof_steps,
-      metadata: metadata
-    )
+    result_changeset =
+      ValidationResult.success_changeset(
+        request_id,
+        validator_type,
+        agent_id,
+        result_data,
+        confidence_score,
+        execution_time_ms,
+        memory_usage_mb: memory_usage_mb,
+        cpu_time_ms: cpu_time_ms,
+        proof_steps: proof_steps,
+        metadata: metadata
+      )
 
     Multi.new()
     |> Multi.insert(:validation_result, result_changeset)
@@ -211,8 +218,16 @@ defmodule Prismatic.Agents.Validation.DatabaseIntegration do
   @doc """
   Stores a failed validation result.
   """
-  @spec store_failure_result(String.t(), atom(), String.t(), map(), integer(), keyword()) :: {:ok, ValidationResult.t()} | {:error, Ecto.Changeset.t()}
-  def store_failure_result(request_id, validator_type, agent_id, error_details, execution_time_ms, opts \\ []) do
+  @spec store_failure_result(String.t(), atom(), String.t(), map(), integer(), keyword()) ::
+          {:ok, ValidationResult.t()} | {:error, Ecto.Changeset.t()}
+  def store_failure_result(
+        request_id,
+        validator_type,
+        agent_id,
+        error_details,
+        execution_time_ms,
+        opts \\ []
+      ) do
     warnings = Keyword.get(opts, :warnings)
     metadata = Keyword.get(opts, :metadata, %{})
 
@@ -242,15 +257,20 @@ defmodule Prismatic.Agents.Validation.DatabaseIntegration do
   @doc """
   Gets validation sessions by investigation ID.
   """
-  @spec get_sessions_by_investigation(String.t()) :: {:ok, list(ValidationSession.t())} | {:error, term()}
+  @spec get_sessions_by_investigation(String.t()) ::
+          {:ok, list(ValidationSession.t())} | {:error, term()}
   def get_sessions_by_investigation(investigation_id) do
     import Ecto.Query
 
     try do
-      sessions = ValidationSession
-      |> where([s], fragment("?->>'investigation_id' = ?", s.session_metadata, ^investigation_id))
-      |> order_by([s], desc: s.inserted_at)
-      |> Repo.all()
+      sessions =
+        ValidationSession
+        |> where(
+          [s],
+          fragment("?->>'investigation_id' = ?", s.session_metadata, ^investigation_id)
+        )
+        |> order_by([s], desc: s.inserted_at)
+        |> Repo.all()
 
       {:ok, sessions}
     rescue
@@ -268,20 +288,21 @@ defmodule Prismatic.Agents.Validation.DatabaseIntegration do
     import Ecto.Query
 
     try do
-      session = ValidationSession
-      |> where([s], s.id == ^session_id)
-      |> preload([
-        validation_requests: [
-          :audit_logs,
-          validation_results: [
-            :prolog_validation,
-            :lean4_validation,
-            :nabla_confidence_score
-          ]
-        ],
-        validation_chains: []
-      ])
-      |> Repo.one()
+      session =
+        ValidationSession
+        |> where([s], s.id == ^session_id)
+        |> preload(
+          validation_requests: [
+            :audit_logs,
+            validation_results: [
+              :prolog_validation,
+              :lean4_validation,
+              :nabla_confidence_score
+            ]
+          ],
+          validation_chains: []
+        )
+        |> Repo.one()
 
       case session do
         nil -> {:error, :session_not_found}
@@ -306,11 +327,12 @@ defmodule Prismatic.Agents.Validation.DatabaseIntegration do
       session_metrics = get_session_metrics(since_datetime)
       result_metrics = get_result_metrics(since_datetime)
 
-      agent_metrics = if include_agent_breakdown do
-        get_agent_metrics(since_datetime)
-      else
-        %{}
-      end
+      agent_metrics =
+        if include_agent_breakdown do
+          get_agent_metrics(since_datetime)
+        else
+          %{}
+        end
 
       metrics = %{
         time_range: time_range,
@@ -332,7 +354,8 @@ defmodule Prismatic.Agents.Validation.DatabaseIntegration do
   @doc """
   Logs a validation audit event.
   """
-  @spec log_audit_event(atom(), String.t() | nil, String.t() | nil, map()) :: {:ok, map()} | {:error, term()}
+  @spec log_audit_event(atom(), String.t() | nil, String.t() | nil, map()) ::
+          {:ok, map()} | {:error, term()}
   def log_audit_event(event_type, request_id \\ nil, session_id \\ nil, event_data) do
     # For now, just log the audit event - full audit integration would be in prismatic_web
     audit_info = %{
@@ -375,19 +398,20 @@ defmodule Prismatic.Agents.Validation.DatabaseIntegration do
     queries = Map.get(result_data, "queries_executed", %{})
     logical_consistency = Map.get(result_data, "logical_consistency", false)
 
-    prolog_changeset = PrologValidation.success_changeset(
-      validation_result.id,
-      facts,
-      rules,
-      queries,
-      logical_consistency,
-      contradictions: Map.get(result_data, "contradictions", %{}),
-      inferred_facts: Map.get(result_data, "inferred_facts", %{}),
-      inference_chain: Map.get(result_data, "inference_chain", %{}),
-      prolog_session_id: Keyword.get(opts, :prolog_session_id),
-      query_count: Map.get(result_data, "query_count", 0),
-      inference_steps: Map.get(result_data, "inference_steps", 0)
-    )
+    prolog_changeset =
+      PrologValidation.success_changeset(
+        validation_result.id,
+        facts,
+        rules,
+        queries,
+        logical_consistency,
+        contradictions: Map.get(result_data, "contradictions", %{}),
+        inferred_facts: Map.get(result_data, "inferred_facts", %{}),
+        inference_chain: Map.get(result_data, "inference_chain", %{}),
+        prolog_session_id: Keyword.get(opts, :prolog_session_id),
+        query_count: Map.get(result_data, "query_count", 0),
+        inference_steps: Map.get(result_data, "inference_steps", 0)
+      )
 
     repo.insert(prolog_changeset)
   end
@@ -397,18 +421,19 @@ defmodule Prismatic.Agents.Validation.DatabaseIntegration do
     theorems_proven = Map.get(result_data, "theorems_proven", 0)
     theorems_failed = Map.get(result_data, "theorems_failed", 0)
 
-    lean4_changeset = Lean4Validation.success_changeset(
-      validation_result.id,
-      theorems_attempted,
-      theorems_proven,
-      theorems_failed,
-      mathlib_version: Keyword.get(opts, :mathlib_version),
-      lean_version: Keyword.get(opts, :lean_version),
-      formal_proofs: Map.get(result_data, "formal_proofs", %{}),
-      type_check_results: Map.get(result_data, "type_check_results", %{}),
-      proof_certificates: Map.get(result_data, "proof_certificates", %{}),
-      verification_time_ms: Map.get(result_data, "verification_time_ms", 0)
-    )
+    lean4_changeset =
+      Lean4Validation.success_changeset(
+        validation_result.id,
+        theorems_attempted,
+        theorems_proven,
+        theorems_failed,
+        mathlib_version: Keyword.get(opts, :mathlib_version),
+        lean_version: Keyword.get(opts, :lean_version),
+        formal_proofs: Map.get(result_data, "formal_proofs", %{}),
+        type_check_results: Map.get(result_data, "type_check_results", %{}),
+        proof_certificates: Map.get(result_data, "proof_certificates", %{}),
+        verification_time_ms: Map.get(result_data, "verification_time_ms", 0)
+      )
 
     repo.insert(lean4_changeset)
   end
@@ -417,18 +442,19 @@ defmodule Prismatic.Agents.Validation.DatabaseIntegration do
     evidence_processed = Map.get(result_data, "evidence_processed", %{})
     overall_confidence = Map.get(result_data, "overall_confidence", 0.0)
 
-    nabla_changeset = NablaConfidenceScore.success_changeset(
-      validation_result.id,
-      evidence_processed,
-      overall_confidence,
-      individual_scores: Map.get(result_data, "individual_scores", []),
-      uncertainty_analysis: Map.get(result_data, "uncertainty_analysis", %{}),
-      meta_confidence: Map.get(result_data, "meta_confidence"),
-      bayesian_updates: Map.get(result_data, "bayesian_updates", []),
-      confidence_intervals: Map.get(result_data, "confidence_intervals", %{}),
-      scoring_method: Map.get(result_data, "scoring_method", "bayesian"),
-      computation_time_ms: Map.get(result_data, "computation_time_ms", 0)
-    )
+    nabla_changeset =
+      NablaConfidenceScore.success_changeset(
+        validation_result.id,
+        evidence_processed,
+        overall_confidence,
+        individual_scores: Map.get(result_data, "individual_scores", []),
+        uncertainty_analysis: Map.get(result_data, "uncertainty_analysis", %{}),
+        meta_confidence: Map.get(result_data, "meta_confidence"),
+        bayesian_updates: Map.get(result_data, "bayesian_updates", []),
+        confidence_intervals: Map.get(result_data, "confidence_intervals", %{}),
+        scoring_method: Map.get(result_data, "scoring_method", "bayesian"),
+        computation_time_ms: Map.get(result_data, "computation_time_ms", 0)
+      )
 
     repo.insert(nabla_changeset)
   end
@@ -436,66 +462,72 @@ defmodule Prismatic.Agents.Validation.DatabaseIntegration do
   defp get_session_metrics(since_datetime) do
     import Ecto.Query
 
-    session_stats = ValidationSession
-    |> where([s], s.inserted_at >= ^since_datetime)
-    |> select([s], %{
-      total_sessions: count(s.id),
-      completed_sessions: count(s.id) |> filter(s.status == :completed),
-      failed_sessions: count(s.id) |> filter(s.status == :failed),
-      cancelled_sessions: count(s.id) |> filter(s.status == :cancelled),
-      avg_duration_minutes: avg(fragment("EXTRACT(EPOCH FROM (? - ?)) / 60", s.completed_at, s.started_at))
-    })
-    |> Repo.one()
+    session_stats =
+      ValidationSession
+      |> where([s], s.inserted_at >= ^since_datetime)
+      |> select([s], %{
+        total_sessions: count(s.id),
+        completed_sessions: count(s.id) |> filter(s.status == :completed),
+        failed_sessions: count(s.id) |> filter(s.status == :failed),
+        cancelled_sessions: count(s.id) |> filter(s.status == :cancelled),
+        avg_duration_minutes:
+          avg(fragment("EXTRACT(EPOCH FROM (? - ?)) / 60", s.completed_at, s.started_at))
+      })
+      |> Repo.one()
 
-    session_stats || %{
-      total_sessions: 0,
-      completed_sessions: 0,
-      failed_sessions: 0,
-      cancelled_sessions: 0,
-      avg_duration_minutes: 0.0
-    }
+    session_stats ||
+      %{
+        total_sessions: 0,
+        completed_sessions: 0,
+        failed_sessions: 0,
+        cancelled_sessions: 0,
+        avg_duration_minutes: 0.0
+      }
   end
 
   defp get_result_metrics(since_datetime) do
     import Ecto.Query
 
-    result_stats = ValidationResult
-    |> where([r], r.inserted_at >= ^since_datetime)
-    |> select([r], %{
-      total_results: count(r.id),
-      successful_results: count(r.id) |> filter(r.status == :success),
-      failed_results: count(r.id) |> filter(r.status == :failure),
-      partial_results: count(r.id) |> filter(r.status == :partial),
-      avg_execution_time_ms: avg(r.execution_time_ms),
-      avg_confidence_score: avg(r.confidence_score)
-    })
-    |> Repo.one()
+    result_stats =
+      ValidationResult
+      |> where([r], r.inserted_at >= ^since_datetime)
+      |> select([r], %{
+        total_results: count(r.id),
+        successful_results: count(r.id) |> filter(r.status == :success),
+        failed_results: count(r.id) |> filter(r.status == :failure),
+        partial_results: count(r.id) |> filter(r.status == :partial),
+        avg_execution_time_ms: avg(r.execution_time_ms),
+        avg_confidence_score: avg(r.confidence_score)
+      })
+      |> Repo.one()
 
-    result_stats || %{
-      total_results: 0,
-      successful_results: 0,
-      failed_results: 0,
-      partial_results: 0,
-      avg_execution_time_ms: 0.0,
-      avg_confidence_score: 0.0
-    }
+    result_stats ||
+      %{
+        total_results: 0,
+        successful_results: 0,
+        failed_results: 0,
+        partial_results: 0,
+        avg_execution_time_ms: 0.0,
+        avg_confidence_score: 0.0
+      }
   end
 
   defp get_agent_metrics(since_datetime) do
     import Ecto.Query
 
-    agent_stats = ValidationResult
-    |> where([r], r.inserted_at >= ^since_datetime)
-    |> group_by([r], r.validator_type)
-    |> select([r], %{
-      validator_type: r.validator_type,
-      total_validations: count(r.id),
-      successful_validations: count(r.id) |> filter(r.status == :success),
-      avg_execution_time_ms: avg(r.execution_time_ms),
-      avg_confidence_score: avg(r.confidence_score),
-      avg_memory_usage_mb: avg(r.memory_usage_mb)
-    })
-    |> Repo.all()
+    agent_stats =
+      ValidationResult
+      |> where([r], r.inserted_at >= ^since_datetime)
+      |> group_by([r], r.validator_type)
+      |> select([r], %{
+        validator_type: r.validator_type,
+        total_validations: count(r.id),
+        successful_validations: count(r.id) |> filter(r.status == :success),
+        avg_execution_time_ms: avg(r.execution_time_ms),
+        avg_confidence_score: avg(r.confidence_score),
+        avg_memory_usage_mb: avg(r.memory_usage_mb)
+      })
+      |> Repo.all()
 
     Enum.reduce(agent_stats, %{}, fn stat, acc ->
       Map.put(acc, stat.validator_type, Map.delete(stat, :validator_type))
@@ -518,21 +550,27 @@ defmodule Prismatic.Agents.Validation.DatabaseIntegration do
   @doc """
   Creates multiple validation requests in a transaction.
   """
-  @spec create_batch_requests(String.t(), list(map())) :: {:ok, list(ValidationRequest.t())} | {:error, term()}
+  @spec create_batch_requests(String.t(), list(map())) ::
+          {:ok, list(ValidationRequest.t())} | {:error, term()}
   def create_batch_requests(session_id, request_specs) do
-    multi = Enum.with_index(request_specs)
-    |> Enum.reduce(Multi.new(), fn {request_spec, index}, multi ->
-      request_attrs = Map.put(request_spec, :session_id, session_id)
-      changeset = ValidationRequest.create_changeset(request_attrs)
-      Multi.insert(multi, {:request, index}, changeset)
-    end)
+    multi =
+      Enum.with_index(request_specs)
+      |> Enum.reduce(Multi.new(), fn {request_spec, index}, multi ->
+        request_attrs = Map.put(request_spec, :session_id, session_id)
+        changeset = ValidationRequest.create_changeset(request_attrs)
+        Multi.insert(multi, {:request, index}, changeset)
+      end)
 
     case Repo.transaction(multi) do
       {:ok, results} ->
-        requests = results
-        |> Enum.filter(fn {{:request, _}, _} -> true; _ -> false end)
-        |> Enum.map(fn {_, request} -> request end)
-        |> Enum.sort_by(& &1.inserted_at)
+        requests =
+          results
+          |> Enum.filter(fn
+            {{:request, _}, _} -> true
+            _ -> false
+          end)
+          |> Enum.map(fn {_, request} -> request end)
+          |> Enum.sort_by(& &1.inserted_at)
 
         Logger.info("Created #{length(requests)} validation requests in batch")
         {:ok, requests}
@@ -552,11 +590,12 @@ defmodule Prismatic.Agents.Validation.DatabaseIntegration do
     dry_run = Keyword.get(opts, :dry_run, false)
 
     try do
-      cleanup_stats = if dry_run do
-        calculate_cleanup_stats(cutoff_date)
-      else
-        perform_cleanup(cutoff_date)
-      end
+      cleanup_stats =
+        if dry_run do
+          calculate_cleanup_stats(cutoff_date)
+        else
+          perform_cleanup(cutoff_date)
+        end
 
       Logger.info("Cleanup completed: #{inspect(cleanup_stats)}")
       {:ok, cleanup_stats}
@@ -571,9 +610,12 @@ defmodule Prismatic.Agents.Validation.DatabaseIntegration do
     import Ecto.Query
 
     %{
-      sessions_to_delete: ValidationSession |> where([s], s.inserted_at < ^cutoff_date) |> Repo.aggregate(:count),
-      results_to_delete: ValidationResult |> where([r], r.inserted_at < ^cutoff_date) |> Repo.aggregate(:count),
-      audit_logs_to_delete: ValidationAuditLog |> where([a], a.inserted_at < ^cutoff_date) |> Repo.aggregate(:count),
+      sessions_to_delete:
+        ValidationSession |> where([s], s.inserted_at < ^cutoff_date) |> Repo.aggregate(:count),
+      results_to_delete:
+        ValidationResult |> where([r], r.inserted_at < ^cutoff_date) |> Repo.aggregate(:count),
+      audit_logs_to_delete:
+        ValidationAuditLog |> where([a], a.inserted_at < ^cutoff_date) |> Repo.aggregate(:count),
       dry_run: true
     }
   end
@@ -581,9 +623,14 @@ defmodule Prismatic.Agents.Validation.DatabaseIntegration do
   defp perform_cleanup(cutoff_date) do
     import Ecto.Query
 
-    audit_deleted = ValidationAuditLog |> where([a], a.inserted_at < ^cutoff_date) |> Repo.delete_all()
-    results_deleted = ValidationResult |> where([r], r.inserted_at < ^cutoff_date) |> Repo.delete_all()
-    sessions_deleted = ValidationSession |> where([s], s.inserted_at < ^cutoff_date) |> Repo.delete_all()
+    audit_deleted =
+      ValidationAuditLog |> where([a], a.inserted_at < ^cutoff_date) |> Repo.delete_all()
+
+    results_deleted =
+      ValidationResult |> where([r], r.inserted_at < ^cutoff_date) |> Repo.delete_all()
+
+    sessions_deleted =
+      ValidationSession |> where([s], s.inserted_at < ^cutoff_date) |> Repo.delete_all()
 
     %{
       sessions_deleted: elem(sessions_deleted, 0),

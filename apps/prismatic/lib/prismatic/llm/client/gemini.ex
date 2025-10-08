@@ -148,9 +148,10 @@ defmodule Prismatic.LLM.Client.Gemini do
       single_input = not is_list(text_or_texts)
 
       # Gemini embeddings API accepts batch requests
-      requests = Enum.map(texts, fn text ->
-        %{content: %{parts: [%{text: text}]}}
-      end)
+      requests =
+        Enum.map(texts, fn text ->
+          %{content: %{parts: [%{text: text}]}}
+        end)
 
       case make_request(url, %{requests: requests}, api_key, opts) do
         {:ok, response} -> parse_embedding_response(response, single_input)

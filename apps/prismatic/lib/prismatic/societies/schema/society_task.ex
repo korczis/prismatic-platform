@@ -103,7 +103,10 @@ defmodule Prismatic.Societies.Schema.SocietyTask do
     |> validate_required([:society_id, :title])
     |> validate_length(:title, min: 3, max: 255)
     |> validate_length(:description, max: 5000)
-    |> validate_number(:progress_percentage, greater_than_or_equal_to: 0, less_than_or_equal_to: 100)
+    |> validate_number(:progress_percentage,
+      greater_than_or_equal_to: 0,
+      less_than_or_equal_to: 100
+    )
     |> foreign_key_constraint(:society_id)
   end
 
@@ -133,6 +136,9 @@ defmodule Prismatic.Societies.Schema.SocietyTask do
   def progress_changeset(task, percentage) do
     task
     |> change(progress_percentage: percentage)
-    |> validate_number(:progress_percentage, greater_than_or_equal_to: 0, less_than_or_equal_to: 100)
+    |> validate_number(:progress_percentage,
+      greater_than_or_equal_to: 0,
+      less_than_or_equal_to: 100
+    )
   end
 end

@@ -16,18 +16,18 @@ defmodule Prismatic.ADR.Orchestrator do
   @type run_status :: :pending | :planning | :executing | :verifying | :completed | :failed
 
   @type run :: %{
-    id: String.t(),
-    adr_id: String.t(),
-    status: run_status(),
-    started_at: DateTime.t(),
-    finished_at: DateTime.t() | nil,
-    params: map(),
-    plan: map() | nil,
-    logs: [String.t()],
-    artifacts: map(),
-    error: String.t() | nil,
-    executor: :mcp | :internal
-  }
+          id: String.t(),
+          adr_id: String.t(),
+          status: run_status(),
+          started_at: DateTime.t(),
+          finished_at: DateTime.t() | nil,
+          params: map(),
+          plan: map() | nil,
+          logs: [String.t()],
+          artifacts: map(),
+          error: String.t() | nil,
+          executor: :mcp | :internal
+        }
 
   # Client API
 
@@ -93,10 +93,11 @@ defmodule Prismatic.ADR.Orchestrator do
 
     case File.ls(adr_path) do
       {:ok, files} ->
-        adrs = files
-        |> Enum.filter(&String.ends_with?(&1, ".md"))
-        |> Enum.map(&parse_adr_file(Path.join(adr_path, &1)))
-        |> Enum.reject(&is_nil/1)
+        adrs =
+          files
+          |> Enum.filter(&String.ends_with?(&1, ".md"))
+          |> Enum.map(&parse_adr_file(Path.join(adr_path, &1)))
+          |> Enum.reject(&is_nil/1)
 
         {:ok, adrs}
 
@@ -111,18 +112,21 @@ defmodule Prismatic.ADR.Orchestrator do
         Enum.find_value(alt_paths, {:error, :no_adr_directory}, fn path ->
           case File.ls(path) do
             {:ok, files} ->
-              adrs = files
-              |> Enum.filter(&String.ends_with?(&1, ".md"))
-              |> Enum.map(&parse_adr_file(Path.join(path, &1)))
-              |> Enum.reject(&is_nil/1)
+              adrs =
+                files
+                |> Enum.filter(&String.ends_with?(&1, ".md"))
+                |> Enum.map(&parse_adr_file(Path.join(path, &1)))
+                |> Enum.reject(&is_nil/1)
 
               {:ok, adrs}
 
-            _ -> nil
+            _ ->
+              nil
           end
         end)
 
-      error -> error
+      error ->
+        error
     end
   end
 
@@ -181,20 +185,22 @@ defmodule Prismatic.ADR.Orchestrator do
       logs: ["Execution started at #{DateTime.utc_now()}"],
       artifacts: %{},
       error: nil,
-      executor: nil
+      executor: nil,
+      task_ref: nil
     }
 
     # Store run
     new_state = %{
-      state |
-      runs: Map.put(state.runs, run_id, run),
-      history: [run | Enum.take(state.history, 99)]
+      state
+      | runs: Map.put(state.runs, run_id, run),
+        history: [run | Enum.take(state.history, 99)]
     }
 
     # Start async execution
-    task = Task.async(fn ->
-      execute_run(run, new_state)
-    end)
+    task =
+      Task.async(fn ->
+        execute_run(run, new_state)
+      end)
 
     # Store task reference
     run = %{run | task_ref: task.ref}
@@ -240,38 +246,44 @@ defmodule Prismatic.ADR.Orchestrator do
   def handle_info({ref, result}, state) when is_reference(ref) do
     # Find run by task ref
     case Enum.find(state.runs, fn {_id, run} ->
-      Map.get(run, :task_ref) == ref
-    end) do
+           Map.get(run, :task_ref) == ref
+         end) do
       {run_id, run} ->
         # Update run with result
-        updated_run = case result do
-          {:ok, artifacts} ->
-            %{run |
-              status: :completed,
-              finished_at: DateTime.utc_now(),
-              artifacts: artifacts,
-              logs: run.logs ++ ["Execution completed successfully"]
-            }
+        updated_run =
+          case result do
+            {:ok, artifacts} ->
+              %{
+                run
+                | status: :completed,
+                  finished_at: DateTime.utc_now(),
+                  artifacts: artifacts,
+                  logs: run.logs ++ ["Execution completed successfully"]
+              }
 
-          {:error, error} ->
-            %{run |
-              status: :failed,
-              finished_at: DateTime.utc_now(),
-              error: inspect(error),
-              logs: run.logs ++ ["Execution failed: #{inspect(error)}"]
-            }
-        end
+            {:error, error} ->
+              %{
+                run
+                | status: :failed,
+                  finished_at: DateTime.utc_now(),
+                  error: inspect(error),
+                  logs: run.logs ++ ["Execution failed: #{inspect(error)}"]
+              }
+          end
 
         new_state = %{
-          state |
-          runs: Map.put(state.runs, run_id, updated_run),
-          history: update_history(state.history, updated_run)
+          state
+          | runs: Map.put(state.runs, run_id, updated_run),
+            history: update_history(state.history, updated_run)
         }
 
         # Emit telemetry
         :telemetry.execute(
           [:prismatic, :adr, :run, :completed],
-          %{duration_ms: DateTime.diff(updated_run.finished_at, updated_run.started_at, :millisecond)},
+          %{
+            duration_ms:
+              DateTime.diff(updated_run.finished_at, updated_run.started_at, :millisecond)
+          },
           %{run_id: run_id, status: updated_run.status}
         )
 
@@ -302,7 +314,9 @@ defmodule Prismatic.ADR.Orchestrator do
         execute_via_mcp(run_with_logs)
 
       false ->
-        run_with_logs = update_run_logs(run_with_logs, "Using internal executor (MCP unavailable)")
+        run_with_logs =
+          update_run_logs(run_with_logs, "Using internal executor (MCP unavailable)")
+
         execute_internal(run_with_logs)
     end
   end
@@ -338,13 +352,14 @@ defmodule Prismatic.ADR.Orchestrator do
     }
 
     # Store artifacts
-    artifact_path = Path.join([
-      Application.app_dir(:prismatic),
-      "priv",
-      "tmp",
-      "adr_artifacts",
-      "#{run.id}.json"
-    ])
+    artifact_path =
+      Path.join([
+        Application.app_dir(:prismatic),
+        "priv",
+        "tmp",
+        "adr_artifacts",
+        "#{run.id}.json"
+      ])
 
     File.mkdir_p!(Path.dirname(artifact_path))
     File.write!(artifact_path, Jason.encode!(artifacts, pretty: true))
@@ -409,12 +424,13 @@ defmodule Prismatic.ADR.Orchestrator do
         # Simple ADR parser - extract title and ID
         lines = String.split(content, "\n")
 
-        title = Enum.find_value(lines, fn line ->
-          case Regex.run(~r/^#\s+(.+)/, line) do
-            [_, title] -> String.trim(title)
-            _ -> nil
-          end
-        end)
+        title =
+          Enum.find_value(lines, fn line ->
+            case Regex.run(~r/^#\s+(.+)/, line) do
+              [_, title] -> String.trim(title)
+              _ -> nil
+            end
+          end)
 
         id = Path.basename(path, ".md")
 
@@ -429,7 +445,8 @@ defmodule Prismatic.ADR.Orchestrator do
           nil
         end
 
-      _ -> nil
+      _ ->
+        nil
     end
   end
 end

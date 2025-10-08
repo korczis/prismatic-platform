@@ -27,7 +27,6 @@ defmodule Prismatic.DataSources.Registry do
   use GenServer
   require Logger
 
-
   @default_connectors %{
     "czech_justice" => Prismatic.DataSources.Connectors.CzechJustice,
     "czech_media" => Prismatic.DataSources.Connectors.CzechMedia,

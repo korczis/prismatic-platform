@@ -73,10 +73,11 @@ defmodule Mix.Tasks.Feature.Report do
       exit({:shutdown, 0})
     end
 
-    reports = Enum.map(features, fn slug ->
-      context = build_context(slug)
-      collect_metrics(context)
-    end)
+    reports =
+      Enum.map(features, fn slug ->
+        context = build_context(slug)
+        collect_metrics(context)
+      end)
 
     case format do
       :text -> print_summary_report(reports)
@@ -100,10 +101,11 @@ defmodule Mix.Tasks.Feature.Report do
 
   defp build_context(slug) do
     # Convert slug to module name: "system-health-panel" -> "SystemHealthPanel"
-    module_name = slug
-                  |> String.split("-")
-                  |> Enum.map(&String.capitalize/1)
-                  |> Enum.join("")
+    module_name =
+      slug
+      |> String.split("-")
+      |> Enum.map(&String.capitalize/1)
+      |> Enum.join("")
 
     file_name = "#{String.replace(slug, "-", "_")}_live.ex"
     test_file_name = "#{String.replace(slug, "-", "_")}_live_test.exs"
@@ -152,28 +154,32 @@ defmodule Mix.Tasks.Feature.Report do
   end
 
   defp count_files(context) do
-    exists = [
-      context.liveview_path,
-      context.test_path,
-      context.docs_path
-    ]
-    |> Enum.count(&File.exists?/1)
+    exists =
+      [
+        context.liveview_path,
+        context.test_path,
+        context.docs_path
+      ]
+      |> Enum.count(&File.exists?/1)
 
     "#{exists}/3"
   end
 
   defp count_lines(context) do
-    paths = [context.liveview_path, context.test_path]
-    |> Enum.filter(&File.exists?/1)
+    paths =
+      [context.liveview_path, context.test_path]
+      |> Enum.filter(&File.exists?/1)
 
-    total = Enum.reduce(paths, 0, fn path, acc ->
-      case File.read(path) do
-        {:ok, content} ->
-          acc + (content |> String.split("\n") |> length())
-        _ ->
-          acc
-      end
-    end)
+    total =
+      Enum.reduce(paths, 0, fn path, acc ->
+        case File.read(path) do
+          {:ok, content} ->
+            acc + (content |> String.split("\n") |> length())
+
+          _ ->
+            acc
+        end
+      end)
 
     total
   end
@@ -183,6 +189,7 @@ defmodule Mix.Tasks.Feature.Report do
       case File.read(context.test_path) do
         {:ok, content} ->
           Regex.scan(~r/test "/, content) |> length()
+
         _ ->
           0
       end
@@ -198,6 +205,7 @@ defmodule Mix.Tasks.Feature.Report do
           output =~ "0 failures" -> :pass
           true -> :fail
         end
+
       _ ->
         :error
     end
@@ -206,8 +214,11 @@ defmodule Mix.Tasks.Feature.Report do
   defp check_compilation_status(_context) do
     case System.cmd("mix", ["compile", "--force"], stderr_to_stdout: true, cd: File.cwd!()) do
       {output, 0} ->
-        warning_count = output |> String.split("\n") |> Enum.count(&String.contains?(&1, "warning:"))
+        warning_count =
+          output |> String.split("\n") |> Enum.count(&String.contains?(&1, "warning:"))
+
         if warning_count == 0, do: :pass, else: {:warnings, warning_count}
+
       _ ->
         :error
     end
@@ -217,7 +228,9 @@ defmodule Mix.Tasks.Feature.Report do
     todo_pattern = ".claude/todos/**/*#{context.slug}*.md"
 
     case Path.wildcard(todo_pattern) do
-      [] -> :none
+      [] ->
+        :none
+
       todos ->
         latest = Enum.max_by(todos, &File.stat!(&1).mtime)
 
@@ -248,7 +261,11 @@ defmodule Mix.Tasks.Feature.Report do
     Mix.shell().info("Status:")
     Mix.shell().info("  Compilation:   #{format_status(report.compilation_status)}")
     Mix.shell().info("  Tests:         #{format_status(report.test_status)}")
-    Mix.shell().info("  Documentation: #{if report.docs_exist, do: "✅ Exists", else: "❌ Missing"}")
+
+    Mix.shell().info(
+      "  Documentation: #{if report.docs_exist, do: "✅ Exists", else: "❌ Missing"}"
+    )
+
     Mix.shell().info("  TODO:          #{format_todo_status(report.todo_status)}")
     Mix.shell().info("")
   end
@@ -304,7 +321,10 @@ defmodule Mix.Tasks.Feature.Report do
 
     Enum.each(reports, fn report ->
       status_icon = if report.test_status == :pass, do: "✅", else: "❌"
-      Mix.shell().info("  #{status_icon} #{report.slug} (#{report.test_count} tests, #{report.lines_of_code} LOC)")
+
+      Mix.shell().info(
+        "  #{status_icon} #{report.slug} (#{report.test_count} tests, #{report.lines_of_code} LOC)"
+      )
     end)
   end
 
@@ -338,13 +358,14 @@ defmodule Mix.Tasks.Feature.Report do
       total_features: length(reports),
       total_loc: Enum.sum(Enum.map(reports, & &1.lines_of_code)),
       total_tests: Enum.sum(Enum.map(reports, & &1.test_count)),
-      features: Enum.map(reports, fn report ->
-        Map.merge(report, %{
-          compilation_status: format_status(report.compilation_status),
-          test_status: format_status(report.test_status),
-          todo_status: format_todo_status(report.todo_status)
-        })
-      end)
+      features:
+        Enum.map(reports, fn report ->
+          Map.merge(report, %{
+            compilation_status: format_status(report.compilation_status),
+            test_status: format_status(report.test_status),
+            todo_status: format_todo_status(report.todo_status)
+          })
+        end)
     }
 
     summary

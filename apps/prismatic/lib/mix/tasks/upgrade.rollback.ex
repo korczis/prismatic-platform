@@ -97,7 +97,9 @@ defmodule Mix.Tasks.Upgrade.Rollback do
         Mix.shell().info("    Proceeding with rollback may be risky")
 
         unless opts[:force] do
-          unless Mix.shell().prompt("\nProceed anyway? (yes/no)") |> String.trim() |> String.downcase() == "yes" do
+          unless Mix.shell().prompt("\nProceed anyway? (yes/no)")
+                 |> String.trim()
+                 |> String.downcase() == "yes" do
             exit({:shutdown, 1})
           end
         end
@@ -215,7 +217,7 @@ defmodule Mix.Tasks.Upgrade.Rollback do
   end
 
   defp display_rollback_plan(plan, _opts) do
-    Mix.shell().info("\n" <> "=" |> String.duplicate(60))
+    Mix.shell().info(("\n" <> "=") |> String.duplicate(60))
     Mix.shell().info("ROLLBACK PLAN")
     Mix.shell().info("=" |> String.duplicate(60))
     Mix.shell().info("\n📋 Modules to rollback:")
@@ -233,7 +235,9 @@ defmodule Mix.Tasks.Upgrade.Rollback do
       Mix.shell().info("      Restore to: #{to_ver}")
     end)
 
-    Mix.shell().info("\n⚠️  Emergency stop: #{if plan.rollback_strategy.emergency_stop, do: "ENABLED", else: "disabled"}")
+    Mix.shell().info(
+      "\n⚠️  Emergency stop: #{if plan.rollback_strategy.emergency_stop, do: "ENABLED", else: "disabled"}"
+    )
   end
 
   defp confirm_rollback(plan) do
@@ -245,11 +249,12 @@ defmodule Mix.Tasks.Upgrade.Rollback do
       Mix.shell().info("    System will halt on first error")
     end
 
-    Mix.shell().prompt("\nProceed with rollback? (yes/no)") |> String.trim() |> String.downcase() == "yes"
+    Mix.shell().prompt("\nProceed with rollback? (yes/no)") |> String.trim() |> String.downcase() ==
+      "yes"
   end
 
   defp display_success(result, duration_ms) do
-    Mix.shell().info("\n" <> "=" |> String.duplicate(60))
+    Mix.shell().info(("\n" <> "=") |> String.duplicate(60))
     Mix.shell().info("✓ ROLLBACK COMPLETED")
     Mix.shell().info("=" |> String.duplicate(60))
     Mix.shell().info("\n📊 Results:")

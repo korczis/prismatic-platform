@@ -231,10 +231,11 @@ defmodule Prismatic.Societies.Orchestrator do
     case find_or_create_society(society_type) do
       {:ok, society} ->
         # Create task in database
-        task_attrs = Map.merge(task_params, %{
-          society_id: society.id,
-          status: :pending
-        })
+        task_attrs =
+          Map.merge(task_params, %{
+            society_id: society.id,
+            status: :pending
+          })
 
         case create_task(task_attrs) do
           {:ok, task} ->

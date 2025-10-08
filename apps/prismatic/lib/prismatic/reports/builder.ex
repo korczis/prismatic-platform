@@ -90,10 +90,11 @@ defmodule Prismatic.Reports.Builder do
     }
 
     case render_template(template_path, assigns) do
-      {:ok, html} -> {:ok, html}
-      # NOTE: render_template/2 currently always returns {:ok, html}
-      # This clause is here for future error handling when template rendering is implemented
-      # {:error, reason} -> {:error, {:render_failed, reason}}
+      {:ok, html} ->
+        {:ok, html}
+        # NOTE: render_template/2 currently always returns {:ok, html}
+        # This clause is here for future error handling when template rendering is implemented
+        # {:error, reason} -> {:error, {:render_failed, reason}}
     end
   end
 

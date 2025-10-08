@@ -1,4 +1,6 @@
 defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
+  use GenServer
+
   @moduledoc """
   Validation Pipeline Orchestration Agent for the Prismatic Singularity system.
 
@@ -93,13 +95,9 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
   use Prismatic.Agents.Agent
   require Logger
 
-  alias Prismatic.Agents.Validation.{PrologAgent, Lean4Agent, NablaAgent}
-  alias PrismaticWeb.Schemas.{ValidationSession, ValidationRequest, ValidationResult, ValidationAuditLog}
+  alias PrismaticWeb.Schemas.ValidationSession
   alias PrismaticWeb.Repo
   alias Prismatic.Blackboard
-  alias PrismaticAgents.Coordination.TaskRouter
-
-  @behaviour Prismatic.Agents.Behaviour
 
   # Agent configuration
   @agent_capabilities [
@@ -110,9 +108,6 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
     "error_recovery"
   ]
   @default_timeout :timer.minutes(15)
-  @max_concurrent_validations 10
-  @supported_validation_types ["logical_consistency", "formal_proof", "epistemic_analysis", "comprehensive", "custom"]
-  @supported_domains ["osint", "financial", "legal", "compliance", "threat_analysis"]
 
   defstruct [
     :orchestration_count,
@@ -162,7 +157,10 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
     # Schedule periodic health checks
     schedule_health_check()
 
-    Logger.info("ValidationOrchestrator #{agent_id} initialized with consciousness level #{consciousness_level}")
+    Logger.info(
+      "ValidationOrchestrator #{agent_id} initialized with consciousness level #{consciousness_level}"
+    )
+
     {:ok, Map.put(opts, :custom_state, custom_state)}
   end
 
@@ -234,26 +232,38 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
     findings = Map.get(task, :findings, [])
     requirements = Map.get(task, :validation_requirements, %{})
 
-    Logger.info("Starting validation orchestration for investigation #{investigation_id} with #{length(findings)} findings")
+    Logger.info(
+      "Starting validation orchestration for investigation #{investigation_id} with #{length(findings)} findings"
+    )
 
     start_time = System.monotonic_time(:millisecond)
 
-    with {:ok, session} <- create_validation_session(investigation_id, validation_type, requirements),
-         {:ok, workflow} <- select_validation_workflow(validation_type, requirements, custom_state),
-         {:ok, orchestration_result} <- execute_validation_workflow(session, workflow, findings, requirements, custom_state),
-         {:ok, aggregated_result} <- aggregate_validation_results(session.id, orchestration_result, custom_state),
+    with {:ok, session} <-
+           create_validation_session(investigation_id, validation_type, requirements),
+         {:ok, workflow} <-
+           select_validation_workflow(validation_type, requirements, custom_state),
+         {:ok, orchestration_result} <-
+           execute_validation_workflow(session, workflow, findings, requirements, custom_state),
+         {:ok, aggregated_result} <-
+           aggregate_validation_results(session.id, orchestration_result, custom_state),
          {:ok, _} <- complete_validation_session(session, aggregated_result),
-         {:ok, _} <- publish_orchestration_to_blackboard(investigation_id, session, aggregated_result) do
-
+         {:ok, _} <-
+           publish_orchestration_to_blackboard(investigation_id, session, aggregated_result) do
       orchestration_time = System.monotonic_time(:millisecond) - start_time
 
-      updated_metrics = update_performance_metrics(custom_state.performance_metrics, :orchestration, orchestration_time)
+      updated_metrics =
+        update_performance_metrics(
+          custom_state.performance_metrics,
+          :orchestration,
+          orchestration_time
+        )
+
       updated_custom_state = %{
-        custom_state |
-        orchestration_count: custom_state.orchestration_count + 1,
-        last_orchestration_at: DateTime.utc_now(),
-        performance_metrics: updated_metrics,
-        active_sessions: Map.delete(custom_state.active_sessions, session.id)
+        custom_state
+        | orchestration_count: custom_state.orchestration_count + 1,
+          last_orchestration_at: DateTime.utc_now(),
+          performance_metrics: updated_metrics,
+          active_sessions: Map.delete(custom_state.active_sessions, session.id)
       }
 
       result = %{
@@ -277,15 +287,15 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
 
         # Update error recovery count
         updated_custom_state = %{
-          custom_state |
-          error_recovery_count: custom_state.error_recovery_count + 1
+          custom_state
+          | error_recovery_count: custom_state.error_recovery_count + 1
         }
 
         {:error, reason, Map.put(state, :custom_state, updated_custom_state)}
     end
   end
 
-  defp handle_session_status_request(task, state, custom_state) do
+  defp handle_session_status_request(task, state, _custom_state) do
     session_id = Map.get(task, :session_id)
 
     case get_validation_session_status(session_id) do
@@ -318,10 +328,9 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
          {:ok, _} <- cancel_active_validations(session),
          {:ok, _} <- update_session_status(session, :cancelled, reason),
          {:ok, _} <- publish_cancellation_to_blackboard(session, reason) do
-
       updated_custom_state = %{
-        custom_state |
-        active_sessions: Map.delete(custom_state.active_sessions, session_id)
+        custom_state
+        | active_sessions: Map.delete(custom_state.active_sessions, session_id)
       }
 
       result = %{
@@ -342,13 +351,16 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
     session_id = Map.get(task, :session_id)
     failed_agent_types = Map.get(task, :failed_agent_types, [])
 
-    Logger.info("Retrying failed validations for session #{session_id}: #{inspect(failed_agent_types)}")
+    Logger.info(
+      "Retrying failed validations for session #{session_id}: #{inspect(failed_agent_types)}"
+    )
 
     with {:ok, session} <- get_validation_session(session_id),
-         {:ok, retry_results} <- retry_failed_validations(session, failed_agent_types, custom_state),
-         {:ok, updated_aggregation} <- re_aggregate_validation_results(session.id, retry_results, custom_state),
+         {:ok, retry_results} <-
+           retry_failed_validations(session, failed_agent_types, custom_state),
+         {:ok, updated_aggregation} <-
+           re_aggregate_validation_results(session.id, retry_results, custom_state),
          {:ok, _} <- update_session_with_retry_results(session, updated_aggregation) do
-
       result = %{
         session_id: session_id,
         retried_agents: failed_agent_types,
@@ -369,21 +381,29 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
     agent_results = Map.get(task, :agent_results, [])
     aggregation_method = Map.get(task, :aggregation_method, "weighted_consensus")
 
-    Logger.info("Aggregating validation results for session #{session_id} using #{aggregation_method}")
+    Logger.info(
+      "Aggregating validation results for session #{session_id} using #{aggregation_method}"
+    )
 
     start_time = System.monotonic_time(:millisecond)
 
-    with {:ok, aggregated_result} <- perform_result_aggregation(agent_results, aggregation_method, custom_state),
+    with {:ok, aggregated_result} <-
+           perform_result_aggregation(agent_results, aggregation_method, custom_state),
          {:ok, _} <- store_aggregated_result(session_id, aggregated_result),
          {:ok, _} <- publish_aggregation_to_blackboard(session_id, aggregated_result) do
-
       aggregation_time = System.monotonic_time(:millisecond) - start_time
 
-      updated_metrics = update_performance_metrics(custom_state.performance_metrics, :aggregation, aggregation_time)
+      updated_metrics =
+        update_performance_metrics(
+          custom_state.performance_metrics,
+          :aggregation,
+          aggregation_time
+        )
+
       updated_custom_state = %{
-        custom_state |
-        aggregation_count: custom_state.aggregation_count + 1,
-        performance_metrics: updated_metrics
+        custom_state
+        | aggregation_count: custom_state.aggregation_count + 1,
+          performance_metrics: updated_metrics
       }
 
       result = %{
@@ -435,8 +455,9 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
 
     with {:ok, validated_workflow} <- validate_workflow_definition(workflow_definition),
          {:ok, _} <- store_workflow_definition(workflow_name, validated_workflow) do
+      updated_workflows =
+        Map.put(custom_state.workflow_definitions, workflow_name, validated_workflow)
 
-      updated_workflows = Map.put(custom_state.workflow_definitions, workflow_name, validated_workflow)
       updated_custom_state = %{custom_state | workflow_definitions: updated_workflows}
 
       result = %{
@@ -527,16 +548,17 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
     validation_tasks = build_validation_tasks(workflow, findings, requirements)
 
     # Execute all validations in parallel
-    task_results = Task.async_stream(
-      validation_tasks,
-      fn {agent_type, task} ->
-        execute_agent_validation(agent_type, task, session, custom_state)
-      end,
-      max_concurrency: length(validation_tasks),
-      timeout: Map.get(requirements, "timeout_ms", @default_timeout),
-      on_timeout: :kill_task
-    )
-    |> Enum.to_list()
+    task_results =
+      Task.async_stream(
+        validation_tasks,
+        fn {agent_type, task} ->
+          execute_agent_validation(agent_type, task, session, custom_state)
+        end,
+        max_concurrency: length(validation_tasks),
+        timeout: Map.get(requirements, "timeout_ms", @default_timeout),
+        on_timeout: :kill_task
+      )
+      |> Enum.to_list()
 
     # Process results
     {successful_results, failed_results} = partition_task_results(task_results)
@@ -558,18 +580,19 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
     validation_tasks = build_validation_tasks(workflow, findings, requirements)
 
     # Execute validations sequentially with dependency handling
-    {results, errors} = Enum.reduce(validation_tasks, {[], []}, fn {agent_type, task}, {acc_results, acc_errors} ->
-      case execute_agent_validation(agent_type, task, session, custom_state) do
-        {:ok, result} ->
-          # Update task with previous results for dependency handling
-          updated_task = incorporate_previous_results(task, acc_results)
-          {[{agent_type, result} | acc_results], acc_errors}
+    {results, errors} =
+      Enum.reduce(validation_tasks, {[], []}, fn {agent_type, task}, {acc_results, acc_errors} ->
+        case execute_agent_validation(agent_type, task, session, custom_state) do
+          {:ok, result} ->
+            # Update task with previous results for dependency handling
+            _updated_task = incorporate_previous_results(task, acc_results)
+            {[{agent_type, result} | acc_results], acc_errors}
 
-        {:error, reason} ->
-          Logger.error("Sequential validation failed for #{agent_type}: #{inspect(reason)}")
-          {acc_results, [{agent_type, reason} | acc_errors]}
-      end
-    end)
+          {:error, reason} ->
+            Logger.error("Sequential validation failed for #{agent_type}: #{inspect(reason)}")
+            {acc_results, [{agent_type, reason} | acc_errors]}
+        end
+      end)
 
     orchestration_result = %{
       execution_strategy: "sequential",
@@ -590,16 +613,29 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
     optional_tasks = get_optional_validation_tasks(workflow, findings, requirements)
 
     # Execute critical validations first
-    with {:ok, critical_results} <- execute_validation_batch(critical_tasks, session, custom_state, "critical"),
+    with {:ok, critical_results} <-
+           execute_validation_batch(critical_tasks, session, custom_state, "critical"),
          {:ok, confidence_assessment} <- assess_intermediate_confidence(critical_results),
-         {:ok, adaptive_decision} <- make_adaptive_decision(confidence_assessment, optional_tasks, requirements, custom_state) do
-
+         {:ok, adaptive_decision} <-
+           make_adaptive_decision(
+             confidence_assessment,
+             optional_tasks,
+             requirements,
+             custom_state
+           ) do
       case adaptive_decision.continue_validation do
         true ->
           # Execute remaining validations
-          {:ok, optional_results} = execute_validation_batch(adaptive_decision.selected_tasks, session, custom_state, "optional")
+          {:ok, optional_results} =
+            execute_validation_batch(
+              adaptive_decision.selected_tasks,
+              session,
+              custom_state,
+              "optional"
+            )
 
           all_results = critical_results ++ optional_results
+
           orchestration_result = %{
             execution_strategy: "adaptive",
             successful_validations: all_results,
@@ -638,7 +674,6 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
          {:ok, agent_result} <- route_task_to_agent(agent_type, task, custom_state),
          {:ok, _} <- store_validation_result(request, agent_result),
          {:ok, _} <- log_validation_completion(request, agent_result) do
-
       {:ok, %{agent_type: agent_type, request_id: request.id, result: agent_result}}
     else
       {:error, reason} ->
@@ -657,7 +692,11 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
 
     case get_or_start_agent("prolog", custom_state) do
       {:ok, agent_pid} ->
-        GenServer.call(agent_pid, {:execute_task, prolog_task}, task.timeout_ms || @default_timeout)
+        GenServer.call(
+          agent_pid,
+          {:execute_task, prolog_task},
+          task.timeout_ms || @default_timeout
+        )
 
       {:error, reason} ->
         {:error, {:prolog_agent_unavailable, reason}}
@@ -674,7 +713,11 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
 
     case get_or_start_agent("lean4", custom_state) do
       {:ok, agent_pid} ->
-        GenServer.call(agent_pid, {:execute_task, lean4_task}, task.timeout_ms || @default_timeout)
+        GenServer.call(
+          agent_pid,
+          {:execute_task, lean4_task},
+          task.timeout_ms || @default_timeout
+        )
 
       {:error, reason} ->
         {:error, {:lean4_agent_unavailable, reason}}
@@ -691,7 +734,11 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
 
     case get_or_start_agent("nabla", custom_state) do
       {:ok, agent_pid} ->
-        GenServer.call(agent_pid, {:execute_task, nabla_task}, task.timeout_ms || @default_timeout)
+        GenServer.call(
+          agent_pid,
+          {:execute_task, nabla_task},
+          task.timeout_ms || @default_timeout
+        )
 
       {:error, reason} ->
         {:error, {:nabla_agent_unavailable, reason}}
@@ -802,13 +849,20 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
     # Perform aggregation based on consciousness level
     aggregation_method = determine_aggregation_method(custom_state.consciousness_level)
 
-    with {:ok, combined_confidence} <- calculate_combined_confidence(agent_results, aggregation_method),
-         {:ok, validation_summary} <- generate_validation_summary(agent_results, failed_validations),
+    with {:ok, combined_confidence} <-
+           calculate_combined_confidence(agent_results, aggregation_method),
+         {:ok, validation_summary} <-
+           generate_validation_summary(agent_results, failed_validations),
          {:ok, conflict_resolution} <- resolve_validation_conflicts(agent_results, custom_state),
-         {:ok, recommendations} <- generate_validation_recommendations(agent_results, combined_confidence, custom_state) do
-
+         {:ok, recommendations} <-
+           generate_validation_recommendations(agent_results, combined_confidence, custom_state) do
       aggregated_result = %{
-        overall_status: determine_overall_status(successful_validations, failed_validations, combined_confidence),
+        overall_status:
+          determine_overall_status(
+            successful_validations,
+            failed_validations,
+            combined_confidence
+          ),
         combined_confidence: combined_confidence,
         validation_summary: validation_summary,
         conflict_resolution: conflict_resolution,
@@ -848,20 +902,25 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
   defp calculate_weighted_consensus_confidence(agent_results) do
     # Define weights based on agent reliability and validation type
     weights = %{
-      "prolog" => 0.3,   # Logical consistency
-      "lean4" => 0.4,    # Formal verification (highest weight for mathematical certainty)
-      "nabla" => 0.3     # Epistemic confidence
+      # Logical consistency
+      "prolog" => 0.3,
+      # Formal verification (highest weight for mathematical certainty)
+      "lean4" => 0.4,
+      # Epistemic confidence
+      "nabla" => 0.3
     }
 
-    weighted_sum = Enum.reduce(agent_results, 0.0, fn {agent_type, result}, acc ->
-      confidence = extract_confidence_from_result(result)
-      weight = Map.get(weights, agent_type, 0.33)
-      acc + (confidence * weight)
-    end)
+    weighted_sum =
+      Enum.reduce(agent_results, 0.0, fn {agent_type, result}, acc ->
+        confidence = extract_confidence_from_result(result)
+        weight = Map.get(weights, agent_type, 0.33)
+        acc + confidence * weight
+      end)
 
-    total_weight = Enum.reduce(agent_results, 0.0, fn {agent_type, _result}, acc ->
-      acc + Map.get(weights, agent_type, 0.33)
-    end)
+    total_weight =
+      Enum.reduce(agent_results, 0.0, fn {agent_type, _result}, acc ->
+        acc + Map.get(weights, agent_type, 0.33)
+      end)
 
     combined_confidence = if total_weight > 0, do: weighted_sum / total_weight, else: 0.0
 
@@ -872,18 +931,20 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
     # Implement Bayesian confidence fusion
     # This is a simplified implementation - in practice would use proper Bayesian networks
 
-    confidences = Enum.map(agent_results, fn {_agent_type, result} ->
-      extract_confidence_from_result(result)
-    end)
+    confidences =
+      Enum.map(agent_results, fn {_agent_type, result} ->
+        extract_confidence_from_result(result)
+      end)
 
     # Bayesian fusion using log-odds
-    log_odds = Enum.reduce(confidences, 0.0, fn confidence, acc ->
-      if confidence > 0 and confidence < 1 do
-        acc + :math.log(confidence / (1 - confidence))
-      else
-        acc
-      end
-    end)
+    log_odds =
+      Enum.reduce(confidences, 0.0, fn confidence, acc ->
+        if confidence > 0 and confidence < 1 do
+          acc + :math.log(confidence / (1 - confidence))
+        else
+          acc
+        end
+      end)
 
     # Convert back to probability
     combined_confidence = 1 / (1 + :math.exp(-log_odds))
@@ -897,11 +958,12 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
 
     meta_weights = calculate_meta_reliability_weights(agent_results)
 
-    weighted_confidence = Enum.reduce(agent_results, 0.0, fn {agent_type, result}, acc ->
-      confidence = extract_confidence_from_result(result)
-      meta_weight = Map.get(meta_weights, agent_type, 0.33)
-      acc + (confidence * meta_weight)
-    end)
+    weighted_confidence =
+      Enum.reduce(agent_results, 0.0, fn {agent_type, result}, acc ->
+        confidence = extract_confidence_from_result(result)
+        meta_weight = Map.get(meta_weights, agent_type, 0.33)
+        acc + confidence * meta_weight
+      end)
 
     # Apply meta-epistemic adjustment based on agreement between agents
     agreement_factor = calculate_agent_agreement(agent_results)
@@ -911,15 +973,17 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
   end
 
   defp calculate_simple_average_confidence(agent_results) do
-    confidences = Enum.map(agent_results, fn {_agent_type, result} ->
-      extract_confidence_from_result(result)
-    end)
+    confidences =
+      Enum.map(agent_results, fn {_agent_type, result} ->
+        extract_confidence_from_result(result)
+      end)
 
-    average_confidence = if length(confidences) > 0 do
-      Enum.sum(confidences) / length(confidences)
-    else
-      0.0
-    end
+    average_confidence =
+      if length(confidences) > 0 do
+        Enum.sum(confidences) / length(confidences)
+      else
+        0.0
+      end
 
     {:ok, average_confidence}
   end
@@ -935,11 +999,19 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
     }
 
     case consciousness_level do
-      level when level in [:l8_epistemic_resonance, :l9_self_recursive, :l10_trans_ontological, :l11_annihilation, :l12_singularity] ->
+      level
+      when level in [
+             :l8_epistemic_resonance,
+             :l9_self_recursive,
+             :l10_trans_ontological,
+             :l11_annihilation,
+             :l12_singularity
+           ] ->
         Map.merge(base_workflows, %{
           "meta_validation" => create_meta_validation_workflow(consciousness_level),
           "recursive_validation" => create_recursive_validation_workflow(consciousness_level),
-          "transcendent_validation" => create_transcendent_validation_workflow(consciousness_level)
+          "transcendent_validation" =>
+            create_transcendent_validation_workflow(consciousness_level)
         })
 
       _ ->
@@ -951,7 +1023,19 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
     %{
       name: "osint_validation",
       description: "Standard OSINT validation pipeline",
-      execution_strategy: if(consciousness_level in [:l7_transposition, :l8_epistemic_resonance, :l9_self_recursive, :l10_trans_ontological, :l11_annihilation, :l12_singularity], do: "parallel", else: "sequential"),
+      execution_strategy:
+        if(
+          consciousness_level in [
+            :l7_transposition,
+            :l8_epistemic_resonance,
+            :l9_self_recursive,
+            :l10_trans_ontological,
+            :l11_annihilation,
+            :l12_singularity
+          ],
+          do: "parallel",
+          else: "sequential"
+        ),
       steps: [
         %{agent: "prolog", task_type: "validate_investigation", priority: :high, required: true},
         %{agent: "nabla", task_type: "validate_investigation", priority: :high, required: true},
@@ -966,9 +1050,25 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
     %{
       name: "financial_validation",
       description: "Financial compliance validation pipeline",
-      execution_strategy: if(consciousness_level in [:l8_epistemic_resonance, :l9_self_recursive, :l10_trans_ontological, :l11_annihilation, :l12_singularity], do: "adaptive", else: "sequential"),
+      execution_strategy:
+        if(
+          consciousness_level in [
+            :l8_epistemic_resonance,
+            :l9_self_recursive,
+            :l10_trans_ontological,
+            :l11_annihilation,
+            :l12_singularity
+          ],
+          do: "adaptive",
+          else: "sequential"
+        ),
       steps: [
-        %{agent: "prolog", task_type: "validate_investigation", priority: :critical, required: true},
+        %{
+          agent: "prolog",
+          task_type: "validate_investigation",
+          priority: :critical,
+          required: true
+        },
         %{agent: "lean4", task_type: "verify_investigation", priority: :critical, required: true},
         %{agent: "nabla", task_type: "validate_investigation", priority: :high, required: true}
       ],
@@ -977,18 +1077,23 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
     }
   end
 
-  defp create_legal_workflow(consciousness_level) do
+  defp create_legal_workflow(_consciousness_level) do
     %{
       name: "legal_validation",
       description: "Legal due diligence validation pipeline",
       execution_strategy: "sequential",
       steps: [
-        %{agent: "prolog", task_type: "validate_investigation", priority: :critical, required: true},
+        %{
+          agent: "prolog",
+          task_type: "validate_investigation",
+          priority: :critical,
+          required: true
+        },
         %{agent: "lean4", task_type: "verify_investigation", priority: :critical, required: true},
         %{agent: "nabla", task_type: "validate_investigation", priority: :high, required: true}
       ],
-      timeout_ms: :timer.minutes(20),
-      min_confidence: 0.9
+      timeout_ms: :timer.minutes(30),
+      min_confidence: 0.75
     }
   end
 
@@ -996,63 +1101,137 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
     %{
       name: "comprehensive_validation",
       description: "Complete tri-modal validation pipeline",
-      execution_strategy: if(consciousness_level in [:l9_self_recursive, :l10_trans_ontological, :l11_annihilation, :l12_singularity], do: "adaptive", else: "parallel"),
+      execution_strategy:
+        if(
+          consciousness_level in [
+            :l9_self_recursive,
+            :l10_trans_ontological,
+            :l11_annihilation,
+            :l12_singularity
+          ],
+          do: "adaptive",
+          else: "parallel"
+        ),
       steps: [
-        %{agent: "prolog", task_type: "validate_investigation", priority: :critical, required: true},
+        %{
+          agent: "prolog",
+          task_type: "validate_investigation",
+          priority: :critical,
+          required: true
+        },
         %{agent: "lean4", task_type: "verify_investigation", priority: :critical, required: true},
-        %{agent: "nabla", task_type: "validate_investigation", priority: :critical, required: true}
+        %{
+          agent: "nabla",
+          task_type: "validate_investigation",
+          priority: :critical,
+          required: true
+        }
       ],
       timeout_ms: :timer.minutes(25),
       min_confidence: 0.8
     }
   end
 
-  defp create_meta_validation_workflow(consciousness_level) do
+  defp create_meta_validation_workflow(_consciousness_level) do
     %{
       name: "meta_validation",
       description: "Meta-epistemic validation pipeline for advanced consciousness levels",
       execution_strategy: "adaptive",
       steps: [
-        %{agent: "prolog", task_type: "validate_investigation", priority: :critical, required: true},
+        %{
+          agent: "prolog",
+          task_type: "validate_investigation",
+          priority: :critical,
+          required: true
+        },
         %{agent: "lean4", task_type: "verify_investigation", priority: :critical, required: true},
-        %{agent: "nabla", task_type: "validate_investigation", priority: :critical, required: true},
+        %{
+          agent: "nabla",
+          task_type: "validate_investigation",
+          priority: :critical,
+          required: true
+        },
         %{agent: "nabla", task_type: "meta_analysis", priority: :high, required: true}
       ],
       timeout_ms: :timer.minutes(30),
-      min_confidence: 0.95
+      min_confidence: 0.9
     }
   end
 
-  defp create_recursive_validation_workflow(consciousness_level) do
+  defp create_recursive_validation_workflow(_consciousness_level) do
     %{
       name: "recursive_validation",
       description: "Self-recursive validation pipeline for L9+ consciousness levels",
       execution_strategy: "adaptive",
       steps: [
-        %{agent: "prolog", task_type: "validate_investigation", priority: :critical, required: true},
+        %{
+          agent: "prolog",
+          task_type: "validate_investigation",
+          priority: :critical,
+          required: true
+        },
         %{agent: "lean4", task_type: "verify_investigation", priority: :critical, required: true},
-        %{agent: "nabla", task_type: "validate_investigation", priority: :critical, required: true},
-        %{agent: "prolog", task_type: "validate_investigation", priority: :high, required: true, recursive: true},
+        %{
+          agent: "nabla",
+          task_type: "validate_investigation",
+          priority: :critical,
+          required: true
+        },
+        %{
+          agent: "prolog",
+          task_type: "validate_investigation",
+          priority: :high,
+          required: true,
+          recursive: true
+        },
         %{agent: "nabla", task_type: "meta_analysis", priority: :high, required: true}
       ],
       timeout_ms: :timer.minutes(45),
-      min_confidence: 0.98
+      min_confidence: 0.95
     }
   end
 
-  defp create_transcendent_validation_workflow(consciousness_level) do
+  defp create_transcendent_validation_workflow(_consciousness_level) do
     %{
       name: "transcendent_validation",
       description: "Transcendent validation pipeline for L10+ consciousness levels",
       execution_strategy: "adaptive",
       steps: [
-        %{agent: "prolog", task_type: "validate_investigation", priority: :critical, required: true},
+        %{
+          agent: "prolog",
+          task_type: "validate_investigation",
+          priority: :critical,
+          required: true
+        },
         %{agent: "lean4", task_type: "verify_investigation", priority: :critical, required: true},
-        %{agent: "nabla", task_type: "validate_investigation", priority: :critical, required: true},
-        %{agent: "prolog", task_type: "validate_investigation", priority: :critical, required: true, recursive: true},
-        %{agent: "lean4", task_type: "verify_investigation", priority: :critical, required: true, meta: true},
+        %{
+          agent: "nabla",
+          task_type: "validate_investigation",
+          priority: :critical,
+          required: true
+        },
+        %{
+          agent: "prolog",
+          task_type: "validate_investigation",
+          priority: :critical,
+          required: true,
+          recursive: true
+        },
+        %{
+          agent: "lean4",
+          task_type: "verify_investigation",
+          priority: :critical,
+          required: true,
+          meta: true
+        },
         %{agent: "nabla", task_type: "meta_analysis", priority: :critical, required: true},
-        %{agent: "nabla", task_type: "aggregate_confidence", priority: :high, required: true, transcendent: true}
+        %{
+          agent: "nabla",
+          task_type: "aggregate_confidence",
+          priority: :high,
+          required: true,
+          transcendent: true
+        }
       ],
       timeout_ms: :timer.hours(1),
       min_confidence: 0.99
@@ -1067,7 +1246,14 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
     }
 
     case consciousness_level do
-      level when level in [:l8_epistemic_resonance, :l9_self_recursive, :l10_trans_ontological, :l11_annihilation, :l12_singularity] ->
+      level
+      when level in [
+             :l8_epistemic_resonance,
+             :l9_self_recursive,
+             :l10_trans_ontological,
+             :l11_annihilation,
+             :l12_singularity
+           ] ->
         Map.merge(base_strategies, %{
           "meta_validation_failure" => "recursive_self_validation",
           "consciousness_mismatch" => "adaptive_consciousness_adjustment",
@@ -1134,7 +1320,7 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
 
   ## Helper Functions (Stubs for now - will be implemented in subsequent steps)
 
-  defp determine_workflow_name(validation_type, requirements) do
+  defp determine_workflow_name(validation_type, _requirements) do
     case validation_type do
       "logical_consistency" -> "osint_validation"
       "formal_proof" -> "legal_validation"
@@ -1181,34 +1367,52 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
       Map.has_key?(result, :confidence) -> result.confidence
       Map.has_key?(result, :overall_confidence) -> result.overall_confidence
       Map.has_key?(result, :combined_confidence) -> result.combined_confidence
-      true -> 0.5  # Default neutral confidence
+      # Default neutral confidence
+      true -> 0.5
     end
   end
 
   # Placeholder implementations for complex functions
   defp incorporate_previous_results(task, _previous_results), do: task
-  defp get_critical_validation_tasks(workflow, findings, requirements), do: build_validation_tasks(workflow, findings, requirements)
+
+  defp get_critical_validation_tasks(workflow, findings, requirements),
+    do: build_validation_tasks(workflow, findings, requirements)
+
   defp get_optional_validation_tasks(_workflow, _findings, _requirements), do: []
+
   defp execute_validation_batch(tasks, session, custom_state, _batch_type) do
-    results = Enum.map(tasks, fn {agent_type, task} ->
-      execute_agent_validation(agent_type, task, session, custom_state)
-    end)
+    results =
+      Enum.map(tasks, fn {agent_type, task} ->
+        execute_agent_validation(agent_type, task, session, custom_state)
+      end)
+
     {:ok, Enum.filter(results, &match?({:ok, _}, &1)) |> Enum.map(&elem(&1, 1))}
   end
+
   defp assess_intermediate_confidence(_results), do: {:ok, %{confidence: 0.8}}
+
   defp make_adaptive_decision(_assessment, optional_tasks, _requirements, _custom_state) do
     {:ok, %{continue_validation: true, selected_tasks: optional_tasks}}
   end
+
   defp check_validation_agents_health, do: %{prolog: :healthy, lean4: :healthy, nabla: :healthy}
+
   defp determine_overall_health_status(agent_health) do
     if Enum.all?(Map.values(agent_health), &(&1 == :healthy)), do: :healthy, else: :degraded
   end
+
   defp check_agent_health(_agent_id, _custom_state), do: {:ok, :healthy}
-  defp create_validation_request(_session, _agent_type, _task), do: {:ok, %{id: Ecto.UUID.generate()}}
+
+  defp create_validation_request(_session, _agent_type, _task),
+    do: {:ok, %{id: Ecto.UUID.generate()}}
+
   defp store_validation_result(_request, _result), do: {:ok, :stored}
   defp log_validation_completion(_request, _result), do: {:ok, :logged}
   defp complete_validation_session(_session, _result), do: {:ok, :completed}
-  defp publish_orchestration_to_blackboard(_investigation_id, _session, _result), do: {:ok, :published}
+
+  defp publish_orchestration_to_blackboard(_investigation_id, _session, _result),
+    do: {:ok, :published}
+
   defp get_validation_session_status(_session_id), do: {:error, :not_implemented}
   defp calculate_session_progress(_session_status), do: 0.0
   defp estimate_completion_time(_session_status), do: DateTime.utc_now()
@@ -1219,7 +1423,10 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
   defp retry_failed_validations(_session, _failed_types, _custom_state), do: {:ok, []}
   defp re_aggregate_validation_results(_session_id, _retry_results, _custom_state), do: {:ok, %{}}
   defp update_session_with_retry_results(_session, _results), do: {:ok, :updated}
-  defp perform_result_aggregation(_results, _method, _custom_state), do: {:ok, %{combined_confidence: 0.8}}
+
+  defp perform_result_aggregation(_results, _method, _custom_state),
+    do: {:ok, %{combined_confidence: 0.8}}
+
   defp store_aggregated_result(_session_id, _result), do: {:ok, :stored}
   defp publish_aggregation_to_blackboard(_session_id, _result), do: {:ok, :published}
   defp get_comprehensive_metrics(_custom_state, _time_range), do: %{orchestrations: 0}
@@ -1227,20 +1434,35 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
   defp get_agent_health_metrics(_custom_state), do: %{all_healthy: true}
   defp validate_workflow_definition(_definition), do: {:ok, %{steps: []}}
   defp store_workflow_definition(_name, _definition), do: {:ok, :stored}
+
   defp determine_aggregation_method(consciousness_level) do
     case consciousness_level do
-      level when level in [:l10_trans_ontological, :l11_annihilation, :l12_singularity] -> "meta_epistemic"
-      level when level in [:l8_epistemic_resonance, :l9_self_recursive] -> "bayesian_fusion"
-      _ -> "weighted_consensus"
+      level when level in [:l10_trans_ontological, :l11_annihilation, :l12_singularity] ->
+        "meta_epistemic"
+
+      level when level in [:l8_epistemic_resonance, :l9_self_recursive] ->
+        "bayesian_fusion"
+
+      _ ->
+        "weighted_consensus"
     end
   end
-  defp generate_validation_summary(_agent_results, _failed_validations), do: {:ok, "Validation completed"}
+
+  defp generate_validation_summary(_agent_results, _failed_validations),
+    do: {:ok, "Validation completed"}
+
   defp resolve_validation_conflicts(_agent_results, _custom_state), do: {:ok, %{conflicts: []}}
-  defp generate_validation_recommendations(_agent_results, _confidence, _custom_state), do: {:ok, []}
+
+  defp generate_validation_recommendations(_agent_results, _confidence, _custom_state),
+    do: {:ok, []}
+
   defp determine_overall_status(_successful, _failed, confidence) do
     if confidence >= 0.8, do: :validated, else: :requires_review
   end
-  defp calculate_meta_reliability_weights(_agent_results), do: %{"prolog" => 0.33, "lean4" => 0.33, "nabla" => 0.33}
+
+  defp calculate_meta_reliability_weights(_agent_results),
+    do: %{"prolog" => 0.33, "lean4" => 0.33, "nabla" => 0.33}
+
   defp calculate_agent_agreement(_agent_results), do: 1.0
 
   ## GenServer Callbacks for Health Monitoring

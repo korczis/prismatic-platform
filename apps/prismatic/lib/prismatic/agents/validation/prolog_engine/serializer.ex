@@ -215,8 +215,8 @@ defmodule Prismatic.Agents.Validation.PrologEngine.Serializer do
     # - Contain spaces or special characters
     # - Are Prolog keywords
     String.match?(atom_str, ~r/^[A-Z]/) or
-    String.match?(atom_str, ~r/[^a-zA-Z0-9_]/) or
-    atom_str in prolog_keywords()
+      String.match?(atom_str, ~r/[^a-zA-Z0-9_]/) or
+      atom_str in prolog_keywords()
   end
 
   defp looks_like_atom?(string) do
@@ -226,16 +226,34 @@ defmodule Prismatic.Agents.Validation.PrologEngine.Serializer do
 
   defp escape_quotes(string) do
     string
-    |> String.replace("\\", "\\\\")  # Escape backslashes first
-    |> String.replace("'", "\\'")   # Escape single quotes
-    |> String.replace("\"", "\\\"") # Escape double quotes
+    # Escape backslashes first
+    |> String.replace("\\", "\\\\")
+    # Escape single quotes
+    |> String.replace("'", "\\'")
+    # Escape double quotes
+    |> String.replace("\"", "\\\"")
   end
 
   defp prolog_keywords do
     [
-      "is", "not", "and", "or", "if", "then", "else",
-      "true", "false", "fail", "cut", "call", "findall",
-      "bagof", "setof", "assert", "retract", "abolish"
+      "is",
+      "not",
+      "and",
+      "or",
+      "if",
+      "then",
+      "else",
+      "true",
+      "false",
+      "fail",
+      "cut",
+      "call",
+      "findall",
+      "bagof",
+      "setof",
+      "assert",
+      "retract",
+      "abolish"
     ]
   end
 

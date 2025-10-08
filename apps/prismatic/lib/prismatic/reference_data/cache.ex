@@ -29,7 +29,12 @@ defmodule Prismatic.ReferenceData.Cache do
   @default_ttl :timer.hours(1)
 
   # Logical cache names (Cachex caches)
-  @caches [:reference_country_info, :reference_ip_geolocation, :reference_statistics, :reference_metadata]
+  @caches [
+    :reference_country_info,
+    :reference_ip_geolocation,
+    :reference_statistics,
+    :reference_metadata
+  ]
 
   # Mapping for backwards compatibility
   @tables %{

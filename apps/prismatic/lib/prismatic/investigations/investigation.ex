@@ -107,7 +107,10 @@ defmodule Prismatic.Investigations.Investigation do
     |> validate_required([:template_id, :target_data])
     |> validate_inclusion(:status, @statuses)
     |> validate_inclusion(:priority, @priorities)
-    |> validate_number(:progress_percentage, greater_than_or_equal_to: 0, less_than_or_equal_to: 100)
+    |> validate_number(:progress_percentage,
+      greater_than_or_equal_to: 0,
+      less_than_or_equal_to: 100
+    )
     |> foreign_key_constraint(:template_id)
     |> calculate_due_date()
   end
@@ -251,7 +254,7 @@ defmodule Prismatic.Investigations.Investigation do
       [%Investigation{}, ...]
   """
   def list(opts \\ []) do
-    query = from i in __MODULE__
+    query = from(i in __MODULE__)
 
     query =
       Enum.reduce(opts, query, fn

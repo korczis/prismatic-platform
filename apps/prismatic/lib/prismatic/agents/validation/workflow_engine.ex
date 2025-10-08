@@ -184,9 +184,14 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
 
       {:ok, workflow_id} = WorkflowEngine.execute_workflow(workflow, session_id, findings, requirements)
   """
-  @spec execute_workflow(map(), String.t(), list(), map(), keyword()) :: {:ok, String.t()} | {:error, term()}
+  @spec execute_workflow(map(), String.t(), list(), map(), keyword()) ::
+          {:ok, String.t()} | {:error, term()}
   def execute_workflow(workflow_definition, session_id, findings, requirements, opts \\ []) do
-    GenServer.call(__MODULE__, {:execute_workflow, workflow_definition, session_id, findings, requirements, opts}, :timer.minutes(1))
+    GenServer.call(
+      __MODULE__,
+      {:execute_workflow, workflow_definition, session_id, findings, requirements, opts},
+      :timer.minutes(1)
+    )
   end
 
   @doc """
@@ -294,27 +299,32 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
   def handle_call({:load_workflow, workflow_name, opts}, _from, state) do
     source = Keyword.get(opts, :source, :registry)
 
-    result = case source do
-      :registry ->
-        load_workflow_from_registry(workflow_name, state.workflow_registry)
+    result =
+      case source do
+        :registry ->
+          load_workflow_from_registry(workflow_name, state.workflow_registry)
 
-      :file ->
-        path = Keyword.get(opts, :path, "priv/workflows/#{workflow_name}.yaml")
-        load_workflow_from_file(path)
+        :file ->
+          path = Keyword.get(opts, :path, "priv/workflows/#{workflow_name}.yaml")
+          load_workflow_from_file(path)
 
-      :inline ->
-        definition = Keyword.get(opts, :definition)
-        {:ok, definition}
+        :inline ->
+          definition = Keyword.get(opts, :definition)
+          {:ok, definition}
 
-      _ ->
-        {:error, {:unsupported_source, source}}
-    end
+        _ ->
+          {:error, {:unsupported_source, source}}
+      end
 
     {:reply, result, state}
   end
 
   @impl true
-  def handle_call({:execute_workflow, workflow_definition, session_id, findings, requirements, opts}, _from, state) do
+  def handle_call(
+        {:execute_workflow, workflow_definition, session_id, findings, requirements, opts},
+        _from,
+        state
+      ) do
     workflow_id = generate_workflow_id()
 
     case validate_workflow_definition_internal(workflow_definition) do
@@ -338,8 +348,8 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
 
         # Store workflow in active workflows
         updated_state = %{
-          state |
-          active_workflows: Map.put(state.active_workflows, workflow_id, workflow_context)
+          state
+          | active_workflows: Map.put(state.active_workflows, workflow_id, workflow_context)
         }
 
         # Start workflow execution asynchronously
@@ -385,16 +395,16 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
       workflow_context ->
         # Update workflow state to cancelled
         updated_context = %{
-          workflow_context |
-          execution_state: :cancelled,
-          completed_at: DateTime.utc_now(),
-          error_info: %{reason: reason, cancelled_by: "user"}
+          workflow_context
+          | execution_state: :cancelled,
+            completed_at: DateTime.utc_now(),
+            error_info: %{reason: reason, cancelled_by: "user"}
         }
 
         updated_state = %{
-          state |
-          active_workflows: Map.put(state.active_workflows, workflow_id, updated_context),
-          execution_stats: update_execution_stats(state.execution_stats, :cancelled)
+          state
+          | active_workflows: Map.put(state.active_workflows, workflow_id, updated_context),
+            execution_stats: update_execution_stats(state.execution_stats, :cancelled)
         }
 
         # Publish cancellation to blackboard
@@ -406,15 +416,16 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
 
   @impl true
   def handle_call(:list_active_workflows, _from, state) do
-    workflows = Enum.map(state.active_workflows, fn {workflow_id, context} ->
-      %{
-        workflow_id: workflow_id,
-        workflow_name: context.workflow_definition.name,
-        execution_state: context.execution_state,
-        progress: calculate_workflow_progress(context),
-        started_at: context.started_at
-      }
-    end)
+    workflows =
+      Enum.map(state.active_workflows, fn {workflow_id, context} ->
+        %{
+          workflow_id: workflow_id,
+          workflow_name: context.workflow_definition.name,
+          execution_state: context.execution_state,
+          progress: calculate_workflow_progress(context),
+          started_at: context.started_at
+        }
+      end)
 
     {:reply, {:ok, workflows}, state}
   end
@@ -434,16 +445,16 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
       workflow_context ->
         # Update workflow context with completion
         updated_context = %{
-          workflow_context |
-          execution_state: :completed,
-          completed_at: DateTime.utc_now(),
-          step_results: Map.put(workflow_context.step_results, :final_result, result)
+          workflow_context
+          | execution_state: :completed,
+            completed_at: DateTime.utc_now(),
+            step_results: Map.put(workflow_context.step_results, :final_result, result)
         }
 
         updated_state = %{
-          state |
-          active_workflows: Map.put(state.active_workflows, workflow_id, updated_context),
-          execution_stats: update_execution_stats(state.execution_stats, :successful)
+          state
+          | active_workflows: Map.put(state.active_workflows, workflow_id, updated_context),
+            execution_stats: update_execution_stats(state.execution_stats, :successful)
         }
 
         # Publish completion to blackboard
@@ -462,16 +473,16 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
       workflow_context ->
         # Update workflow context with failure
         updated_context = %{
-          workflow_context |
-          execution_state: :failed,
-          completed_at: DateTime.utc_now(),
-          error_info: error
+          workflow_context
+          | execution_state: :failed,
+            completed_at: DateTime.utc_now(),
+            error_info: error
         }
 
         updated_state = %{
-          state |
-          active_workflows: Map.put(state.active_workflows, workflow_id, updated_context),
-          execution_stats: update_execution_stats(state.execution_stats, :failed)
+          state
+          | active_workflows: Map.put(state.active_workflows, workflow_id, updated_context),
+            execution_stats: update_execution_stats(state.execution_stats, :failed)
         }
 
         # Publish failure to blackboard
@@ -493,14 +504,14 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
         updated_step_results = Map.put(workflow_context.step_results, step_id, step_result)
 
         updated_context = %{
-          workflow_context |
-          step_states: updated_step_states,
-          step_results: updated_step_results
+          workflow_context
+          | step_states: updated_step_states,
+            step_results: updated_step_results
         }
 
         updated_state = %{
-          state |
-          active_workflows: Map.put(state.active_workflows, workflow_id, updated_context)
+          state
+          | active_workflows: Map.put(state.active_workflows, workflow_id, updated_context)
         }
 
         # Publish step completion to blackboard
@@ -521,14 +532,14 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
         updated_step_states = Map.put(workflow_context.step_states, step_id, :failed)
 
         updated_context = %{
-          workflow_context |
-          step_states: updated_step_states,
-          error_info: Map.put(workflow_context.error_info || %{}, step_id, error)
+          workflow_context
+          | step_states: updated_step_states,
+            error_info: Map.put(workflow_context.error_info || %{}, step_id, error)
         }
 
         updated_state = %{
-          state |
-          active_workflows: Map.put(state.active_workflows, workflow_id, updated_context)
+          state
+          | active_workflows: Map.put(state.active_workflows, workflow_id, updated_context)
         }
 
         # Publish step failure to blackboard
@@ -580,16 +591,17 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
     executable_steps = filter_executable_steps(steps, %{}, requirements)
 
     # Execute all executable steps in parallel
-    task_results = Task.async_stream(
-      executable_steps,
-      fn step ->
-        execute_workflow_step(workflow_id, step, findings, requirements, %{})
-      end,
-      max_concurrency: length(executable_steps),
-      timeout: workflow_context.workflow_definition.timeout_ms || :timer.minutes(30),
-      on_timeout: :kill_task
-    )
-    |> Enum.to_list()
+    task_results =
+      Task.async_stream(
+        executable_steps,
+        fn step ->
+          execute_workflow_step(workflow_id, step, findings, requirements, %{})
+        end,
+        max_concurrency: length(executable_steps),
+        timeout: workflow_context.workflow_definition.timeout_ms || :timer.minutes(30),
+        on_timeout: :kill_task
+      )
+      |> Enum.to_list()
 
     # Process results and handle dependencies
     process_parallel_results(workflow_id, task_results, workflow_context)
@@ -603,37 +615,46 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
     requirements = workflow_context.execution_context.requirements
 
     # Execute steps in dependency order
-    {final_results, execution_errors} = Enum.reduce(steps, {%{}, []}, fn step, {acc_results, acc_errors} ->
-      # Check if step dependencies are met
-      if dependencies_met?(step, acc_results) and conditions_met?(step, requirements, acc_results) do
-        case execute_workflow_step(workflow_id, step, findings, requirements, acc_results) do
-          {:ok, step_result} ->
-            GenServer.cast(__MODULE__, {:step_completed, workflow_id, step.id, step_result})
-            {Map.put(acc_results, step.id, step_result), acc_errors}
+    {final_results, execution_errors} =
+      Enum.reduce(steps, {%{}, []}, fn step, {acc_results, acc_errors} ->
+        # Check if step dependencies are met
+        if dependencies_met?(step, acc_results) and
+             conditions_met?(step, requirements, acc_results) do
+          case execute_workflow_step(workflow_id, step, findings, requirements, acc_results) do
+            {:ok, step_result} ->
+              GenServer.cast(__MODULE__, {:step_completed, workflow_id, step.id, step_result})
+              {Map.put(acc_results, step.id, step_result), acc_errors}
 
-          {:error, error} ->
-            GenServer.cast(__MODULE__, {:step_failed, workflow_id, step.id, error})
+            {:error, error} ->
+              GenServer.cast(__MODULE__, {:step_failed, workflow_id, step.id, error})
 
-            if step.required do
-              # Required step failed - abort workflow
-              {acc_results, [{step.id, error} | acc_errors]}
-            else
-              # Optional step failed - continue
-              {Map.put(acc_results, step.id, {:skipped, error}), acc_errors}
-            end
+              if step.required do
+                # Required step failed - abort workflow
+                {acc_results, [{step.id, error} | acc_errors]}
+              else
+                # Optional step failed - continue
+                {Map.put(acc_results, step.id, {:skipped, error}), acc_errors}
+              end
+          end
+        else
+          # Dependencies not met - skip step
+          GenServer.cast(
+            __MODULE__,
+            {:step_completed, workflow_id, step.id, {:skipped, :dependencies_not_met}}
+          )
+
+          {Map.put(acc_results, step.id, {:skipped, :dependencies_not_met}), acc_errors}
         end
-      else
-        # Dependencies not met - skip step
-        GenServer.cast(__MODULE__, {:step_completed, workflow_id, step.id, {:skipped, :dependencies_not_met}})
-        {Map.put(acc_results, step.id, {:skipped, :dependencies_not_met}), acc_errors}
-      end
-    end)
+      end)
 
     # Complete workflow
     if Enum.empty?(execution_errors) do
       GenServer.cast(__MODULE__, {:workflow_completed, workflow_id, final_results})
     else
-      GenServer.cast(__MODULE__, {:workflow_failed, workflow_id, {:step_failures, execution_errors}})
+      GenServer.cast(
+        __MODULE__,
+        {:workflow_failed, workflow_id, {:step_failures, execution_errors}}
+      )
     end
   end
 
@@ -649,14 +670,22 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
     optional_steps = Enum.filter(steps, &(&1.priority != "critical"))
 
     # Execute critical steps first
-    {critical_results, critical_errors} = execute_step_batch(workflow_id, critical_steps, findings, requirements, %{})
+    {critical_results, critical_errors} =
+      execute_step_batch(workflow_id, critical_steps, findings, requirements, %{})
 
     if Enum.empty?(critical_errors) do
       # Assess intermediate results to decide on optional steps
       case assess_intermediate_results(critical_results, requirements) do
         {:continue, selected_optional_steps} ->
           # Execute selected optional steps
-          {optional_results, optional_errors} = execute_step_batch(workflow_id, selected_optional_steps, findings, requirements, critical_results)
+          {optional_results, optional_errors} =
+            execute_step_batch(
+              workflow_id,
+              selected_optional_steps,
+              findings,
+              requirements,
+              critical_results
+            )
 
           final_results = Map.merge(critical_results, optional_results)
           all_errors = critical_errors ++ optional_errors
@@ -664,7 +693,10 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
           if Enum.empty?(all_errors) do
             GenServer.cast(__MODULE__, {:workflow_completed, workflow_id, final_results})
           else
-            GenServer.cast(__MODULE__, {:workflow_failed, workflow_id, {:step_failures, all_errors}})
+            GenServer.cast(
+              __MODULE__,
+              {:workflow_failed, workflow_id, {:step_failures, all_errors}}
+            )
           end
 
         {:stop, reason} ->
@@ -674,7 +706,10 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
       end
     else
       # Critical steps failed - abort workflow
-      GenServer.cast(__MODULE__, {:workflow_failed, workflow_id, {:critical_step_failures, critical_errors}})
+      GenServer.cast(
+        __MODULE__,
+        {:workflow_failed, workflow_id, {:critical_step_failures, critical_errors}}
+      )
     end
   end
 
@@ -697,26 +732,28 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
   end
 
   defp execute_step_batch(workflow_id, steps, findings, requirements, previous_results) do
-    results = Enum.map(steps, fn step ->
-      case execute_workflow_step(workflow_id, step, findings, requirements, previous_results) do
-        {:ok, result} ->
-          GenServer.cast(__MODULE__, {:step_completed, workflow_id, step.id, result})
-          {step.id, result}
+    results =
+      Enum.map(steps, fn step ->
+        case execute_workflow_step(workflow_id, step, findings, requirements, previous_results) do
+          {:ok, result} ->
+            GenServer.cast(__MODULE__, {:step_completed, workflow_id, step.id, result})
+            {step.id, result}
 
-        {:error, error} ->
-          GenServer.cast(__MODULE__, {:step_failed, workflow_id, step.id, error})
-          {step.id, {:error, error}}
-      end
-    end)
+          {:error, error} ->
+            GenServer.cast(__MODULE__, {:step_failed, workflow_id, step.id, error})
+            {step.id, {:error, error}}
+        end
+      end)
 
     # Separate successful and failed results
-    {successful_results, failed_results} = Enum.reduce(results, {%{}, []}, fn
-      {step_id, {:error, error}}, {success, failed} ->
-        {success, [{step_id, error} | failed]}
+    {successful_results, failed_results} =
+      Enum.reduce(results, {%{}, []}, fn
+        {step_id, {:error, error}}, {success, failed} ->
+          {success, [{step_id, error} | failed]}
 
-      {step_id, result}, {success, failed} ->
-        {Map.put(success, step_id, result), failed}
-    end)
+        {step_id, result}, {success, failed} ->
+          {Map.put(success, step_id, result), failed}
+      end)
 
     {successful_results, failed_results}
   end
@@ -939,10 +976,20 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
           priority: "high",
           required: false,
           timeout_ms: :timer.minutes(4),
-          depends_on: ["prolog_comprehensive_logic", "lean4_comprehensive_proofs", "nabla_comprehensive_confidence"],
+          depends_on: [
+            "prolog_comprehensive_logic",
+            "lean4_comprehensive_proofs",
+            "nabla_comprehensive_confidence"
+          ],
           conditions: %{
             "include_meta_analysis" => true,
-            "consciousness_level" => ["l8_epistemic_resonance", "l9_self_recursive", "l10_trans_ontological", "l11_annihilation", "l12_singularity"]
+            "consciousness_level" => [
+              "l8_epistemic_resonance",
+              "l9_self_recursive",
+              "l10_trans_ontological",
+              "l11_annihilation",
+              "l12_singularity"
+            ]
           }
         }
       ],
@@ -1052,24 +1099,27 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
     errors = []
 
     # Check required fields
-    errors = if not Map.has_key?(workflow_definition, :name) do
-      ["missing required field: name" | errors]
-    else
-      errors
-    end
+    errors =
+      if not Map.has_key?(workflow_definition, :name) do
+        ["missing required field: name" | errors]
+      else
+        errors
+      end
 
-    errors = if not Map.has_key?(workflow_definition, :steps) do
-      ["missing required field: steps" | errors]
-    else
-      errors
-    end
+    errors =
+      if not Map.has_key?(workflow_definition, :steps) do
+        ["missing required field: steps" | errors]
+      else
+        errors
+      end
 
     # Validate steps
-    errors = if Map.has_key?(workflow_definition, :steps) do
-      validate_workflow_steps(workflow_definition.steps, errors)
-    else
-      errors
-    end
+    errors =
+      if Map.has_key?(workflow_definition, :steps) do
+        validate_workflow_steps(workflow_definition.steps, errors)
+      else
+        errors
+      end
 
     if Enum.empty?(errors) do
       :ok
@@ -1102,7 +1152,8 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
 
   defp filter_executable_steps(steps, completed_results, requirements) do
     Enum.filter(steps, fn step ->
-      dependencies_met?(step, completed_results) and conditions_met?(step, requirements, completed_results)
+      dependencies_met?(step, completed_results) and
+        conditions_met?(step, requirements, completed_results)
     end)
   end
 
@@ -1165,15 +1216,17 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
 
   defp assess_intermediate_results(results, requirements) do
     # Calculate intermediate confidence
-    confidences = Enum.map(results, fn {_step_id, result} ->
-      extract_confidence_from_step_result(result)
-    end)
+    confidences =
+      Enum.map(results, fn {_step_id, result} ->
+        extract_confidence_from_step_result(result)
+      end)
 
     avg_confidence = Enum.sum(confidences) / length(confidences)
     min_confidence = Map.get(requirements, "min_confidence", 0.8)
 
     if avg_confidence >= min_confidence do
-      {:continue, []}  # Continue with all optional steps
+      # Continue with all optional steps
+      {:continue, []}
     else
       {:stop, "intermediate_confidence_insufficient"}
     end
@@ -1197,7 +1250,10 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
       GenServer.cast(__MODULE__, {:workflow_completed, workflow_id, final_results})
     else
       # Some steps failed
-      GenServer.cast(__MODULE__, {:workflow_failed, workflow_id, {:parallel_step_failures, failed_results}})
+      GenServer.cast(
+        __MODULE__,
+        {:workflow_failed, workflow_id, {:parallel_step_failures, failed_results}}
+      )
     end
   end
 
@@ -1238,11 +1294,12 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
     failed = Enum.count(step_states, fn {_id, state} -> state == :failed end)
     skipped = Enum.count(step_states, fn {_id, state} -> state == :skipped end)
 
-    progress_percentage = if total_steps > 0 do
-      (completed + failed + skipped) / total_steps * 100.0
-    else
-      0.0
-    end
+    progress_percentage =
+      if total_steps > 0 do
+        (completed + failed + skipped) / total_steps * 100.0
+      else
+        0.0
+      end
 
     %{
       total_steps: total_steps,
@@ -1423,9 +1480,10 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
 
       workflow_context ->
         updated_context = %{workflow_context | execution_state: new_state}
+
         updated_state = %{
-          state |
-          active_workflows: Map.put(state.active_workflows, workflow_id, updated_context)
+          state
+          | active_workflows: Map.put(state.active_workflows, workflow_id, updated_context)
         }
 
         {:noreply, updated_state}

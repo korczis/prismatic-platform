@@ -57,6 +57,7 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestratorMCPTools do
       case register_tool(mcp_server, tool, orchestrator_agent) do
         :ok ->
           Logger.info("Registered validation orchestration MCP tool: #{tool.name}")
+
         {:error, reason} ->
           Logger.error("Failed to register tool #{tool.name}: #{inspect(reason)}")
       end
@@ -70,7 +71,8 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestratorMCPTools do
   defp orchestrate_validation_tool do
     %{
       name: "validation.orchestrate",
-      description: "Orchestrate comprehensive tri-modal validation workflow across Prolog, Lean 4, and Nabla agents",
+      description:
+        "Orchestrate comprehensive tri-modal validation workflow across Prolog, Lean 4, and Nabla agents",
       input_schema: %{
         type: "object",
         properties: %{
@@ -81,7 +83,13 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestratorMCPTools do
           validation_type: %{
             type: "string",
             description: "Type of validation to perform",
-            enum: ["logical_consistency", "formal_proof", "epistemic_analysis", "comprehensive", "custom"],
+            enum: [
+              "logical_consistency",
+              "formal_proof",
+              "epistemic_analysis",
+              "comprehensive",
+              "custom"
+            ],
             default: "comprehensive"
           },
           findings: %{
@@ -89,10 +97,22 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestratorMCPTools do
             items: %{
               type: "object",
               properties: %{
-                type: %{type: "string", description: "Finding type (person, transaction, connection, etc.)"},
+                type: %{
+                  type: "string",
+                  description: "Finding type (person, transaction, connection, etc.)"
+                },
                 name: %{type: "string", description: "Finding identifier or name"},
-                evidence: %{type: "array", items: %{type: "string"}, description: "List of evidence sources"},
-                confidence: %{type: "number", minimum: 0.0, maximum: 1.0, description: "Initial confidence score"},
+                evidence: %{
+                  type: "array",
+                  items: %{type: "string"},
+                  description: "List of evidence sources"
+                },
+                confidence: %{
+                  type: "number",
+                  minimum: 0.0,
+                  maximum: 1.0,
+                  description: "Initial confidence score"
+                },
                 attributes: %{type: "object", description: "Additional finding attributes"}
               },
               required: ["type"]
@@ -102,13 +122,59 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestratorMCPTools do
           validation_requirements: %{
             type: "object",
             properties: %{
-              prolog_validation: %{type: "boolean", description: "Enable Prolog logical validation", default: true},
-              lean4_proofs: %{type: "boolean", description: "Enable Lean 4 formal proofs", default: true},
-              nabla_confidence: %{type: "boolean", description: "Enable Nabla confidence scoring", default: true},
-              min_confidence: %{type: "number", minimum: 0.0, maximum: 1.0, description: "Minimum required confidence", default: 0.8},
-              execution_strategy: %{type: "string", enum: ["parallel", "sequential", "adaptive"], description: "Execution strategy", default: "parallel"},
-              timeout_ms: %{type: "integer", minimum: 30000, maximum: 3600000, description: "Validation timeout in milliseconds", default: 900000},
-              consciousness_level: %{type: "string", enum: ["l1_reaction", "l2_pattern", "l3_prediction", "l4_reflection", "l5_meta_reflection", "l6_abstraction", "l7_transposition", "l8_epistemic_resonance", "l9_self_recursive", "l10_trans_ontological", "l11_annihilation", "l12_singularity"], default: "l6_abstraction"}
+              prolog_validation: %{
+                type: "boolean",
+                description: "Enable Prolog logical validation",
+                default: true
+              },
+              lean4_proofs: %{
+                type: "boolean",
+                description: "Enable Lean 4 formal proofs",
+                default: true
+              },
+              nabla_confidence: %{
+                type: "boolean",
+                description: "Enable Nabla confidence scoring",
+                default: true
+              },
+              min_confidence: %{
+                type: "number",
+                minimum: 0.0,
+                maximum: 1.0,
+                description: "Minimum required confidence",
+                default: 0.8
+              },
+              execution_strategy: %{
+                type: "string",
+                enum: ["parallel", "sequential", "adaptive"],
+                description: "Execution strategy",
+                default: "parallel"
+              },
+              timeout_ms: %{
+                type: "integer",
+                minimum: 30000,
+                maximum: 3_600_000,
+                description: "Validation timeout in milliseconds",
+                default: 900_000
+              },
+              consciousness_level: %{
+                type: "string",
+                enum: [
+                  "l1_reaction",
+                  "l2_pattern",
+                  "l3_prediction",
+                  "l4_reflection",
+                  "l5_meta_reflection",
+                  "l6_abstraction",
+                  "l7_transposition",
+                  "l8_epistemic_resonance",
+                  "l9_self_recursive",
+                  "l10_trans_ontological",
+                  "l11_annihilation",
+                  "l12_singularity"
+                ],
+                default: "l6_abstraction"
+              }
             },
             description: "Validation requirements and configuration"
           },
@@ -269,15 +335,27 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestratorMCPTools do
             properties: %{
               name: %{type: "string", description: "Workflow display name"},
               description: %{type: "string", description: "Workflow description"},
-              execution_strategy: %{type: "string", enum: ["parallel", "sequential", "adaptive"], description: "Execution strategy"},
+              execution_strategy: %{
+                type: "string",
+                enum: ["parallel", "sequential", "adaptive"],
+                description: "Execution strategy"
+              },
               steps: %{
                 type: "array",
                 items: %{
                   type: "object",
                   properties: %{
-                    agent: %{type: "string", enum: ["prolog", "lean4", "nabla"], description: "Agent type"},
+                    agent: %{
+                      type: "string",
+                      enum: ["prolog", "lean4", "nabla"],
+                      description: "Agent type"
+                    },
                     task_type: %{type: "string", description: "Task type for the agent"},
-                    priority: %{type: "string", enum: ["low", "normal", "high", "critical"], description: "Task priority"},
+                    priority: %{
+                      type: "string",
+                      enum: ["low", "normal", "high", "critical"],
+                      description: "Task priority"
+                    },
                     required: %{type: "boolean", description: "Whether this step is required"},
                     timeout_ms: %{type: "integer", description: "Step-specific timeout"}
                   },
@@ -286,7 +364,12 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestratorMCPTools do
                 description: "Workflow steps definition"
               },
               timeout_ms: %{type: "integer", description: "Overall workflow timeout"},
-              min_confidence: %{type: "number", minimum: 0.0, maximum: 1.0, description: "Minimum confidence threshold"}
+              min_confidence: %{
+                type: "number",
+                minimum: 0.0,
+                maximum: 1.0,
+                description: "Minimum confidence threshold"
+              }
             },
             required: ["name", "description", "execution_strategy", "steps"]
           }
@@ -312,7 +395,20 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestratorMCPTools do
           filter_by_consciousness: %{
             type: "string",
             description: "Filter workflows by consciousness level",
-            enum: ["l1_reaction", "l2_pattern", "l3_prediction", "l4_reflection", "l5_meta_reflection", "l6_abstraction", "l7_transposition", "l8_epistemic_resonance", "l9_self_recursive", "l10_trans_ontological", "l11_annihilation", "l12_singularity"]
+            enum: [
+              "l1_reaction",
+              "l2_pattern",
+              "l3_prediction",
+              "l4_reflection",
+              "l5_meta_reflection",
+              "l6_abstraction",
+              "l7_transposition",
+              "l8_epistemic_resonance",
+              "l9_self_recursive",
+              "l10_trans_ontological",
+              "l11_annihilation",
+              "l12_singularity"
+            ]
           }
         },
         required: []
@@ -343,28 +439,30 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestratorMCPTools do
 
     case GenServer.call(orchestrator_agent, {:execute_task, task}, timeout + 10_000) do
       {:ok, result} ->
-        {:ok, %{
-          success: true,
-          investigation_id: result.investigation_id,
-          session_id: result.session_id,
-          validation_type: result.validation_type,
-          workflow_name: result.workflow_name,
-          overall_status: result.overall_status,
-          combined_confidence: result.combined_confidence,
-          validation_summary: result.validation_summary,
-          agent_results: result.agent_results,
-          execution_time_ms: result.execution_time_ms,
-          findings_validated: result.findings_validated,
-          orchestrated_at: result.orchestrated_at
-        }}
+        {:ok,
+         %{
+           success: true,
+           investigation_id: result.investigation_id,
+           session_id: result.session_id,
+           validation_type: result.validation_type,
+           workflow_name: result.workflow_name,
+           overall_status: result.overall_status,
+           combined_confidence: result.combined_confidence,
+           validation_summary: result.validation_summary,
+           agent_results: result.agent_results,
+           execution_time_ms: result.execution_time_ms,
+           findings_validated: result.findings_validated,
+           orchestrated_at: result.orchestrated_at
+         }}
 
       {:error, reason} ->
-        {:error, %{
-          success: false,
-          error: inspect(reason),
-          message: "Validation orchestration failed",
-          investigation_id: investigation_id
-        }}
+        {:error,
+         %{
+           success: false,
+           error: inspect(reason),
+           message: "Validation orchestration failed",
+           investigation_id: investigation_id
+         }}
     end
   end
 
@@ -382,25 +480,27 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestratorMCPTools do
 
     case GenServer.call(orchestrator_agent, {:execute_task, task}, 30_000) do
       {:ok, result} ->
-        {:ok, %{
-          success: true,
-          session_id: result.session_id,
-          status: result.status,
-          progress: result.progress,
-          active_validations: result.active_validations,
-          completed_validations: result.completed_validations,
-          failed_validations: result.failed_validations,
-          estimated_completion: result.estimated_completion,
-          retrieved_at: result.retrieved_at
-        }}
+        {:ok,
+         %{
+           success: true,
+           session_id: result.session_id,
+           status: result.status,
+           progress: result.progress,
+           active_validations: result.active_validations,
+           completed_validations: result.completed_validations,
+           failed_validations: result.failed_validations,
+           estimated_completion: result.estimated_completion,
+           retrieved_at: result.retrieved_at
+         }}
 
       {:error, reason} ->
-        {:error, %{
-          success: false,
-          error: inspect(reason),
-          message: "Failed to retrieve session status",
-          session_id: session_id
-        }}
+        {:error,
+         %{
+           success: false,
+           error: inspect(reason),
+           message: "Failed to retrieve session status",
+           session_id: session_id
+         }}
     end
   end
 
@@ -418,21 +518,23 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestratorMCPTools do
 
     case GenServer.call(orchestrator_agent, {:execute_task, task}, 30_000) do
       {:ok, result} ->
-        {:ok, %{
-          success: true,
-          session_id: result.session_id,
-          status: result.status,
-          reason: result.reason,
-          cancelled_at: result.cancelled_at
-        }}
+        {:ok,
+         %{
+           success: true,
+           session_id: result.session_id,
+           status: result.status,
+           reason: result.reason,
+           cancelled_at: result.cancelled_at
+         }}
 
       {:error, reason} ->
-        {:error, %{
-          success: false,
-          error: inspect(reason),
-          message: "Failed to cancel session",
-          session_id: session_id
-        }}
+        {:error,
+         %{
+           success: false,
+           error: inspect(reason),
+           message: "Failed to cancel session",
+           session_id: session_id
+         }}
     end
   end
 
@@ -452,22 +554,24 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestratorMCPTools do
 
     case GenServer.call(orchestrator_agent, {:execute_task, task}, 60_000) do
       {:ok, result} ->
-        {:ok, %{
-          success: true,
-          session_id: result.session_id,
-          retried_agents: result.retried_agents,
-          retry_results: result.retry_results,
-          updated_aggregation: result.updated_aggregation,
-          retried_at: result.retried_at
-        }}
+        {:ok,
+         %{
+           success: true,
+           session_id: result.session_id,
+           retried_agents: result.retried_agents,
+           retry_results: result.retry_results,
+           updated_aggregation: result.updated_aggregation,
+           retried_at: result.retried_at
+         }}
 
       {:error, reason} ->
-        {:error, %{
-          success: false,
-          error: inspect(reason),
-          message: "Failed to retry validation",
-          session_id: session_id
-        }}
+        {:error,
+         %{
+           success: false,
+           error: inspect(reason),
+           message: "Failed to retry validation",
+           session_id: session_id
+         }}
     end
   end
 
@@ -485,19 +589,21 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestratorMCPTools do
 
     case GenServer.call(orchestrator_agent, {:execute_task, task}, 30_000) do
       {:ok, result} ->
-        {:ok, %{
-          success: true,
-          metrics_type: metrics_type,
-          time_range: time_range,
-          metrics: result
-        }}
+        {:ok,
+         %{
+           success: true,
+           metrics_type: metrics_type,
+           time_range: time_range,
+           metrics: result
+         }}
 
       {:error, reason} ->
-        {:error, %{
-          success: false,
-          error: inspect(reason),
-          message: "Failed to retrieve metrics"
-        }}
+        {:error,
+         %{
+           success: false,
+           error: inspect(reason),
+           message: "Failed to retrieve metrics"
+         }}
     end
   end
 
@@ -513,21 +619,23 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestratorMCPTools do
 
     case GenServer.call(orchestrator_agent, {:execute_task, task}, 30_000) do
       {:ok, result} ->
-        {:ok, %{
-          success: true,
-          workflow_name: result.workflow_name,
-          status: result.status,
-          validation_steps: result.validation_steps,
-          updated_at: result.updated_at
-        }}
+        {:ok,
+         %{
+           success: true,
+           workflow_name: result.workflow_name,
+           status: result.status,
+           validation_steps: result.validation_steps,
+           updated_at: result.updated_at
+         }}
 
       {:error, reason} ->
-        {:error, %{
-          success: false,
-          error: inspect(reason),
-          message: "Failed to update workflow",
-          workflow_name: workflow_name
-        }}
+        {:error,
+         %{
+           success: false,
+           error: inspect(reason),
+           message: "Failed to update workflow",
+           workflow_name: workflow_name
+         }}
     end
   end
 
@@ -543,19 +651,21 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestratorMCPTools do
 
     case GenServer.call(orchestrator_agent, {:execute_task, task}, 30_000) do
       {:ok, result} ->
-        {:ok, %{
-          success: true,
-          workflows: result.workflows,
-          total_count: result.total_count,
-          filter_applied: result.filter_applied
-        }}
+        {:ok,
+         %{
+           success: true,
+           workflows: result.workflows,
+           total_count: result.total_count,
+           filter_applied: result.filter_applied
+         }}
 
       {:error, reason} ->
-        {:error, %{
-          success: false,
-          error: inspect(reason),
-          message: "Failed to list workflows"
-        }}
+        {:error,
+         %{
+           success: false,
+           error: inspect(reason),
+           message: "Failed to list workflows"
+         }}
     end
   end
 
@@ -564,12 +674,19 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestratorMCPTools do
   defp register_tool(mcp_server, tool, orchestrator_agent) do
     # Register tool with MCP server
     # This would integrate with the actual MCP server implementation
-    case GenServer.call(mcp_server, {:register_tool, tool.name, tool.description, tool.input_schema}) do
+    case GenServer.call(
+           mcp_server,
+           {:register_tool, tool.name, tool.description, tool.input_schema}
+         ) do
       :ok ->
         # Register handler
-        GenServer.call(mcp_server, {:register_handler, tool.name, fn params ->
-          tool.handler.(params, orchestrator_agent)
-        end})
+        GenServer.call(
+          mcp_server,
+          {:register_handler, tool.name,
+           fn params ->
+             tool.handler.(params, orchestrator_agent)
+           end}
+        )
 
       {:error, reason} ->
         {:error, reason}
@@ -594,12 +711,17 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestratorMCPTools do
     end
   end
 
-  defp get_tool_schema("validation.orchestrate"), do: {:ok, orchestrate_validation_tool().input_schema}
+  defp get_tool_schema("validation.orchestrate"),
+    do: {:ok, orchestrate_validation_tool().input_schema}
+
   defp get_tool_schema("validation.get_session"), do: {:ok, get_session_tool().input_schema}
   defp get_tool_schema("validation.cancel_session"), do: {:ok, cancel_session_tool().input_schema}
   defp get_tool_schema("validation.retry_failed"), do: {:ok, retry_failed_tool().input_schema}
   defp get_tool_schema("validation.get_metrics"), do: {:ok, get_metrics_tool().input_schema}
-  defp get_tool_schema("validation.update_workflow"), do: {:ok, update_workflow_tool().input_schema}
+
+  defp get_tool_schema("validation.update_workflow"),
+    do: {:ok, update_workflow_tool().input_schema}
+
   defp get_tool_schema("validation.list_workflows"), do: {:ok, list_workflows_tool().input_schema}
   defp get_tool_schema(_), do: {:error, :unknown_tool}
 
@@ -607,9 +729,10 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestratorMCPTools do
     required_fields = Map.get(schema, :required, [])
 
     # Check required fields
-    missing_fields = Enum.filter(required_fields, fn field ->
-      not Map.has_key?(params, field)
-    end)
+    missing_fields =
+      Enum.filter(required_fields, fn field ->
+        not Map.has_key?(params, field)
+      end)
 
     if Enum.empty?(missing_fields) do
       :ok

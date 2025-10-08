@@ -33,10 +33,22 @@ defmodule Prismatic.OSINT.PersonMonitoringAlert do
   def changeset(alert, attrs) do
     alert
     |> cast(attrs, [
-      :person_id, :alert_type, :alert_severity, :alert_title, :alert_message,
-      :trigger_source, :trigger_data, :related_event_id, :related_evidence_id,
-      :status, :assigned_to, :triggered_at, :viewed_at, :resolved_at,
-      :actions_taken, :resolution_notes
+      :person_id,
+      :alert_type,
+      :alert_severity,
+      :alert_title,
+      :alert_message,
+      :trigger_source,
+      :trigger_data,
+      :related_event_id,
+      :related_evidence_id,
+      :status,
+      :assigned_to,
+      :triggered_at,
+      :viewed_at,
+      :resolved_at,
+      :actions_taken,
+      :resolution_notes
     ])
     |> validate_required([:person_id, :alert_type, :alert_title, :alert_message])
     |> foreign_key_constraint(:person_id)

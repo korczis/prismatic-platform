@@ -219,10 +219,12 @@ defmodule Prismatic.Societies.Events do
   """
   @spec broadcast_test_event(String.t()) :: :ok
   def broadcast_test_event(topic \\ "societies:test") do
-    test_event = {:test_event, %{
-      timestamp: DateTime.utc_now(),
-      test_id: Ecto.UUID.generate()
-    }}
+    test_event =
+      {:test_event,
+       %{
+         timestamp: DateTime.utc_now(),
+         test_id: Ecto.UUID.generate()
+       }}
 
     Phoenix.PubSub.broadcast(@pubsub, topic, test_event)
   end

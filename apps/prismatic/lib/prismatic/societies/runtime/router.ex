@@ -218,17 +218,19 @@ defmodule Prismatic.Societies.Runtime.Router do
 
   @impl GenServer
   def handle_call({:add_rule, rule}, _from, state) do
-    new_rules = [rule | state.routing_rules]
-    |> Enum.sort_by(& &1.priority, :desc)
+    new_rules =
+      [rule | state.routing_rules]
+      |> Enum.sort_by(& &1.priority, :desc)
 
     {:reply, :ok, %{state | routing_rules: new_rules}}
   end
 
   @impl GenServer
   def handle_call({:remove_rule, pattern}, _from, state) do
-    new_rules = Enum.reject(state.routing_rules, fn rule ->
-      maps_match?(rule.pattern, pattern)
-    end)
+    new_rules =
+      Enum.reject(state.routing_rules, fn rule ->
+        maps_match?(rule.pattern, pattern)
+      end)
 
     {:reply, :ok, %{state | routing_rules: new_rules}}
   end
@@ -285,6 +287,7 @@ defmodule Prismatic.Societies.Runtime.Router do
   defp update_rules_stats(stats, rules) do
     Enum.reduce(rules, stats, fn rule, acc_stats ->
       rule_key = rule_key(rule)
+
       update_in(acc_stats, [:rules_matched, rule_key], fn
         nil -> 1
         count -> count + 1
@@ -351,10 +354,12 @@ defmodule Prismatic.Societies.Runtime.Router do
       society_id ->
         # Dispatch to society coordinator
         case Prismatic.Societies.dispatch(society_id, %{
-          type: :blackboard_task,
-          frame: frame
-        }) do
-          :ok -> :ok
+               type: :blackboard_task,
+               frame: frame
+             }) do
+          :ok ->
+            :ok
+
           {:error, reason} ->
             Logger.warning("Failed to dispatch to society #{society_id}: #{reason}")
             {:error, reason}
@@ -388,8 +393,10 @@ defmodule Prismatic.Societies.Runtime.Router do
         case String.split(args, " ") do
           [society_name, agent_id] ->
             {:ok, %{action: :add_agent, society: society_name, agent_id: agent_id}}
+
           [society_name, agent_id, role] ->
             {:ok, %{action: :add_agent, society: society_name, agent_id: agent_id, role: role}}
+
           _ ->
             {:error, "Invalid add_agent syntax"}
         end
@@ -398,6 +405,7 @@ defmodule Prismatic.Societies.Runtime.Router do
         case String.split(args, " ", parts: 2) do
           [society_name, topic] ->
             {:ok, %{action: :start_investigation, society: society_name, topic: topic}}
+
           _ ->
             {:error, "Invalid start syntax"}
         end
@@ -436,10 +444,10 @@ defmodule Prismatic.Societies.Runtime.Router do
   defp execute_society_command(%{action: :create, name: name}, _event) do
     # Create new society
     case Prismatic.Societies.create_society(%{
-      name: name,
-      type: :custom,
-      description: "Society created via chat command"
-    }) do
+           name: name,
+           type: :custom,
+           description: "Society created via chat command"
+         }) do
       {:ok, society} ->
         Logger.info("Created society: #{society.name}")
         {:ok, society}
@@ -479,9 +487,9 @@ defmodule Prismatic.Societies.Runtime.Router do
 
       society ->
         case Prismatic.Societies.start_investigation(society.id, %{
-          topic: command.topic,
-          priority: :normal
-        }) do
+               topic: command.topic,
+               priority: :normal
+             }) do
           {:ok, investigation_id} ->
             Logger.info("Started investigation #{investigation_id} for society #{society.name}")
             {:ok, %{investigation_id: investigation_id}}

@@ -116,7 +116,8 @@ defmodule Prismatic.Cognition do
       {:ok, snapshot} = Cognition.observe(:society, society_id, include: [:members, :tasks])
 
   """
-  @spec observe(entity_type(), entity_id(), keyword()) :: {:ok, cognitive_snapshot()} | {:error, term()}
+  @spec observe(entity_type(), entity_id(), keyword()) ::
+          {:ok, cognitive_snapshot()} | {:error, term()}
   def observe(entity_type, entity_id, opts \\ [])
 
   def observe(:agent, agent_id, opts) do
@@ -150,17 +151,19 @@ defmodule Prismatic.Cognition do
   def observe(:society, society_id, opts) do
     case Societies.get_society!(society_id) do
       society ->
-        members = if Keyword.get(opts, :include_members, true) do
-          Societies.list_members(society)
-        else
-          []
-        end
+        members =
+          if Keyword.get(opts, :include_members, true) do
+            Societies.list_members(society)
+          else
+            []
+          end
 
-        tasks = if Keyword.get(opts, :include_tasks, true) do
-          Societies.list_tasks(society, limit: 10)
-        else
-          []
-        end
+        tasks =
+          if Keyword.get(opts, :include_tasks, true) do
+            Societies.list_tasks(society, limit: 10)
+          else
+            []
+          end
 
         snapshot = %{
           entity_type: :society,
@@ -253,7 +256,8 @@ defmodule Prismatic.Cognition do
       })
 
   """
-  @spec mutate(entity_type(), entity_id(), mutation_request(), keyword()) :: {:ok, effect_result()} | {:error, term()}
+  @spec mutate(entity_type(), entity_id(), mutation_request(), keyword()) ::
+          {:ok, effect_result()} | {:error, term()}
   def mutate(entity_type, entity_id, changes, opts \\ [])
 
   def mutate(:agent, agent_id, changes, opts) do
@@ -264,18 +268,20 @@ defmodule Prismatic.Cognition do
     # Start transaction for atomic mutation
     Repo.transaction(fn ->
       # Apply trait changes
-      trait_effects = if changes[:traits] do
-        apply_trait_changes(:agent, agent_id, changes.traits, actor)
-      else
-        []
-      end
+      trait_effects =
+        if changes[:traits] do
+          apply_trait_changes(:agent, agent_id, changes.traits, actor)
+        else
+          []
+        end
 
       # Apply modality changes
-      modality_effects = if changes[:modalities] do
-        apply_modality_changes(:agent, agent_id, changes.modalities, actor)
-      else
-        []
-      end
+      modality_effects =
+        if changes[:modalities] do
+          apply_modality_changes(:agent, agent_id, changes.modalities, actor)
+        else
+          []
+        end
 
       # Create audit entries
       audit_entries = create_audit_entries(:agent, agent_id, changes, actor, reason)
@@ -291,11 +297,12 @@ defmodule Prismatic.Cognition do
       }
 
       # Propagate changes if requested
-      final_effects = if propagate do
-        propagate_changes(:agent, agent_id, changes, effects)
-      else
-        effects
-      end
+      final_effects =
+        if propagate do
+          propagate_changes(:agent, agent_id, changes, effects)
+        else
+          effects
+        end
 
       # Emit telemetry
       :telemetry.execute(
@@ -316,17 +323,18 @@ defmodule Prismatic.Cognition do
     case Societies.get_society!(society_id) do
       society ->
         # Update society if metadata changes
-        updated_society = if changes[:metadata] do
-          current_meta = society.metadata || %{}
-          new_metadata = Map.merge(current_meta, changes.metadata)
+        updated_society =
+          if changes[:metadata] do
+            current_meta = society.metadata || %{}
+            new_metadata = Map.merge(current_meta, changes.metadata)
 
-          case Societies.update_society(society, %{metadata: new_metadata}) do
-            {:ok, updated} -> updated
-            {:error, _} -> society
+            case Societies.update_society(society, %{metadata: new_metadata}) do
+              {:ok, updated} -> updated
+              {:error, _} -> society
+            end
+          else
+            society
           end
-        else
-          society
-        end
 
         # Create effect result
         effects = %{
@@ -374,12 +382,13 @@ defmodule Prismatic.Cognition do
   """
   @spec propagate({entity_type(), entity_id()}, map(), keyword()) :: :ok
   def propagate({source_type, source_id}, event, opts \\ []) do
-    enriched_event = Map.merge(event, %{
-      source_type: source_type,
-      source_id: source_id,
-      timestamp: DateTime.utc_now(),
-      propagation_id: Ecto.UUID.generate()
-    })
+    enriched_event =
+      Map.merge(event, %{
+        source_type: source_type,
+        source_id: source_id,
+        timestamp: DateTime.utc_now(),
+        propagation_id: Ecto.UUID.generate()
+      })
 
     # Route through the Societies event router
     case Prismatic.Societies.Runtime.Router.route_event(enriched_event) do
@@ -447,20 +456,23 @@ defmodule Prismatic.Cognition do
     events = events ++ get_trait_events(entity_type, entity_id, from_time, to_time)
 
     # Add society events if applicable
-    events = if entity_type == :society do
-      events ++ get_society_events(entity_id, from_time, to_time)
-    else
-      events
-    end
+    events =
+      if entity_type == :society do
+        events ++ get_society_events(entity_id, from_time, to_time)
+      else
+        events
+      end
 
     # Add blackboard interactions
     events = events ++ get_blackboard_events(entity_type, entity_id, from_time, to_time)
 
     # Sort chronologically and apply limit
     limit = Keyword.get(opts, :limit, 1000)
-    timeline = events
-    |> Enum.sort_by(& &1.timestamp, {:desc, DateTime})
-    |> Enum.take(limit)
+
+    timeline =
+      events
+      |> Enum.sort_by(& &1.timestamp, {:desc, DateTime})
+      |> Enum.take(limit)
 
     {:ok, timeline}
   end
@@ -484,7 +496,8 @@ defmodule Prismatic.Cognition do
   - `{:error, reason}` - Replay failed
 
   """
-  @spec replay(entity_type(), entity_id(), DateTime.t(), keyword()) :: {:ok, cognitive_snapshot()} | {:error, term()}
+  @spec replay(entity_type(), entity_id(), DateTime.t(), keyword()) ::
+          {:ok, cognitive_snapshot()} | {:error, term()}
   def replay(entity_type, entity_id, target_time, opts \\ []) do
     # Get all events up to target time
     {:ok, events} = history(entity_type, entity_id, to: target_time, limit: 10000)
@@ -492,9 +505,11 @@ defmodule Prismatic.Cognition do
     # Reconstruct state by applying events chronologically
     initial_state = get_initial_state(entity_type, entity_id, target_time)
 
-    final_state = events
-    |> Enum.reverse() # Apply in chronological order
-    |> Enum.reduce(initial_state, &apply_historical_event/2)
+    final_state =
+      events
+      # Apply in chronological order
+      |> Enum.reverse()
+      |> Enum.reduce(initial_state, &apply_historical_event/2)
 
     snapshot = %{
       entity_type: entity_type,
@@ -502,10 +517,11 @@ defmodule Prismatic.Cognition do
       traits: final_state.traits,
       modalities: final_state.modalities,
       relationships: final_state.relationships,
-      metadata: Map.merge(final_state.metadata, %{
-        replayed_to: target_time,
-        events_applied: length(events)
-      }),
+      metadata:
+        Map.merge(final_state.metadata, %{
+          replayed_to: target_time,
+          events_applied: length(events)
+        }),
       timestamp: target_time
     }
 
@@ -581,26 +597,27 @@ defmodule Prismatic.Cognition do
     }
 
     # Add entity snapshots based on selection
-    entities_data = case entities do
-      :all ->
-        %{
-          societies: capture_all_societies(include_history),
-          agents: capture_all_agents(include_history),
-          blackboard: capture_blackboard_state(include_history)
-        }
+    entities_data =
+      case entities do
+        :all ->
+          %{
+            societies: capture_all_societies(include_history),
+            agents: capture_all_agents(include_history),
+            blackboard: capture_blackboard_state(include_history)
+          }
 
-      entity_list when is_list(entity_list) ->
-        Enum.reduce(entity_list, %{}, fn {type, id}, acc ->
-          case observe(type, id) do
-            {:ok, entity_snapshot} ->
-              type_key = "#{type}s" |> String.to_atom()
-              Map.update(acc, type_key, [entity_snapshot], &[entity_snapshot | &1])
+        entity_list when is_list(entity_list) ->
+          Enum.reduce(entity_list, %{}, fn {type, id}, acc ->
+            case observe(type, id) do
+              {:ok, entity_snapshot} ->
+                type_key = "#{type}s" |> String.to_atom()
+                Map.update(acc, type_key, [entity_snapshot], &[entity_snapshot | &1])
 
-            {:error, _} ->
-              acc
-          end
-        end)
-    end
+              {:error, _} ->
+                acc
+            end
+          end)
+      end
 
     final_snapshot = Map.put(snapshot, :entities, entities_data)
 
@@ -631,58 +648,74 @@ defmodule Prismatic.Cognition do
   # INTEGRATION_SEAM: These functions will be implemented as we build the system
   defp get_agent_state(agent_id) do
     # TODO: Integrate with Agents context
-    {:ok, %{
-      id: agent_id,
-      status: :active,
-      metadata: %{mock: true}
-    }}
+    {:ok,
+     %{
+       id: agent_id,
+       status: :active,
+       metadata: %{mock: true}
+     }}
   end
 
   defp get_entity_traits(entity_type, entity_id) do
     # TODO: Integrate with Traits context
     case entity_type do
-      :agent -> [
-        %{trait: :analytical, strength: 0.8},
-        %{trait: :persistent, strength: 0.9}
-      ]
-      :society -> [
-        %{trait: :collaborative, strength: 0.7},
-        %{trait: :efficient, strength: 0.8}
-      ]
-      _ -> []
+      :agent ->
+        [
+          %{trait: :analytical, strength: 0.8},
+          %{trait: :persistent, strength: 0.9}
+        ]
+
+      :society ->
+        [
+          %{trait: :collaborative, strength: 0.7},
+          %{trait: :efficient, strength: 0.8}
+        ]
+
+      _ ->
+        []
     end
   end
 
   defp get_entity_modalities(entity_type, entity_id) do
     # TODO: Integrate with Modalities context
     case entity_type do
-      :agent -> %{
-        focus: 0.7,
-        energy: 0.8,
-        stress: 0.3,
-        confidence: 0.9
-      }
-      :society -> %{
-        coordination: 0.8,
-        efficiency: 0.7,
-        morale: 0.9
-      }
-      _ -> %{}
+      :agent ->
+        %{
+          focus: 0.7,
+          energy: 0.8,
+          stress: 0.3,
+          confidence: 0.9
+        }
+
+      :society ->
+        %{
+          coordination: 0.8,
+          efficiency: 0.7,
+          morale: 0.9
+        }
+
+      _ ->
+        %{}
     end
   end
 
   defp get_entity_relationships(entity_type, entity_id) do
     # TODO: Build relationship mapping
     case entity_type do
-      :agent -> [
-        %{type: :member_of, target_type: :society, target_id: "society-123"},
-        %{type: :collaborates_with, target_type: :agent, target_id: "agent-456"}
-      ]
-      :society -> [
-        %{type: :contains, target_type: :agent, target_id: "agent-123"},
-        %{type: :coordinates_with, target_type: :society, target_id: "society-456"}
-      ]
-      _ -> []
+      :agent ->
+        [
+          %{type: :member_of, target_type: :society, target_id: "society-123"},
+          %{type: :collaborates_with, target_type: :agent, target_id: "agent-456"}
+        ]
+
+      :society ->
+        [
+          %{type: :contains, target_type: :agent, target_id: "agent-123"},
+          %{type: :coordinates_with, target_type: :society, target_id: "society-456"}
+        ]
+
+      _ ->
+        []
     end
   end
 
@@ -708,6 +741,7 @@ defmodule Prismatic.Cognition do
   defp get_frame_relationships(frame) do
     # Extract relationships from frame content
     dependencies = frame[:dependencies] || []
+
     Enum.map(dependencies, fn dep_id ->
       %{type: :depends_on, target_type: :blackboard, target_id: dep_id}
     end)
@@ -783,18 +817,19 @@ defmodule Prismatic.Cognition do
     propagated_events = []
 
     # Add propagation based on entity relationships
-    propagated_events = case entity_type do
-      :agent ->
-        # Propagate to agent's society
-        propagated_events ++ propagate_to_agent_society(entity_id, changes)
+    propagated_events =
+      case entity_type do
+        :agent ->
+          # Propagate to agent's society
+          propagated_events ++ propagate_to_agent_society(entity_id, changes)
 
-      :society ->
-        # Propagate to society members
-        propagated_events ++ propagate_to_society_members(entity_id, changes, effects)
+        :society ->
+          # Propagate to society members
+          propagated_events ++ propagate_to_society_members(entity_id, changes, effects)
 
-      _ ->
-        propagated_events
-    end
+        _ ->
+          propagated_events
+      end
 
     Map.put(effects, :propagated_events, propagated_events)
   end
@@ -830,11 +865,13 @@ defmodule Prismatic.Cognition do
   defp calculate_time_range(opts) do
     to_time = Keyword.get(opts, :to, DateTime.utc_now())
 
-    from_time = cond do
-      opts[:from] -> opts[:from]
-      opts[:last] -> DateTime.add(to_time, -duration_to_seconds(opts[:last]), :second)
-      true -> DateTime.add(to_time, -3600, :second) # Default: last hour
-    end
+    from_time =
+      cond do
+        opts[:from] -> opts[:from]
+        opts[:last] -> DateTime.add(to_time, -duration_to_seconds(opts[:last]), :second)
+        # Default: last hour
+        true -> DateTime.add(to_time, -3600, :second)
+      end
 
     {from_time, to_time}
   end
@@ -842,7 +879,7 @@ defmodule Prismatic.Cognition do
   defp duration_to_seconds(:minute), do: 60
   defp duration_to_seconds(:hour), do: 3600
   defp duration_to_seconds(:day), do: 86400
-  defp duration_to_seconds(:week), do: 604800
+  defp duration_to_seconds(:week), do: 604_800
   defp duration_to_seconds(seconds) when is_integer(seconds), do: seconds
 
   defp get_modality_events(_entity_type, _entity_id, _from_time, _to_time) do
@@ -857,10 +894,13 @@ defmodule Prismatic.Cognition do
 
   defp get_society_events(society_id, from_time, to_time) do
     # Get society-specific events from tasks, members, etc.
-    tasks = from(t in Prismatic.Societies.Schema.SocietyTask,
-      where: t.society_id == ^society_id and t.updated_at >= ^from_time and t.updated_at <= ^to_time,
-      order_by: [desc: t.updated_at]
-    ) |> Repo.all()
+    tasks =
+      from(t in Prismatic.Societies.Schema.SocietyTask,
+        where:
+          t.society_id == ^society_id and t.updated_at >= ^from_time and t.updated_at <= ^to_time,
+        order_by: [desc: t.updated_at]
+      )
+      |> Repo.all()
 
     Enum.map(tasks, fn task ->
       %{
@@ -901,7 +941,9 @@ defmodule Prismatic.Cognition do
     # TODO: Apply historical event to reconstruct state
     case event.type do
       :modality_changed ->
-        modalities = Map.put(state.modalities, event.event_data.modality, event.event_data.new_value)
+        modalities =
+          Map.put(state.modalities, event.event_data.modality, event.event_data.new_value)
+
         %{state | modalities: modalities}
 
       :trait_added ->
@@ -915,14 +957,15 @@ defmodule Prismatic.Cognition do
 
   defp calculate_agent_metrics(agent_id, timeframe) do
     # TODO: Calculate agent-specific metrics
-    {:ok, %{
-      cognitive_load: 0.7,
-      performance_score: 0.85,
-      collaboration_index: 0.9,
-      adaptability: 0.8,
-      calculated_at: DateTime.utc_now(),
-      timeframe: timeframe
-    }}
+    {:ok,
+     %{
+       cognitive_load: 0.7,
+       performance_score: 0.85,
+       collaboration_index: 0.9,
+       adaptability: 0.8,
+       calculated_at: DateTime.utc_now(),
+       timeframe: timeframe
+     }}
   end
 
   defp calculate_society_metrics(society_id, timeframe) do
@@ -930,39 +973,45 @@ defmodule Prismatic.Cognition do
     stats = Societies.get_society_stats(society_id)
 
     # Calculate derived metrics
-    completion_rate = if stats.task_count > 0 do
-      (stats.tasks_by_status[:completed] || 0) / stats.task_count
-    else
-      0.0
-    end
+    completion_rate =
+      if stats.task_count > 0 do
+        (stats.tasks_by_status[:completed] || 0) / stats.task_count
+      else
+        0.0
+      end
 
-    efficiency = if stats.member_count > 0 do
-      (stats.tasks_by_status[:completed] || 0) / stats.member_count
-    else
-      0.0
-    end
+    efficiency =
+      if stats.member_count > 0 do
+        (stats.tasks_by_status[:completed] || 0) / stats.member_count
+      else
+        0.0
+      end
 
-    {:ok, %{
-      collective_intelligence: completion_rate * 0.8 + efficiency * 0.2,
-      coordination_efficiency: efficiency,
-      knowledge_sharing: 0.7, # TODO: Calculate from interaction patterns
-      resilience: 0.8, # TODO: Calculate from failure recovery
-      completion_rate: completion_rate,
-      member_utilization: efficiency,
-      calculated_at: DateTime.utc_now(),
-      timeframe: timeframe,
-      base_stats: stats
-    }}
+    {:ok,
+     %{
+       collective_intelligence: completion_rate * 0.8 + efficiency * 0.2,
+       coordination_efficiency: efficiency,
+       # TODO: Calculate from interaction patterns
+       knowledge_sharing: 0.7,
+       # TODO: Calculate from failure recovery
+       resilience: 0.8,
+       completion_rate: completion_rate,
+       member_utilization: efficiency,
+       calculated_at: DateTime.utc_now(),
+       timeframe: timeframe,
+       base_stats: stats
+     }}
   end
 
   defp calculate_blackboard_metrics(_frame_id, _timeframe) do
     # TODO: Calculate blackboard-specific metrics
-    {:ok, %{
-      activity_level: 0.6,
-      knowledge_density: 0.8,
-      interaction_frequency: 0.7,
-      calculated_at: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       activity_level: 0.6,
+       knowledge_density: 0.8,
+       interaction_frequency: 0.7,
+       calculated_at: DateTime.utc_now()
+     }}
   end
 
   defp get_system_state do
@@ -1021,11 +1070,12 @@ defmodule Prismatic.Cognition do
 
   defp apply_snapshot_restoration(snapshot) do
     # TODO: Implement actual restoration logic
-    {:ok, %{
-      restored_entities: 0,
-      duration_ms: 0,
-      conflicts_resolved: 0
-    }}
+    {:ok,
+     %{
+       restored_entities: 0,
+       duration_ms: 0,
+       conflicts_resolved: 0
+     }}
   end
 
   defp count_entities_in_snapshot(snapshot) do

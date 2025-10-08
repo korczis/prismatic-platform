@@ -82,7 +82,6 @@ defmodule Mix.Tasks.GoogleDorks.Load do
     if opts[:help] do
       show_help()
     else
-
       # Start the repository
       Mix.Task.run("app.start")
 
@@ -112,7 +111,6 @@ defmodule Mix.Tasks.GoogleDorks.Load do
     if force_reload and Mix.env() == :prod and not confirm_force_reload() do
       Mix.shell().info("Operation cancelled.")
     else
-
       # Validate directory structure first
       case GoogleDorksLoader.validate_dorks_directory() do
         {:ok, stats} ->
@@ -152,6 +150,7 @@ defmodule Mix.Tasks.GoogleDorks.Load do
   end
 
   defp parse_categories(nil), do: []
+
   defp parse_categories(categories_string) do
     categories_string
     |> String.split(",")
@@ -182,6 +181,7 @@ defmodule Mix.Tasks.GoogleDorks.Load do
       Mix.shell().info("")
 
       Mix.shell().info("Category breakdown:")
+
       Enum.each(stats.structure, fn {category, info} ->
         subcategory_count = map_size(info.subcategories)
         Mix.shell().info("  #{category}: #{info.files} files, #{subcategory_count} subcategories")
@@ -247,7 +247,8 @@ defmodule Mix.Tasks.GoogleDorks.Load do
     Mix.shell().info("\n=== Error Details ===")
 
     errors
-    |> Enum.take(10)  # Limit to first 10 errors
+    # Limit to first 10 errors
+    |> Enum.take(10)
     |> Enum.with_index(1)
     |> Enum.each(fn {error, index} ->
       Mix.shell().info("#{index}. #{error.file}")

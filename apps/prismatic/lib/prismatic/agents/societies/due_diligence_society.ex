@@ -136,10 +136,12 @@ defmodule Prismatic.Agents.Societies.DueDiligenceSociety do
       investigations: %{},
       # investigation_id => investigation_state
       providers: default_providers(),
-      max_concurrent: Application.get_env(:prismatic, __MODULE__, [])
-                      |> Keyword.get(:max_concurrent, 5),
-      provider_timeout: Application.get_env(:prismatic, __MODULE__, [])
-                        |> Keyword.get(:provider_timeout, 30_000)
+      max_concurrent:
+        Application.get_env(:prismatic, __MODULE__, [])
+        |> Keyword.get(:max_concurrent, 5),
+      provider_timeout:
+        Application.get_env(:prismatic, __MODULE__, [])
+        |> Keyword.get(:provider_timeout, 30_000)
     }
 
     {:ok, state}

@@ -99,8 +99,20 @@ defmodule Prismatic.Agents.Validation.ResultAggregator do
     :audit_trail
   ]
 
-  @aggregation_methods [:weighted_consensus, :bayesian_fusion, :meta_epistemic, :dempster_shafer, :adaptive_fusion]
-  @conflict_resolution_strategies [:voting, :evidence_based, :meta_analysis, :human_escalation, :adaptive]
+  @aggregation_methods [
+    :weighted_consensus,
+    :bayesian_fusion,
+    :meta_epistemic,
+    :dempster_shafer,
+    :adaptive_fusion
+  ]
+  @conflict_resolution_strategies [
+    :voting,
+    :evidence_based,
+    :meta_analysis,
+    :human_escalation,
+    :adaptive
+  ]
 
   ## Public API
 
@@ -176,9 +188,10 @@ defmodule Prismatic.Agents.Validation.ResultAggregator do
       result_summary: extract_result_summary(normalized_result)
     }
 
-    %{aggregator |
-      agent_results: updated_results,
-      audit_trail: [audit_entry | aggregator.audit_trail]
+    %{
+      aggregator
+      | agent_results: updated_results,
+        audit_trail: [audit_entry | aggregator.audit_trail]
     }
   end
 
@@ -207,25 +220,26 @@ defmodule Prismatic.Agents.Validation.ResultAggregator do
 
       try do
         # Perform aggregation based on method
-        aggregation_result = case aggregator.aggregation_method do
-          :weighted_consensus ->
-            aggregate_weighted_consensus(aggregator)
+        aggregation_result =
+          case aggregator.aggregation_method do
+            :weighted_consensus ->
+              aggregate_weighted_consensus(aggregator)
 
-          :bayesian_fusion ->
-            aggregate_bayesian_fusion(aggregator)
+            :bayesian_fusion ->
+              aggregate_bayesian_fusion(aggregator)
 
-          :meta_epistemic ->
-            aggregate_meta_epistemic(aggregator)
+            :meta_epistemic ->
+              aggregate_meta_epistemic(aggregator)
 
-          :dempster_shafer ->
-            aggregate_dempster_shafer(aggregator)
+            :dempster_shafer ->
+              aggregate_dempster_shafer(aggregator)
 
-          :adaptive_fusion ->
-            aggregate_adaptive_fusion(aggregator)
+            :adaptive_fusion ->
+              aggregate_adaptive_fusion(aggregator)
 
-          method ->
-            {:error, {:unsupported_aggregation_method, method}}
-        end
+            method ->
+              {:error, {:unsupported_aggregation_method, method}}
+          end
 
         case aggregation_result do
           {:ok, result} ->
@@ -317,11 +331,12 @@ defmodule Prismatic.Agents.Validation.ResultAggregator do
     weights = aggregator.agent_weights
 
     # Calculate weighted confidence
-    {weighted_sum, total_weight} = Enum.reduce(agent_results, {0.0, 0.0}, fn {agent_type, result}, {sum, weight_sum} ->
-      confidence = extract_confidence(result)
-      weight = Map.get(weights, agent_type, 0.33)
-      {sum + (confidence * weight), weight_sum + weight}
-    end)
+    {weighted_sum, total_weight} =
+      Enum.reduce(agent_results, {0.0, 0.0}, fn {agent_type, result}, {sum, weight_sum} ->
+        confidence = extract_confidence(result)
+        weight = Map.get(weights, agent_type, 0.33)
+        {sum + confidence * weight, weight_sum + weight}
+      end)
 
     combined_confidence = if total_weight > 0, do: weighted_sum / total_weight, else: 0.0
 
@@ -349,16 +364,17 @@ defmodule Prismatic.Agents.Validation.ResultAggregator do
     agent_results = aggregator.agent_results
 
     # Extract confidence values and convert to log-odds
-    log_odds_sum = Enum.reduce(agent_results, 0.0, fn {_agent_type, result}, acc ->
-      confidence = extract_confidence(result)
+    log_odds_sum =
+      Enum.reduce(agent_results, 0.0, fn {_agent_type, result}, acc ->
+        confidence = extract_confidence(result)
 
-      if confidence > 0 and confidence < 1 do
-        log_odds = :math.log(confidence / (1 - confidence))
-        acc + log_odds
-      else
-        acc
-      end
-    end)
+        if confidence > 0 and confidence < 1 do
+          log_odds = :math.log(confidence / (1 - confidence))
+          acc + log_odds
+        else
+          acc
+        end
+      end)
 
     # Convert back to probability
     combined_confidence = 1 / (1 + :math.exp(-log_odds_sum))
@@ -387,23 +403,27 @@ defmodule Prismatic.Agents.Validation.ResultAggregator do
     agent_results = aggregator.agent_results
 
     # Calculate meta-reliability weights based on agent performance
-    meta_weights = calculate_meta_reliability_weights(agent_results, aggregator.consciousness_level)
+    meta_weights =
+      calculate_meta_reliability_weights(agent_results, aggregator.consciousness_level)
 
     # Calculate meta-weighted confidence
-    {meta_weighted_sum, total_meta_weight} = Enum.reduce(agent_results, {0.0, 0.0}, fn {agent_type, result}, {sum, weight_sum} ->
-      confidence = extract_confidence(result)
-      meta_weight = Map.get(meta_weights, agent_type, 0.33)
-      {sum + (confidence * meta_weight), weight_sum + meta_weight}
-    end)
+    {meta_weighted_sum, total_meta_weight} =
+      Enum.reduce(agent_results, {0.0, 0.0}, fn {agent_type, result}, {sum, weight_sum} ->
+        confidence = extract_confidence(result)
+        meta_weight = Map.get(meta_weights, agent_type, 0.33)
+        {sum + confidence * meta_weight, weight_sum + meta_weight}
+      end)
 
-    combined_confidence = if total_meta_weight > 0, do: meta_weighted_sum / total_meta_weight, else: 0.0
+    combined_confidence =
+      if total_meta_weight > 0, do: meta_weighted_sum / total_meta_weight, else: 0.0
 
     # Apply meta-epistemic adjustment based on agent agreement
     agreement_factor = calculate_agent_agreement(agent_results)
     adjusted_confidence = combined_confidence * agreement_factor
 
     # Generate meta-epistemic summary
-    validation_summary = generate_meta_epistemic_summary(agent_results, meta_weights, agreement_factor)
+    validation_summary =
+      generate_meta_epistemic_summary(agent_results, meta_weights, agreement_factor)
 
     # Calculate meta-epistemic contributions
     agent_contributions = calculate_meta_epistemic_contributions(agent_results, meta_weights)
@@ -427,9 +447,10 @@ defmodule Prismatic.Agents.Validation.ResultAggregator do
     agent_results = aggregator.agent_results
 
     # Convert agent results to belief functions
-    belief_functions = Enum.map(agent_results, fn {agent_type, result} ->
-      create_belief_function(agent_type, result)
-    end)
+    belief_functions =
+      Enum.map(agent_results, fn {agent_type, result} ->
+        create_belief_function(agent_type, result)
+      end)
 
     # Combine belief functions using Dempster's rule
     combined_belief = combine_belief_functions(belief_functions)
@@ -441,7 +462,8 @@ defmodule Prismatic.Agents.Validation.ResultAggregator do
     conflict_measure = calculate_dempster_conflict(belief_functions)
 
     # Generate Dempster-Shafer summary
-    validation_summary = generate_dempster_shafer_summary(agent_results, combined_belief, conflict_measure)
+    validation_summary =
+      generate_dempster_shafer_summary(agent_results, combined_belief, conflict_measure)
 
     # Calculate belief contributions
     agent_contributions = calculate_belief_contributions(agent_results, belief_functions)
@@ -505,27 +527,33 @@ defmodule Prismatic.Agents.Validation.ResultAggregator do
   end
 
   defp detect_confidence_conflicts(agent_results) do
-    confidences = Enum.map(agent_results, fn {agent_type, result} ->
-      {agent_type, extract_confidence(result)}
-    end)
+    confidences =
+      Enum.map(agent_results, fn {agent_type, result} ->
+        {agent_type, extract_confidence(result)}
+      end)
 
     # Calculate confidence variance
     confidence_values = Enum.map(confidences, &elem(&1, 1))
     mean_confidence = Enum.sum(confidence_values) / length(confidence_values)
-    variance = Enum.reduce(confidence_values, 0.0, fn conf, acc ->
-      acc + :math.pow(conf - mean_confidence, 2)
-    end) / length(confidence_values)
+
+    variance =
+      Enum.reduce(confidence_values, 0.0, fn conf, acc ->
+        acc + :math.pow(conf - mean_confidence, 2)
+      end) / length(confidence_values)
 
     # High variance indicates conflict
-    if variance > 0.1 do  # Threshold for significant disagreement
-      [%{
-        type: :confidence_conflict,
-        description: "Significant disagreement in confidence scores",
-        variance: variance,
-        mean_confidence: mean_confidence,
-        agent_confidences: confidences,
-        severity: classify_conflict_severity(variance)
-      }]
+    # Threshold for significant disagreement
+    if variance > 0.1 do
+      [
+        %{
+          type: :confidence_conflict,
+          description: "Significant disagreement in confidence scores",
+          variance: variance,
+          mean_confidence: mean_confidence,
+          agent_confidences: confidences,
+          severity: classify_conflict_severity(variance)
+        }
+      ]
     else
       []
     end
@@ -551,6 +579,7 @@ defmodule Prismatic.Agents.Validation.ResultAggregator do
           lean4_conclusion: lean4_verified,
           severity: :high
         }
+
         [conflict | conflicts]
       else
         conflicts
@@ -562,9 +591,10 @@ defmodule Prismatic.Agents.Validation.ResultAggregator do
 
   defp detect_evidence_conflicts(agent_results) do
     # Check for conflicting evidence interpretations
-    evidence_interpretations = Enum.map(agent_results, fn {agent_type, result} ->
-      {agent_type, extract_evidence_interpretation(result)}
-    end)
+    evidence_interpretations =
+      Enum.map(agent_results, fn {agent_type, result} ->
+        {agent_type, extract_evidence_interpretation(result)}
+      end)
 
     # Look for contradictory evidence assessments
     contradictions = find_evidence_contradictions(evidence_interpretations)
@@ -581,15 +611,17 @@ defmodule Prismatic.Agents.Validation.ResultAggregator do
 
   defp detect_temporal_conflicts(agent_results) do
     # Check for temporal inconsistencies in validation results
-    timestamps = Enum.map(agent_results, fn {agent_type, result} ->
-      {agent_type, extract_timestamp(result)}
-    end)
+    timestamps =
+      Enum.map(agent_results, fn {agent_type, result} ->
+        {agent_type, extract_timestamp(result)}
+      end)
 
     # Check for significant time gaps that might indicate stale data
     time_gaps = calculate_time_gaps(timestamps)
 
     Enum.filter(time_gaps, fn {_agents, gap_seconds} ->
-      gap_seconds > 3600  # More than 1 hour gap
+      # More than 1 hour gap
+      gap_seconds > 3600
     end)
     |> Enum.map(fn {agents, gap_seconds} ->
       %{
@@ -604,28 +636,33 @@ defmodule Prismatic.Agents.Validation.ResultAggregator do
 
   defp detect_meta_epistemic_conflicts(agent_results, aggregated_result) do
     # Check for conflicts in meta-epistemic assessments
-    meta_confidences = Enum.map(agent_results, fn {agent_type, result} ->
-      {agent_type, extract_meta_confidence(result)}
-    end)
+    meta_confidences =
+      Enum.map(agent_results, fn {agent_type, result} ->
+        {agent_type, extract_meta_confidence(result)}
+      end)
 
     # Filter out agents without meta-confidence
-    valid_meta_confidences = Enum.filter(meta_confidences, fn {_agent, meta_conf} ->
-      meta_conf != nil
-    end)
+    valid_meta_confidences =
+      Enum.filter(meta_confidences, fn {_agent, meta_conf} ->
+        meta_conf != nil
+      end)
 
     if length(valid_meta_confidences) >= 2 do
       # Calculate disagreement in meta-confidence
       meta_values = Enum.map(valid_meta_confidences, &elem(&1, 1))
       meta_variance = calculate_variance(meta_values)
 
-      if meta_variance > 0.05 do  # Threshold for meta-epistemic conflict
-        [%{
-          type: :meta_epistemic_conflict,
-          description: "Disagreement in confidence reliability assessments",
-          meta_variance: meta_variance,
-          agent_meta_confidences: valid_meta_confidences,
-          severity: :medium
-        }]
+      # Threshold for meta-epistemic conflict
+      if meta_variance > 0.05 do
+        [
+          %{
+            type: :meta_epistemic_conflict,
+            description: "Disagreement in confidence reliability assessments",
+            meta_variance: meta_variance,
+            agent_meta_confidences: valid_meta_confidences,
+            severity: :medium
+          }
+        ]
       else
         []
       end
@@ -640,33 +677,34 @@ defmodule Prismatic.Agents.Validation.ResultAggregator do
     Logger.info("Resolving conflicts by voting")
 
     # Implement majority voting for each conflict
-    resolved_conflicts = Enum.map(conflicts, fn conflict ->
-      case conflict.type do
-        :confidence_conflict ->
-          resolve_confidence_conflict_by_voting(conflict, opts)
+    resolved_conflicts =
+      Enum.map(conflicts, fn conflict ->
+        case conflict.type do
+          :confidence_conflict ->
+            resolve_confidence_conflict_by_voting(conflict, opts)
 
-        :logical_conflict ->
-          resolve_logical_conflict_by_voting(conflict, opts)
+          :logical_conflict ->
+            resolve_logical_conflict_by_voting(conflict, opts)
 
-        :evidence_conflict ->
-          resolve_evidence_conflict_by_voting(conflict, opts)
+          :evidence_conflict ->
+            resolve_evidence_conflict_by_voting(conflict, opts)
 
-        _ ->
-          %{conflict | resolution: :unresolved, resolution_method: :voting}
-      end
-    end)
+          _ ->
+            %{conflict | resolution: :unresolved, resolution_method: :voting}
+        end
+      end)
 
     # Update aggregated result with resolutions
     updated_result = %{
-      aggregated_result |
-      conflicts: resolved_conflicts,
-      conflict_resolution: :completed,
-      resolution_metadata: %{
-        strategy: :voting,
-        resolved_count: count_resolved_conflicts(resolved_conflicts),
-        unresolved_count: count_unresolved_conflicts(resolved_conflicts),
-        resolved_at: DateTime.utc_now()
-      }
+      aggregated_result
+      | conflicts: resolved_conflicts,
+        conflict_resolution: :completed,
+        resolution_metadata: %{
+          strategy: :voting,
+          resolved_count: count_resolved_conflicts(resolved_conflicts),
+          unresolved_count: count_unresolved_conflicts(resolved_conflicts),
+          resolved_at: DateTime.utc_now()
+        }
     }
 
     {:ok, updated_result}
@@ -676,29 +714,30 @@ defmodule Prismatic.Agents.Validation.ResultAggregator do
     Logger.info("Resolving conflicts by evidence analysis")
 
     # Resolve conflicts by examining underlying evidence strength
-    resolved_conflicts = Enum.map(conflicts, fn conflict ->
-      case conflict.type do
-        :evidence_conflict ->
-          resolve_evidence_conflict_by_strength(conflict, opts)
+    resolved_conflicts =
+      Enum.map(conflicts, fn conflict ->
+        case conflict.type do
+          :evidence_conflict ->
+            resolve_evidence_conflict_by_strength(conflict, opts)
 
-        :confidence_conflict ->
-          resolve_confidence_conflict_by_evidence(conflict, opts)
+          :confidence_conflict ->
+            resolve_confidence_conflict_by_evidence(conflict, opts)
 
-        _ ->
-          %{conflict | resolution: :evidence_insufficient, resolution_method: :evidence_based}
-      end
-    end)
+          _ ->
+            %{conflict | resolution: :evidence_insufficient, resolution_method: :evidence_based}
+        end
+      end)
 
     updated_result = %{
-      aggregated_result |
-      conflicts: resolved_conflicts,
-      conflict_resolution: :completed,
-      resolution_metadata: %{
-        strategy: :evidence_based,
-        resolved_count: count_resolved_conflicts(resolved_conflicts),
-        unresolved_count: count_unresolved_conflicts(resolved_conflicts),
-        resolved_at: DateTime.utc_now()
-      }
+      aggregated_result
+      | conflicts: resolved_conflicts,
+        conflict_resolution: :completed,
+        resolution_metadata: %{
+          strategy: :evidence_based,
+          resolved_count: count_resolved_conflicts(resolved_conflicts),
+          unresolved_count: count_unresolved_conflicts(resolved_conflicts),
+          resolved_at: DateTime.utc_now()
+        }
     }
 
     {:ok, updated_result}
@@ -708,29 +747,34 @@ defmodule Prismatic.Agents.Validation.ResultAggregator do
     Logger.info("Resolving conflicts by meta-analysis")
 
     # Use historical performance data and calibration to resolve conflicts
-    resolved_conflicts = Enum.map(conflicts, fn conflict ->
-      case conflict.type do
-        :meta_epistemic_conflict ->
-          resolve_meta_epistemic_conflict(conflict, opts)
+    resolved_conflicts =
+      Enum.map(conflicts, fn conflict ->
+        case conflict.type do
+          :meta_epistemic_conflict ->
+            resolve_meta_epistemic_conflict(conflict, opts)
 
-        :confidence_conflict ->
-          resolve_confidence_conflict_by_calibration(conflict, opts)
+          :confidence_conflict ->
+            resolve_confidence_conflict_by_calibration(conflict, opts)
 
-        _ ->
-          %{conflict | resolution: :meta_analysis_insufficient, resolution_method: :meta_analysis}
-      end
-    end)
+          _ ->
+            %{
+              conflict
+              | resolution: :meta_analysis_insufficient,
+                resolution_method: :meta_analysis
+            }
+        end
+      end)
 
     updated_result = %{
-      aggregated_result |
-      conflicts: resolved_conflicts,
-      conflict_resolution: :completed,
-      resolution_metadata: %{
-        strategy: :meta_analysis,
-        resolved_count: count_resolved_conflicts(resolved_conflicts),
-        unresolved_count: count_unresolved_conflicts(resolved_conflicts),
-        resolved_at: DateTime.utc_now()
-      }
+      aggregated_result
+      | conflicts: resolved_conflicts,
+        conflict_resolution: :completed,
+        resolution_metadata: %{
+          strategy: :meta_analysis,
+          resolved_count: count_resolved_conflicts(resolved_conflicts),
+          unresolved_count: count_unresolved_conflicts(resolved_conflicts),
+          resolved_at: DateTime.utc_now()
+        }
     }
 
     {:ok, updated_result}
@@ -743,42 +787,55 @@ defmodule Prismatic.Agents.Validation.ResultAggregator do
     human_review_package = prepare_human_review_package(aggregated_result, conflicts, opts)
 
     # Mark conflicts as escalated
-    escalated_conflicts = Enum.map(conflicts, fn conflict ->
-      %{conflict |
-        resolution: :human_escalation,
-        resolution_method: :human_escalation,
-        escalation_package: human_review_package,
-        escalated_at: DateTime.utc_now()
-      }
-    end)
+    escalated_conflicts =
+      Enum.map(conflicts, fn conflict ->
+        %{
+          conflict
+          | resolution: :human_escalation,
+            resolution_method: :human_escalation,
+            escalation_package: human_review_package,
+            escalated_at: DateTime.utc_now()
+        }
+      end)
 
     updated_result = %{
-      aggregated_result |
-      conflicts: escalated_conflicts,
-      conflict_resolution: :human_review_required,
-      resolution_metadata: %{
-        strategy: :human_escalation,
-        escalated_count: length(conflicts),
-        review_package: human_review_package,
-        escalated_at: DateTime.utc_now()
-      }
+      aggregated_result
+      | conflicts: escalated_conflicts,
+        conflict_resolution: :human_review_required,
+        resolution_metadata: %{
+          strategy: :human_escalation,
+          escalated_count: length(conflicts),
+          review_package: human_review_package,
+          escalated_at: DateTime.utc_now()
+        }
     }
 
     {:ok, updated_result}
   end
 
   defp resolve_conflicts_adaptively(aggregated_result, conflicts, consciousness_level, opts) do
-    Logger.info("Resolving conflicts adaptively based on consciousness level #{consciousness_level}")
+    Logger.info(
+      "Resolving conflicts adaptively based on consciousness level #{consciousness_level}"
+    )
 
     # Select resolution strategy based on consciousness level and conflict types
     resolution_strategy = select_adaptive_resolution_strategy(conflicts, consciousness_level)
 
     case resolution_strategy do
-      :voting -> resolve_conflicts_by_voting(aggregated_result, conflicts, opts)
-      :evidence_based -> resolve_conflicts_by_evidence(aggregated_result, conflicts, opts)
-      :meta_analysis -> resolve_conflicts_by_meta_analysis(aggregated_result, conflicts, opts)
-      :human_escalation -> resolve_conflicts_by_human_escalation(aggregated_result, conflicts, opts)
-      :transcendent_resolution -> resolve_conflicts_transcendently(aggregated_result, conflicts, consciousness_level, opts)
+      :voting ->
+        resolve_conflicts_by_voting(aggregated_result, conflicts, opts)
+
+      :evidence_based ->
+        resolve_conflicts_by_evidence(aggregated_result, conflicts, opts)
+
+      :meta_analysis ->
+        resolve_conflicts_by_meta_analysis(aggregated_result, conflicts, opts)
+
+      :human_escalation ->
+        resolve_conflicts_by_human_escalation(aggregated_result, conflicts, opts)
+
+      :transcendent_resolution ->
+        resolve_conflicts_transcendently(aggregated_result, conflicts, consciousness_level, opts)
     end
   end
 
@@ -786,9 +843,12 @@ defmodule Prismatic.Agents.Validation.ResultAggregator do
 
   defp default_agent_weights do
     %{
-      prolog: 0.3,   # Logical consistency
-      lean4: 0.4,    # Formal verification (highest weight for mathematical certainty)
-      nabla: 0.3     # Epistemic confidence
+      # Logical consistency
+      prolog: 0.3,
+      # Formal verification (highest weight for mathematical certainty)
+      lean4: 0.4,
+      # Epistemic confidence
+      nabla: 0.3
     }
   end
 
@@ -846,7 +906,8 @@ defmodule Prismatic.Agents.Validation.ResultAggregator do
       Map.has_key?(result, :confidence) -> result.confidence
       Map.has_key?(result, :overall_confidence) -> result.overall_confidence
       Map.has_key?(result, :combined_confidence) -> result.combined_confidence
-      true -> 0.5  # Default neutral confidence
+      # Default neutral confidence
+      true -> 0.5
     end
   end
 
@@ -905,9 +966,12 @@ defmodule Prismatic.Agents.Validation.ResultAggregator do
       0.0
     else
       mean = Enum.sum(values) / length(values)
-      variance_sum = Enum.reduce(values, 0.0, fn val, acc ->
-        acc + :math.pow(val - mean, 2)
-      end)
+
+      variance_sum =
+        Enum.reduce(values, 0.0, fn val, acc ->
+          acc + :math.pow(val - mean, 2)
+        end)
+
       variance_sum / length(values)
     end
   end
@@ -925,7 +989,14 @@ defmodule Prismatic.Agents.Validation.ResultAggregator do
     base_weights = default_agent_weights()
 
     case consciousness_level do
-      level when level in [:l8_epistemic_resonance, :l9_self_recursive, :l10_trans_ontological, :l11_annihilation, :l12_singularity] ->
+      level
+      when level in [
+             :l8_epistemic_resonance,
+             :l9_self_recursive,
+             :l10_trans_ontological,
+             :l11_annihilation,
+             :l12_singularity
+           ] ->
         # Adjust weights based on meta-epistemic analysis
         adjust_weights_by_meta_analysis(base_weights, agent_results)
 
@@ -973,7 +1044,8 @@ defmodule Prismatic.Agents.Validation.ResultAggregator do
 
       :nabla ->
         uncertainty = Map.get(result, :uncertainty, 0.5)
-        1.0 - (uncertainty * 0.2)  # Lower uncertainty = higher reliability
+        # Lower uncertainty = higher reliability
+        1.0 - uncertainty * 0.2
 
       _ ->
         1.0
@@ -985,24 +1057,29 @@ defmodule Prismatic.Agents.Validation.ResultAggregator do
     age_seconds = DateTime.diff(DateTime.utc_now(), timestamp, :second)
 
     cond do
-      age_seconds < 300 -> 1.0      # Less than 5 minutes - full weight
-      age_seconds < 1800 -> 0.95    # Less than 30 minutes - slight reduction
-      age_seconds < 3600 -> 0.9     # Less than 1 hour - moderate reduction
-      true -> 0.8                   # Older than 1 hour - significant reduction
+      # Less than 5 minutes - full weight
+      age_seconds < 300 -> 1.0
+      # Less than 30 minutes - slight reduction
+      age_seconds < 1800 -> 0.95
+      # Less than 1 hour - moderate reduction
+      age_seconds < 3600 -> 0.9
+      # Older than 1 hour - significant reduction
+      true -> 0.8
     end
   end
 
   defp calculate_agent_agreement(agent_results) do
-    confidences = Enum.map(agent_results, fn {_agent_type, result} ->
-      extract_confidence(result)
-    end)
+    confidences =
+      Enum.map(agent_results, fn {_agent_type, result} ->
+        extract_confidence(result)
+      end)
 
     if length(confidences) < 2 do
       1.0
     else
       variance = calculate_variance(confidences)
       # Convert variance to agreement factor (lower variance = higher agreement)
-      max(0.5, 1.0 - (variance * 2.0))
+      max(0.5, 1.0 - variance * 2.0)
     end
   end
 
@@ -1019,20 +1096,25 @@ defmodule Prismatic.Agents.Validation.ResultAggregator do
         if confidence_variance > 0.1, do: :dempster_shafer, else: :bayesian_fusion
 
       _ ->
-        if agent_count >= 3 and confidence_variance > 0.05, do: :bayesian_fusion, else: :weighted_consensus
+        if agent_count >= 3 and confidence_variance > 0.05,
+          do: :bayesian_fusion,
+          else: :weighted_consensus
     end
   end
 
   defp calculate_confidence_variance(agent_results) do
-    confidences = Enum.map(agent_results, fn {_agent_type, result} ->
-      extract_confidence(result)
-    end)
+    confidences =
+      Enum.map(agent_results, fn {_agent_type, result} ->
+        extract_confidence(result)
+      end)
 
     calculate_variance(confidences)
   end
 
   # Placeholder implementations for complex functions
-  defp generate_weighted_consensus_summary(_agent_results, _weights), do: "Weighted consensus validation completed"
+  defp generate_weighted_consensus_summary(_agent_results, _weights),
+    do: "Weighted consensus validation completed"
+
   defp calculate_agent_contributions(agent_results, weights) do
     Enum.map(agent_results, fn {agent_type, result} ->
       %{
@@ -1043,13 +1125,19 @@ defmodule Prismatic.Agents.Validation.ResultAggregator do
       }
     end)
   end
-  defp generate_bayesian_fusion_summary(_agent_results), do: "Bayesian fusion validation completed"
+
+  defp generate_bayesian_fusion_summary(_agent_results),
+    do: "Bayesian fusion validation completed"
+
   defp calculate_bayesian_contributions(agent_results) do
     Enum.map(agent_results, fn {agent_type, result} ->
       %{agent: agent_type, confidence: extract_confidence(result), method: :bayesian}
     end)
   end
-  defp generate_meta_epistemic_summary(_agent_results, _meta_weights, _agreement_factor), do: "Meta-epistemic validation completed"
+
+  defp generate_meta_epistemic_summary(_agent_results, _meta_weights, _agreement_factor),
+    do: "Meta-epistemic validation completed"
+
   defp calculate_meta_epistemic_contributions(agent_results, meta_weights) do
     Enum.map(agent_results, fn {agent_type, result} ->
       %{
@@ -1060,10 +1148,12 @@ defmodule Prismatic.Agents.Validation.ResultAggregator do
       }
     end)
   end
+
   defp create_belief_function(agent_type, result) do
     confidence = extract_confidence(result)
     %{agent: agent_type, belief: confidence, plausibility: confidence + 0.1, conflict: 0.0}
   end
+
   defp combine_belief_functions(belief_functions) do
     # Simplified Dempster combination
     Enum.reduce(belief_functions, %{belief: 0.0, plausibility: 0.0, conflict: 0.0}, fn bf, acc ->
@@ -1074,26 +1164,47 @@ defmodule Prismatic.Agents.Validation.ResultAggregator do
       }
     end)
   end
+
   defp extract_confidence_from_belief(combined_belief), do: combined_belief.belief
   defp calculate_dempster_conflict(_belief_functions), do: 0.0
-  defp generate_dempster_shafer_summary(_agent_results, _combined_belief, _conflict_measure), do: "Dempster-Shafer validation completed"
+
+  defp generate_dempster_shafer_summary(_agent_results, _combined_belief, _conflict_measure),
+    do: "Dempster-Shafer validation completed"
+
   defp calculate_belief_contributions(agent_results, _belief_functions) do
     Enum.map(agent_results, fn {agent_type, result} ->
       %{agent: agent_type, confidence: extract_confidence(result), method: :dempster_shafer}
     end)
   end
+
   defp find_evidence_contradictions(_evidence_interpretations), do: []
   defp calculate_time_gaps(_timestamps), do: []
-  defp resolve_confidence_conflict_by_voting(conflict, _opts), do: %{conflict | resolution: :majority_vote}
-  defp resolve_logical_conflict_by_voting(conflict, _opts), do: %{conflict | resolution: :majority_vote}
-  defp resolve_evidence_conflict_by_voting(conflict, _opts), do: %{conflict | resolution: :majority_vote}
-  defp resolve_evidence_conflict_by_strength(conflict, _opts), do: %{conflict | resolution: :evidence_strength}
-  defp resolve_confidence_conflict_by_evidence(conflict, _opts), do: %{conflict | resolution: :evidence_based}
-  defp resolve_meta_epistemic_conflict(conflict, _opts), do: %{conflict | resolution: :meta_analysis}
-  defp resolve_confidence_conflict_by_calibration(conflict, _opts), do: %{conflict | resolution: :calibration_based}
+
+  defp resolve_confidence_conflict_by_voting(conflict, _opts),
+    do: %{conflict | resolution: :majority_vote}
+
+  defp resolve_logical_conflict_by_voting(conflict, _opts),
+    do: %{conflict | resolution: :majority_vote}
+
+  defp resolve_evidence_conflict_by_voting(conflict, _opts),
+    do: %{conflict | resolution: :majority_vote}
+
+  defp resolve_evidence_conflict_by_strength(conflict, _opts),
+    do: %{conflict | resolution: :evidence_strength}
+
+  defp resolve_confidence_conflict_by_evidence(conflict, _opts),
+    do: %{conflict | resolution: :evidence_based}
+
+  defp resolve_meta_epistemic_conflict(conflict, _opts),
+    do: %{conflict | resolution: :meta_analysis}
+
+  defp resolve_confidence_conflict_by_calibration(conflict, _opts),
+    do: %{conflict | resolution: :calibration_based}
+
   defp prepare_human_review_package(_result, conflicts, _opts) do
     %{conflicts: conflicts, review_required: true, prepared_at: DateTime.utc_now()}
   end
+
   defp select_adaptive_resolution_strategy(conflicts, consciousness_level) do
     case consciousness_level do
       level when level in [:l11_annihilation, :l12_singularity] -> :transcendent_resolution
@@ -1102,30 +1213,34 @@ defmodule Prismatic.Agents.Validation.ResultAggregator do
       _ -> :voting
     end
   end
+
   defp resolve_conflicts_transcendently(aggregated_result, conflicts, _consciousness_level, _opts) do
     # Transcendent conflict resolution for highest consciousness levels
-    resolved_conflicts = Enum.map(conflicts, fn conflict ->
-      %{conflict | resolution: :transcendent_synthesis, resolution_method: :transcendent}
-    end)
+    resolved_conflicts =
+      Enum.map(conflicts, fn conflict ->
+        %{conflict | resolution: :transcendent_synthesis, resolution_method: :transcendent}
+      end)
 
     updated_result = %{
-      aggregated_result |
-      conflicts: resolved_conflicts,
-      conflict_resolution: :transcendent_synthesis,
-      resolution_metadata: %{
-        strategy: :transcendent_resolution,
-        consciousness_level: :l12_singularity,
-        resolved_at: DateTime.utc_now()
-      }
+      aggregated_result
+      | conflicts: resolved_conflicts,
+        conflict_resolution: :transcendent_synthesis,
+        resolution_metadata: %{
+          strategy: :transcendent_resolution,
+          consciousness_level: :l12_singularity,
+          resolved_at: DateTime.utc_now()
+        }
     }
 
     {:ok, updated_result}
   end
+
   defp count_resolved_conflicts(conflicts) do
     Enum.count(conflicts, fn conflict ->
       Map.get(conflict, :resolution) not in [:unresolved, :human_escalation]
     end)
   end
+
   defp count_unresolved_conflicts(conflicts) do
     Enum.count(conflicts, fn conflict ->
       Map.get(conflict, :resolution) in [:unresolved, :human_escalation]

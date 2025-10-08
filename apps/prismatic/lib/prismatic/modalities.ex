@@ -62,7 +62,17 @@ defmodule Prismatic.Modalities do
 
   defmodule ModalityEvent do
     @moduledoc "Modality change event schema placeholder"
-    defstruct [:id, :entity_type, :entity_id, :modality_id, :old_value, :new_value, :cause, :actor, :inserted_at]
+    defstruct [
+      :id,
+      :entity_type,
+      :entity_id,
+      :modality_id,
+      :old_value,
+      :new_value,
+      :cause,
+      :actor,
+      :inserted_at
+    ]
   end
 
   @type modality :: %Modality{}
@@ -131,10 +141,11 @@ defmodule Prismatic.Modalities do
     ]
 
     # Apply filters
-    filtered = case Keyword.get(opts, :dtype) do
-      nil -> mock_modalities
-      dtype -> Enum.filter(mock_modalities, &(&1.dtype == dtype))
-    end
+    filtered =
+      case Keyword.get(opts, :dtype) do
+        nil -> mock_modalities
+        dtype -> Enum.filter(mock_modalities, &(&1.dtype == dtype))
+      end
 
     # Apply limit
     case Keyword.get(opts, :limit) do
@@ -219,7 +230,8 @@ defmodule Prismatic.Modalities do
   - `{:error, :modality_not_found}` - Modality definition not found
 
   """
-  @spec read_state(entity_type(), entity_id(), String.t() | atom()) :: {:ok, modality_value()} | {:error, term()}
+  @spec read_state(entity_type(), entity_id(), String.t() | atom()) ::
+          {:ok, modality_value()} | {:error, term()}
   def read_state(entity_type, entity_id, modality) do
     modality_slug = to_string(modality)
 
@@ -256,7 +268,8 @@ defmodule Prismatic.Modalities do
   - `{:error, reason}` - State change failed
 
   """
-  @spec set_state(entity_type(), entity_id(), String.t() | atom(), modality_value(), map()) :: {:ok, modality_event()} | {:error, term()}
+  @spec set_state(entity_type(), entity_id(), String.t() | atom(), modality_value(), map()) ::
+          {:ok, modality_event()} | {:error, term()}
   def set_state(entity_type, entity_id, modality, value, meta \\ %{}) do
     modality_slug = to_string(modality)
 
@@ -338,12 +351,15 @@ defmodule Prismatic.Modalities do
   """
   @spec subscribe(entity_type(), entity_id(), [String.t() | atom()] | :all) :: :ok
   def subscribe(entity_type, entity_id, modalities) do
-    topic = case modalities do
-      :all -> "modalities:#{entity_type}:#{entity_id}:*"
-      list when is_list(list) ->
-        modality_slugs = Enum.map(list, &to_string/1)
-        "modalities:#{entity_type}:#{entity_id}:#{Enum.join(modality_slugs, ",")}"
-    end
+    topic =
+      case modalities do
+        :all ->
+          "modalities:#{entity_type}:#{entity_id}:*"
+
+        list when is_list(list) ->
+          modality_slugs = Enum.map(list, &to_string/1)
+          "modalities:#{entity_type}:#{entity_id}:#{Enum.join(modality_slugs, ",")}"
+      end
 
     Phoenix.PubSub.subscribe(Prismatic.PubSub, topic)
   end
@@ -355,21 +371,26 @@ defmodule Prismatic.Modalities do
   def get_entity_state(entity_type, entity_id) do
     # INTEGRATION_SEAM: Query all entity modalities
     case entity_type do
-      :agent -> %{
-        focus: 0.7,
-        energy: 0.8,
-        stress: 0.3,
-        confidence: 0.9,
-        mood: "focused",
-        location: [0.0, 0.0, 0.0]
-      }
-      :society -> %{
-        coordination: 0.8,
-        efficiency: 0.7,
-        morale: 0.9,
-        workload: 0.6
-      }
-      _ -> %{}
+      :agent ->
+        %{
+          focus: 0.7,
+          energy: 0.8,
+          stress: 0.3,
+          confidence: 0.9,
+          mood: "focused",
+          location: [0.0, 0.0, 0.0]
+        }
+
+      :society ->
+        %{
+          coordination: 0.8,
+          efficiency: 0.7,
+          morale: 0.9,
+          workload: 0.6
+        }
+
+      _ ->
+        %{}
     end
   end
 
@@ -378,7 +399,9 @@ defmodule Prismatic.Modalities do
 
   Returns a timeline of all changes to a specific modality for an entity.
   """
-  @spec get_modality_history(entity_type(), entity_id(), String.t() | atom(), keyword()) :: [modality_event()]
+  @spec get_modality_history(entity_type(), entity_id(), String.t() | atom(), keyword()) :: [
+          modality_event()
+        ]
   def get_modality_history(entity_type, entity_id, modality, opts \\ []) do
     modality_slug = to_string(modality)
     limit = Keyword.get(opts, :limit, 100)
@@ -447,29 +470,32 @@ defmodule Prismatic.Modalities do
     # INTEGRATION_SEAM: Query modality events and bin by time
     time_bins = generate_time_bins(timeframe, bin_size)
 
-    heatmap_data = case modalities do
-      :all ->
-        all_modalities = list_modalities()
-        Enum.map(all_modalities, fn mod ->
-          %{
-            modality: mod.slug,
-            name: mod.name,
-            dtype: mod.dtype,
-            bins: generate_modality_bins(entity_type, entity_id, mod.slug, time_bins)
-          }
-        end)
+    heatmap_data =
+      case modalities do
+        :all ->
+          all_modalities = list_modalities()
 
-      modality_list when is_list(modality_list) ->
-        Enum.map(modality_list, fn modality_slug ->
-          modality = get_modality_by_slug(to_string(modality_slug))
-          %{
-            modality: modality_slug,
-            name: modality.name,
-            dtype: modality.dtype,
-            bins: generate_modality_bins(entity_type, entity_id, modality_slug, time_bins)
-          }
-        end)
-    end
+          Enum.map(all_modalities, fn mod ->
+            %{
+              modality: mod.slug,
+              name: mod.name,
+              dtype: mod.dtype,
+              bins: generate_modality_bins(entity_type, entity_id, mod.slug, time_bins)
+            }
+          end)
+
+        modality_list when is_list(modality_list) ->
+          Enum.map(modality_list, fn modality_slug ->
+            modality = get_modality_by_slug(to_string(modality_slug))
+
+            %{
+              modality: modality_slug,
+              name: modality.name,
+              dtype: modality.dtype,
+              bins: generate_modality_bins(entity_type, entity_id, modality_slug, time_bins)
+            }
+          end)
+      end
 
     %{
       entity_type: entity_type,
@@ -567,16 +593,19 @@ defmodule Prismatic.Modalities do
       |> Enum.sum()
       |> :math.sqrt()
     else
-      1.0 # Maximum change for dimension mismatch
+      # Maximum change for dimension mismatch
+      1.0
     end
   end
 
-  defp calculate_delta(_old_value, _new_value), do: 1.0 # Maximum change for different types
+  # Maximum change for different types
+  defp calculate_delta(_old_value, _new_value), do: 1.0
 
   defp calculate_average_modality_value(state) do
-    scalar_values = state
-    |> Enum.filter(fn {_key, value} -> is_number(value) end)
-    |> Enum.map(fn {_key, value} -> value end)
+    scalar_values =
+      state
+      |> Enum.filter(fn {_key, value} -> is_number(value) end)
+      |> Enum.map(fn {_key, value} -> value end)
 
     if Enum.empty?(scalar_values) do
       0.0
@@ -622,7 +651,8 @@ defmodule Prismatic.Modalities do
     Enum.map(time_bins, fn bin_start ->
       %{
         time: bin_start,
-        value: :rand.uniform() * 0.8 + 0.1, # Random value between 0.1 and 0.9
+        # Random value between 0.1 and 0.9
+        value: :rand.uniform() * 0.8 + 0.1,
         change_count: :rand.uniform(5),
         avg_value: :rand.uniform() * 0.8 + 0.1
       }
@@ -632,6 +662,6 @@ defmodule Prismatic.Modalities do
   defp duration_to_seconds(:minute), do: 60
   defp duration_to_seconds(:hour), do: 3600
   defp duration_to_seconds(:day), do: 86400
-  defp duration_to_seconds(:week), do: 604800
+  defp duration_to_seconds(:week), do: 604_800
   defp duration_to_seconds(seconds) when is_integer(seconds), do: seconds
 end

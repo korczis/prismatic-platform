@@ -48,7 +48,8 @@ defmodule Prismatic.Agents.Validation.PrologEngine do
   alias Prismatic.Agents.Validation.PrologEngine.{Parser, Serializer}
 
   @default_timeout :timer.seconds(30)
-  @default_memory_limit 256 * 1024 * 1024  # 256MB
+  # 256MB
+  @default_memory_limit 256 * 1024 * 1024
   @prolog_executable "swipl"
 
   defstruct [
@@ -371,12 +372,13 @@ defmodule Prismatic.Agents.Validation.PrologEngine do
         args = build_prolog_args(timeout, memory_limit, sandbox)
 
         try do
-          port = Port.open({:spawn_executable, prolog_path}, [
-            :binary,
-            :exit_status,
-            {:args, args},
-            {:packet, 4}
-          ])
+          port =
+            Port.open({:spawn_executable, prolog_path}, [
+              :binary,
+              :exit_status,
+              {:args, args},
+              {:packet, 4}
+            ])
 
           # Wait for initialization
           case wait_for_initialization(port, 5000) do
@@ -392,22 +394,28 @@ defmodule Prismatic.Agents.Validation.PrologEngine do
 
   defp build_prolog_args(timeout, memory_limit, sandbox) do
     base_args = [
-      "-q",  # Quiet startup
-      "--no-tty",  # No terminal
-      "-t", "halt"  # Exit after initialization
+      # Quiet startup
+      "-q",
+      # No terminal
+      "--no-tty",
+      # Exit after initialization
+      "-t",
+      "halt"
     ]
 
-    memory_args = if memory_limit > 0 do
-      ["--stack-limit=#{div(memory_limit, 4)}", "--table-space=#{div(memory_limit, 8)}"]
-    else
-      []
-    end
+    memory_args =
+      if memory_limit > 0 do
+        ["--stack-limit=#{div(memory_limit, 4)}", "--table-space=#{div(memory_limit, 8)}"]
+      else
+        []
+      end
 
-    sandbox_args = if sandbox do
-      ["--no-debug", "--no-signals"]
-    else
-      []
-    end
+    sandbox_args =
+      if sandbox do
+        ["--no-debug", "--no-signals"]
+      else
+        []
+      end
 
     base_args ++ memory_args ++ sandbox_args
   end
@@ -457,11 +465,12 @@ defmodule Prismatic.Agents.Validation.PrologEngine do
   end
 
   defp execute_load_rules(port, source, type, timeout) do
-    actual_type = if type == :auto do
-      if File.exists?(source), do: :file, else: :string
-    else
-      type
-    end
+    actual_type =
+      if type == :auto do
+        if File.exists?(source), do: :file, else: :string
+      else
+        type
+      end
 
     command = {:load_rules, source, actual_type}
 

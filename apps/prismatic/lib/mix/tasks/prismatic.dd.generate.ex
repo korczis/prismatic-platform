@@ -152,10 +152,22 @@ defmodule Mix.Tasks.Prismatic.Dd.Generate do
   defp print_collection_summary(data) do
     Mix.shell().info("")
     Mix.shell().info("   📂 Data Sources:")
-    Mix.shell().info("      Commercial Register: #{source_emoji(data.sources.commercial_register)}")
-    Mix.shell().info("      ISIR (Insolvencies): #{source_emoji(data.sources.isir)} (#{length(data.legal.insolvencies)} records)")
-    Mix.shell().info("      Court Cases: #{source_emoji(data.sources.court_cases)} (#{length(data.legal.cases)} cases)")
-    Mix.shell().info("      Enforcement: #{source_emoji(data.sources.executors)} (#{length(data.legal.enforcement)} proceedings)")
+
+    Mix.shell().info(
+      "      Commercial Register: #{source_emoji(data.sources.commercial_register)}"
+    )
+
+    Mix.shell().info(
+      "      ISIR (Insolvencies): #{source_emoji(data.sources.isir)} (#{length(data.legal.insolvencies)} records)"
+    )
+
+    Mix.shell().info(
+      "      Court Cases: #{source_emoji(data.sources.court_cases)} (#{length(data.legal.cases)} cases)"
+    )
+
+    Mix.shell().info(
+      "      Enforcement: #{source_emoji(data.sources.executors)} (#{length(data.legal.enforcement)} proceedings)"
+    )
   end
 
   defp print_risk_summary(data) do
@@ -167,7 +179,11 @@ defmodule Mix.Tasks.Prismatic.Dd.Generate do
       end
 
     Mix.shell().info("🎯 Risk Assessment:")
-    Mix.shell().info("   #{risk_emoji} Composite Score: #{data.risk.composite}/100 (#{String.upcase(to_string(data.risk.risk_level))})")
+
+    Mix.shell().info(
+      "   #{risk_emoji} Composite Score: #{data.risk.composite}/100 (#{String.upcase(to_string(data.risk.risk_level))})"
+    )
+
     Mix.shell().info("   Legal Risk: #{data.risk.legal}/100")
     Mix.shell().info("   Corporate Risk: #{data.risk.corporate}/100")
 

@@ -158,7 +158,9 @@ defmodule Prismatic.MA.EntityResolver do
         Logger.warning("Low confidence matches for '#{query_name}':")
 
         Enum.each([best | rest], fn candidate ->
-          Logger.warning("  - #{candidate.company_name} (#{candidate.ico}) - score: #{candidate.score}")
+          Logger.warning(
+            "  - #{candidate.company_name} (#{candidate.ico}) - score: #{candidate.score}"
+          )
         end)
 
         {:error, :ambiguous}

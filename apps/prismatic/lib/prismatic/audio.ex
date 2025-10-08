@@ -268,7 +268,8 @@ defmodule Prismatic.Audio do
         adapter_module = get_stt_adapter_module(adapter)
         adapter_module.health_check() == :ok
 
-      adapter when adapter in [:mock, :piper_local, :piper_api, :google_tts, :azure_tts, :elevenlabs] ->
+      adapter
+      when adapter in [:mock, :piper_local, :piper_api, :google_tts, :azure_tts, :elevenlabs] ->
         adapter_module = get_tts_adapter_module(adapter)
         adapter_module.health_check() == :ok
 

@@ -233,7 +233,7 @@ defmodule Prismatic.OSINT.Investigations do
   @spec list_investigations(keyword()) :: {:ok, [Investigation.t()]} | {:error, term()}
   def list_investigations(opts \\ []) do
     limit = Keyword.get(opts, :limit, 10)
-    order_by = Keyword.get(opts, :order_by, [desc: :inserted_at])
+    order_by = Keyword.get(opts, :order_by, desc: :inserted_at)
     status = Keyword.get(opts, :status)
     target_type = Keyword.get(opts, :target_type)
 

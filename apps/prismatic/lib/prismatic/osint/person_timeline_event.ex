@@ -33,10 +33,22 @@ defmodule Prismatic.OSINT.PersonTimelineEvent do
   def changeset(event, attrs) do
     event
     |> cast(attrs, [
-      :person_id, :event_type, :event_date, :event_title, :event_description,
-      :significance_level, :impact_score, :related_entities, :location,
-      :source_type, :source_urls, :source_documents, :verified,
-      :confidence_level, :tags, :categories
+      :person_id,
+      :event_type,
+      :event_date,
+      :event_title,
+      :event_description,
+      :significance_level,
+      :impact_score,
+      :related_entities,
+      :location,
+      :source_type,
+      :source_urls,
+      :source_documents,
+      :verified,
+      :confidence_level,
+      :tags,
+      :categories
     ])
     |> validate_required([:person_id, :event_type, :event_date, :event_title])
     |> foreign_key_constraint(:person_id)

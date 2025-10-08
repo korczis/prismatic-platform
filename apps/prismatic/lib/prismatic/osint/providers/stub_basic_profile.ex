@@ -300,13 +300,26 @@ defmodule Prismatic.OSINT.Providers.StubBasicProfile do
     name_lower = String.downcase(name)
 
     cond do
-      String.contains?(name_lower, ["tech", "software", "digital", "ai", "data"]) -> "Technology"
-      String.contains?(name_lower, ["invest", "capital", "fund", "asset"]) -> "Financial Services"
-      String.contains?(name_lower, ["real estate", "property", "development"]) -> "Real Estate"
-      String.contains?(name_lower, ["consulting", "advisory", "services"]) -> "Professional Services"
-      String.contains?(name_lower, ["energy", "power", "renewable"]) -> "Energy"
-      String.contains?(name_lower, ["health", "medical", "pharma", "bio"]) -> "Healthcare"
-      true -> "General Business Services"
+      String.contains?(name_lower, ["tech", "software", "digital", "ai", "data"]) ->
+        "Technology"
+
+      String.contains?(name_lower, ["invest", "capital", "fund", "asset"]) ->
+        "Financial Services"
+
+      String.contains?(name_lower, ["real estate", "property", "development"]) ->
+        "Real Estate"
+
+      String.contains?(name_lower, ["consulting", "advisory", "services"]) ->
+        "Professional Services"
+
+      String.contains?(name_lower, ["energy", "power", "renewable"]) ->
+        "Energy"
+
+      String.contains?(name_lower, ["health", "medical", "pharma", "bio"]) ->
+        "Healthcare"
+
+      true ->
+        "General Business Services"
     end
   end
 

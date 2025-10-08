@@ -35,10 +35,24 @@ defmodule Prismatic.OSINT.PersonMediaMention do
   def changeset(mention, attrs) do
     mention
     |> cast(attrs, [
-      :person_id, :title, :publication, :author, :published_date,
-      :excerpt, :full_text, :article_url, :article_type, :topics,
-      :sentiment, :sentiment_score, :context_type, :key_quotes,
-      :publication_reach, :engagement_metrics, :crawled_at, :last_verified
+      :person_id,
+      :title,
+      :publication,
+      :author,
+      :published_date,
+      :excerpt,
+      :full_text,
+      :article_url,
+      :article_type,
+      :topics,
+      :sentiment,
+      :sentiment_score,
+      :context_type,
+      :key_quotes,
+      :publication_reach,
+      :engagement_metrics,
+      :crawled_at,
+      :last_verified
     ])
     |> validate_required([:person_id, :title, :publication, :article_url])
     |> foreign_key_constraint(:person_id)

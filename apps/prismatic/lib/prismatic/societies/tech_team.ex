@@ -35,7 +35,15 @@ defmodule Prismatic.Societies.TechTeam do
   import Ecto.Query
 
   alias Prismatic.Repo
-  alias Prismatic.Societies.Schema.{Society, SocietyMember, SocietyTask, SocietyRun, SocietyArtifact}
+
+  alias Prismatic.Societies.Schema.{
+    Society,
+    SocietyMember,
+    SocietyTask,
+    SocietyRun,
+    SocietyArtifact
+  }
+
   alias Prismatic.Societies.DecisionEngine
   alias Prismatic.LLM.FallbackChain
   # TODO: Enable when Blackboard is implemented
@@ -47,7 +55,11 @@ defmodule Prismatic.Societies.TechTeam do
     %{agent_id: "tech-leader", role: :leader, capabilities: ["planning", "coordination"]},
     %{agent_id: "architect", role: :specialist, capabilities: ["architecture", "design"]},
     %{agent_id: "backend-dev", role: :worker, capabilities: ["backend", "elixir", "phoenix"]},
-    %{agent_id: "frontend-dev", role: :worker, capabilities: ["frontend", "liveview", "tailwind"]},
+    %{
+      agent_id: "frontend-dev",
+      role: :worker,
+      capabilities: ["frontend", "liveview", "tailwind"]
+    },
     %{agent_id: "tester", role: :worker, capabilities: ["testing", "quality"]},
     %{agent_id: "reviewer", role: :advisor, capabilities: ["code_review", "security"]}
   ]
@@ -94,10 +106,12 @@ defmodule Prismatic.Societies.TechTeam do
         # Create default members
         Enum.each(@default_members, fn member_attrs ->
           %SocietyMember{}
-          |> SocietyMember.changeset(Map.merge(member_attrs, %{
-            society_id: society.id,
-            joined_at: DateTime.utc_now()
-          }))
+          |> SocietyMember.changeset(
+            Map.merge(member_attrs, %{
+              society_id: society.id,
+              joined_at: DateTime.utc_now()
+            })
+          )
           |> Repo.insert()
         end)
 
@@ -291,10 +305,11 @@ defmodule Prismatic.Societies.TechTeam do
     run = add_log(run, %{step: "select_agents", status: "started"})
 
     # Load society members
-    members = Repo.all(
-      from m in SocietyMember,
-        where: m.society_id == ^task.society_id and m.status == :active
-    )
+    members =
+      Repo.all(
+        from m in SocietyMember,
+          where: m.society_id == ^task.society_id and m.status == :active
+      )
 
     # Use decision engine to select agents
     {:ok, decision} = DecisionEngine.assign_task(task, members, :capability)
@@ -422,7 +437,12 @@ defmodule Prismatic.Societies.TechTeam do
 
     artifacts = [report_artifact | artifacts]
 
-    _run = add_log(run, %{step: "generate_artifacts", status: "completed", artifact_count: length(artifacts)})
+    _run =
+      add_log(run, %{
+        step: "generate_artifacts",
+        status: "completed",
+        artifact_count: length(artifacts)
+      })
 
     {:ok, %{artifacts: artifacts, count: length(artifacts)}}
   end

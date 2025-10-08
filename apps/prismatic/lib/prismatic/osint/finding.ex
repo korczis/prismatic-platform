@@ -158,7 +158,15 @@ defmodule Prismatic.OSINT.Finding do
   def valid?(%__MODULE__{} = finding) do
     finding.id != nil and
       finding.title != nil and
-      finding.category in [:identity, :legal, :financial, :reputation, :technical, :relationships, :activity] and
+      finding.category in [
+        :identity,
+        :legal,
+        :financial,
+        :reputation,
+        :technical,
+        :relationships,
+        :activity
+      ] and
       finding.risk_level in [:low, :medium, :high, :critical] and
       is_float(finding.confidence) and
       finding.confidence >= 0.0 and

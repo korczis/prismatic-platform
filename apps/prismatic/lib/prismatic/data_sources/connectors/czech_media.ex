@@ -130,35 +130,34 @@ defmodule Prismatic.DataSources.Connectors.CzechMedia do
       Logger.warning("Unknown media source: #{source}")
       nil
     else
+      # Construct Google search query for site
+      # This is a placeholder - in production, use proper news APIs
+      search_query =
+        search_terms
+        |> Enum.join(" OR ")
+        |> URI.encode()
 
-    # Construct Google search query for site
-    # This is a placeholder - in production, use proper news APIs
-    search_query =
-      search_terms
-      |> Enum.join(" OR ")
-      |> URI.encode()
+      # Calculate date range
+      start_date = Date.add(Date.utc_today(), -lookback_days)
 
-    # Calculate date range
-    start_date = Date.add(Date.utc_today(), -lookback_days)
+      google_search_url =
+        "https://www.google.com/search?q=site:#{URI.parse(base_url).host}+#{search_query}&tbs=cdr:1,cd_min:#{start_date}"
 
-    google_search_url =
-      "https://www.google.com/search?q=site:#{URI.parse(base_url).host}+#{search_query}&tbs=cdr:1,cd_min:#{start_date}"
+      Logger.info("Searching #{source}: #{google_search_url}")
 
-    Logger.info("Searching #{source}: #{google_search_url}")
-
-    # TODO: Implement proper scraping or use news APIs
-    # For now, return placeholder data
-    [
-      %{
-        source: source,
-        title: "Article about #{Enum.at(search_terms, 0)}",
-        url: "#{base_url}/article/placeholder",
-        published_at: DateTime.utc_now(),
-        excerpt: "This is a placeholder article...",
-        relevance_score: 0.8
-      }
-    ]
-    |> Enum.take(max_results)
+      # TODO: Implement proper scraping or use news APIs
+      # For now, return placeholder data
+      [
+        %{
+          source: source,
+          title: "Article about #{Enum.at(search_terms, 0)}",
+          url: "#{base_url}/article/placeholder",
+          published_at: DateTime.utc_now(),
+          excerpt: "This is a placeholder article...",
+          relevance_score: 0.8
+        }
+      ]
+      |> Enum.take(max_results)
     end
   end
 

@@ -14,7 +14,8 @@ defmodule Prismatic.Crawler.Worker do
 
   alias Prismatic.Crawler.IdnerClient
 
-  @crawl_interval :timer.hours(6)  # Default: crawl every 6 hours
+  # Default: crawl every 6 hours
+  @crawl_interval :timer.hours(6)
   @pubsub Prismatic.PubSub
   @topic "crawler:progress"
 
@@ -174,10 +175,11 @@ defmodule Prismatic.Crawler.Worker do
       timestamp: DateTime.utc_now()
     })
 
-    state = %{state |
-      current_crawl: nil,
-      last_crawl: %{completed_at: DateTime.utc_now(), result: result},
-      stats: stats
+    state = %{
+      state
+      | current_crawl: nil,
+        last_crawl: %{completed_at: DateTime.utc_now(), result: result},
+        stats: stats
     }
 
     {:noreply, state}
@@ -194,9 +196,10 @@ defmodule Prismatic.Crawler.Worker do
       timestamp: DateTime.utc_now()
     })
 
-    state = %{state |
-      current_crawl: nil,
-      last_crawl: %{completed_at: DateTime.utc_now(), result: {:error, reason}}
+    state = %{
+      state
+      | current_crawl: nil,
+        last_crawl: %{completed_at: DateTime.utc_now(), result: {:error, reason}}
     }
 
     {:noreply, state}
@@ -217,6 +220,7 @@ defmodule Prismatic.Crawler.Worker do
   end
 
   defp cancel_scheduled_crawl(%{timer_ref: nil} = state), do: state
+
   defp cancel_scheduled_crawl(%{timer_ref: ref} = state) do
     Process.cancel_timer(ref)
     %{state | timer_ref: nil}
@@ -268,7 +272,8 @@ defmodule Prismatic.Crawler.Worker do
     %{
       total_crawls: stats.total_crawls + 1,
       total_articles: stats.total_articles + Map.get(result, :success, 0),
-      total_places: stats.total_places  # Would need to track places separately
+      # Would need to track places separately
+      total_places: stats.total_places
     }
   end
 

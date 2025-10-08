@@ -143,6 +143,7 @@ defmodule Prismatic.PromptEngine.Executor do
   end
 
   defp normalize_provider(:default), do: @default_provider
+
   defp normalize_provider(provider) when provider in [:openai, :anthropic, :ollama, :lmstudio],
     do: provider
 
@@ -154,11 +155,16 @@ defmodule Prismatic.PromptEngine.Executor do
   defp infer_provider_from_context(context) do
     # Context-based provider selection
     case context do
-      :osint -> :anthropic # Claude excels at analysis
-      :agents -> :anthropic # Best for agent coordination
-      :code -> :openai # GPT-4 for code generation
-      :analysis -> :anthropic # Claude for analysis
-      :creative -> :openai # GPT for creative tasks
+      # Claude excels at analysis
+      :osint -> :anthropic
+      # Best for agent coordination
+      :agents -> :anthropic
+      # GPT-4 for code generation
+      :code -> :openai
+      # Claude for analysis
+      :analysis -> :anthropic
+      # GPT for creative tasks
+      :creative -> :openai
       _ -> @default_provider
     end
   end

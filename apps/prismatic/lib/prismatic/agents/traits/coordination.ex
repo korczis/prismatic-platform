@@ -33,7 +33,6 @@ defmodule Prismatic.Agents.Traits.Coordination do
 
   """
 
-
   @type task :: map()
   @type agent_id :: String.t()
   @type coordination_options :: keyword()

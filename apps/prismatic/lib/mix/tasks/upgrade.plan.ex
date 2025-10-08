@@ -161,7 +161,7 @@ defmodule Mix.Tasks.Upgrade.Plan do
   end
 
   defp display_plan(plan, opts) do
-    Mix.shell().info("\n" <> "=" |> String.duplicate(60))
+    Mix.shell().info(("\n" <> "=") |> String.duplicate(60))
     Mix.shell().info("UPGRADE PLAN")
     Mix.shell().info("=" |> String.duplicate(60))
 
@@ -178,7 +178,10 @@ defmodule Mix.Tasks.Upgrade.Plan do
     |> Enum.with_index(1)
     |> Enum.each(fn {module, index} ->
       step = Enum.find(plan.modules, &(&1.module == module))
-      Mix.shell().info("  #{index}. #{inspect(module)} (#{step.from_version} → #{step.to_version})")
+
+      Mix.shell().info(
+        "  #{index}. #{inspect(module)} (#{step.from_version} → #{step.to_version})"
+      )
     end)
 
     # Verbose output
@@ -194,7 +197,10 @@ defmodule Mix.Tasks.Upgrade.Plan do
     # Rollback strategy
     Mix.shell().info("\n🔄 Rollback Strategy:")
     Mix.shell().info("  Rollback steps: #{length(plan.rollback_strategy.steps)}")
-    Mix.shell().info("  Emergency stop: #{if plan.rollback_strategy.emergency_stop, do: "ENABLED", else: "disabled"}")
+
+    Mix.shell().info(
+      "  Emergency stop: #{if plan.rollback_strategy.emergency_stop, do: "ENABLED", else: "disabled"}"
+    )
   end
 
   defp display_verbose_plan(plan) do

@@ -111,10 +111,11 @@ defmodule Mix.Tasks.Feature.Verify do
 
   defp build_context(slug) do
     # Convert slug to module name: "system-health-panel" -> "SystemHealthPanel"
-    module_name = slug
-                  |> String.split("-")
-                  |> Enum.map(&String.capitalize/1)
-                  |> Enum.join("")
+    module_name =
+      slug
+      |> String.split("-")
+      |> Enum.map(&String.capitalize/1)
+      |> Enum.join("")
 
     file_name = "#{String.replace(slug, "-", "_")}_live.ex"
     test_file_name = "#{String.replace(slug, "-", "_")}_live_test.exs"

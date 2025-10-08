@@ -45,9 +45,9 @@ defmodule Prismatic.Societies.Runtime.SocietyRegistry do
   @spec register_society(binary()) :: {:ok, pid()} | {:error, term()}
   def register_society(society_id) do
     case Registry.register(@registry_name, {:society, society_id}, %{
-      started_at: DateTime.utc_now(),
-      society_id: society_id
-    }) do
+           started_at: DateTime.utc_now(),
+           society_id: society_id
+         }) do
       {:ok, pid} ->
         # Emit telemetry
         :telemetry.execute(
@@ -155,8 +155,8 @@ defmodule Prismatic.Societies.Runtime.SocietyRegistry do
   @spec update_society_metadata(binary(), map()) :: :ok | {:error, :not_found}
   def update_society_metadata(society_id, new_metadata) do
     case Registry.update_value(@registry_name, {:society, society_id}, fn old_metadata ->
-      Map.merge(old_metadata, new_metadata)
-    end) do
+           Map.merge(old_metadata, new_metadata)
+         end) do
       {_new_value, _old_value} -> :ok
       :error -> {:error, :not_found}
     end

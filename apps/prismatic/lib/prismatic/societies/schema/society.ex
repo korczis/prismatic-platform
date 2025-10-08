@@ -51,6 +51,7 @@ defmodule Prismatic.Societies.Schema.Society do
 
   schema "societies" do
     field :name, :string
+
     field :type, Ecto.Enum,
       values: [:tech_team, :research_team, :operations_team, :security_team, :custom],
       default: :custom

@@ -202,10 +202,11 @@ defmodule Prismatic.Prompts.DSL do
     id = generate_prompt_id(module, name)
 
     # Validate required options
-    title = case Keyword.fetch(opts, :title) do
-      {:ok, value} -> value
-      :error -> raise ArgumentError, "Prompt definition must include :title option"
-    end
+    title =
+      case Keyword.fetch(opts, :title) do
+        {:ok, value} -> value
+        :error -> raise ArgumentError, "Prompt definition must include :title option"
+      end
 
     now = DateTime.utc_now()
 

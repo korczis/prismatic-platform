@@ -577,7 +577,9 @@ defmodule Prismatic.Agents.Memory do
   end
 
   defp expired?(%{expires_at: nil}), do: false
-  defp expired?(%{expires_at: expires_at}), do: expired?(%{expires_at: expires_at}, DateTime.utc_now())
+
+  defp expired?(%{expires_at: expires_at}),
+    do: expired?(%{expires_at: expires_at}, DateTime.utc_now())
 
   defp expired?(%{expires_at: nil}, _now), do: false
 

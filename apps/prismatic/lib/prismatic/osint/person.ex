@@ -68,7 +68,8 @@ defmodule Prismatic.OSINT.Person do
     field :birth_date, :date
     field :birth_place, :string
     field :birth_country, :string
-    field :birth_number, :string  # Rodné číslo
+    # Rodné číslo
+    field :birth_number, :string
     field :age, :integer
 
     # Personal Identifiers
@@ -200,33 +201,105 @@ defmodule Prismatic.OSINT.Person do
   def changeset(person, attrs) do
     person
     |> cast(attrs, [
-      :investigation_id, :first_name, :middle_name, :last_name, :full_name,
-      :nicknames, :aliases, :maiden_name, :birth_date, :birth_place, :birth_country,
-      :birth_number, :age, :passport_number, :id_card_number, :drivers_license,
-      :social_security_number, :gender, :nationality, :citizenships, :marital_status,
-      :education_level, :primary_email, :emails, :primary_phone, :phones,
-      :primary_address, :addresses, :political_party, :political_parties_history,
-      :political_positions, :political_affiliations, :political_ideology,
-      :occupation, :employer, :job_title, :employment_history, :professional_licenses,
-      :professional_memberships, :ico_numbers, :company_positions, :business_interests,
-      :facebook_profile, :twitter_handle, :linkedin_profile, :instagram_handle,
-      :youtube_channel, :social_media_profiles, :wikipedia_url, :personal_website,
-      :blog_url, :media_mentions_count, :public_statements_count, :court_cases_count,
-      :criminal_record, :bankruptcy_proceedings, :enforcement_proceedings_count,
-      :legal_status, :property_count, :estimated_wealth, :wealth_sources,
-      :luxury_assets, :family_members, :known_associates, :relationship_count,
-      :risk_level, :risk_factors, :red_flags, :compliance_status, :confidence_score,
-      :verification_status, :data_sources, :data_quality_score, :last_verified_at,
-      :verified_by, :investigation_status, :investigation_priority, :tags, :notes,
-      :internal_notes, :first_seen_date, :last_activity_date, :profile_completeness,
-      :photo_url, :photo_urls, :video_urls, :raw_data, :metadata, :attributes
+      :investigation_id,
+      :first_name,
+      :middle_name,
+      :last_name,
+      :full_name,
+      :nicknames,
+      :aliases,
+      :maiden_name,
+      :birth_date,
+      :birth_place,
+      :birth_country,
+      :birth_number,
+      :age,
+      :passport_number,
+      :id_card_number,
+      :drivers_license,
+      :social_security_number,
+      :gender,
+      :nationality,
+      :citizenships,
+      :marital_status,
+      :education_level,
+      :primary_email,
+      :emails,
+      :primary_phone,
+      :phones,
+      :primary_address,
+      :addresses,
+      :political_party,
+      :political_parties_history,
+      :political_positions,
+      :political_affiliations,
+      :political_ideology,
+      :occupation,
+      :employer,
+      :job_title,
+      :employment_history,
+      :professional_licenses,
+      :professional_memberships,
+      :ico_numbers,
+      :company_positions,
+      :business_interests,
+      :facebook_profile,
+      :twitter_handle,
+      :linkedin_profile,
+      :instagram_handle,
+      :youtube_channel,
+      :social_media_profiles,
+      :wikipedia_url,
+      :personal_website,
+      :blog_url,
+      :media_mentions_count,
+      :public_statements_count,
+      :court_cases_count,
+      :criminal_record,
+      :bankruptcy_proceedings,
+      :enforcement_proceedings_count,
+      :legal_status,
+      :property_count,
+      :estimated_wealth,
+      :wealth_sources,
+      :luxury_assets,
+      :family_members,
+      :known_associates,
+      :relationship_count,
+      :risk_level,
+      :risk_factors,
+      :red_flags,
+      :compliance_status,
+      :confidence_score,
+      :verification_status,
+      :data_sources,
+      :data_quality_score,
+      :last_verified_at,
+      :verified_by,
+      :investigation_status,
+      :investigation_priority,
+      :tags,
+      :notes,
+      :internal_notes,
+      :first_seen_date,
+      :last_activity_date,
+      :profile_completeness,
+      :photo_url,
+      :photo_urls,
+      :video_urls,
+      :raw_data,
+      :metadata,
+      :attributes
     ])
     |> validate_required([:first_name, :last_name, :full_name])
     |> validate_length(:first_name, max: 100)
     |> validate_length(:last_name, max: 100)
     |> validate_length(:full_name, max: 300)
     |> validate_length(:birth_number, max: 20)
-    |> validate_number(:profile_completeness, greater_than_or_equal_to: 0, less_than_or_equal_to: 100)
+    |> validate_number(:profile_completeness,
+      greater_than_or_equal_to: 0,
+      less_than_or_equal_to: 100
+    )
     |> normalize_full_name()
     |> calculate_age()
     |> unique_constraint(:birth_number)

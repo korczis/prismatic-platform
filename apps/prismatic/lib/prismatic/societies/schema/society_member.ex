@@ -41,6 +41,7 @@ defmodule Prismatic.Societies.Schema.SocietyMember do
     belongs_to :society, Prismatic.Societies.Schema.Society
 
     field :agent_id, :string
+
     field :role, Ecto.Enum,
       values: [:leader, :specialist, :worker, :advisor, :observer],
       default: :worker
@@ -84,7 +85,10 @@ defmodule Prismatic.Societies.Schema.SocietyMember do
     ])
     |> validate_required([:society_id, :agent_id, :role])
     |> validate_length(:agent_id, min: 3, max: 255)
-    |> validate_number(:contribution_score, greater_than_or_equal_to: 0.0, less_than_or_equal_to: 1.0)
+    |> validate_number(:contribution_score,
+      greater_than_or_equal_to: 0.0,
+      less_than_or_equal_to: 1.0
+    )
     |> foreign_key_constraint(:society_id)
     |> unique_constraint([:society_id, :agent_id])
   end

@@ -140,10 +140,11 @@ defmodule Prismatic.OSINT.MeilisearchConfig do
 
     with {:ok, server_health} <- check_server_health(client),
          {:ok, index_stats} <- get_index_stats(client) do
-      {:ok, %{
-        server: server_health,
-        index: index_stats
-      }}
+      {:ok,
+       %{
+         server: server_health,
+         index: index_stats
+       }}
     end
   end
 
@@ -217,25 +218,36 @@ defmodule Prismatic.OSINT.MeilisearchConfig do
 
       # Ranking rules determine result ordering (in priority order)
       rankingRules: [
-        "words",              # Number of matched query words
-        "typo",               # Fewer typos = higher rank
-        "proximity",          # Closer words = higher rank
-        "attribute",          # Earlier attribute in searchableAttributes = higher rank
-        "sort",               # Custom sort rules
-        "exactness",          # Exact matches = higher rank
-        "risk_score:desc",    # Higher risk score = higher rank (custom rule)
-        "confidence_score:desc"  # Higher confidence = higher rank (custom rule)
+        # Number of matched query words
+        "words",
+        # Fewer typos = higher rank
+        "typo",
+        # Closer words = higher rank
+        "proximity",
+        # Earlier attribute in searchableAttributes = higher rank
+        "attribute",
+        # Custom sort rules
+        "sort",
+        # Exact matches = higher rank
+        "exactness",
+        # Higher risk score = higher rank (custom rule)
+        "risk_score:desc",
+        # Higher confidence = higher rank (custom rule)
+        "confidence_score:desc"
       ],
 
       # Typo tolerance configuration
       typoTolerance: %{
         enabled: true,
         minWordSizeForTypos: %{
-          oneTypo: 4,   # Allow 1 typo for words ≥ 4 chars
-          twoTypos: 8   # Allow 2 typos for words ≥ 8 chars
+          # Allow 1 typo for words ≥ 4 chars
+          oneTypo: 4,
+          # Allow 2 typos for words ≥ 8 chars
+          twoTypos: 8
         },
         disableOnWords: [],
-        disableOnAttributes: ["case_number"]  # No typos on case numbers
+        # No typos on case numbers
+        disableOnAttributes: ["case_number"]
       },
 
       # Display attributes in search results
@@ -267,7 +279,17 @@ defmodule Prismatic.OSINT.MeilisearchConfig do
 
       # Stop words (words ignored in search)
       stopWords: [
-        "the", "a", "an", "and", "or", "but", "in", "on", "at", "to", "for"
+        "the",
+        "a",
+        "an",
+        "and",
+        "or",
+        "but",
+        "in",
+        "on",
+        "at",
+        "to",
+        "for"
       ],
 
       # Faceting configuration for advanced filtering

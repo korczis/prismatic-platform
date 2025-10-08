@@ -75,22 +75,24 @@ defmodule Prismatic.Crawler.IdnerClient do
       skipped: 0
     }
 
-    result = Enum.reduce(article_urls, stats, fn url, acc_stats ->
-      case fetch_and_save_article(url) do
-        {:ok, :saved} ->
-          Logger.info("[IdnerClient] ✓ Saved article: #{url}")
-          Process.sleep(delay_ms)  # Rate limiting
-          %{acc_stats | success: acc_stats.success + 1}
+    result =
+      Enum.reduce(article_urls, stats, fn url, acc_stats ->
+        case fetch_and_save_article(url) do
+          {:ok, :saved} ->
+            Logger.info("[IdnerClient] ✓ Saved article: #{url}")
+            # Rate limiting
+            Process.sleep(delay_ms)
+            %{acc_stats | success: acc_stats.success + 1}
 
-        {:ok, :skipped} ->
-          Logger.info("[IdnerClient] ⊘ Skipped (duplicate): #{url}")
-          %{acc_stats | skipped: acc_stats.skipped + 1}
+          {:ok, :skipped} ->
+            Logger.info("[IdnerClient] ⊘ Skipped (duplicate): #{url}")
+            %{acc_stats | skipped: acc_stats.skipped + 1}
 
-        {:error, reason} ->
-          Logger.error("[IdnerClient] ✗ Failed article: #{url} - #{inspect(reason)}")
-          %{acc_stats | failed: acc_stats.failed + 1}
-      end
-    end)
+          {:error, reason} ->
+            Logger.error("[IdnerClient] ✗ Failed article: #{url} - #{inspect(reason)}")
+            %{acc_stats | failed: acc_stats.failed + 1}
+        end
+      end)
 
     {:ok, result}
   end
@@ -138,6 +140,7 @@ defmodule Prismatic.Crawler.IdnerClient do
       nil ->
         # Create new place
         changeset = Place.changeset(%Place{}, place_data)
+
         case Repo.insert(changeset) do
           {:ok, place} ->
             # Associate with article
@@ -164,7 +167,8 @@ defmodule Prismatic.Crawler.IdnerClient do
   defp extract_article_urls(html) do
     html
     |> Floki.parse_document!()
-    |> Floki.find("a[href*='/clanek/']")  # Adjust selector based on actual site structure
+    # Adjust selector based on actual site structure
+    |> Floki.find("a[href*='/clanek/']")
     |> Enum.map(fn element ->
       case Floki.attribute(element, "href") do
         [href | _] -> make_absolute_url(href)
@@ -201,7 +205,8 @@ defmodule Prismatic.Crawler.IdnerClient do
     # Extract place mentions from article
     # This is a placeholder - adjust selectors based on actual site structure
     doc
-    |> Floki.find(".place, .location, [data-place]")  # Adjust selector
+    # Adjust selector
+    |> Floki.find(".place, .location, [data-place]")
     |> Enum.map(fn element ->
       %{
         name: Floki.text(element) |> String.trim(),
@@ -261,7 +266,9 @@ defmodule Prismatic.Crawler.IdnerClient do
     doc
     |> Floki.find("meta[property='og:image'], .article-image img")
     |> case do
-      [] -> nil
+      [] ->
+        nil
+
       elements ->
         case Floki.attribute(elements, "content") ++ Floki.attribute(elements, "src") do
           [url | _] -> make_absolute_url(url)

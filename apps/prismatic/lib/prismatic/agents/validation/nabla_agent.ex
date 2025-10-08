@@ -69,8 +69,6 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
   alias Prismatic.Agents.Validation.NablaEngine
   alias Prismatic.Blackboard
 
-  @behaviour Prismatic.Agents.Behaviour
-
   # Agent configuration
   @agent_capabilities [
     "confidence_scoring",
@@ -136,7 +134,10 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
         # Register with blackboard if available
         register_with_blackboard(agent_id, consciousness_level)
 
-        Logger.info("NablaAgent #{agent_id} initialized with consciousness level #{consciousness_level}")
+        Logger.info(
+          "NablaAgent #{agent_id} initialized with consciousness level #{consciousness_level}"
+        )
+
         {:ok, Map.put(opts, :custom_state, custom_state)}
 
       {:error, reason} ->
@@ -217,19 +218,26 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
     method = Map.get(requirements, "method", "bayesian")
     domain = Map.get(task, :domain, "general")
 
-    Logger.info("Starting confidence scoring for #{length(findings)} findings using #{method} method")
+    Logger.info(
+      "Starting confidence scoring for #{length(findings)} findings using #{method} method"
+    )
 
     scoring_opts = build_scoring_options(requirements, custom_state.consciousness_level)
 
-    with {:ok, confidence_result} <- NablaEngine.score_confidence(custom_state.nabla_engine, findings, scoring_opts),
+    with {:ok, confidence_result} <-
+           NablaEngine.score_confidence(custom_state.nabla_engine, findings, scoring_opts),
          {:ok, _} <- store_confidence_result(task, confidence_result),
          {:ok, _} <- publish_confidence_to_blackboard(task, confidence_result) do
-
       updated_custom_state = %{
-        custom_state |
-        scoring_count: custom_state.scoring_count + 1,
-        last_scoring_at: DateTime.utc_now(),
-        performance_metrics: update_performance_metrics(custom_state.performance_metrics, :scoring, confidence_result.computation_time_ms)
+        custom_state
+        | scoring_count: custom_state.scoring_count + 1,
+          last_scoring_at: DateTime.utc_now(),
+          performance_metrics:
+            update_performance_metrics(
+              custom_state.performance_metrics,
+              :scoring,
+              confidence_result.computation_time_ms
+            )
       }
 
       result = %{
@@ -260,14 +268,19 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
 
     uncertainty_opts = build_uncertainty_options(requirements, custom_state.consciousness_level)
 
-    with {:ok, uncertainty_result} <- NablaEngine.quantify_uncertainty(custom_state.nabla_engine, findings, uncertainty_opts),
+    with {:ok, uncertainty_result} <-
+           NablaEngine.quantify_uncertainty(custom_state.nabla_engine, findings, uncertainty_opts),
          {:ok, _} <- store_uncertainty_result(task, uncertainty_result),
          {:ok, _} <- publish_uncertainty_to_blackboard(task, uncertainty_result) do
-
       updated_custom_state = %{
-        custom_state |
-        uncertainty_count: custom_state.uncertainty_count + 1,
-        performance_metrics: update_performance_metrics(custom_state.performance_metrics, :uncertainty, uncertainty_result.computation_time_ms)
+        custom_state
+        | uncertainty_count: custom_state.uncertainty_count + 1,
+          performance_metrics:
+            update_performance_metrics(
+              custom_state.performance_metrics,
+              :uncertainty,
+              uncertainty_result.computation_time_ms
+            )
       }
 
       result = %{
@@ -300,14 +313,24 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
 
     update_opts = build_bayesian_update_options(requirements, custom_state.consciousness_level)
 
-    with {:ok, update_result} <- NablaEngine.bayesian_update(custom_state.nabla_engine, prior_findings, new_evidence, update_opts),
+    with {:ok, update_result} <-
+           NablaEngine.bayesian_update(
+             custom_state.nabla_engine,
+             prior_findings,
+             new_evidence,
+             update_opts
+           ),
          {:ok, _} <- store_bayesian_update_result(task, update_result),
          {:ok, _} <- publish_bayesian_update_to_blackboard(task, update_result) do
-
       updated_custom_state = %{
-        custom_state |
-        bayesian_update_count: custom_state.bayesian_update_count + 1,
-        performance_metrics: update_performance_metrics(custom_state.performance_metrics, :bayesian_update, update_result.computation_time_ms)
+        custom_state
+        | bayesian_update_count: custom_state.bayesian_update_count + 1,
+          performance_metrics:
+            update_performance_metrics(
+              custom_state.performance_metrics,
+              :bayesian_update,
+              update_result.computation_time_ms
+            )
       }
 
       result = %{
@@ -334,18 +357,25 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
     confidence_scores = Map.get(task, :confidence_scores, [])
     requirements = Map.get(task, :analysis_requirements, %{})
 
-    Logger.info("Starting meta-epistemic analysis for #{length(confidence_scores)} confidence scores")
+    Logger.info(
+      "Starting meta-epistemic analysis for #{length(confidence_scores)} confidence scores"
+    )
 
     analysis_opts = build_meta_analysis_options(requirements, custom_state.consciousness_level)
 
-    with {:ok, analysis_result} <- NablaEngine.meta_analysis(custom_state.nabla_engine, confidence_scores, analysis_opts),
+    with {:ok, analysis_result} <-
+           NablaEngine.meta_analysis(custom_state.nabla_engine, confidence_scores, analysis_opts),
          {:ok, _} <- store_meta_analysis_result(task, analysis_result),
          {:ok, _} <- publish_meta_analysis_to_blackboard(task, analysis_result) do
-
       updated_custom_state = %{
-        custom_state |
-        meta_analysis_count: custom_state.meta_analysis_count + 1,
-        performance_metrics: update_performance_metrics(custom_state.performance_metrics, :meta_analysis, analysis_result.computation_time_ms)
+        custom_state
+        | meta_analysis_count: custom_state.meta_analysis_count + 1,
+          performance_metrics:
+            update_performance_metrics(
+              custom_state.performance_metrics,
+              :meta_analysis,
+              analysis_result.computation_time_ms
+            )
       }
 
       result = %{
@@ -376,14 +406,23 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
 
     aggregation_opts = build_aggregation_options(requirements, custom_state.consciousness_level)
 
-    with {:ok, aggregation_result} <- NablaEngine.aggregate_confidence(custom_state.nabla_engine, confidence_sources, aggregation_opts),
+    with {:ok, aggregation_result} <-
+           NablaEngine.aggregate_confidence(
+             custom_state.nabla_engine,
+             confidence_sources,
+             aggregation_opts
+           ),
          {:ok, _} <- store_aggregation_result(task, aggregation_result),
          {:ok, _} <- publish_aggregation_to_blackboard(task, aggregation_result) do
-
       updated_custom_state = %{
-        custom_state |
-        aggregation_count: custom_state.aggregation_count + 1,
-        performance_metrics: update_performance_metrics(custom_state.performance_metrics, :aggregation, aggregation_result.computation_time_ms)
+        custom_state
+        | aggregation_count: custom_state.aggregation_count + 1,
+          performance_metrics:
+            update_performance_metrics(
+              custom_state.performance_metrics,
+              :aggregation,
+              aggregation_result.computation_time_ms
+            )
       }
 
       result = %{
@@ -410,21 +449,41 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
     findings = Map.get(task, :findings, [])
     requirements = Map.get(task, :validation_requirements, %{})
 
-    Logger.info("Starting investigation confidence validation for #{investigation_id} with #{length(findings)} findings")
+    Logger.info(
+      "Starting investigation confidence validation for #{investigation_id} with #{length(findings)} findings"
+    )
 
     # Perform comprehensive confidence analysis
-    with {:ok, confidence_result} <- score_investigation_confidence(custom_state.nabla_engine, findings, requirements),
-         {:ok, uncertainty_result} <- quantify_investigation_uncertainty(custom_state.nabla_engine, findings, requirements),
-         {:ok, meta_result} <- analyze_investigation_meta_confidence(custom_state.nabla_engine, confidence_result, requirements),
-         {:ok, _} <- store_investigation_confidence_validation(investigation_id, confidence_result, uncertainty_result, meta_result),
-         {:ok, _} <- publish_investigation_confidence_to_blackboard(investigation_id, confidence_result, uncertainty_result, meta_result) do
-
+    with {:ok, confidence_result} <-
+           score_investigation_confidence(custom_state.nabla_engine, findings, requirements),
+         {:ok, uncertainty_result} <-
+           quantify_investigation_uncertainty(custom_state.nabla_engine, findings, requirements),
+         {:ok, meta_result} <-
+           analyze_investigation_meta_confidence(
+             custom_state.nabla_engine,
+             confidence_result,
+             requirements
+           ),
+         {:ok, _} <-
+           store_investigation_confidence_validation(
+             investigation_id,
+             confidence_result,
+             uncertainty_result,
+             meta_result
+           ),
+         {:ok, _} <-
+           publish_investigation_confidence_to_blackboard(
+             investigation_id,
+             confidence_result,
+             uncertainty_result,
+             meta_result
+           ) do
       updated_custom_state = %{
-        custom_state |
-        scoring_count: custom_state.scoring_count + 1,
-        uncertainty_count: custom_state.uncertainty_count + 1,
-        meta_analysis_count: custom_state.meta_analysis_count + 1,
-        last_scoring_at: DateTime.utc_now()
+        custom_state
+        | scoring_count: custom_state.scoring_count + 1,
+          uncertainty_count: custom_state.uncertainty_count + 1,
+          meta_analysis_count: custom_state.meta_analysis_count + 1,
+          last_scoring_at: DateTime.utc_now()
       }
 
       result = %{
@@ -457,15 +516,21 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
     historical_data = Map.get(task, :historical_data, [])
     requirements = Map.get(task, :calibration_requirements, %{})
 
-    Logger.info("Starting confidence calibration with #{length(historical_data)} historical data points")
+    Logger.info(
+      "Starting confidence calibration with #{length(historical_data)} historical data points"
+    )
 
     # Perform confidence calibration analysis
     calibration_opts = build_calibration_options(requirements, custom_state.consciousness_level)
 
-    with {:ok, calibration_result} <- perform_confidence_calibration(custom_state.nabla_engine, historical_data, calibration_opts),
+    with {:ok, calibration_result} <-
+           perform_confidence_calibration(
+             custom_state.nabla_engine,
+             historical_data,
+             calibration_opts
+           ),
          {:ok, _} <- store_calibration_result(task, calibration_result),
          {:ok, _} <- publish_calibration_to_blackboard(task, calibration_result) do
-
       result = %{
         historical_data_points: length(historical_data),
         calibration_score: calibration_result.calibration_score,
@@ -495,7 +560,10 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
           Map.put(acc, domain, model_info)
 
         {:error, reason} ->
-          Logger.warning("Failed to load confidence model #{model_type} for domain #{domain}: #{inspect(reason)}")
+          Logger.warning(
+            "Failed to load confidence model #{model_type} for domain #{domain}: #{inspect(reason)}"
+          )
+
           acc
       end
     end)
@@ -510,12 +578,20 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
     ]
 
     case consciousness_level do
-      level when level in [:l8_epistemic_resonance, :l9_self_recursive, :l10_trans_ontological, :l11_annihilation, :l12_singularity] ->
-        base_models ++ [
-          {"meta_epistemic", "self_referential"},
-          {"trans_ontological", "consciousness_aware"},
-          {"uncertainty_meta", "infinite_regress"}
-        ]
+      level
+      when level in [
+             :l8_epistemic_resonance,
+             :l9_self_recursive,
+             :l10_trans_ontological,
+             :l11_annihilation,
+             :l12_singularity
+           ] ->
+        base_models ++
+          [
+            {"meta_epistemic", "self_referential"},
+            {"trans_ontological", "consciousness_aware"},
+            {"uncertainty_meta", "infinite_regress"}
+          ]
 
       _ ->
         base_models
@@ -525,13 +601,16 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
   defp get_memory_limit_for_consciousness(consciousness_level) do
     case consciousness_level do
       level when level in [:l10_trans_ontological, :l11_annihilation, :l12_singularity] ->
-        2 * 1024 * 1024 * 1024  # 2GB for highest levels
+        # 2GB for highest levels
+        2 * 1024 * 1024 * 1024
 
       level when level in [:l8_epistemic_resonance, :l9_self_recursive] ->
-        1024 * 1024 * 1024  # 1GB for advanced levels
+        # 1GB for advanced levels
+        1024 * 1024 * 1024
 
       _ ->
-        512 * 1024 * 1024  # 512MB for standard levels
+        # 512MB for standard levels
+        512 * 1024 * 1024
     end
   end
 
@@ -562,12 +641,20 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
     ]
 
     case consciousness_level do
-      level when level in [:l8_epistemic_resonance, :l9_self_recursive, :l10_trans_ontological, :l11_annihilation, :l12_singularity] ->
-        base_opts ++ [
-          meta_epistemic_analysis: true,
-          self_referential_confidence: true,
-          consciousness_level_adaptation: level
-        ]
+      level
+      when level in [
+             :l8_epistemic_resonance,
+             :l9_self_recursive,
+             :l10_trans_ontological,
+             :l11_annihilation,
+             :l12_singularity
+           ] ->
+        base_opts ++
+          [
+            meta_epistemic_analysis: true,
+            self_referential_confidence: true,
+            consciousness_level_adaptation: level
+          ]
 
       _ ->
         base_opts
@@ -576,19 +663,29 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
 
   defp build_uncertainty_options(requirements, consciousness_level) do
     base_opts = [
-      uncertainty_types: Map.get(requirements, "uncertainty_types", [:aleatory, :epistemic, :model, :measurement]),
-      propagation_method: String.to_atom(Map.get(requirements, "propagation_method", "monte_carlo")),
+      uncertainty_types:
+        Map.get(requirements, "uncertainty_types", [:aleatory, :epistemic, :model, :measurement]),
+      propagation_method:
+        String.to_atom(Map.get(requirements, "propagation_method", "monte_carlo")),
       confidence_intervals: Map.get(requirements, "confidence_intervals", [0.68, 0.95, 0.99]),
       samples: Map.get(requirements, "samples", 10_000)
     ]
 
     case consciousness_level do
-      level when level in [:l8_epistemic_resonance, :l9_self_recursive, :l10_trans_ontological, :l11_annihilation, :l12_singularity] ->
-        base_opts ++ [
-          meta_uncertainty: true,
-          consciousness_aware_uncertainty: true,
-          infinite_regress_handling: level in [:l11_annihilation, :l12_singularity]
-        ]
+      level
+      when level in [
+             :l8_epistemic_resonance,
+             :l9_self_recursive,
+             :l10_trans_ontological,
+             :l11_annihilation,
+             :l12_singularity
+           ] ->
+        base_opts ++
+          [
+            meta_uncertainty: true,
+            consciousness_aware_uncertainty: true,
+            infinite_regress_handling: level in [:l11_annihilation, :l12_singularity]
+          ]
 
       _ ->
         base_opts
@@ -604,12 +701,19 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
     ]
 
     case consciousness_level do
-      level when level in [:l9_self_recursive, :l10_trans_ontological, :l11_annihilation, :l12_singularity] ->
-        base_opts ++ [
-          variational_inference: true,
-          mcmc_sampling: true,
-          consciousness_level: level
-        ]
+      level
+      when level in [
+             :l9_self_recursive,
+             :l10_trans_ontological,
+             :l11_annihilation,
+             :l12_singularity
+           ] ->
+        base_opts ++
+          [
+            variational_inference: true,
+            mcmc_sampling: true,
+            consciousness_level: level
+          ]
 
       _ ->
         base_opts
@@ -618,18 +722,32 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
 
   defp build_meta_analysis_options(requirements, consciousness_level) do
     base_opts = [
-      analysis_types: Map.get(requirements, "analysis_types", [:calibration, :overconfidence, :underconfidence, :reliability]),
+      analysis_types:
+        Map.get(requirements, "analysis_types", [
+          :calibration,
+          :overconfidence,
+          :underconfidence,
+          :reliability
+        ]),
       calibration_bins: Map.get(requirements, "calibration_bins", 10),
       bootstrap_samples: Map.get(requirements, "bootstrap_samples", 1000)
     ]
 
     case consciousness_level do
-      level when level in [:l8_epistemic_resonance, :l9_self_recursive, :l10_trans_ontological, :l11_annihilation, :l12_singularity] ->
-        base_opts ++ [
-          meta_meta_analysis: true,
-          self_referential_reliability: true,
-          consciousness_level: level
-        ]
+      level
+      when level in [
+             :l8_epistemic_resonance,
+             :l9_self_recursive,
+             :l10_trans_ontological,
+             :l11_annihilation,
+             :l12_singularity
+           ] ->
+        base_opts ++
+          [
+            meta_meta_analysis: true,
+            self_referential_reliability: true,
+            consciousness_level: level
+          ]
 
       _ ->
         base_opts
@@ -638,18 +756,28 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
 
   defp build_aggregation_options(requirements, consciousness_level) do
     base_opts = [
-      aggregation_method: String.to_atom(Map.get(requirements, "aggregation_method", "weighted_average")),
+      aggregation_method:
+        String.to_atom(Map.get(requirements, "aggregation_method", "weighted_average")),
       source_weights: Map.get(requirements, "source_weights", %{}),
-      conflict_resolution: String.to_atom(Map.get(requirements, "conflict_resolution", "downweight"))
+      conflict_resolution:
+        String.to_atom(Map.get(requirements, "conflict_resolution", "downweight"))
     ]
 
     case consciousness_level do
-      level when level in [:l8_epistemic_resonance, :l9_self_recursive, :l10_trans_ontological, :l11_annihilation, :l12_singularity] ->
-        base_opts ++ [
-          advanced_fusion: true,
-          consciousness_aware_aggregation: true,
-          meta_confidence_weighting: true
-        ]
+      level
+      when level in [
+             :l8_epistemic_resonance,
+             :l9_self_recursive,
+             :l10_trans_ontological,
+             :l11_annihilation,
+             :l12_singularity
+           ] ->
+        base_opts ++
+          [
+            advanced_fusion: true,
+            consciousness_aware_aggregation: true,
+            meta_confidence_weighting: true
+          ]
 
       _ ->
         base_opts
@@ -658,18 +786,27 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
 
   defp build_calibration_options(requirements, consciousness_level) do
     base_opts = [
-      calibration_method: String.to_atom(Map.get(requirements, "calibration_method", "reliability_diagram")),
+      calibration_method:
+        String.to_atom(Map.get(requirements, "calibration_method", "reliability_diagram")),
       bins: Map.get(requirements, "bins", 10),
       bootstrap_samples: Map.get(requirements, "bootstrap_samples", 1000)
     ]
 
     case consciousness_level do
-      level when level in [:l8_epistemic_resonance, :l9_self_recursive, :l10_trans_ontological, :l11_annihilation, :l12_singularity] ->
-        base_opts ++ [
-          adaptive_calibration: true,
-          meta_calibration: true,
-          consciousness_level: level
-        ]
+      level
+      when level in [
+             :l8_epistemic_resonance,
+             :l9_self_recursive,
+             :l10_trans_ontological,
+             :l11_annihilation,
+             :l12_singularity
+           ] ->
+        base_opts ++
+          [
+            adaptive_calibration: true,
+            meta_calibration: true,
+            consciousness_level: level
+          ]
 
       _ ->
         base_opts
@@ -689,7 +826,8 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
   defp quantify_investigation_uncertainty(engine_pid, findings, requirements) do
     uncertainty_opts = [
       uncertainty_types: [:aleatory, :epistemic, :model, :measurement],
-      propagation_method: String.to_atom(Map.get(requirements, "uncertainty_method", "monte_carlo")),
+      propagation_method:
+        String.to_atom(Map.get(requirements, "uncertainty_method", "monte_carlo")),
       confidence_intervals: [0.68, 0.95, 0.99]
     ]
 
@@ -715,7 +853,8 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
     Enum.map(confidence_result.individual_scores, fn score ->
       %{
         confidence: score.confidence,
-        actual_outcome: score.confidence > 0.5,  # Simplified mock outcome
+        # Simplified mock outcome
+        actual_outcome: score.confidence > 0.5,
         finding_type: score.finding_type
       }
     end)
@@ -851,7 +990,12 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
     end
   end
 
-  defp store_investigation_confidence_validation(investigation_id, confidence_result, uncertainty_result, meta_result) do
+  defp store_investigation_confidence_validation(
+         investigation_id,
+         confidence_result,
+         uncertainty_result,
+         meta_result
+       ) do
     try do
       investigation_data = %{
         investigation_id: investigation_id,
@@ -1043,7 +1187,12 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
     end
   end
 
-  defp publish_investigation_confidence_to_blackboard(investigation_id, confidence_result, uncertainty_result, meta_result) do
+  defp publish_investigation_confidence_to_blackboard(
+         investigation_id,
+         confidence_result,
+         uncertainty_result,
+         meta_result
+       ) do
     try do
       frame = %{
         id: "nabla_investigation_#{investigation_id}_#{System.unique_integer()}",
@@ -1073,7 +1222,10 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
       {:ok, frame}
     rescue
       error ->
-        Logger.warning("Failed to publish investigation confidence to blackboard: #{inspect(error)}")
+        Logger.warning(
+          "Failed to publish investigation confidence to blackboard: #{inspect(error)}"
+        )
+
         {:ok, :blackboard_unavailable}
     end
   end
