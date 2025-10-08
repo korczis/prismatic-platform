@@ -211,7 +211,7 @@ defmodule Prismatic.MCP.RateLimiter do
   defp cleanup_old_entries do
     window_ms = get_window_ms()
     now_us = System.monotonic_time(:microsecond)
-    cutoff_us = now_us - (window_ms * 1000)
+    cutoff_us = now_us - window_ms * 1000
 
     # Delete all entries older than the window
     before_count = :ets.info(@table_name, :size)

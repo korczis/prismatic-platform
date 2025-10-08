@@ -102,18 +102,20 @@ defmodule Prismatic.MCP.Claude.Agents do
   @spec list(map()) :: {:ok, map()} | {:error, term()}
   def list(params \\ %{}) do
     try do
-      agents = get_all_agents()
-      |> filter_by_classification(params[:classification])
-      |> filter_by_domain(params[:domain])
-      |> filter_by_authority(params[:authority_level])
-      |> filter_by_status(params[:status])
-      |> filter_by_capabilities(params[:capabilities])
-      |> limit_results(params[:limit] || 50)
+      agents =
+        get_all_agents()
+        |> filter_by_classification(params[:classification])
+        |> filter_by_domain(params[:domain])
+        |> filter_by_authority(params[:authority_level])
+        |> filter_by_status(params[:status])
+        |> filter_by_capabilities(params[:capabilities])
+        |> limit_results(params[:limit] || 50)
 
-      {:ok, %{
-        agents: agents,
-        total: length(agents)
-      }}
+      {:ok,
+       %{
+         agents: agents,
+         total: length(agents)
+       }}
     rescue
       error ->
         Logger.error("Failed to list agents: #{inspect(error)}")
@@ -186,38 +188,43 @@ defmodule Prismatic.MCP.Claude.Agents do
       agents = get_all_agents()
 
       # Filter by domain hint if provided
-      agents = if params[:domain_hint] do
-        filter_by_domain(agents, params[:domain_hint])
-      else
-        agents
-      end
+      agents =
+        if params[:domain_hint] do
+          filter_by_domain(agents, params[:domain_hint])
+        else
+          agents
+        end
 
       # Filter by minimum authority if provided
-      agents = if params[:min_authority] do
-        filter_by_authority(agents, params[:min_authority])
-      else
-        agents
-      end
+      agents =
+        if params[:min_authority] do
+          filter_by_authority(agents, params[:min_authority])
+        else
+          agents
+        end
 
       # Calculate match scores
-      scored_agents = agents
-      |> Enum.map(&calculate_match_score(&1, task))
-      |> Enum.sort_by(fn {_agent, score} -> score end, :desc)
-      |> Enum.take(params[:max_agents] || 8)
+      scored_agents =
+        agents
+        |> Enum.map(&calculate_match_score(&1, task))
+        |> Enum.sort_by(fn {_agent, score} -> score end, :desc)
+        |> Enum.take(params[:max_agents] || 8)
 
       # Extract agents and scores
-      matched_agents = Enum.map(scored_agents, fn {agent, score} ->
-        Map.put(agent, :match_score, score)
-      end)
+      matched_agents =
+        Enum.map(scored_agents, fn {agent, score} ->
+          Map.put(agent, :match_score, score)
+        end)
 
       match_scores = Enum.map(scored_agents, fn {_agent, score} -> score end)
 
-      {:ok, %{
-        agents: matched_agents,
-        match_scores: match_scores,
-        reasoning: generate_reasoning(matched_agents, task),
-        total_candidates: length(agents)
-      }}
+      {:ok,
+       %{
+         agents: matched_agents,
+         match_scores: match_scores,
+         reasoning: generate_reasoning(matched_agents, task),
+         total_candidates: length(agents)
+       }}
     rescue
       error ->
         Logger.error("Failed to discover agents: #{inspect(error)}")
@@ -326,10 +333,11 @@ defmodule Prismatic.MCP.Claude.Agents do
       filename = Path.basename(file_path, ".md")
 
       # Extract YAML frontmatter if present
-      metadata = case Regex.run(~r/^---\n(.+?)\n---/s, content) do
-        [_, yaml] -> parse_yaml_metadata(yaml)
-        _ -> %{}
-      end
+      metadata =
+        case Regex.run(~r/^---\n(.+?)\n---/s, content) do
+          [_, yaml] -> parse_yaml_metadata(yaml)
+          _ -> %{}
+        end
 
       # Extract from markdown if YAML not available
       agent_id = metadata[:id] || filename_to_id(filename)
@@ -369,6 +377,7 @@ defmodule Prismatic.MCP.Claude.Agents do
           key_atom = key |> String.trim() |> String.downcase() |> String.to_atom()
           value_clean = value |> String.trim() |> String.trim("\"")
           Map.put(acc, key_atom, value_clean)
+
         _ ->
           acc
       end
@@ -404,12 +413,23 @@ defmodule Prismatic.MCP.Claude.Agents do
 
   defp infer_classification(filename, content) do
     cond do
-      String.contains?(filename, "supreme") -> "supreme"
-      String.contains?(filename, "strategic") or String.contains?(content, "Strategic Command") -> "strategic"
-      String.contains?(filename, "tactical") or String.contains?(content, "Tactical") -> "tactical"
-      String.contains?(filename, "czech") -> "czech-intel"
-      String.contains?(filename, "specialist") -> "specialist"
-      true -> "domain"
+      String.contains?(filename, "supreme") ->
+        "supreme"
+
+      String.contains?(filename, "strategic") or String.contains?(content, "Strategic Command") ->
+        "strategic"
+
+      String.contains?(filename, "tactical") or String.contains?(content, "Tactical") ->
+        "tactical"
+
+      String.contains?(filename, "czech") ->
+        "czech-intel"
+
+      String.contains?(filename, "specialist") ->
+        "specialist"
+
+      true ->
+        "domain"
     end
   end
 
@@ -432,6 +452,7 @@ defmodule Prismatic.MCP.Claude.Agents do
       [_, caps_text] ->
         Regex.scan(~r/^[-*]\s+(.+)$/m, caps_text)
         |> Enum.map(fn [_, cap] -> cap |> String.trim() |> String.downcase() end)
+
       _ ->
         []
     end
@@ -443,22 +464,26 @@ defmodule Prismatic.MCP.Claude.Agents do
       [_, tools_text] ->
         Regex.scan(~r/^[-*]\s+(.+)$/m, tools_text)
         |> Enum.map(fn [_, tool] -> String.trim(tool) end)
+
       _ ->
         []
     end
   end
 
   defp filter_by_classification(agents, nil), do: agents
+
   defp filter_by_classification(agents, classification) do
     Enum.filter(agents, fn agent -> agent.classification == classification end)
   end
 
   defp filter_by_domain(agents, nil), do: agents
+
   defp filter_by_domain(agents, domain) do
     Enum.filter(agents, fn agent -> agent.domain == domain end)
   end
 
   defp filter_by_authority(agents, nil), do: agents
+
   defp filter_by_authority(agents, authority) do
     authority_order = %{"supreme" => 4, "high" => 3, "medium" => 2, "standard" => 1}
     min_level = authority_order[authority] || 1
@@ -469,16 +494,19 @@ defmodule Prismatic.MCP.Claude.Agents do
   end
 
   defp filter_by_status(agents, nil), do: agents
+
   defp filter_by_status(agents, status) do
     Enum.filter(agents, fn agent -> agent.status == status end)
   end
 
   defp filter_by_capabilities(agents, nil), do: agents
+
   defp filter_by_capabilities(agents, capabilities) when is_list(capabilities) do
     capabilities_lower = Enum.map(capabilities, &String.downcase/1)
 
     Enum.filter(agents, fn agent ->
       agent_caps_lower = Enum.map(agent.capabilities, &String.downcase/1)
+
       Enum.any?(capabilities_lower, fn cap ->
         Enum.any?(agent_caps_lower, &String.contains?(&1, cap))
       end)
@@ -511,13 +539,14 @@ defmodule Prismatic.MCP.Claude.Agents do
       # Extract additional sections
       sections = extract_sections(content)
 
-      {:ok, Map.merge(metadata, %{
-        usage_examples: extract_examples(content),
-        coordination: extract_coordination(content),
-        reporting: extract_reporting(content),
-        sections: sections,
-        raw_content: content
-      })}
+      {:ok,
+       Map.merge(metadata, %{
+         usage_examples: extract_examples(content),
+         coordination: extract_coordination(content),
+         reporting: extract_reporting(content),
+         sections: sections,
+         raw_content: content
+       })}
     rescue
       error ->
         Logger.error("Failed to parse agent file #{file_path}: #{inspect(error)}")
@@ -532,6 +561,7 @@ defmodule Prismatic.MCP.Claude.Agents do
       [heading, content], acc ->
         heading_text = String.trim(heading)
         Map.put(acc, heading_text, String.trim(content))
+
       [content], acc ->
         Map.put(acc, "_intro", String.trim(content))
     end)
@@ -564,37 +594,44 @@ defmodule Prismatic.MCP.Claude.Agents do
     score = score + if String.contains?(task_lower, agent.domain), do: 0.3, else: 0.0
 
     # Capability match (40%)
-    cap_matches = Enum.count(agent.capabilities, fn cap ->
-      String.contains?(task_lower, String.downcase(cap))
-    end)
+    cap_matches =
+      Enum.count(agent.capabilities, fn cap ->
+        String.contains?(task_lower, String.downcase(cap))
+      end)
+
     score = score + min(cap_matches * 0.1, 0.4)
 
     # Authority bonus (10%)
-    authority_bonus = case agent.authority_level do
-      "supreme" -> 0.1
-      "high" -> 0.08
-      "medium" -> 0.05
-      _ -> 0.0
-    end
+    authority_bonus =
+      case agent.authority_level do
+        "supreme" -> 0.1
+        "high" -> 0.08
+        "medium" -> 0.05
+        _ -> 0.0
+      end
+
     score = score + authority_bonus
 
     # Classification bonus (10%)
-    class_bonus = case agent.classification do
-      "supreme" -> 0.1
-      "strategic" -> 0.08
-      "tactical" -> 0.06
-      "specialist" -> 0.04
-      _ -> 0.0
-    end
+    class_bonus =
+      case agent.classification do
+        "supreme" -> 0.1
+        "strategic" -> 0.08
+        "tactical" -> 0.06
+        "specialist" -> 0.04
+        _ -> 0.0
+      end
+
     score = score + class_bonus
 
     # Name/description match (10%)
-    score = if String.contains?(task_lower, String.downcase(agent.name)) or
-       String.contains?(String.downcase(agent.description), task_lower) do
-      score + 0.1
-    else
-      score
-    end
+    score =
+      if String.contains?(task_lower, String.downcase(agent.name)) or
+           String.contains?(String.downcase(agent.description), task_lower) do
+        score + 0.1
+      else
+        score
+      end
 
     {agent, Float.round(score, 2)}
   end

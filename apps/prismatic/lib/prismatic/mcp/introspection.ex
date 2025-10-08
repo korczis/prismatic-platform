@@ -273,9 +273,11 @@ defmodule Prismatic.MCP.Introspection do
 
   @impl GenServer
   def handle_call({:analyze_module, module}, _from, state) do
-    result = with_cache({:module_analysis, module}, fn ->
-      do_analyze_module(module)
-    end)
+    result =
+      with_cache({:module_analysis, module}, fn ->
+        do_analyze_module(module)
+      end)
+
     {:reply, result, update_cache_stats(state, result)}
   end
 
@@ -293,17 +295,21 @@ defmodule Prismatic.MCP.Introspection do
 
   @impl GenServer
   def handle_call({:module_dependencies, module}, _from, state) do
-    result = with_cache({:deps, module}, fn ->
-      do_module_dependencies(module)
-    end)
+    result =
+      with_cache({:deps, module}, fn ->
+        do_module_dependencies(module)
+      end)
+
     {:reply, result, update_cache_stats(state, result)}
   end
 
   @impl GenServer
   def handle_call({:reverse_dependencies, module}, _from, state) do
-    result = with_cache({:reverse_deps, module}, fn ->
-      do_reverse_dependencies(module)
-    end)
+    result =
+      with_cache({:reverse_deps, module}, fn ->
+        do_reverse_dependencies(module)
+      end)
+
     {:reply, result, update_cache_stats(state, result)}
   end
 
@@ -344,9 +350,11 @@ defmodule Prismatic.MCP.Introspection do
   @impl GenServer
   def handle_info(:cleanup_cache, state) do
     now = System.monotonic_time(:millisecond)
-    expired_count = :ets.select_delete(@ets_table, [
-      {{{:_, :_}, :_, :"$1"}, [{:<, :"$1", now}], [true]}
-    ])
+
+    expired_count =
+      :ets.select_delete(@ets_table, [
+        {{{:_, :_}, :_, :"$1"}, [{:<, :"$1", now}], [true]}
+      ])
 
     if expired_count > 0 do
       Logger.debug("Cleaned up #{expired_count} expired cache entries")
@@ -364,9 +372,10 @@ defmodule Prismatic.MCP.Introspection do
   # ============================================================================
 
   defp do_list_modules(opts) do
-    modules = :code.all_loaded()
-    |> Enum.map(fn {module, _path} -> module end)
-    |> apply_module_filters(opts)
+    modules =
+      :code.all_loaded()
+      |> Enum.map(fn {module, _path} -> module end)
+      |> apply_module_filters(opts)
 
     {:ok, modules}
   rescue
@@ -386,6 +395,7 @@ defmodule Prismatic.MCP.Introspection do
     # String pattern - convert to regex with Elixir prefix handling
     regex_pattern = "^(Elixir\\.)?#{Regex.escape(pattern)}"
     regex = Regex.compile!(regex_pattern)
+
     Enum.filter(modules, fn module ->
       Regex.match?(regex, to_string(module))
     end)
@@ -396,12 +406,14 @@ defmodule Prismatic.MCP.Introspection do
     # Also try matching without Elixir. prefix for convenience
     Enum.filter(modules, fn module ->
       module_str = to_string(module)
+
       Regex.match?(pattern, module_str) or
         Regex.match?(pattern, String.replace_prefix(module_str, "Elixir.", ""))
     end)
   end
 
   defp filter_by_application(modules, nil), do: modules
+
   defp filter_by_application(modules, app) when is_atom(app) do
     Enum.filter(modules, fn module ->
       case :application.get_application(module) do
@@ -412,6 +424,7 @@ defmodule Prismatic.MCP.Introspection do
   end
 
   defp filter_by_behaviours(modules, nil), do: modules
+
   defp filter_by_behaviours(modules, behaviours) when is_list(behaviours) do
     Enum.filter(modules, fn module ->
       module_behaviours = get_module_behaviours(module)
@@ -443,10 +456,11 @@ defmodule Prismatic.MCP.Introspection do
   end
 
   defp do_supervision_tree(supervisor) do
-    pid = case supervisor do
-      pid when is_pid(pid) -> pid
-      name when is_atom(name) -> Process.whereis(name)
-    end
+    pid =
+      case supervisor do
+        pid when is_pid(pid) -> pid
+        name when is_atom(name) -> Process.whereis(name)
+      end
 
     if pid && Process.alive?(pid) do
       tree = build_supervision_tree(pid)
@@ -464,24 +478,31 @@ defmodule Prismatic.MCP.Introspection do
         %{
           supervisor: get_process_name(pid),
           pid: pid,
-          children: Enum.map(children, fn
-            {name, child_pid, :worker, modules} ->
-              %{
-                name: name,
-                pid: child_pid,
-                type: :worker,
-                modules: modules
-              }
-            {name, child_pid, :supervisor, modules} ->
-              %{
-                name: name,
-                pid: child_pid,
-                type: :supervisor,
-                modules: modules,
-                children: if(Process.alive?(child_pid), do: build_supervision_tree(child_pid)[:children], else: [])
-              }
-          end)
+          children:
+            Enum.map(children, fn
+              {name, child_pid, :worker, modules} ->
+                %{
+                  name: name,
+                  pid: child_pid,
+                  type: :worker,
+                  modules: modules
+                }
+
+              {name, child_pid, :supervisor, modules} ->
+                %{
+                  name: name,
+                  pid: child_pid,
+                  type: :supervisor,
+                  modules: modules,
+                  children:
+                    if(Process.alive?(child_pid),
+                      do: build_supervision_tree(child_pid)[:children],
+                      else: []
+                    )
+                }
+            end)
         }
+
       _ ->
         %{supervisor: get_process_name(pid), pid: pid, children: []}
     end
@@ -489,10 +510,11 @@ defmodule Prismatic.MCP.Introspection do
 
   defp do_find_modules(pattern) do
     # Convert glob pattern to regex
-    regex_pattern = pattern
-    |> String.replace(".", "\\.")
-    |> String.replace("*", ".*")
-    |> then(&Regex.compile!/1)
+    regex_pattern =
+      pattern
+      |> String.replace(".", "\\.")
+      |> String.replace("*", ".*")
+      |> then(&Regex.compile!/1)
 
     do_list_modules(pattern: regex_pattern)
   end
@@ -500,14 +522,15 @@ defmodule Prismatic.MCP.Introspection do
   defp do_module_dependencies(module) do
     with {:module, ^module} <- Code.ensure_loaded(module) do
       # Get all function calls in module
-      deps = module.module_info(:attributes)
-      |> Keyword.get(:vsn, [])
-      |> then(fn _ ->
-        # Extract dependencies from module's functions
-        extract_module_calls(module)
-      end)
-      |> Enum.uniq()
-      |> Enum.sort()
+      deps =
+        module.module_info(:attributes)
+        |> Keyword.get(:vsn, [])
+        |> then(fn _ ->
+          # Extract dependencies from module's functions
+          extract_module_calls(module)
+        end)
+        |> Enum.uniq()
+        |> Enum.sort()
 
       {:ok, deps}
     else
@@ -519,15 +542,17 @@ defmodule Prismatic.MCP.Introspection do
 
   defp do_reverse_dependencies(target_module) do
     # Find all modules that call target_module
-    all_modules = :code.all_loaded()
-    |> Enum.map(fn {mod, _} -> mod end)
+    all_modules =
+      :code.all_loaded()
+      |> Enum.map(fn {mod, _} -> mod end)
 
-    callers = Enum.filter(all_modules, fn module ->
-      case do_module_dependencies(module) do
-        {:ok, deps} -> target_module in deps
-        _ -> false
-      end
-    end)
+    callers =
+      Enum.filter(all_modules, fn module ->
+        case do_module_dependencies(module) do
+          {:ok, deps} -> target_module in deps
+          _ -> false
+        end
+      end)
 
     {:ok, callers}
   rescue
@@ -537,11 +562,12 @@ defmodule Prismatic.MCP.Introspection do
   defp do_list_genservers(opts \\ []) do
     filter = opts[:filter]
 
-    processes = Process.list()
-    |> Enum.filter(&is_genserver?/1)
-    |> Enum.map(&extract_genserver_info/1)
-    |> Enum.reject(&is_nil/1)
-    |> apply_genserver_filter(filter)
+    processes =
+      Process.list()
+      |> Enum.filter(&is_genserver?/1)
+      |> Enum.map(&extract_genserver_info/1)
+      |> Enum.reject(&is_nil/1)
+      |> apply_genserver_filter(filter)
 
     {:ok, processes}
   rescue
@@ -549,6 +575,7 @@ defmodule Prismatic.MCP.Introspection do
   end
 
   defp apply_genserver_filter(processes, nil), do: processes
+
   defp apply_genserver_filter(processes, filter) when is_binary(filter) do
     Enum.filter(processes, fn proc ->
       name_str = to_string(proc.name)
@@ -557,10 +584,11 @@ defmodule Prismatic.MCP.Introspection do
   end
 
   defp do_process_info(pid_or_name) do
-    pid = case pid_or_name do
-      pid when is_pid(pid) -> pid
-      name when is_atom(name) -> Process.whereis(name)
-    end
+    pid =
+      case pid_or_name do
+        pid when is_pid(pid) -> pid
+        name when is_atom(name) -> Process.whereis(name)
+      end
 
     if pid && Process.alive?(pid) do
       info = %{
@@ -574,6 +602,7 @@ defmodule Prismatic.MCP.Introspection do
         monitors: Process.info(pid, :monitors) |> elem(1),
         status: Process.info(pid, :status) |> elem(1)
       }
+
       {:ok, info}
     else
       {:error, :process_not_found}
@@ -590,6 +619,7 @@ defmodule Prismatic.MCP.Introspection do
       root_dir: to_string(:code.root_dir()),
       lib_dir: to_string(:code.lib_dir())
     }
+
     {:ok, info}
   rescue
     error -> {:error, error}
@@ -669,7 +699,9 @@ defmodule Prismatic.MCP.Introspection do
           {:ok, %{size: size}} -> size
           _ -> nil
         end
-      _ -> nil
+
+      _ ->
+        nil
     end
   end
 
@@ -682,7 +714,9 @@ defmodule Prismatic.MCP.Introspection do
         {:abstract_code, {_, ac}} = List.keyfind(chunks, :abstract_code, 0)
 
         extract_calls_from_abstract(ac)
-      _ -> []
+
+      _ ->
+        []
     end
   rescue
     _ -> []
@@ -694,25 +728,31 @@ defmodule Prismatic.MCP.Introspection do
     |> Enum.uniq()
   end
 
-  defp extract_module_refs({:call, _, {:remote, _, {:atom, _, module}, _}, _}) when is_atom(module) do
+  defp extract_module_refs({:call, _, {:remote, _, {:atom, _, module}, _}, _})
+       when is_atom(module) do
     [module]
   end
+
   defp extract_module_refs(tuple) when is_tuple(tuple) do
     tuple
     |> Tuple.to_list()
     |> Enum.flat_map(&extract_module_refs/1)
   end
+
   defp extract_module_refs(list) when is_list(list) do
     Enum.flat_map(list, &extract_module_refs/1)
   end
+
   defp extract_module_refs(_), do: []
 
   defp is_genserver?(pid) do
     case Process.info(pid, :dictionary) do
       {:dictionary, dict} ->
         Keyword.get(dict, :"$initial_call") == {GenServer, :init, 1} ||
-        Keyword.get(dict, :"$ancestors") != nil
-      _ -> false
+          Keyword.get(dict, :"$ancestors") != nil
+
+      _ ->
+        false
     end
   end
 
@@ -748,6 +788,7 @@ defmodule Prismatic.MCP.Introspection do
       [{^key, value, expiry}] when expiry > now ->
         # Cache hit
         value
+
       _ ->
         # Cache miss - compute and store
         result = fun.()
@@ -759,6 +800,7 @@ defmodule Prismatic.MCP.Introspection do
   defp update_cache_stats(state, {:ok, _}) do
     update_in(state.cache_stats.hits, &(&1 + 1))
   end
+
   defp update_cache_stats(state, {:error, _}) do
     update_in(state.cache_stats.misses, &(&1 + 1))
   end

@@ -74,7 +74,8 @@ defmodule Prismatic.MCP.Exec.Server do
   @spec execute(String.t(), map(), keyword()) :: {:ok, term()} | {:error, term()}
   def execute(tool_name, args, opts \\ []) do
     timeout = Keyword.get(opts, :timeout, 30_000)
-    call_timeout = timeout + 5_000  # Add buffer for queue time
+    # Add buffer for queue time
+    call_timeout = timeout + 5_000
 
     GenServer.call(__MODULE__, {:execute, tool_name, args, opts}, call_timeout)
   end
@@ -309,7 +310,9 @@ defmodule Prismatic.MCP.Exec.Server do
       |> Map.put_new(:metrics, %{total_executions: 0, failed_executions: 0})
       |> Map.put_new(:circuit_breaker_status, :closed)
 
-    Logger.info("Exec.Server migration completed: #{map_size(new_state.in_flight)} in-flight, #{:queue.len(new_state.queue)} queued")
+    Logger.info(
+      "Exec.Server migration completed: #{map_size(new_state.in_flight)} in-flight, #{:queue.len(new_state.queue)} queued"
+    )
 
     {:ok, new_state}
   end

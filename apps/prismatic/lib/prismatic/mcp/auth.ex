@@ -128,7 +128,8 @@ defmodule Prismatic.MCP.Auth do
       {:ok, user_info} = validate_jwt_token("valid_jwt_token")
       {:error, :invalid_token} = validate_jwt_token("invalid_token")
   """
-  @spec validate_jwt_token(String.t()) :: {:ok, user_info()} | {:error, :invalid_token | :token_expired | :invalid_signature}
+  @spec validate_jwt_token(String.t()) ::
+          {:ok, user_info()} | {:error, :invalid_token | :token_expired | :invalid_signature}
   def validate_jwt_token(token) do
     case JWT.verify_token(token) do
       {:ok, claims} ->

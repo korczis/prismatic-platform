@@ -533,7 +533,7 @@ defmodule Prismatic.MCP.Protocol do
         {:ok, :request}
 
       # Notification (has method but no id)
-      (Map.has_key?(message, :method) or Map.has_key?(message, "method")) ->
+      Map.has_key?(message, :method) or Map.has_key?(message, "method") ->
         {:ok, :notification}
 
       true ->

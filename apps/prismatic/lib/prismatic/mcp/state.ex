@@ -307,7 +307,7 @@ defmodule Prismatic.MCP.State do
           # Calculate CPU utilization from scheduler times
           total_time =
             Enum.reduce(scheduler_times, 0, fn {_, active, total}, acc ->
-              acc + (active / max(total, 1))
+              acc + active / max(total, 1)
             end)
 
           # Average across all schedulers and convert to percentage
@@ -324,7 +324,8 @@ defmodule Prismatic.MCP.State do
     case Code.ensure_loaded?(Prismatic.Blackboard) do
       true ->
         try do
-          0  # TODO: Implement when Blackboard available
+          # TODO: Implement when Blackboard available
+          0
         rescue
           _ -> 0
         end
@@ -338,7 +339,8 @@ defmodule Prismatic.MCP.State do
     case Code.ensure_loaded?(Prismatic.Blackboard) do
       true ->
         try do
-          0  # TODO: Implement when Blackboard available
+          # TODO: Implement when Blackboard available
+          0
         rescue
           _ -> 0
         end
@@ -352,7 +354,8 @@ defmodule Prismatic.MCP.State do
     case Code.ensure_loaded?(Prismatic.Blackboard) do
       true ->
         try do
-          0  # TODO: Implement when Blackboard available
+          # TODO: Implement when Blackboard available
+          0
         rescue
           _ -> 0
         end
@@ -371,7 +374,8 @@ defmodule Prismatic.MCP.State do
     case Code.ensure_loaded?(Prismatic.Blackboard) do
       true ->
         try do
-          []  # TODO: Implement when Blackboard available
+          # TODO: Implement when Blackboard available
+          []
         rescue
           _ -> []
         end
@@ -385,7 +389,8 @@ defmodule Prismatic.MCP.State do
     case Code.ensure_loaded?(Prismatic.Blackboard) do
       true ->
         try do
-          []  # TODO: Implement when Blackboard available
+          # TODO: Implement when Blackboard available
+          []
         rescue
           _ -> []
         end

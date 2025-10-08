@@ -64,7 +64,9 @@ defmodule Prismatic.MCP.Manifest do
 
     duration = System.monotonic_time() - start_time
 
-    Logger.debug("Generated MCP manifest in #{duration |> System.convert_time_unit(:native, :microsecond)}µs")
+    Logger.debug(
+      "Generated MCP manifest in #{duration |> System.convert_time_unit(:native, :microsecond)}µs"
+    )
 
     manifest
   end
@@ -300,14 +302,15 @@ defmodule Prismatic.MCP.Manifest do
     adapters = get_available_storage_adapters()
 
     %{
-      adapters: Enum.map(adapters, fn adapter ->
-        %{
-          name: adapter,
-          type: get_adapter_type(adapter),
-          status: get_adapter_status(adapter),
-          capabilities: get_adapter_capabilities(adapter)
-        }
-      end),
+      adapters:
+        Enum.map(adapters, fn adapter ->
+          %{
+            name: adapter,
+            type: get_adapter_type(adapter),
+            status: get_adapter_status(adapter),
+            capabilities: get_adapter_capabilities(adapter)
+          }
+        end),
       default_adapter: get_default_storage_adapter()
     }
   end
@@ -320,14 +323,15 @@ defmodule Prismatic.MCP.Manifest do
     providers = get_available_llm_providers()
 
     %{
-      providers: Enum.map(providers, fn provider ->
-        %{
-          name: provider,
-          status: get_llm_provider_status(provider),
-          models: get_llm_provider_models(provider),
-          capabilities: get_llm_provider_capabilities(provider)
-        }
-      end),
+      providers:
+        Enum.map(providers, fn provider ->
+          %{
+            name: provider,
+            status: get_llm_provider_status(provider),
+            models: get_llm_provider_models(provider),
+            capabilities: get_llm_provider_capabilities(provider)
+          }
+        end),
       orchestrator_active: llm_orchestrator_active?(),
       memory_manager_active: llm_memory_manager_active?()
     }
@@ -376,7 +380,8 @@ defmodule Prismatic.MCP.Manifest do
     # Try to get agents from agent registry
     try do
       case Code.ensure_loaded(Prismatic.Agents.Registry) do
-        {:module, _} -> []  # Prismatic.Agents.Registry.list_agents() - TODO: implement
+        # Prismatic.Agents.Registry.list_agents() - TODO: implement
+        {:module, _} -> []
         _ -> []
       end
     rescue
@@ -467,7 +472,8 @@ defmodule Prismatic.MCP.Manifest do
     try do
       case Process.whereis(Prismatic.PubSub) do
         nil -> 0
-        _pid -> 5  # Placeholder count
+        # Placeholder count
+        _pid -> 5
       end
     rescue
       _ -> 0
@@ -477,7 +483,8 @@ defmodule Prismatic.MCP.Manifest do
   defp get_blackboard_topics do
     try do
       case blackboard_available?() do
-        true -> [] # TODO: Implement when Blackboard messaging is available
+        # TODO: Implement when Blackboard messaging is available
+        true -> []
         false -> []
       end
     rescue
@@ -488,7 +495,8 @@ defmodule Prismatic.MCP.Manifest do
   defp count_blackboard_messages do
     try do
       case blackboard_available?() do
-        true -> 0 # TODO: Implement when Blackboard messaging is available
+        # TODO: Implement when Blackboard messaging is available
+        true -> 0
         false -> 0
       end
     rescue
@@ -510,14 +518,17 @@ defmodule Prismatic.MCP.Manifest do
     # Simplified status check
     try do
       case adapter do
-        "ets_cache" -> "active"
+        "ets_cache" ->
+          "active"
+
         "database" ->
           case Repo.query("SELECT 1", []) do
             {:ok, _} -> "active"
             _ -> "error"
           end
 
-        _ -> "unknown"
+        _ ->
+          "unknown"
       end
     rescue
       _ -> "error"
@@ -661,25 +672,29 @@ defmodule Prismatic.MCP.Manifest do
   defp generate_claude_knowledge_info do
     knowledge_path = Path.join([File.cwd!(), ".claude", "knowledge"])
 
-    doc_count = case File.dir?(knowledge_path) do
-      true ->
-        Path.join(knowledge_path, "**/*.md")
-        |> Path.wildcard()
-        |> length()
-      false ->
-        0
-    end
+    doc_count =
+      case File.dir?(knowledge_path) do
+        true ->
+          Path.join(knowledge_path, "**/*.md")
+          |> Path.wildcard()
+          |> length()
+
+        false ->
+          0
+      end
 
     # Get domain folders
-    domains = case File.dir?(knowledge_path) do
-      true ->
-        File.ls!(knowledge_path)
-        |> Enum.filter(fn name ->
-          File.dir?(Path.join(knowledge_path, name))
-        end)
-      false ->
-        []
-    end
+    domains =
+      case File.dir?(knowledge_path) do
+        true ->
+          File.ls!(knowledge_path)
+          |> Enum.filter(fn name ->
+            File.dir?(Path.join(knowledge_path, name))
+          end)
+
+        false ->
+          []
+      end
 
     %{
       documents: doc_count,
@@ -692,25 +707,29 @@ defmodule Prismatic.MCP.Manifest do
   defp generate_claude_osint_info do
     osint_path = Path.join([File.cwd!(), ".claude", "knowledge", "06-osint", "27k-sources"])
 
-    source_count = case File.dir?(osint_path) do
-      true ->
-        Path.join(osint_path, "**/*.md")
-        |> Path.wildcard()
-        |> length()
-      false ->
-        0
-    end
+    source_count =
+      case File.dir?(osint_path) do
+        true ->
+          Path.join(osint_path, "**/*.md")
+          |> Path.wildcard()
+          |> length()
+
+        false ->
+          0
+      end
 
     # Extract categories from file structure
-    categories = case File.dir?(osint_path) do
-      true ->
-        File.ls!(osint_path)
-        |> Enum.filter(fn name ->
-          File.dir?(Path.join(osint_path, name))
-        end)
-      false ->
-        []
-    end
+    categories =
+      case File.dir?(osint_path) do
+        true ->
+          File.ls!(osint_path)
+          |> Enum.filter(fn name ->
+            File.dir?(Path.join(osint_path, name))
+          end)
+
+        false ->
+          []
+      end
 
     %{
       total: source_count,

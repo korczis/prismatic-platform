@@ -571,7 +571,7 @@ defmodule Prismatic.MCP.Tools do
             description: "Execution timeout in milliseconds",
             default: 30000,
             minimum: 1000,
-            maximum: 300000
+            maximum: 300_000
           },
           dry_run: %{
             type: "boolean",
@@ -951,7 +951,11 @@ defmodule Prismatic.MCP.Tools do
         properties: %{
           pattern: %{type: "string", description: "Regex pattern to filter module names"},
           application: %{type: "string", description: "Filter by application name"},
-          behaviours: %{type: "array", items: %{type: "string"}, description: "Filter by implemented behaviours"}
+          behaviours: %{
+            type: "array",
+            items: %{type: "string"},
+            description: "Filter by implemented behaviours"
+          }
         },
         additionalProperties: false
       },
@@ -976,7 +980,10 @@ defmodule Prismatic.MCP.Tools do
       input_schema: %{
         type: "object",
         properties: %{
-          module: %{type: "string", description: "Module name to analyze (e.g., 'Prismatic.MCP.Introspection')"}
+          module: %{
+            type: "string",
+            description: "Module name to analyze (e.g., 'Prismatic.MCP.Introspection')"
+          }
         },
         required: ["module"],
         additionalProperties: false
@@ -1086,7 +1093,11 @@ defmodule Prismatic.MCP.Tools do
         type: "object",
         properties: %{
           module: %{type: "string", description: "Module name to analyze"},
-          direction: %{type: "string", enum: ["forward", "reverse", "both"], description: "Dependency direction"}
+          direction: %{
+            type: "string",
+            enum: ["forward", "reverse", "both"],
+            description: "Dependency direction"
+          }
         },
         required: ["module"],
         additionalProperties: false

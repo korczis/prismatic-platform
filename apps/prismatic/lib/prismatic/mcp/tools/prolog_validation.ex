@@ -75,15 +75,15 @@ defmodule Prismatic.MCP.Tools.PrologValidation do
     with {:ok, agent_pid} <- get_or_start_prolog_agent(),
          {:ok, task} <- build_validation_task(args),
          {:ok, result} <- execute_agent_task(agent_pid, task) do
-
-      {:ok, %{
-        validation_result: result,
-        facts_validated: length(Map.get(args, "facts", [])),
-        consistency_status: result.consistency_status,
-        confidence: result.confidence,
-        contradictions: Map.get(result, :contradictions, []),
-        timestamp: DateTime.utc_now()
-      }}
+      {:ok,
+       %{
+         validation_result: result,
+         facts_validated: length(Map.get(args, "facts", [])),
+         consistency_status: result.consistency_status,
+         confidence: result.confidence,
+         contradictions: Map.get(result, :contradictions, []),
+         timestamp: DateTime.utc_now()
+       }}
     else
       {:error, reason} ->
         Logger.error("Prolog fact validation failed: #{inspect(reason)}")
@@ -95,14 +95,14 @@ defmodule Prismatic.MCP.Tools.PrologValidation do
     with {:ok, agent_pid} <- get_or_start_prolog_agent(),
          {:ok, task} <- build_contradiction_detection_task(args),
          {:ok, result} <- execute_agent_task(agent_pid, task) do
-
-      {:ok, %{
-        contradictions_found: result.contradictions_found,
-        contradictions: result.contradictions,
-        consistency_status: result.consistency_status,
-        facts_checked: length(Map.get(args, "facts", [])),
-        timestamp: DateTime.utc_now()
-      }}
+      {:ok,
+       %{
+         contradictions_found: result.contradictions_found,
+         contradictions: result.contradictions,
+         consistency_status: result.consistency_status,
+         facts_checked: length(Map.get(args, "facts", [])),
+         timestamp: DateTime.utc_now()
+       }}
     else
       {:error, reason} ->
         Logger.error("Prolog contradiction detection failed: #{inspect(reason)}")
@@ -140,7 +140,12 @@ defmodule Prismatic.MCP.Tools.PrologValidation do
     agent_spec = %{
       id: agent_id,
       type: "prolog_validation",
-      capabilities: ["logical_inference", "fact_validation", "consistency_checking", "rule_application"],
+      capabilities: [
+        "logical_inference",
+        "fact_validation",
+        "consistency_checking",
+        "rule_application"
+      ],
       config: %{
         timeout: :timer.minutes(5),
         consciousness_level: :l6_abstraction

@@ -35,7 +35,8 @@ defmodule Prismatic.MCP.Events.StreamWorker do
 
   alias Plug.Conn
 
-  @heartbeat_interval 15_000  # 15 seconds
+  # 15 seconds
+  @heartbeat_interval 15_000
 
   defstruct [
     :conn,
@@ -146,7 +147,10 @@ defmodule Prismatic.MCP.Events.StreamWorker do
           {:noreply, updated_state}
 
         {:error, reason} ->
-          Logger.warning("Failed to send SSE event to client #{state.client_id}: #{inspect(reason)}")
+          Logger.warning(
+            "Failed to send SSE event to client #{state.client_id}: #{inspect(reason)}"
+          )
+
           {:stop, :normal, state}
       end
     else

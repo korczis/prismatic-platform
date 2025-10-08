@@ -57,7 +57,13 @@ defmodule Prismatic.MCP.Claude.Commands do
 
   # Category definitions
   @categories %{
-    "intelligence" => ["investigate", "email-osint", "ghost-recon", "delta-force", "osint-engines"],
+    "intelligence" => [
+      "investigate",
+      "email-osint",
+      "ghost-recon",
+      "delta-force",
+      "osint-engines"
+    ],
     "development" => ["commit", "deploy", "health", "test", "perf-profile"],
     "integration" => ["connect", "livebook", "integrate", "migrate"],
     "strategic" => ["archer-supreme", "operation-order", "emergency"],
@@ -84,15 +90,17 @@ defmodule Prismatic.MCP.Claude.Commands do
   @spec list(map()) :: {:ok, map()} | {:error, term()}
   def list(params \\ %{}) do
     try do
-      commands = get_all_commands()
-      |> filter_by_category(params[:category])
-      |> filter_by_search(params[:search])
-      |> limit_results(params[:limit] || 100)
+      commands =
+        get_all_commands()
+        |> filter_by_category(params[:category])
+        |> filter_by_search(params[:search])
+        |> limit_results(params[:limit] || 100)
 
-      {:ok, %{
-        commands: commands,
-        total: length(commands)
-      }}
+      {:ok,
+       %{
+         commands: commands,
+         total: length(commands)
+       }}
     rescue
       error ->
         Logger.error("Failed to list commands: #{inspect(error)}")
@@ -236,10 +244,11 @@ defmodule Prismatic.MCP.Claude.Commands do
       command_name = "/" <> filename
 
       # Extract title from first H1
-      title = case Regex.run(~r/^#\s+(.+)$/m, content) do
-        [_, title] -> String.trim(title)
-        _ -> filename
-      end
+      title =
+        case Regex.run(~r/^#\s+(.+)$/m, content) do
+          [_, title] -> String.trim(title)
+          _ -> filename
+        end
 
       # Extract description from markdown
       description = extract_description(content)
@@ -277,18 +286,20 @@ defmodule Prismatic.MCP.Claude.Commands do
   end
 
   defp filter_by_category(commands, nil), do: commands
+
   defp filter_by_category(commands, category) do
     Enum.filter(commands, fn cmd -> cmd.category == category end)
   end
 
   defp filter_by_search(commands, nil), do: commands
+
   defp filter_by_search(commands, search) do
     search_lower = String.downcase(search)
 
     Enum.filter(commands, fn cmd ->
       String.contains?(String.downcase(cmd.name), search_lower) ||
-      String.contains?(String.downcase(cmd.description), search_lower) ||
-      String.contains?(String.downcase(cmd.title), search_lower)
+        String.contains?(String.downcase(cmd.description), search_lower) ||
+        String.contains?(String.downcase(cmd.title), search_lower)
     end)
   end
 
@@ -324,19 +335,20 @@ defmodule Prismatic.MCP.Claude.Commands do
       # Extract sections
       sections = extract_sections(content)
 
-      {:ok, %{
-        name: command_name,
-        filename: filename,
-        title: extract_title(content),
-        description: extract_description(content),
-        category: determine_category(filename),
-        usage: sections["usage"] || sections["Usage"] || "",
-        examples: extract_examples(content),
-        features: extract_features(content),
-        parameters: extract_parameters(content),
-        file_path: file_path,
-        raw_content: content
-      }}
+      {:ok,
+       %{
+         name: command_name,
+         filename: filename,
+         title: extract_title(content),
+         description: extract_description(content),
+         category: determine_category(filename),
+         usage: sections["usage"] || sections["Usage"] || "",
+         examples: extract_examples(content),
+         features: extract_features(content),
+         parameters: extract_parameters(content),
+         file_path: file_path,
+         raw_content: content
+       }}
     rescue
       error ->
         Logger.error("Failed to parse command file #{file_path}: #{inspect(error)}")
@@ -361,6 +373,7 @@ defmodule Prismatic.MCP.Claude.Commands do
       [heading, content], acc ->
         heading_text = String.trim(heading)
         Map.put(acc, heading_text, String.trim(content))
+
       [content], acc ->
         Map.put(acc, "_intro", String.trim(content))
     end)
@@ -378,6 +391,7 @@ defmodule Prismatic.MCP.Claude.Commands do
       [_, features_text] ->
         Regex.scan(~r/^[-*]\s+(.+)$/m, features_text)
         |> Enum.map(fn [_, feature] -> String.trim(feature) end)
+
       _ ->
         []
     end
@@ -389,6 +403,7 @@ defmodule Prismatic.MCP.Claude.Commands do
       [_, params_text] ->
         # Parse markdown table or list
         parse_parameters(params_text)
+
       _ ->
         []
     end

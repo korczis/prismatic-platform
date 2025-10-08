@@ -31,11 +31,14 @@ defmodule Prismatic.MCP.Exec.IntrospectionHandler do
 
     case Introspection.list_modules(opts) do
       {:ok, modules} ->
-        {:ok, %{
-          modules: Enum.map(modules, &to_string/1),
-          count: length(modules)
-        }}
-      error -> error
+        {:ok,
+         %{
+           modules: Enum.map(modules, &to_string/1),
+           count: length(modules)
+         }}
+
+      error ->
+        error
     end
   end
 
@@ -51,13 +54,15 @@ defmodule Prismatic.MCP.Exec.IntrospectionHandler do
   end
 
   def execute("introspect.supervision_tree", %{"supervisor" => supervisor_str}) do
-    supervisor = case supervisor_str do
-      "pid:" <> pid_str ->
-        # Parse PID string
-        pid_str |> :erlang.list_to_pid() |> String.to_charlist()
-      _ ->
-        String.to_existing_atom(supervisor_str)
-    end
+    supervisor =
+      case supervisor_str do
+        "pid:" <> pid_str ->
+          # Parse PID string
+          pid_str |> :erlang.list_to_pid() |> String.to_charlist()
+
+        _ ->
+          String.to_existing_atom(supervisor_str)
+      end
 
     case Introspection.supervision_tree(supervisor) do
       {:ok, tree} -> {:ok, serialize_supervision_tree(tree)}
@@ -71,11 +76,15 @@ defmodule Prismatic.MCP.Exec.IntrospectionHandler do
     case Introspection.list_genservers() do
       {:ok, processes} ->
         filtered = filter_processes(processes, args["filter"])
-        {:ok, %{
-          processes: Enum.map(filtered, &serialize_process_info/1),
-          count: length(filtered)
-        }}
-      error -> error
+
+        {:ok,
+         %{
+           processes: Enum.map(filtered, &serialize_process_info/1),
+           count: length(filtered)
+         }}
+
+      error ->
+        error
     end
   end
 
@@ -83,35 +92,39 @@ defmodule Prismatic.MCP.Exec.IntrospectionHandler do
     module = String.to_existing_atom(module_str)
     direction = Map.get(args, "direction", "both")
 
-    result = case direction do
-      "forward" ->
-        with {:ok, deps} <- Introspection.module_dependencies(module) do
-          {:ok, %{
-            module: module_str,
-            forward_dependencies: Enum.map(deps, &to_string/1),
-            reverse_dependencies: []
-          }}
-        end
+    result =
+      case direction do
+        "forward" ->
+          with {:ok, deps} <- Introspection.module_dependencies(module) do
+            {:ok,
+             %{
+               module: module_str,
+               forward_dependencies: Enum.map(deps, &to_string/1),
+               reverse_dependencies: []
+             }}
+          end
 
-      "reverse" ->
-        with {:ok, deps} <- Introspection.reverse_dependencies(module) do
-          {:ok, %{
-            module: module_str,
-            forward_dependencies: [],
-            reverse_dependencies: Enum.map(deps, &to_string/1)
-          }}
-        end
+        "reverse" ->
+          with {:ok, deps} <- Introspection.reverse_dependencies(module) do
+            {:ok,
+             %{
+               module: module_str,
+               forward_dependencies: [],
+               reverse_dependencies: Enum.map(deps, &to_string/1)
+             }}
+          end
 
-      "both" ->
-        with {:ok, forward} <- Introspection.module_dependencies(module),
-             {:ok, reverse} <- Introspection.reverse_dependencies(module) do
-          {:ok, %{
-            module: module_str,
-            forward_dependencies: Enum.map(forward, &to_string/1),
-            reverse_dependencies: Enum.map(reverse, &to_string/1)
-          }}
-        end
-    end
+        "both" ->
+          with {:ok, forward} <- Introspection.module_dependencies(module),
+               {:ok, reverse} <- Introspection.reverse_dependencies(module) do
+            {:ok,
+             %{
+               module: module_str,
+               forward_dependencies: Enum.map(forward, &to_string/1),
+               reverse_dependencies: Enum.map(reverse, &to_string/1)
+             }}
+          end
+      end
 
     result
   rescue
@@ -133,23 +146,26 @@ defmodule Prismatic.MCP.Exec.IntrospectionHandler do
   defp build_module_opts(args) do
     opts = []
 
-    opts = if pattern = args["pattern"] do
-      Keyword.put(opts, :pattern, Regex.compile!(pattern))
-    else
-      opts
-    end
+    opts =
+      if pattern = args["pattern"] do
+        Keyword.put(opts, :pattern, Regex.compile!(pattern))
+      else
+        opts
+      end
 
-    opts = if app = args["application"] do
-      Keyword.put(opts, :application, String.to_existing_atom(app))
-    else
-      opts
-    end
+    opts =
+      if app = args["application"] do
+        Keyword.put(opts, :application, String.to_existing_atom(app))
+      else
+        opts
+      end
 
-    opts = if behaviours = args["behaviours"] do
-      Keyword.put(opts, :behaviours, Enum.map(behaviours, &String.to_existing_atom/1))
-    else
-      opts
-    end
+    opts =
+      if behaviours = args["behaviours"] do
+        Keyword.put(opts, :behaviours, Enum.map(behaviours, &String.to_existing_atom/1))
+      else
+        opts
+      end
 
     opts
   rescue
@@ -181,10 +197,13 @@ defmodule Prismatic.MCP.Exec.IntrospectionHandler do
     Enum.map(types, fn
       {:type, type_def} ->
         %{kind: "type", definition: inspect(type_def)}
+
       {:opaque, type_def} ->
         %{kind: "opaque", definition: inspect(type_def)}
+
       {:typep, type_def} ->
         %{kind: "typep", definition: inspect(type_def)}
+
       other ->
         %{kind: "unknown", definition: inspect(other)}
     end)
@@ -200,6 +219,7 @@ defmodule Prismatic.MCP.Exec.IntrospectionHandler do
   defp serialize_attribute_value(val) when is_list(val) do
     Enum.map(val, &serialize_attribute_value/1)
   end
+
   defp serialize_attribute_value(val) when is_atom(val), do: to_string(val)
   defp serialize_attribute_value(val) when is_binary(val), do: val
   defp serialize_attribute_value(val), do: inspect(val)
@@ -212,29 +232,32 @@ defmodule Prismatic.MCP.Exec.IntrospectionHandler do
   end
 
   defp serialize_version(nil), do: nil
+
   defp serialize_version(version) when is_list(version) do
     version |> :erlang.md5() |> Base.encode16(case: :lower)
   end
+
   defp serialize_version(version), do: to_string(version)
 
   defp serialize_supervision_tree(tree) do
     %{
       supervisor: serialize_process_name(tree.supervisor),
       pid: serialize_pid(tree.pid),
-      children: Enum.map(tree.children, fn child ->
-        base = %{
-          name: serialize_process_name(child.name),
-          pid: serialize_pid(child.pid),
-          type: to_string(child.type),
-          modules: Enum.map(child.modules, &to_string/1)
-        }
+      children:
+        Enum.map(tree.children, fn child ->
+          base = %{
+            name: serialize_process_name(child.name),
+            pid: serialize_pid(child.pid),
+            type: to_string(child.type),
+            modules: Enum.map(child.modules, &to_string/1)
+          }
 
-        if child[:children] do
-          Map.put(base, :children, Enum.map(child.children, &serialize_supervision_tree/1))
-        else
-          base
-        end
-      end)
+          if child[:children] do
+            Map.put(base, :children, Enum.map(child.children, &serialize_supervision_tree/1))
+          else
+            base
+          end
+        end)
     }
   end
 
@@ -254,11 +277,14 @@ defmodule Prismatic.MCP.Exec.IntrospectionHandler do
   defp serialize_pid(pid) when is_pid(pid) do
     pid |> :erlang.pid_to_list() |> to_string()
   end
+
   defp serialize_pid(other), do: inspect(other)
 
   defp filter_processes(processes, nil), do: processes
+
   defp filter_processes(processes, filter) when is_binary(filter) do
     regex = Regex.compile!(filter, "i")
+
     Enum.filter(processes, fn proc ->
       name_str = serialize_process_name(proc.name)
       Regex.match?(regex, name_str)

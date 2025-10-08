@@ -36,8 +36,8 @@ defmodule Prismatic.MCP.Events do
 
   require Logger
 
-  @heartbeat_interval 15_000  # 15 seconds
-  # @max_reconnect_time 300_000  # 5 minutes (currently unused)
+  # 15 seconds
+  @heartbeat_interval 15_000
 
   @doc """
   Start Server-Sent Events stream for a client.
@@ -84,15 +84,16 @@ defmodule Prismatic.MCP.Events do
       subscribe_to_topics(filter, topics)
 
       # Send initial connection event
-      conn = send_sse_event(conn, %{
-        id: "connect_#{client_id}",
-        event: "connected",
-        data: %{
-          client_id: client_id,
-          timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
-          heartbeat_interval_ms: @heartbeat_interval
-        }
-      })
+      conn =
+        send_sse_event(conn, %{
+          id: "connect_#{client_id}",
+          event: "connected",
+          data: %{
+            client_id: client_id,
+            timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+            heartbeat_interval_ms: @heartbeat_interval
+          }
+        })
 
       # Catch up on missed events if reconnecting
       conn =
@@ -107,6 +108,7 @@ defmodule Prismatic.MCP.Events do
 
       # Emit telemetry stop event
       duration = System.monotonic_time() - start_time
+
       :telemetry.execute(
         [:prismatic, :mcp, :events, :stream, :stop],
         %{duration: duration},
@@ -117,12 +119,17 @@ defmodule Prismatic.MCP.Events do
     rescue
       e ->
         duration = System.monotonic_time() - start_time
+
         :telemetry.execute(
           [:prismatic, :mcp, :events, :stream, :exception],
           %{duration: duration},
           Map.merge(metadata, %{kind: :error, reason: Exception.message(e)})
         )
-        Logger.error("Failed to start SSE stream for client #{client_id}: #{Exception.message(e)}")
+
+        Logger.error(
+          "Failed to start SSE stream for client #{client_id}: #{Exception.message(e)}"
+        )
+
         cleanup_stream(client_id)
         conn
     end
@@ -328,12 +335,17 @@ defmodule Prismatic.MCP.Events do
     rescue
       e ->
         duration = System.monotonic_time() - start_time
+
         :telemetry.execute(
           [:prismatic, :mcp, :events, :broadcast, :exception],
           %{duration: duration},
           Map.merge(metadata, %{kind: :error, reason: Exception.message(e)})
         )
-        Logger.error("Failed to broadcast event #{event_type} on channel #{channel}: #{Exception.message(e)}")
+
+        Logger.error(
+          "Failed to broadcast event #{event_type} on channel #{channel}: #{Exception.message(e)}"
+        )
+
         :ok
     end
   end
