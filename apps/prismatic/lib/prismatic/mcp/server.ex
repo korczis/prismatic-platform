@@ -429,9 +429,27 @@ defmodule Prismatic.MCP.Server do
   end
 
   defp handle_resources_list(message) do
-    # TODO: Implement resource management
-    # For now, return empty list
-    result = %{resources: []}
+    params = message.params || %{}
+
+    # Extract options from params
+    opts = []
+
+    opts =
+      if scheme = Map.get(params, :scheme) || Map.get(params, "scheme") do
+        Keyword.put(opts, :scheme, scheme)
+      else
+        opts
+      end
+
+    opts =
+      if limit = Map.get(params, :limit) || Map.get(params, "limit") do
+        Keyword.put(opts, :limit, limit)
+      else
+        opts
+      end
+
+    resources = Prismatic.MCP.Resources.list_resources(opts)
+    result = %{resources: resources}
     {:ok, Protocol.success_response(message.id, result)}
   end
 
@@ -439,36 +457,136 @@ defmodule Prismatic.MCP.Server do
     params = message.params || %{}
     uri = Map.get(params, :uri) || Map.get(params, "uri")
 
-    # TODO: Implement resource reading
-    # For now, return not found
-    {:ok,
-     Protocol.error_response(
-       message.id,
-       :resource_not_found,
-       "Resource not found",
-       %{uri: uri}
-     )}
+    case Prismatic.MCP.Resources.read_resource(uri) do
+      {:ok, content} ->
+        result = %{
+          contents: [content]
+        }
+
+        {:ok, Protocol.success_response(message.id, result)}
+
+      {:error, :not_found} ->
+        {:ok,
+         Protocol.error_response(
+           message.id,
+           :resource_not_found,
+           "Resource not found",
+           %{uri: uri}
+         )}
+
+      {:error, reason} ->
+        {:ok,
+         Protocol.error_response(
+           message.id,
+           :internal_error,
+           "Failed to read resource",
+           %{uri: uri, reason: inspect(reason)}
+         )}
+    end
   end
 
   defp handle_prompts_list(message) do
-    # TODO: Integrate with Prismatic.Prompts
-    result = %{prompts: []}
+    params = message.params || %{}
+
+    # Build filters from params
+    filters = %{}
+
+    filters =
+      if search = Map.get(params, :search) || Map.get(params, "search") do
+        Map.put(filters, :search, search)
+      else
+        filters
+      end
+
+    filters =
+      if tags = Map.get(params, :tags) || Map.get(params, "tags") do
+        Map.put(filters, :tags, tags)
+      else
+        filters
+      end
+
+    filters =
+      if category = Map.get(params, :category) || Map.get(params, "category") do
+        Map.put(filters, :tags, [category])
+      else
+        filters
+      end
+
+    # Build pagination options
+    opts = %{}
+
+    opts =
+      if limit = Map.get(params, :limit) || Map.get(params, "limit") do
+        Map.put(opts, :page_size, limit)
+      else
+        Map.put(opts, :page_size, 50)
+      end
+
+    # List prompts using the Prompts context
+    prompts = PrismaticWeb.Contexts.Prompts.list_prompts(filters, opts)
+
+    # Format for MCP protocol
+    formatted_prompts =
+      Enum.map(prompts, fn prompt ->
+        %{
+          name: prompt.slug,
+          description: prompt.description || prompt.title,
+          arguments: format_prompt_arguments(prompt.variables)
+        }
+      end)
+
+    result = %{prompts: formatted_prompts}
     {:ok, Protocol.success_response(message.id, result)}
   end
 
   defp handle_prompts_get(message) do
     params = message.params || %{}
-    _prompt_name = Map.get(params, :name) || Map.get(params, "name")
+    prompt_name = Map.get(params, :name) || Map.get(params, "name")
 
-    # TODO: Integrate with Prismatic.Prompts
-    {:ok,
-     Protocol.error_response(
-       message.id,
-       :resource_not_found,
-       "Prompt not found",
-       nil
-     )}
+    case PrismaticWeb.Contexts.Prompts.get_prompt_by_slug(prompt_name) do
+      nil ->
+        {:ok,
+         Protocol.error_response(
+           message.id,
+           :resource_not_found,
+           "Prompt not found",
+           %{name: prompt_name}
+         )}
+
+      prompt ->
+        result = %{
+          name: prompt.slug,
+          description: prompt.description || prompt.title,
+          arguments: format_prompt_arguments(prompt.variables),
+          messages: [
+            %{
+              role: "user",
+              content: %{
+                type: "text",
+                text: prompt.body
+              }
+            }
+          ]
+        }
+
+        {:ok, Protocol.success_response(message.id, result)}
+    end
   end
+
+  # Helper to format prompt variables for MCP protocol
+  defp format_prompt_arguments(nil), do: []
+
+  defp format_prompt_arguments(variables) when is_map(variables) do
+    Enum.map(variables, fn {name, var_config} ->
+      %{
+        name: name,
+        description: var_config["description"] || "Variable #{name}",
+        required: !Map.has_key?(var_config, "default")
+      }
+    end)
+  end
+
+  defp format_prompt_arguments(_), do: []
 
   # ============================================================================
   # Introspection Handlers (BEAM VM Capabilities)
