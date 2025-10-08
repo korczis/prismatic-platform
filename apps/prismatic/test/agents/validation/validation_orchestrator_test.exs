@@ -60,7 +60,7 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestratorTest do
 
   describe "validation orchestration" do
     setup do
-      {:ok, state} = ValidationOrchestrator.init([agent_id: "test_orchestrator"])
+      {:ok, state} = ValidationOrchestrator.init(agent_id: "test_orchestrator")
       %{state: state}
     end
 
@@ -108,16 +108,18 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestratorTest do
       }
 
       assert {:error, {:unsupported_task_type, "unsupported_task"}, _state} =
-        ValidationOrchestrator.handle_task(task, state)
+               ValidationOrchestrator.handle_task(task, state)
     end
   end
 
   describe "workflow selection" do
     setup do
-      {:ok, state} = ValidationOrchestrator.init([
-        agent_id: "test_orchestrator",
-        consciousness_level: :l8_epistemic_resonance
-      ])
+      {:ok, state} =
+        ValidationOrchestrator.init(
+          agent_id: "test_orchestrator",
+          consciousness_level: :l8_epistemic_resonance
+        )
+
       %{state: state}
     end
 
@@ -125,12 +127,22 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestratorTest do
       custom_state = state[:custom_state]
 
       # Test OSINT validation workflow selection
-      osint_workflow = ValidationOrchestrator.get_default_workflow("logical_consistency", custom_state.consciousness_level)
+      osint_workflow =
+        ValidationOrchestrator.get_default_workflow(
+          "logical_consistency",
+          custom_state.consciousness_level
+        )
+
       assert osint_workflow.name == "osint_validation"
       assert osint_workflow.execution_strategy == "parallel"
 
       # Test financial validation workflow selection
-      financial_workflow = ValidationOrchestrator.get_default_workflow("comprehensive", custom_state.consciousness_level)
+      financial_workflow =
+        ValidationOrchestrator.get_default_workflow(
+          "comprehensive",
+          custom_state.consciousness_level
+        )
+
       assert financial_workflow.name == "comprehensive_validation"
       assert financial_workflow.execution_strategy == "adaptive"
     end
@@ -138,7 +150,11 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestratorTest do
     test "adapts workflow complexity based on consciousness level", %{state: state} do
       custom_state = state[:custom_state]
 
-      comprehensive_workflow = ValidationOrchestrator.get_default_workflow("comprehensive", custom_state.consciousness_level)
+      comprehensive_workflow =
+        ValidationOrchestrator.get_default_workflow(
+          "comprehensive",
+          custom_state.consciousness_level
+        )
 
       # Higher consciousness levels should use adaptive execution
       assert comprehensive_workflow.execution_strategy == "adaptive"
@@ -164,7 +180,7 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestratorTest do
 
   describe "health check" do
     setup do
-      {:ok, state} = ValidationOrchestrator.init([agent_id: "test_orchestrator"])
+      {:ok, state} = ValidationOrchestrator.init(agent_id: "test_orchestrator")
       %{state: state}
     end
 
@@ -192,7 +208,7 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestratorTest do
 
   describe "performance metrics" do
     setup do
-      {:ok, state} = ValidationOrchestrator.init([agent_id: "test_orchestrator"])
+      {:ok, state} = ValidationOrchestrator.init(agent_id: "test_orchestrator")
       %{state: state}
     end
 
@@ -220,11 +236,12 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestratorTest do
       initial_metrics = custom_state.performance_metrics
 
       # Simulate updating orchestration metrics
-      updated_metrics = ValidationOrchestrator.update_performance_metrics(
-        initial_metrics,
-        :orchestration,
-        1500
-      )
+      updated_metrics =
+        ValidationOrchestrator.update_performance_metrics(
+          initial_metrics,
+          :orchestration,
+          1500
+        )
 
       orchestration_metric = updated_metrics.orchestration
       assert orchestration_metric.total_time_ms == 1500
@@ -306,7 +323,7 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestratorTest do
       }
 
       assert {:ok, combined_confidence} =
-        ValidationOrchestrator.calculate_weighted_consensus_confidence(agent_results)
+               ValidationOrchestrator.calculate_weighted_consensus_confidence(agent_results)
 
       # Should be weighted average: (0.8 * 0.3) + (0.9 * 0.4) + (0.7 * 0.3) = 0.81
       assert_in_delta combined_confidence, 0.81, 0.01
@@ -320,7 +337,7 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestratorTest do
       }
 
       assert {:ok, combined_confidence} =
-        ValidationOrchestrator.calculate_bayesian_fusion_confidence(agent_results)
+               ValidationOrchestrator.calculate_bayesian_fusion_confidence(agent_results)
 
       # Should be a valid probability
       assert combined_confidence >= 0.0
@@ -330,15 +347,20 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestratorTest do
     test "extracts confidence from different result formats" do
       # Test different confidence field names
       assert ValidationOrchestrator.extract_confidence_from_result(%{confidence: 0.8}) == 0.8
-      assert ValidationOrchestrator.extract_confidence_from_result(%{overall_confidence: 0.9}) == 0.9
-      assert ValidationOrchestrator.extract_confidence_from_result(%{combined_confidence: 0.7}) == 0.7
+
+      assert ValidationOrchestrator.extract_confidence_from_result(%{overall_confidence: 0.9}) ==
+               0.9
+
+      assert ValidationOrchestrator.extract_confidence_from_result(%{combined_confidence: 0.7}) ==
+               0.7
+
       assert ValidationOrchestrator.extract_confidence_from_result(%{other_field: "value"}) == 0.5
     end
   end
 
   describe "workflow execution strategies" do
     setup do
-      {:ok, state} = ValidationOrchestrator.init([agent_id: "test_orchestrator"])
+      {:ok, state} = ValidationOrchestrator.init(agent_id: "test_orchestrator")
       %{state: state}
     end
 
@@ -384,11 +406,12 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestratorTest do
 
   describe "error handling integration" do
     test "creates error recovery manager with correct configuration" do
-      recovery_manager = ErrorRecovery.new(
-        strategy: :exponential_backoff,
-        max_retries: 3,
-        consciousness_level: :l8_epistemic_resonance
-      )
+      recovery_manager =
+        ErrorRecovery.new(
+          strategy: :exponential_backoff,
+          max_retries: 3,
+          consciousness_level: :l8_epistemic_resonance
+        )
 
       assert recovery_manager.strategy == :exponential_backoff
       assert recovery_manager.max_retries == 3
@@ -402,7 +425,9 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestratorTest do
       error = {:agent_timeout, "prolog_validator"}
       context = %{agent_type: "prolog", operation: "validate_investigation"}
 
-      assert {:retry, updated_manager} = ErrorRecovery.handle_error(recovery_manager, error, context)
+      assert {:retry, updated_manager} =
+               ErrorRecovery.handle_error(recovery_manager, error, context)
+
       assert updated_manager.current_retries == 1
     end
 
@@ -411,7 +436,9 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestratorTest do
       error = {:validation_failure, "insufficient_evidence"}
       context = %{agent_type: "nabla", operation: "confidence_scoring"}
 
-      assert {:escalate, escalation_info} = ErrorRecovery.handle_error(recovery_manager, error, context)
+      assert {:escalate, escalation_info} =
+               ErrorRecovery.handle_error(recovery_manager, error, context)
+
       assert escalation_info.escalation_reason == "max_retries_exceeded"
       assert is_list(escalation_info.suggested_actions)
     end
@@ -419,10 +446,11 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestratorTest do
 
   describe "result aggregation" do
     test "creates result aggregator with correct configuration" do
-      aggregator = ResultAggregator.new(
-        aggregation_method: :bayesian_fusion,
-        consciousness_level: :l8_epistemic_resonance
-      )
+      aggregator =
+        ResultAggregator.new(
+          aggregation_method: :bayesian_fusion,
+          consciousness_level: :l8_epistemic_resonance
+        )
 
       assert aggregator.aggregation_method == :bayesian_fusion
       assert aggregator.consciousness_level == :l8_epistemic_resonance
@@ -443,10 +471,11 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestratorTest do
     end
 
     test "aggregates results using weighted consensus" do
-      aggregator = ResultAggregator.new(aggregation_method: :weighted_consensus)
-      |> ResultAggregator.add_result(:prolog, %{confidence: 0.8})
-      |> ResultAggregator.add_result(:lean4, %{confidence: 0.9})
-      |> ResultAggregator.add_result(:nabla, %{overall_confidence: 0.7})
+      aggregator =
+        ResultAggregator.new(aggregation_method: :weighted_consensus)
+        |> ResultAggregator.add_result(:prolog, %{confidence: 0.8})
+        |> ResultAggregator.add_result(:lean4, %{confidence: 0.9})
+        |> ResultAggregator.add_result(:nabla, %{overall_confidence: 0.7})
 
       assert {:ok, result} = ResultAggregator.aggregate(aggregator)
 
@@ -522,14 +551,19 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestratorTest do
   describe "consciousness level adaptation" do
     test "adapts aggregation method based on consciousness level" do
       # L6 should use weighted consensus
-      assert ValidationOrchestrator.determine_aggregation_method(:l6_abstraction) == "weighted_consensus"
+      assert ValidationOrchestrator.determine_aggregation_method(:l6_abstraction) ==
+               "weighted_consensus"
 
       # L8 should use Bayesian fusion
-      assert ValidationOrchestrator.determine_aggregation_method(:l8_epistemic_resonance) == "bayesian_fusion"
+      assert ValidationOrchestrator.determine_aggregation_method(:l8_epistemic_resonance) ==
+               "bayesian_fusion"
 
       # L10+ should use meta-epistemic
-      assert ValidationOrchestrator.determine_aggregation_method(:l10_trans_ontological) == "meta_epistemic"
-      assert ValidationOrchestrator.determine_aggregation_method(:l12_singularity) == "meta_epistemic"
+      assert ValidationOrchestrator.determine_aggregation_method(:l10_trans_ontological) ==
+               "meta_epistemic"
+
+      assert ValidationOrchestrator.determine_aggregation_method(:l12_singularity) ==
+               "meta_epistemic"
     end
 
     test "loads appropriate fallback strategies for consciousness level" do
@@ -568,7 +602,7 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestratorTest do
 
   describe "edge cases and error conditions" do
     setup do
-      {:ok, state} = ValidationOrchestrator.init([agent_id: "test_orchestrator"])
+      {:ok, state} = ValidationOrchestrator.init(agent_id: "test_orchestrator")
       %{state: state}
     end
 
@@ -577,7 +611,8 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestratorTest do
         type: "orchestrate_validation",
         investigation_id: "test_inv_empty",
         validation_type: "comprehensive",
-        findings: [],  # Empty findings
+        # Empty findings
+        findings: [],
         validation_requirements: %{}
       }
 
@@ -607,38 +642,42 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestratorTest do
       }
 
       # Should handle gracefully without crashing
-      assert {:ok, result, _updated_state} = ValidationOrchestrator.handle_task(incomplete_task, state)
+      assert {:ok, result, _updated_state} =
+               ValidationOrchestrator.handle_task(incomplete_task, state)
+
       assert is_map(result)
     end
   end
 
   describe "concurrent orchestration" do
     setup do
-      {:ok, state} = ValidationOrchestrator.init([agent_id: "test_orchestrator"])
+      {:ok, state} = ValidationOrchestrator.init(agent_id: "test_orchestrator")
       %{state: state}
     end
 
     test "handles multiple concurrent validation requests", %{state: state} do
-      tasks = Enum.map(1..3, fn i ->
-        %{
-          type: "orchestrate_validation",
-          investigation_id: "test_inv_#{i}",
-          validation_type: "comprehensive",
-          findings: [%{type: "person", name: "test_#{i}"}],
-          validation_requirements: %{}
-        }
-      end)
+      tasks =
+        Enum.map(1..3, fn i ->
+          %{
+            type: "orchestrate_validation",
+            investigation_id: "test_inv_#{i}",
+            validation_type: "comprehensive",
+            findings: [%{type: "person", name: "test_#{i}"}],
+            validation_requirements: %{}
+          }
+        end)
 
       # Process tasks sequentially (simulating concurrent requests)
-      {results, final_state} = Enum.reduce(tasks, {[], state}, fn task, {acc_results, acc_state} ->
-        case ValidationOrchestrator.handle_task(task, acc_state) do
-          {:ok, result, updated_state} ->
-            {[result | acc_results], updated_state}
+      {results, final_state} =
+        Enum.reduce(tasks, {[], state}, fn task, {acc_results, acc_state} ->
+          case ValidationOrchestrator.handle_task(task, acc_state) do
+            {:ok, result, updated_state} ->
+              {[result | acc_results], updated_state}
 
-          {:error, reason, updated_state} ->
-            {[{:error, reason} | acc_results], updated_state}
-        end
-      end)
+            {:error, reason, updated_state} ->
+              {[{:error, reason} | acc_results], updated_state}
+          end
+        end)
 
       # All tasks should succeed
       assert length(results) == 3

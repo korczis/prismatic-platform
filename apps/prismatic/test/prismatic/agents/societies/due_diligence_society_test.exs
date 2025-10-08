@@ -11,7 +11,8 @@ defmodule Prismatic.Agents.Societies.DueDiligenceSocietyTest do
       {:ok, investigation_id} = DueDiligenceSociety.start("Test Corporation")
 
       assert is_binary(investigation_id)
-      assert String.length(investigation_id) == 32  # UUID without dashes
+      # UUID without dashes
+      assert String.length(investigation_id) == 32
     end
 
     test "returns list of configured providers" do

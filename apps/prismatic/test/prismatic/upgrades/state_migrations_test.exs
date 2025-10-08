@@ -74,7 +74,13 @@ defmodule Prismatic.Upgrades.StateMigrationsTest do
                 )
             ) do
         original_queue = :queue.from_list(queue_items)
-        state = %{queue: original_queue, in_flight: %{}, max_concurrent: 4, task_supervisor: self()}
+
+        state = %{
+          queue: original_queue,
+          in_flight: %{},
+          max_concurrent: 4,
+          task_supervisor: self()
+        }
 
         # Run migration twice
         {:ok, result1} = ExecServer.code_change("1.1.0", state, nil)
@@ -265,7 +271,9 @@ defmodule Prismatic.Upgrades.StateMigrationsTest do
       # Migrate backward v1.1.0 → v1.0.0
       # (In practice would need downgrade logic, here we just verify state structure)
       queue_items = :queue.to_list(v1_1_state.queue)
-      restored_queue = :queue.from_list(Enum.map(queue_items, &Map.take(&1, [:execution_id, :tool_name])))
+
+      restored_queue =
+        :queue.from_list(Enum.map(queue_items, &Map.take(&1, [:execution_id, :tool_name])))
 
       restored_state = %{
         queue: restored_queue,

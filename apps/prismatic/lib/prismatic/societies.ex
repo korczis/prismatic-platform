@@ -255,7 +255,8 @@ defmodule Prismatic.Societies do
       {:ok, %SocietyMember{}}
 
   """
-  @spec add_member(Society.t(), String.t(), atom()) :: {:ok, SocietyMember.t()} | {:error, Ecto.Changeset.t()}
+  @spec add_member(Society.t(), String.t(), atom()) ::
+          {:ok, SocietyMember.t()} | {:error, Ecto.Changeset.t()}
   def add_member(%Society{} = society, agent_id, role) do
     %SocietyMember{}
     |> SocietyMember.changeset(%{
@@ -326,7 +327,8 @@ defmodule Prismatic.Societies do
   @doc """
   Changes a member's role in a society.
   """
-  @spec change_role(Society.t(), String.t(), atom()) :: {:ok, SocietyMember.t()} | {:error, term()}
+  @spec change_role(Society.t(), String.t(), atom()) ::
+          {:ok, SocietyMember.t()} | {:error, term()}
   def change_role(%Society{} = society, agent_id, new_role) do
     case Repo.get_by(SocietyMember, society_id: society.id, agent_id: agent_id) do
       nil ->
@@ -747,27 +749,34 @@ defmodule Prismatic.Societies do
     active_societies = list_active_societies()
 
     # Get task statistics
-    task_stats = from(t in SocietyTask,
-      select: %{
-        total: count(t.id),
-        completed: count(t.id) |> filter(t.status == :completed),
-        failed: count(t.id) |> filter(t.status == :failed),
-        in_progress: count(t.id) |> filter(t.status == :in_progress)
-      }
-    ) |> Repo.one()
+    task_stats =
+      from(t in SocietyTask,
+        select: %{
+          total: count(t.id),
+          completed: count(t.id) |> filter(t.status == :completed),
+          failed: count(t.id) |> filter(t.status == :failed),
+          in_progress: count(t.id) |> filter(t.status == :in_progress)
+        }
+      )
+      |> Repo.one()
 
     # Get member statistics
-    member_stats = from(m in SocietyMember,
-      select: %{
-        total: count(m.id),
-        active: count(m.id) |> filter(m.status == :active)
-      }
-    ) |> Repo.one()
+    member_stats =
+      from(m in SocietyMember,
+        select: %{
+          total: count(m.id),
+          active: count(m.id) |> filter(m.status == :active)
+        }
+      )
+      |> Repo.one()
 
     %{
       total_societies: length(societies),
       active_societies: length(active_societies),
-      societies_by_type: Enum.group_by(societies, & &1.type) |> Enum.map(fn {type, list} -> {type, length(list)} end) |> Map.new(),
+      societies_by_type:
+        Enum.group_by(societies, & &1.type)
+        |> Enum.map(fn {type, list} -> {type, length(list)} end)
+        |> Map.new(),
       task_stats: task_stats || %{total: 0, completed: 0, failed: 0, in_progress: 0},
       member_stats: member_stats || %{total: 0, active: 0},
       runtime_societies: SocietyRegistry.list_running_societies()
@@ -786,13 +795,20 @@ defmodule Prismatic.Societies do
     %{
       society: society,
       member_count: length(members),
-      members_by_role: Enum.group_by(members, & &1.role) |> Enum.map(fn {role, list} -> {role, length(list)} end) |> Map.new(),
+      members_by_role:
+        Enum.group_by(members, & &1.role)
+        |> Enum.map(fn {role, list} -> {role, length(list)} end)
+        |> Map.new(),
       task_count: length(tasks),
-      tasks_by_status: Enum.group_by(tasks, & &1.status) |> Enum.map(fn {status, list} -> {status, length(list)} end) |> Map.new(),
-      runtime_status: case SocietyRegistry.lookup_society(society_id) do
-        {:ok, _pid} -> :running
-        {:error, :not_found} -> :stopped
-      end
+      tasks_by_status:
+        Enum.group_by(tasks, & &1.status)
+        |> Enum.map(fn {status, list} -> {status, length(list)} end)
+        |> Map.new(),
+      runtime_status:
+        case SocietyRegistry.lookup_society(society_id) do
+          {:ok, _pid} -> :running
+          {:error, :not_found} -> :stopped
+        end
     }
   end
 

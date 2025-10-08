@@ -31,7 +31,10 @@ defmodule Prismatic.Repo.Migrations.CreateAgentRegistryTable do
     create table(:agent_executions, primary_key: false) do
       add :id, :binary_id, primary_key: true
       add :execution_id, :string, null: false
-      add :agent_id, references(:agent_registry, type: :binary_id, on_delete: :delete_all), null: false
+
+      add :agent_id, references(:agent_registry, type: :binary_id, on_delete: :delete_all),
+        null: false
+
       add :task_type, :string, null: false
       add :status, :string, null: false
       add :duration_ms, :integer

@@ -9,7 +9,12 @@ defmodule Prismatic.OSINT.GoogleDorkTest do
     category: "Testing",
     query_template: "site:{{domain}} test",
     variables: [
-      %{"name" => "domain", "type" => "text", "description" => "Target domain", "example" => "test.com"}
+      %{
+        "name" => "domain",
+        "type" => "text",
+        "description" => "Target domain",
+        "example" => "test.com"
+      }
     ],
     tags: ["test", "example"],
     difficulty: "beginner",
@@ -45,6 +50,7 @@ defmodule Prismatic.OSINT.GoogleDorkTest do
         name: "Minimal Dork",
         query_template: "test query"
       }
+
       changeset = GoogleDork.changeset(%GoogleDork{}, minimal_attrs)
       assert changeset.valid?
     end
@@ -54,6 +60,7 @@ defmodule Prismatic.OSINT.GoogleDorkTest do
         name: "Minimal Dork",
         query_template: "test query"
       }
+
       changeset = GoogleDork.changeset(%GoogleDork{}, minimal_attrs)
       assert changeset.valid?
 
@@ -97,7 +104,8 @@ defmodule Prismatic.OSINT.GoogleDorkTest do
     end
 
     test "handles special characters" do
-      assert GoogleDork.slug_from_name("Find Admin Panels & Dashboards!") == "find-admin-panels-dashboards"
+      assert GoogleDork.slug_from_name("Find Admin Panels & Dashboards!") ==
+               "find-admin-panels-dashboards"
     end
 
     test "handles multiple spaces" do
@@ -136,6 +144,7 @@ defmodule Prismatic.OSINT.GoogleDorkTest do
 
     test "replaces multiple variables" do
       template = "site:{{domain}} filetype:{{extension}} {{keyword}}"
+
       variables = %{
         "domain" => "example.com",
         "extension" => "pdf",
@@ -167,7 +176,8 @@ defmodule Prismatic.OSINT.GoogleDorkTest do
       variables = %{}
 
       result = GoogleDork.build_query(template, variables)
-      assert result == "site:{{domain}} test"  # Variable not replaced
+      # Variable not replaced
+      assert result == "site:{{domain}} test"
     end
 
     test "handles no variables in template" do
@@ -180,6 +190,7 @@ defmodule Prismatic.OSINT.GoogleDorkTest do
 
     test "handles complex variable names" do
       template = "{{var_name}} {{another-var}} {{var123}}"
+
       variables = %{
         "var_name" => "value1",
         "another-var" => "value2",
@@ -269,9 +280,22 @@ defmodule Prismatic.OSINT.GoogleDorkTest do
       dork = %GoogleDork{}
 
       expected_fields = [
-        :id, :name, :description, :category, :query_template, :variables,
-        :tags, :difficulty, :use_case, :example_results, :author,
-        :source_url, :popularity_score, :metadata, :inserted_at, :updated_at
+        :id,
+        :name,
+        :description,
+        :category,
+        :query_template,
+        :variables,
+        :tags,
+        :difficulty,
+        :use_case,
+        :example_results,
+        :author,
+        :source_url,
+        :popularity_score,
+        :metadata,
+        :inserted_at,
+        :updated_at
       ]
 
       for field <- expected_fields do

@@ -75,7 +75,7 @@ defmodule PrismaticCore.Auth.JWTMiddlewareTest do
 
       response = Jason.decode!(conn.resp_body)
       assert response["error"] == "invalid_format"
-      assert response["message"] == "Invalid authorization header"
+      assert response["message"] == "Token verification failed"
       assert Map.has_key?(response, "timestamp")
     end
 

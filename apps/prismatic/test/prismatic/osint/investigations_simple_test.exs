@@ -81,7 +81,9 @@ defmodule Prismatic.OSINT.InvestigationsSimpleTest do
       {:ok, investigation} = create_test_investigation()
 
       # Any string is currently allowed in legacy schema
-      assert {:ok, updated} = Investigations.update_investigation(investigation, %{status: "custom_status"})
+      assert {:ok, updated} =
+               Investigations.update_investigation(investigation, %{status: "custom_status"})
+
       assert updated.status == "custom_status"
     end
   end

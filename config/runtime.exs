@@ -42,15 +42,15 @@ if config_env() == :prod do
     # pool_count: 4,
     socket_options: maybe_ipv6
 
+  config :prismatic, :dns_cluster_query, System.get_env("DNS_CLUSTER_QUERY")
+
   config :prismatic_web, PrismaticWeb.Repo,
     url: database_url,
     pool_size: String.to_integer(System.get_env("POOL_SIZE") || "10"),
+    # Configure libcluster for Fly.io DNS-based clustering
+    # See: https://fly.io/docs/elixir/the-basics/clustering/
     socket_options: maybe_ipv6
 
-  config :prismatic, :dns_cluster_query, System.get_env("DNS_CLUSTER_QUERY")
-
-  # Configure libcluster for Fly.io DNS-based clustering
-  # See: https://fly.io/docs/elixir/the-basics/clustering/
   if dns_cluster_query = System.get_env("DNS_CLUSTER_QUERY") do
     config :libcluster,
       debug: true,
@@ -70,19 +70,11 @@ if config_env() == :prod do
   meilisearch_url = System.get_env("MEILISEARCH_URL") || "http://localhost:7700"
   meilisearch_api_key = System.get_env("MEILISEARCH_API_KEY")
 
-  config :prismatic_storage_meilisearch,
-    url: meilisearch_url,
-    api_key: meilisearch_api_key
-
-  # Configure MCP with environment variable overrides
-  config :prismatic, :mcp,
-    enabled: System.get_env("PRISMATIC_MCP_ENABLED", "false") == "true",
-    require_auth: System.get_env("PRISMATIC_MCP_REQUIRE_AUTH", "true") == "true",
-    max_exec_concurrency: String.to_integer(System.get_env("PRISMATIC_MCP_MAX_EXEC_CONCURRENCY") || "4"),
-    rate_limit: %{
-      window_ms: String.to_integer(System.get_env("PRISMATIC_MCP_RATE_WINDOW_MS") || "60000"),
-      max: String.to_integer(System.get_env("PRISMATIC_MCP_RATE_MAX") || "120")
-    }
+  # Anthropic Configuration
+  config :anthropix,
+    api_key: System.get_env("ANTHROPIC_API_KEY"),
+    api_url: System.get_env("ANTHROPIC_API_URL") || "https://api.anthropic.com",
+    api_version: "2023-06-01"
 
   # Configure LLM Providers
   # OpenAI Configuration
@@ -92,23 +84,15 @@ if config_env() == :prod do
     http_options: [recv_timeout: 60_000],
     api_url: System.get_env("OPENAI_API_URL") || "https://api.openai.com/v1"
 
-  # OpenAI Adapter Configuration for PrismaticWeb
-  config :prismatic_web, PrismaticWeb.LLM.Providers.OpenAIAdapter,
-    api_key: System.get_env("OPENAI_API_KEY"),
-    base_url: System.get_env("OPENAI_BASE_URL") || "https://api.openai.com/v1",
-    timeout: String.to_integer(System.get_env("OPENAI_TIMEOUT") || "60000"),
-    max_retries: String.to_integer(System.get_env("OPENAI_MAX_RETRIES") || "3")
-
-  # Anthropic Configuration
-  config :anthropix,
-    api_key: System.get_env("ANTHROPIC_API_KEY"),
-    api_url: System.get_env("ANTHROPIC_API_URL") || "https://api.anthropic.com",
-    api_version: "2023-06-01"
-
   # Google Gemini Configuration
   config :prismatic, Prismatic.LLM.Client.Gemini,
     api_key: System.get_env("GOOGLE_API_KEY"),
     api_url: System.get_env("GOOGLE_API_URL") || "https://generativelanguage.googleapis.com/v1beta"
+
+  # LM Studio Configuration (local LLM)
+  config :prismatic, Prismatic.LLM.Client.LMStudio,
+    base_url: System.get_env("LM_STUDIO_BASE_URL") || "http://localhost:1234",
+    timeout: 120_000
 
   # Mistral AI Configuration
   config :prismatic, Prismatic.LLM.Client.Mistral,
@@ -118,11 +102,6 @@ if config_env() == :prod do
   # Ollama Configuration (local LLM)
   config :prismatic, Prismatic.LLM.Client.Ollama,
     base_url: System.get_env("OLLAMA_BASE_URL") || "http://localhost:11434",
-    timeout: 120_000
-
-  # LM Studio Configuration (local LLM)
-  config :prismatic, Prismatic.LLM.Client.LMStudio,
-    base_url: System.get_env("LM_STUDIO_BASE_URL") || "http://localhost:1234",
     timeout: 120_000
 
   # Provider Registry Configuration
@@ -137,10 +116,25 @@ if config_env() == :prod do
       :lm_studio
     ],
     fallback_chain: [:openai, :anthropic, :gemini, :mistral, :ollama],
-    health_check_interval: :timer.minutes(5)
+    health_check_interval: to_timeout(minute: 5)
+
+  # Configure MCP with environment variable overrides
+  config :prismatic, :mcp,
+    enabled: System.get_env("PRISMATIC_MCP_ENABLED", "false") == "true",
+    require_auth: System.get_env("PRISMATIC_MCP_REQUIRE_AUTH", "true") == "true",
+    max_exec_concurrency: String.to_integer(System.get_env("PRISMATIC_MCP_MAX_EXEC_CONCURRENCY") || "4"),
+    rate_limit: %{
+      window_ms: String.to_integer(System.get_env("PRISMATIC_MCP_RATE_WINDOW_MS") || "60000"),
+      max: String.to_integer(System.get_env("PRISMATIC_MCP_RATE_MAX") || "120")
+    }
+
+  config :prismatic_storage_meilisearch,
+    url: meilisearch_url,
+    api_key: meilisearch_api_key
 
   config :prismatic_web, PrismaticWeb.Endpoint,
-    server: true,  # Enable Phoenix server in production releases
+    # Enable Phoenix server in production releases
+    server: true,
     http: [
       # Bind to all IPv4 interfaces for Fly.io compatibility
       ip: {0, 0, 0, 0},
@@ -153,15 +147,21 @@ if config_env() == :prod do
       scheme: "https"
     ]
 
-  # ## Using releases
-  #
-  # If you are doing OTP releases, you need to instruct Phoenix
-  # to start each relevant endpoint:
-  #
-  #     config :prismatic_web, PrismaticWeb.Endpoint, server: true
-  #
-  # Then you can assemble a release by calling `mix release`.
-  # See `mix help release` for more information.
+  # OpenAI Adapter Configuration for PrismaticWeb
+  config :prismatic_web, PrismaticWeb.LLM.Providers.OpenAIAdapter,
+    api_key: System.get_env("OPENAI_API_KEY"),
+    # ## Using releases
+    #
+    # If you are doing OTP releases, you need to instruct Phoenix
+    # to start each relevant endpoint:
+    #
+    #     config :prismatic_web, PrismaticWeb.Endpoint, server: true
+    #
+    # Then you can assemble a release by calling `mix release`.
+    # See `mix help release` for more information.
+    base_url: System.get_env("OPENAI_BASE_URL") || "https://api.openai.com/v1",
+    timeout: String.to_integer(System.get_env("OPENAI_TIMEOUT") || "60000"),
+    max_retries: String.to_integer(System.get_env("OPENAI_MAX_RETRIES") || "3")
 
   # ## SSL Support
 

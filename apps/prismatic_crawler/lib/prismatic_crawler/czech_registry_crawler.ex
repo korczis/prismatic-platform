@@ -235,8 +235,6 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
       {:professional, :low}
     ]
 
-    _unused_results = %{}
-
     # Execute high-priority registries first
     high_priority_results =
       registry_priorities
@@ -2103,7 +2101,6 @@ defmodule PrismaticCrawler.CzechRegistryCrawler do
 
   defp analyze_temporal_activity_patterns(all_results) do
     business_results = get_in(all_results, [:ares, :results]) || []
-    _unused_court_results = get_in(all_results, [:court_registry, :results]) || []
 
     business_years = analyze_business_timeline(business_results)
 

@@ -1,29 +1,5 @@
 import Config
 
-# Configure PrismaticCore feature flags for testing
-# Master toggle for MCP infrastructure - enabled in test environment
-config :prismatic_core, :mcp_enabled, true
-
-# Configure PrismaticCore JWT authentication for testing
-config :prismatic_core, :jwt,
-  # Use HS256 for fast testing (no key pairs needed)
-  algorithm: :hs256,
-  # Test secret key (fixed for deterministic testing)
-  secret_key: "test-jwt-secret-key-for-deterministic-testing-results",
-  # Short expiration for testing edge cases
-  expiration_hours: 1,
-  # Moderate refresh for testing refresh functionality
-  refresh_hours: 2
-
-# Configure PrismaticCore rate limiting for testing
-config :prismatic_core, :rate_limiter,
-  # Test-friendly rate limiting settings
-  default_window_ms: 1_000,         # 1 second window (fast tests)
-  default_max_requests: 1000,       # Very high limit for parallel tests
-  cleanup_interval_ms: 5_000,       # Clean up every 5 seconds (fast cleanup)
-  enabled: true                     # Enable for testing functionality
-
-# Print only warnings and errors during test
 alias Ecto.Adapters.SQL.Sandbox
 
 config :logger, level: :warning
@@ -45,25 +21,10 @@ config :prismatic, Prismatic.Mailer, adapter: Swoosh.Adapters.Test
 # Run `mix help test` for more information.
 config :prismatic, Prismatic.Repo,
   username: "postgres",
+  # Print only warnings and errors during test
   password: "postgres",
   hostname: "localhost",
   database: "prismatic_test#{System.get_env("MIX_TEST_PARTITION")}",
-  pool: Sandbox,
-  pool_size: System.schedulers_online() * 2
-
-# We don't run a server during test. If one is required,
-# you can enable the server option below.
-config :prismatic_web, PrismaticWeb.Endpoint,
-  http: [ip: {127, 0, 0, 1}, port: 4002],
-  secret_key_base: "***REMOVED***",
-  server: false
-
-# Database configuration for PrismaticWeb app (LLM Hub) - Test
-config :prismatic_web, PrismaticWeb.Repo,
-  username: "postgres",
-  password: "postgres",
-  hostname: "localhost",
-  database: "prismatic_web_test#{System.get_env("MIX_TEST_PARTITION")}",
   pool: Sandbox,
   pool_size: System.schedulers_online() * 2
 
@@ -82,6 +43,49 @@ config :prismatic, :mcp,
   ],
   # Maximum concurrent executions
   max_concurrent_executions: 10
+
+# Configure PrismaticCore JWT authentication for testing
+config :prismatic_core, :jwt,
+  # Use HS256 for fast testing (no key pairs needed)
+  algorithm: :hs256,
+  # Test secret key (fixed for deterministic testing)
+  secret_key: "test-jwt-secret-key-for-deterministic-testing-results",
+  # Short expiration for testing edge cases
+  expiration_hours: 1,
+  # Moderate refresh for testing refresh functionality
+  refresh_hours: 2
+
+# Configure PrismaticCore feature flags for testing
+# Master toggle for MCP infrastructure - enabled in test environment
+config :prismatic_core, :mcp_enabled, true
+
+# Configure PrismaticCore rate limiting for testing
+config :prismatic_core, :rate_limiter,
+  # Test-friendly rate limiting settings
+  # 1 second window (fast tests)
+  default_window_ms: 1_000,
+  # Very high limit for parallel tests
+  default_max_requests: 1000,
+  # Clean up every 5 seconds (fast cleanup)
+  cleanup_interval_ms: 5_000,
+  # Enable for testing functionality
+  enabled: true
+
+# We don't run a server during test. If one is required,
+# you can enable the server option below.
+config :prismatic_web, PrismaticWeb.Endpoint,
+  http: [ip: {127, 0, 0, 1}, port: 4002],
+  secret_key_base: "***REMOVED***",
+  server: false
+
+# Database configuration for PrismaticWeb app (LLM Hub) - Test
+config :prismatic_web, PrismaticWeb.Repo,
+  username: "postgres",
+  password: "postgres",
+  hostname: "localhost",
+  database: "prismatic_web_test#{System.get_env("MIX_TEST_PARTITION")}",
+  pool: Sandbox,
+  pool_size: System.schedulers_online() * 2
 
 # Disable swoosh api client as it is only required for production adapters
 config :swoosh, :api_client, false

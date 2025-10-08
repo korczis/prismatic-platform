@@ -71,7 +71,8 @@ defmodule Prismatic.System.SelfAwareness do
 
   Returns the test result if a new test was run, or :not_needed if recent test exists.
   """
-  @spec ensure_fresh_test(max_age_seconds :: non_neg_integer()) :: SelfTest.test_result() | :not_needed
+  @spec ensure_fresh_test(max_age_seconds :: non_neg_integer()) ::
+          SelfTest.test_result() | :not_needed
   def ensure_fresh_test(max_age_seconds \\ 300) do
     case SelfTest.last_result() do
       nil ->
@@ -91,6 +92,9 @@ defmodule Prismatic.System.SelfAwareness do
   # Private functions
 
   defp health_message(:green, _), do: "All systems operational"
-  defp health_message(:yellow, failed), do: "Degraded performance - #{length(failed)} check(s) failing"
+
+  defp health_message(:yellow, failed),
+    do: "Degraded performance - #{length(failed)} check(s) failing"
+
   defp health_message(:red, failed), do: "System unhealthy - #{length(failed)} check(s) failing"
 end

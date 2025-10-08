@@ -250,11 +250,26 @@ defmodule PrismaticStorage.Telemetry do
   defp get_default_vm_stats do
     %{
       memory: %{
-        total: 0, atom: 0, binary: 0, code: 0, ets: 0, processes: 0, system: 0
+        total: 0,
+        atom: 0,
+        binary: 0,
+        code: 0,
+        ets: 0,
+        processes: 0,
+        system: 0
       },
-      memory_total: 0, memory_used: 0, memory_processes: 0, memory_binary: 0, memory_ets: 0,
-      process_count: 0, run_queue: 0, uptime: 0, cpu_utilization: 0.0,
-      scheduler_count: 1, scheduler_utilization: 0.0, reductions: 0
+      memory_total: 0,
+      memory_used: 0,
+      memory_processes: 0,
+      memory_binary: 0,
+      memory_ets: 0,
+      process_count: 0,
+      run_queue: 0,
+      uptime: 0,
+      cpu_utilization: 0.0,
+      scheduler_count: 1,
+      scheduler_utilization: 0.0,
+      reductions: 0
     }
   end
 

@@ -218,15 +218,15 @@ defmodule Prismatic.LLM.StubSocietyDirTest do
       {:ok, _} = StubSocietyDir.create_channel("openai", "general", "duplicate")
 
       assert {:error, :already_exists} =
-        StubSocietyDir.create_channel("openai", "general", "duplicate")
+               StubSocietyDir.create_channel("openai", "general", "duplicate")
     end
 
     test "returns error for invalid channel name" do
       assert {:error, :invalid_name} =
-        StubSocietyDir.create_channel("openai", "general", "")
+               StubSocietyDir.create_channel("openai", "general", "")
 
       assert {:error, :invalid_name} =
-        StubSocietyDir.create_channel("openai", "general", "invalid space")
+               StubSocietyDir.create_channel("openai", "general", "invalid space")
     end
 
     test "channels isolated by provider and society" do
@@ -262,7 +262,7 @@ defmodule Prismatic.LLM.StubSocietyDirTest do
 
     test "returns error for non-existent channel" do
       assert {:error, :not_found} =
-        StubSocietyDir.mark_read("openai", "general", "non-existent")
+               StubSocietyDir.mark_read("openai", "general", "non-existent")
     end
   end
 

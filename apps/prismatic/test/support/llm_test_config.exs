@@ -90,32 +90,28 @@ defmodule Prismatic.LLMTestConfig do
   defp maybe_add_provider(providers, :openai, api_key) when is_binary(api_key) do
     providers ++
       [
-        {Prismatic.LLM.Client.OpenAI,
-         [priority: 1, timeout: 30_000, api_key: api_key]}
+        {Prismatic.LLM.Client.OpenAI, [priority: 1, timeout: 30_000, api_key: api_key]}
       ]
   end
 
   defp maybe_add_provider(providers, :anthropic, api_key) when is_binary(api_key) do
     providers ++
       [
-        {Prismatic.LLM.Client.Anthropic,
-         [priority: 2, timeout: 30_000, api_key: api_key]}
+        {Prismatic.LLM.Client.Anthropic, [priority: 2, timeout: 30_000, api_key: api_key]}
       ]
   end
 
   defp maybe_add_provider(providers, :ollama, base_url) when is_binary(base_url) do
     providers ++
       [
-        {Prismatic.LLM.Client.Ollama,
-         [priority: 3, timeout: 60_000, base_url: base_url]}
+        {Prismatic.LLM.Client.Ollama, [priority: 3, timeout: 60_000, base_url: base_url]}
       ]
   end
 
   defp maybe_add_provider(providers, :lmstudio, base_url) when is_binary(base_url) do
     providers ++
       [
-        {Prismatic.LLM.Client.LMStudio,
-         [priority: 4, timeout: 60_000, base_url: base_url]}
+        {Prismatic.LLM.Client.LMStudio, [priority: 4, timeout: 60_000, base_url: base_url]}
       ]
   end
 

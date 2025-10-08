@@ -43,8 +43,29 @@ defmodule PrismaticStorageRedis.Adapters.RedisAdapter do
     end)
   end
 
+  # Stubs for all required but unimplemented callbacks (to silence compile warnings)
   @impl true
-  def update_relationships(_adapter, _id, _relationships), do: {:error, :not_implemented}
+  def get_canonical(_adapter, _key, _opts), do: {:error, :not_implemented}
+  @impl true
+  def get_versions(_adapter, _key), do: {:error, :not_implemented}
+  @impl true
+  def migrate_to(_adapter, _target_version), do: {:error, :not_implemented}
+  @impl true
+  def optimize_cache(_adapter, _opts), do: {:error, :not_implemented}
+  @impl true
+  def put_canonical(_adapter, _canonical), do: {:error, :not_implemented}
+  @impl true
+  def query_relationships(_adapter, _spec), do: {:error, :not_implemented}
+  @impl true
+  def refresh_semantics(_adapter, _opts), do: {:error, :not_implemented}
+  @impl true
+  def search_semantic(_adapter, _spec), do: {:error, :not_implemented}
+  @impl true
+  def stream_canonical(_adapter, _opts), do: {:error, :not_implemented}
+  @impl true
+  def update_relationships(_adapter, _id, _relationships, _opts), do: {:error, :not_implemented}
+  @impl true
+  def validate_integrity(_adapter, _opts), do: {:error, :not_implemented}
 
   @impl true
   def performance_metrics(_adapter), do: %{latency: 0, throughput: 0, error_rate: 0}
@@ -60,6 +81,7 @@ defmodule PrismaticStorageRedis.Adapters.RedisAdapter do
   @impl true
   def get(%__MODULE__{conn: conn, namespace: ns}, key) do
     k = redis_key(ns, key)
+
     case Redix.command!(conn, ["GET", k]) do
       nil -> {:error, :not_found}
       json -> {:ok, Jason.decode!(json)}
@@ -69,13 +91,13 @@ defmodule PrismaticStorageRedis.Adapters.RedisAdapter do
   @impl true
   def delete(%__MODULE__{conn: conn, namespace: ns}, key) do
     k = redis_key(ns, key)
+
     case Redix.command!(conn, ["DEL", k]) do
       1 -> :ok
       _ -> {:error, :not_found}
     end
   end
 
-  @impl true
   def exists?(%__MODULE__{conn: conn, namespace: ns}, key) do
     k = redis_key(ns, key)
     Redix.command!(conn, ["EXISTS", k]) == 1
@@ -85,11 +107,13 @@ defmodule PrismaticStorageRedis.Adapters.RedisAdapter do
   @impl true
   def query(%__MODULE__{conn: conn, namespace: ns}, %{pattern: pattern}) do
     keys = Redix.command!(conn, ["KEYS", "#{ns}:#{pattern}"])
+
     results =
       Enum.map(keys, fn k ->
         {:ok, json} = Redix.command!(conn, ["GET", k])
         Jason.decode!(json)
       end)
+
     {:ok, results}
   end
 
@@ -99,7 +123,6 @@ defmodule PrismaticStorageRedis.Adapters.RedisAdapter do
     {:ok, length(results)}
   end
 
-  @impl true
   def aggregate(_adapter, _query_spec, _aggregation), do: {:error, :not_implemented}
 
   # Streamable trait
@@ -115,7 +138,6 @@ defmodule PrismaticStorageRedis.Adapters.RedisAdapter do
     fun.()
   end
 
-  @impl true
   def rollback(_adapter, _reason) do
     {:error, :not_implemented}
   end

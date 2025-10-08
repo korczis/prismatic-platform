@@ -141,7 +141,8 @@ defmodule Prismatic.Upgrades.Planner do
 
   Analyzes dependencies and generates safe upgrade order.
   """
-  @spec plan_system_upgrade([upgrade_spec()], keyword()) :: {:ok, upgrade_plan()} | {:error, term()}
+  @spec plan_system_upgrade([upgrade_spec()], keyword()) ::
+          {:ok, upgrade_plan()} | {:error, term()}
   def plan_system_upgrade(module_specs, opts \\ []) do
     with {:ok, dependency_graph} <- build_dependency_graph(module_specs),
          {:ok, upgrade_order} <- determine_upgrade_order(dependency_graph),

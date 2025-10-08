@@ -10,7 +10,6 @@ defmodule Prismatic.MCP.Transport do
 
   alias :websock_adapter, as: WebSock
 
-
   @reconnect_interval 5_000
   @ping_interval 30_000
   @timeout 10_000
@@ -89,6 +88,7 @@ defmodule Prismatic.MCP.Transport do
     case WebSock.send_frame(conn, {:text, message}) do
       :ok ->
         {:reply, :ok, state}
+
       # Defensive: treat any non-:ok as error, but this should never match
       other ->
         Logger.error("Unexpected return from send_frame: #{inspect(other)}")
@@ -116,6 +116,7 @@ defmodule Prismatic.MCP.Transport do
     if handler = state.opts[:message_handler] do
       send(handler, {:mcp_message, message})
     end
+
     {:noreply, state}
   end
 
@@ -138,6 +139,7 @@ defmodule Prismatic.MCP.Transport do
     case WebSock.send_frame(conn, :ping) do
       :ok ->
         {:noreply, schedule_ping(state)}
+
       # Defensive: treat any non-:ok as error, but this should never match
       other ->
         Logger.error("Unexpected return from send_frame (ping): #{inspect(other)}")
@@ -166,9 +168,11 @@ defmodule Prismatic.MCP.Transport do
     case WebSock.connect(url, headers, state.opts[:websock_opts] || []) do
       {:ok, conn} ->
         Logger.info("Connected to MCP server at #{url}")
+
         %{state | conn: conn, status: :connected}
         |> cancel_reconnect_timer()
         |> schedule_ping()
+
       # Defensive: treat any non-{:ok, conn} as error, but this should never match
       other ->
         Logger.error("Unexpected return from connect: #{inspect(other)}")

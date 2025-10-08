@@ -33,12 +33,13 @@ defmodule Prismatic.Agents.AgentTest do
 
     @impl true
     def health_check(state) do
-      {:ok, %{
-        status: :healthy,
-        uptime: DateTime.diff(DateTime.utc_now(), state.started_at),
-        task_count: state.task_count,
-        custom_count: Map.get(state.custom_state, :count, 0)
-      }}
+      {:ok,
+       %{
+         status: :healthy,
+         uptime: DateTime.diff(DateTime.utc_now(), state.started_at),
+         task_count: state.task_count,
+         custom_count: Map.get(state.custom_state, :count, 0)
+       }}
     end
   end
 
@@ -66,7 +67,9 @@ defmodule Prismatic.Agents.AgentTest do
       agent_id = "duplicate-agent-#{:rand.uniform(1000)}"
 
       assert {:ok, _pid1} = Supervisor.start_agent(TestAgent, agent_id: agent_id)
-      assert {:error, {:already_started, ^agent_id}} = Supervisor.start_agent(TestAgent, agent_id: agent_id)
+
+      assert {:error, {:already_started, ^agent_id}} =
+               Supervisor.start_agent(TestAgent, agent_id: agent_id)
     end
 
     test "stops agent successfully" do

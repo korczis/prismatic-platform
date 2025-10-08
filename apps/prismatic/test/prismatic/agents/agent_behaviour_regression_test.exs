@@ -13,9 +13,10 @@ defmodule Prismatic.Agents.AgentBehaviourRegressionTest do
   describe "Agent behaviour implementation" do
     test "implements Prismatic.Agents.Behaviour" do
       # Verify that Agent implements the behaviour
-      behaviours = Agent.__info__(:attributes)
-                   |> Keyword.get_values(:behaviour)
-                   |> List.flatten()
+      behaviours =
+        Agent.__info__(:attributes)
+        |> Keyword.get_values(:behaviour)
+        |> List.flatten()
 
       assert Prismatic.Agents.Behaviour in behaviours
     end
@@ -35,12 +36,12 @@ defmodule Prismatic.Agents.AgentBehaviourRegressionTest do
       result = Agent.get_status(state)
 
       assert %{
-        agent_id: "test-agent",
-        status: :default,
-        uptime_seconds: 0,
-        task_count: 0,
-        error_count: 0
-      } = result
+               agent_id: "test-agent",
+               status: :default,
+               uptime_seconds: 0,
+               task_count: 0,
+               error_count: 0
+             } = result
     end
 
     test "get_status/1 handles missing agent_id" do
@@ -48,12 +49,12 @@ defmodule Prismatic.Agents.AgentBehaviourRegressionTest do
       result = Agent.get_status(state)
 
       assert %{
-        agent_id: "unknown",
-        status: :default,
-        uptime_seconds: 0,
-        task_count: 0,
-        error_count: 0
-      } = result
+               agent_id: "unknown",
+               status: :default,
+               uptime_seconds: 0,
+               task_count: 0,
+               error_count: 0
+             } = result
     end
   end
 

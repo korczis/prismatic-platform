@@ -41,12 +41,32 @@ defmodule Prismatic.Traits do
   # INTEGRATION_SEAM: Create actual Ecto schema
   defmodule Trait do
     @moduledoc "Trait schema placeholder"
-    defstruct [:id, :slug, :name, :category, :description, :metadata, :version, :active, :inserted_at, :updated_at]
+    defstruct [
+      :id,
+      :slug,
+      :name,
+      :category,
+      :description,
+      :metadata,
+      :version,
+      :active,
+      :inserted_at,
+      :updated_at
+    ]
   end
 
   defmodule EntityTrait do
     @moduledoc "Entity-trait attachment schema placeholder"
-    defstruct [:id, :entity_type, :entity_id, :trait_id, :params, :strength, :confidence, :inserted_at]
+    defstruct [
+      :id,
+      :entity_type,
+      :entity_id,
+      :trait_id,
+      :params,
+      :strength,
+      :confidence,
+      :inserted_at
+    ]
   end
 
   @type trait :: %Trait{}
@@ -109,10 +129,11 @@ defmodule Prismatic.Traits do
     ]
 
     # Apply filters
-    filtered = case Keyword.get(opts, :category) do
-      nil -> mock_traits
-      category -> Enum.filter(mock_traits, &(&1.category == category))
-    end
+    filtered =
+      case Keyword.get(opts, :category) do
+        nil -> mock_traits
+        category -> Enum.filter(mock_traits, &(&1.category == category))
+      end
 
     # Apply limit
     case Keyword.get(opts, :limit) do
@@ -189,11 +210,12 @@ defmodule Prismatic.Traits do
   @spec update_trait(trait(), map()) :: {:ok, trait()} | {:error, term()}
   def update_trait(trait, attrs) do
     # INTEGRATION_SEAM: Implement with actual Ecto update
-    updated_trait = %{trait |
-      name: attrs[:name] || trait.name,
-      description: attrs[:description] || trait.description,
-      metadata: Map.merge(trait.metadata, attrs[:metadata] || %{}),
-      updated_at: DateTime.utc_now()
+    updated_trait = %{
+      trait
+      | name: attrs[:name] || trait.name,
+        description: attrs[:description] || trait.description,
+        metadata: Map.merge(trait.metadata, attrs[:metadata] || %{}),
+        updated_at: DateTime.utc_now()
     }
 
     # Emit telemetry
@@ -240,7 +262,8 @@ defmodule Prismatic.Traits do
     - `:metadata` - Additional metadata
 
   """
-  @spec attach_trait(entity_type(), entity_id(), binary(), map()) :: {:ok, entity_trait()} | {:error, term()}
+  @spec attach_trait(entity_type(), entity_id(), binary(), map()) ::
+          {:ok, entity_trait()} | {:error, term()}
   def attach_trait(entity_type, entity_id, trait_id, params \\ %{}) do
     # Validate trait exists
     trait = get_trait!(trait_id)
@@ -284,7 +307,8 @@ defmodule Prismatic.Traits do
   @doc """
   Detaches a trait from an entity.
   """
-  @spec detach_trait(entity_type(), entity_id(), binary()) :: {:ok, entity_trait()} | {:error, term()}
+  @spec detach_trait(entity_type(), entity_id(), binary()) ::
+          {:ok, entity_trait()} | {:error, term()}
   def detach_trait(entity_type, entity_id, trait_id) do
     # INTEGRATION_SEAM: Find and delete actual entity_trait record
     case find_entity_trait(entity_type, entity_id, trait_id) do
@@ -358,9 +382,10 @@ defmodule Prismatic.Traits do
     existing_traits = list_entity_traits(entity_type, entity_id)
 
     # Check for incompatible traits
-    conflicts = Enum.filter(existing_traits, fn existing ->
-      traits_incompatible?(existing.trait, new_trait)
-    end)
+    conflicts =
+      Enum.filter(existing_traits, fn existing ->
+        traits_incompatible?(existing.trait, new_trait)
+      end)
 
     case conflicts do
       [] -> :ok
@@ -378,7 +403,7 @@ defmodule Prismatic.Traits do
 
     Enum.any?(incompatible_pairs, fn {t1, t2} ->
       (trait1.slug == t1 and trait2.slug == t2) or
-      (trait1.slug == t2 and trait2.slug == t1)
+        (trait1.slug == t2 and trait2.slug == t1)
     end)
   end
 

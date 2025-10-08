@@ -184,6 +184,17 @@ defmodule PrismaticAgents do
   end
 
   @doc """
+  Returns the PID of the agent by its ID, or nil if not found.
+  """
+  @spec get_agent_pid(String.t()) :: pid() | nil
+  def get_agent_pid(agent_id) do
+    case Registry.lookup_agent(agent_id) do
+      {:ok, pid} when is_pid(pid) -> pid
+      _ -> nil
+    end
+  end
+
+  @doc """
   Gets system-wide health status.
 
   ## Examples

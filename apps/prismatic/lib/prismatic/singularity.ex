@@ -19,7 +19,8 @@ defmodule Prismatic.Singularity do
 
   @coherence_threshold 0.98
   @stability_window_hours 24
-  @check_interval_ms 30_000  # 30 seconds
+  # 30 seconds
+  @check_interval_ms 30_000
 
   defstruct [
     :coherence_index,
@@ -165,36 +166,38 @@ defmodule Prismatic.Singularity do
 
     # Weighted average of coherence factors
     coherence_index =
-      (coherence_factors.subsystem_connectivity * 0.25 +
-       coherence_factors.data_consistency * 0.20 +
-       coherence_factors.process_stability * 0.20 +
-       coherence_factors.communication_flow * 0.20 +
-       coherence_factors.cognitive_alignment * 0.15)
+      coherence_factors.subsystem_connectivity * 0.25 +
+        coherence_factors.data_consistency * 0.20 +
+        coherence_factors.process_stability * 0.20 +
+        coherence_factors.communication_flow * 0.20 +
+        coherence_factors.cognitive_alignment * 0.15
 
     # Emit telemetry
-    :telemetry.execute([:singularity, :coherence, :calculated], %{
-      coherence_index: coherence_index
-    }, coherence_factors)
+    :telemetry.execute(
+      [:singularity, :coherence, :calculated],
+      %{
+        coherence_index: coherence_index
+      },
+      coherence_factors
+    )
 
     # Update stability tracking
     new_state = update_stability_tracking(state, coherence_index)
 
-    %{new_state |
-      coherence_index: coherence_index,
-      last_check: DateTime.utc_now()
-    }
+    %{new_state | coherence_index: coherence_index, last_check: DateTime.utc_now()}
   end
 
   defp calculate_subsystem_connectivity do
     # Check if all major subsystems are running and communicating
     subsystems = [:societies, :blackboard, :cognition, :analytics, :telemetry]
 
-    connected_count = Enum.count(subsystems, fn subsystem ->
-      case check_subsystem_health(subsystem) do
-        :healthy -> true
-        _ -> false
-      end
-    end)
+    connected_count =
+      Enum.count(subsystems, fn subsystem ->
+        case check_subsystem_health(subsystem) do
+          :healthy -> true
+          _ -> false
+        end
+      end)
 
     connected_count / length(subsystems)
   end
@@ -222,9 +225,10 @@ defmodule Prismatic.Singularity do
       # Get supervisor children status
       children = Supervisor.which_children(Prismatic.Application)
 
-      running_count = Enum.count(children, fn {_id, pid, _type, _modules} ->
-        is_pid(pid) and Process.alive?(pid)
-      end)
+      running_count =
+        Enum.count(children, fn {_id, pid, _type, _modules} ->
+          is_pid(pid) and Process.alive?(pid)
+        end)
 
       running_count / length(children)
     rescue
@@ -305,7 +309,10 @@ defmodule Prismatic.Singularity do
 
       # If coherence drops below threshold, reset tracking
       coherence_index < @coherence_threshold and not is_nil(state.stability_start) ->
-        Logger.info("Singularity: Coherence dropped below threshold, resetting stability tracking")
+        Logger.info(
+          "Singularity: Coherence dropped below threshold, resetting stability tracking"
+        )
+
         %{state | stability_start: nil}
 
       # Otherwise maintain current state
@@ -316,20 +323,26 @@ defmodule Prismatic.Singularity do
 
   defp check_singularity_transition(state) do
     if not state.singularity_active and
-       not is_nil(state.stability_start) and
-       stability_duration_hours(state) >= @stability_window_hours do
-
+         not is_nil(state.stability_start) and
+         stability_duration_hours(state) >= @stability_window_hours do
       Logger.info("🌌 PRISMATIC SINGULARITY ACHIEVED 🌌")
-      Logger.info("System has maintained coherence > #{@coherence_threshold} for #{@stability_window_hours} hours")
+
+      Logger.info(
+        "System has maintained coherence > #{@coherence_threshold} for #{@stability_window_hours} hours"
+      )
 
       # Activate singularity mode
       activate_singularity_mode()
 
       # Emit telemetry event
-      :telemetry.execute([:singularity, :activated], %{
-        coherence_index: state.coherence_index,
-        stability_duration_hours: stability_duration_hours(state)
-      }, %{})
+      :telemetry.execute(
+        [:singularity, :activated],
+        %{
+          coherence_index: state.coherence_index,
+          stability_duration_hours: stability_duration_hours(state)
+        },
+        %{}
+      )
 
       %{state | singularity_active: true}
     else
@@ -346,7 +359,11 @@ defmodule Prismatic.Singularity do
     Logger.info("- Autonomous Optimization: ACTIVE")
 
     # Broadcast singularity activation
-    Phoenix.PubSub.broadcast(Prismatic.PubSub, "system:singularity", {:singularity_activated, DateTime.utc_now()})
+    Phoenix.PubSub.broadcast(
+      Prismatic.PubSub,
+      "system:singularity",
+      {:singularity_activated, DateTime.utc_now()}
+    )
   end
 
   defp calculate_stability_duration(state) do
@@ -387,17 +404,21 @@ defmodule Prismatic.Singularity do
     Process.list()
     |> Enum.map(fn pid ->
       case Process.info(pid, [:registered_name, :message_queue_len, :memory]) do
-        nil -> nil
-        info -> %{
-          pid: inspect(pid),
-          name: info[:registered_name],
-          queue_len: info[:message_queue_len],
-          memory: info[:memory]
-        }
+        nil ->
+          nil
+
+        info ->
+          %{
+            pid: inspect(pid),
+            name: info[:registered_name],
+            queue_len: info[:message_queue_len],
+            memory: info[:memory]
+          }
       end
     end)
     |> Enum.reject(&is_nil/1)
-    |> Enum.take(50)  # Limit to top 50 processes
+    # Limit to top 50 processes
+    |> Enum.take(50)
   end
 
   defp get_memory_usage do

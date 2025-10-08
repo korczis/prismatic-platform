@@ -67,6 +67,7 @@ defmodule Prismatic.MCP.Schema do
 
     # Check required fields
     missing = required -- Map.keys(input)
+
     if missing != [] do
       {:error, "Missing required fields: #{Enum.join(missing, ", ")}"}
     else
@@ -118,10 +119,12 @@ defmodule Prismatic.MCP.Schema do
 
   defp validate_constraints(value, schema) do
     cond do
-      is_binary(value) and Map.has_key?(schema, "minLength") and String.length(value) < schema["minLength"] ->
+      is_binary(value) and Map.has_key?(schema, "minLength") and
+          String.length(value) < schema["minLength"] ->
         {:error, "String length must be at least #{schema["minLength"]}"}
 
-      is_binary(value) and Map.has_key?(schema, "maxLength") and String.length(value) > schema["maxLength"] ->
+      is_binary(value) and Map.has_key?(schema, "maxLength") and
+          String.length(value) > schema["maxLength"] ->
         {:error, "String length must be at most #{schema["maxLength"]}"}
 
       is_number(value) and Map.has_key?(schema, "minimum") and value < schema["minimum"] ->

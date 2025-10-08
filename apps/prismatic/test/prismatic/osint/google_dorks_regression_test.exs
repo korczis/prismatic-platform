@@ -85,9 +85,10 @@ defmodule Prismatic.OSINT.GoogleDorksRegressionTest do
       functions = GoogleDorks.__info__(:functions)
 
       # Count occurrences of list_google_dorks functions
-      list_functions = Enum.filter(functions, fn {name, _arity} ->
-        name == :list_google_dorks
-      end)
+      list_functions =
+        Enum.filter(functions, fn {name, _arity} ->
+          name == :list_google_dorks
+        end)
 
       # Should have exactly 2: list_google_dorks/0 and list_google_dorks/1
       assert length(list_functions) == 2

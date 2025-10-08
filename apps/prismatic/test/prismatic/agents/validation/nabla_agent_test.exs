@@ -16,10 +16,9 @@ defmodule Prismatic.Agents.Validation.NablaAgentTest do
       ]
 
       # Mock the NablaEngine to avoid complex Bayesian computations in tests
-      with_mock NablaEngine, [
+      with_mock NablaEngine,
         start_link: fn _opts -> {:ok, spawn(fn -> :timer.sleep(:infinity) end)} end,
-        get_stats: fn _pid -> {:ok, %{computation_count: 0, scoring_count: 0}} end
-      ] do
+        get_stats: fn _pid -> {:ok, %{computation_count: 0, scoring_count: 0}} end do
         assert {:ok, state} = NablaAgent.init(opts)
         assert Map.has_key?(state, :custom_state)
 
@@ -33,9 +32,8 @@ defmodule Prismatic.Agents.Validation.NablaAgentTest do
     test "fails gracefully when Nabla engine cannot start" do
       opts = [agent_id: "failing_nabla_agent_#{System.unique_integer()}"]
 
-      with_mock NablaEngine, [
-        start_link: fn _opts -> {:error, :nabla_engine_failed} end
-      ] do
+      with_mock NablaEngine,
+        start_link: fn _opts -> {:error, :nabla_engine_failed} end do
         assert {:error, :nabla_engine_failed} = NablaAgent.init(opts)
       end
     end
@@ -46,16 +44,16 @@ defmodule Prismatic.Agents.Validation.NablaAgentTest do
         consciousness_level: :l12_singularity
       ]
 
-      with_mock NablaEngine, [
+      with_mock NablaEngine,
         start_link: fn opts ->
           # Verify high consciousness level gets more resources
-          assert Keyword.get(opts, :memory_limit) == 2 * 1024 * 1024 * 1024  # 2GB
+          # 2GB
+          assert Keyword.get(opts, :memory_limit) == 2 * 1024 * 1024 * 1024
           assert Keyword.get(opts, :max_network_size) == 10_000
           assert Keyword.get(opts, :calibration_samples) == 100_000
           {:ok, spawn(fn -> :timer.sleep(:infinity) end)}
         end,
-        get_stats: fn _pid -> {:ok, %{computation_count: 0}} end
-      ] do
+        get_stats: fn _pid -> {:ok, %{computation_count: 0}} end do
         assert {:ok, _state} = NablaAgent.init(high_consciousness_opts)
       end
     end
@@ -81,10 +79,9 @@ defmodule Prismatic.Agents.Validation.NablaAgentTest do
     setup do
       agent_id = "test_confidence_scorer_#{System.unique_integer()}"
 
-      with_mock NablaEngine, [
+      with_mock NablaEngine,
         start_link: fn _opts -> {:ok, spawn(fn -> :timer.sleep(:infinity) end)} end,
-        get_stats: fn _pid -> {:ok, %{computation_count: 0}} end
-      ] do
+        get_stats: fn _pid -> {:ok, %{computation_count: 0}} end do
         {:ok, state} = NablaAgent.init(agent_id: agent_id)
         %{agent_state: state, agent_id: agent_id}
       end
@@ -107,22 +104,23 @@ defmodule Prismatic.Agents.Validation.NablaAgentTest do
         }
       }
 
-      with_mock NablaEngine, [
+      with_mock NablaEngine,
         score_confidence: fn _engine, _findings, opts ->
           assert Keyword.get(opts, :method) == :bayesian
-          {:ok, %{
-            method: :bayesian,
-            overall_confidence: 0.72,
-            individual_scores: [
-              %{finding_id: "person_alice", confidence: 0.8, finding_type: "person"},
-              %{finding_id: "connection_alice_bob", confidence: 0.6, finding_type: "connection"}
-            ],
-            meta_confidence: 0.85,
-            network_complexity: 2,
-            computation_time_ms: 150
-          }}
-        end
-      ] do
+
+          {:ok,
+           %{
+             method: :bayesian,
+             overall_confidence: 0.72,
+             individual_scores: [
+               %{finding_id: "person_alice", confidence: 0.8, finding_type: "person"},
+               %{finding_id: "connection_alice_bob", confidence: 0.6, finding_type: "connection"}
+             ],
+             meta_confidence: 0.85,
+             network_complexity: 2,
+             computation_time_ms: 150
+           }}
+        end do
         assert {:ok, result, _new_state} = NablaAgent.handle_task(task, state)
         assert result.findings_count == 2
         assert result.method == "bayesian"
@@ -145,16 +143,17 @@ defmodule Prismatic.Agents.Validation.NablaAgentTest do
           scoring_requirements: %{"method" => method}
         }
 
-        with_mock NablaEngine, [
+        with_mock NablaEngine,
           score_confidence: fn _engine, _findings, opts ->
             assert Keyword.get(opts, :method) == String.to_atom(method)
-            {:ok, %{
-              method: String.to_atom(method),
-              overall_confidence: 0.7,
-              computation_time_ms: 100
-            }}
-          end
-        ] do
+
+            {:ok,
+             %{
+               method: String.to_atom(method),
+               overall_confidence: 0.7,
+               computation_time_ms: 100
+             }}
+          end do
           assert {:ok, result, _new_state} = NablaAgent.handle_task(task, state)
           assert result.method == method
         end
@@ -166,10 +165,9 @@ defmodule Prismatic.Agents.Validation.NablaAgentTest do
     setup do
       agent_id = "test_uncertainty_quantifier_#{System.unique_integer()}"
 
-      with_mock NablaEngine, [
+      with_mock NablaEngine,
         start_link: fn _opts -> {:ok, spawn(fn -> :timer.sleep(:infinity) end)} end,
-        get_stats: fn _pid -> {:ok, %{computation_count: 0}} end
-      ] do
+        get_stats: fn _pid -> {:ok, %{computation_count: 0}} end do
         {:ok, state} = NablaAgent.init(agent_id: agent_id)
         %{agent_state: state, agent_id: agent_id}
       end
@@ -177,8 +175,18 @@ defmodule Prismatic.Agents.Validation.NablaAgentTest do
 
     test "quantifies all uncertainty types", %{agent_state: state} do
       findings = [
-        %{type: "threat_indicator", confidence: 0.75, evidence: ["network_traffic"], source_reliability: 0.85},
-        %{type: "attribution", confidence: 0.45, evidence: ["ip_geolocation"], source_reliability: 0.6}
+        %{
+          type: "threat_indicator",
+          confidence: 0.75,
+          evidence: ["network_traffic"],
+          source_reliability: 0.85
+        },
+        %{
+          type: "attribution",
+          confidence: 0.45,
+          evidence: ["ip_geolocation"],
+          source_reliability: 0.6
+        }
       ]
 
       task = %{
@@ -192,27 +200,34 @@ defmodule Prismatic.Agents.Validation.NablaAgentTest do
         }
       }
 
-      with_mock NablaEngine, [
+      with_mock NablaEngine,
         quantify_uncertainty: fn _engine, _findings, opts ->
-          assert Keyword.get(opts, :uncertainty_types) == [:aleatory, :epistemic, :model, :measurement]
+          assert Keyword.get(opts, :uncertainty_types) == [
+                   :aleatory,
+                   :epistemic,
+                   :model,
+                   :measurement
+                 ]
+
           assert Keyword.get(opts, :propagation_method) == "monte_carlo"
-          {:ok, %{
-            aleatory_uncertainty: 0.15,
-            epistemic_uncertainty: 0.23,
-            model_uncertainty: 0.08,
-            measurement_uncertainty: 0.12,
-            total_uncertainty: 0.31,
-            propagation_method: "monte_carlo",
-            confidence_intervals: %{
-              0.68 => [0.37, 0.63],
-              0.95 => [0.19, 0.81],
-              0.99 => [0.08, 0.92]
-            },
-            samples_used: 10_000,
-            computation_time_ms: 200
-          }}
-        end
-      ] do
+
+          {:ok,
+           %{
+             aleatory_uncertainty: 0.15,
+             epistemic_uncertainty: 0.23,
+             model_uncertainty: 0.08,
+             measurement_uncertainty: 0.12,
+             total_uncertainty: 0.31,
+             propagation_method: "monte_carlo",
+             confidence_intervals: %{
+               0.68 => [0.37, 0.63],
+               0.95 => [0.19, 0.81],
+               0.99 => [0.08, 0.92]
+             },
+             samples_used: 10_000,
+             computation_time_ms: 200
+           }}
+        end do
         assert {:ok, result, _new_state} = NablaAgent.handle_task(task, state)
         assert result.findings_count == 2
         assert result.aleatory_uncertainty == 0.15
@@ -231,10 +246,9 @@ defmodule Prismatic.Agents.Validation.NablaAgentTest do
     setup do
       agent_id = "test_bayesian_updater_#{System.unique_integer()}"
 
-      with_mock NablaEngine, [
+      with_mock NablaEngine,
         start_link: fn _opts -> {:ok, spawn(fn -> :timer.sleep(:infinity) end)} end,
-        get_stats: fn _pid -> {:ok, %{computation_count: 0}} end
-      ] do
+        get_stats: fn _pid -> {:ok, %{computation_count: 0}} end do
         {:ok, state} = NablaAgent.init(agent_id: agent_id)
         %{agent_state: state, agent_id: agent_id}
       end
@@ -264,24 +278,25 @@ defmodule Prismatic.Agents.Validation.NablaAgentTest do
         }
       }
 
-      with_mock NablaEngine, [
+      with_mock NablaEngine,
         bayesian_update: fn _engine, _prior_findings, _new_evidence, opts ->
           assert Keyword.get(opts, :update_method) == "standard"
           assert Keyword.get(opts, :evidence_weight) == 0.8
-          {:ok, %{
-            updated_findings: [
-              %{type: "person", name: "alice", confidence: 0.82}
-            ],
-            target_finding_id: "person_alice",
-            evidence_incorporated: new_evidence,
-            update_method: "standard",
-            evidence_weight: 0.8,
-            temporal_factor: 1.0,
-            computation_time_ms: 100,
-            updated_at: DateTime.utc_now()
-          }}
-        end
-      ] do
+
+          {:ok,
+           %{
+             updated_findings: [
+               %{type: "person", name: "alice", confidence: 0.82}
+             ],
+             target_finding_id: "person_alice",
+             evidence_incorporated: new_evidence,
+             update_method: "standard",
+             evidence_weight: 0.8,
+             temporal_factor: 1.0,
+             computation_time_ms: 100,
+             updated_at: DateTime.utc_now()
+           }}
+        end do
         assert {:ok, result, _new_state} = NablaAgent.handle_task(task, state)
         assert result.prior_findings_count == 1
         assert result.target_finding_id == "person_alice"
@@ -296,10 +311,9 @@ defmodule Prismatic.Agents.Validation.NablaAgentTest do
     setup do
       agent_id = "test_meta_analyzer_#{System.unique_integer()}"
 
-      with_mock NablaEngine, [
+      with_mock NablaEngine,
         start_link: fn _opts -> {:ok, spawn(fn -> :timer.sleep(:infinity) end)} end,
-        get_stats: fn _pid -> {:ok, %{computation_count: 0}} end
-      ] do
+        get_stats: fn _pid -> {:ok, %{computation_count: 0}} end do
         {:ok, state} = NablaAgent.init(agent_id: agent_id)
         %{agent_state: state, agent_id: agent_id}
       end
@@ -324,22 +338,28 @@ defmodule Prismatic.Agents.Validation.NablaAgentTest do
         }
       }
 
-      with_mock NablaEngine, [
+      with_mock NablaEngine,
         meta_analysis: fn _engine, _confidence_scores, opts ->
-          assert Keyword.get(opts, :analysis_types) == [:calibration, :overconfidence, :underconfidence, :reliability]
-          {:ok, %{
-            data_points: 5,
-            calibration_score: 0.92,
-            overconfidence_bias: 0.05,
-            underconfidence_bias: 0.03,
-            reliability_index: 0.88,
-            brier_score: 0.12,
-            analysis_types: [:calibration, :overconfidence, :underconfidence, :reliability],
-            computation_time_ms: 300,
-            computed_at: DateTime.utc_now()
-          }}
-        end
-      ] do
+          assert Keyword.get(opts, :analysis_types) == [
+                   :calibration,
+                   :overconfidence,
+                   :underconfidence,
+                   :reliability
+                 ]
+
+          {:ok,
+           %{
+             data_points: 5,
+             calibration_score: 0.92,
+             overconfidence_bias: 0.05,
+             underconfidence_bias: 0.03,
+             reliability_index: 0.88,
+             brier_score: 0.12,
+             analysis_types: [:calibration, :overconfidence, :underconfidence, :reliability],
+             computation_time_ms: 300,
+             computed_at: DateTime.utc_now()
+           }}
+        end do
         assert {:ok, result, _new_state} = NablaAgent.handle_task(task, state)
         assert result.data_points == 5
         assert result.calibration_score == 0.92
@@ -356,10 +376,9 @@ defmodule Prismatic.Agents.Validation.NablaAgentTest do
     setup do
       agent_id = "test_confidence_aggregator_#{System.unique_integer()}"
 
-      with_mock NablaEngine, [
+      with_mock NablaEngine,
         start_link: fn _opts -> {:ok, spawn(fn -> :timer.sleep(:infinity) end)} end,
-        get_stats: fn _pid -> {:ok, %{computation_count: 0}} end
-      ] do
+        get_stats: fn _pid -> {:ok, %{computation_count: 0}} end do
         {:ok, state} = NablaAgent.init(agent_id: agent_id)
         %{agent_state: state, agent_id: agent_id}
       end
@@ -381,25 +400,26 @@ defmodule Prismatic.Agents.Validation.NablaAgentTest do
         }
       }
 
-      with_mock NablaEngine, [
+      with_mock NablaEngine,
         aggregate_confidence: fn _engine, _confidence_sources, opts ->
           assert Keyword.get(opts, :aggregation_method) == "weighted_average"
-          {:ok, %{
-            aggregated_confidence: 0.86,
-            aggregation_method: "weighted_average",
-            source_count: 3,
-            conflicts_detected: 0,
-            conflicts_resolved: [],
-            source_contributions: [
-              %{source: "prolog_agent", confidence: 0.85, weight: 0.3, contribution: 0.3},
-              %{source: "lean4_agent", confidence: 0.92, weight: 0.4, contribution: 0.4},
-              %{source: "human_expert", confidence: 0.78, weight: 0.3, contribution: 0.3}
-            ],
-            computation_time_ms: 80,
-            computed_at: DateTime.utc_now()
-          }}
-        end
-      ] do
+
+          {:ok,
+           %{
+             aggregated_confidence: 0.86,
+             aggregation_method: "weighted_average",
+             source_count: 3,
+             conflicts_detected: 0,
+             conflicts_resolved: [],
+             source_contributions: [
+               %{source: "prolog_agent", confidence: 0.85, weight: 0.3, contribution: 0.3},
+               %{source: "lean4_agent", confidence: 0.92, weight: 0.4, contribution: 0.4},
+               %{source: "human_expert", confidence: 0.78, weight: 0.3, contribution: 0.3}
+             ],
+             computation_time_ms: 80,
+             computed_at: DateTime.utc_now()
+           }}
+        end do
         assert {:ok, result, _new_state} = NablaAgent.handle_task(task, state)
         assert result.source_count == 3
         assert result.aggregated_confidence == 0.86
@@ -415,58 +435,67 @@ defmodule Prismatic.Agents.Validation.NablaAgentTest do
     setup do
       agent_id = "test_health_monitor_#{System.unique_integer()}"
 
-      with_mock NablaEngine, [
+      with_mock NablaEngine,
         start_link: fn _opts -> {:ok, spawn(fn -> :timer.sleep(:infinity) end)} end,
-        get_stats: fn _pid -> {:ok, %{computation_count: 0}} end
-      ] do
+        get_stats: fn _pid -> {:ok, %{computation_count: 0}} end do
         {:ok, state} = NablaAgent.init(agent_id: agent_id)
         %{agent_state: state, agent_id: agent_id}
       end
     end
 
     test "reports healthy status when engine is operational", %{agent_state: state} do
-      with_mock NablaEngine, [
+      with_mock NablaEngine,
         get_stats: fn _engine ->
-          {:ok, %{
-            computation_count: 1234,
-            scoring_count: 567,
-            uncertainty_count: 234,
-            bayesian_update_count: 123,
-            meta_analysis_count: 45,
-            uptime_seconds: 3600,
-            memory_usage: 128_000_000,
-            performance_stats: %{
-              scoring: %{avg_time_ms: 245.7}
-            }
-          }}
-        end
-      ] do
+          {:ok,
+           %{
+             computation_count: 1234,
+             scoring_count: 567,
+             uncertainty_count: 234,
+             bayesian_update_count: 123,
+             meta_analysis_count: 45,
+             uptime_seconds: 3600,
+             memory_usage: 128_000_000,
+             performance_stats: %{
+               scoring: %{avg_time_ms: 245.7}
+             }
+           }}
+        end do
         assert {:ok, health} = NablaAgent.health_check(state)
 
         assert health.status == :healthy
         assert health.nabla_engine == :operational
-        assert health.scoring_count == 0  # Agent's own count
+        # Agent's own count
+        assert health.scoring_count == 0
         assert health.uncertainty_count == 0
         assert health.bayesian_update_count == 0
         assert health.meta_analysis_count == 0
         assert health.aggregation_count == 0
+
         assert health.consciousness_level in [
-          :l1_reaction, :l2_pattern, :l3_prediction, :l4_reflection,
-          :l5_meta_reflection, :l6_abstraction, :l7_transposition,
-          :l8_epistemic_resonance, :l9_self_recursive, :l10_trans_ontological,
-          :l11_annihilation, :l12_singularity
-        ]
+                 :l1_reaction,
+                 :l2_pattern,
+                 :l3_prediction,
+                 :l4_reflection,
+                 :l5_meta_reflection,
+                 :l6_abstraction,
+                 :l7_transposition,
+                 :l8_epistemic_resonance,
+                 :l9_self_recursive,
+                 :l10_trans_ontological,
+                 :l11_annihilation,
+                 :l12_singularity
+               ]
+
         assert Map.has_key?(health, :engine_stats)
         assert Map.has_key?(health, :performance_metrics)
       end
     end
 
     test "reports unhealthy status when engine fails", %{agent_state: state} do
-      with_mock NablaEngine, [
-        get_stats: fn _engine -> {:error, :engine_crashed} end
-      ] do
+      with_mock NablaEngine,
+        get_stats: fn _engine -> {:error, :engine_crashed} end do
         assert {:error, {:nabla_engine_unhealthy, :engine_crashed}} =
-          NablaAgent.health_check(state)
+                 NablaAgent.health_check(state)
       end
     end
   end
@@ -475,10 +504,9 @@ defmodule Prismatic.Agents.Validation.NablaAgentTest do
     setup do
       agent_id = "test_error_handler_#{System.unique_integer()}"
 
-      with_mock NablaEngine, [
+      with_mock NablaEngine,
         start_link: fn _opts -> {:ok, spawn(fn -> :timer.sleep(:infinity) end)} end,
-        get_stats: fn _pid -> {:ok, %{computation_count: 0}} end
-      ] do
+        get_stats: fn _pid -> {:ok, %{computation_count: 0}} end do
         {:ok, state} = NablaAgent.init(agent_id: agent_id)
         %{agent_state: state, agent_id: agent_id}
       end
@@ -491,7 +519,7 @@ defmodule Prismatic.Agents.Validation.NablaAgentTest do
       }
 
       assert {:error, {:unsupported_task_type, "unsupported_task_type"}, _state} =
-        NablaAgent.handle_task(task, state)
+               NablaAgent.handle_task(task, state)
     end
 
     test "handles engine errors gracefully", %{agent_state: state} do
@@ -500,11 +528,10 @@ defmodule Prismatic.Agents.Validation.NablaAgentTest do
         findings: [%{type: "person", confidence: 0.8}]
       }
 
-      with_mock NablaEngine, [
+      with_mock NablaEngine,
         score_confidence: fn _engine, _findings, _opts ->
           {:error, :computation_timeout}
-        end
-      ] do
+        end do
         assert {:error, :computation_timeout, _state} = NablaAgent.handle_task(task, state)
       end
     end
@@ -513,35 +540,38 @@ defmodule Prismatic.Agents.Validation.NablaAgentTest do
   describe "consciousness level adaptation" do
     test "adapts confidence modeling based on consciousness level" do
       # Test L6 (standard) consciousness level
-      with_mock NablaEngine, [
+      with_mock NablaEngine,
         start_link: fn opts ->
           assert Keyword.get(opts, :max_network_size) == 1_000
           assert Keyword.get(opts, :calibration_samples) == 10_000
           {:ok, spawn(fn -> :timer.sleep(:infinity) end)}
         end,
-        get_stats: fn _pid -> {:ok, %{computation_count: 0}} end
-      ] do
-        {:ok, state_l6} = NablaAgent.init(
-          agent_id: "test_l6_#{System.unique_integer()}",
-          consciousness_level: :l6_abstraction
-        )
+        get_stats: fn _pid -> {:ok, %{computation_count: 0}} end do
+        {:ok, state_l6} =
+          NablaAgent.init(
+            agent_id: "test_l6_#{System.unique_integer()}",
+            consciousness_level: :l6_abstraction
+          )
+
         assert state_l6.custom_state.consciousness_level == :l6_abstraction
       end
 
       # Test L12 (singularity) consciousness level
-      with_mock NablaEngine, [
+      with_mock NablaEngine,
         start_link: fn opts ->
           assert Keyword.get(opts, :max_network_size) == 10_000
           assert Keyword.get(opts, :calibration_samples) == 100_000
-          assert Keyword.get(opts, :memory_limit) == 2 * 1024 * 1024 * 1024  # 2GB
+          # 2GB
+          assert Keyword.get(opts, :memory_limit) == 2 * 1024 * 1024 * 1024
           {:ok, spawn(fn -> :timer.sleep(:infinity) end)}
         end,
-        get_stats: fn _pid -> {:ok, %{computation_count: 0}} end
-      ] do
-        {:ok, state_l12} = NablaAgent.init(
-          agent_id: "test_l12_#{System.unique_integer()}",
-          consciousness_level: :l12_singularity
-        )
+        get_stats: fn _pid -> {:ok, %{computation_count: 0}} end do
+        {:ok, state_l12} =
+          NablaAgent.init(
+            agent_id: "test_l12_#{System.unique_integer()}",
+            consciousness_level: :l12_singularity
+          )
+
         assert state_l12.custom_state.consciousness_level == :l12_singularity
       end
     end

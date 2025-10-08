@@ -52,7 +52,8 @@ defmodule Prismatic.Commands.InvestigateCommandTest do
     end
 
     test "parses ico:value format" do
-      assert {:ok, %{ico: "24138819"}} = InvestigateCommand.parse_args("/investigate ico:24138819")
+      assert {:ok, %{ico: "24138819"}} =
+               InvestigateCommand.parse_args("/investigate ico:24138819")
     end
 
     test "parses name:value format" do
@@ -61,8 +62,9 @@ defmodule Prismatic.Commands.InvestigateCommandTest do
 
     test "parses JSON object" do
       json = ~s({"name": "REDACTED s.r.o.", "ico": "24138819"})
+
       assert {:ok, %{"name" => "REDACTED s.r.o.", "ico" => "24138819"}} =
-        InvestigateCommand.parse_args("/investigate #{json}")
+               InvestigateCommand.parse_args("/investigate #{json}")
     end
 
     test "handles case-insensitive /investigate prefix" do
@@ -80,11 +82,13 @@ defmodule Prismatic.Commands.InvestigateCommandTest do
     end
 
     test "returns error for invalid JSON" do
-      assert {:error, :invalid_args} = InvestigateCommand.parse_args("/investigate {invalid json}")
+      assert {:error, :invalid_args} =
+               InvestigateCommand.parse_args("/investigate {invalid json}")
     end
 
     test "returns error for invalid key-value format" do
-      assert {:error, :invalid_args} = InvestigateCommand.parse_args("/investigate invalid:format:extra")
+      assert {:error, :invalid_args} =
+               InvestigateCommand.parse_args("/investigate invalid:format:extra")
     end
 
     test "only accepts known keys in key-value format" do
@@ -122,7 +126,8 @@ defmodule Prismatic.Commands.InvestigateCommandTest do
       Process.sleep(100)
 
       # Verify investigation exists
-      assert {:ok, _summary} = Prismatic.Agents.Societies.DueDiligenceSociety.get_status(investigation_id)
+      assert {:ok, _summary} =
+               Prismatic.Agents.Societies.DueDiligenceSociety.get_status(investigation_id)
     end
 
     test "multiple investigations can run concurrently" do

@@ -11,7 +11,6 @@ defmodule PrismaticStorageEcto.Adapters.EctoAdapter do
   @behaviour PrismaticStorageCore.Traits.Streamable
   @behaviour PrismaticStorageCore.Traits.Transactional
 
-  alias Ecto.{Repo, Changeset, Query}
   import Ecto.Query
   require Logger
 
@@ -33,6 +32,31 @@ defmodule PrismaticStorageEcto.Adapters.EctoAdapter do
   end
 
   # CanonicalStorable trait
+
+  # Stubs for all required but unimplemented callbacks
+  @impl true
+  def get_canonical(_adapter, _key, _opts), do: {:error, :not_implemented}
+  @impl true
+  def get_versions(_adapter, _key), do: {:error, :not_implemented}
+  @impl true
+  def migrate_to(_adapter, _target_version), do: {:error, :not_implemented}
+  @impl true
+  def optimize_cache(_adapter, _opts), do: {:error, :not_implemented}
+  @impl true
+  def put_canonical(_adapter, _canonical), do: {:error, :not_implemented}
+  @impl true
+  def query_relationships(_adapter, _spec), do: {:error, :not_implemented}
+  @impl true
+  def refresh_semantics(_adapter, _opts), do: {:error, :not_implemented}
+  @impl true
+  def search_semantic(_adapter, _spec), do: {:error, :not_implemented}
+  @impl true
+  def stream_canonical(_adapter, _opts), do: {:error, :not_implemented}
+  @impl true
+  def update_relationships(_adapter, _id, _relationships, _opts), do: {:error, :not_implemented}
+  @impl true
+  def validate_integrity(_adapter, _opts), do: {:error, :not_implemented}
+
   @impl true
   def batch_operate(adapter, %{operations: ops}) do
     Enum.map(ops, fn op ->
@@ -45,8 +69,7 @@ defmodule PrismaticStorageEcto.Adapters.EctoAdapter do
     end)
   end
 
-  @impl true
-  def update_relationships(_adapter, _id, _relationships), do: {:error, :not_implemented}
+  # Removed: this function is not specified in the behaviour and emits warnings.
 
   @impl true
   def performance_metrics(_adapter), do: %{latency: 0, throughput: 0, error_rate: 0}
@@ -56,6 +79,7 @@ defmodule PrismaticStorageEcto.Adapters.EctoAdapter do
   def put(%__MODULE__{repo: repo, schema: schema}, key, value) do
     struct = struct(schema, Map.put(Map.from_struct(value), :id, key))
     changeset = schema.changeset(struct, Map.from_struct(value))
+
     case repo.insert_or_update(changeset) do
       {:ok, record} -> {:ok, record}
       {:error, changeset} -> {:error, changeset}
@@ -78,7 +102,6 @@ defmodule PrismaticStorageEcto.Adapters.EctoAdapter do
     end
   end
 
-  @impl true
   def exists?(%__MODULE__{repo: repo, schema: schema}, key) do
     repo.get(schema, key) != nil
   end
@@ -96,7 +119,6 @@ defmodule PrismaticStorageEcto.Adapters.EctoAdapter do
     {:ok, repo.aggregate(query, :count, :id)}
   end
 
-  @impl true
   def aggregate(%__MODULE__{repo: repo, schema: schema}, query_spec, aggregation) do
     query = from(s in schema, where: ^query_spec)
     {:ok, repo.aggregate(query, aggregation, :id)}
@@ -115,7 +137,6 @@ defmodule PrismaticStorageEcto.Adapters.EctoAdapter do
     repo.transaction(fun, opts)
   end
 
-  @impl true
   def rollback(%__MODULE__{repo: repo}, reason) do
     repo.rollback(reason)
   end
@@ -123,7 +144,9 @@ defmodule PrismaticStorageEcto.Adapters.EctoAdapter do
   # Add missing update/3 for batch_operate
   def update(%__MODULE__{repo: repo, schema: schema}, key, value) do
     case repo.get(schema, key) do
-      nil -> {:error, :not_found}
+      nil ->
+        {:error, :not_found}
+
       record ->
         changeset = schema.changeset(record, Map.from_struct(value))
         repo.update(changeset)

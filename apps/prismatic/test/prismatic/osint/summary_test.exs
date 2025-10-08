@@ -13,12 +13,13 @@ defmodule Prismatic.OSINT.SummaryTest do
         Finding.new(title: "F3", category: :reputation, risk_level: :low, confidence: 0.85)
       ]
 
-      summary = Summary.from_findings(
-        investigation_id: "test-123",
-        subject: "Test Corp",
-        findings: findings,
-        providers: [:stub_basic_profile]
-      )
+      summary =
+        Summary.from_findings(
+          investigation_id: "test-123",
+          subject: "Test Corp",
+          findings: findings,
+          providers: [:stub_basic_profile]
+        )
 
       assert summary.investigation_id == "test-123"
       assert summary.subject == "Test Corp"
@@ -35,11 +36,12 @@ defmodule Prismatic.OSINT.SummaryTest do
         Finding.new(title: "F3", category: :reputation, risk_level: :medium, confidence: 0.85)
       ]
 
-      summary = Summary.from_findings(
-        investigation_id: "test-123",
-        subject: "Test Corp",
-        findings: findings
-      )
+      summary =
+        Summary.from_findings(
+          investigation_id: "test-123",
+          subject: "Test Corp",
+          findings: findings
+        )
 
       assert summary.overall_risk == :high
     end
@@ -51,11 +53,12 @@ defmodule Prismatic.OSINT.SummaryTest do
         Finding.new(title: "F3", category: :reputation, risk_level: :low, confidence: 0.7)
       ]
 
-      summary = Summary.from_findings(
-        investigation_id: "test-123",
-        subject: "Test Corp",
-        findings: findings
-      )
+      summary =
+        Summary.from_findings(
+          investigation_id: "test-123",
+          subject: "Test Corp",
+          findings: findings
+        )
 
       # Average: (1.0 + 0.8 + 0.7) / 3 = 0.833...
       assert_in_delta summary.confidence, 0.833, 0.01
@@ -63,17 +66,28 @@ defmodule Prismatic.OSINT.SummaryTest do
 
     test "extracts critical flags (critical and high risk findings)" do
       findings = [
-        Finding.new(title: "Critical Issue", category: :legal, risk_level: :critical, confidence: 0.95),
+        Finding.new(
+          title: "Critical Issue",
+          category: :legal,
+          risk_level: :critical,
+          confidence: 0.95
+        ),
         Finding.new(title: "High Risk", category: :financial, risk_level: :high, confidence: 0.9),
-        Finding.new(title: "Medium Risk", category: :reputation, risk_level: :medium, confidence: 0.8),
+        Finding.new(
+          title: "Medium Risk",
+          category: :reputation,
+          risk_level: :medium,
+          confidence: 0.8
+        ),
         Finding.new(title: "Low Risk", category: :technical, risk_level: :low, confidence: 0.85)
       ]
 
-      summary = Summary.from_findings(
-        investigation_id: "test-123",
-        subject: "Test Corp",
-        findings: findings
-      )
+      summary =
+        Summary.from_findings(
+          investigation_id: "test-123",
+          subject: "Test Corp",
+          findings: findings
+        )
 
       assert length(summary.critical_flags) == 2
       assert Enum.any?(summary.critical_flags, &(&1.title == "Critical Issue"))
@@ -84,15 +98,17 @@ defmodule Prismatic.OSINT.SummaryTest do
       started = ~U[2025-10-04 12:00:00Z]
       completed = ~U[2025-10-04 12:05:30Z]
 
-      summary = Summary.from_findings(
-        investigation_id: "test-123",
-        subject: "Test Corp",
-        findings: [],
-        started_at: started,
-        completed_at: completed
-      )
+      summary =
+        Summary.from_findings(
+          investigation_id: "test-123",
+          subject: "Test Corp",
+          findings: [],
+          started_at: started,
+          completed_at: completed
+        )
 
-      assert summary.duration_seconds == 330  # 5 minutes 30 seconds
+      # 5 minutes 30 seconds
+      assert summary.duration_seconds == 330
     end
   end
 
@@ -102,11 +118,12 @@ defmodule Prismatic.OSINT.SummaryTest do
         Finding.new(title: "Critical", category: :legal, risk_level: :critical, confidence: 0.9)
       ]
 
-      summary = Summary.from_findings(
-        investigation_id: "test",
-        subject: "Test",
-        findings: findings
-      )
+      summary =
+        Summary.from_findings(
+          investigation_id: "test",
+          subject: "Test",
+          findings: findings
+        )
 
       assert summary.recommendation == :no_go
     end
@@ -117,11 +134,12 @@ defmodule Prismatic.OSINT.SummaryTest do
         Finding.new(title: "High2", category: :financial, risk_level: :high, confidence: 0.9)
       ]
 
-      summary = Summary.from_findings(
-        investigation_id: "test",
-        subject: "Test",
-        findings: findings
-      )
+      summary =
+        Summary.from_findings(
+          investigation_id: "test",
+          subject: "Test",
+          findings: findings
+        )
 
       assert summary.recommendation == :no_go
     end
@@ -132,11 +150,12 @@ defmodule Prismatic.OSINT.SummaryTest do
         Finding.new(title: "Low", category: :reputation, risk_level: :low, confidence: 0.8)
       ]
 
-      summary = Summary.from_findings(
-        investigation_id: "test",
-        subject: "Test",
-        findings: findings
-      )
+      summary =
+        Summary.from_findings(
+          investigation_id: "test",
+          subject: "Test",
+          findings: findings
+        )
 
       assert summary.recommendation == :conditional_go
     end
@@ -146,11 +165,12 @@ defmodule Prismatic.OSINT.SummaryTest do
         Finding.new(title: "Medium", category: :legal, risk_level: :medium, confidence: 0.9)
       ]
 
-      summary = Summary.from_findings(
-        investigation_id: "test",
-        subject: "Test",
-        findings: findings
-      )
+      summary =
+        Summary.from_findings(
+          investigation_id: "test",
+          subject: "Test",
+          findings: findings
+        )
 
       assert summary.recommendation == :conditional_go
     end
@@ -161,21 +181,23 @@ defmodule Prismatic.OSINT.SummaryTest do
         Finding.new(title: "Low2", category: :reputation, risk_level: :low, confidence: 0.85)
       ]
 
-      summary = Summary.from_findings(
-        investigation_id: "test",
-        subject: "Test",
-        findings: findings
-      )
+      summary =
+        Summary.from_findings(
+          investigation_id: "test",
+          subject: "Test",
+          findings: findings
+        )
 
       assert summary.recommendation == :go
     end
 
     test "no findings → low risk → go" do
-      summary = Summary.from_findings(
-        investigation_id: "test",
-        subject: "Test",
-        findings: []
-      )
+      summary =
+        Summary.from_findings(
+          investigation_id: "test",
+          subject: "Test",
+          findings: []
+        )
 
       assert summary.recommendation == :go
       assert summary.overall_risk == :low
@@ -188,12 +210,13 @@ defmodule Prismatic.OSINT.SummaryTest do
         Finding.new(title: "Test", category: :legal, risk_level: :medium, confidence: 0.9)
       ]
 
-      summary = Summary.from_findings(
-        investigation_id: "test-123",
-        subject: "Test Corp",
-        findings: findings,
-        providers: [:stub_basic_profile]
-      )
+      summary =
+        Summary.from_findings(
+          investigation_id: "test-123",
+          subject: "Test Corp",
+          findings: findings,
+          providers: [:stub_basic_profile]
+        )
 
       map = Summary.to_map(summary)
 

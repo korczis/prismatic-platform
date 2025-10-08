@@ -241,30 +241,31 @@ defmodule PrismaticStorage.RetryHelper do
     attempt = System.monotonic_time(:microsecond) - start_time
 
     # Execute function and handle results
-    result = try do
-      fun.()
-    rescue
-      # Catch exceptions and convert to error tuples
-      exception ->
-        Logger.error("""
-        Exception during retry attempt:
-        Exception: #{inspect(exception)}
-        Stacktrace: #{Exception.format_stacktrace(__STACKTRACE__)}
-        """)
+    result =
+      try do
+        fun.()
+      rescue
+        # Catch exceptions and convert to error tuples
+        exception ->
+          Logger.error("""
+          Exception during retry attempt:
+          Exception: #{inspect(exception)}
+          Stacktrace: #{Exception.format_stacktrace(__STACKTRACE__)}
+          """)
 
-        :telemetry.execute(
-          [:prismatic_storage, :retry, :exception],
-          %{attempt_duration_us: attempt},
-          %{exception: exception}
-        )
+          :telemetry.execute(
+            [:prismatic_storage, :retry, :exception],
+            %{attempt_duration_us: attempt},
+            %{exception: exception}
+          )
 
-        {:error, {:exception, exception}}
-    catch
-      # Catch thrown atoms and convert to error tuples for Retry library
-      # Retry library's atoms: option matches on RETURN VALUES, not thrown values
-      thrown_atom when is_atom(thrown_atom) ->
-        {:error, thrown_atom}
-    end
+          {:error, {:exception, exception}}
+      catch
+        # Catch thrown atoms and convert to error tuples for Retry library
+        # Retry library's atoms: option matches on RETURN VALUES, not thrown values
+        thrown_atom when is_atom(thrown_atom) ->
+          {:error, thrown_atom}
+      end
 
     # Check if error is retryable and emit telemetry
     case result do

@@ -77,9 +77,11 @@ defmodule Prismatic.Agents.Validation.PrologAgentTest do
         type: "detect_contradictions",
         facts: [
           "person(alice)",
-          "not_person(alice)",  # Contradiction
+          # Contradiction
+          "not_person(alice)",
           "location(alice, prague)",
-          "location(alice, berlin)"  # Potential contradiction
+          # Potential contradiction
+          "location(alice, berlin)"
         ]
       }
 
@@ -202,7 +204,7 @@ defmodule Prismatic.Agents.Validation.PrologAgentTest do
       }
 
       assert {:error, {:unsupported_domain, "unsupported_domain"}, _state} =
-        PrologAgent.handle_task(task, state)
+               PrologAgent.handle_task(task, state)
     end
   end
 
@@ -223,12 +225,22 @@ defmodule Prismatic.Agents.Validation.PrologAgentTest do
       assert is_integer(health.contradiction_count)
       assert is_integer(health.inference_count)
       assert is_integer(health.rule_sets_loaded)
+
       assert health.consciousness_level in [
-        :l1_reaction, :l2_pattern, :l3_prediction, :l4_reflection,
-        :l5_meta_reflection, :l6_abstraction, :l7_transposition,
-        :l8_epistemic_resonance, :l9_self_recursive, :l10_trans_ontological,
-        :l11_annihilation, :l12_singularity
-      ]
+               :l1_reaction,
+               :l2_pattern,
+               :l3_prediction,
+               :l4_reflection,
+               :l5_meta_reflection,
+               :l6_abstraction,
+               :l7_transposition,
+               :l8_epistemic_resonance,
+               :l9_self_recursive,
+               :l10_trans_ontological,
+               :l11_annihilation,
+               :l12_singularity
+             ]
+
       assert Map.has_key?(health, :engine_stats)
     end
   end
@@ -248,7 +260,7 @@ defmodule Prismatic.Agents.Validation.PrologAgentTest do
       }
 
       assert {:error, {:unsupported_task_type, "unsupported_task_type"}, _state} =
-        PrologAgent.handle_task(task, state)
+               PrologAgent.handle_task(task, state)
     end
 
     test "handles malformed task data", %{agent_state: state} do
@@ -266,23 +278,26 @@ defmodule Prismatic.Agents.Validation.PrologAgentTest do
   describe "consciousness level adaptation" do
     test "adapts validation rigor based on consciousness level" do
       # Test L6 (standard) consciousness level
-      {:ok, state_l6} = PrologAgent.init(
-        agent_id: "test_l6_#{System.unique_integer()}",
-        consciousness_level: :l6_abstraction
-      )
+      {:ok, state_l6} =
+        PrologAgent.init(
+          agent_id: "test_l6_#{System.unique_integer()}",
+          consciousness_level: :l6_abstraction
+        )
 
       # Test L12 (singularity) consciousness level
-      {:ok, state_l12} = PrologAgent.init(
-        agent_id: "test_l12_#{System.unique_integer()}",
-        consciousness_level: :l12_singularity
-      )
+      {:ok, state_l12} =
+        PrologAgent.init(
+          agent_id: "test_l12_#{System.unique_integer()}",
+          consciousness_level: :l12_singularity
+        )
 
       # Both should initialize successfully but with different rule sets
       assert state_l6.custom_state.consciousness_level == :l6_abstraction
       assert state_l12.custom_state.consciousness_level == :l12_singularity
 
       # Higher consciousness levels should have more sophisticated rules
-      assert map_size(state_l12.custom_state.rule_sets) >= map_size(state_l6.custom_state.rule_sets)
+      assert map_size(state_l12.custom_state.rule_sets) >=
+               map_size(state_l6.custom_state.rule_sets)
     end
   end
 
@@ -334,12 +349,13 @@ defmodule Prismatic.Agents.Validation.PrologAgentTest do
         %{type: "detect_contradictions", facts: ["person(charlie)", "not_person(charlie)"]}
       ]
 
-      final_state = Enum.reduce(tasks, state, fn task, current_state ->
-        case PrologAgent.handle_task(task, current_state) do
-          {:ok, _result, new_state} -> new_state
-          {:error, _reason, new_state} -> new_state
-        end
-      end)
+      final_state =
+        Enum.reduce(tasks, state, fn task, current_state ->
+          case PrologAgent.handle_task(task, current_state) do
+            {:ok, _result, new_state} -> new_state
+            {:error, _reason, new_state} -> new_state
+          end
+        end)
 
       # Check that metrics were updated
       custom_state = final_state.custom_state
@@ -353,8 +369,14 @@ defmodule Prismatic.Agents.Validation.PrologAgentTest do
 
       # Verify all expected health metrics are present
       required_fields = [
-        :status, :prolog_engine, :validation_count, :contradiction_count,
-        :inference_count, :rule_sets_loaded, :consciousness_level, :engine_stats
+        :status,
+        :prolog_engine,
+        :validation_count,
+        :contradiction_count,
+        :inference_count,
+        :rule_sets_loaded,
+        :consciousness_level,
+        :engine_stats
       ]
 
       Enum.each(required_fields, fn field ->
@@ -447,16 +469,18 @@ defmodule Prismatic.Agents.Validation.PrologAgentTest do
   describe "consciousness level effects" do
     test "higher consciousness levels load more sophisticated rules" do
       # Test basic consciousness level
-      {:ok, state_basic} = PrologAgent.init(
-        agent_id: "basic_#{System.unique_integer()}",
-        consciousness_level: :l3_prediction
-      )
+      {:ok, state_basic} =
+        PrologAgent.init(
+          agent_id: "basic_#{System.unique_integer()}",
+          consciousness_level: :l3_prediction
+        )
 
       # Test advanced consciousness level
-      {:ok, state_advanced} = PrologAgent.init(
-        agent_id: "advanced_#{System.unique_integer()}",
-        consciousness_level: :l11_annihilation
-      )
+      {:ok, state_advanced} =
+        PrologAgent.init(
+          agent_id: "advanced_#{System.unique_integer()}",
+          consciousness_level: :l11_annihilation
+        )
 
       # Both should initialize successfully
       assert state_basic.custom_state.consciousness_level == :l3_prediction
@@ -480,7 +504,8 @@ defmodule Prismatic.Agents.Validation.PrologAgentTest do
         type: "validate_facts",
         facts: [
           "person(alice)",
-          "invalid_syntax((((",  # Invalid Prolog syntax
+          # Invalid Prolog syntax
+          "invalid_syntax((((",
           "person(bob)"
         ],
         domain: "osint"
@@ -495,7 +520,8 @@ defmodule Prismatic.Agents.Validation.PrologAgentTest do
       # Test with a task that might cause engine issues
       task = %{
         type: "validate_facts",
-        facts: List.duplicate("person(test)", 1000),  # Large number of facts
+        # Large number of facts
+        facts: List.duplicate("person(test)", 1000),
         domain: "osint"
       }
 

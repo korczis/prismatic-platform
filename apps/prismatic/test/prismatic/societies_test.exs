@@ -60,7 +60,7 @@ defmodule Prismatic.SocietiesTest do
       society = society_fixture()
 
       assert {:ok, %SocietyMember{} = member} =
-        Societies.add_member(society, "test-agent-001", :specialist)
+               Societies.add_member(society, "test-agent-001", :specialist)
 
       assert member.society_id == society.id
       assert member.agent_id == "test-agent-001"
@@ -80,7 +80,7 @@ defmodule Prismatic.SocietiesTest do
       {:ok, member} = Societies.add_member(society, "test-agent-001", :worker)
 
       assert {:ok, %SocietyMember{} = updated_member} =
-        Societies.change_role(society, "test-agent-001", :leader)
+               Societies.change_role(society, "test-agent-001", :leader)
 
       assert updated_member.role == :leader
     end
@@ -100,6 +100,7 @@ defmodule Prismatic.SocietiesTest do
   describe "society tasks" do
     test "create_task/2 creates a task for society" do
       society = society_fixture()
+
       task_attrs = %{
         title: "Test Task",
         description: "A test task",

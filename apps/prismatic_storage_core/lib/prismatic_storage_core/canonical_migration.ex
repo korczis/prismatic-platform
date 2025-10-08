@@ -397,7 +397,8 @@ defmodule PrismaticStorageCore.CanonicalMigration do
     }
   end
 
-  @spec pre_migration_validation(migration_config()) :: {:ok, migration_config()} | {:error, String.t()}
+  @spec pre_migration_validation(migration_config()) ::
+          {:ok, migration_config()} | {:error, String.t()}
   defp pre_migration_validation(config) do
     case validate(config) do
       {:ok, _warnings} ->
@@ -408,7 +409,8 @@ defmodule PrismaticStorageCore.CanonicalMigration do
     end
   end
 
-  @spec execute_migration(migration_config(), map()) :: {:ok, migration_config()} | {:error, String.t()}
+  @spec execute_migration(migration_config(), map()) ::
+          {:ok, migration_config()} | {:error, String.t()}
   defp execute_migration(config, state) do
     Logger.info("Starting migration execution for #{config.id}")
 
@@ -442,7 +444,8 @@ defmodule PrismaticStorageCore.CanonicalMigration do
     {:ok, %{config | status: :running, started_at: DateTime.utc_now(), progress: progress}}
   end
 
-  @spec perform_migration(migration_config(), map()) :: {:ok, migration_config()} | {:error, term()}
+  @spec perform_migration(migration_config(), map()) ::
+          {:ok, migration_config()} | {:error, term()}
   defp perform_migration(config, _state) do
     # This would implement the actual migration logic
     # with parallel workers, progress tracking, etc.

@@ -7,12 +7,13 @@ defmodule Prismatic.OSINT.FindingTest do
 
   describe "Finding.new/1" do
     test "creates valid finding with auto-generated id and timestamp" do
-      finding = Finding.new(
-        title: "Test Finding",
-        category: :identity,
-        risk_level: :low,
-        confidence: 0.95
-      )
+      finding =
+        Finding.new(
+          title: "Test Finding",
+          category: :identity,
+          risk_level: :low,
+          confidence: 0.95
+        )
 
       assert is_binary(finding.id)
       assert finding.title == "Test Finding"
@@ -23,15 +24,24 @@ defmodule Prismatic.OSINT.FindingTest do
     end
 
     test "allows all valid categories" do
-      categories = [:identity, :legal, :financial, :reputation, :technical, :relationships, :activity]
+      categories = [
+        :identity,
+        :legal,
+        :financial,
+        :reputation,
+        :technical,
+        :relationships,
+        :activity
+      ]
 
       for category <- categories do
-        finding = Finding.new(
-          title: "Test",
-          category: category,
-          risk_level: :low,
-          confidence: 0.8
-        )
+        finding =
+          Finding.new(
+            title: "Test",
+            category: category,
+            risk_level: :low,
+            confidence: 0.8
+          )
 
         assert finding.category == category
         assert Finding.valid?(finding)
@@ -42,12 +52,13 @@ defmodule Prismatic.OSINT.FindingTest do
       levels = [:low, :medium, :high, :critical]
 
       for level <- levels do
-        finding = Finding.new(
-          title: "Test",
-          category: :legal,
-          risk_level: level,
-          confidence: 0.8
-        )
+        finding =
+          Finding.new(
+            title: "Test",
+            category: :legal,
+            risk_level: level,
+            confidence: 0.8
+          )
 
         assert finding.risk_level == level
         assert Finding.valid?(finding)
@@ -57,12 +68,13 @@ defmodule Prismatic.OSINT.FindingTest do
 
   describe "Finding.valid?/1" do
     test "returns true for valid finding" do
-      finding = Finding.new(
-        title: "Valid Finding",
-        category: :legal,
-        risk_level: :medium,
-        confidence: 0.85
-      )
+      finding =
+        Finding.new(
+          title: "Valid Finding",
+          category: :legal,
+          risk_level: :medium,
+          confidence: 0.85
+        )
 
       assert Finding.valid?(finding)
     end
@@ -118,16 +130,17 @@ defmodule Prismatic.OSINT.FindingTest do
 
   describe "Finding.to_map/1" do
     test "converts finding to JSON-serializable map" do
-      finding = Finding.new(
-        title: "Test Finding",
-        category: :legal,
-        risk_level: :high,
-        confidence: 0.92,
-        snippet: "Test snippet",
-        source_type: :registry,
-        source_ref: "https://example.com",
-        metadata: %{key: "value"}
-      )
+      finding =
+        Finding.new(
+          title: "Test Finding",
+          category: :legal,
+          risk_level: :high,
+          confidence: 0.92,
+          snippet: "Test snippet",
+          source_type: :registry,
+          source_ref: "https://example.com",
+          metadata: %{key: "value"}
+        )
 
       map = Finding.to_map(finding)
 

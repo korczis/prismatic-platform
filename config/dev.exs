@@ -1,27 +1,6 @@
 import Config
 
-# Configure PrismaticCore feature flags for development
-# Master toggle for MCP infrastructure - enabled in development
-config :prismatic_core, :mcp_enabled, true
-
-# Configure PrismaticCore JWT authentication for development
-config :prismatic_core, :jwt,
-  # Use HS256 for simpler development (no key pairs needed)
-  algorithm: :hs256,
-  # Development secret key
-  secret_key: "dev-jwt-secret-key-for-mcp-authentication-change-in-production",
-  # Shorter expiration for development testing
-  expiration_hours: 8,
-  # Longer refresh for development convenience
-  refresh_hours: 72
-
-# Configure PrismaticCore rate limiting for development
-config :prismatic_core, :rate_limiter,
-  # More lenient rate limiting for development
-  default_window_ms: 60_000,        # 1 minute window
-  default_max_requests: 1000,       # 1000 requests per minute (very high for dev)
-  cleanup_interval_ms: 60_000,      # Clean up every minute (faster in dev)
-  enabled: true                     # Enable for testing
+# Enable for testing
 
 # ✨ Console backend configuration with rich metadata
 config :logger, :default_formatter,
@@ -116,10 +95,52 @@ config :prismatic, Prismatic.Repo,
     tcp_keepalives_count: "3"
   ]
 
+# MCP (Model Context Protocol) configuration for Claude Code integration
+config :prismatic, :mcp,
+  # Enable MCP endpoints in development
+  enabled: true,
+  # Require authentication for MCP endpoints
+  require_auth: false,
+  # Rate limiting configuration
+  rate_limit: [
+    # 60 second window
+    window_ms: 60_000,
+    # 120 requests per window
+    max: 120
+  ],
+  # Maximum concurrent executions
+  max_concurrent_executions: 4
+
 # Meilisearch configuration (CORE BUSINESS LOGIC - belongs in :prismatic app)
 config :prismatic, :meilisearch,
   host: System.get_env("MEILISEARCH_HOST") || "http://localhost:7700",
   api_key: System.get_env("MEILISEARCH_MASTER_KEY")
+
+# Configure PrismaticCore JWT authentication for development
+config :prismatic_core, :jwt,
+  # Use HS256 for simpler development (no key pairs needed)
+  algorithm: :hs256,
+  # Development secret key
+  secret_key: "dev-jwt-secret-key-for-mcp-authentication-change-in-production",
+  # Shorter expiration for development testing
+  expiration_hours: 8,
+  # Longer refresh for development convenience
+  refresh_hours: 72
+
+# Configure PrismaticCore feature flags for development
+# Master toggle for MCP infrastructure - enabled in development
+config :prismatic_core, :mcp_enabled, true
+
+# Configure PrismaticCore rate limiting for development
+config :prismatic_core, :rate_limiter,
+  # More lenient rate limiting for development
+  # 1 minute window
+  default_window_ms: 60_000,
+  # 1000 requests per minute (very high for dev)
+  default_max_requests: 1000,
+  # Clean up every minute (faster in dev)
+  cleanup_interval_ms: 60_000,
+  enabled: true
 
 # For development, we disable any cache and enable
 # debugging and code reloading.
@@ -221,22 +242,6 @@ config :prismatic_web, :rate_limiting,
   enabled: false,
   requests_per_minute: 1000,
   burst_allowance: 100
-
-# MCP (Model Context Protocol) configuration for Claude Code integration
-config :prismatic, :mcp,
-  # Enable MCP endpoints in development
-  enabled: true,
-  # Require authentication for MCP endpoints
-  require_auth: false,
-  # Rate limiting configuration
-  rate_limit: [
-    # 60 second window
-    window_ms: 60_000,
-    # 120 requests per window
-    max: 120
-  ],
-  # Maximum concurrent executions
-  max_concurrent_executions: 4
 
 # Enable dev routes for dashboard and mailbox
 config :prismatic_web, dev_routes: true

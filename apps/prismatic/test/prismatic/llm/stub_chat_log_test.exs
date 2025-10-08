@@ -158,10 +158,12 @@ defmodule Prismatic.LLM.StubChatLogTest do
 
       # Fetch second page (before first message of page1)
       before_timestamp = Enum.at(page1, 0).timestamp
-      page2 = StubChatLog.fetch("openai", "general", "main",
-        limit: 10,
-        before: before_timestamp
-      )
+
+      page2 =
+        StubChatLog.fetch("openai", "general", "main",
+          limit: 10,
+          before: before_timestamp
+        )
 
       assert length(page1) == 10
       assert length(page2) == 10
@@ -221,15 +223,16 @@ defmodule Prismatic.LLM.StubChatLogTest do
     end
 
     test "handles concurrent appends" do
-      tasks = for i <- 1..100 do
-        Task.async(fn ->
-          StubChatLog.append("openai", "general", "main", %{
-            role: "user",
-            content: "Message #{i}",
-            timestamp: DateTime.add(~U[2025-10-05 12:00:00Z], i, :millisecond)
-          })
-        end)
-      end
+      tasks =
+        for i <- 1..100 do
+          Task.async(fn ->
+            StubChatLog.append("openai", "general", "main", %{
+              role: "user",
+              content: "Message #{i}",
+              timestamp: DateTime.add(~U[2025-10-05 12:00:00Z], i, :millisecond)
+            })
+          end)
+        end
 
       Enum.each(tasks, &Task.await/1)
 
@@ -240,12 +243,13 @@ defmodule Prismatic.LLM.StubChatLogTest do
     end
 
     test "returns error for invalid message" do
-      assert {:error, :invalid_message} = StubChatLog.append(
-        "openai",
-        "general",
-        "main",
-        %{content: "Missing role"}
-      )
+      assert {:error, :invalid_message} =
+               StubChatLog.append(
+                 "openai",
+                 "general",
+                 "main",
+                 %{content: "Missing role"}
+               )
     end
   end
 
@@ -316,12 +320,13 @@ defmodule Prismatic.LLM.StubChatLogTest do
     end
 
     test "returns error for non-existent message" do
-      assert {:error, :not_found} = StubChatLog.delete(
-        "openai",
-        "general",
-        "main",
-        "non-existent"
-      )
+      assert {:error, :not_found} =
+               StubChatLog.delete(
+                 "openai",
+                 "general",
+                 "main",
+                 "non-existent"
+               )
     end
   end
 
@@ -432,9 +437,7 @@ defmodule Prismatic.LLM.StubChatLogTest do
         timestamp: ~U[2025-10-05 12:00:00Z]
       })
 
-      results = StubChatLog.search("openai", "general", "main",
-        after: ~U[2025-10-03 00:00:00Z]
-      )
+      results = StubChatLog.search("openai", "general", "main", after: ~U[2025-10-03 00:00:00Z])
 
       assert length(results) == 1
       assert Enum.at(results, 0).content == "Recent message"

@@ -27,9 +27,10 @@ defmodule Mix.Tasks.Prismatic.Dd.GenerateRegressionTest do
     end
 
     test "task implements Mix.Task behaviour" do
-      behaviours = Generate.__info__(:attributes)
-                   |> Keyword.get_values(:behaviour)
-                   |> List.flatten()
+      behaviours =
+        Generate.__info__(:attributes)
+        |> Keyword.get_values(:behaviour)
+        |> List.flatten()
 
       assert Mix.Task in behaviours
     end
@@ -67,8 +68,8 @@ defmodule Mix.Tasks.Prismatic.Dd.GenerateRegressionTest do
 
       # Should either succeed or fail gracefully, not crash with typing error
       assert result == :expected_exit or
-             match?({:error, _}, result) or
-             match?({:throw, _}, result)
+               match?({:error, _}, result) or
+               match?({:throw, _}, result)
     end
 
     test "task doesn't crash on valid ico argument" do
@@ -85,8 +86,8 @@ defmodule Mix.Tasks.Prismatic.Dd.GenerateRegressionTest do
 
       # Should handle gracefully without typing violations
       assert result == :expected_exit or
-             match?({:error, _}, result) or
-             match?({:throw, _}, result)
+               match?({:error, _}, result) or
+               match?({:throw, _}, result)
     end
   end
 

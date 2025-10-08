@@ -145,21 +145,27 @@ defmodule Prismatic.Upgrades.Safety do
       },
       %{
         name: :error_rate,
-        check: fn metrics -> metrics.error_rate < Keyword.get(opts, :error_rate_threshold, 0.01) end,
+        check: fn metrics ->
+          metrics.error_rate < Keyword.get(opts, :error_rate_threshold, 0.01)
+        end,
         threshold: Keyword.get(opts, :error_rate_threshold, 0.01),
         severity: :critical,
         description: "Error rate must be below threshold"
       },
       %{
         name: :response_time_p99,
-        check: fn metrics -> metrics.response_time_p99 < Keyword.get(opts, :response_time_p99, 1000) end,
+        check: fn metrics ->
+          metrics.response_time_p99 < Keyword.get(opts, :response_time_p99, 1000)
+        end,
         threshold: Keyword.get(opts, :response_time_p99, 1000),
         severity: :warning,
         description: "P99 response time must be below threshold"
       },
       %{
         name: :gc_pressure,
-        check: fn metrics -> metrics.gc_pressure < Keyword.get(opts, :gc_pressure_threshold, 0.1) end,
+        check: fn metrics ->
+          metrics.gc_pressure < Keyword.get(opts, :gc_pressure_threshold, 0.1)
+        end,
         threshold: Keyword.get(opts, :gc_pressure_threshold, 0.1),
         severity: :warning,
         description: "GC pressure must be below threshold"
@@ -326,7 +332,8 @@ defmodule Prismatic.Upgrades.Safety do
 
   Returns :ok if allowed, {:error, :circuit_open} if blocked.
   """
-  @spec check_circuit(circuit_breaker_state()) :: {:ok, circuit_breaker_state()} | {:error, :circuit_open}
+  @spec check_circuit(circuit_breaker_state()) ::
+          {:ok, circuit_breaker_state()} | {:error, :circuit_open}
   def check_circuit(breaker) do
     case breaker.status do
       :closed ->

@@ -135,7 +135,8 @@ defmodule Prismatic.PromptEngine.RegistryTest do
       assert length(prompts_after) >= length(prompts_before)
     end
 
-    @tag :skip  # Skip in test environment - no prompts directory
+    # Skip in test environment - no prompts directory
+    @tag :skip
     test "updates loaded_at timestamp" do
       # This test only runs if there are prompts to test with
       {:ok, prompts_before} = Registry.list_all()

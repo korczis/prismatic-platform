@@ -15,7 +15,14 @@ defmodule Prismatic.Societies.IntegrationTest do
   alias Prismatic.Repo
   alias Prismatic.Societies.TechTeam
   alias Prismatic.Societies.Orchestrator
-  alias Prismatic.Societies.Schema.{Society, SocietyMember, SocietyTask, SocietyRun, SocietyArtifact}
+
+  alias Prismatic.Societies.Schema.{
+    Society,
+    SocietyMember,
+    SocietyTask,
+    SocietyRun,
+    SocietyArtifact
+  }
 
   setup_all do
     # Configure LLM to use mock provider for tests
@@ -184,15 +191,22 @@ defmodule Prismatic.Societies.IntegrationTest do
       {:ok, _result2} = TechTeam.execute_task(task)
 
       # Verify both runs exist
-      runs = Repo.all(Ecto.Query.from(r in SocietyRun, where: r.task_id == ^task.id, order_by: r.run_number))
+      runs =
+        Repo.all(
+          Ecto.Query.from(r in SocietyRun, where: r.task_id == ^task.id, order_by: r.run_number)
+        )
+
       assert length(runs) == 2
 
       assert Enum.at(runs, 0).run_number == 1
       assert Enum.at(runs, 1).run_number == 2
 
       # Both runs should have artifacts
-      artifacts_run1 = Repo.all(Ecto.Query.from(a in SocietyArtifact, where: a.run_id == ^Enum.at(runs, 0).id))
-      artifacts_run2 = Repo.all(Ecto.Query.from(a in SocietyArtifact, where: a.run_id == ^Enum.at(runs, 1).id))
+      artifacts_run1 =
+        Repo.all(Ecto.Query.from(a in SocietyArtifact, where: a.run_id == ^Enum.at(runs, 0).id))
+
+      artifacts_run2 =
+        Repo.all(Ecto.Query.from(a in SocietyArtifact, where: a.run_id == ^Enum.at(runs, 1).id))
 
       assert length(artifacts_run1) >= 2
       assert length(artifacts_run2) >= 2
@@ -275,9 +289,24 @@ defmodule Prismatic.Societies.IntegrationTest do
     test "handles multiple tasks in queue" do
       # Submit multiple tasks
       tasks = [
-        %{title: "Task 1", description: "First task", priority: :high, requirements: %{"capabilities" => ["backend"]}},
-        %{title: "Task 2", description: "Second task", priority: :normal, requirements: %{"capabilities" => ["testing"]}},
-        %{title: "Task 3", description: "Third task", priority: :low, requirements: %{"capabilities" => ["frontend"]}}
+        %{
+          title: "Task 1",
+          description: "First task",
+          priority: :high,
+          requirements: %{"capabilities" => ["backend"]}
+        },
+        %{
+          title: "Task 2",
+          description: "Second task",
+          priority: :normal,
+          requirements: %{"capabilities" => ["testing"]}
+        },
+        %{
+          title: "Task 3",
+          description: "Third task",
+          priority: :low,
+          requirements: %{"capabilities" => ["frontend"]}
+        }
       ]
 
       task_ids =

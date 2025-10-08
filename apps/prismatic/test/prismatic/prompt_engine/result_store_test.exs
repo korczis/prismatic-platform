@@ -32,7 +32,8 @@ defmodule Prismatic.PromptEngine.ResultStoreTest do
 
     test "uses stable hash for params" do
       params1 = %{a: 1, b: 2}
-      params2 = %{b: 2, a: 1} # Different order, same content
+      # Different order, same content
+      params2 = %{b: 2, a: 1}
 
       result = %{
         content: "test",

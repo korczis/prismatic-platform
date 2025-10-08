@@ -7,7 +7,10 @@ defmodule Prismatic.Repo.Migrations.EnableTimescaledbAndConvertAnalytics do
 
     case result do
       {:ok, %{rows: []}} ->
-        IO.puts("⚠️  TimescaleDB extension not available. Skipping TimescaleDB-specific optimizations.")
+        IO.puts(
+          "⚠️  TimescaleDB extension not available. Skipping TimescaleDB-specific optimizations."
+        )
+
         IO.puts("   The llm_prompt_analytics table will work as a regular PostgreSQL table.")
 
       {:ok, _} ->
@@ -61,7 +64,9 @@ defmodule Prismatic.Repo.Migrations.EnableTimescaledbAndConvertAnalytics do
         end
 
       {:error, _} ->
-        IO.puts("⚠️  Could not check TimescaleDB availability. Skipping TimescaleDB optimizations.")
+        IO.puts(
+          "⚠️  Could not check TimescaleDB availability. Skipping TimescaleDB optimizations."
+        )
     end
   end
 

@@ -10,18 +10,18 @@ defmodule Prismatic.System.SelfTest do
   alias Prismatic.Kernel.{Blackboard, EventStore}
 
   @type check_result :: %{
-    name: String.t(),
-    ok?: boolean(),
-    details: map(),
-    duration_ms: non_neg_integer()
-  }
+          name: String.t(),
+          ok?: boolean(),
+          details: map(),
+          duration_ms: non_neg_integer()
+        }
 
   @type test_result :: %{
-    checks: [check_result()],
-    verdict: :green | :yellow | :red,
-    duration_ms: non_neg_integer(),
-    timestamp: DateTime.t()
-  }
+          checks: [check_result()],
+          verdict: :green | :yellow | :red,
+          duration_ms: non_neg_integer(),
+          timestamp: DateTime.t()
+        }
 
   @doc """
   Run all health checks and return aggregated verdict.
@@ -87,16 +87,17 @@ defmodule Prismatic.System.SelfTest do
   defp run_check(name, fun) do
     start = System.monotonic_time(:millisecond)
 
-    {ok?, details} = try do
-      case fun.() do
-        :ok -> {true, %{status: "healthy"}}
-        {:ok, details} -> {true, details}
-        {:error, reason} -> {false, %{error: inspect(reason)}}
+    {ok?, details} =
+      try do
+        case fun.() do
+          :ok -> {true, %{status: "healthy"}}
+          {:ok, details} -> {true, details}
+          {:error, reason} -> {false, %{error: inspect(reason)}}
+        end
+      rescue
+        e ->
+          {false, %{error: Exception.message(e), type: e.__struct__}}
       end
-    rescue
-      e ->
-        {false, %{error: Exception.message(e), type: e.__struct__}}
-    end
 
     duration_ms = System.monotonic_time(:millisecond) - start
 
@@ -119,20 +120,22 @@ defmodule Prismatic.System.SelfTest do
     # Check all configured repos
     repos = Application.get_env(:prismatic, :ecto_repos, [])
 
-    results = Enum.map(repos, fn repo ->
-      try do
-        case repo.query("SELECT 1") do
-          {:ok, _} -> {:ok, repo}
-          error -> {:error, {repo, error}}
+    results =
+      Enum.map(repos, fn repo ->
+        try do
+          case repo.query("SELECT 1") do
+            {:ok, _} -> {:ok, repo}
+            error -> {:error, {repo, error}}
+          end
+        rescue
+          e -> {:error, {repo, e}}
         end
-      rescue
-        e -> {:error, {repo, e}}
-      end
-    end)
+      end)
 
     case Enum.filter(results, &match?({:error, _}, &1)) do
       [] ->
         {:ok, %{repos_checked: length(repos), all_healthy: true}}
+
       errors ->
         {:error, %{failed_repos: Enum.map(errors, fn {:error, {repo, _}} -> repo end)}}
     end
@@ -198,6 +201,7 @@ defmodule Prismatic.System.SelfTest do
         case Jason.decode(body) do
           {:ok, %{"openapi" => version}} ->
             {:ok, %{status: "reachable", openapi_version: version}}
+
           _ ->
             {:ok, %{status: "reachable", note: "invalid OpenAPI format"}}
         end
@@ -228,10 +232,11 @@ defmodule Prismatic.System.SelfTest do
     Blackboard.put(:system_self_test, :last_result, result)
 
     # Update history (keep last 100)
-    history = case Blackboard.get(:system_self_test, :history) do
-      {:ok, hist} -> [result | hist] |> Enum.take(100)
-      _ -> [result]
-    end
+    history =
+      case Blackboard.get(:system_self_test, :history) do
+        {:ok, hist} -> [result | hist] |> Enum.take(100)
+        _ -> [result]
+      end
 
     Blackboard.put(:system_self_test, :history, history)
 

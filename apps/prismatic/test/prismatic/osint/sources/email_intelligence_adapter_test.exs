@@ -7,10 +7,11 @@ defmodule Prismatic.OSINT.Sources.EmailIntelligenceAdapterTest do
 
   describe "collect/2" do
     test "basic validation level" do
-      {:ok, result} = EmailIntelligenceAdapter.collect(
-        "test@example.com",
-        %{validation_level: :basic}
-      )
+      {:ok, result} =
+        EmailIntelligenceAdapter.collect(
+          "test@example.com",
+          %{validation_level: :basic}
+        )
 
       assert result.email == "test@example.com"
       assert result.validation != nil
@@ -18,10 +19,11 @@ defmodule Prismatic.OSINT.Sources.EmailIntelligenceAdapterTest do
     end
 
     test "standard validation level" do
-      {:ok, result} = EmailIntelligenceAdapter.collect(
-        "test@example.com",
-        %{validation_level: :standard}
-      )
+      {:ok, result} =
+        EmailIntelligenceAdapter.collect(
+          "test@example.com",
+          %{validation_level: :standard}
+        )
 
       assert result.email == "test@example.com"
       assert result.validation != nil
@@ -30,14 +32,15 @@ defmodule Prismatic.OSINT.Sources.EmailIntelligenceAdapterTest do
     end
 
     test "comprehensive validation level" do
-      {:ok, result} = EmailIntelligenceAdapter.collect(
-        "test@example.com",
-        %{
-          validation_level: :comprehensive,
-          include_breaches: true,
-          include_social: true
-        }
-      )
+      {:ok, result} =
+        EmailIntelligenceAdapter.collect(
+          "test@example.com",
+          %{
+            validation_level: :comprehensive,
+            include_breaches: true,
+            include_social: true
+          }
+        )
 
       assert result.email == "test@example.com"
       assert result.validation != nil
@@ -47,32 +50,35 @@ defmodule Prismatic.OSINT.Sources.EmailIntelligenceAdapterTest do
     end
 
     test "detects disposable email" do
-      {:ok, result} = EmailIntelligenceAdapter.collect(
-        "test@tempmail.com",
-        %{validation_level: :standard}
-      )
+      {:ok, result} =
+        EmailIntelligenceAdapter.collect(
+          "test@tempmail.com",
+          %{validation_level: :standard}
+        )
 
       assert result.validation.disposable == true or
-             result.domain_info.is_disposable == true
+               result.domain_info.is_disposable == true
     end
 
     test "extracts corporate domain" do
-      {:ok, result} = EmailIntelligenceAdapter.collect(
-        "john@example.com",
-        %{validation_level: :standard}
-      )
+      {:ok, result} =
+        EmailIntelligenceAdapter.collect(
+          "john@example.com",
+          %{validation_level: :standard}
+        )
 
       assert result.domain_info.domain == "example.com"
     end
 
     test "discovers social profiles when requested" do
-      {:ok, result} = EmailIntelligenceAdapter.collect(
-        "test@example.com",
-        %{
-          validation_level: :comprehensive,
-          include_social: true
-        }
-      )
+      {:ok, result} =
+        EmailIntelligenceAdapter.collect(
+          "test@example.com",
+          %{
+            validation_level: :comprehensive,
+            include_social: true
+          }
+        )
 
       assert Map.has_key?(result, :social_profiles)
       assert is_list(result.social_profiles)
@@ -80,34 +86,38 @@ defmodule Prismatic.OSINT.Sources.EmailIntelligenceAdapterTest do
 
     test "validates email format" do
       # Valid email
-      {:ok, result} = EmailIntelligenceAdapter.collect(
-        "valid@example.com",
-        %{validation_level: :basic}
-      )
+      {:ok, result} =
+        EmailIntelligenceAdapter.collect(
+          "valid@example.com",
+          %{validation_level: :basic}
+        )
 
       assert result.validation.format == :valid
 
       # Invalid format should be handled gracefully
-      result = EmailIntelligenceAdapter.collect(
-        "invalid-email",
-        %{validation_level: :basic}
-      )
+      result =
+        EmailIntelligenceAdapter.collect(
+          "invalid-email",
+          %{validation_level: :basic}
+        )
 
       assert match?({:error, _}, result) or
-             (match?({:ok, %{validation: %{format: :invalid}}}, result))
+               match?({:ok, %{validation: %{format: :invalid}}}, result)
     end
 
     test "handles missing domain gracefully" do
-      result = EmailIntelligenceAdapter.collect(
-        "test@nonexistent-domain-12345.com",
-        %{validation_level: :standard}
-      )
+      result =
+        EmailIntelligenceAdapter.collect(
+          "test@nonexistent-domain-12345.com",
+          %{validation_level: :standard}
+        )
 
       case result do
         {:ok, data} ->
           # Should indicate domain validation failed
           assert data.validation.mx_records == false or
-                 data.domain_info.exists == false
+                   data.domain_info.exists == false
+
         {:error, _reason} ->
           # Or return error
           assert true
@@ -115,10 +125,11 @@ defmodule Prismatic.OSINT.Sources.EmailIntelligenceAdapterTest do
     end
 
     test "calculates risk score" do
-      {:ok, result} = EmailIntelligenceAdapter.collect(
-        "test@example.com",
-        %{validation_level: :comprehensive}
-      )
+      {:ok, result} =
+        EmailIntelligenceAdapter.collect(
+          "test@example.com",
+          %{validation_level: :comprehensive}
+        )
 
       assert Map.has_key?(result, :risk_score)
       assert is_float(result.risk_score) or is_integer(result.risk_score)
@@ -127,10 +138,11 @@ defmodule Prismatic.OSINT.Sources.EmailIntelligenceAdapterTest do
     end
 
     test "includes confidence score" do
-      {:ok, result} = EmailIntelligenceAdapter.collect(
-        "test@example.com",
-        %{validation_level: :comprehensive}
-      )
+      {:ok, result} =
+        EmailIntelligenceAdapter.collect(
+          "test@example.com",
+          %{validation_level: :comprehensive}
+        )
 
       assert Map.has_key?(result, :confidence)
       assert is_float(result.confidence) or is_integer(result.confidence)
@@ -153,15 +165,16 @@ defmodule Prismatic.OSINT.Sources.EmailIntelligenceAdapterTest do
 
       Enum.each([result1, result2, result3], fn result ->
         assert match?({:error, _}, result) or
-               match?({:ok, %{validation: %{format: :invalid}}}, result)
+                 match?({:ok, %{validation: %{format: :invalid}}}, result)
       end)
     end
 
     test "checks MX records when requested" do
-      {:ok, result} = EmailIntelligenceAdapter.collect(
-        "test@example.com",
-        %{validation_level: :standard}
-      )
+      {:ok, result} =
+        EmailIntelligenceAdapter.collect(
+          "test@example.com",
+          %{validation_level: :standard}
+        )
 
       assert Map.has_key?(result.validation, :mx_records)
       assert is_boolean(result.validation.mx_records)
@@ -181,23 +194,25 @@ defmodule Prismatic.OSINT.Sources.EmailIntelligenceAdapterTest do
 
         # Should be marked as role-based or organizational
         assert result.validation.is_role_email == true or
-               result.validation.type == :role or
-               result.validation.organizational == true
+                 result.validation.type == :role or
+                 result.validation.organizational == true
       end)
     end
 
     test "calculates risk score based on factors" do
       # Disposable email should have higher risk
-      {:ok, result1} = EmailIntelligenceAdapter.collect(
-        "test@tempmail.com",
-        %{validation_level: :comprehensive}
-      )
+      {:ok, result1} =
+        EmailIntelligenceAdapter.collect(
+          "test@tempmail.com",
+          %{validation_level: :comprehensive}
+        )
 
       # Corporate email should have lower risk
-      {:ok, result2} = EmailIntelligenceAdapter.collect(
-        "john@bigcompany.com",
-        %{validation_level: :comprehensive}
-      )
+      {:ok, result2} =
+        EmailIntelligenceAdapter.collect(
+          "john@bigcompany.com",
+          %{validation_level: :comprehensive}
+        )
 
       # Risk scores should reflect this
       # (This is a logical expectation, actual implementation may vary)
@@ -210,20 +225,22 @@ defmodule Prismatic.OSINT.Sources.EmailIntelligenceAdapterTest do
     test "handles network timeouts gracefully" do
       # This would require mocking external services
       # For now, just verify error handling structure
-      result = EmailIntelligenceAdapter.collect(
-        "test@example.com",
-        %{validation_level: :comprehensive, timeout: 1}
-      )
+      result =
+        EmailIntelligenceAdapter.collect(
+          "test@example.com",
+          %{validation_level: :comprehensive, timeout: 1}
+        )
 
       # Should either succeed or fail gracefully
       assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "handles invalid config gracefully" do
-      result = EmailIntelligenceAdapter.collect(
-        "test@example.com",
-        %{invalid_option: :value}
-      )
+      result =
+        EmailIntelligenceAdapter.collect(
+          "test@example.com",
+          %{invalid_option: :value}
+        )
 
       # Should not crash, either succeed with defaults or fail gracefully
       assert match?({:ok, _}, result) or match?({:error, _}, result)
@@ -240,13 +257,14 @@ defmodule Prismatic.OSINT.Sources.EmailIntelligenceAdapterTest do
 
   describe "breach lookup" do
     test "returns empty list when no breaches found" do
-      {:ok, result} = EmailIntelligenceAdapter.collect(
-        "unique-email-#{System.unique_integer()}@example.com",
-        %{
-          validation_level: :comprehensive,
-          include_breaches: true
-        }
-      )
+      {:ok, result} =
+        EmailIntelligenceAdapter.collect(
+          "unique-email-#{System.unique_integer()}@example.com",
+          %{
+            validation_level: :comprehensive,
+            include_breaches: true
+          }
+        )
 
       # Should have breaches key
       if Map.has_key?(result, :breaches) do
@@ -256,13 +274,14 @@ defmodule Prismatic.OSINT.Sources.EmailIntelligenceAdapterTest do
 
     test "includes breach details when found" do
       # Most common breach example
-      {:ok, result} = EmailIntelligenceAdapter.collect(
-        "test@adobe.com",
-        %{
-          validation_level: :comprehensive,
-          include_breaches: true
-        }
-      )
+      {:ok, result} =
+        EmailIntelligenceAdapter.collect(
+          "test@adobe.com",
+          %{
+            validation_level: :comprehensive,
+            include_breaches: true
+          }
+        )
 
       if Map.has_key?(result, :breaches) do
         assert is_list(result.breaches)
@@ -278,28 +297,31 @@ defmodule Prismatic.OSINT.Sources.EmailIntelligenceAdapterTest do
 
   describe "normalization" do
     test "normalizes email to lowercase" do
-      {:ok, result} = EmailIntelligenceAdapter.collect(
-        "Test@Example.COM",
-        %{validation_level: :basic}
-      )
+      {:ok, result} =
+        EmailIntelligenceAdapter.collect(
+          "Test@Example.COM",
+          %{validation_level: :basic}
+        )
 
       assert result.email == "test@example.com"
     end
 
     test "trims whitespace" do
-      {:ok, result} = EmailIntelligenceAdapter.collect(
-        "  test@example.com  ",
-        %{validation_level: :basic}
-      )
+      {:ok, result} =
+        EmailIntelligenceAdapter.collect(
+          "  test@example.com  ",
+          %{validation_level: :basic}
+        )
 
       assert result.email == "test@example.com"
     end
 
     test "handles plus addressing" do
-      {:ok, result} = EmailIntelligenceAdapter.collect(
-        "user+tag@example.com",
-        %{validation_level: :basic}
-      )
+      {:ok, result} =
+        EmailIntelligenceAdapter.collect(
+          "user+tag@example.com",
+          %{validation_level: :basic}
+        )
 
       # Should preserve or normalize plus addressing
       assert result.email =~ "@example.com"

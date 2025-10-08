@@ -6,7 +6,8 @@ defmodule PrismaticStorageCore.Application do
   use Application
 
   @impl true
-  @spec start(Application.start_type(), term()) :: {:ok, pid()} | {:ok, pid(), term()} | {:error, term()}
+  @spec start(Application.start_type(), term()) ::
+          {:ok, pid()} | {:ok, pid(), term()} | {:error, term()}
   def start(_type, _args) do
     children = [
       # Starts a worker by calling: PrismaticStorageCore.Worker.start_link(arg)

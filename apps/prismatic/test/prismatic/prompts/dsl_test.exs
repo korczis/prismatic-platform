@@ -125,7 +125,8 @@ defmodule Prismatic.Prompts.DSLTest do
       params = %{
         "schema" => "valid schema",
         "requirement" => "valid requirement",
-        "optimize" => "not_a_boolean"  # Invalid type
+        # Invalid type
+        "optimize" => "not_a_boolean"
       }
 
       assert {:error, errors} = DSL.validate_params(prompt, params)
@@ -138,7 +139,8 @@ defmodule Prismatic.Prompts.DSLTest do
       params = %{
         "code" => "test",
         "language" => "Elixir",
-        "focus" => "invalid_value"  # Not in enum_values
+        # Not in enum_values
+        "focus" => "invalid_value"
       }
 
       assert {:error, errors} = DSL.validate_params(prompt, params)
@@ -173,16 +175,18 @@ defmodule Prismatic.Prompts.DSLTest do
       {:ok, prompt} = Examples.get_prompt(:bug_analyzer)
 
       # Valid
-      assert {:ok, _} = DSL.validate_params(prompt, %{
-               "bug_report" => "Test",
-               "priority" => "critical"
-             })
+      assert {:ok, _} =
+               DSL.validate_params(prompt, %{
+                 "bug_report" => "Test",
+                 "priority" => "critical"
+               })
 
       # Invalid
-      assert {:error, errors} = DSL.validate_params(prompt, %{
-               "bug_report" => "Test",
-               "priority" => "invalid"
-             })
+      assert {:error, errors} =
+               DSL.validate_params(prompt, %{
+                 "bug_report" => "Test",
+                 "priority" => "invalid"
+               })
 
       assert Enum.any?(errors, &(&1 =~ "must be one of"))
     end

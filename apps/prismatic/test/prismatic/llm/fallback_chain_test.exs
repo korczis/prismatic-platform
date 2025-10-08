@@ -152,6 +152,7 @@ defmodule Prismatic.LLM.FallbackChainTest do
       # Check structure
       Enum.each(status, fn {provider, result} ->
         assert is_atom(provider)
+
         assert result in [:healthy, {:error, :timeout}, {:error, :unreachable}] or
                  match?({:error, _}, result)
       end)

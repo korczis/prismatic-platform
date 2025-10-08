@@ -63,8 +63,30 @@ config :logger,
 # Use Jason for JSON parsing in Phoenix
 config :phoenix, :json_library, Jason
 
-# Configure Tesla to disable deprecated builder warning
-config :tesla, disable_deprecated_builder_warning: true
+# Configure STT Mock Adapter
+config :prismatic, Prismatic.Audio.STT.Mock,
+  # Simulated processing delay (ms)
+  delay_ms: 500,
+  # Default confidence score
+  confidence: 0.95,
+  # Default language
+  language: "en"
+
+# Configure Audio Processing (Voice I/O Gateway)
+config :prismatic, Prismatic.Audio.Supervisor,
+  # STT adapters to start (Phase 1: Mock only, Phase 2: Add Whisper)
+  stt_adapters: [:mock],
+  # TTS adapters to start (Phase 1: Mock only, Phase 2: Add Piper)
+  tts_adapters: [:mock]
+
+# Configure TTS Mock Adapter
+config :prismatic, Prismatic.Audio.TTS.Mock,
+  # Simulated processing delay (ms)
+  delay_ms: 300,
+  # Output sample rate (Hz)
+  sample_rate: 22_050,
+  # Default output format
+  format: :wav
 
 # Configures the mailer
 #
@@ -98,36 +120,40 @@ config :prismatic, Prismatic.OSINT.Enrichment,
     validator: %{model: "claude-sonnet-4-20250514", max_tokens: 4000, temperature: 0.1}
   }
 
-# Configure Audio Processing (Voice I/O Gateway)
-config :prismatic, Prismatic.Audio.Supervisor,
-  # STT adapters to start (Phase 1: Mock only, Phase 2: Add Whisper)
-  stt_adapters: [:mock],
-  # TTS adapters to start (Phase 1: Mock only, Phase 2: Add Piper)
-  tts_adapters: [:mock]
-
-# Configure STT Mock Adapter
-config :prismatic, Prismatic.Audio.STT.Mock,
-  # Simulated processing delay (ms)
-  delay_ms: 500,
-  # Default confidence score
-  confidence: 0.95,
-  # Default language
-  language: "en"
-
-# Configure TTS Mock Adapter
-config :prismatic, Prismatic.Audio.TTS.Mock,
-  # Simulated processing delay (ms)
-  delay_ms: 300,
-  # Output sample rate (Hz)
-  sample_rate: 22_050,
-  # Default output format
-  format: :wav
-
 # Configure Ecto global settings for binary_id and microsecond timestamps
 config :prismatic, Prismatic.Repo,
   migration_primary_key: [name: :id, type: :binary_id],
   migration_foreign_key: [column: :id, type: :binary_id],
   migration_timestamps: [type: :utc_datetime_usec]
+
+# Configure Model Context Protocol (MCP) endpoint
+config :prismatic, :mcp,
+  # Feature flag - disabled by default for safe rollout
+  enabled: false,
+  # Authentication required for all endpoints
+  require_auth: true,
+  # SSE heartbeat interval in milliseconds
+  sse_heartbeat_ms: 15_000,
+  # Whitelisted tools for /exec endpoint
+  exec_whitelist: [
+    "blackboard.list",
+    "blackboard.get",
+    "agent.list",
+    "agent.ping",
+    "system.health",
+    "exec.run"
+  ],
+  # Maximum concurrent /exec operations
+  max_exec_concurrency: 4,
+  # Rate limiting configuration
+  rate_limit: %{
+    # Rate limit window in milliseconds
+    window_ms: 60_000,
+    # Maximum requests per window
+    max: 120
+  },
+  # Development helpers (IEx functions) - disabled by default
+  mcp_dev_helpers: false
 
 # Configure Mix tasks and generators
 config :prismatic,
@@ -188,20 +214,6 @@ config :prismatic,
     connection_pool_size: 10
   ]
 
-# Configure Prismatic Storage adapters
-config :prismatic_storage,
-  adapters: [
-    ets_cache: {PrismaticStorageEts, [table_name: :osint_data, options: [:named_table, :public]]},
-    database: {PrismaticStorageEcto, [repo: Prismatic.Repo]},
-    search: {PrismaticStorageMeilisearch, []},
-    graph: {PrismaticStorageKuzudb, []}
-  ],
-  default_adapter: :ets_cache
-
-# Configure PrismaticCore feature flags
-# Master toggle for MCP infrastructure - disabled by default in production
-config :prismatic_core, :mcp_enabled, false
-
 # Configure PrismaticCore JWT authentication
 config :prismatic_core, :jwt,
   # Default algorithm (HS256 for dev, RS256 for prod)
@@ -217,14 +229,9 @@ config :prismatic_core, :jwt,
   # Development secret (override in dev.exs and prod.exs)
   secret_key: "change-this-in-production-config"
 
-# Configure PrismaticCore RBAC authorization
-config :prismatic_core, :rbac,
-  # Default role for users without assigned roles
-  default_role: :guest,
-  # Enable context-based permissions (resource-specific rules)
-  enable_context_permissions: true,
-  # Cache permissions for performance
-  cache_permissions: true
+# Configure PrismaticCore feature flags
+# Master toggle for MCP infrastructure - disabled by default in production
+config :prismatic_core, :mcp_enabled, false
 
 # Configure PrismaticCore rate limiting
 config :prismatic_core, :rate_limiter,
@@ -237,41 +244,22 @@ config :prismatic_core, :rate_limiter,
   # Enable/disable rate limiting globally
   enabled: true
 
-# Configure Model Context Protocol (MCP) endpoint
-config :prismatic, :mcp,
-  # Feature flag - disabled by default for safe rollout
-  enabled: false,
-  # Authentication required for all endpoints
-  require_auth: true,
-  # SSE heartbeat interval in milliseconds
-  sse_heartbeat_ms: 15_000,
-  # Whitelisted tools for /exec endpoint
-  exec_whitelist: [
-    "blackboard.list",
-    "blackboard.get",
-    "agent.list",
-    "agent.ping",
-    "system.health",
-    "exec.run"
-  ],
-  # Maximum concurrent /exec operations
-  max_exec_concurrency: 4,
-  # Rate limiting configuration
-  rate_limit: %{
-    # Rate limit window in milliseconds
-    window_ms: 60_000,
-    # Maximum requests per window
-    max: 120
-  },
-  # Development helpers (IEx functions) - disabled by default
-  mcp_dev_helpers: false
+# Configure PrismaticCore RBAC authorization
+config :prismatic_core, :rbac,
+  # Default role for users without assigned roles
+  default_role: :guest,
+  # Enable context-based permissions (resource-specific rules)
+  enable_context_permissions: true,
+  # Cache permissions for performance
+  cache_permissions: true
 
 # Configure Prismatic Self-Healing Kernel
 config :prismatic_kernel,
   # Operational mode: :auto, :assist, :drive
   default_mode: :assist,
   # Health monitoring interval (milliseconds)
-  health_check_interval: 300_000,  # 5 minutes
+  # 5 minutes
+  health_check_interval: 300_000,
   # Enable/disable automatic healing
   auto_heal_enabled: false,
   # Maximum concurrent operations
@@ -292,6 +280,16 @@ config :prismatic_kernel,
     # ADR storage directory
     storage_dir: "docs/adrs"
   ]
+
+# Configure Prismatic Storage adapters
+config :prismatic_storage,
+  adapters: [
+    ets_cache: {PrismaticStorageEts, [table_name: :osint_data, options: [:named_table, :public]]},
+    database: {PrismaticStorageEcto, [repo: Prismatic.Repo]},
+    search: {PrismaticStorageMeilisearch, []},
+    graph: {PrismaticStorageKuzudb, []}
+  ],
+  default_adapter: :ets_cache
 
 # Configures the endpoint
 config :prismatic_web, PrismaticWeb.Endpoint,
@@ -327,6 +325,9 @@ config :tailwind,
     ),
     cd: Path.expand("../apps/prismatic_web", __DIR__)
   ]
+
+# Configure Tesla to disable deprecated builder warning
+config :tesla, disable_deprecated_builder_warning: true
 
 import_config "reference_data.exs"
 

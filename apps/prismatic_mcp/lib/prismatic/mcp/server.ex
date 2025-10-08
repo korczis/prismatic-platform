@@ -103,6 +103,7 @@ defmodule Prismatic.MCP.Server do
       stats: state.stats,
       tools_count: ToolRegistry.count(state.registry)
     }
+
     {:reply, {:ok, health_status}, state}
   end
 
@@ -121,15 +122,17 @@ defmodule Prismatic.MCP.Server do
                 {Jason.encode!(response), update_stats(state, :success)}
 
               {:error, {:execution, reason}} ->
-                error_response = build_error_response(json["id"], -32603, "Internal error: #{inspect(reason)}")
+                error_response =
+                  build_error_response(json["id"], -32603, "Internal error: #{inspect(reason)}")
+
                 {Jason.encode!(error_response), update_stats(state, :error)}
             end
 
           {:error, {:validation, reason}} ->
-            error_response = build_error_response(json["id"], -32600, "Invalid Request: #{reason}")
+            error_response =
+              build_error_response(json["id"], -32600, "Invalid Request: #{reason}")
+
             {Jason.encode!(error_response), update_stats(state, :error)}
-
-
         end
 
       {:error, _} ->
@@ -187,6 +190,7 @@ defmodule Prismatic.MCP.Server do
         version: @version
       }
     }
+
     {:ok, result}
   end
 
@@ -224,25 +228,27 @@ defmodule Prismatic.MCP.Server do
       {"Schema validation", fn -> Schema.validate_tool_input(%{schema: %{}}, %{}) == :ok end}
     ]
 
-    results = Enum.map(tests, fn {name, test_fn} ->
-      try do
-        case test_fn.() do
-          true -> %{test: name, status: "pass"}
-          false -> %{test: name, status: "fail", error: "Test returned false"}
-          _ -> %{test: name, status: "pass"}
+    results =
+      Enum.map(tests, fn {name, test_fn} ->
+        try do
+          case test_fn.() do
+            true -> %{test: name, status: "pass"}
+            false -> %{test: name, status: "fail", error: "Test returned false"}
+            _ -> %{test: name, status: "pass"}
+          end
+        rescue
+          e -> %{test: name, status: "fail", error: inspect(e)}
         end
-      rescue
-        e -> %{test: name, status: "fail", error: inspect(e)}
-      end
-    end)
+      end)
 
     all_passed = Enum.all?(results, &(&1.status == "pass"))
 
-    {:ok, %{
-      status: if(all_passed, do: "healthy", else: "unhealthy"),
-      tests: results,
-      timestamp: DateTime.utc_now()
-    }}
+    {:ok,
+     %{
+       status: if(all_passed, do: "healthy", else: "unhealthy"),
+       tests: results,
+       timestamp: DateTime.utc_now()
+     }}
   end
 
   defp execute_tool(tool, _args, _state) do
@@ -284,11 +290,12 @@ defmodule Prismatic.MCP.Server do
   end
 
   defp update_stats(state, type) do
-    stats = case type do
-      :request -> Map.update!(state.stats, :requests_total, &(&1 + 1))
-      :success -> Map.update!(state.stats, :requests_success, &(&1 + 1))
-      :error -> Map.update!(state.stats, :requests_error, &(&1 + 1))
-    end
+    stats =
+      case type do
+        :request -> Map.update!(state.stats, :requests_total, &(&1 + 1))
+        :success -> Map.update!(state.stats, :requests_success, &(&1 + 1))
+        :error -> Map.update!(state.stats, :requests_error, &(&1 + 1))
+      end
 
     %{state | stats: stats}
   end
@@ -333,9 +340,10 @@ defmodule Prismatic.MCP.Server do
       }
     ]
 
-    registry = Enum.reduce(tools, state.registry, fn tool, reg ->
-      ToolRegistry.register_tool(reg, tool)
-    end)
+    registry =
+      Enum.reduce(tools, state.registry, fn tool, reg ->
+        ToolRegistry.register_tool(reg, tool)
+      end)
 
     %{state | registry: registry}
   end

@@ -1005,6 +1005,11 @@ Object.assign(Hooks, {
   VoiceIO,
 });
 
+// Import and assign operations hooks
+if (typeof window.OperationsHooks !== 'undefined') {
+  Object.assign(Hooks, window.OperationsHooks);
+}
+
 // Import and assign kernel hooks
 Object.assign(Hooks, KernelHooks);
 

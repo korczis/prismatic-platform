@@ -178,7 +178,8 @@ defmodule Prismatic.Upgrades.Executor do
 
   Used when automatic rollback fails or for manual recovery.
   """
-  @spec perform_rollback(Planner.upgrade_plan(), term()) :: {:ok, execution_result()} | {:error, term()}
+  @spec perform_rollback(Planner.upgrade_plan(), term()) ::
+          {:ok, execution_result()} | {:error, term()}
   def perform_rollback(plan, reason) do
     Logger.warning("Performing rollback for #{length(plan.modules)} modules")
 
@@ -347,7 +348,9 @@ defmodule Prismatic.Upgrades.Executor do
   end
 
   defp upgrade_module(step, health_check_interval) do
-    Logger.info("Upgrading #{inspect(step.module)} from #{step.from_version} to #{step.to_version}")
+    Logger.info(
+      "Upgrading #{inspect(step.module)} from #{step.from_version} to #{step.to_version}"
+    )
 
     # This is where the actual hot-swap happens
     # In production, would use :code.load_binary/3 and :sys.suspend/resume
@@ -363,7 +366,10 @@ defmodule Prismatic.Upgrades.Executor do
             :ok
 
           {:error, reason} ->
-            Logger.error("Health check failed after upgrading #{inspect(step.module)}: #{inspect(reason)}")
+            Logger.error(
+              "Health check failed after upgrading #{inspect(step.module)}: #{inspect(reason)}"
+            )
+
             {:error, {:health_check_failed, reason}}
         end
 

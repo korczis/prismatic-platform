@@ -54,7 +54,13 @@ defmodule Prismatic.Agents.MemoryTest do
     end
 
     test "stores memory with metadata", %{memory_pid: _pid} do
-      assert :ok = Memory.store(@agent_id, @test_memory.key, @test_memory.value, @test_memory.metadata)
+      assert :ok =
+               Memory.store(
+                 @agent_id,
+                 @test_memory.key,
+                 @test_memory.value,
+                 @test_memory.metadata
+               )
 
       {:ok, entry} = Memory.get_with_metadata(@agent_id, @test_memory.key)
       assert entry.value == @test_memory.value
@@ -126,9 +132,10 @@ defmodule Prismatic.Agents.MemoryTest do
       Memory.store(@agent_id, "mem2", "val2", %{category: "trivial"})
       Memory.store(@agent_id, "mem3", "val3", %{category: "important"})
 
-      important = Memory.filter_by_metadata(@agent_id, fn meta ->
-        meta[:category] == "important"
-      end)
+      important =
+        Memory.filter_by_metadata(@agent_id, fn meta ->
+          meta[:category] == "important"
+        end)
 
       assert length(important) == 2
     end
@@ -243,11 +250,12 @@ defmodule Prismatic.Agents.MemoryTest do
 
   describe "Concurrent Access" do
     test "handles concurrent writes safely", %{memory_pid: _pid} do
-      tasks = for i <- 1..50 do
-        Task.async(fn ->
-          Memory.store(@agent_id, "concurrent_#{i}", "value_#{i}")
-        end)
-      end
+      tasks =
+        for i <- 1..50 do
+          Task.async(fn ->
+            Memory.store(@agent_id, "concurrent_#{i}", "value_#{i}")
+          end)
+        end
 
       Task.await_many(tasks)
 
@@ -257,17 +265,19 @@ defmodule Prismatic.Agents.MemoryTest do
     test "handles concurrent reads and writes", %{memory_pid: _pid} do
       Memory.store(@agent_id, "shared_key", "initial_value")
 
-      writers = for i <- 1..20 do
-        Task.async(fn ->
-          Memory.store(@agent_id, "key_#{i}", "value_#{i}")
-        end)
-      end
+      writers =
+        for i <- 1..20 do
+          Task.async(fn ->
+            Memory.store(@agent_id, "key_#{i}", "value_#{i}")
+          end)
+        end
 
-      readers = for _ <- 1..20 do
-        Task.async(fn ->
-          Memory.get(@agent_id, "shared_key")
-        end)
-      end
+      readers =
+        for _ <- 1..20 do
+          Task.async(fn ->
+            Memory.get(@agent_id, "shared_key")
+          end)
+        end
 
       Task.await_many(writers ++ readers)
 
@@ -341,9 +351,10 @@ defmodule Prismatic.Agents.MemoryTest do
       Memory.store(@agent_id, "user:2", %{name: "Bob", role: "user"})
       Memory.store(@agent_id, "user:3", %{name: "Charlie", role: "admin"})
 
-      admins = Memory.search(@agent_id, fn {_key, value} ->
-        is_map(value) && value[:role] == "admin"
-      end)
+      admins =
+        Memory.search(@agent_id, fn {_key, value} ->
+          is_map(value) && value[:role] == "admin"
+        end)
 
       assert length(admins) == 2
     end
@@ -352,9 +363,10 @@ defmodule Prismatic.Agents.MemoryTest do
       Memory.store(@agent_id, "metric:1", %{value: 100, timestamp: ~U[2025-01-01 00:00:00Z]})
       Memory.store(@agent_id, "metric:2", %{value: 200, timestamp: ~U[2025-01-02 00:00:00Z]})
 
-      recent = Memory.search(@agent_id, fn {_key, value} ->
-        is_map(value) && value[:value] > 150
-      end)
+      recent =
+        Memory.search(@agent_id, fn {_key, value} ->
+          is_map(value) && value[:value] > 150
+        end)
 
       assert length(recent) == 1
     end

@@ -9,7 +9,12 @@ defmodule Prismatic.OSINT.GoogleDorksTest do
     category: "Testing",
     query_template: "site:{{domain}} test",
     variables: [
-      %{"name" => "domain", "type" => "text", "description" => "Target domain", "example" => "test.com"}
+      %{
+        "name" => "domain",
+        "type" => "text",
+        "description" => "Target domain",
+        "example" => "test.com"
+      }
     ],
     tags: ["test", "example"],
     difficulty: "beginner",
@@ -86,24 +91,28 @@ defmodule Prismatic.OSINT.GoogleDorksTest do
     end
 
     test "combines multiple filters" do
-      _dork1 = google_dork_fixture(%{
-        name: "Security PDF Search",
-        category: "Security",
-        difficulty: "intermediate",
-        tags: ["pdf", "security"]
-      })
-      _dork2 = google_dork_fixture(%{
-        name: "Files PDF Search",
-        category: "Files",
-        difficulty: "beginner",
-        tags: ["pdf", "files"]
-      })
+      _dork1 =
+        google_dork_fixture(%{
+          name: "Security PDF Search",
+          category: "Security",
+          difficulty: "intermediate",
+          tags: ["pdf", "security"]
+        })
 
-      {dorks, _pagination} = GoogleDorks.list_google_dorks(
-        category: "Security",
-        difficulty: "intermediate",
-        tag: "pdf"
-      )
+      _dork2 =
+        google_dork_fixture(%{
+          name: "Files PDF Search",
+          category: "Files",
+          difficulty: "beginner",
+          tags: ["pdf", "files"]
+        })
+
+      {dorks, _pagination} =
+        GoogleDorks.list_google_dorks(
+          category: "Security",
+          difficulty: "intermediate",
+          tag: "pdf"
+        )
 
       assert length(dorks) == 1
       assert List.first(dorks).name == "Security PDF Search"
@@ -171,14 +180,19 @@ defmodule Prismatic.OSINT.GoogleDorksTest do
       google_dork = google_dork_fixture()
       update_attrs = %{name: "Updated Name", popularity_score: 50}
 
-      assert {:ok, %GoogleDork{} = google_dork} = GoogleDorks.update_google_dork(google_dork, update_attrs)
+      assert {:ok, %GoogleDork{} = google_dork} =
+               GoogleDorks.update_google_dork(google_dork, update_attrs)
+
       assert google_dork.name == "Updated Name"
       assert google_dork.popularity_score == 50
     end
 
     test "with invalid data returns error changeset" do
       google_dork = google_dork_fixture()
-      assert {:error, %Ecto.Changeset{}} = GoogleDorks.update_google_dork(google_dork, @invalid_attrs)
+
+      assert {:error, %Ecto.Changeset{}} =
+               GoogleDorks.update_google_dork(google_dork, @invalid_attrs)
+
       assert google_dork == GoogleDorks.get_google_dork!(google_dork.id)
     end
   end
@@ -202,10 +216,12 @@ defmodule Prismatic.OSINT.GoogleDorksTest do
     test "returns unique categories" do
       _dork1 = google_dork_fixture(%{category: "Security"})
       _dork2 = google_dork_fixture(%{category: "Files"})
-      _dork3 = google_dork_fixture(%{category: "Security"})  # Duplicate
+      # Duplicate
+      _dork3 = google_dork_fixture(%{category: "Security"})
 
       categories = GoogleDorks.list_categories()
-      assert length(categories) == 3  # Including "Testing" from fixtures
+      # Including "Testing" from fixtures
+      assert length(categories) == 3
       assert "Security" in categories
       assert "Files" in categories
     end
@@ -231,7 +247,8 @@ defmodule Prismatic.OSINT.GoogleDorksTest do
     test "returns unique tags from all dorks" do
       _dork1 = google_dork_fixture(%{tags: ["pdf", "files"]})
       _dork2 = google_dork_fixture(%{tags: ["sql", "database"]})
-      _dork3 = google_dork_fixture(%{tags: ["pdf", "security"]})  # pdf is duplicate
+      # pdf is duplicate
+      _dork3 = google_dork_fixture(%{tags: ["pdf", "security"]})
 
       tags = GoogleDorks.list_tags()
       assert "pdf" in tags

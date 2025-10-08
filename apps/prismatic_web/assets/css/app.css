@@ -610,44 +610,381 @@ html {
   scroll-behavior: smooth;
 }
 
-/* ✨ FINAL POLISH - ACCESSIBILITY */
+/* ✨ COMPREHENSIVE ACCESSIBILITY SYSTEM - WCAG 2.1 AA COMPLIANCE */
+
+/* Screen Reader Only Content */
 .sr-only {
   @apply absolute w-px h-px p-0 -m-px overflow-hidden whitespace-nowrap border-0;
 }
 
-/* Focus trap for modals */
-.focus-trap {
-  @apply outline-none;
+.sr-only:focus {
+  @apply relative w-auto h-auto p-2 m-0 overflow-visible whitespace-normal;
+  @apply bg-indigo-600 text-white rounded shadow-lg z-50;
 }
 
-/* Skip link for accessibility */
+/* Skip Navigation Links */
 .skip-link {
-  @apply absolute -top-10 left-6 bg-indigo-600 text-white px-4 py-2 rounded;
-  @apply transition-all duration-300 z-50;
+  @apply absolute -top-10 left-6 bg-indigo-600 text-white px-4 py-2 rounded-lg;
+  @apply transition-all duration-300 z-50 font-medium text-sm;
+  @apply border-2 border-transparent;
 }
 
 .skip-link:focus {
-  @apply top-6;
+  @apply top-6 outline-none ring-2 ring-white ring-offset-2 ring-offset-indigo-600;
 }
 
-/* High contrast mode support */
+/* High Contrast Focus Indicators - WCAG 2.1 AA Compliant */
+.focus-visible:focus,
+.focus-ring:focus {
+  @apply outline-none ring-2 ring-indigo-500 ring-offset-2;
+  @apply dark:ring-indigo-400 dark:ring-offset-gray-900;
+}
+
+.focus-visible:focus-visible {
+  @apply outline-2 outline-offset-2 outline-indigo-600;
+  @apply dark:outline-indigo-400;
+}
+
+/* Enhanced Focus Indicators for Interactive Elements */
+button:focus-visible,
+[role="button"]:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+a:focus-visible {
+  @apply outline-2 outline-offset-2 outline-indigo-600;
+  @apply ring-2 ring-indigo-500 ring-offset-2;
+  @apply dark:outline-indigo-400 dark:ring-indigo-400 dark:ring-offset-gray-900;
+}
+
+/* Operation Card Accessibility */
+.operation-card {
+  @apply focus-within:ring-2 focus-within:ring-indigo-500 focus-within:ring-offset-2;
+  @apply transition-all duration-200;
+}
+
+.operation-card:hover {
+  @apply ring-1 ring-indigo-300 dark:ring-indigo-700;
+}
+
+.operation-card[aria-pressed="true"] {
+  @apply ring-2 ring-yellow-500 bg-yellow-50 dark:bg-yellow-900 dark:ring-yellow-400;
+}
+
+/* Command Palette Accessibility */
+.command-palette {
+  @apply focus-trap;
+}
+
+.command-result {
+  @apply cursor-pointer transition-colors duration-150;
+  @apply hover:bg-indigo-50 dark:hover:bg-indigo-900;
+  @apply focus:bg-indigo-50 focus:outline-none dark:focus:bg-indigo-900;
+}
+
+.command-result[aria-selected="true"] {
+  @apply bg-indigo-100 dark:bg-indigo-800;
+}
+
+/* Navigation Accessibility */
+.nav-item {
+  @apply relative;
+}
+
+.nav-item[aria-current="page"]::before {
+  content: '';
+  @apply absolute left-0 top-0 bottom-0 w-1 bg-indigo-600;
+}
+
+/* Form Accessibility Enhancements */
+.form-field {
+  @apply relative;
+}
+
+.form-label {
+  @apply block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2;
+}
+
+.form-label[data-required="true"]::after {
+  content: ' *';
+  @apply text-red-500;
+}
+
+.form-input {
+  @apply block w-full rounded-md border-gray-300 dark:border-gray-600;
+  @apply focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500;
+  @apply dark:bg-gray-700 dark:text-white;
+  @apply transition-colors duration-150;
+}
+
+.form-input[aria-invalid="true"] {
+  @apply border-red-500 ring-1 ring-red-500;
+  @apply focus:ring-red-500 focus:border-red-500;
+}
+
+.form-error {
+  @apply mt-1 text-sm text-red-600 dark:text-red-400;
+}
+
+/* Live Region Styling */
+.live-region {
+  @apply sr-only;
+}
+
+.live-region[aria-live="assertive"] {
+  /* Important announcements */
+  @apply font-semibold;
+}
+
+.live-region[aria-live="polite"] {
+  /* Regular updates */
+  @apply font-normal;
+}
+
+/* Status Indicators with Screen Reader Context */
+.status-indicator {
+  @apply inline-flex items-center;
+}
+
+.status-indicator::before {
+  content: attr(aria-label);
+  @apply sr-only;
+}
+
+/* Keyboard Navigation Helpers */
+.keyboard-focus-indicator {
+  @apply absolute inset-0 rounded-lg;
+  @apply ring-2 ring-indigo-600 ring-offset-2;
+  @apply opacity-0 transition-opacity duration-150;
+  @apply pointer-events-none;
+}
+
+[data-keyboard-focus="true"] .keyboard-focus-indicator {
+  @apply opacity-100;
+}
+
+/* Drag and Drop Accessibility */
+.draggable-item {
+  @apply cursor-move;
+}
+
+.draggable-item[aria-grabbed="true"] {
+  @apply opacity-50 ring-2 ring-blue-500 ring-offset-2;
+  @apply transform rotate-2;
+}
+
+.drop-zone {
+  @apply transition-colors duration-150;
+}
+
+.drop-zone[data-drag-over="true"] {
+  @apply bg-blue-50 dark:bg-blue-900 ring-2 ring-blue-500 ring-dashed;
+}
+
+/* Modal and Dialog Accessibility */
+.modal-backdrop {
+  @apply fixed inset-0 bg-black bg-opacity-50 z-40;
+  @apply backdrop-blur-sm transition-opacity duration-200;
+}
+
+.modal-content {
+  @apply relative z-50 bg-white dark:bg-gray-800 rounded-lg shadow-xl;
+  @apply border border-gray-200 dark:border-gray-700;
+  @apply focus-within:ring-2 focus-within:ring-indigo-500;
+}
+
+.modal-header {
+  @apply border-b border-gray-200 dark:border-gray-700 px-6 py-4;
+}
+
+.modal-title {
+  @apply text-lg font-semibold text-gray-900 dark:text-white;
+}
+
+.modal-close {
+  @apply absolute top-4 right-4 p-2 text-gray-400 hover:text-gray-600;
+  @apply dark:text-gray-500 dark:hover:text-gray-300;
+  @apply rounded-full hover:bg-gray-100 dark:hover:bg-gray-700;
+  @apply focus:outline-none focus:ring-2 focus:ring-indigo-500;
+}
+
+/* Focus Trap Implementation */
+.focus-trap {
+  @apply relative;
+}
+
+.focus-trap-start,
+.focus-trap-end {
+  @apply sr-only;
+  @apply absolute;
+  @apply pointer-events-none;
+  width: 0;
+  height: 0;
+}
+
+/* High Contrast Mode Support */
 @media (prefers-contrast: high) {
-  .flowbite-card {
+  .flowbite-card,
+  .metric-card {
     @apply border-2 border-gray-900 dark:border-white;
   }
 
   .btn-primary {
-    @apply border-2 border-indigo-800;
+    @apply border-2 border-indigo-800 dark:border-indigo-300;
+  }
+
+  .focus-visible:focus,
+  .focus-ring:focus {
+    @apply ring-4 ring-indigo-600 dark:ring-indigo-400;
+    @apply outline-4 outline-indigo-600 dark:outline-indigo-400;
+  }
+
+  .operation-card {
+    @apply border-2;
   }
 }
 
-/* Reduced motion support */
+/* Reduced Motion Support - Accessibility First */
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
+
+  .chart-container canvas {
+    /* Disable chart animations */
+    animation: none !important;
+  }
+
+  /* Keep essential focus transitions */
+  .focus-visible:focus,
+  .focus-ring:focus,
+  button:focus-visible,
+  input:focus-visible,
+  a:focus-visible {
+    transition: outline 0.1s ease, box-shadow 0.1s ease !important;
+  }
+}
+
+/* Touch Accessibility - 44px minimum target size */
+@media (max-width: 768px) {
+  .touch-target {
+    min-height: 44px;
+    min-width: 44px;
+    @apply flex items-center justify-center;
+  }
+
+  button,
+  [role="button"],
+  a {
+    min-height: 44px;
+    @apply flex items-center justify-center px-4 py-2;
+  }
+
+  .operation-card {
+    min-height: 88px; /* Double for card targets */
+  }
+}
+
+/* Color Contrast Utilities - WCAG AA Compliant */
+.text-contrast-high {
+  @apply text-gray-900 dark:text-white;
+}
+
+.text-contrast-medium {
+  @apply text-gray-700 dark:text-gray-200;
+}
+
+.text-contrast-accessible {
+  @apply text-gray-600 dark:text-gray-300;
+}
+
+/* Error and Success States with Icon Context */
+.alert-error {
+  @apply bg-red-50 border border-red-200 text-red-800;
+  @apply dark:bg-red-900 dark:border-red-700 dark:text-red-200;
+}
+
+.alert-success {
+  @apply bg-green-50 border border-green-200 text-green-800;
+  @apply dark:bg-green-900 dark:border-green-700 dark:text-green-200;
+}
+
+.alert-warning {
+  @apply bg-yellow-50 border border-yellow-200 text-yellow-800;
+  @apply dark:bg-yellow-900 dark:border-yellow-700 dark:text-yellow-200;
+}
+
+.alert-info {
+  @apply bg-blue-50 border border-blue-200 text-blue-800;
+  @apply dark:bg-blue-900 dark:border-blue-700 dark:text-blue-200;
+}
+
+/* Progress Indicators with Accessibility */
+.progress-container {
+  @apply relative w-full h-4 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden;
+}
+
+.progress-bar {
+  @apply h-full bg-indigo-600 dark:bg-indigo-500 transition-all duration-300;
+}
+
+.progress-text {
+  @apply sr-only;
+}
+
+/* Loading States with Screen Reader Context */
+.loading-spinner {
+  @apply animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600;
+}
+
+.loading-text {
+  @apply sr-only;
+}
+
+/* Keyboard Shortcuts Display */
+.keyboard-shortcut {
+  @apply inline-flex items-center px-2 py-1 rounded text-xs font-mono;
+  @apply bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300;
+  @apply border border-gray-300 dark:border-gray-600;
+}
+
+/* Chart Accessibility Enhancements */
+.chart-container {
+  @apply relative;
+}
+
+.chart-description {
+  @apply sr-only;
+}
+
+.chart-data-table {
+  @apply sr-only;
+}
+
+/* Focus Management for Dynamic Content */
+.dynamic-content[data-focus-on-update="true"] {
+  @apply focus:outline-none;
+}
+
+/* Notification Accessibility */
+.notification {
+  @apply fixed top-4 right-4 z-50 max-w-sm p-4 rounded-lg shadow-lg;
+  @apply border border-gray-200 dark:border-gray-700;
+  @apply bg-white dark:bg-gray-800;
+  @apply focus:outline-none focus:ring-2 focus:ring-indigo-500;
+}
+
+.notification[role="alert"] {
+  @apply border-red-500 bg-red-50 dark:bg-red-900;
+}
+
+.notification[role="status"] {
+  @apply border-blue-500 bg-blue-50 dark:bg-blue-900;
 }
 
 /* 🎨 ADVANCED THEME MANAGEMENT SYSTEM */

@@ -2,8 +2,8 @@ defmodule Prismatic.MCP.Client do
   require Logger
   require Prismatic.MCP.FuseStub
   require Prismatic.MCP.WebSockAdapterStub
-  Prismatic.MCP.FuseStub.stub_fuse()
   Prismatic.MCP.WebSockAdapterStub.stub_websock_adapter()
+
   @moduledoc """
   MCP (Model Context Protocol) Client implementation.
 
@@ -62,7 +62,11 @@ defmodule Prismatic.MCP.Client do
   def call(tool, params, opts \\ []) do
     client = opts[:client] || __MODULE__
 
-    case GenServer.call(client, {:call_tool, tool, params, opts}, opts[:timeout] || @default_timeout) do
+    case GenServer.call(
+           client,
+           {:call_tool, tool, params, opts},
+           opts[:timeout] || @default_timeout
+         ) do
       {:ok, result} -> {:ok, result}
       {:error, reason} -> {:error, reason}
     end
@@ -92,12 +96,14 @@ defmodule Prismatic.MCP.Client do
 
     # Initialize circuit breaker with Fuse
     breaker_name = opts[:breaker_name] || :mcp_client_breaker
+
     breaker_opts = [
       # Open circuit after 5 failures in 60 seconds
       fuse_strategy: {:standard, 5, 60_000},
       # Keep circuit open for 10 seconds before going to half-open
       fuse_refresh: 10_000
     ]
+
     :fuse.install(breaker_name, breaker_opts)
 
     state = %State{
@@ -161,6 +167,7 @@ defmodule Prismatic.MCP.Client do
       stats: state.stats,
       server_info: state.server_info
     }
+
     {:reply, {:ok, health_info}, state}
   end
 
@@ -197,7 +204,9 @@ defmodule Prismatic.MCP.Client do
     transport_opts = opts[:transport_opts] || []
 
     case transport_module.init(transport_opts) do
-      {:ok, transport} -> transport
+      {:ok, transport} ->
+        transport
+
       {:error, reason} ->
         Logger.error("Failed to initialize transport: #{inspect(reason)}")
         nil
@@ -214,21 +223,22 @@ defmodule Prismatic.MCP.Client do
   end
 
   defp initialize_connection(state) do
-    with {:ok, _} <- send_request(state, "initialize", %{
-           protocolVersion: "1.0",
-           clientInfo: %{
-             name: "Prismatic MCP Client",
-             version: "1.0.0"
-           }
-         }),
+    with {:ok, _} <-
+           send_request(state, "initialize", %{
+             protocolVersion: "1.0",
+             clientInfo: %{
+               name: "Prismatic MCP Client",
+               version: "1.0.0"
+             }
+           }),
          {:ok, tools_response} <- send_request(state, "tools/list", %{}) do
-
-      state = %{state |
-        initialized: true,
-        connected: true,
-        tools: tools_response["tools"] || [],
-        capabilities: tools_response["capabilities"] || %{},
-        server_info: tools_response["serverInfo"] || %{}
+      state = %{
+        state
+        | initialized: true,
+          connected: true,
+          tools: tools_response["tools"] || [],
+          capabilities: tools_response["capabilities"] || %{},
+          server_info: tools_response["serverInfo"] || %{}
       }
 
       {:ok, state}
@@ -241,15 +251,16 @@ defmodule Prismatic.MCP.Client do
   defp handle_tool_call(tool_name, params, opts, from, state) do
     # Spawn a task to handle the call with retries
     Task.Supervisor.start_child(Prismatic.TaskSupervisor, fn ->
-      result = execute_with_retries(
-        fn ->
-          send_request(state, "tools/call", %{
-            name: tool_name,
-            arguments: params
-          })
-        end,
-        opts
-      )
+      result =
+        execute_with_retries(
+          fn ->
+            send_request(state, "tools/call", %{
+              name: tool_name,
+              arguments: params
+            })
+          end,
+          opts
+        )
 
       GenServer.reply(from, result)
     end)
@@ -269,11 +280,11 @@ defmodule Prismatic.MCP.Client do
     # Last attempt
     case fun.() do
       {:ok, result} ->
-        if function_exported?(:fuse, :ok, 1), do: :fuse.ok(breaker)
+        if function_exported?(:fuse, :reset, 1), do: :fuse.reset(breaker)
         {:ok, result}
 
       {:error, _reason} = error ->
-        if function_exported?(:fuse, :blow, 1), do: :fuse.blow(breaker)
+        if function_exported?(:fuse, :melt, 1), do: :fuse.melt(breaker)
         error
 
       other ->
@@ -286,7 +297,7 @@ defmodule Prismatic.MCP.Client do
   defp do_execute_with_retries(fun, retries_left, backoff_base, backoff_max, attempt, breaker) do
     case fun.() do
       {:ok, result} ->
-        if function_exported?(:fuse, :ok, 1), do: :fuse.ok(breaker)
+        if function_exported?(:fuse, :reset, 1), do: :fuse.reset(breaker)
         {:ok, result}
 
       {:error, reason} ->
@@ -297,7 +308,14 @@ defmodule Prismatic.MCP.Client do
         Logger.warning("MCP call failed (#{retries_left} retries left): #{inspect(reason)}")
         Process.sleep(round(jittered_backoff))
 
-        do_execute_with_retries(fun, retries_left - 1, backoff_base, backoff_max, attempt + 1, breaker)
+        do_execute_with_retries(
+          fun,
+          retries_left - 1,
+          backoff_base,
+          backoff_max,
+          attempt + 1,
+          breaker
+        )
 
       other ->
         # Defensive: handle unexpected return from fun.()
@@ -339,13 +357,14 @@ defmodule Prismatic.MCP.Client do
   end
 
   defp update_stats(state, type) do
-    stats = case type do
-      :call -> Map.update!(state.stats, :calls_total, &(&1 + 1))
-      :success -> Map.update!(state.stats, :calls_success, &(&1 + 1))
-      :failed -> Map.update!(state.stats, :calls_failed, &(&1 + 1))
-      :timeout -> Map.update!(state.stats, :calls_timeout, &(&1 + 1))
-      :circuit_breaker -> state.stats
-    end
+    stats =
+      case type do
+        :call -> Map.update!(state.stats, :calls_total, &(&1 + 1))
+        :success -> Map.update!(state.stats, :calls_success, &(&1 + 1))
+        :failed -> Map.update!(state.stats, :calls_failed, &(&1 + 1))
+        :timeout -> Map.update!(state.stats, :calls_timeout, &(&1 + 1))
+        :circuit_breaker -> state.stats
+      end
 
     %{state | stats: stats}
   end

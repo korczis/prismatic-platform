@@ -29,7 +29,8 @@ defmodule Prismatic.OSINT.InvestigationTest do
       assert changeset.valid?
       assert get_change(changeset, :target_type) == :email
       assert get_change(changeset, :target_value) == "test@example.com"
-      assert get_change(changeset, :status) == nil  # Should use default
+      # Should use default
+      assert get_change(changeset, :status) == nil
     end
 
     test "validates required fields" do
@@ -100,8 +101,19 @@ defmodule Prismatic.OSINT.InvestigationTest do
 
     test "validates enum fields" do
       # Valid target_type
-      valid_types = [:email, :domain, :person, :company, :ip, :phone, :address,
-                     :social_profile, :cryptocurrency, :document, :other]
+      valid_types = [
+        :email,
+        :domain,
+        :person,
+        :company,
+        :ip,
+        :phone,
+        :address,
+        :social_profile,
+        :cryptocurrency,
+        :document,
+        :other
+      ]
 
       for type <- valid_types do
         attrs = %{target_type: type, target_value: "test"}
@@ -116,7 +128,15 @@ defmodule Prismatic.OSINT.InvestigationTest do
       assert %{target_type: ["is invalid"]} = errors_on(changeset)
 
       # Valid status
-      valid_statuses = [:created, :pending, :in_progress, :completed, :failed, :cancelled, :archived]
+      valid_statuses = [
+        :created,
+        :pending,
+        :in_progress,
+        :completed,
+        :failed,
+        :cancelled,
+        :archived
+      ]
 
       for status <- valid_statuses do
         attrs = %{target_type: :email, target_value: "test", status: status}
@@ -146,7 +166,11 @@ defmodule Prismatic.OSINT.InvestigationTest do
     end
 
     test "extracts keywords from complex email addresses" do
-      attrs = %{target_type: :email, target_value: "first.last-name@sub-domain.example-site.co.uk"}
+      attrs = %{
+        target_type: :email,
+        target_value: "first.last-name@sub-domain.example-site.co.uk"
+      }
+
       changeset = Investigation.changeset(%Investigation{}, attrs)
 
       keywords = get_change(changeset, :search_keywords)
@@ -164,11 +188,12 @@ defmodule Prismatic.OSINT.InvestigationTest do
     test "handles unique constraint on case_number" do
       # This would be tested in integration tests with actual database
       # Here we verify the constraint is defined in the changeset
-      changeset = Investigation.changeset(%Investigation{}, %{
-        target_type: :email,
-        target_value: "test@example.com",
-        case_number: "CASE-2024-123456"
-      })
+      changeset =
+        Investigation.changeset(%Investigation{}, %{
+          target_type: :email,
+          target_value: "test@example.com",
+          case_number: "CASE-2024-123456"
+        })
 
       assert changeset.valid?
       # unique_constraint would only be triggered during database insert
@@ -245,8 +270,10 @@ defmodule Prismatic.OSINT.InvestigationTest do
       }
 
       attrs = %{
-        target_type: :person,  # Should not be allowed
-        target_value: "new value"  # Should not be allowed
+        # Should not be allowed
+        target_type: :person,
+        # Should not be allowed
+        target_value: "new value"
       }
 
       changeset = Investigation.update_changeset(investigation, attrs)
@@ -266,7 +293,9 @@ defmodule Prismatic.OSINT.InvestigationTest do
       # Invalid transition
       changeset = Investigation.update_changeset(investigation, %{status: :completed})
       refute changeset.valid?
-      assert %{status: ["invalid status transition from created to completed"]} = errors_on(changeset)
+
+      assert %{status: ["invalid status transition from created to completed"]} =
+               errors_on(changeset)
     end
   end
 
@@ -314,6 +343,7 @@ defmodule Prismatic.OSINT.InvestigationTest do
         status: :in_progress,
         metadata: %{"existing" => "data"}
       }
+
       changeset = Investigation.fail_changeset(investigation)
 
       assert changeset.valid?
@@ -330,6 +360,7 @@ defmodule Prismatic.OSINT.InvestigationTest do
         status: :in_progress,
         metadata: %{"source" => "api"}
       }
+
       error_info = %{"type" => "network_error", "message" => "Connection timeout"}
       changeset = Investigation.fail_changeset(investigation, error_info)
 
@@ -347,6 +378,7 @@ defmodule Prismatic.OSINT.InvestigationTest do
       investigation = %Investigation{status: :created}
 
       valid_transitions = [:pending, :in_progress, :cancelled]
+
       for new_status <- valid_transitions do
         changeset = Investigation.update_changeset(investigation, %{status: new_status})
         assert changeset.valid?, "Transition from :created to #{new_status} should be valid"
@@ -357,6 +389,7 @@ defmodule Prismatic.OSINT.InvestigationTest do
       investigation = %Investigation{status: :pending}
 
       valid_transitions = [:in_progress, :cancelled]
+
       for new_status <- valid_transitions do
         changeset = Investigation.update_changeset(investigation, %{status: new_status})
         assert changeset.valid?, "Transition from :pending to #{new_status} should be valid"
@@ -367,6 +400,7 @@ defmodule Prismatic.OSINT.InvestigationTest do
       investigation = %Investigation{status: :in_progress}
 
       valid_transitions = [:completed, :failed, :cancelled]
+
       for new_status <- valid_transitions do
         changeset = Investigation.update_changeset(investigation, %{status: new_status})
         assert changeset.valid?, "Transition from :in_progress to #{new_status} should be valid"
@@ -384,6 +418,7 @@ defmodule Prismatic.OSINT.InvestigationTest do
       investigation = %Investigation{status: :failed}
 
       valid_transitions = [:pending, :archived]
+
       for new_status <- valid_transitions do
         changeset = Investigation.update_changeset(investigation, %{status: new_status})
         assert changeset.valid?, "Transition from :failed to #{new_status} should be valid"
@@ -418,7 +453,7 @@ defmodule Prismatic.OSINT.InvestigationTest do
         changeset = Investigation.update_changeset(investigation, %{status: to_status})
 
         refute changeset.valid?,
-          "Transition from #{from_status} to #{to_status} should be invalid"
+               "Transition from #{from_status} to #{to_status} should be invalid"
 
         assert %{status: [error_msg]} = errors_on(changeset)
         assert error_msg =~ "invalid status transition"
@@ -467,6 +502,7 @@ defmodule Prismatic.OSINT.InvestigationTest do
         status: :in_progress,
         metadata: %{}
       }
+
       changeset = Investigation.mark_failed(investigation, "Network error")
 
       assert changeset.valid?
@@ -541,8 +577,10 @@ defmodule Prismatic.OSINT.InvestigationTest do
   describe "field types and defaults" do
     test "has correct field types" do
       assert Investigation.__schema__(:type, :case_number) == :string
+
       assert Investigation.__schema__(:type, :target_type) ==
-        {:parameterized, Ecto.Enum, %{mappings: _, on_dump: _, on_load: _, type: :string}}
+               {:parameterized, Ecto.Enum, %{mappings: _, on_dump: _, on_load: _, type: :string}}
+
       assert Investigation.__schema__(:type, :target_metadata) == :map
       assert Investigation.__schema__(:type, :results) == :map
       assert Investigation.__schema__(:type, :modules) == {:array, :string}
@@ -570,18 +608,20 @@ defmodule Prismatic.OSINT.InvestigationTest do
   describe "data integrity" do
     test "validates required fields are actually required in database" do
       # This would fail at database level for NOT NULL constraints
-      changeset = Investigation.changeset(%Investigation{}, %{
-        target_type: :email,
-        target_value: "test@example.com"
-      })
+      changeset =
+        Investigation.changeset(%Investigation{}, %{
+          target_type: :email,
+          target_value: "test@example.com"
+        })
 
       assert changeset.valid?
 
       # Test that removing required fields makes it invalid
-      invalid_changeset = Investigation.changeset(%Investigation{}, %{
-        target_type: :email
-        # Missing target_value
-      })
+      invalid_changeset =
+        Investigation.changeset(%Investigation{}, %{
+          target_type: :email
+          # Missing target_value
+        })
 
       refute invalid_changeset.valid?
     end

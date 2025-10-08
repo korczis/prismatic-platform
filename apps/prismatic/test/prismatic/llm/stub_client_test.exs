@@ -114,12 +114,13 @@ defmodule Prismatic.LLM.StubClientTest do
 
   describe "send/4" do
     test "returns assistant response for user message" do
-      {:ok, response} = StubClient.send(
-        "openai",
-        "general",
-        "main",
-        %{role: "user", content: "Hello"}
-      )
+      {:ok, response} =
+        StubClient.send(
+          "openai",
+          "general",
+          "main",
+          %{role: "user", content: "Hello"}
+        )
 
       assert response.role == "assistant"
       assert is_binary(response.content)
@@ -127,19 +128,21 @@ defmodule Prismatic.LLM.StubClientTest do
     end
 
     test "response varies based on provider" do
-      {:ok, openai_response} = StubClient.send(
-        "openai",
-        "general",
-        "main",
-        %{role: "user", content: "Hello"}
-      )
+      {:ok, openai_response} =
+        StubClient.send(
+          "openai",
+          "general",
+          "main",
+          %{role: "user", content: "Hello"}
+        )
 
-      {:ok, anthropic_response} = StubClient.send(
-        "anthropic",
-        "general",
-        "main",
-        %{role: "user", content: "Hello"}
-      )
+      {:ok, anthropic_response} =
+        StubClient.send(
+          "anthropic",
+          "general",
+          "main",
+          %{role: "user", content: "Hello"}
+        )
 
       # Different providers may have different response patterns
       assert openai_response.provider == "openai"
@@ -147,23 +150,25 @@ defmodule Prismatic.LLM.StubClientTest do
     end
 
     test "includes model information in response" do
-      {:ok, response} = StubClient.send(
-        "openai",
-        "general",
-        "main",
-        %{role: "user", content: "Hello"}
-      )
+      {:ok, response} =
+        StubClient.send(
+          "openai",
+          "general",
+          "main",
+          %{role: "user", content: "Hello"}
+        )
 
       assert response.model
     end
 
     test "includes token usage in response" do
-      {:ok, response} = StubClient.send(
-        "openai",
-        "general",
-        "main",
-        %{role: "user", content: "Hello"}
-      )
+      {:ok, response} =
+        StubClient.send(
+          "openai",
+          "general",
+          "main",
+          %{role: "user", content: "Hello"}
+        )
 
       assert response.tokens
       assert is_integer(response.tokens)
@@ -172,34 +177,37 @@ defmodule Prismatic.LLM.StubClientTest do
     test "handles long messages" do
       long_message = String.duplicate("test ", 500)
 
-      {:ok, response} = StubClient.send(
-        "openai",
-        "general",
-        "main",
-        %{role: "user", content: long_message}
-      )
+      {:ok, response} =
+        StubClient.send(
+          "openai",
+          "general",
+          "main",
+          %{role: "user", content: long_message}
+        )
 
       assert response.role == "assistant"
     end
 
     test "returns error for unknown provider" do
-      assert {:error, :unknown_provider} = StubClient.send(
-        "unknown",
-        "general",
-        "main",
-        %{role: "user", content: "Hello"}
-      )
+      assert {:error, :unknown_provider} =
+               StubClient.send(
+                 "unknown",
+                 "general",
+                 "main",
+                 %{role: "user", content: "Hello"}
+               )
     end
 
     test "simulates network delay" do
       start_time = System.monotonic_time(:millisecond)
 
-      {:ok, _response} = StubClient.send(
-        "openai",
-        "general",
-        "main",
-        %{role: "user", content: "Hello"}
-      )
+      {:ok, _response} =
+        StubClient.send(
+          "openai",
+          "general",
+          "main",
+          %{role: "user", content: "Hello"}
+        )
 
       end_time = System.monotonic_time(:millisecond)
       duration = end_time - start_time
@@ -211,12 +219,13 @@ defmodule Prismatic.LLM.StubClientTest do
 
   describe "stream_send/4 (streaming responses)" do
     test "returns stream of chunks" do
-      stream = StubClient.stream_send(
-        "openai",
-        "general",
-        "main",
-        %{role: "user", content: "Hello"}
-      )
+      stream =
+        StubClient.stream_send(
+          "openai",
+          "general",
+          "main",
+          %{role: "user", content: "Hello"}
+        )
 
       chunks = Enum.to_list(stream)
 
@@ -225,12 +234,13 @@ defmodule Prismatic.LLM.StubClientTest do
     end
 
     test "chunks can be concatenated to full response" do
-      stream = StubClient.stream_send(
-        "openai",
-        "general",
-        "main",
-        %{role: "user", content: "Hello"}
-      )
+      stream =
+        StubClient.stream_send(
+          "openai",
+          "general",
+          "main",
+          %{role: "user", content: "Hello"}
+        )
 
       full_response = Enum.join(stream, "")
 
@@ -238,12 +248,13 @@ defmodule Prismatic.LLM.StubClientTest do
     end
 
     test "streaming simulates realistic delays" do
-      stream = StubClient.stream_send(
-        "openai",
-        "general",
-        "main",
-        %{role: "user", content: "Hello"}
-      )
+      stream =
+        StubClient.stream_send(
+          "openai",
+          "general",
+          "main",
+          %{role: "user", content: "Hello"}
+        )
 
       start_time = System.monotonic_time(:millisecond)
       Enum.to_list(stream)
@@ -298,72 +309,78 @@ defmodule Prismatic.LLM.StubClientTest do
 
   describe "slash commands" do
     test "/help returns help message" do
-      {:ok, response} = StubClient.send(
-        "openai",
-        "general",
-        "main",
-        %{role: "user", content: "/help"}
-      )
+      {:ok, response} =
+        StubClient.send(
+          "openai",
+          "general",
+          "main",
+          %{role: "user", content: "/help"}
+        )
 
       assert response.role == "system"
       assert String.contains?(response.content, ["help", "commands"])
     end
 
     test "/model lists available models" do
-      {:ok, response} = StubClient.send(
-        "openai",
-        "general",
-        "main",
-        %{role: "user", content: "/model"}
-      )
+      {:ok, response} =
+        StubClient.send(
+          "openai",
+          "general",
+          "main",
+          %{role: "user", content: "/model"}
+        )
 
       assert response.role == "system"
       assert String.contains?(response.content, "model")
     end
 
     test "/agents lists available agents" do
-      {:ok, response} = StubClient.send(
-        "openai",
-        "general",
-        "main",
-        %{role: "user", content: "/agents"}
-      )
+      {:ok, response} =
+        StubClient.send(
+          "openai",
+          "general",
+          "main",
+          %{role: "user", content: "/agents"}
+        )
 
       assert response.role == "system"
       assert String.contains?(response.content, "agent")
     end
 
     test "/join creates new channel" do
-      {:ok, response} = StubClient.send(
-        "openai",
-        "general",
-        "main",
-        %{role: "user", content: "/join #new-channel"}
-      )
+      {:ok, response} =
+        StubClient.send(
+          "openai",
+          "general",
+          "main",
+          %{role: "user", content: "/join #new-channel"}
+        )
 
       assert response.role == "system"
       assert String.contains?(response.content, "new-channel")
     end
 
     test "/nick changes display name" do
-      {:ok, response} = StubClient.send(
-        "openai",
-        "general",
-        "main",
-        %{role: "user", content: "/nick Alice"}
-      )
+      {:ok, response} =
+        StubClient.send(
+          "openai",
+          "general",
+          "main",
+          %{role: "user", content: "/nick Alice"}
+        )
 
       assert response.role == "system"
       assert String.contains?(response.content, "Alice")
     end
 
     test "unknown slash command returns error" do
-      {:ok, response} = StubClient.send(
-        "openai",
-        "general",
-        "main",
-        %{role: "user", content: "/invalid"}
-      )
+      {:ok, response} =
+        StubClient.send(
+          "openai",
+          "general",
+          "main",
+          %{role: "user", content: "/invalid"}
+        )
 
       assert response.role == "system"
       assert String.contains?(response.content, ["unknown", "invalid"])
@@ -372,23 +389,25 @@ defmodule Prismatic.LLM.StubClientTest do
 
   describe "edge cases" do
     test "handles empty message content" do
-      {:ok, response} = StubClient.send(
-        "openai",
-        "general",
-        "main",
-        %{role: "user", content: ""}
-      )
+      {:ok, response} =
+        StubClient.send(
+          "openai",
+          "general",
+          "main",
+          %{role: "user", content: ""}
+        )
 
       assert response.role == "assistant"
     end
 
     test "handles unicode characters" do
-      {:ok, response} = StubClient.send(
-        "openai",
-        "general",
-        "main",
-        %{role: "user", content: "你好 🌍 Здравствуй"}
-      )
+      {:ok, response} =
+        StubClient.send(
+          "openai",
+          "general",
+          "main",
+          %{role: "user", content: "你好 🌍 Здравствуй"}
+        )
 
       assert response.role == "assistant"
     end
@@ -402,12 +421,13 @@ defmodule Prismatic.LLM.StubClientTest do
       ```
       """
 
-      {:ok, response} = StubClient.send(
-        "openai",
-        "general",
-        "main",
-        %{role: "user", content: code}
-      )
+      {:ok, response} =
+        StubClient.send(
+          "openai",
+          "general",
+          "main",
+          %{role: "user", content: code}
+        )
 
       assert response.role == "assistant"
     end

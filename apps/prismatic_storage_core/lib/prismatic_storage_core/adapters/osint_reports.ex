@@ -97,9 +97,14 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
     start_time = System.monotonic_time()
 
     with :ok <- validate_report(report),
-         :ok <- with_resilience(adapter.primary_backend, fn -> store_primary(adapter, key, report) end),
-         :ok <- with_resilience(adapter.cache_backend, fn -> update_cache(adapter, key, report) end),
-         :ok <- with_resilience(adapter.search_backend, fn -> update_search_index(adapter, key, report) end) do
+         :ok <-
+           with_resilience(adapter.primary_backend, fn -> store_primary(adapter, key, report) end),
+         :ok <-
+           with_resilience(adapter.cache_backend, fn -> update_cache(adapter, key, report) end),
+         :ok <-
+           with_resilience(adapter.search_backend, fn ->
+             update_search_index(adapter, key, report)
+           end) do
       emit_telemetry(adapter, :put, %{key: key}, %{
         duration: System.monotonic_time() - start_time,
         report_size: byte_size(:erlang.term_to_binary(report))
@@ -133,7 +138,12 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
           case with_resilience(adapter.primary_backend, fn -> get_from_primary(adapter, key) end) do
             {:ok, report} ->
               # Update cache asynchronously
-              Task.start(fn -> with_resilience(adapter.cache_backend, fn -> update_cache(adapter, key, report) end) end)
+              Task.start(fn ->
+                with_resilience(adapter.cache_backend, fn ->
+                  update_cache(adapter, key, report)
+                end)
+              end)
+
               {:ok, report}
 
             error ->
@@ -156,9 +166,13 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
   def delete(%__MODULE__{} = adapter, key) do
     start_time = System.monotonic_time()
 
-    with :ok <- with_resilience(adapter.primary_backend, fn -> delete_from_primary(adapter, key) end),
+    with :ok <-
+           with_resilience(adapter.primary_backend, fn -> delete_from_primary(adapter, key) end),
          :ok <- with_resilience(adapter.cache_backend, fn -> delete_from_cache(adapter, key) end),
-         :ok <- with_resilience(adapter.search_backend, fn -> delete_from_search_index(adapter, key) end) do
+         :ok <-
+           with_resilience(adapter.search_backend, fn ->
+             delete_from_search_index(adapter, key)
+           end) do
       emit_telemetry(adapter, :delete, %{key: key}, %{
         duration: System.monotonic_time() - start_time
       })
@@ -671,7 +685,8 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
     report.metadata.analyst == analyst
   end
 
-  @spec apply_updates(OsintReport.t(), map(), String.t()) :: {:ok, OsintReport.t()} | {:error, term()}
+  @spec apply_updates(OsintReport.t(), map(), String.t()) ::
+          {:ok, OsintReport.t()} | {:error, term()}
   defp apply_updates(report, updates, modified_by) do
     now = DateTime.utc_now()
 
@@ -883,7 +898,8 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
     query_with_filter(adapter, status: status)
   end
 
-  @spec query_by_date_range(t(), Date.t(), Date.t()) :: {:ok, [OsintReport.t()]} | {:error, term()}
+  @spec query_by_date_range(t(), Date.t(), Date.t()) ::
+          {:ok, [OsintReport.t()]} | {:error, term()}
   defp query_by_date_range(adapter, start_date, end_date) do
     case query_all_reports(adapter) do
       {:ok, reports} ->
@@ -920,94 +936,95 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
   end
 
   defp check_condition(_report, _field, _value), do: true
-# Health check for all configured backends
-@doc """
-Performs a health check for all configured backends (primary, cache, search, archive).
-Returns a map with health status for each backend.
-"""
-@spec health_check(t()) :: {:ok, map()} | {:error, term()}
-def health_check(%__MODULE__{} = adapter) do
-  backends = [
-    primary: adapter.primary_backend,
-    cache: adapter.cache_backend,
-    search: adapter.search_backend,
-    archive: adapter.archive_backend
-  ]
+  # Health check for all configured backends
+  @doc """
+  Performs a health check for all configured backends (primary, cache, search, archive).
+  Returns a map with health status for each backend.
+  """
+  @spec health_check(t()) :: {:ok, map()} | {:error, term()}
+  def health_check(%__MODULE__{} = adapter) do
+    backends = [
+      primary: adapter.primary_backend,
+      cache: adapter.cache_backend,
+      search: adapter.search_backend,
+      archive: adapter.archive_backend
+    ]
 
-  results =
-    Enum.reduce(backends, %{}, fn
-      {name, nil}, acc -> Map.put(acc, name, %{status: :not_configured})
-      {name, backend}, acc ->
-        Map.put(acc, name, health_check_backend(backend))
-    end)
+    results =
+      Enum.reduce(backends, %{}, fn
+        {name, nil}, acc ->
+          Map.put(acc, name, %{status: :not_configured})
 
-  {:ok, results}
-end
+        {name, backend}, acc ->
+          Map.put(acc, name, health_check_backend(backend))
+      end)
 
-defp health_check_backend(:ets), do: health_check_ets()
-defp health_check_backend(:ecto), do: health_check_ecto()
-defp health_check_backend(:meilisearch), do: health_check_meilisearch()
-defp health_check_backend(:kuzudb), do: health_check_kuzudb()
-defp health_check_backend(:redis), do: health_check_redis()
-defp health_check_backend(_), do: %{status: :unknown}
+    {:ok, results}
+  end
 
-defp health_check_ets do
-  # Simulate ETS health check (replace with real check)
-  %{status: :healthy, type: :ets}
-end
+  defp health_check_backend(:ets), do: health_check_ets()
+  defp health_check_backend(:ecto), do: health_check_ecto()
+  defp health_check_backend(:meilisearch), do: health_check_meilisearch()
+  defp health_check_backend(:kuzudb), do: health_check_kuzudb()
+  defp health_check_backend(:redis), do: health_check_redis()
+  defp health_check_backend(_), do: %{status: :unknown}
 
-defp health_check_ecto do
-  # Simulate Ecto health check (replace with Repo.status/0 or ping)
-  %{status: :healthy, type: :ecto}
-end
+  defp health_check_ets do
+    # Simulate ETS health check (replace with real check)
+    %{status: :healthy, type: :ets}
+  end
 
-defp health_check_meilisearch do
-  # Simulate Meilisearch health check (replace with HTTP ping)
-  %{status: :healthy, type: :meilisearch}
-end
+  defp health_check_ecto do
+    # Simulate Ecto health check (replace with Repo.status/0 or ping)
+    %{status: :healthy, type: :ecto}
+  end
 
-defp health_check_kuzudb do
-  # Simulate KuzuDB health check (replace with real check)
-  %{status: :healthy, type: :kuzudb}
-end
+  defp health_check_meilisearch do
+    # Simulate Meilisearch health check (replace with HTTP ping)
+    %{status: :healthy, type: :meilisearch}
+  end
 
-defp health_check_redis do
-  # Simulate Redis health check (replace with PING)
-  %{status: :healthy, type: :redis}
-end
+  defp health_check_kuzudb do
+    # Simulate KuzuDB health check (replace with real check)
+    %{status: :healthy, type: :kuzudb}
+  end
 
-# Adapter stats (stub)
-@doc """
-Returns statistics for all configured backends.
-"""
-@spec stats(t()) :: map()
-def stats(%__MODULE__{} = adapter) do
-  %{
-    primary: stats_backend(adapter.primary_backend),
-    cache: stats_backend(adapter.cache_backend),
-    search: stats_backend(adapter.search_backend),
-    archive: stats_backend(adapter.archive_backend)
-  }
-end
+  defp health_check_redis do
+    # Simulate Redis health check (replace with PING)
+    %{status: :healthy, type: :redis}
+  end
 
-defp stats_backend(:ets), do: %{type: :ets, entries: 0}
-defp stats_backend(:ecto), do: %{type: :ecto, pool_size: 10}
-defp stats_backend(:meilisearch), do: %{type: :meilisearch, index_count: 1}
-defp stats_backend(:kuzudb), do: %{type: :kuzudb, status: :ok}
-defp stats_backend(:redis), do: %{type: :redis, connected: true}
-defp stats_backend(_), do: %{type: :unknown}
+  # Adapter stats (stub)
+  @doc """
+  Returns statistics for all configured backends.
+  """
+  @spec stats(t()) :: map()
+  def stats(%__MODULE__{} = adapter) do
+    %{
+      primary: stats_backend(adapter.primary_backend),
+      cache: stats_backend(adapter.cache_backend),
+      search: stats_backend(adapter.search_backend),
+      archive: stats_backend(adapter.archive_backend)
+    }
+  end
 
-# Circuit breaker and retry wrappers for backend operations
-defp with_resilience(backend, fun) do
-  circuit = backend_circuit_name(backend)
-  PrismaticStorage.RetryHelper.retry_with_circuit_breaker(circuit, fun, max_attempts: 3)
-end
+  defp stats_backend(:ets), do: %{type: :ets, entries: 0}
+  defp stats_backend(:ecto), do: %{type: :ecto, pool_size: 10}
+  defp stats_backend(:meilisearch), do: %{type: :meilisearch, index_count: 1}
+  defp stats_backend(:kuzudb), do: %{type: :kuzudb, status: :ok}
+  defp stats_backend(:redis), do: %{type: :redis, connected: true}
+  defp stats_backend(_), do: %{type: :unknown}
 
-defp backend_circuit_name(:ets), do: :ets
-defp backend_circuit_name(:ecto), do: :ecto
-defp backend_circuit_name(:meilisearch), do: :meilisearch
-defp backend_circuit_name(:kuzudb), do: :kuzudb
-defp backend_circuit_name(:redis), do: :redis
-defp backend_circuit_name(other), do: other
+  # Circuit breaker and retry wrappers for backend operations
+  defp with_resilience(backend, fun) do
+    circuit = backend_circuit_name(backend)
+    PrismaticStorage.RetryHelper.retry_with_circuit_breaker(circuit, fun, max_attempts: 3)
+  end
 
+  defp backend_circuit_name(:ets), do: :ets
+  defp backend_circuit_name(:ecto), do: :ecto
+  defp backend_circuit_name(:meilisearch), do: :meilisearch
+  defp backend_circuit_name(:kuzudb), do: :kuzudb
+  defp backend_circuit_name(:redis), do: :redis
+  defp backend_circuit_name(other), do: other
 end

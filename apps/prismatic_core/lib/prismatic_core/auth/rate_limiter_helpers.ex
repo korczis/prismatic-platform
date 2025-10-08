@@ -401,6 +401,8 @@ defmodule PrismaticCore.Auth.RateLimiterHelpers do
   defp get_user_id(conn) do
     cond do
       Map.has_key?(conn.assigns, :current_user) and
+      not is_nil(conn.assigns.current_user) and
+      is_map(conn.assigns.current_user) and
       Map.has_key?(conn.assigns.current_user, :id) ->
         {:ok, conn.assigns.current_user.id}
 

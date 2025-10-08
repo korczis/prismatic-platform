@@ -19,9 +19,9 @@ defmodule Prismatic.MA.EntityResolverRegressionTest do
 
       # Result should be either success or known error types
       assert match?({:ok, _}, result) or
-             match?({:error, :not_found}, result) or
-             match?({:error, :ambiguous}, result) or
-             match?({:error, _}, result)
+               match?({:error, :not_found}, result) or
+               match?({:error, :ambiguous}, result) or
+               match?({:error, _}, result)
     end
 
     test "resolve/1 with ico input doesn't crash" do
@@ -31,9 +31,9 @@ defmodule Prismatic.MA.EntityResolverRegressionTest do
 
       # Should not crash due to field access issues
       assert match?({:ok, _}, result) or
-             match?({:error, :not_found}, result) or
-             match?({:error, :ambiguous}, result) or
-             match?({:error, _}, result)
+               match?({:error, :not_found}, result) or
+               match?({:error, :ambiguous}, result) or
+               match?({:error, _}, result)
     end
 
     test "module functions exist and are callable" do

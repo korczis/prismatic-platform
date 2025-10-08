@@ -59,7 +59,10 @@ defmodule Prismatic.PromptEngine.TemplateEngineTest do
       }
 
       assert {:ok, "City: Prague, Country: CZ"} =
-               TemplateEngine.render("City: {{company.address.city}}, Country: {{company.address.country}}", params)
+               TemplateEngine.render(
+                 "City: {{company.address.city}}, Country: {{company.address.country}}",
+                 params
+               )
     end
 
     test "returns error when intermediate value is not a map" do

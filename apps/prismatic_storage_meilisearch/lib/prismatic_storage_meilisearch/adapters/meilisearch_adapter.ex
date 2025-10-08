@@ -46,11 +46,35 @@ defmodule PrismaticStorageMeilisearch.Adapters.MeilisearchAdapter do
     end)
   end
 
-  @impl true
   def update_relationships(_adapter, _id, _relationships), do: {:error, :not_implemented}
 
   @impl true
   def performance_metrics(_adapter), do: %{latency: 0, throughput: 0, error_rate: 0}
+
+  # Stub for CanonicalStorable required callbacks (to silence warnings)
+
+  @impl true
+  def get_canonical(_adapter, _key, _opts), do: {:error, :not_implemented}
+  @impl true
+  def get_versions(_adapter, _key), do: {:error, :not_implemented}
+  @impl true
+  def migrate_to(_adapter, _target_version), do: {:error, :not_implemented}
+  @impl true
+  def optimize_cache(_adapter, _opts), do: {:error, :not_implemented}
+  @impl true
+  def put_canonical(_adapter, _canonical), do: {:error, :not_implemented}
+  @impl true
+  def query_relationships(_adapter, _spec), do: {:error, :not_implemented}
+  @impl true
+  def refresh_semantics(_adapter, _opts), do: {:error, :not_implemented}
+  @impl true
+  def search_semantic(_adapter, _spec), do: {:error, :not_implemented}
+  @impl true
+  def stream_canonical(_adapter, _opts), do: {:error, :not_implemented}
+  @impl true
+  def update_relationships(_adapter, _id, _relationships, _opts), do: {:error, :not_implemented}
+  @impl true
+  def validate_integrity(_adapter, _opts), do: {:error, :not_implemented}
 
   # Storable trait
   @impl true
@@ -63,6 +87,7 @@ defmodule PrismaticStorageMeilisearch.Adapters.MeilisearchAdapter do
   @impl true
   def get(adapter, key) do
     resp = Req.get!(meili_url(adapter, "/documents/#{key}"), headers: meili_headers(adapter))
+
     case resp.status do
       200 -> {:ok, hd(resp.body)}
       404 -> {:error, :not_found}
@@ -73,6 +98,7 @@ defmodule PrismaticStorageMeilisearch.Adapters.MeilisearchAdapter do
   @impl true
   def delete(adapter, key) do
     resp = Req.delete!(meili_url(adapter, "/documents/#{key}"), headers: meili_headers(adapter))
+
     case resp.status do
       204 -> :ok
       404 -> {:error, :not_found}
@@ -80,7 +106,6 @@ defmodule PrismaticStorageMeilisearch.Adapters.MeilisearchAdapter do
     end
   end
 
-  @impl true
   def exists?(adapter, key) do
     case get(adapter, key) do
       {:ok, _} -> true
@@ -92,7 +117,10 @@ defmodule PrismaticStorageMeilisearch.Adapters.MeilisearchAdapter do
   @impl true
   def query(adapter, query_spec) do
     params = %{q: query_spec[:q] || "", filter: query_spec[:filter] || nil}
-    resp = Req.get!(meili_url(adapter, "/search"), params: params, headers: meili_headers(adapter))
+
+    resp =
+      Req.get!(meili_url(adapter, "/search"), params: params, headers: meili_headers(adapter))
+
     {:ok, resp.body["hits"]}
   end
 
@@ -102,7 +130,6 @@ defmodule PrismaticStorageMeilisearch.Adapters.MeilisearchAdapter do
     {:ok, length(results)}
   end
 
-  @impl true
   def aggregate(_adapter, _query_spec, _aggregation), do: {:error, :not_implemented}
 
   # Streamable trait
@@ -118,7 +145,6 @@ defmodule PrismaticStorageMeilisearch.Adapters.MeilisearchAdapter do
     fun.()
   end
 
-  @impl true
   def rollback(_adapter, _reason) do
     {:error, :not_implemented}
   end
