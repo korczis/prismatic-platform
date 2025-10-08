@@ -84,7 +84,7 @@ defmodule PrismaticWeb.Components.Navigation do
             </div>
           </.link>
         </div>
-
+        
     <!-- Mobile menu button -->
         <div class="flex lg:hidden">
           <button
@@ -109,7 +109,7 @@ defmodule PrismaticWeb.Components.Navigation do
             </svg>
           </button>
         </div>
-
+        
     <!-- Desktop Navigation with Dropdown Categories -->
         <div class="hidden md:flex md:items-center md:gap-x-1">
           <!-- EXACTLY 8 MAIN DROPDOWNS (7±2 Principle) -->
@@ -119,39 +119,37 @@ defmodule PrismaticWeb.Components.Navigation do
             label="Dashboard"
             icon="chart-bar"
             current_page={@current_page}
-            items={
-              [
-                %{label: "System Overview", href: "/dashboard", description: "Main system dashboard"},
-                %{
-                  label: "CPU Monitoring",
-                  href: "/system/cpu",
-                  description: "Processor usage and performance"
-                },
-                %{
-                  label: "Memory Monitoring",
-                  href: "/system/memory",
-                  description: "RAM usage and allocation"
-                },
-                %{
-                  label: "Storage Monitoring",
-                  href: "/system/storage",
-                  description: "Disk usage and I/O"
-                },
-                %{
-                  label: "Operations Analytics",
-                  href: "/analytics/operations",
-                  description: "Throughput analysis"
-                },
-                %{
-                  label: "Latency Analytics",
-                  href: "/analytics/latency",
-                  description: "Response time distribution"
-                },
-                %{label: "Blackboard", href: "/blackboard", description: "Knowledge system"}
-              ]
-            }
+            items={[
+              %{label: "System Overview", href: "/dashboard", description: "Main system dashboard"},
+              %{
+                label: "CPU Monitoring",
+                href: "/system/cpu",
+                description: "Processor usage and performance"
+              },
+              %{
+                label: "Memory Monitoring",
+                href: "/system/memory",
+                description: "RAM usage and allocation"
+              },
+              %{
+                label: "Storage Monitoring",
+                href: "/system/storage",
+                description: "Disk usage and I/O"
+              },
+              %{
+                label: "Operations Analytics",
+                href: "/analytics/operations",
+                description: "Throughput analysis"
+              },
+              %{
+                label: "Latency Analytics",
+                href: "/analytics/latency",
+                description: "Response time distribution"
+              },
+              %{label: "Blackboard", href: "/blackboard", description: "Knowledge system"}
+            ]}
           />
-
+          
     <!-- 2. Intelligence (OSINT) Dropdown -->
           <.nav_dropdown
             id="intelligence-dropdown"
@@ -198,7 +196,7 @@ defmodule PrismaticWeb.Components.Navigation do
               }
             ]}
           />
-
+          
     <!-- 3. Enterprise Dropdown -->
           <.nav_dropdown
             id="enterprise-dropdown"
@@ -228,7 +226,7 @@ defmodule PrismaticWeb.Components.Navigation do
               }
             ]}
           />
-
+          
     <!-- 4. AI Systems Dropdown -->
           <.nav_dropdown
             id="ai-systems-dropdown"
@@ -263,21 +261,64 @@ defmodule PrismaticWeb.Components.Navigation do
                 href: "/agents/management",
                 description: "Create, configure, and manage agents"
               },
-              %{label: "Agent Registry", href: "/agents", description: "Real-time agent system dashboard"},
-              %{label: "Agent Management", href: "/agents/management", description: "Create, configure, and manage agents"},
-              %{label: "Multi-Agent Chat", href: "/multi_agent_chat", description: "Interact with collaborating agents and LLMs (IRC-style live chat)"},
-              %{label: "LLM IRC Demo", href: "/llm-irc-demo", description: "Demonstration of IRC-style chat with real LLM providers and agent societies"},
-              %{label: "Agent Societies", href: "/societies", description: "Overview and governance of all agent societies (multi-agent organisms, coordination, resilience)"},
-              %{label: "Validation Orchestrator", href: "/validation", description: "Tri-modal validation system — coordinate Prolog, Lean4, Nabla agents, workflow and evidence dashboard"},
+              %{
+                label: "Agent Registry",
+                href: "/agents",
+                description: "Real-time agent system dashboard"
+              },
+              %{
+                label: "Agent Management",
+                href: "/agents/management",
+                description: "Create, configure, and manage agents"
+              },
+              %{
+                label: "Multi-Agent Chat",
+                href: "/multi_agent_chat",
+                description: "Interact with collaborating agents and LLMs (IRC-style live chat)"
+              },
+              %{
+                label: "LLM IRC Demo",
+                href: "/llm-irc-demo",
+                description:
+                  "Demonstration of IRC-style chat with real LLM providers and agent societies"
+              },
+              %{
+                label: "Agent Societies",
+                href: "/societies",
+                description:
+                  "Overview and governance of all agent societies (multi-agent organisms, coordination, resilience)"
+              },
+              %{
+                label: "Validation Orchestrator",
+                href: "/validation",
+                description:
+                  "Tri-modal validation system — coordinate Prolog, Lean4, Nabla agents, workflow and evidence dashboard"
+              },
               %{label: "Blackboard System", href: "/blackboard", description: "Knowledge system"},
-              %{label: "MCP Dashboard", href: "/mcp", description: "Model Context Protocol monitoring"},
-              %{label: "Cognition Management", href: "/cognition", description: "Traits and modalities system"},
-              %{label: "System Mirror", href: "/mirror", description: "System introspection and self-awareness"},
+              %{
+                label: "MCP Dashboard",
+                href: "/mcp",
+                description: "Model Context Protocol monitoring"
+              },
+              %{
+                label: "Cognition Management",
+                href: "/cognition",
+                description: "Traits and modalities system"
+              },
+              %{
+                label: "System Mirror",
+                href: "/mirror",
+                description: "System introspection and self-awareness"
+              },
               %{label: "Concept Labs", href: "/labs", description: "Experimental cognitive models"},
-              %{label: "Concept Apps", href: "/apps", description: "Production cognitive applications"}
+              %{
+                label: "Concept Apps",
+                href: "/apps",
+                description: "Production cognitive applications"
+              }
             ]}
           />
-
+          
     <!-- 5. Apps Dropdown -->
           <.nav_dropdown
             id="apps-dropdown"
@@ -319,7 +360,7 @@ defmodule PrismaticWeb.Components.Navigation do
               }
             ]}
           />
-
+          
     <!-- 6. Operations Dropdown -->
           <.nav_dropdown
             id="operations-dropdown"
@@ -371,7 +412,7 @@ defmodule PrismaticWeb.Components.Navigation do
               }
             ]}
           />
-
+          
     <!-- 6. Kernel Dropdown -->
           <.nav_dropdown
             id="kernel-dropdown"
@@ -423,7 +464,7 @@ defmodule PrismaticWeb.Components.Navigation do
               }
             ]}
           />
-
+          
     <!-- 7. Platform Dropdown -->
           <.nav_dropdown
             id="platform-dropdown"
@@ -450,35 +491,33 @@ defmodule PrismaticWeb.Components.Navigation do
               }
             ]}
           />
-
+          
     <!-- 8. Settings Dropdown -->
           <.nav_dropdown
             id="settings-dropdown"
             label="Settings"
             icon="cog"
             current_page={@current_page}
-            items={
-              [
-                %{
-                  label: "System Configuration",
-                  href: "/settings/system",
-                  description: "System-wide settings"
-                },
-                %{
-                  label: "User Management",
-                  href: "/settings/users",
-                  description: "User accounts and roles"
-                },
-                %{
-                  label: "Security Settings",
-                  href: "/settings/security",
-                  description: "Security configuration"
-                }
-              ]
-            }
+            items={[
+              %{
+                label: "System Configuration",
+                href: "/settings/system",
+                description: "System-wide settings"
+              },
+              %{
+                label: "User Management",
+                href: "/settings/users",
+                description: "User accounts and roles"
+              },
+              %{
+                label: "Security Settings",
+                href: "/settings/security",
+                description: "Security configuration"
+              }
+            ]}
           />
         </div>
-
+        
     <!-- Right side actions -->
         <div class="hidden lg:flex lg:flex-1 lg:justify-end lg:items-center lg:gap-x-2">
           <!-- Advanced Theme Management -->
@@ -486,15 +525,15 @@ defmodule PrismaticWeb.Components.Navigation do
             id="main-nav-theme-toggle"
             size={:md}
           />
-
+          
     <!-- Notifications -->
           <.notification_button id_prefix="main-nav" />
-
+          
     <!-- Profile Dropdown -->
           <.profile_dropdown id_prefix="main-nav" />
         </div>
       </nav>
-
+      
     <!-- Mobile Drawer Navigation -->
       <.mobile_drawer current_page={@current_page} />
     </header>
@@ -577,21 +616,27 @@ defmodule PrismaticWeb.Components.Navigation do
             </span>
           <% end %>
           <!-- Dropdown arrow -->
-          <svg class="w-4 h-4 ml-1 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+          <svg
+            class="w-4 h-4 ml-1 transition-transform duration-200"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7">
+            </path>
           </svg>
         </span>
       </button>
-
-      <!-- Dropdown menu with JavaScript toggle -->
+      
+    <!-- Dropdown menu with JavaScript toggle -->
       <div id={"#{@id}-menu"} class="absolute left-0 top-full mt-2 w-80 hidden z-50">
         <div class="bg-white dark:bg-gray-800 divide-y divide-gray-100 dark:divide-gray-600 rounded-xl shadow-xl border border-gray-200 dark:border-gray-600">
           <div class="px-4 py-3 border-b border-gray-100 dark:border-gray-600">
             <span class="block text-sm font-semibold text-gray-900 dark:text-white">
-              <%= @label %> Navigation
+              {@label} Navigation
             </span>
             <span class="block text-xs text-gray-500 dark:text-gray-400">
-              Quick access to <%= String.downcase(@label) %> features
+              Quick access to {String.downcase(@label)} features
             </span>
           </div>
           <ul class="py-2 max-h-96 overflow-y-auto">
@@ -602,10 +647,10 @@ defmodule PrismaticWeb.Components.Navigation do
                   class="block px-4 py-3 text-sm text-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 dark:text-gray-200 dark:hover:text-white transition-colors duration-200"
                 >
                   <div class="flex flex-col">
-                    <span class="font-medium"><%= item.label %></span>
+                    <span class="font-medium">{item.label}</span>
                     <%= if Map.get(item, :description) do %>
                       <span class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                        <%= item.description %>
+                        {item.description}
                       </span>
                     <% end %>
                   </div>
@@ -920,7 +965,7 @@ defmodule PrismaticWeb.Components.Navigation do
           <span class="text-sm font-bold text-white">A</span>
         </div>
       </button>
-
+      
     <!-- Enhanced Dropdown menu -->
       <div
         id={@dropdown_id}
@@ -1114,7 +1159,7 @@ defmodule PrismaticWeb.Components.Navigation do
           </svg>
         </button>
       </div>
-
+      
     <!-- Mobile Advanced Theme Toggle -->
       <div class="mb-4 p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
         <div class="flex items-center justify-between">
@@ -1139,7 +1184,7 @@ defmodule PrismaticWeb.Components.Navigation do
             🤖 LLM Hub
           </.mobile_nav_link>
         </div>
-
+        
     <!-- OSINT Intelligence -->
         <div class="mb-4">
           <h3 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
@@ -1166,7 +1211,7 @@ defmodule PrismaticWeb.Components.Navigation do
             🕸️ Dark Web Intel
           </.mobile_nav_link>
         </div>
-
+        
     <!-- Storage & Enterprise -->
         <div class="mb-4">
           <h3 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
@@ -1186,48 +1231,56 @@ defmodule PrismaticWeb.Components.Navigation do
             ⚖️ Legal Performance
           </.mobile_nav_link>
         </div>
-
+        
     <!-- Operations Suite -->
-    <div class="mb-4">
-      <h3 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
-        Operations Suite
-      </h3>
-      <.mobile_nav_link href={~p"/ops"} current_page={@current_page} page={:ops}>
-        🛡️ Operations Dashboard
-      </.mobile_nav_link>
-      <.mobile_nav_link href={~p"/ops?taxonomy=tactical"} current_page={@current_page} page={:ops_tactical}>
-        🎯 Tactical Ops
-      </.mobile_nav_link>
-      <.mobile_nav_link href={~p"/ops?taxonomy=strategic"} current_page={@current_page} page={:ops_strategic}>
-        🗺️ Strategic Ops
-      </.mobile_nav_link>
-    </div>
-
+        <div class="mb-4">
+          <h3 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
+            Operations Suite
+          </h3>
+          <.mobile_nav_link href={~p"/ops"} current_page={@current_page} page={:ops}>
+            🛡️ Operations Dashboard
+          </.mobile_nav_link>
+          <.mobile_nav_link
+            href={~p"/ops?taxonomy=tactical"}
+            current_page={@current_page}
+            page={:ops_tactical}
+          >
+            🎯 Tactical Ops
+          </.mobile_nav_link>
+          <.mobile_nav_link
+            href={~p"/ops?taxonomy=strategic"}
+            current_page={@current_page}
+            page={:ops_strategic}
+          >
+            🗺️ Strategic Ops
+          </.mobile_nav_link>
+        </div>
+        
     <!-- Analytics & System -->
-    <div class="mb-4">
-      <h3 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
-        Analytics & System
-      </h3>
-      <.mobile_nav_link
-        href={~p"/analytics/operations"}
-        current_page={@current_page}
-        page={:analytics}
-      >
-        📈 Analytics
-      </.mobile_nav_link>
-      <.mobile_nav_link href={~p"/system/cpu"} current_page={@current_page} page={:system}>
-        💻 System Health
-      </.mobile_nav_link>
-      <.mobile_nav_link href={~p"/agents"} current_page={@current_page} page={:agents}>
-        👥 AI Agents
-      </.mobile_nav_link>
-      <.mobile_nav_link href={~p"/societies"} current_page={@current_page} page={:societies}>
-        🤝 Agent Societies
-      </.mobile_nav_link>
-      <.mobile_nav_link href={~p"/kernel"} current_page={@current_page} page={:kernel}>
-        🛡️ Self-Healing Kernel
-      </.mobile_nav_link>
-    </div>
+        <div class="mb-4">
+          <h3 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
+            Analytics & System
+          </h3>
+          <.mobile_nav_link
+            href={~p"/analytics/operations"}
+            current_page={@current_page}
+            page={:analytics}
+          >
+            📈 Analytics
+          </.mobile_nav_link>
+          <.mobile_nav_link href={~p"/system/cpu"} current_page={@current_page} page={:system}>
+            💻 System Health
+          </.mobile_nav_link>
+          <.mobile_nav_link href={~p"/agents"} current_page={@current_page} page={:agents}>
+            👥 AI Agents
+          </.mobile_nav_link>
+          <.mobile_nav_link href={~p"/societies"} current_page={@current_page} page={:societies}>
+            🤝 Agent Societies
+          </.mobile_nav_link>
+          <.mobile_nav_link href={~p"/kernel"} current_page={@current_page} page={:kernel}>
+            🛡️ Self-Healing Kernel
+          </.mobile_nav_link>
+        </div>
       </div>
     </div>
     """
@@ -1434,48 +1487,106 @@ defmodule PrismaticWeb.Components.Navigation do
 
   def cross_link_navigation(assigns) do
     ~H"""
-    <div class={["bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm p-3 sm:p-4 mb-6", @class]}>
+    <div class={[
+      "bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm p-3 sm:p-4 mb-6",
+      @class
+    ]}>
       <div class="flex items-center justify-between mb-3">
         <h3 class="text-sm font-semibold text-gray-900 dark:text-white flex items-center">
-          <svg class="w-4 h-4 mr-2 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          <svg
+            class="w-4 h-4 mr-2 text-indigo-500"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M13 10V3L4 14h7v7l9-11h-7z"
+            />
           </svg>
           Quick Navigation
         </h3>
         <button class="text-xs text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 transition-colors duration-200">
           <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" />
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"
+            />
           </svg>
         </button>
       </div>
-
-      <!-- Responsive Grid: 3 cols on mobile, 4 on tablet, 6 on desktop, 8 on large screens -->
+      
+    <!-- Responsive Grid: 3 cols on mobile, 4 on tablet, 6 on desktop, 8 on large screens -->
       <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-6 xl:grid-cols-8 gap-2">
         <!-- Core Platform -->
         <.quick_nav_link href="/dashboard" icon="📊" label="Dashboard" current_page={@current_page} />
         <.quick_nav_link href="/system/cpu" icon="💻" label="System" current_page={@current_page} />
-        <.quick_nav_link href="/analytics/operations" icon="📈" label="Analytics" current_page={@current_page} />
-
-        <!-- Intelligence Suite -->
+        <.quick_nav_link
+          href="/analytics/operations"
+          icon="📈"
+          label="Analytics"
+          current_page={@current_page}
+        />
+        
+    <!-- Intelligence Suite -->
         <.quick_nav_link href="/dd" icon="🔍" label="Due Diligence" current_page={@current_page} />
-        <.quick_nav_link href="/investigations" icon="🕵️" label="Investigations" current_page={@current_page} />
+        <.quick_nav_link
+          href="/investigations"
+          icon="🕵️"
+          label="Investigations"
+          current_page={@current_page}
+        />
         <.quick_nav_link href="/osint" icon="🌐" label="OSINT Hub" current_page={@current_page} />
-
-        <!-- AI & Automation -->
+        
+    <!-- AI & Automation -->
         <.quick_nav_link href="/llm" icon="🤖" label="AI Hub" current_page={@current_page} />
-        <.quick_nav_link href="/prompt-ide" icon="⚡" label="Prompt IDE" current_page={@current_page} />
+        <.quick_nav_link
+          href="/prompt-ide"
+          icon="⚡"
+          label="Prompt IDE"
+          current_page={@current_page}
+        />
         <.quick_nav_link href="/agents" icon="👥" label="Agents" current_page={@current_page} />
-
-        <!-- Enterprise Suite -->
-        <.quick_nav_link href="/enterprise/financial" icon="💰" label="Financial" current_page={@current_page} />
-        <.quick_nav_link href="/enterprise/risk" icon="⚠️" label="Risk" current_page={@current_page} />
-        <.quick_nav_link href="/legal/performance" icon="⚖️" label="Legal" current_page={@current_page} />
-
-        <!-- Platform Management -->
+        
+    <!-- Enterprise Suite -->
+        <.quick_nav_link
+          href="/enterprise/financial"
+          icon="💰"
+          label="Financial"
+          current_page={@current_page}
+        />
+        <.quick_nav_link
+          href="/enterprise/risk"
+          icon="⚠️"
+          label="Risk"
+          current_page={@current_page}
+        />
+        <.quick_nav_link
+          href="/legal/performance"
+          icon="⚖️"
+          label="Legal"
+          current_page={@current_page}
+        />
+        
+    <!-- Platform Management -->
         <.quick_nav_link href="/adapters" icon="🔧" label="Storage" current_page={@current_page} />
         <.quick_nav_link href="/kernel" icon="🛡️" label="Kernel" current_page={@current_page} />
-        <.quick_nav_link href="/blackboard" icon="🧠" label="Knowledge" current_page={@current_page} />
-        <.quick_nav_link href="/settings/system" icon="⚙️" label="Settings" current_page={@current_page} />
+        <.quick_nav_link
+          href="/blackboard"
+          icon="🧠"
+          label="Knowledge"
+          current_page={@current_page}
+        />
+        <.quick_nav_link
+          href="/settings/system"
+          icon="⚙️"
+          label="Settings"
+          current_page={@current_page}
+        />
       </div>
     </div>
     """
@@ -1499,8 +1610,10 @@ defmodule PrismaticWeb.Components.Navigation do
       class={[
         "flex flex-col items-center p-2 text-xs font-medium rounded-lg transition-all duration-200 group relative",
         if(@is_active,
-          do: "text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/50 ring-2 ring-indigo-200 dark:ring-indigo-700",
-          else: "text-gray-600 dark:text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-gray-50 dark:hover:bg-gray-700"
+          do:
+            "text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/50 ring-2 ring-indigo-200 dark:ring-indigo-700",
+          else:
+            "text-gray-600 dark:text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-gray-50 dark:hover:bg-gray-700"
         )
       ]}
     >
@@ -1514,7 +1627,8 @@ defmodule PrismaticWeb.Components.Navigation do
         {@label}
       </span>
       <%= if @is_active do %>
-        <div class="absolute -bottom-1 left-1/2 transform -translate-x-1/2 w-1 h-1 bg-indigo-500 rounded-full"></div>
+        <div class="absolute -bottom-1 left-1/2 transform -translate-x-1/2 w-1 h-1 bg-indigo-500 rounded-full">
+        </div>
       <% end %>
     </.link>
     """
@@ -1555,10 +1669,13 @@ defmodule PrismaticWeb.Components.Navigation do
 
   def contextual_sidebar(assigns) do
     ~H"""
-    <div class={["w-64 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 h-full overflow-y-auto", @class]}>
+    <div class={[
+      "w-64 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 h-full overflow-y-auto",
+      @class
+    ]}>
       <div class="p-4">
         <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-          <%= section_title(@section) %>
+          {section_title(@section)}
         </h2>
 
         <nav class="space-y-1">
@@ -1569,15 +1686,16 @@ defmodule PrismaticWeb.Components.Navigation do
                 "flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors duration-200",
                 if(item.current,
                   do: "text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/50",
-                  else: "text-gray-700 dark:text-gray-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-gray-50 dark:hover:bg-gray-800"
+                  else:
+                    "text-gray-700 dark:text-gray-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-gray-50 dark:hover:bg-gray-800"
                 )
               ]}
             >
-              <span class="mr-3"><%= item.icon %></span>
-              <%= item.label %>
+              <span class="mr-3">{item.icon}</span>
+              {item.label}
               <%= if Map.get(item, :badge) do %>
                 <span class="ml-auto px-2 py-0.5 text-xs font-medium bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 rounded">
-                  <%= item.badge %>
+                  {item.badge}
                 </span>
               <% end %>
             </.link>
@@ -1636,5 +1754,4 @@ defmodule PrismaticWeb.Components.Navigation do
   defp section_title(:legal), do: "Legal Analytics"
   defp section_title(:ai), do: "AI Systems"
   defp section_title(_), do: "Navigation"
-
 end
