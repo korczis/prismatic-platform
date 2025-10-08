@@ -1,5 +1,6 @@
 defmodule Prismatic.MCP.RateLimiterPropertyTest do
-  use ExUnit.Case, async: false  # Not async due to GenServer state
+  # Not async due to GenServer state
+  use ExUnit.Case, async: false
   use ExUnitProperties
 
   alias Prismatic.MCP.RateLimiter
@@ -19,6 +20,7 @@ defmodule Prismatic.MCP.RateLimiterPropertyTest do
     # Just ensure it's clean by resetting state
     # Clear all rate limit data from ETS table
     table_name = :mcp_rate_limiter
+
     if :ets.whereis(table_name) != :undefined do
       :ets.delete_all_objects(table_name)
     end
@@ -251,10 +253,11 @@ defmodule Prismatic.MCP.RateLimiterPropertyTest do
   describe "concurrent access properties" do
     property "multiple identifiers don't interfere" do
       check all(
-              identifiers <- list_of(string(:alphanumeric, min_length: 5, max_length: 20),
-                min_length: 2,
-                max_length: 5
-              ),
+              identifiers <-
+                list_of(string(:alphanumeric, min_length: 5, max_length: 20),
+                  min_length: 2,
+                  max_length: 5
+                ),
               max_runs: 10
             ) do
         unique_identifiers = Enum.uniq(identifiers)
@@ -314,10 +317,11 @@ defmodule Prismatic.MCP.RateLimiterPropertyTest do
   describe "stats properties" do
     property "total_identifiers counts unique identifiers" do
       check all(
-              identifiers <- list_of(string(:alphanumeric, min_length: 5, max_length: 20),
-                min_length: 1,
-                max_length: 10
-              ),
+              identifiers <-
+                list_of(string(:alphanumeric, min_length: 5, max_length: 20),
+                  min_length: 1,
+                  max_length: 10
+                ),
               max_runs: 10
             ) do
         unique_identifiers = Enum.uniq(identifiers)

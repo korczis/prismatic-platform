@@ -71,7 +71,8 @@ defmodule Prismatic.MCP.ManifestTest do
       tools = Manifest.generate_tools_info()
 
       assert is_list(tools)
-      assert length(tools) == 6  # Expected number of predefined tools
+      # Expected number of predefined tools
+      assert length(tools) == 6
     end
 
     test "each tool has required fields" do

@@ -1,5 +1,6 @@
 defmodule Prismatic.MCP.AuthTest do
-  use ExUnit.Case, async: false  # Changed to false for RBAC state management
+  # Changed to false for RBAC state management
+  use ExUnit.Case, async: false
 
   alias Prismatic.MCP.Auth
   alias PrismaticCore.Auth.{JWT, RBAC}
@@ -22,11 +23,12 @@ defmodule Prismatic.MCP.AuthTest do
       user_id = "test_user_123"
       setup_user_permissions(user_id, ["mcp:read", "mcp:exec"])
 
-      token = generate_test_token(%{
-        "sub" => user_id,
-        "username" => "test_user",
-        "roles" => ["mcp.read", "mcp.exec"]
-      })
+      token =
+        generate_test_token(%{
+          "sub" => user_id,
+          "username" => "test_user",
+          "roles" => ["mcp.read", "mcp.exec"]
+        })
 
       assert {:ok, user_info} = Auth.validate_jwt_token(token)
       assert user_info.user == "test_user"
@@ -42,11 +44,12 @@ defmodule Prismatic.MCP.AuthTest do
       user_id = "user_456"
       setup_user_permissions(user_id, ["mcp:read"])
 
-      token = generate_test_token(%{
-        "sub" => user_id,
-        "username" => "field_test_user",
-        "roles" => ["mcp.read"]
-      })
+      token =
+        generate_test_token(%{
+          "sub" => user_id,
+          "username" => "field_test_user",
+          "roles" => ["mcp.read"]
+        })
 
       {:ok, user_info} = Auth.validate_jwt_token(token)
 
@@ -61,11 +64,12 @@ defmodule Prismatic.MCP.AuthTest do
       user_id = "admin_user_789"
       setup_user_permissions(user_id, ["mcp:read", "mcp:exec", "mcp:admin"])
 
-      token = generate_test_token(%{
-        "sub" => user_id,
-        "username" => "admin",
-        "roles" => ["mcp.read", "mcp.exec", "mcp.admin"]
-      })
+      token =
+        generate_test_token(%{
+          "sub" => user_id,
+          "username" => "admin",
+          "roles" => ["mcp.read", "mcp.exec", "mcp.admin"]
+        })
 
       {:ok, user_info} = Auth.validate_jwt_token(token)
       %{user_info: user_info}
@@ -86,11 +90,12 @@ defmodule Prismatic.MCP.AuthTest do
       user_id = "limited_user_999"
       setup_user_permissions(user_id, ["mcp:read"])
 
-      token = generate_test_token(%{
-        "sub" => user_id,
-        "username" => "limited_user",
-        "roles" => ["mcp.read"]
-      })
+      token =
+        generate_test_token(%{
+          "sub" => user_id,
+          "username" => "limited_user",
+          "roles" => ["mcp.read"]
+        })
 
       {:ok, user_info} = Auth.validate_jwt_token(token)
 
@@ -105,11 +110,12 @@ defmodule Prismatic.MCP.AuthTest do
       user_id = "exec_user_001"
       setup_user_permissions(user_id, ["mcp:read", "mcp:exec"])
 
-      token = generate_test_token(%{
-        "sub" => user_id,
-        "username" => "exec_user",
-        "roles" => ["mcp.read", "mcp.exec"]
-      })
+      token =
+        generate_test_token(%{
+          "sub" => user_id,
+          "username" => "exec_user",
+          "roles" => ["mcp.read", "mcp.exec"]
+        })
 
       {:ok, user_info} = Auth.validate_jwt_token(token)
       assert :ok = Auth.authorize_exec(user_info)
@@ -119,11 +125,12 @@ defmodule Prismatic.MCP.AuthTest do
       user_id = "admin_user_002"
       setup_user_permissions(user_id, ["mcp:admin", "mcp:exec"])
 
-      token = generate_test_token(%{
-        "sub" => user_id,
-        "username" => "admin_user",
-        "roles" => ["mcp.admin"]
-      })
+      token =
+        generate_test_token(%{
+          "sub" => user_id,
+          "username" => "admin_user",
+          "roles" => ["mcp.admin"]
+        })
 
       {:ok, user_info} = Auth.validate_jwt_token(token)
       assert :ok = Auth.authorize_exec(user_info)
@@ -133,11 +140,12 @@ defmodule Prismatic.MCP.AuthTest do
       user_id = "readonly_user_003"
       setup_user_permissions(user_id, ["mcp:read"])
 
-      token = generate_test_token(%{
-        "sub" => user_id,
-        "username" => "readonly_user",
-        "roles" => ["mcp.read"]
-      })
+      token =
+        generate_test_token(%{
+          "sub" => user_id,
+          "username" => "readonly_user",
+          "roles" => ["mcp.read"]
+        })
 
       {:ok, user_info} = Auth.validate_jwt_token(token)
       assert {:error, :forbidden} = Auth.authorize_exec(user_info)

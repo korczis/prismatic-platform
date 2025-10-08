@@ -264,7 +264,8 @@ defmodule Prismatic.MCP.StateTest do
     test "emits start event with metadata" do
       State.snapshot(scope: :system, detail: :verbose)
 
-      assert_receive {:telemetry_event, :start, [:prismatic, :mcp, :state, :snapshot, :start], measurements, metadata}
+      assert_receive {:telemetry_event, :start, [:prismatic, :mcp, :state, :snapshot, :start],
+                      measurements, metadata}
 
       # Verify measurements
       assert Map.has_key?(measurements, :system_time)
@@ -280,7 +281,9 @@ defmodule Prismatic.MCP.StateTest do
 
       # Should receive both start and stop
       assert_receive {:telemetry_event, :start, _, _, _}
-      assert_receive {:telemetry_event, :stop, [:prismatic, :mcp, :state, :snapshot, :stop], measurements, metadata}
+
+      assert_receive {:telemetry_event, :stop, [:prismatic, :mcp, :state, :snapshot, :stop],
+                      measurements, metadata}
 
       # Verify duration measurement
       assert Map.has_key?(measurements, :duration)
@@ -289,7 +292,8 @@ defmodule Prismatic.MCP.StateTest do
 
       # Verify metadata matches request
       assert metadata.scope == :all
-      assert metadata.detail == :normal  # default
+      # default
+      assert metadata.detail == :normal
     end
 
     test "emits events for all scopes" do
@@ -349,16 +353,17 @@ defmodule Prismatic.MCP.StateTest do
 
     test "handles multiple rapid snapshots" do
       # Should handle concurrent snapshot requests
-      tasks = for _ <- 1..10 do
-        Task.async(fn -> State.snapshot() end)
-      end
+      tasks =
+        for _ <- 1..10 do
+          Task.async(fn -> State.snapshot() end)
+        end
 
       results = Task.await_many(tasks, 5000)
 
       # All should succeed
       assert Enum.all?(results, fn result ->
-        match?({:ok, _}, result)
-      end)
+               match?({:ok, _}, result)
+             end)
     end
 
     test "snapshot includes timestamp" do

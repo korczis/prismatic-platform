@@ -1,5 +1,6 @@
 defmodule Prismatic.MCP.RateLimiterTest do
-  use ExUnit.Case, async: false  # Not async since it uses shared ETS table
+  # Not async since it uses shared ETS table
+  use ExUnit.Case, async: false
 
   alias Prismatic.MCP.RateLimiter
 
@@ -14,7 +15,7 @@ defmodule Prismatic.MCP.RateLimiterTest do
     end
 
     # Reset rate limit for test identifier
-    identifier = "test_#{:rand.uniform(1000000)}"
+    identifier = "test_#{:rand.uniform(1_000_000)}"
     RateLimiter.reset_rate_limit(identifier)
 
     %{identifier: identifier}
@@ -87,7 +88,7 @@ defmodule Prismatic.MCP.RateLimiterTest do
 
   describe "get_request_count/1" do
     test "returns zero for new identifier" do
-      new_id = "new_#{:rand.uniform(1000000)}"
+      new_id = "new_#{:rand.uniform(1_000_000)}"
       {:ok, count} = RateLimiter.get_request_count(new_id)
 
       assert count == 0
@@ -164,7 +165,8 @@ defmodule Prismatic.MCP.RateLimiterTest do
   end
 
   describe "sliding window behavior" do
-    @tag :skip  # Skip in CI (timing-sensitive)
+    # Skip in CI (timing-sensitive)
+    @tag :skip
     test "requests outside window don't count", %{identifier: identifier} do
       # Use short window for testing
       opts = [window_ms: 100, max: 5]

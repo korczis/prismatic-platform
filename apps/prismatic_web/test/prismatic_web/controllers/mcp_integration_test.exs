@@ -1,8 +1,4 @@
 defmodule PrismaticWeb.MCPIntegrationTest do
-  use PrismaticWeb.ConnCase, async: false
-
-  alias Prismatic.MCP.{State, Exec, Tools, RateLimiter}
-
   @moduledoc """
   Integration tests for all MCP endpoints with real HTTP requests.
 
@@ -16,12 +12,20 @@ defmodule PrismaticWeb.MCPIntegrationTest do
   - MCP-5 (Tools): GET /mcp/tools
   """
 
+  use PrismaticWeb.ConnCase, async: false
+
+  alias Prismatic.MCP.Exec
+  alias Prismatic.MCP.RateLimiter
+  alias Prismatic.MCP.State
+  alias Prismatic.MCP.Tools
+
   @valid_token "test-mcp-token-12345"
   @invalid_token "invalid-token"
 
   setup do
     # Clear rate limiter before each test
     table_name = :mcp_rate_limiter
+
     if :ets.whereis(table_name) != :undefined do
       :ets.delete_all_objects(table_name)
     end
@@ -376,9 +380,7 @@ defmodule PrismaticWeb.MCPIntegrationTest do
       ]
 
       for {method, path} <- endpoints do
-        conn_with_auth =
-          conn
-          |> put_req_header("authorization", "Bearer #{@valid_token}")
+        conn_with_auth = put_req_header(conn, "authorization", "Bearer #{@valid_token}")
 
         conn_result =
           case method do

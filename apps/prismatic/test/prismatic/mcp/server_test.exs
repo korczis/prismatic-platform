@@ -121,12 +121,13 @@ defmodule Prismatic.MCP.ServerTest do
 
   describe "handle_message/2" do
     test "handles valid JSON-RPC 2.0 request" do
-      json = Jason.encode!(%{
-        "jsonrpc" => "2.0",
-        "id" => 1,
-        "method" => "tools/list",
-        "params" => %{}
-      })
+      json =
+        Jason.encode!(%{
+          "jsonrpc" => "2.0",
+          "id" => 1,
+          "method" => "tools/list",
+          "params" => %{}
+        })
 
       {:ok, response_json} = Server.handle_message(json)
 
@@ -137,16 +138,17 @@ defmodule Prismatic.MCP.ServerTest do
     end
 
     test "handles initialize method" do
-      json = Jason.encode!(%{
-        "jsonrpc" => "2.0",
-        "id" => 1,
-        "method" => "initialize",
-        "params" => %{
-          "protocolVersion" => "2024-11-05",
-          "capabilities" => %{},
-          "clientInfo" => %{"name" => "test", "version" => "1.0"}
-        }
-      })
+      json =
+        Jason.encode!(%{
+          "jsonrpc" => "2.0",
+          "id" => 1,
+          "method" => "initialize",
+          "params" => %{
+            "protocolVersion" => "2024-11-05",
+            "capabilities" => %{},
+            "clientInfo" => %{"name" => "test", "version" => "1.0"}
+          }
+        })
 
       {:ok, response_json} = Server.handle_message(json)
 
@@ -157,12 +159,13 @@ defmodule Prismatic.MCP.ServerTest do
     end
 
     test "handles tools/list method" do
-      json = Jason.encode!(%{
-        "jsonrpc" => "2.0",
-        "id" => 2,
-        "method" => "tools/list",
-        "params" => %{}
-      })
+      json =
+        Jason.encode!(%{
+          "jsonrpc" => "2.0",
+          "id" => 2,
+          "method" => "tools/list",
+          "params" => %{}
+        })
 
       {:ok, response_json} = Server.handle_message(json)
 
@@ -185,11 +188,12 @@ defmodule Prismatic.MCP.ServerTest do
     end
 
     test "returns error for missing method" do
-      json = Jason.encode!(%{
-        "jsonrpc" => "2.0",
-        "id" => 3,
-        "params" => %{}
-      })
+      json =
+        Jason.encode!(%{
+          "jsonrpc" => "2.0",
+          "id" => 3,
+          "params" => %{}
+        })
 
       {:ok, response_json} = Server.handle_message(json)
 
@@ -199,12 +203,13 @@ defmodule Prismatic.MCP.ServerTest do
     end
 
     test "returns error for unknown method" do
-      json = Jason.encode!(%{
-        "jsonrpc" => "2.0",
-        "id" => 4,
-        "method" => "unknown/method",
-        "params" => %{}
-      })
+      json =
+        Jason.encode!(%{
+          "jsonrpc" => "2.0",
+          "id" => 4,
+          "method" => "unknown/method",
+          "params" => %{}
+        })
 
       {:ok, response_json} = Server.handle_message(json)
 
@@ -228,6 +233,7 @@ defmodule Prismatic.MCP.ServerTest do
         "capabilities" => %{},
         "clientInfo" => %{"name" => "test", "version" => "1.0"}
       }
+
       {:ok, session_id, _response} = Server.initialize(params)
 
       sessions = Server.sessions()
@@ -251,6 +257,7 @@ defmodule Prismatic.MCP.ServerTest do
         "capabilities" => %{},
         "clientInfo" => %{"name" => "test", "version" => "1.0"}
       }
+
       {:ok, session_id, _response} = Server.initialize(params)
 
       # Terminate it
@@ -281,12 +288,13 @@ defmodule Prismatic.MCP.ServerTest do
     end
 
     test "handles nil params" do
-      json = Jason.encode!(%{
-        "jsonrpc" => "2.0",
-        "id" => 5,
-        "method" => "tools/list",
-        "params" => nil
-      })
+      json =
+        Jason.encode!(%{
+          "jsonrpc" => "2.0",
+          "id" => 5,
+          "method" => "tools/list",
+          "params" => nil
+        })
 
       result = Server.handle_message(json)
 
@@ -297,12 +305,13 @@ defmodule Prismatic.MCP.ServerTest do
 
   describe "protocol compliance" do
     test "includes jsonrpc version in all responses" do
-      json = Jason.encode!(%{
-        "jsonrpc" => "2.0",
-        "id" => 6,
-        "method" => "tools/list",
-        "params" => %{}
-      })
+      json =
+        Jason.encode!(%{
+          "jsonrpc" => "2.0",
+          "id" => 6,
+          "method" => "tools/list",
+          "params" => %{}
+        })
 
       {:ok, response_json} = Server.handle_message(json)
 
@@ -311,12 +320,13 @@ defmodule Prismatic.MCP.ServerTest do
     end
 
     test "includes id in all responses" do
-      json = Jason.encode!(%{
-        "jsonrpc" => "2.0",
-        "id" => 7,
-        "method" => "tools/list",
-        "params" => %{}
-      })
+      json =
+        Jason.encode!(%{
+          "jsonrpc" => "2.0",
+          "id" => 7,
+          "method" => "tools/list",
+          "params" => %{}
+        })
 
       {:ok, response_json} = Server.handle_message(json)
 
@@ -325,12 +335,13 @@ defmodule Prismatic.MCP.ServerTest do
     end
 
     test "includes either result or error in responses" do
-      json = Jason.encode!(%{
-        "jsonrpc" => "2.0",
-        "id" => 8,
-        "method" => "tools/list",
-        "params" => %{}
-      })
+      json =
+        Jason.encode!(%{
+          "jsonrpc" => "2.0",
+          "id" => 8,
+          "method" => "tools/list",
+          "params" => %{}
+        })
 
       {:ok, response_json} = Server.handle_message(json)
 

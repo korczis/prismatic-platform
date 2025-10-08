@@ -1,5 +1,6 @@
 defmodule Prismatic.MCP.ExecPropertyTest do
-  use ExUnit.Case, async: false  # Not async due to telemetry handler registration
+  # Not async due to telemetry handler registration
+  use ExUnit.Case, async: false
   use ExUnitProperties
 
   alias Prismatic.MCP.Exec
@@ -60,11 +61,12 @@ defmodule Prismatic.MCP.ExecPropertyTest do
 
         # Should receive stop or exception event
         assert_receive {
-          :telemetry_event,
-          [:prismatic, :mcp, :exec, :execute, event_type],
-          measurements,
-          metadata
-        } when event_type in [:stop, :exception]
+                         :telemetry_event,
+                         [:prismatic, :mcp, :exec, :execute, event_type],
+                         measurements,
+                         metadata
+                       }
+                       when event_type in [:stop, :exception]
 
         assert Map.has_key?(measurements, :duration)
         assert measurements.duration >= 0
@@ -162,8 +164,8 @@ defmodule Prismatic.MCP.ExecPropertyTest do
             # Error case - just check we got telemetry
             assert_receive {:telemetry_event, [:prismatic, :mcp, :exec, :execute, :start], _, _}
 
-            assert_receive {:telemetry_event, [:prismatic, :mcp, :exec, :execute, :exception],
-                            _, _}
+            assert_receive {:telemetry_event, [:prismatic, :mcp, :exec, :execute, :exception], _,
+                            _}
         end
       end
     end
@@ -229,14 +231,15 @@ defmodule Prismatic.MCP.ExecPropertyTest do
 
     property "tool whitelisting is consistent" do
       check all(
-              tool_name <- member_of([
-                "blackboard.list",
-                "blackboard.get",
-                "agent.list",
-                "agent.ping",
-                "system.health",
-                "invalid.tool"
-              ]),
+              tool_name <-
+                member_of([
+                  "blackboard.list",
+                  "blackboard.get",
+                  "agent.list",
+                  "agent.ping",
+                  "system.health",
+                  "invalid.tool"
+                ]),
               max_runs: 30
             ) do
         whitelisted = Exec.tool_whitelisted?(tool_name)

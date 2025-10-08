@@ -42,7 +42,10 @@ defmodule PrismaticWeb.McpControllerTest do
   import Mox
   import PropCheck.BasicTypes
 
-  alias Prismatic.MCP.{Manifest, State, Tools, Exec}
+  alias Prismatic.MCP.Exec
+  alias Prismatic.MCP.Manifest
+  alias Prismatic.MCP.State
+  alias Prismatic.MCP.Tools
 
   setup :verify_on_exit!
 
@@ -114,12 +117,12 @@ defmodule PrismaticWeb.McpControllerTest do
 
       # System section required fields
       assert get_in(response, ["data", "system", "name"]) == "Prismatic Platform"
-      assert get_in(response, ["data", "system", "version"]) != nil
+      assert get_in(response, ["data", "system", "version"])
       assert get_in(response, ["data", "system", "environment"]) in ["dev", "development", "test", "prod", "production"]
 
       # Capabilities section required fields
-      assert get_in(response, ["data", "capabilities", "storage_adapters"]) != nil
-      assert get_in(response, ["data", "capabilities", "api_endpoints"]) != nil
+      assert get_in(response, ["data", "capabilities", "storage_adapters"])
+      assert get_in(response, ["data", "capabilities", "api_endpoints"])
     end
 
     @tag :performance
@@ -189,7 +192,7 @@ defmodule PrismaticWeb.McpControllerTest do
       conn = get(conn, ~p"/api/mcp/state?scope=system")
       response = json_response(conn, 200)
 
-      assert get_in(response, ["data", "system_metrics"]) != nil
+      assert get_in(response, ["data", "system_metrics"])
 
       metrics = get_in(response, ["data", "system_metrics"])
       assert is_number(metrics["cpu_usage_percent"])
@@ -268,11 +271,12 @@ defmodule PrismaticWeb.McpControllerTest do
       response = json_response(conn, 200)
 
       tools = get_in(response, ["data", "tools"])
-      categories = Enum.map(tools, & &1["category"]) |> Enum.uniq()
+      categories = tools |> Enum.map(& &1["category"]) |> Enum.uniq()
 
       # Verify expected categories are present
       assert "system" in categories
-      assert "agent" in categories  # Note: "agent" not "agents"
+      # Note: "agent" not "agents"
+      assert "agent" in categories
       assert "storage" in categories
       assert "blackboard" in categories
       assert "exec" in categories
@@ -307,7 +311,8 @@ defmodule PrismaticWeb.McpControllerTest do
       assert is_map(result)
     end
 
-    @tag :skip  # dry_run plan feature not yet fully implemented
+    # dry_run plan feature not yet fully implemented
+    @tag :skip
     test "returns execution plan when dry_run=true", %{conn: conn} do
       request_body = %{
         "tool" => "system.health",
@@ -377,7 +382,8 @@ defmodule PrismaticWeb.McpControllerTest do
 
       # Execution should complete within timeout
       assert json_response(conn, 200)
-      assert time_ms < 1500  # Allow 50% buffer
+      # Allow 50% buffer
+      assert time_ms < 1500
     end
 
     @tag :concurrency
@@ -396,7 +402,8 @@ defmodule PrismaticWeb.McpControllerTest do
   describe "GET /api/mcp/events" do
     @describetag :mcp_events
 
-    @tag :skip  # SSE streaming has implementation issues, needs fixing
+    # SSE streaming has implementation issues, needs fixing
+    @tag :skip
     test "returns 200 and sets SSE headers", %{conn: conn} do
       conn = get(conn, ~p"/api/mcp/events")
 
@@ -406,7 +413,8 @@ defmodule PrismaticWeb.McpControllerTest do
       assert get_resp_header(conn, "connection") == ["keep-alive"]
     end
 
-    @tag :skip  # SSE streaming has implementation issues, needs fixing
+    # SSE streaming has implementation issues, needs fixing
+    @tag :skip
     test "accepts event_type filter parameter", %{conn: conn} do
       event_types = ["all", "exec", "state", "tool", "error"]
 
@@ -416,7 +424,8 @@ defmodule PrismaticWeb.McpControllerTest do
       end
     end
 
-    @tag :skip  # SSE streaming requires special testing setup
+    # SSE streaming requires special testing setup
+    @tag :skip
     test "streams events in SSE format" do
       # Testing SSE streams requires specialized testing approach
       # This would typically use a WebSocket or EventSource client
@@ -431,14 +440,16 @@ defmodule PrismaticWeb.McpControllerTest do
   describe "authentication and authorization" do
     @describetag :auth
 
-    @tag :skip  # Auth not yet implemented
+    # Auth not yet implemented
+    @tag :skip
     test "returns 401 when auth required but not provided", %{conn: conn} do
       # This test assumes auth is enabled in config
       conn = get(conn, ~p"/api/mcp/describe")
       assert json_response(conn, 401)
     end
 
-    @tag :skip  # Auth not yet implemented
+    # Auth not yet implemented
+    @tag :skip
     test "accepts valid API key", %{conn: conn} do
       conn =
         conn
@@ -448,7 +459,8 @@ defmodule PrismaticWeb.McpControllerTest do
       assert json_response(conn, 200)
     end
 
-    @tag :skip  # Auth not yet implemented
+    # Auth not yet implemented
+    @tag :skip
     test "returns 403 when user lacks exec permission for /exec", %{conn: conn} do
       conn =
         conn
@@ -466,7 +478,8 @@ defmodule PrismaticWeb.McpControllerTest do
   describe "rate limiting" do
     @describetag :rate_limit
 
-    @tag :skip  # Requires rate limit reset between tests
+    # Requires rate limit reset between tests
+    @tag :skip
     test "enforces rate limit of 120 requests per minute", %{conn: conn} do
       # Make 120 requests
       for _ <- 1..120 do
@@ -554,7 +567,7 @@ defmodule PrismaticWeb.McpControllerTest do
       # Generate random strings that are NOT valid tool names (no dots)
       forall random_string <- utf8() do
         # Only test strings without dots (invalid tool format)
-        tool_name = String.replace(random_string, ".", "") |> String.slice(0, 50)
+        tool_name = random_string |> String.replace(".", "") |> String.slice(0, 50)
 
         # Skip empty strings
         implies(tool_name != "") do

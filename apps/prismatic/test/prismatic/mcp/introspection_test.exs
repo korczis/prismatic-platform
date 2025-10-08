@@ -411,7 +411,7 @@ defmodule Prismatic.MCP.IntrospectionTest do
 
     test "handles non-existent process gracefully" do
       # Create a dead PID
-      fake_pid = :c.pid(0, 999999, 999)
+      fake_pid = :c.pid(0, 999_999, 999)
 
       result = Introspection.process_info(fake_pid)
 
