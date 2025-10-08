@@ -72,6 +72,8 @@ defmodule Prismatic.Blackboard do
   @history_table :blackboard_history
   @metadata_table :blackboard_metadata
   @dependencies_table :blackboard_dependencies
+  @messages_table :blackboard_messages
+  @topics_table :blackboard_topics
 
   ## Client API
 
@@ -471,6 +473,156 @@ defmodule Prismatic.Blackboard do
     GenServer.call(__MODULE__, {:load_from_disk, path})
   end
 
+  ## Messaging API (for MCP tools)
+
+  @doc """
+  Lists all available message topics.
+
+  Returns a sorted list of topic names.
+
+  ## Examples
+
+      iex> Blackboard.post("agents", %{type: "status"}, %{})
+      iex> Blackboard.list_topics()
+      ["agents"]
+
+  """
+  @spec list_topics() :: [String.t()]
+  def list_topics do
+    case :ets.whereis(@topics_table) do
+      :undefined ->
+        []
+
+      _table ->
+        :ets.tab2list(@topics_table)
+        |> Enum.map(fn {topic, _count} -> topic end)
+        |> Enum.sort()
+    end
+  end
+
+  @doc """
+  Lists messages for a specific topic with pagination support.
+
+  ## Options
+
+    * `:limit` - Maximum number of messages to return (default: 100)
+    * `:offset` - Number of messages to skip (default: 0)
+
+  ## Examples
+
+      iex> Blackboard.list_messages("agents", limit: 10, offset: 0)
+      [%{message_id: "msg_001", topic: "agents", content: %{}, ...}]
+
+  """
+  @spec list_messages(String.t(), keyword()) :: [map()]
+  def list_messages(topic, opts \\ []) do
+    limit = Keyword.get(opts, :limit, 100)
+    offset = Keyword.get(opts, :offset, 0)
+
+    case :ets.whereis(@messages_table) do
+      :undefined ->
+        []
+
+      _table ->
+        :ets.tab2list(@messages_table)
+        |> Enum.map(fn {_id, message} -> message end)
+        |> Enum.filter(fn message -> message.topic == topic end)
+        |> Enum.sort_by(& &1.timestamp, {:desc, DateTime})
+        |> Enum.drop(offset)
+        |> Enum.take(limit)
+    end
+  end
+
+  @doc """
+  Gets a specific message by topic and message ID.
+
+  ## Examples
+
+      iex> Blackboard.get_message("agents", "msg_001")
+      {:ok, %{message_id: "msg_001", topic: "agents", ...}}
+
+      iex> Blackboard.get_message("agents", "nonexistent")
+      {:error, :not_found}
+
+  """
+  @spec get_message(String.t(), String.t()) :: {:ok, map()} | {:error, term()}
+  def get_message(topic, message_id) do
+    case :ets.whereis(@messages_table) do
+      :undefined ->
+        {:error, :not_found}
+
+      _table ->
+        case :ets.lookup(@messages_table, message_id) do
+          [{^message_id, message}] ->
+            if message.topic == topic do
+              {:ok, message}
+            else
+              {:error, :not_found}
+            end
+
+          [] ->
+            {:error, :not_found}
+        end
+    end
+  end
+
+  @doc """
+  Posts a message to a topic.
+
+  Messages are stored in ETS and broadcast via Phoenix.PubSub to subscribers.
+
+  ## Examples
+
+      iex> Blackboard.post("agents", %{status: "ready"}, %{author: "agent_001"})
+      {:ok, "msg_abc123"}
+
+  """
+  @spec post(String.t(), map(), map()) :: {:ok, String.t()} | {:error, term()}
+  def post(topic, content, metadata \\ %{}) do
+    # Generate unique message ID
+    message_id = "msg_" <> (:crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower))
+
+    # Create message
+    message = %{
+      message_id: message_id,
+      topic: topic,
+      content: content,
+      metadata: metadata,
+      timestamp: DateTime.utc_now()
+    }
+
+    # Ensure tables exist
+    ensure_messaging_tables()
+
+    # Store message
+    :ets.insert(@messages_table, {message_id, message})
+
+    # Update topic counter
+    case :ets.lookup(@topics_table, topic) do
+      [{^topic, count}] ->
+        :ets.insert(@topics_table, {topic, count + 1})
+
+      [] ->
+        :ets.insert(@topics_table, {topic, 1})
+    end
+
+    # Broadcast via PubSub
+    Phoenix.PubSub.broadcast(
+      Prismatic.PubSub,
+      "blackboard:#{topic}",
+      {:blackboard_message, topic, message}
+    )
+
+    # Emit telemetry
+    :telemetry.execute(
+      [:prismatic, :blackboard, :message, :posted],
+      %{count: 1},
+      %{topic: topic, message_id: message_id}
+    )
+
+    {:ok, message_id}
+  end
+
   ## GenServer Implementation
 
   @impl true
@@ -480,6 +632,9 @@ defmodule Prismatic.Blackboard do
     :ets.new(@history_table, [:named_table, :set, :public, read_concurrency: true])
     :ets.new(@metadata_table, [:named_table, :set, :public, read_concurrency: true])
     :ets.new(@dependencies_table, [:named_table, :set, :public, read_concurrency: true])
+
+    # Create messaging tables
+    ensure_messaging_tables()
 
     control_strategy = Keyword.get(opts, :control_strategy, :priority)
 
@@ -876,42 +1031,61 @@ defmodule Prismatic.Blackboard do
     all_frames = get_all_frames()
 
     # Check each KS config for activation triggers and update state
-    new_state = Enum.reduce(state.ks_configs, state, fn {module, config}, acc_state ->
-      if config[:trigger] do
-        try do
-          if config.trigger.(all_frames) do
-            # Record activation synchronously
-            activation = %{
-              module: module,
-              timestamp: DateTime.utc_now()
-            }
+    new_state =
+      Enum.reduce(state.ks_configs, state, fn {module, config}, acc_state ->
+        if config[:trigger] do
+          try do
+            if config.trigger.(all_frames) do
+              # Record activation synchronously
+              activation = %{
+                module: module,
+                timestamp: DateTime.utc_now()
+              }
 
-            new_history = [activation | acc_state.activation_history]
-            new_counts = Map.update(acc_state.activation_counts, module, 1, fn count -> count + 1 end)
+              new_history = [activation | acc_state.activation_history]
 
-            # Emit telemetry
-            :telemetry.execute(
-              [:prismatic, :blackboard, :ks, :activated],
-              %{count: 1},
-              %{module: module}
-            )
+              new_counts =
+                Map.update(acc_state.activation_counts, module, 1, fn count -> count + 1 end)
 
-            %{acc_state | activation_history: new_history, activation_counts: new_counts}
-          else
-            acc_state
+              # Emit telemetry
+              :telemetry.execute(
+                [:prismatic, :blackboard, :ks, :activated],
+                %{count: 1},
+                %{module: module}
+              )
+
+              %{acc_state | activation_history: new_history, activation_counts: new_counts}
+            else
+              acc_state
+            end
+          rescue
+            error ->
+              Logger.warning("KS trigger failed for #{inspect(module)}: #{inspect(error)}")
+              acc_state
           end
-        rescue
-          error ->
-            Logger.warning(
-              "KS trigger failed for #{inspect(module)}: #{inspect(error)}"
-            )
-            acc_state
+        else
+          acc_state
         end
-      else
-        acc_state
-      end
-    end)
+      end)
 
     new_state
+  end
+
+  defp ensure_messaging_tables do
+    case :ets.whereis(@messages_table) do
+      :undefined ->
+        :ets.new(@messages_table, [:named_table, :set, :public, read_concurrency: true])
+
+      _table ->
+        :ok
+    end
+
+    case :ets.whereis(@topics_table) do
+      :undefined ->
+        :ets.new(@topics_table, [:named_table, :set, :public, read_concurrency: true])
+
+      _table ->
+        :ok
+    end
   end
 end
