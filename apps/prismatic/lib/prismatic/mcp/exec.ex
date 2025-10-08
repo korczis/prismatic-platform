@@ -271,105 +271,136 @@ defmodule Prismatic.MCP.Exec do
 
   # Tool execution dispatchers
 
-  # NOTE: Blackboard functions below are placeholders for future implementation
-  # The Prismatic.Blackboard module exists but doesnt yet implement these messaging functions:
-  # - list_topics/0, list_messages/1,2, get_message/2, post/3
-  # These will be implemented in a future iteration for agent-to-agent communication
-
   defp execute_blackboard_tool("blackboard.list", args) do
-    # Stub implementation - Blackboard messaging not yet implemented
-    _topic = Map.get(args, "topic")
-    _limit = Map.get(args, "limit", 100)
-    _offset = Map.get(args, "offset", 0)
+    topic = Map.get(args, "topic")
+    limit = Map.get(args, "limit", 100)
+    offset = Map.get(args, "offset", 0)
 
-    {:ok,
-     %{
-       topics: [],
-       messages: [],
-       total_count: 0,
-       has_more: false,
-       note: "Blackboard messaging not yet implemented"
-     }}
+    case topic do
+      nil ->
+        # List all topics
+        topics = Prismatic.Blackboard.list_topics()
+        {:ok, %{topics: topics, total_count: length(topics)}}
+
+      topic_name ->
+        # List messages for specific topic
+        messages = Prismatic.Blackboard.list_messages(topic_name, limit: limit, offset: offset)
+
+        # Count total messages for this topic
+        all_messages = Prismatic.Blackboard.list_messages(topic_name, limit: 999_999)
+        total_count = length(all_messages)
+        has_more = offset + limit < total_count
+
+        {:ok,
+         %{
+           topic: topic_name,
+           messages: messages,
+           total_count: total_count,
+           has_more: has_more,
+           limit: limit,
+           offset: offset
+         }}
+    end
   end
+
   defp execute_blackboard_tool("blackboard.get", args) do
-    # Stub implementation - Blackboard messaging not yet implemented
-    _topic = Map.get(args, "topic")
-    _message_id = Map.get(args, "message_id")
+    topic = Map.get(args, "topic")
+    message_id = Map.get(args, "message_id")
 
-    {:ok, %{topic: "", messages: [], note: "Blackboard messaging not yet implemented"}}
+    case Prismatic.Blackboard.get_message(topic, message_id) do
+      {:ok, message} ->
+        {:ok, message}
+
+      {:error, :not_found} ->
+        {:error, :not_found}
+
+      {:error, reason} ->
+        {:error, reason}
+    end
   end
+
   defp execute_blackboard_tool("blackboard.post", args) do
-    # Stub implementation - Blackboard messaging not yet implemented
-    _topic = Map.get(args, "topic")
-    _content = Map.get(args, "content")
-    _metadata = Map.get(args, "metadata", %{})
+    topic = Map.get(args, "topic")
+    content = Map.get(args, "content")
+    metadata = Map.get(args, "metadata", %{})
 
-    {:ok,
-     %{
-       message_id: "stub-" <> (:crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower)),
-       topic: Map.get(args, "topic"),
-       timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
-       note: "Blackboard messaging not yet implemented"
-     }}
+    case Prismatic.Blackboard.post(topic, content, metadata) do
+      {:ok, message_id} ->
+        {:ok,
+         %{
+           message_id: message_id,
+           topic: topic,
+           timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
+         }}
+
+      {:error, reason} ->
+        {:error, reason}
+    end
   end
+
   defp execute_blackboard_tool(_tool_name, _args) do
     {:error, :unsupported_tool}
   end
 
   defp execute_agent_tool("agent.list", args) do
-    _status = Map.get(args, "status", "all")
-    _agent_type = Map.get(args, "type")
-    _limit = Map.get(args, "limit", 100)
+    status = Map.get(args, "status", "all")
+    agent_type = Map.get(args, "type")
+    limit = Map.get(args, "limit", 100)
 
-    # Placeholder implementation
+    # Build options for list_agents
+    opts = [limit: limit]
+    opts = if status, do: Keyword.put(opts, :status, status), else: opts
+    opts = if agent_type, do: Keyword.put(opts, :type, agent_type), else: opts
+
+    agents = PrismaticAgents.Registry.list_agents(opts)
+
     {:ok,
      %{
-       agents: [],
-       count: 0,
-       total: 0
+       agents: agents,
+       count: length(agents),
+       total: PrismaticAgents.Registry.count_agents()
      }}
   end
 
   defp execute_agent_tool("agent.ping", args) do
     agent_id = Map.get(args, "agent_id")
-    _timeout_ms = Map.get(args, "timeout_ms", 5000)
+    timeout_ms = Map.get(args, "timeout_ms", 5000)
 
-    # Placeholder implementation
-    {:ok,
-     %{
-       agent_id: agent_id,
-       status: "online",
-       response_time_ms: 5.2,
-       timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
-     }}
+    case PrismaticAgents.Registry.ping_agent(agent_id, timeout_ms) do
+      {:ok, result} ->
+        {:ok, result}
+
+      {:error, :not_found} ->
+        {:error, :not_found}
+
+      {:error, :not_alive} ->
+        {:ok,
+         %{
+           agent_id: agent_id,
+           status: "offline",
+           response_time_ms: nil,
+           timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
+         }}
+
+      {:error, reason} ->
+        {:error, reason}
+    end
   end
 
   defp execute_agent_tool("agent.status", args) do
     agent_id = Map.get(args, "agent_id")
     include_metrics = Map.get(args, "include_metrics", false)
 
-    # Placeholder implementation
-    result = %{
-      agent_id: agent_id,
-      name: "Agent #{agent_id}",
-      status: "active",
-      uptime_seconds: 3600,
-      capabilities: ["task_execution", "coordination"]
-    }
+    case PrismaticAgents.Registry.get_agent_status(agent_id, include_metrics) do
+      {:ok, status} ->
+        {:ok, status}
 
-    result =
-      if include_metrics do
-        Map.put(result, :metrics, %{
-          executions_total: 100,
-          executions_successful: 95,
-          executions_failed: 5,
-          average_duration_ms: 150.5
-        })
-      else
-        result
-      end
+      {:error, :not_found} ->
+        {:error, :not_found}
 
-    {:ok, result}
+      {:error, reason} ->
+        {:error, reason}
+    end
   end
 
   defp execute_agent_tool(_tool_name, _args) do
@@ -400,18 +431,69 @@ defmodule Prismatic.MCP.Exec do
 
   defp execute_system_tool("system.metrics", args) do
     period = Map.get(args, "period", "5m")
-    _metrics = Map.get(args, "metrics")
+    requested_metrics = Map.get(args, "metrics")
 
-    # Placeholder implementation
+    # Try to get metrics from PrismaticWeb.Metrics.Collector if available
+    metrics =
+      case Code.ensure_loaded?(PrismaticWeb.Metrics.Collector) do
+        true ->
+          # Module exists, try to get metrics
+          case function_exported?(PrismaticWeb.Metrics.Collector, :get_all_metrics, 0) do
+            true ->
+              PrismaticWeb.Metrics.Collector.get_all_metrics()
+
+            false ->
+              get_fallback_metrics()
+          end
+
+        false ->
+          # Fallback to system metrics
+          get_fallback_metrics()
+      end
+
+    # Filter metrics if specific ones were requested
+    filtered_metrics =
+      if requested_metrics do
+        Map.take(metrics, requested_metrics)
+      else
+        metrics
+      end
+
     {:ok,
      %{
        period: period,
-       metrics: %{
-         cpu: %{current: 23.5, average: 20.0, min: 10.0, max: 45.0, unit: "percent"},
-         memory: %{current: 1024, average: 1000, min: 800, max: 1200, unit: "MB"}
-       },
+       metrics: filtered_metrics,
        timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
      }}
+  end
+
+  defp get_fallback_metrics do
+    %{
+      cpu: get_cpu_metrics(),
+      memory: get_memory_metrics(),
+      processes: %{count: length(Process.list())},
+      uptime_seconds: :erlang.statistics(:wall_clock) |> elem(0) |> div(1000)
+    }
+  end
+
+  defp get_cpu_metrics do
+    case :cpu_sup.util() do
+      {:error, _} -> %{usage_percent: 0, available: false}
+      utilization when is_number(utilization) -> %{usage_percent: utilization}
+      _ -> %{usage_percent: 0, available: false}
+    end
+  end
+
+  defp get_memory_metrics do
+    memory = :erlang.memory()
+
+    %{
+      total_bytes: memory[:total],
+      processes_bytes: memory[:processes],
+      system_bytes: memory[:system],
+      ets_bytes: memory[:ets],
+      binary_bytes: memory[:binary]
+    }
   end
 
   defp execute_system_tool("system.info", _args) do
@@ -427,45 +509,178 @@ defmodule Prismatic.MCP.Exec do
   defp execute_storage_tool("storage.adapters", args) do
     include_metrics = Map.get(args, "include_metrics", false)
 
-    # Placeholder implementation
-    {:ok,
-     %{
-       adapters: [
-         %{
-           name: "ETS Cache",
-           type: "in_memory",
-           status: "active",
-           capabilities: ["fast_read", "fast_write"],
-           metrics: if(include_metrics, do: %{ops_per_second: 10_000}, else: nil)
-         },
-         %{
-           name: "PostgreSQL",
-           type: "relational",
-           status: "active",
-           capabilities: ["persistent", "transactions", "queries"],
-           metrics: if(include_metrics, do: %{ops_per_second: 1_000}, else: nil)
-         }
-       ],
-       count: 2
-     }}
+    # Get all registered adapters from PrismaticStorage
+    adapter_names = PrismaticStorage.list_adapters()
+
+    adapters =
+      Enum.map(adapter_names, fn name ->
+        adapter_info = %{
+          name: to_string(name),
+          type: get_adapter_type(name),
+          capabilities: get_adapter_capabilities(name)
+        }
+
+        # Add health status
+        adapter_info =
+          case PrismaticStorage.health_check(name) do
+            {:ok, health} -> Map.put(adapter_info, :status, health[:status] || :healthy)
+            {:error, _} -> Map.put(adapter_info, :status, :unavailable)
+          end
+
+        # Optionally include metrics
+        if include_metrics do
+          case PrismaticStorage.metrics(name) do
+            {:ok, metrics} -> Map.put(adapter_info, :metrics, metrics)
+            {:error, _} -> adapter_info
+          end
+        else
+          adapter_info
+        end
+      end)
+
+    {:ok, %{adapters: adapters, count: length(adapters)}}
+  end
+
+  defp execute_storage_tool("storage.query", args) do
+    adapter_name = Map.get(args, "adapter")
+    query = Map.get(args, "query")
+    limit = Map.get(args, "limit", 100)
+
+    if adapter_name == nil do
+      {:error, :missing_adapter}
+    else
+      adapter_atom = String.to_atom(adapter_name)
+
+      # Execute query via PrismaticStorage
+      case PrismaticStorage.query(adapter_atom, query, limit: limit) do
+        {:ok, results} ->
+          {:ok,
+           %{
+             adapter: adapter_name,
+             results: results,
+             count: length(results),
+             query: query
+           }}
+
+        {:error, :not_supported} ->
+          {:error, :adapter_not_queryable}
+
+        {:error, reason} ->
+          {:error, reason}
+      end
+    end
   end
 
   defp execute_storage_tool(_tool_name, _args) do
     {:error, :unsupported_tool}
   end
 
+  # Helper to determine adapter type
+  defp get_adapter_type(name) do
+    case name do
+      :ets -> "in_memory"
+      :cache -> "in_memory"
+      :postgres -> "relational"
+      :ecto -> "relational"
+      :meilisearch -> "search"
+      :redis -> "cache"
+      :kuzu -> "graph"
+      _ -> "unknown"
+    end
+  end
+
+  # Helper to get adapter capabilities
+  defp get_adapter_capabilities(name) do
+    case PrismaticStorage.Registry.get_adapter(name) do
+      {:ok, adapter} ->
+        traits = adapter.__struct__.__adapter_traits__()
+
+        Enum.map(traits, fn trait ->
+          trait
+          |> Module.split()
+          |> List.last()
+          |> Macro.underscore()
+        end)
+
+      {:error, _} ->
+        []
+    end
+  end
+
   defp execute_exec_tool("exec.run", args) do
     command = Map.get(args, "command")
-    _cmd_args = Map.get(args, "args", %{})
-    _timeout_ms = Map.get(args, "timeout_ms", 30_000)
+    cmd_args = Map.get(args, "args", [])
+    timeout_ms = Map.get(args, "timeout_ms", 30_000)
 
-    # Placeholder - would integrate with slash command system
-    {:ok,
-     %{
-       command: command,
-       result: %{status: "completed", message: "Command executed successfully"},
-       execution_time_ms: 150.5
-     }}
+    # Whitelist of allowed commands for security
+    allowed_commands = [
+      "mix",
+      "elixir",
+      "iex"
+    ]
+
+    # Check if command is whitelisted (check first word only)
+    command_base = command |> String.split(" ") |> List.first()
+
+    if command_base in allowed_commands do
+      start_time = System.monotonic_time()
+
+      # Execute command using System.cmd
+      case execute_system_command(command, cmd_args, timeout_ms) do
+        {:ok, output, exit_code} ->
+          duration = System.monotonic_time() - start_time
+          duration_ms = System.convert_time_unit(duration, :native, :millisecond)
+
+          {:ok,
+           %{
+             command: command,
+             result: %{
+               status: if(exit_code == 0, do: "success", else: "failed"),
+               exit_code: exit_code,
+               stdout: output[:stdout] || "",
+               stderr: output[:stderr] || ""
+             },
+             execution_time_ms: duration_ms
+           }}
+
+        {:error, reason} ->
+          {:error, reason}
+      end
+    else
+      Logger.warning("Attempted to execute non-whitelisted command: #{command}")
+      {:error, :command_not_whitelisted}
+    end
+  end
+
+  defp execute_system_command(command, args, timeout_ms) do
+    # Parse command and arguments
+    [cmd | cmd_parts] = String.split(command, " ")
+    all_args = cmd_parts ++ args
+
+    # Use Task.async/await for timeout support
+    task =
+      Task.async(fn ->
+        try do
+          System.cmd(cmd, all_args, stderr_to_stdout: false)
+        rescue
+          e ->
+            {:error, {:execution_failed, Exception.message(e)}}
+        end
+      end)
+
+    try do
+      case Task.await(task, timeout_ms) do
+        {stdout, exit_code} ->
+          {:ok, %{stdout: stdout, stderr: ""}, exit_code}
+
+        {:error, reason} ->
+          {:error, reason}
+      end
+    catch
+      :exit, {:timeout, _} ->
+        Task.shutdown(task, :brutal_kill)
+        {:error, :timeout}
+    end
   end
 
   defp execute_exec_tool(_tool_name, _args) do
@@ -497,13 +712,21 @@ defmodule Prismatic.MCP.Exec do
   end
 
   defp get_exec_whitelist do
-    Application.get_env(:prismatic, :mcp)[:exec_whitelist] || [
-      "blackboard.list",
-      "blackboard.get",
-      "agent.list",
-      "agent.ping",
-      "system.health"
-    ]
+    Application.get_env(:prismatic, :mcp)[:exec_whitelist] ||
+      [
+        "blackboard.list",
+        "blackboard.get",
+        "blackboard.post",
+        "agent.list",
+        "agent.ping",
+        "agent.status",
+        "system.health",
+        "system.info",
+        "system.metrics",
+        "storage.adapters",
+        "storage.query",
+        "exec.run"
+      ]
   end
 
   defp get_max_concurrent_executions do
