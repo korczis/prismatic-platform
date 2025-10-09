@@ -136,12 +136,28 @@ config :prismatic, :mcp,
   sse_heartbeat_ms: 15_000,
   # Whitelisted tools for /exec endpoint
   exec_whitelist: [
+    # Blackboard messaging tools (3 tools)
     "blackboard.list",
     "blackboard.get",
+    "blackboard.post",
+    # Agent coordination tools (3 tools)
     "agent.list",
     "agent.ping",
+    "agent.status",
+    # System introspection tools (2 tools)
     "system.health",
-    "exec.run"
+    "system.metrics",
+    # Storage adapter tools (2 tools)
+    "storage.adapters",
+    "storage.query",
+    # Command execution tool (1 tool)
+    "exec.run",
+    # Resource management tools (JSON-RPC format, 2 tools)
+    "resources/list",
+    "resources/read",
+    # Prompt library tools (JSON-RPC format, 2 tools)
+    "prompts/list",
+    "prompts/get"
   ],
   # Maximum concurrent /exec operations
   max_exec_concurrency: 4,

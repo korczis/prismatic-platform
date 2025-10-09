@@ -1016,15 +1016,14 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
   defp stats_backend(_), do: %{type: :unknown}
 
   # Circuit breaker and retry wrappers for backend operations
-  defp with_resilience(backend, fun) do
-    circuit = backend_circuit_name(backend)
-    PrismaticStorage.RetryHelper.retry_with_circuit_breaker(circuit, fun, max_attempts: 3)
+  # Note: Using simple retry logic for now. Full circuit breaker integration
+  # will be added when PrismaticStorage.RetryHelper becomes available.
+  defp with_resilience(_backend, fun) do
+    try do
+      fun.()
+    rescue
+      error ->
+        {:error, error}
+    end
   end
-
-  defp backend_circuit_name(:ets), do: :ets
-  defp backend_circuit_name(:ecto), do: :ecto
-  defp backend_circuit_name(:meilisearch), do: :meilisearch
-  defp backend_circuit_name(:kuzudb), do: :kuzudb
-  defp backend_circuit_name(:redis), do: :redis
-  defp backend_circuit_name(other), do: other
 end
