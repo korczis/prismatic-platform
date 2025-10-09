@@ -89,3 +89,42 @@ config :prismatic_web, PrismaticWeb.Repo,
 
 # Disable swoosh api client as it is only required for production adapters
 config :swoosh, :api_client, false
+
+# ============================================================================
+# CHAOS ENGINEERING - TEST ENVIRONMENT
+# ============================================================================
+# Test environment uses chaos for automated resilience testing.
+
+config :prismatic, :chaos,
+  # Enabled for automated testing
+  enabled?: true,
+  default_profile: :test,
+
+  # Only production-safe layers for integration tests
+  allow_layers: [:process_kill, :data_corrupt, :semantic_deform],
+
+  # Lower budget for focused testing
+  entropy_budget_per_hour: 50,
+  intensity: :low,
+
+  # Dry-run mode for safety in CI
+  dry_run?: true,
+
+  # Test-friendly configuration
+  ledger_wal_path: "priv/chaos/test_ledger.wal",
+
+  # Minimal telemetry for fast tests
+  telemetry: [
+    enabled: true,
+    detailed_logging: false,
+    metrics_window_seconds: 60
+  ],
+
+  # Strict safety thresholds for test stability
+  safety_thresholds: [
+    cpu_usage_max: 0.85,
+    memory_usage_max: 0.85,
+    error_rate_max: 0.05,
+    latency_p95_max_ms: 200,
+    gc_pressure_max: 0.75
+  ]

@@ -259,3 +259,45 @@ config :telemetry_poller, :default,
   # Poll VM metrics every 5 seconds for monitoring
   vm_measurements: [:total_run_queue_lengths],
   period: 5_000
+
+# ============================================================================
+# CHAOS ENGINEERING - DEVELOPMENT ENVIRONMENT
+# ============================================================================
+# Development environment allows ALL chaos layers for full testing capabilities.
+
+config :prismatic, :chaos,
+  # Enabled in development for testing
+  enabled?: true,
+  default_profile: :dev,
+
+  # All layers permitted in development
+  allow_layers: [
+    :process_kill,
+    :data_corrupt,
+    :semantic_deform,
+    :social_disguise,
+    :ethical_dilemma
+  ],
+
+  # Higher budget for development testing
+  entropy_budget_per_hour: 200,
+  intensity: :medium,
+
+  # Enable dry-run for safe testing
+  dry_run?: false,
+
+  # Detailed logging for development
+  telemetry: [
+    enabled: true,
+    detailed_logging: true,
+    metrics_window_seconds: 3600
+  ],
+
+  # More aggressive safety thresholds for dev
+  safety_thresholds: [
+    cpu_usage_max: 0.90,
+    memory_usage_max: 0.90,
+    error_rate_max: 0.10,
+    latency_p95_max_ms: 1000,
+    gc_pressure_max: 0.80
+  ]

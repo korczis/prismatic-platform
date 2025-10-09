@@ -214,4 +214,61 @@ if config_env() == :prod do
   #     config :swoosh, :api_client, Swoosh.ApiClient.Req
   #
   # See https://hexdocs.pm/swoosh/Swoosh.html#module-installation for details.
+
+  # ==========================================================================
+  # CHAOS ENGINEERING - PRODUCTION ENVIRONMENT
+  # ==========================================================================
+  # CRITICAL: Chaos engineering in production requires explicit opt-in and
+  # strict safety controls. Only production-safe layers are permitted.
+
+  config :prismatic, :chaos,
+    # DISABLED by default in production - must be explicitly enabled
+    enabled?: System.get_env("CHAOS_ENABLED") == "true",
+    default_profile: :prod,
+
+    # ONLY production-safe layers (social/ethical ABSOLUTELY PROHIBITED)
+    allow_layers: [:process_kill, :data_corrupt, :semantic_deform],
+
+    # Conservative budget for production
+    entropy_budget_per_hour:
+      String.to_integer(System.get_env("CHAOS_BUDGET_PER_HOUR") || "50"),
+    intensity:
+      System.get_env("CHAOS_INTENSITY")
+      |> case do
+        "low" -> :low
+        "medium" -> :medium
+        "high" -> :high
+        _ -> :low
+      end,
+
+    # Production persistence path
+    ledger_wal_path:
+      System.get_env("CHAOS_LEDGER_PATH") || "/var/lib/prismatic/chaos/ledger.wal",
+
+    # Minimal telemetry overhead
+    telemetry: [
+      enabled: true,
+      detailed_logging: false,
+      metrics_window_seconds: 3600
+    ],
+
+    # STRICT production safety thresholds
+    safety_thresholds: [
+      # 70% CPU max
+      cpu_usage_max: 0.70,
+      # 80% memory max
+      memory_usage_max: 0.80,
+      # 1% error rate max
+      error_rate_max: 0.01,
+      # 200ms P95 max
+      latency_p95_max_ms: 200,
+      # 60% GC pressure max
+      gc_pressure_max: 0.60
+    ],
+
+    # Emergency stop MUST be enabled in production
+    emergency_stop: [
+      enabled: true,
+      response_time_ms: 100
+    ]
 end
