@@ -203,9 +203,18 @@ defmodule PrismaticWeb.Router do
     # ADR Runner
     live "/adrs/run", Adrs.RunLive, :index
 
-    # Kernel Management routes - Self-Healing Kernel Dashboard
-    live "/kernel", KernelDashboardEnhancedLive, :index
-    # Specific routes must come before parameterized routes
+    # Kernel Management routes - Real data, SEO-friendly
+    live "/kernel", KernelOverviewLive, :index
+    live "/kernel/overview", KernelOverviewLive, :index
+    live "/kernel/blackboard", KernelBlackboardLive, :index
+    live "/kernel/agents", KernelAgentsLive, :index
+    live "/kernel/llm", KernelLlmLive, :index
+    live "/kernel/system", KernelSystemLive, :index
+
+    # Routes Diagnostics - BEAM introspection powered
+    live "/kernel/routes", RoutesDiagnosticsLive, :index
+
+    # Legacy operations routes (keep for existing functionality)
     live "/kernel/operations", KernelOperationsLive, :index
     live "/kernel/operations/:id", KernelOperationsLive, :show
     live "/kernel/diagnostics", KernelDiagnosticsLive, :index
@@ -214,12 +223,9 @@ defmodule PrismaticWeb.Router do
     live "/kernel/adr/:id", KernelAdrLive, :show
     live "/kernel/settings", KernelSettingsLive, :index
 
-    # Kernel AI Platform Integration routes - Comprehensive AI system coordination
+    # AI Platform (keep existing)
     live "/kernel/ai-platform", KernelAiPlatformLive, :index
     live "/kernel/ai-platform/:tab", KernelAiPlatformLive, :tab
-
-    # Generic tab route (must be last for kernel)
-    live "/kernel/:tab", KernelDashboardEnhancedLive, :tab
 
     # Model Context Protocol (MCP) Dashboard - Comprehensive MCP monitoring
     live "/mcp", McpDashboardLive, :index
@@ -232,9 +238,9 @@ defmodule PrismaticWeb.Router do
     live "/cognition/entities/:entity_type/:entity_id", CognitionEntityLive, :show
 
     # Validation Orchestrator Dashboard - Tri-modal validation system
-    live "/validation", ValidationOrchestratorLive, :index
-    live "/validation/sessions", ValidationSessionsLive, :index
-    live "/validation/sessions/:id", ValidationSessionLive, :show
+    live "/validation", PrismaticWeb.ValidationOrchestratorLive, :index
+    live "/validation/sessions", PrismaticWeb.ValidationSessionsLive, :index
+    live "/validation/sessions/:id", PrismaticWeb.ValidationSessionLive, :show
 
     # OSINT Reports - Enhanced persistent storage interface
     live "/osint/reports", OsintReportsLiveEnhanced, :index
@@ -459,14 +465,47 @@ defmodule PrismaticWeb.Router do
     get "/", PrismaticWeb.SwaggerUIController, :index
   end
 
-  # API routes
+  # Public API routes (no authentication required)
+  scope "/api", PrismaticWeb do
+    pipe_through :secure_api
+
+    get "/health", ApiController, :health
+    get "/metrics", ApiController, :metrics
+  end
+
+  scope "/mcp", PrismaticWeb do
+    pipe_through :api
+
+    post "/diag/compile_scan", McpController, :compile_scan
+    post "/diag/credo_scan", McpController, :credo_scan
+    post "/diag/tests_run", McpController, :tests_run
+    post "/diag/routes_snapshot", McpController, :routes_snapshot
+    post "/diag/routes_coverage", McpController, :routes_coverage
+    post "/diag/routes_scaffold", McpController, :routes_scaffold
+    get  "/health", McpController, :health
+
+    # VALIDATION API routes - Tri-modal validation orchestration
+    scope "/validation", PrismaticWeb.API do
+      # Submit validation request
+      post "/", ValidationController, :create
+
+      # Get validation result
+      get "/:session_id", ValidationController, :show
+
+      # List active sessions
+      get "/sessions/active", ValidationController, :sessions
+
+      # Health check
+      get "/health/status", ValidationController, :health
+    end
+  end
+
+  # Protected API routes (authentication required)
   scope "/api", PrismaticWeb do
     pipe_through :secure_protected_api
 
-    get "/health", ApiController, :health
     get "/adapters", ApiController, :adapters
     get "/adapters/:id/health", ApiController, :adapter_health
-    get "/metrics", ApiController, :metrics
 
     # Block B - Observability API endpoints
     scope "/observability" do
@@ -588,6 +627,12 @@ defmodule PrismaticWeb.Router do
       post "/exec", McpController, :exec
       get "/events", McpController, :events
       post "/jsonrpc", McpController, :jsonrpc
+
+      # Diagnostic endpoints for healing system
+      post "/diag/compile_scan", McpController, :compile_scan
+      post "/diag/credo_scan", McpController, :credo_scan
+      post "/diag/tests_run", McpController, :tests_run
+      get "/health", McpController, :health
     end
 
     # MCP v1 API with versioning support
