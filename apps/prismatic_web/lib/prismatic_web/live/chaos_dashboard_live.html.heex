@@ -37,12 +37,12 @@
             </div>
             <div class="text-3xl opacity-50">
               <%= case gate do %>
-                <% :cpu -> "🖥️" %>
-                <% :memory -> "💾" %>
-                <% :error_rate -> "⚠️" %>
-                <% :latency -> "⏱️" %>
-                <% :gc_pressure -> "🔄" %>
-                <% _ -> "📊" %>
+                <% :cpu -> %> 🖥️
+                <% :memory -> %> 💾
+                <% :error_rate -> %> ⚠️
+                <% :latency -> %> ⏱️
+                <% :gc_pressure -> %> 🔄
+                <% _ -> %> 📊
               <% end %>
             </div>
           </div>
