@@ -485,14 +485,14 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
   end
 
   @impl true
-  def terminate(reason, state) do
+  def terminate(reason, _state) do
     Logger.info("Nabla engine terminating: #{inspect(reason)}")
     :ok
   end
 
   ## Private Functions
 
-  defp execute_confidence_scoring(findings, method, opts, state) do
+  defp execute_confidence_scoring(findings, method, _opts, state) do
     case method do
       :bayesian ->
         execute_bayesian_confidence_scoring(findings, opts, state)
@@ -514,7 +514,7 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
     end
   end
 
-  defp execute_bayesian_confidence_scoring(findings, opts, state) do
+  defp execute_bayesian_confidence_scoring(findings, _opts, state) do
     prior_knowledge = Keyword.get(opts, :prior_knowledge, %{})
     evidence_strength = Keyword.get(opts, :evidence_strength, 1.0)
 
@@ -544,9 +544,9 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
     end
   end
 
-  defp execute_frequentist_confidence_scoring(findings, opts, _state) do
+  defp execute_frequentist_confidence_scoring(findings, _opts, state) do
     # Implement frequentist confidence scoring based on historical accuracy
-    historical_data = Map.get(_state.confidence_models, :frequentist, [])
+    historical_data = Map.get(state.confidence_models, :frequentist, [])
 
     confidence_scores =
       Enum.map(findings, fn finding ->
@@ -578,7 +578,7 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
     {:ok, result}
   end
 
-  defp execute_fuzzy_confidence_scoring(findings, opts, _state) do
+  defp execute_fuzzy_confidence_scoring(findings, _opts, _state) do
     # Implement fuzzy logic confidence scoring
     fuzzy_rules = Map.get(_state.confidence_models, :fuzzy_rules, default_fuzzy_rules())
 
@@ -621,7 +621,7 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
     {:ok, result}
   end
 
-  defp execute_dempster_shafer_scoring(findings, opts, _state) do
+  defp execute_dempster_shafer_scoring(findings, _opts, _state) do
     # Implement Dempster-Shafer theory for belief and plausibility
     confidence_scores =
       Enum.map(findings, fn finding ->
@@ -658,7 +658,7 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
     {:ok, result}
   end
 
-  defp execute_information_theoretic_scoring(findings, opts, state) do
+  defp execute_information_theoretic_scoring(findings, _opts, state) do
     # Implement information-theoretic confidence based on entropy
     confidence_scores =
       Enum.map(findings, fn finding ->
@@ -692,7 +692,7 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
     {:ok, result}
   end
 
-  defp execute_uncertainty_quantification(findings, opts, state) do
+  defp execute_uncertainty_quantification(findings, _opts, state) do
     uncertainty_types =
       Keyword.get(opts, :uncertainty_types, [:aleatory, :epistemic, :model, :measurement])
 
@@ -786,7 +786,7 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
     {:ok, result}
   end
 
-  defp execute_bayesian_update(prior_findings, new_evidence, opts, state) do
+  defp execute_bayesian_update(prior_findings, new_evidence, _opts, state) do
     update_method = Keyword.get(opts, :update_method, :standard)
     evidence_weight = Keyword.get(opts, :evidence_weight, 1.0)
     temporal_factor = Keyword.get(opts, :temporal_factor, 1.0)
@@ -845,7 +845,7 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
     end
   end
 
-  defp execute_meta_analysis(confidence_scores, opts, state) do
+  defp execute_meta_analysis(confidence_scores, _opts, state) do
     analysis_types =
       Keyword.get(opts, :analysis_types, [
         :calibration,
@@ -909,7 +909,7 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
     {:ok, final_result}
   end
 
-  defp execute_confidence_aggregation(confidence_sources, opts, state) do
+  defp execute_confidence_aggregation(confidence_sources, _opts, state) do
     aggregation_method = Keyword.get(opts, :aggregation_method, :weighted_average)
     source_weights = Keyword.get(opts, :source_weights, %{})
     conflict_resolution = Keyword.get(opts, :conflict_resolution, :downweight)
