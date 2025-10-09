@@ -160,7 +160,13 @@ defmodule PrismaticWeb.ChaosDashboardLive do
 
   @impl true
   def handle_info({:chaos_injection, injection_data}, socket) do
-    {:noreply, update(socket, :active_injections, &[injection_data | &1])}
+    # Transform to match template expectations
+    transformed = %{
+      id: Map.get(injection_data, :id, "unknown"),
+      data: Map.get(injection_data, :content, injection_data),
+      timestamp: Map.get(injection_data, :created_at, DateTime.utc_now())
+    }
+    {:noreply, update(socket, :active_injections, &[transformed | &1])}
   end
 
   @impl true
@@ -189,6 +195,14 @@ defmodule PrismaticWeb.ChaosDashboardLive do
           Map.get(frame, :source) == "chaos_injection"
         end)
         |> Enum.take(10)  # Limit to recent 10
+        |> Enum.map(fn frame ->
+          # Transform frame to match template expectations
+          %{
+            id: Map.get(frame, :id, "unknown"),
+            data: Map.get(frame, :content, %{}),
+            timestamp: Map.get(frame, :created_at, DateTime.utc_now())
+          }
+        end)
       else
         []
       end
