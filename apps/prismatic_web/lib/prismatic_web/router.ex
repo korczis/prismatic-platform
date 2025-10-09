@@ -190,6 +190,7 @@ defmodule PrismaticWeb.Router do
     live "/system/cpu", SystemHealthLive, :cpu
     live "/system/memory", SystemHealthLive, :memory
     live "/system/storage", SystemHealthLive, :storage
+    live "/system/chaos", ChaosDashboardLive, :index
     live "/analytics/operations", AnalyticsLive, :operations
     live "/analytics/latency", AnalyticsLive, :latency
     live "/analytics/ml", AnalyticsLive, :ml
@@ -238,9 +239,9 @@ defmodule PrismaticWeb.Router do
     live "/cognition/entities/:entity_type/:entity_id", CognitionEntityLive, :show
 
     # Validation Orchestrator Dashboard - Tri-modal validation system
-    live "/validation", PrismaticWeb.ValidationOrchestratorLive, :index
-    live "/validation/sessions", PrismaticWeb.ValidationSessionsLive, :index
-    live "/validation/sessions/:id", PrismaticWeb.ValidationSessionLive, :show
+    live "/validation", ValidationOrchestratorLive, :index
+    live "/validation/sessions", ValidationSessionsLive, :index
+    live "/validation/sessions/:id", ValidationSessionLive, :show
 
     # OSINT Reports - Enhanced persistent storage interface
     live "/osint/reports", OsintReportsLiveEnhanced, :index
