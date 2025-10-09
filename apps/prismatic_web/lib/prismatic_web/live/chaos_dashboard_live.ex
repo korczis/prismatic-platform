@@ -71,25 +71,38 @@ defmodule PrismaticWeb.ChaosDashboardLive do
     result = case safety_check do
       {:ok, :safe} ->
         # Execute chaos injection
-        injection_result = %{
-          layer: layer_atom,
-          severity: severity_atom,
-          strategy: strategy_atom,
-          timestamp: DateTime.utc_now(),
-          initiated_by: "dashboard_manual"
+        frame = %{
+          id: "chaos_injection_#{System.unique_integer([:positive])}",
+          type: :event,
+          source: "chaos_injection",
+          content: %{
+            layer: layer_atom,
+            severity: severity_atom,
+            strategy: strategy_atom,
+            initiated_by: "dashboard_manual"
+          },
+          created_at: DateTime.utc_now()
         }
 
         # Store in Blackboard
-        Blackboard.assert("chaos:active_injections", injection_result)
-
-        {:ok, %{
-          success: true,
-          layer: layer_atom,
-          severity: severity_atom,
-          strategy: strategy_atom,
-          timestamp: DateTime.utc_now(),
-          message: "Chaos injection initiated successfully"
-        }}
+        case Blackboard.post_frame(frame) do
+          :ok ->
+            {:ok, %{
+              success: true,
+              layer: layer_atom,
+              severity: severity_atom,
+              strategy: strategy_atom,
+              timestamp: DateTime.utc_now(),
+              message: "Chaos injection initiated successfully"
+            }}
+          {:error, reason} ->
+            {:error, %{
+              success: false,
+              layer: layer_atom,
+              reason: reason,
+              message: "Failed to post to Blackboard: #{inspect(reason)}"
+            }}
+        end
 
       {:error, reason} ->
         {:error, %{
@@ -152,10 +165,16 @@ defmodule PrismaticWeb.ChaosDashboardLive do
   end
 
   defp load_active_injections(socket) do
-    # Query Blackboard for active chaos injections
-    injections = case Blackboard.query(frames: ["chaos:active_injections"]) do
-      {:ok, results} -> results
-      {:error, _} -> []
+    # Get active chaos injections from Blackboard
+    injections = try do
+      Blackboard.get_all_frames()
+      |> Enum.filter(fn frame ->
+        Map.get(frame, :type) == :event &&
+        Map.get(frame, :source) == "chaos_injection"
+      end)
+      |> Enum.take(10)  # Limit to recent 10
+    rescue
+      _ -> []
     end
 
     assign(socket, :active_injections, injections)
@@ -163,18 +182,29 @@ defmodule PrismaticWeb.ChaosDashboardLive do
 
   defp load_recent_scores(socket) do
     # Load ResilienceScores from Blackboard
-    scores = case Blackboard.query(frames: ["chaos:resilience_scores"], limit: 20) do
-      {:ok, results} ->
-        Enum.map(results, fn result ->
-          get_in(result, [:data, :score]) || 75.0
-        end)
-      {:error, _} ->
-        # Fallback to sample data if no scores available
-        Enum.map(1..20, fn _i ->
-          base = 75.0
-          variance = :rand.uniform() * 20 - 10
-          Float.round(base + variance, 2)
-        end)
+    scores = try do
+      Blackboard.get_all_frames()
+      |> Enum.filter(fn frame ->
+        Map.get(frame, :type) == :result &&
+        Map.get(frame, :source) == "chaos_resilience_score"
+      end)
+      |> Enum.take(20)
+      |> Enum.map(fn frame ->
+        get_in(frame, [:content, :score]) || 75.0
+      end)
+    rescue
+      _ -> []
+    end
+
+    # Use sample data if no real scores available
+    scores = if Enum.empty?(scores) do
+      Enum.map(1..20, fn _i ->
+        base = 75.0
+        variance = :rand.uniform() * 20 - 10
+        Float.round(base + variance, 2)
+      end)
+    else
+      scores
     end
 
     assign(socket, :recent_scores, scores)
