@@ -29,26 +29,40 @@ defmodule PrismaticWeb.ChaosDashboardLive do
   @impl true
   def mount(_params, _session, socket) do
     if connected?(socket) do
-      # Subscribe to chaos telemetry events
-      :ok = Phoenix.PubSub.subscribe(Prismatic.PubSub, "chaos:injections")
-      :ok = Phoenix.PubSub.subscribe(Prismatic.PubSub, "chaos:health")
+      # Subscribe to chaos telemetry events (graceful failure)
+      try do
+        Phoenix.PubSub.subscribe(Prismatic.PubSub, "chaos:injections")
+        Phoenix.PubSub.subscribe(Prismatic.PubSub, "chaos:health")
+      rescue
+        _ -> :ok
+      end
 
       # Schedule periodic updates
       Process.send_after(self(), :update_metrics, @update_interval)
     end
 
-    {:ok,
-     socket
-     |> assign(:page_title, "Chaos Engineering Dashboard")
-     |> assign(:active_injections, [])
-     |> assign(:recent_scores, [])
-     |> assign(:health_gates, %{})
-     |> assign(:aggregate_stats, %{})
-     |> assign(:selected_layer, nil)
-     |> assign(:selected_severity, :low)
-     |> assign(:selected_strategy, nil)
-     |> assign(:injection_result, nil)
-     |> load_initial_data()}
+    socket =
+      socket
+      |> assign(:page_title, "Chaos Engineering Dashboard")
+      |> assign(:active_injections, [])
+      |> assign(:recent_scores, [])
+      |> assign(:health_gates, %{})
+      |> assign(:aggregate_stats, %{})
+      |> assign(:selected_layer, nil)
+      |> assign(:selected_severity, :low)
+      |> assign(:selected_strategy, nil)
+      |> assign(:injection_result, nil)
+      |> assign(:error_message, nil)
+
+    # Load initial data with error handling
+    socket = try do
+      load_initial_data(socket)
+    rescue
+      e ->
+        assign(socket, :error_message, "Failed to load dashboard data: #{Exception.message(e)}")
+    end
+
+    {:ok, socket}
   end
 
   @impl true
@@ -167,14 +181,22 @@ defmodule PrismaticWeb.ChaosDashboardLive do
   defp load_active_injections(socket) do
     # Get active chaos injections from Blackboard
     injections = try do
-      Blackboard.get_all_frames()
-      |> Enum.filter(fn frame ->
-        Map.get(frame, :type) == :event &&
-        Map.get(frame, :source) == "chaos_injection"
-      end)
-      |> Enum.take(10)  # Limit to recent 10
+      # Check if Blackboard is alive first
+      if Process.whereis(Prismatic.Blackboard) do
+        Blackboard.get_all_frames()
+        |> Enum.filter(fn frame ->
+          Map.get(frame, :type) == :event &&
+          Map.get(frame, :source) == "chaos_injection"
+        end)
+        |> Enum.take(10)  # Limit to recent 10
+      else
+        []
+      end
     rescue
-      _ -> []
+      e ->
+        require Logger
+        Logger.warning("Failed to load active injections: #{Exception.message(e)}")
+        []
     end
 
     assign(socket, :active_injections, injections)
@@ -183,17 +205,24 @@ defmodule PrismaticWeb.ChaosDashboardLive do
   defp load_recent_scores(socket) do
     # Load ResilienceScores from Blackboard
     scores = try do
-      Blackboard.get_all_frames()
-      |> Enum.filter(fn frame ->
-        Map.get(frame, :type) == :result &&
-        Map.get(frame, :source) == "chaos_resilience_score"
-      end)
-      |> Enum.take(20)
-      |> Enum.map(fn frame ->
-        get_in(frame, [:content, :score]) || 75.0
-      end)
+      if Process.whereis(Prismatic.Blackboard) do
+        Blackboard.get_all_frames()
+        |> Enum.filter(fn frame ->
+          Map.get(frame, :type) == :result &&
+          Map.get(frame, :source) == "chaos_resilience_score"
+        end)
+        |> Enum.take(20)
+        |> Enum.map(fn frame ->
+          get_in(frame, [:content, :score]) || 75.0
+        end)
+      else
+        []
+      end
     rescue
-      _ -> []
+      e ->
+        require Logger
+        Logger.warning("Failed to load resilience scores: #{Exception.message(e)}")
+        []
     end
 
     # Use sample data if no real scores available
