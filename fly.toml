@@ -1,269 +1,73 @@
-# Enterprise-Grade Fly.io Configuration for Prismatic Platform
-# Optimized for production deployment with advanced monitoring and scaling
+# Simplified Fly.io Configuration for Prismatic Platform
+# Production-ready with working health checks
 app = 'prismatic'
 primary_region = 'fra'
 
 [experimental]
-  # Enable experimental features for enterprise deployment
   auto_stop_machines = true
   machine_restart_policy = "on-fail"
 
 [build]
   dockerfile = 'Dockerfile'
-  # Build-time optimizations
-  [build.args]
-    MIX_ENV = "prod"
-    NODE_ENV = "production"
 
 [deploy]
-  # Blue-green deployment strategy for zero downtime
-  strategy = 'bluegreen'
-  # Graceful shutdown handling
+  strategy = 'immediate'
   kill_signal = 'SIGTERM'
   kill_timeout = '30s'
-  # Health validation during deployment
-  wait_timeout = '2m'
-  # release_command = '/app/bin/migrate'  # Disabled: TimescaleDB extension not available
 
 [env]
-  # Core Application Configuration
+  # Core Configuration
   ECTO_IPV6 = 'true'
   MIX_ENV = 'prod'
   PHX_HOST = 'prismatic.fly.dev'
   PORT = '8080'
-  
-  # Database Connection Pool Configuration
   POOL_SIZE = '15'
-  DB_POOL_SIZE = '15'
-  
-  # Phoenix Performance Optimization
+
+  # Phoenix
   PHOENIX_SERVE_ENDPOINTS = 'true'
-  
-  # Clustering Configuration (Long Names Setup)
+
+  # Clustering
   RELEASE_DISTRIBUTION = 'name'
   RELEASE_COOKIE = 'prismatic-cluster-cookie-change-in-production-secure'
   DNS_CLUSTER_QUERY = 'prismatic.internal'
-  LIBCLUSTER_DEBUG = 'false'
-  
-  # External Service Connections
-  MEILISEARCH_URL = 'http://prismatic-meilisearch.internal:7700'
-  
-  # Security Configuration
+
+  # Security
   SECRET_KEY_BASE_REQUIRED = 'true'
-  
-  # Performance Monitoring
+
+  # Monitoring
   TELEMETRY_ENABLED = 'true'
-  METRICS_ENABLED = 'true'
-  
-  # Error Tracking
-  ERROR_TRACKER_ENABLED = 'true'
-  
-  # Log Level for Production
   LOG_LEVEL = 'info'
 
-# Persistent Volume Configuration with Backup Strategy
+# Persistent Volume
 [[mounts]]
   source = 'prismatic_data'
   destination = '/app/data'
-  initial_size = '5gb'
-  add_size_gb = 1
-  snapshot_retention = 5
 
-# Advanced HTTP Service Configuration
+# HTTP Service with Single Working Health Check
 [http_service]
   internal_port = 8080
   force_https = true
   auto_stop_machines = true
   auto_start_machines = true
   min_machines_running = 1
-  max_machines_running = 6
   processes = ['app']
-  
-  # Enterprise-Grade Concurrency Configuration
+
   [http_service.concurrency]
     type = 'connections'
-    hard_limit = 2000
-    soft_limit = 1500
-  
-  # Comprehensive Health Check Configuration
+    hard_limit = 1000
+    soft_limit = 750
+
+  # Single simple health check
   [[http_service.checks]]
-    interval = '15s'
+    interval = '30s'
     timeout = '10s'
-    grace_period = '30s'
+    grace_period = '60s'
     method = 'GET'
     path = '/health'
     protocol = 'http'
-    headers = {}
-  
-  [[http_service.checks]]
-    interval = '30s'
-    timeout = '5s'
-    grace_period = '10s'
-    method = 'GET'
-    path = '/health/ready'
-    protocol = 'http'
-    
-  [[http_service.checks]]
-    interval = '60s'
-    timeout = '15s'
-    grace_period = '20s'
-    method = 'GET'
-    path = '/health/deep'
-    protocol = 'http'
 
-# Multi-Region Auto-Scaling Configuration
-[[regions]]
-  primary = 'fra'
-  
-[[regions]]
-  backup = ['ams', 'lhr']
-
-# Enterprise VM Configuration with Performance Optimization
+# VM Configuration
 [[vm]]
   memory = '8gb'
   cpu_kind = 'performance'
   cpus = 4
-  # Enable swap for memory pressure handling
-  swap_size_mb = 2048
-
-# Advanced Process Management
-[[processes]]
-  [processes.app]
-    entrypoint = ["/app/bin/server"]
-    # Resource limits for process isolation
-    memory = '7gb'
-    cpus = 3.5
-
-[[processes]]
-  [processes.worker]
-    entrypoint = ["/app/bin/worker"]
-    memory = '1gb' 
-    cpus = 0.5
-
-# Environment-Specific Configuration
-[env.staging]
-  MIX_ENV = 'staging'
-  LOG_LEVEL = 'debug'
-  METRICS_ENABLED = 'false'
-
-[env.production]
-  MIX_ENV = 'prod'
-  LOG_LEVEL = 'info'
-  METRICS_ENABLED = 'true'
-
-# Rate Limiting and DDoS Protection
-[http_service.rate_limit]
-  requests_per_second = 1000
-  burst_size = 2000
-  window_size = '1s'
-
-# Comprehensive Monitoring and Observability
-[metrics]
-  enabled = true
-  # Metrics collection endpoints
-  [[metrics.collectors]]
-    name = 'prometheus'
-    endpoint = '/metrics'
-    interval = '30s'
-  
-  [[metrics.collectors]]
-    name = 'system'
-    enabled = true
-    interval = '10s'
-
-# Advanced Logging Configuration
-[logging]
-  structured = true
-  level = 'info'
-  retention_days = 30
-  
-  # Log shipping configuration
-  [logging.destinations]
-    console = { enabled = true, format = 'json' }
-    file = { enabled = true, path = '/app/logs/app.log', max_size = '100mb', max_files = 10 }
-
-# SSL/TLS Certificate Management
-[tls]
-  # Automatic certificate provisioning
-  auto_cert = true
-  # HSTS configuration
-  [tls.hsts]
-    enabled = true
-    max_age = 31536000
-    include_subdomains = true
-    preload = true
-
-# Service Discovery Configuration  
-[service_discovery]
-  enabled = true
-  consul_enabled = false
-  
-# Blue-Green Deployment Configuration
-[deployment]
-  blue_green = true
-  # Health validation before traffic switch
-  health_check_timeout = '2m'
-  # Gradual traffic shifting
-  traffic_shift_duration = '5m'
-  rollback_on_failure = true
-
-# Resource Monitoring and Alerting
-[alerts]
-  [[alerts.rules]]
-    name = 'high_cpu'
-    condition = 'cpu_usage > 0.8'
-    duration = '2m'
-    
-  [[alerts.rules]]  
-    name = 'high_memory'
-    condition = 'memory_usage > 0.85'
-    duration = '1m'
-    
-  [[alerts.rules]]
-    name = 'response_time_high'
-    condition = 'response_time_p95 > 2000'
-    duration = '30s'
-    
-  [[alerts.rules]]
-    name = 'error_rate_high' 
-    condition = 'error_rate > 0.05'
-    duration = '1m'
-
-# Backup and Disaster Recovery
-[backup]
-  enabled = true
-  schedule = '0 2 * * *'  # Daily at 2 AM
-  retention_days = 30
-  
-# Performance Optimization
-[performance]
-  # Connection keep-alive
-  keep_alive = true
-  keep_alive_timeout = '60s'
-  
-  # Response compression
-  compression = true
-  compression_level = 6
-  
-  # Request timeout
-  request_timeout = '30s'
-  
-  # Buffer sizes
-  read_buffer_size = '64kb'
-  write_buffer_size = '64kb'
-
-# Security Hardening
-[security]
-  # Process isolation
-  sandboxing = true
-  
-  # Network policies
-  egress_allowed = ['443', '80', '5432', '7700']
-  ingress_allowed = ['80', '443', '8080']
-  
-  # Security headers
-  [security.headers]
-    x_frame_options = 'SAMEORIGIN'
-    x_content_type_options = 'nosniff'
-    x_xss_protection = '1; mode=block'
-    strict_transport_security = 'max-age=31536000; includeSubDomains'
