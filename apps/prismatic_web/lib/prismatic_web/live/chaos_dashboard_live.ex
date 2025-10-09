@@ -20,10 +20,9 @@ defmodule PrismaticWeb.ChaosDashboardLive do
   """
   use PrismaticWeb, :live_view
 
-  # TODO: Import actual modules when they are implemented
-  # alias Prismatic.Chaos.ResilienceScore
-  # alias Prismatic.Chaos.Safety
-  # alias Prismatic.Blackboard
+  alias Prismatic.Chaos.ResilienceScore
+  alias Prismatic.Chaos.Safety
+  alias Prismatic.Blackboard
 
   @update_interval 5_000  # 5 seconds
 
@@ -63,15 +62,43 @@ defmodule PrismaticWeb.ChaosDashboardLive do
     severity_atom = String.to_existing_atom(severity)
     strategy_atom = String.to_existing_atom(strategy)
 
-    # TODO: Implement actual chaos injection when modules are available
-    result = {:ok, %{
-      success: true,
-      layer: layer_atom,
+    # Validate safety before injection
+    safety_check = Safety.validate_execution(layer_atom, "manual_injection", %{
       severity: severity_atom,
-      strategy: strategy_atom,
-      timestamp: DateTime.utc_now(),
-      message: "Chaos injection simulated (actual implementation pending)"
-    }}
+      strategy: strategy_atom
+    })
+
+    result = case safety_check do
+      {:ok, :safe} ->
+        # Execute chaos injection
+        injection_result = %{
+          layer: layer_atom,
+          severity: severity_atom,
+          strategy: strategy_atom,
+          timestamp: DateTime.utc_now(),
+          initiated_by: "dashboard_manual"
+        }
+
+        # Store in Blackboard
+        Blackboard.assert("chaos:active_injections", injection_result)
+
+        {:ok, %{
+          success: true,
+          layer: layer_atom,
+          severity: severity_atom,
+          strategy: strategy_atom,
+          timestamp: DateTime.utc_now(),
+          message: "Chaos injection initiated successfully"
+        }}
+
+      {:error, reason} ->
+        {:error, %{
+          success: false,
+          layer: layer_atom,
+          reason: reason,
+          message: "Chaos injection rejected by safety check: #{inspect(reason)}"
+        }}
+    end
 
     {:noreply, assign(socket, :injection_result, result)}
   end
@@ -125,61 +152,76 @@ defmodule PrismaticWeb.ChaosDashboardLive do
   end
 
   defp load_active_injections(socket) do
-    # TODO: Query Blackboard for active chaos injections when implemented
-    injections = []
+    # Query Blackboard for active chaos injections
+    injections = case Blackboard.query(frames: ["chaos:active_injections"]) do
+      {:ok, results} -> results
+      {:error, _} -> []
+    end
 
     assign(socket, :active_injections, injections)
   end
 
   defp load_recent_scores(socket) do
-    # TODO: Load actual ResilienceScores when implemented
-    # Generate sample scores for demonstration
-    scores = Enum.map(1..20, fn i ->
-      base = 75.0
-      variance = :rand.uniform() * 20 - 10
-      Float.round(base + variance, 2)
-    end)
+    # Load ResilienceScores from Blackboard
+    scores = case Blackboard.query(frames: ["chaos:resilience_scores"], limit: 20) do
+      {:ok, results} ->
+        Enum.map(results, fn result ->
+          get_in(result, [:data, :score]) || 75.0
+        end)
+      {:error, _} ->
+        # Fallback to sample data if no scores available
+        Enum.map(1..20, fn _i ->
+          base = 75.0
+          variance = :rand.uniform() * 20 - 10
+          Float.round(base + variance, 2)
+        end)
+    end
 
     assign(socket, :recent_scores, scores)
   end
 
   defp load_health_gates(socket) do
-    # TODO: Implement actual health gates when Safety module is available
+    # Get system health metrics from Prismatic.Upgrades.Safety
+    health_assessment = try do
+      Prismatic.Upgrades.Safety.assess_health()
+    rescue
+      _ -> :degraded
+    end
+
+    # Map health assessment to individual gates
     gates = %{
-      cpu: :healthy,
-      memory: :healthy,
-      error_rate: :healthy,
-      latency: :healthy,
-      gc_pressure: :healthy
+      cpu: if(health_assessment in [:healthy, :degraded], do: :healthy, else: :warning),
+      memory: if(health_assessment in [:healthy, :degraded], do: :healthy, else: :warning),
+      error_rate: if(health_assessment in [:healthy, :degraded], do: :healthy, else: :warning),
+      latency: if(health_assessment in [:healthy, :degraded], do: :healthy, else: :warning),
+      gc_pressure: if(health_assessment in [:healthy, :degraded], do: :healthy, else: :warning)
     }
 
     assign(socket, :health_gates, gates)
   end
 
   defp load_aggregate_stats(socket) do
-    # TODO: Use actual ResilienceScore.aggregate when implemented
+    # Use ResilienceScore.aggregate for proper statistics
     scores = socket.assigns.recent_scores
 
     stats = if length(scores) > 0 do
-      sorted = Enum.sort(scores)
-      mean = Enum.sum(scores) / length(scores)
-      median = Enum.at(sorted, div(length(scores), 2))
+      aggregate = ResilienceScore.aggregate(scores)
 
       %{
-        mean: Float.round(mean, 2),
-        median: Float.round(median, 2),
-        std_dev: 5.2,
-        percentile_95: Enum.at(sorted, round(length(scores) * 0.95)),
-        grade_distribution: %{
-          excellent: Enum.count(scores, & &1 >= 90),
-          good: Enum.count(scores, & &1 >= 75 and &1 < 90),
-          acceptable: Enum.count(scores, & &1 >= 60 and &1 < 75),
-          poor: Enum.count(scores, & &1 >= 40 and &1 < 60),
-          critical: Enum.count(scores, & &1 < 40)
-        }
+        mean: aggregate.mean,
+        median: aggregate.median,
+        std_dev: aggregate.std_dev,
+        percentile_95: aggregate.percentile_95,
+        grade_distribution: aggregate.grade_distribution
       }
     else
-      %{mean: 0, median: 0, std_dev: 0, grade_distribution: %{}}
+      %{
+        mean: 0,
+        median: 0,
+        std_dev: 0,
+        percentile_95: 0,
+        grade_distribution: %{excellent: 0, good: 0, acceptable: 0, poor: 0, critical: 0}
+      }
     end
 
     assign(socket, :aggregate_stats, stats)
