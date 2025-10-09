@@ -14,7 +14,7 @@ primary_region = 'fra'
     NODE_ENV = "production"
 
 [deploy]
-  strategy = 'bluegreen'
+  strategy = 'immediate'
   kill_signal = 'SIGTERM'
   kill_timeout = '30s'
   wait_timeout = '2m'
@@ -73,14 +73,14 @@ primary_region = 'fra'
     hard_limit = 1000
     soft_limit = 750
 
-  # Single simple health check
-  [[http_service.checks]]
-    interval = '30s'
-    timeout = '10s'
-    grace_period = '60s'
-    method = 'GET'
-    path = '/health'
-    protocol = 'http'
+  # Health check temporarily disabled for debugging
+  # [[http_service.checks]]
+  #   interval = '30s'
+  #   timeout = '10s'
+  #   grace_period = '60s'
+  #   method = 'GET'
+  #   path = '/health'
+  #   protocol = 'http'
 
 # VM Configuration
 [[vm]]

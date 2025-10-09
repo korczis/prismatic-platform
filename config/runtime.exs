@@ -232,14 +232,12 @@ if config_env() == :prod do
     # Conservative budget for production
     entropy_budget_per_hour:
       String.to_integer(System.get_env("CHAOS_BUDGET_PER_HOUR") || "50"),
-    intensity:
-      System.get_env("CHAOS_INTENSITY")
-      |> case do
-        "low" -> :low
-        "medium" -> :medium
-        "high" -> :high
-        _ -> :low
-      end,
+    intensity: case System.get_env("CHAOS_INTENSITY") do
+      "low" -> :low
+      "medium" -> :medium
+      "high" -> :high
+      _ -> :low
+    end,
 
     # Production persistence path
     ledger_wal_path:
