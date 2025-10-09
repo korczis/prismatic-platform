@@ -221,6 +221,13 @@ if config_env() == :prod do
   # CRITICAL: Chaos engineering in production requires explicit opt-in and
   # strict safety controls. Only production-safe layers are permitted.
 
+  chaos_intensity = case System.get_env("CHAOS_INTENSITY") do
+    "low" -> :low
+    "medium" -> :medium
+    "high" -> :high
+    _ -> :low
+  end
+
   config :prismatic, :chaos,
     # DISABLED by default in production - must be explicitly enabled
     enabled?: System.get_env("CHAOS_ENABLED") == "true",
@@ -232,12 +239,7 @@ if config_env() == :prod do
     # Conservative budget for production
     entropy_budget_per_hour:
       String.to_integer(System.get_env("CHAOS_BUDGET_PER_HOUR") || "50"),
-    intensity: case System.get_env("CHAOS_INTENSITY") do
-      "low" -> :low
-      "medium" -> :medium
-      "high" -> :high
-      _ -> :low
-    end,
+    intensity: chaos_intensity,
 
     # Production persistence path
     ledger_wal_path:
