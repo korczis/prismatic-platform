@@ -77,7 +77,12 @@ defmodule Prismatic.MCP.Tools do
       introspect_supervision_tree_tool(),
       introspect_processes_tool(),
       introspect_dependencies_tool(),
-      introspect_code_path_tool()
+      introspect_code_path_tool(),
+
+      # Routes diagnostics tools (Phoenix Router introspection)
+      routes_snapshot_tool(),
+      routes_coverage_tool(),
+      routes_scaffold_tool()
     ]
   end
 
@@ -1136,6 +1141,132 @@ defmodule Prismatic.MCP.Tools do
           lib_dir: %{type: "string"}
         },
         required: ["code_paths", "applications", "loaded_modules"]
+      }
+    }
+  end
+
+  defp routes_snapshot_tool do
+    %{
+      name: "routes.snapshot",
+      description: "Generate JSON snapshot of all Phoenix routes using direct BEAM introspection (Phoenix.Router.routes/1)",
+      category: "routes_diagnostics",
+      requires_auth: false,
+      requires_exec_permission: false,
+      input_schema: %{
+        type: "object",
+        properties: %{},
+        additionalProperties: false
+      },
+      output_schema: %{
+        type: "object",
+        properties: %{
+          generated_at: %{type: "string", format: "date-time", description: "Timestamp when snapshot was generated"},
+          total_routes: %{type: "integer", description: "Total number of routes"},
+          routes: %{
+            type: "array",
+            items: %{
+              type: "object",
+              properties: %{
+                verb: %{type: "string", description: "HTTP verb (GET, POST, etc.)"},
+                path: %{type: "string", description: "Route path pattern"},
+                controller: %{type: "string", description: "Controller module name"},
+                action: %{type: "string", description: "Controller action"},
+                helper: %{type: "string", description: "Route helper name"}
+              },
+              required: ["verb", "path", "controller", "action"]
+            }
+          }
+        },
+        required: ["generated_at", "total_routes", "routes"]
+      }
+    }
+  end
+
+  defp routes_coverage_tool do
+    %{
+      name: "routes.coverage",
+      description: "Analyze test coverage for Phoenix routes - identify which routes have tests and which don't",
+      category: "routes_diagnostics",
+      requires_auth: false,
+      requires_exec_permission: false,
+      input_schema: %{
+        type: "object",
+        properties: %{},
+        additionalProperties: false
+      },
+      output_schema: %{
+        type: "object",
+        properties: %{
+          total_routes: %{type: "integer", description: "Total number of routes analyzed"},
+          covered_routes: %{type: "integer", description: "Number of routes with tests"},
+          uncovered_routes: %{type: "integer", description: "Number of routes without tests"},
+          coverage_percentage: %{type: "number", description: "Percentage of routes with test coverage"},
+          routes: %{
+            type: "array",
+            items: %{
+              type: "object",
+              properties: %{
+                verb: %{type: "string"},
+                path: %{type: "string"},
+                controller: %{type: "string"},
+                action: %{type: "string"},
+                has_test: %{type: "boolean", description: "Whether this route has test coverage"}
+              }
+            }
+          },
+          missing_tests: %{
+            type: "array",
+            items: %{
+              type: "object",
+              properties: %{
+                verb: %{type: "string"},
+                path: %{type: "string"},
+                controller: %{type: "string"},
+                action: %{type: "string"}
+              }
+            },
+            description: "Routes that need test coverage"
+          },
+          generated_at: %{type: "string", format: "date-time"}
+        },
+        required: ["total_routes", "covered_routes", "uncovered_routes", "coverage_percentage"]
+      }
+    }
+  end
+
+  defp routes_scaffold_tool do
+    %{
+      name: "routes.scaffold",
+      description: "Get information about routes without test coverage - use CLI 'mix routes.scaffold' to generate actual test files",
+      category: "routes_diagnostics",
+      requires_auth: false,
+      requires_exec_permission: false,
+      input_schema: %{
+        type: "object",
+        properties: %{},
+        additionalProperties: false
+      },
+      output_schema: %{
+        type: "object",
+        properties: %{
+          message: %{type: "string", description: "Guidance message about using CLI"},
+          uncovered_routes: %{type: "integer", description: "Number of routes that need tests"},
+          missing_tests: %{
+            type: "array",
+            items: %{
+              type: "object",
+              properties: %{
+                verb: %{type: "string"},
+                path: %{type: "string"},
+                controller: %{type: "string"},
+                action: %{type: "string"}
+              }
+            },
+            description: "Routes that would have scaffolds generated"
+          },
+          note: %{type: "string", description: "Additional guidance"}
+        },
+        required: ["message", "uncovered_routes", "note"]
       }
     }
   end
