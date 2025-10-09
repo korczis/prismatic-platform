@@ -9,11 +9,15 @@ primary_region = 'fra'
 
 [build]
   dockerfile = 'Dockerfile'
+  [build.args]
+    MIX_ENV = "prod"
+    NODE_ENV = "production"
 
 [deploy]
-  strategy = 'immediate'
+  strategy = 'bluegreen'
   kill_signal = 'SIGTERM'
   kill_timeout = '30s'
+  wait_timeout = '2m'
 
 [env]
   # Core Configuration
@@ -21,7 +25,10 @@ primary_region = 'fra'
   MIX_ENV = 'prod'
   PHX_HOST = 'prismatic.fly.dev'
   PORT = '8080'
+
+  # Database Connection Pool
   POOL_SIZE = '15'
+  DB_POOL_SIZE = '15'
 
   # Phoenix
   PHOENIX_SERVE_ENDPOINTS = 'true'
@@ -30,18 +37,27 @@ primary_region = 'fra'
   RELEASE_DISTRIBUTION = 'name'
   RELEASE_COOKIE = 'prismatic-cluster-cookie-change-in-production-secure'
   DNS_CLUSTER_QUERY = 'prismatic.internal'
+  LIBCLUSTER_DEBUG = 'false'
+
+  # External Services
+  MEILISEARCH_URL = 'http://prismatic-meilisearch.internal:7700'
 
   # Security
   SECRET_KEY_BASE_REQUIRED = 'true'
 
   # Monitoring
   TELEMETRY_ENABLED = 'true'
+  METRICS_ENABLED = 'true'
+  ERROR_TRACKER_ENABLED = 'true'
   LOG_LEVEL = 'info'
 
-# Persistent Volume
+# Persistent Volume with Configuration
 [[mounts]]
   source = 'prismatic_data'
   destination = '/app/data'
+  initial_size = '5gb'
+  add_size_gb = 1
+  snapshot_retention = 5
 
 # HTTP Service with Single Working Health Check
 [http_service]
