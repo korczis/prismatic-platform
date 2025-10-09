@@ -2438,10 +2438,10 @@ Hooks.EventsAutoScroll = {
       this.scrollButton.remove();
     }
   }
-  },
+};
 
-  // Resilience Score Chart Hook for Chaos Engineering Dashboard
-  ResilienceChart: {
+// Resilience Score Chart Hook for Chaos Engineering Dashboard
+Hooks.ResilienceChart = {
     mounted() {
       this.initChart();
       this.handleEvent('update-charts', (data) => {
