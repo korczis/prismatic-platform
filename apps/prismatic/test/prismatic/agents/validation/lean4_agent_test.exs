@@ -1,5 +1,6 @@
 defmodule Prismatic.Agents.Validation.Lean4AgentTest do
   use ExUnit.Case, async: true
+  import Mock
 
   alias Prismatic.Agents.Validation.Lean4Agent
   alias Prismatic.Agents.Validation.Lean4Engine
@@ -399,7 +400,6 @@ defmodule Prismatic.Agents.Validation.Lean4AgentTest do
         assert result.formal_assertions_count == 3
         assert result.verification_status == :all_verified
       end
-      end
     end
   end
 
@@ -442,8 +442,8 @@ defmodule Prismatic.Agents.Validation.Lean4AgentTest do
     test "handles already loaded library", %{agent_state: state} do
       # Pre-populate the theorem libraries
       custom_state = %{
-        state.custom_state |
-        theorem_libraries: %{"financial_math" => 100}
+        state.custom_state
+        | theorem_libraries: %{"financial_math" => 100}
       }
       state_with_library = %{state | custom_state: custom_state}
 
@@ -452,7 +452,6 @@ defmodule Prismatic.Agents.Validation.Lean4AgentTest do
         library_name: "financial_mathematics",
         domain: "financial_math",
         force_reload: false
-      }
       }
 
       assert {:ok, result, _new_state} = Lean4Agent.handle_task(task, state_with_library)
@@ -612,19 +611,17 @@ defmodule Prismatic.Agents.Validation.Lean4AgentTest do
         %{type: "check_types", expression: "true"}
       ]
 
-      with_mocks([
-        {Lean4Engine, [], [
-          verify_theorem: fn _engine, _theorem, _opts ->
-            {:ok, %{status: :verified, theorem_name: "t1", verification_time_ms: 100}}
-          end,
-          synthesize_proof: fn _engine, _proposition, _opts ->
-            {:ok, %{proposition: "True", proof: "by trivial", synthesis_time_ms: 50}}
-          end,
-          check_types: fn _engine, _expression, _expected_type ->
-            {:ok, %{expression: "true", type: "Bool", well_typed: true}}
-          end
-        ]}
-      ]) do
+      with_mock Lean4Engine, [
+        verify_theorem: fn _engine, _theorem, _opts ->
+          {:ok, %{status: :verified, theorem_name: "t1", verification_time_ms: 100}}
+        end,
+        synthesize_proof: fn _engine, _proposition, _opts ->
+          {:ok, %{proposition: "True", proof: "by trivial", synthesis_time_ms: 50}}
+        end,
+        check_types: fn _engine, _expression, _expected_type ->
+          {:ok, %{expression: "true", type: "Bool", well_typed: true}}
+        end
+      ] do
         final_state = Enum.reduce(tasks, state, fn task, current_state ->
           case Lean4Agent.handle_task(task, current_state) do
             {:ok, _result, new_state} -> new_state
@@ -644,10 +641,4 @@ defmodule Prismatic.Agents.Validation.Lean4AgentTest do
     end
   end
 
-  # Helper function to create mock for multiple modules
-  defp with_mocks(mocks, test_func) do
-    Enum.reduce(mocks, test_func, fn {module, opts, functions}, acc ->
-      fn -> with_mock(module, opts, functions, acc) end
-    end).()
-  end
 end

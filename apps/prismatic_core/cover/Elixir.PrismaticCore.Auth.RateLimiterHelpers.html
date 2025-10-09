@@ -140,7 +140,7 @@ td.source {
 </head>
 <body>
 <h1><code>cover/Elixir.PrismaticCore.Auth.RateLimiterHelpers.html</code></h1>
-<footer><p>File generated from <code>/Users/korczis/dev/prismatic-platform/apps/prismatic_core/lib/prismatic_core/auth/rate_limiter_helpers.ex</code> by <a href="http://erlang.org/doc/man/cover.html">cover</a> at 2025-10-08 at 20:03:55</p></footer>
+<footer><p>File generated from <code>/Users/korczis/dev/prismatic-platform/apps/prismatic_core/lib/prismatic_core/auth/rate_limiter_helpers.ex</code> by <a href="http://erlang.org/doc/man/cover.html">cover</a> at 2025-10-09 at 02:19:50</p></footer>
 <table>
 <tbody>
 <tr>
@@ -740,12 +740,12 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L120"><a href="#L120">120</a></td>
-<td class="hits">7</td>
+<td class="hits">9</td>
 <td class="source"><code>  def rate_limit_user(conn, category, opts \\ []) do</code></td>
 </tr>
 <tr class="hit">
 <td class="line" id="L121"><a href="#L121">121</a></td>
-<td class="hits">31</td>
+<td class="hits">37</td>
 <td class="source"><code>    case get_user_id(conn) do</code></td>
 </tr>
 <tr>
@@ -755,12 +755,12 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L123"><a href="#L123">123</a></td>
-<td class="hits">26</td>
+<td class="hits">30</td>
 <td class="source"><code>        identifier = "user:#{user_id}"</code></td>
 </tr>
 <tr class="hit">
 <td class="line" id="L124"><a href="#L124">124</a></td>
-<td class="hits">26</td>
+<td class="hits">30</td>
 <td class="source"><code>        RateLimiter.check_rate_limit(identifier, category, opts)</code></td>
 </tr>
 <tr>
@@ -770,7 +770,7 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L126"><a href="#L126">126</a></td>
-<td class="hits">4</td>
+<td class="hits">7</td>
 <td class="source"><code>        Logger.warning("Rate limiting failed: no user in connection")</code></td>
 </tr>
 <tr>
@@ -915,17 +915,17 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L155"><a href="#L155">155</a></td>
-<td class="hits">12</td>
+<td class="hits">30</td>
 <td class="source"><code>    ip_address = get_client_ip(conn)</code></td>
 </tr>
-<tr class="miss">
+<tr class="hit">
 <td class="line" id="L156"><a href="#L156">156</a></td>
-<td class="hits"><pre style="display: inline;">:-(</pre></td>
+<td class="hits">30</td>
 <td class="source"><code>    identifier = "ip:#{ip_address}"</code></td>
 </tr>
-<tr class="miss">
+<tr class="hit">
 <td class="line" id="L157"><a href="#L157">157</a></td>
-<td class="hits"><pre style="display: inline;">:-(</pre></td>
+<td class="hits">30</td>
 <td class="source"><code>    RateLimiter.check_rate_limit(identifier, category, opts)</code></td>
 </tr>
 <tr>
@@ -1275,17 +1275,17 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L227"><a href="#L227">227</a></td>
-<td class="hits">20</td>
+<td class="hits">28</td>
 <td class="source"><code>    strategies = Keyword.get(opts, :strategies, [:user, :ip])</code></td>
 </tr>
 <tr class="hit">
 <td class="line" id="L228"><a href="#L228">228</a></td>
-<td class="hits">20</td>
+<td class="hits">28</td>
 <td class="source"><code>    user_multiplier = Keyword.get(opts, :user_multiplier, 1.0)</code></td>
 </tr>
 <tr class="hit">
 <td class="line" id="L229"><a href="#L229">229</a></td>
-<td class="hits">20</td>
+<td class="hits">28</td>
 <td class="source"><code>    ip_multiplier = Keyword.get(opts, :ip_multiplier, 0.5)</code></td>
 </tr>
 <tr>
@@ -1305,12 +1305,12 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L233"><a href="#L233">233</a></td>
-<td class="hits">20</td>
+<td class="hits">28</td>
 <td class="source"><code>    |&gt; Enum.reduce_while(:ok, fn strategy, _acc -&gt;</code></td>
 </tr>
 <tr class="hit">
 <td class="line" id="L234"><a href="#L234">234</a></td>
-<td class="hits">22</td>
+<td class="hits">33</td>
 <td class="source"><code>      result = case strategy do</code></td>
 </tr>
 <tr>
@@ -1320,12 +1320,12 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L236"><a href="#L236">236</a></td>
-<td class="hits">15</td>
+<td class="hits">18</td>
 <td class="source"><code>          user_opts = apply_multiplier(opts, user_multiplier)</code></td>
 </tr>
 <tr class="hit">
 <td class="line" id="L237"><a href="#L237">237</a></td>
-<td class="hits">15</td>
+<td class="hits">18</td>
 <td class="source"><code>          rate_limit_user(conn, category, user_opts)</code></td>
 </tr>
 <tr>
@@ -1335,12 +1335,12 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L239"><a href="#L239">239</a></td>
-<td class="hits">4</td>
+<td class="hits">12</td>
 <td class="source"><code>          ip_opts = apply_multiplier(opts, ip_multiplier)</code></td>
 </tr>
 <tr class="hit">
 <td class="line" id="L240"><a href="#L240">240</a></td>
-<td class="hits">4</td>
+<td class="hits">12</td>
 <td class="source"><code>          rate_limit_ip(conn, category, ip_opts)</code></td>
 </tr>
 <tr>
@@ -1365,22 +1365,22 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L245"><a href="#L245">245</a></td>
-<td class="hits">18</td>
+<td class="hits">33</td>
 <td class="source"><code>      case result do</code></td>
 </tr>
 <tr class="hit">
 <td class="line" id="L246"><a href="#L246">246</a></td>
-<td class="hits">13</td>
+<td class="hits">22</td>
 <td class="source"><code>        :ok -&gt; {:cont, :ok}</code></td>
 </tr>
 <tr class="hit">
 <td class="line" id="L247"><a href="#L247">247</a></td>
-<td class="hits">1</td>
+<td class="hits">3</td>
 <td class="source"><code>        {:error, :no_user} -&gt; {:cont, :ok}  # Continue if user not available</code></td>
 </tr>
 <tr class="hit">
 <td class="line" id="L248"><a href="#L248">248</a></td>
-<td class="hits">4</td>
+<td class="hits">8</td>
 <td class="source"><code>        error -&gt; {:halt, error}  # Stop on rate limit or other errors</code></td>
 </tr>
 <tr>
@@ -1525,7 +1525,7 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L277"><a href="#L277">277</a></td>
-<td class="hits">6</td>
+<td class="hits">7</td>
 <td class="source"><code>    identifier = case strategy do</code></td>
 </tr>
 <tr>
@@ -1558,14 +1558,14 @@ td.source {
 <td class="hits"></td>
 <td class="source"><code>      :ip -&gt;</code></td>
 </tr>
-<tr class="miss">
+<tr class="hit">
 <td class="line" id="L284"><a href="#L284">284</a></td>
-<td class="hits"><pre style="display: inline;">:-(</pre></td>
+<td class="hits">1</td>
 <td class="source"><code>        ip_address = get_client_ip(conn)</code></td>
 </tr>
-<tr class="miss">
+<tr class="hit">
 <td class="line" id="L285"><a href="#L285">285</a></td>
-<td class="hits"><pre style="display: inline;">:-(</pre></td>
+<td class="hits">1</td>
 <td class="source"><code>        {:ok, "ip:#{ip_address}"}</code></td>
 </tr>
 <tr class="hit">
@@ -1590,12 +1590,12 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L290"><a href="#L290">290</a></td>
-<td class="hits">6</td>
+<td class="hits">7</td>
 <td class="source"><code>    case identifier do</code></td>
 </tr>
 <tr class="hit">
 <td class="line" id="L291"><a href="#L291">291</a></td>
-<td class="hits">4</td>
+<td class="hits">5</td>
 <td class="source"><code>      {:ok, id} -&gt; RateLimiter.get_rate_limit_status(id, category)</code></td>
 </tr>
 <tr class="hit">
@@ -2150,411 +2150,421 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L402"><a href="#L402">402</a></td>
-<td class="hits">36</td>
+<td class="hits">42</td>
 <td class="source"><code>    cond do</code></td>
 </tr>
 <tr class="hit">
 <td class="line" id="L403"><a href="#L403">403</a></td>
-<td class="hits">36</td>
+<td class="hits">42</td>
 <td class="source"><code>      Map.has_key?(conn.assigns, :current_user) and</code></td>
 </tr>
 <tr class="hit">
 <td class="line" id="L404"><a href="#L404">404</a></td>
-<td class="hits">28</td>
-<td class="source"><code>      Map.has_key?(conn.assigns.current_user, :id) -&gt;</code></td>
+<td class="hits">32</td>
+<td class="source"><code>      not is_nil(conn.assigns.current_user) and</code></td>
 </tr>
 <tr class="hit">
 <td class="line" id="L405"><a href="#L405">405</a></td>
-<td class="hits">26</td>
+<td class="hits">31</td>
+<td class="source"><code>      is_map(conn.assigns.current_user) and</code></td>
+</tr>
+<tr class="hit">
+<td class="line" id="L406"><a href="#L406">406</a></td>
+<td class="hits">31</td>
+<td class="source"><code>      Map.has_key?(conn.assigns.current_user, :id) -&gt;</code></td>
+</tr>
+<tr class="hit">
+<td class="line" id="L407"><a href="#L407">407</a></td>
+<td class="hits">30</td>
 <td class="source"><code>        {:ok, conn.assigns.current_user.id}</code></td>
 </tr>
 <tr>
-<td class="line" id="L406"><a href="#L406">406</a></td>
+<td class="line" id="L408"><a href="#L408">408</a></td>
 <td class="hits"></td>
 <td class="source"><code></code></td>
 </tr>
 <tr class="hit">
-<td class="line" id="L407"><a href="#L407">407</a></td>
-<td class="hits">9</td>
+<td class="line" id="L409"><a href="#L409">409</a></td>
+<td class="hits">12</td>
 <td class="source"><code>      Map.has_key?(conn.assigns, :user_id) -&gt;</code></td>
 </tr>
 <tr class="hit">
-<td class="line" id="L408"><a href="#L408">408</a></td>
+<td class="line" id="L410"><a href="#L410">410</a></td>
 <td class="hits">3</td>
 <td class="source"><code>        {:ok, conn.assigns.user_id}</code></td>
 </tr>
 <tr>
-<td class="line" id="L409"><a href="#L409">409</a></td>
+<td class="line" id="L411"><a href="#L411">411</a></td>
 <td class="hits"></td>
 <td class="source"><code></code></td>
 </tr>
 <tr class="hit">
-<td class="line" id="L410"><a href="#L410">410</a></td>
-<td class="hits">6</td>
-<td class="source"><code>      true -&gt;</code></td>
-</tr>
-<tr>
-<td class="line" id="L411"><a href="#L411">411</a></td>
-<td class="hits"></td>
-<td class="source"><code>        {:error, :no_user}</code></td>
-</tr>
-<tr>
 <td class="line" id="L412"><a href="#L412">412</a></td>
-<td class="hits"></td>
-<td class="source"><code>    end</code></td>
+<td class="hits">9</td>
+<td class="source"><code>      true -&gt;</code></td>
 </tr>
 <tr>
 <td class="line" id="L413"><a href="#L413">413</a></td>
 <td class="hits"></td>
-<td class="source"><code>  end</code></td>
+<td class="source"><code>        {:error, :no_user}</code></td>
 </tr>
 <tr>
 <td class="line" id="L414"><a href="#L414">414</a></td>
 <td class="hits"></td>
-<td class="source"><code></code></td>
+<td class="source"><code>    end</code></td>
 </tr>
 <tr>
 <td class="line" id="L415"><a href="#L415">415</a></td>
 <td class="hits"></td>
-<td class="source"><code>  # Extracts client IP address from Phoenix connection</code></td>
+<td class="source"><code>  end</code></td>
 </tr>
 <tr>
 <td class="line" id="L416"><a href="#L416">416</a></td>
 <td class="hits"></td>
-<td class="source"><code>  defp get_client_ip(conn) do</code></td>
+<td class="source"><code></code></td>
 </tr>
 <tr>
 <td class="line" id="L417"><a href="#L417">417</a></td>
 <td class="hits"></td>
+<td class="source"><code>  # Extracts client IP address from Phoenix connection</code></td>
+</tr>
+<tr>
+<td class="line" id="L418"><a href="#L418">418</a></td>
+<td class="hits"></td>
+<td class="source"><code>  defp get_client_ip(conn) do</code></td>
+</tr>
+<tr>
+<td class="line" id="L419"><a href="#L419">419</a></td>
+<td class="hits"></td>
 <td class="source"><code>    # Check for forwarded headers first (proxy/load balancer)</code></td>
 </tr>
 <tr class="hit">
-<td class="line" id="L418"><a href="#L418">418</a></td>
-<td class="hits">12</td>
+<td class="line" id="L420"><a href="#L420">420</a></td>
+<td class="hits">31</td>
 <td class="source"><code>    forwarded_ip =</code></td>
 </tr>
-<tr class="miss">
-<td class="line" id="L419"><a href="#L419">419</a></td>
-<td class="hits"><pre style="display: inline;">:-(</pre></td>
+<tr class="hit">
+<td class="line" id="L421"><a href="#L421">421</a></td>
+<td class="hits">6</td>
 <td class="source"><code>      get_req_header(conn, "x-forwarded-for") |&gt; List.first() ||</code></td>
 </tr>
-<tr class="miss">
-<td class="line" id="L420"><a href="#L420">420</a></td>
-<td class="hits"><pre style="display: inline;">:-(</pre></td>
-<td class="source"><code>      get_req_header(conn, "x-real-ip") |&gt; List.first()</code></td>
-</tr>
-<tr>
-<td class="line" id="L421"><a href="#L421">421</a></td>
-<td class="hits"></td>
-<td class="source"><code></code></td>
-</tr>
-<tr class="miss">
+<tr class="hit">
 <td class="line" id="L422"><a href="#L422">422</a></td>
-<td class="hits"><pre style="display: inline;">:-(</pre></td>
-<td class="source"><code>    if forwarded_ip do</code></td>
+<td class="hits">25</td>
+<td class="source"><code>      get_req_header(conn, "x-real-ip") |&gt; List.first()</code></td>
 </tr>
 <tr>
 <td class="line" id="L423"><a href="#L423">423</a></td>
 <td class="hits"></td>
-<td class="source"><code>      # Take first IP if multiple (comma-separated)</code></td>
+<td class="source"><code></code></td>
 </tr>
-<tr class="miss">
+<tr class="hit">
 <td class="line" id="L424"><a href="#L424">424</a></td>
-<td class="hits"><pre style="display: inline;">:-(</pre></td>
-<td class="source"><code>      forwarded_ip |&gt; String.split(",") |&gt; List.first() |&gt; String.trim()</code></td>
+<td class="hits">31</td>
+<td class="source"><code>    if forwarded_ip do</code></td>
 </tr>
 <tr>
 <td class="line" id="L425"><a href="#L425">425</a></td>
 <td class="hits"></td>
-<td class="source"><code>    else</code></td>
+<td class="source"><code>      # Take first IP if multiple (comma-separated)</code></td>
+</tr>
+<tr class="hit">
+<td class="line" id="L426"><a href="#L426">426</a></td>
+<td class="hits">9</td>
+<td class="source"><code>      forwarded_ip |&gt; String.split(",") |&gt; List.first() |&gt; String.trim()</code></td>
 </tr>
 <tr>
-<td class="line" id="L426"><a href="#L426">426</a></td>
-<td class="hits"></td>
-<td class="source"><code>      # Fall back to remote IP</code></td>
-</tr>
-<tr class="miss">
 <td class="line" id="L427"><a href="#L427">427</a></td>
-<td class="hits"><pre style="display: inline;">:-(</pre></td>
-<td class="source"><code>      conn.remote_ip |&gt; :inet.ntoa() |&gt; to_string()</code></td>
+<td class="hits"></td>
+<td class="source"><code>    else</code></td>
 </tr>
 <tr>
 <td class="line" id="L428"><a href="#L428">428</a></td>
 <td class="hits"></td>
-<td class="source"><code>    end</code></td>
+<td class="source"><code>      # Fall back to remote IP</code></td>
 </tr>
-<tr>
+<tr class="hit">
 <td class="line" id="L429"><a href="#L429">429</a></td>
-<td class="hits"></td>
-<td class="source"><code>  end</code></td>
+<td class="hits">22</td>
+<td class="source"><code>      conn.remote_ip |&gt; :inet.ntoa() |&gt; to_string()</code></td>
 </tr>
 <tr>
 <td class="line" id="L430"><a href="#L430">430</a></td>
 <td class="hits"></td>
-<td class="source"><code></code></td>
+<td class="source"><code>    end</code></td>
 </tr>
 <tr>
 <td class="line" id="L431"><a href="#L431">431</a></td>
 <td class="hits"></td>
-<td class="source"><code>  # Applies multiplier to rate limit options</code></td>
+<td class="source"><code>  end</code></td>
 </tr>
 <tr>
 <td class="line" id="L432"><a href="#L432">432</a></td>
 <td class="hits"></td>
-<td class="source"><code>  defp apply_multiplier(opts, multiplier) when multiplier != 1.0 do</code></td>
+<td class="source"><code></code></td>
 </tr>
 <tr>
 <td class="line" id="L433"><a href="#L433">433</a></td>
 <td class="hits"></td>
+<td class="source"><code>  # Applies multiplier to rate limit options</code></td>
+</tr>
+<tr>
+<td class="line" id="L434"><a href="#L434">434</a></td>
+<td class="hits"></td>
+<td class="source"><code>  defp apply_multiplier(opts, multiplier) when multiplier != 1.0 do</code></td>
+</tr>
+<tr>
+<td class="line" id="L435"><a href="#L435">435</a></td>
+<td class="hits"></td>
 <td class="source"><code>    opts</code></td>
 </tr>
 <tr class="hit">
-<td class="line" id="L434"><a href="#L434">434</a></td>
-<td class="hits">14</td>
+<td class="line" id="L436"><a href="#L436">436</a></td>
+<td class="hits">16</td>
 <td class="source"><code>    |&gt; Keyword.update(:max_requests, nil, fn</code></td>
 </tr>
 <tr class="miss">
-<td class="line" id="L435"><a href="#L435">435</a></td>
+<td class="line" id="L437"><a href="#L437">437</a></td>
 <td class="hits"><pre style="display: inline;">:-(</pre></td>
 <td class="source"><code>      nil -&gt; nil</code></td>
 </tr>
 <tr class="hit">
-<td class="line" id="L436"><a href="#L436">436</a></td>
-<td class="hits">14</td>
+<td class="line" id="L438"><a href="#L438">438</a></td>
+<td class="hits">16</td>
 <td class="source"><code>      requests -&gt; round(requests * multiplier)</code></td>
 </tr>
 <tr>
-<td class="line" id="L437"><a href="#L437">437</a></td>
+<td class="line" id="L439"><a href="#L439">439</a></td>
 <td class="hits"></td>
 <td class="source"><code>    end)</code></td>
-</tr>
-<tr>
-<td class="line" id="L438"><a href="#L438">438</a></td>
-<td class="hits"></td>
-<td class="source"><code>  end</code></td>
-</tr>
-<tr class="hit">
-<td class="line" id="L439"><a href="#L439">439</a></td>
-<td class="hits">5</td>
-<td class="source"><code>  defp apply_multiplier(opts, _), do: opts</code></td>
 </tr>
 <tr>
 <td class="line" id="L440"><a href="#L440">440</a></td>
 <td class="hits"></td>
-<td class="source"><code></code></td>
+<td class="source"><code>  end</code></td>
 </tr>
-<tr>
+<tr class="hit">
 <td class="line" id="L441"><a href="#L441">441</a></td>
-<td class="hits"></td>
-<td class="source"><code>  # Default rate limit response</code></td>
+<td class="hits">14</td>
+<td class="source"><code>  defp apply_multiplier(opts, _), do: opts</code></td>
 </tr>
 <tr>
 <td class="line" id="L442"><a href="#L442">442</a></td>
 <td class="hits"></td>
-<td class="source"><code>  defp default_rate_limit_response(conn, _category, retry_after_ms) do</code></td>
+<td class="source"><code></code></td>
 </tr>
-<tr class="miss">
+<tr>
 <td class="line" id="L443"><a href="#L443">443</a></td>
-<td class="hits"><pre style="display: inline;">:-(</pre></td>
-<td class="source"><code>    retry_after_seconds = div(retry_after_ms, 1000)</code></td>
+<td class="hits"></td>
+<td class="source"><code>  # Default rate limit response</code></td>
 </tr>
 <tr>
 <td class="line" id="L444"><a href="#L444">444</a></td>
 <td class="hits"></td>
-<td class="source"><code></code></td>
+<td class="source"><code>  defp default_rate_limit_response(conn, _category, retry_after_ms) do</code></td>
 </tr>
 <tr class="miss">
 <td class="line" id="L445"><a href="#L445">445</a></td>
 <td class="hits"><pre style="display: inline;">:-(</pre></td>
-<td class="source"><code>    response_body = %{</code></td>
+<td class="source"><code>    retry_after_seconds = div(retry_after_ms, 1000)</code></td>
 </tr>
 <tr>
 <td class="line" id="L446"><a href="#L446">446</a></td>
 <td class="hits"></td>
-<td class="source"><code>      error: "Rate limit exceeded",</code></td>
+<td class="source"><code></code></td>
 </tr>
-<tr>
+<tr class="miss">
 <td class="line" id="L447"><a href="#L447">447</a></td>
-<td class="hits"></td>
-<td class="source"><code>      message: "Too many requests. Please try again later.",</code></td>
+<td class="hits"><pre style="display: inline;">:-(</pre></td>
+<td class="source"><code>    response_body = %{</code></td>
 </tr>
 <tr>
 <td class="line" id="L448"><a href="#L448">448</a></td>
 <td class="hits"></td>
-<td class="source"><code>      retry_after_seconds: retry_after_seconds</code></td>
+<td class="source"><code>      error: "Rate limit exceeded",</code></td>
 </tr>
 <tr>
 <td class="line" id="L449"><a href="#L449">449</a></td>
 <td class="hits"></td>
-<td class="source"><code>    }</code></td>
+<td class="source"><code>      message: "Too many requests. Please try again later.",</code></td>
 </tr>
 <tr>
 <td class="line" id="L450"><a href="#L450">450</a></td>
 <td class="hits"></td>
-<td class="source"><code></code></td>
+<td class="source"><code>      retry_after_seconds: retry_after_seconds</code></td>
 </tr>
 <tr>
 <td class="line" id="L451"><a href="#L451">451</a></td>
 <td class="hits"></td>
-<td class="source"><code>    # Try Phoenix JSON response first, fall back to basic response</code></td>
+<td class="source"><code>    }</code></td>
 </tr>
-<tr class="miss">
+<tr>
 <td class="line" id="L452"><a href="#L452">452</a></td>
-<td class="hits"><pre style="display: inline;">:-(</pre></td>
-<td class="source"><code>    try do</code></td>
+<td class="hits"></td>
+<td class="source"><code></code></td>
 </tr>
 <tr>
 <td class="line" id="L453"><a href="#L453">453</a></td>
 <td class="hits"></td>
-<td class="source"><code>      # Use apply to avoid compile-time dependency on Phoenix</code></td>
+<td class="source"><code>    # Try Phoenix JSON response first, fall back to basic response</code></td>
 </tr>
 <tr class="miss">
 <td class="line" id="L454"><a href="#L454">454</a></td>
 <td class="hits"><pre style="display: inline;">:-(</pre></td>
-<td class="source"><code>      conn_with_headers = conn</code></td>
+<td class="source"><code>    try do</code></td>
 </tr>
 <tr>
 <td class="line" id="L455"><a href="#L455">455</a></td>
 <td class="hits"></td>
-<td class="source"><code>        |&gt; Plug.Conn.put_status(:too_many_requests)</code></td>
+<td class="source"><code>      # Use apply to avoid compile-time dependency on Phoenix</code></td>
 </tr>
 <tr class="miss">
 <td class="line" id="L456"><a href="#L456">456</a></td>
 <td class="hits"><pre style="display: inline;">:-(</pre></td>
-<td class="source"><code>        |&gt; Plug.Conn.put_resp_header("retry-after", to_string(retry_after_seconds))</code></td>
+<td class="source"><code>      conn_with_headers = conn</code></td>
 </tr>
 <tr>
 <td class="line" id="L457"><a href="#L457">457</a></td>
 <td class="hits"></td>
-<td class="source"><code></code></td>
-</tr>
-<tr>
-<td class="line" id="L458"><a href="#L458">458</a></td>
-<td class="hits"></td>
-<td class="source"><code>      apply(Phoenix.Controller, :json, [conn_with_headers, response_body])</code></td>
-</tr>
-<tr class="miss">
-<td class="line" id="L459"><a href="#L459">459</a></td>
-<td class="hits"><pre style="display: inline;">:-(</pre></td>
-<td class="source"><code>      |&gt; Plug.Conn.halt()</code></td>
-</tr>
-<tr>
-<td class="line" id="L460"><a href="#L460">460</a></td>
-<td class="hits"></td>
-<td class="source"><code>    rescue</code></td>
-</tr>
-<tr>
-<td class="line" id="L461"><a href="#L461">461</a></td>
-<td class="hits"></td>
-<td class="source"><code>      UndefinedFunctionError -&gt;</code></td>
-</tr>
-<tr>
-<td class="line" id="L462"><a href="#L462">462</a></td>
-<td class="hits"></td>
-<td class="source"><code>        # Fallback when Phoenix is not available</code></td>
-</tr>
-<tr>
-<td class="line" id="L463"><a href="#L463">463</a></td>
-<td class="hits"></td>
-<td class="source"><code>        conn</code></td>
-</tr>
-<tr>
-<td class="line" id="L464"><a href="#L464">464</a></td>
-<td class="hits"></td>
 <td class="source"><code>        |&gt; Plug.Conn.put_status(:too_many_requests)</code></td>
 </tr>
 <tr class="miss">
-<td class="line" id="L465"><a href="#L465">465</a></td>
+<td class="line" id="L458"><a href="#L458">458</a></td>
 <td class="hits"><pre style="display: inline;">:-(</pre></td>
 <td class="source"><code>        |&gt; Plug.Conn.put_resp_header("retry-after", to_string(retry_after_seconds))</code></td>
 </tr>
 <tr>
+<td class="line" id="L459"><a href="#L459">459</a></td>
+<td class="hits"></td>
+<td class="source"><code></code></td>
+</tr>
+<tr>
+<td class="line" id="L460"><a href="#L460">460</a></td>
+<td class="hits"></td>
+<td class="source"><code>      apply(Phoenix.Controller, :json, [conn_with_headers, response_body])</code></td>
+</tr>
+<tr class="miss">
+<td class="line" id="L461"><a href="#L461">461</a></td>
+<td class="hits"><pre style="display: inline;">:-(</pre></td>
+<td class="source"><code>      |&gt; Plug.Conn.halt()</code></td>
+</tr>
+<tr>
+<td class="line" id="L462"><a href="#L462">462</a></td>
+<td class="hits"></td>
+<td class="source"><code>    rescue</code></td>
+</tr>
+<tr>
+<td class="line" id="L463"><a href="#L463">463</a></td>
+<td class="hits"></td>
+<td class="source"><code>      UndefinedFunctionError -&gt;</code></td>
+</tr>
+<tr>
+<td class="line" id="L464"><a href="#L464">464</a></td>
+<td class="hits"></td>
+<td class="source"><code>        # Fallback when Phoenix is not available</code></td>
+</tr>
+<tr>
+<td class="line" id="L465"><a href="#L465">465</a></td>
+<td class="hits"></td>
+<td class="source"><code>        conn</code></td>
+</tr>
+<tr>
 <td class="line" id="L466"><a href="#L466">466</a></td>
+<td class="hits"></td>
+<td class="source"><code>        |&gt; Plug.Conn.put_status(:too_many_requests)</code></td>
+</tr>
+<tr class="miss">
+<td class="line" id="L467"><a href="#L467">467</a></td>
+<td class="hits"><pre style="display: inline;">:-(</pre></td>
+<td class="source"><code>        |&gt; Plug.Conn.put_resp_header("retry-after", to_string(retry_after_seconds))</code></td>
+</tr>
+<tr>
+<td class="line" id="L468"><a href="#L468">468</a></td>
 <td class="hits"></td>
 <td class="source"><code>        |&gt; Plug.Conn.put_resp_header("content-type", "application/json")</code></td>
 </tr>
 <tr>
-<td class="line" id="L467"><a href="#L467">467</a></td>
+<td class="line" id="L469"><a href="#L469">469</a></td>
 <td class="hits"></td>
 <td class="source"><code>        |&gt; Plug.Conn.send_resp(:too_many_requests, Jason.encode!(response_body))</code></td>
 </tr>
 <tr class="miss">
-<td class="line" id="L468"><a href="#L468">468</a></td>
+<td class="line" id="L470"><a href="#L470">470</a></td>
 <td class="hits"><pre style="display: inline;">:-(</pre></td>
 <td class="source"><code>        |&gt; Plug.Conn.halt()</code></td>
 </tr>
 <tr>
-<td class="line" id="L469"><a href="#L469">469</a></td>
+<td class="line" id="L471"><a href="#L471">471</a></td>
 <td class="hits"></td>
 <td class="source"><code>    end</code></td>
 </tr>
 <tr>
-<td class="line" id="L470"><a href="#L470">470</a></td>
-<td class="hits"></td>
-<td class="source"><code>  end</code></td>
-</tr>
-<tr>
-<td class="line" id="L471"><a href="#L471">471</a></td>
-<td class="hits"></td>
-<td class="source"><code></code></td>
-</tr>
-<tr>
 <td class="line" id="L472"><a href="#L472">472</a></td>
 <td class="hits"></td>
-<td class="source"><code>  # Helper to get request headers</code></td>
+<td class="source"><code>  end</code></td>
 </tr>
 <tr>
 <td class="line" id="L473"><a href="#L473">473</a></td>
 <td class="hits"></td>
-<td class="source"><code>  defp get_req_header(conn, header) do</code></td>
+<td class="source"><code></code></td>
 </tr>
-<tr class="hit">
+<tr>
 <td class="line" id="L474"><a href="#L474">474</a></td>
-<td class="hits">12</td>
-<td class="source"><code>    Plug.Conn.get_req_header(conn, header)</code></td>
+<td class="hits"></td>
+<td class="source"><code>  # Helper to get request headers</code></td>
 </tr>
 <tr>
 <td class="line" id="L475"><a href="#L475">475</a></td>
 <td class="hits"></td>
-<td class="source"><code>  end</code></td>
+<td class="source"><code>  defp get_req_header(conn, header) do</code></td>
 </tr>
-<tr>
+<tr class="hit">
 <td class="line" id="L476"><a href="#L476">476</a></td>
-<td class="hits"></td>
-<td class="source"><code></code></td>
+<td class="hits">56</td>
+<td class="source"><code>    Plug.Conn.get_req_header(conn, header)</code></td>
 </tr>
 <tr>
 <td class="line" id="L477"><a href="#L477">477</a></td>
 <td class="hits"></td>
-<td class="source"><code>  # Helper to merge response headers</code></td>
+<td class="source"><code>  end</code></td>
 </tr>
 <tr>
 <td class="line" id="L478"><a href="#L478">478</a></td>
 <td class="hits"></td>
+<td class="source"><code></code></td>
+</tr>
+<tr>
+<td class="line" id="L479"><a href="#L479">479</a></td>
+<td class="hits"></td>
+<td class="source"><code>  # Helper to merge response headers</code></td>
+</tr>
+<tr>
+<td class="line" id="L480"><a href="#L480">480</a></td>
+<td class="hits"></td>
 <td class="source"><code>  defp merge_resp_headers(conn, headers) do</code></td>
 </tr>
 <tr class="miss">
-<td class="line" id="L479"><a href="#L479">479</a></td>
+<td class="line" id="L481"><a href="#L481">481</a></td>
 <td class="hits"><pre style="display: inline;">:-(</pre></td>
 <td class="source"><code>    Enum.reduce(headers, conn, fn {key, value}, acc -&gt;</code></td>
 </tr>
 <tr class="miss">
-<td class="line" id="L480"><a href="#L480">480</a></td>
+<td class="line" id="L482"><a href="#L482">482</a></td>
 <td class="hits"><pre style="display: inline;">:-(</pre></td>
 <td class="source"><code>      Plug.Conn.put_resp_header(acc, key, value)</code></td>
 </tr>
 <tr>
-<td class="line" id="L481"><a href="#L481">481</a></td>
+<td class="line" id="L483"><a href="#L483">483</a></td>
 <td class="hits"></td>
 <td class="source"><code>    end)</code></td>
 </tr>
 <tr>
-<td class="line" id="L482"><a href="#L482">482</a></td>
+<td class="line" id="L484"><a href="#L484">484</a></td>
 <td class="hits"></td>
 <td class="source"><code>  end</code></td>
 </tr>
 <tr>
-<td class="line" id="L483"><a href="#L483">483</a></td>
+<td class="line" id="L485"><a href="#L485">485</a></td>
 <td class="hits"></td>
 <td class="source"><code>end</code></td>
 </tr>

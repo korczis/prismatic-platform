@@ -96,7 +96,7 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
 
   ## Agent Behaviour Implementation
 
-  @impl Prismatic.Agents.Behaviour
+  @impl GenServer
   def init(opts) do
     agent_id = Keyword.fetch!(opts, :agent_id)
     consciousness_level = Keyword.get(opts, :consciousness_level, :l6_abstraction)

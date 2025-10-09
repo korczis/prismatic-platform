@@ -169,20 +169,20 @@ defmodule Prismatic.System.SelfTest do
     value = %{test: true, timestamp: System.monotonic_time()}
 
     # Write
-    case Blackboard.put(:system_self_test, key, value, ttl: 5_000) do
+    case Blackboard.put(:system_self_test, key, value) do
       :ok ->
         # Read back
         case Blackboard.get(:system_self_test, key) do
-          {:ok, ^value} ->
+          ^value ->
             # Cleanup
             Blackboard.delete(:system_self_test, key)
             {:ok, %{write_read: "success"}}
 
-          {:ok, other} ->
-            {:error, {:value_mismatch, other}}
+          nil ->
+            {:error, {:read_failed, :not_found}}
 
-          error ->
-            {:error, {:read_failed, error}}
+          other ->
+            {:error, {:value_mismatch, other}}
         end
 
       error ->

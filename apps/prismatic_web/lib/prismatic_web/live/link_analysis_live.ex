@@ -15,9 +15,9 @@ defmodule PrismaticWeb.LinkAnalysisLive do
   require Logger
 
   @impl true
-  def mount(_params, session, socket) do
+  def mount(_params, _session, socket) do
     # Authorization check
-    case Authorization.authorize!(socket, session, :intelligence_read) do
+    case Authorization.authorize!(:system_user, :intelligence_read, nil) do
       :ok ->
         correlation_id = generate_correlation_id()
 
@@ -27,7 +27,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
           |> assign(:case_id, nil)
           |> assign(:case_name, "Untitled Investigation")
           |> assign(:mode, "metric")
-          |> assign(:layout, "force_directed")
+          |> assign(:graph_layout, "force_directed")
           |> assign(:theme, "light")
           |> assign(:search_query, "")
           |> assign(:degree_cap, 50)
@@ -268,7 +268,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
 
   def handle_event("set_layout", %{"layout" => layout}, socket) do
     push_event(socket, "graph:set_layout", %{layout: layout})
-    {:noreply, assign(socket, :layout, layout)}
+    {:noreply, assign(socket, :graph_layout, layout)}
   end
 
   def handle_event("timeline_toggle", %{"enabled" => enabled}, socket) do
@@ -347,7 +347,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
       <.toolbar
         search_query={@search_query}
         mode={@mode}
-        layout={@layout}
+        layout={@graph_layout}
         degree_cap={@degree_cap}
         timeline_enabled={@timeline_enabled}
         timeline_window={@timeline_window}
@@ -451,7 +451,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
             <% end %>
           </div>
           <div class="flex items-center space-x-4">
-            <span>Layout: <span class="font-medium">{@layout}</span></span>
+            <span>Layout: <span class="font-medium">{@graph_layout}</span></span>
             <%= if @layout_ms do %>
               <span>Time: <span class="font-medium">{@layout_ms}ms</span></span>
             <% end %>

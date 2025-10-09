@@ -2577,7 +2577,6 @@ Hooks.ResilienceChart = {
         this.chart.destroy();
       }
     }
-  }
 };
 
 // Copy to clipboard functionality

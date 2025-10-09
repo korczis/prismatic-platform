@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Temporary MCP shim for quick diagnosis
+# This gives Claude an MCP endpoint to call for system introspection
+
+case "$1" in
+  ping)
+    echo '{"ok":true,"time":'$(date +%s)',"status":"shim_active"}'
+    ;;
+  diag.compile_scan)
+    echo "Running compile scan..." >&2
+    MIX_ENV=test mix compile 2>&1 | head -200
+    ;;
+  diag.router_snapshot)
+    echo "Creating router snapshot..." >&2
+    mix routes.snapshot 2>&1
+    ;;
+  diag.system_status)
+    echo "Checking system status..." >&2
+    echo '{"uptime":'$(uptime | awk -F'load average:' '{print $2}' | awk '{print $1}' | tr -d ',')',"load":"'$(uptime | awk -F'load average:' '{print $2}')'"}'
+    ;;
+  *)
+    echo '{"error":"unsupported command: '$1'"}'
+    exit 1
+    ;;
+esac

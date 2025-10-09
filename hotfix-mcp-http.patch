@@ -1,0 +1,219 @@
+diff --git a/apps/prismatic_web/lib/prismatic_web/controllers/mcp_controller.ex b/apps/prismatic_web/lib/prismatic_web/controllers/mcp_controller.ex
+new file mode 100644
+index 0000000..1234567
+--- /dev/null
++++ b/apps/prismatic_web/lib/prismatic_web/controllers/mcp_controller.ex
+@@ -0,0 +1,49 @@
++defmodule PrismaticWeb.McpController do
++  use PrismaticWeb, :controller
++
++  alias Prismatic.McpRunner
++  alias Prismatic.Healing.Planner
++
++  @timeout 30_000
++
++  def health(conn, _params) do
++    json(conn, %{ok: true, ts: :os.system_time(:second)})
++  end
++
++  def compile_scan(conn, _params) do
++    result = McpRunner.run_command(:compile, timeout: @timeout)
++    save_diag("compile", result)
++    Planner.ingest_compile(result)
++    json(conn, normalize_result(result))
++  end
++
++  def credo_scan(conn, _params) do
++    result = McpRunner.run_command(:credo, timeout: @timeout)
++    save_diag("credo", result)
++    Planner.ingest_credo(result)
++    json(conn, normalize_result(result))
++  end
++
++  def tests_run(conn, _params) do
++    result = McpRunner.run_command(:tests, timeout: @timeout)
++    save_diag("tests", result)
++    Planner.ingest_tests(result)
++    json(conn, normalize_result(result))
++  end
++
++  defp save_diag(kind, {:ok, map}) when is_map(map) do
++    dir = Path.join(["tmp","diag"])
++    File.mkdir_p!(dir)
++    ts = :os.system_time(:second)
++    File.write!(Path.join(dir,"#{kind}-#{ts}.json"), Jason.encode!(map))
++  rescue
++    _ -> :noop
++  end
++  defp save_diag(_kind, _), do: :noop
++
++  defp normalize_result({:ok, map}) when is_map(map), do: map
++  defp normalize_result({:error, reason}), do: %{error: reason}
++  defp normalize_result(map) when is_map(map), do: map
++end
+diff --git a/apps/prismatic/lib/prismatic/mcp_runner.ex b/apps/prismatic/lib/prismatic/mcp_runner.ex
+new file mode 100644
+index 0000000..1234567
+--- /dev/null
++++ b/apps/prismatic/lib/prismatic/mcp_runner.ex
+@@ -0,0 +1,56 @@
++defmodule Prismatic.McpRunner do
++  @moduledoc """
++  Safe runner for MCP endpoints: execute mix commands in sandboxed shell,
++  capture stdout/stderr, enforce timeout and size limits.
++  """
++
++  @mix_cmd "mix"
++  @max_output_bytes 200_000
++
++  def run_command(:compile, opts \\ []), do: run_mix(["compile"], opts)
++  def run_command(:credo, opts \\ []), do: run_mix(["credo", "--format", "json"], opts)
++  def run_command(:tests, opts \\ []), do: run_mix(["test", "--color", "--trace"], opts)
++
++  defp run_mix(args, opts) do
++    timeout = Keyword.get(opts, :timeout, 30_000)
++    cwd = Keyword.get(opts, :cwd, File.cwd!())
++
++    cmd = Enum.join([System.find_executable("sh") || "/bin/sh", "-c", "MIX_ENV=test " <> @mix_cmd <> " " <> Enum.join(args, " ")], " ")
++
++    # Simpler, portable approach for hotfix: use System.cmd with timeout implemented via Task
++    task = Task.async(fn ->
++      System.cmd("sh", ["-c", "MIX_ENV=test " <> @mix_cmd <> " " <> Enum.join(args, " ")], cd: cwd, stderr_to_stdout: true)
++    end)
++
++    case Task.yield(task, timeout) || Task.shutdown(task, :brutal_kill) do
++      {out, 0} ->
++        parsed = parse_output(out)
++        {:ok, Map.put(parsed, :exit_status, 0)}
++      {out, code} when is_integer(code) ->
++        parsed = parse_output(out)
++        {:ok, Map.put(parsed, :exit_status, code)}
++      nil ->
++        {:error, %{error: :timeout, msg: "command timed out after #{timeout}ms"}}
++    end
++  rescue
++    e ->
++      {:error, %{error: :exception, msg: Exception.format(:error, e, __STACKTRACE__)}}
++  end
++
++  defp parse_output(out) when is_binary(out) do
++    %{
++      out: snippet(out),
++      warnings: extract_warnings(out),
++      errors: extract_errors(out)
++    }
++  end
++
++  defp snippet(s), do: String.slice(s, 0, @max_output_bytes)
++
++  defp extract_warnings(out) do
++    Regex.scan(~r/warning:.*(?:\n.*){0,3}/i, out) |> Enum.map(&List.first/1)
++  end
++
++  defp extract_errors(out) do
++    Regex.scan(~r/(?:** \(SyntaxError\)|error:).*(?:\n.*){0,6}/i, out) |> Enum.map(&List.first/1)
++  end
++end
+diff --git a/apps/prismatic/lib/prismatic/healing/planner.ex b/apps/prismatic/lib/prismatic/healing/planner.ex
+new file mode 100644
+index 0000000..1234567
+--- /dev/null
++++ b/apps/prismatic/lib/prismatic/healing/planner.ex
+@@ -0,0 +1,42 @@
++defmodule Prismatic.Healing.Planner do
++  @moduledoc "Minimal healing ingest + plan generation"
++
++  @store_dir Path.join(["tmp","healing"])
++
++  def ingest_compile({:ok, %{out: out, warnings: warnings, errors: errors, exit_status: status}}) do
++    ts = :os.system_time(:second)
++    File.mkdir_p!(@store_dir)
++    id = "compile-#{ts}"
++    incident = %{id: id, type: :compile, ts: ts, status: status, warnings: warnings, errors: errors, out: out}
++    File.write!(Path.join(@store_dir, "#{id}.json"), Jason.encode!(incident))
++    generate_plan(incident)
++    incident
++  end
++
++  def ingest_credo({:ok, parsed}), do: do_ingest(:credo, parsed)
++  def ingest_tests({:ok, parsed}), do: do_ingest(:tests, parsed)
++
++  defp do_ingest(kind, parsed) do
++    ts = :os.system_time(:second)
++    id = "#{kind}-#{ts}"
++    File.mkdir_p!(@store_dir)
++    File.write!(Path.join(@store_dir, "#{id}.json"), Jason.encode!(%{id: id, kind: kind, parsed: parsed}))
++    generate_plan(%{id: id, kind: kind, parsed: parsed})
++    {:ok, id}
++  end
++
++  defp generate_plan(incident) do
++    plan = %{
++      id: "plan-#{incident.id}",
++      incident_id: incident.id,
++      short_fix: suggest_fix(incident),
++      steps: suggest_steps(incident),
++      confidence: 0.5
++    }
++    File.write!(Path.join(@store_dir, "#{plan.id}.json"), Jason.encode!(plan))
++    :ok
++  end
++
++  defp suggest_fix(%{warnings: warnings}) when is_list(warnings) do
++    case warnings do
++      [h | _] -> "Investigate warning: #{String.slice(h,0,120)}"
++      _ -> "Investigate compile output"
++    end
++  end
++
++  defp suggest_steps(_), do: ["Open file from incident", "Create minimal fix", "Add regression test"]
++end
+diff --git a/apps/prismatic_web/test/prismatic_web/controllers/mcp_controller_test.exs b/apps/prismatic_web/test/prismatic_web/controllers/mcp_controller_test.exs
+new file mode 100644
+index 0000000..1234567
+--- /dev/null
++++ b/apps/prismatic_web/test/prismatic_web/controllers/mcp_controller_test.exs
+@@ -0,0 +1,15 @@
++defmodule PrismaticWeb.McpControllerTest do
++  use PrismaticWeb.ConnCase, async: true
++
++  test "health returns ok", %{conn: conn} do
++    conn = get(conn, Routes.mcp_path(conn, :health))
++    assert json_response(conn, 200)["ok"] == true
++  end
++
++  test "compile_scan returns JSON structure", %{conn: conn} do
++    conn = post(conn, Routes.mcp_path(conn, :compile_scan), %{})
++    body = json_response(conn, 200)
++    assert is_map(body)
++    assert Map.has_key?(body, "out") or Map.has_key?(body, "error")
++  end
++end
+diff --git a/.claude/mcp.json b/.claude/mcp.json
+new file mode 100644
+index 0000000..1234567
+--- /dev/null
++++ b/.claude/mcp.json
+@@ -0,0 +1,22 @@
++{
++  "servers": {
++    "prismatic-mcp": {
++      "type": "http",
++      "base_url": "http://localhost:4000/mcp",
++      "endpoints": {
++        "compile_scan": "/diag/compile_scan",
++        "credo_scan": "/diag/credo_scan",
++        "tests_run": "/diag/tests_run",
++        "health": "/health"
++      },
++      "auth": {
++        "type": "header",
++        "header_name": "x-mcp-token",
++        "token_env": "MCP_TOKEN"
++      }
++    }
++  },
++  "policy": {
++    "require_plan_use": true
++  }
++}

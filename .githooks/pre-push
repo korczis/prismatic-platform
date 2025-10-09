@@ -1,0 +1,39 @@
+#!/bin/bash
+
+# STEP 8 - Pre-push Git Hook
+# Ensures code quality before pushing to remote
+
+set -e
+
+echo "🔍 Running pre-push checks..."
+
+# Check 1: Compilation
+echo "  ✓ Compiling..."
+mix compile --warnings-as-errors || {
+  echo "❌ Compilation failed with warnings"
+  exit 1
+}
+
+# Check 2: Code formatting
+echo "  ✓ Checking format..."
+mix format --check-formatted || {
+  echo "❌ Code not formatted. Run: mix format"
+  exit 1
+}
+
+# Check 3: Credo (code analysis)
+echo "  ✓ Running Credo..."
+mix credo --strict || {
+  echo "❌ Credo found issues"
+  exit 1
+}
+
+# Check 4: Tests
+echo "  ✓ Running tests..."
+mix test || {
+  echo "❌ Tests failed"
+  exit 1
+}
+
+echo "✅ All pre-push checks passed!"
+exit 0

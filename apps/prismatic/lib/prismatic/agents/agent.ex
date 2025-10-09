@@ -182,6 +182,7 @@ defmodule Prismatic.Agents.Agent do
 
       Performs cleanup and emits shutdown events.
       """
+      @impl true
       def terminate(reason, state) do
         Logger.info("Agent #{state.agent_id} terminating: #{inspect(reason)}")
 

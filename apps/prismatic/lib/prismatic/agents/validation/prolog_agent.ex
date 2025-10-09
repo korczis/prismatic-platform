@@ -73,8 +73,7 @@ defmodule Prismatic.Agents.Validation.PrologAgent do
 
   ## Agent Behaviour Implementation
 
-  @impl true
-  def init(opts) do
+  def init_agent(opts) do
     agent_id = Keyword.fetch!(opts, :agent_id)
     consciousness_level = Keyword.get(opts, :consciousness_level, :l6_abstraction)
     society_id = Keyword.get(opts, :society_id)
@@ -111,7 +110,7 @@ defmodule Prismatic.Agents.Validation.PrologAgent do
     end
   end
 
-  @impl true
+  @impl Prismatic.Agents.Behaviour
   def handle_task(task, state) do
     custom_state = Map.get(state, :custom_state, %__MODULE__{})
 
@@ -139,12 +138,12 @@ defmodule Prismatic.Agents.Validation.PrologAgent do
     end
   end
 
-  @impl true
+  @impl Prismatic.Agents.Behaviour
   def get_capabilities do
     @agent_capabilities
   end
 
-  @impl true
+  @impl Prismatic.Agents.Behaviour
   def health_check(state) do
     custom_state = Map.get(state, :custom_state, %__MODULE__{})
 

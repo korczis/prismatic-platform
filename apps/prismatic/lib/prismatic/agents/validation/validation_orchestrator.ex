@@ -126,7 +126,7 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
 
   ## Agent Behaviour Implementation
 
-  @impl Prismatic.Agents.Behaviour
+  @impl GenServer
   def init(opts) do
     agent_id = Keyword.fetch!(opts, :agent_id)
     consciousness_level = Keyword.get(opts, :consciousness_level, :l6_abstraction)
@@ -161,7 +161,13 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
       "ValidationOrchestrator #{agent_id} initialized with consciousness level #{consciousness_level}"
     )
 
-    {:ok, Map.put(opts, :custom_state, custom_state)}
+    # Convert opts keyword list to map and add custom_state
+    state =
+      opts
+      |> Enum.into(%{})
+      |> Map.put(:custom_state, custom_state)
+
+    {:ok, state}
   end
 
   @impl Prismatic.Agents.Behaviour

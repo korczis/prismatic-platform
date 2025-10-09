@@ -17,8 +17,8 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
   """
   use PrismaticWeb, :live_view
 
-  # The Investigation module is in the prismatic app, not prismatic_web
-  alias Prismatic.Investigations.Investigation
+  alias PrismaticWeb.Contexts.Investigations
+  alias PrismaticWeb.Schemas.Investigation
 
   # ============================================================================
   # LiveView Lifecycle
@@ -27,7 +27,7 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
   @impl true
   # Show specific investigation detail
   def mount(%{"investigation_id" => investigation_id}, _session, socket) do
-    case Investigation.get(investigation_id) do
+    case Investigations.get_investigation(investigation_id) do
       nil ->
         socket =
           socket
@@ -39,7 +39,7 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
       investigation ->
         socket =
           socket
-          |> assign(:page_title, "Investigation: #{investigation.case_number}")
+          |> assign(:page_title, "Investigation: #{investigation.investigation_id}")
           |> assign(:view, :show)
           |> assign(:investigation, investigation)
 
@@ -787,17 +787,17 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
   # ============================================================================
 
   defp inv_load_investigations do
-    Investigation.list()
+    Investigations.list_investigations()
   end
 
   defp inv_calculate_stats(investigations) do
     %{
       total: length(investigations),
-      in_progress: Enum.count(investigations, &(&1.status == :in_progress)),
-      completed: Enum.count(investigations, &(&1.status == :completed)),
-      failed: Enum.count(investigations, &(&1.status == :failed)),
-      pending: Enum.count(investigations, &(&1.status == :pending)),
-      created: Enum.count(investigations, &(&1.status == :created))
+      in_progress: Enum.count(investigations, &(&1.status in ["in_progress", "running", "active"])),
+      completed: Enum.count(investigations, &(&1.status == "completed")),
+      failed: Enum.count(investigations, &(&1.status == "failed")),
+      pending: Enum.count(investigations, &(&1.status == "pending")),
+      created: Enum.count(investigations, &(&1.status == "created"))
     }
   end
 
@@ -822,15 +822,13 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
   defp inv_filter_by_status(investigations, "all"), do: investigations
 
   defp inv_filter_by_status(investigations, status) do
-    status_atom = String.to_existing_atom(status)
-    Enum.filter(investigations, &(&1.status == status_atom))
+    Enum.filter(investigations, &(&1.status == status))
   end
 
   defp inv_filter_by_priority(investigations, "all"), do: investigations
 
   defp inv_filter_by_priority(investigations, priority) do
-    priority_atom = String.to_existing_atom(priority)
-    Enum.filter(investigations, &(&1.priority == priority_atom))
+    Enum.filter(investigations, &(&1.priority == priority))
   end
 
   defp inv_filter_by_target_type(investigations, "all"), do: investigations

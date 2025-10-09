@@ -399,7 +399,7 @@ defmodule Prismatic.Analytics do
       memory_usage: get_memory_usage(),
       storage_usage: get_storage_usage(),
       active_processes: :erlang.system_info(:process_count),
-      uptime: System.uptime()
+      uptime: :erlang.statistics(:wall_clock) |> elem(0)
     }
   rescue
     _ -> %{overall_status: :unknown}

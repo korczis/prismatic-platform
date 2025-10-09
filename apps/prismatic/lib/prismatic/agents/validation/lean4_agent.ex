@@ -99,8 +99,7 @@ defmodule Prismatic.Agents.Validation.Lean4Agent do
 
   ## Agent Behaviour Implementation
 
-  @impl Prismatic.Agents.Behaviour
-  def init(opts) do
+  def init_agent(opts) do
     agent_id = Keyword.fetch!(opts, :agent_id)
     consciousness_level = Keyword.get(opts, :consciousness_level, :l6_abstraction)
     society_id = Keyword.get(opts, :society_id)
