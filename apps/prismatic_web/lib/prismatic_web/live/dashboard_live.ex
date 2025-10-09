@@ -6,6 +6,9 @@ defmodule PrismaticWeb.DashboardLive do
 
   alias Prismatic.Adapters
 
+  # Automatically set social meta tags
+  on_mount PrismaticWeb.SocialMetaHook
+
   @impl true
   def mount(_params, _session, socket) do
     if connected?(socket) do
