@@ -313,7 +313,7 @@ defmodule Prismatic.MCP.Resources do
     end
   end
 
-  defp read_db_resource(table, id) do
+  defp read_db_resource(_table, _id) do
     # Placeholder for database resource reading
     # In production, this would query the actual database
     {:error, :not_implemented}

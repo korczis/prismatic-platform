@@ -653,24 +653,13 @@ defmodule Prismatic.Cognition do
      }}
   end
 
-  defp get_entity_traits(entity_type, _entity_id) do
-    # TODO: Integrate with Traits context
-    case entity_type do
-      :agent ->
-        [
-          %{trait: :analytical, strength: 0.8},
-          %{trait: :persistent, strength: 0.9}
-        ]
-
-      :society ->
-        [
-          %{trait: :collaborative, strength: 0.7},
-          %{trait: :efficient, strength: 0.8}
-        ]
-
-      _ ->
-        []
-    end
+  defp get_entity_traits(entity_type, entity_id) do
+    # Integrate with Traits context
+    Prismatic.Traits.list_entity_traits(entity_type, entity_id)
+  rescue
+    _ ->
+      # Fallback to empty list if Traits context not available
+      []
   end
 
   defp get_entity_modalities(entity_type, _entity_id) do

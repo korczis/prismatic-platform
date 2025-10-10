@@ -610,7 +610,7 @@ defmodule Prismatic.Healing.CompileIngest do
     end
   end
 
-  defp apply_healing_fix(error_id, fix_content, state) do
+  defp apply_healing_fix(error_id, fix_content, _state) do
     # Implementation would apply the actual fix
     Logger.info("Applying healing fix", error_id: error_id, fix: fix_content)
     {:ok, %{error_id: error_id, fix_applied: true}}
