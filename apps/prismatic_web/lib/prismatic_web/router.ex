@@ -453,6 +453,10 @@ defmodule PrismaticWeb.Router do
 
     # Block C - Deployment Management Dashboard
     live "/deploy", DeployLive, :index
+
+    # Social Agents Administration
+    live "/traits", TraitsLive, :index
+    live "/modalities", ModalitiesLive, :index
   end
 
   # OpenAPI Documentation routes

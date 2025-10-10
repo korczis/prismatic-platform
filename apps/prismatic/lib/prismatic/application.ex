@@ -76,6 +76,11 @@ defmodule Prismatic.Application do
       # Prismatic.Crawler.Supervisor,
       # Prismatic.PropertyIntelligence.Supervisor,
 
+      # Social Agents: Traits & Modalities Loaders (200/200 + 270/270)
+      # Loads personality traits and operational modalities from registry into PostgreSQL
+      # with idempotent UPSERT, drift detection, telemetry, and version tracking
+      Prismatic.Social.Loaders.LoadersSupervisor,
+
       # Due Diligence Society - M&A Quick Scan orchestrator
       Prismatic.Agents.Societies.DueDiligenceSociety,
       # Note: CrossDomain.Supervisor is managed by PrismaticWeb.Application (references PrismaticWeb modules)
