@@ -46,7 +46,6 @@ defmodule Prismatic.Modalities do
   """
 
   import Ecto.Query, warn: false
-  alias Prismatic.Repo
 
   # Modality schema (will be created)
   # INTEGRATION_SEAM: Create actual Ecto schema

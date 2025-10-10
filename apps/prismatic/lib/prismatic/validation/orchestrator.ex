@@ -75,7 +75,7 @@ defmodule Prismatic.Validation.Orchestrator do
 
   require Logger
 
-  alias Prismatic.Validation.{Policy, Adapter}
+  alias Prismatic.Validation.Policy
   alias Prismatic.Validation.Adapters.{
     ReferencePrologAdapter,
     ReferenceLeanAdapter,

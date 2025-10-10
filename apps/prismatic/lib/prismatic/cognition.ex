@@ -57,9 +57,6 @@ defmodule Prismatic.Cognition do
   alias Prismatic.Repo
 
   # Integration seams - these will be implemented as we build the system
-  alias Prismatic.Traits
-  alias Prismatic.Modalities
-  alias Prismatic.Agents
   alias Prismatic.Societies
   alias Prismatic.Blackboard
 

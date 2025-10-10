@@ -40,7 +40,6 @@ defmodule Prismatic.Audio.TTS.Mock do
   @behaviour Prismatic.Audio.TTS.Behaviour
 
   require Logger
-  alias Prismatic.Audio
 
   @default_config [
     delay_ms: 300,

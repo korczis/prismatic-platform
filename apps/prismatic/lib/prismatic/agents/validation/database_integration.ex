@@ -37,7 +37,6 @@ defmodule Prismatic.Agents.Validation.DatabaseIntegration do
     ValidationSession,
     ValidationRequest,
     ValidationResult,
-    ValidationChain,
     ValidationAuditLog,
     PrologValidation,
     Lean4Validation,
