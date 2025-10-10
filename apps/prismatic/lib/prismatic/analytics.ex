@@ -460,7 +460,7 @@ defmodule Prismatic.Analytics do
     }
   end
 
-  defp get_resource_trends(timeframe) do
+  defp get_resource_trends(_timeframe) do
     # TODO: Calculate resource usage trends
     %{
       cpu_trend: :stable,
