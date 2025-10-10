@@ -599,7 +599,7 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
     end
   end
 
-  defp query_source(investigation, source_name, profile_config) do
+  defp query_source(investigation, source_name, _profile_config) do
     # Route to appropriate source handler
     case source_name do
       "czech_ares" ->
@@ -623,7 +623,7 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
     end
   end
 
-  defp query_czech_ares(target) do
+  defp query_czech_ares(_target) do
     # Mock implementation - replace with actual ARES client
     {:ok,
      %{
@@ -637,7 +637,7 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
      }}
   end
 
-  defp query_czech_justice(target) do
+  defp query_czech_justice(_target) do
     {:ok,
      %{
        source: "czech_justice",
