@@ -278,7 +278,7 @@ defmodule Prismatic.Analytics do
     }
   end
 
-  defp calculate_performance_trends(timeframe) do
+  defp calculate_performance_trends(_timeframe) do
     # TODO: Calculate actual performance trends
     %{
       throughput_trend: :increasing,
@@ -288,7 +288,7 @@ defmodule Prismatic.Analytics do
     }
   end
 
-  defp calculate_agent_message_volume(agent_id, timeframe) do
+  defp calculate_agent_message_volume(_agent_id, timeframe) do
     # TODO: Query actual message volume for agent
     case timeframe do
       :minute -> 3.2
@@ -298,7 +298,7 @@ defmodule Prismatic.Analytics do
     end
   end
 
-  defp calculate_modality_volatility(agent_id, timeframe) do
+  defp calculate_modality_volatility(_agent_id, _timeframe) do
     # TODO: Calculate actual modality volatility
     %{
       focus: 0.3,
@@ -309,12 +309,12 @@ defmodule Prismatic.Analytics do
     }
   end
 
-  defp calculate_trait_stability(agent_id, timeframe) do
+  defp calculate_trait_stability(_agent_id, _timeframe) do
     # TODO: Calculate trait attachment/detachment frequency
     0.95
   end
 
-  defp calculate_agent_task_performance(agent_id, timeframe) do
+  defp calculate_agent_task_performance(_agent_id, _timeframe) do
     # TODO: Query actual task performance
     %{
       tasks_completed: 5,
@@ -324,17 +324,17 @@ defmodule Prismatic.Analytics do
     }
   end
 
-  defp calculate_collaboration_index(agent_id, timeframe) do
+  defp calculate_collaboration_index(_agent_id, _timeframe) do
     # TODO: Calculate collaboration effectiveness
     0.85
   end
 
-  defp estimate_cognitive_load(agent_id) do
+  defp estimate_cognitive_load(_agent_id) do
     # TODO: Estimate based on current tasks and modalities
     0.65
   end
 
-  defp analyze_behavioral_patterns(agent_id, timeframe) do
+  defp analyze_behavioral_patterns(_agent_id, _timeframe) do
     # TODO: Analyze behavioral patterns from historical data
     %{
       primary_pattern: :analytical,
@@ -344,12 +344,12 @@ defmodule Prismatic.Analytics do
     }
   end
 
-  defp calculate_coordination_efficiency(society_id, timeframe) do
+  defp calculate_coordination_efficiency(_society_id, _timeframe) do
     # TODO: Calculate based on task distribution and completion
     0.78
   end
 
-  defp calculate_task_completion_rate(society_id, timeframe) do
+  defp calculate_task_completion_rate(society_id, _timeframe) do
     # Get actual task completion rate
     society_stats = Societies.get_society_stats(society_id)
 
@@ -363,12 +363,12 @@ defmodule Prismatic.Analytics do
     end
   end
 
-  defp calculate_member_utilization(society_id, timeframe) do
+  defp calculate_member_utilization(_society_id, _timeframe) do
     # TODO: Calculate member utilization based on task assignments
     0.72
   end
 
-  defp analyze_communication_patterns(society_id, timeframe) do
+  defp analyze_communication_patterns(_society_id, _timeframe) do
     # TODO: Analyze communication patterns within society
     %{
       messages_per_hour: 45,
@@ -377,17 +377,17 @@ defmodule Prismatic.Analytics do
     }
   end
 
-  defp estimate_collective_intelligence(society_id) do
+  defp estimate_collective_intelligence(_society_id) do
     # TODO: Estimate collective intelligence based on performance
     0.82
   end
 
-  defp calculate_knowledge_sharing_index(society_id, timeframe) do
+  defp calculate_knowledge_sharing_index(_society_id, _timeframe) do
     # TODO: Calculate knowledge sharing effectiveness
     0.75
   end
 
-  defp calculate_resilience_score(society_id, timeframe) do
+  defp calculate_resilience_score(_society_id, _timeframe) do
     # TODO: Calculate resilience based on failure recovery
     0.88
   end
@@ -416,12 +416,12 @@ defmodule Prismatic.Analytics do
     3
   end
 
-  defp get_recent_events(limit) do
+  defp get_recent_events(_limit) do
     # TODO: Query recent events from various sources
     []
   end
 
-  defp get_top_performing_agents(limit) do
+  defp get_top_performing_agents(_limit) do
     # TODO: Query top performing agents
     []
   end
@@ -435,7 +435,7 @@ defmodule Prismatic.Analytics do
     }
   end
 
-  defp get_error_trends(timeframe) do
+  defp get_error_trends(_timeframe) do
     # TODO: Calculate error trends
     %{
       current_rate: 0.02,
@@ -450,7 +450,7 @@ defmodule Prismatic.Analytics do
     }
   end
 
-  defp get_throughput_trends(timeframe) do
+  defp get_throughput_trends(_timeframe) do
     # TODO: Calculate throughput trends
     %{
       current_rate: 42.5,
@@ -460,7 +460,7 @@ defmodule Prismatic.Analytics do
     }
   end
 
-  defp get_resource_trends(timeframe) do
+  defp get_resource_trends(_timeframe) do
     # TODO: Calculate resource usage trends
     %{
       cpu_trend: :stable,
