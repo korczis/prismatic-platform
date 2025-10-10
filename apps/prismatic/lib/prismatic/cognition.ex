@@ -117,7 +117,7 @@ defmodule Prismatic.Cognition do
           {:ok, cognitive_snapshot()} | {:error, term()}
   def observe(entity_type, entity_id, opts \\ [])
 
-  def observe(:agent, agent_id, opts) do
+  def observe(:agent, agent_id, _opts) do
     # INTEGRATION_SEAM: Will integrate with Agents context when implemented
     case get_agent_state(agent_id) do
       {:ok, agent_state} ->
@@ -320,7 +320,7 @@ defmodule Prismatic.Cognition do
     case Societies.get_society!(society_id) do
       society ->
         # Update society if metadata changes
-        updated_society =
+        _updated_society =
           if changes[:metadata] do
             current_meta = society.metadata || %{}
             new_metadata = Map.merge(current_meta, changes.metadata)
