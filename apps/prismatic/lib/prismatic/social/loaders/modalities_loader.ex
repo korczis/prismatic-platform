@@ -28,6 +28,7 @@ defmodule Prismatic.Social.Loaders.ModalitiesLoader do
 
   alias Prismatic.Repo
   alias Prismatic.Social.{Modality, ModalitiesRegistry}
+  import Ecto.Query
 
   @telemetry_prefix [:prismatic, :modalities_loader]
 
