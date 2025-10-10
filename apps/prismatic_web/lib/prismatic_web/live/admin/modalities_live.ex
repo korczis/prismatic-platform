@@ -32,6 +32,7 @@ defmodule PrismaticWeb.Admin.ModalitiesLive do
      |> assign(:current_page, 1)
      |> assign(:sort_by, :name)
      |> assign(:sort_order, :asc)
+     |> assign(:items_per_page, @items_per_page)
      |> load_modalities()
      |> load_stats()}
   end
@@ -67,7 +68,7 @@ defmodule PrismaticWeb.Admin.ModalitiesLive do
      socket
      |> assign(:selected_dimension, dimension)
      |> assign(:current_page, 1)
-     |> push_patch(to: build_path(socket, dimension: dimension))}
+     |> push_patch(to: build_path(socket.assigns, dimension: dimension))}
   end
 
   @impl true
@@ -218,10 +219,10 @@ defmodule PrismaticWeb.Admin.ModalitiesLive do
   defp build_order_by(:version, order), do: [{order, dynamic([m], m.version)}]
   defp build_order_by(_, _), do: [asc: dynamic([m], m.name)]
 
-  defp build_path(socket, opts \\ []) do
-    query = socket.assigns.search_query
-    dimension = Keyword.get(opts, :dimension, socket.assigns.selected_dimension)
-    page = Keyword.get(opts, :page, socket.assigns.current_page)
+  defp build_path(assigns, opts \\ []) do
+    query = assigns.search_query
+    dimension = Keyword.get(opts, :dimension, assigns.selected_dimension)
+    page = Keyword.get(opts, :page, assigns.current_page)
 
     params =
       []

@@ -32,6 +32,7 @@ defmodule PrismaticWeb.Admin.TraitsLive do
      |> assign(:current_page, 1)
      |> assign(:sort_by, :name)
      |> assign(:sort_order, :asc)
+     |> assign(:items_per_page, @items_per_page)
      |> load_traits()
      |> load_stats()}
   end
@@ -67,7 +68,7 @@ defmodule PrismaticWeb.Admin.TraitsLive do
      socket
      |> assign(:selected_category, category)
      |> assign(:current_page, 1)
-     |> push_patch(to: build_path(socket, category: category))}
+     |> push_patch(to: build_path(socket.assigns, category: category))}
   end
 
   @impl true
@@ -218,10 +219,10 @@ defmodule PrismaticWeb.Admin.TraitsLive do
   defp build_order_by(:version, order), do: [{order, dynamic([t], t.version)}]
   defp build_order_by(_, _), do: [asc: dynamic([t], t.name)]
 
-  defp build_path(socket, opts \\ []) do
-    query = socket.assigns.search_query
-    category = Keyword.get(opts, :category, socket.assigns.selected_category)
-    page = Keyword.get(opts, :page, socket.assigns.current_page)
+  defp build_path(assigns, opts \\ []) do
+    query = assigns.search_query
+    category = Keyword.get(opts, :category, assigns.selected_category)
+    page = Keyword.get(opts, :page, assigns.current_page)
 
     params =
       []
