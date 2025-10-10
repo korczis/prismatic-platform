@@ -69,7 +69,7 @@ defmodule PrismaticWeb.McpController do
   # Feature flag and rate limiting plugs
   plug :ensure_mcp_enabled
   plug :rate_limit_mcp
-  plug :authenticate_mcp when action in [:describe, :state, :tools, :events, :exec, :jsonrpc]
+  plug :authenticate_mcp when action in [:describe, :state, :tools, :events, :exec, :jsonrpc, :handshake, :pub, :sub, :unsub, :resources, :blackboard_put, :blackboard_get, :blackboard_query, :agent_invoke, :agent_list, :agent_get, :chat_post]
   plug :authorize_mcp_exec when action in [:exec]
 
   tags(["MCP"])
@@ -718,6 +718,298 @@ defmodule PrismaticWeb.McpController do
     end
   end
 
+  @doc """
+  MCP Handshake - Register Claude Code instance and receive instance_id.
+
+  ## Request Body
+
+      {
+        "name": "claude-code-1",
+        "host": "localhost:4000",
+        "capabilities": ["code_generation", "testing", "debugging"]
+      }
+
+  ## Response
+
+      {
+        "instance_id": "mcp_instance_abc123",
+        "capabilities": {...},
+        "pubsub_topics": ["mcp:broadcast", "mcp:room:agents", ...],
+        "heartbeat_interval_ms": 10000
+      }
+  """
+  operation(:handshake,
+    summary: "MCP Instance Handshake",
+    description: "Register new Claude Code instance and receive configuration",
+    request_body:
+      {"Instance registration", "application/json",
+       %OpenApiSpex.Schema{
+         type: :object,
+         required: [:name, :host],
+         properties: %{
+           name: %OpenApiSpex.Schema{type: :string, description: "Instance name"},
+           host: %OpenApiSpex.Schema{type: :string, description: "Instance host:port"},
+           capabilities: %OpenApiSpex.Schema{
+             type: :array,
+             items: %OpenApiSpex.Schema{type: :string},
+             description: "Instance capabilities"
+           }
+         }
+       }},
+    responses: [
+      ok:
+        {"Instance registered successfully", "application/json",
+         %OpenApiSpex.Schema{
+           type: :object,
+           properties: %{
+             instance_id: %OpenApiSpex.Schema{type: :string},
+             capabilities: %OpenApiSpex.Schema{type: :object},
+             pubsub_topics: %OpenApiSpex.Schema{type: :array, items: %OpenApiSpex.Schema{type: :string}},
+             heartbeat_interval_ms: %OpenApiSpex.Schema{type: :integer}
+           }
+         }},
+      bad_request: {"Invalid request", "application/json", %Reference{"$ref": "#/components/schemas/MCPError"}}
+    ]
+  )
+
+  def handshake(conn, params) do
+    start_time = System.monotonic_time()
+    emit_telemetry(:handshake, :start, %{}, %{})
+
+    with {:ok, validated} <- validate_handshake_params(params),
+         {:ok, instance_id} <- register_instance(validated) do
+      duration = System.monotonic_time() - start_time
+      emit_telemetry(:handshake, :stop, %{duration: duration}, %{instance_id: instance_id})
+
+      mcp_config = Application.get_env(:prismatic, :mcp, %{})
+
+      response = %{
+        instance_id: instance_id,
+        capabilities: get_system_capabilities(),
+        pubsub_topics: get_available_topics(mcp_config),
+        heartbeat_interval_ms: mcp_config[:heartbeat_interval_ms] || 10_000
+      }
+
+      conn
+      |> put_status(:ok)
+      |> json(response)
+    else
+      {:error, reason} ->
+        duration = System.monotonic_time() - start_time
+        emit_telemetry(:handshake, :exception, %{duration: duration}, %{error: reason})
+
+        conn
+        |> put_status(:bad_request)
+        |> json(%{error: %{type: "validation_error", message: to_string(reason)}})
+    end
+  end
+
+  @doc """
+  Publish message to PubSub topic.
+
+  ## Request Body
+
+      {
+        "topic": "mcp:room:agents",
+        "event_type": "task_completed",
+        "data": {...},
+        "correlation_id": "optional-correlation-id",
+        "reply_to": "optional-reply-topic"
+      }
+  """
+  operation(:pub,
+    summary: "Publish to PubSub",
+    description: "Publish event to specified PubSub topic",
+    request_body:
+      {"Publish request", "application/json",
+       %OpenApiSpex.Schema{
+         type: :object,
+         required: [:topic, :event_type, :data],
+         properties: %{
+           topic: %OpenApiSpex.Schema{type: :string},
+           event_type: %OpenApiSpex.Schema{type: :string},
+           data: %OpenApiSpex.Schema{type: :object},
+           correlation_id: %OpenApiSpex.Schema{type: :string},
+           reply_to: %OpenApiSpex.Schema{type: :string}
+         }
+       }},
+    responses: [
+      ok: {"Published successfully", "application/json", %OpenApiSpex.Schema{type: :object}},
+      bad_request: {"Invalid request", "application/json", %Reference{"$ref": "#/components/schemas/MCPError"}}
+    ]
+  )
+
+  def pub(conn, params) do
+    start_time = System.monotonic_time()
+    emit_telemetry(:pub, :start, %{topic: params["topic"]}, %{})
+
+    with {:ok, topic} <- validate_topic(params["topic"]),
+         {:ok, event} <- build_pubsub_event(params) do
+      # Broadcast to PubSub
+      Phoenix.PubSub.broadcast(Prismatic.PubSub, topic, {:pubsub_event, event[:event_type], event})
+
+      duration = System.monotonic_time() - start_time
+      emit_telemetry(:pub, :stop, %{duration: duration, topic: topic}, %{})
+
+      conn
+      |> put_status(:ok)
+      |> json(%{success: true, topic: topic, timestamp: DateTime.utc_now()})
+    else
+      {:error, reason} ->
+        duration = System.monotonic_time() - start_time
+        emit_telemetry(:pub, :exception, %{duration: duration}, %{error: reason})
+
+        conn
+        |> put_status(:bad_request)
+        |> json(%{error: %{type: "publish_error", message: to_string(reason)}})
+    end
+  end
+
+  @doc """
+  Subscribe to PubSub topic.
+
+  ## Request Body
+
+      {
+        "topic": "mcp:room:agents",
+        "instance_id": "mcp_instance_abc123"
+      }
+  """
+  operation(:sub,
+    summary: "Subscribe to PubSub",
+    description: "Subscribe instance to PubSub topic",
+    request_body:
+      {"Subscribe request", "application/json",
+       %OpenApiSpex.Schema{
+         type: :object,
+         required: [:topic, :instance_id],
+         properties: %{
+           topic: %OpenApiSpex.Schema{type: :string},
+           instance_id: %OpenApiSpex.Schema{type: :string}
+         }
+       }},
+    responses: [
+      ok: {"Subscribed successfully", "application/json", %OpenApiSpex.Schema{type: :object}},
+      bad_request: {"Invalid request", "application/json", %Reference{"$ref": "#/components/schemas/MCPError"}}
+    ]
+  )
+
+  def sub(conn, params) do
+    start_time = System.monotonic_time()
+    emit_telemetry(:sub, :start, %{topic: params["topic"]}, %{})
+
+    with {:ok, topic} <- validate_topic(params["topic"]),
+         {:ok, instance_id} <- validate_instance_id(params["instance_id"]),
+         :ok <- subscribe_instance(instance_id, topic) do
+      duration = System.monotonic_time() - start_time
+      emit_telemetry(:sub, :stop, %{duration: duration, topic: topic}, %{instance_id: instance_id})
+
+      conn
+      |> put_status(:ok)
+      |> json(%{success: true, topic: topic, instance_id: instance_id, timestamp: DateTime.utc_now()})
+    else
+      {:error, reason} ->
+        duration = System.monotonic_time() - start_time
+        emit_telemetry(:sub, :exception, %{duration: duration}, %{error: reason})
+
+        conn
+        |> put_status(:bad_request)
+        |> json(%{error: %{type: "subscribe_error", message: to_string(reason)}})
+    end
+  end
+
+  @doc """
+  Unsubscribe from PubSub topic.
+
+  ## Request Body
+
+      {
+        "topic": "mcp:room:agents",
+        "instance_id": "mcp_instance_abc123"
+      }
+  """
+  operation(:unsub,
+    summary: "Unsubscribe from PubSub",
+    description: "Unsubscribe instance from PubSub topic",
+    request_body:
+      {"Unsubscribe request", "application/json",
+       %OpenApiSpex.Schema{
+         type: :object,
+         required: [:topic, :instance_id],
+         properties: %{
+           topic: %OpenApiSpex.Schema{type: :string},
+           instance_id: %OpenApiSpex.Schema{type: :string}
+         }
+       }},
+    responses: [
+      ok: {"Unsubscribed successfully", "application/json", %OpenApiSpex.Schema{type: :object}},
+      bad_request: {"Invalid request", "application/json", %Reference{"$ref": "#/components/schemas/MCPError"}}
+    ]
+  )
+
+  def unsub(conn, params) do
+    start_time = System.monotonic_time()
+    emit_telemetry(:unsub, :start, %{topic: params["topic"]}, %{})
+
+    with {:ok, topic} <- validate_topic(params["topic"]),
+         {:ok, instance_id} <- validate_instance_id(params["instance_id"]),
+         :ok <- unsubscribe_instance(instance_id, topic) do
+      duration = System.monotonic_time() - start_time
+      emit_telemetry(:unsub, :stop, %{duration: duration, topic: topic}, %{instance_id: instance_id})
+
+      conn
+      |> put_status(:ok)
+      |> json(%{success: true, topic: topic, instance_id: instance_id, timestamp: DateTime.utc_now()})
+    else
+      {:error, reason} ->
+        duration = System.monotonic_time() - start_time
+        emit_telemetry(:unsub, :exception, %{duration: duration}, %{error: reason})
+
+        conn
+        |> put_status(:bad_request)
+        |> json(%{error: %{type: "unsubscribe_error", message: to_string(reason)}})
+    end
+  end
+
+  @doc """
+  List available MCP resources (blackboard frames, societies, rooms).
+  """
+  operation(:resources,
+    summary: "List MCP Resources",
+    description: "Get available blackboard frames, societies, and rooms",
+    responses: [
+      ok:
+        {"Resources retrieved successfully", "application/json",
+         %OpenApiSpex.Schema{
+           type: :object,
+           properties: %{
+             blackboard_frames: %OpenApiSpex.Schema{type: :array, items: %OpenApiSpex.Schema{type: :string}},
+             societies: %OpenApiSpex.Schema{type: :array, items: %OpenApiSpex.Schema{type: :string}},
+             rooms: %OpenApiSpex.Schema{type: :array, items: %OpenApiSpex.Schema{type: :string}}
+           }
+         }}
+    ]
+  )
+
+  def resources(conn, _params) do
+    start_time = System.monotonic_time()
+    emit_telemetry(:resources, :start, %{}, %{})
+
+    resources = %{
+      blackboard_frames: get_blackboard_frames(),
+      societies: get_available_societies(),
+      rooms: get_available_rooms(),
+      pubsub_topics: get_available_topics(Application.get_env(:prismatic, :mcp, %{}))
+    }
+
+    duration = System.monotonic_time() - start_time
+    emit_telemetry(:resources, :stop, %{duration: duration}, %{})
+
+    conn
+    |> put_status(:ok)
+    |> json(resources)
+  end
+
   # Private helper functions
 
   defp ensure_mcp_enabled(conn, _opts) do
@@ -894,4 +1186,767 @@ defmodule PrismaticWeb.McpController do
   defp format_error_message(:timeout), do: "Execution timed out"
   defp format_error_message(reason) when is_binary(reason), do: reason
   defp format_error_message(_), do: "An unexpected error occurred"
+
+  # Diagnostic endpoints for healing system
+  def compile_scan(conn, _params) do
+    alias Prismatic.McpRunner
+    alias Prismatic.Healing.Planner
+
+    case McpRunner.run_command(:compile, timeout: 30_000) do
+      {:ok, data} = result ->
+        save_diag("compile", data)
+        Planner.ingest_compile(result)
+        json(conn, %{status: "success", data: data})
+      {:error, error} ->
+        save_diag("compile", error)
+        json(conn, %{status: "error", error: error})
+    end
+  end
+
+  def credo_scan(conn, _params) do
+    alias Prismatic.McpRunner
+    alias Prismatic.Healing.Planner
+
+    case McpRunner.run_command(:credo, timeout: 30_000) do
+      {:ok, data} = result ->
+        save_diag("credo", data)
+        Planner.ingest_credo(result)
+        json(conn, %{status: "success", data: data})
+      {:error, error} ->
+        save_diag("credo", error)
+        json(conn, %{status: "error", error: error})
+    end
+  end
+
+  def tests_run(conn, _params) do
+    alias Prismatic.McpRunner
+    alias Prismatic.Healing.Planner
+
+    case McpRunner.run_command(:tests, timeout: 30_000) do
+      {:ok, data} = result ->
+        save_diag("tests", data)
+        Planner.ingest_tests(result)
+        json(conn, %{status: "success", data: data})
+      {:error, error} ->
+        save_diag("tests", error)
+        json(conn, %{status: "error", error: error})
+    end
+  end
+
+  def routes_snapshot(conn, _params) do
+    # Use BEAM introspection directly - instant response
+    routes = Phoenix.Router.routes(PrismaticWeb.Router)
+    |> Enum.map(fn route ->
+      %{
+        verb: route.verb |> to_string() |> String.upcase(),
+        path: route.path,
+        controller: route.plug |> inspect() |> String.replace("Elixir.", ""),
+        action: route.plug_opts |> to_string(),
+        helper: route.helper |> to_string()
+      }
+    end)
+    |> Enum.sort_by(& &1.path)
+
+    snapshot = %{
+      generated_at: DateTime.utc_now() |> DateTime.to_iso8601(),
+      total_routes: length(routes),
+      routes: routes
+    }
+
+    save_diag("routes_snapshot", snapshot)
+    json(conn, %{status: "success", data: snapshot})
+  end
+
+  def routes_coverage(conn, _params) do
+    # Use BEAM introspection + filesystem analysis
+    routes = get_all_routes()
+    test_files = find_all_test_files()
+    coverage_data = analyze_coverage(routes, test_files)
+
+    save_diag("routes_coverage", coverage_data)
+    json(conn, %{status: "success", data: coverage_data})
+  end
+
+  def routes_scaffold(conn, _params) do
+    # Scaffold generation via HTTP not recommended - use CLI instead
+    routes = get_all_routes()
+    test_files = find_all_test_files()
+    coverage_data = analyze_coverage(routes, test_files)
+
+    scaffold_info = %{
+      message: "Use 'mix routes.scaffold' CLI task for file generation",
+      uncovered_routes: coverage_data.uncovered_routes,
+      missing_tests: coverage_data.missing_tests,
+      note: "HTTP endpoint provides analysis only, CLI generates files"
+    }
+
+    save_diag("routes_scaffold", scaffold_info)
+    json(conn, %{status: "success", data: scaffold_info})
+  end
+
+  # Helper functions for routes diagnostics using BEAM introspection
+  defp get_all_routes do
+    Phoenix.Router.routes(PrismaticWeb.Router)
+    |> Enum.filter(fn route ->
+      not is_nil(route.plug_opts) and route.plug_opts != :not_found
+    end)
+    |> Enum.map(fn route ->
+      controller = route.plug |> inspect() |> String.replace("Elixir.", "")
+      action = route.plug_opts |> to_string()
+
+      %{
+        verb: route.verb |> to_string() |> String.upcase(),
+        path: route.path,
+        controller: controller,
+        action: action,
+        test_key: "#{controller}##{action}"
+      }
+    end)
+  end
+
+  defp find_all_test_files do
+    test_dirs = [
+      "apps/prismatic_web/test",
+      "test"
+    ]
+
+    test_dirs
+    |> Enum.flat_map(fn dir ->
+      if File.dir?(dir) do
+        Path.wildcard("#{dir}/**/*_test.exs")
+      else
+        []
+      end
+    end)
+    |> Enum.map(&File.read!/1)
+  end
+
+  defp analyze_coverage(routes, test_files) do
+    test_content = Enum.join(test_files, "\n")
+
+    routes_with_coverage = Enum.map(routes, fn route ->
+      has_test = test_content =~ route.controller or
+                 test_content =~ route.action or
+                 test_content =~ route.path
+
+      Map.put(route, :has_test, has_test)
+    end)
+
+    covered = Enum.count(routes_with_coverage, & &1.has_test)
+    total = length(routes_with_coverage)
+    percentage = if total > 0, do: Float.round(covered / total * 100, 2), else: 0.0
+
+    missing_tests = Enum.reject(routes_with_coverage, & &1.has_test)
+
+    %{
+      total_routes: total,
+      covered_routes: covered,
+      uncovered_routes: total - covered,
+      coverage_percentage: percentage,
+      routes: routes_with_coverage,
+      missing_tests: missing_tests,
+      generated_at: DateTime.utc_now() |> DateTime.to_iso8601()
+    }
+  end
+
+  def health(conn, _params) do
+    json(conn, %{status: "healthy", timestamp: DateTime.utc_now()})
+  end
+
+  defp save_diag(kind, result) do
+    dir = Path.join(["tmp","diag"])
+    File.mkdir_p!(dir)
+    ts = :os.system_time(:second)
+    File.write!(Path.join(dir,"#{kind}-#{ts}.json"), Jason.encode!(result))
+  end
+
+  # MCP Gateway Helper Functions
+
+  defp validate_handshake_params(params) do
+    cond do
+      not is_binary(params["name"]) or String.trim(params["name"]) == "" ->
+        {:error, :missing_name}
+
+      not is_binary(params["host"]) or String.trim(params["host"]) == "" ->
+        {:error, :missing_host}
+
+      true ->
+        {:ok, %{
+          name: String.trim(params["name"]),
+          host: String.trim(params["host"]),
+          capabilities: params["capabilities"] || []
+        }}
+    end
+  end
+
+  defp register_instance(validated) do
+    instance_id = "mcp_instance_" <> Base.encode16(:crypto.strong_rand_bytes(16), case: :lower)
+
+    # Store instance in ETS (temporary - will be moved to Discovery service)
+    :ets.insert(:mcp_instances, {
+      instance_id,
+      %{
+        name: validated.name,
+        host: validated.host,
+        capabilities: validated.capabilities,
+        registered_at: DateTime.utc_now(),
+        last_heartbeat: DateTime.utc_now()
+      }
+    })
+
+    {:ok, instance_id}
+  end
+
+  defp get_system_capabilities do
+    %{
+      tools: ["blackboard.put", "blackboard.get", "blackboard.query",
+              "pubsub.pub", "pubsub.sub", "pubsub.unsub",
+              "agent.invoke", "chat.post"],
+      adapters: ["ets", "ecto", "meilisearch", "kuzudb"],
+      agents: ["180+ specialized agents across 10 domains"],
+      osint_sources: ["27,000+ EU data sources"]
+    }
+  end
+
+  defp get_available_topics(mcp_config) do
+    default_society = mcp_config[:default_society] || "osint"
+    default_room = mcp_config[:default_room] || "agents"
+
+    [
+      "mcp:broadcast",
+      "mcp:system",
+      "mcp:blackboard",
+      "mcp:agents",
+      "mcp:exec",
+      "mcp:coordination",
+      "mcp:artifacts",
+      "mcp:discovery",
+      "mcp:society:#{default_society}",
+      "mcp:room:#{default_room}"
+    ]
+  end
+
+  defp validate_topic(topic) when is_binary(topic) do
+    cond do
+      String.starts_with?(topic, "mcp:") ->
+        {:ok, topic}
+
+      true ->
+        {:error, "Topic must start with 'mcp:'"}
+    end
+  end
+
+  defp validate_topic(_), do: {:error, "Topic must be a string"}
+
+  defp build_pubsub_event(params) do
+    {:ok, %{
+      event_type: params["event_type"],
+      data: params["data"],
+      correlation_id: params["correlation_id"],
+      reply_to: params["reply_to"],
+      timestamp: DateTime.utc_now(),
+      source: params["instance_id"] || "unknown"
+    }}
+  end
+
+  defp validate_instance_id(instance_id) when is_binary(instance_id) do
+    if String.starts_with?(instance_id, "mcp_instance_") do
+      {:ok, instance_id}
+    else
+      {:error, "Invalid instance_id format"}
+    end
+  end
+
+  defp validate_instance_id(_), do: {:error, "instance_id must be a string"}
+
+  defp subscribe_instance(instance_id, topic) do
+    # Store subscription in ETS (temporary - will be moved to PubSubBridge service)
+    :ets.insert(:mcp_subscriptions, {
+      {instance_id, topic},
+      %{
+        subscribed_at: DateTime.utc_now()
+      }
+    })
+
+    # Actually subscribe via Phoenix.PubSub (this needs to be connected to instance process)
+    # For now, just store the subscription metadata
+    Logger.info("Instance #{instance_id} subscribed to #{topic}")
+    :ok
+  end
+
+  defp unsubscribe_instance(instance_id, topic) do
+    # Remove subscription from ETS
+    :ets.delete(:mcp_subscriptions, {instance_id, topic})
+
+    Logger.info("Instance #{instance_id} unsubscribed from #{topic}")
+    :ok
+  end
+
+  defp get_blackboard_frames do
+    Prismatic.MCP.Blackboard.list_frames()
+  end
+
+  defp get_available_societies do
+    # Will be implemented with Society/Room management
+    ["osint", "legal", "analytics", "development"]
+  end
+
+  defp get_available_rooms do
+    # Will be implemented with Society/Room management
+    ["agents", "coordination", "chat", "tasks"]
+  end
+
+  # Blackboard Operations
+
+  @doc """
+  Put message on Blackboard frame.
+
+  ## Request Body
+
+      {
+        "frame": "agents",
+        "key": "agent-123",
+        "value": {"status": "running", "progress": 0.45},
+        "priority": "high",
+        "ttl": 300,
+        "tags": ["critical", "active"],
+        "metadata": {"source": "claude-1"}
+      }
+  """
+  operation(:blackboard_put,
+    summary: "Put message on Blackboard",
+    description: "Store a message on the Blackboard for inter-instance coordination",
+    request_body:
+      {"Blackboard put request", "application/json",
+       %OpenApiSpex.Schema{
+         type: :object,
+         required: [:frame, :key, :value],
+         properties: %{
+           frame: %OpenApiSpex.Schema{type: :string, description: "Blackboard frame name"},
+           key: %OpenApiSpex.Schema{type: :string, description: "Message key"},
+           value: %OpenApiSpex.Schema{type: :object, description: "Message payload"},
+           priority: %OpenApiSpex.Schema{type: :string, enum: ["critical", "high", "normal", "low"]},
+           ttl: %OpenApiSpex.Schema{type: :integer, description: "Time-to-live in seconds"},
+           tags: %OpenApiSpex.Schema{type: :array, items: %OpenApiSpex.Schema{type: :string}},
+           metadata: %OpenApiSpex.Schema{type: :object}
+         }
+       }},
+    responses: [
+      ok: {"Message stored successfully", "application/json", %OpenApiSpex.Schema{type: :object}},
+      bad_request: {"Invalid request", "application/json", %Reference{"$ref": "#/components/schemas/MCPError"}}
+    ]
+  )
+
+  def blackboard_put(conn, params) do
+    start_time = System.monotonic_time()
+    emit_telemetry(:blackboard_put, :start, %{}, %{frame: params["frame"]})
+
+    frame = params["frame"]
+    key = params["key"]
+    value = params["value"]
+
+    opts = build_blackboard_opts(params)
+
+    case Prismatic.MCP.Blackboard.put(frame, key, value, opts) do
+      {:ok, message} ->
+        duration = System.monotonic_time() - start_time
+        emit_telemetry(:blackboard_put, :stop, %{duration: duration}, %{frame: frame})
+
+        conn
+        |> put_status(:ok)
+        |> json(%{success: true, message: message, timestamp: DateTime.utc_now()})
+
+      {:error, reason} ->
+        duration = System.monotonic_time() - start_time
+        emit_telemetry(:blackboard_put, :exception, %{duration: duration}, %{error: reason})
+
+        conn
+        |> put_status(:bad_request)
+        |> json(%{error: %{type: "blackboard_error", message: to_string(reason)}})
+    end
+  end
+
+  @doc """
+  Get message from Blackboard.
+
+  ## Query Parameters
+
+  - frame: Blackboard frame name
+  - key: Message key
+  """
+  operation(:blackboard_get,
+    summary: "Get message from Blackboard",
+    description: "Retrieve a message from the Blackboard",
+    parameters: [
+      frame: [in: :query, description: "Frame name", schema: %OpenApiSpex.Schema{type: :string}, required: true],
+      key: [in: :query, description: "Message key", schema: %OpenApiSpex.Schema{type: :string}, required: true]
+    ],
+    responses: [
+      ok: {"Message retrieved successfully", "application/json", %OpenApiSpex.Schema{type: :object}},
+      not_found: {"Message not found", "application/json", %Reference{"$ref": "#/components/schemas/MCPError"}}
+    ]
+  )
+
+  def blackboard_get(conn, params) do
+    start_time = System.monotonic_time()
+    frame = params["frame"]
+    key = params["key"]
+
+    emit_telemetry(:blackboard_get, :start, %{}, %{frame: frame})
+
+    case Prismatic.MCP.Blackboard.get(frame, key) do
+      {:ok, message} ->
+        duration = System.monotonic_time() - start_time
+        emit_telemetry(:blackboard_get, :stop, %{duration: duration}, %{frame: frame})
+
+        conn
+        |> put_status(:ok)
+        |> json(%{success: true, message: message})
+
+      {:error, :not_found} ->
+        duration = System.monotonic_time() - start_time
+        emit_telemetry(:blackboard_get, :exception, %{duration: duration}, %{error: :not_found})
+
+        conn
+        |> put_status(:not_found)
+        |> json(%{error: %{type: "not_found", message: "Message not found"}})
+    end
+  end
+
+  @doc """
+  Query Blackboard with filters.
+
+  ## Request Body
+
+      {
+        "frame": "agents",
+        "priority": "high",
+        "tags": ["critical"],
+        "since": "2025-10-10T00:00:00Z",
+        "limit": 50,
+        "order_by": "timestamp"
+      }
+  """
+  operation(:blackboard_query,
+    summary: "Query Blackboard messages",
+    description: "Query messages from Blackboard with filters",
+    request_body:
+      {"Blackboard query request", "application/json",
+       %OpenApiSpex.Schema{
+         type: :object,
+         required: [:frame],
+         properties: %{
+           frame: %OpenApiSpex.Schema{type: :string},
+           priority: %OpenApiSpex.Schema{type: :string, enum: ["critical", "high", "normal", "low"]},
+           tags: %OpenApiSpex.Schema{type: :array, items: %OpenApiSpex.Schema{type: :string}},
+           since: %OpenApiSpex.Schema{type: :string, format: "date-time"},
+           limit: %OpenApiSpex.Schema{type: :integer, default: 100},
+           order_by: %OpenApiSpex.Schema{type: :string, enum: ["timestamp", "priority"]}
+         }
+       }},
+    responses: [
+      ok: {"Messages retrieved successfully", "application/json", %OpenApiSpex.Schema{type: :object}},
+      bad_request: {"Invalid query", "application/json", %Reference{"$ref": "#/components/schemas/MCPError"}}
+    ]
+  )
+
+  def blackboard_query(conn, params) do
+    start_time = System.monotonic_time()
+    frame = params["frame"]
+
+    opts = build_query_opts(params)
+
+    emit_telemetry(:blackboard_query, :start, %{}, %{frame: frame})
+
+    case Prismatic.MCP.Blackboard.query(frame, opts) do
+      {:ok, messages} ->
+        duration = System.monotonic_time() - start_time
+        emit_telemetry(:blackboard_query, :stop, %{duration: duration}, %{frame: frame, count: length(messages)})
+
+        conn
+        |> put_status(:ok)
+        |> json(%{success: true, messages: messages, count: length(messages)})
+
+      {:error, reason} ->
+        duration = System.monotonic_time() - start_time
+        emit_telemetry(:blackboard_query, :exception, %{duration: duration}, %{error: reason})
+
+        conn
+        |> put_status(:bad_request)
+        |> json(%{error: %{type: "query_error", message: to_string(reason)}})
+    end
+  end
+
+  defp build_blackboard_opts(params) do
+    []
+    |> maybe_add_opt(:priority, params["priority"], &String.to_atom/1)
+    |> maybe_add_opt(:ttl, params["ttl"])
+    |> maybe_add_opt(:tags, params["tags"])
+    |> maybe_add_opt(:metadata, params["metadata"])
+  end
+
+  defp build_query_opts(params) do
+    []
+    |> maybe_add_opt(:priority, params["priority"], &String.to_atom/1)
+    |> maybe_add_opt(:tags, params["tags"])
+    |> maybe_add_opt(:since, params["since"])
+    |> maybe_add_opt(:limit, params["limit"])
+    |> maybe_add_opt(:order_by, params["order_by"], &String.to_atom/1)
+  end
+
+  defp maybe_add_opt(opts, _key, nil, _transform), do: opts
+  defp maybe_add_opt(opts, key, value, transform) when is_function(transform) do
+    Keyword.put(opts, key, transform.(value))
+  end
+  defp maybe_add_opt(opts, key, value, _transform) do
+    Keyword.put(opts, key, value)
+  end
+  defp maybe_add_opt(opts, key, value) do
+    Keyword.put(opts, key, value)
+  end
+
+  # Agent Invocation Operations
+
+  @doc """
+  Invoke a specialized agent with a task.
+
+  ## Request Body
+
+      {
+        "agent_type": "database_core_specialist",
+        "task": "Optimize PostgreSQL query for user search",
+        "priority": "high",
+        "timeout": 300000,
+        "async": false,
+        "metadata": {"source": "claude-1"}
+      }
+  """
+  operation(:agent_invoke,
+    summary: "Invoke specialized agent",
+    description: "Delegate task to one of 180+ specialized agents",
+    request_body:
+      {"Agent invocation request", "application/json",
+       %OpenApiSpex.Schema{
+         type: :object,
+         required: [:agent_type, :task],
+         properties: %{
+           agent_type: %OpenApiSpex.Schema{type: :string, description: "Agent type identifier"},
+           task: %OpenApiSpex.Schema{type: :string, description: "Task description"},
+           priority: %OpenApiSpex.Schema{type: :string, enum: ["critical", "high", "normal", "low"]},
+           timeout: %OpenApiSpex.Schema{type: :integer, description: "Timeout in milliseconds"},
+           async: %OpenApiSpex.Schema{type: :boolean, description: "Execute asynchronously"},
+           metadata: %OpenApiSpex.Schema{type: :object}
+         }
+       }},
+    responses: [
+      ok: {"Agent invoked successfully", "application/json", %OpenApiSpex.Schema{type: :object}},
+      bad_request: {"Invalid request", "application/json", %Reference{"$ref": "#/components/schemas/MCPError"}},
+      not_found: {"Agent not found", "application/json", %Reference{"$ref": "#/components/schemas/MCPError"}}
+    ]
+  )
+
+  def agent_invoke(conn, params) do
+    start_time = System.monotonic_time()
+    agent_type = params["agent_type"]
+    task = params["task"]
+
+    emit_telemetry(:agent_invoke, :start, %{}, %{agent_type: agent_type})
+
+    opts = build_agent_invoke_opts(params)
+
+    case Prismatic.MCP.AgentInvoker.invoke(agent_type, task, opts) do
+      {:ok, result} ->
+        duration = System.monotonic_time() - start_time
+        emit_telemetry(:agent_invoke, :stop, %{duration: duration}, %{agent_type: agent_type})
+
+        conn
+        |> put_status(:ok)
+        |> json(%{success: true, result: result, timestamp: DateTime.utc_now()})
+
+      {:error, :agent_not_found} ->
+        duration = System.monotonic_time() - start_time
+        emit_telemetry(:agent_invoke, :exception, %{duration: duration}, %{error: :agent_not_found})
+
+        conn
+        |> put_status(:not_found)
+        |> json(%{error: %{type: "agent_not_found", message: "Agent type not found: #{agent_type}"}})
+
+      {:error, reason} ->
+        duration = System.monotonic_time() - start_time
+        emit_telemetry(:agent_invoke, :exception, %{duration: duration}, %{error: reason})
+
+        conn
+        |> put_status(:bad_request)
+        |> json(%{error: %{type: "invocation_error", message: to_string(reason)}})
+    end
+  end
+
+  @doc """
+  List all available agents.
+  """
+  operation(:agent_list,
+    summary: "List all available agents",
+    description: "Get list of all 180+ specialized agents with metadata",
+    responses: [
+      ok: {"Agents list retrieved successfully", "application/json", %OpenApiSpex.Schema{type: :object}}
+    ]
+  )
+
+  def agent_list(conn, _params) do
+    start_time = System.monotonic_time()
+    emit_telemetry(:agent_list, :start, %{}, %{})
+
+    case Prismatic.MCP.AgentInvoker.list_agents() do
+      {:ok, agents} ->
+        duration = System.monotonic_time() - start_time
+        emit_telemetry(:agent_list, :stop, %{duration: duration}, %{count: length(agents)})
+
+        conn
+        |> put_status(:ok)
+        |> json(%{success: true, agents: agents, count: length(agents)})
+    end
+  end
+
+  @doc """
+  Get metadata for a specific agent.
+  """
+  operation(:agent_get,
+    summary: "Get agent metadata",
+    description: "Retrieve metadata for a specific agent type",
+    parameters: [
+      agent_type: [in: :query, description: "Agent type", schema: %OpenApiSpex.Schema{type: :string}, required: true]
+    ],
+    responses: [
+      ok: {"Agent metadata retrieved successfully", "application/json", %OpenApiSpex.Schema{type: :object}},
+      not_found: {"Agent not found", "application/json", %Reference{"$ref": "#/components/schemas/MCPError"}}
+    ]
+  )
+
+  def agent_get(conn, params) do
+    agent_type = params["agent_type"]
+
+    case Prismatic.MCP.AgentInvoker.get_agent(agent_type) do
+      {:ok, agent} ->
+        conn
+        |> put_status(:ok)
+        |> json(%{success: true, agent: agent})
+
+      {:error, :not_found} ->
+        conn
+        |> put_status(:not_found)
+        |> json(%{error: %{type: "not_found", message: "Agent not found: #{agent_type}"}})
+    end
+  end
+
+  defp build_agent_invoke_opts(params) do
+    []
+    |> maybe_add_opt(:priority, params["priority"], &String.to_atom/1)
+    |> maybe_add_opt(:timeout, params["timeout"])
+    |> maybe_add_opt(:async, params["async"])
+    |> maybe_add_opt(:metadata, params["metadata"])
+  end
+
+  # Chat Operations
+
+  @doc """
+  Post message to UI chat channel for transparency.
+
+  ## Request Body
+
+      {
+        "channel": "mcp:broadcast",
+        "message": "Task completed successfully",
+        "message_type": "system",
+        "priority": "normal",
+        "instance_id": "mcp_instance_abc123",
+        "metadata": {"agent_type": "database_core_specialist"}
+      }
+  """
+  operation(:chat_post,
+    summary: "Post message to UI chat",
+    description: "Post message to UI chat channel for inter-instance transparency",
+    request_body:
+      {"Chat post request", "application/json",
+       %OpenApiSpex.Schema{
+         type: :object,
+         required: [:channel, :message],
+         properties: %{
+           channel: %OpenApiSpex.Schema{type: :string, description: "Chat channel/topic"},
+           message: %OpenApiSpex.Schema{type: :string, description: "Message content"},
+           message_type: %OpenApiSpex.Schema{type: :string, enum: ["system", "agent", "user", "error", "info"]},
+           priority: %OpenApiSpex.Schema{type: :string, enum: ["critical", "high", "normal", "low"]},
+           instance_id: %OpenApiSpex.Schema{type: :string},
+           metadata: %OpenApiSpex.Schema{type: :object}
+         }
+       }},
+    responses: [
+      ok: {"Message posted successfully", "application/json", %OpenApiSpex.Schema{type: :object}},
+      bad_request: {"Invalid request", "application/json", %Reference{"$ref": "#/components/schemas/MCPError"}}
+    ]
+  )
+
+  def chat_post(conn, params) do
+    start_time = System.monotonic_time()
+    channel = params["channel"]
+    message = params["message"]
+
+    emit_telemetry(:chat_post, :start, %{}, %{channel: channel})
+
+    message_data = %{
+      channel: channel,
+      message: message,
+      message_type: params["message_type"] || "system",
+      priority: String.to_atom(params["priority"] || "normal"),
+      instance_id: params["instance_id"],
+      metadata: params["metadata"] || %{},
+      timestamp: DateTime.utc_now(),
+      message_id: generate_message_id()
+    }
+
+    # Store message in Blackboard for persistence
+    case Prismatic.MCP.Blackboard.put("chat", message_data.message_id, message_data,
+           priority: message_data.priority,
+           tags: ["chat", message_data.message_type]) do
+      {:ok, stored_message} ->
+        # Broadcast to PubSub for real-time UI updates
+        Phoenix.PubSub.broadcast(
+          Prismatic.PubSub,
+          channel,
+          {:chat_message, message_data}
+        )
+
+        # Also broadcast to general mcp:chat topic
+        Phoenix.PubSub.broadcast(
+          Prismatic.PubSub,
+          "mcp:chat",
+          {:chat_message, message_data}
+        )
+
+        duration = System.monotonic_time() - start_time
+        emit_telemetry(:chat_post, :stop, %{duration: duration}, %{channel: channel})
+
+        Logger.info("MCP chat message: #{channel} - #{String.slice(message, 0, 50)}")
+
+        conn
+        |> put_status(:ok)
+        |> json(%{
+          success: true,
+          message_id: message_data.message_id,
+          timestamp: message_data.timestamp,
+          blackboard_stored: true
+        })
+
+      {:error, reason} ->
+        duration = System.monotonic_time() - start_time
+        emit_telemetry(:chat_post, :exception, %{duration: duration}, %{error: reason})
+
+        conn
+        |> put_status(:bad_request)
+        |> json(%{error: %{type: "chat_error", message: to_string(reason)}})
+    end
+  end
+
+  defp generate_message_id do
+    "msg_" <> Base.encode16(:crypto.strong_rand_bytes(12), case: :lower)
+  end
 end

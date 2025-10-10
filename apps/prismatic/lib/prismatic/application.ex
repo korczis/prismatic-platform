@@ -45,6 +45,9 @@ defmodule Prismatic.Application do
       # MCP Core - JSON-RPC 2.0 Server
       Prismatic.MCP.Server,
 
+      # MCP Blackboard - Shared memory for Claude instance coordination
+      Prismatic.MCP.Blackboard,
+
       # Blackboard - Shared reasoning space for agent collaboration
       Prismatic.Blackboard,
 
@@ -75,6 +78,11 @@ defmodule Prismatic.Application do
       # Prismatic.LLM.Supervisor,
       # Prismatic.Crawler.Supervisor,
       # Prismatic.PropertyIntelligence.Supervisor,
+
+      # Social Agents: Traits & Modalities Loaders (200/200 + 270/270)
+      # Loads personality traits and operational modalities from registry into PostgreSQL
+      # with idempotent UPSERT, drift detection, telemetry, and version tracking
+      Prismatic.Social.Loaders.LoadersSupervisor,
 
       # Due Diligence Society - M&A Quick Scan orchestrator
       Prismatic.Agents.Societies.DueDiligenceSociety,

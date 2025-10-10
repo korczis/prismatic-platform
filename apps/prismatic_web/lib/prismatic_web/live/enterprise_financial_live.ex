@@ -1428,7 +1428,7 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
   end
 
   # Export Functions
-  defp export_financial_data(format, entity_id, assigns) do
+  defp export_financial_data(format, entity_id, _assigns) do
     Logger.info("Exporting #{format} report for entity: #{entity_id}")
 
     case format do

@@ -343,7 +343,7 @@ defmodule PrismaticWeb.Contexts.Investigations do
     }
 
     case create_investigation(investigation_attrs) do
-      {:ok, investigation} -> {:ok, analysis_id}
+      {:ok, _investigation} -> {:ok, analysis_id}
       {:error, changeset} -> {:error, "Storage failed: #{inspect(changeset.errors)}"}
     end
   end

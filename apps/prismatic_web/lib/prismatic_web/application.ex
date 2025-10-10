@@ -16,6 +16,11 @@ defmodule PrismaticWeb.Application do
     :ets.new(:apps_cache, [:public, :named_table, :set, {:write_concurrency, true}, {:read_concurrency, true}])
     :ets.new(:system_health, [:public, :named_table, :set, {:write_concurrency, true}, {:read_concurrency, true}])
 
+    # Initialize ETS tables for MCP inter-instance communication
+    :ets.new(:mcp_instances, [:public, :named_table, :set, {:write_concurrency, true}, {:read_concurrency, true}])
+    :ets.new(:mcp_subscriptions, [:public, :named_table, :set, {:write_concurrency, true}, {:read_concurrency, true}])
+    :ets.new(:mcp_blackboard, [:public, :named_table, :set, {:write_concurrency, true}, {:read_concurrency, true}])
+
     children = [
       PrismaticWeb.Telemetry,
       PrismaticWeb.Repo,

@@ -242,3 +242,118 @@ window.addEventListener('phx:page-loading-stop', () => {
   setTimeout(initializeCarousels, 50);
 });
 
+// ============================================================================
+// Flowbite Drawer Initialization for Mobile Navigation
+// ============================================================================
+
+/**
+ * Initialize Flowbite drawer components for mobile hamburger menu
+ *
+ * Drawer behavior:
+ * - Open/close mobile navigation drawer
+ * - Handle overlay backdrop
+ * - Support ESC key to close
+ * - Prevent body scroll when drawer is open
+ * - Touch gestures for swipe-to-close
+ */
+function initializeDrawers() {
+  const drawerElement = document.getElementById('drawer-navigation');
+  if (!drawerElement) return;
+
+  const toggleButton = document.querySelector('[data-drawer-target="drawer-navigation"]');
+  const closeButton = document.querySelector('[data-drawer-hide="drawer-navigation"]');
+
+  if (!toggleButton) return;
+
+  // Create overlay backdrop
+  let backdrop = document.getElementById('drawer-backdrop');
+  if (!backdrop) {
+    backdrop = document.createElement('div');
+    backdrop.id = 'drawer-backdrop';
+    backdrop.className = 'fixed inset-0 z-30 bg-gray-900/50 dark:bg-gray-900/80 hidden';
+    document.body.appendChild(backdrop);
+  }
+
+  const openDrawer = () => {
+    drawerElement.classList.remove('-translate-x-full');
+    backdrop.classList.remove('hidden');
+    document.body.style.overflow = 'hidden'; // Prevent body scroll
+    toggleButton.setAttribute('aria-expanded', 'true');
+  };
+
+  const closeDrawer = () => {
+    drawerElement.classList.add('-translate-x-full');
+    backdrop.classList.add('hidden');
+    document.body.style.overflow = ''; // Restore body scroll
+    toggleButton.setAttribute('aria-expanded', 'false');
+  };
+
+  // Toggle button click
+  toggleButton.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (drawerElement.classList.contains('-translate-x-full')) {
+      openDrawer();
+    } else {
+      closeDrawer();
+    }
+  });
+
+  // Close button click
+  if (closeButton) {
+    closeButton.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeDrawer();
+    });
+  }
+
+  // Backdrop click to close
+  backdrop.addEventListener('click', closeDrawer);
+
+  // ESC key to close
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !drawerElement.classList.contains('-translate-x-full')) {
+      closeDrawer();
+    }
+  });
+
+  // Close drawer on navigation (LiveView link clicks)
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest('a[href]');
+    if (link && drawerElement.contains(link)) {
+      // Small delay to allow LiveView navigation to start
+      setTimeout(closeDrawer, 100);
+    }
+  });
+
+  // Touch gestures for swipe-to-close (mobile)
+  let touchStartX = 0;
+  let touchEndX = 0;
+
+  drawerElement.addEventListener('touchstart', (e) => {
+    touchStartX = e.changedTouches[0].screenX;
+  }, { passive: true });
+
+  drawerElement.addEventListener('touchend', (e) => {
+    touchEndX = e.changedTouches[0].screenX;
+    handleDrawerSwipe();
+  }, { passive: true });
+
+  const handleDrawerSwipe = () => {
+    const swipeThreshold = 100;
+    const diff = touchStartX - touchEndX;
+
+    // Swipe left to close
+    if (diff > swipeThreshold) {
+      closeDrawer();
+    }
+  };
+}
+
+// Initialize drawers on page load
+document.addEventListener('DOMContentLoaded', initializeDrawers);
+
+// Re-initialize after LiveView updates
+window.addEventListener('phx:page-loading-stop', () => {
+  setTimeout(initializeDrawers, 50);
+});
+

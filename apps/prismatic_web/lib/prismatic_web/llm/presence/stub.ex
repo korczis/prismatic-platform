@@ -114,17 +114,20 @@ defmodule PrismaticWeb.LLM.Presence.Stub do
   # Callbacks (required by Phoenix.Presence)
   # ----------------------------------------------------------------------------
 
+  @impl true
   def init(_opts) do
     {:ok, %{}}
   end
 
+  @impl true
   def fetch(_topic, presences) do
     # Optionally fetch additional user data here
     # For stub, we just return the presences as-is
     presences
   end
 
-  def handle_metas(topic, %{joins: joins, leaves: leaves}, presences, state) do
+  @impl true
+  def handle_metas(topic, %{joins: joins, leaves: leaves}, _presences, state) do
     # Log presence changes
     for {user_id, _meta} <- joins do
       Logger.debug("[Presence.Stub] User #{user_id} joined #{topic}")

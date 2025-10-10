@@ -166,7 +166,7 @@ defmodule PrismaticWeb.Ops.OpsLive do
     if can_view_operation?(socket.assigns.current_user, operation) do
       operations = [operation | socket.assigns.operations]
 
-      socket =
+      _socket =
         socket
         |> assign(:operations, operations)
         |> filter_operations()
@@ -186,7 +186,7 @@ defmodule PrismaticWeb.Ops.OpsLive do
           if op.id == operation.id, do: operation, else: op
         end)
 
-      socket =
+      _socket =
         socket
         |> assign(:operations, operations)
         |> filter_operations()

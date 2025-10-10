@@ -2432,12 +2432,151 @@ Hooks.EventsAutoScroll = {
 
   destroyed() {
     console.log('🧹 Destroying EventsAutoScroll hook');
-    
+
     // Clean up scroll button
     if (this.scrollButton) {
       this.scrollButton.remove();
     }
   }
+};
+
+// Resilience Score Chart Hook for Chaos Engineering Dashboard
+Hooks.ResilienceChart = {
+    mounted() {
+      this.initChart();
+      this.handleEvent('update-charts', (data) => {
+        this.updateChart(data.scores);
+      });
+    },
+
+    updated() {
+      if (this.chart && this.el.dataset.scores) {
+        const scores = JSON.parse(this.el.dataset.scores);
+        this.updateChart(scores);
+      }
+    },
+
+    initChart() {
+      const ctx = this.el.getContext('2d');
+      const scores = JSON.parse(this.el.dataset.scores || '[]');
+
+      // Create labels (index numbers or time-based)
+      const labels = scores.map((_, i) => i + 1);
+
+      this.chart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'ResilienceScore',
+            data: scores,
+            borderColor: 'rgb(59, 130, 246)',
+            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+            borderWidth: 2,
+            tension: 0.4,
+            fill: true,
+            pointRadius: 3,
+            pointHoverRadius: 5
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: true,
+              position: 'top'
+            },
+            tooltip: {
+              mode: 'index',
+              intersect: false,
+              callbacks: {
+                label: (context) => {
+                  const score = context.parsed.y;
+                  const grade = this.scoreToGrade(score);
+                  return `Score: ${score.toFixed(2)} (${grade})`;
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 100,
+              title: {
+                display: true,
+                text: 'Score (0-100)'
+              },
+              grid: {
+                color: 'rgba(0, 0, 0, 0.1)'
+              },
+              ticks: {
+                callback: (value) => {
+                  // Add grade indicators
+                  if (value === 90) return '90 (Excellent)';
+                  if (value === 75) return '75 (Good)';
+                  if (value === 60) return '60 (Acceptable)';
+                  if (value === 40) return '40 (Poor)';
+                  return value;
+                }
+              }
+            },
+            x: {
+              title: {
+                display: true,
+                text: 'Injection #'
+              },
+              grid: {
+                color: 'rgba(0, 0, 0, 0.05)'
+              }
+            }
+          },
+          interaction: {
+            mode: 'nearest',
+            axis: 'x',
+            intersect: false
+          }
+        }
+      });
+    },
+
+    updateChart(newScores) {
+      if (!this.chart || !newScores || newScores.length === 0) return;
+
+      const labels = newScores.map((_, i) => i + 1);
+      this.chart.data.labels = labels;
+      this.chart.data.datasets[0].data = newScores;
+
+      // Color code based on latest score
+      const latestScore = newScores[newScores.length - 1];
+      const color = this.getScoreColor(latestScore);
+      this.chart.data.datasets[0].borderColor = color;
+      this.chart.data.datasets[0].backgroundColor = color.replace('rgb', 'rgba').replace(')', ', 0.1)');
+
+      this.chart.update('none'); // Update without animation for real-time feel
+    },
+
+    getScoreColor(score) {
+      if (score >= 90) return 'rgb(34, 197, 94)';  // green-500
+      if (score >= 75) return 'rgb(59, 130, 246)';  // blue-500
+      if (score >= 60) return 'rgb(234, 179, 8)';   // yellow-500
+      if (score >= 40) return 'rgb(249, 115, 22)';  // orange-500
+      return 'rgb(239, 68, 68)';                    // red-500
+    },
+
+    scoreToGrade(score) {
+      if (score >= 90) return 'Excellent';
+      if (score >= 75) return 'Good';
+      if (score >= 60) return 'Acceptable';
+      if (score >= 40) return 'Poor';
+      return 'Critical';
+    },
+
+    destroyed() {
+      if (this.chart) {
+        this.chart.destroy();
+      }
+    }
 };
 
 // Copy to clipboard functionality

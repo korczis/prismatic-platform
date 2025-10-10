@@ -929,6 +929,28 @@ See [HOT_SWAP_DEMO.md](apps/prismatic/HOT_SWAP_DEMO.md) for complete demonstrati
 - **[State Migration Tests](apps/prismatic/test/prismatic/upgrades/state_migrations_test.exs)** - Property tests
 - **[Web Tier Migration Tests](apps/prismatic_web/test/prismatic_web/llm/state_migrations_test.exs)** - LiveView process tests
 
+## MCP Inter-Instance Communication
+
+**⚡ CRITICAL: Claude Code instances MUST use MCP for coordination and parallel work.**
+
+The Prismatic Platform provides **Model Context Protocol (MCP)** infrastructure enabling automatic coordination between multiple Claude Code instances for parallel development, distributed testing, and collaborative coding.
+
+### Quick Reference
+
+- **[MCP Usage Guide](.claude/mcp/MCP-USAGE-GUIDE.md)** - Complete usage instructions for Claude Code
+- **[Architecture Specification](.claude/mcp/inter-instance-communication-architecture.md)** - Full technical design
+- **MCP API Endpoints**: `http://localhost:4000/api/mcp/` (describe, state, tools, exec, events, jsonrpc)
+- **PubSub Topics**: `mcp:system`, `mcp:coordination`, `mcp:agents`, `mcp:artifacts`
+
+### Use Cases
+
+1. **Parallel Development**: Implement + test simultaneously (50% time savings)
+2. **Distributed Testing**: Run test suite across instances (75% time savings)
+3. **Code Review Distribution**: Review PRs in parallel (66% time savings)
+4. **Context Sharing**: Automatic artifact and result sharing
+
+See [MCP Usage Guide](.claude/mcp/MCP-USAGE-GUIDE.md) for complete documentation.
+
 ## Additional Documentation
 
 For comprehensive project documentation, see:

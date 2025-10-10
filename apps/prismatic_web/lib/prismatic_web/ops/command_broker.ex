@@ -177,7 +177,7 @@ defmodule PrismaticWeb.Ops.CommandBroker do
     {:ok, enriched}
   end
 
-  defp create_command(command_json, policy_result) do
+  defp create_command(command_json, _policy_result) do
     attrs = %{
       created_by: command_json["created_by"],
       intent: command_json["intent"],
@@ -265,7 +265,7 @@ defmodule PrismaticWeb.Ops.CommandBroker do
     Ecto.NoResultsError -> {:error, "Approver not found"}
   end
 
-  defp validate_signature(command, approver_id, signature) do
+  defp validate_signature(_command, _approver_id, signature) do
     # TODO: Implement cryptographic signature validation
     # For now, just check that signature is present
     if is_binary(signature) and byte_size(signature) > 0 do

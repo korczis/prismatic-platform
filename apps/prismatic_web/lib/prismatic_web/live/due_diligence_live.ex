@@ -200,7 +200,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
   end
 
   @impl true
-  def handle_info({:investigation_saved, investigation}, socket) do
+  def handle_info({:investigation_saved, _investigation}, socket) do
     # Update recent investigations list when a new investigation is saved
     if socket.assigns.view == :index do
       recent_investigations = get_recent_investigations()
@@ -1476,7 +1476,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
   defp determine_key_products("gooddata.com"), do: ["GoodData Platform", "Analytics as a Service", "Embedded Analytics"]
   defp determine_key_products(_), do: ["Technology Solutions", "Software Services"]
 
-  defp analyze_financial_performance(subject, company_data) do
+  defp analyze_financial_performance(_subject, _company_data) do
     %{
       revenue_trend: "Growing",
       profitability: "Profitable",
@@ -1500,7 +1500,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
     }
   end
 
-  defp assess_market_position(subject, company_data) do
+  defp assess_market_position(_subject, _company_data) do
     %{
       market_size: "$50B+ (Business Intelligence market)",
       market_growth: "10-15% CAGR",
@@ -1524,7 +1524,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
     }
   end
 
-  defp conduct_risk_assessment(subject, company_data, financial_analysis) do
+  defp conduct_risk_assessment(_subject, _company_data, _financial_analysis) do
     %{
       overall_risk_level: "Medium",
       risk_categories: %{
@@ -1561,7 +1561,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
     }
   end
 
-  defp generate_strategic_recommendation(subject, company_data, financial_analysis, market_analysis, risk_assessment) do
+  defp generate_strategic_recommendation(_subject, _company_data, _financial_analysis, _market_analysis, _risk_assessment) do
     %{
       overall_recommendation: :conditional_go,
       recommendation_summary: "CONDITIONAL GO - Proceed with strategic merger subject to due diligence conditions",

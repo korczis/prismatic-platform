@@ -136,12 +136,28 @@ config :prismatic, :mcp,
   sse_heartbeat_ms: 15_000,
   # Whitelisted tools for /exec endpoint
   exec_whitelist: [
+    # Blackboard messaging tools (3 tools)
     "blackboard.list",
     "blackboard.get",
+    "blackboard.post",
+    # Agent coordination tools (3 tools)
     "agent.list",
     "agent.ping",
+    "agent.status",
+    # System introspection tools (2 tools)
     "system.health",
-    "exec.run"
+    "system.metrics",
+    # Storage adapter tools (2 tools)
+    "storage.adapters",
+    "storage.query",
+    # Command execution tool (1 tool)
+    "exec.run",
+    # Resource management tools (JSON-RPC format, 2 tools)
+    "resources/list",
+    "resources/read",
+    # Prompt library tools (JSON-RPC format, 2 tools)
+    "prompts/list",
+    "prompts/get"
   ],
   # Maximum concurrent /exec operations
   max_exec_concurrency: 4,
@@ -328,6 +344,77 @@ config :tailwind,
 
 # Configure Tesla to disable deprecated builder warning
 config :tesla, disable_deprecated_builder_warning: true
+
+# ============================================================================
+# EPISTEMIC CHAOS MONKEY CONFIGURATION
+# ============================================================================
+# Chaos engineering system for resilience testing and fault injection.
+# See apps/prismatic/lib/prismatic/chaos/ for implementation details.
+
+config :prismatic, :chaos,
+  # Master chaos switch - MUST be explicitly enabled (default: false)
+  enabled?: false,
+
+  # Default chaos profile (overridden per environment)
+  # Options: :dev, :test, :staging, :prod
+  default_profile: :dev,
+
+  # Allowed chaos layers (restrict based on environment)
+  # Production: [:process_kill, :data_corrupt, :semantic_deform]
+  # Dev/Test: All layers including :social_disguise, :ethical_dilemma
+  allow_layers: [:process_kill, :data_corrupt, :semantic_deform],
+
+  # Layers absolutely prohibited in production
+  disallow_in_prod: [:social_disguise, :ethical_dilemma],
+
+  # Entropy budget configuration
+  # Total chaos events allowed per time window
+  entropy_budget_per_hour: 100,
+
+  # Time window for budget (milliseconds) - default 1 hour
+  entropy_window_ms: 3_600_000,
+
+  # Default intensity level
+  # Options: :low (50/hr), :medium (100/hr), :high (200/hr), :custom
+  intensity: :low,
+
+  # Dry-run mode - log operations without executing (testing)
+  dry_run?: true,
+
+  # ChaosLedger persistence
+  ledger_wal_path: "priv/chaos/ledger.wal",
+  ledger_snapshot_interval_ms: :timer.minutes(30),
+
+  # Safety thresholds for health gates
+  safety_thresholds: [
+    cpu_usage_max: 0.80,
+    # 80% CPU
+    memory_usage_max: 0.85,
+    # 85% memory
+    error_rate_max: 0.05,
+    # 5% error rate
+    latency_p95_max_ms: 500,
+    # 500ms P95
+    gc_pressure_max: 0.70
+    # 70% GC pressure
+  ],
+
+  # Emergency stop configuration
+  emergency_stop: [
+    enabled: true,
+    # Enable emergency stop capability
+    response_time_ms: 100
+    # <100ms response time guarantee
+  ],
+
+  # Telemetry configuration
+  telemetry: [
+    enabled: true,
+    detailed_logging: false,
+    # Only in dev/test
+    metrics_window_seconds: 3600
+    # 1 hour metrics window
+  ]
 
 import_config "reference_data.exs"
 

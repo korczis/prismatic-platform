@@ -1,5 +1,10 @@
 import Config
 
+# Helper function to generate secure MCP token
+defp generate_default_token do
+  :crypto.strong_rand_bytes(48) |> Base.encode16(case: :lower)
+end
+
 # config/runtime.exs is executed for all environments, including
 # during releases. It is executed after compilation and before the
 # system starts, so it is typically used to load production configuration
@@ -120,13 +125,17 @@ if config_env() == :prod do
 
   # Configure MCP with environment variable overrides
   config :prismatic, :mcp,
-    enabled: System.get_env("PRISMATIC_MCP_ENABLED", "false") == "true",
+    enabled: System.get_env("MCP_ENABLED", "false") == "true",
+    token: System.get_env("MCP_TOKEN") || generate_default_token(),
     require_auth: System.get_env("PRISMATIC_MCP_REQUIRE_AUTH", "true") == "true",
     max_exec_concurrency: String.to_integer(System.get_env("PRISMATIC_MCP_MAX_EXEC_CONCURRENCY") || "4"),
     rate_limit: %{
       window_ms: String.to_integer(System.get_env("PRISMATIC_MCP_RATE_WINDOW_MS") || "60000"),
-      max: String.to_integer(System.get_env("PRISMATIC_MCP_RATE_MAX") || "120")
-    }
+      max: String.to_integer(System.get_env("PRISMATIC_MCP_RATE_MAX") || "60")
+    },
+    default_society: System.get_env("MCP_DEFAULT_SOCIETY") || "osint",
+    default_room: System.get_env("MCP_DEFAULT_ROOM") || "agents",
+    heartbeat_interval_ms: String.to_integer(System.get_env("MCP_HEARTBEAT_INTERVAL_MS") || "10000")
 
   config :prismatic_storage_meilisearch,
     url: meilisearch_url,
@@ -214,4 +223,61 @@ if config_env() == :prod do
   #     config :swoosh, :api_client, Swoosh.ApiClient.Req
   #
   # See https://hexdocs.pm/swoosh/Swoosh.html#module-installation for details.
+
+  # ==========================================================================
+  # CHAOS ENGINEERING - PRODUCTION ENVIRONMENT
+  # ==========================================================================
+  # CRITICAL: Chaos engineering in production requires explicit opt-in and
+  # strict safety controls. Only production-safe layers are permitted.
+
+  chaos_intensity = case System.get_env("CHAOS_INTENSITY") do
+    "low" -> :low
+    "medium" -> :medium
+    "high" -> :high
+    _ -> :low
+  end
+
+  config :prismatic, :chaos,
+    # DISABLED by default in production - must be explicitly enabled
+    enabled?: System.get_env("CHAOS_ENABLED") == "true",
+    default_profile: :prod,
+
+    # ONLY production-safe layers (social/ethical ABSOLUTELY PROHIBITED)
+    allow_layers: [:process_kill, :data_corrupt, :semantic_deform],
+
+    # Conservative budget for production
+    entropy_budget_per_hour:
+      String.to_integer(System.get_env("CHAOS_BUDGET_PER_HOUR") || "50"),
+    intensity: chaos_intensity,
+
+    # Production persistence path
+    ledger_wal_path:
+      System.get_env("CHAOS_LEDGER_PATH") || "/var/lib/prismatic/chaos/ledger.wal",
+
+    # Minimal telemetry overhead
+    telemetry: [
+      enabled: true,
+      detailed_logging: false,
+      metrics_window_seconds: 3600
+    ],
+
+    # STRICT production safety thresholds
+    safety_thresholds: [
+      # 70% CPU max
+      cpu_usage_max: 0.70,
+      # 80% memory max
+      memory_usage_max: 0.80,
+      # 1% error rate max
+      error_rate_max: 0.01,
+      # 200ms P95 max
+      latency_p95_max_ms: 200,
+      # 60% GC pressure max
+      gc_pressure_max: 0.60
+    ],
+
+    # Emergency stop MUST be enabled in production
+    emergency_stop: [
+      enabled: true,
+      response_time_ms: 100
+    ]
 end

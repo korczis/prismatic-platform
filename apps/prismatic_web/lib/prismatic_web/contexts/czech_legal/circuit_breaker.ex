@@ -150,7 +150,7 @@ defmodule PrismaticWeb.CzechLegal.CircuitBreaker do
 
   @impl true
   def handle_cast({:failure, source}, state) do
-    {circuit_state, failures, _, half_open_attempts} = get_or_init_state(source)
+    {circuit_state, failures, _, _half_open_attempts} = get_or_init_state(source)
     now = DateTime.utc_now()
 
     new_failures = failures + 1

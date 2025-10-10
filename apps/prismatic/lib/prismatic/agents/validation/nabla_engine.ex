@@ -485,7 +485,7 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
   end
 
   @impl true
-  def terminate(reason, state) do
+  def terminate(reason, _state) do
     Logger.info("Nabla engine terminating: #{inspect(reason)}")
     :ok
   end
@@ -544,9 +544,9 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
     end
   end
 
-  defp execute_frequentist_confidence_scoring(findings, opts, _state) do
+  defp execute_frequentist_confidence_scoring(findings, _opts, state) do
     # Implement frequentist confidence scoring based on historical accuracy
-    historical_data = Map.get(_state.confidence_models, :frequentist, [])
+    historical_data = Map.get(state.confidence_models, :frequentist, [])
 
     confidence_scores =
       Enum.map(findings, fn finding ->
@@ -578,9 +578,9 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
     {:ok, result}
   end
 
-  defp execute_fuzzy_confidence_scoring(findings, opts, _state) do
+  defp execute_fuzzy_confidence_scoring(findings, _opts, state) do
     # Implement fuzzy logic confidence scoring
-    fuzzy_rules = Map.get(_state.confidence_models, :fuzzy_rules, default_fuzzy_rules())
+    fuzzy_rules = Map.get(state.confidence_models, :fuzzy_rules, default_fuzzy_rules())
 
     confidence_scores =
       Enum.map(findings, fn finding ->
@@ -621,7 +621,7 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
     {:ok, result}
   end
 
-  defp execute_dempster_shafer_scoring(findings, opts, _state) do
+  defp execute_dempster_shafer_scoring(findings, _opts, _state) do
     # Implement Dempster-Shafer theory for belief and plausibility
     confidence_scores =
       Enum.map(findings, fn finding ->
@@ -658,7 +658,7 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
     {:ok, result}
   end
 
-  defp execute_information_theoretic_scoring(findings, opts, state) do
+  defp execute_information_theoretic_scoring(findings, _opts, _state) do
     # Implement information-theoretic confidence based on entropy
     confidence_scores =
       Enum.map(findings, fn finding ->
@@ -845,7 +845,7 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
     end
   end
 
-  defp execute_meta_analysis(confidence_scores, opts, state) do
+  defp execute_meta_analysis(confidence_scores, opts, _state) do
     analysis_types =
       Keyword.get(opts, :analysis_types, [
         :calibration,
@@ -1056,7 +1056,7 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
     end
   end
 
-  defp calculate_meta_confidence(posterior, meta_tracker) do
+  defp calculate_meta_confidence(posterior, _meta_tracker) do
     # Simplified meta-confidence calculation
     # In practice, this would use historical calibration data
     confidence_values = Map.values(posterior)
@@ -1073,7 +1073,7 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
     :crypto.hash(:md5, content) |> Base.encode16(case: :lower) |> String.slice(0, 8)
   end
 
-  defp find_parent_nodes(finding, all_findings) do
+  defp find_parent_nodes(_finding, _all_findings) do
     # Simplified parent finding logic
     # In practice, this would analyze semantic relationships
     []
@@ -1089,12 +1089,12 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
     }
   end
 
-  defp build_network_edges(nodes) do
+  defp build_network_edges(_nodes) do
     # Simplified edge construction
     []
   end
 
-  defp adjust_frequentist_confidence(base_confidence, evidence_count, historical_data) do
+  defp adjust_frequentist_confidence(base_confidence, evidence_count, _historical_data) do
     # Adjust confidence based on historical accuracy for similar evidence counts
     adjustment = evidence_count * 0.05
     adjusted = base_confidence + adjustment
@@ -1173,7 +1173,7 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
          evidence_quality,
          source_reliability,
          temporal_freshness,
-         fuzzy_rules
+         _fuzzy_rules
        ) do
     # Simplified fuzzy inference
     # In practice, this would use proper fuzzy logic operations
@@ -1185,7 +1185,7 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
     calculate_weighted_average_confidence(confidence_scores)
   end
 
-  defp create_belief_function(source, finding) do
+  defp create_belief_function(_source, finding) do
     # Simplified belief function creation
     reliability = assess_source_reliability(finding)
 
@@ -1259,7 +1259,7 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
     end
   end
 
-  defp calculate_mutual_information(finding, all_findings) do
+  defp calculate_mutual_information(_finding, _all_findings) do
     # Simplified mutual information calculation
     # In practice, this would calculate actual mutual information between findings
     0.1
@@ -1294,7 +1294,7 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
     end
   end
 
-  defp calculate_epistemic_uncertainty(findings, state) do
+  defp calculate_epistemic_uncertainty(findings, _state) do
     # Epistemic uncertainty - lack of knowledge
     evidence_counts = Enum.map(findings, fn f -> length(Map.get(f, :evidence, [])) end)
 
@@ -1309,7 +1309,7 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
     max(0.0, 1.0 - avg_evidence / 5.0)
   end
 
-  defp calculate_model_uncertainty(findings, state) do
+  defp calculate_model_uncertainty(_findings, _state) do
     # Model uncertainty - uncertainty in the confidence models themselves
     # Simplified: based on model complexity and calibration
     # Placeholder
@@ -1329,7 +1329,7 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
     end
   end
 
-  defp propagate_uncertainty_monte_carlo(findings, uncertainties, samples) do
+  defp propagate_uncertainty_monte_carlo(_findings, uncertainties, samples) do
     # Monte Carlo uncertainty propagation
     total_uncertainty = :math.sqrt(Enum.reduce(uncertainties, 0.0, fn u, acc -> acc + u * u end))
 
@@ -1340,7 +1340,7 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
     }
   end
 
-  defp propagate_uncertainty_analytical(findings, uncertainties) do
+  defp propagate_uncertainty_analytical(_findings, uncertainties) do
     # Analytical uncertainty propagation
     total_uncertainty = :math.sqrt(Enum.reduce(uncertainties, 0.0, fn u, acc -> acc + u * u end))
 
@@ -1350,7 +1350,7 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
     }
   end
 
-  defp propagate_uncertainty_hybrid(findings, uncertainties, samples) do
+  defp propagate_uncertainty_hybrid(_findings, uncertainties, samples) do
     # Hybrid uncertainty propagation
     total_uncertainty = :math.sqrt(Enum.reduce(uncertainties, 0.0, fn u, acc -> acc + u * u end))
 
@@ -1396,12 +1396,12 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
     Map.put(finding, :confidence, updated_confidence)
   end
 
-  defp perform_variational_bayesian_update(finding, new_evidence, evidence_weight, state) do
+  defp perform_variational_bayesian_update(finding, new_evidence, evidence_weight, _state) do
     # Simplified variational Bayesian update
     perform_standard_bayesian_update(finding, new_evidence, evidence_weight, 1.0)
   end
 
-  defp perform_mcmc_bayesian_update(finding, new_evidence, evidence_weight, state) do
+  defp perform_mcmc_bayesian_update(finding, new_evidence, evidence_weight, _state) do
     # Simplified MCMC Bayesian update
     perform_standard_bayesian_update(finding, new_evidence, evidence_weight, 1.0)
   end
@@ -1421,7 +1421,7 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
 
       # Calculate calibration for each bin
       calibration_errors =
-        Enum.map(binned_scores, fn {bin, scores} ->
+        Enum.map(binned_scores, fn {_bin, scores} ->
           avg_confidence =
             Enum.reduce(scores, 0.0, fn s, acc -> acc + s.confidence end) / length(scores)
 
@@ -1523,7 +1523,7 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
   defp detect_confidence_conflicts(confidence_sources) do
     # Detect conflicts between confidence sources
     # Simplified: look for large differences in confidence scores
-    conflicts = []
+    _conflicts = []
 
     for i <- 0..(length(confidence_sources) - 1),
         j <- (i + 1)..(length(confidence_sources) - 1) do
@@ -1589,12 +1589,12 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
     end
   end
 
-  defp calculate_bayesian_fusion_aggregation(sources, state) do
+  defp calculate_bayesian_fusion_aggregation(sources, _state) do
     # Simplified Bayesian fusion
     calculate_weighted_average_aggregation(sources, %{})
   end
 
-  defp calculate_fuzzy_fusion_aggregation(sources, state) do
+  defp calculate_fuzzy_fusion_aggregation(sources, _state) do
     # Simplified fuzzy fusion
     calculate_weighted_average_aggregation(sources, %{})
   end

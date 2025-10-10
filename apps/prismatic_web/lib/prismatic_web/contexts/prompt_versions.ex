@@ -209,7 +209,7 @@ defmodule PrismaticWeb.Contexts.PromptVersions do
       nil ->
         {:error, "Version not found"}
 
-      %PromptVersion{prompt_id: prompt_id} = version when prompt_id != prompt.id ->
+      %PromptVersion{prompt_id: prompt_id} = _version when prompt_id != prompt.id ->
         {:error, "Version does not belong to this prompt"}
 
       %PromptVersion{} = version ->

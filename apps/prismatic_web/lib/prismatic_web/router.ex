@@ -190,6 +190,7 @@ defmodule PrismaticWeb.Router do
     live "/system/cpu", SystemHealthLive, :cpu
     live "/system/memory", SystemHealthLive, :memory
     live "/system/storage", SystemHealthLive, :storage
+    live "/system/chaos", ChaosDashboardLive, :index
     live "/analytics/operations", AnalyticsLive, :operations
     live "/analytics/latency", AnalyticsLive, :latency
     live "/analytics/ml", AnalyticsLive, :ml
@@ -203,9 +204,18 @@ defmodule PrismaticWeb.Router do
     # ADR Runner
     live "/adrs/run", Adrs.RunLive, :index
 
-    # Kernel Management routes - Self-Healing Kernel Dashboard
-    live "/kernel", KernelDashboardEnhancedLive, :index
-    # Specific routes must come before parameterized routes
+    # Kernel Management routes - Real data, SEO-friendly
+    live "/kernel", KernelOverviewLive, :index
+    live "/kernel/overview", KernelOverviewLive, :index
+    live "/kernel/blackboard", KernelBlackboardLive, :index
+    live "/kernel/agents", KernelAgentsLive, :index
+    live "/kernel/llm", KernelLlmLive, :index
+    live "/kernel/system", KernelSystemLive, :index
+
+    # Routes Diagnostics - BEAM introspection powered
+    live "/kernel/routes", RoutesDiagnosticsLive, :index
+
+    # Legacy operations routes (keep for existing functionality)
     live "/kernel/operations", KernelOperationsLive, :index
     live "/kernel/operations/:id", KernelOperationsLive, :show
     live "/kernel/diagnostics", KernelDiagnosticsLive, :index
@@ -214,16 +224,12 @@ defmodule PrismaticWeb.Router do
     live "/kernel/adr/:id", KernelAdrLive, :show
     live "/kernel/settings", KernelSettingsLive, :index
 
-    # Kernel AI Platform Integration routes - Comprehensive AI system coordination
+    # AI Platform (keep existing)
     live "/kernel/ai-platform", KernelAiPlatformLive, :index
     live "/kernel/ai-platform/:tab", KernelAiPlatformLive, :tab
 
-    # Generic tab route (must be last for kernel)
-    live "/kernel/:tab", KernelDashboardEnhancedLive, :tab
-
     # Model Context Protocol (MCP) Dashboard - Comprehensive MCP monitoring
-    live "/mcp", McpDashboardLive, :index
-    live "/mcp/:tab", McpDashboardLive, :tab
+    live "/mcp", McpLive, :index
 
     # Cognition Management - Traits and Modalities system interface
     live "/cognition", CognitionDashboardLive, :index
@@ -446,6 +452,10 @@ defmodule PrismaticWeb.Router do
 
     # Block C - Deployment Management Dashboard
     live "/deploy", DeployLive, :index
+
+    # Social Agents Administration
+    live "/traits", TraitsLive, :index
+    live "/modalities", ModalitiesLive, :index
   end
 
   # OpenAPI Documentation routes
@@ -459,14 +469,47 @@ defmodule PrismaticWeb.Router do
     get "/", PrismaticWeb.SwaggerUIController, :index
   end
 
-  # API routes
+  # Public API routes (no authentication required)
+  scope "/api", PrismaticWeb do
+    pipe_through :secure_api
+
+    get "/health", ApiController, :health
+    get "/metrics", ApiController, :metrics
+  end
+
+  scope "/mcp", PrismaticWeb do
+    pipe_through :api
+
+    post "/diag/compile_scan", McpController, :compile_scan
+    post "/diag/credo_scan", McpController, :credo_scan
+    post "/diag/tests_run", McpController, :tests_run
+    post "/diag/routes_snapshot", McpController, :routes_snapshot
+    post "/diag/routes_coverage", McpController, :routes_coverage
+    post "/diag/routes_scaffold", McpController, :routes_scaffold
+    get  "/health", McpController, :health
+
+    # VALIDATION API routes - Tri-modal validation orchestration
+    scope "/validation", PrismaticWeb.API do
+      # Submit validation request
+      post "/", ValidationController, :create
+
+      # Get validation result
+      get "/:session_id", ValidationController, :show
+
+      # List active sessions
+      get "/sessions/active", ValidationController, :sessions
+
+      # Health check
+      get "/health/status", ValidationController, :health
+    end
+  end
+
+  # Protected API routes (authentication required)
   scope "/api", PrismaticWeb do
     pipe_through :secure_protected_api
 
-    get "/health", ApiController, :health
     get "/adapters", ApiController, :adapters
     get "/adapters/:id/health", ApiController, :adapter_health
-    get "/metrics", ApiController, :metrics
 
     # Block B - Observability API endpoints
     scope "/observability" do
@@ -588,6 +631,32 @@ defmodule PrismaticWeb.Router do
       post "/exec", McpController, :exec
       get "/events", McpController, :events
       post "/jsonrpc", McpController, :jsonrpc
+
+      # Inter-instance communication endpoints
+      post "/handshake", McpController, :handshake
+      post "/pub", McpController, :pub
+      post "/sub", McpController, :sub
+      post "/unsub", McpController, :unsub
+      get "/resources", McpController, :resources
+
+      # Blackboard endpoints - Shared memory coordination
+      post "/blackboard/put", McpController, :blackboard_put
+      get "/blackboard/get", McpController, :blackboard_get
+      post "/blackboard/query", McpController, :blackboard_query
+
+      # Agent endpoints - Specialized agent invocation
+      post "/agent/invoke", McpController, :agent_invoke
+      get "/agent/list", McpController, :agent_list
+      get "/agent/get", McpController, :agent_get
+
+      # Chat endpoints - UI transparency
+      post "/chat/post", McpController, :chat_post
+
+      # Diagnostic endpoints for healing system
+      post "/diag/compile_scan", McpController, :compile_scan
+      post "/diag/credo_scan", McpController, :credo_scan
+      post "/diag/tests_run", McpController, :tests_run
+      get "/health", McpController, :health
     end
 
     # MCP v1 API with versioning support
@@ -598,6 +667,26 @@ defmodule PrismaticWeb.Router do
       post "/exec", McpController, :exec
       get "/events", McpController, :events
       post "/jsonrpc", McpController, :jsonrpc
+
+      # Inter-instance communication endpoints
+      post "/handshake", McpController, :handshake
+      post "/pub", McpController, :pub
+      post "/sub", McpController, :sub
+      post "/unsub", McpController, :unsub
+      get "/resources", McpController, :resources
+
+      # Blackboard endpoints - Shared memory coordination
+      post "/blackboard/put", McpController, :blackboard_put
+      get "/blackboard/get", McpController, :blackboard_get
+      post "/blackboard/query", McpController, :blackboard_query
+
+      # Agent endpoints - Specialized agent invocation
+      post "/agent/invoke", McpController, :agent_invoke
+      get "/agent/list", McpController, :agent_list
+      get "/agent/get", McpController, :agent_get
+
+      # Chat endpoints - UI transparency
+      post "/chat/post", McpController, :chat_post
     end
 
     # SOCIETIES API routes - Agent society management

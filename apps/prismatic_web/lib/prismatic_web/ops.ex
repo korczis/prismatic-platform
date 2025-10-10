@@ -166,6 +166,46 @@ defmodule PrismaticWeb.Ops do
         description: "Reusable configurations",
         icon: "hero-document-duplicate",
         category: :navigation
+      },
+      %{
+        id: "nav_006",
+        name: "Workspace Manager",
+        type: "workspace_manager",
+        description: "Multi-workspace navigation",
+        icon: "hero-squares-2x2",
+        category: :navigation
+      },
+      %{
+        id: "nav_007",
+        name: "Breadcrumb Navigator",
+        type: "breadcrumb_navigator",
+        description: "Hierarchical path traversal",
+        icon: "hero-chevron-right",
+        category: :navigation
+      },
+      %{
+        id: "nav_008",
+        name: "Global Search",
+        type: "global_search",
+        description: "Cross-system search interface",
+        icon: "hero-magnifying-glass",
+        category: :navigation
+      },
+      %{
+        id: "nav_009",
+        name: "Context Switcher",
+        type: "context_switcher",
+        description: "Rapid context switching",
+        icon: "hero-arrows-right-left",
+        category: :navigation
+      },
+      %{
+        id: "nav_010",
+        name: "Keyboard Shortcuts",
+        type: "keyboard_shortcuts",
+        description: "Custom hotkey management",
+        icon: "hero-command-line",
+        category: :navigation
       }
     ]
   end
@@ -196,6 +236,62 @@ defmodule PrismaticWeb.Ops do
         description: "Business intelligence",
         icon: "hero-chart-pie",
         category: :dashboard
+      },
+      %{
+        id: "dash_004",
+        name: "Performance Dashboard",
+        type: "performance_dashboard",
+        description: "Real-time performance metrics",
+        icon: "hero-chart-bar",
+        category: :dashboard
+      },
+      %{
+        id: "dash_005",
+        name: "Resource Monitor",
+        type: "resource_monitor",
+        description: "CPU, memory, disk tracking",
+        icon: "hero-cpu-chip",
+        category: :dashboard
+      },
+      %{
+        id: "dash_006",
+        name: "Alert Manager",
+        type: "alert_manager",
+        description: "Centralized alert configuration",
+        icon: "hero-bell-alert",
+        category: :dashboard
+      },
+      %{
+        id: "dash_007",
+        name: "Metrics Aggregator",
+        type: "metrics_aggregator",
+        description: "Cross-system metrics collection",
+        icon: "hero-arrows-pointing-in",
+        category: :dashboard
+      },
+      %{
+        id: "dash_008",
+        name: "Log Analyzer",
+        type: "log_analyzer",
+        description: "Real-time log analysis",
+        icon: "hero-document-text",
+        category: :dashboard
+      },
+      %{
+        id: "dash_009",
+        name: "Capacity Planner",
+        type: "capacity_planner",
+        description: "Resource capacity planning",
+        icon: "hero-scale",
+        category: :dashboard
+      },
+      %{
+        id: "dash_010",
+        name: "SLA Monitor",
+        type: "sla_monitor",
+        description: "Service level agreement tracking",
+        icon: "hero-check-badge",
+        category: :dashboard
       }
     ]
   end
@@ -218,6 +314,70 @@ defmodule PrismaticWeb.Ops do
         description: "Ethical social intelligence",
         icon: "hero-chat-bubble-left-ellipsis",
         category: :white_ops
+      },
+      %{
+        id: "white_003",
+        name: "Public Records Search",
+        type: "public_records_search",
+        description: "Government database queries",
+        icon: "hero-document-magnifying-glass",
+        category: :white_ops
+      },
+      %{
+        id: "white_004",
+        name: "News Aggregator",
+        type: "news_aggregator",
+        description: "Real-time news monitoring",
+        icon: "hero-newspaper",
+        category: :white_ops
+      },
+      %{
+        id: "white_005",
+        name: "Domain Intelligence",
+        type: "domain_intelligence",
+        description: "DNS and WHOIS analysis",
+        icon: "hero-globe-alt",
+        category: :white_ops
+      },
+      %{
+        id: "white_006",
+        name: "Corporate Filings",
+        type: "corporate_filings",
+        description: "Public company documents",
+        icon: "hero-building-office",
+        category: :white_ops
+      },
+      %{
+        id: "white_007",
+        name: "Patent Search",
+        type: "patent_search",
+        description: "Intellectual property research",
+        icon: "hero-light-bulb",
+        category: :white_ops
+      },
+      %{
+        id: "white_008",
+        name: "Academic Papers",
+        type: "academic_papers",
+        description: "Research publication search",
+        icon: "hero-academic-cap",
+        category: :white_ops
+      },
+      %{
+        id: "white_009",
+        name: "Job Postings Analysis",
+        type: "job_postings_analysis",
+        description: "Hiring trends intelligence",
+        icon: "hero-briefcase",
+        category: :white_ops
+      },
+      %{
+        id: "white_010",
+        name: "Public API Monitor",
+        type: "public_api_monitor",
+        description: "API endpoint tracking",
+        icon: "hero-code-bracket",
+        category: :white_ops
       }
     ]
   end
@@ -231,6 +391,78 @@ defmodule PrismaticWeb.Ops do
         type: "digital_footprint_analyzer",
         description: "Organization exposure assessment",
         icon: "hero-finger-print",
+        category: :gray_ops
+      },
+      %{
+        id: "gray_002",
+        name: "Dark Web Scanner",
+        type: "dark_web_scanner",
+        description: "Tor and hidden service monitoring",
+        icon: "hero-eye-slash",
+        category: :gray_ops
+      },
+      %{
+        id: "gray_003",
+        name: "Breach Intelligence",
+        type: "breach_intelligence",
+        description: "Data breach monitoring",
+        icon: "hero-shield-exclamation",
+        category: :gray_ops
+      },
+      %{
+        id: "gray_004",
+        name: "Competitor Analysis",
+        type: "competitor_analysis",
+        description: "Market intelligence gathering",
+        icon: "hero-chart-bar-square",
+        category: :gray_ops
+      },
+      %{
+        id: "gray_005",
+        name: "Supply Chain Intel",
+        type: "supply_chain_intel",
+        description: "Vendor and partner analysis",
+        icon: "hero-link",
+        category: :gray_ops
+      },
+      %{
+        id: "gray_006",
+        name: "Employee Sentiment",
+        type: "employee_sentiment",
+        description: "Internal morale tracking",
+        icon: "hero-face-smile",
+        category: :gray_ops
+      },
+      %{
+        id: "gray_007",
+        name: "Technology Stack Scan",
+        type: "technology_stack_scan",
+        description: "Infrastructure fingerprinting",
+        icon: "hero-server-stack",
+        category: :gray_ops
+      },
+      %{
+        id: "gray_008",
+        name: "Regulatory Monitoring",
+        type: "regulatory_monitoring",
+        description: "Compliance requirement tracking",
+        icon: "hero-scale",
+        category: :gray_ops
+      },
+      %{
+        id: "gray_009",
+        name: "M&A Intelligence",
+        type: "ma_intelligence",
+        description: "Acquisition target research",
+        icon: "hero-arrow-path-rounded-square",
+        category: :gray_ops
+      },
+      %{
+        id: "gray_010",
+        name: "Shadow IT Discovery",
+        type: "shadow_it_discovery",
+        description: "Unauthorized system detection",
+        icon: "hero-server",
         category: :gray_ops
       }
     ]
@@ -246,6 +478,78 @@ defmodule PrismaticWeb.Ops do
         description: "Emergency response coordination",
         icon: "hero-megaphone",
         category: :tactical_ops
+      },
+      %{
+        id: "tactical_002",
+        name: "Rapid Response Team",
+        type: "rapid_response_team",
+        description: "Fast incident mobilization",
+        icon: "hero-bolt",
+        category: :tactical_ops
+      },
+      %{
+        id: "tactical_003",
+        name: "Crisis Communication",
+        type: "crisis_communication",
+        description: "Emergency messaging system",
+        icon: "hero-speaker-wave",
+        category: :tactical_ops
+      },
+      %{
+        id: "tactical_004",
+        name: "Tactical Playbook",
+        type: "tactical_playbook",
+        description: "Predefined response workflows",
+        icon: "hero-book-open",
+        category: :tactical_ops
+      },
+      %{
+        id: "tactical_005",
+        name: "Threat Hunter",
+        type: "threat_hunter",
+        description: "Proactive threat detection",
+        icon: "hero-magnifying-glass-circle",
+        category: :tactical_ops
+      },
+      %{
+        id: "tactical_006",
+        name: "Forensics Collector",
+        type: "forensics_collector",
+        description: "Evidence preservation system",
+        icon: "hero-archive-box",
+        category: :tactical_ops
+      },
+      %{
+        id: "tactical_007",
+        name: "Patch Accelerator",
+        type: "patch_accelerator",
+        description: "Emergency patching workflow",
+        icon: "hero-wrench-screwdriver",
+        category: :tactical_ops
+      },
+      %{
+        id: "tactical_008",
+        name: "Containment Manager",
+        type: "containment_manager",
+        description: "Incident isolation controls",
+        icon: "hero-lock-closed",
+        category: :tactical_ops
+      },
+      %{
+        id: "tactical_009",
+        name: "Evidence Chain",
+        type: "evidence_chain",
+        description: "Chain of custody tracking",
+        icon: "hero-arrows-right-left",
+        category: :tactical_ops
+      },
+      %{
+        id: "tactical_010",
+        name: "Post-Incident Review",
+        type: "post_incident_review",
+        description: "After-action reporting",
+        icon: "hero-document-check",
+        category: :tactical_ops
       }
     ]
   end
@@ -259,6 +563,78 @@ defmodule PrismaticWeb.Ops do
         type: "strategic_planner",
         description: "Multi-year operational planning",
         icon: "hero-chart-pie",
+        category: :strategic_ops
+      },
+      %{
+        id: "strategic_002",
+        name: "Risk Framework",
+        type: "risk_framework",
+        description: "Enterprise risk management",
+        icon: "hero-shield-check",
+        category: :strategic_ops
+      },
+      %{
+        id: "strategic_003",
+        name: "Budget Allocator",
+        type: "budget_allocator",
+        description: "Resource allocation planning",
+        icon: "hero-currency-dollar",
+        category: :strategic_ops
+      },
+      %{
+        id: "strategic_004",
+        name: "Capability Roadmap",
+        type: "capability_roadmap",
+        description: "Maturity model progression",
+        icon: "hero-map",
+        category: :strategic_ops
+      },
+      %{
+        id: "strategic_005",
+        name: "Vendor Strategy",
+        type: "vendor_strategy",
+        description: "Long-term vendor management",
+        icon: "hero-building-storefront",
+        category: :strategic_ops
+      },
+      %{
+        id: "strategic_006",
+        name: "Technology Radar",
+        type: "technology_radar",
+        description: "Emerging technology tracking",
+        icon: "hero-rocket-launch",
+        category: :strategic_ops
+      },
+      %{
+        id: "strategic_007",
+        name: "Talent Pipeline",
+        type: "talent_pipeline",
+        description: "Workforce planning and development",
+        icon: "hero-users",
+        category: :strategic_ops
+      },
+      %{
+        id: "strategic_008",
+        name: "Partnership Program",
+        type: "partnership_program",
+        description: "Strategic alliance management",
+        icon: "hero-hand-raised",
+        category: :strategic_ops
+      },
+      %{
+        id: "strategic_009",
+        name: "Market Positioning",
+        type: "market_positioning",
+        description: "Competitive strategy analysis",
+        icon: "hero-trophy",
+        category: :strategic_ops
+      },
+      %{
+        id: "strategic_010",
+        name: "Innovation Lab",
+        type: "innovation_lab",
+        description: "R&D and experimentation",
+        icon: "hero-beaker",
         category: :strategic_ops
       }
     ]
@@ -274,6 +650,78 @@ defmodule PrismaticWeb.Ops do
         description: "Multi-model ensemble management",
         icon: "hero-cpu-chip",
         category: :cognitive_ops
+      },
+      %{
+        id: "cognitive_002",
+        name: "ML Pipeline Manager",
+        type: "ml_pipeline_manager",
+        description: "Training and deployment workflows",
+        icon: "hero-arrow-path",
+        category: :cognitive_ops
+      },
+      %{
+        id: "cognitive_003",
+        name: "Knowledge Graph",
+        type: "knowledge_graph",
+        description: "Entity relationship intelligence",
+        icon: "hero-circle-stack",
+        category: :cognitive_ops
+      },
+      %{
+        id: "cognitive_004",
+        name: "Semantic Search",
+        type: "semantic_search",
+        description: "Meaning-based information retrieval",
+        icon: "hero-magnifying-glass",
+        category: :cognitive_ops
+      },
+      %{
+        id: "cognitive_005",
+        name: "NLP Analyzer",
+        type: "nlp_analyzer",
+        description: "Natural language processing",
+        icon: "hero-language",
+        category: :cognitive_ops
+      },
+      %{
+        id: "cognitive_006",
+        name: "Anomaly Detector",
+        type: "anomaly_detector",
+        description: "Pattern deviation identification",
+        icon: "hero-exclamation-circle",
+        category: :cognitive_ops
+      },
+      %{
+        id: "cognitive_007",
+        name: "Recommendation Engine",
+        type: "recommendation_engine",
+        description: "Predictive suggestion system",
+        icon: "hero-sparkles",
+        category: :cognitive_ops
+      },
+      %{
+        id: "cognitive_008",
+        name: "Sentiment Analyzer",
+        type: "sentiment_analyzer",
+        description: "Emotion and opinion detection",
+        icon: "hero-face-smile",
+        category: :cognitive_ops
+      },
+      %{
+        id: "cognitive_009",
+        name: "Auto-Responder",
+        type: "auto_responder",
+        description: "Intelligent response generation",
+        icon: "hero-chat-bubble-left-right",
+        category: :cognitive_ops
+      },
+      %{
+        id: "cognitive_010",
+        name: "Decision Support",
+        type: "decision_support",
+        description: "AI-powered decision assistance",
+        icon: "hero-light-bulb",
+        category: :cognitive_ops
       }
     ]
   end
@@ -287,6 +735,78 @@ defmodule PrismaticWeb.Ops do
         type: "behavior_design_studio",
         description: "Ethical influence interface",
         icon: "hero-user-group",
+        category: :psychological_ops
+      },
+      %{
+        id: "psych_002",
+        name: "Persuasion Architect",
+        type: "persuasion_architect",
+        description: "Ethical messaging framework",
+        icon: "hero-chat-bubble-bottom-center-text",
+        category: :psychological_ops
+      },
+      %{
+        id: "psych_003",
+        name: "Cognitive Bias Tracker",
+        type: "cognitive_bias_tracker",
+        description: "Decision bias identification",
+        icon: "hero-eye",
+        category: :psychological_ops
+      },
+      %{
+        id: "psych_004",
+        name: "Social Proof Engine",
+        type: "social_proof_engine",
+        description: "Trust signal management",
+        icon: "hero-hand-thumb-up",
+        category: :psychological_ops
+      },
+      %{
+        id: "psych_005",
+        name: "Narrative Builder",
+        type: "narrative_builder",
+        description: "Story-driven communication",
+        icon: "hero-book-open",
+        category: :psychological_ops
+      },
+      %{
+        id: "psych_006",
+        name: "Engagement Optimizer",
+        type: "engagement_optimizer",
+        description: "User interaction maximization",
+        icon: "hero-arrow-trending-up",
+        category: :psychological_ops
+      },
+      %{
+        id: "psych_007",
+        name: "Motivation Framework",
+        type: "motivation_framework",
+        description: "Incentive structure design",
+        icon: "hero-fire",
+        category: :psychological_ops
+      },
+      %{
+        id: "psych_008",
+        name: "Trust Analyzer",
+        type: "trust_analyzer",
+        description: "Credibility assessment system",
+        icon: "hero-shield-check",
+        category: :psychological_ops
+      },
+      %{
+        id: "psych_009",
+        name: "Attention Manager",
+        type: "attention_manager",
+        description: "Focus and distraction control",
+        icon: "hero-eye",
+        category: :psychological_ops
+      },
+      %{
+        id: "psych_010",
+        name: "Habit Former",
+        type: "habit_former",
+        description: "Behavioral pattern reinforcement",
+        icon: "hero-arrow-path-rounded-square",
         category: :psychological_ops
       }
     ]
@@ -319,6 +839,69 @@ defmodule PrismaticWeb.Ops do
         type: "lawful_assistance_coordinator",
         description: "Court/LE request compliance",
         icon: "hero-scale",
+        category: :black_ops,
+        requires_approval: true
+      },
+      %{
+        id: "black_004",
+        name: "Covert Asset Tracker",
+        type: "covert_asset_tracker",
+        description: "Sensitive resource management",
+        icon: "hero-eye-slash",
+        category: :black_ops,
+        requires_approval: true
+      },
+      %{
+        id: "black_005",
+        name: "Classified Source Handler",
+        type: "classified_source_handler",
+        description: "Protected information management",
+        icon: "hero-shield-exclamation",
+        category: :black_ops,
+        requires_approval: true
+      },
+      %{
+        id: "black_006",
+        name: "Authorized Penetration Test",
+        type: "authorized_penetration_test",
+        description: "Controlled security assessment",
+        icon: "hero-arrow-up-on-square-stack",
+        category: :black_ops,
+        requires_approval: true
+      },
+      %{
+        id: "black_007",
+        name: "Evidence Sanitizer",
+        type: "evidence_sanitizer",
+        description: "Legal data protection workflow",
+        icon: "hero-trash",
+        category: :black_ops,
+        requires_approval: true
+      },
+      %{
+        id: "black_008",
+        name: "Secure Communication Channel",
+        type: "secure_communication_channel",
+        description: "Encrypted sensitive messaging",
+        icon: "hero-chat-bubble-left-right",
+        category: :black_ops,
+        requires_approval: true
+      },
+      %{
+        id: "black_009",
+        name: "Threat Actor Profiler",
+        type: "threat_actor_profiler",
+        description: "Adversary intelligence gathering",
+        icon: "hero-user-circle",
+        category: :black_ops,
+        requires_approval: true
+      },
+      %{
+        id: "black_010",
+        name: "Authorized Countermeasure",
+        type: "authorized_countermeasure",
+        description: "Defensive action deployment",
+        icon: "hero-shield-check",
         category: :black_ops,
         requires_approval: true
       }
@@ -366,7 +949,7 @@ defmodule PrismaticWeb.Ops do
      }}
   end
 
-  defp execute_generic_operation(operation, params) do
+  defp execute_generic_operation(operation, _params) do
     start_time = System.monotonic_time(:millisecond)
     :timer.sleep(100)
     duration = System.monotonic_time(:millisecond) - start_time

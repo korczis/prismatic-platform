@@ -294,7 +294,7 @@ defmodule PrismaticWeb.Ops.PolicyEngine do
   # TODO: Implement actual classification access check
   # For now, simulate access check
   # This would normally check user's security clearance
-  defp check_classification_access(user_id, classification_level) do
+  defp check_classification_access(_user_id, classification_level) do
     case classification_level do
       :public -> :ok
       # Most users have internal access

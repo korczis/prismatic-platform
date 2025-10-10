@@ -577,10 +577,4 @@ defmodule Prismatic.Agents.Validation.NablaAgentTest do
     end
   end
 
-  # Helper function to create mock for multiple modules
-  defp with_mocks(mocks, test_func) do
-    Enum.reduce(mocks, test_func, fn {module, opts, functions}, acc ->
-      fn -> with_mock(module, opts, functions, acc) end
-    end).()
-  end
 end

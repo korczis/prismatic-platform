@@ -150,7 +150,7 @@ defmodule PrismaticWeb.LLM.HubLive do
     provider = socket.assigns.current_provider
 
     case @society_directory_module.create_society(provider, name, desc) do
-      {:ok, society} ->
+      {:ok, _society} ->
         socket =
           socket
           |> put_flash(:info, "Society '#{name}' created successfully")
@@ -167,7 +167,7 @@ defmodule PrismaticWeb.LLM.HubLive do
     provider = socket.assigns.current_provider
 
     case @society_directory_module.create_channel(provider, society_id, name) do
-      {:ok, channel} ->
+      {:ok, _channel} ->
         socket =
           socket
           |> put_flash(:info, "Channel '#{name}' created successfully")
@@ -194,11 +194,11 @@ defmodule PrismaticWeb.LLM.HubLive do
     {:noreply, assign(socket, :user_status, user_status)}
   end
 
-  def handle_info({:society_created, society}, socket) do
+  def handle_info({:society_created, _society}, socket) do
     {:noreply, load_societies(socket)}
   end
 
-  def handle_info({:channel_created, channel}, socket) do
+  def handle_info({:channel_created, _channel}, socket) do
     {:noreply, load_channels(socket)}
   end
 

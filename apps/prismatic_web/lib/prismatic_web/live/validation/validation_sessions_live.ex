@@ -1,0 +1,61 @@
+defmodule PrismaticWeb.ValidationSessionsLive do
+  @moduledoc """
+  Sessions list view - displays all active validation sessions.
+  """
+
+  use PrismaticWeb, :live_view
+
+  import PrismaticWeb.Components.Navigation
+
+  alias Prismatic.Validation.Orchestrator
+
+  @impl true
+  def mount(_params, _session, socket) do
+    if connected?(socket) do
+      Process.send_after(self(), :update, 2000)
+    end
+
+    {:ok,
+     socket
+     |> assign(:page_title, "Validation Sessions")
+     |> assign(:current_page, :validation)
+     |> load_sessions()}
+  end
+
+  @impl true
+  def handle_info(:update, socket) do
+    Process.send_after(self(), :update, 2000)
+    {:noreply, load_sessions(socket)}
+  end
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div class="p-6">
+      <h1 class="text-2xl font-bold mb-6">Active Validation Sessions</h1>
+
+      <%= if Enum.empty?(@sessions) do %>
+        <p class="text-gray-500">No active sessions</p>
+      <% else %>
+        <div class="space-y-4">
+          <%= for session_id <- @sessions do %>
+            <.link navigate={"/validation/sessions/#{session_id}"} class="block p-4 bg-white border rounded hover:bg-gray-50">
+              <div class="font-mono text-sm"><%= session_id %></div>
+            </.link>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+    """
+  end
+
+  defp load_sessions(socket) do
+    sessions =
+      case Orchestrator.list_sessions() do
+        {:ok, list} -> list
+        _ -> []
+      end
+
+    assign(socket, :sessions, sessions)
+  end
+end

@@ -553,7 +553,7 @@ defmodule PrismaticWeb.Contexts.CzechLegalIntelligence do
     })
   end
 
-  defp comprehensive_person_investigation(identifier, depth, opts) do
+  defp comprehensive_person_investigation(identifier, depth, _opts) do
     # Parse identifier and investigate
     # For now, simplified implementation
     {:ok,

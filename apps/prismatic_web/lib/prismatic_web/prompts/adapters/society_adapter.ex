@@ -298,7 +298,7 @@ defmodule PrismaticWeb.Prompts.Adapters.SocietyAdapter do
     end
   end
 
-  defp mock_society_execute(rendered_text, opts, society_info, agent_list) do
+  defp mock_society_execute(rendered_text, opts, _society_info, agent_list) do
     # Mock implementation for testing - replace with actual society integration
     # Simulate multi-agent coordination time
     Process.sleep(500)
@@ -364,7 +364,7 @@ defmodule PrismaticWeb.Prompts.Adapters.SocietyAdapter do
     end)
   end
 
-  defp mock_stream_society_execute(rendered_text, opts, society_info, agent_list, stream_ref, start_time) do
+  defp mock_stream_society_execute(_rendered_text, opts, _society_info, agent_list, stream_ref, start_time) do
     run_id = opts.run_id
     strategy = Map.get(opts, :strategy, :consensus)
 
@@ -425,7 +425,7 @@ defmodule PrismaticWeb.Prompts.Adapters.SocietyAdapter do
     Executor.publish_event(run_id, :stats, usage)
   end
 
-  defp calculate_society_cost(response, opts) do
+  defp calculate_society_cost(response, _opts) do
     # Mock cost calculation - replace with actual society pricing
     tokens = Map.get(response, :total_tokens, 0)
     agent_count = length(Map.get(response, :agent_results, []))

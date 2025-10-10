@@ -280,7 +280,7 @@ defmodule PrismaticWeb.InvestigationsController do
   end
 
   defp parse_integer(nil, default), do: default
-  defp parse_integer(value, default) when is_integer(value), do: value
+  defp parse_integer(value, _default) when is_integer(value), do: value
 
   defp parse_integer(value, default) when is_binary(value) do
     case Integer.parse(value) do
@@ -291,7 +291,7 @@ defmodule PrismaticWeb.InvestigationsController do
 
   defp parse_integer(_, default), do: default
 
-  defp check_rate_limit(conn) do
+  defp check_rate_limit(_conn) do
     # Implement rate limiting logic
     # For now, return success with mock data
     {:ok, %{remaining: 59, reset_at: DateTime.add(DateTime.utc_now(), 60, :second)}}
@@ -425,7 +425,7 @@ defmodule PrismaticWeb.InvestigationsController do
     end
   end
 
-  defp format_results_summary(investigation) do
+  defp format_results_summary(_investigation) do
     # Format results summary for API response
     %{
       total_sources: 0,

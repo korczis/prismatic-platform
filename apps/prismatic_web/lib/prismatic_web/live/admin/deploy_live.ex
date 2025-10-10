@@ -63,7 +63,7 @@ defmodule PrismaticWeb.Admin.DeployLive do
     {:noreply, assign(socket, :pipeline_status, status)}
   end
 
-  def handle_info({:deployment_completed, deployment}, socket) do
+  def handle_info({:deployment_completed, _deployment}, socket) do
     {:noreply,
      assign(socket,
        deployments: list_recent_deployments(),

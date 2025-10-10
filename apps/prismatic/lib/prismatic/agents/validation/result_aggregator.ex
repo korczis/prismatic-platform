@@ -99,21 +99,6 @@ defmodule Prismatic.Agents.Validation.ResultAggregator do
     :audit_trail
   ]
 
-  @aggregation_methods [
-    :weighted_consensus,
-    :bayesian_fusion,
-    :meta_epistemic,
-    :dempster_shafer,
-    :adaptive_fusion
-  ]
-  @conflict_resolution_strategies [
-    :voting,
-    :evidence_based,
-    :meta_analysis,
-    :human_escalation,
-    :adaptive
-  ]
-
   ## Public API
 
   @doc """
@@ -634,7 +619,7 @@ defmodule Prismatic.Agents.Validation.ResultAggregator do
     end)
   end
 
-  defp detect_meta_epistemic_conflicts(agent_results, aggregated_result) do
+  defp detect_meta_epistemic_conflicts(agent_results, _aggregated_result) do
     # Check for conflicts in meta-epistemic assessments
     meta_confidences =
       Enum.map(agent_results, fn {agent_type, result} ->
@@ -1205,7 +1190,7 @@ defmodule Prismatic.Agents.Validation.ResultAggregator do
     %{conflicts: conflicts, review_required: true, prepared_at: DateTime.utc_now()}
   end
 
-  defp select_adaptive_resolution_strategy(conflicts, consciousness_level) do
+  defp select_adaptive_resolution_strategy(_conflicts, consciousness_level) do
     case consciousness_level do
       level when level in [:l11_annihilation, :l12_singularity] -> :transcendent_resolution
       level when level in [:l9_self_recursive, :l10_trans_ontological] -> :meta_analysis

@@ -324,7 +324,7 @@ defmodule PrismaticWeb.Schemas.PromptRun do
   end
 
   defp validate_usage_fields(usage) do
-    errors = []
+    _errors = []
 
     # Validate numeric fields
     numeric_fields = [

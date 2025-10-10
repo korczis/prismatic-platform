@@ -300,7 +300,7 @@ defmodule PrismaticWeb.KernelAdrLive do
     end
   end
 
-  defp execute_deep_adr_analysis(adr_id, category, adr, parent_pid) do
+  defp execute_deep_adr_analysis(adr_id, category, _adr, parent_pid) do
     Logger.info("Executing deep ADR analysis for category: #{category}")
 
     try do
@@ -416,7 +416,7 @@ defmodule PrismaticWeb.KernelAdrLive do
 
     try do
       # Build prompt for ADR analysis using prompt library patterns
-      prompt_content = build_adr_analysis_prompt(adr)
+      _prompt_content = build_adr_analysis_prompt(adr)
 
       # Simulate LLM analysis (in production, would call actual LLM)
       :timer.sleep(3000)

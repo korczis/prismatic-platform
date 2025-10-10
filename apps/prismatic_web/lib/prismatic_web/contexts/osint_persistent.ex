@@ -701,7 +701,7 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
   @doc """
   Get investigation details (analysis results, etc.).
   """
-  def get_investigation_details(id) do
+  def get_investigation_details(_id) do
     # Mock implementation
     {:ok,
      %{

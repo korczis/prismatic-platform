@@ -12,7 +12,6 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestratorTest do
   """
 
   use ExUnit.Case, async: true
-  use Prismatic.Agents.AgentCase
 
   alias Prismatic.Agents.Validation.ValidationOrchestrator
   alias Prismatic.Agents.Validation.{WorkflowEngine, ResultAggregator, ErrorRecovery}

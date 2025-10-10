@@ -182,7 +182,7 @@ defmodule PrismaticWeb.Observability.SecurityIntegration do
     end
   end
 
-  defp handle_security_telemetry_event([:security, :authorization, :denied], measurements, metadata, _config) do
+  defp handle_security_telemetry_event([:security, :authorization, :denied], _measurements, metadata, _config) do
     # Record authorization denial
     Collector.record_error("authorization", "access_denied", metadata)
 

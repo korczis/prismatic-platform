@@ -69,11 +69,12 @@ defmodule PrismaticWeb.MixProject do
       {:earmark, "~> 1.4"},
       {:yaml_elixir, "~> 2.9"},
 
+      # Authentication and JWT
+      {:joken, "~> 2.6"},
+      {:bcrypt_elixir, "~> 3.0"},
+
       # OpenAPI specification and documentation
       {:open_api_spex, "~> 3.18"},
-
-      # Password hashing
-      {:bcrypt_elixir, "~> 3.0"},
 
       # JSON Schema validation
       {:ex_json_schema, "~> 0.10"},

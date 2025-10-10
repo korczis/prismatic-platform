@@ -140,7 +140,7 @@ td.source {
 </head>
 <body>
 <h1><code>cover/Elixir.PrismaticCore.FeatureFlags.html</code></h1>
-<footer><p>File generated from <code>/Users/korczis/dev/prismatic-platform/apps/prismatic_core/lib/prismatic_core/feature_flags.ex</code> by <a href="http://erlang.org/doc/man/cover.html">cover</a> at 2025-10-08 at 20:03:55</p></footer>
+<footer><p>File generated from <code>/Users/korczis/dev/prismatic-platform/apps/prismatic_core/lib/prismatic_core/feature_flags.ex</code> by <a href="http://erlang.org/doc/man/cover.html">cover</a> at 2025-10-09 at 02:19:50</p></footer>
 <table>
 <tbody>
 <tr>
@@ -690,12 +690,12 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L110"><a href="#L110">110</a></td>
-<td class="hits">9841</td>
+<td class="hits">9876</td>
 <td class="source"><code>  def enabled?(feature, user_id \\ nil) when is_atom(feature) do</code></td>
 </tr>
 <tr class="hit">
 <td class="line" id="L111"><a href="#L111">111</a></td>
-<td class="hits">20060</td>
+<td class="hits">20095</td>
 <td class="source"><code>    GenServer.call(__MODULE__, {:enabled?, feature, user_id})</code></td>
 </tr>
 <tr>
@@ -1330,12 +1330,12 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L238"><a href="#L238">238</a></td>
-<td class="hits">20060</td>
+<td class="hits">20095</td>
 <td class="source"><code>    enabled = check_enabled(feature, user_id, state)</code></td>
 </tr>
 <tr class="hit">
 <td class="line" id="L239"><a href="#L239">239</a></td>
-<td class="hits">20060</td>
+<td class="hits">20095</td>
 <td class="source"><code>    {:reply, enabled, state}</code></td>
 </tr>
 <tr>
@@ -1855,7 +1855,7 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L343"><a href="#L343">343</a></td>
-<td class="hits">20060</td>
+<td class="hits">20095</td>
 <td class="source"><code>    case :ets.lookup(state.ets_table, feature) do</code></td>
 </tr>
 <tr>
@@ -1870,7 +1870,7 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L346"><a href="#L346">346</a></td>
-<td class="hits">20060</td>
+<td class="hits">20095</td>
 <td class="source"><code>        case Map.get(config.user_overrides, user_id) do</code></td>
 </tr>
 <tr>
@@ -1885,12 +1885,12 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L349"><a href="#L349">349</a></td>
-<td class="hits">20053</td>
+<td class="hits">20088</td>
 <td class="source"><code>            if config.enabled do</code></td>
 </tr>
 <tr class="hit">
 <td class="line" id="L350"><a href="#L350">350</a></td>
-<td class="hits">20037</td>
+<td class="hits">20072</td>
 <td class="source"><code>              check_rollout(user_id, config.rollout_percentage)</code></td>
 </tr>
 <tr>
@@ -2050,7 +2050,7 @@ td.source {
 </tr>
 <tr class="hit">
 <td class="line" id="L382"><a href="#L382">382</a></td>
-<td class="hits">9827</td>
+<td class="hits">9862</td>
 <td class="source"><code>  defp check_rollout(nil, percentage), do: percentage == 100</code></td>
 </tr>
 <tr>

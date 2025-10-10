@@ -535,7 +535,7 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
     ]
   end
 
-  defp search_operations_fuzzy(user, query) do
+  defp search_operations_fuzzy(_user, query) do
     all_ops = get_all_operations_flat()
 
     # Simple fuzzy search implementation

@@ -128,7 +128,7 @@ defmodule PrismaticWeb.Plugs.RequestLogger do
     metadata
   end
 
-  defp build_completion_metadata(conn, duration_ms, duration_us, opts) do
+  defp build_completion_metadata(conn, duration_ms, duration_us, _opts) do
     base_metadata = [
       method: conn.method,
       path: conn.request_path,
@@ -187,7 +187,7 @@ defmodule PrismaticWeb.Plugs.RequestLogger do
     Keyword.put(metadata, :headers, headers)
   end
 
-  defp maybe_add_body_info(metadata, conn, %{log_body: false}), do: metadata
+  defp maybe_add_body_info(metadata, _conn, %{log_body: false}), do: metadata
 
   defp maybe_add_body_info(metadata, conn, opts) do
     case conn.body_params do

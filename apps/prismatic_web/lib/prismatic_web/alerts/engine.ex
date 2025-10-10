@@ -237,7 +237,7 @@ defmodule PrismaticWeb.Alerts.Engine do
   end
 
   @impl true
-  def handle_info({:threshold_violation, metric_name, threshold, actual_value, metadata}, state) do
+  def handle_info({:threshold_violation, metric_name, _threshold, actual_value, metadata}, state) do
     # Find matching alert rules
     matching_rules =
       Enum.filter(state.alert_rules, fn {_id, rule} ->

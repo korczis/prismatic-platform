@@ -1,0 +1,64 @@
+defmodule Mix.Tasks.Routes.Snapshot do
+  @moduledoc """
+  Generates a JSON snapshot of all Phoenix routes.
+
+  Usage:
+      mix routes.snapshot
+      mix routes.snapshot --output tmp/routes.json
+
+  This task analyzes the Phoenix router and generates a structured JSON
+  snapshot of all defined routes, including their HTTP methods, paths,
+  controllers, and actions.
+  """
+
+  use Mix.Task
+
+  @shortdoc "Generate JSON snapshot of all Phoenix routes"
+
+  @impl Mix.Task
+  def run(args) do
+    Mix.Task.run("compile")
+    Mix.Task.run("app.start")
+
+    {opts, _, _} = OptionParser.parse(args,
+      strict: [output: :string],
+      aliases: [o: :output]
+    )
+
+    output_path = opts[:output] || "tmp/routes_snapshot.json"
+
+    routes = get_all_routes()
+
+    snapshot = %{
+      generated_at: DateTime.utc_now() |> DateTime.to_iso8601(),
+      total_routes: length(routes),
+      routes: routes
+    }
+
+    # Ensure output directory exists
+    output_path |> Path.dirname() |> File.mkdir_p!()
+
+    # Write snapshot
+    File.write!(output_path, Jason.encode!(snapshot, pretty: true))
+
+    Mix.shell().info("✅ Routes snapshot generated: #{output_path}")
+    Mix.shell().info("📊 Total routes: #{length(routes)}")
+  end
+
+  defp get_all_routes do
+    router = PrismaticWeb.Router
+
+    Phoenix.Router.routes(router)
+    |> Enum.map(fn route ->
+      %{
+        verb: route.verb |> to_string() |> String.upcase(),
+        path: route.path,
+        controller: route.plug |> inspect(),
+        action: route.plug_opts |> to_string(),
+        helper: route.helper,
+        metadata: route.metadata
+      }
+    end)
+    |> Enum.sort_by(& &1.path)
+  end
+end

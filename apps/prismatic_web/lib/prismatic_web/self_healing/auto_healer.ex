@@ -106,7 +106,7 @@ defmodule PrismaticWeb.SelfHealing.AutoHealer do
     """
     @max_retries 2
 
-    def heal(%{module: mod, source_path: source, source_exists: true, compile_status: :compiled} = issue) do
+    def heal(%{module: mod, source_path: _source, source_exists: true, compile_status: :compiled} = _issue) do
       # Module source exists and compiles, but module is not loaded: try loading
       Logger.error(
         "Critical module #{inspect(mod)} source exists and compiles, but is not loaded. Attempting to load and start application."
@@ -115,7 +115,7 @@ defmodule PrismaticWeb.SelfHealing.AutoHealer do
       try_load_and_start(mod, 0)
     end
 
-    def heal(%{module: mod, source_path: source, source_exists: true, compile_status: {:compile_error, error}} = issue) do
+    def heal(%{module: mod, source_path: source, source_exists: true, compile_status: {:compile_error, error}} = _issue) do
       Logger.error(
         "Critical module #{inspect(mod)} source exists but failed to compile: #{inspect(error)}. Attempting to recompile."
       )
@@ -123,7 +123,7 @@ defmodule PrismaticWeb.SelfHealing.AutoHealer do
       recompile_and_retry(mod, source, 0)
     end
 
-    def heal(%{module: mod, source_path: source, source_exists: false} = issue) do
+    def heal(%{module: mod, source_path: source, source_exists: false} = _issue) do
       Logger.error(
         "Critical module #{inspect(mod)} source file missing (expected at #{inspect(source)}). Attempting redeploy or rollback."
       )
@@ -201,7 +201,7 @@ defmodule PrismaticWeb.SelfHealing.AutoHealer do
 
   defmodule DatabaseConnectivity do
     @moduledoc "Heals database connectivity issues by restarting Ecto and testing repo connections."
-    def heal(issue) do
+    def heal(_issue) do
       Logger.info("Healing database connectivity issue")
       Logger.debug("Current running applications: #{inspect(Application.started_applications())}")
 

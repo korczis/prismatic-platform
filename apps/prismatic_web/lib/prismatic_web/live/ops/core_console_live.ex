@@ -101,7 +101,7 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
 
   def handle_event("download_bundle", %{"command_id" => command_id}, socket) do
     case AuditStore.create_audit_bundle(command_id) do
-      {:ok, bundle} ->
+      {:ok, _bundle} ->
         # TODO: Implement file download
         socket = put_flash(socket, :info, "Audit bundle generated")
         {:noreply, socket}
@@ -113,7 +113,7 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
   end
 
   @impl true
-  def handle_info({:command_updated, command}, socket) do
+  def handle_info({:command_updated, _command}, socket) do
     socket = load_commands(socket)
     {:noreply, socket}
   end
