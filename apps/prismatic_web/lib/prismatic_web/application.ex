@@ -10,15 +10,15 @@ defmodule PrismaticWeb.Application do
     # Store startup time for uptime calculation
     Application.put_env(:prismatic_web, :start_time, System.system_time(:second))
 
-    # Initialize ETS tables for performance tracking
-    :ets.new(:performance_metrics, [:public, :named_table, :set, {:write_concurrency, true}, {:read_concurrency, true}])
-    :ets.new(:route_statistics, [:public, :named_table, :set, {:write_concurrency, true}, {:read_concurrency, true}])
-    :ets.new(:apps_cache, [:public, :named_table, :set, {:write_concurrency, true}, {:read_concurrency, true}])
-    :ets.new(:system_health, [:public, :named_table, :set, {:write_concurrency, true}, {:read_concurrency, true}])
+    # Initialize ETS tables for performance tracking (with existence checks)
+    create_ets_table(:performance_metrics)
+    create_ets_table(:route_statistics)
+    create_ets_table(:apps_cache)
+    create_ets_table(:system_health)
 
     # Initialize ETS tables for MCP inter-instance communication
-    :ets.new(:mcp_instances, [:public, :named_table, :set, {:write_concurrency, true}, {:read_concurrency, true}])
-    :ets.new(:mcp_subscriptions, [:public, :named_table, :set, {:write_concurrency, true}, {:read_concurrency, true}])
+    create_ets_table(:mcp_instances)
+    create_ets_table(:mcp_subscriptions)
     # Note: :mcp_blackboard is created by Prismatic.MCP.Blackboard module
 
     children = [
@@ -65,5 +65,16 @@ defmodule PrismaticWeb.Application do
   def config_change(changed, _new, removed) do
     PrismaticWeb.Endpoint.config_change(changed, removed)
     :ok
+  end
+
+  # Private helper to create ETS table only if it doesn't exist
+  defp create_ets_table(table_name) do
+    case :ets.whereis(table_name) do
+      :undefined ->
+        :ets.new(table_name, [:public, :named_table, :set, {:write_concurrency, true}, {:read_concurrency, true}])
+      _ref ->
+        # Table already exists, reuse it
+        table_name
+    end
   end
 end
