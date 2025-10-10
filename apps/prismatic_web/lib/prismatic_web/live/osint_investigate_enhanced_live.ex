@@ -41,6 +41,7 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
       socket
       |> assign(:page_title, "OSINT Investigation Hub")
       |> assign(:investigation_type, :email)
+      |> assign(:investigation_types, @investigation_types)
       |> assign(:operation_profile, :comprehensive)
       |> assign(:target_input, "")
       |> assign(:investigation_running, false)
