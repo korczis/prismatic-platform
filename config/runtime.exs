@@ -1,10 +1,5 @@
 import Config
 
-# Helper function to generate secure MCP token
-defp generate_default_token do
-  :crypto.strong_rand_bytes(48) |> Base.encode16(case: :lower)
-end
-
 # config/runtime.exs is executed for all environments, including
 # during releases. It is executed after compilation and before the
 # system starts, so it is typically used to load production configuration
@@ -126,7 +121,7 @@ if config_env() == :prod do
   # Configure MCP with environment variable overrides
   config :prismatic, :mcp,
     enabled: System.get_env("MCP_ENABLED", "false") == "true",
-    token: System.get_env("MCP_TOKEN") || generate_default_token(),
+    token: System.get_env("MCP_TOKEN") || (:crypto.strong_rand_bytes(48) |> Base.encode16(case: :lower)),
     require_auth: System.get_env("PRISMATIC_MCP_REQUIRE_AUTH", "true") == "true",
     max_exec_concurrency: String.to_integer(System.get_env("PRISMATIC_MCP_MAX_EXEC_CONCURRENCY") || "4"),
     rate_limit: %{
