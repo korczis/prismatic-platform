@@ -14,8 +14,7 @@ defmodule Prismatic.Singularity do
   use GenServer
   require Logger
 
-  alias Prismatic.{Societies, Blackboard, Analytics, Cognition}
-  alias Prismatic.Singularity.{Introspector, ReflectionEngine, CoherenceMonitor}
+  alias Prismatic.{Societies, Analytics, Cognition}
 
   @coherence_threshold 0.98
   @stability_window_hours 24

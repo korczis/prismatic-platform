@@ -35,7 +35,6 @@ defmodule Prismatic.Traits do
   """
 
   import Ecto.Query, warn: false
-  alias Prismatic.Repo
 
   # Trait schema (will be created)
   # INTEGRATION_SEAM: Create actual Ecto schema

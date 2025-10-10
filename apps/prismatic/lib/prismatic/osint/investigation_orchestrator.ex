@@ -62,12 +62,7 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
   use GenServer
   require Logger
 
-  alias Prismatic.OSINT.{
-    CzechLegal,
-    Person,
-    Investigation,
-    Investigations
-  }
+  alias Prismatic.OSINT.Investigation
 
   alias Prismatic.DataSources.Registry, as: SourceRegistry
   alias PrismaticWeb.Endpoint

@@ -54,8 +54,6 @@ defmodule Prismatic.Chaos.ResilienceScore do
   ```
   """
 
-  alias Prismatic.Chaos.Types
-
   @type score :: float()
   @type grade :: :excellent | :good | :acceptable | :poor | :critical
 
