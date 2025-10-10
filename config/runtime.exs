@@ -1,5 +1,10 @@
 import Config
 
+# Helper function to generate secure MCP token
+defp generate_default_token do
+  :crypto.strong_rand_bytes(48) |> Base.encode16(case: :lower)
+end
+
 # config/runtime.exs is executed for all environments, including
 # during releases. It is executed after compilation and before the
 # system starts, so it is typically used to load production configuration
@@ -120,13 +125,17 @@ if config_env() == :prod do
 
   # Configure MCP with environment variable overrides
   config :prismatic, :mcp,
-    enabled: System.get_env("PRISMATIC_MCP_ENABLED", "false") == "true",
+    enabled: System.get_env("MCP_ENABLED", "false") == "true",
+    token: System.get_env("MCP_TOKEN") || generate_default_token(),
     require_auth: System.get_env("PRISMATIC_MCP_REQUIRE_AUTH", "true") == "true",
     max_exec_concurrency: String.to_integer(System.get_env("PRISMATIC_MCP_MAX_EXEC_CONCURRENCY") || "4"),
     rate_limit: %{
       window_ms: String.to_integer(System.get_env("PRISMATIC_MCP_RATE_WINDOW_MS") || "60000"),
-      max: String.to_integer(System.get_env("PRISMATIC_MCP_RATE_MAX") || "120")
-    }
+      max: String.to_integer(System.get_env("PRISMATIC_MCP_RATE_MAX") || "60")
+    },
+    default_society: System.get_env("MCP_DEFAULT_SOCIETY") || "osint",
+    default_room: System.get_env("MCP_DEFAULT_ROOM") || "agents",
+    heartbeat_interval_ms: String.to_integer(System.get_env("MCP_HEARTBEAT_INTERVAL_MS") || "10000")
 
   config :prismatic_storage_meilisearch,
     url: meilisearch_url,

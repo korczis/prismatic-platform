@@ -229,8 +229,7 @@ defmodule PrismaticWeb.Router do
     live "/kernel/ai-platform/:tab", KernelAiPlatformLive, :tab
 
     # Model Context Protocol (MCP) Dashboard - Comprehensive MCP monitoring
-    live "/mcp", McpDashboardLive, :index
-    live "/mcp/:tab", McpDashboardLive, :tab
+    live "/mcp", McpLive, :index
 
     # Cognition Management - Traits and Modalities system interface
     live "/cognition", CognitionDashboardLive, :index
@@ -633,6 +632,26 @@ defmodule PrismaticWeb.Router do
       get "/events", McpController, :events
       post "/jsonrpc", McpController, :jsonrpc
 
+      # Inter-instance communication endpoints
+      post "/handshake", McpController, :handshake
+      post "/pub", McpController, :pub
+      post "/sub", McpController, :sub
+      post "/unsub", McpController, :unsub
+      get "/resources", McpController, :resources
+
+      # Blackboard endpoints - Shared memory coordination
+      post "/blackboard/put", McpController, :blackboard_put
+      get "/blackboard/get", McpController, :blackboard_get
+      post "/blackboard/query", McpController, :blackboard_query
+
+      # Agent endpoints - Specialized agent invocation
+      post "/agent/invoke", McpController, :agent_invoke
+      get "/agent/list", McpController, :agent_list
+      get "/agent/get", McpController, :agent_get
+
+      # Chat endpoints - UI transparency
+      post "/chat/post", McpController, :chat_post
+
       # Diagnostic endpoints for healing system
       post "/diag/compile_scan", McpController, :compile_scan
       post "/diag/credo_scan", McpController, :credo_scan
@@ -648,6 +667,26 @@ defmodule PrismaticWeb.Router do
       post "/exec", McpController, :exec
       get "/events", McpController, :events
       post "/jsonrpc", McpController, :jsonrpc
+
+      # Inter-instance communication endpoints
+      post "/handshake", McpController, :handshake
+      post "/pub", McpController, :pub
+      post "/sub", McpController, :sub
+      post "/unsub", McpController, :unsub
+      get "/resources", McpController, :resources
+
+      # Blackboard endpoints - Shared memory coordination
+      post "/blackboard/put", McpController, :blackboard_put
+      get "/blackboard/get", McpController, :blackboard_get
+      post "/blackboard/query", McpController, :blackboard_query
+
+      # Agent endpoints - Specialized agent invocation
+      post "/agent/invoke", McpController, :agent_invoke
+      get "/agent/list", McpController, :agent_list
+      get "/agent/get", McpController, :agent_get
+
+      # Chat endpoints - UI transparency
+      post "/chat/post", McpController, :chat_post
     end
 
     # SOCIETIES API routes - Agent society management

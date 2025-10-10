@@ -82,7 +82,17 @@ defmodule Prismatic.MCP.Tools do
       # Routes diagnostics tools (Phoenix Router introspection)
       routes_snapshot_tool(),
       routes_coverage_tool(),
-      routes_scaffold_tool()
+      routes_scaffold_tool(),
+
+      # MCP Inter-Instance Communication tools
+      mcp_blackboard_put_tool(),
+      mcp_blackboard_get_tool(),
+      mcp_blackboard_query_tool(),
+      mcp_pubsub_pub_tool(),
+      mcp_pubsub_sub_tool(),
+      mcp_pubsub_unsub_tool(),
+      mcp_agent_invoke_tool(),
+      mcp_chat_post_tool()
     ]
   end
 
@@ -1267,6 +1277,276 @@ defmodule Prismatic.MCP.Tools do
           note: %{type: "string", description: "Additional guidance"}
         },
         required: ["message", "uncovered_routes", "note"]
+      }
+    }
+  end
+
+  # MCP Inter-Instance Communication Tool Definitions
+
+  defp mcp_blackboard_put_tool do
+    %{
+      name: "blackboard.put",
+      description: "Put message on Blackboard frame - enables Claude instances to share data via the Blackboard pattern",
+      category: "mcp_communication",
+      requires_auth: true,
+      requires_exec_permission: false,
+      input_schema: %{
+        type: "object",
+        properties: %{
+          frame: %{type: "string", description: "Blackboard frame name (e.g., 'agents', 'tasks', 'coordination')"},
+          key: %{type: "string", description: "Message key/identifier"},
+          value: %{type: "object", description: "Message payload (any JSON object)"},
+          metadata: %{
+            type: "object",
+            description: "Optional metadata",
+            properties: %{
+              ttl: %{type: "integer", description: "Time-to-live in seconds"},
+              priority: %{type: "string", enum: ["low", "normal", "high", "critical"]},
+              tags: %{type: "array", items: %{type: "string"}}
+            }
+          }
+        },
+        required: ["frame", "key", "value"]
+      },
+      output_schema: %{
+        type: "object",
+        properties: %{
+          success: %{type: "boolean"},
+          frame: %{type: "string"},
+          key: %{type: "string"},
+          timestamp: %{type: "string", format: "date-time"}
+        }
+      }
+    }
+  end
+
+  defp mcp_blackboard_get_tool do
+    %{
+      name: "blackboard.get",
+      description: "Get message from Blackboard frame - retrieve shared data posted by other Claude instances",
+      category: "mcp_communication",
+      requires_auth: true,
+      requires_exec_permission: false,
+      input_schema: %{
+        type: "object",
+        properties: %{
+          frame: %{type: "string", description: "Blackboard frame name"},
+          key: %{type: "string", description: "Message key to retrieve"}
+        },
+        required: ["frame", "key"]
+      },
+      output_schema: %{
+        type: "object",
+        properties: %{
+          found: %{type: "boolean"},
+          frame: %{type: "string"},
+          key: %{type: "string"},
+          value: %{type: "object", description: "Message payload"},
+          metadata: %{type: "object"},
+          timestamp: %{type: "string", format: "date-time"}
+        }
+      }
+    }
+  end
+
+  defp mcp_blackboard_query_tool do
+    %{
+      name: "blackboard.query",
+      description: "Query Blackboard frame for messages - search and filter shared data with advanced criteria",
+      category: "mcp_communication",
+      requires_auth: true,
+      requires_exec_permission: false,
+      input_schema: %{
+        type: "object",
+        properties: %{
+          frame: %{type: "string", description: "Blackboard frame name"},
+          filters: %{
+            type: "object",
+            description: "Query filters",
+            properties: %{
+              tags: %{type: "array", items: %{type: "string"}, description: "Filter by tags"},
+              priority: %{type: "string", description: "Filter by priority"},
+              since: %{type: "string", format: "date-time", description: "Messages since timestamp"}
+            }
+          },
+          limit: %{type: "integer", default: 100, description: "Maximum results to return"}
+        },
+        required: ["frame"]
+      },
+      output_schema: %{
+        type: "object",
+        properties: %{
+          frame: %{type: "string"},
+          results: %{
+            type: "array",
+            items: %{
+              type: "object",
+              properties: %{
+                key: %{type: "string"},
+                value: %{type: "object"},
+                metadata: %{type: "object"},
+                timestamp: %{type: "string", format: "date-time"}
+              }
+            }
+          },
+          total: %{type: "integer"},
+          query_time_ms: %{type: "number"}
+        }
+      }
+    }
+  end
+
+  defp mcp_pubsub_pub_tool do
+    %{
+      name: "pubsub.pub",
+      description: "Publish event to PubSub topic - broadcast messages to all subscribed Claude instances in real-time",
+      category: "mcp_communication",
+      requires_auth: true,
+      requires_exec_permission: false,
+      input_schema: %{
+        type: "object",
+        properties: %{
+          topic: %{type: "string", description: "PubSub topic (must start with 'mcp:')"},
+          event_type: %{type: "string", description: "Event type identifier"},
+          data: %{type: "object", description: "Event payload"},
+          correlation_id: %{type: "string", description: "Optional correlation ID for request tracking"},
+          reply_to: %{type: "string", description: "Optional reply-to topic for response routing"}
+        },
+        required: ["topic", "event_type", "data"]
+      },
+      output_schema: %{
+        type: "object",
+        properties: %{
+          success: %{type: "boolean"},
+          topic: %{type: "string"},
+          event_type: %{type: "string"},
+          timestamp: %{type: "string", format: "date-time"},
+          subscribers_notified: %{type: "integer", description: "Number of instances notified"}
+        }
+      }
+    }
+  end
+
+  defp mcp_pubsub_sub_tool do
+    %{
+      name: "pubsub.sub",
+      description: "Subscribe to PubSub topic - receive real-time events from other Claude instances",
+      category: "mcp_communication",
+      requires_auth: true,
+      requires_exec_permission: false,
+      input_schema: %{
+        type: "object",
+        properties: %{
+          topic: %{type: "string", description: "PubSub topic to subscribe to"},
+          instance_id: %{type: "string", description: "Your MCP instance ID from handshake"}
+        },
+        required: ["topic", "instance_id"]
+      },
+      output_schema: %{
+        type: "object",
+        properties: %{
+          success: %{type: "boolean"},
+          topic: %{type: "string"},
+          instance_id: %{type: "string"},
+          subscription_id: %{type: "string"},
+          timestamp: %{type: "string", format: "date-time"}
+        }
+      }
+    }
+  end
+
+  defp mcp_pubsub_unsub_tool do
+    %{
+      name: "pubsub.unsub",
+      description: "Unsubscribe from PubSub topic - stop receiving events from specific topic",
+      category: "mcp_communication",
+      requires_auth: true,
+      requires_exec_permission: false,
+      input_schema: %{
+        type: "object",
+        properties: %{
+          topic: %{type: "string", description: "PubSub topic to unsubscribe from"},
+          instance_id: %{type: "string", description: "Your MCP instance ID"}
+        },
+        required: ["topic", "instance_id"]
+      },
+      output_schema: %{
+        type: "object",
+        properties: %{
+          success: %{type: "boolean"},
+          topic: %{type: "string"},
+          instance_id: %{type: "string"},
+          timestamp: %{type: "string", format: "date-time"}
+        }
+      }
+    }
+  end
+
+  defp mcp_agent_invoke_tool do
+    %{
+      name: "agent.invoke",
+      description: "Invoke specialized agent for task execution - delegate work to 180+ domain experts with automatic agent selection",
+      category: "mcp_communication",
+      requires_auth: true,
+      requires_exec_permission: true,
+      input_schema: %{
+        type: "object",
+        properties: %{
+          agent_name: %{type: "string", description: "Agent identifier or 'auto' for automatic selection"},
+          task: %{type: "string", description: "Task description for the agent"},
+          args: %{type: "object", description: "Task-specific arguments"},
+          timeout_ms: %{type: "integer", default: 300000, description: "Execution timeout in milliseconds"},
+          correlation_id: %{type: "string", description: "Optional correlation ID for tracking"}
+        },
+        required: ["task"]
+      },
+      output_schema: %{
+        type: "object",
+        properties: %{
+          success: %{type: "boolean"},
+          agent_used: %{type: "string", description: "Agent that executed the task"},
+          result: %{type: "object", description: "Task execution result"},
+          execution_time_ms: %{type: "number"},
+          correlation_id: %{type: "string"},
+          timestamp: %{type: "string", format: "date-time"}
+        }
+      }
+    }
+  end
+
+  defp mcp_chat_post_tool do
+    %{
+      name: "chat.post",
+      description: "Post message to chat channel - send visible messages to UI chat that users can see, creating transparency in multi-instance coordination",
+      category: "mcp_communication",
+      requires_auth: true,
+      requires_exec_permission: false,
+      input_schema: %{
+        type: "object",
+        properties: %{
+          channel: %{type: "string", description: "Chat channel identifier (e.g., 'general', 'coordination', 'debug')"},
+          text: %{type: "string", description: "Message text content"},
+          metadata: %{
+            type: "object",
+            description: "Optional metadata",
+            properties: %{
+              instance_id: %{type: "string", description: "Sender instance ID"},
+              message_type: %{type: "string", enum: ["info", "status", "warning", "success", "error"]},
+              attachments: %{type: "array", items: %{type: "object"}}
+            }
+          }
+        },
+        required: ["channel", "text"]
+      },
+      output_schema: %{
+        type: "object",
+        properties: %{
+          success: %{type: "boolean"},
+          message_id: %{type: "string"},
+          channel: %{type: "string"},
+          timestamp: %{type: "string", format: "date-time"},
+          visible_to_users: %{type: "boolean", description: "Whether message is visible in UI"}
+        }
       }
     }
   end

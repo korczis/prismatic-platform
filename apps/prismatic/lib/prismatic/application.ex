@@ -45,6 +45,9 @@ defmodule Prismatic.Application do
       # MCP Core - JSON-RPC 2.0 Server
       Prismatic.MCP.Server,
 
+      # MCP Blackboard - Shared memory for Claude instance coordination
+      Prismatic.MCP.Blackboard,
+
       # Blackboard - Shared reasoning space for agent collaboration
       Prismatic.Blackboard,
 

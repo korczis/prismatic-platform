@@ -32,17 +32,24 @@ config :prismatic, Prismatic.Repo,
 config :prismatic, :mcp,
   # Enable MCP endpoints in test environment
   enabled: true,
+  # Test token (fixed for test reproducibility)
+  token: "test-mcp-token-for-automated-testing-fixed-value-48-bytes",
   # Disable authentication for test environment
   require_auth: false,
   # Rate limiting configuration (generous limits for testing)
-  rate_limit: [
+  rate_limit: %{
     # 60 second window
     window_ms: 60_000,
     # 1000 requests per window (high for parallel tests)
     max: 1000
-  ],
+  },
   # Maximum concurrent executions
-  max_concurrent_executions: 10
+  max_concurrent_executions: 10,
+  # Test default society and room
+  default_society: "test_society",
+  default_room: "test_room",
+  # Fast heartbeat for testing (1 second)
+  heartbeat_interval_ms: 1_000
 
 # Configure PrismaticCore JWT authentication for testing
 config :prismatic_core, :jwt,

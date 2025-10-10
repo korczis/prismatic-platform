@@ -98,18 +98,25 @@ config :prismatic, Prismatic.Repo,
 # MCP (Model Context Protocol) configuration for Claude Code integration
 config :prismatic, :mcp,
   # Enable MCP endpoints in development
-  enabled: true,
+  enabled: System.get_env("MCP_ENABLED", "true") == "true",
+  # Development token (use MCP_TOKEN env var to override)
+  token: System.get_env("MCP_TOKEN") || "dev-mcp-token-change-in-production-48-bytes-minimum",
   # Require authentication for MCP endpoints
   require_auth: false,
   # Rate limiting configuration
-  rate_limit: [
+  rate_limit: %{
     # 60 second window
     window_ms: 60_000,
-    # 120 requests per window
-    max: 120
-  ],
+    # 60 requests per minute per instance
+    max: 60
+  },
   # Maximum concurrent executions
-  max_concurrent_executions: 4
+  max_concurrent_executions: 4,
+  # Default society and room for MCP instances
+  default_society: System.get_env("MCP_DEFAULT_SOCIETY") || "osint",
+  default_room: System.get_env("MCP_DEFAULT_ROOM") || "agents",
+  # Heartbeat interval (10 seconds)
+  heartbeat_interval_ms: 10_000
 
 # Meilisearch configuration (CORE BUSINESS LOGIC - belongs in :prismatic app)
 config :prismatic, :meilisearch,
