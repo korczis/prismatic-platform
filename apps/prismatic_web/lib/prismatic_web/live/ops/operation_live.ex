@@ -78,8 +78,8 @@ defmodule PrismaticWeb.Ops.OperationLive do
   end
 
   @impl true
-  def handle_event("change_tab", %{"tab" => tab}, socket) do
-    operation = socket.assigns.operation
+  def handle_event("change_tab", %{"_tab" => _tab}, socket) do
+    _operation = socket.assigns._operation
     {:noreply, push_patch(socket, to: ~p"/dashboard")}
   end
 

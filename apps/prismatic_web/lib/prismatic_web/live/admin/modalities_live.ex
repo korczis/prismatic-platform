@@ -494,11 +494,11 @@ defmodule PrismaticWeb.Admin.ModalitiesLive do
     """
   end
 
-  defp pagination_range(current, total) when total <= 7 do
+  defp pagination_range(_current, total) when total <= 7 do
     1..total
   end
 
-  defp pagination_range(current, total) when current <= 4 do
+  defp pagination_range(current, _total) when current <= 4 do
     1..5
   end
 

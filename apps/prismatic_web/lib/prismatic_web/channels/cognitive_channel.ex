@@ -59,7 +59,7 @@ defmodule PrismaticWeb.CognitiveChannel do
   def join("cognitive:society:" <> society_id, _payload, socket) do
     # Validate society exists
     case Societies.get_society!(society_id) do
-      society ->
+      _society ->
         # Subscribe to society-specific events
         Events.subscribe_society(society_id)
         Phoenix.PubSub.subscribe(Prismatic.PubSub, "societies:#{society_id}")

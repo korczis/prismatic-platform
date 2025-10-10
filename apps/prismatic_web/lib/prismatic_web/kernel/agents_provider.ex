@@ -273,7 +273,7 @@ defmodule PrismaticWeb.Kernel.AgentsProvider do
     end
   end
 
-  defp get_last_seen(agent_id, pid) when is_pid(pid) do
+  defp get_last_seen(_agent_id, pid) when is_pid(pid) do
     try do
       # Try to get from agent state
       case GenServer.call(pid, :get_last_activity, 1000) do
@@ -284,7 +284,7 @@ defmodule PrismaticWeb.Kernel.AgentsProvider do
       _ ->
         # Fallback to process start time
         case Process.info(pid, :start_time) do
-          {:start_time, start_time} ->
+          {:_start_time, _start_time} ->
             # Convert Erlang timestamp to DateTime (rough approximation)
             DateTime.utc_now()
           _ ->

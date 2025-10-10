@@ -174,7 +174,7 @@ defmodule PrismaticWeb.Schemas.PromptVersion do
   Returns the highest semantic version number for the given prompt ID.
   """
   @spec latest_version_number(String.t()) :: String.t() | nil
-  def latest_version_number(prompt_id) do
+  def latest_version_number(_prompt_id) do
     # INTEGRATION_SEAM: This would typically query the database
     # For now, return a default version
     "1.0.0"

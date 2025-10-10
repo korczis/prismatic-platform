@@ -110,7 +110,7 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
   end
 
   @impl true
-  def handle_info({:healing_complete, operation_id, result}, socket) do
+  def handle_info({:healing_complete, operation_id, _result}, socket) do
     updated_ops =
       Enum.map(socket.assigns.active_healing_operations, fn op ->
         if op.id == operation_id do

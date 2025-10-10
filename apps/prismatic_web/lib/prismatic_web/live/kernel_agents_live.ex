@@ -77,7 +77,7 @@ defmodule PrismaticWeb.KernelAgentsLive do
   end
 
   @impl true
-  def handle_event("refresh_agent", %{"agent_id" => agent_id}, socket) do
+  def handle_event("refresh_agent", %{"_agent_id" => _agent_id}, socket) do
     # For now, just refresh all data
     # In a real implementation, this could refresh just one agent
     {:noreply, load_agent_data(socket)}

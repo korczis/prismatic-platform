@@ -230,7 +230,7 @@ defmodule PrismaticWeb.Adrs.RunLive do
 
   defp poll_run_completion(run_id) do
     case Orchestrator.get_run(run_id) do
-      {:ok, %{status: :completed} = run} ->
+      {:ok, %{status: :completed} = _run} ->
         Orchestrator.verify(run_id)
 
       {:ok, %{status: :failed} = run} ->
@@ -257,7 +257,7 @@ defmodule PrismaticWeb.Adrs.RunLive do
   defp format_timestamp(dt), do: Calendar.strftime(dt, "%Y-%m-%d %H:%M:%S")
 
   defp format_duration(nil, nil), do: "N/A"
-  defp format_duration(started_at, nil), do: "Running..."
+  defp format_duration(_started_at, nil), do: "Running..."
 
   defp format_duration(started_at, finished_at) do
     seconds = DateTime.diff(finished_at, started_at)

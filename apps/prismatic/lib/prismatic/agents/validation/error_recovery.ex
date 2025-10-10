@@ -58,32 +58,6 @@ defmodule Prismatic.Agents.Validation.ErrorRecovery do
     :escalation_thresholds
   ]
 
-  @error_types [
-    :agent_unavailable,
-    :agent_timeout,
-    :agent_crash,
-    :agent_overload,
-    :validation_failure,
-    :inconsistent_results,
-    :low_confidence,
-    :incomplete_validation,
-    :database_error,
-    :network_error,
-    :resource_exhaustion,
-    :configuration_error
-  ]
-
-  @recovery_strategies [
-    :immediate_retry,
-    :exponential_backoff,
-    :alternative_agent,
-    :fallback_validation,
-    :graceful_degradation,
-    :circuit_breaker
-  ]
-
-  @circuit_breaker_states [:closed, :open, :half_open]
-
   ## Public API
 
   @doc """
@@ -281,8 +255,7 @@ defmodule Prismatic.Agents.Validation.ErrorRecovery do
                 {:retry, %{updated_manager | strategy: :immediate_retry}}
 
               {:error, :no_alternative_available} ->
-                updated_manager = %{
-                  increment_retry_count(recovery_manager)
+                  updated_manager = %{increment_retry_count(recovery_manager)
                   | strategy: :exponential_backoff
                 }
 
@@ -306,8 +279,7 @@ defmodule Prismatic.Agents.Validation.ErrorRecovery do
             end
 
           _ ->
-            updated_manager = %{
-              increment_retry_count(recovery_manager)
+              updated_manager = %{increment_retry_count(recovery_manager)
               | strategy: :exponential_backoff
             }
 
@@ -344,7 +316,7 @@ defmodule Prismatic.Agents.Validation.ErrorRecovery do
 
         :closed ->
           if should_open_circuit_breaker?(recovery_manager) do
-            updated_manager = %{recovery_manager | circuit_breaker_state: :open}
+            _updated_manager = %{recovery_manager | circuit_breaker_state: :open}
             Logger.warning("Opening circuit breaker due to error pattern")
             {:open, "error_threshold_exceeded"}
           else

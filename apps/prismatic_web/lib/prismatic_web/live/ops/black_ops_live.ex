@@ -326,7 +326,7 @@ defmodule PrismaticWeb.Ops.BlackOpsLive do
     Enum.find(get_black_ops_operations(), &(&1.id == operation_id))
   end
 
-  defp execute_authorized_black_operation("black_001", user) do
+  defp execute_authorized_black_operation("black_001", _user) do
     execution_id = "black_exec_#{System.unique_integer()}"
 
     result = %{
@@ -346,7 +346,7 @@ defmodule PrismaticWeb.Ops.BlackOpsLive do
     {:ok, %{execution_result: result}}
   end
 
-  defp execute_authorized_black_operation("black_002", user) do
+  defp execute_authorized_black_operation("black_002", _user) do
     execution_id = "black_exec_#{System.unique_integer()}"
     incident_id = "INC-2025-#{999 |> :rand.uniform() |> Integer.to_string() |> String.pad_leading(3, "0")}"
 

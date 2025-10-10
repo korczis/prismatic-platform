@@ -315,12 +315,12 @@ defmodule PrismaticWeb.Ops.AuditStore do
     {:ok, json_data, "application/json"}
   end
 
-  defp export_as_csv(events) do
+  defp export_as_csv(_events) do
     # TODO: Implement CSV export
     {:error, "CSV export not yet implemented"}
   end
 
-  defp export_as_xml(events) do
+  defp export_as_xml(_events) do
     # TODO: Implement XML export
     {:error, "XML export not yet implemented"}
   end

@@ -262,7 +262,7 @@ defmodule PrismaticWeb.Prompts.ExecutorRegistry do
   defp find_matching_executor(state, type, required_capabilities) do
     matching_executors =
       state.executors
-      |> Enum.filter(fn {executor, info} ->
+      |> Enum.filter(fn {_executor, info} ->
         type_matches = type == :any or info.type == type
         status_ok = Map.get(info, :status) == :available
         capabilities_match = capabilities_satisfied?(info, required_capabilities)

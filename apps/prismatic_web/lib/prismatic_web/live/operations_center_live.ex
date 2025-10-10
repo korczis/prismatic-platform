@@ -72,7 +72,7 @@ defmodule PrismaticWeb.OperationsCenterLive do
 
     if operation_def do
       # Execute via real Ops context
-      params = %{
+      _params = %{
         operation_type: operation_def.type,
         category: operation_def.category
       }

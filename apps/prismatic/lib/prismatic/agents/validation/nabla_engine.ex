@@ -909,7 +909,7 @@ defmodule Prismatic.Agents.Validation.NablaEngine do
     {:ok, final_result}
   end
 
-  defp execute_confidence_aggregation(confidence_sources, _opts, state) do
+  defp execute_confidence_aggregation(confidence_sources, opts, state) do
     aggregation_method = Keyword.get(opts, :aggregation_method, :weighted_average)
     source_weights = Keyword.get(opts, :source_weights, %{})
     conflict_resolution = Keyword.get(opts, :conflict_resolution, :downweight)

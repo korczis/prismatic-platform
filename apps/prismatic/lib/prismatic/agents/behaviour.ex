@@ -158,41 +158,4 @@ defmodule Prismatic.Agents.Behaviour do
   Status map with agent state information
   """
   @callback get_status(state :: map()) :: map()
-
-  @doc """
-  Optional callback for custom initialization logic.
-
-  Called after GenServer initialization but before agent becomes active.
-  Useful for setting up external connections, loading data, etc.
-
-  ## Arguments
-
-  - `opts` - Initialization options
-
-  ## Returns
-
-  - `{:ok, state}` - Initialization succeeded
-  - `{:error, reason}` - Initialization failed
-  """
-  @callback init(opts :: keyword()) :: {:ok, state :: map()} | {:error, reason :: term()}
-
-  @doc """
-  Optional callback for custom termination logic.
-
-  Called when agent is shutting down. Useful for cleanup operations
-  like closing connections, saving state, etc.
-
-  ## Arguments
-
-  - `reason` - Termination reason
-  - `state` - Current agent state
-
-  ## Returns
-
-  - `:ok` - Cleanup succeeded
-  - `{:error, reason}` - Cleanup failed (termination continues anyway)
-  """
-  @callback terminate(reason :: term(), state :: map()) :: :ok | {:error, term()}
-
-  @optional_callbacks init: 1, terminate: 2
 end

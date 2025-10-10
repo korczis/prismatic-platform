@@ -253,8 +253,8 @@ defmodule PrismaticWeb.Schemas.SocietyTask do
   end
 
   defp validate_duration_consistency(changeset) do
-    actual_duration = get_field(changeset, :actual_duration_ms)
-    estimated_duration = get_field(changeset, :estimated_duration_ms)
+    _actual_duration = get_field(changeset, :actual_duration_ms)
+    _estimated_duration = get_field(changeset, :estimated_duration_ms)
 
     changeset
     |> validate_number(:estimated_duration_ms, greater_than: 0)

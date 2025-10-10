@@ -138,43 +138,47 @@ defmodule Mix.Tasks.Ratchet.Check do
     current_coverage = Map.get(current, "coverage", 0)
     current_reality = Map.get(current, "reality_coverage", 0)
 
-    gates_passed = true
-
     Mix.shell().info("")
     Mix.shell().info("🔍 Ratchet Quality Gates Check")
     Mix.shell().info("=============================")
 
     # Compile warnings gate
-    if current_warnings <= baseline_warnings do
+    warnings_passed = if current_warnings <= baseline_warnings do
       Mix.shell().info("✅ Compile warnings: #{current_warnings} ≤ #{baseline_warnings}")
+      true
     else
       Mix.shell().error("❌ Compile warnings: #{current_warnings} > #{baseline_warnings} (REGRESSION)")
-      gates_passed = false
+      false
     end
 
     # Credo issues gate
-    if current_credo <= baseline_credo do
+    credo_passed = if current_credo <= baseline_credo do
       Mix.shell().info("✅ Credo issues: #{current_credo} ≤ #{baseline_credo}")
+      true
     else
       Mix.shell().error("❌ Credo issues: #{current_credo} > #{baseline_credo} (REGRESSION)")
-      gates_passed = false
+      false
     end
 
     # Coverage gate
-    if current_coverage >= baseline_coverage do
+    coverage_passed = if current_coverage >= baseline_coverage do
       Mix.shell().info("✅ Coverage: #{current_coverage}% ≥ #{baseline_coverage}%")
+      true
     else
       Mix.shell().error("❌ Coverage: #{current_coverage}% < #{baseline_coverage}% (REGRESSION)")
-      gates_passed = false
+      false
     end
 
     # Reality coverage gate
-    if current_reality >= baseline_reality do
+    reality_passed = if current_reality >= baseline_reality do
       Mix.shell().info("✅ Reality coverage: #{current_reality}% ≥ #{baseline_reality}%")
+      true
     else
       Mix.shell().error("❌ Reality coverage: #{current_reality}% < #{baseline_reality}% (REGRESSION)")
-      gates_passed = false
+      false
     end
+
+    gates_passed = warnings_passed and credo_passed and coverage_passed and reality_passed
 
     Mix.shell().info("")
 

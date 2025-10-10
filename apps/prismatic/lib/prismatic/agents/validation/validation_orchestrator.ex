@@ -1,6 +1,4 @@
 defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
-  use GenServer
-
   @moduledoc """
   Validation Pipeline Orchestration Agent for the Prismatic Singularity system.
 

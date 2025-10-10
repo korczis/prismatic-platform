@@ -1320,7 +1320,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
     {:ok, %{status: :active}}
   end
 
-  defp reorder_queue_item(_user, old_index, new_index) do
+  defp reorder_queue_item(_user, _old_index, _new_index) do
     # Mock reordering logic
     {:ok, []}
   end

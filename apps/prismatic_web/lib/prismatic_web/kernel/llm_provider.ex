@@ -440,7 +440,7 @@ defmodule PrismaticWeb.Kernel.LLMProvider do
     case Application.get_env(:prismatic_web, :ollama) do
       nil -> {:error, :not_configured}
       config ->
-        base_url = Keyword.get(config, :base_url, "http://localhost:11434")
+        _base_url = Keyword.get(config, :_base_url, "http://localhost:11434")
 
         try do
           # This would use HTTPoison or Req to check /api/health

@@ -207,7 +207,7 @@ defmodule Prismatic.Singularity do
     # This is a simplified implementation
     try do
       # Check if Societies data is consistent with Blackboard
-      societies_count = length(Societies.list_societies())
+      _societies_count = length(Societies.list_societies())
 
       # Check if Cognition data is accessible
       _cognition_health = Cognition.system_health()

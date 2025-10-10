@@ -46,8 +46,6 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
 
   use PrismaticWeb, :live_view
 
-  import PrismaticWeb.Components.Navigation
-
   alias Prismatic.Cognition
   alias Prismatic.Modalities
   alias Prismatic.Societies

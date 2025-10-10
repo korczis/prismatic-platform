@@ -47,7 +47,7 @@ defmodule PrismaticWeb.CzechLegal.Clients.JusticeCz do
   Search person in commercial register.
   """
   @spec search_person(String.t(), String.t(), keyword()) :: {:ok, list(map())} | {:error, term()}
-  def search_person(first_name, last_name, opts \\ []) do
+  def search_person(first_name, last_name, _opts \\ []) do
     Logger.info("Justice.cz: Searching person #{first_name} #{last_name}")
 
     # TODO: Implement real search

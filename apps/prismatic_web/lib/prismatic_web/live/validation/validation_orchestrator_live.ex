@@ -12,8 +12,6 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
 
   use PrismaticWeb, :live_view
 
-  import PrismaticWeb.Components.Navigation
-
   alias Prismatic.Validation.Orchestrator
 
   require Logger

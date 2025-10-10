@@ -142,6 +142,7 @@ defmodule Prismatic.Agents.Agent do
 
       Sets up initial agent state with lifecycle tracking.
       """
+      @impl GenServer
       def init(opts) do
         agent_id = Keyword.fetch!(opts, :agent_id)
         agent_type = Keyword.get(opts, :agent_type, __MODULE__)

@@ -392,7 +392,7 @@ defmodule Prismatic.Agents.Validation.PrologEngine do
     end
   end
 
-  defp build_prolog_args(timeout, memory_limit, sandbox) do
+  defp build_prolog_args(_timeout, memory_limit, sandbox) do
     base_args = [
       # Quiet startup
       "-q",

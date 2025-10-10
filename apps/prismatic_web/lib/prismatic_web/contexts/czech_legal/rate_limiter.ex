@@ -68,7 +68,7 @@ defmodule PrismaticWeb.CzechLegal.RateLimiter do
 
   @impl true
   def handle_call({:allow?, source}, _from, state) do
-    {tokens, capacity, refill_rate, _last_refill} = get_or_init_bucket(source)
+    {tokens, _capacity, _refill_rate, _last_refill} = get_or_init_bucket(source)
 
     if tokens > 0 do
       # Consume token

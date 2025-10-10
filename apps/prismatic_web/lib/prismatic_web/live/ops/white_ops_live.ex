@@ -188,7 +188,7 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
   end
 
   @impl true
-  def handle_info({:society_broadcast, message}, socket) do
+  def handle_info({:society_broadcast, _message}, socket) do
     # Handle real-time updates from society
     {:noreply, socket}
   end

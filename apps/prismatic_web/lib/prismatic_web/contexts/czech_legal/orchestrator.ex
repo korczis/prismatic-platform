@@ -129,7 +129,7 @@ defmodule PrismaticWeb.CzechLegal.Orchestrator do
 
   ## Private Functions - Source Selection
 
-  defp select_sources(entity_id, entity_type, depth, opts) do
+  defp select_sources(_entity_id, entity_type, depth, opts) do
     # Get all available sources from registry
     all_sources = SourceRegistry.list_sources()
 

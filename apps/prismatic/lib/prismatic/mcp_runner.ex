@@ -19,7 +19,7 @@ defmodule Prismatic.McpRunner do
     timeout = Keyword.get(opts, :timeout, 30_000)
     cwd = Keyword.get(opts, :cwd, File.cwd!())
 
-    cmd = Enum.join([System.find_executable("sh") || "/bin/sh", "-c", "MIX_ENV=test " <> @mix_cmd <> " " <> Enum.join(args, " ")], " ")
+    _cmd = Enum.join([System.find_executable("sh") || "/bin/sh", "-c", "MIX_ENV=test " <> @mix_cmd <> " " <> Enum.join(args, " ")], " ")
 
     # Simpler, portable approach for hotfix: use System.cmd with timeout implemented via Task
     task = Task.async(fn ->

@@ -276,7 +276,7 @@ defmodule PrismaticWeb.Metrics.Collector do
   end
 
   @impl true
-  def handle_info({:threshold_violation, metric_name, threshold, actual_value, metadata}, state) do
+  def handle_info({:threshold_violation, metric_name, threshold, actual_value, _metadata}, state) do
     # Handle threshold violation messages from telemetry events
     Logger.warning("Threshold violation detected: #{metric_name} - #{actual_value} vs threshold #{threshold}")
     {:noreply, state}

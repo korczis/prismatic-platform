@@ -40,7 +40,7 @@ defmodule Mix.Tasks.Prismatic.Sync.Traits do
     IO.puts("\n🔄 Syncing traits from registry to database...\n")
 
     # Start loader GenServer for this task
-    {:ok, loader_pid} = TraitsLoader.start_link(name: :traits_sync_task)
+    {:ok, _loader_pid} = TraitsLoader.start_link(name: :traits_sync_task)
 
     case TraitsLoader.reload_traits(:traits_sync_task) do
       {:ok, stats} ->

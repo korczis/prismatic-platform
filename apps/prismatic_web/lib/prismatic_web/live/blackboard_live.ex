@@ -118,7 +118,7 @@ defmodule PrismaticWeb.BlackboardLive do
         module = String.to_existing_atom("Elixir.#{module_name}")
 
         case Blackboard.register_ks(module) do
-          {:ok, registration_info} ->
+          {:ok, _registration_info} ->
             socket =
               socket
               |> put_flash(:info, "Knowledge Source registered: #{module_name}")

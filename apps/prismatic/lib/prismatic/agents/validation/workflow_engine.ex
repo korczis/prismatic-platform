@@ -113,10 +113,6 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
 
   @behaviour GenServer
 
-  # Workflow execution states
-  @execution_states [:pending, :running, :completed, :failed, :cancelled, :timeout]
-  @step_states [:pending, :running, :completed, :failed, :skipped, :timeout]
-
   defstruct [
     :workflow_id,
     :workflow_definition,
@@ -277,7 +273,7 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
   ## GenServer Implementation
 
   @impl true
-  def init(opts) do
+  def init(_opts) do
     Logger.info("Starting Validation Workflow Engine")
 
     state = %{
@@ -667,7 +663,7 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
 
     # Start with critical steps
     critical_steps = Enum.filter(steps, &(&1.priority == "critical"))
-    optional_steps = Enum.filter(steps, &(&1.priority != "critical"))
+    _optional_steps = Enum.filter(steps, &(&1.priority != "critical"))
 
     # Execute critical steps first
     {critical_results, critical_errors} =
@@ -713,7 +709,7 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
     end
   end
 
-  defp execute_workflow_step(workflow_id, step, findings, requirements, previous_results) do
+  defp execute_workflow_step(_workflow_id, step, findings, requirements, previous_results) do
     Logger.debug("Executing workflow step: #{step.id} (#{step.agent}/#{step.task_type})")
 
     # Build task for the specific agent
@@ -1082,7 +1078,7 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
     end
   end
 
-  defp parse_yaml_workflow(content) do
+  defp parse_yaml_workflow(_content) do
     # This would use a YAML parser like YamlElixir
     # For now, return a placeholder
     {:error, :yaml_parser_not_implemented}
@@ -1196,7 +1192,7 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
     end
   end
 
-  defp route_step_to_agent(agent_type, task, timeout_ms) do
+  defp route_step_to_agent(agent_type, _task, _timeout_ms) do
     # This would integrate with the actual agent routing system
     # For now, return a mock result
     case agent_type do
@@ -1240,7 +1236,7 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
     end
   end
 
-  defp process_parallel_results(workflow_id, task_results, workflow_context) do
+  defp process_parallel_results(workflow_id, task_results, _workflow_context) do
     # Process parallel execution results
     {successful_results, failed_results} = partition_workflow_results(task_results)
 

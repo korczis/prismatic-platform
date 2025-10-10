@@ -78,7 +78,6 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
     "confidence_aggregation"
   ]
   @default_timeout :timer.minutes(10)
-  @supported_domains ["osint", "financial", "legal", "compliance", "threat_analysis"]
 
   defstruct [
     :nabla_engine,
@@ -101,7 +100,7 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
     agent_id = Keyword.fetch!(opts, :agent_id)
     consciousness_level = Keyword.get(opts, :consciousness_level, :l6_abstraction)
     society_id = Keyword.get(opts, :society_id)
-    library_path = Keyword.get(opts, :library_path, "priv/nabla/models")
+    _library_path = Keyword.get(opts, :_library_path, "priv/nabla/models")
 
     # Start Nabla engine
     engine_opts = [
@@ -834,7 +833,7 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
     NablaEngine.quantify_uncertainty(engine_pid, findings, uncertainty_opts)
   end
 
-  defp analyze_investigation_meta_confidence(engine_pid, confidence_result, requirements) do
+  defp analyze_investigation_meta_confidence(engine_pid, confidence_result, _requirements) do
     # Create mock historical data for meta-analysis
     historical_data = create_mock_historical_data(confidence_result)
 
@@ -864,7 +863,7 @@ defmodule Prismatic.Agents.Validation.NablaAgent do
     NablaEngine.meta_analysis(engine_pid, historical_data, calibration_opts)
   end
 
-  defp load_confidence_model(engine_pid, domain, model_type) do
+  defp load_confidence_model(_engine_pid, domain, model_type) do
     # Simplified model loading - in practice would load actual model files
     {:ok, %{domain: domain, model_type: model_type, loaded_at: DateTime.utc_now()}}
   end

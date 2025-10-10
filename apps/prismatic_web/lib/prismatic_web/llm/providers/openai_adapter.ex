@@ -62,7 +62,7 @@ defmodule PrismaticWeb.LLM.Providers.OpenAIAdapter do
   end
 
   @impl true
-  def token_estimate(messages, opts) do
+  def token_estimate(messages, _opts) do
     # Use rough estimation: ~4 chars per token for GPT models
     # For production, consider using tiktoken library via NIF
     total_chars =
@@ -244,7 +244,7 @@ defmodule PrismaticWeb.LLM.Providers.OpenAIAdapter do
         Process.sleep(delay)
         make_request(url, payload, config, retry_count + 1)
 
-      {:ok, %Finch.Response{status: status, body: body}} when status >= 500 and retry_count < config.max_retries ->
+      {:ok, %Finch.Response{status: status, body: _body}} when status >= 500 and retry_count < config.max_retries ->
         # Server error, retry
         delay = calculate_backoff(retry_count)
         Logger.warning("OpenAI server error (#{status}), retrying in #{delay}ms")
@@ -279,7 +279,7 @@ defmodule PrismaticWeb.LLM.Providers.OpenAIAdapter do
     {:ok, stream}
   end
 
-  defp start_streaming_request(request, config) do
+  defp start_streaming_request(request, _config) do
     # Start streaming request in a separate process
     parent = self()
 

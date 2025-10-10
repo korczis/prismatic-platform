@@ -40,7 +40,7 @@ defmodule Mix.Tasks.Prismatic.Sync.Modalities do
     IO.puts("\n🔄 Syncing modalities from registry to database...\n")
 
     # Start loader GenServer for this task
-    {:ok, loader_pid} = ModalitiesLoader.start_link(name: :modalities_sync_task)
+    {:ok, _loader_pid} = ModalitiesLoader.start_link(name: :modalities_sync_task)
 
     case ModalitiesLoader.reload_modalities(:modalities_sync_task) do
       {:ok, stats} ->

@@ -71,7 +71,7 @@ defmodule PrismaticWeb.AgentMonitoringLive do
   end
 
   @impl true
-  def handle_event("stop_agent", %{"agent_id" => agent_id}, socket) do
+  def handle_event("stop_agent", %{"_agent_id" => _agent_id}, socket) do
     # For database agents, we can update status to inactive
     {:noreply, put_flash(socket, :info, "Agent management not implemented yet")}
   end
@@ -191,7 +191,7 @@ defmodule PrismaticWeb.AgentMonitoringLive do
 
   defp calculate_stats(agents) do
     total_agents = length(agents)
-    active_agents = Enum.count(agents, &(&1.status == "active"))
+    _active_agents = Enum.count(agents, &(&1.status == "active"))
     busy_agents = Enum.count(agents, &(&1.status == "busy"))
 
     total_tasks = Enum.sum(Enum.map(agents, & &1.executions_today))

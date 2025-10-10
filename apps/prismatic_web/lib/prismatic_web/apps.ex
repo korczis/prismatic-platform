@@ -514,7 +514,7 @@ defmodule PrismaticWeb.Apps do
     has_role?(user, :admin)
   end
 
-  defp has_role?(%User{} = user, role) do
+  defp has_role?(%User{} = _user, role) do
     # This integrates with PrismaticWeb.Accounts.Permissions
     # For now, we'll check if user has the role capability
     # In a full implementation, this would check user's actual role bindings

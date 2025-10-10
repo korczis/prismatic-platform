@@ -40,7 +40,7 @@ defmodule PrismaticWeb.System.HealthLive do
   end
 
   @impl true
-  def terminate(_reason, socket) do
+  def terminate(_reason, _socket) do
     :telemetry.detach("#{__MODULE__}-self-test")
     :ok
   end

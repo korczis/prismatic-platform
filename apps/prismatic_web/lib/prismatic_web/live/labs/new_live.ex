@@ -57,7 +57,7 @@ defmodule PrismaticWeb.Labs.NewLive do
   end
 
   @impl true
-  def handle_event("create_lab", %{"lab" => lab_params}, socket) do
+  def handle_event("create_lab", %{"lab" => _lab_params}, socket) do
     # Mock lab creation
     lab_id = "lab_#{System.unique_integer()}"
 
