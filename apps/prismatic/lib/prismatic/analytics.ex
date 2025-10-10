@@ -298,7 +298,7 @@ defmodule Prismatic.Analytics do
   defp calculate_agent_message_volume(agent_id, timeframe) do
     # Query agent message volume from telemetry
     try do
-      {start_time, duration_ms} = get_timeframe_window(timeframe)
+      {_start_time, duration_ms} = get_timeframe_window(timeframe)
 
       # Query telemetry events related to this agent
       case Prismatic.Analytics.TelemetryAggregator.get_recent_events(10000) do
@@ -346,7 +346,7 @@ defmodule Prismatic.Analytics do
     {start_time, duration_ms}
   end
 
-  defp calculate_modality_volatility(agent_id, timeframe) do
+  defp calculate_modality_volatility(agent_id, _timeframe) do
     # Calculate modality volatility from change history
     try do
       # Get current modalities
@@ -408,7 +408,7 @@ defmodule Prismatic.Analytics do
   defp calculate_trait_stability(agent_id, timeframe) do
     # Calculate trait stability (inverse of change frequency)
     try do
-      {start_time, _duration_ms} = get_timeframe_window(timeframe)
+      {_start_time, _duration_ms} = get_timeframe_window(timeframe)
 
       # Get trait change events from telemetry
       case Prismatic.Analytics.TelemetryAggregator.get_recent_events(1000) do
@@ -438,7 +438,7 @@ defmodule Prismatic.Analytics do
     end
   end
 
-  defp calculate_agent_task_performance(agent_id, timeframe) do
+  defp calculate_agent_task_performance(agent_id, _timeframe) do
     # Query task performance from agent registry
     try do
       case Repo.get_by(Prismatic.Agents.Schema.AgentRegistry, agent_key: agent_id) do
@@ -487,7 +487,7 @@ defmodule Prismatic.Analytics do
     end
   end
 
-  defp calculate_collaboration_index(agent_id, timeframe) do
+  defp calculate_collaboration_index(agent_id, _timeframe) do
     # Calculate collaboration based on society memberships and interactions
     try do
       # Count society memberships

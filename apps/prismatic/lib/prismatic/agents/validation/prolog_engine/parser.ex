@@ -401,7 +401,7 @@ defmodule Prismatic.Agents.Validation.PrologEngine.Parser do
 
   defp is_proper_list?(list) do
     try do
-      length(list)
+      _length = length(list)
       true
     rescue
       _ -> false
