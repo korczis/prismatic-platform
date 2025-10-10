@@ -181,9 +181,6 @@ defmodule Prismatic.Social.Persona do
     |> changeset(attrs)
   end
 
-  @doc """
-  Validates that traits follow expected structure and ranges.
-  """
   @spec validate_traits(Ecto.Changeset.t()) :: Ecto.Changeset.t()
   defp validate_traits(changeset) do
     case get_change(changeset, :traits) do
@@ -228,9 +225,6 @@ defmodule Prismatic.Social.Persona do
     end)
   end
 
-  @doc """
-  Validates that modalities follow expected structure and ranges.
-  """
   @spec validate_modalities(Ecto.Changeset.t()) :: Ecto.Changeset.t()
   defp validate_modalities(changeset) do
     case get_change(changeset, :modalities) do
@@ -267,9 +261,6 @@ defmodule Prismatic.Social.Persona do
     end)
   end
 
-  @doc """
-  Validates that weights are positive numbers.
-  """
   @spec validate_weights(Ecto.Changeset.t()) :: Ecto.Changeset.t()
   defp validate_weights(changeset) do
     case get_change(changeset, :weights) do
@@ -302,9 +293,6 @@ defmodule Prismatic.Social.Persona do
     end)
   end
 
-  @doc """
-  Validates URL format if avatar_url is present.
-  """
   @spec validate_url(Ecto.Changeset.t(), atom()) :: Ecto.Changeset.t()
   defp validate_url(changeset, field) do
     case get_change(changeset, field) do

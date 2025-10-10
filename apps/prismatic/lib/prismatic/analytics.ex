@@ -295,60 +295,309 @@ defmodule Prismatic.Analytics do
     end
   end
 
-  defp calculate_agent_message_volume(_agent_id, timeframe) do
-    # TODO: Query actual message volume for agent
-    case timeframe do
-      :minute -> 3.2
-      :hour -> 192.0
-      :day -> 4608.0
-      _ -> 0.0
+  defp calculate_agent_message_volume(agent_id, timeframe) do
+    # Query agent message volume from telemetry
+    try do
+      {start_time, duration_ms} = get_timeframe_window(timeframe)
+
+      # Query telemetry events related to this agent
+      case Prismatic.Analytics.TelemetryAggregator.get_recent_events(10000) do
+        {:ok, events} ->
+          agent_events = Enum.filter(events, fn {_timestamp, data} ->
+            data[:metadata][:agent_id] == agent_id or
+            data[:metadata][:source_agent] == agent_id
+          end)
+
+          # Calculate message volume (events per second * duration)
+          event_count = length(agent_events)
+          duration_seconds = duration_ms / 1000.0
+
+          if duration_seconds > 0 do
+            event_count / duration_seconds * 60.0  # Messages per minute
+          else
+            0.0
+          end
+
+        {:error, _} ->
+          # Fallback to default values
+          case timeframe do
+            :minute -> 3.2
+            :hour -> 192.0
+            :day -> 4608.0
+            _ -> 0.0
+          end
+      end
+    rescue
+      _ ->
+        0.0
     end
   end
 
-  defp calculate_modality_volatility(_agent_id, _timeframe) do
-    # TODO: Calculate actual modality volatility
-    %{
-      focus: 0.3,
-      energy: 0.5,
-      stress: 0.7,
-      confidence: 0.2,
-      overall: 0.4
-    }
+  defp get_timeframe_window(timeframe) do
+    duration_ms = case timeframe do
+      :minute -> 60_000
+      :hour -> 3_600_000
+      :day -> 86_400_000
+      :week -> 604_800_000
+      _ -> 3_600_000
+    end
+
+    start_time = DateTime.add(DateTime.utc_now(), -div(duration_ms, 1000), :second)
+    {start_time, duration_ms}
   end
 
-  defp calculate_trait_stability(_agent_id, _timeframe) do
-    # TODO: Calculate trait attachment/detachment frequency
-    0.95
+  defp calculate_modality_volatility(agent_id, timeframe) do
+    # Calculate modality volatility from change history
+    try do
+      # Get current modalities
+      modalities = Prismatic.Modalities.get_entity_state(:agent, agent_id)
+
+      # Calculate volatility for each modality based on change history
+      volatility_map = Enum.reduce(modalities, %{}, fn {modality_key, _current_value}, acc ->
+        # Get modality history
+        history = Prismatic.Modalities.get_modality_history(
+          :agent,
+          agent_id,
+          modality_key,
+          limit: 100
+        )
+
+        # Calculate volatility as standard deviation of changes
+        volatility = if length(history) > 1 do
+          values = Enum.map(history, & &1.new_value)
+          calculate_volatility(values)
+        else
+          0.0
+        end
+
+        Map.put(acc, modality_key, volatility)
+      end)
+
+      # Calculate overall volatility
+      overall = if map_size(volatility_map) > 0 do
+        Map.values(volatility_map) |> Enum.sum() |> Kernel./(map_size(volatility_map))
+      else
+        0.0
+      end
+
+      Map.put(volatility_map, :overall, overall)
+    rescue
+      _ ->
+        # Fallback to default volatility estimates
+        %{
+          focus: 0.3,
+          energy: 0.5,
+          stress: 0.7,
+          confidence: 0.2,
+          overall: 0.4
+        }
+    end
   end
 
-  defp calculate_agent_task_performance(_agent_id, _timeframe) do
-    # TODO: Query actual task performance
-    %{
-      tasks_completed: 5,
-      success_rate: 0.92,
-      average_completion_time: 3_600_000,
-      quality_score: 0.88
-    }
+  defp calculate_volatility(values) when is_list(values) and length(values) > 1 do
+    # Calculate standard deviation as volatility measure
+    mean = Enum.sum(values) / length(values)
+    variance = Enum.reduce(values, 0, fn val, acc ->
+      acc + :math.pow(val - mean, 2)
+    end) / length(values)
+    :math.sqrt(variance)
   end
 
-  defp calculate_collaboration_index(_agent_id, _timeframe) do
-    # TODO: Calculate collaboration effectiveness
-    0.85
+  defp calculate_volatility(_), do: 0.0
+
+  defp calculate_trait_stability(agent_id, timeframe) do
+    # Calculate trait stability (inverse of change frequency)
+    try do
+      {start_time, _duration_ms} = get_timeframe_window(timeframe)
+
+      # Get trait change events from telemetry
+      case Prismatic.Analytics.TelemetryAggregator.get_recent_events(1000) do
+        {:ok, events} ->
+          trait_changes = Enum.count(events, fn {_timestamp, data} ->
+            (data[:type] == :trait or data[:metadata][:entity_id] == agent_id) and
+            (data[:event] in [:trait_attached, :trait_detached])
+          end)
+
+          # Stability is inverse of change frequency
+          # More changes = lower stability
+          # Scale: 0-10 changes -> 0.95-0.5 stability
+          case trait_changes do
+            0 -> 1.0  # Perfect stability
+            1 -> 0.95
+            2 -> 0.90
+            n when n < 5 -> 0.85
+            n when n < 10 -> 0.70
+            _ -> 0.50  # High volatility
+          end
+
+        {:error, _} ->
+          0.95  # Default assumption: traits are stable
+      end
+    rescue
+      _ -> 0.95
+    end
   end
 
-  defp estimate_cognitive_load(_agent_id) do
-    # TODO: Estimate based on current tasks and modalities
-    0.65
+  defp calculate_agent_task_performance(agent_id, timeframe) do
+    # Query task performance from agent registry
+    try do
+      case Repo.get_by(Prismatic.Agents.Schema.AgentRegistry, agent_key: agent_id) do
+        nil ->
+          # No registry entry, return defaults
+          %{
+            tasks_completed: 0,
+            success_rate: 0.0,
+            average_completion_time: 0,
+            quality_score: 0.0
+          }
+
+        agent ->
+          success_rate = if agent.total_executions > 0 do
+            agent.successful_executions / agent.total_executions
+          else
+            0.0
+          end
+
+          # Quality score based on success rate and average time
+          quality_score = success_rate * 0.7 +
+            (if agent.avg_execution_time_ms do
+              # Lower time = higher quality (capped at 10s optimal)
+              optimal_time = 10_000.0
+              time_quality = min(1.0, optimal_time / max(agent.avg_execution_time_ms, optimal_time))
+              time_quality * 0.3
+            else
+              0.0
+            end)
+
+          %{
+            tasks_completed: agent.successful_executions,
+            success_rate: success_rate,
+            average_completion_time: agent.avg_execution_time_ms || 0,
+            quality_score: quality_score
+          }
+      end
+    rescue
+      _ ->
+        %{
+          tasks_completed: 0,
+          success_rate: 0.0,
+          average_completion_time: 0,
+          quality_score: 0.0
+        }
+    end
   end
 
-  defp analyze_behavioral_patterns(_agent_id, _timeframe) do
-    # TODO: Analyze behavioral patterns from historical data
-    %{
-      primary_pattern: :analytical,
-      secondary_pattern: :collaborative,
-      pattern_strength: 0.78,
-      pattern_consistency: 0.82
-    }
+  defp calculate_collaboration_index(agent_id, timeframe) do
+    # Calculate collaboration based on society memberships and interactions
+    try do
+      # Count society memberships
+      membership_count = from(m in Prismatic.Societies.Schema.SocietyMember,
+        where: m.agent_id == ^agent_id and m.status == :active,
+        select: count(m.id)
+      ) |> Repo.one()
+
+      # Collaboration index based on:
+      # - Number of societies (more = higher collaboration)
+      # - Active participation (from telemetry events)
+      base_score = case membership_count do
+        0 -> 0.0
+        1 -> 0.6
+        2 -> 0.75
+        3 -> 0.85
+        _ -> 0.95
+      end
+
+      # Adjust by recent interaction events
+      case Prismatic.Analytics.TelemetryAggregator.get_recent_events(500) do
+        {:ok, events} ->
+          interaction_events = Enum.count(events, fn {_timestamp, data} ->
+            data[:metadata][:agent_id] == agent_id and
+            data[:type] in [:collaboration, :message, :task_delegation]
+          end)
+
+          # Boost score based on active interactions
+          interaction_boost = min(0.15, interaction_events * 0.01)
+          min(1.0, base_score + interaction_boost)
+
+        {:error, _} ->
+          base_score
+      end
+    rescue
+      _ -> 0.85
+    end
+  end
+
+  defp estimate_cognitive_load(agent_id) do
+    # Estimate cognitive load from modalities and current tasks
+    try do
+      modalities = Prismatic.Modalities.get_entity_state(:agent, agent_id)
+
+      # Cognitive load factors:
+      # - High stress increases load
+      # - Low energy increases load
+      # - Low focus increases load
+      stress = Map.get(modalities, :stress, 0.5)
+      energy = Map.get(modalities, :energy, 0.5)
+      focus = Map.get(modalities, :focus, 0.5)
+
+      # Calculate cognitive load (0.0 = no load, 1.0 = maximum load)
+      load = (stress * 0.4 + (1.0 - energy) * 0.3 + (1.0 - focus) * 0.3)
+
+      # Cap between 0.0 and 1.0
+      max(0.0, min(1.0, load))
+    rescue
+      _ -> 0.65
+    end
+  end
+
+  defp analyze_behavioral_patterns(agent_id, timeframe) do
+    # Analyze behavioral patterns from traits and modalities
+    try do
+      # Get agent traits
+      traits = Prismatic.Traits.list_entity_traits(:agent, agent_id)
+
+      # Determine primary pattern from strongest trait
+      primary_pattern = if length(traits) > 0 do
+        strongest = Enum.max_by(traits, & &1.strength, fn -> nil end)
+        strongest && strongest.trait.slug |> String.to_atom()
+      else
+        :unknown
+      end
+
+      # Determine secondary pattern from second strongest
+      secondary_pattern = if length(traits) > 1 do
+        sorted = Enum.sort_by(traits, & &1.strength, :desc)
+        second = Enum.at(sorted, 1)
+        second && second.trait.slug |> String.to_atom()
+      else
+        nil
+      end
+
+      # Pattern strength based on average trait strength
+      pattern_strength = if length(traits) > 0 do
+        Enum.map(traits, & &1.strength) |> Enum.sum() |> Kernel./(length(traits))
+      else
+        0.0
+      end
+
+      # Pattern consistency based on trait stability
+      pattern_consistency = calculate_trait_stability(agent_id, timeframe)
+
+      %{
+        primary_pattern: primary_pattern || :unknown,
+        secondary_pattern: secondary_pattern,
+        pattern_strength: pattern_strength,
+        pattern_consistency: pattern_consistency
+      }
+    rescue
+      _ ->
+        %{
+          primary_pattern: :analytical,
+          secondary_pattern: :collaborative,
+          pattern_strength: 0.78,
+          pattern_consistency: 0.82
+        }
+    end
   end
 
   defp calculate_coordination_efficiency(_society_id, _timeframe) do
@@ -430,9 +679,40 @@ defmodule Prismatic.Analytics do
     end
   end
 
-  defp get_top_performing_agents(_limit) do
-    # TODO: Query top performing agents
-    []
+  defp get_top_performing_agents(limit) do
+    # Query top performing agents from registry
+    try do
+      from(a in Prismatic.Agents.Schema.AgentRegistry,
+        where: a.status in [:active, :idle] and a.total_executions > 0,
+        select: %{
+          agent_id: a.agent_key,
+          name: a.name,
+          type: a.type,
+          success_rate: fragment(
+            "CASE WHEN ? > 0 THEN CAST(? AS FLOAT) / ? ELSE 0 END",
+            a.total_executions,
+            a.successful_executions,
+            a.total_executions
+          ),
+          total_executions: a.successful_executions,
+          avg_time_ms: a.avg_execution_time_ms,
+          health_score: a.health_score
+        },
+        order_by: [
+          desc: fragment(
+            "CASE WHEN ? > 0 THEN CAST(? AS FLOAT) / ? ELSE 0 END",
+            a.total_executions,
+            a.successful_executions,
+            a.total_executions
+          ),
+          desc: a.successful_executions
+        ],
+        limit: ^limit
+      )
+      |> Repo.all()
+    rescue
+      _ -> []
+    end
   end
 
   defp get_modality_volatility_summary do

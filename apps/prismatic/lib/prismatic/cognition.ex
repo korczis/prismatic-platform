@@ -971,23 +971,101 @@ defmodule Prismatic.Cognition do
     end)
   end
 
-  defp get_blackboard_events(_entity_type, _entity_id, _from_time, _to_time) do
-    # TODO: Query blackboard interaction events
-    []
+  defp get_blackboard_events(entity_type, entity_id, from_time, to_time) do
+    # Query blackboard interaction events
+    # Blackboard uses ETS tables, attempt to query if available
+    try do
+      case :ets.whereis(:blackboard_history) do
+        :undefined ->
+          []
+
+        _table ->
+          # Query frames related to this entity within time range
+          :ets.foldl(
+            fn {_key, frame}, acc ->
+              with timestamp when not is_nil(timestamp) <- frame[:timestamp],
+                   true <- DateTime.compare(timestamp, from_time) != :lt,
+                   true <- DateTime.compare(timestamp, to_time) != :gt,
+                   true <- frame_relates_to_entity?(frame, entity_type, entity_id) do
+                [frame_to_event(frame, entity_type, entity_id) | acc]
+              else
+                _ -> acc
+              end
+            end,
+            [],
+            :blackboard_history
+          )
+      end
+    rescue
+      _ -> []
+    end
+  end
+
+  defp frame_relates_to_entity?(frame, entity_type, entity_id) do
+    # Check if frame is related to entity
+    case frame[:metadata] do
+      %{entity_type: ^entity_type, entity_id: ^entity_id} -> true
+      _ -> frame[:source] == "#{entity_type}:#{entity_id}"
+    end
+  end
+
+  defp frame_to_event(frame, entity_type, entity_id) do
+    %{
+      type: :blackboard_interaction,
+      entity_type: entity_type,
+      entity_id: entity_id,
+      event_data: %{
+        frame_id: frame[:id],
+        frame_type: frame[:type],
+        content: frame[:content],
+        source: frame[:source]
+      },
+      timestamp: frame[:timestamp] || DateTime.utc_now()
+    }
   end
 
   defp build_propagation_topic(source_type, source_id, event_type) do
     "cognition:#{source_type}:#{source_id}:#{event_type}"
   end
 
-  defp get_initial_state(_entity_type, _entity_id, _target_time) do
-    # TODO: Get entity's initial state or earliest known state
-    %{
-      traits: [],
-      modalities: %{},
-      relationships: [],
-      metadata: %{}
-    }
+  defp get_initial_state(entity_type, entity_id, target_time) do
+    # Get entity's initial state or earliest known state
+    # For replay, we need a baseline state to start from
+    now = DateTime.utc_now()
+
+    # If target_time is in the future or very recent, use current state
+    if DateTime.compare(target_time, DateTime.add(now, -3600, :second)) != :lt do
+      %{
+        traits: get_entity_traits(entity_type, entity_id),
+        modalities: get_entity_modalities(entity_type, entity_id),
+        relationships: get_entity_relationships(entity_type, entity_id),
+        metadata: %{
+          state_source: :current,
+          captured_at: now
+        }
+      }
+    else
+      # For historical replay, start with empty state
+      # Events will reconstruct the state as they're applied
+      %{
+        traits: [],
+        modalities: %{},
+        relationships: [],
+        metadata: %{
+          state_source: :reconstructed,
+          target_time: target_time
+        }
+      }
+    end
+  rescue
+    _ ->
+      # Fallback to empty state
+      %{
+        traits: [],
+        modalities: %{},
+        relationships: [],
+        metadata: %{error: "state_reconstruction_failed"}
+      }
   end
 
   defp apply_historical_event(event, state) do

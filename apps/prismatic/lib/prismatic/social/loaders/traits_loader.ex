@@ -28,7 +28,6 @@ defmodule Prismatic.Social.Loaders.TraitsLoader do
 
   alias Prismatic.Repo
   alias Prismatic.Social.{Trait, TraitsRegistry}
-  import Ecto.Query
 
   @telemetry_prefix [:prismatic, :traits_loader]
 

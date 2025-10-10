@@ -67,18 +67,6 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
   alias Prismatic.DataSources.Registry, as: SourceRegistry
   alias PrismaticWeb.Endpoint
 
-  # Investigation lifecycle states
-  @states [
-    :queued,
-    :initializing,
-    :collecting,
-    :analyzing,
-    :correlating,
-    :completed,
-    :failed,
-    :stopped
-  ]
-
   # Operation profiles with different source coverage
   @profiles %{
     stealth: %{concurrency: 2, timeout: 60_000, source_limit: 10},

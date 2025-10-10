@@ -108,7 +108,6 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
   use GenServer
   require Logger
 
-  alias Prismatic.Agents.Validation.ValidationOrchestrator
   alias Prismatic.Blackboard
 
   defstruct [

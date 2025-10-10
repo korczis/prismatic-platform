@@ -154,43 +154,6 @@ defmodule PrismaticWeb.Contexts.OsintEmailStorage do
     |> sort_investigations(filters[:sort_by] || :created_at)
   end
 
-  defp get_all_investigations do
-    # In a real implementation, we'd use a proper query mechanism
-    # For now, simulate by getting a list from storage
-    case PrismaticStorage.get(@storage_adapter, "investigations_list") do
-      {:ok, list} when is_list(list) ->
-        investigations =
-          list
-          |> Enum.map(fn id ->
-            case get_investigation(id) do
-              {:ok, inv} -> inv
-              _ -> nil
-            end
-          end)
-          |> Enum.filter(&(&1 != nil))
-
-        {:ok, investigations}
-
-      _ ->
-        {:ok, []}
-    end
-  end
-
-  defp add_to_history(analysis_id, investigation_data) do
-    # Add to investigations list
-    current_list =
-      case PrismaticStorage.get(@storage_adapter, "investigations_list") do
-        {:ok, list} when is_list(list) -> list
-        _ -> []
-      end
-
-    updated_list = Enum.uniq([analysis_id | current_list])
-    PrismaticStorage.put(@storage_adapter, "investigations_list", updated_list)
-
-    # Store detailed history entry
-    history_entry = Map.put(investigation_data, :archived_at, DateTime.utc_now())
-    PrismaticStorage.put(@storage_adapter, "#{@history_prefix}:#{analysis_id}", history_entry)
-  end
 
   defp create_osint_report(investigation_data) do
     # Create a report entry in the OSINT system
