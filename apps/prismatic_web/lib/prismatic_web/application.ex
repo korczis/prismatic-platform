@@ -19,7 +19,7 @@ defmodule PrismaticWeb.Application do
     # Initialize ETS tables for MCP inter-instance communication
     :ets.new(:mcp_instances, [:public, :named_table, :set, {:write_concurrency, true}, {:read_concurrency, true}])
     :ets.new(:mcp_subscriptions, [:public, :named_table, :set, {:write_concurrency, true}, {:read_concurrency, true}])
-    :ets.new(:mcp_blackboard, [:public, :named_table, :set, {:write_concurrency, true}, {:read_concurrency, true}])
+    # Note: :mcp_blackboard is created by Prismatic.MCP.Blackboard module
 
     children = [
       PrismaticWeb.Telemetry,
