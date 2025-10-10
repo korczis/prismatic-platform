@@ -215,7 +215,7 @@ defmodule Prismatic.Agents.Validation.PrologEngine.Parser do
   defp parse_quoted_string(string) do
     string
     # Remove quotes
-    |> String.slice(1..-2)
+    |> String.slice(1..-2//-1)
     |> unescape_string()
   end
 
@@ -232,7 +232,7 @@ defmodule Prismatic.Agents.Validation.PrologEngine.Parser do
 
   defp parse_list(string) do
     # Remove brackets
-    inner = String.slice(string, 1..-2)
+    inner = String.slice(string, 1..-2//-1)
 
     if String.trim(inner) == "" do
       []
@@ -267,7 +267,7 @@ defmodule Prismatic.Agents.Validation.PrologEngine.Parser do
       [functor, args_with_paren] ->
         functor = String.trim(functor)
         # Remove closing paren
-        args_string = String.slice(args_with_paren, 0..-2)
+        args_string = String.slice(args_with_paren, 0..-2//-1)
 
         args =
           if String.trim(args_string) == "" do
