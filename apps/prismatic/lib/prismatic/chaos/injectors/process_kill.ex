@@ -238,7 +238,7 @@ defmodule Prismatic.Chaos.Injectors.ProcessKill do
   end
 
   @impl true
-  def handle_info({:DOWN, monitor_ref, :process, pid, reason}, state) do
+  def handle_info({:DOWN, monitor_ref, :process, _pid, reason}, state) do
     # Find injection by monitor_ref
     case find_injection_by_monitor(state.active_injections, monitor_ref) do
       {:ok, event_id, injection} ->

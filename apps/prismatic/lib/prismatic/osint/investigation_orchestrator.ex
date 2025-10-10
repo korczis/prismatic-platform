@@ -662,7 +662,7 @@ defmodule Prismatic.OSINT.InvestigationOrchestrator do
      }}
   end
 
-  defp query_linkedin(target) do
+  defp query_linkedin(_target) do
     {:ok,
      %{
        source: "linkedin",

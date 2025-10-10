@@ -153,7 +153,7 @@ defmodule Prismatic.LLM.Client.Mistral do
   end
 
   @impl Behaviour
-  def count_tokens(text, opts \\ []) do
+  def count_tokens(text, _opts \\ []) do
     # Mistral doesn't provide a token counting API
     # Use approximation: ~4 chars per token for most languages
     approximate_tokens = (String.length(text) / 4) |> ceil()

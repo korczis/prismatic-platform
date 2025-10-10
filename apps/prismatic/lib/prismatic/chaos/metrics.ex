@@ -218,7 +218,7 @@ defmodule Prismatic.Chaos.Metrics do
   end
 
   @impl true
-  def handle_call({:get_window_metrics, duration_seconds}, _from, state) do
+  def handle_call({:get_window_metrics, _duration_seconds}, _from, state) do
     # For Phase 1, return current metrics (window filtering in Phase 2)
     metrics = compute_metrics(state.table)
     {:reply, {:ok, metrics}, state}

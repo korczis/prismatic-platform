@@ -361,7 +361,7 @@ defmodule Prismatic.Validation.Orchestrator do
   defp determine_adapters(:nabla_only), do: [:nabla]
 
   # Adapter execution with circuit breaker and error recovery
-  defp execute_adapter_with_recovery(adapter_key, inputs, adapter_states, error_recovery, circuit_breakers) do
+  defp execute_adapter_with_recovery(adapter_key, inputs, adapter_states, _error_recovery, circuit_breakers) do
     adapter_start = System.monotonic_time(:microsecond)
 
     # Emit adapter start telemetry

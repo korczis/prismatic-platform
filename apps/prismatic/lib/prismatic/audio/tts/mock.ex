@@ -168,7 +168,7 @@ defmodule Prismatic.Audio.TTS.Mock do
     config = get_config()
     sample_rate = Keyword.get(opts, :sample_rate, config[:sample_rate])
     format = Keyword.get(opts, :format, config[:format])
-    chunk_duration_ms = Keyword.get(opts, :chunk_duration_ms, 200)
+    _chunk_duration_ms = Keyword.get(opts, :chunk_duration_ms, 200)
 
     # Split text into chunks (words)
     words = String.split(text, ~r/\s+/)

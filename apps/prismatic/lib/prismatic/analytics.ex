@@ -565,7 +565,7 @@ defmodule Prismatic.Analytics do
     :ok
   end
 
-  defp process_generic_event(event_data) do
+  defp process_generic_event(_event_data) do
     # TODO: Process generic events for analytics
     :ok
   end

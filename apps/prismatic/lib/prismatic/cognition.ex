@@ -644,13 +644,54 @@ defmodule Prismatic.Cognition do
 
   # INTEGRATION_SEAM: These functions will be implemented as we build the system
   defp get_agent_state(agent_id) do
-    # TODO: Integrate with Agents context
-    {:ok,
-     %{
-       id: agent_id,
-       status: :active,
-       metadata: %{mock: true}
-     }}
+    # Integrate with Agent Registry
+    case Repo.get_by(Prismatic.Agents.Schema.AgentRegistry, agent_key: agent_id) do
+      nil ->
+        # Agent not found in registry, return basic state
+        {:ok,
+         %{
+           id: agent_id,
+           status: :unknown,
+           metadata: %{not_registered: true}
+         }}
+
+      agent ->
+        {:ok,
+         %{
+           id: agent.id,
+           agent_key: agent.agent_key,
+           name: agent.name,
+           type: agent.type,
+           status: agent.status,
+           version: agent.version,
+           capabilities: agent.capabilities,
+           configuration: agent.configuration,
+           metadata: agent.metadata,
+           health_score: agent.health_score,
+           last_execution_at: agent.last_execution_at,
+           performance: %{
+             total_executions: agent.total_executions,
+             successful_executions: agent.successful_executions,
+             failed_executions: agent.failed_executions,
+             avg_execution_time_ms: agent.avg_execution_time_ms,
+             success_rate:
+               if agent.total_executions > 0 do
+                 agent.successful_executions / agent.total_executions
+               else
+                 0.0
+               end
+           }
+         }}
+    end
+  rescue
+    _ ->
+      # Fallback if registry query fails
+      {:ok,
+       %{
+         id: agent_id,
+         status: :unknown,
+         metadata: %{error: "registry_unavailable"}
+       }}
   end
 
   defp get_entity_traits(entity_type, entity_id) do
@@ -662,47 +703,52 @@ defmodule Prismatic.Cognition do
       []
   end
 
-  defp get_entity_modalities(entity_type, _entity_id) do
-    # TODO: Integrate with Modalities context
-    case entity_type do
-      :agent ->
-        %{
-          focus: 0.7,
-          energy: 0.8,
-          stress: 0.3,
-          confidence: 0.9
-        }
-
-      :society ->
-        %{
-          coordination: 0.8,
-          efficiency: 0.7,
-          morale: 0.9
-        }
-
-      _ ->
-        %{}
-    end
+  defp get_entity_modalities(entity_type, entity_id) do
+    # Integrate with Modalities context
+    Prismatic.Modalities.get_entity_state(entity_type, entity_id)
+  rescue
+    _ ->
+      # Fallback to empty map if Modalities context not available
+      %{}
   end
 
-  defp get_entity_relationships(entity_type, _entity_id) do
-    # TODO: Build relationship mapping
+  defp get_entity_relationships(entity_type, entity_id) do
+    # Build relationship mapping from database
     case entity_type do
       :agent ->
-        [
-          %{type: :member_of, target_type: :society, target_id: "society-123"},
-          %{type: :collaborates_with, target_type: :agent, target_id: "agent-456"}
-        ]
+        # Find all societies this agent is a member of
+        memberships =
+          from(m in Prismatic.Societies.Schema.SocietyMember,
+            where: m.agent_id == ^entity_id,
+            preload: [:society]
+          )
+          |> Repo.all()
+
+        Enum.map(memberships, fn membership ->
+          %{
+            type: :member_of,
+            target_type: :society,
+            target_id: membership.society_id,
+            role: membership.role,
+            metadata: %{
+              joined_at: membership.inserted_at,
+              status: membership.status
+            }
+          }
+        end)
 
       :society ->
-        [
-          %{type: :contains, target_type: :agent, target_id: "agent-123"},
-          %{type: :coordinates_with, target_type: :society, target_id: "society-456"}
-        ]
+        # For societies, relationships are handled in observe/3 function
+        # via list_members and list_tasks
+        []
 
       _ ->
         []
     end
+  rescue
+    _ ->
+      # Fallback to empty list if query fails
+      []
   end
 
   defp get_runtime_status(society_id) do
@@ -820,9 +866,30 @@ defmodule Prismatic.Cognition do
     Map.put(effects, :propagated_events, propagated_events)
   end
 
-  defp propagate_to_agent_society(_agent_id, _changes) do
-    # TODO: Find agent's society and propagate relevant changes
-    []
+  defp propagate_to_agent_society(agent_id, changes) do
+    # Find all societies this agent is a member of
+    memberships =
+      from(m in Prismatic.Societies.Schema.SocietyMember,
+        where: m.agent_id == ^agent_id and m.status == :active,
+        select: m.society_id
+      )
+      |> Repo.all()
+
+    # Create propagation events for each society
+    Enum.map(memberships, fn society_id ->
+      %{
+        type: :agent_change_propagated,
+        target_type: :society,
+        target_id: society_id,
+        changes: changes,
+        source_agent: agent_id,
+        timestamp: DateTime.utc_now()
+      }
+    end)
+  rescue
+    _ ->
+      # Fallback if query fails
+      []
   end
 
   defp propagate_to_society_members(society_id, changes, _effects) do
