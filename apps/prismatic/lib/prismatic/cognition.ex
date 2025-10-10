@@ -378,7 +378,7 @@ defmodule Prismatic.Cognition do
 
   """
   @spec propagate({entity_type(), entity_id()}, map(), keyword()) :: :ok
-  def propagate({source_type, source_id}, event, opts \\ []) do
+  def propagate({source_type, source_id}, event, _opts \\ []) do
     enriched_event =
       Map.merge(event, %{
         source_type: source_type,
@@ -495,7 +495,7 @@ defmodule Prismatic.Cognition do
   """
   @spec replay(entity_type(), entity_id(), DateTime.t(), keyword()) ::
           {:ok, cognitive_snapshot()} | {:error, term()}
-  def replay(entity_type, entity_id, target_time, opts \\ []) do
+  def replay(entity_type, entity_id, target_time, _opts \\ []) do
     # Get all events up to target time
     {:ok, events} = history(entity_type, entity_id, to: target_time, limit: 10000)
 
@@ -653,7 +653,7 @@ defmodule Prismatic.Cognition do
      }}
   end
 
-  defp get_entity_traits(entity_type, entity_id) do
+  defp get_entity_traits(entity_type, _entity_id) do
     # TODO: Integrate with Traits context
     case entity_type do
       :agent ->
@@ -673,7 +673,7 @@ defmodule Prismatic.Cognition do
     end
   end
 
-  defp get_entity_modalities(entity_type, entity_id) do
+  defp get_entity_modalities(entity_type, _entity_id) do
     # TODO: Integrate with Modalities context
     case entity_type do
       :agent ->
@@ -696,7 +696,7 @@ defmodule Prismatic.Cognition do
     end
   end
 
-  defp get_entity_relationships(entity_type, entity_id) do
+  defp get_entity_relationships(entity_type, _entity_id) do
     # TODO: Build relationship mapping
     case entity_type do
       :agent ->
@@ -831,12 +831,12 @@ defmodule Prismatic.Cognition do
     Map.put(effects, :propagated_events, propagated_events)
   end
 
-  defp propagate_to_agent_society(agent_id, changes) do
+  defp propagate_to_agent_society(_agent_id, _changes) do
     # TODO: Find agent's society and propagate relevant changes
     []
   end
 
-  defp propagate_to_society_members(society_id, changes, effects) do
+  defp propagate_to_society_members(society_id, changes, _effects) do
     # Get society members and propagate relevant changes
     case Societies.get_society!(society_id) do
       society ->
@@ -924,7 +924,7 @@ defmodule Prismatic.Cognition do
     "cognition:#{source_type}:#{source_id}:#{event_type}"
   end
 
-  defp get_initial_state(entity_type, entity_id, _target_time) do
+  defp get_initial_state(_entity_type, _entity_id, _target_time) do
     # TODO: Get entity's initial state or earliest known state
     %{
       traits: [],
@@ -952,7 +952,7 @@ defmodule Prismatic.Cognition do
     end
   end
 
-  defp calculate_agent_metrics(agent_id, timeframe) do
+  defp calculate_agent_metrics(_agent_id, timeframe) do
     # TODO: Calculate agent-specific metrics
     {:ok,
      %{
