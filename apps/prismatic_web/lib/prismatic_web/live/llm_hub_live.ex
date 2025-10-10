@@ -648,7 +648,7 @@ defmodule PrismaticWeb.LlmHubLive do
   end
 
   defp load_prompts do
-    case PromptLibrary.search(%{status: "stable", limit: 20}) do
+    case PromptLibrary.search_by_filters(%{status: "published", limit: 20}) do
       {:ok, {prompts, _total}} -> prompts
       {:error, _reason} -> []
     end
