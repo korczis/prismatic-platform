@@ -39,8 +39,6 @@ defmodule Prismatic.Agents.Validation.BlackboardIntegration do
 
   alias Prismatic.Blackboard
 
-  @behaviour GenServer
-
   # Frame types for validation coordination
   @validation_frame_types [
     :validation_request,

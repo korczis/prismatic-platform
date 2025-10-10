@@ -111,8 +111,6 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
   alias Prismatic.Agents.Validation.ValidationOrchestrator
   alias Prismatic.Blackboard
 
-  @behaviour GenServer
-
   defstruct [
     :workflow_id,
     :workflow_definition,
