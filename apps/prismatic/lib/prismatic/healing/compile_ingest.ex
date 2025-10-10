@@ -225,7 +225,7 @@ defmodule Prismatic.Healing.CompileIngest do
       {:ok, result} ->
         updated_state = record_fix_attempt(state, error_id, true)
         {:reply, {:ok, result}, updated_state}
-      {:error, reason} = error ->
+      {:error, _reason} = error ->
         updated_state = record_fix_attempt(state, error_id, false)
         {:reply, error, updated_state}
     end

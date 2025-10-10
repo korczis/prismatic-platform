@@ -115,6 +115,30 @@ defmodule Prismatic.Analytics.TelemetryAggregator do
     GenServer.cast(__MODULE__, {:record_metric, metric_name, value})
   end
 
+  @doc """
+  Gets error trends with historical comparison.
+  """
+  @spec get_error_trends(:minute | :hour | :day) :: {:ok, map()} | {:error, term()}
+  def get_error_trends(timeframe) do
+    GenServer.call(__MODULE__, {:get_error_trends, timeframe})
+  end
+
+  @doc """
+  Gets throughput trends with historical comparison.
+  """
+  @spec get_throughput_trends(:minute | :hour | :day) :: {:ok, map()} | {:error, term()}
+  def get_throughput_trends(timeframe) do
+    GenServer.call(__MODULE__, {:get_throughput_trends, timeframe})
+  end
+
+  @doc """
+  Gets recent events with details.
+  """
+  @spec get_recent_events(pos_integer()) :: {:ok, [map()]} | {:error, term()}
+  def get_recent_events(limit \\ 50) do
+    GenServer.call(__MODULE__, {:get_recent_events, limit})
+  end
+
   ## Server Callbacks
 
   @impl true
@@ -165,6 +189,21 @@ defmodule Prismatic.Analytics.TelemetryAggregator do
 
   def handle_call({:get_performance_trends, timeframe}, _from, state) do
     result = calculate_trends(timeframe)
+    {:reply, {:ok, result}, state}
+  end
+
+  def handle_call({:get_error_trends, timeframe}, _from, state) do
+    result = calculate_error_trends(timeframe)
+    {:reply, {:ok, result}, state}
+  end
+
+  def handle_call({:get_throughput_trends, timeframe}, _from, state) do
+    result = calculate_throughput_trends(timeframe)
+    {:reply, {:ok, result}, state}
+  end
+
+  def handle_call({:get_recent_events, limit}, _from, state) do
+    result = get_recent_events_list(limit)
     {:reply, {:ok, result}, state}
   end
 
@@ -429,5 +468,135 @@ defmodule Prismatic.Analytics.TelemetryAggregator do
     :ets.select(@table_events, [
       {{{:"$1", :_}, :"$2"}, [{:>=, :"$1", start_time}], [{{:"$1", :"$2"}}]}
     ])
+  end
+
+  defp calculate_error_trends(timeframe) do
+    {start_time, _duration} = get_timeframe_window(timeframe)
+    events = get_events_in_window(start_time)
+
+    errors = Enum.filter(events, fn {_, data} -> data.type == :error end)
+
+    # Calculate current error rate
+    total = length(events)
+    error_count = length(errors)
+    current_rate = if total > 0, do: error_count / total, else: 0.0
+
+    # Get error types distribution
+    error_types = errors
+      |> Enum.map(fn {_, data} -> data[:error_type] || :unknown end)
+      |> Enum.frequencies()
+
+    # Calculate peak errors in sub-windows
+    peak_errors = calculate_peak_errors(events, timeframe)
+
+    # Determine trend
+    trend = case :ets.lookup(@table_metrics, :"#{timeframe}_error_rate_prev") do
+      [{_, prev_rate}] when current_rate > prev_rate * 1.1 -> :increasing
+      [{_, prev_rate}] when current_rate < prev_rate * 0.9 -> :decreasing
+      _ -> :stable
+    end
+
+    # Store current rate for next comparison
+    :ets.insert(@table_metrics, {:"#{timeframe}_error_rate_prev", current_rate})
+
+    %{
+      current_rate: current_rate,
+      trend: trend,
+      peak_errors: peak_errors,
+      error_types: error_types
+    }
+  end
+
+  defp calculate_throughput_trends(timeframe) do
+    {start_time, duration_seconds} = get_timeframe_window(timeframe)
+    events = get_events_in_window(start_time)
+
+    # Calculate current throughput
+    current_rate = if duration_seconds > 0, do: length(events) / duration_seconds, else: 0.0
+
+    # Calculate peak throughput in sub-windows
+    peak_throughput = calculate_peak_throughput(events, timeframe)
+
+    # Calculate average throughput
+    average_throughput = calculate_average_throughput(events, duration_seconds)
+
+    # Determine trend
+    trend = case :ets.lookup(@table_metrics, :"#{timeframe}_throughput_prev") do
+      [{_, prev_rate}] when current_rate > prev_rate * 1.1 -> :increasing
+      [{_, prev_rate}] when current_rate < prev_rate * 0.9 -> :decreasing
+      _ -> :stable
+    end
+
+    # Store current rate for next comparison
+    :ets.insert(@table_metrics, {:"#{timeframe}_throughput_prev", current_rate})
+
+    %{
+      current_rate: current_rate,
+      trend: trend,
+      peak_throughput: peak_throughput,
+      average_throughput: average_throughput
+    }
+  end
+
+  defp get_recent_events_list(limit) do
+    # Get all events sorted by timestamp (newest first)
+    events = :ets.tab2list(@table_events)
+
+    events
+    |> Enum.sort_by(fn {{timestamp, _}, _} -> timestamp end, :desc)
+    |> Enum.take(limit)
+    |> Enum.map(fn {{timestamp, _}, data} ->
+      Map.put(data, :timestamp, timestamp)
+    end)
+  end
+
+  defp calculate_peak_errors(events, timeframe) do
+    # Divide timeframe into smaller windows and find peak
+    window_size = case timeframe do
+      :minute -> 10_000  # 10 second windows
+      :hour -> 60_000    # 1 minute windows
+      :day -> 3_600_000  # 1 hour windows
+    end
+
+    errors = Enum.filter(events, fn {_, data} -> data.type == :error end)
+
+    if Enum.empty?(errors) do
+      0
+    else
+      errors
+      |> Enum.group_by(fn {timestamp, _} -> div(timestamp, window_size) end)
+      |> Enum.map(fn {_, window_errors} -> length(window_errors) end)
+      |> Enum.max()
+    end
+  end
+
+  defp calculate_peak_throughput(events, timeframe) do
+    # Divide timeframe into smaller windows and find peak
+    window_size = case timeframe do
+      :minute -> 10_000  # 10 second windows
+      :hour -> 60_000    # 1 minute windows
+      :day -> 3_600_000  # 1 hour windows
+    end
+
+    window_duration_seconds = window_size / 1000
+
+    if Enum.empty?(events) do
+      0.0
+    else
+      events
+      |> Enum.group_by(fn {timestamp, _} -> div(timestamp, window_size) end)
+      |> Enum.map(fn {_, window_events} ->
+        length(window_events) / window_duration_seconds
+      end)
+      |> Enum.max()
+    end
+  end
+
+  defp calculate_average_throughput(events, duration_seconds) do
+    if duration_seconds > 0 and not Enum.empty?(events) do
+      length(events) / duration_seconds
+    else
+      0.0
+    end
   end
 end

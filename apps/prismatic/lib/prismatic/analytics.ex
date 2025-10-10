@@ -423,9 +423,11 @@ defmodule Prismatic.Analytics do
     3
   end
 
-  defp get_recent_events(_limit) do
-    # TODO: Query recent events from various sources
-    []
+  defp get_recent_events(limit) do
+    case Prismatic.Analytics.TelemetryAggregator.get_recent_events(limit) do
+      {:ok, events} -> events
+      {:error, _reason} -> []
+    end
   end
 
   defp get_top_performing_agents(_limit) do
@@ -442,40 +444,56 @@ defmodule Prismatic.Analytics do
     }
   end
 
-  defp get_error_trends(_timeframe) do
-    # TODO: Calculate error trends
+  defp get_error_trends(timeframe) do
+    case Prismatic.Analytics.TelemetryAggregator.get_error_trends(timeframe) do
+      {:ok, trends} -> trends
+      {:error, _reason} ->
+        %{
+          current_rate: 0.0,
+          trend: :stable,
+          peak_errors: 0,
+          error_types: %{}
+        }
+    end
+  end
+
+  defp get_throughput_trends(timeframe) do
+    case Prismatic.Analytics.TelemetryAggregator.get_throughput_trends(timeframe) do
+      {:ok, trends} -> trends
+      {:error, _reason} ->
+        %{
+          current_rate: 0.0,
+          trend: :stable,
+          peak_throughput: 0.0,
+          average_throughput: 0.0
+        }
+    end
+  end
+
+  defp get_resource_trends(timeframe) do
+    # Calculate resource trends by comparing current vs previous readings
+    current_resources = get_resource_utilization()
+
+    prev_key = :"resource_utilization_#{timeframe}_prev"
+    previous_resources = case :persistent_term.get(prev_key, nil) do
+      nil -> current_resources
+      prev -> prev
+    end
+
+    # Store current for next comparison
+    :persistent_term.put(prev_key, current_resources)
+
     %{
-      current_rate: 0.02,
-      trend: :stable,
-      peak_errors: 5,
-      error_types: %{
-        timeout: 2,
-        validation: 1,
-        network: 1,
-        system: 1
-      }
+      cpu_trend: calculate_resource_trend(current_resources.cpu, previous_resources.cpu),
+      memory_trend: calculate_resource_trend(current_resources.memory, previous_resources.memory),
+      storage_trend: calculate_resource_trend(current_resources.storage, previous_resources.storage),
+      network_trend: calculate_resource_trend(current_resources.network, previous_resources.network)
     }
   end
 
-  defp get_throughput_trends(_timeframe) do
-    # TODO: Calculate throughput trends
-    %{
-      current_rate: 42.5,
-      trend: :increasing,
-      peak_throughput: 67.3,
-      average_throughput: 38.2
-    }
-  end
-
-  defp get_resource_trends(_timeframe) do
-    # TODO: Calculate resource usage trends
-    %{
-      cpu_trend: :stable,
-      memory_trend: :increasing,
-      storage_trend: :stable,
-      network_trend: :stable
-    }
-  end
+  defp calculate_resource_trend(current, previous) when current > previous * 1.1, do: :increasing
+  defp calculate_resource_trend(current, previous) when current < previous * 0.9, do: :decreasing
+  defp calculate_resource_trend(_, _), do: :stable
 
   defp get_cpu_usage do
     # Get actual CPU usage
