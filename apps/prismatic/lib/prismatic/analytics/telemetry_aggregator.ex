@@ -1,0 +1,433 @@
+defmodule Prismatic.Analytics.TelemetryAggregator do
+  @moduledoc """
+  Telemetry event aggregator for real-time analytics.
+
+  Collects and aggregates telemetry events into time-windowed metrics for:
+  - System throughput (operations/second)
+  - Error rates (errors/total operations)
+  - Response times (milliseconds)
+  - Event distribution by type
+  - Performance trends over time
+
+  ## Architecture
+
+  Uses ETS tables for fast metric aggregation:
+  - `:telemetry_events` - Raw event storage (circular buffer)
+  - `:telemetry_metrics` - Aggregated metrics by time window
+  - `:telemetry_counters` - Fast counters for throughput
+
+  ## Time Windows
+
+  - `:minute` - Last 60 seconds
+  - `:hour` - Last 60 minutes
+  - `:day` - Last 24 hours
+
+  ## Usage
+
+      # Start aggregator
+      {:ok, _pid} = TelemetryAggregator.start_link([])
+
+      # Query metrics
+      {:ok, throughput} = TelemetryAggregator.get_throughput(:minute)
+      {:ok, error_rate} = TelemetryAggregator.get_error_rate(:hour)
+      {:ok, response_time} = TelemetryAggregator.get_response_time(:minute)
+
+  ## Telemetry Events
+
+  Subscribes to:
+  - `[:prismatic, :*, :*, :stop]` - All operation completion events
+  - `[:prismatic, :*, :*, :exception]` - All error events
+  """
+
+  use GenServer
+  require Logger
+
+  @table_events :telemetry_events
+  @table_metrics :telemetry_metrics
+  @table_counters :telemetry_counters
+
+  # Circular buffer size (keep last 10k events)
+  @max_events 10_000
+
+  # Metric retention (keep last 24 hours)
+  @max_metric_age_ms :timer.hours(24)
+
+  ## Client API
+
+  @doc """
+  Starts the telemetry aggregator.
+  """
+  def start_link(opts \\ []) do
+    GenServer.start_link(__MODULE__, opts, name: __MODULE__)
+  end
+
+  @doc """
+  Gets system throughput for given timeframe.
+
+  Returns operations per second.
+  """
+  @spec get_throughput(:minute | :hour | :day) :: {:ok, float()} | {:error, term()}
+  def get_throughput(timeframe) do
+    GenServer.call(__MODULE__, {:get_throughput, timeframe})
+  end
+
+  @doc """
+  Gets error rate for given timeframe.
+
+  Returns ratio of errors to total operations (0.0 - 1.0).
+  """
+  @spec get_error_rate(:minute | :hour | :day) :: {:ok, float()} | {:error, term()}
+  def get_error_rate(timeframe) do
+    GenServer.call(__MODULE__, {:get_error_rate, timeframe})
+  end
+
+  @doc """
+  Gets average response time for given timeframe.
+
+  Returns milliseconds.
+  """
+  @spec get_response_time(:minute | :hour | :day) :: {:ok, float()} | {:error, term()}
+  def get_response_time(timeframe) do
+    GenServer.call(__MODULE__, {:get_response_time, timeframe})
+  end
+
+  @doc """
+  Gets event distribution by type for given timeframe.
+  """
+  @spec get_event_distribution(:minute | :hour | :day) :: {:ok, map()} | {:error, term()}
+  def get_event_distribution(timeframe) do
+    GenServer.call(__MODULE__, {:get_event_distribution, timeframe})
+  end
+
+  @doc """
+  Gets performance trends comparing current to previous period.
+  """
+  @spec get_performance_trends(:minute | :hour | :day) :: {:ok, map()} | {:error, term()}
+  def get_performance_trends(timeframe) do
+    GenServer.call(__MODULE__, {:get_performance_trends, timeframe})
+  end
+
+  @doc """
+  Records a custom metric.
+  """
+  @spec record_metric(atom(), number()) :: :ok
+  def record_metric(metric_name, value) do
+    GenServer.cast(__MODULE__, {:record_metric, metric_name, value})
+  end
+
+  ## Server Callbacks
+
+  @impl true
+  def init(_opts) do
+    # Create ETS tables
+    :ets.new(@table_events, [:set, :public, :named_table, read_concurrency: true])
+    :ets.new(@table_metrics, [:set, :public, :named_table, read_concurrency: true])
+    :ets.new(@table_counters, [:set, :public, :named_table, write_concurrency: true])
+
+    # Initialize counters
+    :ets.insert(@table_counters, {:event_count, 0})
+    :ets.insert(@table_counters, {:error_count, 0})
+
+    # Attach telemetry handlers
+    attach_telemetry_handlers()
+
+    # Schedule periodic cleanup
+    Process.send_after(self(), :cleanup_old_events, :timer.minutes(5))
+
+    # Schedule periodic metric aggregation
+    Process.send_after(self(), :aggregate_metrics, :timer.seconds(10))
+
+    Logger.info("TelemetryAggregator started")
+
+    {:ok, %{start_time: System.monotonic_time(:millisecond)}}
+  end
+
+  @impl true
+  def handle_call({:get_throughput, timeframe}, _from, state) do
+    result = calculate_throughput(timeframe)
+    {:reply, {:ok, result}, state}
+  end
+
+  def handle_call({:get_error_rate, timeframe}, _from, state) do
+    result = calculate_error_rate(timeframe)
+    {:reply, {:ok, result}, state}
+  end
+
+  def handle_call({:get_response_time, timeframe}, _from, state) do
+    result = calculate_response_time(timeframe)
+    {:reply, {:ok, result}, state}
+  end
+
+  def handle_call({:get_event_distribution, timeframe}, _from, state) do
+    result = get_event_dist(timeframe)
+    {:reply, {:ok, result}, state}
+  end
+
+  def handle_call({:get_performance_trends, timeframe}, _from, state) do
+    result = calculate_trends(timeframe)
+    {:reply, {:ok, result}, state}
+  end
+
+  @impl true
+  def handle_cast({:record_metric, metric_name, value}, state) do
+    timestamp = System.system_time(:millisecond)
+    :ets.insert(@table_events, {{metric_name, timestamp}, value})
+    {:noreply, state}
+  end
+
+  @impl true
+  def handle_info(:cleanup_old_events, state) do
+    cleanup_old_events()
+    Process.send_after(self(), :cleanup_old_events, :timer.minutes(5))
+    {:noreply, state}
+  end
+
+  def handle_info(:aggregate_metrics, state) do
+    aggregate_metrics()
+    Process.send_after(self(), :aggregate_metrics, :timer.seconds(10))
+    {:noreply, state}
+  end
+
+  ## Private Functions
+
+  defp attach_telemetry_handlers do
+    # Attach to all operation completion events
+    events = [
+      [:prismatic, :llm, :request, :stop],
+      [:prismatic, :storage, :operation, :stop],
+      [:prismatic, :osint, :query, :stop],
+      [:prismatic, :validation, :execution, :stop],
+      [:phoenix, :endpoint, :stop]
+    ]
+
+    Enum.each(events, fn event ->
+      :telemetry.attach(
+        "#{__MODULE__}-#{inspect(event)}",
+        event,
+        &handle_event/4,
+        nil
+      )
+    end)
+
+    # Attach to error events
+    error_events = [
+      [:prismatic, :llm, :request, :exception],
+      [:prismatic, :storage, :operation, :exception],
+      [:prismatic, :osint, :query, :exception]
+    ]
+
+    Enum.each(error_events, fn event ->
+      :telemetry.attach(
+        "#{__MODULE__}-error-#{inspect(event)}",
+        event,
+        &handle_error_event/4,
+        nil
+      )
+    end)
+  end
+
+  defp handle_event(_event_name, measurements, metadata, _config) do
+    timestamp = System.system_time(:millisecond)
+    duration_ms = measurements[:duration] / 1_000_000  # Convert from native to milliseconds
+
+    # Store event
+    event_id = {timestamp, :erlang.unique_integer([:monotonic])}
+    event_data = %{
+      timestamp: timestamp,
+      duration_ms: duration_ms,
+      type: extract_event_type(metadata),
+      metadata: metadata
+    }
+
+    :ets.insert(@table_events, {event_id, event_data})
+
+    # Increment counter
+    :ets.update_counter(@table_counters, :event_count, {2, 1}, {:event_count, 0})
+
+    # Trim events if needed
+    trim_events_if_needed()
+  end
+
+  defp handle_error_event(_event_name, _measurements, metadata, _config) do
+    timestamp = System.system_time(:millisecond)
+
+    # Store error event
+    event_id = {timestamp, :erlang.unique_integer([:monotonic])}
+    event_data = %{
+      timestamp: timestamp,
+      type: :error,
+      error_type: extract_error_type(metadata),
+      metadata: metadata
+    }
+
+    :ets.insert(@table_events, {event_id, event_data})
+
+    # Increment error counter
+    :ets.update_counter(@table_counters, :error_count, {2, 1}, {:error_count, 0})
+
+    # Also increment total event count
+    :ets.update_counter(@table_counters, :event_count, {2, 1}, {:event_count, 0})
+  end
+
+  defp extract_event_type(metadata) do
+    cond do
+      Map.has_key?(metadata, :society_id) -> :society
+      Map.has_key?(metadata, :agent_id) -> :agent
+      Map.has_key?(metadata, :modality) -> :modality
+      Map.has_key?(metadata, :trait) -> :trait
+      Map.has_key?(metadata, :frame_id) -> :blackboard
+      true -> :system
+    end
+  end
+
+  defp extract_error_type(metadata) do
+    metadata[:kind] || metadata[:reason] || :unknown
+  end
+
+  defp trim_events_if_needed do
+    event_count = :ets.info(@table_events, :size)
+
+    if event_count > @max_events do
+      # Get oldest events
+      events = :ets.tab2list(@table_events)
+      sorted = Enum.sort_by(events, fn {{timestamp, _}, _} -> timestamp end)
+      to_delete = Enum.take(sorted, event_count - @max_events)
+
+      Enum.each(to_delete, fn {key, _} ->
+        :ets.delete(@table_events, key)
+      end)
+    end
+  end
+
+  defp cleanup_old_events do
+    cutoff = System.system_time(:millisecond) - @max_metric_age_ms
+
+    :ets.foldl(
+      fn {{timestamp, _} = key, _value}, acc ->
+        if timestamp < cutoff do
+          :ets.delete(@table_events, key)
+        end
+
+        acc
+      end,
+      0,
+      @table_events
+    )
+  end
+
+  defp aggregate_metrics do
+    now = System.system_time(:millisecond)
+
+    # Aggregate for each timeframe
+    [:minute, :hour, :day]
+    |> Enum.each(fn timeframe ->
+      metrics = %{
+        throughput: calculate_throughput(timeframe),
+        error_rate: calculate_error_rate(timeframe),
+        response_time: calculate_response_time(timeframe),
+        event_distribution: get_event_dist(timeframe),
+        timestamp: now
+      }
+
+      :ets.insert(@table_metrics, {timeframe, metrics})
+    end)
+  end
+
+  defp calculate_throughput(timeframe) do
+    {start_time, duration_seconds} = get_timeframe_window(timeframe)
+    events = get_events_in_window(start_time)
+
+    if duration_seconds > 0 do
+      length(events) / duration_seconds
+    else
+      0.0
+    end
+  end
+
+  defp calculate_error_rate(timeframe) do
+    {start_time, _duration} = get_timeframe_window(timeframe)
+    events = get_events_in_window(start_time)
+
+    total = length(events)
+    errors = Enum.count(events, fn {_, data} -> data.type == :error end)
+
+    if total > 0 do
+      errors / total
+    else
+      0.0
+    end
+  end
+
+  defp calculate_response_time(timeframe) do
+    {start_time, _duration} = get_timeframe_window(timeframe)
+    events = get_events_in_window(start_time)
+
+    durations =
+      events
+      |> Enum.filter(fn {_, data} -> Map.has_key?(data, :duration_ms) end)
+      |> Enum.map(fn {_, data} -> data.duration_ms end)
+
+    if Enum.empty?(durations) do
+      0.0
+    else
+      Enum.sum(durations) / length(durations)
+    end
+  end
+
+  defp get_event_dist(timeframe) do
+    {start_time, _duration} = get_timeframe_window(timeframe)
+    events = get_events_in_window(start_time)
+
+    events
+    |> Enum.map(fn {_, data} -> data.type end)
+    |> Enum.frequencies()
+  end
+
+  defp calculate_trends(timeframe) do
+    # Get current period metrics
+    current_metrics = case :ets.lookup(@table_metrics, timeframe) do
+      [{^timeframe, metrics}] -> metrics
+      [] -> %{throughput: 0.0, error_rate: 0.0, response_time: 0.0}
+    end
+
+    # Get previous period metrics (stored under timeframe_prev key)
+    prev_key = :"#{timeframe}_prev"
+    previous_metrics = case :ets.lookup(@table_metrics, prev_key) do
+      [{^prev_key, metrics}] -> metrics
+      [] -> current_metrics
+    end
+
+    # Calculate trends
+    %{
+      throughput_trend: calculate_trend(current_metrics[:throughput], previous_metrics[:throughput]),
+      error_trend: calculate_trend(current_metrics[:error_rate], previous_metrics[:error_rate]),
+      response_time_trend: calculate_trend(current_metrics[:response_time], previous_metrics[:response_time]),
+      resource_trend: :stable  # Would require resource monitoring integration
+    }
+  end
+
+  defp calculate_trend(current, previous) when current > previous * 1.1, do: :increasing
+  defp calculate_trend(current, previous) when current < previous * 0.9, do: :decreasing
+  defp calculate_trend(_, _), do: :stable
+
+  defp get_timeframe_window(:minute) do
+    now = System.system_time(:millisecond)
+    {now - :timer.seconds(60), 60}
+  end
+
+  defp get_timeframe_window(:hour) do
+    now = System.system_time(:millisecond)
+    {now - :timer.minutes(60), 3600}
+  end
+
+  defp get_timeframe_window(:day) do
+    now = System.system_time(:millisecond)
+    {now - :timer.hours(24), 86400}
+  end
+
+  defp get_events_in_window(start_time) do
+    :ets.select(@table_events, [
+      {{{:"$1", :_}, :"$2"}, [{:>=, :"$1", start_time}], [{{:"$1", :"$2"}}]}
+    ])
+  end
+end

@@ -73,6 +73,9 @@ defmodule Prismatic.Application do
       # Order is important: Storage must start before LLM (dependency)
       Prismatic.Storage.Supervisor,
       # Storage adapters, telemetry, analytics
+
+      # Analytics Telemetry Aggregator - Real-time metrics collection
+      Prismatic.Analytics.TelemetryAggregator,
       # NOTE: LLM, Crawler, PropertyIntelligence supervisors commented out for MCP demo
       # They have dependencies on PrismaticWeb modules which causes circular dependency
       # Prismatic.LLM.Supervisor,

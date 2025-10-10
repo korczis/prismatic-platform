@@ -1065,7 +1065,7 @@ defmodule Prismatic.Cognition do
     }
   end
 
-  defp apply_snapshot_restoration(snapshot) do
+  defp apply_snapshot_restoration(_snapshot) do
     # TODO: Implement actual restoration logic
     {:ok,
      %{

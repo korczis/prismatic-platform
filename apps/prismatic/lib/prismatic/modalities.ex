@@ -284,7 +284,7 @@ defmodule Prismatic.Modalities do
             {:ok, old_value} = read_state(entity_type, entity_id, modality_slug)
 
             # INTEGRATION_SEAM: Update entity_modalities table
-            entity_modality = %EntityModality{
+            _entity_modality = %EntityModality{
               id: Ecto.UUID.generate(),
               entity_type: entity_type,
               entity_id: entity_id,
@@ -367,7 +367,7 @@ defmodule Prismatic.Modalities do
   Gets the current state of all modalities for an entity.
   """
   @spec get_entity_state(entity_type(), entity_id()) :: map()
-  def get_entity_state(entity_type, entity_id) do
+  def get_entity_state(entity_type, _entity_id) do
     # INTEGRATION_SEAM: Query all entity modalities
     case entity_type do
       :agent ->
@@ -509,7 +509,7 @@ defmodule Prismatic.Modalities do
 
   ## Private Helpers
 
-  defp find_entity_modality(entity_type, entity_id, modality_slug) do
+  defp find_entity_modality(_entity_type, _entity_id, _modality_slug) do
     # INTEGRATION_SEAM: Query entity_modalities table
     # For now, return nil to trigger default value
     nil

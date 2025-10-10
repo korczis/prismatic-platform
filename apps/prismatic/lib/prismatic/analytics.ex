@@ -218,32 +218,23 @@ defmodule Prismatic.Analytics do
   ## Private Implementation
 
   defp calculate_system_throughput(timeframe) do
-    # TODO: Query telemetry events and calculate throughput
-    case timeframe do
-      :minute -> 42.5
-      :hour -> 2550.0
-      :day -> 61200.0
-      _ -> 0.0
+    case Prismatic.Analytics.TelemetryAggregator.get_throughput(timeframe) do
+      {:ok, throughput} -> throughput
+      {:error, _reason} -> 0.0
     end
   end
 
   defp calculate_system_error_rate(timeframe) do
-    # TODO: Calculate error rate from telemetry events
-    case timeframe do
-      :minute -> 0.02
-      :hour -> 0.05
-      :day -> 0.03
-      _ -> 0.0
+    case Prismatic.Analytics.TelemetryAggregator.get_error_rate(timeframe) do
+      {:ok, error_rate} -> error_rate
+      {:error, _reason} -> 0.0
     end
   end
 
   defp calculate_average_response_time(timeframe) do
-    # TODO: Calculate from actual response time measurements
-    case timeframe do
-      :minute -> 45.2
-      :hour -> 52.8
-      :day -> 48.1
-      _ -> 50.0
+    case Prismatic.Analytics.TelemetryAggregator.get_response_time(timeframe) do
+      {:ok, response_time} -> response_time
+      {:error, _reason} -> 0.0
     end
   end
 
@@ -267,25 +258,41 @@ defmodule Prismatic.Analytics do
     _ -> %{societies: 0, coordinators: 0, blackboard_frames: 0, telemetry_handlers: 0}
   end
 
-  defp get_event_distribution(_timeframe) do
-    # TODO: Query actual event distribution
-    %{
-      society_events: 45,
-      modality_events: 23,
-      trait_events: 12,
-      blackboard_events: 67,
-      system_events: 34
-    }
+  defp get_event_distribution(timeframe) do
+    case Prismatic.Analytics.TelemetryAggregator.get_event_distribution(timeframe) do
+      {:ok, distribution} ->
+        # Convert to expected format with default values
+        %{
+          society_events: Map.get(distribution, :society, 0),
+          modality_events: Map.get(distribution, :modality, 0),
+          trait_events: Map.get(distribution, :trait, 0),
+          blackboard_events: Map.get(distribution, :blackboard, 0),
+          system_events: Map.get(distribution, :system, 0),
+          agent_events: Map.get(distribution, :agent, 0),
+          error_events: Map.get(distribution, :error, 0)
+        }
+      {:error, _reason} ->
+        %{
+          society_events: 0,
+          modality_events: 0,
+          trait_events: 0,
+          blackboard_events: 0,
+          system_events: 0
+        }
+    end
   end
 
-  defp calculate_performance_trends(_timeframe) do
-    # TODO: Calculate actual performance trends
-    %{
-      throughput_trend: :increasing,
-      error_trend: :stable,
-      response_time_trend: :decreasing,
-      resource_trend: :stable
-    }
+  defp calculate_performance_trends(timeframe) do
+    case Prismatic.Analytics.TelemetryAggregator.get_performance_trends(timeframe) do
+      {:ok, trends} -> trends
+      {:error, _reason} ->
+        %{
+          throughput_trend: :stable,
+          error_trend: :stable,
+          response_time_trend: :stable,
+          resource_trend: :stable
+        }
+    end
   end
 
   defp calculate_agent_message_volume(_agent_id, timeframe) do
@@ -520,22 +527,22 @@ defmodule Prismatic.Analytics do
     _ -> 0
   end
 
-  defp process_task_event(event_type, event_data) do
+  defp process_task_event(_event_type, _event_data) do
     # TODO: Process task events for analytics
     :ok
   end
 
-  defp process_modality_event(event_type, event_data) do
+  defp process_modality_event(_event_type, _event_data) do
     # TODO: Process modality events for analytics
     :ok
   end
 
-  defp process_trait_event(event_type, event_data) do
+  defp process_trait_event(_event_type, _event_data) do
     # TODO: Process trait events for analytics
     :ok
   end
 
-  defp process_blackboard_event(event_type, event_data) do
+  defp process_blackboard_event(_event_type, _event_data) do
     # TODO: Process blackboard events for analytics
     :ok
   end
