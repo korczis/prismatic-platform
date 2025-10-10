@@ -13,6 +13,7 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
   - Intelligent alerting with contextual actions
   """
   use PrismaticWeb, :live_view
+  import PrismaticWeb.Components.Navigation
 
   require Logger
 
