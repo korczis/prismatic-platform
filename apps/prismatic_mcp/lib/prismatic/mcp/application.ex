@@ -16,6 +16,9 @@ defmodule Prismatic.MCP.Application do
     # It's started via application dependencies, not as a supervisor child.
     # Circuit breakers are created via :fuse.install/2 calls, not via start_link.
 
+    # Attach telemetry handlers before starting children
+    Prismatic.MCP.Telemetry.attach_handlers()
+
     children = [
       # Cache - ETS-based response caching
       {Prismatic.MCP.Cache, []},
