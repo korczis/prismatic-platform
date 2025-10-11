@@ -192,6 +192,9 @@ defmodule Prismatic.MCP.Cache do
       %{instance_id: instance_id}
     )
 
+    # Broadcast cache invalidation via PubSub
+    Prismatic.MCP.PubSub.broadcast_cache_invalidated(instance_id, :instance_offline)
+
     updated_stats = Map.update!(state.stats, :invalidations, &(&1 + removed))
 
     {:noreply, %{state | stats: updated_stats}}

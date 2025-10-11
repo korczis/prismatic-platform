@@ -241,6 +241,74 @@ metrics = Telemetry.metrics()
 # }
 ```
 
+### PubSub Event Broadcasting
+
+Cross-instance event broadcasting with 4 topics:
+
+```elixir
+alias Prismatic.MCP.PubSub
+
+# Subscribe to system events (instance registration, health checks)
+PubSub.subscribe("mcp:system")
+
+# Subscribe to coordination events (leader election, work distribution)
+PubSub.subscribe("mcp:coordination")
+
+# Subscribe to tool execution events
+PubSub.subscribe("mcp:tools")
+
+# Subscribe to cache invalidation events
+PubSub.subscribe("mcp:cache")
+
+# Broadcast custom events
+PubSub.broadcast("mcp:coordination", %{
+  type: :leader_elected,
+  data: %{leader: "instance-1", term: 5}
+})
+
+# Receive events
+receive do
+  {:mcp_event, event} ->
+    IO.inspect(event.type)        # => :leader_elected
+    IO.inspect(event.data)        # => %{leader: "instance-1", term: 5}
+    IO.inspect(event.timestamp)   # => ~U[2025-10-11 16:30:00Z]
+    IO.inspect(event.source_instance)  # => "mcp-gateway-abc123"
+end
+```
+
+### SSE Streaming
+
+Real-time event streaming to web clients:
+
+```javascript
+// JavaScript client
+const eventSource = new EventSource('/mcp/stream/mcp:system');
+
+eventSource.addEventListener('instance_registered', (event) => {
+  const data = JSON.parse(event.data);
+  console.log('New instance:', data.data.instance_id);
+});
+
+eventSource.addEventListener('health_check', (event) => {
+  const data = JSON.parse(event.data);
+  console.log('Health check:', data.data.status);
+});
+
+// Close when done
+eventSource.close();
+```
+
+Stream all events from all topics:
+
+```javascript
+const eventSource = new EventSource('/mcp/stream/all');
+
+eventSource.onmessage = (event) => {
+  const data = JSON.parse(event.data);
+  console.log('Event:', data.type, data);
+};
+```
+
 ### LiveDashboard Integration
 
 Access real-time monitoring at `http://localhost:4000/mcp` (Performance tab):
@@ -313,10 +381,12 @@ Phase 2 targets (verified through testing):
 
 ## Roadmap
 
-### Phase 3: PubSub Bridge (Planned)
-- Cross-instance event broadcasting
-- Phoenix.PubSub integration
-- SSE streaming support
+### Phase 3: PubSub Bridge (✅ Complete)
+- **Event Broadcasting** - Phoenix.PubSub integration with 4 topics
+- **Topic Management** - System, coordination, tools, and cache topics
+- **SSE Streaming** - Real-time event streaming to web clients
+- **Auto-Integration** - Discovery, health checks, cache invalidation
+- **Test Coverage** - 33 tests (24 PubSub + 9 streaming)
 
 ### Phase 4: Context Manager (Planned)
 - Shared context storage

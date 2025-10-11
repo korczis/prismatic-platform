@@ -136,6 +136,9 @@ defmodule Prismatic.MCP.Discovery do
       %{instance_id: instance_id, url: entry.url}
     )
 
+    # Broadcast instance registration via PubSub
+    Prismatic.MCP.PubSub.broadcast_instance_registered(instance_id, entry.url)
+
     {:reply, {:ok, instance_id}, state}
   end
 
@@ -205,6 +208,9 @@ defmodule Prismatic.MCP.Discovery do
           %{instance_id: instance_id, status: :online}
         )
 
+        # Broadcast health check success via PubSub
+        Prismatic.MCP.PubSub.broadcast_health_check(instance_id, :online)
+
       [] ->
         Logger.warning("Health check result for unknown instance: #{instance_id}")
     end
@@ -232,6 +238,9 @@ defmodule Prismatic.MCP.Discovery do
           %{},
           %{instance_id: instance_id, status: :offline, reason: inspect(reason)}
         )
+
+        # Broadcast health check failure via PubSub
+        Prismatic.MCP.PubSub.broadcast_health_check(instance_id, :offline, %{reason: inspect(reason)})
 
       [] ->
         Logger.warning("Health check result for unknown instance: #{instance_id}")
