@@ -90,6 +90,14 @@ defmodule PrismaticWeb.Router do
     plug RBAC, action: :read_dashboards
   end
 
+  scope "/auth", PrismaticWeb do
+    pipe_through :public_browser
+
+    get "/:provider", AuthController, :request
+    get "/:provider/callback", AuthController, :callback
+    post "/logout", AuthController, :logout
+  end
+
   scope "/", PrismaticWeb do
     pipe_through :public_browser
 
@@ -846,6 +854,7 @@ defmodule PrismaticWeb.Router do
 
       live_dashboard "/phoenix-dashboard", metrics: PrismaticWeb.Telemetry
       forward "/mailbox", Plug.Swoosh.MailboxPreview
+      forward "/telemetry", TelemetryUI
 
       # Mirror - Diagnostic endpoints console (HTTP/SSE/WebSocket testing)
       live "/mirror", PrismaticWeb.MirrorLive, :index

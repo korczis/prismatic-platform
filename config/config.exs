@@ -330,6 +330,27 @@ config :prismatic_web,
   ecto_repos: [Prismatic.Repo, PrismaticWeb.Repo],
   generators: [context_app: :prismatic, binary_id: true, timestamp_type: :utc_datetime_usec]
 
+# Configure Ueberauth providers for SSO
+config :ueberauth, Ueberauth,
+  providers: [
+    google: {Ueberauth.Strategy.Google, []},
+    github: {Ueberauth.Strategy.Github, []},
+    microsoft: {Ueberauth.Strategy.Microsoft, []}
+  ]
+
+# Configure OAuth provider credentials (environment variables in runtime.exs)
+config :ueberauth, Ueberauth.Strategy.Google.OAuth,
+  client_id: System.get_env("GOOGLE_CLIENT_ID"),
+  client_secret: System.get_env("GOOGLE_CLIENT_SECRET")
+
+config :ueberauth, Ueberauth.Strategy.Github.OAuth,
+  client_id: System.get_env("GITHUB_CLIENT_ID"),
+  client_secret: System.get_env("GITHUB_CLIENT_SECRET")
+
+config :ueberauth, Ueberauth.Strategy.Microsoft.OAuth,
+  client_id: System.get_env("MICROSOFT_CLIENT_ID"),
+  client_secret: System.get_env("MICROSOFT_CLIENT_SECRET")
+
 # Configure tailwind (the version is required)
 config :tailwind,
   version: "3.4.13",

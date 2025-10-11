@@ -7,6 +7,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.1] - 2025-10-11
+
+### Added
+- **Modern Flowbite Login Screen** with SSO support
+  - Professional card-based layout with proper spacing and shadows
+  - SSO authentication buttons for Google, GitHub, and Microsoft
+  - OAuth integration via Ueberauth with complete callback handling
+  - Loading states and animated spinners for all interactions
+  - Password visibility toggle with eye icon
+  - Remember me checkbox with Flowbite styling
+  - Forgot password link
+  - Responsive design for mobile, tablet, and desktop
+  - Full dark mode support with Flowbite dark theme classes
+  - ARIA labels and accessibility compliance (WCAG)
+  - Account lockout display with live countdown timer
+  - Professional branded header with logo
+  - Clean divider between SSO and email login options
+  - Sign up link with consistent styling
+
+### Changed
+- Upgraded login screen from basic design to modern Flowbite UI
+- Enhanced authentication flow with OAuth provider support
+- Improved mobile responsiveness with proper breakpoints
+- Enhanced accessibility with comprehensive ARIA labels
+
+### Security
+- Maintained rate limiting and IP-based brute force protection
+- Maintained account lockout mechanism with countdown display
+- Added OAuth provider authentication (Google, GitHub, Microsoft)
+- Secure token-based SSO authentication flow
+
 ## [0.2.0] - 2025-10-11
 
 ### Added

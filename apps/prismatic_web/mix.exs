@@ -52,6 +52,7 @@ defmodule PrismaticWeb.MixProject do
        github: "tailwindlabs/heroicons", tag: "v2.2.0", sparse: "optimized", app: false, compile: false, depth: 1},
       {:telemetry_metrics, "~> 1.0"},
       {:telemetry_poller, "~> 1.0"},
+      {:telemetry_ui, "~> 4.0"},
       {:gettext, "~> 0.26"},
       {:prismatic_core, in_umbrella: true},
       {:prismatic, in_umbrella: true},
@@ -72,6 +73,12 @@ defmodule PrismaticWeb.MixProject do
       # Authentication and JWT
       {:joken, "~> 2.6"},
       {:bcrypt_elixir, "~> 3.0"},
+
+      # OAuth/SSO providers
+      {:ueberauth, "~> 0.10"},
+      {:ueberauth_google, "~> 0.12"},
+      {:ueberauth_github, "~> 0.8"},
+      {:ueberauth_microsoft, "~> 0.3"},
 
       # OpenAPI specification and documentation
       {:open_api_spex, "~> 3.18"},
