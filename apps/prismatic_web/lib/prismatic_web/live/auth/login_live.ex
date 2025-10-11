@@ -4,6 +4,9 @@ defmodule PrismaticWeb.Auth.LoginLive do
 
   alias PrismaticWeb.Accounts
 
+  # Redirect if already authenticated
+  on_mount {PrismaticWeb.AuthHooks, :redirect_if_authenticated}
+
   def mount(_params, _session, socket) do
     form = to_form(%{"email" => "", "password" => ""})
     {:ok, assign(socket, form: form)}
@@ -15,15 +18,19 @@ defmodule PrismaticWeb.Auth.LoginLive do
   end
 
   def handle_event("login", %{"email" => email, "password" => password}, socket) do
-    # Stub: assume user exists and password matches
     case Accounts.get_user_by_email_and_password(email, password) do
       {:ok, user} ->
-        {:ok, session} = Accounts.Sessions.create_session(user)
-        socket = Phoenix.LiveView.put_session(socket, :user_token, session.token)
+        # Generate proper Phoenix session token
+        token = Accounts.generate_user_session_token(user)
+
+        # Store token in LiveView session
+        socket = Phoenix.LiveView.put_session(socket, :user_token, token)
+
+        # Navigate to dashboard
         {:noreply, push_navigate(socket, to: "/dashboard")}
 
       {:error, _reason} ->
-        form = to_form(%{"email" => email, "password" => password}, errors: [email: "Invalid credentials"])
+        form = to_form(%{"email" => email, "password" => password}, errors: [email: "Invalid email or password"])
         {:noreply, assign(socket, form: form)}
     end
   end

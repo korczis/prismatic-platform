@@ -293,7 +293,7 @@ defmodule Prismatic.MCP.Capability do
 
   defp compatible_version?(version, required) do
     [v_major, v_minor, _v_patch] = parse_version(version)
-    [r_major, r_minor, r_patch] = parse_version(required)
+    [r_major, r_minor, _r_patch] = parse_version(required)
 
     v_major == r_major and v_minor == r_minor and
     compare_versions(version, required) in [:gt, :eq]
@@ -328,9 +328,6 @@ defmodule Prismatic.MCP.Capability do
 
   defp check_capabilities_compatible(caps1, caps2) do
     # Check if capabilities have compatible versions
-    compatible = []
-    incompatible = []
-
     # Find common capability names
     cap1_names = Enum.map(caps1, & &1.name) |> MapSet.new()
     cap2_names = Enum.map(caps2, & &1.name) |> MapSet.new()

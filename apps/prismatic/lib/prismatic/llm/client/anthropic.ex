@@ -128,7 +128,7 @@ defmodule Prismatic.LLM.Client.Anthropic do
   end
 
   @impl Behaviour
-  def stream_chat(messages, opts \\ []) do
+  def stream_chat(_messages, _opts \\ []) do
     # Streaming not yet implemented - return error
     Logger.warning("[Anthropic] Streaming not yet implemented")
     {:error, :streaming_not_implemented}
@@ -338,33 +338,33 @@ defmodule Prismatic.LLM.Client.Anthropic do
     {:error, :invalid_response}
   end
 
-  # Parse streaming response
-  defp parse_stream_response(stream) do
-    Stream.map(stream, fn event ->
-      parse_stream_event(event)
-    end)
-    |> Stream.reject(&(&1.content == "" and &1.finish_reason == nil))
-  end
+  # TODO: Streaming implementation pending - uncomment when stream_chat/2 is implemented
+  # defp parse_stream_response(stream) do
+  #   Stream.map(stream, fn event ->
+  #     parse_stream_event(event)
+  #   end)
+  #   |> Stream.reject(&(&1.content == "" and &1.finish_reason == nil))
+  # end
 
-  defp parse_stream_event({:content_block_delta, %{"delta" => %{"text" => text}}}) do
-    %{
-      content: text,
-      finish_reason: nil,
-      metadata: %{}
-    }
-  end
+  # defp parse_stream_event({:content_block_delta, %{"delta" => %{"text" => text}}}) do
+  #   %{
+  #     content: text,
+  #     finish_reason: nil,
+  #     metadata: %{}
+  #   }
+  # end
 
-  defp parse_stream_event({:message_stop, %{"stop_reason" => reason}}) do
-    %{
-      content: "",
-      finish_reason: parse_finish_reason(reason),
-      metadata: %{stopped: true}
-    }
-  end
+  # defp parse_stream_event({:message_stop, %{"stop_reason" => reason}}) do
+  #   %{
+  #     content: "",
+  #     finish_reason: parse_finish_reason(reason),
+  #     metadata: %{stopped: true}
+  #   }
+  # end
 
-  defp parse_stream_event(_event) do
-    %{content: "", finish_reason: nil, metadata: %{}}
-  end
+  # defp parse_stream_event(_event) do
+  #   %{content: "", finish_reason: nil, metadata: %{}}
+  # end
 
   defp parse_finish_reason("end_turn"), do: :stop
   defp parse_finish_reason("max_tokens"), do: :length

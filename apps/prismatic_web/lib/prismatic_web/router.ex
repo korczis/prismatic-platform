@@ -94,6 +94,7 @@ defmodule PrismaticWeb.Router do
     pipe_through :secure_browser
 
     live "/login", Auth.LoginLive, :index
+    delete "/logout", AuthController, :logout
 
     # Health check endpoint for deployment monitoring (less strict rate limiting)
     get "/health", ApiController, :health
