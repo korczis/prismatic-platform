@@ -154,4 +154,140 @@ defmodule Prismatic.MCP.DiscoveryTest do
       assert %DateTime{} = instance.last_seen
     end
   end
+
+  describe "health checks" do
+    test "updates instance status based on health check result" do
+      {:ok, instance_id} = Discovery.register_instance(%{
+        url: "http://localhost:5000/mcp"
+      })
+
+      # Simulate successful health check
+      send(Discovery, {:health_check_result, instance_id, :ok})
+      Process.sleep(100)  # Give time for message processing
+
+      {:ok, instance} = Discovery.get_instance(instance_id)
+      assert instance.status == :online
+    end
+
+    test "marks instance as offline after failed health check" do
+      {:ok, instance_id} = Discovery.register_instance(%{
+        url: "http://localhost:5000/mcp"
+      })
+
+      # Simulate failed health check
+      send(Discovery, {:health_check_result, instance_id, {:error, "timeout"}})
+      Process.sleep(100)
+
+      {:ok, instance} = Discovery.get_instance(instance_id)
+      assert instance.status == :offline
+    end
+
+    test "updates last_health_check timestamp" do
+      {:ok, instance_id} = Discovery.register_instance(%{
+        url: "http://localhost:5000/mcp"
+      })
+
+      # Get initial timestamp
+      {:ok, before} = Discovery.get_instance(instance_id)
+      initial_timestamp = before.last_health_check
+
+      # Wait a moment and trigger health check
+      Process.sleep(50)
+      send(Discovery, {:health_check_result, instance_id, :ok})
+      Process.sleep(100)
+
+      # Check updated timestamp
+      {:ok, after_check} = Discovery.get_instance(instance_id)
+      assert after_check.last_health_check != initial_timestamp
+      assert DateTime.compare(after_check.last_health_check, initial_timestamp) == :gt
+    end
+
+    test "increments health_check_failures counter on failure" do
+      {:ok, instance_id} = Discovery.register_instance(%{
+        url: "http://localhost:5000/mcp"
+      })
+
+      # Simulate multiple failed health checks
+      send(Discovery, {:health_check_result, instance_id, {:error, "connection refused"}})
+      Process.sleep(100)
+
+      {:ok, instance} = Discovery.get_instance(instance_id)
+      assert instance.health_check_failures >= 1
+    end
+
+    test "resets health_check_failures counter on successful check" do
+      {:ok, instance_id} = Discovery.register_instance(%{
+        url: "http://localhost:5000/mcp"
+      })
+
+      # Simulate failure followed by success
+      send(Discovery, {:health_check_result, instance_id, {:error, "timeout"}})
+      Process.sleep(100)
+
+      {:ok, after_failure} = Discovery.get_instance(instance_id)
+      assert after_failure.health_check_failures >= 1
+
+      send(Discovery, {:health_check_result, instance_id, :ok})
+      Process.sleep(100)
+
+      {:ok, after_success} = Discovery.get_instance(instance_id)
+      assert after_success.health_check_failures == 0
+    end
+
+    test "excludes offline instances from next_instance/0" do
+      {:ok, id1} = Discovery.register_instance(%{id: "healthy", url: "http://localhost:5000/mcp"})
+      {:ok, id2} = Discovery.register_instance(%{id: "unhealthy", url: "http://localhost:5001/mcp"})
+
+      # Mark second instance as offline
+      send(Discovery, {:health_check_result, id2, {:error, "down"}})
+      Process.sleep(100)
+
+      # next_instance should only return the healthy one
+      for _ <- 1..5 do
+        {:ok, instance} = Discovery.next_instance()
+        assert instance.id == id1
+      end
+    end
+
+    test "returns error when all instances are offline" do
+      {:ok, id1} = Discovery.register_instance(%{url: "http://localhost:5000/mcp"})
+      {:ok, id2} = Discovery.register_instance(%{url: "http://localhost:5001/mcp"})
+
+      # Mark both as offline
+      send(Discovery, {:health_check_result, id1, {:error, "down"}})
+      send(Discovery, {:health_check_result, id2, {:error, "down"}})
+      Process.sleep(100)
+
+      assert {:error, :no_instances} = Discovery.next_instance()
+    end
+
+    test "telemetry event is emitted on health check" do
+      {:ok, instance_id} = Discovery.register_instance(%{
+        url: "http://localhost:5000/mcp"
+      })
+
+      # Attach telemetry handler
+      test_pid = self()
+      handler_id = "test-handler-#{:rand.uniform(10000)}"
+
+      :telemetry.attach(
+        handler_id,
+        [:mcp, :discovery, :health_check, :success],
+        fn _name, _measurements, metadata, _config ->
+          send(test_pid, {:telemetry_event, metadata})
+        end,
+        nil
+      )
+
+      # Trigger health check
+      send(Discovery, {:health_check_result, instance_id, :ok})
+
+      # Wait for telemetry event
+      assert_receive {:telemetry_event, metadata}, 500
+      assert metadata[:instance_id] == instance_id
+
+      # Cleanup
+      :telemetry.detach(handler_id)
+    end
+  end
 end

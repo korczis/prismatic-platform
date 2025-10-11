@@ -23,6 +23,8 @@ defmodule Prismatic.MCP.Discovery do
         status: :online | :offline,
         capabilities: [string()],
         last_seen: DateTime.t(),
+        last_health_check: DateTime.t(),
+        health_check_failures: non_neg_integer(),
         metadata: map()
       }}
   """
@@ -111,12 +113,16 @@ defmodule Prismatic.MCP.Discovery do
   def handle_call({:register, instance}, _from, state) do
     instance_id = Map.get(instance, :id, generate_id())
 
+    now = DateTime.utc_now()
+
     entry = %{
       id: instance_id,
       url: Map.fetch!(instance, :url),
       status: :online,
       capabilities: Map.get(instance, :capabilities, []),
-      last_seen: DateTime.utc_now(),
+      last_seen: now,
+      last_health_check: now,
+      health_check_failures: 0,
       metadata: Map.get(instance, :metadata, %{})
     }
 
@@ -144,9 +150,12 @@ defmodule Prismatic.MCP.Discovery do
 
   @impl true
   def handle_call(:next_instance, _from, state) do
-    instances = :ets.tab2list(@table_name)
+    # Get all instances and filter for online only
+    online_instances =
+      :ets.tab2list(@table_name)
+      |> Enum.filter(fn {_id, instance} -> instance.status == :online end)
 
-    case instances do
+    case online_instances do
       [] ->
         {:reply, {:error, :no_instances}, state}
 
@@ -176,10 +185,17 @@ defmodule Prismatic.MCP.Discovery do
 
   @impl true
   def handle_info({:health_check_result, instance_id, :ok}, state) do
-    # Update instance status to online
+    # Update instance status to online and reset failure counter
     case :ets.lookup(@table_name, instance_id) do
       [{^instance_id, instance}] ->
-        updated = %{instance | status: :online, last_seen: DateTime.utc_now()}
+        now = DateTime.utc_now()
+        updated = %{
+          instance |
+          status: :online,
+          last_seen: now,
+          last_health_check: now,
+          health_check_failures: 0
+        }
         :ets.insert(@table_name, {instance_id, updated})
         Logger.debug("Instance #{instance_id} health check: OK")
 
@@ -198,10 +214,16 @@ defmodule Prismatic.MCP.Discovery do
 
   @impl true
   def handle_info({:health_check_result, instance_id, {:error, reason}}, state) do
-    # Mark instance as offline after health check failure
+    # Mark instance as offline and increment failure counter
     case :ets.lookup(@table_name, instance_id) do
       [{^instance_id, instance}] ->
-        updated = %{instance | status: :offline}
+        now = DateTime.utc_now()
+        updated = %{
+          instance |
+          status: :offline,
+          last_health_check: now,
+          health_check_failures: instance.health_check_failures + 1
+        }
         :ets.insert(@table_name, {instance_id, updated})
         Logger.warning("Instance #{instance_id} health check failed: #{inspect(reason)}")
 
