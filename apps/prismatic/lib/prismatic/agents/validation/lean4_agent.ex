@@ -490,19 +490,15 @@ defmodule Prismatic.Agents.Validation.Lean4Agent do
     theorem_name = Map.get(task, :theorem_name)
     verification_result = Map.get(task, :verification_result)
 
-    case generate_formal_proof_certificate(theorem_name, verification_result) do
-      {:ok, certificate} ->
-        result = %{
-          theorem_name: theorem_name,
-          certificate: certificate,
-          generated_at: DateTime.utc_now()
-        }
+    {:ok, certificate} = generate_formal_proof_certificate(theorem_name, verification_result)
 
-        {:ok, result, state}
+    result = %{
+      theorem_name: theorem_name,
+      certificate: certificate,
+      generated_at: DateTime.utc_now()
+    }
 
-      {:error, reason} ->
-        {:error, reason, state}
-    end
+    {:ok, result, state}
   end
 
   ## Private Helper Functions

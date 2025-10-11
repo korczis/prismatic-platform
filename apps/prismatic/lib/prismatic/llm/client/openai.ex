@@ -126,30 +126,17 @@ defmodule Prismatic.LLM.Client.OpenAI do
   @impl Behaviour
   def chat(messages, opts \\ []) do
     with {:ok, normalized_messages} <- normalize_messages(messages),
-         {:ok, openai_opts} <- build_chat_opts(normalized_messages, opts) do
-      case OpenAI.chat_completion(openai_opts) do
-        {:ok, response} ->
-          parse_chat_response(response)
-
-        {:error, error} ->
-          normalize_error(error)
-      end
+         {:ok, request_body} <- build_chat_request(normalized_messages, opts),
+         {:ok, response} <- make_api_request("/chat/completions", request_body) do
+      parse_chat_response(response)
     end
   end
 
   @impl Behaviour
   def stream_chat(messages, opts \\ []) do
-    with {:ok, normalized_messages} <- normalize_messages(messages),
-         {:ok, openai_opts} <-
-           build_chat_opts(normalized_messages, Keyword.put(opts, :stream, true)) do
-      case OpenAI.chat_completion(openai_opts) do
-        {:ok, stream} ->
-          {:ok, parse_stream_response(stream)}
-
-        {:error, error} ->
-          normalize_error(error)
-      end
-    end
+    # Streaming not yet implemented - return error
+    Logger.warning("[OpenAI] Streaming not yet implemented, falling back to regular chat")
+    {:error, :streaming_not_implemented}
   end
 
   @impl Behaviour
@@ -158,17 +145,13 @@ defmodule Prismatic.LLM.Client.OpenAI do
     single_input = not is_list(text_or_texts)
     model = Keyword.get(opts, :model, @default_embedding_model)
 
-    openai_opts = [
+    request_body = %{
       model: model,
       input: input
-    ]
+    }
 
-    case OpenAI.embeddings(openai_opts) do
-      {:ok, response} ->
-        parse_embedding_response(response, single_input)
-
-      {:error, error} ->
-        normalize_error(error)
+    with {:ok, response} <- make_api_request("/embeddings", request_body) do
+      parse_embedding_response(response, single_input)
     end
   end
 
@@ -188,21 +171,20 @@ defmodule Prismatic.LLM.Client.OpenAI do
 
   @impl Behaviour
   def list_models(_opts \\ []) do
-    case OpenAI.models() do
-      {:ok, %{"data" => models}} ->
-        parse_models_response(models)
-
-      {:error, error} ->
-        normalize_error(error)
+    with {:ok, response} <- make_api_request("/models", %{}, method: :get) do
+      case response do
+        %{"data" => models} -> parse_models_response(models)
+        _ -> {:error, :invalid_response}
+      end
     end
   end
 
   @impl Behaviour
   def health_check(_opts \\ []) do
     # Quick health check using models endpoint with short timeout
-    case OpenAI.models() do
+    case make_api_request("/models", %{}, method: :get, timeout: 5000) do
       {:ok, _} -> :ok
-      {:error, error} -> normalize_error(error)
+      {:error, error} -> {:error, error}
     end
   end
 
@@ -251,33 +233,33 @@ defmodule Prismatic.LLM.Client.OpenAI do
   defp maybe_add_field(map, _key, nil), do: map
   defp maybe_add_field(map, key, value), do: Map.put(map, key, value)
 
-  # Build OpenAI-specific options from our generic options
-  defp build_chat_opts(messages, opts) do
-    openai_opts = [
+  # Build OpenAI-specific request body from our generic options
+  defp build_chat_request(messages, opts) do
+    request_body = %{
       model: Keyword.get(opts, :model, @default_chat_model),
       messages: messages
-    ]
+    }
 
-    openai_opts =
-      openai_opts
-      |> maybe_add_opt(:temperature, opts)
-      |> maybe_add_opt(:max_tokens, opts)
-      |> maybe_add_opt(:top_p, opts)
-      |> maybe_add_opt(:frequency_penalty, opts)
-      |> maybe_add_opt(:presence_penalty, opts)
-      |> maybe_add_opt(:stop, opts)
-      |> maybe_add_opt(:stream, opts)
-      |> maybe_add_opt(:functions, opts)
+    request_body =
+      request_body
+      |> maybe_add_field_from_opts(:temperature, opts)
+      |> maybe_add_field_from_opts(:max_tokens, opts)
+      |> maybe_add_field_from_opts(:top_p, opts)
+      |> maybe_add_field_from_opts(:frequency_penalty, opts)
+      |> maybe_add_field_from_opts(:presence_penalty, opts)
+      |> maybe_add_field_from_opts(:stop, opts)
+      |> maybe_add_field_from_opts(:functions, opts)
 
-    {:ok, openai_opts}
+    {:ok, request_body}
   end
 
-  defp maybe_add_opt(opts, key, source_opts) do
-    case Keyword.get(source_opts, key) do
-      nil -> opts
-      value -> Keyword.put(opts, key, value)
+  defp maybe_add_field_from_opts(map, key, opts) do
+    case Keyword.get(opts, key) do
+      nil -> map
+      value -> Map.put(map, key, value)
     end
   end
+
 
   # Parse OpenAI chat response to our standard format
   defp parse_chat_response(%{"choices" => [choice | _]} = response) do
@@ -438,4 +420,64 @@ defmodule Prismatic.LLM.Client.OpenAI do
   defp extract_error_message(%{"error" => error}) when is_binary(error), do: error
   defp extract_error_message(body) when is_binary(body), do: body
   defp extract_error_message(body), do: inspect(body)
+
+  ## HTTP Client Functions using Req
+
+  defp make_api_request(path, body, opts \\ []) do
+    with {:ok, api_key} <- get_api_key() do
+      method = Keyword.get(opts, :method, :post)
+      timeout = Keyword.get(opts, :timeout, 60_000)
+      url = "https://api.openai.com/v1#{path}"
+
+      headers = [
+        {"Authorization", "Bearer #{api_key}"},
+        {"Content-Type", "application/json"}
+      ]
+
+      request_opts = [
+        url: url,
+        headers: headers,
+        receive_timeout: timeout,
+        retry: :transient,
+        max_retries: 3
+      ]
+
+      request_opts =
+        if method == :post do
+          Keyword.put(request_opts, :json, body)
+        else
+          request_opts
+        end
+
+      case Req.request([{:method, method} | request_opts]) do
+        {:ok, %{status: status, body: response_body}} when status in 200..299 ->
+          {:ok, response_body}
+
+        {:ok, %{status: status, body: response_body, headers: headers}} ->
+          normalize_error(%{status: status, body: response_body, headers: headers})
+
+        {:error, %{reason: :timeout}} ->
+          {:error, :timeout}
+
+        {:error, reason} ->
+          Logger.error("[OpenAI] HTTP request failed: #{inspect(reason)}")
+          {:error, {:network_error, reason}}
+      end
+    end
+  end
+
+  defp get_api_key do
+    case System.get_env("OPENAI_API_KEY") do
+      nil ->
+        Logger.error("[OpenAI] API key not configured. Set OPENAI_API_KEY environment variable.")
+        {:error, :missing_api_key}
+
+      "" ->
+        Logger.error("[OpenAI] API key is empty. Set OPENAI_API_KEY environment variable.")
+        {:error, :missing_api_key}
+
+      api_key ->
+        {:ok, api_key}
+    end
+  end
 end

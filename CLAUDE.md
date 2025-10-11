@@ -311,6 +311,37 @@ PrismaticStorage.stream(:database, {:users, active: true})
 
 ## Development Workflow
 
+### 🚀 Multi-Instance Development (Recommended)
+
+For parallel development with 50-75% time savings:
+
+```bash
+# Launch multiple Claude Code instances in tmux
+./scripts/dev/launch-multi-claude.sh
+
+# Use MCP coordination for parallel work
+# - Claude-1 (Coordinator): Orchestrates tasks
+# - Claude-2+ (Workers): Execute assigned work
+# See: scripts/dev/README.md
+```
+
+**Quick coordination commands**:
+```bash
+# Check MCP health
+./scripts/dev/mcp-coordinator-helper.sh health
+
+# List instances
+./scripts/dev/mcp-coordinator-helper.sh list-instances
+
+# Stream coordination events
+./scripts/dev/mcp-coordinator-helper.sh stream coordination
+```
+
+**Documentation**:
+- **[Self-Development Workflow](.claude/workflows/SELF_DEVELOPMENT_WORKFLOW.md)** - Complete multi-instance guide
+- **[MCP Usage Guide](.claude/mcp/MCP-USAGE-GUIDE.md)** - API reference
+- **[Development Scripts](scripts/dev/README.md)** - Automation scripts
+
 ### 1. Start with Core
 
 ```bash

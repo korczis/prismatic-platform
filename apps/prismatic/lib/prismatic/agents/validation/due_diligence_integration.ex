@@ -193,44 +193,37 @@ defmodule Prismatic.Agents.Validation.DueDiligenceIntegration do
         validation_config = determine_validation_config(investigation_info, findings, opts)
 
         if should_trigger_validation?(investigation_info, findings, validation_config) do
-          case trigger_validation_orchestration(
-                 investigation_id,
-                 investigation_info,
-                 findings,
-                 validation_config
-               ) do
-            {:ok, session_id} ->
-              updated_sessions =
-                Map.put(state.validation_sessions, session_id, %{
-                  investigation_id: investigation_id,
-                  session_id: session_id,
-                  findings_count: length(findings),
-                  started_at: DateTime.utc_now(),
-                  status: :running
-                })
+          {:ok, session_id} =
+            trigger_validation_orchestration(
+              investigation_id,
+              investigation_info,
+              findings,
+              validation_config
+            )
 
-              updated_stats =
-                update_integration_stats(state.integration_stats, :validation_triggered)
+          updated_sessions =
+            Map.put(state.validation_sessions, session_id, %{
+              investigation_id: investigation_id,
+              session_id: session_id,
+              findings_count: length(findings),
+              started_at: DateTime.utc_now(),
+              status: :running
+            })
 
-              updated_state = %{
-                state
-                | validation_sessions: updated_sessions,
-                  integration_stats: updated_stats
-              }
+          updated_stats =
+            update_integration_stats(state.integration_stats, :validation_triggered)
 
-              Logger.info(
-                "Triggered validation for investigation #{investigation_id}: session #{session_id}"
-              )
+          updated_state = %{
+            state
+            | validation_sessions: updated_sessions,
+              integration_stats: updated_stats
+          }
 
-              {:reply, {:ok, session_id}, updated_state}
+          Logger.info(
+            "Triggered validation for investigation #{investigation_id}: session #{session_id}"
+          )
 
-            {:error, reason} ->
-              Logger.error(
-                "Failed to trigger validation for investigation #{investigation_id}: #{inspect(reason)}"
-              )
-
-              {:reply, {:error, reason}, state}
-          end
+          {:reply, {:ok, session_id}, updated_state}
         else
           Logger.debug(
             "Validation not triggered for investigation #{investigation_id}: conditions not met"

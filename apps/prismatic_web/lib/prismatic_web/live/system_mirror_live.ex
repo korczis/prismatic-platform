@@ -5,8 +5,6 @@ defmodule PrismaticWeb.SystemMirrorLive do
 
   use PrismaticWeb, :live_view
 
-  alias Prismatic.Singularity
-
   require Logger
 
   @impl true

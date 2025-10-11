@@ -644,6 +644,7 @@ defmodule PrismaticWeb.Components.Navigation do
               <li>
                 <.link
                   navigate={item.href}
+                  phx-click={JS.hide(to: "##{@id}-menu")}
                   class="block px-4 py-3 text-sm text-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 dark:text-gray-200 dark:hover:text-white transition-colors duration-200"
                 >
                   <div class="flex flex-col">

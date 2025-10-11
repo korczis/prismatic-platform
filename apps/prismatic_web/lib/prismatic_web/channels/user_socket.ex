@@ -4,6 +4,7 @@ defmodule PrismaticWeb.UserSocket do
 
   Mounts channels for:
   - `audio:*` - Voice I/O Gateway (AudioChannel)
+  - `mirror:*` - Diagnostic mirror for bidirectional echo with chaos engineering
   - Future: Chat, notifications, etc.
 
   ## Connection
@@ -43,6 +44,7 @@ defmodule PrismaticWeb.UserSocket do
 
   ## Channels
   channel "audio:*", PrismaticWeb.AudioChannel
+  channel "mirror:*", PrismaticWeb.MirrorChannel
 
   # TODO Phase 2+: Add more channels
   # channel "chat:*", PrismaticWeb.ChatChannel

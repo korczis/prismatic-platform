@@ -46,6 +46,7 @@ defmodule PrismaticWeb.MirrorController do
   use OpenApiSpex.ControllerSpecs
 
   alias OpenApiSpex.Schema
+  alias Phoenix.PubSub
   alias PrismaticWeb.Schemas.MirrorSchemas
 
   require Logger
@@ -215,6 +216,9 @@ defmodule PrismaticWeb.MirrorController do
       # Build mirror response
       response = build_mirror_response(conn, params, start_time, chaos_config)
 
+      # Broadcast event to LiveView
+      broadcast_mirror_event("http", "echo", response)
+
       # Store in session history (if session_id provided)
       if session_id = params["session_id"] do
         ttl = parse_ttl(params["ttl_seconds"])
@@ -275,7 +279,7 @@ defmodule PrismaticWeb.MirrorController do
 
     send_sse_event(conn, final_event)
     Logger.info("Mirror: SSE stream completed (events=#{count})")
-    {:ok, conn}
+    conn
   end
 
   defp stream_events(conn, params, start_time, interval_ms, max_count, chaos_config, count) do
@@ -301,7 +305,7 @@ defmodule PrismaticWeb.MirrorController do
 
         {:error, _reason} ->
           Logger.info("Mirror: SSE client disconnected")
-          {:ok, conn}
+          conn
       end
     else
       # Apply chaos: delay + jitter
@@ -333,26 +337,13 @@ defmodule PrismaticWeb.MirrorController do
 
       case send_sse_event(conn, event) do
         {:ok, conn} ->
-          # Send heartbeat every 10 events
-          if rem(count, 10) == 0 do
-            heartbeat = %{
-              event: "heartbeat",
-              data: %{
-                timestamp: DateTime.utc_now(),
-                uptime_ms: System.monotonic_time(:millisecond) - start_time,
-                event_count: count
-              }
-            }
-
-            send_sse_event(conn, heartbeat)
-          end
-
+          conn = maybe_send_heartbeat(conn, count, start_time)
           Process.sleep(interval_ms)
           stream_events(conn, params, start_time, interval_ms, max_count, chaos_config, count + 1)
 
         {:error, _reason} ->
           Logger.info("Mirror: SSE client disconnected after #{count} events")
-          {:ok, conn}
+          conn
       end
     end
   end
@@ -371,6 +362,26 @@ defmodule PrismaticWeb.MirrorController do
     error ->
       Logger.error("Mirror: Failed to send SSE event: #{inspect(error)}")
       {:error, :send_failed}
+  end
+
+  defp maybe_send_heartbeat(conn, count, start_time) do
+    if rem(count, 10) == 0 do
+      heartbeat = %{
+        event: "heartbeat",
+        data: %{
+          timestamp: DateTime.utc_now(),
+          uptime_ms: System.monotonic_time(:millisecond) - start_time,
+          event_count: count
+        }
+      }
+
+      case send_sse_event(conn, heartbeat) do
+        {:ok, conn} -> conn
+        {:error, _} -> conn
+      end
+    else
+      conn
+    end
   end
 
   # ============================================================================
@@ -540,5 +551,22 @@ defmodule PrismaticWeb.MirrorController do
   rescue
     error ->
       Logger.error("Mirror: Failed to store history: #{inspect(error)}")
+  end
+
+  # Broadcast mirror event to LiveView subscribers
+  defp broadcast_mirror_event(protocol, type, data) do
+    event = %{
+      id: generate_event_id(),
+      protocol: protocol,
+      type: type,
+      data: data,
+      timestamp: DateTime.utc_now()
+    }
+
+    PubSub.broadcast(Prismatic.PubSub, "mirror:events", {:mirror_event, event})
+  end
+
+  defp generate_event_id do
+    "evt-" <> Base.encode16(:crypto.strong_rand_bytes(4), case: :lower)
   end
 end

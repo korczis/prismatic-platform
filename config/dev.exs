@@ -74,9 +74,9 @@ config :prismatic, Prismatic.Repo,
   show_sensitive_data_on_connection_error: true,
   # ✨ Enhanced SQL logging for development debugging
   log: :debug,
-  # Optimized connection pool for enterprise load
-  # Scale with CPU cores
-  pool_size: System.schedulers_online() * 2,
+  # Optimized connection pool for development
+  # Reduced for umbrella multi-app (max_connections=300)
+  pool_size: 10,
   # 50ms queue target
   queue_target: 50,
   # 1 second queue interval
@@ -214,9 +214,9 @@ config :prismatic_web, PrismaticWeb.Repo,
   show_sensitive_data_on_connection_error: true,
   # ✨ Enhanced SQL logging for development debugging
   log: :debug,
-  # Optimized connection pool for enterprise load
-  # Scale with CPU cores
-  pool_size: System.schedulers_online() * 2,
+  # Optimized connection pool for development
+  # Reduced for umbrella multi-app (max_connections=300)
+  pool_size: 10,
   # 50ms queue target
   queue_target: 50,
   # 1 second queue interval

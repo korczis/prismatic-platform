@@ -121,36 +121,17 @@ defmodule Prismatic.LLM.Client.Anthropic do
   @impl Behaviour
   def chat(messages, opts \\ []) do
     with {:ok, {system, user_assistant_messages}} <- extract_system_and_messages(messages),
-         {:ok, anthropix_opts} <- build_chat_opts(user_assistant_messages, system, opts) do
-      # Create a default client (uses ANTHROPIC_API_KEY env var)
-      client = Anthropix.init()
-
-      case Anthropix.chat(client, anthropix_opts) do
-        {:ok, response} ->
-          parse_chat_response(response)
-
-        {:error, error} ->
-          normalize_error(error)
-      end
+         {:ok, request_body} <- build_chat_request(user_assistant_messages, system, opts),
+         {:ok, response} <- make_api_request("/messages", request_body) do
+      parse_chat_response(response)
     end
   end
 
   @impl Behaviour
   def stream_chat(messages, opts \\ []) do
-    with {:ok, {system, user_assistant_messages}} <- extract_system_and_messages(messages),
-         {:ok, anthropix_opts} <-
-           build_chat_opts(user_assistant_messages, system, Keyword.put(opts, :stream, true)) do
-      # Create a default client (uses ANTHROPIC_API_KEY env var)
-      client = Anthropix.init()
-
-      case Anthropix.chat(client, anthropix_opts) do
-        {:ok, stream} ->
-          {:ok, parse_stream_response(stream)}
-
-        {:error, error} ->
-          normalize_error(error)
-      end
-    end
+    # Streaming not yet implemented - return error
+    Logger.warning("[Anthropic] Streaming not yet implemented")
+    {:error, :streaming_not_implemented}
   end
 
   @impl Behaviour
@@ -291,42 +272,40 @@ defmodule Prismatic.LLM.Client.Anthropic do
   # Already structured for vision
   defp normalize_content(content) when is_list(content), do: content
 
-  # Build Anthropic-specific options from our generic options
-  defp build_chat_opts(messages, system, opts) do
-    anthropix_opts = [
+  # Build Anthropic-specific request body from our generic options
+  defp build_chat_request(messages, system, opts) do
+    request_body = %{
       model: Keyword.get(opts, :model, @default_chat_model),
       messages: messages,
       # Required by Anthropic
       max_tokens: Keyword.get(opts, :max_tokens, 4096)
-    ]
+    }
 
-    anthropix_opts =
-      anthropix_opts
+    request_body =
+      request_body
       |> maybe_add_system(system)
-      |> maybe_add_opt(:temperature, opts)
-      |> maybe_add_opt(:top_p, opts)
-      |> maybe_add_opt(:stop_sequences, :stop, opts)
-      |> maybe_add_opt(:stream, opts)
+      |> maybe_add_field_from_opts(:temperature, opts)
+      |> maybe_add_field_from_opts(:top_p, opts)
+      |> maybe_add_field_from_opts_with_key(:stop_sequences, :stop, opts)
 
-    {:ok, anthropix_opts}
+    {:ok, request_body}
   end
 
-  defp maybe_add_system(opts, nil), do: opts
-  defp maybe_add_system(opts, system), do: Keyword.put(opts, :system, system)
+  defp maybe_add_system(map, nil), do: map
+  defp maybe_add_system(map, system), do: Map.put(map, :system, system)
 
-  defp maybe_add_opt(opts, _key, _source_key, source_opts) when source_opts == [] do
-    opts
-  end
-
-  defp maybe_add_opt(opts, anthropix_key, source_key, source_opts) do
-    case Keyword.get(source_opts, source_key) do
-      nil -> opts
-      value -> Keyword.put(opts, anthropix_key, value)
+  defp maybe_add_field_from_opts(map, key, opts) do
+    case Keyword.get(opts, key) do
+      nil -> map
+      value -> Map.put(map, key, value)
     end
   end
 
-  defp maybe_add_opt(opts, key, source_opts) do
-    maybe_add_opt(opts, key, key, source_opts)
+  defp maybe_add_field_from_opts_with_key(map, map_key, opt_key, opts) do
+    case Keyword.get(opts, opt_key) do
+      nil -> map
+      value -> Map.put(map, map_key, value)
+    end
   end
 
   # Parse Claude chat response to our standard format
@@ -444,4 +423,68 @@ defmodule Prismatic.LLM.Client.Anthropic do
   defp extract_error_message(%{"error" => error}) when is_binary(error), do: error
   defp extract_error_message(body) when is_binary(body), do: body
   defp extract_error_message(body), do: inspect(body)
+
+  ## HTTP Client Functions using Req
+
+  defp make_api_request(path, body, opts \\ []) do
+    with {:ok, api_key} <- get_api_key() do
+      method = Keyword.get(opts, :method, :post)
+      timeout = Keyword.get(opts, :timeout, 60_000)
+      url = "https://api.anthropic.com/v1#{path}"
+
+      headers = [
+        {"x-api-key", api_key},
+        {"anthropic-version", "2023-06-01"},
+        {"Content-Type", "application/json"}
+      ]
+
+      request_opts = [
+        url: url,
+        headers: headers,
+        receive_timeout: timeout,
+        retry: :transient,
+        max_retries: 3
+      ]
+
+      request_opts =
+        if method == :post do
+          Keyword.put(request_opts, :json, body)
+        else
+          request_opts
+        end
+
+      case Req.request([{:method, method} | request_opts]) do
+        {:ok, %{status: status, body: response_body}} when status in 200..299 ->
+          {:ok, response_body}
+
+        {:ok, %{status: status, body: response_body, headers: headers}} ->
+          normalize_error(%{status: status, body: response_body, headers: headers})
+
+        {:error, %{reason: :timeout}} ->
+          {:error, :timeout}
+
+        {:error, reason} ->
+          Logger.error("[Anthropic] HTTP request failed: #{inspect(reason)}")
+          {:error, {:network_error, reason}}
+      end
+    end
+  end
+
+  defp get_api_key do
+    case System.get_env("ANTHROPIC_API_KEY") do
+      nil ->
+        Logger.error(
+          "[Anthropic] API key not configured. Set ANTHROPIC_API_KEY environment variable."
+        )
+
+        {:error, :missing_api_key}
+
+      "" ->
+        Logger.error("[Anthropic] API key is empty. Set ANTHROPIC_API_KEY environment variable.")
+        {:error, :missing_api_key}
+
+      api_key ->
+        {:ok, api_key}
+    end
+  end
 end

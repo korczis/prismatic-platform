@@ -214,6 +214,88 @@ defmodule PrismaticStorageEts do
   end
 
   @doc """
+  Retrieves multiple values by their keys in a single batch operation.
+
+  ## Examples
+
+      iex> adapter = PrismaticStorageEts.new()
+      iex> PrismaticStorageEts.put(adapter, "key1", "value1")
+      iex> PrismaticStorageEts.put(adapter, "key2", "value2")
+      iex> {:ok, results} = PrismaticStorageEts.get_batch(adapter, ["key1", "key2", "key3"])
+      iex> results
+      [{"key1", "value1"}, {"key2", "value2"}]
+
+  """
+  @spec get_batch(t(), [key()], opts()) :: {:ok, [{key(), value()}]} | {:error, term()}
+  def get_batch(%__MODULE__{table: table} = adapter, keys, _opts \\ []) when is_list(keys) do
+    now = System.system_time(:millisecond)
+
+    results =
+      keys
+      |> Enum.flat_map(fn key ->
+        case :ets.lookup(table, key) do
+          [{^key, value, expires_at}] when expires_at > now ->
+            [{key, value}]
+
+          _ ->
+            []
+        end
+      end)
+
+    update_metrics(adapter, :operation)
+    {:ok, results}
+  end
+
+  @doc """
+  Stores multiple key-value pairs in a single batch operation.
+
+  ## Examples
+
+      iex> adapter = PrismaticStorageEts.new()
+      iex> items = [{"key1", "value1"}, {"key2", "value2"}]
+      iex> PrismaticStorageEts.put_batch(adapter, items)
+      :ok
+
+  """
+  @spec put_batch(t(), [{key(), value()}], opts()) :: :ok | {:error, term()}
+  def put_batch(%__MODULE__{table: table, config: config} = adapter, items, opts \\ [])
+      when is_list(items) do
+    ttl = Keyword.get(opts, :ttl, config[:default_ttl])
+    expires_at = calculate_expiration(ttl)
+
+    entries =
+      Enum.map(items, fn {key, value} ->
+        {key, value, expires_at}
+      end)
+
+    :ets.insert(table, entries)
+    update_metrics(adapter, :operation)
+    :ok
+  end
+
+  @doc """
+  Deletes multiple keys in a single batch operation.
+
+  ## Examples
+
+      iex> adapter = PrismaticStorageEts.new()
+      iex> PrismaticStorageEts.put(adapter, "key1", "value1")
+      iex> PrismaticStorageEts.put(adapter, "key2", "value2")
+      iex> PrismaticStorageEts.delete_batch(adapter, ["key1", "key2"])
+      :ok
+
+  """
+  @spec delete_batch(t(), [key()], opts()) :: :ok | {:error, term()}
+  def delete_batch(%__MODULE__{table: table} = adapter, keys, _opts \\ []) when is_list(keys) do
+    Enum.each(keys, fn key ->
+      :ets.delete(table, key)
+    end)
+
+    update_metrics(adapter, :operation)
+    :ok
+  end
+
+  @doc """
   Validates a key according to ETS constraints.
 
   ## Examples

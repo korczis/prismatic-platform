@@ -816,9 +816,6 @@ defmodule Prismatic.Agents.Validation.ResultAggregator do
       :meta_analysis ->
         resolve_conflicts_by_meta_analysis(aggregated_result, conflicts, opts)
 
-      :human_escalation ->
-        resolve_conflicts_by_human_escalation(aggregated_result, conflicts, opts)
-
       :transcendent_resolution ->
         resolve_conflicts_transcendently(aggregated_result, conflicts, consciousness_level, opts)
     end

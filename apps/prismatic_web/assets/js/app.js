@@ -10,6 +10,7 @@ import topbar from '../vendor/topbar';
 import Hooks from './hooks';
 import './singularity-hooks';
 import './operations-hooks';
+import { MirrorTest } from './mirror_test';
 
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute('content');
 
@@ -32,6 +33,10 @@ liveSocket.connect();
 // >> liveSocket.enableLatencySim(1000)  // enabled for duration of browser session
 // >> liveSocket.disableLatencySim()
 window.liveSocket = liveSocket;
+
+// Expose MirrorTest for browser console testing
+window.MirrorTest = MirrorTest;
+window.Phoenix = {Socket}; // Expose Phoenix.Socket for WebSocket testing
 
 // REMOVED: Direct JavaScript navigation dropdown handlers that were interfering with LiveView phx-click
 // Navigation dropdowns are now handled entirely by LiveView JS commands via phx-click={toggle_dropdown(@id)}

@@ -221,14 +221,9 @@ defmodule Prismatic.Healing.CompileIngest do
 
   @impl true
   def handle_call({:apply_fix, error_id, fix_content}, _from, state) do
-    case apply_healing_fix(error_id, fix_content, state) do
-      {:ok, result} ->
-        updated_state = record_fix_attempt(state, error_id, true)
-        {:reply, {:ok, result}, updated_state}
-      {:error, _reason} = error ->
-        updated_state = record_fix_attempt(state, error_id, false)
-        {:reply, error, updated_state}
-    end
+    {:ok, result} = apply_healing_fix(error_id, fix_content, state)
+    updated_state = record_fix_attempt(state, error_id, true)
+    {:reply, {:ok, result}, updated_state}
   end
 
   @impl true
@@ -540,20 +535,14 @@ defmodule Prismatic.Healing.CompileIngest do
     end)
 
     applied_fixes = Enum.map(high_confidence_fixes, fn proposal ->
-      case attempt_auto_fix(proposal) do
-        {:ok, result} ->
-          Logger.info("Auto-fix applied successfully",
-            error_id: proposal.error_id,
-            fix_type: proposal.fix_type
-          )
-          result
-        {:error, reason} ->
-          Logger.warning("Auto-fix failed",
-            error_id: proposal.error_id,
-            reason: reason
-          )
-          nil
-      end
+      {:ok, result} = attempt_auto_fix(proposal)
+
+      Logger.info("Auto-fix applied successfully",
+        error_id: proposal.error_id,
+        fix_type: proposal.fix_type
+      )
+
+      result
     end)
     |> Enum.reject(&is_nil/1)
 

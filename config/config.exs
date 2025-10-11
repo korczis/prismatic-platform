@@ -9,6 +9,9 @@
 # move said applications out of the umbrella.
 import Config
 
+# Import MCP coordination configuration
+# import_config "mcp_coordination.exs"  # TEMPORARILY DISABLED - causing recursive import
+
 # Configure ErrorTracker for production error monitoring
 config :error_tracker,
   repo: Prismatic.Repo,

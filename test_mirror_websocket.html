@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>WebSocket Mirror Channel Test</title>
+  <style>
+    body {
+      font-family: monospace;
+      padding: 20px;
+      background: #1e1e1e;
+      color: #d4d4d4;
+    }
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    button {
+      padding: 10px 20px;
+      margin: 5px;
+      background: #0e639c;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #1177bb;
+    }
+    button:disabled {
+      background: #666;
+      cursor: not-allowed;
+    }
+    input, textarea {
+      width: 100%;
+      padding: 8px;
+      margin: 5px 0;
+      background: #2d2d30;
+      color: #d4d4d4;
+      border: 1px solid #3e3e42;
+      border-radius: 4px;
+    }
+    .log {
+      background: #252526;
+      border: 1px solid #3e3e42;
+      padding: 10px;
+      margin: 10px 0;
+      height: 400px;
+      overflow-y: scroll;
+      font-size: 12px;
+    }
+    .event {
+      margin: 5px 0;
+      padding: 5px;
+      border-left: 3px solid #0e639c;
+    }
+    .event.mirror { border-left-color: #4ec9b0; }
+    .event.heartbeat { border-left-color: #dcdcaa; }
+    .event.dropped { border-left-color: #f48771; }
+    .event.error { border-left-color: #f14c4c; }
+    .timestamp { color: #858585; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🔄 WebSocket Mirror Channel Test</h1>
+
+    <div>
+      <h3>Connection</h3>
+      <label>Session ID: <input type="text" id="sessionId" value="test-session-123" /></label>
+      <button id="connectBtn" onclick="connect()">Connect</button>
+      <button id="disconnectBtn" onclick="disconnect()" disabled>Disconnect</button>
+      <div id="status">Status: Disconnected</div>
+    </div>
+
+    <div>
+      <h3>Chaos Engineering</h3>
+      <label>Delay (ms): <input type="number" id="delayMs" value="100" min="0" max="5000" /></label>
+      <label>Jitter (ms): <input type="number" id="jitterMs" value="50" min="0" max="2000" /></label>
+      <label>Drop Rate: <input type="number" id="dropRate" value="0.1" min="0" max="1" step="0.1" /></label>
+    </div>
+
+    <div>
+      <h3>Send Message</h3>
+      <textarea id="payload" rows="3">{"test": "data", "timestamp": "2025-10-11T13:20:00Z"}</textarea>
+      <button id="sendBtn" onclick="sendMessage()" disabled>Send Echo</button>
+      <button id="statsBtn" onclick="getStats()" disabled>Get Stats</button>
+    </div>
+
+    <div>
+      <h3>Event Log</h3>
+      <button onclick="clearLog()">Clear Log</button>
+      <div id="log" class="log"></div>
+    </div>
+  </div>
+
+  <script src="//localhost:4000/assets/js/phoenix.js"></script>
+  <script>
+    let socket = null;
+    let channel = null;
+
+    function log(message, type = 'info') {
+      const logEl = document.getElementById('log');
+      const timestamp = new Date().toISOString();
+      const entry = document.createElement('div');
+      entry.className = `event ${type}`;
+      entry.innerHTML = `<span class="timestamp">${timestamp}</span> ${message}`;
+      logEl.appendChild(entry);
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    function clearLog() {
+      document.getElementById('log').innerHTML = '';
+    }
+
+    function updateButtons(connected) {
+      document.getElementById('connectBtn').disabled = connected;
+      document.getElementById('disconnectBtn').disabled = !connected;
+      document.getElementById('sendBtn').disabled = !connected;
+      document.getElementById('statsBtn').disabled = !connected;
+      document.getElementById('status').textContent = `Status: ${connected ? 'Connected' : 'Disconnected'}`;
+    }
+
+    function connect() {
+      const sessionId = document.getElementById('sessionId').value;
+      const delayMs = parseInt(document.getElementById('delayMs').value) || 0;
+      const jitterMs = parseInt(document.getElementById('jitterMs').value) || 0;
+      const dropRate = parseFloat(document.getElementById('dropRate').value) || 0;
+
+      log(`Connecting to mirror:${sessionId} with chaos config...`);
+
+      socket = new Phoenix.Socket("/socket", {
+        params: {token: "test-token"}
+      });
+
+      socket.connect();
+
+      channel = socket.channel(`mirror:${sessionId}`, {
+        chaos_delay_ms: delayMs,
+        chaos_jitter_ms: jitterMs,
+        chaos_drop_rate: dropRate
+      });
+
+      channel.join()
+        .receive("ok", resp => {
+          log(`✅ Joined: ${JSON.stringify(resp)}`, 'info');
+          updateButtons(true);
+        })
+        .receive("error", resp => {
+          log(`❌ Failed to join: ${JSON.stringify(resp)}`, 'error');
+          updateButtons(false);
+        });
+
+      channel.on("mirror", msg => {
+        log(`🔄 Mirror: ${JSON.stringify(msg, null, 2)}`, 'mirror');
+      });
+
+      channel.on("heartbeat", msg => {
+        log(`💓 Heartbeat: uptime=${msg.uptime_ms}ms, messages=${msg.message_count}`, 'heartbeat');
+      });
+
+      channel.on("dropped", msg => {
+        log(`⚠️ Dropped: ${JSON.stringify(msg)}`, 'dropped');
+      });
+
+      channel.onError(() => {
+        log(`❌ Channel error`, 'error');
+        updateButtons(false);
+      });
+
+      channel.onClose(() => {
+        log(`👋 Channel closed`, 'info');
+        updateButtons(false);
+      });
+    }
+
+    function disconnect() {
+      if (channel) {
+        channel.leave();
+        log("Disconnected", 'info');
+      }
+      if (socket) {
+        socket.disconnect();
+      }
+      updateButtons(false);
+    }
+
+    function sendMessage() {
+      try {
+        const payload = JSON.parse(document.getElementById('payload').value);
+        log(`📤 Sending: ${JSON.stringify(payload)}`);
+        channel.push("echo", payload)
+          .receive("ok", resp => log(`✅ Ack: ${JSON.stringify(resp)}`, 'info'))
+          .receive("error", err => log(`❌ Error: ${JSON.stringify(err)}`, 'error'));
+      } catch (e) {
+        log(`❌ Invalid JSON: ${e.message}`, 'error');
+      }
+    }
+
+    function getStats() {
+      log(`📊 Requesting stats...`);
+      channel.push("stats", {})
+        .receive("ok", stats => log(`📊 Stats: ${JSON.stringify(stats, null, 2)}`, 'info'))
+        .receive("error", err => log(`❌ Error: ${JSON.stringify(err)}`, 'error'));
+    }
+  </script>
+</body>
+</html>

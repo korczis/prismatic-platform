@@ -24,6 +24,7 @@ defmodule PrismaticWeb.Router do
   pipeline :authenticated_browser do
     plug :browser
     plug PrismaticWeb.Plugs.Auth
+    plug PrismaticWeb.Plugs.RequireAuthenticatedUser
   end
 
   pipeline :api do
@@ -71,6 +72,7 @@ defmodule PrismaticWeb.Router do
   pipeline :secure_authenticated_browser do
     plug :secure_browser
     plug PrismaticWeb.Plugs.Auth
+    plug PrismaticWeb.Plugs.RequireAuthenticatedUser
   end
 
   pipeline :secure_authenticated_api do
@@ -187,6 +189,9 @@ defmodule PrismaticWeb.Router do
     live "/migrations", MigrationLive, :index
     live "/migrations/:id", MigrationLive, :show
     live "/flowbite-ai", FlowbiteLive, :index
+
+    # Mirror - Moved to /dev/mirror (see line 761)
+    # live "/mirror", MirrorLive, :index
     live "/system/cpu", SystemHealthLive, :cpu
     live "/system/memory", SystemHealthLive, :memory
     live "/system/storage", SystemHealthLive, :storage
@@ -426,8 +431,9 @@ defmodule PrismaticWeb.Router do
     live "/playground", CognitivePlaygroundLive, :index
     live "/playground/:panel", CognitivePlaygroundLive, :panel
 
-    # SYSTEM MIRROR - Introspective system monitoring
-    live "/mirror", SystemMirrorLive, :index
+    # SYSTEM MIRROR - Introspective system monitoring (DISABLED - conflicts with diagnostic mirror)
+    # live "/mirror", SystemMirrorLive, :index
+    live "/system/mirror", SystemMirrorLive, :index
 
     # CONCEPT LABS - Experimental cognitive model development
     live "/labs", Labs.IndexLive, :index
@@ -751,6 +757,9 @@ defmodule PrismaticWeb.Router do
 
       live_dashboard "/phoenix-dashboard", metrics: PrismaticWeb.Telemetry
       forward "/mailbox", Plug.Swoosh.MailboxPreview
+
+      # Mirror - Diagnostic endpoints console (HTTP/SSE/WebSocket testing)
+      live "/mirror", PrismaticWeb.MirrorLive, :index
     end
   end
 end
