@@ -470,30 +470,52 @@ defmodule PrismaticStorage.Analytics do
          state,
          [:prismatic_storage, :operation, :stop],
          measurements,
-         metadata
+         %{adapter: adapter, operation: operation} = _metadata
        ) do
     record_operation_metrics(
       state,
-      metadata.adapter,
-      metadata.operation,
+      adapter,
+      operation,
       measurements.duration,
       true
     )
+  end
+
+  # Handle operations without adapter (e.g., adapter_not_found errors)
+  defp process_telemetry_event(
+         state,
+         [:prismatic_storage, :operation, :stop],
+         _measurements,
+         _metadata
+       ) do
+    # Silently ignore - operation failed before adapter resolution
+    state
   end
 
   defp process_telemetry_event(
          state,
          [:prismatic_storage, :operation, :exception],
          measurements,
-         metadata
+         %{adapter: adapter, operation: operation} = _metadata
        ) do
     record_operation_metrics(
       state,
-      metadata.adapter,
-      metadata.operation,
+      adapter,
+      operation,
       measurements.duration,
       false
     )
+  end
+
+  # Handle exceptions without adapter (e.g., adapter_not_found errors)
+  defp process_telemetry_event(
+         state,
+         [:prismatic_storage, :operation, :exception],
+         _measurements,
+         _metadata
+       ) do
+    # Silently ignore - exception occurred before adapter resolution
+    state
   end
 
   defp process_telemetry_event(_state, _event_name, _measurements, _metadata) do
