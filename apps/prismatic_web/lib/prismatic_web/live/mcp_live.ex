@@ -593,73 +593,481 @@ defmodule PrismaticWeb.McpLive do
 
   # Missing helper functions for MCP dashboard
   defp load_agent_activity do
-    # TODO: Implement agent activity tracking
-    []
+    # Load active agents from blackboard "agents" frame
+    case Prismatic.MCP.Blackboard.query("agents", limit: 20, order_by: :timestamp) do
+      {:ok, entries} ->
+        Enum.map(entries, fn entry ->
+          value = entry.value || %{}
+          %{
+            id: Map.get(value, "agent_id", "unknown"),
+            name: Map.get(value, "agent_name", "Unknown Agent"),
+            status: Map.get(value, "status", "active"),
+            progress: Map.get(value, "progress", 0),
+            current_step: Map.get(value, "current_step", ""),
+            started_at: entry.timestamp || DateTime.utc_now()
+          }
+        end)
+
+      {:error, _} ->
+        []
+    end
+  rescue
+    _ -> []
   end
 
   defp load_task_queue do
-    # TODO: Implement task queue loading
-    []
+    # Load tasks from blackboard "tasks" frame
+    case Prismatic.MCP.Blackboard.query("tasks", limit: 50, order_by: :priority) do
+      {:ok, entries} ->
+        Enum.map(entries, fn entry ->
+          value = entry.value || %{}
+          %{
+            id: entry.id,
+            title: Map.get(value, "title", "Untitled Task"),
+            priority: entry.priority || :normal,
+            status: Map.get(value, "status", "pending"),
+            assigned_to: Map.get(value, "assigned_to"),
+            created_at: entry.timestamp || DateTime.utc_now()
+          }
+        end)
+
+      {:error, _} ->
+        []
+    end
+  rescue
+    _ -> []
   end
 
   defp load_artifacts do
-    # TODO: Implement artifacts loading
-    []
+    # Load artifacts from blackboard "artifacts" frame
+    case Prismatic.MCP.Blackboard.query("artifacts", limit: 100, order_by: :timestamp) do
+      {:ok, entries} ->
+        Enum.map(entries, fn entry ->
+          value = entry.value || %{}
+          %{
+            id: entry.id,
+            name: Map.get(value, "artifact_name", "Unnamed Artifact"),
+            type: Map.get(value, "artifact_type", "unknown"),
+            path: Map.get(value, "path"),
+            agent: Map.get(value, "agent"),
+            created_at: entry.timestamp || DateTime.utc_now(),
+            size: Map.get(value, "size")
+          }
+        end)
+
+      {:error, _} ->
+        []
+    end
+  rescue
+    _ -> []
   end
 
   defp initialize_chart_data do
+    now = DateTime.utc_now()
+
     %{
-      labels: [],
-      datasets: []
+      timestamps: Enum.map(0..59, fn i -> DateTime.add(now, -60 + i, :second) end),
+      cpu: List.duplicate(0.0, 60),
+      memory: List.duplicate(0.0, 60),
+      agents: List.duplicate(0, 60),
+      tasks: List.duplicate(0, 60)
     }
   end
 
   defp load_system_metrics do
+    # Load system performance metrics
     %{
-      cpu: 0.0,
-      memory: 0.0,
+      cpu: get_cpu_usage(),
+      memory: :erlang.memory(:total) / 1_024 / 1_024 |> Float.round(2),
+      process_count: :erlang.system_info(:process_count),
+      active_connections: length(load_instances()),
       operations_per_second: 0
     }
+  rescue
+    _ ->
+      %{cpu: 0.0, memory: 0.0, operations_per_second: 0, process_count: 0, active_connections: 0}
+  end
+
+  defp get_cpu_usage do
+    # Simple CPU usage approximation based on scheduler utilization
+    case :erlang.statistics(:scheduler_wall_time) do
+      nil ->
+        :erlang.system_flag(:scheduler_wall_time, true)
+        0.0
+
+      scheduler_times when is_list(scheduler_times) ->
+        total_time =
+          Enum.reduce(scheduler_times, {0, 0}, fn {_id, active, total}, {acc_active, acc_total} ->
+            {acc_active + active, acc_total + total}
+          end)
+
+        case total_time do
+          {0, _} -> 0.0
+          {active, total} -> Float.round(active / total * 100, 2)
+        end
+
+      _ ->
+        0.0
+    end
+  rescue
+    _ -> 0.0
   end
 
   defp update_chart_data(socket) do
-    # TODO: Implement chart data updates
-    socket
+    metrics = socket.assigns.system_metrics
+    chart_data = socket.assigns.chart_data
+
+    new_chart_data = %{
+      chart_data
+      | timestamps: tl(chart_data.timestamps) ++ [DateTime.utc_now()],
+        cpu: tl(chart_data.cpu) ++ [metrics.cpu],
+        memory: tl(chart_data.memory) ++ [metrics.memory],
+        agents: tl(chart_data.agents) ++ [length(socket.assigns.agent_activity)],
+        tasks: tl(chart_data.tasks) ++ [length(socket.assigns.task_queue)]
+    }
+
+    assign(socket, :chart_data, new_chart_data)
   end
 
   defp render_tasks(assigns) do
     ~H"""
-    <div class="bg-white rounded-lg shadow p-6">
-      <h3 class="text-lg font-medium text-gray-900 mb-4">Task Queue</h3>
-      <p class="text-sm text-gray-600">Task queue visualization will appear here.</p>
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700">
+      <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-medium text-gray-900 dark:text-white">Task Queue</h3>
+          <span class="px-3 py-1 text-sm font-semibold rounded-full bg-indigo-100 dark:bg-indigo-900 text-indigo-700 dark:text-indigo-300">
+            <%= length(@task_queue) %> tasks
+          </span>
+        </div>
+      </div>
+
+      <div class="divide-y divide-gray-200 dark:divide-gray-700">
+        <%= if Enum.empty?(@task_queue) do %>
+          <div class="px-6 py-12 text-center">
+            <div class="text-4xl mb-3">📋</div>
+            <p class="text-gray-500 dark:text-gray-400">No tasks in queue</p>
+            <p class="text-sm text-gray-400 dark:text-gray-500 mt-1">Tasks will appear here when agents are coordinating work</p>
+          </div>
+        <% else %>
+          <%= for task <- @task_queue do %>
+            <div class="px-6 py-4 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+              <div class="flex items-start justify-between">
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center space-x-2 mb-2">
+                    <span class={[
+                      "px-2 py-1 text-xs font-medium rounded",
+                      priority_badge_class(task.priority)
+                    ]}>
+                      <%= task.priority %>
+                    </span>
+                    <span class={[
+                      "px-2 py-1 text-xs font-medium rounded",
+                      status_badge_class(task.status)
+                    ]}>
+                      <%= task.status %>
+                    </span>
+                  </div>
+                  <p class="text-sm font-medium text-gray-900 dark:text-white"><%= task.title %></p>
+                  <%= if task.assigned_to do %>
+                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                      Assigned to: <%= task.assigned_to %>
+                    </p>
+                  <% end %>
+                </div>
+                <div class="ml-4 text-right">
+                  <p class="text-xs text-gray-500 dark:text-gray-400">
+                    <%= format_time_ago(task.created_at) %>
+                  </p>
+                </div>
+              </div>
+            </div>
+          <% end %>
+        <% end %>
+      </div>
     </div>
     """
   end
 
   defp render_coordination(assigns) do
     ~H"""
-    <div class="bg-white rounded-lg shadow p-6">
-      <h3 class="text-lg font-medium text-gray-900 mb-4">Coordination Messages</h3>
-      <p class="text-sm text-gray-600">Coordination messages will appear here.</p>
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700">
+      <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-medium text-gray-900 dark:text-white">Coordination Messages</h3>
+          <span class="px-3 py-1 text-sm font-semibold rounded-full bg-purple-100 dark:bg-purple-900 text-purple-700 dark:text-purple-300">
+            <%= length(@coordination_messages) %> messages
+          </span>
+        </div>
+      </div>
+
+      <div class="p-6 max-h-96 overflow-y-auto space-y-4">
+        <%= if Enum.empty?(@coordination_messages) do %>
+          <div class="text-center py-8">
+            <div class="text-4xl mb-3">💬</div>
+            <p class="text-gray-500 dark:text-gray-400">No coordination messages</p>
+            <p class="text-sm text-gray-400 dark:text-gray-500 mt-1">Agent-to-agent coordination will appear here</p>
+          </div>
+        <% else %>
+          <%= for msg <- @coordination_messages do %>
+            <div class="flex items-start space-x-3 p-3 rounded-lg bg-gray-50 dark:bg-gray-700">
+              <div class="flex-shrink-0">
+                <div class="w-8 h-8 rounded-full bg-purple-100 dark:bg-purple-900 flex items-center justify-center">
+                  <span class="text-purple-600 dark:text-purple-300 text-sm font-semibold">
+                    <%= String.first(msg.from || "?") %>
+                  </span>
+                </div>
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center space-x-2 mb-1">
+                  <p class="text-sm font-medium text-gray-900 dark:text-white">
+                    <%= msg.from || "Unknown" %>
+                  </p>
+                  <%= if msg.to do %>
+                    <span class="text-gray-400 dark:text-gray-500">→</span>
+                    <p class="text-sm text-gray-600 dark:text-gray-400">
+                      <%= msg.to %>
+                    </p>
+                  <% end %>
+                  <span class="text-xs text-gray-500 dark:text-gray-400">
+                    <%= format_time_ago(msg.timestamp || DateTime.utc_now()) %>
+                  </span>
+                </div>
+                <p class="text-sm text-gray-700 dark:text-gray-300"><%= msg.message || msg.content || "No message" %></p>
+                <%= if msg.metadata do %>
+                  <div class="mt-2 flex flex-wrap gap-1">
+                    <%= for {key, value} <- msg.metadata do %>
+                      <span class="inline-flex items-center px-2 py-0.5 text-xs rounded bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-300">
+                        <%= key %>: <%= inspect(value) %>
+                      </span>
+                    <% end %>
+                  </div>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+        <% end %>
+      </div>
     </div>
     """
   end
 
   defp render_artifacts(assigns) do
     ~H"""
-    <div class="bg-white rounded-lg shadow p-6">
-      <h3 class="text-lg font-medium text-gray-900 mb-4">Artifacts</h3>
-      <p class="text-sm text-gray-600">Shared artifacts will appear here.</p>
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700">
+      <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-medium text-gray-900 dark:text-white">Shared Artifacts</h3>
+          <span class="px-3 py-1 text-sm font-semibold rounded-full bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300">
+            <%= length(@artifacts) %> artifacts
+          </span>
+        </div>
+      </div>
+
+      <div class="p-6">
+        <%= if Enum.empty?(@artifacts) do %>
+          <div class="text-center py-8">
+            <div class="text-4xl mb-3">📦</div>
+            <p class="text-gray-500 dark:text-gray-400">No artifacts yet</p>
+            <p class="text-sm text-gray-400 dark:text-gray-500 mt-1">Generated files, reports, and code will appear here</p>
+          </div>
+        <% else %>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <%= for artifact <- @artifacts do %>
+              <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:shadow-md transition-shadow bg-white dark:bg-gray-700">
+                <div class="flex items-start space-x-3">
+                  <div class="flex-shrink-0">
+                    <div class="w-10 h-10 rounded bg-gray-100 dark:bg-gray-600 flex items-center justify-center">
+                      <span class="text-2xl"><%= artifact_icon(artifact.type) %></span>
+                    </div>
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <p class="text-sm font-medium text-gray-900 dark:text-white truncate">
+                      <%= artifact.name %>
+                    </p>
+                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                      <%= artifact.type %>
+                    </p>
+                    <%= if artifact.agent do %>
+                      <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">
+                        By: <%= artifact.agent %>
+                      </p>
+                    <% end %>
+                    <%= if artifact.size do %>
+                      <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">
+                        Size: <%= format_bytes(artifact.size) %>
+                      </p>
+                    <% end %>
+                    <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">
+                      <%= format_time_ago(artifact.created_at) %>
+                    </p>
+                  </div>
+                </div>
+                <%= if artifact.path do %>
+                  <div class="mt-3 pt-3 border-t border-gray-200 dark:border-gray-600">
+                    <p class="text-xs font-mono text-gray-600 dark:text-gray-400 truncate">
+                      <%= artifact.path %>
+                    </p>
+                  </div>
+                <% end %>
+              </div>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
     </div>
     """
   end
 
   defp render_metrics(assigns) do
     ~H"""
-    <div class="bg-white rounded-lg shadow p-6">
-      <h3 class="text-lg font-medium text-gray-900 mb-4">System Metrics</h3>
-      <p class="text-sm text-gray-600">System performance metrics will appear here.</p>
+    <div class="space-y-6">
+      <!-- System Overview Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- CPU Usage -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+          <div class="flex items-center justify-between mb-2">
+            <h4 class="text-sm font-medium text-gray-600 dark:text-gray-400">CPU Usage</h4>
+            <span class="text-2xl">💻</span>
+          </div>
+          <p class="text-3xl font-bold text-gray-900 dark:text-white">
+            <%= @system_metrics.cpu %>%
+          </p>
+          <div class="mt-2 w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+            <div class="bg-blue-600 h-2 rounded-full" style={"width: #{@system_metrics.cpu}%"}></div>
+          </div>
+        </div>
+
+        <!-- Memory Usage -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+          <div class="flex items-center justify-between mb-2">
+            <h4 class="text-sm font-medium text-gray-600 dark:text-gray-400">Memory</h4>
+            <span class="text-2xl">🧠</span>
+          </div>
+          <p class="text-3xl font-bold text-gray-900 dark:text-white">
+            <%= @system_metrics.memory %> MB
+          </p>
+          <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">
+            Total memory used
+          </p>
+        </div>
+
+        <!-- Process Count -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+          <div class="flex items-center justify-between mb-2">
+            <h4 class="text-sm font-medium text-gray-600 dark:text-gray-400">Processes</h4>
+            <span class="text-2xl">⚙️</span>
+          </div>
+          <p class="text-3xl font-bold text-gray-900 dark:text-white">
+            <%= @system_metrics.process_count %>
+          </p>
+          <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">
+            Active BEAM processes
+          </p>
+        </div>
+
+        <!-- Active Connections -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+          <div class="flex items-center justify-between mb-2">
+            <h4 class="text-sm font-medium text-gray-600 dark:text-gray-400">Connections</h4>
+            <span class="text-2xl">🔌</span>
+          </div>
+          <p class="text-3xl font-bold text-gray-900 dark:text-white">
+            <%= @system_metrics.active_connections %>
+          </p>
+          <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">
+            Claude instances
+          </p>
+        </div>
+      </div>
+
+      <!-- Real-time Charts -->
+      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+        <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Real-time Performance</h3>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- CPU & Memory Chart Placeholder -->
+          <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-4">
+            <h4 class="text-sm font-medium text-gray-600 dark:text-gray-400 mb-3">CPU & Memory (60s)</h4>
+            <div class="h-48 flex items-center justify-center text-gray-400 dark:text-gray-500">
+              📊 Chart.js integration (CPU/Memory over time)
+            </div>
+          </div>
+
+          <!-- Agent & Task Activity Chart Placeholder -->
+          <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-4">
+            <h4 class="text-sm font-medium text-gray-600 dark:text-gray-400 mb-3">Activity (60s)</h4>
+            <div class="h-48 flex items-center justify-center text-gray-400 dark:text-gray-500">
+              📊 Chart.js integration (Agents/Tasks over time)
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- System Information -->
+      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+        <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">System Information</h3>
+        <dl class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="border-b border-gray-200 dark:border-gray-700 pb-3">
+            <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Elixir Version</dt>
+            <dd class="mt-1 text-sm text-gray-900 dark:text-white"><%= System.version() %></dd>
+          </div>
+          <div class="border-b border-gray-200 dark:border-gray-700 pb-3">
+            <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">OTP Version</dt>
+            <dd class="mt-1 text-sm text-gray-900 dark:text-white"><%= :erlang.system_info(:otp_release) %></dd>
+          </div>
+          <div class="border-b border-gray-200 dark:border-gray-700 pb-3">
+            <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Uptime</dt>
+            <dd class="mt-1 text-sm text-gray-900 dark:text-white">
+              <%= format_uptime(:erlang.statistics(:wall_clock) |> elem(0)) %>
+            </dd>
+          </div>
+          <div class="border-b border-gray-200 dark:border-gray-700 pb-3">
+            <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Node Name</dt>
+            <dd class="mt-1 text-sm text-gray-900 dark:text-white font-mono"><%= Node.self() %></dd>
+          </div>
+        </dl>
+      </div>
     </div>
     """
+  end
+
+  # Helper functions for rendering
+
+  defp priority_badge_class(:critical), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+  defp priority_badge_class(:high), do: "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200"
+  defp priority_badge_class(:normal), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
+  defp priority_badge_class(:low), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
+  defp priority_badge_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
+
+  defp status_badge_class("pending"), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+  defp status_badge_class("in_progress"), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
+  defp status_badge_class("completed"), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+  defp status_badge_class("failed"), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+  defp status_badge_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
+
+  defp artifact_icon("code"), do: "💾"
+  defp artifact_icon("report"), do: "📄"
+  defp artifact_icon("test"), do: "🧪"
+  defp artifact_icon("documentation"), do: "📚"
+  defp artifact_icon("image"), do: "🖼️"
+  defp artifact_icon("data"), do: "📊"
+  defp artifact_icon(_), do: "📦"
+
+  defp format_bytes(bytes) when bytes < 1024, do: "#{bytes} B"
+  defp format_bytes(bytes) when bytes < 1024 * 1024, do: "#{Float.round(bytes / 1024, 2)} KB"
+  defp format_bytes(bytes) when bytes < 1024 * 1024 * 1024, do: "#{Float.round(bytes / (1024 * 1024), 2)} MB"
+  defp format_bytes(bytes), do: "#{Float.round(bytes / (1024 * 1024 * 1024), 2)} GB"
+
+  defp format_uptime(milliseconds) do
+    seconds = div(milliseconds, 1000)
+    minutes = div(seconds, 60)
+    hours = div(minutes, 60)
+    days = div(hours, 24)
+
+    cond do
+      days > 0 -> "#{days}d #{rem(hours, 24)}h"
+      hours > 0 -> "#{hours}h #{rem(minutes, 60)}m"
+      minutes > 0 -> "#{minutes}m #{rem(seconds, 60)}s"
+      true -> "#{seconds}s"
+    end
   end
 end
