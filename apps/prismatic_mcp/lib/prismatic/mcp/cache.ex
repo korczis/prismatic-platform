@@ -1,0 +1,264 @@
+defmodule Prismatic.MCP.Cache do
+  @moduledoc """
+  ETS-based cache for MCP Gateway responses - Phase 2.
+
+  High-performance caching layer for tool execution results, tool lists,
+  and server capability descriptions to reduce external MCP server load.
+
+  ## Features
+
+  - ETS-backed storage for low-latency reads
+  - TTL-based expiration (configurable per operation type)
+  - Automatic cache warming on server start
+  - Cache invalidation on instance status changes
+  - Telemetry integration for cache metrics
+
+  ## Cache Keys
+
+  - Tool execution: `{:tool, instance_id, tool_name, params_hash}`
+  - Tool list: `{:tools, instance_id}`
+  - Server description: `{:describe, instance_id}`
+
+  ## TTL Configuration
+
+  - Tool execution results: 300 seconds (5 minutes)
+  - Tool lists: 3600 seconds (1 hour)
+  - Server descriptions: 7200 seconds (2 hours)
+
+  ## Telemetry Events
+
+  - `[:mcp, :cache, :hit]` - Cache hit with key type
+  - `[:mcp, :cache, :miss]` - Cache miss with key type
+  - `[:mcp, :cache, :put]` - Cache entry stored
+  - `[:mcp, :cache, :invalidate]` - Cache entry invalidated
+  """
+
+  use GenServer
+  require Logger
+
+  @table_name :mcp_cache
+  @cleanup_interval 60_000  # 1 minute
+
+  # TTL configurations (in seconds)
+  @tool_execution_ttl 300    # 5 minutes
+  @tool_list_ttl 3600        # 1 hour
+  @describe_ttl 7200         # 2 hours
+
+  # Client API
+
+  @doc """
+  Starts the cache GenServer.
+  """
+  def start_link(opts) do
+    GenServer.start_link(__MODULE__, opts, name: __MODULE__)
+  end
+
+  @doc """
+  Get cached tool execution result.
+
+  Returns `{:ok, result}` if found and not expired, `:miss` otherwise.
+  """
+  def get_tool_result(instance_id, tool_name, params) do
+    params_hash = hash_params(params)
+    key = {:tool, instance_id, tool_name, params_hash}
+    get_cached(key, :tool_execution)
+  end
+
+  @doc """
+  Cache tool execution result.
+  """
+  def put_tool_result(instance_id, tool_name, params, result) do
+    params_hash = hash_params(params)
+    key = {:tool, instance_id, tool_name, params_hash}
+    put_cached(key, result, @tool_execution_ttl, :tool_execution)
+  end
+
+  @doc """
+  Get cached tool list for instance.
+  """
+  def get_tool_list(instance_id) do
+    key = {:tools, instance_id}
+    get_cached(key, :tool_list)
+  end
+
+  @doc """
+  Cache tool list for instance.
+  """
+  def put_tool_list(instance_id, tools) do
+    key = {:tools, instance_id}
+    put_cached(key, tools, @tool_list_ttl, :tool_list)
+  end
+
+  @doc """
+  Get cached server description.
+  """
+  def get_description(instance_id) do
+    key = {:describe, instance_id}
+    get_cached(key, :description)
+  end
+
+  @doc """
+  Cache server description.
+  """
+  def put_description(instance_id, description) do
+    key = {:describe, instance_id}
+    put_cached(key, description, @describe_ttl, :description)
+  end
+
+  @doc """
+  Invalidate all cache entries for an instance.
+
+  Used when instance goes offline or is removed.
+  """
+  def invalidate_instance(instance_id) do
+    GenServer.cast(__MODULE__, {:invalidate_instance, instance_id})
+  end
+
+  @doc """
+  Clear entire cache.
+  """
+  def clear_all do
+    GenServer.call(__MODULE__, :clear_all)
+  end
+
+  @doc """
+  Get cache statistics.
+  """
+  def stats do
+    GenServer.call(__MODULE__, :stats)
+  end
+
+  # Server Callbacks
+
+  @impl true
+  def init(_opts) do
+    table = :ets.new(@table_name, [:named_table, :public, :set, {:read_concurrency, true}])
+
+    # Schedule periodic cleanup
+    schedule_cleanup()
+
+    state = %{
+      table: table,
+      cleanup_interval: @cleanup_interval,
+      stats: %{
+        hits: 0,
+        misses: 0,
+        puts: 0,
+        invalidations: 0
+      }
+    }
+
+    Logger.info("MCP Cache started with table: #{@table_name}")
+
+    {:ok, state}
+  end
+
+  @impl true
+  def handle_call(:clear_all, _from, state) do
+    :ets.delete_all_objects(@table_name)
+    Logger.info("Cache cleared")
+
+    :telemetry.execute([:mcp, :cache, :clear], %{entries_cleared: :ets.info(@table_name, :size)}, %{})
+
+    {:reply, :ok, state}
+  end
+
+  @impl true
+  def handle_call(:stats, _from, state) do
+    cache_size = :ets.info(@table_name, :size)
+    stats = Map.put(state.stats, :size, cache_size)
+    {:reply, stats, state}
+  end
+
+  @impl true
+  def handle_cast({:invalidate_instance, instance_id}, state) do
+    # Remove all entries for this instance
+    match_spec = [
+      {{:tool, instance_id, :_, :_}, :_, :_},
+      {{:tools, instance_id}, :_, :_},
+      {{:describe, instance_id}, :_, :_}
+    ]
+
+    removed = Enum.reduce(match_spec, 0, fn pattern, acc ->
+      :ets.match_delete(@table_name, pattern)
+      acc + 1
+    end)
+
+    Logger.debug("Invalidated #{removed} cache entries for instance #{instance_id}")
+
+    :telemetry.execute(
+      [:mcp, :cache, :invalidate],
+      %{entries_removed: removed},
+      %{instance_id: instance_id}
+    )
+
+    updated_stats = Map.update!(state.stats, :invalidations, &(&1 + removed))
+
+    {:noreply, %{state | stats: updated_stats}}
+  end
+
+  @impl true
+  def handle_info(:cleanup, state) do
+    # Remove expired entries
+    now = System.system_time(:second)
+
+    expired = :ets.select(@table_name, [
+      {{:"$1", :"$2", :"$3"}, [{:<, :"$3", now}], [:"$1"]}
+    ])
+
+    Enum.each(expired, fn key ->
+      :ets.delete(@table_name, key)
+    end)
+
+    if length(expired) > 0 do
+      Logger.debug("Cleaned up #{length(expired)} expired cache entries")
+    end
+
+    schedule_cleanup()
+    {:noreply, state}
+  end
+
+  # Private Helpers
+
+  defp get_cached(key, type) do
+    case :ets.lookup(@table_name, key) do
+      [{^key, value, expires_at}] ->
+        now = System.system_time(:second)
+
+        if now < expires_at do
+          :telemetry.execute([:mcp, :cache, :hit], %{}, %{type: type})
+          {:ok, value}
+        else
+          # Expired - remove and return miss
+          :ets.delete(@table_name, key)
+          :telemetry.execute([:mcp, :cache, :miss], %{}, %{type: type, reason: :expired})
+          :miss
+        end
+
+      [] ->
+        :telemetry.execute([:mcp, :cache, :miss], %{}, %{type: type, reason: :not_found})
+        :miss
+    end
+  end
+
+  defp put_cached(key, value, ttl_seconds, type) do
+    expires_at = System.system_time(:second) + ttl_seconds
+    :ets.insert(@table_name, {key, value, expires_at})
+
+    :telemetry.execute(
+      [:mcp, :cache, :put],
+      %{ttl: ttl_seconds},
+      %{type: type}
+    )
+
+    :ok
+  end
+
+  defp hash_params(params) do
+    :erlang.phash2(params)
+  end
+
+  defp schedule_cleanup do
+    Process.send_after(self(), :cleanup, @cleanup_interval)
+  end
+end

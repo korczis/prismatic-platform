@@ -37,8 +37,7 @@ defmodule Prismatic.MCP.Client do
 
   require Logger
 
-  alias Prismatic.MCP.Discovery
-  alias Prismatic.MCP.Client.Worker
+  alias Prismatic.MCP.{Discovery, Cache, Client.Worker}
 
   @pool_name :mcp_connection_pool
   @default_timeout 30_000
@@ -62,16 +61,34 @@ defmodule Prismatic.MCP.Client do
   def execute_tool(tool_name, params, opts \\ []) do
     start_time = System.monotonic_time()
 
-    metadata = %{
-      tool_name: tool_name,
-      instance_id: Keyword.get(opts, :instance_id)
-    }
+    # Check cache first (unless caching is disabled)
+    use_cache = Keyword.get(opts, :cache, true)
 
-    :telemetry.execute([:mcp, :client, :execute_tool, :start], %{}, metadata)
+    result = if use_cache do
+      with {:ok, instance} <- select_instance(opts) do
+        case Cache.get_tool_result(instance.id, tool_name, params) do
+          {:ok, cached_result} ->
+            # Cache hit
+            {:ok, cached_result}
 
-    result = with {:ok, instance} <- select_instance(opts),
-                  {:ok, response} <- call_jsonrpc(instance, "tools/call", %{name: tool_name, arguments: params}, opts) do
-      {:ok, response}
+          :miss ->
+            # Cache miss - execute and cache
+            case call_jsonrpc(instance, "tools/call", %{name: tool_name, arguments: params}, opts) do
+              {:ok, response} ->
+                Cache.put_tool_result(instance.id, tool_name, params, response)
+                {:ok, response}
+
+              error ->
+                error
+            end
+        end
+      end
+    else
+      # Caching disabled - execute directly
+      with {:ok, instance} <- select_instance(opts),
+           {:ok, response} <- call_jsonrpc(instance, "tools/call", %{name: tool_name, arguments: params}, opts) do
+        {:ok, response}
+      end
     end
 
     duration = System.monotonic_time() - start_time
@@ -81,11 +98,21 @@ defmodule Prismatic.MCP.Client do
       {:error, _} -> :error
     end
 
-    :telemetry.execute(
-      [:mcp, :client, :execute_tool, :stop],
-      %{duration: duration},
-      Map.merge(metadata, %{result: result_type, instance_id: metadata.instance_id})
-    )
+    metadata = %{
+      tool_name: tool_name,
+      instance_id: case result do
+        {:ok, _} ->
+          case select_instance(opts) do
+            {:ok, instance} -> instance.id
+            _ -> nil
+          end
+        _ -> nil
+      end,
+      result: result_type,
+      cached: use_cache
+    }
+
+    :telemetry.execute([:mcp, :client, :execute_tool, :stop], %{duration: duration}, metadata)
 
     result
   end
@@ -100,13 +127,30 @@ defmodule Prismatic.MCP.Client do
   """
   def list_tools(opts \\ []) do
     start_time = System.monotonic_time()
-    metadata = %{instance_id: Keyword.get(opts, :instance_id)}
+    use_cache = Keyword.get(opts, :cache, true)
 
-    :telemetry.execute([:mcp, :client, :list_tools, :start], %{}, metadata)
+    result = if use_cache do
+      with {:ok, instance} <- select_instance(opts) do
+        case Cache.get_tool_list(instance.id) do
+          {:ok, cached_tools} ->
+            {:ok, cached_tools}
 
-    result = with {:ok, instance} <- select_instance(opts),
-                  {:ok, response} <- call_jsonrpc(instance, "tools/list", %{}, opts) do
-      {:ok, response}
+          :miss ->
+            case call_jsonrpc(instance, "tools/list", %{}, opts) do
+              {:ok, tools} ->
+                Cache.put_tool_list(instance.id, tools)
+                {:ok, tools}
+
+              error ->
+                error
+            end
+        end
+      end
+    else
+      with {:ok, instance} <- select_instance(opts),
+           {:ok, response} <- call_jsonrpc(instance, "tools/list", %{}, opts) do
+        {:ok, response}
+      end
     end
 
     duration = System.monotonic_time() - start_time
@@ -115,11 +159,20 @@ defmodule Prismatic.MCP.Client do
       _ -> :error
     end
 
-    :telemetry.execute(
-      [:mcp, :client, :list_tools, :stop],
-      %{duration: duration},
-      Map.put(metadata, :result, result_type)
-    )
+    metadata = %{
+      instance_id: case result do
+        {:ok, _} ->
+          case select_instance(opts) do
+            {:ok, instance} -> instance.id
+            _ -> nil
+          end
+        _ -> nil
+      end,
+      result: result_type,
+      cached: use_cache
+    }
+
+    :telemetry.execute([:mcp, :client, :list_tools, :stop], %{duration: duration}, metadata)
 
     result
   end
@@ -134,13 +187,30 @@ defmodule Prismatic.MCP.Client do
   """
   def describe(opts \\ []) do
     start_time = System.monotonic_time()
-    metadata = %{instance_id: Keyword.get(opts, :instance_id)}
+    use_cache = Keyword.get(opts, :cache, true)
 
-    :telemetry.execute([:mcp, :client, :describe, :start], %{}, metadata)
+    result = if use_cache do
+      with {:ok, instance} <- select_instance(opts) do
+        case Cache.get_description(instance.id) do
+          {:ok, cached_desc} ->
+            {:ok, cached_desc}
 
-    result = with {:ok, instance} <- select_instance(opts),
-                  {:ok, response} <- call_jsonrpc(instance, "initialize", %{}, opts) do
-      {:ok, response}
+          :miss ->
+            case call_jsonrpc(instance, "initialize", %{}, opts) do
+              {:ok, description} ->
+                Cache.put_description(instance.id, description)
+                {:ok, description}
+
+              error ->
+                error
+            end
+        end
+      end
+    else
+      with {:ok, instance} <- select_instance(opts),
+           {:ok, response} <- call_jsonrpc(instance, "initialize", %{}, opts) do
+        {:ok, response}
+      end
     end
 
     duration = System.monotonic_time() - start_time
@@ -149,11 +219,20 @@ defmodule Prismatic.MCP.Client do
       _ -> :error
     end
 
-    :telemetry.execute(
-      [:mcp, :client, :describe, :stop],
-      %{duration: duration},
-      Map.put(metadata, :result, result_type)
-    )
+    metadata = %{
+      instance_id: case result do
+        {:ok, _} ->
+          case select_instance(opts) do
+            {:ok, instance} -> instance.id
+            _ -> nil
+          end
+        _ -> nil
+      end,
+      result: result_type,
+      cached: use_cache
+    }
+
+    :telemetry.execute([:mcp, :client, :describe, :stop], %{duration: duration}, metadata)
 
     result
   end

@@ -12,9 +12,13 @@ defmodule Prismatic.MCP.Application do
 
   @impl true
   def start(_type, _args) do
+    # Note: :fuse is an Erlang application, not a supervisor child.
+    # It's started via application dependencies, not as a supervisor child.
+    # Circuit breakers are created via :fuse.install/2 calls, not via start_link.
+
     children = [
-      # Fuse Supervisor - Circuit breaker system (must start first)
-      :fuse,
+      # Cache - ETS-based response caching
+      {Prismatic.MCP.Cache, []},
 
       # Discovery Service - Instance registry (GenServer + ETS)
       {Prismatic.MCP.Discovery, []},
