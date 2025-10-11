@@ -71,17 +71,30 @@ defmodule Mix.Tasks.Kernel.Status do
   end
 
   defp get_health_status do
-    case Monitor.get_status() do
-      {:ok, status} -> status
-      {:error, :no_recent_check} ->
-        Mix.shell().info("No recent health check found. Running quick check...")
-        case Monitor.run_health_check() do
-          {:ok, status} -> status
-          {:error, reason} ->
-            Mix.shell().error("Failed to run health check: #{inspect(reason)}")
-            nil
-        end
+    # Add timeout wrapper to prevent hanging
+    task = Task.async(fn ->
+      case Monitor.get_status() do
+        {:ok, status} -> {:ok, status}
+        {:error, :no_recent_check} ->
+          Mix.shell().info("No recent health check found. Running quick check...")
+          Monitor.run_health_check()
+      end
+    end)
+
+    case Task.yield(task, 5_000) || Task.shutdown(task) do
+      {:ok, {:ok, status}} ->
+        status
+      {:ok, {:error, reason}} ->
+        Mix.shell().error("Failed to run health check: #{inspect(reason)}")
+        nil
+      nil ->
+        Mix.shell().error("Health check timed out after 5 seconds. Monitor may not be running.")
+        nil
     end
+  rescue
+    error ->
+      Mix.shell().error("Error getting health status: #{inspect(error)}")
+      nil
   end
 
   defp get_active_operations do

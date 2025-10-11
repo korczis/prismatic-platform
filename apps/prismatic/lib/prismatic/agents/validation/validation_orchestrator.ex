@@ -94,7 +94,7 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
   require Logger
 
   alias PrismaticWeb.Schemas.ValidationSession
-  alias PrismaticWeb.Repo
+  alias Prismatic.Repo
   alias Prismatic.Blackboard
 
   # Agent configuration
@@ -303,19 +303,20 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
     session_id = Map.get(task, :session_id)
 
     case get_validation_session_status(session_id) do
-      {:ok, session_status} ->
-        result = %{
-          session_id: session_id,
-          status: session_status.status,
-          progress: calculate_session_progress(session_status),
-          active_validations: session_status.active_validations,
-          completed_validations: session_status.completed_validations,
-          failed_validations: session_status.failed_validations,
-          estimated_completion: estimate_completion_time(session_status),
-          retrieved_at: DateTime.utc_now()
-        }
-
-        {:ok, result, state}
+      # TODO: Uncomment when get_validation_session_status/1 is implemented
+      # {:ok, session_status} ->
+      #   result = %{
+      #     session_id: session_id,
+      #     status: session_status.status,
+      #     progress: calculate_session_progress(session_status),
+      #     active_validations: session_status.active_validations,
+      #     completed_validations: session_status.completed_validations,
+      #     failed_validations: session_status.failed_validations,
+      #     estimated_completion: estimate_completion_time(session_status),
+      #     retrieved_at: DateTime.utc_now()
+      #   }
+      #
+      #   {:ok, result, state}
 
       {:error, reason} ->
         {:error, reason, state}
