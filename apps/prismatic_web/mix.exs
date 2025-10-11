@@ -90,7 +90,11 @@ defmodule PrismaticWeb.MixProject do
       {:cowboy, "~> 2.10", only: [:test, :dev]},
 
       # Mocking library for tests
-      {:mock, "~> 0.3.0", only: :test}
+      {:mock, "~> 0.3.0", only: :test},
+
+      # Payment processing
+      {:stripity_stripe, "~> 3.0"},
+      {:money, "~> 1.12"}
     ]
   end
 
