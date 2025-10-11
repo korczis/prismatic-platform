@@ -35,6 +35,12 @@ defmodule PrismaticMcp.MixProject do
       {:telemetry, "~> 1.2"},
       {:telemetry_metrics, "~> 1.0"},
 
+      # HTTP client for external MCP servers (Variant A)
+      {:req, "~> 0.5"},
+
+      # Connection pooling (Variant A)
+      {:poolboy, "~> 1.5"},
+
       # WebSocket support
       {:websock, "~> 0.5"},
       {:websock_adapter, "~> 0.5"},

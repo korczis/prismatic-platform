@@ -1,7 +1,10 @@
 defmodule Prismatic.MCP.Application do
   @moduledoc """
-  Minimal stub for Prismatic.MCP.Application.
-  Replace with actual application supervision tree as needed.
+  MCP Gateway Application - Phase 1 (Variant A).
+
+  Supervises:
+  - Discovery Service: Instance registry with ETS backend
+  - Connection Pool: Poolboy for external MCP endpoint connections
   """
 
   use Application
@@ -9,10 +12,25 @@ defmodule Prismatic.MCP.Application do
   @impl true
   def start(_type, _args) do
     children = [
-      # Add workers, supervisors, etc. here
+      # Discovery Service - Instance registry (GenServer + ETS)
+      {Prismatic.MCP.Discovery, []},
+
+      # Connection Pool - HTTP client pool for external MCP servers
+      connection_pool_spec()
     ]
 
     opts = [strategy: :one_for_one, name: Prismatic.MCP.Supervisor]
     Supervisor.start_link(children, opts)
+  end
+
+  defp connection_pool_spec do
+    pool_config = [
+      name: {:local, :mcp_connection_pool},
+      worker_module: Prismatic.MCP.Client.Worker,
+      size: 10,
+      max_overflow: 5
+    ]
+
+    :poolboy.child_spec(:mcp_connection_pool, pool_config)
   end
 end

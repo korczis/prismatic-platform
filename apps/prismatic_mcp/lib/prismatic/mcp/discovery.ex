@@ -1,0 +1,173 @@
+defmodule Prismatic.MCP.Discovery do
+  @moduledoc """
+  Discovery Service for MCP Gateway - Phase 1 (Variant A).
+
+  Manages registry of external MCP server instances:
+  - ETS-backed instance storage
+  - Health check tracking
+  - Round-robin routing support
+  - Automatic instance discovery
+
+  ## State Structure
+
+      %{
+        table: :mcp_instances,
+        health_check_interval: 30_000
+      }
+
+  ## ETS Schema
+
+      {instance_id, %{
+        id: string(),
+        url: string(),
+        status: :online | :offline,
+        capabilities: [string()],
+        last_seen: DateTime.t(),
+        metadata: map()
+      }}
+  """
+
+  use GenServer
+  require Logger
+
+  @table_name :mcp_instances
+  @health_check_interval 30_000
+
+  # Client API
+
+  @doc """
+  Starts the Discovery Service.
+  """
+  def start_link(opts) do
+    GenServer.start_link(__MODULE__, opts, name: __MODULE__)
+  end
+
+  @doc """
+  Register a new MCP instance.
+
+  ## Examples
+
+      iex> Discovery.register_instance(%{
+      ...>   id: "instance-1",
+      ...>   url: "http://localhost:5000/mcp",
+      ...>   capabilities: ["tools", "resources"]
+      ...> })
+      :ok
+  """
+  def register_instance(instance) do
+    GenServer.call(__MODULE__, {:register, instance})
+  end
+
+  @doc """
+  List all registered instances.
+
+  ## Examples
+
+      iex> Discovery.list_instances()
+      [%{id: "instance-1", url: "http://localhost:5000/mcp", ...}]
+  """
+  def list_instances do
+    GenServer.call(__MODULE__, :list_instances)
+  end
+
+  @doc """
+  Get instance by ID.
+  """
+  def get_instance(instance_id) do
+    case :ets.lookup(@table_name, instance_id) do
+      [{^instance_id, instance}] -> {:ok, instance}
+      [] -> {:error, :not_found}
+    end
+  end
+
+  @doc """
+  Get next available instance (round-robin).
+  """
+  def next_instance do
+    GenServer.call(__MODULE__, :next_instance)
+  end
+
+  # Server Callbacks
+
+  @impl true
+  def init(_opts) do
+    table = :ets.new(@table_name, [:named_table, :public, :set, {:read_concurrency, true}])
+
+    # Schedule periodic health checks
+    schedule_health_check()
+
+    state = %{
+      table: table,
+      health_check_interval: @health_check_interval,
+      round_robin_index: 0
+    }
+
+    Logger.info("MCP Discovery Service started with table: #{@table_name}")
+
+    {:ok, state}
+  end
+
+  @impl true
+  def handle_call({:register, instance}, _from, state) do
+    instance_id = Map.get(instance, :id, generate_id())
+
+    entry = %{
+      id: instance_id,
+      url: Map.fetch!(instance, :url),
+      status: :online,
+      capabilities: Map.get(instance, :capabilities, []),
+      last_seen: DateTime.utc_now(),
+      metadata: Map.get(instance, :metadata, %{})
+    }
+
+    :ets.insert(@table_name, {instance_id, entry})
+
+    Logger.info("Registered MCP instance: #{instance_id} at #{entry.url}")
+
+    {:reply, {:ok, instance_id}, state}
+  end
+
+  @impl true
+  def handle_call(:list_instances, _from, state) do
+    instances =
+      :ets.tab2list(@table_name)
+      |> Enum.map(fn {_id, instance} -> instance end)
+
+    {:reply, instances, state}
+  end
+
+  @impl true
+  def handle_call(:next_instance, _from, state) do
+    instances = :ets.tab2list(@table_name)
+
+    case instances do
+      [] ->
+        {:reply, {:error, :no_instances}, state}
+
+      instances ->
+        index = rem(state.round_robin_index, length(instances))
+        {_id, instance} = Enum.at(instances, index)
+
+        {:reply, {:ok, instance}, %{state | round_robin_index: index + 1}}
+    end
+  end
+
+  @impl true
+  def handle_info(:health_check, state) do
+    # TODO: Implement actual health checks in Phase 1 Step 8
+    Logger.debug("Health check triggered (not yet implemented)")
+
+    schedule_health_check()
+    {:noreply, state}
+  end
+
+  # Private Helpers
+
+  defp schedule_health_check do
+    Process.send_after(self(), :health_check, @health_check_interval)
+  end
+
+  defp generate_id do
+    "mcp-" <> :crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower)
+  end
+end
