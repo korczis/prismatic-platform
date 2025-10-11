@@ -4,7 +4,7 @@ defmodule Prismatic.MCP.PerformanceTest do
   @moduletag :performance
   @moduletag timeout: 120_000
 
-  alias Prismatic.MCP.{Discovery, Client, Cache}
+  alias Prismatic.MCP.{Discovery, Cache}
 
   setup_all do
     # Ensure services are running

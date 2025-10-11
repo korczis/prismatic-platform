@@ -101,7 +101,7 @@ defmodule Prismatic.MCP.Integration.GatewayTest do
     test "gateway handles multiple concurrent requests", context do
       unless Map.get(context, :skip, true) do
         # Execute 10 concurrent requests
-        tasks = for i <- 1..10 do
+        tasks = for _i <- 1..10 do
           Task.async(fn ->
             Client.list_tools()
           end)
@@ -167,7 +167,9 @@ defmodule Prismatic.MCP.Integration.GatewayTest do
       })
 
       result = Client.list_tools(instance_id: "offline-instance")
-      assert {:error, :connection_failed, _} = result
+      # Circuit breaker may open after multiple failures, both are acceptable
+      assert match?({:error, :connection_failed, _}, result) or
+             match?({:error, :circuit_open, _}, result)
       IO.puts("\n✅ Offline instance handled gracefully")
     end
 
