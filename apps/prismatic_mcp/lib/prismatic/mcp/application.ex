@@ -1,8 +1,9 @@
 defmodule Prismatic.MCP.Application do
   @moduledoc """
-  MCP Gateway Application - Phase 1 (Variant A).
+  MCP Gateway Application - Phase 2 (with Circuit Breaker).
 
   Supervises:
+  - Fuse Supervisor: Circuit breaker for fault tolerance
   - Discovery Service: Instance registry with ETS backend
   - Connection Pool: Poolboy for external MCP endpoint connections
   """
@@ -12,6 +13,9 @@ defmodule Prismatic.MCP.Application do
   @impl true
   def start(_type, _args) do
     children = [
+      # Fuse Supervisor - Circuit breaker system (must start first)
+      :fuse,
+
       # Discovery Service - Instance registry (GenServer + ETS)
       {Prismatic.MCP.Discovery, []},
 

@@ -124,6 +124,12 @@ defmodule Prismatic.MCP.Discovery do
 
     Logger.info("Registered MCP instance: #{instance_id} at #{entry.url}")
 
+    :telemetry.execute(
+      [:mcp, :discovery, :instance, :registered],
+      %{total_instances: :ets.info(@table_name, :size)},
+      %{instance_id: instance_id, url: entry.url}
+    )
+
     {:reply, {:ok, instance_id}, state}
   end
 
@@ -154,10 +160,61 @@ defmodule Prismatic.MCP.Discovery do
 
   @impl true
   def handle_info(:health_check, state) do
-    # TODO: Implement actual health checks in Phase 1 Step 8
-    Logger.debug("Health check triggered (not yet implemented)")
+    # Perform health checks on all registered instances
+    instances = :ets.tab2list(@table_name)
+
+    Logger.debug("Health check triggered for #{length(instances)} instances")
+
+    # Check each instance asynchronously
+    for {instance_id, instance} <- instances do
+      Task.start(fn -> check_instance_health(instance_id, instance) end)
+    end
 
     schedule_health_check()
+    {:noreply, state}
+  end
+
+  @impl true
+  def handle_info({:health_check_result, instance_id, :ok}, state) do
+    # Update instance status to online
+    case :ets.lookup(@table_name, instance_id) do
+      [{^instance_id, instance}] ->
+        updated = %{instance | status: :online, last_seen: DateTime.utc_now()}
+        :ets.insert(@table_name, {instance_id, updated})
+        Logger.debug("Instance #{instance_id} health check: OK")
+
+        :telemetry.execute(
+          [:mcp, :discovery, :health_check, :success],
+          %{},
+          %{instance_id: instance_id, status: :online}
+        )
+
+      [] ->
+        Logger.warning("Health check result for unknown instance: #{instance_id}")
+    end
+
+    {:noreply, state}
+  end
+
+  @impl true
+  def handle_info({:health_check_result, instance_id, {:error, reason}}, state) do
+    # Mark instance as offline after health check failure
+    case :ets.lookup(@table_name, instance_id) do
+      [{^instance_id, instance}] ->
+        updated = %{instance | status: :offline}
+        :ets.insert(@table_name, {instance_id, updated})
+        Logger.warning("Instance #{instance_id} health check failed: #{inspect(reason)}")
+
+        :telemetry.execute(
+          [:mcp, :discovery, :health_check, :failure],
+          %{},
+          %{instance_id: instance_id, status: :offline, reason: inspect(reason)}
+        )
+
+      [] ->
+        Logger.warning("Health check result for unknown instance: #{instance_id}")
+    end
+
     {:noreply, state}
   end
 
@@ -165,6 +222,24 @@ defmodule Prismatic.MCP.Discovery do
 
   defp schedule_health_check do
     Process.send_after(self(), :health_check, @health_check_interval)
+  end
+
+  defp check_instance_health(instance_id, instance) do
+    # Perform HTTP health check with short timeout
+    result =
+      case :httpc.request(:get, {String.to_charlist(instance.url), []}, [{:timeout, 5000}], []) do
+        {:ok, {{_, status_code, _}, _, _}} when status_code in 200..299 ->
+          :ok
+
+        {:ok, {{_, status_code, _}, _, _}} ->
+          {:error, "HTTP #{status_code}"}
+
+        {:error, reason} ->
+          {:error, reason}
+      end
+
+    # Send result back to Discovery GenServer
+    send(self(), {:health_check_result, instance_id, result})
   end
 
   defp generate_id do

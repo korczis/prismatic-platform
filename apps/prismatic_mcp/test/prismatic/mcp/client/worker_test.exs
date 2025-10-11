@@ -2,6 +2,12 @@ defmodule Prismatic.MCP.Client.WorkerTest do
   use ExUnit.Case, async: true
   alias Prismatic.MCP.Client.Worker
 
+  setup_all do
+    # Start Fuse application for circuit breaker
+    {:ok, _} = Application.ensure_all_started(:fuse)
+    :ok
+  end
+
   describe "Worker initialization" do
     test "starts successfully" do
       assert {:ok, pid} = Worker.start_link([])
@@ -12,6 +18,7 @@ defmodule Prismatic.MCP.Client.WorkerTest do
       {:ok, pid} = Worker.start_link([])
       state = :sys.get_state(pid)
       assert Map.has_key?(state, :client)
+      assert Map.has_key?(state, :fuse)
     end
   end
 

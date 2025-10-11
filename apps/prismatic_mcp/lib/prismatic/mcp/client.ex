@@ -1,6 +1,6 @@
 defmodule Prismatic.MCP.Client do
   @moduledoc """
-  MCP Client Adapter - Phase 1 (Variant A).
+  MCP Client Adapter - Phase 2 (with Telemetry).
 
   High-level interface for communicating with external MCP servers via JSON-RPC 2.0.
   Uses connection pooling (Poolboy) and automatic instance discovery.
@@ -18,6 +18,21 @@ defmodule Prismatic.MCP.Client do
 
       # Describe server capabilities
       Client.describe()
+
+  ## Telemetry Events
+
+  This module emits the following telemetry events:
+
+  - `[:mcp, :client, :execute_tool, :start]` - Tool execution started
+  - `[:mcp, :client, :execute_tool, :stop]` - Tool execution completed (success or error)
+  - `[:mcp, :client, :execute_tool, :exception]` - Tool execution raised exception
+  - `[:mcp, :client, :list_tools, :start]` - List tools started
+  - `[:mcp, :client, :list_tools, :stop]` - List tools completed
+  - `[:mcp, :client, :describe, :start]` - Describe started
+  - `[:mcp, :client, :describe, :stop]` - Describe completed
+
+  Measurements: `%{duration: native_time}` (for :stop events)
+  Metadata: `%{tool_name: string, instance_id: string, result: atom}` (varies by event)
   """
 
   require Logger
@@ -45,10 +60,34 @@ defmodule Prismatic.MCP.Client do
       {:ok, %{result: "Hello"}}
   """
   def execute_tool(tool_name, params, opts \\ []) do
-    with {:ok, instance} <- select_instance(opts),
-         {:ok, response} <- call_jsonrpc(instance, "tools/call", %{name: tool_name, arguments: params}, opts) do
+    start_time = System.monotonic_time()
+
+    metadata = %{
+      tool_name: tool_name,
+      instance_id: Keyword.get(opts, :instance_id)
+    }
+
+    :telemetry.execute([:mcp, :client, :execute_tool, :start], %{}, metadata)
+
+    result = with {:ok, instance} <- select_instance(opts),
+                  {:ok, response} <- call_jsonrpc(instance, "tools/call", %{name: tool_name, arguments: params}, opts) do
       {:ok, response}
     end
+
+    duration = System.monotonic_time() - start_time
+    result_type = case result do
+      {:ok, _} -> :success
+      {:error, _, _} -> :error
+      {:error, _} -> :error
+    end
+
+    :telemetry.execute(
+      [:mcp, :client, :execute_tool, :stop],
+      %{duration: duration},
+      Map.merge(metadata, %{result: result_type, instance_id: metadata.instance_id})
+    )
+
+    result
   end
 
   @doc """
@@ -60,10 +99,29 @@ defmodule Prismatic.MCP.Client do
       {:ok, [%{name: "echo", description: "Echo a message"}]}
   """
   def list_tools(opts \\ []) do
-    with {:ok, instance} <- select_instance(opts),
-         {:ok, response} <- call_jsonrpc(instance, "tools/list", %{}, opts) do
+    start_time = System.monotonic_time()
+    metadata = %{instance_id: Keyword.get(opts, :instance_id)}
+
+    :telemetry.execute([:mcp, :client, :list_tools, :start], %{}, metadata)
+
+    result = with {:ok, instance} <- select_instance(opts),
+                  {:ok, response} <- call_jsonrpc(instance, "tools/list", %{}, opts) do
       {:ok, response}
     end
+
+    duration = System.monotonic_time() - start_time
+    result_type = case result do
+      {:ok, _} -> :success
+      _ -> :error
+    end
+
+    :telemetry.execute(
+      [:mcp, :client, :list_tools, :stop],
+      %{duration: duration},
+      Map.put(metadata, :result, result_type)
+    )
+
+    result
   end
 
   @doc """
@@ -75,10 +133,29 @@ defmodule Prismatic.MCP.Client do
       {:ok, %{capabilities: ["tools", "resources"], version: "1.0.0"}}
   """
   def describe(opts \\ []) do
-    with {:ok, instance} <- select_instance(opts),
-         {:ok, response} <- call_jsonrpc(instance, "initialize", %{}, opts) do
+    start_time = System.monotonic_time()
+    metadata = %{instance_id: Keyword.get(opts, :instance_id)}
+
+    :telemetry.execute([:mcp, :client, :describe, :start], %{}, metadata)
+
+    result = with {:ok, instance} <- select_instance(opts),
+                  {:ok, response} <- call_jsonrpc(instance, "initialize", %{}, opts) do
       {:ok, response}
     end
+
+    duration = System.monotonic_time() - start_time
+    result_type = case result do
+      {:ok, _} -> :success
+      _ -> :error
+    end
+
+    :telemetry.execute(
+      [:mcp, :client, :describe, :stop],
+      %{duration: duration},
+      Map.put(metadata, :result, result_type)
+    )
+
+    result
   end
 
   @doc """
