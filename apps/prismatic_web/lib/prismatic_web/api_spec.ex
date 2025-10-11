@@ -209,7 +209,10 @@ defmodule PrismaticWeb.ApiSpec do
           "MCPState" => PrismaticWeb.Schemas.MCPSchemas.MCPState.schema(),
           "MCPTool" => PrismaticWeb.Schemas.MCPSchemas.MCPTool.schema(),
           "MCPToolsRegistry" => PrismaticWeb.Schemas.MCPSchemas.MCPToolsRegistry.schema(),
-          "MCPStateParams" => PrismaticWeb.Schemas.MCPSchemas.MCPStateParams.schema()
+          "MCPStateParams" => PrismaticWeb.Schemas.MCPSchemas.MCPStateParams.schema(),
+          # Mirror diagnostic schemas
+          "MirrorResponse" => PrismaticWeb.Schemas.MirrorSchemas.MirrorResponse.schema(),
+          "MirrorError" => PrismaticWeb.Schemas.MirrorSchemas.MirrorError.schema()
         },
         securitySchemes: %{
           "SessionCookie" => %{
@@ -312,6 +315,22 @@ defmodule PrismaticWeb.ApiSpec do
           - Legal and compliance experts
           - Financial analysis and risk assessment
           - Technical and infrastructure management
+          """
+        },
+        %{
+          name: "Diagnostics",
+          description: """
+          **Diagnostic & Development Tools**
+
+          HTTP/SSE/WebSocket mirror endpoints with chaos engineering for development,
+          testing, and debugging of client applications and infrastructure.
+
+          **Features**:
+          - Complete request echo (headers, body, params, method)
+          - Chaos engineering (delay, jitter, drop rate, status override)
+          - Session history with configurable TTL
+          - PII redaction (Authorization, Cookie headers)
+          - Rate limiting (100 req/min)
           """
         }
       ],

@@ -475,6 +475,10 @@ defmodule PrismaticWeb.Router do
 
     get "/health", ApiController, :health
     get "/metrics", ApiController, :metrics
+
+    # Mirror diagnostic endpoints - HTTP/SSE/WS echo with chaos engineering
+    match :*, "/mirror/echo", MirrorController, :echo
+    get "/mirror/stream", MirrorController, :stream
   end
 
   scope "/mcp", PrismaticWeb do
