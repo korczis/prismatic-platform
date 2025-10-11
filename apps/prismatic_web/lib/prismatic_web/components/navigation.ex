@@ -37,6 +37,7 @@ defmodule PrismaticWeb.Components.Navigation do
   """
   attr :current_page, :atom, default: nil
   attr :class, :string, default: ""
+  attr :current_user, :map, default: nil
 
   def main_navbar(assigns) do
     ~H"""
@@ -528,9 +529,9 @@ defmodule PrismaticWeb.Components.Navigation do
           
     <!-- Notifications -->
           <.notification_button id_prefix="main-nav" />
-          
+
     <!-- Profile Dropdown -->
-          <.profile_dropdown id_prefix="main-nav" />
+          <.profile_dropdown id_prefix="main-nav" current_user={@current_user} />
         </div>
       </nav>
       

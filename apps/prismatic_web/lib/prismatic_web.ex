@@ -53,6 +53,8 @@ defmodule PrismaticWeb do
       use Phoenix.LiveView,
         layout: {PrismaticWeb.Layouts, :app}
 
+      on_mount {PrismaticWeb.AuthHooks, :mount_current_user}
+
       unquote(html_helpers())
     end
   end
