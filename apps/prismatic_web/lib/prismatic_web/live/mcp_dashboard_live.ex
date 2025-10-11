@@ -629,9 +629,9 @@ defmodule PrismaticWeb.McpDashboardLive do
       <!-- Performance Overview -->
       <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
         <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
-          MCP Performance Metrics
+          MCP Gateway Performance Metrics
         </h3>
-        
+
     <!-- Performance KPIs -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
           <.mcp_stat_card
@@ -657,6 +657,277 @@ defmodule PrismaticWeb.McpDashboardLive do
             value={@uptime}
             icon="🟢"
             color="purple"
+          />
+        </div>
+      </div>
+
+    <!-- Client Metrics -->
+      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
+        <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
+          Client Operation Metrics
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Execute Tool -->
+          <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+            <h4 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+              Tool Execution
+            </h4>
+            <div class="space-y-2">
+              <div class="flex justify-between items-center">
+                <span class="text-xs text-gray-600 dark:text-gray-400">Total Requests</span>
+                <span class="text-sm font-semibold text-gray-900 dark:text-white">
+                  {Map.get(@gateway_metrics.client.execute_tool, :total, 0)}
+                </span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-xs text-gray-600 dark:text-gray-400">Success</span>
+                <span class="text-sm font-semibold text-green-600 dark:text-green-400">
+                  {Map.get(@gateway_metrics.client.execute_tool, :success, 0)}
+                </span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-xs text-gray-600 dark:text-gray-400">Errors</span>
+                <span class="text-sm font-semibold text-red-600 dark:text-red-400">
+                  {Map.get(@gateway_metrics.client.execute_tool, :error, 0)}
+                </span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-xs text-gray-600 dark:text-gray-400">Avg Duration</span>
+                <span class="text-sm font-semibold text-blue-600 dark:text-blue-400">
+                  {Map.get(@gateway_metrics.client.execute_tool, :avg_duration_ms, 0)}ms
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- List Tools -->
+          <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+            <h4 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+              Tool List Requests
+            </h4>
+            <div class="space-y-2">
+              <div class="flex justify-between items-center">
+                <span class="text-xs text-gray-600 dark:text-gray-400">Total Requests</span>
+                <span class="text-sm font-semibold text-gray-900 dark:text-white">
+                  {Map.get(@gateway_metrics.client.list_tools, :total, 0)}
+                </span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-xs text-gray-600 dark:text-gray-400">Success</span>
+                <span class="text-sm font-semibold text-green-600 dark:text-green-400">
+                  {Map.get(@gateway_metrics.client.list_tools, :success, 0)}
+                </span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-xs text-gray-600 dark:text-gray-400">Errors</span>
+                <span class="text-sm font-semibold text-red-600 dark:text-red-400">
+                  {Map.get(@gateway_metrics.client.list_tools, :error, 0)}
+                </span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-xs text-gray-600 dark:text-gray-400">Avg Duration</span>
+                <span class="text-sm font-semibold text-blue-600 dark:text-blue-400">
+                  {Map.get(@gateway_metrics.client.list_tools, :avg_duration_ms, 0)}ms
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Describe -->
+          <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+            <h4 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+              Server Description
+            </h4>
+            <div class="space-y-2">
+              <div class="flex justify-between items-center">
+                <span class="text-xs text-gray-600 dark:text-gray-400">Total Requests</span>
+                <span class="text-sm font-semibold text-gray-900 dark:text-white">
+                  {Map.get(@gateway_metrics.client.describe, :total, 0)}
+                </span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-xs text-gray-600 dark:text-gray-400">Success</span>
+                <span class="text-sm font-semibold text-green-600 dark:text-green-400">
+                  {Map.get(@gateway_metrics.client.describe, :success, 0)}
+                </span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-xs text-gray-600 dark:text-gray-400">Errors</span>
+                <span class="text-sm font-semibold text-red-600 dark:text-red-400">
+                  {Map.get(@gateway_metrics.client.describe, :error, 0)}
+                </span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-xs text-gray-600 dark:text-gray-400">Avg Duration</span>
+                <span class="text-sm font-semibold text-blue-600 dark:text-blue-400">
+                  {Map.get(@gateway_metrics.client.describe, :avg_duration_ms, 0)}ms
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    <!-- Worker Metrics -->
+      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
+        <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
+          Worker Pool & Circuit Breaker
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- HTTP Worker Metrics -->
+          <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+            <h4 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+              HTTP Worker Requests
+            </h4>
+            <div class="space-y-2">
+              <div class="flex justify-between items-center">
+                <span class="text-xs text-gray-600 dark:text-gray-400">Total Requests</span>
+                <span class="text-sm font-semibold text-gray-900 dark:text-white">
+                  {Map.get(@gateway_metrics.worker.requests, :total, 0)}
+                </span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-xs text-gray-600 dark:text-gray-400">Success</span>
+                <span class="text-sm font-semibold text-green-600 dark:text-green-400">
+                  {Map.get(@gateway_metrics.worker.requests, :success, 0)}
+                </span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-xs text-gray-600 dark:text-gray-400">Errors</span>
+                <span class="text-sm font-semibold text-red-600 dark:text-red-400">
+                  {Map.get(@gateway_metrics.worker.requests, :error, 0)}
+                </span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-xs text-gray-600 dark:text-gray-400">Circuit Open</span>
+                <span class="text-sm font-semibold text-yellow-600 dark:text-yellow-400">
+                  {Map.get(@gateway_metrics.worker.requests, :circuit_open, 0)}
+                </span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-xs text-gray-600 dark:text-gray-400">Avg Duration</span>
+                <span class="text-sm font-semibold text-blue-600 dark:text-blue-400">
+                  {Map.get(@gateway_metrics.worker.requests, :avg_duration_ms, 0)}ms
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Circuit Breaker Status -->
+          <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+            <h4 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+              Circuit Breaker Events
+            </h4>
+            <div class="space-y-2">
+              <div class="flex justify-between items-center">
+                <span class="text-xs text-gray-600 dark:text-gray-400">Success Events</span>
+                <span class="text-sm font-semibold text-green-600 dark:text-green-400">
+                  {Map.get(@gateway_metrics.worker.circuit_breaker, :success, 0)}
+                </span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-xs text-gray-600 dark:text-gray-400">Failure Events</span>
+                <span class="text-sm font-semibold text-red-600 dark:text-red-400">
+                  {Map.get(@gateway_metrics.worker.circuit_breaker, :failure, 0)}
+                </span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-xs text-gray-600 dark:text-gray-400">Circuit Opens</span>
+                <span class="text-sm font-semibold text-yellow-600 dark:text-yellow-400">
+                  {Map.get(@gateway_metrics.worker.circuit_breaker, :open, 0)}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    <!-- Cache Metrics -->
+      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
+        <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
+          Cache Performance
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+          <.mcp_stat_card
+            title="Hit Ratio"
+            value={"#{Map.get(@gateway_metrics.cache, :hit_ratio, 0.0) * 100}%"}
+            icon="🎯"
+            color="green"
+          />
+          <.mcp_stat_card
+            title="Cache Hits"
+            value={Map.get(@gateway_metrics.cache, :hits, 0)}
+            icon="✅"
+            color="blue"
+          />
+          <.mcp_stat_card
+            title="Cache Misses"
+            value={Map.get(@gateway_metrics.cache, :misses, 0)}
+            icon="❌"
+            color="yellow"
+          />
+          <.mcp_stat_card
+            title="Invalidations"
+            value={Map.get(@gateway_metrics.cache, :invalidations, 0)}
+            icon="🔄"
+            color="purple"
+          />
+        </div>
+
+    <!-- Cache by Type -->
+        <div class="mt-6">
+          <h4 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+            Cache Performance by Type
+          </h4>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <%= for {type, stats} <- Map.get(@gateway_metrics.cache, :by_type, %{}) do %>
+              <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+                <h5 class="text-xs font-medium text-gray-600 dark:text-gray-400 mb-2">
+                  {String.capitalize(to_string(type))}
+                </h5>
+                <div class="space-y-1">
+                  <div class="flex justify-between items-center">
+                    <span class="text-xs text-gray-500 dark:text-gray-400">Hits</span>
+                    <span class="text-sm font-semibold text-green-600 dark:text-green-400">
+                      {Map.get(stats, :hits, 0)}
+                    </span>
+                  </div>
+                  <div class="flex justify-between items-center">
+                    <span class="text-xs text-gray-500 dark:text-gray-400">Misses</span>
+                    <span class="text-sm font-semibold text-yellow-600 dark:text-yellow-400">
+                      {Map.get(stats, :misses, 0)}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+
+    <!-- Discovery Metrics -->
+      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
+        <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
+          Instance Discovery & Health
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <.mcp_stat_card
+            title="Total Instances"
+            value={Map.get(@gateway_metrics.discovery.instances, :total, 0)}
+            icon="🔌"
+            color="blue"
+          />
+          <.mcp_stat_card
+            title="Health Check Success"
+            value={Map.get(@gateway_metrics.discovery.health_checks, :success, 0)}
+            icon="✅"
+            color="green"
+          />
+          <.mcp_stat_card
+            title="Health Check Failures"
+            value={Map.get(@gateway_metrics.discovery.health_checks, :failure, 0)}
+            icon="⚠️"
+            color="red"
           />
         </div>
       </div>
@@ -767,17 +1038,64 @@ defmodule PrismaticWeb.McpDashboardLive do
   end
 
   defp load_performance_metrics(socket) do
+    metrics = Prismatic.MCP.Telemetry.metrics()
+
+    # Calculate requests per second from client metrics
+    client_total = metrics.client.execute_tool.total +
+                   metrics.client.list_tools.total +
+                   metrics.client.describe.total
+
+    # Calculate error rate
+    error_count = metrics.client.execute_tool.error +
+                  metrics.client.list_tools.error +
+                  metrics.client.describe.error
+    total_requests = client_total
+    error_rate = if total_requests > 0, do: Float.round(error_count / total_requests * 100, 1), else: 0.0
+
+    # Average response time across all operations
+    avg_response = (metrics.client.execute_tool.avg_duration_ms +
+                    metrics.client.list_tools.avg_duration_ms +
+                    metrics.client.describe.avg_duration_ms) / 3
+
     socket
-    |> assign(:requests_per_second, 15.3)
-    |> assign(:avg_response_time, 125)
-    |> assign(:error_rate, 2.1)
-    |> assign(:uptime, "2d 14h 32m")
+    |> assign(:gateway_metrics, metrics)
+    |> assign(:requests_per_second, calculate_rps(client_total))
+    |> assign(:avg_response_time, Float.round(avg_response, 1))
+    |> assign(:error_rate, error_rate)
+    |> assign(:uptime, calculate_uptime())
+  end
+
+  defp calculate_rps(total_requests) do
+    # Calculate requests per second based on uptime
+    # For now, use a simple calculation
+    Float.round(total_requests / 60, 1)
+  end
+
+  defp calculate_uptime do
+    # Get system uptime
+    {uptime_ms, _} = :erlang.statistics(:wall_clock)
+    uptime_seconds = div(uptime_ms, 1000)
+
+    days = div(uptime_seconds, 86_400)
+    hours = div(rem(uptime_seconds, 86_400), 3600)
+    minutes = div(rem(uptime_seconds, 3600), 60)
+
+    cond do
+      days > 0 -> "#{days}d #{hours}h #{minutes}m"
+      hours > 0 -> "#{hours}h #{minutes}m"
+      true -> "#{minutes}m"
+    end
   end
 
   defp load_introspection_data(socket) do
+    # Get system memory info
+    memory = :erlang.memory()
+    memory_mb = div(memory[:total] || 0, 1024 * 1024)
+
     socket
-    |> assign(:loaded_modules_count, 1456)
-    |> assign(:running_processes_count, 234)
+    |> assign(:loaded_modules_count, length(:code.all_loaded()))
+    |> assign(:running_processes_count, length(Process.list()))
+    |> assign(:memory_usage_mb, memory_mb)
   end
 
   defp update_server_metrics(socket), do: socket
