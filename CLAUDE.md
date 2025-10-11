@@ -785,6 +785,228 @@ mix test
 
 [Contact information to be added]
 
+## MANDATORY TAILWINDCSS USAGE
+
+**CRITICAL: ALL frontend styling MUST use TailwindCSS utility classes. Custom CSS and inline styles are STRICTLY FORBIDDEN.**
+
+### Core Styling Rules
+
+The Prismatic Platform enforces **TailwindCSS-first development** with **Flowbite component library** for all UI work:
+
+#### ✅ REQUIRED PATTERNS
+
+**TailwindCSS Utility Classes**:
+```html
+<!-- ✅ CORRECT: TailwindCSS utilities -->
+<div class="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-800 rounded-lg shadow-sm">
+  <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Dashboard</h2>
+  <span class="px-3 py-1 text-sm font-medium text-green-800 bg-green-100 rounded-full dark:bg-green-900 dark:text-green-300">
+    Active
+  </span>
+</div>
+```
+
+**Flowbite Components**:
+```html
+<!-- ✅ CORRECT: Flowbite button -->
+<button type="button" class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800">
+  Submit
+</button>
+
+<!-- ✅ CORRECT: Flowbite card -->
+<div class="block max-w-sm p-6 bg-white border border-gray-200 rounded-lg shadow hover:bg-gray-100 dark:bg-gray-800 dark:border-gray-700 dark:hover:bg-gray-700">
+  <h5 class="mb-2 text-2xl font-bold tracking-tight text-gray-900 dark:text-white">Card Title</h5>
+  <p class="font-normal text-gray-700 dark:text-gray-400">Card content here.</p>
+</div>
+```
+
+**Responsive Design**:
+```html
+<!-- ✅ CORRECT: Mobile-first responsive utilities -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+  <div class="p-4">Column 1</div>
+  <div class="p-4">Column 2</div>
+  <div class="p-4">Column 3</div>
+</div>
+
+<!-- ✅ CORRECT: Responsive text sizes -->
+<h1 class="text-2xl md:text-3xl lg:text-4xl font-bold">Responsive Heading</h1>
+```
+
+**Dark Mode Support**:
+```html
+<!-- ✅ CORRECT: Dark mode variants -->
+<div class="bg-white dark:bg-gray-900 text-gray-900 dark:text-white">
+  <p class="text-gray-600 dark:text-gray-400">Supporting text</p>
+  <button class="bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600">
+    Action
+  </button>
+</div>
+```
+
+#### ❌ FORBIDDEN PATTERNS
+
+**Inline Styles**:
+```html
+<!-- ❌ FORBIDDEN: Inline styles -->
+<div style="display: flex; padding: 16px; background-color: #f9fafb;">
+  Never use inline styles
+</div>
+
+<!-- ❌ FORBIDDEN: Style attribute with dynamic values -->
+<div style="width: <%= @dynamic_width %>px;">
+  Use TailwindCSS w-* classes instead
+</div>
+```
+
+**Custom CSS Files**:
+```css
+/* ❌ FORBIDDEN: Custom CSS in .css files */
+.my-custom-class {
+  display: flex;
+  padding: 16px;
+  background-color: #f9fafb;
+}
+
+/* ❌ FORBIDDEN: Component-specific CSS */
+.dashboard-card {
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+```
+
+**Non-Flowbite Components**:
+```html
+<!-- ❌ FORBIDDEN: Bootstrap classes -->
+<button class="btn btn-primary">Bootstrap Button</button>
+
+<!-- ❌ FORBIDDEN: Material-UI classes -->
+<div class="mdc-card">Material Card</div>
+
+<!-- ❌ FORBIDDEN: Custom component libraries -->
+<SomeOtherLibrary.Button>Don't use other libraries</SomeOtherLibrary.Button>
+```
+
+### Component Guidelines
+
+#### Flowbite Component Catalog
+
+**Always use Flowbite components** from: https://flowbite.com/docs/getting-started/introduction/
+
+**Required Components**:
+1. **Buttons** - `text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5`
+2. **Cards** - `block p-6 bg-white border border-gray-200 rounded-lg shadow hover:bg-gray-100 dark:bg-gray-800`
+3. **Forms** - `bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5`
+4. **Tables** - `w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400`
+5. **Navigation** - `flex items-center justify-between p-4 bg-white border-b dark:bg-gray-800 dark:border-gray-700`
+6. **Dropdowns** - `z-10 hidden bg-white divide-y divide-gray-100 rounded-lg shadow w-44 dark:bg-gray-700`
+7. **Modals** - `fixed top-0 left-0 right-0 z-50 hidden w-full p-4 overflow-x-hidden overflow-y-auto md:inset-0 h-[calc(100%-1rem)] max-h-full`
+8. **Alerts** - `flex items-center p-4 mb-4 text-sm text-blue-800 rounded-lg bg-blue-50 dark:bg-gray-800 dark:text-blue-400`
+9. **Badges** - `bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded dark:bg-blue-900 dark:text-blue-300`
+10. **Breadcrumbs** - `flex px-5 py-3 text-gray-700 border border-gray-200 rounded-lg bg-gray-50 dark:bg-gray-800 dark:border-gray-700`
+
+#### LiveView Integration
+
+**Phoenix Components with TailwindCSS**:
+```elixir
+# ✅ CORRECT: Function component with TailwindCSS classes
+def card(assigns) do
+  ~H"""
+  <div class="block p-6 bg-white border border-gray-200 rounded-lg shadow hover:bg-gray-100 dark:bg-gray-800 dark:border-gray-700 dark:hover:bg-gray-700">
+    <h5 class="mb-2 text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
+      <%= @title %>
+    </h5>
+    <p class="font-normal text-gray-700 dark:text-gray-400">
+      <%= render_slot(@inner_block) %>
+    </p>
+  </div>
+  """
+end
+
+# ❌ FORBIDDEN: Component with inline styles
+def bad_card(assigns) do
+  ~H"""
+  <div style="padding: 24px; background: white; border-radius: 8px;">
+    <%= @title %>
+  </div>
+  """
+end
+```
+
+### Chart.js Integration
+
+**Real-time Charts with TailwindCSS Container**:
+```html
+<!-- ✅ CORRECT: Chart.js with TailwindCSS container -->
+<div class="p-4 bg-white border border-gray-200 rounded-lg shadow-sm dark:bg-gray-800 dark:border-gray-700">
+  <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Operations per Second</h3>
+  <canvas id="operations-chart" class="w-full h-64" phx-hook="McpChart" data-chart-type="line"></canvas>
+</div>
+```
+
+**JavaScript Hook with TailwindCSS-styled Chart**:
+```javascript
+// ✅ CORRECT: Chart.js configuration with TailwindCSS colors
+Hooks.McpChart = {
+  mounted() {
+    const ctx = this.el.getContext('2d');
+    this.chart = new Chart(ctx, {
+      type: this.el.dataset.chartType,
+      data: {
+        labels: [],
+        datasets: [{
+          label: 'Operations/sec',
+          data: [],
+          borderColor: '#3b82f6', // TailwindCSS blue-500
+          backgroundColor: 'rgba(59, 130, 246, 0.1)', // TailwindCSS blue-500 with opacity
+          tension: 0.4
+        }]
+      },
+      options: {
+        plugins: {
+          legend: {
+            labels: {
+              color: '#1f2937' // TailwindCSS gray-800
+            }
+          }
+        }
+      }
+    });
+  }
+};
+```
+
+### Enforcement Rules
+
+**Pre-commit Checks**:
+- ❌ Block commits with `style=` attributes
+- ❌ Block commits with custom `.css` files (except `app.css` with TailwindCSS directives)
+- ❌ Block commits with non-Flowbite component classes
+- ✅ Allow TailwindCSS utility classes
+- ✅ Allow Flowbite component classes
+
+**Code Review Requirements**:
+1. All HTML templates MUST use TailwindCSS utilities
+2. All components MUST follow Flowbite design patterns
+3. All responsive design MUST use Tailwind breakpoints (`sm:`, `md:`, `lg:`, `xl:`, `2xl:`)
+4. All dark mode support MUST use `dark:` variants
+5. All colors MUST use TailwindCSS color palette
+
+**Testing Requirements**:
+- Test Flowbite component rendering
+- Test responsive breakpoints
+- Test dark mode variants
+- Test accessibility (ARIA labels, keyboard navigation)
+
+### Resources
+
+- **TailwindCSS Documentation**: https://tailwindcss.com/docs
+- **Flowbite Components**: https://flowbite.com/docs/getting-started/introduction/
+- **Flowbite Phoenix Components**: Use Flowbite classes in Phoenix.Component
+- **Chart.js Integration**: https://www.chartjs.org/docs/latest/
+
+**Key Principle**: "If it's not a TailwindCSS utility or Flowbite component class, don't use it."
+
 ## MANDATORY NAVIGATION & UI RULES
 
 **CRITICAL: Navigation system (topbar, navbar, dropdowns) MUST remain functional at ALL times. Rozmrdávání navigace je ABSOLUTNĚ NEPŘIJATELNÉ.**

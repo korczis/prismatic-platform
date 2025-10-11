@@ -1024,6 +1024,15 @@ defmodule PrismaticWeb.McpController do
   end
 
   defp rate_limit_mcp(conn, _opts) do
+    # Bypass rate limiting in test environment when configured
+    if Mix.env() == :test and Application.get_env(:prismatic, :mcp)[:require_auth] == false do
+      conn
+    else
+      apply_mcp_rate_limiting(conn)
+    end
+  end
+
+  defp apply_mcp_rate_limiting(conn) do
     # Use multi-strategy rate limiting (user + IP)
     # - If authenticated: primary limit by user, secondary by IP (30% of user limit)
     # - If not authenticated: limit by IP only

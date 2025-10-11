@@ -37,12 +37,8 @@ config :prismatic, :mcp,
   # Disable authentication for test environment
   require_auth: false,
   # Rate limiting configuration (generous limits for testing)
-  rate_limit: %{
-    # 60 second window
-    window_ms: 60_000,
-    # 1000 requests per window (high for parallel tests)
-    max: 1000
-  },
+  # Set to 10000 requests/minute to avoid rate limiting during tests
+  rate_limit_max_requests: 10_000,
   # Maximum concurrent executions
   max_concurrent_executions: 10,
   # Test default society and room

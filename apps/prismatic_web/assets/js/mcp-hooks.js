@@ -331,6 +331,190 @@ export const MCPHooks = {
         this.chart.destroy();
       }
     }
+  },
+
+  /**
+   * MCP System Chart
+   * Real-time CPU and Memory usage for MCP coordination system
+   */
+  MCPSystemChart: {
+    mounted() {
+      const ctx = this.el.getContext('2d');
+
+      this.chart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: [],
+          datasets: [{
+            label: 'CPU %',
+            data: [],
+            borderColor: 'rgb(99, 102, 241)', // Indigo-500
+            backgroundColor: 'rgba(99, 102, 241, 0.1)',
+            tension: 0.4,
+            fill: true,
+            yAxisID: 'y'
+          }, {
+            label: 'Memory MB',
+            data: [],
+            borderColor: 'rgb(236, 72, 153)', // Pink-500
+            backgroundColor: 'rgba(236, 72, 153, 0.1)',
+            tension: 0.4,
+            fill: true,
+            yAxisID: 'y1'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: {
+            mode: 'index',
+            intersect: false
+          },
+          scales: {
+            y: {
+              type: 'linear',
+              display: true,
+              position: 'left',
+              beginAtZero: true,
+              max: 100,
+              title: {
+                display: true,
+                text: 'CPU %'
+              }
+            },
+            y1: {
+              type: 'linear',
+              display: true,
+              position: 'right',
+              beginAtZero: true,
+              title: {
+                display: true,
+                text: 'Memory MB'
+              },
+              grid: {
+                drawOnChartArea: false
+              }
+            }
+          },
+          plugins: {
+            legend: {
+              display: true,
+              position: 'top'
+            },
+            tooltip: {
+              mode: 'index',
+              intersect: false
+            }
+          }
+        }
+      });
+
+      // Handle real-time updates from LiveView
+      this.handleEvent('update-charts', (data) => {
+        const chartData = data.data;
+
+        // Format timestamps
+        const labels = chartData.timestamps.map(ts => {
+          const date = new Date(ts);
+          return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        });
+
+        this.chart.data.labels = labels;
+        this.chart.data.datasets[0].data = chartData.cpu;
+        this.chart.data.datasets[1].data = chartData.memory;
+        this.chart.update('none'); // No animation for smoother real-time updates
+      });
+    },
+
+    destroyed() {
+      if (this.chart) {
+        this.chart.destroy();
+      }
+    }
+  },
+
+  /**
+   * MCP Activity Chart
+   * Real-time agent and task activity tracking
+   */
+  MCPActivityChart: {
+    mounted() {
+      const ctx = this.el.getContext('2d');
+
+      this.chart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: [],
+          datasets: [{
+            label: 'Active Agents',
+            data: [],
+            borderColor: 'rgb(34, 197, 94)', // Green-500
+            backgroundColor: 'rgba(34, 197, 94, 0.1)',
+            tension: 0.4,
+            fill: true
+          }, {
+            label: 'Queued Tasks',
+            data: [],
+            borderColor: 'rgb(251, 146, 60)', // Orange-500
+            backgroundColor: 'rgba(251, 146, 60, 0.1)',
+            tension: 0.4,
+            fill: true
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: {
+            mode: 'index',
+            intersect: false
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                precision: 0
+              },
+              title: {
+                display: true,
+                text: 'Count'
+              }
+            }
+          },
+          plugins: {
+            legend: {
+              display: true,
+              position: 'top'
+            },
+            tooltip: {
+              mode: 'index',
+              intersect: false
+            }
+          }
+        }
+      });
+
+      // Handle real-time updates from LiveView
+      this.handleEvent('update-charts', (data) => {
+        const chartData = data.data;
+
+        // Format timestamps
+        const labels = chartData.timestamps.map(ts => {
+          const date = new Date(ts);
+          return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        });
+
+        this.chart.data.labels = labels;
+        this.chart.data.datasets[0].data = chartData.agents;
+        this.chart.data.datasets[1].data = chartData.tasks;
+        this.chart.update('none'); // No animation for smoother real-time updates
+      });
+    },
+
+    destroyed() {
+      if (this.chart) {
+        this.chart.destroy();
+      }
+    }
   }
 };
 

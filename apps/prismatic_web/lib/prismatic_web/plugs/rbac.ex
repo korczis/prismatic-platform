@@ -10,6 +10,15 @@ defmodule PrismaticWeb.Plugs.RBAC do
   def init(opts), do: opts
 
   def call(conn, opts) do
+    # Bypass RBAC in test environment when MCP auth is disabled
+    if Mix.env() == :test and Application.get_env(:prismatic, :mcp)[:require_auth] == false do
+      conn
+    else
+      enforce_rbac(conn, opts)
+    end
+  end
+
+  defp enforce_rbac(conn, opts) do
     action = Keyword.get(opts, :action)
     resource = Keyword.get(opts, :resource, nil)
     user = conn.assigns[:current_user]

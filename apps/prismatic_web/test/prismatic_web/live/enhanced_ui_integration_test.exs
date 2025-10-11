@@ -174,7 +174,6 @@ defmodule PrismaticWeb.Live.EnhancedUIIntegrationTest do
       assert html =~ "Intel Commander" || html =~ "INTELLIGENCE_COMMANDER"
     end
   end
-  end
 
   describe "Cross-System Navigation Integration" do
     test "navigation between systems maintains context", %{conn: conn} do

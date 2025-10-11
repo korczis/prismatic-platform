@@ -476,6 +476,11 @@ defmodule PrismaticWeb.Auth.LoginLive do
           <p class="mt-2">
             © 2025 Prismatic Platform. All rights reserved.
           </p>
+          <p class="mt-2">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+              v<%= Application.spec(:prismatic, :vsn) %>
+            </span>
+          </p>
         </div>
       </div>
     </div>

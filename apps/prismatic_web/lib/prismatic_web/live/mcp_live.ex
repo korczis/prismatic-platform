@@ -984,19 +984,31 @@ defmodule PrismaticWeb.McpLive do
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 p-6">
         <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Real-time Performance</h3>
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <!-- CPU & Memory Chart Placeholder -->
+          <!-- CPU & Memory Chart -->
           <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-4">
-            <h4 class="text-sm font-medium text-gray-600 dark:text-gray-400 mb-3">CPU & Memory (60s)</h4>
-            <div class="h-48 flex items-center justify-center text-gray-400 dark:text-gray-500">
-              📊 Chart.js integration (CPU/Memory over time)
+            <h4 class="text-sm font-medium text-gray-600 dark:text-gray-400 mb-3">System Resources (60s)</h4>
+            <div class="h-48">
+              <canvas
+                id="mcp-system-chart"
+                phx-hook="MCPSystemChart"
+                phx-update="ignore"
+                data-chart-type="line"
+              >
+              </canvas>
             </div>
           </div>
 
-          <!-- Agent & Task Activity Chart Placeholder -->
+          <!-- Agent & Task Activity Chart -->
           <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-4">
-            <h4 class="text-sm font-medium text-gray-600 dark:text-gray-400 mb-3">Activity (60s)</h4>
-            <div class="h-48 flex items-center justify-center text-gray-400 dark:text-gray-500">
-              📊 Chart.js integration (Agents/Tasks over time)
+            <h4 class="text-sm font-medium text-gray-600 dark:text-gray-400 mb-3">Agent Activity (60s)</h4>
+            <div class="h-48">
+              <canvas
+                id="mcp-activity-chart"
+                phx-hook="MCPActivityChart"
+                phx-update="ignore"
+                data-chart-type="line"
+              >
+              </canvas>
             </div>
           </div>
         </div>
