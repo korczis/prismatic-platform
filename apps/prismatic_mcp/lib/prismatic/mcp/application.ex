@@ -23,6 +23,9 @@ defmodule Prismatic.MCP.Application do
       # Cache - ETS-based response caching
       {Prismatic.MCP.Cache, []},
 
+      # Context Manager - Shared state storage (Phase 4)
+      {Prismatic.MCP.Context, []},
+
       # Discovery Service - Instance registry (GenServer + ETS)
       {Prismatic.MCP.Discovery, []},
 

@@ -309,6 +309,54 @@ eventSource.onmessage = (event) => {
 };
 ```
 
+### Context Manager (Shared State)
+
+Cross-instance shared state storage with TTL management:
+
+```elixir
+alias Prismatic.MCP.Context
+
+# Store session data (default 30min TTL)
+Context.put("session:user123", %{user_id: 123, role: :admin}, namespace: "session")
+
+# Store task state (default 1h TTL)
+Context.put("task:abc", %{status: :running, progress: 0.5}, namespace: "task")
+
+# Store config (no expiration)
+Context.put("app:version", "1.0.0", namespace: "config")
+
+# Retrieve values
+{:ok, session} = Context.get("session:user123", namespace: "session")
+
+# Atomic updates (e.g., counter)
+Context.update("counter", fn
+  nil -> 1
+  count -> count + 1
+end)
+
+# List all keys in namespace
+keys = Context.list_keys(namespace: "session")
+
+# Get statistics
+stats = Context.stats()
+# => %{
+#   total_entries: 42,
+#   by_namespace: %{session: 10, task: 5, cache: 25, config: 2},
+#   expired_entries: 3
+# }
+
+# Clear namespace
+Context.clear(namespace: "session")
+```
+
+**Namespaces and Default TTLs**:
+- `session` - 30 minutes
+- `task` - 1 hour
+- `cache` - 5 minutes
+- `config` - no expiration
+
+Custom TTL: `Context.put("key", "value", ttl: 600)`  # 10 minutes
+
 ### LiveDashboard Integration
 
 Access real-time monitoring at `http://localhost:4000/mcp` (Performance tab):
@@ -388,10 +436,12 @@ Phase 2 targets (verified through testing):
 - **Auto-Integration** - Discovery, health checks, cache invalidation
 - **Test Coverage** - 33 tests (24 PubSub + 9 streaming)
 
-### Phase 4: Context Manager (Planned)
-- Shared context storage
-- Context TTL management
-- Automatic cleanup
+### Phase 4: Context Manager (✅ Complete)
+- **Shared State Storage** - ETS-backed cross-instance state management
+- **TTL Management** - Namespace-based automatic expiration
+- **Atomic Operations** - Thread-safe updates with conflict resolution
+- **4 Namespaces** - Session (30min), Task (1h), Cache (5min), Config (no TTL)
+- **Test Coverage** - 37 tests (storage, TTL, atomic operations, cleanup)
 
 ### Phase 5: Capability Registry (Planned)
 - Dynamic capability discovery
