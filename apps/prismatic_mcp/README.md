@@ -357,6 +357,61 @@ Context.clear(namespace: "session")
 
 Custom TTL: `Context.put("key", "value", ttl: 600)`  # 10 minutes
 
+### Capability Registry (Feature Discovery)
+
+Dynamic capability discovery and version compatibility:
+
+```elixir
+alias Prismatic.MCP.Capability
+
+# Register instance capabilities
+Capability.register("instance-1", %{
+  name: "tools",
+  version: "1.2.3",
+  features: ["execute", "list", "describe"],
+  requirements: %{"mcp-core" => "~> 1.0"}
+})
+
+# Find instances supporting a capability
+instances = Capability.find_instances("tools")
+# => ["instance-1", "instance-2", "instance-3"]
+
+# Find with version constraint
+instances = Capability.find_instances("tools", version: "~> 1.0")
+# => ["instance-1", "instance-2"]  # Only 1.x versions
+
+# Find with required features
+instances = Capability.find_instances("tools",
+  version: ">= 1.2.0",
+  features: ["execute", "list", "describe"]
+)
+
+# Check compatibility between instances
+case Capability.check_compatibility("instance-1", "instance-2") do
+  {:ok, compatible_caps} ->
+    IO.puts("Compatible: #{inspect(compatible_caps)}")
+  {:error, incompatible} ->
+    IO.puts("Incompatible: #{inspect(incompatible)}")
+end
+
+# List all capabilities
+all_caps = Capability.list_all()
+# => %{
+#   "instance-1" => [%{name: "tools", version: "1.2.3", ...}],
+#   "instance-2" => [%{name: "resources", version: "2.0.0", ...}]
+# }
+```
+
+**Version Constraints**:
+- `"~> 1.2"` - Compatible with 1.2.x (>= 1.2.0 and < 1.3.0)
+- `">= 1.0.0"` - Greater than or equal to 1.0.0
+- `"> 1.0.0"` - Strictly greater than 1.0.0
+- `"1.2.3"` - Exact version match
+
+**Compatibility Rules**:
+- Two versions are compatible if they share the same major version
+- Instances can negotiate features based on supported capabilities
+
 ### LiveDashboard Integration
 
 Access real-time monitoring at `http://localhost:4000/mcp` (Performance tab):
@@ -443,10 +498,13 @@ Phase 2 targets (verified through testing):
 - **4 Namespaces** - Session (30min), Task (1h), Cache (5min), Config (no TTL)
 - **Test Coverage** - 37 tests (storage, TTL, atomic operations, cleanup)
 
-### Phase 5: Capability Registry (Planned)
-- Dynamic capability discovery
-- Version compatibility checking
-- Feature negotiation
+### Phase 5: Capability Registry (✅ Complete)
+- **Feature Discovery** - Dynamic capability registration and querying
+- **Semantic Versioning** - Full semver support (major.minor.patch)
+- **Version Constraints** - ~>, >=, >, exact match support
+- **Compatibility Checking** - Cross-instance version validation
+- **Feature Matching** - Query by required features
+- **Test Coverage** - 35 tests (registration, discovery, compatibility, versioning)
 
 ### Phase 6: Router + Orchestrator (Planned)
 - Leader election

@@ -26,6 +26,9 @@ defmodule Prismatic.MCP.Application do
       # Context Manager - Shared state storage (Phase 4)
       {Prismatic.MCP.Context, []},
 
+      # Capability Registry - Feature discovery (Phase 5)
+      {Prismatic.MCP.Capability, []},
+
       # Discovery Service - Instance registry (GenServer + ETS)
       {Prismatic.MCP.Discovery, []},
 
