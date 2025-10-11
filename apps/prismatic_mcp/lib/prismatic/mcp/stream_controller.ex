@@ -32,13 +32,8 @@ defmodule Prismatic.MCP.StreamController do
 
   alias Prismatic.MCP.{Stream, PubSub}
 
-  @doc """
-  Stream events from a specific topic.
-
-  ## Parameters
-
-  - `topic` - One of: "mcp:system", "mcp:coordination", "mcp:tools", "mcp:cache"
-  """
+  # GET /stream/:topic - Stream events from a specific topic
+  # Parameters: topic (one of: "mcp:system", "mcp:coordination", "mcp:tools", "mcp:cache")
   get "/stream/:topic" do
     topic = conn.params["topic"]
 
@@ -61,11 +56,8 @@ defmodule Prismatic.MCP.StreamController do
     end
   end
 
-  @doc """
-  Stream all MCP events from all topics.
-
-  Subscribes to all topics simultaneously and merges events.
-  """
+  # GET /stream/all - Stream all MCP events from all topics
+  # Subscribes to all topics simultaneously and merges events
   get "/stream/all" do
     conn =
       conn

@@ -949,113 +949,129 @@ defmodule PrismaticWeb.Components.Navigation do
   end
 
   attr :id_prefix, :string, default: ""
+  attr :current_user, :map, default: nil
 
   def profile_dropdown(assigns) do
     assigns = assign(assigns, :dropdown_id, assigns[:id_prefix] || "user-dropdown")
 
+    # Get user initials for avatar
+    assigns = assign(assigns, :user_initials, get_user_initials(assigns[:current_user]))
+
     ~H"""
-    <div class="relative">
-      <button
-        type="button"
-        data-dropdown-toggle={@dropdown_id}
-        data-dropdown-placement="bottom-end"
-        class="flex text-sm rounded-full focus:ring-4 focus:ring-indigo-300 dark:focus:ring-indigo-600 hover:bg-gray-50 dark:hover:bg-gray-800 p-1 transition-all duration-200"
-      >
-        <span class="sr-only">Open user menu</span>
-        <div class="w-8 h-8 bg-gradient-to-br from-indigo-600 to-purple-600 rounded-full flex items-center justify-center ring-2 ring-white dark:ring-gray-800">
-          <span class="text-sm font-bold text-white">A</span>
-        </div>
-      </button>
-      
-    <!-- Enhanced Dropdown menu -->
-      <div
-        id={@dropdown_id}
-        class="z-50 hidden my-4 text-base list-none bg-white divide-y divide-gray-100 rounded-xl shadow-xl dark:bg-gray-800 dark:divide-gray-600 border border-gray-200 dark:border-gray-600"
-        data-popper-placement="bottom"
-      >
-        <div class="px-4 py-3">
-          <span class="block text-sm text-gray-900 dark:text-white font-semibold">Admin User</span>
-          <span class="block text-sm text-gray-500 dark:text-gray-400 truncate">
-            admin@prismatic.storage
-          </span>
-        </div>
-        <ul class="py-2" aria-labelledby="user-menu-button">
-          <li>
-            <a
-              href="#"
+    <%= if @current_user do %>
+      <div class="relative">
+        <button
+          type="button"
+          data-dropdown-toggle={@dropdown_id}
+          data-dropdown-placement="bottom-end"
+          class="flex text-sm rounded-full focus:ring-4 focus:ring-indigo-300 dark:focus:ring-indigo-600 hover:bg-gray-50 dark:hover:bg-gray-800 p-1 transition-all duration-200"
+        >
+          <span class="sr-only">Open user menu</span>
+          <div class="w-8 h-8 bg-gradient-to-br from-indigo-600 to-purple-600 rounded-full flex items-center justify-center ring-2 ring-white dark:ring-gray-800">
+            <span class="text-sm font-bold text-white"><%= @user_initials %></span>
+          </div>
+        </button>
+
+        <!-- Enhanced Dropdown menu -->
+        <div
+          id={@dropdown_id}
+          class="z-50 hidden my-4 text-base list-none bg-white divide-y divide-gray-100 rounded-xl shadow-xl dark:bg-gray-800 dark:divide-gray-600 border border-gray-200 dark:border-gray-600"
+          data-popper-placement="bottom"
+        >
+          <div class="px-4 py-3">
+            <span class="block text-sm text-gray-900 dark:text-white font-semibold">
+              <%= @current_user.email %>
+            </span>
+            <span class="block text-xs text-gray-500 dark:text-gray-400 truncate mt-1">
+              Authenticated
+            </span>
+          </div>
+          <ul class="py-2" aria-labelledby="user-menu-button">
+            <li>
+              <.link
+                navigate="/profile"
+                class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 dark:text-gray-200 dark:hover:text-white transition-colors duration-200"
+              >
+                <div class="flex items-center">
+                  <svg class="w-4 h-4 mr-2 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                    <path
+                      fill-rule="evenodd"
+                      d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z"
+                      clip-rule="evenodd"
+                    >
+                    </path>
+                  </svg>
+                  Profile Settings
+                </div>
+              </.link>
+            </li>
+            <li>
+              <.link
+                navigate="/preferences"
+                class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 dark:text-gray-200 dark:hover:text-white transition-colors duration-200"
+              >
+                <div class="flex items-center">
+                  <svg class="w-4 h-4 mr-2 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                    <path
+                      fill-rule="evenodd"
+                      d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z"
+                      clip-rule="evenodd"
+                    >
+                    </path>
+                  </svg>
+                  Preferences
+                </div>
+              </.link>
+            </li>
+          </ul>
+          <div class="py-1">
+            <.link
+              href="/logout"
+              method="delete"
               class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 dark:text-gray-200 dark:hover:text-white transition-colors duration-200"
             >
               <div class="flex items-center">
-                <svg class="w-4 h-4 mr-2 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                <svg class="w-4 h-4 mr-2 text-red-400" fill="currentColor" viewBox="0 0 20 20">
                   <path
                     fill-rule="evenodd"
-                    d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z"
+                    d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z"
                     clip-rule="evenodd"
                   >
                   </path>
                 </svg>
-                Profile Settings
+                Sign out
               </div>
-            </a>
-          </li>
-          <li>
-            <a
-              href="#"
-              class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 dark:text-gray-200 dark:hover:text-white transition-colors duration-200"
-            >
-              <div class="flex items-center">
-                <svg class="w-4 h-4 mr-2 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
-                  <path
-                    fill-rule="evenodd"
-                    d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z"
-                    clip-rule="evenodd"
-                  >
-                  </path>
-                </svg>
-                Preferences
-              </div>
-            </a>
-          </li>
-          <li>
-            <a
-              href="#"
-              class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 dark:text-gray-200 dark:hover:text-white transition-colors duration-200"
-            >
-              <div class="flex items-center">
-                <svg class="w-4 h-4 mr-2 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
-                  <path
-                    fill-rule="evenodd"
-                    d="M3 3a1 1 0 000 2v8a2 2 0 002 2h2.586l-1.293 1.293a1 1 0 101.414 1.414L10 15.414l2.293 2.293a1 1 0 001.414-1.414L12.414 15H15a2 2 0 002-2V5a1 1 0 100-2H3zm11.707 4.707a1 1 0 00-1.414-1.414L10 9.586 8.707 8.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                    clip-rule="evenodd"
-                  >
-                  </path>
-                </svg>
-                Activity Log
-              </div>
-            </a>
-          </li>
-        </ul>
-        <div class="py-1">
-          <a
-            href="#"
-            class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 dark:text-gray-200 dark:hover:text-white transition-colors duration-200"
-          >
-            <div class="flex items-center">
-              <svg class="w-4 h-4 mr-2 text-red-400" fill="currentColor" viewBox="0 0 20 20">
-                <path
-                  fill-rule="evenodd"
-                  d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z"
-                  clip-rule="evenodd"
-                >
-                </path>
-              </svg>
-              Sign out
-            </div>
-          </a>
+            </.link>
+          </div>
         </div>
       </div>
-    </div>
+    <% else %>
+      <.link
+        navigate="/login"
+        class="inline-flex items-center justify-center px-4 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition-colors duration-200 shadow-sm hover:shadow-md"
+      >
+        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"
+          />
+        </svg>
+        Sign In
+      </.link>
+    <% end %>
     """
+  end
+
+  defp get_user_initials(nil), do: "?"
+
+  defp get_user_initials(user) do
+    user.email
+    |> String.split("@")
+    |> List.first()
+    |> String.at(0)
+    |> String.upcase()
   end
 
   @doc """
