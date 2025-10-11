@@ -24,6 +24,7 @@ import OSINTGraph from './osint-graph.js';
 import { EntityTypes } from './osint-graph.js';
 import { VoiceIO } from './voice_io_hook.js';
 import KernelHooks from './kernel-hooks.js';
+import MCPHooks from './mcp-hooks.js';
 
 const {
   ChatInterface,
@@ -2663,6 +2664,10 @@ window.addEventListener('prismatic:copy-text', (e) => {
     }
     document.body.removeChild(textarea);
   }
+},
+
+  // MCP Dashboard Hooks - Real-time Chart.js visualizations
+  ...MCPHooks
 });
 
 export { ChartUtils };

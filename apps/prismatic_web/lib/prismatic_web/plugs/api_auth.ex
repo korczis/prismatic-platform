@@ -23,12 +23,16 @@ defmodule PrismaticWeb.Plugs.APIAuth do
           nil ->
             conn
             |> put_status(401)
+            |> put_resp_content_type("application/json")
+            |> send_resp(401, Jason.encode!(%{error: "Invalid or expired token"}))
             |> halt()
         end
 
       _ ->
         conn
         |> put_status(401)
+        |> put_resp_content_type("application/json")
+        |> send_resp(401, Jason.encode!(%{error: "Missing or invalid Authorization header"}))
         |> halt()
     end
   end

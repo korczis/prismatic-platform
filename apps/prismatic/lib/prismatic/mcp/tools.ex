@@ -51,6 +51,7 @@ defmodule Prismatic.MCP.Tools do
       agent_list_tool(),
       agent_ping_tool(),
       agent_status_tool(),
+      agent_deploy_tool(),
 
       # System tools
       system_health_tool(),
@@ -428,6 +429,92 @@ defmodule Prismatic.MCP.Tools do
           }
         },
         required: ["agent_id", "name", "status"]
+      }
+    }
+  end
+
+  defp agent_deploy_tool do
+    %{
+      name: "agent.deploy",
+      description: """
+      Register agent deployment with MCP coordination system.
+
+      CRITICAL: This tool MUST be called before any agent deployment to ensure:
+      - Complete visibility in MCP Dashboard
+      - Real-time coordination with other Claude instances
+      - Automatic artifact sharing via MCP Blackboard
+      - Full audit trail of agent operations
+
+      This is the PRIMARY enforcement point for mandatory MCP integration.
+      """,
+      category: "agent",
+      requires_auth: true,
+      requires_exec_permission: true,
+      input_schema: %{
+        type: "object",
+        properties: %{
+          agent_name: %{
+            type: "string",
+            description: "Agent identifier (e.g., 'phoenix-liveview-specialist')"
+          },
+          task: %{
+            type: "string",
+            description: "Task description for the agent"
+          },
+          coordinator: %{
+            type: "string",
+            description: "Coordinator Claude instance ID (optional)"
+          },
+          estimated_duration: %{
+            type: "string",
+            description: "Estimated task duration (e.g., '15m', '2h')"
+          },
+          dependencies: %{
+            type: "array",
+            items: %{type: "string"},
+            description: "List of dependent agents",
+            default: []
+          },
+          priority: %{
+            type: "string",
+            enum: ["critical", "high", "normal", "low"],
+            description: "Deployment priority level",
+            default: "normal"
+          }
+        },
+        required: ["agent_name", "task"],
+        additionalProperties: false
+      },
+      output_schema: %{
+        type: "object",
+        properties: %{
+          success: %{type: "boolean"},
+          deployment_id: %{
+            type: "string",
+            description: "Unique deployment ID for tracking"
+          },
+          agent_name: %{type: "string"},
+          task: %{type: "string"},
+          started_at: %{
+            type: "string",
+            format: "date-time",
+            description: "Deployment start timestamp"
+          },
+          status: %{
+            type: "string",
+            enum: ["starting", "running", "completed", "failed"]
+          },
+          mcp_registered: %{
+            type: "boolean",
+            description: "Whether deployment registered with MCP"
+          },
+          broadcast_topics: %{
+            type: "array",
+            items: %{type: "string"},
+            description: "PubSub topics receiving broadcasts"
+          }
+        },
+        required: ["success", "deployment_id", "agent_name", "status", "mcp_registered"]
       }
     }
   end

@@ -521,12 +521,15 @@ defmodule PrismaticWeb.Components.Navigation do
         
     <!-- Right side actions -->
         <div class="hidden lg:flex lg:flex-1 lg:justify-end lg:items-center lg:gap-x-2">
+          <!-- MCP Status Indicator -->
+          <.mcp_status_indicator />
+
           <!-- Advanced Theme Management -->
           <PrismaticWeb.Components.ThemeManagement.advanced_theme_toggle
             id="main-nav-theme-toggle"
             size={:md}
           />
-          
+
     <!-- Notifications -->
           <.notification_button id_prefix="main-nav" />
 
@@ -926,6 +929,105 @@ defmodule PrismaticWeb.Components.Navigation do
   Renders the notification button with dropdown toggle.
   """
   attr :id_prefix, :string, default: ""
+
+  @doc """
+  MCP Status Indicator
+
+  Displays real-time status of MCP coordination system:
+  - Active Claude instances (green badge)
+  - Running agents (blue badge)
+  - Coordination alerts (red badge)
+
+  Clicking navigates to full MCP dashboard.
+  """
+  def mcp_status_indicator(assigns) do
+    # Load MCP stats from ETS table
+    assigns =
+      assigns
+      |> assign(:instance_count, count_mcp_instances())
+      |> assign(:agent_count, count_active_agents())
+      |> assign(:alert_count, count_mcp_alerts())
+
+    ~H"""
+    <.link
+      navigate="/mcp"
+      class="relative p-2.5 text-gray-400 hover:text-gray-500 dark:hover:text-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-400 focus:ring-offset-2 dark:focus:ring-offset-gray-900 transition-all duration-200 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 group"
+      title="MCP Coordination Dashboard"
+    >
+      <span class="sr-only">MCP Status</span>
+      <!-- Network/Coordination Icon -->
+      <svg
+        class="w-5 h-5 group-hover:text-indigo-500 transition-colors"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+        />
+      </svg>
+
+      <!-- Status Badges -->
+      <div class="absolute -top-1 -right-1 flex flex-col gap-0.5">
+        <!-- Instances badge (green) -->
+        <%= if @instance_count > 0 do %>
+          <span class="inline-flex items-center justify-center w-4 h-4 text-xs font-bold leading-none text-white bg-green-500 rounded-full">
+            {@instance_count}
+          </span>
+        <% end %>
+
+        <!-- Agents badge (blue) -->
+        <%= if @agent_count > 0 do %>
+          <span class="inline-flex items-center justify-center w-4 h-4 text-xs font-bold leading-none text-white bg-blue-500 rounded-full">
+            {@agent_count}
+          </span>
+        <% end %>
+
+        <!-- Alerts badge (red) -->
+        <%= if @alert_count > 0 do %>
+          <span class="inline-flex items-center justify-center w-4 h-4 text-xs font-bold leading-none text-white bg-red-500 rounded-full animate-pulse">
+            {@alert_count}
+          </span>
+        <% end %>
+      </div>
+    </.link>
+    """
+  end
+
+  defp count_mcp_instances do
+    case :ets.whereis(:mcp_instances) do
+      :undefined -> 0
+      _ref -> :ets.info(:mcp_instances, :size) || 0
+    end
+  rescue
+    _ -> 0
+  end
+
+  defp count_active_agents do
+    # Count agents from blackboard "agents" frame
+    case Prismatic.MCP.Blackboard.frame_stats("agents") do
+      {:ok, stats} -> Map.get(stats, :total, 0)
+      {:error, _} -> 0
+    end
+  rescue
+    _ -> 0
+  end
+
+  defp count_mcp_alerts do
+    # Count coordination alerts from blackboard
+    case Prismatic.MCP.Blackboard.query("coordination",
+           filter: %{"type" => "alert"},
+           limit: 100
+         ) do
+      {:ok, entries} -> length(entries)
+      {:error, _} -> 0
+    end
+  rescue
+    _ -> 0
+  end
 
   def notification_button(assigns) do
     assigns = assign(assigns, :dropdown_id, assigns[:id_prefix] || "notification-dropdown")
