@@ -1,6 +1,9 @@
 defmodule PrismaticStorage.Telemetry.PrometheusExporterTest do
   use ExUnit.Case, async: false
 
+  @moduletag :slow
+  @moduletag :integration
+
   alias PrismaticStorage.Telemetry.PrometheusExporter
 
   describe "PrometheusExporter.export/1" do

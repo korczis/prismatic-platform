@@ -2,6 +2,9 @@ defmodule PrismaticStorage.Telemetry.RealDataCollectorTest do
   use ExUnit.Case, async: false
   use PropCheck
 
+  @moduletag :slow
+  @moduletag :integration
+
   alias PrismaticStorage.Telemetry.RealDataCollector
 
   describe "RealDataCollector GenServer" do

@@ -87,14 +87,14 @@ defmodule PrismaticWeb.AgentDetailLive do
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
       <!-- Breadcrumbs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <.auto_breadcrumb
+        <%!-- <.auto_breadcrumb
           current_page={:agent_detail}
           current_path={~p"/agents/#{@agent.id}"}
           page_title={@agent.name}
           parent_pages={[
-            %{name: "Agent Registry", path: ~p"/agents"}
+          %{name: "Agent Registry", path: ~p"/agents"}
           ]}
-        />
+        /> --%>
       </div>
       
     <!-- Agent Header -->

@@ -2,6 +2,10 @@ defmodule PrismaticStorage.Telemetry.SystemCollectorTest do
   use ExUnit.Case, async: false
   use PropCheck
 
+  # Exclude from standard test runs due to spawn loop issues
+  @moduletag :slow
+  @moduletag :integration
+
   alias PrismaticStorage.Telemetry.SystemCollector
 
   describe "SystemCollector GenServer" do

@@ -12,7 +12,6 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
 
   use PrismaticWeb, :live_view
 
-  alias PrismaticWeb.Accounts
   alias PrismaticWeb.Ops.AuditStore
   alias PrismaticWeb.Ops.CommandBroker
 

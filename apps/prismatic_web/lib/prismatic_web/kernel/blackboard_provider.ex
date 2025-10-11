@@ -25,7 +25,6 @@ defmodule PrismaticWeb.Kernel.BlackboardProvider do
   """
 
   require Logger
-  alias Prismatic.Kernel.Blackboard
 
   @type metrics :: %{
           message_count: non_neg_integer(),

@@ -25,10 +25,10 @@ defmodule Prismatic.Social.Loaders.ModalitiesLoader do
   """
   use GenServer
   require Logger
+  import Ecto.Query
 
   alias Prismatic.Repo
   alias Prismatic.Social.{Modality, ModalitiesRegistry}
-  import Ecto.Query
 
   @telemetry_prefix [:prismatic, :modalities_loader]
 
@@ -158,7 +158,14 @@ defmodule Prismatic.Social.Loaders.ModalitiesLoader do
 
           # Detect orphaned modalities (in DB but not in registry)
           registry_code_ids = MapSet.new(modality_list, & &1.code_id)
-          db_code_ids = Repo.all(Modality) |> Enum.map(& &1.code_id) |> MapSet.new()
+
+          # Optimized: Query only code_id column instead of loading full records
+          db_code_ids =
+            Modality
+            |> select([m], m.code_id)
+            |> Repo.all()
+            |> MapSet.new()
+
           orphaned_code_ids = MapSet.difference(db_code_ids, registry_code_ids)
 
           if MapSet.size(orphaned_code_ids) > 0 do
@@ -258,10 +265,11 @@ defmodule Prismatic.Social.Loaders.ModalitiesLoader do
 
     # Get the latest version of this modality (if any)
     existing_modality =
-      Modality
-      |> Ecto.Query.where([m], m.code_id == ^code_id)
-      |> Ecto.Query.order_by([m], desc: m.version)
-      |> Ecto.Query.limit(1)
+      from(m in Modality,
+        where: m.code_id == ^code_id,
+        order_by: [desc: m.version],
+        limit: 1
+      )
       |> Repo.one()
 
     attrs = %{

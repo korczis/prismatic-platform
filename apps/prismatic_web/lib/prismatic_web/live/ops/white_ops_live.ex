@@ -122,10 +122,9 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
 
   @impl true
   def handle_event("select_app", %{"app_id" => app_id}, socket) do
-    {:noreply,
-     socket
-     |> select_application(app_id, nil)
-     |> push_patch(to: ~p"/ops/white?app=#{app_id}")}
+    # Navigate to SEO-friendly dedicated execution route
+    route = get_app_execution_route(app_id)
+    {:noreply, push_navigate(socket, to: route)}
   end
 
   @impl true
@@ -632,4 +631,17 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
   defp society_status_text(:offline), do: "Offline"
   defp society_status_text(:checking), do: "Checking..."
   defp society_status_text(_), do: "Unknown"
+
+  # Map application IDs to SEO-friendly execution routes
+  defp get_app_execution_route("reconnaissance"), do: "/ops/white/reconnaissance"
+  defp get_app_execution_route("anomaly_scanner"), do: "/ops/white/anomaly-scanner"
+  defp get_app_execution_route("compliance_verifier"), do: "/ops/white/compliance-verifier"
+  defp get_app_execution_route("public_records"), do: "/ops/white/public-records"
+  defp get_app_execution_route("media_monitor"), do: "/ops/white/media-monitor"
+  defp get_app_execution_route("academic_research"), do: "/ops/white/academic-research"
+  defp get_app_execution_route("legal_framework"), do: "/ops/white/legal-framework"
+  defp get_app_execution_route("transparency_reporter"), do: "/ops/white/transparency-reporter"
+  defp get_app_execution_route("ethics_reviewer"), do: "/ops/white/ethics-reviewer"
+  defp get_app_execution_route("data_privacy"), do: "/ops/white/data-privacy"
+  defp get_app_execution_route(app_id), do: "/ops/white/#{app_id |> String.replace("_", "-")}"
 end

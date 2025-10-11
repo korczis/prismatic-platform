@@ -497,11 +497,11 @@ defmodule PrismaticWeb.KernelDashboardEnhancedLive do
     <div class="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50 dark:from-gray-900 dark:to-blue-900">
       <!-- Enhanced Header -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <.auto_breadcrumb
+        <%!-- <.auto_breadcrumb
           current_page={:kernel}
           current_path="/kernel"
           page_title="Enhanced Kernel Dashboard"
-        />
+        /> --%>
       </div>
 
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">

@@ -305,14 +305,17 @@ defmodule Prismatic.MCP.Blackboard do
   @impl true
   def handle_info(:ttl_cleanup, state) do
     # Clean up expired messages
-    expired_count =
+    expired_entries =
       @ets_table
       |> :ets.match_object({:_, :_})
       |> Enum.filter(fn {{_frame, _key}, message} -> message_expired?(message) end)
-      |> Enum.each(fn {{frame, key}, _message} ->
-        :ets.delete(@ets_table, {frame, key})
-      end)
-      |> length()
+
+    expired_count = length(expired_entries)
+
+    # Delete expired entries
+    Enum.each(expired_entries, fn {{frame, key}, _message} ->
+      :ets.delete(@ets_table, {frame, key})
+    end)
 
     if expired_count > 0 do
       Logger.debug("Blackboard TTL cleanup: removed #{expired_count} expired messages")

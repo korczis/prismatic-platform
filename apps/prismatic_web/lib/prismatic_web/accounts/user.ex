@@ -12,6 +12,12 @@ defmodule PrismaticWeb.Accounts.User do
     field(:password_reset_required, :boolean, default: false)
     field(:confirmed_at, :naive_datetime)
 
+    # Account lockout fields
+    field(:failed_login_attempts, :integer, default: 0)
+    field(:last_failed_login_at, :utc_datetime)
+    field(:locked_at, :utc_datetime)
+    field(:locked_until, :utc_datetime)
+
     has_many(:api_tokens, PrismaticWeb.Accounts.ApiToken)
     has_many(:role_bindings, PrismaticWeb.Accounts.RoleBinding)
     has_many(:audit_events, PrismaticWeb.Accounts.AuditEvent, foreign_key: :actor_id)
@@ -133,7 +139,15 @@ defmodule PrismaticWeb.Accounts.User do
     |> validate_required([:email])
     |> validate_format(:email, ~r/^[^\s]+@[^\s]+$/, message: "must have the @ sign and no spaces")
     |> validate_length(:email, max: 160)
+    |> normalize_email()
     |> maybe_validate_unique_email(opts)
+  end
+
+  defp normalize_email(changeset) do
+    case get_change(changeset, :email) do
+      nil -> changeset
+      email -> put_change(changeset, :email, String.downcase(email))
+    end
   end
 
   defp validate_password(changeset, opts) do

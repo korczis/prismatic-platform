@@ -185,11 +185,54 @@ defmodule Prismatic.MCP.Context do
     GenServer.call(__MODULE__, {:clear, opts})
   end
 
+  # Private Helpers
+
+  defp do_put_internal(key, value, opts) do
+    namespace = Keyword.get(opts, :namespace, "cache")
+    ttl = Keyword.get(opts, :ttl, Map.get(@default_ttls, String.to_atom(namespace)))
+    metadata = Keyword.get(opts, :metadata, %{})
+
+    now = DateTime.utc_now()
+    expires_at = if ttl, do: DateTime.add(now, ttl, :second), else: nil
+
+    entry = %{
+      key: key,
+      value: value,
+      namespace: namespace,
+      created_at: now,
+      expires_at: expires_at,
+      metadata: metadata
+    }
+
+    full_key = {namespace, key}
+    :ets.insert(@table_name, {full_key, entry})
+
+    Logger.debug("Context stored: #{namespace}/#{key} (TTL: #{inspect(ttl)})")
+
+    :telemetry.execute(
+      [:mcp, :context, :put],
+      %{},
+      %{namespace: namespace, ttl: ttl}
+    )
+
+    :ok
+  end
+
   # Server Callbacks
 
   @impl true
   def init(_opts) do
-    table = :ets.new(@table_name, [:named_table, :public, :set, {:read_concurrency, true}])
+    # Handle existing table (e.g., from test environment or restart)
+    table = case :ets.whereis(@table_name) do
+      :undefined ->
+        # Create new table
+        :ets.new(@table_name, [:named_table, :public, :set, {:read_concurrency, true}])
+
+      tid ->
+        # Table already exists (reuse it)
+        Logger.info("Reusing existing ETS table: #{inspect(tid)}")
+        tid
+    end
 
     # Schedule periodic cleanup
     schedule_cleanup()
@@ -265,19 +308,19 @@ defmodule Prismatic.MCP.Context do
           if expired?(entry) do
             # Expired, treat as nil
             new_value = update_fn.(nil)
-            put(key, new_value, opts)
+            do_put_internal(key, new_value, opts)
             {:ok, new_value}
           else
             # Update existing
             new_value = update_fn.(entry.value)
-            put(key, new_value, opts)
+            do_put_internal(key, new_value, opts)
             {:ok, new_value}
           end
 
         [] ->
           # New entry
           new_value = update_fn.(nil)
-          put(key, new_value, opts)
+          do_put_internal(key, new_value, opts)
           {:ok, new_value}
       end
 
@@ -316,9 +359,8 @@ defmodule Prismatic.MCP.Context do
         Logger.info("Context cleared: all namespaces")
 
       namespace ->
-        # Clear specific namespace
-        match_spec = [{{namespace, :_}, :_}]
-        :ets.match_delete(@table_name, match_spec)
+        # Clear specific namespace - use correct pattern (not a list!)
+        :ets.match_delete(@table_name, {{namespace, :_}, :_})
         Logger.info("Context cleared: #{namespace}")
     end
 

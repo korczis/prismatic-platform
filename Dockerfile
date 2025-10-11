@@ -63,6 +63,7 @@ COPY apps/social_agents/mix.exs apps/social_agents/
 COPY apps/social_test_support/mix.exs apps/social_test_support/
 COPY apps/social_ui/mix.exs apps/social_ui/
 COPY apps/social_vault/mix.exs apps/social_vault/
+COPY apps/prismatic_mcp/mix.exs apps/prismatic_mcp/
 
 # Fetch dependencies with cache mount for faster builds
 RUN --mount=type=cache,id=mix-cache,sharing=locked,target=/root/.mix \

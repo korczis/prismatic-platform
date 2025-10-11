@@ -60,6 +60,191 @@ The Prismatic Platform has **38+ specialized agents** organized hierarchically:
 
 See `.claude/AGENT_REGISTRY.md` and `.claude/agents/registry.md` for complete agent specifications.
 
+## 🔗 CRITICAL: MANDATORY MCP COORDINATION PROTOCOL
+
+**⚡ ALL AGENT OPERATIONS MUST USE MCP FOR COORDINATION AND COMMUNICATION**
+
+The Prismatic Platform enforces **Model Context Protocol (MCP)** for all multi-agent operations, enabling real-time coordination between Claude Code instances, distributed task execution, and comprehensive context sharing.
+
+### Mandatory MCP Integration Rules
+
+**EVERY agent deployment and coordination MUST follow these rules:**
+
+1. **BEFORE deploying any agent** → Register intent via `POST /api/mcp/exec`
+2. **DURING agent execution** → Broadcast progress via `mcp:agents` PubSub topic
+3. **AFTER agent completion** → Share results via `mcp:artifacts` topic
+4. **WHEN coordinating multiple agents** → Use `mcp:coordination` for task distribution
+5. **ALL agent discussions** → Must be visible in MCP Blackboard frames
+
+### MCP Infrastructure
+
+**Server Endpoint**: `http://localhost:4000/api/mcp/`
+
+**Available Endpoints**:
+- `GET /api/mcp/describe` - Discover MCP server capabilities
+- `GET /api/mcp/state` - Query current system state and active agents
+- `GET /api/mcp/tools` - List available MCP tools
+- `POST /api/mcp/exec` - Execute agent deployment or coordination tasks
+- `GET /api/mcp/events` - Subscribe to real-time agent events (SSE)
+- `POST /api/mcp/jsonrpc` - JSON-RPC 2.0 interface for advanced operations
+
+**PubSub Topics**:
+- `mcp:system` - System-wide coordination and health
+- `mcp:agents` - Agent lifecycle, progress, and status
+- `mcp:coordination` - Multi-instance task distribution
+- `mcp:artifacts` - Shared code, reports, and results
+
+**MCP Blackboard Frames** (6 shared knowledge spaces):
+- `agents` - Agent status, capabilities, current assignments
+- `tasks` - Task assignments, priorities, and progress tracking
+- `coordination` - Multi-agent coordination messages and workflows
+- `shared_knowledge` - Learnings, patterns, and insights discovered during execution
+- `artifacts` - Generated code, reports, test results, documentation
+- `chat` - Agent-to-agent communication and discussions
+
+### Agent Coordination Workflow
+
+**Standard Multi-Agent Coordination Pattern**:
+
+```elixir
+# Step 1: Register Agent Deployment Intent
+POST /api/mcp/exec
+{
+  "tool": "agent.deploy",
+  "args": {
+    "agent_name": "phoenix-liveview-specialist",
+    "task": "Implement real-time dashboard with Chart.js",
+    "coordinator": "claude-instance-1",
+    "estimated_duration": "30m",
+    "dependencies": ["database-core-specialist", "ui-flowbite-specialist"]
+  }
+}
+
+# Step 2: Broadcast Progress Updates
+Phoenix.PubSub.broadcast(Prismatic.PubSub, "mcp:agents", {
+  :agent_progress,
+  %{
+    agent: "phoenix-liveview-specialist",
+    progress: 50,
+    status: "implementing",
+    current_step: "Creating LiveView module",
+    artifacts: ["dashboard_live.ex"]
+  }
+})
+
+# Step 3: Request Coordination with Other Agents
+Phoenix.PubSub.broadcast(Prismatic.PubSub, "mcp:coordination", {
+  :coordination_request,
+  %{
+    from_agent: "phoenix-liveview-specialist",
+    to_agent: "database-core-specialist",
+    request_type: "schema_verification",
+    payload: %{tables: ["metrics", "system_health"]}
+  }
+})
+
+# Step 4: Share Completed Artifacts
+Phoenix.PubSub.broadcast(Prismatic.PubSub, "mcp:artifacts", {
+  :artifact_created,
+  %{
+    agent: "phoenix-liveview-specialist",
+    artifact_type: "liveview_module",
+    path: "apps/prismatic_web/lib/prismatic_web/live/dashboard_live.ex",
+    dependencies: ["metrics_schema.ex"],
+    test_coverage: "95%"
+  }
+})
+
+# Step 5: Mark Agent Completion
+POST /api/mcp/exec
+{
+  "tool": "agent.complete",
+  "args": {
+    "agent_name": "phoenix-liveview-specialist",
+    "status": "success",
+    "artifacts": ["dashboard_live.ex", "dashboard_live_test.exs"],
+    "metrics": {
+      "duration": "28m",
+      "test_coverage": "95%",
+      "quality_score": "9.2/10"
+    }
+  }
+}
+```
+
+### Multi-Claude Instance Coordination
+
+**Use Cases Requiring MCP Coordination**:
+
+1. **Parallel Development** - Multiple Claude instances working on different features simultaneously
+2. **Distributed Testing** - Test suite execution across multiple instances (75% time savings)
+3. **Code Review Distribution** - Parallel review of large PRs (66% time savings)
+4. **Cross-Domain Integration** - Coordinating storage, web, analytics, and LLM agents
+5. **Emergency Response** - Rapid deployment of specialized agent teams
+
+**Discovery and Registration**:
+
+```bash
+# Claude Instance 1 registers itself
+curl -X POST http://localhost:4000/api/mcp/exec \
+  -H "Content-Type: application/json" \
+  -d '{
+    "tool": "instance.register",
+    "args": {
+      "instance_id": "claude-main-dev",
+      "capabilities": ["elixir", "phoenix", "testing", "documentation"],
+      "available": true,
+      "max_concurrent_tasks": 3
+    }
+  }'
+
+# Claude Instance 2 discovers available instances
+curl http://localhost:4000/api/mcp/describe
+
+# Claude Instance 2 requests task coordination
+curl -X POST http://localhost:4000/api/mcp/exec \
+  -H "Content-Type: application/json" \
+  -d '{
+    "tool": "coordination.request",
+    "args": {
+      "task": "Implement authentication tests",
+      "required_capabilities": ["elixir", "testing"],
+      "priority": "high"
+    }
+  }'
+```
+
+### Real-Time Event Streaming
+
+**Subscribe to Agent Events** (Server-Sent Events):
+
+```bash
+# Monitor all agent activity in real-time
+curl -N http://localhost:4000/api/mcp/events?filter=agents
+
+# Monitor coordination messages
+curl -N http://localhost:4000/api/mcp/events?filter=coordination
+
+# Monitor artifact creation
+curl -N http://localhost:4000/api/mcp/events?filter=artifacts
+```
+
+### Enforcement and Compliance
+
+**This MCP coordination protocol is MANDATORY for all agent operations:**
+
+- ❌ **FORBIDDEN**: Agent deployment without MCP registration
+- ❌ **FORBIDDEN**: Multi-agent coordination without PubSub broadcasting
+- ❌ **FORBIDDEN**: Artifact sharing outside MCP Blackboard
+- ✅ **REQUIRED**: All agent deployments via `/orchestrate` or Task tool must register with MCP
+- ✅ **REQUIRED**: Real-time progress updates for all long-running agent operations
+- ✅ **REQUIRED**: Artifact sharing through `mcp:artifacts` topic for reusability
+
+**For complete MCP documentation, see**:
+- `.claude/mcp/MCP-USAGE-GUIDE.md` - Complete usage guide for Claude Code
+- `.claude/mcp/inter-instance-communication-architecture.md` - Technical architecture
+- `.claude/AGENT_REGISTRY.md` - Agent-specific MCP integration rules
+
 ## Intelligent Slash Commands
 
 The platform provides powerful AI-assisted development commands with **automatic agent discovery** and **iterative query refinement**:

@@ -25,10 +25,10 @@ defmodule Prismatic.Social.Loaders.TraitsLoader do
   """
   use GenServer
   require Logger
+  import Ecto.Query
 
   alias Prismatic.Repo
   alias Prismatic.Social.{Trait, TraitsRegistry}
-  import Ecto.Query
 
   @telemetry_prefix [:prismatic, :traits_loader]
 
@@ -157,7 +157,14 @@ defmodule Prismatic.Social.Loaders.TraitsLoader do
 
           # Detect orphaned traits (in DB but not in registry)
           registry_code_ids = MapSet.new(trait_list, & &1.code_id)
-          db_code_ids = Repo.all(Trait) |> Enum.map(& &1.code_id) |> MapSet.new()
+
+          # Optimized: Query only code_id column instead of loading full records
+          db_code_ids =
+            Trait
+            |> select([t], t.code_id)
+            |> Repo.all()
+            |> MapSet.new()
+
           orphaned_code_ids = MapSet.difference(db_code_ids, registry_code_ids)
 
           if MapSet.size(orphaned_code_ids) > 0 do
@@ -250,10 +257,11 @@ defmodule Prismatic.Social.Loaders.TraitsLoader do
 
     # Get the latest version of this trait (if any)
     existing_trait =
-      Trait
-      |> Ecto.Query.where([t], t.code_id == ^code_id)
-      |> Ecto.Query.order_by([t], desc: t.version)
-      |> Ecto.Query.limit(1)
+      from(t in Trait,
+        where: t.code_id == ^code_id,
+        order_by: [desc: t.version],
+        limit: 1
+      )
       |> Repo.one()
 
     # Convert tuple range to list for JSON serialization

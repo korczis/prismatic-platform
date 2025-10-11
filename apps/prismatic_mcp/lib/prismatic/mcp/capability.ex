@@ -315,9 +315,18 @@ defmodule Prismatic.MCP.Capability do
   end
 
   defp parse_version(version) do
-    version
-    |> String.split(".")
-    |> Enum.map(&String.to_integer/1)
+    parts =
+      version
+      |> String.split(".")
+      |> Enum.map(&String.to_integer/1)
+
+    # Pad with zeros if less than 3 parts
+    case length(parts) do
+      3 -> parts
+      2 -> parts ++ [0]
+      1 -> parts ++ [0, 0]
+      _ -> [0, 0, 0]
+    end
   end
 
   defp features_match?(_available, []), do: true

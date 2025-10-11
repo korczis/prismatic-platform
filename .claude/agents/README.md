@@ -11,6 +11,92 @@
 
 This directory contains specialized AI agents designed to provide expert assistance for all aspects of the Prismatic Storage platform development, from core trait system implementation to advanced real-time dashboard development.
 
+## 🔗 CRITICAL: MANDATORY MCP COORDINATION PROTOCOL
+
+**⚡ ALL AGENT DEPLOYMENTS, DISCUSSIONS, AND COORDINATION MUST USE MCP**
+
+The Prismatic Platform enforces **Model Context Protocol (MCP)** for all agent operations. This is **NON-NEGOTIABLE** and applies to every agent interaction, deployment, and coordination workflow.
+
+### Mandatory MCP Integration Rules
+
+**EVERY single agent operation MUST follow these rules:**
+
+1. **BEFORE deploying any agent** → Register via `POST /api/mcp/exec` with `agent.deploy` tool
+2. **DURING agent execution** → Broadcast progress via `mcp:agents` PubSub topic
+3. **DURING agent discussions** → All communication visible in MCP Blackboard `chat` frame
+4. **AFTER agent completion** → Share results via `mcp:artifacts` topic
+5. **WHEN coordinating multiple agents** → Use `mcp:coordination` for task distribution
+
+### MCP Registration Example
+
+**Before deploying any agent from this directory:**
+
+```bash
+# Step 1: Register agent deployment intent
+curl -X POST http://localhost:4000/api/mcp/exec \
+  -H "Content-Type: application/json" \
+  -d '{
+    "tool": "agent.deploy",
+    "args": {
+      "agent_name": "phoenix-liveview-specialist",
+      "task": "Implement real-time dashboard",
+      "coordinator": "claude-instance-main",
+      "estimated_duration": "30m",
+      "category": "UI/UX Development Specialists"
+    }
+  }'
+
+# Step 2: During execution - broadcast progress
+# (Handled automatically by agent infrastructure)
+
+# Step 3: After completion - share artifacts
+# (Handled automatically by agent infrastructure)
+```
+
+### Agent Discussion Protocol
+
+**All agent discussions MUST be recorded in MCP Blackboard:**
+
+```elixir
+# Example: Agent-to-agent communication
+Phoenix.PubSub.broadcast(Prismatic.PubSub, "mcp:coordination", {
+  :agent_discussion,
+  %{
+    from: "storage-architect",
+    to: "database-specialist",
+    topic: "Schema optimization for audit logs",
+    message: "Recommend BRIN index for timestamp columns",
+    priority: "medium",
+    requires_response: true
+  }
+})
+```
+
+### Multi-Agent Coordination Requirements
+
+**When multiple agents coordinate (e.g., "Building Real-time Dashboard"):**
+
+1. **Coordinator Agent Registration** - First agent registers as coordinator
+2. **Dependent Agent Discovery** - Query MCP state for available agents
+3. **Task Distribution** - Broadcast task assignments via `mcp:coordination`
+4. **Progress Synchronization** - All agents broadcast progress to `mcp:agents`
+5. **Artifact Sharing** - Results shared via `mcp:artifacts` for next agent
+
+### Enforcement
+
+- ❌ **FORBIDDEN**: Agent deployment without MCP registration
+- ❌ **FORBIDDEN**: Agent discussions outside MCP Blackboard
+- ❌ **FORBIDDEN**: Multi-agent coordination without PubSub broadcasting
+- ✅ **REQUIRED**: All agent operations via MCP infrastructure
+- ✅ **REQUIRED**: Real-time visibility of agent status and progress
+- ✅ **REQUIRED**: Artifact sharing through MCP for reusability
+
+**Complete MCP Documentation**:
+- [MCP Usage Guide](../mcp/MCP-USAGE-GUIDE.md) - Complete usage instructions
+- [MCP Architecture](../mcp/inter-instance-communication-architecture.md) - Technical design
+- [Main CLAUDE.md](../../CLAUDE.md#-critical-mandatory-mcp-coordination-protocol) - Project-level MCP rules
+- [.claude README](../README.md#-critical-mandatory-mcp-coordination-protocol) - Overview
+
 ## 🤖 Agent Architecture
 
 ### Agent Categories

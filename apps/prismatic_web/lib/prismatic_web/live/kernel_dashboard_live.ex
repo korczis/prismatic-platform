@@ -340,11 +340,11 @@ defmodule PrismaticWeb.KernelDashboardLive do
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
       <!-- Breadcrumbs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <.auto_breadcrumb
+        <%!-- <.auto_breadcrumb
           current_page={:kernel}
           current_path="/kernel"
           page_title="Kernel Dashboard"
-        />
+        /> --%>
       </div>
       
     <!-- Page Header -->

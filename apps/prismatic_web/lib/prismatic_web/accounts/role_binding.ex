@@ -4,9 +4,12 @@ defmodule PrismaticWeb.Accounts.RoleBinding do
 
   import Ecto.Changeset
 
+  @primary_key {:id, :binary_id, autogenerate: true}
+  @foreign_key_type :binary_id
+
   schema "role_bindings" do
-    belongs_to(:user, PrismaticWeb.Accounts.User)
-    belongs_to(:role, PrismaticWeb.Accounts.Role)
+    belongs_to(:user, PrismaticWeb.Accounts.User, type: :binary_id)
+    belongs_to(:role, PrismaticWeb.Accounts.Role, type: :binary_id)
 
     timestamps(type: :utc_datetime)
   end

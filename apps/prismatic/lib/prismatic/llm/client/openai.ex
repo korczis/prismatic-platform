@@ -133,7 +133,7 @@ defmodule Prismatic.LLM.Client.OpenAI do
   end
 
   @impl Behaviour
-  def stream_chat(messages, opts \\ []) do
+  def stream_chat(_messages, _opts \\ []) do
     # Streaming not yet implemented - return error
     Logger.warning("[OpenAI] Streaming not yet implemented, falling back to regular chat")
     {:error, :streaming_not_implemented}
@@ -292,30 +292,30 @@ defmodule Prismatic.LLM.Client.OpenAI do
     {:error, :invalid_response}
   end
 
-  # Parse streaming response
-  defp parse_stream_response(stream) do
-    Stream.map(stream, fn chunk ->
-      parse_stream_chunk(chunk)
-    end)
-  end
+  # Parse streaming response - Reserved for future streaming implementation
+  # defp parse_stream_response(stream) do
+  #   Stream.map(stream, fn chunk ->
+  #     parse_stream_chunk(chunk)
+  #   end)
+  # end
 
-  defp parse_stream_chunk({:data, %{"choices" => [choice | _]} = chunk}) do
-    delta = choice["delta"] || %{}
-    finish_reason = parse_finish_reason(choice["finish_reason"])
+  # defp parse_stream_chunk({:data, %{"choices" => [choice | _]} = chunk}) do
+  #   delta = choice["delta"] || %{}
+  #   finish_reason = parse_finish_reason(choice["finish_reason"])
 
-    %{
-      content: delta["content"] || "",
-      finish_reason: finish_reason,
-      metadata: %{
-        id: chunk["id"],
-        model: chunk["model"],
-        function_call: delta["function_call"]
-      }
-    }
-  end
+  #   %{
+  #     content: delta["content"] || "",
+  #     finish_reason: finish_reason,
+  #     metadata: %{
+  #       id: chunk["id"],
+  #       model: chunk["model"],
+  #       function_call: delta["function_call"]
+  #     }
+  #   }
+  # end
 
-  defp parse_stream_chunk({:done, _}), do: %{content: "", finish_reason: :stop, metadata: %{}}
-  defp parse_stream_chunk(_), do: %{content: "", finish_reason: nil, metadata: %{}}
+  # defp parse_stream_chunk({:done, _}), do: %{content: "", finish_reason: :stop, metadata: %{}}
+  # defp parse_stream_chunk(_), do: %{content: "", finish_reason: nil, metadata: %{}}
 
   defp parse_finish_reason("stop"), do: :stop
   defp parse_finish_reason("length"), do: :length

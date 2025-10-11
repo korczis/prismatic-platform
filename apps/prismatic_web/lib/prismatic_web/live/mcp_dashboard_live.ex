@@ -1,78 +1,123 @@
-defmodule PrismaticWeb.McpDashboardLive do
+defmodule PrismaticWeb.MCPDashboardLive do
   @moduledoc """
-  Model Context Protocol (MCP) Dashboard LiveView.
+  MCP Coordination Dashboard LiveView.
 
-  Provides comprehensive monitoring and management of the MCP server including:
-  - Real-time server status and capabilities
-  - Active sessions and client connections
-  - Tool execution monitoring and metrics
-  - Resource management and introspection
-  - Event stream monitoring
-  - Performance analytics and health checks
+  Real-time monitoring and management dashboard for MCP agent coordination:
+  - Active agents and their deployment status
+  - Task assignments and progress tracking
+  - Coordination requests between agents
+  - Blackboard frame contents explorer
+  - System health metrics
+  - Real-time event log with PubSub integration
+
+  Integrates with MCP CoordinationController endpoints and subscribes to:
+  - mcp:system - System-wide coordination and health events
+  - mcp:agents - Agent lifecycle, progress, and status updates
+  - mcp:coordination - Multi-agent coordination messages
+  - mcp:artifacts - Shared code, reports, and results
   """
 
   use PrismaticWeb, :live_view
+  require Logger
 
   import PrismaticWeb.Components.Navigation
+  alias Prismatic.MCP.Blackboard
 
   @impl true
   def mount(_params, _session, socket) do
     if connected?(socket) do
-      # Subscribe to MCP events
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "mcp:server")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "mcp:tools")
-      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "mcp:events")
+      # Subscribe to all MCP coordination topics for real-time updates
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "mcp:system")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "mcp:agents")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "mcp:coordination")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "mcp:artifacts")
 
-      # Start periodic updates
+      Logger.info("MCP Dashboard connected - subscribed to all MCP coordination topics")
+
+      # Start periodic metrics updates
       :timer.send_interval(5000, self(), :update_metrics)
     end
 
     socket =
       socket
-      |> assign(:page_title, "MCP Dashboard")
+      |> assign(:page_title, "MCP Coordination Dashboard")
       |> assign(:current_page, :mcp)
-      |> assign(:active_tab, "overview")
+      |> assign(:active_agents, [])
+      |> assign(:active_tasks, [])
+      |> assign(:event_log, [])
+      |> assign(:system_health, %{})
+      |> assign(:blackboard_frame, "agents")
+      |> assign(:frame_contents, [])
+      |> assign(:last_updated, DateTime.utc_now())
       |> assign(:loading, true)
-      |> assign(:error, nil)
-      |> load_initial_data()
+      |> fetch_mcp_state()
+      |> assign(:loading, false)
 
     {:ok, socket}
   end
 
   @impl true
-  def handle_params(params, _url, socket) do
-    tab = params["tab"] || "overview"
-    {:noreply, assign(socket, :active_tab, tab)}
+  def handle_params(_params, _url, socket) do
+    {:noreply, socket}
+  end
+
+  # User interaction events
+  @impl true
+  def handle_event("select_frame", %{"frame" => frame}, socket) do
+    {:noreply, assign(socket, :blackboard_frame, frame) |> fetch_frame_contents()}
   end
 
   @impl true
-  def handle_event("switch_tab", %{"tab" => tab}, socket) do
-    route =
-      case tab do
-        "sessions" -> ~p"/mcp/sessions"
-        "tools" -> ~p"/mcp/tools"
-        "introspection" -> ~p"/mcp/introspection"
-        "events" -> ~p"/mcp/events"
-        "performance" -> ~p"/mcp/performance"
-        _ -> ~p"/mcp"
-      end
+  def handle_event("refresh_state", _params, socket) do
+    {:noreply, fetch_mcp_state(socket) |> add_event("Manual refresh triggered", :info)}
+  end
 
-    {:noreply, push_patch(socket, to: route)}
+  # Real-time MCP coordination events
+  @impl true
+  def handle_info({:agent_deployed, agent_data}, socket) do
+    socket =
+      socket
+      |> add_agent(agent_data)
+      |> add_event("Agent deployed: #{agent_data.agent_name}", :success)
+      |> assign(:last_updated, DateTime.utc_now())
+
+    {:noreply, socket}
   end
 
   @impl true
-  def handle_event("refresh_data", _params, socket) do
-    {:noreply, load_initial_data(socket)}
+  def handle_info({:agent_completed, completion_data}, socket) do
+    socket =
+      socket
+      |> update_agent_status(completion_data)
+      |> add_event("Agent completed: #{completion_data.agent_name} (#{completion_data.status})", :success)
+      |> assign(:last_updated, DateTime.utc_now())
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_info({:coordination_request, request_data}, socket) do
+    socket =
+      socket
+      |> add_event("Coordination request: #{request_data.task}", :info)
+      |> assign(:last_updated, DateTime.utc_now())
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_info({:artifacts_shared, artifact_data}, socket) do
+    socket =
+      socket
+      |> add_event("Artifacts shared by #{artifact_data.agent} (#{length(artifact_data.artifacts)} files)", :info)
+      |> assign(:last_updated, DateTime.utc_now())
+
+    {:noreply, socket}
   end
 
   @impl true
   def handle_info(:update_metrics, socket) do
-    socket =
-      socket
-      |> update_server_metrics()
-      |> update_performance_data()
-
-    {:noreply, socket}
+    {:noreply, fetch_mcp_state(socket)}
   end
 
   @impl true
@@ -81,11 +126,11 @@ defmodule PrismaticWeb.McpDashboardLive do
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
       <!-- Breadcrumbs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <.auto_breadcrumb
+        <%!-- <.auto_breadcrumb
           current_page={:mcp}
           current_path="/mcp"
           page_title="MCP Dashboard"
-        />
+        /> --%>
       </div>
       
     <!-- Page Header -->
@@ -1216,5 +1261,85 @@ defmodule PrismaticWeb.McpDashboardLive do
       <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
     </div>
     """
+  end
+
+  # MCP Coordination-specific helper functions
+
+  defp fetch_mcp_state(socket) do
+    # Query agents from blackboard
+    agents = case Blackboard.query("agents") do
+      {:ok, messages} -> Enum.map(messages, & &1.value)
+      _ -> []
+    end
+
+    # Query tasks from blackboard
+    tasks = case Blackboard.query("tasks") do
+      {:ok, messages} -> Enum.map(messages, & &1.value)
+      _ -> []
+    end
+
+    # Get system health
+    {uptime_ms, _} = :erlang.statistics(:wall_clock)
+    system_health = %{
+      "status" => "healthy",
+      "uptime_seconds" => div(uptime_ms, 1000),
+      "memory_mb" => div(:erlang.memory(:total), 1024 * 1024)
+    }
+
+    socket
+    |> assign(:active_agents, agents)
+    |> assign(:active_tasks, tasks)
+    |> assign(:system_health, system_health)
+    |> fetch_frame_contents()
+  end
+
+  defp fetch_frame_contents(socket) do
+    frame = socket.assigns.blackboard_frame
+
+    case Blackboard.query(frame) do
+      {:ok, messages} ->
+        frame_contents = Enum.map(messages, fn msg ->
+          %{
+            key: msg.key,
+            value: msg.value,
+            priority: msg.priority,
+            timestamp: msg.timestamp,
+            tags: msg.tags
+          }
+        end)
+        assign(socket, :frame_contents, frame_contents)
+
+      _ ->
+        assign(socket, :frame_contents, [])
+    end
+  end
+
+  defp add_agent(socket, agent_data) do
+    agents = [agent_data | socket.assigns.active_agents]
+    assign(socket, :active_agents, agents)
+  end
+
+  defp update_agent_status(socket, completion_data) do
+    agents = Enum.map(socket.assigns.active_agents, fn agent ->
+      if agent.agent_name == completion_data.agent_name do
+        Map.put(agent, :status, completion_data.status)
+      else
+        agent
+      end
+    end)
+
+    assign(socket, :active_agents, agents)
+  end
+
+  defp add_event(socket, message, level) do
+    event = %{
+      message: message,
+      level: level,
+      timestamp: DateTime.utc_now()
+    }
+
+    # Keep last 50 events
+    events = [event | socket.assigns.event_log] |> Enum.take(50)
+    assign(socket, :event_log, events)
   end
 end

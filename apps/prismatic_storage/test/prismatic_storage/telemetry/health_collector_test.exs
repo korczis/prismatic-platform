@@ -2,6 +2,9 @@ defmodule PrismaticStorage.Telemetry.HealthCollectorTest do
   use ExUnit.Case, async: false
   use PropCheck
 
+  @moduletag :slow
+  @moduletag :integration
+
   alias PrismaticStorage.Telemetry.HealthCollector
 
   describe "HealthCollector GenServer" do

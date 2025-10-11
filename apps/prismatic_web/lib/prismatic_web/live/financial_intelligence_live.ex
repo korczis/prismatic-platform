@@ -186,11 +186,11 @@ defmodule PrismaticWeb.FinancialIntelligenceLive do
     <div class="bg-indigo-900 shadow-xl rounded-lg p-6 mb-8 text-white">
       <div class="flex items-center justify-between">
         <div>
-          <.auto_breadcrumb
+          <%!-- <.auto_breadcrumb
             current_page={:financial_intelligence}
             current_path="/financial-intelligence"
             page_title="Financial Intelligence"
-          />
+          /> --%>
           <h1 class="text-3xl font-bold leading-tight tracking-tight flex items-center">
             <svg class="w-8 h-8 mr-3 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
               <path d="M4 4a2 2 0 00-2 2v4a2 2 0 002 2V6h10a2 2 0 00-2-2H4zm2 6a2 2 0 012-2h8a2 2 0 012 2v4a2 2 0 01-2 2H8a2 2 0 01-2-2v-4zm6 4a2 2 0 100-4 2 2 0 000 4z" />

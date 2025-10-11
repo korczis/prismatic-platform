@@ -13,8 +13,6 @@ defmodule PrismaticWeb.Schemas.SocietyAgent do
 
   alias Prismatic.Repo
   alias PrismaticWeb.Schemas.Society
-  alias PrismaticWeb.Schemas.SocietyCollaboration
-  alias PrismaticWeb.Schemas.SocietyTask
 
   @type agent_role :: :leader | :specialist | :worker | :advisor | :observer | :coordinator
   @type agent_status :: :active | :inactive | :busy | :unavailable | :suspended

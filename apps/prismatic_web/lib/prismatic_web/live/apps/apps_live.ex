@@ -17,7 +17,6 @@ defmodule PrismaticWeb.Apps.AppsLive do
   alias PrismaticWeb.Accounts.Permissions
   alias PrismaticWeb.Apps
   alias PrismaticWeb.Components.AppsComponents
-  alias PrismaticWeb.Schemas.AppRegistry
 
   require Logger
 

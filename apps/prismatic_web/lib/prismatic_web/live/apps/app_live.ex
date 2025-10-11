@@ -14,7 +14,6 @@ defmodule PrismaticWeb.Apps.AppLive do
 
   alias PrismaticWeb.Apps
   alias PrismaticWeb.Components.AppsComponents
-  alias PrismaticWeb.Schemas.AppRegistry
 
   @impl true
   def mount(%{"slug" => slug}, _session, socket) do

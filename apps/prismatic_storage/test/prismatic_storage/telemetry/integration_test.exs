@@ -1,6 +1,10 @@
 defmodule PrismaticStorage.Telemetry.IntegrationTest do
   use ExUnit.Case, async: false
 
+  # Exclude from standard test runs - integration tests
+  @moduletag :slow
+  @moduletag :integration
+
   alias PrismaticStorage.Telemetry.SystemCollector
   alias PrismaticStorage.Telemetry.HealthCollector
   alias PrismaticStorage.Telemetry.OperationCollector

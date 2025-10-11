@@ -2,6 +2,9 @@ defmodule PrismaticStorage.Telemetry.OperationCollectorTest do
   use ExUnit.Case, async: false
   use PropCheck
 
+  @moduletag :slow
+  @moduletag :integration
+
   alias PrismaticStorage.Telemetry.OperationCollector
 
   describe "OperationCollector GenServer" do

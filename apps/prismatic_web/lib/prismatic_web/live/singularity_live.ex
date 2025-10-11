@@ -9,7 +9,6 @@ defmodule PrismaticWeb.SingularityLive do
 
   use PrismaticWeb, :live_view
 
-  alias PrismaticWeb.Components.Navigation
   alias PrismaticWeb.Components.TypographyComponents
 
   @consciousness_levels [

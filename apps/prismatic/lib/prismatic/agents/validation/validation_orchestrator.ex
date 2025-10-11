@@ -761,13 +761,14 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
           {:error, _} -> start_validation_agent(agent_type, agent_id, custom_state)
         end
 
-      {:ok, :unhealthy} ->
-        # Restart unhealthy agent
-        start_validation_agent(agent_type, agent_id, custom_state)
-
-      {:error, :not_found} ->
-        # Start new agent
-        start_validation_agent(agent_type, agent_id, custom_state)
+      # TODO: Uncomment when check_agent_health returns these error types
+      # {:ok, :unhealthy} ->
+      #   # Restart unhealthy agent
+      #   start_validation_agent(agent_type, agent_id, custom_state)
+      #
+      # {:error, :not_found} ->
+      #   # Start new agent
+      #   start_validation_agent(agent_type, agent_id, custom_state)
     end
   end
 
@@ -1419,8 +1420,6 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
     do: {:ok, :published}
 
   defp get_validation_session_status(_session_id), do: {:error, :not_implemented}
-  defp calculate_session_progress(_session_status), do: 0.0
-  defp estimate_completion_time(_session_status), do: DateTime.utc_now()
   defp get_validation_session(_session_id), do: {:error, :not_implemented}
   defp cancel_active_validations(_session), do: {:ok, :cancelled}
   defp update_session_status(_session, _status, _reason), do: {:ok, :updated}

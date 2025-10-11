@@ -22,8 +22,6 @@ defmodule PrismaticWeb.DueDiligenceLive do
 
   use PrismaticWeb, :live_view
 
-  alias Prismatic.Agents.Societies.DueDiligenceSociety
-  alias Prismatic.OSINT.DDInvestigation
   alias Prismatic.OSINT.Finding
   alias Prismatic.OSINT.Summary
   alias PrismaticWeb.Contexts.Investigations

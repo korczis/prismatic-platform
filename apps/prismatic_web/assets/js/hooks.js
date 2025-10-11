@@ -979,6 +979,65 @@ const Hooks = {
   MarketShareChart: {
     /* ... */
   }, // unchanged
+
+  // Security - Countdown Timer for rate limiting and account lockout
+  CountdownTimer: {
+    mounted() {
+      this.startCountdown();
+    },
+
+    updated() {
+      this.startCountdown();
+    },
+
+    destroyed() {
+      if (this.timer) {
+        clearInterval(this.timer);
+      }
+    },
+
+    startCountdown() {
+      // Clear existing timer
+      if (this.timer) {
+        clearInterval(this.timer);
+      }
+
+      const unlockTimeStr = this.el.dataset.unlockTime;
+      if (!unlockTimeStr) {
+        this.el.textContent = "Error: No unlock time";
+        return;
+      }
+
+      const unlockTime = new Date(unlockTimeStr);
+
+      this.timer = setInterval(() => {
+        const now = new Date();
+        const diff = unlockTime - now;
+
+        if (diff <= 0) {
+          this.el.textContent = "Unlocked! Refreshing...";
+          clearInterval(this.timer);
+          
+          // Refresh page after brief delay
+          setTimeout(() => {
+            window.location.reload();
+          }, 1000);
+        } else {
+          const hours = Math.floor(diff / 3600000);
+          const minutes = Math.floor((diff % 3600000) / 60000);
+          const seconds = Math.floor((diff % 60000) / 1000);
+
+          if (hours > 0) {
+            this.el.textContent = `${hours}h ${minutes}m ${seconds}s`;
+          } else if (minutes > 0) {
+            this.el.textContent = `${minutes}m ${seconds}s`;
+          } else {
+            this.el.textContent = `${seconds}s`;
+          }
+        }
+      }, 1000);
+    }
+  },
 };
 
 Object.assign(Hooks, OSINTCharts);
@@ -2608,3 +2667,4 @@ window.addEventListener('prismatic:copy-text', (e) => {
 
 export { ChartUtils };
 export default Hooks;
+

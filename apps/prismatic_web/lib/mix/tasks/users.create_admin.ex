@@ -11,8 +11,6 @@ defmodule Mix.Tasks.Users.CreateAdmin do
 
   use Mix.Task
 
-  import Ecto.Query
-
   alias PrismaticWeb.Accounts.Role
   alias PrismaticWeb.Accounts.RoleBinding
   alias PrismaticWeb.Accounts.User

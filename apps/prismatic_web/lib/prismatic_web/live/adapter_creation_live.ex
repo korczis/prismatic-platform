@@ -177,11 +177,11 @@ defmodule PrismaticWeb.AdapterCreationLive do
   def render(assigns) do
     ~H"""
     <!-- Breadcrumb Navigation -->
-    <.auto_breadcrumb
+    <%!-- <.auto_breadcrumb
       current_page={:adapters}
       current_path="/adapters/new"
       page_title="Create New Adapter"
-    />
+    /> --%>
 
     <!-- Page Header -->
     <div class="bg-white dark:bg-gray-900 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700 p-6 mb-8">

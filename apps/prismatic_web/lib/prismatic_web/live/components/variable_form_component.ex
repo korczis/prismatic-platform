@@ -34,8 +34,6 @@ defmodule PrismaticWeb.PromptEditorLive.Components.VariableFormComponent do
 
   import PrismaticWeb.CoreComponents
 
-  alias PrismaticWeb.Prompts.VariableValidator
-
   @doc """
   Renders the variable form component.
 

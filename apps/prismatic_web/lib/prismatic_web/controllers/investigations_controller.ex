@@ -9,7 +9,6 @@ defmodule PrismaticWeb.InvestigationsController do
   use PrismaticWeb, :controller
 
   alias PrismaticWeb.Contexts.Investigations
-  alias PrismaticWeb.Schemas.Investigation
 
   # Enterprise configuration
 

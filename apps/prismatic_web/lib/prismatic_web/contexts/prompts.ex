@@ -34,8 +34,6 @@ defmodule PrismaticWeb.Contexts.Prompts do
   import Ecto.Query, warn: false
 
   alias PrismaticWeb.Prompts.Renderer
-  alias PrismaticWeb.Prompts.VariableParser
-  alias PrismaticWeb.Prompts.VariableValidator
   alias PrismaticWeb.Repo
   alias PrismaticWeb.Schemas.Prompt
   alias PrismaticWeb.Schemas.PromptRun

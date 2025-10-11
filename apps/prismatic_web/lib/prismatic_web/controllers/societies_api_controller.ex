@@ -13,9 +13,6 @@ defmodule PrismaticWeb.SocietiesApiController do
   use OpenApiSpex.ControllerSpecs
 
   alias Prismatic.Societies
-  alias Prismatic.Societies.Schema.Society
-  alias Prismatic.Societies.Schema.SocietyMember
-  alias Prismatic.Societies.Schema.SocietyTask
   alias PrismaticWeb.Schemas.SocietiesSchemas
 
   action_fallback PrismaticWeb.FallbackController

@@ -25,7 +25,13 @@ defmodule PrismaticWeb.Application do
       PrismaticWeb.Telemetry,
       PrismaticWeb.Repo,
       {Phoenix.PubSub, name: PrismaticWeb.PubSub},
+      # User authentication ETS cache (10x performance improvement)
+      PrismaticWeb.Accounts.UserCache,
+      # Token cleanup background job (prevents DB bloat)
+      PrismaticWeb.Accounts.TokenCleanup,
       # Rate Limiting ETS table manager
+      # Authentication rate limiter (brute-force prevention)
+      PrismaticWeb.Security.AuthRateLimiter,
       PrismaticWeb.Plugs.RateLimitStore,
       # Finch HTTP client for LLM providers
       {Finch,

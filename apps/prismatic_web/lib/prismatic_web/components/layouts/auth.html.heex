@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="csrf-token" content={get_csrf_token()} />
+    <.live_title default="Prismatic - Sign In" suffix="">
+      {assigns[:page_title]}
+    </.live_title>
+
+    <!-- Auth Page Meta Tags -->
+    <meta name="description" content="Sign in to Prismatic Platform - Enterprise-grade intelligence and data management." />
+    <meta property="og:title" content="Prismatic Platform - Sign In" />
+    <meta property="og:description" content="Secure authentication for Prismatic Platform." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Prismatic Platform" />
+
+    <!-- Favicons -->
+    <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16.png" />
+
+    <!-- Preload critical assets -->
+    <link rel="preload" href={~p"/assets/app.css"} as="style" />
+    <link rel="preload" href={~p"/assets/app.js"} as="script" />
+
+    <link phx-track-static rel="stylesheet" href={~p"/assets/app.css"} />
+    <script defer phx-track-static type="text/javascript" src={~p"/assets/app.js"}>
+    </script>
+
+    <!-- Flowbite theme and dark mode -->
+    <script>
+      (() => {
+        const setTheme = (theme) => {
+          if (document.documentElement && document.documentElement.classList) {
+            if (theme === "dark") {
+              document.documentElement.classList.add("dark");
+              localStorage.setItem("color-theme", "dark");
+            } else if (theme === "light") {
+              document.documentElement.classList.remove("dark");
+              localStorage.setItem("color-theme", "light");
+            } else {
+              localStorage.removeItem("color-theme");
+              if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+                document.documentElement.classList.add("dark");
+              } else {
+                document.documentElement.classList.remove("dark");
+              }
+            }
+          }
+        };
+
+        const theme = localStorage.getItem("color-theme");
+        setTheme(theme);
+
+        window.toggleTheme = () => {
+          const currentTheme = localStorage.getItem("color-theme") || "light";
+          const newTheme = currentTheme === "dark" ? "light" : "dark";
+          setTheme(newTheme);
+        };
+      })();
+    </script>
+  </head>
+  <body class="bg-gray-50 dark:bg-gray-900 h-full antialiased">
+    <!-- NO NAVIGATION for auth pages -->
+
+    <!-- Main Content Area -->
+    <main class="h-full">
+      <!-- Flash Messages -->
+      <.flash_group flash={@flash} />
+
+      {@inner_content}
+    </main>
+  </body>
+</html>

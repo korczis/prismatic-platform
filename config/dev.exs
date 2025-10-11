@@ -308,3 +308,66 @@ config :prismatic, :chaos,
     latency_p95_max_ms: 1000,
     gc_pressure_max: 0.80
   ]
+
+# ============================================================================
+# PRISMATIC KERNEL - SELF-HEALING & AUTO MODE CONFIGURATION
+# ============================================================================
+# Kernel health monitoring and self-healing capabilities for development testing
+
+config :prismatic_kernel,
+  # Operating mode: :manual (default) or :auto (self-healing enabled)
+  mode: :auto,
+
+  # Enable automatic self-healing responses
+  auto_fix_enabled: true,
+
+  # Health check interval (milliseconds)
+  health_check_interval: 30_000,  # 30 seconds
+
+  # Health score threshold for triggering self-healing (0-100)
+  health_threshold: 80.0,
+
+  # Enabled self-healing scenarios
+  self_healing_scenarios: [
+    :database_connection_loss,
+    :storage_adapter_failure,
+    :high_error_rate,
+    :memory_pressure,
+    :llm_api_failure
+  ],
+
+  # Self-healing strategy configuration
+  healing_strategies: [
+    database_connection_loss: [
+      max_retries: 3,
+      retry_delay_ms: 1000,
+      exponential_backoff: true
+    ],
+    storage_adapter_failure: [
+      enable_failover: true,
+      fallback_adapters: [:ets, :ecto],
+      recovery_timeout_ms: 5000
+    ],
+    high_error_rate: [
+      threshold: 0.10,
+      circuit_breaker_enabled: true,
+      recovery_time_ms: 30_000
+    ],
+    memory_pressure: [
+      gc_trigger_threshold: 0.85,
+      process_hibernation_enabled: true,
+      cache_eviction_enabled: true
+    ],
+    llm_api_failure: [
+      enable_provider_fallback: true,
+      fallback_providers: [:openai, :anthropic],
+      timeout_ms: 10_000
+    ]
+  ],
+
+  # Telemetry and monitoring
+  telemetry: [
+    enabled: true,
+    log_level: :info,
+    metrics_window_seconds: 600
+  ]

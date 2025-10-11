@@ -282,11 +282,11 @@ defmodule PrismaticWeb.AdapterLive do
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
       <!-- 1. BREADCRUMBS -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <.auto_breadcrumb
+        <%!-- <.auto_breadcrumb
           current_page={:adapters}
           current_path="/adapters"
           page_title="Storage Adapters"
-        />
+        /> --%>
       </div>
       
     <!-- 2. PAGE HEADER -->
@@ -699,11 +699,11 @@ defmodule PrismaticWeb.AdapterLive do
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
       <!-- 1. BREADCRUMBS -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <.auto_breadcrumb
+        <%!-- <.auto_breadcrumb
           current_page={:adapters}
           current_path={"/adapters/#{@adapter_id}"}
           page_title={if @adapter, do: @adapter.name, else: String.capitalize(to_string(@adapter_id))}
-        />
+        /> --%>
       </div>
       
     <!-- 2. PAGE HEADER -->
@@ -1783,11 +1783,11 @@ defmodule PrismaticWeb.AdapterLive do
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
       <!-- 1. BREADCRUMBS -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <.auto_breadcrumb
+        <%!-- <.auto_breadcrumb
           current_page={:adapters}
           current_path="/adapters/new"
           page_title="Create New Adapter"
-        />
+        /> --%>
       </div>
       
     <!-- 2. PAGE HEADER -->
@@ -1848,11 +1848,11 @@ defmodule PrismaticWeb.AdapterLive do
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
       <!-- 1. BREADCRUMBS -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <.auto_breadcrumb
+        <%!-- <.auto_breadcrumb
           current_page={:adapters}
           current_path={"/adapters/#{@adapter_type}"}
           page_title={@page_title}
-        />
+        /> --%>
       </div>
       
     <!-- 2. PAGE HEADER -->
@@ -2340,11 +2340,11 @@ defmodule PrismaticWeb.AdapterLive do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <.auto_breadcrumb
+        <%!-- <.auto_breadcrumb
           current_page={:adapters}
           current_path="/adapters/health"
           page_title="Adapter Health Overview"
-        />
+        /> --%>
       </div>
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <.page_header
@@ -2375,11 +2375,11 @@ defmodule PrismaticWeb.AdapterLive do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <.auto_breadcrumb
+        <%!-- <.auto_breadcrumb
           current_page={:adapters}
           current_path="/adapters/test"
           page_title="Adapter Testing"
-        />
+        /> --%>
       </div>
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <.page_header
@@ -2409,11 +2409,11 @@ defmodule PrismaticWeb.AdapterLive do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <.auto_breadcrumb
+        <%!-- <.auto_breadcrumb
           current_page={:adapters}
           current_path="/adapters/deploy"
           page_title="Adapter Deployment"
-        />
+        /> --%>
       </div>
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <.page_header
@@ -2444,11 +2444,11 @@ defmodule PrismaticWeb.AdapterLive do
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
       <!-- 1. BREADCRUMBS -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <.auto_breadcrumb
+        <%!-- <.auto_breadcrumb
           current_page={:adapters}
           current_path="/adapters/status"
           page_title="Adapter Status Overview"
-        />
+        /> --%>
       </div>
       
     <!-- 2. PAGE HEADER -->

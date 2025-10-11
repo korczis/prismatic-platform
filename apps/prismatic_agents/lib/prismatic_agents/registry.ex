@@ -426,40 +426,45 @@ defmodule PrismaticAgents.Registry do
   def ping_agent(agent_id, _timeout \\ 5000) do
     start_time = System.monotonic_time()
 
-    with {:ok, pid} <- lookup_agent(agent_id),
-         {:ok, _metadata} <- get_agent_metadata(agent_id) do
-      # Check if process is alive
-      if Process.alive?(pid) do
-        # Try to send a ping message with timeout
-        try do
-          # We'll use a simple alive check rather than sending messages
-          # since we don't know the agent's message protocol
-          response_time = System.monotonic_time() - start_time
-          response_time_ms = System.convert_time_unit(response_time, :native, :millisecond)
+    # First check if agent metadata exists (agent was registered at some point)
+    case get_agent_metadata(agent_id) do
+      {:ok, _metadata} ->
+        # Agent was registered, now check if process is still alive
+        case lookup_agent(agent_id) do
+          {:ok, pid} ->
+            if Process.alive?(pid) do
+              # Process is alive, calculate response time
+              try do
+                response_time = System.monotonic_time() - start_time
+                response_time_ms = System.convert_time_unit(response_time, :native, :millisecond)
 
-          # Update last heartbeat
-          update_metadata(agent_id, %{last_heartbeat: DateTime.utc_now()})
+                # Update last heartbeat
+                update_metadata(agent_id, %{last_heartbeat: DateTime.utc_now()})
 
-          {:ok,
-           %{
-             agent_id: agent_id,
-             status: "online",
-             response_time_ms: response_time_ms / 1.0,
-             timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
-           }}
-        catch
-          :exit, {:timeout, _} ->
-            {:error, :timeout}
+                {:ok,
+                 %{
+                   agent_id: agent_id,
+                   status: "online",
+                   response_time_ms: response_time_ms / 1.0,
+                   timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
+                 }}
+              catch
+                :exit, {:timeout, _} ->
+                  {:error, :timeout}
+              end
+            else
+              # PID exists but process is not alive
+              {:error, :not_alive}
+            end
+
+          {:error, :not_found} ->
+            # Agent was registered (metadata exists) but not in Registry (process died)
+            {:error, :not_alive}
         end
-      else
-        {:error, :not_alive}
-      end
-    else
-      {:error, :not_found} ->
-        {:error, :not_found}
 
-      {:error, reason} ->
-        {:error, reason}
+      {:error, :not_found} ->
+        # Agent was never registered
+        {:error, :not_found}
     end
   end
 

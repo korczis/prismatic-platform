@@ -26,11 +26,11 @@ defmodule PrismaticWeb.OperationsLive do
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <.auto_breadcrumb
+      <%!-- <.auto_breadcrumb
         current_page={@current_page}
         current_path={"/operations/#{@action}"}
         page_title={get_page_title(@action)}
-      />
+      /> --%>
 
       <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
         <!-- Operations Header -->

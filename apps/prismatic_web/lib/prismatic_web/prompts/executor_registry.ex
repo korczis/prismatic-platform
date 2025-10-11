@@ -37,8 +37,6 @@ defmodule PrismaticWeb.Prompts.ExecutorRegistry do
   alias PrismaticWeb.Prompts.Adapters.AgentAdapter
   alias PrismaticWeb.Prompts.Adapters.ProviderAdapter
   alias PrismaticWeb.Prompts.Adapters.SocietyAdapter
-  alias PrismaticWeb.Prompts.ExecutionSupervisor
-  alias PrismaticWeb.Prompts.Executor
 
   require Logger
 

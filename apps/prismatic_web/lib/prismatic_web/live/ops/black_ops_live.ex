@@ -15,6 +15,7 @@ defmodule PrismaticWeb.Ops.BlackOpsLive do
 
   alias PrismaticWeb.Ops
   alias PrismaticWeb.Ops.AuditStore
+  alias PrismaticWeb.Ops.BlackOps.OperationsRegistry
 
   @impl true
   def mount(_params, _session, socket) do
@@ -32,21 +33,29 @@ defmodule PrismaticWeb.Ops.BlackOpsLive do
       clearance_level: "top_secret"
     }
 
+    # Load all operations from registry
+    all_operations = OperationsRegistry.list_all_operations()
+    statistics = OperationsRegistry.get_statistics()
+
     socket =
       socket
       |> assign(:current_user, user)
-      |> assign(:page_title, "Black Ops - Authorized Defensive Operations")
+      |> assign(:page_title, "Black Ops - 28 Professional Intelligence Operations")
       |> assign(:selected_operation, nil)
+      |> assign(:selected_category, :all)
       |> assign(:authorization_status, nil)
       |> assign(:audit_trail, [])
       |> assign(:active_operations, [])
+      |> assign(:all_operations, all_operations)
+      |> assign(:statistics, statistics)
+      |> assign(:search_query, "")
 
     {:ok, socket}
   end
 
   @impl true
   def handle_event("select_operation", %{"operation_id" => operation_id}, socket) do
-    operation = get_black_ops_operation(operation_id)
+    operation = OperationsRegistry.get_operation(operation_id)
 
     socket =
       socket
@@ -54,6 +63,18 @@ defmodule PrismaticWeb.Ops.BlackOpsLive do
       |> load_audit_trail(operation_id)
 
     {:noreply, socket}
+  end
+
+  @impl true
+  def handle_event("select_category", %{"category" => category}, socket) do
+    category_atom = String.to_existing_atom(category)
+
+    {:noreply, assign(socket, :selected_category, category_atom)}
+  end
+
+  @impl true
+  def handle_event("search_operations", %{"query" => query}, socket) do
+    {:noreply, assign(socket, :search_query, query)}
   end
 
   @impl true
@@ -167,47 +188,106 @@ defmodule PrismaticWeb.Ops.BlackOpsLive do
           <div class="grid grid-cols-1 xl:grid-cols-3 gap-8">
             <!-- Left Panel - Operations List -->
             <div class="xl:col-span-1">
+              <!-- Statistics Panel -->
+              <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 p-4 mb-6">
+                <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Operation Statistics</h3>
+                <div class="grid grid-cols-2 gap-3 text-xs">
+                  <div class="bg-blue-50 dark:bg-blue-900/20 p-2 rounded">
+                    <div class="text-blue-600 dark:text-blue-400 font-medium">Total Operations</div>
+                    <div class="text-lg font-bold text-blue-900 dark:text-blue-100">{@statistics.total_operations}</div>
+                  </div>
+                  <div class="bg-purple-50 dark:bg-purple-900/20 p-2 rounded">
+                    <div class="text-purple-600 dark:text-purple-400 font-medium">Categories</div>
+                    <div class="text-lg font-bold text-purple-900 dark:text-purple-100">4</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Category Selector -->
+              <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 p-4 mb-6">
+                <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Category Filter</h3>
+                <div class="space-y-2">
+                  <%= for {category, _ops} <- @all_operations do %>
+                    <button
+                      phx-click="select_category"
+                      phx-value-category={category}
+                      class={[
+                        "w-full text-left px-3 py-2 rounded-lg text-sm transition-all",
+                        if(@selected_category == category,
+                          do: "bg-red-100 dark:bg-red-900/30 text-red-900 dark:text-red-100 font-medium",
+                          else: "bg-gray-50 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-600"
+                        )
+                      ]}
+                    >
+                      {category_display_name(category)} ({@statistics.by_category[category]})
+                    </button>
+                  <% end %>
+                  <button
+                    phx-click="select_category"
+                    phx-value-category="all"
+                    class={[
+                      "w-full text-left px-3 py-2 rounded-lg text-sm transition-all",
+                      if(@selected_category == :all,
+                        do: "bg-red-100 dark:bg-red-900/30 text-red-900 dark:text-red-100 font-medium",
+                        else: "bg-gray-50 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-600"
+                      )
+                    ]}
+                  >
+                    All Operations ({@statistics.total_operations})
+                  </button>
+                </div>
+              </div>
+
+              <!-- Operations List -->
               <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 p-6">
-                <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-6">
-                  Authorized Operations
+                <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+                  {category_display_name(@selected_category)}
                 </h2>
 
-                <div class="space-y-4">
-                  <%= for operation <- get_black_ops_operations() do %>
+                <!-- Search -->
+                <div class="mb-4">
+                  <input
+                    type="text"
+                    placeholder="Search operations..."
+                    phx-change="search_operations"
+                    name="query"
+                    value={@search_query}
+                    class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                  />
+                </div>
+
+                <div class="space-y-3 max-h-[600px] overflow-y-auto">
+                  <%= for operation <- get_filtered_operations(assigns) do %>
                     <button
                       phx-click="select_operation"
                       phx-value-operation_id={operation.id}
                       class={[
-                        "w-full text-left p-4 rounded-lg border transition-all duration-200",
+                        "w-full text-left p-3 rounded-lg border transition-all duration-200",
                         if(@selected_operation && @selected_operation.id == operation.id,
                           do: "border-red-500 bg-red-50 dark:bg-red-900/20",
-                          else:
-                            "border-gray-300 dark:border-gray-600 hover:border-red-400 hover:bg-gray-50 dark:hover:bg-gray-700"
+                          else: "border-gray-300 dark:border-gray-600 hover:border-red-400 hover:bg-gray-50 dark:hover:bg-gray-700"
                         )
                       ]}
                     >
-                      <div class="flex items-start space-x-3">
-                        <.icon
-                          name={operation.icon}
-                          class="h-6 w-6 text-red-600 dark:text-red-400 mt-0.5"
-                        />
-                        <div class="flex-1 min-w-0">
-                          <div class="font-medium text-gray-900 dark:text-white text-sm">
-                            {operation.name}
-                          </div>
-                          <div class="text-xs text-gray-600 dark:text-gray-400 mt-1">
-                            {operation.description}
-                          </div>
-                          <div class="flex items-center mt-2 space-x-2">
-                            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200">
-                              <.icon name="hero-lock-closed" class="h-3 w-3 mr-1" /> Restricted
+                      <div class="flex-1 min-w-0">
+                        <div class="font-medium text-gray-900 dark:text-white text-sm mb-1">
+                          {operation.name}
+                        </div>
+                        <div class="text-xs text-gray-600 dark:text-gray-400 mb-2">
+                          {operation.description}
+                        </div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                          <span class={"inline-flex items-center px-2 py-0.5 rounded text-xs font-medium #{elem(authorization_level_badge(operation.authorization_level), 1)}"}>
+                            {elem(authorization_level_badge(operation.authorization_level), 0)}
+                          </span>
+                          <span class={"inline-flex items-center px-2 py-0.5 rounded text-xs font-medium #{elem(risk_level_badge(operation.risk_assessment), 1)}"}>
+                            {elem(risk_level_badge(operation.risk_assessment), 0)}
+                          </span>
+                          <%= if operation.requires_legal_review do %>
+                            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200">
+                              Legal Review
                             </span>
-                            <%= if operation.requires_legal_review do %>
-                              <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200">
-                                Legal Review
-                              </span>
-                            <% end %>
-                          </div>
+                          <% end %>
                         </div>
                       </div>
                     </button>
@@ -293,38 +373,48 @@ defmodule PrismaticWeb.Ops.BlackOpsLive do
     assign(socket, :audit_trail, audit_trail)
   end
 
-  defp get_black_ops_operations do
-    [
-      %{
-        id: "black_001",
-        name: "Authorized Red-Team Campaign",
-        description: "Legal adversary emulation with scoped testing and full audit trails",
-        icon: "hero-bug-ant",
-        requires_approval: true,
-        requires_legal_review: true
-      },
-      %{
-        id: "black_002",
-        name: "Classified Incident Handling",
-        description: "Secure evidence chain-of-custody for lawful requests",
-        icon: "hero-lock-closed",
-        requires_approval: true,
-        requires_legal_review: true
-      },
-      %{
-        id: "black_003",
-        name: "Lawful Assistance Coordinator",
-        description: "Court/LE request compliance with proper authorization",
-        icon: "hero-scale",
-        requires_approval: true,
-        requires_legal_review: true
-      }
-    ]
+  defp get_filtered_operations(socket) do
+    category = socket.assigns.selected_category
+    search_query = socket.assigns.search_query
+    all_operations = socket.assigns.all_operations
+
+    # Get operations by category
+    operations =
+      if category == :all do
+        all_operations
+        |> Map.values()
+        |> List.flatten()
+      else
+        Map.get(all_operations, category, [])
+      end
+
+    # Apply search filter
+    if search_query != "" do
+      Enum.filter(operations, fn op ->
+        String.contains?(String.downcase(op.name), String.downcase(search_query)) ||
+          String.contains?(String.downcase(op.description), String.downcase(search_query))
+      end)
+    else
+      operations
+    end
   end
 
-  defp get_black_ops_operation(operation_id) do
-    Enum.find(get_black_ops_operations(), &(&1.id == operation_id))
-  end
+  defp category_display_name(:all), do: "All Operations"
+  defp category_display_name(:psychological_warfare), do: "Psychological Warfare"
+  defp category_display_name(:digital_infiltration), do: "Digital Infiltration"
+  defp category_display_name(:deception_misdirection), do: "Deception & Misdirection"
+  defp category_display_name(:advanced_osint_surveillance), do: "Advanced OSINT & Surveillance"
+
+  defp authorization_level_badge(:level_1_routine), do: {"L1 - Routine", "bg-blue-100 text-blue-800"}
+  defp authorization_level_badge(:level_2_sensitive), do: {"L2 - Sensitive", "bg-yellow-100 text-yellow-800"}
+  defp authorization_level_badge(:level_3_critical), do: {"L3 - Critical", "bg-orange-100 text-orange-800"}
+  defp authorization_level_badge(:level_4_supreme), do: {"L4 - Supreme", "bg-red-100 text-red-800"}
+  defp authorization_level_badge(:emergency_override), do: {"EMERGENCY", "bg-purple-100 text-purple-800"}
+
+  defp risk_level_badge(:low), do: {"Low Risk", "bg-green-100 text-green-800"}
+  defp risk_level_badge(:medium), do: {"Medium Risk", "bg-yellow-100 text-yellow-800"}
+  defp risk_level_badge(:high), do: {"High Risk", "bg-orange-100 text-orange-800"}
+  defp risk_level_badge(:critical), do: {"Critical Risk", "bg-red-100 text-red-800"}
 
   defp execute_authorized_black_operation("black_001", _user) do
     execution_id = "black_exec_#{System.unique_integer()}"

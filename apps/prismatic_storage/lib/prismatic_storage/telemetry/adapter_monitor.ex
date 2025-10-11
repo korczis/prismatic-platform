@@ -21,11 +21,17 @@ defmodule PrismaticStorage.Telemetry.AdapterMonitor do
   @impl true
   def init(opts) do
     interval = Keyword.get(opts, :interval, 30_000)
-    Logger.info("Starting AdapterMonitor (interval: #{interval}ms)")
 
-    state = %__MODULE__{interval: interval}
-    Process.send_after(self(), :check_adapters, interval)
-    {:ok, state}
+    # Validate interval is positive
+    if interval <= 0 do
+      {:stop, {:invalid_config, "interval must be positive, got: #{interval}"}}
+    else
+      Logger.info("Starting AdapterMonitor (interval: #{interval}ms)")
+
+      state = %__MODULE__{interval: interval}
+      Process.send_after(self(), :check_adapters, interval)
+      {:ok, state}
+    end
   end
 
   @impl true

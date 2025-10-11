@@ -419,6 +419,41 @@ config :prismatic, :chaos,
     # 1 hour metrics window
   ]
 
+# Configure token cleanup background job
+config :prismatic_web, PrismaticWeb.Accounts.TokenCleanup,
+  # Run cleanup every 24 hours
+  cleanup_interval_hours: 24,
+  # Wait 60 minutes after startup before first cleanup
+  initial_delay_minutes: 60,
+  # Delete up to 1000 tokens per batch
+  batch_size: 1000
+
+# ============================================================================
+# AUTHENTICATION RATE LIMITING CONFIGURATION
+# ============================================================================
+# Protects against brute-force attacks on login endpoints.
+# See apps/prismatic_web/lib/prismatic_web/plugs/auth_rate_limiter.ex
+
+config :prismatic_web, PrismaticWeb.Plugs.AuthRateLimiter,
+  # Maximum failed login attempts per IP address before lockout
+  max_attempts_per_ip: 5,
+
+  # Maximum failed login attempts per email before lockout
+  # (prevents distributed attacks across multiple IPs)
+  max_attempts_per_email: 3,
+
+  # Time window for IP-based rate limiting (minutes)
+  ip_window_minutes: 5,
+
+  # Time window for email-based rate limiting (minutes)
+  email_window_minutes: 10,
+
+  # Exponential backoff lockout durations (minutes)
+  # First lockout: 5 minutes
+  # Second lockout: 15 minutes
+  # Third+ lockout: 60 minutes (1 hour)
+  lockout_durations: [5, 15, 60]
+
 import_config "reference_data.exs"
 
 import_config "#{config_env()}.exs"

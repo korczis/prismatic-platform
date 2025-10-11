@@ -135,3 +135,8 @@ config :prismatic, :chaos,
     latency_p95_max_ms: 200,
     gc_pressure_max: 0.75
   ]
+
+# Disable SystemCollector in test environment to prevent spawn loop issues
+config :prismatic_storage, PrismaticStorage.Telemetry.SystemCollector,
+  enabled: false,
+  os_mon_enabled: false

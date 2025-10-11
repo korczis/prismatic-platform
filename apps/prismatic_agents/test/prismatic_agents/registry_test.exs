@@ -6,7 +6,8 @@ defmodule PrismaticAgents.RegistryTest do
   @test_agent_spec %{
     id: "test_agent_#{:rand.uniform(1000000)}",
     type: "test",
-    capabilities: ["testing", "verification"]
+    capabilities: ["testing", "verification"],
+    metadata: %{}
   }
 
   describe "register_agent/2" do

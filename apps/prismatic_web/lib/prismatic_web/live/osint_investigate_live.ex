@@ -8,7 +8,6 @@ defmodule PrismaticWeb.OsintInvestigateLive do
 
   use PrismaticWeb, :live_view
 
-  alias Prismatic.OSINT.Investigation
   alias PrismaticWeb.Contexts.OsintPersistent
 
   # Enterprise configuration

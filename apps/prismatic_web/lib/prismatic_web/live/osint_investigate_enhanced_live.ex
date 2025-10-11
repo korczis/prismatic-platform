@@ -14,7 +14,6 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
   use PrismaticWeb, :live_view
 
   alias Prismatic.OSINT.InvestigationOrchestrator
-  alias Prismatic.OSINT.Sources.EmailIntelligenceAdapter
   alias PrismaticWeb.Endpoint
 
   require Logger

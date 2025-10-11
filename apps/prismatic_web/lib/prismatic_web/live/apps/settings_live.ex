@@ -62,11 +62,11 @@ defmodule PrismaticWeb.Apps.SettingsLive do
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
       <!-- Breadcrumbs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <.auto_breadcrumb
+        <%!-- <.auto_breadcrumb
           current_page={:apps}
           current_path={"/apps/#{@app_id}/settings"}
           page_title="App Settings"
-        />
+        /> --%>
       </div>
       
     <!-- Page Header -->

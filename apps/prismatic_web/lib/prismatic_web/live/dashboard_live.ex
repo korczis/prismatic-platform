@@ -2,8 +2,6 @@ defmodule PrismaticWeb.DashboardLive do
   @moduledoc false
   use PrismaticWeb, :live_view
 
-  import PrismaticWeb.Components.Navigation
-
   alias Prismatic.Adapters
 
   # Automatically set social meta tags

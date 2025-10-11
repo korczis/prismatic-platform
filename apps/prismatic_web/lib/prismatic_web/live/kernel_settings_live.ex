@@ -11,8 +11,6 @@ defmodule PrismaticWeb.KernelSettingsLive do
   """
   use PrismaticWeb, :live_view
 
-  import PrismaticWeb.Components.Navigation
-
   @impl true
   def mount(_params, _session, socket) do
     {:ok,
@@ -147,13 +145,13 @@ defmodule PrismaticWeb.KernelSettingsLive do
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <!-- Breadcrumbs -->
+      <!-- Breadcrumbs temporarily disabled due to compilation issues -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <.auto_breadcrumb
+        <%!-- <.auto_breadcrumb
           current_page={:kernel}
           current_path="/kernel/settings"
           page_title="Kernel Settings"
-        />
+        /> --%>
       </div>
       
     <!-- Page Header -->

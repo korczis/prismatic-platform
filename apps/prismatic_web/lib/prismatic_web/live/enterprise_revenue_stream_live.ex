@@ -7,8 +7,6 @@ defmodule PrismaticWeb.EnterpriseRevenueStreamLive do
   """
   use PrismaticWeb, :live_view
 
-  import PrismaticWeb.Components.Navigation
-
   @impl true
   def mount(%{"stream_id" => stream_id}, _session, socket) do
     stream_data = get_revenue_stream_data(stream_id)
@@ -306,11 +304,7 @@ defmodule PrismaticWeb.EnterpriseRevenueStreamLive do
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
       <!-- 1. BREADCRUMBS -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <.auto_breadcrumb
-          current_page={:enterprise_revenue_stream}
-          current_path={~p"/enterprise/revenue/streams/#{@stream_id}"}
-          page_title={@page_title}
-        />
+        <%!-- Breadcrumbs temporarily disabled due to compilation issues --%>
       </div>
       
     <!-- 2. PAGE HEADER -->

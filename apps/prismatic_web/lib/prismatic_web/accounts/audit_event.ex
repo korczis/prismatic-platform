@@ -4,13 +4,16 @@ defmodule PrismaticWeb.Accounts.AuditEvent do
 
   import Ecto.Changeset
 
+  @primary_key {:id, :binary_id, autogenerate: true}
+  @foreign_key_type :binary_id
+
   schema "audit_events" do
     field(:action, :string)
     field(:subject_type, :string)
-    field(:subject_id, :integer)
+    field(:subject_id, :string)
     field(:meta, :map, default: %{})
 
-    belongs_to(:actor, PrismaticWeb.Accounts.User)
+    belongs_to(:actor, PrismaticWeb.Accounts.User, type: :binary_id)
 
     timestamps(type: :utc_datetime)
   end
