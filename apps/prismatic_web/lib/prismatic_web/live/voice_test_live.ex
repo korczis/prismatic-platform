@@ -1,199 +1,288 @@
 defmodule PrismaticWeb.VoiceTestLive do
-  @moduledoc """
-  Test page for Voice I/O Gateway functionality.
-
-  Demonstrates:
-  - VoiceIO LiveView Hook integration
-  - AudioChannel connection
-  - PTT recording and waveform visualization
-  - Mock transcript display
-  - Auto-send functionality
-
-  ## Usage
-
-  Navigate to `/voice-test` to test voice input/output.
-  """
-
   use PrismaticWeb, :live_view
-
-  alias PrismaticWeb.Components.VoiceIOComponent
+  require Logger
 
   @impl true
   def mount(_params, _session, socket) do
-    # Generate unique voice session ID
-    session_id = generate_session_id()
+    if connected?(socket) do
+      # Subscribe to session events if needed
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "audio_sessions")
+    end
 
-    {:ok,
-     socket
-     |> assign(:page_title, "Voice I/O Test")
-     |> assign(:voice_session_id, session_id)
-     |> assign(:current_channel, "#test-channel")
-     |> assign(:auto_send, true)
-     |> assign(:messages, [])}
+    socket =
+      socket
+      |> assign(:recording, false)
+      |> assign(:transcriptions, [])
+      |> assign(:session_stats, nil)
+      |> assign(:error, nil)
+      |> assign(:user_id, get_user_id(socket))
+
+    {:ok, socket}
+  end
+
+  @impl true
+  def handle_event("start_recording", _params, socket) do
+    Logger.info("Starting voice recording for user: #{socket.assigns.user_id}")
+
+    socket =
+      socket
+      |> assign(:recording, true)
+      |> assign(:error, nil)
+      |> push_event("start_audio_stream", %{user_id: socket.assigns.user_id})
+
+    {:noreply, socket}
+  end
+
+  def handle_event("stop_recording", _params, socket) do
+    Logger.info("Stopping voice recording for user: #{socket.assigns.user_id}")
+
+    socket =
+      socket
+      |> assign(:recording, false)
+      |> push_event("stop_audio_stream", %{})
+
+    {:noreply, socket}
+  end
+
+  def handle_event("clear_transcriptions", _params, socket) do
+    {:noreply, assign(socket, :transcriptions, [])}
+  end
+
+  def handle_event("transcription_received", transcription, socket) do
+    Logger.info("Transcription received: #{transcription["text"]}")
+
+    new_transcription = %{
+      id: System.unique_integer([:positive]),
+      text: transcription["text"],
+      confidence: transcription["confidence"],
+      provider: transcription["provider"],
+      latency_ms: transcription["latency_ms"],
+      timestamp: DateTime.utc_now()
+    }
+
+    transcriptions = [new_transcription | socket.assigns.transcriptions]
+
+    {:noreply, assign(socket, :transcriptions, transcriptions)}
+  end
+
+  def handle_event("audio_error", %{"error" => error}, socket) do
+    Logger.error("Audio error: #{inspect(error)}")
+
+    socket =
+      socket
+      |> assign(:recording, false)
+      |> assign(:error, error)
+      |> push_event("stop_audio_stream", %{})
+
+    {:noreply, socket}
+  end
+
+  def handle_event("session_stats", stats, socket) do
+    {:noreply, assign(socket, :session_stats, stats)}
   end
 
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900 py-8">
-      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <!-- Header -->
-        <div class="mb-8">
-          <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">
-            Voice I/O Test
-          </h1>
-          <p class="text-gray-600 dark:text-gray-400">
-            Test voice input and output functionality with mock STT/TTS.
-          </p>
-        </div>
-        
-    <!-- Status Panel -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6 mb-6">
-          <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Status</h2>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div>
-              <p class="text-sm text-gray-500 dark:text-gray-400">Session ID</p>
-              <p class="font-mono text-xs text-gray-900 dark:text-white break-all">
-                {@voice_session_id}
-              </p>
-            </div>
-            <div>
-              <p class="text-sm text-gray-500 dark:text-gray-400">Channel</p>
-              <p class="font-medium text-gray-900 dark:text-white">{@current_channel}</p>
-            </div>
-            <div>
-              <p class="text-sm text-gray-500 dark:text-gray-400">Auto-send</p>
-              <p class="font-medium text-gray-900 dark:text-white">
-                {(@auto_send && "Enabled") || "Disabled"}
-              </p>
-            </div>
+    <div class="container mx-auto px-4 py-8 max-w-6xl" phx-hook="VoiceTest" id="voice-test-container">
+      <div class="mb-8">
+        <h1 class="text-4xl font-bold text-gray-900 dark:text-white mb-2">
+          Voice to Text Demo
+        </h1>
+        <p class="text-gray-600 dark:text-gray-400">
+          Real-time speech-to-text transcription using AI providers
+        </p>
+      </div>
+
+      <%= if @error do %>
+        <div class="mb-6 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
+          <div class="flex items-center">
+            <svg class="w-5 h-5 text-red-600 dark:text-red-400 mr-2" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+            </svg>
+            <span class="text-red-800 dark:text-red-200 font-medium">
+              Error: {@error}
+            </span>
           </div>
         </div>
-        
-    <!-- Voice I/O Component -->
-        <div class="mb-6">
-          <VoiceIOComponent.voice_io
-            session_id={@voice_session_id}
-            current_channel={@current_channel}
-            auto_send={@auto_send}
-          />
-        </div>
-        
-    <!-- Instructions -->
-        <div class="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-6 mb-6">
-          <h2 class="text-lg font-semibold text-blue-900 dark:text-blue-300 mb-3">
-            How to Test
-          </h2>
-          <ol class="space-y-2 text-sm text-blue-800 dark:text-blue-200">
-            <li class="flex items-start gap-2">
-              <span class="font-bold">1.</span>
-              <span>
-                <strong>Grant microphone permission</strong> when prompted by your browser
-              </span>
-            </li>
-            <li class="flex items-start gap-2">
-              <span class="font-bold">2.</span>
-              <span>
-                <strong>Press and hold</strong> the blue microphone button to start recording
-              </span>
-            </li>
-            <li class="flex items-start gap-2">
-              <span class="font-bold">3.</span>
-              <span>
-                <strong>Speak clearly</strong> - watch the waveform visualization
-              </span>
-            </li>
-            <li class="flex items-start gap-2">
-              <span class="font-bold">4.</span>
-              <span>
-                <strong>Release the button</strong> to stop recording
-              </span>
-            </li>
-            <li class="flex items-start gap-2">
-              <span class="font-bold">5.</span>
-              <span>
-                <strong>Mock transcript</strong> will appear in ~500ms (Phase 1: no real STT yet)
-              </span>
-            </li>
-          </ol>
-        </div>
-        
-    <!-- Messages Log -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-            Messages Log
-          </h2>
+      <% end %>
 
-          <%= if Enum.empty?(@messages) do %>
-            <p class="text-gray-500 dark:text-gray-400 text-sm italic">
-              No messages yet. Try recording some audio!
-            </p>
-          <% else %>
-            <div class="space-y-3">
-              <%= for msg <- Enum.reverse(@messages) do %>
-                <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4 border border-gray-200 dark:border-gray-700">
-                  <div class="flex items-start justify-between mb-2">
-                    <span class="text-xs font-medium text-gray-500 dark:text-gray-400">
-                      {msg.timestamp}
-                    </span>
-                    <span class="text-xs px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 rounded">
-                      {msg.channel}
-                    </span>
-                  </div>
-                  <p class="text-sm text-gray-900 dark:text-white">{msg.text}</p>
-                </div>
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <%!-- Control Panel --%>
+        <div class="lg:col-span-1">
+          <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
+            <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+              Controls
+            </h2>
+
+            <%!-- Recording Button --%>
+            <div class="mb-6">
+              <%= if @recording do %>
+                <button
+                  phx-click="stop_recording"
+                  class="w-full px-6 py-4 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-lg transition-colors duration-200 flex items-center justify-center"
+                >
+                  <svg class="w-6 h-6 mr-2 animate-pulse" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8 7a1 1 0 00-1 1v4a1 1 0 001 1h4a1 1 0 001-1V8a1 1 0 00-1-1H8z" clip-rule="evenodd"/>
+                  </svg>
+                  Stop Recording
+                </button>
+                <p class="mt-2 text-sm text-gray-600 dark:text-gray-400 text-center">
+                  Recording in progress...
+                </p>
+              <% else %>
+                <button
+                  phx-click="start_recording"
+                  class="w-full px-6 py-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-colors duration-200 flex items-center justify-center"
+                >
+                  <svg class="w-6 h-6 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M7 4a3 3 0 016 0v4a3 3 0 11-6 0V4zm4 10.93A7.001 7.001 0 0017 8a1 1 0 10-2 0A5 5 0 015 8a1 1 0 00-2 0 7.001 7.001 0 006 6.93V17H6a1 1 0 100 2h8a1 1 0 100-2h-3v-2.07z" clip-rule="evenodd"/>
+                  </svg>
+                  Start Recording
+                </button>
+                <p class="mt-2 text-sm text-gray-600 dark:text-gray-400 text-center">
+                  Click to start voice recording
+                </p>
               <% end %>
             </div>
-          <% end %>
-        </div>
-        
-    <!-- Debug Info (Dev Only) -->
-        <%= if Application.get_env(:prismatic_web, :env) == :dev do %>
-          <div class="mt-6 bg-gray-100 dark:bg-gray-800 rounded-lg p-4 border border-gray-300 dark:border-gray-600">
-            <h3 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
-              Debug Info (Dev Mode)
-            </h3>
-            <pre class="text-xs text-gray-600 dark:text-gray-400 overflow-auto"><code><%= inspect(@assigns, pretty: true) %></code></pre>
+
+            <%= if length(@transcriptions) > 0 do %>
+              <button
+                phx-click="clear_transcriptions"
+                class="w-full px-4 py-2 bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 font-medium rounded-lg transition-colors duration-200"
+              >
+                Clear Transcriptions
+              </button>
+            <% end %>
+
+            <%= if @session_stats do %>
+              <div class="mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
+                <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">
+                  Session Statistics
+                </h3>
+                <div class="space-y-2 text-sm">
+                  <div class="flex justify-between">
+                    <span class="text-gray-600 dark:text-gray-400">Uptime:</span>
+                    <span class="font-medium text-gray-900 dark:text-white">
+                      {format_duration(@session_stats["uptime_ms"])}
+                    </span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-gray-600 dark:text-gray-400">Chunks processed:</span>
+                    <span class="font-medium text-gray-900 dark:text-white">
+                      {@session_stats["total_chunks"]}
+                    </span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-gray-600 dark:text-gray-400">Buffer size:</span>
+                    <span class="font-medium text-gray-900 dark:text-white">
+                      {format_bytes(@session_stats["buffer_size"])}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            <% end %>
           </div>
-        <% end %>
+        </div>
+
+        <%!-- Transcriptions Panel --%>
+        <div class="lg:col-span-2">
+          <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
+            <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+              Transcriptions
+              <%= if length(@transcriptions) > 0 do %>
+                <span class="ml-2 text-sm font-normal text-gray-500 dark:text-gray-400">
+                  ({length(@transcriptions)} results)
+                </span>
+              <% end %>
+            </h2>
+
+            <%= if length(@transcriptions) == 0 do %>
+              <div class="text-center py-12">
+                <svg class="w-16 h-16 mx-auto text-gray-400 dark:text-gray-600 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/>
+                </svg>
+                <p class="text-gray-500 dark:text-gray-400">
+                  No transcriptions yet. Start recording to see results.
+                </p>
+              </div>
+            <% else %>
+              <div class="space-y-4 max-h-[600px] overflow-y-auto">
+                <%= for transcription <- @transcriptions do %>
+                  <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+                    <div class="flex items-start justify-between mb-2">
+                      <div class="flex items-center space-x-2">
+                        <span class={[
+                          "px-2 py-1 text-xs font-medium rounded",
+                          provider_badge_class(transcription.provider)
+                        ]}>
+                          {provider_name(transcription.provider)}
+                        </span>
+                        <span class="text-xs text-gray-500 dark:text-gray-400">
+                          {Calendar.strftime(transcription.timestamp, "%H:%M:%S")}
+                        </span>
+                      </div>
+                      <div class="flex items-center space-x-3 text-xs text-gray-500 dark:text-gray-400">
+                        <span title="Confidence">
+                          {round(transcription.confidence * 100)}%
+                        </span>
+                        <span title="Latency">
+                          {transcription.latency_ms}ms
+                        </span>
+                      </div>
+                    </div>
+                    <p class="text-gray-900 dark:text-white">
+                      {transcription.text}
+                    </p>
+                  </div>
+                <% end %>
+              </div>
+            <% end %>
+          </div>
+        </div>
       </div>
     </div>
     """
   end
 
-  @impl true
-  def handle_event("voice_send_message", %{"channel" => channel, "text" => text}, socket) do
-    # Log the message
-    message = %{
-      timestamp: DateTime.to_string(DateTime.utc_now()),
-      channel: channel,
-      text: text
-    }
+  # Helper Functions
 
-    {:noreply, assign(socket, :messages, [message | socket.assigns.messages])}
+  defp get_user_id(socket) do
+    case socket.assigns[:current_user] do
+      %{id: id} -> to_string(id)
+      _ -> "anonymous_#{:rand.uniform(1000)}"
+    end
   end
 
-  @impl true
-  def handle_event("voice_error", %{"message" => message}, socket) do
-    # Log error as message
-    error_msg = %{
-      timestamp: DateTime.to_string(DateTime.utc_now()),
-      channel: "ERROR",
-      text: "⚠️ #{message}"
-    }
+  defp format_duration(ms) when is_integer(ms) do
+    seconds = div(ms, 1000)
+    minutes = div(seconds, 60)
+    remaining_seconds = rem(seconds, 60)
 
-    {:noreply, assign(socket, :messages, [error_msg | socket.assigns.messages])}
+    cond do
+      minutes > 0 -> "#{minutes}m #{remaining_seconds}s"
+      true -> "#{seconds}s"
+    end
   end
+  defp format_duration(_), do: "0s"
 
-  @impl true
-  def handle_event("clear_transcript", _params, socket) do
-    # No-op - handled client-side
-    {:noreply, socket}
+  defp format_bytes(bytes) when is_integer(bytes) do
+    cond do
+      bytes >= 1_000_000 -> "#{Float.round(bytes / 1_000_000, 2)} MB"
+      bytes >= 1_000 -> "#{Float.round(bytes / 1_000, 2)} KB"
+      true -> "#{bytes} B"
+    end
   end
+  defp format_bytes(_), do: "0 B"
 
-  # Private helpers
+  defp provider_name(:deepgram), do: "Deepgram"
+  defp provider_name(:assembly_ai), do: "AssemblyAI"
+  defp provider_name(:whisper_local), do: "Whisper"
+  defp provider_name(provider) when is_binary(provider), do: provider
+  defp provider_name(provider), do: to_string(provider)
 
-  defp generate_session_id do
-    "voice_test_#{8 |> :crypto.strong_rand_bytes() |> Base.url_encode64(padding: false)}"
-  end
+  defp provider_badge_class(:deepgram), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
+  defp provider_badge_class(:assembly_ai), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+  defp provider_badge_class(:whisper_local), do: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200"
+  defp provider_badge_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
 end

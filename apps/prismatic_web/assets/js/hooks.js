@@ -23,6 +23,7 @@ import ThemeManagementHooks from './theme-management.js';
 import OSINTGraph from './osint-graph.js';
 import { EntityTypes } from './osint-graph.js';
 import { VoiceIO } from './voice_io_hook.js';
+import VoiceTestHook from './voice_test_hook.js';
 import KernelHooks from './kernel-hooks.js';
 import MCPHooks from './mcp-hooks.js';
 
@@ -1063,6 +1064,7 @@ Object.assign(Hooks, {
   ConversationExport,
   ConnectionStatus,
   VoiceIO,
+  VoiceTest: VoiceTestHook,
 });
 
 // Import and assign operations hooks
