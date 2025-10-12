@@ -341,8 +341,20 @@ bench_results/
 # VS Code Elixir extension files
 .vscode/elixir_ls_cache/
 
+# ------------------------------------------------------------------------------
+# RUST NIF ARTIFACTS
+# ------------------------------------------------------------------------------
+
+# Rust NIF artifacts
+**/native/**/target/
+**/native/**/Cargo.lock
+**/*.so
+**/*.dll
+**/*.dylib
+
 # ==============================================================================
 # END OF .GITIGNORE
-# ==============================================================================# Error logs (automatically generated)
+# ==============================================================================
+# Error logs (automatically generated)
 logs/*.log
 logs/**/*.log

@@ -127,8 +127,9 @@ config :prismatic, :meilisearch,
 config :prismatic_core, :jwt,
   # Use HS256 for simpler development (no key pairs needed)
   algorithm: :hs256,
-  # Development secret key
-  secret_key: "dev-jwt-secret-key-for-mcp-authentication-change-in-production",
+  # Development secret key - uses environment variable or generates dynamic fallback
+  secret_key: System.get_env("MCP_JWT_SECRET") ||
+    "dev-jwt-secret-#{System.get_env("USER")}-#{:erlang.phash2(Node.self())}",
   # Shorter expiration for development testing
   expiration_hours: 8,
   # Longer refresh for development convenience

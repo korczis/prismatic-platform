@@ -315,6 +315,27 @@ config :prismatic_storage,
   ],
   default_adapter: :ets_cache
 
+# Configure Prismatic Storage Health Monitoring
+config :prismatic_storage_core, PrismaticStorageCore.Health,
+  # Health check interval in milliseconds (30 seconds)
+  health_check_interval: :timer.seconds(30),
+  # Health check timeout in milliseconds (5 seconds)
+  health_check_timeout: :timer.seconds(5),
+  # Maximum acceptable latency in milliseconds (1 second)
+  latency_threshold: :timer.seconds(1),
+  # Enable automatic failover to backup adapters
+  failover_enabled: true,
+  # Adapter priority for failover (primary -> backup)
+  adapter_priority: [
+    :redis,    # Primary - fastest for caching
+    :ets_cache, # Backup 1 - in-memory fallback
+    :database  # Backup 2 - persistent fallback
+  ],
+  # Number of consecutive failures before marking adapter unhealthy
+  failure_threshold: 3,
+  # Recovery check interval after marking unhealthy (1 minute)
+  recovery_check_interval: :timer.minutes(1)
+
 # Configures the endpoint
 config :prismatic_web, PrismaticWeb.Endpoint,
   url: [host: "localhost"],
@@ -481,6 +502,33 @@ config :prismatic_web, PrismaticWeb.Plugs.AuthRateLimiter,
   lockout_durations: [5, 15, 60]
 
 # ============================================================================
+# MULTI-FACTOR AUTHENTICATION (MFA) CONFIGURATION
+# ============================================================================
+# TOTP-based MFA with QR code provisioning and backup codes.
+# See apps/prismatic_web/lib/prismatic_web/accounts/mfa.ex
+
+config :prismatic_web, :mfa,
+  # Application name shown in authenticator apps
+  issuer: "Prismatic Platform",
+
+  # Roles that require MFA (empty list = optional for all)
+  enforce_for_roles: [:admin, :analyst],
+
+  # Number of backup codes to generate
+  backup_codes_count: 10,
+
+  # TOTP settings (RFC 6238 compliant)
+  totp_period: 30,
+  # Time step in seconds
+  totp_digits: 6,
+  # Number of digits in code
+  totp_hash: :sha256,
+  # Hash algorithm
+
+  # Grace period before MFA becomes mandatory for new admin users
+  grace_period_days: 7
+
+# ============================================================================
 # STRIPE PAYMENT CONFIGURATION
 # ============================================================================
 # Stripe API configuration for subscription billing
@@ -526,6 +574,56 @@ config :prismatic_web, :stripe,
       api_calls_per_day: :unlimited
     }
   }
+
+# ============================================================================
+# LLM STREAMING CONFIGURATION
+# ============================================================================
+# Configuration for streaming chat completions from LLM providers.
+# See apps/prismatic_web/lib/prismatic_web/llm/ for implementation.
+
+config :prismatic_web, :llm,
+  # Enable/disable streaming globally
+  streaming_enabled: true,
+
+  # Streaming timeout in milliseconds (60 seconds)
+  streaming_timeout: :timer.seconds(60),
+
+  # Maximum size of chunk buffer before processing
+  chunk_buffer_size: 100,
+
+  # SSE heartbeat interval to keep connection alive (15 seconds)
+  sse_heartbeat_interval: :timer.seconds(15),
+
+  # Maximum concurrent streaming sessions per LiveView
+  max_concurrent_streams: 5,
+
+  # Retry configuration for failed streams
+  stream_retry: %{
+    max_attempts: 3,
+    initial_delay_ms: 1000,
+    backoff_multiplier: 2
+  },
+
+  # Provider-specific streaming settings
+  providers: %{
+    openai: %{
+      chunk_delimiter: "\n\n",
+      completion_marker: "data: [DONE]"
+    },
+    anthropic: %{
+      chunk_delimiter: "\n\n",
+      completion_event: "message_stop"
+    },
+    ollama: %{
+      chunk_delimiter: "\n",
+      format: :ndjson
+    },
+    lmstudio: %{
+      chunk_delimiter: "\n\n",
+      completion_marker: "data: [DONE]"
+    }
+  }
+
 # Configure PrismaticAudio - Real-time Speech-to-Text System
 config :prismatic_audio,
   # Enable cloud providers (WhisperLocal will be added in Phase 8)

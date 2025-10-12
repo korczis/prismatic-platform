@@ -136,3 +136,19 @@ config :prismatic, :chaos,
 config :prismatic_storage, PrismaticStorage.Telemetry.SystemCollector,
   enabled: false,
   os_mon_enabled: false
+
+# Configure embeddings for test environment
+config :prismatic, Prismatic.Embeddings,
+  provider: :openai,
+  providers: %{
+    openai: %{
+      base_url: "https://api.openai.com/v1",
+      api_key: "test-api-key",
+      model: "text-embedding-3-small",
+      dimensions: 384
+    }
+  },
+  cache: %{
+    embedding_ttl_hours: 24,
+    query_cache_size: 1000
+  }
