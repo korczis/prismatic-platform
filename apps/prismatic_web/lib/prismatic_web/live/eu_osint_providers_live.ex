@@ -26,8 +26,6 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
 
   use PrismaticWeb, :live_view
 
-  import PrismaticWeb.Components.Navigation
-
   alias Phoenix.PubSub
   alias PrismaticWeb.Contexts.EuOsintProviders
 

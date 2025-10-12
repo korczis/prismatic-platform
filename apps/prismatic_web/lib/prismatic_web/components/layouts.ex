@@ -5,8 +5,7 @@ defmodule PrismaticWeb.Layouts do
   """
   use PrismaticWeb, :html
 
-  # Import navigation components
-  import PrismaticWeb.Components.Navigation
+  import PrismaticWeb.Navigation
 
   # Embed all files in layouts/* within this module.
   # This creates functions like app/1 and root/1 from the template files.

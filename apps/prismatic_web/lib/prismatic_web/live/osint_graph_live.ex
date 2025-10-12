@@ -12,7 +12,7 @@ defmodule PrismaticWeb.OsintGraphLive do
 
   use PrismaticWeb, :live_view
 
-  import PrismaticWeb.Components.Navigation
+  import PrismaticWeb.Navigation
 
   require Logger
 

@@ -24,7 +24,7 @@ defmodule PrismaticWeb.EmailInvestigationLive do
 
   use PrismaticWeb, :live_view
 
-  import PrismaticWeb.Components.Navigation
+  import PrismaticWeb.Navigation
 
   alias PrismaticWeb.Contexts.Osint
 

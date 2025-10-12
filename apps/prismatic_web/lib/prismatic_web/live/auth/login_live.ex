@@ -156,14 +156,15 @@ defmodule PrismaticWeb.Auth.LoginLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 px-4 sm:px-6 lg:px-8">
-      <!-- Flowbite Card Container -->
+    <div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-50 via-gray-100 to-gray-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 py-12 px-4 sm:px-6 lg:px-8">
+      <!-- Flowbite Card Container with Enhanced Styling -->
       <div class="w-full max-w-md">
-        <!-- Logo/Header Section -->
+        <!-- Logo/Header Section with Enhanced Styling -->
         <div class="text-center mb-8">
-          <div class="inline-flex items-center justify-center w-16 h-16 mb-4 rounded-full bg-blue-100 dark:bg-blue-900">
+          <!-- Animated Logo -->
+          <div class="inline-flex items-center justify-center w-20 h-20 mb-6 rounded-2xl bg-gradient-to-br from-blue-500 to-blue-600 dark:from-blue-600 dark:to-blue-700 shadow-xl transform transition-transform duration-300 hover:scale-105">
             <svg
-              class="w-10 h-10 text-blue-600 dark:text-blue-300"
+              class="w-12 h-12 text-white drop-shadow-lg"
               fill="currentColor"
               viewBox="0 0 20 20"
               xmlns="http://www.w3.org/2000/svg"
@@ -172,25 +173,26 @@ defmodule PrismaticWeb.Auth.LoginLive do
               <path d="M10 2a8 8 0 100 16 8 8 0 000-16zM8 11V7a2 2 0 114 0v4a2 2 0 11-4 0z" />
             </svg>
           </div>
-          <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">
+          <!-- Enhanced Typography -->
+          <h1 class="text-4xl font-extrabold bg-gradient-to-r from-gray-900 to-gray-700 dark:from-white dark:to-gray-300 bg-clip-text text-transparent mb-3">
             Welcome Back
           </h1>
-          <p class="text-sm text-gray-500 dark:text-gray-400">
+          <p class="text-base text-gray-600 dark:text-gray-400 font-medium">
             Sign in to access your Prismatic dashboard
           </p>
         </div>
 
-        <!-- Main Card -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 p-8">
-          <!-- SSO Buttons Section -->
-          <div class="space-y-3 mb-6">
-            <!-- Google SSO Button -->
+        <!-- Main Card with Enhanced Shadow and Border -->
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-700 p-8 sm:p-10 backdrop-blur-sm">
+          <!-- SSO Buttons Section with Enhanced Styling -->
+          <div class="space-y-3 mb-8">
+            <!-- Google SSO Button with Enhanced Hover Effects -->
             <button
               type="button"
               phx-click="sso_login"
               phx-value-provider="google"
               disabled={@loading}
-              class="w-full flex items-center justify-center px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm text-sm font-medium text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200"
+              class="group w-full flex items-center justify-center px-5 py-3.5 border-2 border-gray-300 dark:border-gray-600 rounded-xl shadow-md text-sm font-semibold text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 hover:border-gray-400 dark:hover:border-gray-500 focus:outline-none focus:ring-4 focus:ring-blue-100 dark:focus:ring-blue-900 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 transform hover:scale-[1.02] active:scale-[0.98]"
               aria-label="Sign in with Google"
             >
               <svg
@@ -219,17 +221,17 @@ defmodule PrismaticWeb.Auth.LoginLive do
               <%= if @loading and @sso_provider == "google" do %>
                 <span class="inline-block w-4 h-4 border-2 border-gray-600 border-t-transparent rounded-full animate-spin ml-2"></span>
               <% else %>
-                Continue with Google
+                <span class="group-hover:translate-x-1 transition-transform duration-200">Continue with Google</span>
               <% end %>
             </button>
 
-            <!-- GitHub SSO Button -->
+            <!-- GitHub SSO Button with Enhanced Hover Effects -->
             <button
               type="button"
               phx-click="sso_login"
               phx-value-provider="github"
               disabled={@loading}
-              class="w-full flex items-center justify-center px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm text-sm font-medium text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200"
+              class="group w-full flex items-center justify-center px-5 py-3.5 border-2 border-gray-300 dark:border-gray-600 rounded-xl shadow-md text-sm font-semibold text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 hover:border-gray-400 dark:hover:border-gray-500 focus:outline-none focus:ring-4 focus:ring-gray-100 dark:focus:ring-gray-900 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 transform hover:scale-[1.02] active:scale-[0.98]"
               aria-label="Sign in with GitHub"
             >
               <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
@@ -242,17 +244,17 @@ defmodule PrismaticWeb.Auth.LoginLive do
               <%= if @loading and @sso_provider == "github" do %>
                 <span class="inline-block w-4 h-4 border-2 border-gray-600 border-t-transparent rounded-full animate-spin ml-2"></span>
               <% else %>
-                Continue with GitHub
+                <span class="group-hover:translate-x-1 transition-transform duration-200">Continue with GitHub</span>
               <% end %>
             </button>
 
-            <!-- Microsoft SSO Button -->
+            <!-- Microsoft SSO Button with Enhanced Hover Effects -->
             <button
               type="button"
               phx-click="sso_login"
               phx-value-provider="microsoft"
               disabled={@loading}
-              class="w-full flex items-center justify-center px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm text-sm font-medium text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200"
+              class="group w-full flex items-center justify-center px-5 py-3.5 border-2 border-gray-300 dark:border-gray-600 rounded-xl shadow-md text-sm font-semibold text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 hover:border-gray-400 dark:hover:border-gray-500 focus:outline-none focus:ring-4 focus:ring-blue-100 dark:focus:ring-blue-900 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 transform hover:scale-[1.02] active:scale-[0.98]"
               aria-label="Sign in with Microsoft"
             >
               <svg class="w-5 h-5 mr-2" viewBox="0 0 23 23" fill="none">
@@ -264,34 +266,34 @@ defmodule PrismaticWeb.Auth.LoginLive do
               <%= if @loading and @sso_provider == "microsoft" do %>
                 <span class="inline-block w-4 h-4 border-2 border-gray-600 border-t-transparent rounded-full animate-spin ml-2"></span>
               <% else %>
-                Continue with Microsoft
+                <span class="group-hover:translate-x-1 transition-transform duration-200">Continue with Microsoft</span>
               <% end %>
             </button>
           </div>
 
-          <!-- Divider -->
-          <div class="relative mb-6">
+          <!-- Enhanced Divider with Better Styling -->
+          <div class="relative mb-8">
             <div class="absolute inset-0 flex items-center">
-              <div class="w-full border-t border-gray-300 dark:border-gray-600"></div>
+              <div class="w-full border-t-2 border-gray-200 dark:border-gray-700"></div>
             </div>
             <div class="relative flex justify-center text-sm">
-              <span class="px-2 bg-white dark:bg-gray-800 text-gray-500 dark:text-gray-400">
+              <span class="px-4 py-1 bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-400 font-medium rounded-full">
                 Or continue with email
               </span>
             </div>
           </div>
 
-          <!-- Login Form -->
-          <.form for={@form} phx-submit="login" class="space-y-5">
-            <!-- Account Locked Alert -->
+          <!-- Login Form with Enhanced Spacing -->
+          <.form for={@form} phx-submit="login" class="space-y-6">
+            <!-- Enhanced Account Locked Alert -->
             <%= if @account_locked do %>
               <div
-                class="flex p-4 mb-4 text-sm text-red-800 border border-red-300 rounded-lg bg-red-50 dark:bg-gray-800 dark:text-red-400 dark:border-red-800"
+                class="flex p-4 text-sm text-red-800 border-2 border-red-300 rounded-xl bg-red-50 dark:bg-red-900/20 dark:text-red-400 dark:border-red-800 shadow-sm"
                 role="alert"
                 aria-live="polite"
               >
                 <svg
-                  class="flex-shrink-0 inline w-5 h-5 mr-3"
+                  class="flex-shrink-0 w-5 h-5 mr-3 mt-0.5"
                   fill="currentColor"
                   viewBox="0 0 20 20"
                 >
@@ -303,50 +305,77 @@ defmodule PrismaticWeb.Auth.LoginLive do
                 </svg>
                 <span class="sr-only">Danger</span>
                 <div>
-                  <span class="font-medium">Account Locked!</span>
-                  Too many failed attempts. Try again in <%= format_time(@lockout_remaining_seconds) %>.
+                  <span class="font-semibold">Account Locked!</span>
+                  <p class="mt-1">Too many failed attempts. Try again in <%= format_time(@lockout_remaining_seconds) %>.</p>
                 </div>
               </div>
             <% end %>
 
-            <!-- Email Input -->
+            <!-- Enhanced Email Input -->
             <div>
               <label
                 for="email"
-                class="block mb-2 text-sm font-medium text-gray-900 dark:text-white"
+                class="block mb-2.5 text-sm font-semibold text-gray-900 dark:text-white"
               >
-                Your email
+                Email Address
               </label>
-              <input
-                type="email"
-                name="email"
-                id="email"
-                value={@form[:email].value}
-                class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
-                placeholder="name@company.com"
-                required
-                autocomplete="email"
-                aria-label="Email address"
-                aria-required="true"
-                disabled={@loading or @account_locked}
-              />
+              <div class="relative">
+                <div class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none">
+                  <svg
+                    class="w-5 h-5 text-gray-400 dark:text-gray-500"
+                    fill="currentColor"
+                    viewBox="0 0 20 20"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
+                    <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" />
+                  </svg>
+                </div>
+                <input
+                  type="email"
+                  name="email"
+                  id="email"
+                  value={@form[:email].value}
+                  class="bg-gray-50 border-2 border-gray-300 text-gray-900 text-sm rounded-xl focus:ring-4 focus:ring-blue-100 focus:border-blue-500 block w-full pl-11 pr-4 py-3 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-900 dark:focus:border-blue-500 transition-all duration-200"
+                  placeholder="name@company.com"
+                  required
+                  autocomplete="email"
+                  aria-label="Email address"
+                  aria-required="true"
+                  disabled={@loading or @account_locked}
+                />
+              </div>
             </div>
 
-            <!-- Password Input -->
+            <!-- Enhanced Password Input -->
             <div>
               <label
                 for="password"
-                class="block mb-2 text-sm font-medium text-gray-900 dark:text-white"
+                class="block mb-2.5 text-sm font-semibold text-gray-900 dark:text-white"
               >
-                Your password
+                Password
               </label>
               <div class="relative">
+                <div class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none">
+                  <svg
+                    class="w-5 h-5 text-gray-400 dark:text-gray-500"
+                    fill="currentColor"
+                    viewBox="0 0 20 20"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      fill-rule="evenodd"
+                      d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z"
+                      clip-rule="evenodd"
+                    />
+                  </svg>
+                </div>
                 <input
                   type={if @show_password, do: "text", else: "password"}
                   name="password"
                   id="password"
                   value={@form[:password].value}
-                  class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 pr-10 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                  class="bg-gray-50 border-2 border-gray-300 text-gray-900 text-sm rounded-xl focus:ring-4 focus:ring-blue-100 focus:border-blue-500 block w-full pl-11 pr-12 py-3 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-900 dark:focus:border-blue-500 transition-all duration-200"
                   placeholder="••••••••"
                   required
                   autocomplete="current-password"
@@ -357,7 +386,7 @@ defmodule PrismaticWeb.Auth.LoginLive do
                 <button
                   type="button"
                   phx-click="toggle_password"
-                  class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
+                  class="absolute inset-y-0 right-0 flex items-center pr-4 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition-colors duration-200"
                   aria-label={if @show_password, do: "Hide password", else: "Show password"}
                 >
                   <%= if @show_password do %>
@@ -389,40 +418,38 @@ defmodule PrismaticWeb.Auth.LoginLive do
               </div>
             </div>
 
-            <!-- Remember Me & Forgot Password -->
-            <div class="flex items-center justify-between">
-              <div class="flex items-start">
-                <div class="flex items-center h-5">
-                  <input
-                    id="remember_me"
-                    name="remember_me"
-                    type="checkbox"
-                    value="true"
-                    class="w-4 h-4 border border-gray-300 rounded bg-gray-50 focus:ring-3 focus:ring-blue-300 dark:bg-gray-700 dark:border-gray-600 dark:focus:ring-blue-600 dark:ring-offset-gray-800"
-                    aria-label="Remember me"
-                    disabled={@loading or @account_locked}
-                  />
-                </div>
+            <!-- Enhanced Remember Me & Forgot Password -->
+            <div class="flex items-center justify-between pt-2">
+              <div class="flex items-center">
+                <input
+                  id="remember_me"
+                  name="remember_me"
+                  type="checkbox"
+                  value="true"
+                  class="w-4 h-4 border-2 border-gray-300 rounded bg-gray-50 focus:ring-3 focus:ring-blue-300 text-blue-600 dark:bg-gray-700 dark:border-gray-600 dark:focus:ring-blue-600 dark:ring-offset-gray-800 transition-all duration-200"
+                  aria-label="Remember me"
+                  disabled={@loading or @account_locked}
+                />
                 <label
                   for="remember_me"
-                  class="ml-2 text-sm font-medium text-gray-900 dark:text-gray-300"
+                  class="ml-2.5 text-sm font-medium text-gray-700 dark:text-gray-300 cursor-pointer select-none"
                 >
                   Remember me
                 </label>
               </div>
               <a
                 href="/forgot-password"
-                class="text-sm text-blue-600 hover:underline dark:text-blue-500"
+                class="text-sm font-semibold text-blue-600 hover:text-blue-700 dark:text-blue-500 dark:hover:text-blue-400 transition-colors duration-200"
               >
                 Forgot password?
               </a>
             </div>
 
-            <!-- Submit Button -->
+            <!-- Enhanced Submit Button with Gradient and Animation -->
             <button
               type="submit"
               disabled={@loading or @account_locked}
-              class="w-full text-white bg-blue-600 hover:bg-blue-700 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center transition-colors duration-200"
+              class="w-full text-white bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-semibold rounded-xl text-base px-6 py-3.5 text-center dark:from-blue-600 dark:to-blue-700 dark:hover:from-blue-700 dark:hover:to-blue-800 dark:focus:ring-blue-800 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center transition-all duration-200 transform hover:scale-[1.02] active:scale-[0.98] shadow-lg hover:shadow-xl"
               aria-label="Sign in"
             >
               <%= if @loading and !@sso_provider do %>
@@ -456,30 +483,61 @@ defmodule PrismaticWeb.Auth.LoginLive do
             </button>
           </.form>
 
-          <!-- Sign Up Link -->
-          <div class="mt-6 text-sm text-center text-gray-500 dark:text-gray-400">
-            Don't have an account yet?
-            <a
-              href="/register"
-              class="font-medium text-blue-600 hover:underline dark:text-blue-500"
-            >
-              Sign up
-            </a>
+          <!-- Enhanced Sign Up Link with Better Styling -->
+          <div class="mt-8 text-center">
+            <p class="text-sm text-gray-600 dark:text-gray-400">
+              Don't have an account yet?
+              <a
+                href="/register"
+                class="font-semibold text-blue-600 hover:text-blue-700 dark:text-blue-500 dark:hover:text-blue-400 transition-colors duration-200 ml-1"
+              >
+                Sign up for free
+              </a>
+            </p>
           </div>
         </div>
 
-        <!-- Footer -->
-        <div class="mt-8 text-center text-xs text-gray-500 dark:text-gray-400">
-          <p>
-            Protected by enterprise-grade security
-          </p>
-          <p class="mt-2">
-            © 2025 Prismatic Platform. All rights reserved.
-          </p>
-          <p class="mt-2">
-            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
-              v<%= Application.spec(:prismatic, :vsn) %>
+        <!-- Enhanced Footer with Better Visual Hierarchy -->
+        <div class="mt-10 space-y-4 text-center">
+          <!-- Security Badge -->
+          <div class="flex items-center justify-center space-x-2 text-sm text-gray-600 dark:text-gray-400">
+            <svg
+              class="w-4 h-4 text-green-600 dark:text-green-500"
+              fill="currentColor"
+              viewBox="0 0 20 20"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                fill-rule="evenodd"
+                d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                clip-rule="evenodd"
+              />
+            </svg>
+            <span class="font-medium">Protected by enterprise-grade security</span>
+          </div>
+
+          <!-- Version Badge -->
+          <div class="flex items-center justify-center">
+            <span class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold bg-gradient-to-r from-blue-50 to-blue-100 text-blue-800 dark:from-blue-900/30 dark:to-blue-800/30 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+              <svg
+                class="w-3 h-3 mr-1.5"
+                fill="currentColor"
+                viewBox="0 0 20 20"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  fill-rule="evenodd"
+                  d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                  clip-rule="evenodd"
+                />
+              </svg>
+              v<%= Application.spec(:prismatic, :vsn) %> - Stable Release
             </span>
+          </div>
+
+          <!-- Copyright -->
+          <p class="text-xs text-gray-500 dark:text-gray-500">
+            © 2025 Prismatic Platform. All rights reserved.
           </p>
         </div>
       </div>

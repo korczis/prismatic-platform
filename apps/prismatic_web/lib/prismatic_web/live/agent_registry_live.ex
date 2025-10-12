@@ -8,7 +8,6 @@ defmodule PrismaticWeb.AgentRegistryLive do
 
   use PrismaticWeb, :live_view
 
-  import PrismaticWeb.Components.Navigation
   import PrismaticWeb.CoreComponents
 
   alias PrismaticWeb.Contexts.AgentRegistry

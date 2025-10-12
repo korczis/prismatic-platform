@@ -5,7 +5,6 @@ defmodule PrismaticWeb.ValidationSessionLive do
 
   use PrismaticWeb, :live_view
 
-  import PrismaticWeb.Components.Navigation
 
   alias Prismatic.Validation.Orchestrator
 

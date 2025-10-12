@@ -74,9 +74,9 @@ config :prismatic, Prismatic.Repo,
   show_sensitive_data_on_connection_error: true,
   # ✨ Enhanced SQL logging for development debugging
   log: :debug,
-  # 🔥 BRUTAL connection pool for development - MASSIVELY INCREASED
-  # Increased from 10 to 100 for high concurrency
-  pool_size: 100,
+  # Connection pool for development
+  # Reduced to 10 to avoid PostgreSQL connection limit
+  pool_size: 10,
   # 500ms queue target (10x increase from 50ms)
   queue_target: 500,
   # 5 second queue interval (5x increase from 1s)
@@ -214,9 +214,9 @@ config :prismatic_web, PrismaticWeb.Repo,
   show_sensitive_data_on_connection_error: true,
   # ✨ Enhanced SQL logging for development debugging
   log: :debug,
-  # 🔥 BRUTAL connection pool for development - MASSIVELY INCREASED
-  # Increased from 10 to 100 for high concurrency
-  pool_size: 100,
+  # Connection pool for development
+  # Reduced to 10 to avoid PostgreSQL connection limit
+  pool_size: 10,
   # 500ms queue target (10x increase from 50ms)
   queue_target: 500,
   # 5 second queue interval (5x increase from 1s)

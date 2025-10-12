@@ -5,7 +5,6 @@ defmodule PrismaticWeb.Apps.IndexLive do
 
   use PrismaticWeb, :live_view
 
-  import PrismaticWeb.Components.Navigation
 
   @impl true
   def mount(_params, _session, socket) do
