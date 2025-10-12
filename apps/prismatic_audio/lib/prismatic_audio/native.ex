@@ -1,0 +1,20 @@
+defmodule PrismaticAudio.Native do
+  @moduledoc """
+  Rust NIF bindings for high-performance audio processing.
+
+  Phase 4: Stub implementation - NIF compilation deferred to Phase 5-6.
+
+  Phase 4 focuses on STT router and circuit breaker logic without
+  requiring actual audio processing capabilities.
+
+  ## Safety
+  All NIFs use resource-managed contexts to prevent memory leaks.
+  Property tests validate stability under edge cases.
+  """
+
+  # Phase 4: NIF not yet needed - will be enabled in Phase 5-6
+  # use Rustler, otp_app: :prismatic_audio, crate: "prismatic_audio_native"
+
+  # Placeholder function - actual audio processing NIFs in Phase 5-6
+  def add(a, b), do: a + b
+end

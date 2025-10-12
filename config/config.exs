@@ -66,6 +66,11 @@ config :logger,
 # Use Jason for JSON parsing in Phoenix
 config :phoenix, :json_library, Jason
 
+# Register text/event-stream MIME type for SSE endpoints
+config :mime, :types, %{
+  "text/event-stream" => ["event-stream"]
+}
+
 # Configure STT Mock Adapter
 config :prismatic, Prismatic.Audio.STT.Mock,
   # Simulated processing delay (ms)
@@ -245,8 +250,8 @@ config :prismatic_core, :jwt,
   expiration_hours: 1,
   # Refresh token expiration (24 hours)
   refresh_hours: 24,
-  # Development secret (override in dev.exs and prod.exs)
-  secret_key: "change-this-in-production-config"
+  # Default secret - will be overridden in dev.exs and runtime.exs for production
+  secret_key: System.get_env("MCP_JWT_SECRET") || "default-config-jwt-secret"
 
 # Configure PrismaticCore feature flags
 # Master toggle for MCP infrastructure - disabled by default in production
@@ -521,6 +526,18 @@ config :prismatic_web, :stripe,
       api_calls_per_day: :unlimited
     }
   }
+# Configure PrismaticAudio - Real-time Speech-to-Text System
+config :prismatic_audio,
+  # Enable cloud providers (WhisperLocal will be added in Phase 8)
+  providers: [:deepgram, :assembly_ai],
+  # Routing policy: :latency, :cost, :privacy, :accuracy
+  routing_policy: :latency,
+  # Telemetry configuration
+  telemetry_prefix: [:prismatic_audio],
+  # API keys (use environment variables in production)
+  deepgram_api_key: System.get_env("DEEPGRAM_API_KEY"),
+  assemblyai_api_key: System.get_env("ASSEMBLYAI_API_KEY")
+
 
 import_config "reference_data.exs"
 

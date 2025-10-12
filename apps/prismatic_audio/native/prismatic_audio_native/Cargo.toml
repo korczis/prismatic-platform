@@ -1,0 +1,19 @@
+[package]
+name = "prismatic_audio_native"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib"]
+
+[profile.release]
+lto = false
+codegen-units = 16
+
+[dependencies]
+rustler = "0.34.0"
+
+# Phase 4-5 dependencies (will be uncommented later)
+# opus = "0.3"
+# rubato = "0.15"  # For resampling
+# hound = "3.5"    # For audio I/O
