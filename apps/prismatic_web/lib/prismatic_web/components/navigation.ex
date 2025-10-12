@@ -449,6 +449,11 @@ defmodule PrismaticWeb.Components.Navigation do
                 description: "System-wide self-test, traffic lights, health dashboard"
               },
               %{
+                label: "System Info",
+                href: "/system/info",
+                description: "Version, changelog, tests, coverage, and documentation"
+              },
+              %{
                 label: "ADR Runner",
                 href: "/adrs/run",
                 description: "Pipeline for running and verifying ADRs with evidence"

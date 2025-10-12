@@ -74,15 +74,15 @@ config :prismatic, Prismatic.Repo,
   show_sensitive_data_on_connection_error: true,
   # ✨ Enhanced SQL logging for development debugging
   log: :debug,
-  # Optimized connection pool for development
-  # Reduced for umbrella multi-app (max_connections=300)
-  pool_size: 10,
-  # 50ms queue target
-  queue_target: 50,
-  # 1 second queue interval
-  queue_interval: 1000,
-  # 15 second timeout
-  timeout: 15_000,
+  # 🔥 BRUTAL connection pool for development - MASSIVELY INCREASED
+  # Increased from 10 to 100 for high concurrency
+  pool_size: 100,
+  # 500ms queue target (10x increase from 50ms)
+  queue_target: 500,
+  # 5 second queue interval (5x increase from 1s)
+  queue_interval: 5000,
+  # 30 second timeout (2x increase from 15s)
+  timeout: 30_000,
   # 60 second ownership timeout
   ownership_timeout: 60_000,
   # Enable prepared statements for better performance
@@ -214,15 +214,15 @@ config :prismatic_web, PrismaticWeb.Repo,
   show_sensitive_data_on_connection_error: true,
   # ✨ Enhanced SQL logging for development debugging
   log: :debug,
-  # Optimized connection pool for development
-  # Reduced for umbrella multi-app (max_connections=300)
-  pool_size: 10,
-  # 50ms queue target
-  queue_target: 50,
-  # 1 second queue interval
-  queue_interval: 1000,
-  # 15 second timeout
-  timeout: 15_000,
+  # 🔥 BRUTAL connection pool for development - MASSIVELY INCREASED
+  # Increased from 10 to 100 for high concurrency
+  pool_size: 100,
+  # 500ms queue target (10x increase from 50ms)
+  queue_target: 500,
+  # 5 second queue interval (5x increase from 1s)
+  queue_interval: 5000,
+  # 30 second timeout (2x increase from 15s)
+  timeout: 30_000,
   # 60 second ownership timeout
   ownership_timeout: 60_000,
   # Enable prepared statements for better performance
@@ -371,3 +371,26 @@ config :prismatic_kernel,
     log_level: :info,
     metrics_window_seconds: 600
   ]
+
+# ============================================================================
+# STRIPE DEVELOPMENT CONFIGURATION (TEST MODE)
+# ============================================================================
+# These are placeholder test keys - replace with actual Stripe test keys from:
+# https://dashboard.stripe.com/test/apikeys
+
+config :stripity_stripe,
+  api_key: System.get_env("STRIPE_SECRET_KEY") || "sk_test_YOUR_TEST_SECRET_KEY",
+  public_key: System.get_env("STRIPE_PUBLIC_KEY") || "pk_test_YOUR_TEST_PUBLIC_KEY",
+  webhook_secret: System.get_env("STRIPE_WEBHOOK_SECRET") || "whsec_YOUR_WEBHOOK_SECRET"
+
+config :prismatic_web, :stripe,
+  price_ids: %{
+    # Placeholder Price IDs - create products in Stripe dashboard
+    # Format: price_[random_string]
+    starter_monthly: System.get_env("STRIPE_PRICE_STARTER_MONTHLY") || "price_starter_monthly_test",
+    starter_annual: System.get_env("STRIPE_PRICE_STARTER_ANNUAL") || "price_starter_annual_test",
+    professional_monthly: System.get_env("STRIPE_PRICE_PRO_MONTHLY") || "price_pro_monthly_test",
+    professional_annual: System.get_env("STRIPE_PRICE_PRO_ANNUAL") || "price_pro_annual_test",
+    enterprise_monthly: System.get_env("STRIPE_PRICE_ENT_MONTHLY") || "price_ent_monthly_test",
+    enterprise_annual: System.get_env("STRIPE_PRICE_ENT_ANNUAL") || "price_ent_annual_test"
+  }

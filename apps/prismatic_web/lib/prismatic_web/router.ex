@@ -104,6 +104,9 @@ defmodule PrismaticWeb.Router do
     live_session :auth, layout: {PrismaticWeb.Layouts, :auth}, root_layout: {PrismaticWeb.Layouts, :auth} do
       live "/login", Auth.LoginLive, :index
     end
+
+    # Public Billing Routes
+    live "/pricing", Billing.PricingLive, :index
   end
 
   scope "/", PrismaticWeb do
@@ -140,6 +143,10 @@ defmodule PrismaticWeb.Router do
     live "/", LandingLive, :index
     live "/singularity", SingularityLive, :index
     live "/dashboard", DashboardLive, :index
+
+    # Billing & Subscription Management
+    live "/billing/success", Billing.SuccessLive, :success
+    live "/billing/manage", Billing.ManageLive, :manage
 
     # Voice I/O Test Page
     live "/voice-test", VoiceTestLive, :index
@@ -221,6 +228,9 @@ defmodule PrismaticWeb.Router do
 
     # System health monitoring
     live "/system/health", System.HealthLive, :index
+
+    # System Information Dashboard - Version, Changelog, Tests, Coverage, Documentation
+    live "/system/info", SystemInfoLive, :index
 
     # ADR Runner
     live "/adrs/run", Adrs.RunLive, :index
@@ -553,6 +563,12 @@ defmodule PrismaticWeb.Router do
   end
 
   # OpenAPI Documentation routes
+  # Operational health check - NO AUTH required for monitoring systems
+  scope "/api", PrismaticWeb do
+    pipe_through :api
+    get "/health", HealthController, :health
+  end
+
   scope "/api" do
     pipe_through :secure_api
     get "/openapi", OpenApiSpex.Plug.RenderSpec, []

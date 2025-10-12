@@ -5,9 +5,10 @@ defmodule Prismatic.Repo.Migrations.CreateLlmPromptAnalytics do
     create table(:llm_prompt_analytics, primary_key: false) do
       add :id, :binary_id
 
-      # Foreign key and date (unique together, composite primary key for TimescaleDB)
-      add :prompt_id, references(:llm_prompts, type: :binary_id, on_delete: :delete_all),
-        null: false
+      # Prompt ID and date (unique together, composite primary key for TimescaleDB)
+      # Note: No FK constraint - llm_prompts table is in different database (prismatic_web)
+      # Referential integrity handled at application level
+      add :prompt_id, :binary_id, null: false
 
       add :date, :date, null: false
 

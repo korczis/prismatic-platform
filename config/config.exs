@@ -475,6 +475,53 @@ config :prismatic_web, PrismaticWeb.Plugs.AuthRateLimiter,
   # Third+ lockout: 60 minutes (1 hour)
   lockout_durations: [5, 15, 60]
 
+# ============================================================================
+# STRIPE PAYMENT CONFIGURATION
+# ============================================================================
+# Stripe API configuration for subscription billing
+# API keys are set per environment (dev.exs, prod.exs)
+
+config :stripity_stripe,
+  api_key: {:system, "STRIPE_SECRET_KEY"},
+  public_key: {:system, "STRIPE_PUBLIC_KEY"},
+  webhook_secret: {:system, "STRIPE_WEBHOOK_SECRET"}
+
+config :prismatic_web, :stripe,
+  # 14-day free trial for all new subscriptions
+  trial_period_days: 14,
+
+  # Stripe Price IDs (set in environment config)
+  price_ids: %{
+    starter_monthly: {:system, "STRIPE_PRICE_STARTER_MONTHLY"},
+    starter_annual: {:system, "STRIPE_PRICE_STARTER_ANNUAL"},
+    professional_monthly: {:system, "STRIPE_PRICE_PRO_MONTHLY"},
+    professional_annual: {:system, "STRIPE_PRICE_PRO_ANNUAL"},
+    enterprise_monthly: {:system, "STRIPE_PRICE_ENT_MONTHLY"},
+    enterprise_annual: {:system, "STRIPE_PRICE_ENT_ANNUAL"}
+  },
+
+  # Feature limits per tier
+  tier_limits: %{
+    starter: %{
+      investigations_limit: 50,
+      users_limit: 1,
+      api_enabled: false,
+      api_calls_per_day: 0
+    },
+    professional: %{
+      investigations_limit: 500,
+      users_limit: 5,
+      api_enabled: true,
+      api_calls_per_day: 1000
+    },
+    enterprise: %{
+      investigations_limit: :unlimited,
+      users_limit: :unlimited,
+      api_enabled: true,
+      api_calls_per_day: :unlimited
+    }
+  }
+
 import_config "reference_data.exs"
 
 import_config "#{config_env()}.exs"

@@ -2,6 +2,22 @@ defmodule Prismatic.Repo.Migrations.CreateContinuousAggregates do
   use Ecto.Migration
 
   def up do
+    # Skip if TimescaleDB extension is not installed
+    case repo().query("SELECT 1 FROM pg_extension WHERE extname = 'timescaledb'") do
+      {:ok, %{num_rows: 0}} ->
+        IO.puts("⚠️  TimescaleDB not installed - skipping continuous aggregates (optional feature)")
+        :ok
+
+      {:ok, _} ->
+        create_timescaledb_aggregates()
+
+      {:error, _} ->
+        IO.puts("⚠️  Could not check for TimescaleDB - skipping continuous aggregates")
+        :ok
+    end
+  end
+
+  defp create_timescaledb_aggregates do
     # 1. Create weekly continuous aggregate
     # Automatically maintained materialized view that aggregates daily data into weekly buckets
     execute """

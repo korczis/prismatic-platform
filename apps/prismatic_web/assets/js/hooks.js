@@ -2664,11 +2664,10 @@ window.addEventListener('prismatic:copy-text', (e) => {
     }
     document.body.removeChild(textarea);
   }
-},
-
-  // MCP Dashboard Hooks - Real-time Chart.js visualizations
-  ...MCPHooks
 });
+
+// Merge MCP Hooks into main Hooks object
+Object.assign(Hooks, MCPHooks);
 
 export { ChartUtils };
 export default Hooks;
