@@ -426,4 +426,181 @@ defmodule PrismaticWeb.LLM.Providers.OpenAIAdapter do
     jitter = :rand.uniform(500)
     trunc(delay + jitter)
   end
+
+  # ============================================================================
+  # Additional OpenAI API Features
+  # ============================================================================
+
+  @doc """
+  Generate embeddings for text using OpenAI's embedding models.
+
+  ## Parameters
+
+  - `text_or_texts` - Single string or list of strings to embed
+  - `opts` - Options including model (defaults to "text-embedding-ada-002")
+
+  ## Returns
+
+  - `{:ok, embedding}` - Single 1536-dimensional vector
+  - `{:ok, [embedding]}` - List of embedding vectors for batch input
+  - `{:error, reason}` - Error details
+
+  ## Examples
+
+      {:ok, embedding} = embed("semantic search query", model: "text-embedding-ada-002")
+      # => {:ok, [0.123, -0.456, 0.789, ...]} (1536 dimensions)
+
+      {:ok, embeddings} = embed(["query 1", "query 2"], model: "text-embedding-ada-002")
+      # => {:ok, [[0.1, ...], [0.2, ...]]}
+
+  ## Supported Models
+
+  - text-embedding-3-small (1536 dimensions, cheaper)
+  - text-embedding-3-large (3072 dimensions, better quality)
+  - text-embedding-ada-002 (1536 dimensions, legacy)
+  """
+  def embed(text_or_texts, opts \\ %{}) do
+    with {:ok, config} <- get_config() do
+      is_batch = is_list(text_or_texts)
+      input = if is_batch, do: text_or_texts, else: [text_or_texts]
+
+      model = opts[:model] || "text-embedding-3-small"
+
+      payload = %{
+        model: model,
+        input: input
+      }
+      |> Jason.encode!()
+
+      url = "#{config.base_url}/embeddings"
+
+      case make_request(url, payload, config) do
+        {:ok, response_body} ->
+          parse_embedding_response(response_body, is_batch)
+
+        {:error, reason} ->
+          {:error, reason}
+      end
+    end
+  end
+
+  defp parse_embedding_response(response_body, is_batch) do
+    case response_body do
+      %{"data" => data, "usage" => usage} ->
+        # Sort by index to preserve order
+        embeddings =
+          data
+          |> Enum.sort_by(& &1["index"])
+          |> Enum.map(& &1["embedding"])
+
+        result = if is_batch, do: embeddings, else: List.first(embeddings)
+
+        Logger.debug("OpenAI embeddings generated: #{usage["total_tokens"]} tokens used")
+
+        {:ok, result}
+
+      %{"error" => error} ->
+        Behaviour.error_response(:api_error, error["message"] || "Embedding failed", error)
+
+      _ ->
+        Behaviour.error_response(:parse_error, "Unexpected embedding response format")
+    end
+  end
+
+  @doc """
+  List all available OpenAI models.
+
+  ## Returns
+
+  - `{:ok, [model_info]}` - List of available models with metadata
+  - `{:error, reason}` - Error details
+
+  ## Examples
+
+      {:ok, models} = list_models()
+      # => {:ok, [
+      #   %{id: "gpt-4-turbo", name: "GPT-4 Turbo", ...},
+      #   %{id: "gpt-3.5-turbo", name: "GPT-3.5 Turbo", ...}
+      # ]}
+
+  ## Model Information
+
+  Each model includes:
+  - `id` - Model identifier string
+  - `name` - Human-readable name
+  - `context_window` - Maximum tokens (approximate)
+  - `capabilities` - List of supported features
+  - `created` - Unix timestamp of model creation
+  """
+  def list_models do
+    with {:ok, config} <- get_config() do
+      url = "#{config.base_url}/models"
+
+      # Use GET request for listing models
+      request = Finch.build(:get, url, build_headers(config.api_key))
+
+      case Finch.request(request, PrismaticWeb.Finch, receive_timeout: config.timeout) do
+        {:ok, %Finch.Response{status: 200, body: body}} ->
+          parse_models_response(body)
+
+        {:ok, %Finch.Response{status: status, body: body}} ->
+          error_info = parse_error_response(body, status)
+          Behaviour.error_response(:api_error, "Failed to list models: #{error_info.message}", error_info)
+
+        {:error, reason} ->
+          Behaviour.error_response(:network, "Network error: #{inspect(reason)}")
+      end
+    end
+  end
+
+  defp parse_models_response(body) do
+    case Jason.decode(body) do
+      {:ok, %{"data" => models}} when is_list(models) ->
+        parsed =
+          models
+          |> Enum.map(&parse_model_info/1)
+          |> Enum.filter(& &1 != nil)
+          |> Enum.sort_by(& &1.id)
+
+        {:ok, parsed}
+
+      {:ok, %{"error" => error}} ->
+        Behaviour.error_response(:api_error, error["message"] || "Failed to list models", error)
+
+      {:error, reason} ->
+        Behaviour.error_response(:parse_error, "JSON decode error: #{inspect(reason)}")
+
+      _ ->
+        Behaviour.error_response(:parse_error, "Unexpected models response format")
+    end
+  end
+
+  defp parse_model_info(%{"id" => id} = model) do
+    %{
+      id: id,
+      name: id,
+      context_window: guess_context_window(id),
+      capabilities: guess_capabilities(id),
+      created: model["created"],
+      owned_by: model["owned_by"]
+    }
+  end
+  defp parse_model_info(_), do: nil
+
+  defp guess_context_window("gpt-4-turbo" <> _), do: 128_000
+  defp guess_context_window("gpt-4-" <> _), do: 8_192
+  defp guess_context_window("gpt-4o" <> _), do: 128_000
+  defp guess_context_window("gpt-3.5-turbo-16k" <> _), do: 16_385
+  defp guess_context_window("gpt-3.5-turbo" <> _), do: 4_096
+  defp guess_context_window("text-embedding-3" <> _), do: 8_191
+  defp guess_context_window("text-embedding-ada" <> _), do: 8_191
+  defp guess_context_window(_), do: 4_096
+
+  defp guess_capabilities("gpt-4" <> _), do: [:chat, :functions, :vision]
+  defp guess_capabilities("gpt-3.5" <> _), do: [:chat, :functions]
+  defp guess_capabilities("text-embedding" <> _), do: [:embeddings]
+  defp guess_capabilities("whisper" <> _), do: [:audio_transcription]
+  defp guess_capabilities("tts" <> _), do: [:text_to_speech]
+  defp guess_capabilities("dall-e" <> _), do: [:image_generation]
+  defp guess_capabilities(_), do: [:chat]
 end

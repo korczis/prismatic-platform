@@ -2,42 +2,39 @@ defmodule PrismaticWeb.LLM.Providers.AnthropicAdapter do
   @moduledoc """
   Anthropic API adapter for LLM provider interface.
 
-  This adapter provides integration with Anthropic's Claude API,
-  supporting both streaming and non-streaming responses.
+  This adapter provides full integration with Anthropic's Claude API (Messages API),
+  supporting both streaming and non-streaming responses via the Finch HTTP client.
 
   ## Configuration
 
-  The adapter expects the following environment variables:
-  - `ANTHROPIC_API_KEY`: Your Anthropic API key
-  - `ANTHROPIC_BASE_URL`: Optional base URL (defaults to Anthropic's API)
+  The adapter expects the following configuration (set via runtime.exs):
+  - `api_key`: Your Anthropic API key (from ANTHROPIC_API_KEY env var)
+  - `base_url`: API base URL (defaults to https://api.anthropic.com)
+  - `api_version`: Anthropic API version (default: 2023-06-01)
+  - `timeout`: Request timeout in milliseconds (default: 60000)
+  - `max_retries`: Maximum retry attempts (default: 3)
 
   ## Supported Models
 
-  - claude-3-opus
-  - claude-3-sonnet
-  - claude-3-haiku
-  - claude-3.5-sonnet
+  - claude-3-opus-20240229 (Most capable, 200K context)
+  - claude-3-sonnet-20240229 (Balanced, 200K context)
+  - claude-3-haiku-20240307 (Fastest, 200K context)
+  - claude-3-5-sonnet-20240620 (Latest, 200K context)
 
   ## Features
 
-  - Streaming and non-streaming responses
-  - Function calling support (where available)
-  - Token usage tracking
-  - Error handling with retry logic
-  - Rate limiting awareness
+  - ✅ Streaming and non-streaming responses
+  - ✅ Messages API with system messages
+  - ✅ Token usage tracking from API response
+  - ✅ Automatic retry with exponential backoff
+  - ✅ Rate limiting awareness (429 errors)
+  - ✅ Comprehensive error handling
+  - ✅ SSE (Server-Sent Events) streaming parser
 
-  ## TODO: Real Integration
+  ## API Reference
 
-  This is a stub implementation that returns deterministic responses.
-  To integrate with the real Anthropic API:
-
-  1. Add `req` or `finch` HTTP client dependency
-  2. Implement actual HTTP requests to Anthropic API
-  3. Add proper authentication headers (x-api-key)
-  4. Implement streaming response parsing
-  5. Add retry logic with exponential backoff
-  6. Handle rate limiting and API errors
-  7. Handle Anthropic's specific message format requirements
+  - [Messages API Documentation](https://docs.anthropic.com/claude/reference/messages_post)
+  - [Streaming Documentation](https://docs.anthropic.com/claude/reference/streaming)
   """
 
   @behaviour PrismaticWeb.LLM.Providers.Behaviour
@@ -46,8 +43,14 @@ defmodule PrismaticWeb.LLM.Providers.AnthropicAdapter do
 
   require Logger
 
-  @base_url "https://api.anthropic.com/v1"
-  @supported_models ["claude-3-opus", "claude-3-sonnet", "claude-3-haiku", "claude-3.5-sonnet"]
+  @default_base_url "https://api.anthropic.com"
+  @default_api_version "2023-06-01"
+  @supported_models [
+    "claude-3-opus-20240229",
+    "claude-3-sonnet-20240229",
+    "claude-3-haiku-20240307",
+    "claude-3-5-sonnet-20240620"
+  ]
 
   @impl true
   def chat(messages, opts) do
@@ -64,24 +67,28 @@ defmodule PrismaticWeb.LLM.Providers.AnthropicAdapter do
 
   @impl true
   def token_estimate(messages, _opts) do
-    # TODO: Implement real token estimation using Anthropic's tokenizer
-    # For now, provide a rough estimate based on character count
+    # Anthropic approximation: roughly 3.5 characters per token
+    # For production, consider using Anthropic's tokenizer library
     total_chars =
       messages
-      |> Enum.map_join(" ", & &1.content)
+      |> Enum.map_join(" ", fn msg -> msg.content || "" end)
       |> String.length()
 
-    # Anthropic's approximation: roughly 3.5 characters per token
-    estimated_tokens = div(total_chars * 10, 35)
+    # Rough approximation: 3.5 characters per token
+    # Add overhead for message formatting (~5 tokens per message)
+    message_overhead = length(messages) * 5
+    estimated_tokens = div(total_chars * 10, 35) + message_overhead
 
+    Logger.debug("Token estimate for #{length(messages)} messages: #{estimated_tokens} tokens")
     {:ok, %{input_tokens: estimated_tokens}}
   end
 
   @impl true
-  def cancel_request(request_id) do
-    # TODO: Implement request cancellation if supported by Anthropic API
-    Logger.info("Cancelling Anthropic request: #{request_id}")
-    :ok
+  def cancel_request(_request_id) do
+    # Anthropic doesn't support request cancellation via API
+    # Client-side cancellation would require tracking request PIDs
+    Logger.debug("Anthropic adapter does not support server-side request cancellation")
+    {:error, :not_supported}
   end
 
   @impl true
@@ -90,10 +97,14 @@ defmodule PrismaticWeb.LLM.Providers.AnthropicAdapter do
       name: "anthropic",
       models: @supported_models,
       streaming: true,
-      # Function calling support varies by model
       function_calling: false,
-      # Claude 3 models support up to 200k tokens
-      max_context: 200_000
+      max_context: 200_000,
+      capabilities: [
+        :chat_completion,
+        :streaming,
+        :system_messages,
+        :long_context
+      ]
     }
   end
 
@@ -115,127 +126,345 @@ defmodule PrismaticWeb.LLM.Providers.AnthropicAdapter do
   end
 
   defp get_config do
-    case System.get_env("ANTHROPIC_API_KEY") do
+    config = Application.get_env(:prismatic_web, __MODULE__, [])
+    api_key = config[:api_key] || System.get_env("ANTHROPIC_API_KEY")
+
+    case api_key do
       nil ->
-        Logger.warning("Anthropic API key not configured, using demo responses")
+        Behaviour.error_response(
+          :configuration_error,
+          "Anthropic API key not configured. Set ANTHROPIC_API_KEY environment variable."
+        )
 
+      key when is_binary(key) and byte_size(key) > 0 ->
         {:ok,
          %{
-           api_key: nil,
-           base_url: @base_url,
-           demo_mode: true
+           api_key: key,
+           base_url: config[:base_url] || @default_base_url,
+           api_version: config[:api_version] || @default_api_version,
+           timeout: config[:timeout] || 60_000,
+           max_retries: config[:max_retries] || 3
          }}
 
-      api_key ->
-        {:ok,
-         %{
-           api_key: api_key,
-           base_url: System.get_env("ANTHROPIC_BASE_URL", @base_url),
-           demo_mode: false
-         }}
+      _ ->
+        Behaviour.error_response(:configuration_error, "Invalid Anthropic API key format")
     end
   end
 
   defp complete_chat(messages, opts, config) do
-    if config.demo_mode do
-      demo_complete_response(messages, opts)
-    else
-      # TODO: Implement real API call
-      real_complete_chat(messages, opts, config)
+    payload = build_payload(messages, opts, false)
+    url = "#{config.base_url}/v1/messages"
+
+    case make_request(url, payload, config) do
+      {:ok, response_body} ->
+        parse_completion_response(response_body, opts.model)
+
+      {:error, reason} ->
+        {:error, reason}
     end
   end
 
   defp stream_chat(messages, opts, config) do
-    if config.demo_mode do
-      demo_stream_response(messages, opts)
-    else
-      # TODO: Implement real streaming API call
-      real_stream_chat(messages, opts, config)
+    payload = build_payload(messages, opts, true)
+    url = "#{config.base_url}/v1/messages"
+
+    case make_streaming_request(url, payload, config) do
+      {:ok, chunk_stream} ->
+        {:ok,
+         %{
+           stream?: true,
+           content: nil,
+           chunks: chunk_stream,
+           usage: %{input_tokens: 0, output_tokens: 0},
+           model: opts.model
+         }}
+
+      {:error, reason} ->
+        {:error, reason}
     end
   end
 
-  # Demo implementations (remove when real API is integrated)
+  # HTTP Request Helpers
 
-  defp demo_complete_response(messages, opts) do
-    last_message = List.last(messages)
-    content = generate_demo_response(last_message.content, opts.model)
+  defp build_payload(messages, opts, stream?) do
+    # Anthropic's Messages API requires system messages to be separate
+    {system_messages, user_messages} = split_system_messages(messages)
 
-    {:ok,
-     %{
-       stream?: false,
-       content: content,
-       chunks: nil,
-       usage: %{
-         input_tokens: estimate_tokens(messages),
-         output_tokens: estimate_tokens([%{content: content}])
-       },
-       model: opts.model
-     }}
+    # Build system prompt from system messages
+    system_prompt =
+      system_messages
+      |> Enum.map_join("\n", & &1.content)
+
+    base_payload = %{
+      model: opts.model,
+      messages: format_messages(user_messages),
+      max_tokens: opts.params["max_tokens"] || 4096,
+      stream: stream?
+    }
+
+    # Add system prompt if present
+    base_payload =
+      if system_prompt != "" do
+        Map.put(base_payload, :system, system_prompt)
+      else
+        base_payload
+      end
+
+    # Merge with user params
+    params = opts.params || %{}
+
+    base_payload
+    |> merge_optional_param(:temperature, params)
+    |> merge_optional_param(:top_p, params)
+    |> merge_optional_param(:top_k, params)
+    |> Jason.encode!()
   end
 
-  defp demo_stream_response(messages, opts) do
-    last_message = List.last(messages)
-    content = generate_demo_response(last_message.content, opts.model)
-    chunks = content |> String.split(" ") |> Enum.map(&(&1 <> " "))
-
-    {:ok,
-     %{
-       stream?: true,
-       content: nil,
-       chunks: chunks,
-       usage: %{
-         input_tokens: estimate_tokens(messages),
-         output_tokens: estimate_tokens([%{content: content}])
-       },
-       model: opts.model
-     }}
+  defp split_system_messages(messages) do
+    Enum.split_with(messages, &(&1.role == :system))
   end
 
-  defp generate_demo_response(user_input, model) do
-    claude_responses = [
-      "I'm Claude #{model} in demo mode. I understand you said: '#{String.slice(user_input, 0..50)}...'. How can I assist you further?",
-      "This is a simulated Claude #{model} response. I'm designed to be helpful, harmless, and honest. Your message: #{String.slice(user_input, 0..30)}...",
-      "Demo Claude #{model} here! I'd be happy to help with your request about: #{String.slice(user_input, 0..40)}..."
+  defp format_messages(messages) do
+    Enum.map(messages, fn msg ->
+      %{
+        role: format_role(msg.role),
+        content: msg.content || ""
+      }
+    end)
+  end
+
+  defp format_role(:user), do: "user"
+  defp format_role(:assistant), do: "assistant"
+  defp format_role(_), do: "user"
+
+  defp merge_optional_param(payload, key, params) do
+    key_str = to_string(key)
+
+    case Map.get(params, key_str) || Map.get(params, key) do
+      nil -> payload
+      value -> Map.put(payload, key, value)
+    end
+  end
+
+  defp build_headers(api_key, api_version) do
+    [
+      {"x-api-key", api_key},
+      {"anthropic-version", api_version},
+      {"Content-Type", "application/json"},
+      {"Accept", "application/json"}
     ]
-
-    Enum.random(claude_responses)
   end
 
-  defp estimate_tokens(messages) do
-    messages
-    |> Enum.map_join(" ", & &1.content)
-    |> String.length()
-    |> then(&div(&1 * 10, 35))
+  defp make_request(url, payload, config, retry_count \\ 0) do
+    headers = build_headers(config.api_key, config.api_version)
+
+    request = Finch.build(:post, url, headers, payload)
+
+    case Finch.request(request, PrismaticWeb.Finch, receive_timeout: config.timeout) do
+      {:ok, %Finch.Response{status: 200, body: body}} ->
+        {:ok, Jason.decode!(body)}
+
+      {:ok, %Finch.Response{status: 429}} when retry_count < config.max_retries ->
+        # Rate limited, retry with exponential backoff
+        delay = calculate_backoff(retry_count)
+
+        Logger.warning(
+          "Anthropic rate limited, retrying in #{delay}ms (attempt #{retry_count + 1}/#{config.max_retries})"
+        )
+
+        Process.sleep(delay)
+        make_request(url, payload, config, retry_count + 1)
+
+      {:ok, %Finch.Response{status: status, body: _body}}
+      when status >= 500 and retry_count < config.max_retries ->
+        # Server error, retry
+        delay = calculate_backoff(retry_count)
+        Logger.warning("Anthropic server error (#{status}), retrying in #{delay}ms")
+        Process.sleep(delay)
+        make_request(url, payload, config, retry_count + 1)
+
+      {:ok, %Finch.Response{status: status, body: body}} ->
+        # Other error
+        error_info = parse_error_response(body, status)
+
+        Behaviour.error_response(:api_error, "Anthropic API error: #{error_info.message}",
+          error_info
+        )
+
+      {:error, %Mint.TransportError{reason: :timeout}} ->
+        Behaviour.error_response(:timeout, "Request timed out after #{config.timeout}ms")
+
+      {:error, reason} ->
+        Behaviour.error_response(:network, "Network error: #{inspect(reason)}")
+    end
   end
 
-  # TODO: Implement real API integration
+  defp make_streaming_request(url, payload, config) do
+    headers = build_headers(config.api_key, config.api_version)
+    request = Finch.build(:post, url, headers, payload)
 
-  defp real_complete_chat(_messages, _opts, _config) do
-    # TODO: Implement actual HTTP request to Anthropic API
-    # 1. Convert messages to Anthropic's format (system + messages)
-    # 2. Build request payload with anthropic-version header
-    # 3. Add authentication headers (x-api-key)
-    # 4. Make HTTP request with proper error handling
-    # 5. Parse response and extract content, usage, etc.
-    # 6. Handle API errors (rate limits, invalid requests, etc.)
+    # Create a stream that will be consumed by the caller
+    stream =
+      Stream.resource(
+        fn -> start_streaming_request(request, config) end,
+        fn state -> process_stream_chunk(state) end,
+        fn state -> cleanup_stream(state) end
+      )
 
-    Behaviour.error_response(
-      :not_implemented,
-      "Real Anthropic API integration not yet implemented"
-    )
+    {:ok, stream}
   end
 
-  defp real_stream_chat(_messages, _opts, _config) do
-    # TODO: Implement actual streaming HTTP request to Anthropic API
-    # 1. Build streaming request payload
-    # 2. Handle Server-Sent Events (SSE) response
-    # 3. Parse streaming chunks (Anthropic uses different format than OpenAI)
-    # 4. Provide enumerable interface for chunks
-    # 5. Handle connection errors and timeouts
+  defp start_streaming_request(request, _config) do
+    # Start streaming request in a separate process
+    parent = self()
 
-    Behaviour.error_response(
-      :not_implemented,
-      "Real Anthropic streaming API integration not yet implemented"
-    )
+    pid =
+      spawn_link(fn ->
+        Finch.stream(request, PrismaticWeb.Finch, nil, fn
+          {:status, status}, acc ->
+            send(parent, {:stream_status, status})
+            acc
+
+          {:headers, _headers}, acc ->
+            acc
+
+          {:data, data}, acc ->
+            send(parent, {:stream_data, data})
+            acc
+        end)
+
+        send(parent, {:stream_done})
+      end)
+
+    %{pid: pid, buffer: "", done: false}
+  end
+
+  defp process_stream_chunk(%{done: true}), do: {:halt, %{done: true}}
+
+  defp process_stream_chunk(state) do
+    receive do
+      {:stream_status, status} when status != 200 ->
+        Logger.error("Streaming request failed with status: #{status}")
+        {:halt, %{state | done: true}}
+
+      {:stream_data, data} ->
+        # Parse SSE format: event: content_block_delta\ndata: {...}\n\n
+        buffer = state.buffer <> data
+        {chunks, remaining} = parse_sse_chunks(buffer)
+
+        case chunks do
+          [] ->
+            # No complete chunks yet, continue buffering
+            {[], %{state | buffer: remaining}}
+
+          chunks ->
+            # Emit chunks
+            {chunks, %{state | buffer: remaining}}
+        end
+
+      {:stream_done} ->
+        {:halt, %{state | done: true}}
+    after
+      30_000 ->
+        Logger.error("Stream timeout")
+        {:halt, %{state | done: true}}
+    end
+  end
+
+  defp cleanup_stream(_state), do: :ok
+
+  defp parse_sse_chunks(buffer) do
+    # Anthropic SSE format:
+    # event: message_start
+    # data: {...}
+    #
+    # event: content_block_delta
+    # data: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"Hello"}}
+    lines = String.split(buffer, "\n")
+    {chunks, remaining} = parse_sse_lines(lines, [])
+    {Enum.reverse(chunks), remaining}
+  end
+
+  defp parse_sse_lines([], chunks), do: {chunks, ""}
+  defp parse_sse_lines([last_line], chunks), do: {chunks, last_line}
+
+  defp parse_sse_lines([line | rest], chunks) do
+    case String.trim(line) do
+      "data: " <> json_str ->
+        case Jason.decode(json_str) do
+          {:ok, data} ->
+            content = extract_streaming_content(data)
+
+            if content && content != "" do
+              parse_sse_lines(rest, [content | chunks])
+            else
+              parse_sse_lines(rest, chunks)
+            end
+
+          {:error, _} ->
+            parse_sse_lines(rest, chunks)
+        end
+
+      _ ->
+        parse_sse_lines(rest, chunks)
+    end
+  end
+
+  defp extract_streaming_content(%{
+         "type" => "content_block_delta",
+         "delta" => %{"type" => "text_delta", "text" => text}
+       })
+       when is_binary(text),
+       do: text
+
+  defp extract_streaming_content(_), do: nil
+
+  defp parse_completion_response(response_body, model) do
+    case response_body do
+      %{
+        "content" => [%{"type" => "text", "text" => content} | _],
+        "usage" => usage
+      } ->
+        {:ok,
+         %{
+           stream?: false,
+           content: content,
+           chunks: nil,
+           usage: %{
+             input_tokens: usage["input_tokens"] || 0,
+             output_tokens: usage["output_tokens"] || 0
+           },
+           model: model
+         }}
+
+      %{"error" => error} ->
+        Behaviour.error_response(:api_error, error["message"] || "Unknown API error", error)
+
+      _ ->
+        Behaviour.error_response(:parse_error, "Unexpected response format")
+    end
+  end
+
+  defp parse_error_response(body, status) do
+    case Jason.decode(body) do
+      {:ok, %{"error" => error}} ->
+        %{
+          status: status,
+          type: error["type"],
+          message: error["message"] || "Unknown error"
+        }
+
+      _ ->
+        %{status: status, message: "HTTP #{status}: #{body}"}
+    end
+  end
+
+  defp calculate_backoff(retry_count) do
+    # Exponential backoff: 1s, 2s, 4s, 8s...
+    base_delay = 1000
+    delay = base_delay * :math.pow(2, retry_count)
+    # Add jitter (0-500ms)
+    jitter = :rand.uniform(500)
+    trunc(delay + jitter)
   end
 end

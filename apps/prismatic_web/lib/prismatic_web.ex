@@ -89,7 +89,7 @@ defmodule PrismaticWeb do
       import Phoenix.HTML
       import PrismaticWeb.Components.CrossDomainNavigation
       # Temporarily disabled - circular import issue
-      # import PrismaticWeb.Components.Navigation
+      # import PrismaticWeb.Navigation
       import PrismaticWeb.Components.PageHeader
       import PrismaticWeb.Components.TypographyComponents
       import PrismaticWeb.Components.UIComponents

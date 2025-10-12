@@ -13,6 +13,7 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsLive do
 
   use PrismaticWeb, :live_view
 
+  import PrismaticWeb.Navigation
 
   alias PrismaticWeb.Contexts.LegalCaseManagement
 
