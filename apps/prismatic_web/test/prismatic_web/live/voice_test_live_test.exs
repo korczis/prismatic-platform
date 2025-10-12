@@ -4,8 +4,15 @@ defmodule PrismaticWeb.VoiceTestLiveTest do
   import Phoenix.LiveViewTest
 
   setup %{conn: conn} do
+    # Create a mock user for authentication
+    user = %{id: 1, email: "test@example.com", role: :user}
+
     # Bypass authentication for tests
-    conn = Plug.Test.init_test_session(conn, %{})
+    conn =
+      conn
+      |> Plug.Test.init_test_session(%{})
+      |> Plug.Conn.assign(:current_user, user)
+
     {:ok, conn: conn}
   end
 
@@ -265,6 +272,114 @@ defmodule PrismaticWeb.VoiceTestLiveTest do
       # Recording should be stopped
       assert has_element?(view, "button", "Start Recording")
       refute has_element?(view, "button", "Stop Recording")
+    end
+  end
+
+  describe "audio visualization" do
+    test "updates audio level when received", %{conn: conn} do
+      {:ok, view, _html} = live(conn, "/voice-test")
+
+      # Start recording to show visualization
+      view |> element("button", "Start Recording") |> render_click()
+
+      # Send audio level update
+      render_hook(view, "audio_level", %{"level" => 0.75})
+
+      assert render(view) =~ "75%"
+    end
+
+    test "shows speaking indicator when speaking starts", %{conn: conn} do
+      {:ok, view, _html} = live(conn, "/voice-test")
+
+      # Start recording
+      view |> element("button", "Start Recording") |> render_click()
+
+      # Trigger speaking start
+      render_hook(view, "speaking_start", %{})
+
+      assert render(view) =~ "Speaking"
+      assert has_element?(view, "span", "Speaking")
+    end
+
+    test "shows listening indicator when not speaking", %{conn: conn} do
+      {:ok, view, _html} = live(conn, "/voice-test")
+
+      # Start recording
+      view |> element("button", "Start Recording") |> render_click()
+
+      assert render(view) =~ "Listening"
+      assert has_element?(view, "span", "Listening")
+    end
+
+    test "renders waveform canvas when recording", %{conn: conn} do
+      {:ok, view, _html} = live(conn, "/voice-test")
+
+      # Start recording
+      view |> element("button", "Start Recording") |> render_click()
+
+      assert has_element?(view, "#waveform-canvas")
+    end
+
+    test "shows audio level section when recording", %{conn: conn} do
+      {:ok, view, _html} = live(conn, "/voice-test")
+
+      # Not recording - should not show visualization
+      refute render(view) =~ "Audio Levels"
+
+      # Start recording - should show visualization
+      view |> element("button", "Start Recording") |> render_click()
+
+      assert render(view) =~ "Audio Levels"
+      assert render(view) =~ "Volume"
+    end
+
+    test "hides audio level section when not recording", %{conn: conn} do
+      {:ok, view, _html} = live(conn, "/voice-test")
+
+      # Start recording first
+      view |> element("button", "Start Recording") |> render_click()
+      assert render(view) =~ "Audio Levels"
+
+      # Stop recording
+      view |> element("button", "Stop Recording") |> render_click()
+
+      # Visualization should be hidden
+      refute render(view) =~ "Audio Levels"
+    end
+
+    test "updates speaking state correctly", %{conn: conn} do
+      {:ok, view, _html} = live(conn, "/voice-test")
+
+      # Start recording
+      view |> element("button", "Start Recording") |> render_click()
+
+      # Initially listening
+      assert render(view) =~ "Listening"
+
+      # Start speaking
+      render_hook(view, "speaking_start", %{})
+      assert render(view) =~ "Speaking"
+
+      # Stop speaking
+      render_hook(view, "speaking_stop", %{})
+      assert render(view) =~ "Listening"
+    end
+
+    test "displays audio level as percentage", %{conn: conn} do
+      {:ok, view, _html} = live(conn, "/voice-test")
+
+      # Start recording
+      view |> element("button", "Start Recording") |> render_click()
+
+      # Test different audio levels
+      render_hook(view, "audio_level", %{"level" => 0.0})
+      assert render(view) =~ "0%"
+
+      render_hook(view, "audio_level", %{"level" => 0.5})
+      assert render(view) =~ "50%"
+
+      render_hook(view, "audio_level", %{"level" => 1.0})
+      assert render(view) =~ "100%"
     end
   end
 end

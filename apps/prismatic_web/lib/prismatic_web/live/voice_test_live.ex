@@ -16,6 +16,8 @@ defmodule PrismaticWeb.VoiceTestLive do
       |> assign(:session_stats, nil)
       |> assign(:error, nil)
       |> assign(:user_id, get_user_id(socket))
+      |> assign(:audio_level, 0.0)
+      |> assign(:is_speaking, false)
 
     {:ok, socket}
   end
@@ -79,6 +81,18 @@ defmodule PrismaticWeb.VoiceTestLive do
 
   def handle_event("session_stats", stats, socket) do
     {:noreply, assign(socket, :session_stats, stats)}
+  end
+
+  def handle_event("audio_level", %{"level" => level}, socket) do
+    {:noreply, assign(socket, :audio_level, level)}
+  end
+
+  def handle_event("speaking_start", _params, socket) do
+    {:noreply, assign(socket, :is_speaking, true)}
+  end
+
+  def handle_event("speaking_stop", _params, socket) do
+    {:noreply, assign(socket, :is_speaking, false)}
   end
 
   @impl true
@@ -178,6 +192,53 @@ defmodule PrismaticWeb.VoiceTestLive do
                     <span class="font-medium text-gray-900 dark:text-white">
                       {format_bytes(@session_stats["buffer_size"])}
                     </span>
+                  </div>
+                </div>
+              </div>
+            <% end %>
+
+            <%!-- Audio Visualization --%>
+            <%= if @recording do %>
+              <div class="mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
+                <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-2">
+                  Audio Levels
+                </h3>
+
+                <%!-- Waveform Canvas --%>
+                <div class="bg-gray-900 dark:bg-gray-950 rounded-lg overflow-hidden mb-3" style="height: 120px;">
+                  <canvas id="waveform-canvas" phx-update="ignore"></canvas>
+                </div>
+
+                <%!-- Level Meter --%>
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between text-xs text-gray-600 dark:text-gray-400">
+                    <span>Volume</span>
+                    <span><%= round(@audio_level * 100) %>%</span>
+                  </div>
+                  <div class="h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+                    <div
+                      class={[
+                        "h-full transition-all duration-100 rounded-full",
+                        if(@is_speaking, do: "bg-green-500", else: "bg-blue-500")
+                      ]}
+                      style={"width: #{@audio_level * 100}%"}
+                    >
+                    </div>
+                  </div>
+
+                  <%!-- Speaking Indicator --%>
+                  <div class="flex items-center justify-center">
+                    <%= if @is_speaking do %>
+                      <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+                        <span class="w-2 h-2 mr-2 bg-green-500 rounded-full animate-pulse"></span>
+                        Speaking
+                      </span>
+                    <% else %>
+                      <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400">
+                        <span class="w-2 h-2 mr-2 bg-gray-400 rounded-full"></span>
+                        Listening
+                      </span>
+                    <% end %>
                   </div>
                 </div>
               </div>

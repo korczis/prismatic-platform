@@ -49,9 +49,10 @@ mix test --include external_api
 - [x] Phase 4: STT Behavior & Router
 - [x] Phase 5: Audio Ingest Pipeline
 - [x] Phase 7: Cloud Providers (Deepgram, AssemblyAI)
+- [x] Phase 10: Audio Visualization
 - [ ] Phase 6: VAD & Normalization
 - [ ] Phase 8: Local Whisper
-- [ ] Phase 9-12: UI, Analysis, Testing
+- [ ] Phase 9, 11-12: UI, Analysis, Testing
 
 ## Running Tests
 
@@ -95,6 +96,43 @@ mix test --cover
 - Phase 10: Analysis systems (sentiment, topics, fallacy detection)
 - Phase 11: Security and privacy controls
 - Phase 12: Evaluation and optimization
+
+## Audio Visualization
+
+The Voice Test interface includes real-time audio visualization:
+
+### Features
+- **Waveform Display**: Animated oscilloscope-style visualization using Canvas API
+- **Volume Meter**: Real-time audio level indicator (0-100%)
+- **Speaking Detection**: Automatic detection with threshold (10% default)
+- **Visual Feedback**: Green waveform when speaking, blue when listening
+
+### How It Works
+1. MediaStream from microphone is analyzed via Web Audio API
+2. Canvas draws real-time waveform at 60 FPS using `requestAnimationFrame`
+3. Volume calculated from time-domain data using RMS (Root Mean Square)
+4. Speaking threshold triggers visual state change
+5. Updates sent to LiveView for UI synchronization
+
+### Configuration
+Speaking threshold can be adjusted in [`audio_visualizer.js`](../../apps/prismatic_web/assets/js/audio_visualizer.js):
+```javascript
+speakingThreshold: 0.1  // 10% volume threshold (0.0 - 1.0)
+```
+
+### Architecture
+- **AudioVisualizer** (`audio_visualizer.js`): Core visualization engine
+  - Canvas-based waveform rendering
+  - Audio level calculation (RMS)
+  - Speaking detection with callbacks
+- **VoiceTestHook** (`voice_test_hook.js`): Integration layer
+  - Connects visualizer to audio stream
+  - Manages lifecycle (start/stop)
+  - Pushes events to LiveView
+- **VoiceTestLive** (`voice_test_live.ex`): UI state management
+  - Handles audio level updates
+  - Manages speaking state
+  - Renders visualization UI
 
 ## Integration
 
