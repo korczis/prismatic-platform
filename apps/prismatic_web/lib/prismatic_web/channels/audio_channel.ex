@@ -1,316 +1,120 @@
 defmodule PrismaticWeb.AudioChannel do
   @moduledoc """
-  Phoenix Channel for real-time audio streaming (Voice I/O Gateway).
+  Phoenix Channel for real-time audio streaming.
 
-  Handles bidirectional audio streaming for voice chat:
-  - Mic audio chunks (client → server) → STT processing
-  - TTS audio chunks (server → client) for AI responses
-  - Real-time transcript delivery
+  Handles WebSocket connections from browser clients for audio transcription.
 
-  ## Architecture
+  ## Client Messages
+  - `"audio_chunk"` - Incoming audio data (Opus encoded)
+  - `"config_update"` - Update session configuration
+  - `"ping"` - Connection keepalive
 
-  ```
-  Client (WebAudio)
-      ↓ mic chunks (binary)
-  AudioChannel
-      ↓ process audio
-  STT Service → Transcript
-      ↓
-  IRC Chat Pipeline → LLM Response
-      ↓
-  TTS Service → Audio chunks
-      ↓
-  AudioChannel → Client (playback)
-  ```
-
-  ## Events
-
-  ### Client → Server
-  - `mic:start` - Start recording session
-  - `mic:chunk` - Binary audio chunk (streaming)
-  - `mic:stop` - Finalize recording
-
-  ### Server → Client
-  - `mic:started` - Recording session acknowledged
-  - `mic:stopped` - Recording finalized
-  - `transcript` - STT result (text, confidence, final flag)
-  - `tts:chunk` - Audio binary for playback
-  - `error` - Error notifications
-
-  ## Usage
-
-  ```javascript
-  // Client-side (VoiceIO Hook)
-  const channel = socket.channel(`audio:${sessionId}`, {
-    client_type: "web",
-    capabilities: ["opus", "pcm_s16le"]
-  });
-
-  channel.join()
-    .receive("ok", resp => console.log("Connected", resp))
-    .receive("error", resp => console.error("Failed", resp));
-
-  // Send audio chunk
-  channel.push("mic:chunk", {
-    audio: arrayBuffer,
-    timestamp: Date.now(),
-    sequence: 1
-  });
-
-  // Receive transcript
-  channel.on("transcript", payload => {
-    console.log("Transcript:", payload.text);
-  });
-  ```
+  ## Server Messages
+  - `"transcription"` - Transcription result
+  - `"error"` - Error notification
+  - `"session_started"` - Session initialized
   """
-
   use PrismaticWeb, :channel
-
   require Logger
+
+  alias PrismaticAudio.Session
 
   # ============================================================================
   # Channel Join
   # ============================================================================
 
-  @doc """
-  Joins the audio channel for a specific session.
-
-  ## Parameters
-  - `session_id` - Unique voice session identifier
-  - `payload` - Client capabilities and metadata
-
-  ## Response
-  - `{:ok, response, socket}` - Successful join with server capabilities
-  - `{:error, reason}` - Join rejected
-  """
   @impl true
-  def join("audio:" <> session_id, payload, socket) do
-    Logger.info("[AudioChannel] Join request",
-      session_id: session_id,
-      client_type: payload["client_type"],
-      capabilities: payload["capabilities"]
-    )
+  def join("audio:" <> user_id, _params, socket) do
+    # Verify user authorization
+    if authorized?(socket, user_id) do
+      session_id = generate_session_id()
 
-    # TODO: Validate session (Phase 2)
-    # case validate_session(session_id) do
-    #   {:ok, session} -> ...
-    #   {:error, reason} -> {:error, %{reason: reason}}
-    # end
+      # Start audio session
+      case start_session(session_id, user_id, self()) do
+        {:ok, _pid} ->
+          socket = assign(socket, :session_id, session_id)
+          socket = assign(socket, :user_id, user_id)
 
-    # Phase 1: Mock validation - always succeed
-    socket =
-      socket
-      |> assign(:session_id, session_id)
-      |> assign(:client_capabilities, payload["capabilities"] || [])
-      |> assign(:audio_buffer, [])
-      |> assign(:recording, false)
-      |> assign(:recording_started_at, nil)
+          send(self(), :session_started)
 
-    {:ok,
-     %{
-       status: "connected",
-       server_capabilities: ["stt_mock", "tts_mock"],
-       session_id: session_id,
-       timestamp: System.system_time(:millisecond)
-     }, socket}
+          {:ok, socket}
+
+        {:error, reason} ->
+          {:error, %{reason: "Failed to start session: #{inspect(reason)}"}}
+      end
+    else
+      {:error, %{reason: "unauthorized"}}
+    end
   end
 
   # ============================================================================
   # Incoming Events (Client → Server)
   # ============================================================================
 
-  @doc """
-  Handle recording start event.
-  """
   @impl true
-  def handle_in("mic:start", payload, socket) do
-    Logger.info("[AudioChannel] Recording started",
-      session_id: socket.assigns.session_id,
-      codec: payload["codec"],
-      sample_rate: payload["sample_rate"]
-    )
+  def handle_in("audio_chunk", %{"data" => audio_data}, socket) do
+    session_id = socket.assigns.session_id
 
-    socket =
-      socket
-      |> assign(:recording, true)
-      |> assign(:recording_started_at, System.system_time(:millisecond))
-      |> assign(:codec, payload["codec"])
-      |> assign(:sample_rate, payload["sample_rate"])
+    # Decode base64 audio data
+    case Base.decode64(audio_data) do
+      {:ok, decoded_audio} ->
+        Session.process_audio(session_id, decoded_audio)
+        {:noreply, socket}
 
-    # Acknowledge start
-    push(socket, "mic:started", %{
-      timestamp: System.system_time(:millisecond),
-      session_id: socket.assigns.session_id
-    })
-
-    {:noreply, socket}
+      :error ->
+        {:reply, {:error, %{reason: "Invalid audio data"}}, socket}
+    end
   end
 
-  @impl true
-  def handle_in("mic:chunk", %{"audio" => audio_data} = payload, socket) do
-    Logger.debug("[AudioChannel] Audio chunk received",
-      session_id: socket.assigns.session_id,
-      size: byte_size(audio_data),
-      sequence: payload["sequence"]
-    )
+  def handle_in("config_update", config, socket) do
+    session_id = socket.assigns.session_id
 
-    # Buffer chunk
-    buffer = socket.assigns.audio_buffer ++ [audio_data]
-    socket = assign(socket, :audio_buffer, buffer)
+    case Session.update_config(session_id, config) do
+      :ok ->
+        {:reply, {:ok, %{message: "Config updated"}}, socket}
 
-    # TODO Phase 2: Stream to STT
-    # Task.start(fn ->
-    #   Prismatic.Audio.STT.process_chunk(socket.assigns.session_id, audio_data)
-    # end)
-
-    {:noreply, socket}
+      {:error, reason} ->
+        {:reply, {:error, %{reason: inspect(reason)}}, socket}
+    end
   end
 
-  @impl true
-  def handle_in("mic:stop", payload, socket) do
-    duration = payload["duration"] || 0
-    buffer_size = length(socket.assigns.audio_buffer)
-    total_bytes = Enum.reduce(socket.assigns.audio_buffer, 0, fn chunk, acc -> acc + byte_size(chunk) end)
-
-    Logger.info("[AudioChannel] Recording stopped",
-      session_id: socket.assigns.session_id,
-      duration_ms: duration,
-      chunks: buffer_size,
-      total_bytes: total_bytes
-    )
-
-    # Combine audio chunks
-    audio_blob = IO.iodata_to_binary(socket.assigns.audio_buffer)
-
-    # TODO Phase 2: Process with real STT
-    # Task.start(fn ->
-    #   process_audio_for_transcript(socket.assigns.session_id, audio_blob, self())
-    # end)
-
-    # Phase 1: Send mock transcript immediately
-    Process.send_after(self(), {:mock_transcript, audio_blob}, 500)
-
-    # Update state
-    socket =
-      socket
-      |> assign(:recording, false)
-      |> assign(:audio_buffer, [])
-
-    # Acknowledge stop
-    push(socket, "mic:stopped", %{
-      timestamp: System.system_time(:millisecond),
-      duration: duration,
-      chunks_received: buffer_size,
-      total_bytes: total_bytes
-    })
-
-    {:noreply, socket}
-  end
-
-  @impl true
   def handle_in("ping", _payload, socket) do
-    {:reply, {:ok, %{pong: true, timestamp: System.system_time(:millisecond)}}, socket}
+    {:reply, {:ok, %{pong: true}}, socket}
+  end
+
+  def handle_in("get_stats", _payload, socket) do
+    session_id = socket.assigns.session_id
+
+    case Session.get_stats(session_id) do
+      stats when is_map(stats) ->
+        {:reply, {:ok, stats}, socket}
+
+      _ ->
+        {:reply, {:error, %{reason: "Session not found"}}, socket}
+    end
   end
 
   # ============================================================================
   # Internal Messages
   # ============================================================================
 
-  @doc """
-  Handle STT transcription (using real Audio.transcribe with Mock adapter).
-  """
   @impl true
-  def handle_info({:mock_transcript, audio_blob}, socket) do
-    Logger.debug("[AudioChannel] Processing audio for transcription",
+  def handle_info(:session_started, socket) do
+    push(socket, "session_started", %{
       session_id: socket.assigns.session_id,
-      audio_size: byte_size(audio_blob)
-    )
-
-    # Call real STT service (Mock adapter in Phase 1)
-    case Prismatic.Audio.transcribe(audio_blob, adapter: :mock, timestamps: false) do
-      {:ok, transcript} ->
-        Logger.info("[AudioChannel] Transcript ready",
-          session_id: socket.assigns.session_id,
-          text_length: String.length(transcript.text),
-          confidence: transcript.confidence
-        )
-
-        push(socket, "transcript", %{
-          text: transcript.text,
-          confidence: transcript.confidence,
-          language: transcript.language,
-          final: true,
-          timestamp: System.system_time(:millisecond),
-          source: "stt_mock"
-        })
-
-        {:noreply, socket}
-
-      {:error, reason} ->
-        Logger.error("[AudioChannel] STT failed",
-          session_id: socket.assigns.session_id,
-          reason: inspect(reason)
-        )
-
-        push(socket, "error", %{
-          type: "stt_error",
-          message: "Failed to transcribe audio: #{inspect(reason)}",
-          timestamp: System.system_time(:millisecond)
-        })
-
-        {:noreply, socket}
-    end
-  end
-
-  @impl true
-  def handle_info({:transcript, result}, socket) do
-    Logger.info("[AudioChannel] Transcript ready",
-      session_id: socket.assigns.session_id,
-      text_length: String.length(result.text),
-      confidence: result.confidence
-    )
-
-    push(socket, "transcript", %{
-      text: result.text,
-      confidence: result.confidence,
-      final: true,
-      timestamp: System.system_time(:millisecond),
-      language: result[:language],
-      source: "stt"
-    })
-
-    {:noreply, socket}
-  end
-
-  @impl true
-  def handle_info({:tts_chunk, audio_data, opts}, socket) do
-    Logger.debug("[AudioChannel] TTS chunk ready",
-      session_id: socket.assigns.session_id,
-      size: byte_size(audio_data),
-      final: opts[:final]
-    )
-
-    push(socket, "tts:chunk", %{
-      audio: audio_data,
-      final: opts[:final] || false,
-      sequence: opts[:sequence] || 0,
       timestamp: System.system_time(:millisecond)
     })
 
     {:noreply, socket}
   end
 
-  @impl true
-  def handle_info({:error, type, reason}, socket) do
-    Logger.error("[AudioChannel] Service error",
-      session_id: socket.assigns.session_id,
-      type: type,
-      reason: inspect(reason)
-    )
-
-    push(socket, "error", %{
-      type: to_string(type),
-      message: format_error_message(type, reason),
+  def handle_info({:transcription, transcription}, socket) do
+    push(socket, "transcription", %{
+      text: transcription.text,
+      confidence: transcription.confidence,
+      language: transcription.language,
+      provider: transcription.provider,
+      latency_ms: transcription.latency_ms,
       timestamp: System.system_time(:millisecond)
     })
 
@@ -321,58 +125,41 @@ defmodule PrismaticWeb.AudioChannel do
   # Termination & Cleanup
   # ============================================================================
 
-  @doc """
-  Handle channel termination - cleanup resources.
-  """
   @impl true
   def terminate(reason, socket) do
-    Logger.info("[AudioChannel] Channel terminated",
-      session_id: socket.assigns.session_id,
-      reason: inspect(reason),
-      was_recording: socket.assigns.recording
-    )
+    session_id = socket.assigns[:session_id]
 
-    # TODO Phase 2: Cleanup STT/TTS resources
-    # if socket.assigns.recording do
-    #   Prismatic.Audio.STT.cancel_session(socket.assigns.session_id)
-    # end
+    if session_id do
+      Logger.info("Audio channel terminating, stopping session: #{session_id}")
+      Session.stop(session_id)
+    end
 
     :ok
   end
 
   # ============================================================================
-  # Private Helpers
+  # Private Functions
   # ============================================================================
 
-  # TODO Phase 2: Implement session validation
-  # defp validate_session(session_id) do
-  #   case Prismatic.Auth.get_voice_session(session_id) do
-  #     {:ok, session} -> {:ok, session}
-  #     {:error, :not_found} -> {:error, "Invalid session"}
-  #     {:error, :expired} -> {:error, "Session expired"}
-  #   end
-  # end
+  defp authorized?(socket, user_id) do
+    # Check if socket's current_user matches the requested user_id
+    # In production, this should validate against the session/token
+    current_user = socket.assigns[:current_user]
 
-  # TODO Phase 2: Process audio with real STT
-  # defp process_audio_for_transcript(session_id, audio_data, channel_pid) do
-  #   case Prismatic.Audio.STT.transcribe(audio_data) do
-  #     {:ok, result} ->
-  #       send(channel_pid, {:transcript, result})
-  #
-  #     {:error, reason} ->
-  #       Logger.error("[AudioChannel] STT failed",
-  #         session_id: session_id,
-  #         reason: inspect(reason)
-  #       )
-  #       send(channel_pid, {:error, :stt_error, reason})
-  #   end
-  # end
+    case current_user do
+      %{id: ^user_id} -> true
+      _ -> false
+    end
+  end
 
-  defp format_error_message(:stt_error, _reason), do: "Speech recognition failed. Please try again."
+  defp start_session(session_id, user_id, channel_pid) do
+    DynamicSupervisor.start_child(
+      PrismaticAudio.Session.Supervisor,
+      {Session, session_id: session_id, user_id: user_id, channel_pid: channel_pid}
+    )
+  end
 
-  defp format_error_message(:tts_error, _reason), do: "Audio generation failed. Please try again."
-
-  defp format_error_message(:session_invalid, _reason), do: "Session expired. Please reload and try again."
-
-  defp format_error_message(_type, reason), do: "An error occurred: #{inspect(reason)}"
+  defp generate_session_id do
+    :crypto.strong_rand_bytes(16) |> Base.encode16(case: :lower)
+  end
 end
