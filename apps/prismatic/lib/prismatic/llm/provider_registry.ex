@@ -75,18 +75,18 @@ defmodule Prismatic.LLM.ProviderRegistry do
 
   require Logger
 
-  # Provider modules mapping
+  # Provider modules mapping (modern providers with streaming support)
   @providers %{
-    openai: Prismatic.LLM.Client.OpenAI,
-    anthropic: Prismatic.LLM.Client.Anthropic,
-    gemini: Prismatic.LLM.Client.Gemini,
-    mistral: Prismatic.LLM.Client.Mistral,
-    ollama: Prismatic.LLM.Client.Ollama,
-    lm_studio: Prismatic.LLM.Client.LMStudio,
-    mock: Prismatic.LLM.Client.Mock
+    openai: PrismaticWeb.LLM.Providers.OpenAIAdapter,
+    anthropic: PrismaticWeb.LLM.Providers.AnthropicAdapter,
+    # gemini: TODO - Not yet implemented in modern providers
+    # mistral: TODO - Not yet implemented in modern providers
+    ollama: PrismaticWeb.LLM.Providers.OllamaAdapter,
+    lm_studio: PrismaticWeb.LLM.Providers.LMStudioAdapter
+    # mock: TODO - Not yet implemented in modern providers
   }
 
-  # Provider metadata
+  # Provider metadata (modern providers with streaming support)
   @provider_metadata %{
     openai: %{
       name: "OpenAI",
@@ -104,22 +104,6 @@ defmodule Prismatic.LLM.ProviderRegistry do
       requires_api_key: true,
       env_var: "ANTHROPIC_API_KEY"
     },
-    gemini: %{
-      name: "Google Gemini",
-      type: :cloud,
-      cost_tier: :medium,
-      latency: :medium,
-      requires_api_key: true,
-      env_var: "GOOGLE_API_KEY"
-    },
-    mistral: %{
-      name: "Mistral AI",
-      type: :cloud,
-      cost_tier: :low,
-      latency: :medium,
-      requires_api_key: true,
-      env_var: "MISTRAL_API_KEY"
-    },
     ollama: %{
       name: "Ollama",
       type: :local,
@@ -135,15 +119,10 @@ defmodule Prismatic.LLM.ProviderRegistry do
       latency: :variable,
       requires_api_key: false,
       env_var: nil
-    },
-    mock: %{
-      name: "Mock Provider",
-      type: :test,
-      cost_tier: :free,
-      latency: :instant,
-      requires_api_key: false,
-      env_var: nil
     }
+    # gemini: TODO - Not yet implemented
+    # mistral: TODO - Not yet implemented
+    # mock: TODO - Not yet implemented
   }
 
   @doc """

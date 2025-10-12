@@ -40,6 +40,7 @@ defmodule PrismaticWeb.LLM.Providers.AnthropicAdapter do
   @behaviour PrismaticWeb.LLM.Providers.Behaviour
 
   alias PrismaticWeb.LLM.Providers.Behaviour
+  alias PrismaticWeb.LLM.StreamParser
 
   require Logger
 
@@ -165,21 +166,49 @@ defmodule PrismaticWeb.LLM.Providers.AnthropicAdapter do
   end
 
   defp stream_chat(messages, opts, config) do
+    start_time = System.monotonic_time(:millisecond)
+
+    # Telemetry: Stream start
+    :telemetry.execute(
+      [:prismatic, :llm, :anthropic, :stream, :start],
+      %{timestamp: System.system_time(:millisecond)},
+      %{model: opts.model}
+    )
+
     payload = build_payload(messages, opts, true)
     url = "#{config.base_url}/v1/messages"
 
     case make_streaming_request(url, payload, config) do
       {:ok, chunk_stream} ->
+        # Wrap stream to add telemetry on completion
+        telemetry_stream = Stream.transform(chunk_stream, start_time, fn chunk, start_t ->
+          {[chunk], start_t}
+        end, fn start_t ->
+          # Telemetry: Stream complete
+          duration = System.monotonic_time(:millisecond) - start_t
+          :telemetry.execute(
+            [:prismatic, :llm, :anthropic, :stream, :complete],
+            %{duration: duration},
+            %{model: opts.model}
+          )
+        end)
+
         {:ok,
          %{
            stream?: true,
            content: nil,
-           chunks: chunk_stream,
+           chunks: telemetry_stream,
            usage: %{input_tokens: 0, output_tokens: 0},
            model: opts.model
          }}
 
       {:error, reason} ->
+        # Telemetry: Stream error
+        :telemetry.execute(
+          [:prismatic, :llm, :anthropic, :stream, :error],
+          %{timestamp: System.system_time(:millisecond)},
+          %{model: opts.model, error: inspect(reason)}
+        )
         {:error, reason}
     end
   end
@@ -348,11 +377,22 @@ defmodule PrismaticWeb.LLM.Providers.AnthropicAdapter do
         {:halt, %{state | done: true}}
 
       {:stream_data, data} ->
-        # Parse SSE format: event: content_block_delta\ndata: {...}\n\n
+        # Use StreamParser to parse SSE chunks
         buffer = state.buffer <> data
-        {chunks, remaining} = parse_sse_chunks(buffer)
+        {parsed_chunks, remaining} = StreamParser.parse_buffer(buffer, :anthropic)
 
-        case chunks do
+        # Extract content from parsed chunks
+        content_chunks =
+          parsed_chunks
+          |> Enum.map(&StreamParser.parse_anthropic_chunk/1)
+          |> Enum.filter(fn
+            {:ok, _content} -> true
+            {:done} -> false
+            _ -> false
+          end)
+          |> Enum.map(fn {:ok, content} -> content end)
+
+        case content_chunks do
           [] ->
             # No complete chunks yet, continue buffering
             {[], %{state | buffer: remaining}}
@@ -372,52 +412,6 @@ defmodule PrismaticWeb.LLM.Providers.AnthropicAdapter do
   end
 
   defp cleanup_stream(_state), do: :ok
-
-  defp parse_sse_chunks(buffer) do
-    # Anthropic SSE format:
-    # event: message_start
-    # data: {...}
-    #
-    # event: content_block_delta
-    # data: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"Hello"}}
-    lines = String.split(buffer, "\n")
-    {chunks, remaining} = parse_sse_lines(lines, [])
-    {Enum.reverse(chunks), remaining}
-  end
-
-  defp parse_sse_lines([], chunks), do: {chunks, ""}
-  defp parse_sse_lines([last_line], chunks), do: {chunks, last_line}
-
-  defp parse_sse_lines([line | rest], chunks) do
-    case String.trim(line) do
-      "data: " <> json_str ->
-        case Jason.decode(json_str) do
-          {:ok, data} ->
-            content = extract_streaming_content(data)
-
-            if content && content != "" do
-              parse_sse_lines(rest, [content | chunks])
-            else
-              parse_sse_lines(rest, chunks)
-            end
-
-          {:error, _} ->
-            parse_sse_lines(rest, chunks)
-        end
-
-      _ ->
-        parse_sse_lines(rest, chunks)
-    end
-  end
-
-  defp extract_streaming_content(%{
-         "type" => "content_block_delta",
-         "delta" => %{"type" => "text_delta", "text" => text}
-       })
-       when is_binary(text),
-       do: text
-
-  defp extract_streaming_content(_), do: nil
 
   defp parse_completion_response(response_body, model) do
     case response_body do

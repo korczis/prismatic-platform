@@ -40,11 +40,13 @@ defmodule PrismaticWeb.LLM.Providers.OllamaAdapter do
   @behaviour PrismaticWeb.LLM.Providers.Behaviour
 
   alias PrismaticWeb.LLM.Providers.Behaviour
+  alias PrismaticWeb.LLM.StreamParser
 
   require Logger
 
   @default_base_url "http://localhost:11434"
   @default_timeout 120_000
+  @default_max_retries 3
 
   @impl true
   def chat(messages, opts) do
@@ -56,6 +58,27 @@ defmodule PrismaticWeb.LLM.Providers.OllamaAdapter do
       else
         complete_chat(validated_messages, validated_opts, config)
       end
+    end
+  end
+
+  @impl true
+  def chat_stream(messages, opts) do
+    # Convert keyword list to map and ensure stream? is true
+    opts_map =
+      opts
+      |> Enum.into(%{})
+      |> Map.put(:stream?, true)
+
+    case chat(messages, opts_map) do
+      {:ok, %{stream?: true, chunks: chunks}} ->
+        {:ok, chunks}
+
+      {:ok, %{stream?: false, content: content}} ->
+        # Should not happen, but handle gracefully
+        {:ok, Stream.iterate(content, fn _ -> :halt end) |> Stream.take(1)}
+
+      {:error, reason} ->
+        {:error, reason}
     end
   end
 
@@ -99,7 +122,54 @@ defmodule PrismaticWeb.LLM.Providers.OllamaAdapter do
     }
   end
 
-  # Public API for model management
+  # Public API
+
+  @doc """
+  Calculate cost for Ollama usage. Always returns 0.0 for local models.
+
+  ## Examples
+
+      {:ok, cost} = calculate_cost(%{input_tokens: 100, output_tokens: 50}, "llama3.1:8b")
+      # => {:ok, #Decimal<0.0>}
+  """
+  @spec calculate_cost(map(), String.t()) :: {:ok, Decimal.t()}
+  def calculate_cost(_usage, _model) do
+    # Local models have no API cost
+    {:ok, Decimal.new("0.0")}
+  end
+
+  @doc """
+  Validate Ollama configuration.
+
+  Checks if Ollama server is accessible and returns configuration status.
+
+  ## Examples
+
+      :ok = validate_config(%{base_url: "http://localhost:11434"})
+      {:error, reason} = validate_config(%{base_url: "http://invalid:99999"})
+  """
+  @spec validate_config(map()) :: :ok | {:error, term()}
+  def validate_config(config) do
+    base_url = config[:base_url] || @default_base_url
+    url = "#{base_url}/api/tags"
+
+    request = Finch.build(:get, url, [{"Content-Type", "application/json"}])
+
+    case Finch.request(request, PrismaticWeb.Finch, receive_timeout: 5_000) do
+      {:ok, %Finch.Response{status: 200}} ->
+        Logger.info("Ollama configuration validated successfully at #{base_url}")
+        :ok
+
+      {:ok, %Finch.Response{status: status}} ->
+        {:error, "Ollama server returned status #{status}"}
+
+      {:error, %Mint.TransportError{reason: :econnrefused}} ->
+        {:error, "Cannot connect to Ollama at #{base_url}. Is Ollama running?"}
+
+      {:error, reason} ->
+        {:error, "Connection error: #{inspect(reason)}"}
+    end
+  end
 
   @doc """
   List all locally available Ollama models.
@@ -158,21 +228,46 @@ defmodule PrismaticWeb.LLM.Providers.OllamaAdapter do
   end
 
   defp get_config do
-    base_url = System.get_env("OLLAMA_BASE_URL") || @default_base_url
+    # Read from application config first, then fall back to env vars
+    config = Application.get_env(:prismatic_web, __MODULE__, [])
+    llm_config = Application.get_env(:prismatic_web, :llm, [])
+    ollama_config = get_in(llm_config, [:providers, "ollama"]) || %{}
 
-    timeout_str = System.get_env("OLLAMA_TIMEOUT") || "#{@default_timeout}"
+    base_url =
+      config[:base_url] ||
+        ollama_config[:base_url] ||
+        System.get_env("OLLAMA_BASE_URL") ||
+        @default_base_url
 
     timeout =
-      case Integer.parse(timeout_str) do
-        {value, _} -> value
-        :error -> @default_timeout
-      end
+      config[:timeout] ||
+        ollama_config[:timeout] ||
+        parse_timeout_env("OLLAMA_TIMEOUT", @default_timeout)
+
+    max_retries =
+      config[:max_retries] ||
+        ollama_config[:max_retries] ||
+        @default_max_retries
 
     {:ok,
      %{
        base_url: base_url,
-       timeout: timeout
+       timeout: timeout,
+       max_retries: max_retries
      }}
+  end
+
+  defp parse_timeout_env(env_var, default) do
+    case System.get_env(env_var) do
+      nil ->
+        default
+
+      timeout_str ->
+        case Integer.parse(timeout_str) do
+          {value, _} -> value
+          :error -> default
+        end
+    end
   end
 
   defp complete_chat(messages, opts, config) do
@@ -189,21 +284,49 @@ defmodule PrismaticWeb.LLM.Providers.OllamaAdapter do
   end
 
   defp stream_chat(messages, opts, config) do
+    start_time = System.monotonic_time(:millisecond)
+
+    # Telemetry: Stream start
+    :telemetry.execute(
+      [:prismatic, :llm, :ollama, :stream, :start],
+      %{timestamp: System.system_time(:millisecond)},
+      %{model: opts.model}
+    )
+
     payload = build_payload(messages, opts, true)
     url = "#{config.base_url}/api/chat"
 
     case make_streaming_request(url, payload, config) do
       {:ok, chunk_stream} ->
+        # Wrap stream to add telemetry on completion
+        telemetry_stream = Stream.transform(chunk_stream, start_time, fn chunk, start_t ->
+          {[chunk], start_t}
+        end, fn start_t ->
+          # Telemetry: Stream complete
+          duration = System.monotonic_time(:millisecond) - start_t
+          :telemetry.execute(
+            [:prismatic, :llm, :ollama, :stream, :complete],
+            %{duration: duration},
+            %{model: opts.model}
+          )
+        end)
+
         {:ok,
          %{
            stream?: true,
            content: nil,
-           chunks: chunk_stream,
+           chunks: telemetry_stream,
            usage: %{input_tokens: 0, output_tokens: 0},
            model: opts.model
          }}
 
       {:error, reason} ->
+        # Telemetry: Stream error
+        :telemetry.execute(
+          [:prismatic, :llm, :ollama, :stream, :error],
+          %{timestamp: System.system_time(:millisecond)},
+          %{model: opts.model, error: inspect(reason)}
+        )
         {:error, reason}
     end
   end
@@ -251,32 +374,74 @@ defmodule PrismaticWeb.LLM.Providers.OllamaAdapter do
     end
   end
 
-  defp make_request(url, payload, config) do
+  defp make_request(url, payload, config, retry_count \\ 0) do
     headers = [{"Content-Type", "application/json"}]
-
     request = Finch.build(:post, url, headers, payload)
 
     case Finch.request(request, PrismaticWeb.Finch, receive_timeout: config.timeout) do
       {:ok, %Finch.Response{status: 200, body: body}} ->
         case Jason.decode(body) do
-          {:ok, decoded} -> {:ok, decoded}
-          {:error, reason} -> {:error, {:json_decode_error, reason}}
+          {:ok, decoded} ->
+            {:ok, decoded}
+
+          {:error, reason} ->
+            Logger.error("Failed to decode Ollama response: #{inspect(reason)}")
+            {:error, {:json_decode_error, reason}}
         end
 
       {:ok, %Finch.Response{status: 404}} ->
+        # Model not found - don't retry
         Behaviour.error_response(
           :model_not_found,
           "Model not found. Use 'ollama pull <model>' to download it."
         )
 
+      {:ok, %Finch.Response{status: status, body: _body}}
+      when status >= 500 and retry_count < config.max_retries ->
+        # Server error, retry with exponential backoff
+        delay = calculate_backoff(retry_count)
+
+        Logger.warning(
+          "Ollama server error (#{status}), retrying in #{delay}ms (attempt #{retry_count + 1}/#{config.max_retries})"
+        )
+
+        Process.sleep(delay)
+        make_request(url, payload, config, retry_count + 1)
+
       {:ok, %Finch.Response{status: status, body: body}} ->
+        # Other client error - don't retry
+        Logger.error("Ollama API error: HTTP #{status}, body: #{inspect(body)}")
+
         Behaviour.error_response(:api_error, "Ollama error: HTTP #{status}", %{
           status: status,
           body: body
         })
 
+      {:error, %Mint.TransportError{reason: :timeout}} when retry_count < config.max_retries ->
+        # Timeout, retry with exponential backoff
+        delay = calculate_backoff(retry_count)
+
+        Logger.warning(
+          "Ollama request timeout, retrying in #{delay}ms (attempt #{retry_count + 1}/#{config.max_retries})"
+        )
+
+        Process.sleep(delay)
+        make_request(url, payload, config, retry_count + 1)
+
       {:error, %Mint.TransportError{reason: :timeout}} ->
         Behaviour.error_response(:timeout, "Request timed out after #{config.timeout}ms")
+
+      {:error, %Mint.TransportError{reason: :econnrefused}}
+      when retry_count < config.max_retries ->
+        # Connection refused, retry with exponential backoff
+        delay = calculate_backoff(retry_count)
+
+        Logger.warning(
+          "Cannot connect to Ollama, retrying in #{delay}ms (attempt #{retry_count + 1}/#{config.max_retries})"
+        )
+
+        Process.sleep(delay)
+        make_request(url, payload, config, retry_count + 1)
 
       {:error, %Mint.TransportError{reason: :econnrefused}} ->
         Behaviour.error_response(
@@ -284,9 +449,30 @@ defmodule PrismaticWeb.LLM.Providers.OllamaAdapter do
           "Cannot connect to Ollama at #{config.base_url}. Is Ollama running?"
         )
 
+      {:error, reason} when retry_count < config.max_retries ->
+        # Generic network error, retry
+        delay = calculate_backoff(retry_count)
+
+        Logger.warning(
+          "Network error: #{inspect(reason)}, retrying in #{delay}ms (attempt #{retry_count + 1}/#{config.max_retries})"
+        )
+
+        Process.sleep(delay)
+        make_request(url, payload, config, retry_count + 1)
+
       {:error, reason} ->
+        Logger.error("Network error: #{inspect(reason)}")
         Behaviour.error_response(:network, "Network error: #{inspect(reason)}")
     end
+  end
+
+  defp calculate_backoff(retry_count) do
+    # Exponential backoff: 1s, 2s, 4s...
+    base_delay = 1000
+    delay = base_delay * :math.pow(2, retry_count)
+    # Add jitter (0-500ms) to prevent thundering herd
+    jitter = :rand.uniform(500)
+    trunc(delay + jitter)
   end
 
   defp make_streaming_request(url, payload, config) do
@@ -338,11 +524,31 @@ defmodule PrismaticWeb.LLM.Providers.OllamaAdapter do
         {:halt, %{state | done: true}}
 
       {:stream_data, data} ->
-        # Parse newline-delimited JSON
+        # Use StreamParser to parse NDJSON chunks
         buffer = state.buffer <> data
-        {chunks, remaining} = parse_ndjson_chunks(buffer)
+        {parsed_chunks, remaining} = StreamParser.parse_buffer(buffer, :ollama)
 
-        case chunks do
+        # Extract content from parsed chunks
+        content_chunks =
+          parsed_chunks
+          |> Enum.map(&StreamParser.parse_ollama_chunk/1)
+          |> Enum.filter(fn
+            {:ok, _content} -> true
+            {:done} -> false
+            _ -> false
+          end)
+          |> Enum.map(fn {:ok, content} -> content end)
+
+        # Emit telemetry for each chunk received
+        Enum.each(content_chunks, fn content ->
+          :telemetry.execute(
+            [:prismatic, :llm, :ollama, :stream, :chunk],
+            %{chunk_size: byte_size(content)},
+            %{model: state[:model] || "unknown"}
+          )
+        end)
+
+        case content_chunks do
           [] ->
             # No complete chunks yet, continue buffering
             {[], %{state | buffer: remaining}}
@@ -362,52 +568,6 @@ defmodule PrismaticWeb.LLM.Providers.OllamaAdapter do
   end
 
   defp cleanup_stream(_state), do: :ok
-
-  defp parse_ndjson_chunks(buffer) do
-    # Ollama streaming format: newline-delimited JSON
-    # {"message":{"role":"assistant","content":"Hello"},"done":false}
-    # {"message":{"role":"assistant","content":"!"},"done":false}
-    # {"done":true,"total_duration":5589157584}
-    lines = String.split(buffer, "\n")
-    {chunks, remaining} = parse_ndjson_lines(lines, [])
-    {Enum.reverse(chunks), remaining}
-  end
-
-  defp parse_ndjson_lines([], chunks), do: {chunks, ""}
-  defp parse_ndjson_lines([last_line], chunks), do: {chunks, last_line}
-
-  defp parse_ndjson_lines([line | rest], chunks) do
-    case String.trim(line) do
-      "" ->
-        parse_ndjson_lines(rest, chunks)
-
-      json_str ->
-        case Jason.decode(json_str) do
-          {:ok, %{"done" => true}} ->
-            # Final chunk, stop streaming
-            parse_ndjson_lines(rest, chunks)
-
-          {:ok, data} ->
-            content = extract_streaming_content(data)
-
-            if content && content != "" do
-              parse_ndjson_lines(rest, [content | chunks])
-            else
-              parse_ndjson_lines(rest, chunks)
-            end
-
-          {:error, _} ->
-            # Invalid JSON, skip line
-            parse_ndjson_lines(rest, chunks)
-        end
-    end
-  end
-
-  defp extract_streaming_content(%{"message" => %{"content" => content}})
-       when is_binary(content),
-       do: content
-
-  defp extract_streaming_content(_), do: nil
 
   defp parse_completion_response(response_body, model) do
     case response_body do

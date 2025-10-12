@@ -12,7 +12,8 @@ defmodule PrismaticWeb.LLM.ChatSession do
   """
   use GenServer
 
-  alias PrismaticWeb.LLM.Providers.OpenAIStreamingAdapter
+  alias PrismaticWeb.LLM.Providers.{OpenAIAdapter, AnthropicAdapter, OllamaAdapter, LMStudioAdapter}
+  alias PrismaticWeb.LLM.ProviderManager
   alias PrismaticWeb.Repo
   alias PrismaticWeb.Schemas.LlmConversations
   alias PrismaticWeb.Schemas.LlmCosts
@@ -46,6 +47,17 @@ defmodule PrismaticWeb.LLM.ChatSession do
   """
   def send_message(conversation_id, content, opts \\ []) do
     GenServer.call(via_tuple(conversation_id), {:send_message, content, opts}, @stream_timeout)
+  end
+
+  @doc """
+  Sends a message and streams the response via callback function.
+
+  The callback_fn receives tokens as they arrive: `callback_fn.({:token, content})`
+  And receives completion: `callback_fn.({:done, final_response})`
+  Or error: `callback_fn.({:error, reason})`
+  """
+  def send_message_stream(conversation_id, content, callback_fn) when is_function(callback_fn, 1) do
+    GenServer.call(via_tuple(conversation_id), {:send_stream, content, callback_fn}, @stream_timeout)
   end
 
   @doc """
@@ -102,6 +114,17 @@ defmodule PrismaticWeb.LLM.ChatSession do
   end
 
   @impl true
+  def handle_call({:send_stream, content, callback_fn}, _from, state) do
+    case state.status do
+      :idle ->
+        handle_send_message_stream(content, callback_fn, state)
+
+      :streaming ->
+        {:reply, {:error, :already_streaming}, state}
+    end
+  end
+
+  @impl true
   def handle_call(:cancel_stream, _from, state) do
     case state.status do
       :streaming ->
@@ -142,6 +165,75 @@ defmodule PrismaticWeb.LLM.ChatSession do
   def handle_info(:timeout, state) do
     Logger.info("Chat session timeout for conversation #{state.conversation_id}")
     {:stop, :normal, state}
+  end
+
+  @impl true
+  def handle_cast({:stream_complete, response}, state) do
+    # Persist the completed response
+    if state.assistant_turn_id do
+      LlmTurns
+      |> Repo.get!(state.assistant_turn_id)
+      |> Ecto.Changeset.change(%{
+        content: response,
+        finished_at: DateTime.utc_now()
+      })
+      |> Repo.update!()
+    end
+
+    # Broadcast to LiveView
+    broadcast_update(state.conversation_id, :stream_complete, %{
+      content: response,
+      run_id: state.current_run && state.current_run.id
+    })
+
+    # Update run as completed
+    if state.current_run do
+      update_run_status(state.current_run.id, "completed", nil)
+    end
+
+    # Reset state to idle
+    new_state = %{
+      state
+      | status: :idle,
+        current_run: nil,
+        current_stream: nil,
+        accumulated_content: "",
+        user_turn_id: nil,
+        assistant_turn_id: nil
+    }
+
+    {:noreply, new_state, @idle_timeout}
+  end
+
+  @impl true
+  def handle_cast({:stream_error, reason}, state) do
+    Logger.error("Stream error in conversation #{state.conversation_id}: #{inspect(reason)}")
+
+    # Update turn with error
+    if state.assistant_turn_id do
+      update_turn_error(state.assistant_turn_id, inspect(reason))
+    end
+
+    # Update run as failed
+    if state.current_run do
+      update_run_status(state.current_run.id, "failed", nil, inspect(reason))
+    end
+
+    # Broadcast error to LiveView
+    broadcast_update(state.conversation_id, :stream_error, %{error: reason})
+
+    # Reset state to idle
+    new_state = %{
+      state
+      | status: :idle,
+        current_run: nil,
+        current_stream: nil,
+        accumulated_content: "",
+        user_turn_id: nil,
+        assistant_turn_id: nil
+    }
+
+    {:noreply, new_state, @idle_timeout}
   end
 
   @impl true
@@ -296,6 +388,134 @@ defmodule PrismaticWeb.LLM.ChatSession do
       error ->
         {:reply, error, state}
     end
+  end
+
+  defp handle_send_message_stream(content, callback_fn, state) do
+    with {:ok, conversation} <- load_conversation(state.conversation_id),
+         {:ok, agent} <- load_agent(conversation.agent_ref),
+         {:ok, thread_id} <- ensure_thread(state.conversation_id),
+         {:ok, run} <- create_run(state.conversation_id),
+         {:ok, user_turn} <- create_user_turn(thread_id, content),
+         {:ok, assistant_turn} <- create_assistant_turn(thread_id) do
+      # Build messages for the LLM
+      messages = build_messages(conversation, agent, content)
+
+      # Build options
+      model = agent.model || "gpt-4o"
+      stream_opts = [
+        stream?: true,
+        temperature: agent.params["temperature"] || 0.7
+      ]
+
+      # Start telemetry
+      start_time = System.monotonic_time(:millisecond)
+      :telemetry.execute(
+        [:prismatic, :llm, :stream, :start],
+        %{timestamp: System.system_time(:millisecond)},
+        %{
+          provider: agent.provider,
+          model: model,
+          session_id: state.conversation_id
+        }
+      )
+
+      # Start streaming with ProviderManager
+      case ProviderManager.chat(agent.provider, model, messages, %{}, stream_opts) do
+        {:ok, %{stream?: true, chunks: stream}} ->
+          # Update state for streaming
+          new_state = %{
+            state
+            | status: :streaming,
+              current_run: run,
+              thread_id: thread_id,
+              user_turn_id: user_turn.id,
+              assistant_turn_id: assistant_turn.id,
+              accumulated_content: ""
+          }
+
+          # Spawn stream consumer with callback
+          spawn_stream_consumer(stream, callback_fn, new_state, agent.provider, start_time)
+
+          {:reply, {:ok, :streaming}, new_state, @stream_timeout}
+
+        {:error, reason} ->
+          # Clean up on error
+          cleanup_failed_turn(user_turn, assistant_turn, run)
+          {:reply, {:error, reason}, state}
+      end
+    else
+      error ->
+        {:reply, error, state}
+    end
+  end
+
+  defp spawn_stream_consumer(stream, callback_fn, state, provider, start_time) do
+    session_pid = self()
+
+    Task.start(fn ->
+      try do
+        accumulated = consume_stream(stream, callback_fn, "", provider, state.conversation_id)
+
+        # Calculate duration
+        duration_ms = System.monotonic_time(:millisecond) - start_time
+
+        # Send telemetry on completion
+        :telemetry.execute(
+          [:prismatic, :llm, :stream, :complete],
+          %{
+            duration: duration_ms,
+            total_tokens: 0,
+            total_chars: String.length(accumulated)
+          },
+          %{
+            provider: provider,
+            session_id: state.conversation_id
+          }
+        )
+
+        # Notify callback of completion
+        callback_fn.({:done, accumulated})
+
+        # Send completion back to session for persistence
+        GenServer.cast(session_pid, {:stream_complete, accumulated})
+      rescue
+        e ->
+          # Send telemetry on error
+          :telemetry.execute(
+            [:prismatic, :llm, :stream, :error],
+            %{timestamp: System.system_time(:millisecond)},
+            %{
+              provider: provider,
+              error: Exception.message(e),
+              session_id: state.conversation_id
+            }
+          )
+
+          callback_fn.({:error, Exception.message(e)})
+          GenServer.cast(session_pid, {:stream_error, Exception.message(e)})
+      end
+    end)
+  end
+
+  defp consume_stream(stream, callback_fn, accumulated, provider, session_id) do
+    Enum.reduce_while(stream, accumulated, fn token, acc ->
+      new_acc = acc <> token
+
+      # Send telemetry for token
+      :telemetry.execute(
+        [:prismatic, :llm, :stream, :token],
+        %{token_count: 1, chars: String.length(token)},
+        %{
+          provider: provider,
+          session_id: session_id
+        }
+      )
+
+      # Call callback with token
+      callback_fn.({:token, token})
+
+      {:cont, new_acc}
+    end)
   end
 
   defp handle_cancel_stream(state) do
@@ -494,9 +714,12 @@ defmodule PrismaticWeb.LLM.ChatSession do
   end
 
   defp start_streaming(messages, opts, provider) do
-    case provider do
-      "openai" -> OpenAIStreamingAdapter.chat(messages, opts)
-      _ -> {:error, :unsupported_provider}
+    model = opts[:model] || "gpt-4o"
+
+    case ProviderManager.chat(provider, model, messages, %{}, Map.to_list(opts)) do
+      {:ok, %{stream?: true, chunks: stream}} -> {:ok, stream}
+      {:ok, _non_streaming} -> {:error, :streaming_not_enabled}
+      {:error, reason} -> {:error, reason}
     end
   end
 
@@ -566,23 +789,48 @@ defmodule PrismaticWeb.LLM.ChatSession do
     |> Repo.update!()
   end
 
-  defp calculate_and_store_costs(turn_id, usage, _run_id) do
-    # TODO: Implement real cost calculation based on model and usage
-    cost_data = %{
-      turn_id: turn_id,
-      provider: "openai",
-      model: "gpt-4o",
-      input_tokens: usage[:input_tokens] || 0,
-      output_tokens: usage[:output_tokens] || 0,
-      unit_price_input: Decimal.new("0.000015"),
-      unit_price_output: Decimal.new("0.00006"),
-      total_price: Decimal.new("0.001"),
-      currency: "USD"
-    }
+  defp calculate_and_store_costs(turn_id, usage, run_id) do
+    # Get the run to retrieve provider and model info
+    run = Repo.get!(LlmRuns, run_id)
+    conversation = Repo.get!(LlmConversations, run.conversation_id)
 
-    %LlmCosts{}
-    |> LlmCosts.changeset(cost_data)
-    |> Repo.insert()
+    # Load agent to get provider and model
+    case load_agent(conversation.agent_ref) do
+      {:ok, agent} ->
+        input_tokens = usage[:input_tokens] || 0
+        output_tokens = usage[:output_tokens] || 0
+
+        # Calculate cost using ProviderManager
+        {:ok, total_price} = ProviderManager.calculate_cost(
+          agent.provider,
+          agent.model || "gpt-4o",
+          %{
+            "input_tokens" => input_tokens,
+            "output_tokens" => output_tokens,
+            "total_tokens" => input_tokens + output_tokens
+          }
+        )
+
+        cost_data = %{
+          turn_id: turn_id,
+          provider: agent.provider,
+          model: agent.model || "gpt-4o",
+          input_tokens: input_tokens,
+          output_tokens: output_tokens,
+          unit_price_input: Decimal.new("0"),
+          unit_price_output: Decimal.new("0"),
+          total_price: total_price,
+          currency: "USD"
+        }
+
+        %LlmCosts{}
+        |> LlmCosts.changeset(cost_data)
+        |> Repo.insert()
+
+      {:error, _} ->
+        Logger.warning("Failed to load agent for cost calculation, skipping")
+        {:ok, nil}
+    end
   end
 
   defp calculate_cost(_usage) do

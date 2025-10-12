@@ -87,6 +87,34 @@ defmodule PrismaticWeb.LLM.Providers.Behaviour do
               {:ok, chat_response()} | {:error, term()}
 
   @doc """
+  Sends a chat completion request with streaming enabled.
+
+  This is a convenience callback for streaming responses. Providers may
+  implement this separately or use the chat/2 callback with stream?: true.
+
+  ## Parameters
+
+  - `messages`: List of conversation messages
+  - `options`: Keyword list of options (model, temperature, etc.)
+
+  ## Returns
+
+  - `{:ok, stream}` where stream is an Enumerable.t() of content chunks
+  - `{:error, reason}` on failure
+
+  ## Examples
+
+      messages = [%{role: :user, content: "Hello!"}]
+      {:ok, stream} = Provider.chat_stream(messages, model: "gpt-4")
+
+      Enum.each(stream, fn chunk ->
+        IO.write(chunk)
+      end)
+  """
+  @callback chat_stream(messages :: [message()], options :: keyword()) ::
+              {:ok, Enumerable.t()} | {:error, term()}
+
+  @doc """
   Estimates token count for a list of messages.
 
   This is useful for cost estimation and context window management.
