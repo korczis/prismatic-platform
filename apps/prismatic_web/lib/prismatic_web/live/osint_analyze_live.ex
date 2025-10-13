@@ -2,8 +2,6 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
   @moduledoc false
   use PrismaticWeb, :live_view
 
-  import PrismaticWeb.Components.Navigation
-
   alias PrismaticWeb.Contexts.Osint
 
   @impl true

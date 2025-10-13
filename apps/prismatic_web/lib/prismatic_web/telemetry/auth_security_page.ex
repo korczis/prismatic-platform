@@ -46,15 +46,15 @@ defmodule PrismaticWeb.Telemetry.AuthSecurityPage do
     <div class="space-y-6">
       <%= case @page.node do %>
         <% :overview -> %>
-          <%= render_overview(assigns) %>
+          {render_overview(assigns)}
         <% :cache -> %>
-          <%= render_cache_details(assigns) %>
+          {render_cache_details(assigns)}
         <% :token_cleanup -> %>
-          <%= render_token_cleanup(assigns) %>
+          {render_token_cleanup(assigns)}
         <% :rate_limiting -> %>
-          <%= render_rate_limiting(assigns) %>
+          {render_rate_limiting(assigns)}
         <% :account_security -> %>
-          <%= render_account_security(assigns) %>
+          {render_account_security(assigns)}
       <% end %>
     </div>
     """
@@ -75,42 +75,42 @@ defmodule PrismaticWeb.Telemetry.AuthSecurityPage do
       <.custom_card title="System Health">
         <div class="flex items-center space-x-4">
           <div class={"text-4xl #{health_color(@health.status)}"}>
-            <%= health_icon(@health.status) %>
+            {health_icon(@health.status)}
           </div>
           <div>
-            <h3 class="text-lg font-semibold"><%= format_status(@health.status) %></h3>
-            <p class="text-sm text-gray-600">Last updated: <%= DateTime.utc_now() %></p>
+            <h3 class="text-lg font-semibold">{format_status(@health.status)}</h3>
+            <p class="text-sm text-gray-600">Last updated: {DateTime.utc_now()}</p>
           </div>
         </div>
 
         <div class="mt-4 grid grid-cols-3 gap-4">
           <div class="text-center">
-            <div class="text-2xl font-bold"><%= Float.round(@health.cache_hit_rate * 100, 1) %>%</div>
+            <div class="text-2xl font-bold">{Float.round(@health.cache_hit_rate * 100, 1)}%</div>
             <div class="text-sm text-gray-600">Cache Hit Rate</div>
             <div class={"text-xs #{check_color(@health.checks.cache_performance)}"}>
-              <%= format_check(@health.checks.cache_performance) %>
+              {format_check(@health.checks.cache_performance)}
             </div>
           </div>
 
           <div class="text-center">
-            <div class="text-2xl font-bold"><%= format_duration(@health.cleanup_delay_seconds) %></div>
+            <div class="text-2xl font-bold">{format_duration(@health.cleanup_delay_seconds)}</div>
             <div class="text-sm text-gray-600">Cleanup Delay</div>
             <div class={"text-xs #{check_color(@health.checks.token_cleanup)}"}>
-              <%= format_check(@health.checks.token_cleanup) %>
+              {format_check(@health.checks.token_cleanup)}
             </div>
           </div>
 
           <div class="text-center">
-            <div class="text-2xl font-bold"><%= @health.active_lockouts %></div>
+            <div class="text-2xl font-bold">{@health.active_lockouts}</div>
             <div class="text-sm text-gray-600">Active Lockouts</div>
             <div class={"text-xs #{check_color(@health.checks.lockout_threshold)}"}>
-              <%= format_check(@health.checks.lockout_threshold) %>
+              {format_check(@health.checks.lockout_threshold)}
             </div>
           </div>
         </div>
       </.custom_card>
-
-      <!-- Quick Stats -->
+      
+    <!-- Quick Stats -->
       <div class="grid grid-cols-4 gap-4">
         <.stat_card
           title="Cache Hits"
@@ -155,36 +155,36 @@ defmodule PrismaticWeb.Telemetry.AuthSecurityPage do
           <!-- Hit Rate -->
           <div>
             <h4 class="text-sm font-semibold mb-2">Hit Rate</h4>
-            <div class="text-4xl font-bold text-blue-600"><%= @cache.hit_rate %>%</div>
+            <div class="text-4xl font-bold text-blue-600">{@cache.hit_rate}%</div>
             <div class="text-sm text-gray-600 mt-1">
-              <%= @cache.hits %> hits / <%= @cache.total_lookups %> total
+              {@cache.hits} hits / {@cache.total_lookups} total
             </div>
             <.progress_bar percent={@cache.hit_rate} />
           </div>
-
-          <!-- Memory Usage -->
+          
+    <!-- Memory Usage -->
           <div>
             <h4 class="text-sm font-semibold mb-2">Memory Usage</h4>
-            <div class="text-4xl font-bold text-purple-600"><%= @cache.memory_mb %> MB</div>
+            <div class="text-4xl font-bold text-purple-600">{@cache.memory_mb} MB</div>
             <div class="text-sm text-gray-600 mt-1">
-              <%= @cache.size %> entries cached
+              {@cache.size} entries cached
             </div>
           </div>
         </div>
 
         <div class="mt-6 grid grid-cols-3 gap-4 pt-4 border-t">
           <div class="text-center">
-            <div class="text-lg font-semibold"><%= @cache.hits %></div>
+            <div class="text-lg font-semibold">{@cache.hits}</div>
             <div class="text-xs text-gray-600">Cache Hits</div>
           </div>
 
           <div class="text-center">
-            <div class="text-lg font-semibold"><%= @cache.misses %></div>
+            <div class="text-lg font-semibold">{@cache.misses}</div>
             <div class="text-xs text-gray-600">Cache Misses</div>
           </div>
 
           <div class="text-center">
-            <div class="text-lg font-semibold"><%= @cache.size %></div>
+            <div class="text-lg font-semibold">{@cache.size}</div>
             <div class="text-xs text-gray-600">Total Entries</div>
           </div>
         </div>
@@ -236,16 +236,16 @@ defmodule PrismaticWeb.Telemetry.AuthSecurityPage do
           <div>
             <h4 class="text-sm font-semibold mb-2">Last Run</h4>
             <div class="text-2xl font-bold">
-              <%= format_time(@cleanup.last_run_at) %>
+              {format_time(@cleanup.last_run_at)}
             </div>
             <div class="text-sm text-gray-600 mt-1">
-              <%= @cleanup.last_run_deleted %> tokens deleted
+              {@cleanup.last_run_deleted} tokens deleted
             </div>
           </div>
 
           <div>
             <h4 class="text-sm font-semibold mb-2">Total Statistics</h4>
-            <div class="text-2xl font-bold"><%= @cleanup.total_runs %></div>
+            <div class="text-2xl font-bold">{@cleanup.total_runs}</div>
             <div class="text-sm text-gray-600 mt-1">cleanup runs</div>
           </div>
         </div>
@@ -255,8 +255,8 @@ defmodule PrismaticWeb.Telemetry.AuthSecurityPage do
           <div class="grid grid-cols-3 gap-4">
             <%= for {type, count} <- @cleanup.deleted_by_type do %>
               <div class="text-center p-3 bg-gray-50 rounded">
-                <div class="text-lg font-semibold"><%= count %></div>
-                <div class="text-xs text-gray-600"><%= format_token_type(type) %></div>
+                <div class="text-lg font-semibold">{count}</div>
+                <div class="text-xs text-gray-600">{format_token_type(type)}</div>
               </div>
             <% end %>
           </div>
@@ -268,7 +268,7 @@ defmodule PrismaticWeb.Telemetry.AuthSecurityPage do
           <div class="p-4 bg-red-50 border border-red-200 rounded">
             <h5 class="font-semibold text-red-800">🚨 Critical: Cleanup Overdue</h5>
             <p class="text-sm text-red-700 mt-1">
-              Token cleanup hasn't run in <%= cleanup_delay_hours(@cleanup.last_run_at) %> hours.
+              Token cleanup hasn't run in {cleanup_delay_hours(@cleanup.last_run_at)} hours.
             </p>
             <p class="text-sm text-red-700 mt-2">
               <strong>Action:</strong> Check TokenCleanup GenServer status and logs.
@@ -278,7 +278,7 @@ defmodule PrismaticWeb.Telemetry.AuthSecurityPage do
           <div class="p-4 bg-green-50 border border-green-200 rounded">
             <h5 class="font-semibold text-green-800">✅ Cleanup Running Normally</h5>
             <p class="text-sm text-green-700 mt-1">
-              Last cleanup was <%= cleanup_delay_hours(@cleanup.last_run_at) %> hours ago.
+              Last cleanup was {cleanup_delay_hours(@cleanup.last_run_at)} hours ago.
             </p>
           </div>
         <% end %>
@@ -299,12 +299,12 @@ defmodule PrismaticWeb.Telemetry.AuthSecurityPage do
         <div class="grid grid-cols-2 gap-6">
           <div>
             <h4 class="text-sm font-semibold mb-2">Total Blocks</h4>
-            <div class="text-4xl font-bold text-red-600"><%= @rate_limit.total_blocks %></div>
+            <div class="text-4xl font-bold text-red-600">{@rate_limit.total_blocks}</div>
           </div>
 
           <div>
             <h4 class="text-sm font-semibold mb-2">Active Lockouts</h4>
-            <div class="text-4xl font-bold text-orange-600"><%= @rate_limit.active_lockouts %></div>
+            <div class="text-4xl font-bold text-orange-600">{@rate_limit.active_lockouts}</div>
           </div>
         </div>
       </.custom_card>
@@ -332,14 +332,14 @@ defmodule PrismaticWeb.Telemetry.AuthSecurityPage do
                 <%= for {ip_prefix, count} <- @rate_limit.top_blocked_ips do %>
                   <tr>
                     <td class="px-6 py-4 whitespace-nowrap text-sm font-mono">
-                      <%= ip_prefix %>.x
+                      {ip_prefix}.x
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm">
-                      <%= count %>
+                      {count}
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm">
                       <span class={"px-2 py-1 rounded text-xs #{threat_level_color(count)}"}>
-                        <%= threat_level(count) %>
+                        {threat_level(count)}
                       </span>
                     </td>
                   </tr>
@@ -355,7 +355,7 @@ defmodule PrismaticWeb.Telemetry.AuthSecurityPage do
           <div class="p-4 bg-red-50 border border-red-200 rounded">
             <h5 class="font-semibold text-red-800">Possible Brute-Force Attack</h5>
             <p class="text-sm text-red-700 mt-1">
-              High number of rate limit blocks detected (<%= @rate_limit.total_blocks %>).
+              High number of rate limit blocks detected ({@rate_limit.total_blocks}).
             </p>
             <p class="text-sm text-red-700 mt-2">
               <strong>Recommended Actions:</strong>
@@ -384,17 +384,17 @@ defmodule PrismaticWeb.Telemetry.AuthSecurityPage do
       <.custom_card title="Account Lockout Status">
         <div class="grid grid-cols-3 gap-6">
           <div class="text-center">
-            <div class="text-3xl font-bold text-red-600"><%= @account.total_lockouts %></div>
+            <div class="text-3xl font-bold text-red-600">{@account.total_lockouts}</div>
             <div class="text-sm text-gray-600 mt-1">Total Lockouts</div>
           </div>
 
           <div class="text-center">
-            <div class="text-3xl font-bold text-orange-600"><%= @account.currently_locked %></div>
+            <div class="text-3xl font-bold text-orange-600">{@account.currently_locked}</div>
             <div class="text-sm text-gray-600 mt-1">Currently Locked</div>
           </div>
 
           <div class="text-center">
-            <div class="text-3xl font-bold text-green-600"><%= @account.unlocked_count %></div>
+            <div class="text-3xl font-bold text-green-600">{@account.unlocked_count}</div>
             <div class="text-sm text-gray-600 mt-1">Unlocked</div>
           </div>
         </div>
@@ -405,7 +405,7 @@ defmodule PrismaticWeb.Telemetry.AuthSecurityPage do
           <div class="p-4 bg-red-50 border border-red-200 rounded">
             <h5 class="font-semibold text-red-800">High Number of Locked Accounts</h5>
             <p class="text-sm text-red-700 mt-1">
-              <%= @account.currently_locked %> accounts are currently locked.
+              {@account.currently_locked} accounts are currently locked.
             </p>
             <p class="text-sm text-red-700 mt-2">
               <strong>Possible Causes:</strong>
@@ -436,8 +436,8 @@ defmodule PrismaticWeb.Telemetry.AuthSecurityPage do
   defp custom_card(assigns) do
     ~H"""
     <div class="bg-white shadow rounded-lg p-6">
-      <h3 class="text-lg font-semibold mb-4"><%= @title %></h3>
-      <%= render_slot(@inner_block) %>
+      <h3 class="text-lg font-semibold mb-4">{@title}</h3>
+      {render_slot(@inner_block)}
     </div>
     """
   end
@@ -445,10 +445,10 @@ defmodule PrismaticWeb.Telemetry.AuthSecurityPage do
   defp stat_card(assigns) do
     ~H"""
     <div class="bg-white shadow rounded-lg p-4">
-      <div class="text-sm text-gray-600"><%= @title %></div>
-      <div class="text-2xl font-bold mt-1"><%= @value %></div>
+      <div class="text-sm text-gray-600">{@title}</div>
+      <div class="text-2xl font-bold mt-1">{@value}</div>
       <%= if assigns[:subtitle] do %>
-        <div class="text-xs text-gray-500 mt-1"><%= @subtitle %></div>
+        <div class="text-xs text-gray-500 mt-1">{@subtitle}</div>
       <% end %>
     </div>
     """
@@ -498,7 +498,8 @@ defmodule PrismaticWeb.Telemetry.AuthSecurityPage do
   defp format_time(nil), do: "Never"
 
   defp format_time(datetime) do
-    DateTime.diff(DateTime.utc_now(), datetime, :second)
+    DateTime.utc_now()
+    |> DateTime.diff(datetime, :second)
     |> format_duration()
     |> then(&"#{&1} ago")
   end
@@ -509,8 +510,10 @@ defmodule PrismaticWeb.Telemetry.AuthSecurityPage do
   defp format_token_type(type), do: type |> to_string() |> String.capitalize()
 
   defp cleanup_delay_hours(nil), do: 999_999
+
   defp cleanup_delay_hours(last_run) do
-    DateTime.diff(DateTime.utc_now(), last_run, :second)
+    DateTime.utc_now()
+    |> DateTime.diff(last_run, :second)
     |> div(3600)
   end
 

@@ -11,7 +11,7 @@ defmodule PrismaticWeb.HealthController do
   def health(conn, _params) do
     health_status = %{
       status: "healthy",
-      timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+      timestamp: DateTime.to_iso8601(DateTime.utc_now()),
       components: %{
         web_server: %{status: "healthy"},
         database: check_database(),
@@ -19,7 +19,7 @@ defmodule PrismaticWeb.HealthController do
         supervisors: check_supervisors(),
         pubsub: check_pubsub()
       },
-      version: Application.spec(:prismatic_web, :vsn) |> to_string()
+      version: :prismatic_web |> Application.spec(:vsn) |> to_string()
     }
 
     overall_healthy = all_healthy?(health_status)
@@ -43,13 +43,12 @@ defmodule PrismaticWeb.HealthController do
     required_tables = [:rbac_data, :user_roles, :user_permissions]
 
     statuses =
-      Enum.map(required_tables, fn table ->
+      Map.new(required_tables, fn table ->
         case :ets.info(table) do
           :undefined -> {table, %{status: "missing"}}
           info when is_list(info) -> {table, %{status: "healthy", size: info[:size]}}
         end
       end)
-      |> Map.new()
 
     all_healthy = Enum.all?(statuses, fn {_table, %{status: status}} -> status == "healthy" end)
 
@@ -67,11 +66,10 @@ defmodule PrismaticWeb.HealthController do
     ]
 
     statuses =
-      Enum.map(supervisors, fn sup ->
+      Map.new(supervisors, fn sup ->
         status = if Process.whereis(sup), do: %{status: "running"}, else: %{status: "stopped"}
         {sup, status}
       end)
-      |> Map.new()
 
     all_running = Enum.all?(statuses, fn {_sup, %{status: status}} -> status == "running" end)
 

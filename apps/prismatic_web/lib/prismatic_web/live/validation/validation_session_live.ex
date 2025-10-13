@@ -5,7 +5,6 @@ defmodule PrismaticWeb.ValidationSessionLive do
 
   use PrismaticWeb, :live_view
 
-
   alias Prismatic.Validation.Orchestrator
 
   @impl true
@@ -32,25 +31,25 @@ defmodule PrismaticWeb.ValidationSessionLive do
   def render(assigns) do
     ~H"""
     <div class="p-6">
-      <h1 class="text-2xl font-bold mb-6">Session: <%= @session_id %></h1>
+      <h1 class="text-2xl font-bold mb-6">Session: {@session_id}</h1>
 
       <%= if @result do %>
         <div class="space-y-6">
           <!-- Status -->
           <div class="p-4 bg-white border rounded">
             <h2 class="text-lg font-semibold mb-2">Status</h2>
-            <p class="text-sm"><%= @result.status %></p>
+            <p class="text-sm">{@result.status}</p>
           </div>
-
-          <!-- Overall Confidence -->
+          
+    <!-- Overall Confidence -->
           <div class="p-4 bg-white border rounded">
             <h2 class="text-lg font-semibold mb-2">Overall Confidence</h2>
             <p class="text-3xl font-bold text-blue-600">
-              <%= Float.round(@result.overall_confidence * 100, 1) %>%
+              {Float.round(@result.overall_confidence * 100, 1)}%
             </p>
           </div>
-
-          <!-- Individual Results -->
+          
+    <!-- Individual Results -->
           <%= if @result.individual_results.prolog do %>
             <div class="p-4 bg-white border rounded">
               <h3 class="font-semibold mb-2">Prolog Result</h3>
@@ -71,8 +70,8 @@ defmodule PrismaticWeb.ValidationSessionLive do
               <pre class="text-xs bg-gray-50 p-2 rounded overflow-auto"><%= Jason.encode!(@result.individual_results.nabla, pretty: true) %></pre>
             </div>
           <% end %>
-
-          <!-- Metadata -->
+          
+    <!-- Metadata -->
           <div class="p-4 bg-white border rounded">
             <h2 class="text-lg font-semibold mb-2">Metadata</h2>
             <pre class="text-xs bg-gray-50 p-2 rounded overflow-auto"><%= Jason.encode!(@result.metadata, pretty: true) %></pre>

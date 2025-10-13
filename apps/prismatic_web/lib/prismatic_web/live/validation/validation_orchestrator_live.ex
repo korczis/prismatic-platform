@@ -94,9 +94,7 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
       {:error, reason} ->
         Logger.error("Validation failed", reason: inspect(reason))
 
-        {:noreply,
-         socket
-         |> put_flash(:error, "Failed to submit validation: #{inspect(reason)}")}
+        {:noreply, put_flash(socket, :error, "Failed to submit validation: #{inspect(reason)}")}
     end
   end
 
@@ -119,20 +117,18 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
             phx-click="refresh"
             class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700"
           >
-            <.icon name="hero-arrow-path" class="w-4 h-4 inline mr-2" />
-            Refresh
+            <.icon name="hero-arrow-path" class="w-4 h-4 inline mr-2" /> Refresh
           </button>
           <button
             phx-click="show_submit_modal"
             class="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700"
           >
-            <.icon name="hero-plus" class="w-4 h-4 inline mr-2" />
-            Submit Validation
+            <.icon name="hero-plus" class="w-4 h-4 inline mr-2" /> Submit Validation
           </button>
         </div>
       </div>
-
-      <!-- Health Status Cards -->
+      
+    <!-- Health Status Cards -->
       <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
         <!-- Overall Health -->
         <div class="p-6 bg-white border border-gray-200 rounded-lg shadow-sm dark:bg-gray-800 dark:border-gray-700">
@@ -149,40 +145,40 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
             <% end %>
           </div>
           <div class="text-3xl font-bold text-gray-900 dark:text-white">
-            <%= @health[:active_sessions] || 0 %>
+            {@health[:active_sessions] || 0}
           </div>
           <p class="text-sm text-gray-500 dark:text-gray-400">Active Sessions</p>
         </div>
-
-        <!-- Prolog Adapter -->
+        
+    <!-- Prolog Adapter -->
         <div class="p-6 bg-white border border-gray-200 rounded-lg shadow-sm dark:bg-gray-800 dark:border-gray-700">
           <div class="flex items-center justify-between mb-4">
             <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400">Prolog Adapter</h3>
-            <%= adapter_status_badge(get_in(@health, [:adapter_states, :prolog])) %>
+            {adapter_status_badge(get_in(@health, [:adapter_states, :prolog]))}
           </div>
           <div class="text-lg font-semibold text-gray-900 dark:text-white">
             Logical Consistency
           </div>
           <p class="text-sm text-gray-500 dark:text-gray-400">Weight: 35%</p>
         </div>
-
-        <!-- Lean4 Adapter -->
+        
+    <!-- Lean4 Adapter -->
         <div class="p-6 bg-white border border-gray-200 rounded-lg shadow-sm dark:bg-gray-800 dark:border-gray-700">
           <div class="flex items-center justify-between mb-4">
             <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400">Lean4 Adapter</h3>
-            <%= adapter_status_badge(get_in(@health, [:adapter_states, :lean])) %>
+            {adapter_status_badge(get_in(@health, [:adapter_states, :lean]))}
           </div>
           <div class="text-lg font-semibold text-gray-900 dark:text-white">
             Formal Proof
           </div>
           <p class="text-sm text-gray-500 dark:text-gray-400">Weight: 40%</p>
         </div>
-
-        <!-- Nabla Adapter -->
+        
+    <!-- Nabla Adapter -->
         <div class="p-6 bg-white border border-gray-200 rounded-lg shadow-sm dark:bg-gray-800 dark:border-gray-700">
           <div class="flex items-center justify-between mb-4">
             <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400">Nabla Adapter</h3>
-            <%= adapter_status_badge(get_in(@health, [:adapter_states, :nabla])) %>
+            {adapter_status_badge(get_in(@health, [:adapter_states, :nabla]))}
           </div>
           <div class="text-lg font-semibold text-gray-900 dark:text-white">
             Epistemic Validation
@@ -190,8 +186,8 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
           <p class="text-sm text-gray-500 dark:text-gray-400">Weight: 25%</p>
         </div>
       </div>
-
-      <!-- Recent Sessions -->
+      
+    <!-- Recent Sessions -->
       <div class="p-6 bg-white border border-gray-200 rounded-lg shadow-sm dark:bg-gray-800 dark:border-gray-700">
         <div class="flex items-center justify-between mb-6">
           <h2 class="text-xl font-semibold text-gray-900 dark:text-white">
@@ -217,8 +213,7 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
                 phx-click="show_submit_modal"
                 class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700"
               >
-                <.icon name="hero-plus" class="w-4 h-4 mr-2" />
-                Submit Validation
+                <.icon name="hero-plus" class="w-4 h-4 mr-2" /> Submit Validation
               </button>
             </div>
           </div>
@@ -242,7 +237,7 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
                 <%= for session_id <- Enum.take(@sessions, 10) do %>
                   <tr class="hover:bg-gray-50 dark:hover:bg-gray-700">
                     <td class="px-6 py-4 whitespace-nowrap text-sm font-mono text-gray-900 dark:text-white">
-                      <%= session_id %>
+                      {session_id}
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
@@ -264,20 +259,20 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
           </div>
         <% end %>
       </div>
-
-      <!-- Statistics -->
+      
+    <!-- Statistics -->
       <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
         <div class="p-6 bg-white border border-gray-200 rounded-lg dark:bg-gray-800 dark:border-gray-700">
           <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">Total Sessions</h3>
           <div class="text-3xl font-bold text-gray-900 dark:text-white">
-            <%= @health[:total_sessions] || 0 %>
+            {@health[:total_sessions] || 0}
           </div>
         </div>
 
         <div class="p-6 bg-white border border-gray-200 rounded-lg dark:bg-gray-800 dark:border-gray-700">
           <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">Active Now</h3>
           <div class="text-3xl font-bold text-gray-900 dark:text-white">
-            <%= length(@sessions) %>
+            {length(@sessions)}
           </div>
         </div>
 
@@ -460,15 +455,16 @@ defmodule PrismaticWeb.ValidationOrchestratorLive do
   defp adapter_status_badge(assigns) when is_map(assigns) do
     status = assigns[:status] || assigns[:adapter_state] || :unknown
 
-    {color_class, text} = case status do
-      :initialized -> {"bg-green-100 text-green-800", "Ready"}
-      :unavailable -> {"bg-yellow-100 text-yellow-800", "Unavailable"}
-      _ -> {"bg-gray-100 text-gray-800", "Unknown"}
-    end
+    {color_class, text} =
+      case status do
+        :initialized -> {"bg-green-100 text-green-800", "Ready"}
+        :unavailable -> {"bg-yellow-100 text-yellow-800", "Unavailable"}
+        _ -> {"bg-gray-100 text-gray-800", "Unknown"}
+      end
 
     ~H"""
     <span class={"inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium #{color_class}"}>
-      <%= text %>
+      {text}
     </span>
     """
   end

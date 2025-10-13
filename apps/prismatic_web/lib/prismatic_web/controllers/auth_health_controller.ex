@@ -35,8 +35,8 @@ defmodule PrismaticWeb.AuthHealthController do
 
   use PrismaticWeb, :controller
 
-  alias PrismaticWeb.Telemetry.AuthMetrics
   alias PrismaticWeb.Alerts.AuthAlerts
+  alias PrismaticWeb.Telemetry.AuthMetrics
 
   @doc """
   Overall authentication system health check.
@@ -337,14 +337,12 @@ defmodule PrismaticWeb.AuthHealthController do
   defp health_to_http_status(:warning), do: 200
   defp health_to_http_status(:critical), do: 503
 
+  # Simple check: can we call stats?
   defp cache_responsive? do
-    # Simple check: can we call stats?
-    try do
-      AuthMetrics.get_stats()
-      true
-    rescue
-      _ -> false
-    end
+    AuthMetrics.get_stats()
+    true
+  rescue
+    _ -> false
   end
 
   defp cleanup_responsive? do
@@ -356,7 +354,7 @@ defmodule PrismaticWeb.AuthHealthController do
     "CRITICAL: Cache hit rate extremely low (#{Float.round(hit_rate * 100, 1)}%). Investigate cache invalidation immediately."
   end
 
-  defp cache_recommendation(:degraded, hit_rate, memory_mb) when hit_rate < 0.8 do
+  defp cache_recommendation(:degraded, hit_rate, _memory_mb) when hit_rate < 0.8 do
     "Cache hit rate below target (#{Float.round(hit_rate * 100, 1)}%). Review cache TTL and invalidation patterns."
   end
 

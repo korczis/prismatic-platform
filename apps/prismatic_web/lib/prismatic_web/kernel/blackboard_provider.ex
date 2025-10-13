@@ -53,35 +53,33 @@ defmodule PrismaticWeb.Kernel.BlackboardProvider do
   """
   @spec get_blackboard_metrics() :: {:ok, metrics()} | {:error, term()}
   def get_blackboard_metrics do
-    try do
-      table_name = :prismatic_kernel_blackboard
+    table_name = :prismatic_kernel_blackboard
 
-      # Check if the ETS table exists
-      case :ets.whereis(table_name) do
-        :undefined ->
-          {:ok, empty_metrics()}
+    # Check if the ETS table exists
+    case :ets.whereis(table_name) do
+      :undefined ->
+        {:ok, empty_metrics()}
 
-        _tab ->
-          stats = get_table_stats(table_name)
-          recent = get_recent_entries(limit: 20)
+      _tab ->
+        stats = get_table_stats(table_name)
+        recent = get_recent_entries(limit: 20)
 
-          metrics = %{
-            message_count: stats.entry_count,
-            namespace_count: count_namespaces(table_name),
-            memory_usage_mb: stats.memory_mb,
-            recent_entries: recent,
-            last_activity: get_last_activity(recent),
-            stats: stats,
-            timestamp: DateTime.utc_now()
-          }
+        metrics = %{
+          message_count: stats.entry_count,
+          namespace_count: count_namespaces(table_name),
+          memory_usage_mb: stats.memory_mb,
+          recent_entries: recent,
+          last_activity: get_last_activity(recent),
+          stats: stats,
+          timestamp: DateTime.utc_now()
+        }
 
-          {:ok, metrics}
-      end
-    rescue
-      error ->
-        Logger.error("Failed to collect blackboard metrics: #{inspect(error)}")
-        {:error, {:collection_failed, error}}
+        {:ok, metrics}
     end
+  rescue
+    error ->
+      Logger.error("Failed to collect blackboard metrics: #{inspect(error)}")
+      {:error, {:collection_failed, error}}
   end
 
   @doc """
@@ -115,7 +113,8 @@ defmodule PrismaticWeb.Kernel.BlackboardProvider do
 
       _tab ->
         entries =
-          :ets.tab2list(table_name)
+          table_name
+          |> :ets.tab2list()
           |> Enum.map(&format_entry/1)
           |> apply_filters(namespace_filter, key_pattern)
           |> Enum.sort_by(& &1.timestamp, {:desc, DateTime})
@@ -150,7 +149,8 @@ defmodule PrismaticWeb.Kernel.BlackboardProvider do
         %{}
 
       _tab ->
-        :ets.tab2list(table_name)
+        table_name
+        |> :ets.tab2list()
         |> Enum.reduce(%{}, fn {{namespace, _key}, value}, acc ->
           namespace_atom = normalize_namespace(namespace)
           current = Map.get(acc, namespace_atom, %{count: 0, memory_mb: 0.0})
@@ -160,7 +160,7 @@ defmodule PrismaticWeb.Kernel.BlackboardProvider do
 
           updated = %{
             count: current.count + 1,
-            memory_mb: current.memory_mb + (value_size / 1_048_576)
+            memory_mb: current.memory_mb + value_size / 1_048_576
           }
 
           Map.put(acc, namespace_atom, updated)
@@ -198,7 +198,8 @@ defmodule PrismaticWeb.Kernel.BlackboardProvider do
 
         case Regex.compile(regex_pattern) do
           {:ok, regex} ->
-            :ets.tab2list(table_name)
+            table_name
+            |> :ets.tab2list()
             |> Enum.filter(fn {{_namespace, key}, _value} ->
               key_str = to_string(key)
               Regex.match?(regex, key_str)
@@ -235,32 +236,31 @@ defmodule PrismaticWeb.Kernel.BlackboardProvider do
   end
 
   defp get_table_stats(table_name) do
-    try do
-      info = :ets.info(table_name)
+    info = :ets.info(table_name)
 
-      if info do
-        memory_words = info[:memory] || 0
-        memory_bytes = memory_words * :erlang.system_info(:wordsize)
+    if info do
+      memory_words = info[:memory] || 0
+      memory_bytes = memory_words * :erlang.system_info(:wordsize)
 
-        %{
-          entry_count: info[:size] || 0,
-          memory_mb: Float.round(memory_bytes / 1_048_576, 2),
-          table_type: info[:type] || :unknown,
-          table_size: info[:size] || 0,
-          owner: info[:owner] || :unknown,
-          protection: info[:protection] || :unknown
-        }
-      else
-        %{entry_count: 0, memory_mb: 0.0, table_type: :unknown, table_size: 0}
-      end
-    rescue
-      _ ->
-        %{entry_count: 0, memory_mb: 0.0, table_type: :unknown, table_size: 0}
+      %{
+        entry_count: info[:size] || 0,
+        memory_mb: Float.round(memory_bytes / 1_048_576, 2),
+        table_type: info[:type] || :unknown,
+        table_size: info[:size] || 0,
+        owner: info[:owner] || :unknown,
+        protection: info[:protection] || :unknown
+      }
+    else
+      %{entry_count: 0, memory_mb: 0.0, table_type: :unknown, table_size: 0}
     end
+  rescue
+    _ ->
+      %{entry_count: 0, memory_mb: 0.0, table_type: :unknown, table_size: 0}
   end
 
   defp count_namespaces(table_name) do
-    :ets.tab2list(table_name)
+    table_name
+    |> :ets.tab2list()
     |> Enum.map(fn {{namespace, _key}, _value} -> namespace end)
     |> Enum.uniq()
     |> length()
@@ -285,14 +285,17 @@ defmodule PrismaticWeb.Kernel.BlackboardProvider do
   defp sanitize_value(value) when is_map(value) do
     # Limit depth and size for UI display
     value
-    |> Map.take(Enum.take(Map.keys(value), 10))  # Max 10 keys
-    |> Enum.into(%{}, fn {k, v} ->
+    # Max 10 keys
+    |> Map.take(Enum.take(Map.keys(value), 10))
+    |> Map.new(fn {k, v} ->
       {k, sanitize_nested_value(v)}
     end)
   end
 
   defp sanitize_value(value) when is_list(value) do
-    Enum.take(value, 10)  # Max 10 items
+    # Max 10 items
+    value
+    |> Enum.take(10)
     |> Enum.map(&sanitize_nested_value/1)
   end
 
@@ -312,15 +315,14 @@ defmodule PrismaticWeb.Kernel.BlackboardProvider do
 
   defp sanitize_nested_value(value), do: value
 
+  # Rough estimation of term size in bytes
   defp estimate_term_size(term) do
-    # Rough estimation of term size in bytes
-    try do
-      term
-      |> :erlang.term_to_binary()
-      |> byte_size()
-    rescue
-      _ -> 100  # Default estimate
-    end
+    term
+    |> :erlang.term_to_binary()
+    |> byte_size()
+  rescue
+    # Default estimate
+    _ -> 100
   end
 
   defp extract_timestamp(value) when is_map(value) do
@@ -352,7 +354,7 @@ defmodule PrismaticWeb.Kernel.BlackboardProvider do
   end
 
   defp apply_filters(entries, nil, key_pattern) when key_pattern != nil do
-    pattern = String.replace(key_pattern, "*", ".*") |> then(&("^" <> &1 <> "$"))
+    pattern = key_pattern |> String.replace("*", ".*") |> then(&("^" <> &1 <> "$"))
 
     case Regex.compile(pattern) do
       {:ok, regex} ->

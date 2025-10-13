@@ -13,8 +13,6 @@ defmodule PrismaticWeb.CognitionEntityLive do
 
   use PrismaticWeb, :live_view
 
-  import PrismaticWeb.Components.Navigation
-
   alias Prismatic.Modalities
   alias Prismatic.Traits
 

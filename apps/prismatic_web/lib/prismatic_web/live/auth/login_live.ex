@@ -18,8 +18,8 @@ defmodule PrismaticWeb.Auth.LoginLive do
   use PrismaticWeb, :live_view
 
   alias PrismaticWeb.Accounts
-  alias PrismaticWeb.Accounts.AuthRateLimiter
   alias PrismaticWeb.Accounts.AccountLockout
+  alias PrismaticWeb.Accounts.AuthRateLimiter
 
   require Logger
 
@@ -28,8 +28,7 @@ defmodule PrismaticWeb.Auth.LoginLive do
     form = to_form(%{"email" => "", "password" => "", "remember_me" => false})
 
     socket =
-      socket
-      |> assign(
+      assign(socket,
         form: form,
         rate_limit_error: nil,
         account_locked: false,
@@ -114,9 +113,9 @@ defmodule PrismaticWeb.Auth.LoginLive do
     end
   end
 
-  defp do_login(socket, ip, email, password, remember_me) do
+  defp do_login(socket, ip, email, password, _remember_me) do
     case Accounts.get_user_by_email_and_password(email, password) do
-      {:ok, user} ->
+      {:ok, _user} ->
         AuthRateLimiter.clear_attempts(ip, email)
         AccountLockout.clear_failed_attempts(email)
 
@@ -145,7 +144,7 @@ defmodule PrismaticWeb.Auth.LoginLive do
 
   defp get_client_ip(socket) do
     case get_connect_info(socket, :peer_data) do
-      %{address: address} -> :inet.ntoa(address) |> to_string()
+      %{address: address} -> address |> :inet.ntoa() |> to_string()
       _ -> "unknown"
     end
   end
@@ -181,8 +180,8 @@ defmodule PrismaticWeb.Auth.LoginLive do
             Sign in to access your Prismatic dashboard
           </p>
         </div>
-
-        <!-- Main Card with Enhanced Shadow and Border -->
+        
+    <!-- Main Card with Enhanced Shadow and Border -->
         <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-700 p-8 sm:p-10 backdrop-blur-sm">
           <!-- SSO Buttons Section with Enhanced Styling -->
           <div class="space-y-3 mb-8">
@@ -219,13 +218,16 @@ defmodule PrismaticWeb.Auth.LoginLive do
                 />
               </svg>
               <%= if @loading and @sso_provider == "google" do %>
-                <span class="inline-block w-4 h-4 border-2 border-gray-600 border-t-transparent rounded-full animate-spin ml-2"></span>
+                <span class="inline-block w-4 h-4 border-2 border-gray-600 border-t-transparent rounded-full animate-spin ml-2">
+                </span>
               <% else %>
-                <span class="group-hover:translate-x-1 transition-transform duration-200">Continue with Google</span>
+                <span class="group-hover:translate-x-1 transition-transform duration-200">
+                  Continue with Google
+                </span>
               <% end %>
             </button>
-
-            <!-- GitHub SSO Button with Enhanced Hover Effects -->
+            
+    <!-- GitHub SSO Button with Enhanced Hover Effects -->
             <button
               type="button"
               phx-click="sso_login"
@@ -242,13 +244,16 @@ defmodule PrismaticWeb.Auth.LoginLive do
                 />
               </svg>
               <%= if @loading and @sso_provider == "github" do %>
-                <span class="inline-block w-4 h-4 border-2 border-gray-600 border-t-transparent rounded-full animate-spin ml-2"></span>
+                <span class="inline-block w-4 h-4 border-2 border-gray-600 border-t-transparent rounded-full animate-spin ml-2">
+                </span>
               <% else %>
-                <span class="group-hover:translate-x-1 transition-transform duration-200">Continue with GitHub</span>
+                <span class="group-hover:translate-x-1 transition-transform duration-200">
+                  Continue with GitHub
+                </span>
               <% end %>
             </button>
-
-            <!-- Microsoft SSO Button with Enhanced Hover Effects -->
+            
+    <!-- Microsoft SSO Button with Enhanced Hover Effects -->
             <button
               type="button"
               phx-click="sso_login"
@@ -264,14 +269,17 @@ defmodule PrismaticWeb.Auth.LoginLive do
                 <path fill="#ffb900" d="M12.06 12.06H23V23H12.06z" />
               </svg>
               <%= if @loading and @sso_provider == "microsoft" do %>
-                <span class="inline-block w-4 h-4 border-2 border-gray-600 border-t-transparent rounded-full animate-spin ml-2"></span>
+                <span class="inline-block w-4 h-4 border-2 border-gray-600 border-t-transparent rounded-full animate-spin ml-2">
+                </span>
               <% else %>
-                <span class="group-hover:translate-x-1 transition-transform duration-200">Continue with Microsoft</span>
+                <span class="group-hover:translate-x-1 transition-transform duration-200">
+                  Continue with Microsoft
+                </span>
               <% end %>
             </button>
           </div>
-
-          <!-- Enhanced Divider with Better Styling -->
+          
+    <!-- Enhanced Divider with Better Styling -->
           <div class="relative mb-8">
             <div class="absolute inset-0 flex items-center">
               <div class="w-full border-t-2 border-gray-200 dark:border-gray-700"></div>
@@ -282,8 +290,8 @@ defmodule PrismaticWeb.Auth.LoginLive do
               </span>
             </div>
           </div>
-
-          <!-- Login Form with Enhanced Spacing -->
+          
+    <!-- Login Form with Enhanced Spacing -->
           <.form for={@form} phx-submit="login" class="space-y-6">
             <!-- Enhanced Account Locked Alert -->
             <%= if @account_locked do %>
@@ -306,12 +314,14 @@ defmodule PrismaticWeb.Auth.LoginLive do
                 <span class="sr-only">Danger</span>
                 <div>
                   <span class="font-semibold">Account Locked!</span>
-                  <p class="mt-1">Too many failed attempts. Try again in <%= format_time(@lockout_remaining_seconds) %>.</p>
+                  <p class="mt-1">
+                    Too many failed attempts. Try again in {format_time(@lockout_remaining_seconds)}.
+                  </p>
                 </div>
               </div>
             <% end %>
-
-            <!-- Enhanced Email Input -->
+            
+    <!-- Enhanced Email Input -->
             <div>
               <label
                 for="email"
@@ -346,8 +356,8 @@ defmodule PrismaticWeb.Auth.LoginLive do
                 />
               </div>
             </div>
-
-            <!-- Enhanced Password Input -->
+            
+    <!-- Enhanced Password Input -->
             <div>
               <label
                 for="password"
@@ -417,8 +427,8 @@ defmodule PrismaticWeb.Auth.LoginLive do
                 </button>
               </div>
             </div>
-
-            <!-- Enhanced Remember Me & Forgot Password -->
+            
+    <!-- Enhanced Remember Me & Forgot Password -->
             <div class="flex items-center justify-between pt-2">
               <div class="flex items-center">
                 <input
@@ -444,8 +454,8 @@ defmodule PrismaticWeb.Auth.LoginLive do
                 Forgot password?
               </a>
             </div>
-
-            <!-- Enhanced Submit Button with Gradient and Animation -->
+            
+    <!-- Enhanced Submit Button with Gradient and Animation -->
             <button
               type="submit"
               disabled={@loading or @account_locked}
@@ -482,8 +492,8 @@ defmodule PrismaticWeb.Auth.LoginLive do
               <% end %>
             </button>
           </.form>
-
-          <!-- Enhanced Sign Up Link with Better Styling -->
+          
+    <!-- Enhanced Sign Up Link with Better Styling -->
           <div class="mt-8 text-center">
             <p class="text-sm text-gray-600 dark:text-gray-400">
               Don't have an account yet?
@@ -496,8 +506,8 @@ defmodule PrismaticWeb.Auth.LoginLive do
             </p>
           </div>
         </div>
-
-        <!-- Enhanced Footer with Better Visual Hierarchy -->
+        
+    <!-- Enhanced Footer with Better Visual Hierarchy -->
         <div class="mt-10 space-y-4 text-center">
           <!-- Security Badge -->
           <div class="flex items-center justify-center space-x-2 text-sm text-gray-600 dark:text-gray-400">
@@ -515,8 +525,8 @@ defmodule PrismaticWeb.Auth.LoginLive do
             </svg>
             <span class="font-medium">Protected by enterprise-grade security</span>
           </div>
-
-          <!-- Version Badge -->
+          
+    <!-- Version Badge -->
           <div class="flex items-center justify-center">
             <span class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold bg-gradient-to-r from-blue-50 to-blue-100 text-blue-800 dark:from-blue-900/30 dark:to-blue-800/30 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
               <svg
@@ -531,11 +541,11 @@ defmodule PrismaticWeb.Auth.LoginLive do
                   clip-rule="evenodd"
                 />
               </svg>
-              v<%= Application.spec(:prismatic, :vsn) %> - Stable Release
+              v{Application.spec(:prismatic, :vsn)} - Stable Release
             </span>
           </div>
-
-          <!-- Copyright -->
+          
+    <!-- Copyright -->
           <p class="text-xs text-gray-500 dark:text-gray-500">
             © 2025 Prismatic Platform. All rights reserved.
           </p>

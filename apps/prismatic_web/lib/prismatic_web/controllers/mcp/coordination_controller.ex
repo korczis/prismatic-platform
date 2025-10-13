@@ -38,9 +38,10 @@ defmodule PrismaticWeb.Mcp.CoordinationController do
   """
 
   use PrismaticWeb, :controller
-  require Logger
 
-  alias Prismatic.MCP.{Blackboard, Server}
+  alias Prismatic.MCP.Blackboard
+
+  require Logger
 
   @doc """
   GET /mcp/describe - Discover MCP server capabilities
@@ -61,7 +62,7 @@ defmodule PrismaticWeb.Mcp.CoordinationController do
       },
       server_info: %{
         name: "prismatic-platform",
-        version: Application.spec(:prismatic, :vsn) |> to_string()
+        version: :prismatic |> Application.spec(:vsn) |> to_string()
       },
       coordination: %{
         pubsub_topics: ["mcp:system", "mcp:agents", "mcp:coordination", "mcp:artifacts"],
@@ -81,7 +82,7 @@ defmodule PrismaticWeb.Mcp.CoordinationController do
   """
   def state(conn, _params) do
     state = %{
-      timestamp: DateTime.utc_now() |> DateTime.to_iso8601(),
+      timestamp: DateTime.to_iso8601(DateTime.utc_now()),
       agents: get_active_agents(),
       tasks: get_active_tasks(),
       blackboard: get_blackboard_status(),
@@ -154,16 +155,18 @@ defmodule PrismaticWeb.Mcp.CoordinationController do
   def exec(conn, %{"tool" => tool_name, "args" => args}) do
     Logger.info("MCP exec: #{tool_name} with args: #{inspect(args)}")
 
-    result = case tool_name do
-      "agent.deploy" -> handle_agent_deploy(args)
-      "agent.complete" -> handle_agent_complete(args)
-      "coordination.request" -> handle_coordination_request(args)
-      _ -> {:error, "Unknown tool: #{tool_name}"}
-    end
+    result =
+      case tool_name do
+        "agent.deploy" -> handle_agent_deploy(args)
+        "agent.complete" -> handle_agent_complete(args)
+        "coordination.request" -> handle_coordination_request(args)
+        _ -> {:error, "Unknown tool: #{tool_name}"}
+      end
 
     case result do
       {:ok, response} ->
         json(conn, %{success: true, result: response})
+
       {:error, reason} ->
         conn
         |> put_status(:bad_request)
@@ -193,17 +196,19 @@ defmodule PrismaticWeb.Mcp.CoordinationController do
   def jsonrpc(conn, %{"jsonrpc" => "2.0", "method" => method, "params" => params, "id" => id}) do
     Logger.info("MCP JSON-RPC: #{method} with params: #{inspect(params)}")
 
-    result = case method do
-      "agent/list" -> list_agents()
-      "agent/status" -> get_agent_status(params)
-      "blackboard/read" -> read_blackboard_frame(params)
-      "blackboard/write" -> write_blackboard_frame(params)
-      _ -> {:error, %{code: -32601, message: "Method not found"}}
-    end
+    result =
+      case method do
+        "agent/list" -> list_agents()
+        "agent/status" -> get_agent_status(params)
+        "blackboard/read" -> read_blackboard_frame(params)
+        "blackboard/write" -> write_blackboard_frame(params)
+        _ -> {:error, %{code: -32_601, message: "Method not found"}}
+      end
 
     case result do
       {:ok, response} ->
         json(conn, %{jsonrpc: "2.0", result: response, id: id})
+
       {:error, error} ->
         json(conn, %{jsonrpc: "2.0", error: error, id: id})
     end
@@ -237,8 +242,8 @@ defmodule PrismaticWeb.Mcp.CoordinationController do
   defp get_system_health do
     %{
       status: "healthy",
-      uptime_seconds: :erlang.statistics(:wall_clock) |> elem(0) |> div(1000),
-      memory_mb: :erlang.memory(:total) |> div(1024 * 1024)
+      uptime_seconds: :wall_clock |> :erlang.statistics() |> elem(0) |> div(1000),
+      memory_mb: :total |> :erlang.memory() |> div(1024 * 1024)
     }
   end
 
@@ -250,7 +255,7 @@ defmodule PrismaticWeb.Mcp.CoordinationController do
       coordinator: Map.get(args, "coordinator", "unknown"),
       estimated_duration: Map.get(args, "estimated_duration", "unknown"),
       status: "deploying",
-      started_at: DateTime.utc_now() |> DateTime.to_iso8601()
+      started_at: DateTime.to_iso8601(DateTime.utc_now())
     }
 
     # Write to blackboard agents frame using put/4
@@ -264,6 +269,7 @@ defmodule PrismaticWeb.Mcp.CoordinationController do
         )
 
         {:ok, %{agent_id: agent_name, status: "deployed"}}
+
       error ->
         {:error, "Failed to register agent: #{inspect(error)}"}
     end
@@ -276,7 +282,7 @@ defmodule PrismaticWeb.Mcp.CoordinationController do
       status: status,
       artifacts: Map.get(args, "artifacts", []),
       metrics: Map.get(args, "metrics", %{}),
-      completed_at: DateTime.utc_now() |> DateTime.to_iso8601()
+      completed_at: DateTime.to_iso8601(DateTime.utc_now())
     }
 
     # Broadcast completion event
@@ -297,7 +303,7 @@ defmodule PrismaticWeb.Mcp.CoordinationController do
       task: task,
       required_capabilities: Map.get(args, "required_capabilities", []),
       priority: Map.get(args, "priority", "medium"),
-      requested_at: DateTime.utc_now() |> DateTime.to_iso8601()
+      requested_at: DateTime.to_iso8601(DateTime.utc_now())
     }
 
     # Broadcast coordination request
@@ -314,7 +320,7 @@ defmodule PrismaticWeb.Mcp.CoordinationController do
     artifact_data = %{
       agent: agent_name,
       artifacts: artifacts,
-      shared_at: DateTime.utc_now() |> DateTime.to_iso8601()
+      shared_at: DateTime.to_iso8601(DateTime.utc_now())
     }
 
     Phoenix.PubSub.broadcast(
@@ -326,13 +332,14 @@ defmodule PrismaticWeb.Mcp.CoordinationController do
 
   defp stream_events(conn, filter) do
     # Subscribe to appropriate PubSub topics based on filter
-    topics = case filter do
-      "agents" -> ["mcp:agents"]
-      "coordination" -> ["mcp:coordination"]
-      "artifacts" -> ["mcp:artifacts"]
-      "all" -> ["mcp:system", "mcp:agents", "mcp:coordination", "mcp:artifacts"]
-      _ -> ["mcp:system"]
-    end
+    topics =
+      case filter do
+        "agents" -> ["mcp:agents"]
+        "coordination" -> ["mcp:coordination"]
+        "artifacts" -> ["mcp:artifacts"]
+        "all" -> ["mcp:system", "mcp:agents", "mcp:coordination", "mcp:artifacts"]
+        _ -> ["mcp:system"]
+      end
 
     Enum.each(topics, &Phoenix.PubSub.subscribe(Prismatic.PubSub, &1))
 
@@ -366,10 +373,12 @@ defmodule PrismaticWeb.Mcp.CoordinationController do
     case Blackboard.get("agents", agent_name) do
       {:ok, message} ->
         {:ok, message.value}
+
       {:error, :not_found} ->
-        {:error, %{code: -32000, message: "Agent not found", data: agent_name}}
+        {:error, %{code: -32_000, message: "Agent not found", data: agent_name}}
+
       error ->
-        {:error, %{code: -32000, message: "Failed to read agent status", data: error}}
+        {:error, %{code: -32_000, message: "Failed to read agent status", data: error}}
     end
   end
 
@@ -377,22 +386,26 @@ defmodule PrismaticWeb.Mcp.CoordinationController do
     case Blackboard.query(frame_name) do
       {:ok, messages} ->
         # Convert messages to map keyed by message key
-        data = Enum.reduce(messages, %{}, fn msg, acc ->
-          Map.put(acc, msg.key, msg.value)
-        end)
+        data =
+          Enum.reduce(messages, %{}, fn msg, acc ->
+            Map.put(acc, msg.key, msg.value)
+          end)
+
         {:ok, data}
-      error -> {:error, %{code: -32000, message: "Failed to read frame", data: error}}
+
+      error ->
+        {:error, %{code: -32_000, message: "Failed to read frame", data: error}}
     end
   end
 
   defp write_blackboard_frame(%{"frame" => frame_name, "key" => key, "value" => value}) do
     case Blackboard.put(frame_name, key, value) do
       {:ok, _message} -> {:ok, %{success: true}}
-      error -> {:error, %{code: -32000, message: "Failed to write frame", data: error}}
+      error -> {:error, %{code: -32_000, message: "Failed to write frame", data: error}}
     end
   end
 
   defp generate_request_id do
-    :crypto.strong_rand_bytes(16) |> Base.encode16(case: :lower)
+    16 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)
   end
 end

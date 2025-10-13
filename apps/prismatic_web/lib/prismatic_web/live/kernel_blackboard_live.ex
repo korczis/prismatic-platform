@@ -12,10 +12,13 @@ defmodule PrismaticWeb.KernelBlackboardLive do
   """
 
   use PrismaticWeb, :live_view
+
   import PrismaticWeb.KernelLayout
+
   alias PrismaticWeb.Kernel.BlackboardProvider
 
-  @update_interval 10_000  # 10 seconds
+  # 10 seconds
+  @update_interval 10_000
 
   @impl true
   def mount(_params, _session, socket) do
@@ -85,9 +88,27 @@ defmodule PrismaticWeb.KernelBlackboardLive do
               Blackboard Status
             </h2>
             <div :if={@loading} class="flex items-center text-blue-600 dark:text-blue-400">
-              <svg class="animate-spin -ml-1 mr-3 h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              <svg
+                class="animate-spin -ml-1 mr-3 h-5 w-5"
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+              >
+                <circle
+                  class="opacity-25"
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  stroke-width="4"
+                >
+                </circle>
+                <path
+                  class="opacity-75"
+                  fill="currentColor"
+                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                >
+                </path>
               </svg>
               Loading...
             </div>
@@ -96,32 +117,32 @@ defmodule PrismaticWeb.KernelBlackboardLive do
           <div :if={@metrics} class="grid grid-cols-1 md:grid-cols-4 gap-6">
             <div class="text-center">
               <div class="text-2xl font-bold text-gray-900 dark:text-white">
-                <%= @metrics.message_count %>
+                {@metrics.message_count}
               </div>
               <div class="text-sm text-gray-600 dark:text-gray-400">Messages</div>
             </div>
             <div class="text-center">
               <div class="text-2xl font-bold text-gray-900 dark:text-white">
-                <%= @metrics.namespace_count %>
+                {@metrics.namespace_count}
               </div>
               <div class="text-sm text-gray-600 dark:text-gray-400">Namespaces</div>
             </div>
             <div class="text-center">
               <div class="text-2xl font-bold text-gray-900 dark:text-white">
-                <%= @metrics.memory_usage_mb %> MB
+                {@metrics.memory_usage_mb} MB
               </div>
               <div class="text-sm text-gray-600 dark:text-gray-400">Memory</div>
             </div>
             <div class="text-center">
               <div class="text-2xl font-bold text-gray-900 dark:text-white">
-                <%= if @metrics.last_activity, do: "Active", else: "Idle" %>
+                {if @metrics.last_activity, do: "Active", else: "Idle"}
               </div>
               <div class="text-sm text-gray-600 dark:text-gray-400">Status</div>
             </div>
           </div>
         </div>
-
-        <!-- Search and Filters -->
+        
+    <!-- Search and Filters -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
           <div class="flex flex-col sm:flex-row gap-4">
             <div class="flex-1">
@@ -149,7 +170,7 @@ defmodule PrismaticWeb.KernelBlackboardLive do
               >
                 <option value="">All Namespaces</option>
                 <option :for={ns <- get_available_namespaces(@namespace_stats)} value={ns}>
-                  <%= ns %>
+                  {ns}
                 </option>
               </select>
             </div>
@@ -162,37 +183,46 @@ defmodule PrismaticWeb.KernelBlackboardLive do
             </button>
           </div>
         </div>
-
-        <!-- Namespace Stats -->
-        <div :if={@namespace_stats && map_size(@namespace_stats) > 0} class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+        
+    <!-- Namespace Stats -->
+        <div
+          :if={@namespace_stats && map_size(@namespace_stats) > 0}
+          class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6"
+        >
           <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
             Namespace Statistics
           </h3>
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <div :for={{namespace, stats} <- @namespace_stats} class="border border-gray-200 dark:border-gray-600 rounded-lg p-4">
+            <div
+              :for={{namespace, stats} <- @namespace_stats}
+              class="border border-gray-200 dark:border-gray-600 rounded-lg p-4"
+            >
               <div class="flex items-center justify-between mb-2">
                 <span class="text-sm font-medium text-gray-900 dark:text-white">
-                  <%= namespace %>
+                  {namespace}
                 </span>
                 <span class="text-xs text-gray-500 dark:text-gray-400">
-                  <%= Float.round(stats.memory_mb, 2) %> MB
+                  {Float.round(stats.memory_mb, 2)} MB
                 </span>
               </div>
               <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
-                <%= stats.count %>
+                {stats.count}
               </div>
               <div class="text-xs text-gray-500 dark:text-gray-400">entries</div>
             </div>
           </div>
         </div>
-
-        <!-- Recent Entries -->
+        
+    <!-- Recent Entries -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
           <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
             <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
               Recent Entries
-              <span :if={@filtered_entries} class="text-sm font-normal text-gray-500 dark:text-gray-400">
-                (<%= length(@filtered_entries) %> entries)
+              <span
+                :if={@filtered_entries}
+                class="text-sm font-normal text-gray-500 dark:text-gray-400"
+              >
+                ({length(@filtered_entries)} entries)
               </span>
             </h3>
           </div>
@@ -220,31 +250,34 @@ defmodule PrismaticWeb.KernelBlackboardLive do
                   </tr>
                 </thead>
                 <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
-                  <tr :for={entry <- @filtered_entries} class="hover:bg-gray-50 dark:hover:bg-gray-700">
+                  <tr
+                    :for={entry <- @filtered_entries}
+                    class="hover:bg-gray-50 dark:hover:bg-gray-700"
+                  >
                     <td class="px-6 py-4 whitespace-nowrap">
                       <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300">
-                        <%= entry.namespace %>
+                        {entry.namespace}
                       </span>
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm font-mono text-gray-900 dark:text-white">
-                      <%= entry.key %>
+                      {entry.key}
                     </td>
                     <td class="px-6 py-4 text-sm text-gray-500 dark:text-gray-400 max-w-xs truncate">
-                      <%= format_value_preview(entry.value) %>
+                      {format_value_preview(entry.value)}
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                      <%= format_bytes(entry.size_bytes) %>
+                      {format_bytes(entry.size_bytes)}
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                      <%= format_time_ago(entry.timestamp) %>
+                      {format_time_ago(entry.timestamp)}
                     </td>
                   </tr>
                 </tbody>
               </table>
             </div>
           </div>
-
-          <!-- Empty State -->
+          
+    <!-- Empty State -->
           <div :if={!@filtered_entries || length(@filtered_entries) == 0} class="text-center py-12">
             <.icon name="clipboard-document-list" class="w-16 h-16 text-gray-400 mx-auto mb-4" />
             <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
@@ -292,25 +325,29 @@ defmodule PrismaticWeb.KernelBlackboardLive do
   end
 
   defp search_entries(socket) do
-    if socket.assigns.search_query != "" do
-      entries = BlackboardProvider.search_entries(socket.assigns.search_query)
+    if socket.assigns.search_query == "" do
+      # Show recent entries
+      entries =
+        BlackboardProvider.get_recent_entries(
+          namespace: socket.assigns.namespace_filter,
+          limit: 50
+        )
+
       assign(socket, :filtered_entries, entries)
     else
-      # Show recent entries
-      entries = BlackboardProvider.get_recent_entries(
-        namespace: socket.assigns.namespace_filter,
-        limit: 50
-      )
+      entries = BlackboardProvider.search_entries(socket.assigns.search_query)
       assign(socket, :filtered_entries, entries)
     end
   end
 
   defp filter_entries(socket) do
-    entries = BlackboardProvider.get_recent_entries(
-      namespace: socket.assigns.namespace_filter,
-      key_pattern: if(socket.assigns.search_query != "", do: socket.assigns.search_query),
-      limit: 50
-    )
+    entries =
+      BlackboardProvider.get_recent_entries(
+        namespace: socket.assigns.namespace_filter,
+        key_pattern: if(socket.assigns.search_query != "", do: socket.assigns.search_query),
+        limit: 50
+      )
+
     assign(socket, :filtered_entries, entries)
   end
 
@@ -350,8 +387,8 @@ defmodule PrismaticWeb.KernelBlackboardLive do
     cond do
       diff_seconds < 60 -> "#{diff_seconds}s ago"
       diff_seconds < 3600 -> "#{div(diff_seconds, 60)}m ago"
-      diff_seconds < 86400 -> "#{div(diff_seconds, 3600)}h ago"
-      true -> "#{div(diff_seconds, 86400)}d ago"
+      diff_seconds < 86_400 -> "#{div(diff_seconds, 3600)}h ago"
+      true -> "#{div(diff_seconds, 86_400)}d ago"
     end
   end
 end

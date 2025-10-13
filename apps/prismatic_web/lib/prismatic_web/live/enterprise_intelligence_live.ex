@@ -13,8 +13,6 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
 
   use PrismaticWeb, :live_view
 
-  import PrismaticWeb.Components.Navigation
-
   require Logger
 
   # Performance optimizations for enterprise scale

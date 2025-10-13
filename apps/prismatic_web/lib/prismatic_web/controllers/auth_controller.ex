@@ -5,13 +5,14 @@ defmodule PrismaticWeb.AuthController do
   """
 
   use PrismaticWeb, :controller
-  plug Ueberauth
 
   alias PrismaticWeb.Accounts
   alias PrismaticWeb.Accounts.MFA
   alias PrismaticWeb.Plugs.RequireMfa
 
   require Logger
+
+  plug Ueberauth
 
   @doc """
   Initiates OAuth flow for the specified provider.
@@ -155,9 +156,7 @@ defmodule PrismaticWeb.AuthController do
   end
 
   defp extract_email(%Ueberauth.Auth{info: %{email: email}}) when not is_nil(email), do: email
-  defp extract_email(%Ueberauth.Auth{extra: %{raw_info: %{user: %{"email" => email}}}})
-       when not is_nil(email),
-       do: email
+  defp extract_email(%Ueberauth.Auth{extra: %{raw_info: %{user: %{"email" => email}}}}) when not is_nil(email), do: email
 
   defp extract_email(_), do: nil
 
@@ -167,8 +166,7 @@ defmodule PrismaticWeb.AuthController do
        when not is_nil(first) and not is_nil(last),
        do: "#{first} #{last}"
 
-  defp extract_name(%Ueberauth.Auth{info: %{nickname: nickname}}) when not is_nil(nickname),
-    do: nickname
+  defp extract_name(%Ueberauth.Auth{info: %{nickname: nickname}}) when not is_nil(nickname), do: nickname
 
   defp extract_name(_), do: "User"
 

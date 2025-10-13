@@ -154,8 +154,8 @@ defmodule PrismaticWeb.Contexts.OsintEmailStorage do
     |> sort_investigations(filters[:sort_by] || :created_at)
   end
 
-
-  defp create_osint_report(investigation_data) do
+  # Reserved for future OSINT report integration
+  defp _create_osint_report(investigation_data) do
     # Create a report entry in the OSINT system
     report_attrs = %{
       target: investigation_data.target,
@@ -169,7 +169,8 @@ defmodule PrismaticWeb.Contexts.OsintEmailStorage do
     Osint.create_report(report_attrs)
   end
 
-  defp apply_filters(investigations, filters) do
+  # Reserved for future filtering implementation
+  defp _apply_filters(investigations, filters) do
     investigations
     |> filter_by_date_range(filters[:date_from], filters[:date_to])
     |> filter_by_risk_level(filters[:risk_level])

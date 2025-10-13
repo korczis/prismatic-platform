@@ -26,9 +26,9 @@ defmodule PrismaticWeb.MirrorLive do
 
   use PrismaticWeb, :live_view
 
-  require Logger
-
   alias Phoenix.PubSub
+
+  require Logger
 
   # ============================================================================
   # Lifecycle
@@ -273,8 +273,7 @@ defmodule PrismaticWeb.MirrorLive do
   defp protocol_badge("http"), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
   defp protocol_badge("sse"), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
 
-  defp protocol_badge("websocket"),
-    do: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200"
+  defp protocol_badge("websocket"), do: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200"
 
   defp protocol_badge(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200"
 end

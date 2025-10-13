@@ -61,11 +61,12 @@ defmodule PrismaticWeb.Monitoring.AuthSecuritySetup do
   """
 
   use GenServer
-  require Logger
 
-  alias PrismaticWeb.Telemetry.AuthMetrics
   alias PrismaticWeb.Alerts.AuthAlerts
+  alias PrismaticWeb.Telemetry.AuthMetrics
   alias PrismaticWeb.Telemetry.PrometheusExporter
+
+  require Logger
 
   ## Client API
 
@@ -143,9 +144,7 @@ defmodule PrismaticWeb.Monitoring.AuthSecuritySetup do
             :ok
 
           {:error, reason} ->
-            Logger.error(
-              "[AuthSecuritySetup] ✗ Failed to start metrics handler: #{inspect(reason)}"
-            )
+            Logger.error("[AuthSecuritySetup] ✗ Failed to start metrics handler: #{inspect(reason)}")
 
             :error
         end
@@ -189,16 +188,12 @@ defmodule PrismaticWeb.Monitoring.AuthSecuritySetup do
           :ok
 
         {:error, reason} ->
-          Logger.warning(
-            "[AuthSecuritySetup] ⚠ Prometheus exporter failed: #{inspect(reason)}"
-          )
+          Logger.warning("[AuthSecuritySetup] ⚠ Prometheus exporter failed: #{inspect(reason)}")
 
           :error
       end
     else
-      Logger.info(
-        "[AuthSecuritySetup] ℹ Prometheus not available (optional) - skipping exporter setup"
-      )
+      Logger.info("[AuthSecuritySetup] ℹ Prometheus not available (optional) - skipping exporter setup")
 
       :skipped
     end
@@ -273,18 +268,16 @@ defmodule PrismaticWeb.Monitoring.AuthSecuritySetup do
   end
 
   defp get_metrics_stats do
-    try do
-      stats = AuthMetrics.get_stats()
+    stats = AuthMetrics.get_stats()
 
-      %{
-        cache_hit_rate: stats.cache.hit_rate,
-        cleanup_runs: stats.token_cleanup.total_runs,
-        rate_limit_blocks: stats.rate_limiting.total_blocks,
-        locked_accounts: stats.account_security.currently_locked
-      }
-    rescue
-      _ -> %{error: "Failed to fetch stats"}
-    end
+    %{
+      cache_hit_rate: stats.cache.hit_rate,
+      cleanup_runs: stats.token_cleanup.total_runs,
+      rate_limit_blocks: stats.rate_limiting.total_blocks,
+      locked_accounts: stats.account_security.currently_locked
+    }
+  rescue
+    _ -> %{error: "Failed to fetch stats"}
   end
 
   defp format_status(%{status: :running}), do: "✓ Running          "

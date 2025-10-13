@@ -34,13 +34,13 @@ defmodule PrismaticWeb.SystemInfoLive do
 
   defp get_version_info do
     %{
-      version: Application.spec(:prismatic, :vsn) |> to_string(),
+      version: :prismatic |> Application.spec(:vsn) |> to_string(),
       elixir_version: System.version(),
-      otp_release: :erlang.system_info(:otp_release) |> to_string(),
-      phoenix_version: Application.spec(:phoenix, :vsn) |> to_string(),
+      otp_release: :otp_release |> :erlang.system_info() |> to_string(),
+      phoenix_version: :phoenix |> Application.spec(:vsn) |> to_string(),
       build_date: get_build_date(),
       git_commit: get_git_commit(),
-      environment: Mix.env() |> to_string()
+      environment: to_string(Mix.env())
     }
   end
 
@@ -116,7 +116,7 @@ defmodule PrismaticWeb.SystemInfoLive do
                 System Information
               </h1>
               <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                Version <%= @version_info.version %> · <%= @version_info.environment %> environment
+                Version {@version_info.version} · {@version_info.environment} environment
               </p>
             </div>
             <div class="mt-4 flex md:ml-4 md:mt-0">
@@ -130,8 +130,8 @@ defmodule PrismaticWeb.SystemInfoLive do
           </div>
         </div>
       </div>
-
-      <!-- Tabs Navigation -->
+      
+    <!-- Tabs Navigation -->
       <div class="border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800">
         <nav class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 -mb-px flex space-x-8" aria-label="Tabs">
           <button
@@ -140,8 +140,7 @@ defmodule PrismaticWeb.SystemInfoLive do
             class={[
               "whitespace-nowrap border-b-2 py-4 px-1 text-sm font-medium transition-colors",
               if(@active_tab == "version",
-                do:
-                  "border-blue-500 text-blue-600 dark:text-blue-400",
+                do: "border-blue-500 text-blue-600 dark:text-blue-400",
                 else:
                   "border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
               )
@@ -166,8 +165,7 @@ defmodule PrismaticWeb.SystemInfoLive do
             class={[
               "whitespace-nowrap border-b-2 py-4 px-1 text-sm font-medium transition-colors",
               if(@active_tab == "changelog",
-                do:
-                  "border-blue-500 text-blue-600 dark:text-blue-400",
+                do: "border-blue-500 text-blue-600 dark:text-blue-400",
                 else:
                   "border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
               )
@@ -192,8 +190,7 @@ defmodule PrismaticWeb.SystemInfoLive do
             class={[
               "whitespace-nowrap border-b-2 py-4 px-1 text-sm font-medium transition-colors",
               if(@active_tab == "tests",
-                do:
-                  "border-blue-500 text-blue-600 dark:text-blue-400",
+                do: "border-blue-500 text-blue-600 dark:text-blue-400",
                 else:
                   "border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
               )
@@ -218,8 +215,7 @@ defmodule PrismaticWeb.SystemInfoLive do
             class={[
               "whitespace-nowrap border-b-2 py-4 px-1 text-sm font-medium transition-colors",
               if(@active_tab == "coverage",
-                do:
-                  "border-blue-500 text-blue-600 dark:text-blue-400",
+                do: "border-blue-500 text-blue-600 dark:text-blue-400",
                 else:
                   "border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
               )
@@ -244,8 +240,7 @@ defmodule PrismaticWeb.SystemInfoLive do
             class={[
               "whitespace-nowrap border-b-2 py-4 px-1 text-sm font-medium transition-colors",
               if(@active_tab == "docs",
-                do:
-                  "border-blue-500 text-blue-600 dark:text-blue-400",
+                do: "border-blue-500 text-blue-600 dark:text-blue-400",
                 else:
                   "border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
               )
@@ -265,8 +260,8 @@ defmodule PrismaticWeb.SystemInfoLive do
           </button>
         </nav>
       </div>
-
-      <!-- Tab Content -->
+      
+    <!-- Tab Content -->
       <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <%= if @active_tab == "version" do %>
           <.version_info_panel info={@version_info} />
@@ -311,7 +306,7 @@ defmodule PrismaticWeb.SystemInfoLive do
                     Application Version
                   </dt>
                   <dd class="mt-1 text-3xl font-semibold text-gray-900 dark:text-white">
-                    <%= @info.version %>
+                    {@info.version}
                   </dd>
                 </dl>
               </div>
@@ -337,7 +332,7 @@ defmodule PrismaticWeb.SystemInfoLive do
                     Elixir Version
                   </dt>
                   <dd class="mt-1 text-2xl font-semibold text-gray-900 dark:text-white">
-                    <%= @info.elixir_version %>
+                    {@info.elixir_version}
                   </dd>
                 </dl>
               </div>
@@ -364,7 +359,7 @@ defmodule PrismaticWeb.SystemInfoLive do
                     OTP Release
                   </dt>
                   <dd class="mt-1 text-2xl font-semibold text-gray-900 dark:text-white">
-                    <%= @info.otp_release %>
+                    {@info.otp_release}
                   </dd>
                 </dl>
               </div>
@@ -384,27 +379,27 @@ defmodule PrismaticWeb.SystemInfoLive do
             <div>
               <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Git Commit</dt>
               <dd class="mt-1 text-sm text-gray-900 dark:text-white font-mono">
-                <%= @info.git_commit %>
+                {@info.git_commit}
               </dd>
             </div>
             <div>
               <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Build Date</dt>
               <dd class="mt-1 text-sm text-gray-900 dark:text-white">
-                <%= @info.build_date %>
+                {@info.build_date}
               </dd>
             </div>
             <div>
               <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Environment</dt>
               <dd class="mt-1">
                 <span class="inline-flex items-center rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-medium text-blue-800 dark:bg-blue-900 dark:text-blue-200">
-                  <%= @info.environment %>
+                  {@info.environment}
                 </span>
               </dd>
             </div>
             <div>
               <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Phoenix Version</dt>
               <dd class="mt-1 text-sm text-gray-900 dark:text-white">
-                <%= @info.phoenix_version %>
+                {@info.phoenix_version}
               </dd>
             </div>
           </dl>
@@ -443,7 +438,7 @@ defmodule PrismaticWeb.SystemInfoLive do
             <div class="text-center">
               <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Total Tests</dt>
               <dd class="mt-1 text-3xl font-semibold text-gray-900 dark:text-white">
-                <%= @results.total_tests %>
+                {@results.total_tests}
               </dd>
             </div>
           </div>
@@ -453,7 +448,7 @@ defmodule PrismaticWeb.SystemInfoLive do
             <div class="text-center">
               <dt class="text-sm font-medium text-green-600 dark:text-green-400">Passed</dt>
               <dd class="mt-1 text-3xl font-semibold text-green-600 dark:text-green-400">
-                <%= @results.passed %>
+                {@results.passed}
               </dd>
             </div>
           </div>
@@ -463,7 +458,7 @@ defmodule PrismaticWeb.SystemInfoLive do
             <div class="text-center">
               <dt class="text-sm font-medium text-red-600 dark:text-red-400">Failed</dt>
               <dd class="mt-1 text-3xl font-semibold text-red-600 dark:text-red-400">
-                <%= @results.failed %>
+                {@results.failed}
               </dd>
             </div>
           </div>
@@ -473,7 +468,7 @@ defmodule PrismaticWeb.SystemInfoLive do
             <div class="text-center">
               <dt class="text-sm font-medium text-yellow-600 dark:text-yellow-400">Skipped</dt>
               <dd class="mt-1 text-3xl font-semibold text-yellow-600 dark:text-yellow-400">
-                <%= @results.skipped %>
+                {@results.skipped}
               </dd>
             </div>
           </div>
@@ -498,8 +493,7 @@ defmodule PrismaticWeb.SystemInfoLive do
           </div>
           <div class="ml-3">
             <p class="text-sm text-yellow-700 dark:text-yellow-200">
-              Run <code class="font-mono">mix test</code>
-              to generate current test results.
+              Run <code class="font-mono">mix test</code> to generate current test results.
             </p>
           </div>
         </div>
@@ -517,7 +511,7 @@ defmodule PrismaticWeb.SystemInfoLive do
             <div class="text-center">
               <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Total Coverage</dt>
               <dd class="mt-1 text-3xl font-semibold text-gray-900 dark:text-white">
-                <%= @coverage.total_coverage %>
+                {@coverage.total_coverage}
               </dd>
             </div>
           </div>
@@ -527,7 +521,7 @@ defmodule PrismaticWeb.SystemInfoLive do
             <div class="text-center">
               <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Files Covered</dt>
               <dd class="mt-1 text-3xl font-semibold text-gray-900 dark:text-white">
-                <%= @coverage.files_covered %>
+                {@coverage.files_covered}
               </dd>
             </div>
           </div>
@@ -537,7 +531,7 @@ defmodule PrismaticWeb.SystemInfoLive do
             <div class="text-center">
               <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Lines Covered</dt>
               <dd class="mt-1 text-3xl font-semibold text-gray-900 dark:text-white">
-                <%= @coverage.lines_covered %>
+                {@coverage.lines_covered}
               </dd>
             </div>
           </div>
@@ -562,8 +556,7 @@ defmodule PrismaticWeb.SystemInfoLive do
           </div>
           <div class="ml-3">
             <p class="text-sm text-yellow-700 dark:text-yellow-200">
-              Run <code class="font-mono">mix coveralls.html</code>
-              to generate coverage reports.
+              Run <code class="font-mono">mix coveralls.html</code> to generate coverage reports.
             </p>
           </div>
         </div>
@@ -581,10 +574,10 @@ defmodule PrismaticWeb.SystemInfoLive do
             <div class="flex items-center justify-between">
               <div class="flex-1">
                 <h4 class="text-lg font-medium text-gray-900 dark:text-white">
-                  <%= link.name %>
+                  {link.name}
                 </h4>
                 <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                  <%= link.description %>
+                  {link.description}
                 </p>
               </div>
               <div>

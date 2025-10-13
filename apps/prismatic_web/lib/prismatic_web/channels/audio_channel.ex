@@ -15,9 +15,10 @@ defmodule PrismaticWeb.AudioChannel do
   - `"session_started"` - Session initialized
   """
   use PrismaticWeb, :channel
-  require Logger
 
   alias PrismaticAudio.Session
+
+  require Logger
 
   # ============================================================================
   # Channel Join
@@ -160,6 +161,6 @@ defmodule PrismaticWeb.AudioChannel do
   end
 
   defp generate_session_id do
-    :crypto.strong_rand_bytes(16) |> Base.encode16(case: :lower)
+    16 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)
   end
 end

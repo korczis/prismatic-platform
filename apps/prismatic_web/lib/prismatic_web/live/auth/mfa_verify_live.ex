@@ -1,7 +1,10 @@
 defmodule PrismaticWeb.Auth.MfaVerifyLive do
+  @moduledoc false
   use PrismaticWeb, :live_view
 
-  alias PrismaticWeb.Accounts.{Audit, MFA, User}
+  alias PrismaticWeb.Accounts.Audit
+  alias PrismaticWeb.Accounts.MFA
+  alias PrismaticWeb.Accounts.User
   alias PrismaticWeb.Plugs.RequireMfa
   alias PrismaticWeb.Repo
 
@@ -77,9 +80,7 @@ defmodule PrismaticWeb.Auth.MfaVerifyLive do
   @impl true
   def handle_event("verify_code", %{"code" => code}, socket) do
     if socket.assigns.rate_limited do
-      {:noreply,
-       socket
-       |> assign(:error, "Too many attempts. Please wait before trying again.")}
+      {:noreply, assign(socket, :error, "Too many attempts. Please wait before trying again.")}
     else
       socket = assign(socket, :loading, true)
 
@@ -88,13 +89,11 @@ defmodule PrismaticWeb.Auth.MfaVerifyLive do
           # Log successful verification
           log_audit_event(socket.assigns.user, "mfa_verification_success", %{
             method: if(socket.assigns.use_backup_code, do: "backup_code", else: "totp"),
-            ip_address: get_connect_info(socket, :peer_data) |> extract_ip()
+            ip_address: socket |> get_connect_info(:peer_data) |> extract_ip()
           })
 
           # Redirect to controller to complete MFA verification and set session
-          {:noreply,
-           socket
-           |> push_navigate(to: ~p"/auth/mfa/complete")}
+          {:noreply, push_navigate(socket, to: ~p"/auth/mfa/complete")}
 
         {:error, reason} ->
           attempts = socket.assigns.attempts + 1
@@ -104,7 +103,7 @@ defmodule PrismaticWeb.Auth.MfaVerifyLive do
             method: if(socket.assigns.use_backup_code, do: "backup_code", else: "totp"),
             reason: reason,
             attempt: attempts,
-            ip_address: get_connect_info(socket, :peer_data) |> extract_ip()
+            ip_address: socket |> get_connect_info(:peer_data) |> extract_ip()
           })
 
           # Check if rate limit should be applied
@@ -122,8 +121,7 @@ defmodule PrismaticWeb.Auth.MfaVerifyLive do
               |> assign(:rate_limit_expires_at, rate_limit_expires_at)
               |> assign(:attempts, 0)
             else
-              socket
-              |> assign(:attempts, attempts)
+              assign(socket, :attempts, attempts)
             end
 
           error_message =
@@ -188,8 +186,8 @@ defmodule PrismaticWeb.Auth.MfaVerifyLive do
             <% end %>
           </p>
         </div>
-
-        <!-- Session Timer Warning -->
+        
+    <!-- Session Timer Warning -->
         <%= if @time_remaining < 60 do %>
           <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded">
             <div class="flex">
@@ -204,8 +202,8 @@ defmodule PrismaticWeb.Auth.MfaVerifyLive do
             </div>
           </div>
         <% end %>
-
-        <!-- Error Message -->
+        
+    <!-- Error Message -->
         <%= if @error do %>
           <div class="bg-red-50 border-l-4 border-red-400 p-4 rounded">
             <div class="flex">
@@ -218,8 +216,8 @@ defmodule PrismaticWeb.Auth.MfaVerifyLive do
             </div>
           </div>
         <% end %>
-
-        <!-- Rate Limited Message -->
+        
+    <!-- Rate Limited Message -->
         <%= if @rate_limited do %>
           <div class="bg-orange-50 border-l-4 border-orange-400 p-4 rounded">
             <div class="flex">
@@ -237,13 +235,13 @@ defmodule PrismaticWeb.Auth.MfaVerifyLive do
             </div>
           </div>
         <% end %>
-
-        <!-- Verification Form -->
+        
+    <!-- Verification Form -->
         <div class="bg-white shadow-xl rounded-lg p-8">
           <form phx-submit="verify_code" class="space-y-6">
             <div>
               <label for="code" class="sr-only">
-                <%= if @use_backup_code, do: "Backup Code", else: "Verification Code" %>
+                {if @use_backup_code, do: "Backup Code", else: "Verification Code"}
               </label>
               <input
                 type="text"
@@ -268,16 +266,14 @@ defmodule PrismaticWeb.Auth.MfaVerifyLive do
               class="group relative w-full flex justify-center py-3 px-4 border border-transparent text-base font-medium rounded-lg text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               <%= if @loading do %>
-                <.icon name="hero-arrow-path" class="h-5 w-5 mr-2 animate-spin" />
-                Verifying...
+                <.icon name="hero-arrow-path" class="h-5 w-5 mr-2 animate-spin" /> Verifying...
               <% else %>
-                <.icon name="hero-lock-closed" class="h-5 w-5 mr-2" />
-                Verify
+                <.icon name="hero-lock-closed" class="h-5 w-5 mr-2" /> Verify
               <% end %>
             </button>
           </form>
-
-          <!-- Toggle Backup Code -->
+          
+    <!-- Toggle Backup Code -->
           <div class="mt-6 text-center">
             <button
               type="button"
@@ -288,14 +284,13 @@ defmodule PrismaticWeb.Auth.MfaVerifyLive do
                 <.icon name="hero-device-phone-mobile" class="h-4 w-4 inline" />
                 Use authenticator app instead
               <% else %>
-                <.icon name="hero-key" class="h-4 w-4 inline" />
-                Use backup code instead
+                <.icon name="hero-key" class="h-4 w-4 inline" /> Use backup code instead
               <% end %>
             </button>
           </div>
         </div>
-
-        <!-- Help Text -->
+        
+    <!-- Help Text -->
         <div class="text-center text-sm text-gray-600">
           <p>
             Lost your device?

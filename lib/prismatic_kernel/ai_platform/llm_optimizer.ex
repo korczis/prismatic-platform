@@ -1,4 +1,4 @@
-defmodule PrismaticKernel.AiPlatform.LlmOptimizer do
+defmodule Prismatic.Kernel.AiPlatform.LlmOptimizer do
   @moduledoc """
   LLM Provider Optimization and Load Balancing Module.
 
@@ -763,7 +763,6 @@ defmodule PrismaticKernel.AiPlatform.LlmOptimizer do
       :coding -> Enum.find(models, &String.contains?(&1, "code")) || List.first(models)
       _ -> List.first(models)
     end
-    end
   end
 
   defp estimate_task_cost(provider_id, task_type, requirements, state) do
@@ -1393,3 +1392,5 @@ defmodule PrismaticKernel.AiPlatform.LlmOptimizer do
       reasoning: 5
     }
   end
+
+end

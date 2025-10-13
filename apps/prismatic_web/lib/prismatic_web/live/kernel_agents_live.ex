@@ -13,10 +13,13 @@ defmodule PrismaticWeb.KernelAgentsLive do
   """
 
   use PrismaticWeb, :live_view
+
   import PrismaticWeb.KernelLayout
+
   alias PrismaticWeb.Kernel.AgentsProvider
 
-  @update_interval 15_000  # 15 seconds
+  # 15 seconds
+  @update_interval 15_000
 
   @impl true
   def mount(_params, _session, socket) do
@@ -95,9 +98,27 @@ defmodule PrismaticWeb.KernelAgentsLive do
               Agent Registry Status
             </h2>
             <div :if={@loading} class="flex items-center text-blue-600 dark:text-blue-400">
-              <svg class="animate-spin -ml-1 mr-3 h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              <svg
+                class="animate-spin -ml-1 mr-3 h-5 w-5"
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+              >
+                <circle
+                  class="opacity-25"
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  stroke-width="4"
+                >
+                </circle>
+                <path
+                  class="opacity-75"
+                  fill="currentColor"
+                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                >
+                </path>
               </svg>
               Loading...
             </div>
@@ -106,25 +127,25 @@ defmodule PrismaticWeb.KernelAgentsLive do
           <div :if={@metrics} class="grid grid-cols-1 md:grid-cols-4 gap-6">
             <div class="text-center">
               <div class="text-2xl font-bold text-gray-900 dark:text-white">
-                <%= @metrics.total_agents %>
+                {@metrics.total_agents}
               </div>
               <div class="text-sm text-gray-600 dark:text-gray-400">Total Agents</div>
             </div>
             <div class="text-center">
               <div class="text-2xl font-bold text-green-600 dark:text-green-400">
-                <%= @metrics.online_agents %>
+                {@metrics.online_agents}
               </div>
               <div class="text-sm text-gray-600 dark:text-gray-400">Online</div>
             </div>
             <div class="text-center">
               <div class="text-2xl font-bold text-yellow-600 dark:text-yellow-400">
-                <%= @metrics.offline_agents %>
+                {@metrics.offline_agents}
               </div>
               <div class="text-sm text-gray-600 dark:text-gray-400">Offline</div>
             </div>
             <div class="text-center">
               <div class="text-2xl font-bold text-red-600 dark:text-red-400">
-                <%= @metrics.error_agents %>
+                {@metrics.error_agents}
               </div>
               <div class="text-sm text-gray-600 dark:text-gray-400">Error</div>
             </div>
@@ -133,30 +154,37 @@ defmodule PrismaticWeb.KernelAgentsLive do
           <div :if={@metrics} class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-6">
             <div class="text-center">
               <div class="text-lg font-semibold text-gray-900 dark:text-white">
-                <%= if @metrics.average_response_time, do: "#{@metrics.average_response_time}ms", else: "N/A" %>
+                {if @metrics.average_response_time,
+                  do: "#{@metrics.average_response_time}ms",
+                  else: "N/A"}
               </div>
               <div class="text-sm text-gray-600 dark:text-gray-400">Avg Response Time</div>
             </div>
             <div class="text-center">
               <div class="text-lg font-semibold text-gray-900 dark:text-white">
-                <%= @metrics.registry_memory_mb %> MB
+                {@metrics.registry_memory_mb} MB
               </div>
               <div class="text-sm text-gray-600 dark:text-gray-400">Registry Memory</div>
             </div>
             <div class="text-center">
               <div class="text-lg font-semibold text-gray-900 dark:text-white">
-                <%= if @metrics.last_heartbeat, do: format_time_ago(@metrics.last_heartbeat), else: "None" %>
+                {if @metrics.last_heartbeat,
+                  do: format_time_ago(@metrics.last_heartbeat),
+                  else: "None"}
               </div>
               <div class="text-sm text-gray-600 dark:text-gray-400">Last Heartbeat</div>
             </div>
           </div>
         </div>
-
-        <!-- Filters -->
+        
+    <!-- Filters -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
           <div class="flex flex-col sm:flex-row gap-4">
             <div class="sm:w-48">
-              <label for="status-filter" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              <label
+                for="status-filter"
+                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+              >
                 Status Filter
               </label>
               <select
@@ -172,7 +200,10 @@ defmodule PrismaticWeb.KernelAgentsLive do
               </select>
             </div>
             <div class="sm:w-48">
-              <label for="health-filter" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              <label
+                for="health-filter"
+                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+              >
                 Health Filter
               </label>
               <select
@@ -198,14 +229,17 @@ defmodule PrismaticWeb.KernelAgentsLive do
             </div>
           </div>
         </div>
-
-        <!-- Agents Table -->
+        
+    <!-- Agents Table -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
           <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
             <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
               Agent Registry
-              <span :if={@filtered_agents} class="text-sm font-normal text-gray-500 dark:text-gray-400">
-                (<%= length(@filtered_agents) %> agents)
+              <span
+                :if={@filtered_agents}
+                class="text-sm font-normal text-gray-500 dark:text-gray-400"
+              >
+                ({length(@filtered_agents)} agents)
               </span>
             </h3>
           </div>
@@ -244,10 +278,10 @@ defmodule PrismaticWeb.KernelAgentsLive do
                       <div class="flex items-center">
                         <div>
                           <div class="text-sm font-medium text-gray-900 dark:text-white">
-                            <%= agent.agent_id %>
+                            {agent.agent_id}
                           </div>
                           <div class="text-sm text-gray-500 dark:text-gray-400">
-                            <%= inspect(agent.module) %>
+                            {inspect(agent.module)}
                           </div>
                         </div>
                       </div>
@@ -259,21 +293,27 @@ defmodule PrismaticWeb.KernelAgentsLive do
                       <.health_badge health={agent.health_status} />
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
-                      <%= if agent.response_time_ms, do: "#{agent.response_time_ms}ms", else: "N/A" %>
+                      {if agent.response_time_ms, do: "#{agent.response_time_ms}ms", else: "N/A"}
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
-                      <%= if agent.memory_mb, do: "#{agent.memory_mb} MB", else: "N/A" %>
-                      <div :if={agent.message_queue_len && agent.message_queue_len > 0} class="text-xs text-gray-500">
-                        Queue: <%= agent.message_queue_len %>
+                      {if agent.memory_mb, do: "#{agent.memory_mb} MB", else: "N/A"}
+                      <div
+                        :if={agent.message_queue_len && agent.message_queue_len > 0}
+                        class="text-xs text-gray-500"
+                      >
+                        Queue: {agent.message_queue_len}
                       </div>
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                      <%= if agent.last_seen, do: format_time_ago(agent.last_seen), else: "Never" %>
+                      {if agent.last_seen, do: format_time_ago(agent.last_seen), else: "Never"}
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap">
                       <div class="flex flex-wrap gap-1">
-                        <span :for={capability <- agent.capabilities} class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300">
-                          <%= capability %>
+                        <span
+                          :for={capability <- agent.capabilities}
+                          class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
+                        >
+                          {capability}
                         </span>
                       </div>
                     </td>
@@ -282,8 +322,8 @@ defmodule PrismaticWeb.KernelAgentsLive do
               </table>
             </div>
           </div>
-
-          <!-- Empty State -->
+          
+    <!-- Empty State -->
           <div :if={!@filtered_agents || length(@filtered_agents) == 0} class="text-center py-12">
             <.icon name="users" class="w-16 h-16 text-gray-400 mx-auto mb-4" />
             <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
@@ -340,11 +380,13 @@ defmodule PrismaticWeb.KernelAgentsLive do
   end
 
   defp filter_by_status(agents, nil), do: agents
+
   defp filter_by_status(agents, status) do
     Enum.filter(agents, &(&1.status == status))
   end
 
   defp filter_by_health(agents, nil), do: agents
+
   defp filter_by_health(agents, health) do
     Enum.filter(agents, &(&1.health_status == health))
   end
@@ -363,7 +405,7 @@ defmodule PrismaticWeb.KernelAgentsLive do
 
     ~H"""
     <span class={"inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium #{@color_class}"}>
-      <%= @text %>
+      {@text}
     </span>
     """
   end
@@ -371,10 +413,17 @@ defmodule PrismaticWeb.KernelAgentsLive do
   defp health_badge(assigns) do
     {color_class, text, icon} =
       case assigns.health do
-        :healthy -> {"bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300", "Healthy", "check-circle"}
-        :degraded -> {"bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300", "Degraded", "exclamation-triangle"}
-        :unhealthy -> {"bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300", "Unhealthy", "x-circle"}
-        _ -> {"bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300", "Unknown", "question-mark-circle"}
+        :healthy ->
+          {"bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300", "Healthy", "check-circle"}
+
+        :degraded ->
+          {"bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300", "Degraded", "exclamation-triangle"}
+
+        :unhealthy ->
+          {"bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300", "Unhealthy", "x-circle"}
+
+        _ ->
+          {"bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300", "Unknown", "question-mark-circle"}
       end
 
     assigns = assign(assigns, :color_class, color_class)
@@ -384,7 +433,7 @@ defmodule PrismaticWeb.KernelAgentsLive do
     ~H"""
     <span class={"inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium #{@color_class}"}>
       <.icon name={@icon} class="w-3 h-3 mr-1" />
-      <%= @text %>
+      {@text}
     </span>
     """
   end
@@ -395,8 +444,8 @@ defmodule PrismaticWeb.KernelAgentsLive do
     cond do
       diff_seconds < 60 -> "#{diff_seconds}s ago"
       diff_seconds < 3600 -> "#{div(diff_seconds, 60)}m ago"
-      diff_seconds < 86400 -> "#{div(diff_seconds, 3600)}h ago"
-      true -> "#{div(diff_seconds, 86400)}d ago"
+      diff_seconds < 86_400 -> "#{div(diff_seconds, 3600)}h ago"
+      true -> "#{div(diff_seconds, 86_400)}d ago"
     end
   end
 end

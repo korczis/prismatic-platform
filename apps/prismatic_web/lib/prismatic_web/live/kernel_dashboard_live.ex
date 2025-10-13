@@ -11,8 +11,6 @@ defmodule PrismaticWeb.KernelDashboardLive do
   """
   use PrismaticWeb, :live_view
 
-  import PrismaticWeb.Components.Navigation
-
   alias PrismaticKernel.Core.ModeManager
   alias PrismaticKernel.Health.Monitor
   alias PrismaticKernel.Operations.Manager

@@ -124,8 +124,8 @@ defmodule PrismaticWeb.Ops.DashboardLive do
           </div>
         </div>
       </div>
-
-      <!-- Main Content -->
+      
+    <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <!-- Key Metrics -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
@@ -230,8 +230,8 @@ defmodule PrismaticWeb.Ops.DashboardLive do
               </div>
             </div>
           </div>
-
-          <!-- Active Operations -->
+          
+    <!-- Active Operations -->
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
             <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
               <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
@@ -268,8 +268,8 @@ defmodule PrismaticWeb.Ops.DashboardLive do
             </div>
           </div>
         </div>
-
-        <!-- Recent Operations -->
+        
+    <!-- Recent Operations -->
         <div class="mt-8 bg-white dark:bg-gray-800 rounded-lg shadow">
           <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
             <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
@@ -403,11 +403,14 @@ defmodule PrismaticWeb.Ops.DashboardLive do
   end
 
   defp status_badge_class("success"),
-    do: "px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+    do:
+      "px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
 
   defp status_badge_class("failure"),
-    do: "px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+    do:
+      "px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
 
   defp status_badge_class(_),
-    do: "px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
+    do:
+      "px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
 end

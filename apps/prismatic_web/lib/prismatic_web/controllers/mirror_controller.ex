@@ -60,9 +60,9 @@ defmodule PrismaticWeb.MirrorController do
   # OpenAPI Specification
   # ============================================================================
 
-  tags ["Diagnostics"]
+  tags(["Diagnostics"])
 
-  operation :echo,
+  operation(:echo,
     summary: "HTTP Mirror Echo",
     description: """
     Echo all request data with optional chaos engineering parameters.
@@ -120,11 +120,11 @@ defmodule PrismaticWeb.MirrorController do
        %Schema{type: :object, additionalProperties: true, example: %{"test" => "data"}}},
     responses: [
       ok: {"Mirror response", "application/json", MirrorSchemas.MirrorResponse},
-      service_unavailable:
-        {"Service unavailable (chaos drop)", "application/json", MirrorSchemas.MirrorError}
+      service_unavailable: {"Service unavailable (chaos drop)", "application/json", MirrorSchemas.MirrorError}
     ]
+  )
 
-  operation :stream,
+  operation(:stream,
     summary: "SSE Mirror Stream",
     description: """
     Server-Sent Events (SSE) stream that echoes request data repeatedly.
@@ -182,6 +182,7 @@ defmodule PrismaticWeb.MirrorController do
     responses: [
       ok: {"SSE stream established", "text/event-stream", %Schema{type: :string}}
     ]
+  )
 
   # ============================================================================
   # Public API
@@ -454,19 +455,17 @@ defmodule PrismaticWeb.MirrorController do
   end
 
   defp redact_pii_in_headers(headers) do
-    Enum.map(headers, fn
+    Map.new(headers, fn
       {"authorization", _} -> {"authorization", "[REDACTED]"}
       {"cookie", _} -> {"cookie", "[REDACTED]"}
       {key, value} -> {key, value}
     end)
-    |> Enum.into(%{})
   end
 
   defp redact_pii_in_params(params) do
     params
     |> Map.drop(["chaos_delay_ms", "chaos_jitter_ms", "chaos_drop_rate", "chaos_status", "session_id", "ttl_seconds"])
-    |> Enum.map(fn {k, v} -> {k, redact_if_email(v)} end)
-    |> Enum.into(%{})
+    |> Map.new(fn {k, v} -> {k, redact_if_email(v)} end)
   end
 
   defp redact_if_email(value) when is_binary(value) do
@@ -534,7 +533,7 @@ defmodule PrismaticWeb.MirrorController do
 
   defp store_in_history(session_id, response, ttl) do
     # Ensure ETS table exists
-    unless :ets.whereis(@ets_table) != :undefined do
+    if :ets.whereis(@ets_table) == :undefined do
       :ets.new(@ets_table, [:named_table, :public, :bag, read_concurrency: true])
     end
 

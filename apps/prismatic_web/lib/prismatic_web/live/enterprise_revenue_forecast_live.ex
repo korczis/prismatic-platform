@@ -7,8 +7,6 @@ defmodule PrismaticWeb.EnterpriseRevenueForecastLive do
   """
   use PrismaticWeb, :live_view
 
-  import PrismaticWeb.Components.Navigation
-
   @impl true
   def mount(%{"model_id" => model_id}, _session, socket) do
     model_data = get_forecast_model_data(model_id)

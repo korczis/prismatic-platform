@@ -554,6 +554,39 @@ const ConnectionStatus = {
   },
 };
 
+// Markdown rendering hook for streaming content
+const MarkdownRenderer = {
+  mounted() {
+    this.renderMarkdown();
+  },
+
+  updated() {
+    this.renderMarkdown();
+  },
+
+  renderMarkdown() {
+    // Get content from data attribute or textContent
+    const content = this.el.dataset.content || this.el.textContent;
+
+    if (!content) {
+      return;
+    }
+
+    // Basic markdown patterns
+    let html = content
+      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')  // Bold
+      .replace(/\*(.*?)\*/g, '<em>$1</em>')              // Italic
+      .replace(/`(.*?)`/g, '<code class="px-1 py-0.5 bg-gray-100 dark:bg-gray-800 rounded text-sm">$1</code>')  // Inline code
+      .replace(/\n\n/g, '<br><br>')                      // Paragraph breaks
+      .replace(/\n/g, '<br>')                            // Line breaks
+      .replace(/^### (.*$)/gim, '<h3 class="text-lg font-semibold mt-4 mb-2">$1</h3>')  // H3
+      .replace(/^## (.*$)/gim, '<h2 class="text-xl font-semibold mt-4 mb-2">$1</h2>')   // H2
+      .replace(/^# (.*$)/gim, '<h1 class="text-2xl font-bold mt-4 mb-2">$1</h1>');      // H1
+
+    this.el.innerHTML = html;
+  },
+};
+
 // Export all hooks
 export {
   ScrollToBottom,
@@ -568,4 +601,5 @@ export {
   AgentStatus,
   ConversationExport,
   ConnectionStatus,
+  MarkdownRenderer,
 };

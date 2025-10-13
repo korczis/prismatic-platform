@@ -37,8 +37,8 @@ defmodule PrismaticWeb.Ops.TacticalOpsLive do
 
   use PrismaticWeb, :live_view
 
-  alias Prismatic.TacticalOps.Commander
   alias Phoenix.PubSub
+  alias Prismatic.TacticalOps.Commander
 
   @operations [
     %{
@@ -201,7 +201,7 @@ defmodule PrismaticWeb.Ops.TacticalOpsLive do
       name: "Multi-Agent Coordination",
       description: "Coordinate multiple agents for complex operations",
       priority: :normal,
-      max_duration_ms: 10000,
+      max_duration_ms: 10_000,
       icon: "hero-users",
       color: "green",
       parameters: [
@@ -444,8 +444,8 @@ defmodule PrismaticWeb.Ops.TacticalOpsLive do
           </div>
         </div>
       </div>
-
-      <!-- Main Content -->
+      
+    <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <!-- Operations List -->
@@ -464,7 +464,8 @@ defmodule PrismaticWeb.Ops.TacticalOpsLive do
                       "w-full text-left p-3 rounded-lg transition-all",
                       "flex items-start space-x-3",
                       if(@selected_operation && @selected_operation.id == operation.id,
-                        do: "bg-blue-50 dark:bg-blue-900 border-2 border-blue-500 dark:border-blue-400 shadow-lg",
+                        do:
+                          "bg-blue-50 dark:bg-blue-900 border-2 border-blue-500 dark:border-blue-400 shadow-lg",
                         else:
                           "hover:bg-gray-50 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700"
                       )
@@ -498,8 +499,8 @@ defmodule PrismaticWeb.Ops.TacticalOpsLive do
               </div>
             </div>
           </div>
-
-          <!-- Operation Execution -->
+          
+    <!-- Operation Execution -->
           <div class="lg:col-span-2 space-y-6">
             <%= if @selected_operation do %>
               <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
@@ -526,8 +527,8 @@ defmodule PrismaticWeb.Ops.TacticalOpsLive do
                     </div>
                   </div>
                 </div>
-
-                <!-- Execution Progress Bar -->
+                
+    <!-- Execution Progress Bar -->
                 <%= if @execution_progress do %>
                   <div class="px-6 py-3 border-b border-gray-200 dark:border-gray-700 bg-blue-50 dark:bg-blue-900/20">
                     <div class="flex items-center justify-between mb-2">
@@ -547,8 +548,8 @@ defmodule PrismaticWeb.Ops.TacticalOpsLive do
                     </div>
                   </div>
                 <% end %>
-
-                <!-- Parameters -->
+                
+    <!-- Parameters -->
                 <div class="px-6 py-4">
                   <form phx-change="update_params" class="space-y-4">
                     <%= for param <- @selected_operation.parameters do %>
@@ -568,8 +569,8 @@ defmodule PrismaticWeb.Ops.TacticalOpsLive do
                       </div>
                     <% end %>
                   </form>
-
-                  <!-- Action Buttons -->
+                  
+    <!-- Action Buttons -->
                   <div class="mt-6 flex space-x-3">
                     <button
                       phx-click="execute_operation"
@@ -579,7 +580,8 @@ defmodule PrismaticWeb.Ops.TacticalOpsLive do
                         "flex items-center justify-center space-x-2",
                         if(@executing,
                           do: "bg-gray-300 text-gray-500 cursor-not-allowed dark:bg-gray-700",
-                          else: "bg-gradient-to-r from-blue-600 to-blue-700 text-white hover:from-blue-700 hover:to-blue-800 shadow-lg hover:shadow-xl"
+                          else:
+                            "bg-gradient-to-r from-blue-600 to-blue-700 text-white hover:from-blue-700 hover:to-blue-800 shadow-lg hover:shadow-xl"
                         )
                       ]}
                     >
@@ -602,8 +604,8 @@ defmodule PrismaticWeb.Ops.TacticalOpsLive do
                     <% end %>
                   </div>
                 </div>
-
-                <!-- Execution Results -->
+                
+    <!-- Execution Results -->
                 <%= if @execution_result do %>
                   <div class="px-6 py-4 border-t border-gray-200 dark:border-gray-700">
                     <div class="flex items-center justify-between mb-4">
@@ -828,17 +830,13 @@ defmodule PrismaticWeb.Ops.TacticalOpsLive do
     """
   end
 
-  defp commander_status_class(:healthy),
-    do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+  defp commander_status_class(:healthy), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
 
-  defp commander_status_class(:degraded),
-    do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+  defp commander_status_class(:degraded), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
 
-  defp commander_status_class(:offline),
-    do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+  defp commander_status_class(:offline), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
 
-  defp commander_status_class(_),
-    do: "bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400"
+  defp commander_status_class(_), do: "bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400"
 
   defp commander_status_text(:healthy), do: "OPERATIONAL"
   defp commander_status_text(:degraded), do: "DEGRADED"
@@ -846,14 +844,11 @@ defmodule PrismaticWeb.Ops.TacticalOpsLive do
   defp commander_status_text(:checking), do: "CHECKING..."
   defp commander_status_text(_), do: "UNKNOWN"
 
-  defp priority_class(:critical),
-    do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+  defp priority_class(:critical), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
 
-  defp priority_class(:high),
-    do: "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200"
+  defp priority_class(:high), do: "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200"
 
-  defp priority_class(:normal),
-    do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
+  defp priority_class(:normal), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
 
   defp priority_text(:critical), do: "CRITICAL"
   defp priority_text(:high), do: "HIGH"

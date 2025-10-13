@@ -18,7 +18,6 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
   use PrismaticWeb, :live_view
 
   alias PrismaticWeb.Contexts.Investigations
-  alias PrismaticWeb.Schemas.Investigation
 
   # ============================================================================
   # LiveView Lifecycle
@@ -182,17 +181,17 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
             Refresh
           </button>
         </div>
-
+        
     <!-- Statistics Cards (Flowbite style) -->
         {inv_render_stats(assigns)}
       </div>
-
+      
     <!-- Filters Section (Flowbite) -->
       {inv_render_filters(assigns)}
-
+      
     <!-- View Mode Toggle -->
       {inv_render_view_mode_toggle(assigns)}
-
+      
     <!-- Investigations Display (Table/List/Grid) -->
       <%= case @view_mode do %>
         <% :table -> %>
@@ -226,10 +225,10 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
           Back to Investigations
         </.link>
       </div>
-
+      
     <!-- Investigation Header -->
       {inv_render_detail_header(assigns)}
-
+      
     <!-- Metadata -->
       <%= if @investigation.metadata && map_size(@investigation.metadata) > 0 do %>
         <div class="bg-white shadow-lg rounded-lg border border-gray-200 p-6 mb-6">
@@ -239,7 +238,7 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
           </div>
         </div>
       <% end %>
-
+      
     <!-- Placeholder for future timeline -->
       <div class="bg-white shadow-lg rounded-lg border border-gray-200 p-6">
         <h2 class="text-xl font-bold text-gray-900 mb-4">Investigation Timeline</h2>
@@ -364,7 +363,7 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
             <option value="cancelled" selected={@filter_status == "cancelled"}>Cancelled</option>
           </select>
         </div>
-
+        
     <!-- Priority Filter -->
         <div>
           <label class="block mb-2 text-sm font-medium text-gray-900">Priority</label>
@@ -380,7 +379,7 @@ defmodule PrismaticWeb.InvestigationsDashboardLive do
             <option value="critical" selected={@filter_priority == "critical"}>Critical</option>
           </select>
         </div>
-
+        
     <!-- Target Type Filter -->
         <div>
           <label class="block mb-2 text-sm font-medium text-gray-900">Target Type</label>

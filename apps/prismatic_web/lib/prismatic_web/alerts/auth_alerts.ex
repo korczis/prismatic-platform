@@ -30,11 +30,12 @@ defmodule PrismaticWeb.Alerts.AuthAlerts do
   """
 
   use GenServer
-  require Logger
 
   alias PrismaticWeb.Telemetry.AuthMetrics
 
-  @check_interval :timer.minutes(1)
+  require Logger
+
+  @check_interval to_timeout(minute: 1)
 
   defmodule Alert do
     @moduledoc "Alert definition and state"
@@ -226,8 +227,7 @@ defmodule PrismaticWeb.Alerts.AuthAlerts do
            %Alert{
              id: :brute_force_attack,
              severity: :critical,
-             message:
-               "Possible brute-force attack: #{blocks_last_5min} rate limit blocks detected",
+             message: "Possible brute-force attack: #{blocks_last_5min} rate limit blocks detected",
              action: "Review blocked IPs and consider adding to firewall",
              value: blocks_last_5min,
              metadata: %{
@@ -333,9 +333,7 @@ defmodule PrismaticWeb.Alerts.AuthAlerts do
         {DateTime.utc_now(), :resolved, alert}
       end)
 
-    updated_history =
-      (new_history_entries ++ resolved_history_entries ++ state.history)
-      |> Enum.take(100)
+    updated_history = Enum.take(new_history_entries ++ resolved_history_entries ++ state.history, 100)
 
     %{state | active: triggered_alerts, history: updated_history}
   end

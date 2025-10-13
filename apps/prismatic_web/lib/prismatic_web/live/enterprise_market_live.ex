@@ -8,7 +8,6 @@ defmodule PrismaticWeb.EnterpriseMarketLive do
   use PrismaticWeb, :live_view
 
   import PrismaticWeb.Components.Enterprise
-  import PrismaticWeb.Components.Navigation
 
   alias PrismaticWeb.Contexts.EnterpriseAgents
 

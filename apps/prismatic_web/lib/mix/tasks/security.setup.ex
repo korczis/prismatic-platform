@@ -1,4 +1,6 @@
 defmodule Mix.Tasks.Security.Setup do
+  @shortdoc "Setup critical security configuration"
+
   @moduledoc """
   Initial security setup for Prismatic Platform.
 
@@ -34,9 +36,8 @@ defmodule Mix.Tasks.Security.Setup do
   """
 
   use Mix.Task
-  require Logger
 
-  @shortdoc "Setup critical security configuration"
+  require Logger
 
   @impl Mix.Task
   def run(args) do
@@ -91,7 +92,7 @@ defmodule Mix.Tasks.Security.Setup do
 
               %{role_bindings: role_bindings} when is_list(role_bindings) ->
                 Enum.any?(role_bindings, fn rb ->
-                  Map.get(rb, :role) |> Map.get(:name) == :admin
+                  rb |> Map.get(:role) |> Map.get(:name) == :admin
                 end)
 
               _ ->
@@ -118,14 +119,14 @@ defmodule Mix.Tasks.Security.Setup do
 
   defp generate_mcp_api_key do
     # Generate 32-byte cryptographically secure random key
-    key = :crypto.strong_rand_bytes(32) |> Base.encode64(padding: false)
+    key = 32 |> :crypto.strong_rand_bytes() |> Base.encode64(padding: false)
     Mix.shell().info("   ✅ MCP API key generated (#{byte_size(key)} characters)")
     key
   end
 
   defp generate_secret_key_base do
     # Generate 64-byte secret key base (Phoenix standard)
-    key = :crypto.strong_rand_bytes(64) |> Base.encode16(case: :lower)
+    key = 64 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)
     Mix.shell().info("   ✅ Secret key base generated")
     key
   end
@@ -139,7 +140,7 @@ defmodule Mix.Tasks.Security.Setup do
     else
       content = """
       # Prismatic Platform - Security Configuration
-      # Generated: #{DateTime.utc_now() |> DateTime.to_string()}
+      # Generated: #{DateTime.to_string(DateTime.utc_now())}
       # KEEP THIS FILE SECRET - DO NOT COMMIT TO VERSION CONTROL
 
       # ============================================================================
@@ -200,7 +201,10 @@ defmodule Mix.Tasks.Security.Setup do
     Mix.shell().info("   2. Start server: mix phx.server")
     Mix.shell().info("   3. Login at: http://localhost:4000/login")
     Mix.shell().info("   4. Test MCP endpoint with API key:")
-    Mix.shell().info("      curl -H \"X-MCP-API-Key: #{String.slice(mcp_key, 0..15)}...\" http://localhost:4000/mcp/describe\n")
+
+    Mix.shell().info(
+      "      curl -H \"X-MCP-API-Key: #{String.slice(mcp_key, 0..15)}...\" http://localhost:4000/mcp/describe\n"
+    )
 
     Mix.shell().info("\n⚡ Production Deployment:\n")
     Mix.shell().info("   1. Generate new MCP_API_KEY for production")

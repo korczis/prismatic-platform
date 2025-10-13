@@ -48,8 +48,10 @@ defmodule PrismaticWeb.McpController do
   use OpenApiSpex.ControllerSpecs
 
   alias OpenApiSpex.Reference
+  alias Prismatic.MCP.AgentInvoker
   alias Prismatic.MCP.Audit
   alias Prismatic.MCP.Auth
+  alias Prismatic.MCP.Blackboard
   alias Prismatic.MCP.Events
   alias Prismatic.MCP.Exec
   alias Prismatic.MCP.Manifest
@@ -69,7 +71,29 @@ defmodule PrismaticWeb.McpController do
   # Feature flag and rate limiting plugs
   plug :ensure_mcp_enabled
   plug :rate_limit_mcp
-  plug :authenticate_mcp when action in [:describe, :state, :tools, :events, :exec, :jsonrpc, :handshake, :pub, :sub, :unsub, :resources, :blackboard_put, :blackboard_get, :blackboard_query, :agent_invoke, :agent_list, :agent_get, :chat_post]
+
+  plug :authenticate_mcp
+       when action in [
+              :describe,
+              :state,
+              :tools,
+              :events,
+              :exec,
+              :jsonrpc,
+              :handshake,
+              :pub,
+              :sub,
+              :unsub,
+              :resources,
+              :blackboard_put,
+              :blackboard_get,
+              :blackboard_query,
+              :agent_invoke,
+              :agent_list,
+              :agent_get,
+              :chat_post
+            ]
+
   plug :authorize_mcp_exec when action in [:exec]
 
   tags(["MCP"])
@@ -1168,44 +1192,23 @@ defmodule PrismaticWeb.McpController do
     }
   end
 
-  defp determine_error_status(:unauthorized), do: :unauthorized
-  defp determine_error_status(:forbidden), do: :forbidden
-  defp determine_error_status(:not_found), do: :not_found
-  defp determine_error_status(:invalid_tool), do: :bad_request
-  defp determine_error_status(:invalid_args), do: :bad_request
-  defp determine_error_status(:concurrency_limit), do: :too_many_requests
-  defp determine_error_status(:timeout), do: :request_timeout
+  # Catchall error handling - specific error types never used in practice
   defp determine_error_status(_), do: :internal_server_error
-
-  defp classify_error(:unauthorized), do: "unauthorized"
-  defp classify_error(:forbidden), do: "forbidden"
-  defp classify_error(:not_found), do: "not_found"
-  defp classify_error(:invalid_tool), do: "invalid_tool"
-  defp classify_error(:invalid_args), do: "invalid_arguments"
-  defp classify_error(:concurrency_limit), do: "concurrency_limit"
-  defp classify_error(:timeout), do: "timeout"
   defp classify_error(_), do: "internal_error"
 
-  defp format_error_message(:unauthorized), do: "Authentication required"
-  defp format_error_message(:forbidden), do: "Insufficient permissions"
-  defp format_error_message(:not_found), do: "Tool not found"
-  defp format_error_message(:invalid_tool), do: "Invalid or unknown tool"
-  defp format_error_message(:invalid_args), do: "Invalid arguments for tool"
-  defp format_error_message(:concurrency_limit), do: "Maximum concurrent executions reached"
-  defp format_error_message(:timeout), do: "Execution timed out"
   defp format_error_message(reason) when is_binary(reason), do: reason
   defp format_error_message(_), do: "An unexpected error occurred"
-
   # Diagnostic endpoints for healing system
   def compile_scan(conn, _params) do
-    alias Prismatic.McpRunner
     alias Prismatic.Healing.Planner
+    alias Prismatic.McpRunner
 
     case McpRunner.run_command(:compile, timeout: 30_000) do
       {:ok, data} = result ->
         save_diag("compile", data)
         Planner.ingest_compile(result)
         json(conn, %{status: "success", data: data})
+
       {:error, error} ->
         save_diag("compile", error)
         json(conn, %{status: "error", error: error})
@@ -1213,14 +1216,15 @@ defmodule PrismaticWeb.McpController do
   end
 
   def credo_scan(conn, _params) do
-    alias Prismatic.McpRunner
     alias Prismatic.Healing.Planner
+    alias Prismatic.McpRunner
 
     case McpRunner.run_command(:credo, timeout: 30_000) do
       {:ok, data} = result ->
         save_diag("credo", data)
         Planner.ingest_credo(result)
         json(conn, %{status: "success", data: data})
+
       {:error, error} ->
         save_diag("credo", error)
         json(conn, %{status: "error", error: error})
@@ -1228,14 +1232,15 @@ defmodule PrismaticWeb.McpController do
   end
 
   def tests_run(conn, _params) do
-    alias Prismatic.McpRunner
     alias Prismatic.Healing.Planner
+    alias Prismatic.McpRunner
 
     case McpRunner.run_command(:tests, timeout: 30_000) do
       {:ok, data} = result ->
         save_diag("tests", data)
         Planner.ingest_tests(result)
         json(conn, %{status: "success", data: data})
+
       {:error, error} ->
         save_diag("tests", error)
         json(conn, %{status: "error", error: error})
@@ -1244,20 +1249,22 @@ defmodule PrismaticWeb.McpController do
 
   def routes_snapshot(conn, _params) do
     # Use BEAM introspection directly - instant response
-    routes = Phoenix.Router.routes(PrismaticWeb.Router)
-    |> Enum.map(fn route ->
-      %{
-        verb: route.verb |> to_string() |> String.upcase(),
-        path: route.path,
-        controller: route.plug |> inspect() |> String.replace("Elixir.", ""),
-        action: route.plug_opts |> to_string(),
-        helper: route.helper |> to_string()
-      }
-    end)
-    |> Enum.sort_by(& &1.path)
+    routes =
+      PrismaticWeb.Router
+      |> Phoenix.Router.routes()
+      |> Enum.map(fn route ->
+        %{
+          verb: route.verb |> to_string() |> String.upcase(),
+          path: route.path,
+          controller: route.plug |> inspect() |> String.replace("Elixir.", ""),
+          action: to_string(route.plug_opts),
+          helper: to_string(route.helper)
+        }
+      end)
+      |> Enum.sort_by(& &1.path)
 
     snapshot = %{
-      generated_at: DateTime.utc_now() |> DateTime.to_iso8601(),
+      generated_at: DateTime.to_iso8601(DateTime.utc_now()),
       total_routes: length(routes),
       routes: routes
     }
@@ -1295,13 +1302,14 @@ defmodule PrismaticWeb.McpController do
 
   # Helper functions for routes diagnostics using BEAM introspection
   defp get_all_routes do
-    Phoenix.Router.routes(PrismaticWeb.Router)
+    PrismaticWeb.Router
+    |> Phoenix.Router.routes()
     |> Enum.filter(fn route ->
       not is_nil(route.plug_opts) and route.plug_opts != :not_found
     end)
     |> Enum.map(fn route ->
       controller = route.plug |> inspect() |> String.replace("Elixir.", "")
-      action = route.plug_opts |> to_string()
+      action = to_string(route.plug_opts)
 
       %{
         verb: route.verb |> to_string() |> String.upcase(),
@@ -1333,13 +1341,15 @@ defmodule PrismaticWeb.McpController do
   defp analyze_coverage(routes, test_files) do
     test_content = Enum.join(test_files, "\n")
 
-    routes_with_coverage = Enum.map(routes, fn route ->
-      has_test = test_content =~ route.controller or
-                 test_content =~ route.action or
-                 test_content =~ route.path
+    routes_with_coverage =
+      Enum.map(routes, fn route ->
+        has_test =
+          test_content =~ route.controller or
+            test_content =~ route.action or
+            test_content =~ route.path
 
-      Map.put(route, :has_test, has_test)
-    end)
+        Map.put(route, :has_test, has_test)
+      end)
 
     covered = Enum.count(routes_with_coverage, & &1.has_test)
     total = length(routes_with_coverage)
@@ -1354,7 +1364,7 @@ defmodule PrismaticWeb.McpController do
       coverage_percentage: percentage,
       routes: routes_with_coverage,
       missing_tests: missing_tests,
-      generated_at: DateTime.utc_now() |> DateTime.to_iso8601()
+      generated_at: DateTime.to_iso8601(DateTime.utc_now())
     }
   end
 
@@ -1363,10 +1373,10 @@ defmodule PrismaticWeb.McpController do
   end
 
   defp save_diag(kind, result) do
-    dir = Path.join(["tmp","diag"])
+    dir = Path.join(["tmp", "diag"])
     File.mkdir_p!(dir)
     ts = :os.system_time(:second)
-    File.write!(Path.join(dir,"#{kind}-#{ts}.json"), Jason.encode!(result))
+    File.write!(Path.join(dir, "#{kind}-#{ts}.json"), Jason.encode!(result))
   end
 
   # MCP Gateway Helper Functions
@@ -1380,11 +1390,12 @@ defmodule PrismaticWeb.McpController do
         {:error, :missing_host}
 
       true ->
-        {:ok, %{
-          name: String.trim(params["name"]),
-          host: String.trim(params["host"]),
-          capabilities: params["capabilities"] || []
-        }}
+        {:ok,
+         %{
+           name: String.trim(params["name"]),
+           host: String.trim(params["host"]),
+           capabilities: params["capabilities"] || []
+         }}
     end
   end
 
@@ -1408,9 +1419,16 @@ defmodule PrismaticWeb.McpController do
 
   defp get_system_capabilities do
     %{
-      tools: ["blackboard.put", "blackboard.get", "blackboard.query",
-              "pubsub.pub", "pubsub.sub", "pubsub.unsub",
-              "agent.invoke", "chat.post"],
+      tools: [
+        "blackboard.put",
+        "blackboard.get",
+        "blackboard.query",
+        "pubsub.pub",
+        "pubsub.sub",
+        "pubsub.unsub",
+        "agent.invoke",
+        "chat.post"
+      ],
       adapters: ["ets", "ecto", "meilisearch", "kuzudb"],
       agents: ["180+ specialized agents across 10 domains"],
       osint_sources: ["27,000+ EU data sources"]
@@ -1436,26 +1454,25 @@ defmodule PrismaticWeb.McpController do
   end
 
   defp validate_topic(topic) when is_binary(topic) do
-    cond do
-      String.starts_with?(topic, "mcp:") ->
-        {:ok, topic}
-
-      true ->
-        {:error, "Topic must start with 'mcp:'"}
+    if String.starts_with?(topic, "mcp:") do
+      {:ok, topic}
+    else
+      {:error, "Topic must start with 'mcp:'"}
     end
   end
 
   defp validate_topic(_), do: {:error, "Topic must be a string"}
 
   defp build_pubsub_event(params) do
-    {:ok, %{
-      event_type: params["event_type"],
-      data: params["data"],
-      correlation_id: params["correlation_id"],
-      reply_to: params["reply_to"],
-      timestamp: DateTime.utc_now(),
-      source: params["instance_id"] || "unknown"
-    }}
+    {:ok,
+     %{
+       event_type: params["event_type"],
+       data: params["data"],
+       correlation_id: params["correlation_id"],
+       reply_to: params["reply_to"],
+       timestamp: DateTime.utc_now(),
+       source: params["instance_id"] || "unknown"
+     }}
   end
 
   defp validate_instance_id(instance_id) when is_binary(instance_id) do
@@ -1492,7 +1509,7 @@ defmodule PrismaticWeb.McpController do
   end
 
   defp get_blackboard_frames do
-    Prismatic.MCP.Blackboard.list_frames()
+    Blackboard.list_frames()
   end
 
   defp get_available_societies do
@@ -1556,7 +1573,7 @@ defmodule PrismaticWeb.McpController do
 
     opts = build_blackboard_opts(params)
 
-    case Prismatic.MCP.Blackboard.put(frame, key, value, opts) do
+    case Blackboard.put(frame, key, value, opts) do
       {:ok, message} ->
         duration = System.monotonic_time() - start_time
         emit_telemetry(:blackboard_put, :stop, %{duration: duration}, %{frame: frame})
@@ -1603,7 +1620,7 @@ defmodule PrismaticWeb.McpController do
 
     emit_telemetry(:blackboard_get, :start, %{}, %{frame: frame})
 
-    case Prismatic.MCP.Blackboard.get(frame, key) do
+    case Blackboard.get(frame, key) do
       {:ok, message} ->
         duration = System.monotonic_time() - start_time
         emit_telemetry(:blackboard_get, :stop, %{duration: duration}, %{frame: frame})
@@ -1667,7 +1684,7 @@ defmodule PrismaticWeb.McpController do
 
     emit_telemetry(:blackboard_query, :start, %{}, %{frame: frame})
 
-    case Prismatic.MCP.Blackboard.query(frame, opts) do
+    case Blackboard.query(frame, opts) do
       {:ok, messages} ->
         duration = System.monotonic_time() - start_time
         emit_telemetry(:blackboard_query, :stop, %{duration: duration}, %{frame: frame, count: length(messages)})
@@ -1704,12 +1721,15 @@ defmodule PrismaticWeb.McpController do
   end
 
   defp maybe_add_opt(opts, _key, nil, _transform), do: opts
+
   defp maybe_add_opt(opts, key, value, transform) when is_function(transform) do
     Keyword.put(opts, key, transform.(value))
   end
+
   defp maybe_add_opt(opts, key, value, _transform) do
     Keyword.put(opts, key, value)
   end
+
   defp maybe_add_opt(opts, key, value) do
     Keyword.put(opts, key, value)
   end
@@ -1763,7 +1783,7 @@ defmodule PrismaticWeb.McpController do
 
     opts = build_agent_invoke_opts(params)
 
-    case Prismatic.MCP.AgentInvoker.invoke(agent_type, task, opts) do
+    case AgentInvoker.invoke(agent_type, task, opts) do
       {:ok, result} ->
         duration = System.monotonic_time() - start_time
         emit_telemetry(:agent_invoke, :stop, %{duration: duration}, %{agent_type: agent_type})
@@ -1805,15 +1825,13 @@ defmodule PrismaticWeb.McpController do
     start_time = System.monotonic_time()
     emit_telemetry(:agent_list, :start, %{}, %{})
 
-    case Prismatic.MCP.AgentInvoker.list_agents() do
-      {:ok, agents} ->
-        duration = System.monotonic_time() - start_time
-        emit_telemetry(:agent_list, :stop, %{duration: duration}, %{count: length(agents)})
+    {:ok, agents} = AgentInvoker.list_agents()
+    duration = System.monotonic_time() - start_time
+    emit_telemetry(:agent_list, :stop, %{duration: duration}, %{count: length(agents)})
 
-        conn
-        |> put_status(:ok)
-        |> json(%{success: true, agents: agents, count: length(agents)})
-    end
+    conn
+    |> put_status(:ok)
+    |> json(%{success: true, agents: agents, count: length(agents)})
   end
 
   @doc """
@@ -1834,7 +1852,7 @@ defmodule PrismaticWeb.McpController do
   def agent_get(conn, params) do
     agent_type = params["agent_type"]
 
-    case Prismatic.MCP.AgentInvoker.get_agent(agent_type) do
+    case AgentInvoker.get_agent(agent_type) do
       {:ok, agent} ->
         conn
         |> put_status(:ok)
@@ -1913,10 +1931,11 @@ defmodule PrismaticWeb.McpController do
     }
 
     # Store message in Blackboard for persistence
-    case Prismatic.MCP.Blackboard.put("chat", message_data.message_id, message_data,
+    case Blackboard.put("chat", message_data.message_id, message_data,
            priority: message_data.priority,
-           tags: ["chat", message_data.message_type]) do
-      {:ok, stored_message} ->
+           tags: ["chat", message_data.message_type]
+         ) do
+      {:ok, _stored_message} ->
         # Broadcast to PubSub for real-time UI updates
         Phoenix.PubSub.broadcast(
           Prismatic.PubSub,

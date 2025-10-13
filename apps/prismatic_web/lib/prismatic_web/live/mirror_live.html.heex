@@ -8,20 +8,30 @@
       Real-time monitoring and testing for HTTP/SSE/WebSocket mirror endpoints with chaos engineering
     </p>
   </div>
-
-  <!-- Stats Cards -->
+  
+<!-- Stats Cards -->
   <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
     <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
       <div class="flex items-center justify-between">
         <div>
           <p class="text-sm text-gray-600 dark:text-gray-400">HTTP Requests</p>
           <p class="text-2xl font-bold text-gray-900 dark:text-white">
-            <%= @stats.http_requests %>
+            {@stats.http_requests}
           </p>
         </div>
         <div class="p-3 bg-blue-100 dark:bg-blue-900 rounded-full">
-          <svg class="w-6 h-6 text-blue-600 dark:text-blue-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          <svg
+            class="w-6 h-6 text-blue-600 dark:text-blue-300"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M13 10V3L4 14h7v7l9-11h-7z"
+            />
           </svg>
         </div>
       </div>
@@ -32,12 +42,22 @@
         <div>
           <p class="text-sm text-gray-600 dark:text-gray-400">SSE Streams</p>
           <p class="text-2xl font-bold text-gray-900 dark:text-white">
-            <%= @stats.sse_connections %>
+            {@stats.sse_connections}
           </p>
         </div>
         <div class="p-3 bg-green-100 dark:bg-green-900 rounded-full">
-          <svg class="w-6 h-6 text-green-600 dark:text-green-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+          <svg
+            class="w-6 h-6 text-green-600 dark:text-green-300"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"
+            />
           </svg>
         </div>
       </div>
@@ -48,12 +68,22 @@
         <div>
           <p class="text-sm text-gray-600 dark:text-gray-400">WebSockets</p>
           <p class="text-2xl font-bold text-gray-900 dark:text-white">
-            <%= @stats.websocket_channels %>
+            {@stats.websocket_channels}
           </p>
         </div>
         <div class="p-3 bg-purple-100 dark:bg-purple-900 rounded-full">
-          <svg class="w-6 h-6 text-purple-600 dark:text-purple-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          <svg
+            class="w-6 h-6 text-purple-600 dark:text-purple-300"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"
+            />
           </svg>
         </div>
       </div>
@@ -64,12 +94,22 @@
         <div>
           <p class="text-sm text-gray-600 dark:text-gray-400">Total Events</p>
           <p class="text-2xl font-bold text-gray-900 dark:text-white">
-            <%= @stats.total_events %>
+            {@stats.total_events}
           </p>
         </div>
         <div class="p-3 bg-yellow-100 dark:bg-yellow-900 rounded-full">
-          <svg class="w-6 h-6 text-yellow-600 dark:text-yellow-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+          <svg
+            class="w-6 h-6 text-yellow-600 dark:text-yellow-300"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
+            />
           </svg>
         </div>
       </div>
@@ -80,12 +120,22 @@
         <div>
           <p class="text-sm text-gray-600 dark:text-gray-400">Dropped</p>
           <p class="text-2xl font-bold text-gray-900 dark:text-white">
-            <%= @stats.dropped_messages %>
+            {@stats.dropped_messages}
           </p>
         </div>
         <div class="p-3 bg-red-100 dark:bg-red-900 rounded-full">
-          <svg class="w-6 h-6 text-red-600 dark:text-red-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          <svg
+            class="w-6 h-6 text-red-600 dark:text-red-300"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+            />
           </svg>
         </div>
       </div>
@@ -96,27 +146,47 @@
         <div>
           <p class="text-sm text-gray-600 dark:text-gray-400">Avg Latency</p>
           <p class="text-2xl font-bold text-gray-900 dark:text-white">
-            <%= @stats.avg_latency_ms %>ms
+            {@stats.avg_latency_ms}ms
           </p>
         </div>
         <div class="p-3 bg-indigo-100 dark:bg-indigo-900 rounded-full">
-          <svg class="w-6 h-6 text-indigo-600 dark:text-indigo-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          <svg
+            class="w-6 h-6 text-indigo-600 dark:text-indigo-300"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+            />
           </svg>
         </div>
       </div>
     </div>
   </div>
-
-  <!-- Main Content Grid -->
+  
+<!-- Main Content Grid -->
   <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
     <!-- Left Column: Controls -->
     <div class="lg:col-span-1 space-y-6">
       <!-- Chaos Engineering Controls -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
         <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-4 flex items-center">
-          <svg class="w-6 h-6 mr-2 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          <svg
+            class="w-6 h-6 mr-2 text-orange-500"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M13 10V3L4 14h7v7l9-11h-7z"
+            />
           </svg>
           Chaos Engineering
         </h2>
@@ -137,7 +207,9 @@
             />
             <div class="flex justify-between text-xs text-gray-600 dark:text-gray-400 mt-1">
               <span>0ms</span>
-              <span class="font-bold text-blue-600 dark:text-blue-400"><%= @chaos_config.delay_ms %>ms</span>
+              <span class="font-bold text-blue-600 dark:text-blue-400">
+                {@chaos_config.delay_ms}ms
+              </span>
               <span>5000ms</span>
             </div>
           </div>
@@ -157,7 +229,9 @@
             />
             <div class="flex justify-between text-xs text-gray-600 dark:text-gray-400 mt-1">
               <span>0ms</span>
-              <span class="font-bold text-green-600 dark:text-green-400"><%= @chaos_config.jitter_ms %>ms</span>
+              <span class="font-bold text-green-600 dark:text-green-400">
+                {@chaos_config.jitter_ms}ms
+              </span>
               <span>2000ms</span>
             </div>
           </div>
@@ -177,19 +251,36 @@
             />
             <div class="flex justify-between text-xs text-gray-600 dark:text-gray-400 mt-1">
               <span>0%</span>
-              <span class="font-bold text-red-600 dark:text-red-400"><%= trunc(@chaos_config.drop_rate * 100) %>%</span>
+              <span class="font-bold text-red-600 dark:text-red-400">
+                {trunc(@chaos_config.drop_rate * 100)}%
+              </span>
               <span>100%</span>
             </div>
           </div>
         </form>
       </div>
-
-      <!-- Quick Test Buttons -->
+      
+<!-- Quick Test Buttons -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
         <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-4 flex items-center">
-          <svg class="w-6 h-6 mr-2 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          <svg
+            class="w-6 h-6 mr-2 text-blue-500"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"
+            />
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+            />
           </svg>
           Quick Tests
         </h2>
@@ -200,7 +291,12 @@
             class="w-full px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors flex items-center justify-center"
           >
             <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M13 10V3L4 14h7v7l9-11h-7z"
+              />
             </svg>
             Test HTTP Echo
           </button>
@@ -210,7 +306,12 @@
             class="w-full px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white font-medium rounded-lg transition-colors flex items-center justify-center"
           >
             <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"
+              />
             </svg>
             Test WebSocket
           </button>
@@ -220,22 +321,37 @@
             class="w-full px-4 py-2 bg-green-600 hover:bg-green-700 text-white font-medium rounded-lg transition-colors flex items-center justify-center"
           >
             <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"
+              />
             </svg>
             Test SSE Stream
           </button>
         </div>
       </div>
-
-      <!-- Active Sessions -->
+      
+<!-- Active Sessions -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
         <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-4 flex items-center">
-          <svg class="w-6 h-6 mr-2 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          <svg
+            class="w-6 h-6 mr-2 text-green-500"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+            />
           </svg>
           Active Sessions
           <span class="ml-auto text-sm font-normal text-gray-500">
-            <%= map_size(@active_sessions) %>
+            {map_size(@active_sessions)}
           </span>
         </h2>
 
@@ -249,10 +365,10 @@
               <div class="p-3 bg-gray-50 dark:bg-gray-700 rounded border border-gray-200 dark:border-gray-600">
                 <div class="flex items-center justify-between">
                   <span class="text-sm font-mono text-gray-900 dark:text-white">
-                    <%= String.slice(session.id, 0, 12) %>...
+                    {String.slice(session.id, 0, 12)}...
                   </span>
                   <span class="px-2 py-1 text-xs font-medium rounded bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
-                    <%= session.protocol %>
+                    {session.protocol}
                   </span>
                 </div>
               </div>
@@ -261,20 +377,30 @@
         <% end %>
       </div>
     </div>
-
-    <!-- Right Column: Event Stream -->
+    
+<!-- Right Column: Event Stream -->
     <div class="lg:col-span-2">
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
         <!-- Header -->
         <div class="p-6 border-b border-gray-200 dark:border-gray-700">
           <div class="flex items-center justify-between mb-4">
             <h2 class="text-xl font-bold text-gray-900 dark:text-white flex items-center">
-              <svg class="w-6 h-6 mr-2 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+              <svg
+                class="w-6 h-6 mr-2 text-indigo-500"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
+                />
               </svg>
               Event Stream
               <span class="ml-2 text-sm font-normal text-gray-500">
-                (<%= length(@recent_events) %> events)
+                ({length(@recent_events)} events)
               </span>
             </h2>
 
@@ -284,7 +410,7 @@
                 class={"px-3 py-1 text-sm font-medium rounded-lg transition-colors " <>
                   if(@auto_scroll, do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200", else: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200")}
               >
-                <%= if @auto_scroll, do: "Auto-scroll ON", else: "Auto-scroll OFF" %>
+                {if @auto_scroll, do: "Auto-scroll ON", else: "Auto-scroll OFF"}
               </button>
 
               <button
@@ -295,8 +421,8 @@
               </button>
             </div>
           </div>
-
-          <!-- Protocol Filter -->
+          
+<!-- Protocol Filter -->
           <div class="flex space-x-2">
             <%= for protocol <- ["all", "http", "sse", "websocket"] do %>
               <button
@@ -305,18 +431,28 @@
                 class={"px-4 py-2 text-sm font-medium rounded-lg transition-colors " <>
                   if(@selected_protocol == protocol, do: "bg-blue-600 text-white", else: "bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600")}
               >
-                <%= String.capitalize(protocol) %>
+                {String.capitalize(protocol)}
               </button>
             <% end %>
           </div>
         </div>
-
-        <!-- Event List -->
+        
+<!-- Event List -->
         <div class="p-6">
           <%= if length(@recent_events) == 0 do %>
             <div class="text-center py-12">
-              <svg class="w-16 h-16 mx-auto text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
+              <svg
+                class="w-16 h-16 mx-auto text-gray-400 mb-4"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"
+                />
               </svg>
               <p class="text-gray-500 dark:text-gray-400">
                 No events yet. Run a test to see real-time updates.
@@ -326,18 +462,21 @@
             <div class="space-y-3 max-h-[600px] overflow-y-auto" id="event-stream">
               <%= for event <- @recent_events do %>
                 <%= if @selected_protocol == "all" or @selected_protocol == event.protocol do %>
-                  <div id={"event-#{event.id}"} class={"p-4 rounded-lg border-l-4 " <> protocol_color(event.protocol)}>
+                  <div
+                    id={"event-#{event.id}"}
+                    class={"p-4 rounded-lg border-l-4 " <> protocol_color(event.protocol)}
+                  >
                     <div class="flex items-start justify-between mb-2">
                       <div class="flex items-center space-x-2">
                         <span class={"px-2 py-1 text-xs font-medium rounded uppercase " <> protocol_badge(event.protocol)}>
-                          <%= event.protocol %>
+                          {event.protocol}
                         </span>
                         <span class="text-sm font-medium text-gray-900 dark:text-white">
-                          <%= event.type %>
+                          {event.type}
                         </span>
                       </div>
                       <span class="text-xs text-gray-500 dark:text-gray-400">
-                        <%= Calendar.strftime(event.timestamp, "%H:%M:%S") %>
+                        {Calendar.strftime(event.timestamp, "%H:%M:%S")}
                       </span>
                     </div>
                     <pre class="text-xs text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-900 p-2 rounded overflow-x-auto"><%= Jason.encode!(event.data, pretty: true) %></pre>

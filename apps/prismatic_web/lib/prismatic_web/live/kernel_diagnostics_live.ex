@@ -11,9 +11,9 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
   """
   use PrismaticWeb, :live_view
 
-  import PrismaticWeb.Components.Navigation
-
   alias PrismaticKernel.Health.Monitor
+
+  require Logger
 
   @impl true
   def mount(_params, _session, socket) do

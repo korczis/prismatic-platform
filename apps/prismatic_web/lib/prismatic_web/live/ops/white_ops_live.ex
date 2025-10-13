@@ -643,5 +643,5 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
   defp get_app_execution_route("transparency_reporter"), do: "/ops/white/transparency-reporter"
   defp get_app_execution_route("ethics_reviewer"), do: "/ops/white/ethics-reviewer"
   defp get_app_execution_route("data_privacy"), do: "/ops/white/data-privacy"
-  defp get_app_execution_route(app_id), do: "/ops/white/#{app_id |> String.replace("_", "-")}"
+  defp get_app_execution_route(app_id), do: "/ops/white/#{String.replace(app_id, "_", "-")}"
 end

@@ -16,7 +16,6 @@ defmodule PrismaticWeb.ObservabilityController do
   use OpenApiSpex.ControllerSpecs
 
   alias PrismaticWeb.Alerts.Engine
-  alias PrismaticWeb.Alerts.Rule
   alias PrismaticWeb.Metrics.Collector
   alias PrismaticWeb.Telemetry.Observability
 

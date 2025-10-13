@@ -1,11 +1,10 @@
 defmodule PrismaticWeb.Ops.PsychologicalOpsLive do
+  @moduledoc false
   use PrismaticWeb, :live_view
 
-  alias PrismaticWeb.Ops.PsychologicalOps.{
-    OperationsRegistry,
-    AuthorizationFramework,
-    ExecutionMonitor
-  }
+  alias PrismaticWeb.Ops.PsychologicalOps.AuthorizationFramework
+  alias PrismaticWeb.Ops.PsychologicalOps.ExecutionMonitor
+  alias PrismaticWeb.Ops.PsychologicalOps.OperationsRegistry
 
   @impl true
   def mount(_params, _session, socket) do
@@ -52,12 +51,10 @@ defmodule PrismaticWeb.Ops.PsychologicalOpsLive do
     operation_id = String.to_atom(operation_id_str)
     user_clearance = socket.assigns.user_clearance
 
-    case AuthorizationFramework.authorized?(user_clearance, operation_id) do
-      true ->
-        execute_psychological_operation(operation_id, socket)
-
-      false ->
-        {:noreply, put_flash(socket, :error, "Insufficient authorization for this operation")}
+    if AuthorizationFramework.authorized?(user_clearance, operation_id) do
+      execute_psychological_operation(operation_id, socket)
+    else
+      {:noreply, put_flash(socket, :error, "Insufficient authorization for this operation")}
     end
   end
 
@@ -208,18 +205,18 @@ defmodule PrismaticWeb.Ops.PsychologicalOpsLive do
         </p>
         <div class="mt-4 flex items-center gap-4">
           <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-medium">
-            Clearance: <%= @user_clearance.level %>
+            Clearance: {@user_clearance.level}
           </span>
           <span class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm font-medium">
-            User: <%= @user_clearance.user_id %>
+            User: {@user_clearance.user_id}
           </span>
           <span class="px-3 py-1 bg-purple-100 text-purple-800 rounded-full text-sm font-medium">
             Defensive Only
           </span>
         </div>
       </div>
-
-      <!-- Filters -->
+      
+    <!-- Filters -->
       <div class="mb-6 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div>
@@ -232,7 +229,10 @@ defmodule PrismaticWeb.Ops.PsychologicalOpsLive do
               class="w-full px-3 py-2 border border-gray-300 rounded-md dark:bg-gray-700 dark:border-gray-600"
             >
               <option value="all" selected={@filter_category == :all}>All Categories</option>
-              <option value="behavioral_influence" selected={@filter_category == :behavioral_influence}>
+              <option
+                value="behavioral_influence"
+                selected={@filter_category == :behavioral_influence}
+              >
                 Behavioral Influence
               </option>
               <option value="mass_psychology" selected={@filter_category == :mass_psychology}>
@@ -290,36 +290,36 @@ defmodule PrismaticWeb.Ops.PsychologicalOpsLive do
         </div>
 
         <div class="mt-4 text-sm text-gray-600 dark:text-gray-400">
-          Showing <%= length(@filtered_operations) %> of <%= length(@operations) %> operations
+          Showing {length(@filtered_operations)} of {length(@operations)} operations
         </div>
       </div>
-
-      <!-- Operations Grid -->
+      
+    <!-- Operations Grid -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
         <%= for operation <- @filtered_operations do %>
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 border border-gray-200 dark:border-gray-700">
             <div class="flex justify-between items-start mb-4">
               <h3 class="text-xl font-semibold text-gray-900 dark:text-white">
-                <%= operation.name %>
+                {operation.name}
               </h3>
               <span class={"px-2 py-1 rounded text-xs font-medium #{auth_level_class(operation.authorization_level)}"}>
-                <%= operation.authorization_level %>
+                {operation.authorization_level}
               </span>
             </div>
 
             <p class="text-gray-600 dark:text-gray-400 mb-4">
-              <%= operation.description %>
+              {operation.description}
             </p>
 
             <div class="flex flex-wrap gap-2 mb-4">
               <span class={"px-2 py-1 rounded-full text-xs font-medium #{category_class(operation.category)}"}>
-                <%= format_category(operation.category) %>
+                {format_category(operation.category)}
               </span>
               <span class={"px-2 py-1 rounded-full text-xs font-medium #{risk_class(operation.risk_level)}"}>
-                Risk: <%= operation.risk_level %>
+                Risk: {operation.risk_level}
               </span>
               <span class="px-2 py-1 bg-gray-100 text-gray-800 rounded-full text-xs font-medium">
-                <%= operation.estimated_duration %> min
+                {operation.estimated_duration} min
               </span>
             </div>
 
@@ -343,8 +343,8 @@ defmodule PrismaticWeb.Ops.PsychologicalOpsLive do
           </div>
         <% end %>
       </div>
-
-      <!-- Operation Result -->
+      
+    <!-- Operation Result -->
       <%= if @operation_result do %>
         <div class="mb-8 p-6 bg-white dark:bg-gray-800 rounded-lg shadow-md border border-gray-200 dark:border-gray-700">
           <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">
@@ -353,28 +353,28 @@ defmodule PrismaticWeb.Ops.PsychologicalOpsLive do
           <pre class="bg-gray-50 dark:bg-gray-900 p-4 rounded-md overflow-x-auto text-sm"><%= Jason.encode!(@operation_result, pretty: true) %></pre>
         </div>
       <% end %>
-
-      <!-- Statistics -->
+      
+    <!-- Statistics -->
       <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
-          <div class="text-3xl font-bold text-blue-600"><%= length(@operations) %></div>
+          <div class="text-3xl font-bold text-blue-600">{length(@operations)}</div>
           <div class="text-gray-600 dark:text-gray-400">Total Operations</div>
         </div>
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
           <div class="text-3xl font-bold text-green-600">
-            <%= Enum.count(@operations, &(&1.authorization_level == :L2)) %>
+            {Enum.count(@operations, &(&1.authorization_level == :L2))}
           </div>
           <div class="text-gray-600 dark:text-gray-400">L2 Operations</div>
         </div>
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
           <div class="text-3xl font-bold text-yellow-600">
-            <%= Enum.count(@operations, &(&1.authorization_level == :L3)) %>
+            {Enum.count(@operations, &(&1.authorization_level == :L3))}
           </div>
           <div class="text-gray-600 dark:text-gray-400">L3 Operations</div>
         </div>
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
           <div class="text-3xl font-bold text-red-600">
-            <%= Enum.count(@operations, &(&1.authorization_level == :L4)) %>
+            {Enum.count(@operations, &(&1.authorization_level == :L4))}
           </div>
           <div class="text-gray-600 dark:text-gray-400">L4 Operations</div>
         </div>

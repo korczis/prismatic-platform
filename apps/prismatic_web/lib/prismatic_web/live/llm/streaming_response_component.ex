@@ -1,6 +1,4 @@
 defmodule PrismaticWeb.Live.LLM.StreamingResponseComponent do
-  use PrismaticWeb, :live_component
-
   @moduledoc """
   A LiveView component for displaying streaming LLM responses.
 
@@ -23,6 +21,8 @@ defmodule PrismaticWeb.Live.LLM.StreamingResponseComponent do
       />
   """
 
+  use PrismaticWeb, :live_component
+
   @impl true
   def render(assigns) do
     ~H"""
@@ -34,7 +34,12 @@ defmodule PrismaticWeb.Live.LLM.StreamingResponseComponent do
 
       <div :if={!@error} class="response-content prose dark:prose-invert max-w-none">
         <%= if @content && @content != "" do %>
-          <div class="markdown-content" phx-hook="MarkdownRenderer" id={"markdown-#{@id}"} data-content={@content}>
+          <div
+            class="markdown-content"
+            phx-hook="MarkdownRenderer"
+            id={"markdown-#{@id}"}
+            data-content={@content}
+          >
             {@content}
           </div>
         <% end %>
@@ -53,8 +58,7 @@ defmodule PrismaticWeb.Live.LLM.StreamingResponseComponent do
           phx-target={@myself}
           class="inline-flex items-center px-3 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-gray-200 dark:border-gray-600 dark:hover:bg-gray-600"
         >
-          <.icon name="hero-x-mark" class="w-4 h-4 mr-1" />
-          Cancel
+          <.icon name="hero-x-mark" class="w-4 h-4 mr-1" /> Cancel
         </button>
       </div>
 

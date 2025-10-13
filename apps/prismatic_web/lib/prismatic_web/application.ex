@@ -7,6 +7,11 @@ defmodule PrismaticWeb.Application do
 
   @impl true
   def start(_type, _args) do
+    # Validate critical secrets are configured in production
+    if Mix.env() == :prod do
+      validate_secrets!()
+    end
+
     # Store startup time for uptime calculation
     Application.put_env(:prismatic_web, :start_time, System.system_time(:second))
 
@@ -78,9 +83,54 @@ defmodule PrismaticWeb.Application do
     case :ets.whereis(table_name) do
       :undefined ->
         :ets.new(table_name, [:public, :named_table, :set, {:write_concurrency, true}, {:read_concurrency, true}])
+
       _ref ->
         # Table already exists, reuse it
         table_name
     end
+  end
+
+  # Validate that critical secrets are configured in production
+  defp validate_secrets! do
+    # Check JWT secret
+    if !Application.get_env(:prismatic_core, :jwt)[:secret_key] do
+      raise """
+      JWT_SECRET environment variable must be set in production.
+
+      Generate a secure secret with:
+        mix phx.gen.secret 64
+
+      Then set the environment variable:
+        export JWT_SECRET="your-generated-secret"
+      """
+    end
+
+    # Check session secret
+    if !Application.get_env(:prismatic_web, PrismaticWeb.Endpoint)[:secret_key_base] do
+      raise """
+      SECRET_KEY_BASE environment variable must be set in production.
+
+      Generate a secure secret with:
+        mix phx.gen.secret 64
+
+      Then set the environment variable:
+        export SECRET_KEY_BASE="your-generated-secret"
+      """
+    end
+
+    # Check MCP token
+    if !Application.get_env(:prismatic, :mcp)[:token] do
+      raise """
+      MCP_TOKEN environment variable must be set in production.
+
+      Generate a secure token with:
+        mix phx.gen.secret 48
+
+      Then set the environment variable:
+        export MCP_TOKEN="your-generated-token"
+      """
+    end
+
+    :ok
   end
 end

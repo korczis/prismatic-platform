@@ -7,8 +7,6 @@ defmodule PrismaticWeb.EnterpriseRevenueMetricLive do
   """
   use PrismaticWeb, :live_view
 
-  import PrismaticWeb.Components.Navigation
-
   @impl true
   def mount(%{"metric_id" => metric_id}, _session, socket) do
     metric_data = get_revenue_metric_data(metric_id)

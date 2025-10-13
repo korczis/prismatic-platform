@@ -1,7 +1,10 @@
 defmodule PrismaticWeb.Auth.MfaSetupLive do
+  @moduledoc false
   use PrismaticWeb, :live_view
 
-  alias PrismaticWeb.Accounts.{Audit, MFA, User}
+  alias PrismaticWeb.Accounts.Audit
+  alias PrismaticWeb.Accounts.MFA
+  alias PrismaticWeb.Accounts.User
   alias PrismaticWeb.Repo
 
   @impl true
@@ -41,9 +44,7 @@ defmodule PrismaticWeb.Auth.MfaSetupLive do
          |> assign(:error, nil)}
 
       {:error, reason} ->
-        {:noreply,
-         socket
-         |> assign(:error, "Failed to generate QR code: #{inspect(reason)}")}
+        {:noreply, assign(socket, :error, "Failed to generate QR code: #{inspect(reason)}")}
     end
   end
 
@@ -103,9 +104,7 @@ defmodule PrismaticWeb.Auth.MfaSetupLive do
          |> put_flash(:info, "Multi-Factor Authentication has been disabled.")}
 
       {:error, reason} ->
-        {:noreply,
-         socket
-         |> assign(:error, "Failed to disable MFA: #{inspect(reason)}")}
+        {:noreply, assign(socket, :error, "Failed to disable MFA: #{inspect(reason)}")}
     end
   end
 
@@ -127,9 +126,7 @@ defmodule PrismaticWeb.Auth.MfaSetupLive do
          |> put_flash(:success, "Backup codes have been regenerated.")}
 
       {:error, reason} ->
-        {:noreply,
-         socket
-         |> assign(:error, "Failed to regenerate backup codes: #{inspect(reason)}")}
+        {:noreply, assign(socket, :error, "Failed to regenerate backup codes: #{inspect(reason)}")}
     end
   end
 
@@ -140,12 +137,7 @@ defmodule PrismaticWeb.Auth.MfaSetupLive do
     if codes do
       content = format_backup_codes_for_download(codes, socket.assigns.user.email)
 
-      {:noreply,
-       socket
-       |> push_event("download", %{
-         filename: "prismatic-backup-codes.txt",
-         content: content
-       })}
+      {:noreply, push_event(socket, "download", %{filename: "prismatic-backup-codes.txt", content: content})}
     else
       {:noreply, socket}
     end
@@ -160,7 +152,7 @@ defmodule PrismaticWeb.Auth.MfaSetupLive do
     ==============================================================
 
     Account: #{email}
-    Generated: #{DateTime.utc_now() |> DateTime.to_string()}
+    Generated: #{DateTime.to_string(DateTime.utc_now())}
 
     IMPORTANT: Store these backup codes in a secure location.
     Each code can only be used once.
@@ -186,8 +178,8 @@ defmodule PrismaticWeb.Auth.MfaSetupLive do
                 Add an extra layer of security to your account
               </p>
             </div>
-
-            <!-- Content -->
+            
+    <!-- Content -->
             <div class="px-6 py-8">
               <%= if @error do %>
                 <div class="mb-6 bg-red-50 border-l-4 border-red-400 p-4">
@@ -204,13 +196,13 @@ defmodule PrismaticWeb.Auth.MfaSetupLive do
 
               <%= case @step do %>
                 <% :disabled -> %>
-                  <%= render_disabled_state(assigns) %>
+                  {render_disabled_state(assigns)}
                 <% :show_qr -> %>
-                  <%= render_qr_step(assigns) %>
+                  {render_qr_step(assigns)}
                 <% :show_backup_codes -> %>
-                  <%= render_backup_codes_step(assigns) %>
+                  {render_backup_codes_step(assigns)}
                 <% :enabled -> %>
-                  <%= render_enabled_state(assigns) %>
+                  {render_enabled_state(assigns)}
               <% end %>
             </div>
           </div>
@@ -230,7 +222,8 @@ defmodule PrismaticWeb.Auth.MfaSetupLive do
           </div>
           <div class="ml-3">
             <p class="text-sm text-blue-700">
-              Multi-Factor Authentication (MFA) is currently <strong>disabled</strong> for your account.
+              Multi-Factor Authentication (MFA) is currently <strong>disabled</strong>
+              for your account.
             </p>
           </div>
         </div>
@@ -245,7 +238,9 @@ defmodule PrismaticWeb.Auth.MfaSetupLive do
 
         <h3 class="text-lg font-medium text-gray-900 mt-6">How it works</h3>
         <ol class="text-gray-600 space-y-2">
-          <li>Install an authenticator app on your mobile device (Google Authenticator, Authy, etc.)</li>
+          <li>
+            Install an authenticator app on your mobile device (Google Authenticator, Authy, etc.)
+          </li>
           <li>Scan the QR code we provide to link your account</li>
           <li>Enter the 6-digit code from your app to verify the setup</li>
           <li>Save your backup codes in a secure location</li>
@@ -257,8 +252,7 @@ defmodule PrismaticWeb.Auth.MfaSetupLive do
           phx-click="start_setup"
           class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
         >
-          <.icon name="hero-shield-check" class="h-5 w-5 mr-2" />
-          Enable MFA
+          <.icon name="hero-shield-check" class="h-5 w-5 mr-2" /> Enable MFA
         </button>
       </div>
     </div>
@@ -275,7 +269,7 @@ defmodule PrismaticWeb.Auth.MfaSetupLive do
         </p>
 
         <div class="flex justify-center bg-white p-8 border-2 border-gray-200 rounded-lg">
-          <%= Phoenix.HTML.raw(@qr_code) %>
+          {Phoenix.HTML.raw(@qr_code)}
         </div>
       </div>
 
@@ -311,8 +305,7 @@ defmodule PrismaticWeb.Auth.MfaSetupLive do
               class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <%= if @loading do %>
-                <.icon name="hero-arrow-path" class="h-5 w-5 mr-2 animate-spin" />
-                Verifying...
+                <.icon name="hero-arrow-path" class="h-5 w-5 mr-2 animate-spin" /> Verifying...
               <% else %>
                 Verify & Enable
               <% end %>
@@ -362,8 +355,7 @@ defmodule PrismaticWeb.Auth.MfaSetupLive do
           phx-click="download_backup_codes"
           class="flex-1 inline-flex justify-center items-center px-6 py-3 border border-gray-300 text-base font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
         >
-          <.icon name="hero-arrow-down-tray" class="h-5 w-5 mr-2" />
-          Download Codes
+          <.icon name="hero-arrow-down-tray" class="h-5 w-5 mr-2" /> Download Codes
         </button>
         <.link
           navigate="/dashboard"
@@ -418,16 +410,14 @@ defmodule PrismaticWeb.Auth.MfaSetupLive do
           phx-click="regenerate_backup_codes"
           class="flex-1 inline-flex justify-center items-center px-6 py-3 border border-gray-300 text-base font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
         >
-          <.icon name="hero-arrow-path" class="h-5 w-5 mr-2" />
-          Regenerate Backup Codes
+          <.icon name="hero-arrow-path" class="h-5 w-5 mr-2" /> Regenerate Backup Codes
         </button>
         <button
           phx-click="disable_mfa"
           data-confirm="Are you sure you want to disable Multi-Factor Authentication? This will make your account less secure."
           class="flex-1 inline-flex justify-center items-center px-6 py-3 border border-red-300 text-base font-medium rounded-md text-red-700 bg-white hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
         >
-          <.icon name="hero-shield-exclamation" class="h-5 w-5 mr-2" />
-          Disable MFA
+          <.icon name="hero-shield-exclamation" class="h-5 w-5 mr-2" /> Disable MFA
         </button>
       </div>
     </div>

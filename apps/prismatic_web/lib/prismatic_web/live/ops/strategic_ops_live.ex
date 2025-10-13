@@ -37,8 +37,8 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
 
   use PrismaticWeb, :live_view
 
-  alias Prismatic.StrategicOps.Planner
   alias Phoenix.PubSub
+  alias Prismatic.StrategicOps.Planner
 
   @operations [
     %{
@@ -278,7 +278,7 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
           type: :integer,
           required: true,
           description: "Total budget available",
-          default: 1000000
+          default: 1_000_000
         },
         %{
           name: "optimization_goal",
@@ -461,8 +461,8 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
           </div>
         </div>
       </div>
-
-      <!-- Main Content -->
+      
+    <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <!-- Operations List -->
@@ -481,7 +481,8 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
                       "w-full text-left p-3 rounded-lg transition-all",
                       "flex items-start space-x-3",
                       if(@selected_operation && @selected_operation.id == operation.id,
-                        do: "bg-indigo-50 dark:bg-indigo-900 border-2 border-indigo-500 dark:border-indigo-400",
+                        do:
+                          "bg-indigo-50 dark:bg-indigo-900 border-2 border-indigo-500 dark:border-indigo-400",
                         else:
                           "hover:bg-gray-50 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700"
                       )
@@ -516,8 +517,8 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
               </div>
             </div>
           </div>
-
-          <!-- Operation Planning -->
+          
+    <!-- Operation Planning -->
           <div class="lg:col-span-2 space-y-6">
             <%= if @selected_operation do %>
               <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg">
@@ -534,9 +535,7 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
                     <div class="flex items-center space-x-2">
                       <.icon name="hero-clock" class="h-4 w-4 text-gray-500" />
                       <span class="text-gray-600 dark:text-gray-400">
-                        {
-                          @selected_operation.duration_weeks
-                        } weeks duration
+                        {@selected_operation.duration_weeks} weeks duration
                       </span>
                     </div>
 
@@ -548,8 +547,8 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
                     </div>
                   </div>
                 </div>
-
-                <!-- Parameters -->
+                
+    <!-- Parameters -->
                 <div class="px-6 py-4">
                   <h4 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-4">
                     Strategic Parameters
@@ -573,8 +572,8 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
                       </div>
                     <% end %>
                   </form>
-
-                  <!-- Action Buttons -->
+                  
+    <!-- Action Buttons -->
                   <div class="mt-6 flex space-x-3">
                     <button
                       phx-click="generate_plan"
@@ -592,7 +591,8 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
                         "flex items-center justify-center space-x-2",
                         if(@executing,
                           do: "bg-gray-300 text-gray-500 cursor-not-allowed dark:bg-gray-700",
-                          else: "bg-gradient-to-r from-indigo-600 to-blue-600 text-white hover:from-indigo-700 hover:to-blue-700 shadow-lg"
+                          else:
+                            "bg-gradient-to-r from-indigo-600 to-blue-600 text-white hover:from-indigo-700 hover:to-blue-700 shadow-lg"
                         )
                       ]}
                     >
@@ -606,8 +606,8 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
                     </button>
                   </div>
                 </div>
-
-                <!-- Planning Phases -->
+                
+    <!-- Planning Phases -->
                 <%= if @planning_phases != [] do %>
                   <div class="px-6 py-4 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900">
                     <h4 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-4">
@@ -641,8 +641,8 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
                     </div>
                   </div>
                 <% end %>
-
-                <!-- Execution Results -->
+                
+    <!-- Execution Results -->
                 <%= if @execution_result do %>
                   <div class="px-6 py-4 border-t border-gray-200 dark:border-gray-700">
                     <div class="flex items-center justify-between mb-4">
@@ -891,17 +891,13 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
     """
   end
 
-  defp planner_status_badge(:healthy),
-    do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+  defp planner_status_badge(:healthy), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
 
-  defp planner_status_badge(:degraded),
-    do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+  defp planner_status_badge(:degraded), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
 
-  defp planner_status_badge(:offline),
-    do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+  defp planner_status_badge(:offline), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
 
-  defp planner_status_badge(_),
-    do: "bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400"
+  defp planner_status_badge(_), do: "bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400"
 
   defp planner_status_text(:healthy), do: "Operational"
   defp planner_status_text(:degraded), do: "Degraded"
@@ -911,8 +907,7 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
 
   defp complexity_class(:low), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
 
-  defp complexity_class(:medium),
-    do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+  defp complexity_class(:medium), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
 
   defp complexity_class(:high), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
 

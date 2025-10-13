@@ -7,15 +7,18 @@ defmodule PrismaticWeb.Security.AuthRateLimiter do
   """
 
   use GenServer
+
   require Logger
 
   @table_name :auth_rate_limits
-  @cleanup_interval :timer.minutes(5)
+  @cleanup_interval to_timeout(minute: 5)
 
   # Rate limit configuration
   @max_attempts 5
-  @window_seconds 300  # 5 minutes
-  @lockout_duration 900  # 15 minutes after max attempts
+  # 5 minutes
+  @window_seconds 300
+  # 15 minutes after max attempts
+  @lockout_duration 900
 
   ## Client API
 
@@ -85,11 +88,14 @@ defmodule PrismaticWeb.Security.AuthRateLimiter do
         else
           # Increment counter
           new_attempts = attempts + 1
-          new_locked_until = if new_attempts >= @max_attempts do
-            now + @lockout_duration
-          else
-            locked_until
-          end
+
+          new_locked_until =
+            if new_attempts >= @max_attempts do
+              now + @lockout_duration
+            else
+              locked_until
+            end
+
           :ets.insert(@table_name, {key, new_attempts, first_attempt, new_locked_until})
         end
     end
@@ -162,8 +168,7 @@ defmodule PrismaticWeb.Security.AuthRateLimiter do
 
   defp format_ip(ip) when is_binary(ip), do: ip
   defp format_ip({a, b, c, d}), do: "#{a}.#{b}.#{c}.#{d}"
-  defp format_ip({a, b, c, d, e, f, g, h}),
-    do: "#{a}:#{b}:#{c}:#{d}:#{e}:#{f}:#{g}:#{h}"
+  defp format_ip({a, b, c, d, e, f, g, h}), do: "#{a}:#{b}:#{c}:#{d}:#{e}:#{f}:#{g}:#{h}"
 
   defp schedule_cleanup do
     Process.send_after(self(), :cleanup, @cleanup_interval)
@@ -171,13 +176,11 @@ defmodule PrismaticWeb.Security.AuthRateLimiter do
 
   defp cleanup_expired_entries do
     now = System.system_time(:second)
-    expired_count = :ets.select_delete(@table_name, [
-      {{:"$1", :"$2", :"$3", :"$4"},
-       [{:andalso,
-         {:"/=", :"$4", nil},
-         {:<, :"$4", now}}],
-       [true]}
-    ])
+
+    expired_count =
+      :ets.select_delete(@table_name, [
+        {{:"$1", :"$2", :"$3", :"$4"}, [{:andalso, {:"/=", :"$4", nil}, {:<, :"$4", now}}], [true]}
+      ])
 
     if expired_count > 0 do
       Logger.debug("Cleaned up #{expired_count} expired rate limit entries")

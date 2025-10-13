@@ -14,7 +14,6 @@ defmodule PrismaticWeb.Apps.AppsLive do
   """
   use PrismaticWeb, :live_view
 
-  alias PrismaticWeb.Accounts.Permissions
   alias PrismaticWeb.Apps
   alias PrismaticWeb.Components.AppsComponents
 

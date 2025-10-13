@@ -67,6 +67,9 @@ defmodule PrismaticWeb.Endpoint do
   plug Plug.RequestId
   plug Plug.Telemetry, event_prefix: [:phoenix, :endpoint]
 
+  # Security headers
+  plug PrismaticWeb.Plugs.SecurityHeaders
+
   # Performance monitoring middleware
   plug PrismaticWeb.Plugs.PerformanceMonitor
   plug PrismaticWeb.Plugs.HealthCheck

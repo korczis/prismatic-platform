@@ -20,6 +20,9 @@ defmodule PrismaticWeb.McpLive do
   """
 
   use PrismaticWeb, :live_view
+
+  alias Prismatic.MCP.Blackboard
+
   require Logger
 
   @impl true
@@ -60,7 +63,7 @@ defmodule PrismaticWeb.McpLive do
 
   @impl true
   def handle_params(params, _url, socket) do
-    tab = Map.get(params, "tab", "overview") |> String.to_atom()
+    tab = params |> Map.get("tab", "overview") |> String.to_atom()
     {:noreply, assign(socket, :active_tab, tab)}
   end
 
@@ -89,9 +92,10 @@ defmodule PrismaticWeb.McpLive do
       timestamp: DateTime.utc_now()
     }
 
-    socket = update(socket, :recent_events, fn events ->
-      [event | Enum.take(events, 99)]
-    end)
+    socket =
+      update(socket, :recent_events, fn events ->
+        [event | Enum.take(events, 99)]
+      end)
 
     {:noreply, socket}
   end
@@ -105,51 +109,56 @@ defmodule PrismaticWeb.McpLive do
       timestamp: DateTime.utc_now()
     }
 
-    socket = update(socket, :recent_events, fn events ->
-      [event | Enum.take(events, 99)]
-    end)
+    socket =
+      update(socket, :recent_events, fn events ->
+        [event | Enum.take(events, 99)]
+      end)
 
     {:noreply, socket}
   end
 
   @impl true
   def handle_info({:chat_message, message_data}, socket) do
-    socket = update(socket, :chat_messages, fn messages ->
-      [message_data | Enum.take(messages, 49)]
-    end)
+    socket =
+      update(socket, :chat_messages, fn messages ->
+        [message_data | Enum.take(messages, 49)]
+      end)
 
     {:noreply, socket}
   end
 
   @impl true
   def handle_info({:coordination_message, message_data}, socket) do
-    socket = update(socket, :coordination_messages, fn messages ->
-      [message_data | Enum.take(messages, 49)]
-    end)
+    socket =
+      update(socket, :coordination_messages, fn messages ->
+        [message_data | Enum.take(messages, 49)]
+      end)
 
     {:noreply, socket}
   end
 
   @impl true
   def handle_info({:artifact_created, artifact_data}, socket) do
-    socket = update(socket, :artifacts, fn artifacts ->
-      [artifact_data | Enum.take(artifacts, 99)]
-    end)
+    socket =
+      update(socket, :artifacts, fn artifacts ->
+        [artifact_data | Enum.take(artifacts, 99)]
+      end)
 
     {:noreply, socket}
   end
 
   @impl true
   def handle_info({:agent_progress, progress_data}, socket) do
-    socket = update(socket, :agent_activity, fn agents ->
-      Enum.map(agents, fn agent ->
-        if agent.id == progress_data.agent_id do
-          Map.merge(agent, progress_data)
-        else
-          agent
-        end
+    socket =
+      update(socket, :agent_activity, fn agents ->
+        Enum.map(agents, fn agent ->
+          if agent.id == progress_data.agent_id do
+            Map.merge(agent, progress_data)
+          else
+            agent
+          end
+        end)
       end)
-    end)
 
     {:noreply, socket}
   end
@@ -207,18 +216,21 @@ defmodule PrismaticWeb.McpLive do
               </div>
               <div class="px-4 py-2 bg-indigo-100 dark:bg-indigo-900 rounded-lg">
                 <span class="text-lg font-semibold text-indigo-700 dark:text-indigo-300">
-                  🟢 <%= length(@instances) %> instances · 🟡 <%= length(@agent_activity) %> agents
+                  🟢 {length(@instances)} instances · 🟡 {length(@agent_activity)} agents
                 </span>
               </div>
             </div>
           </div>
         </div>
       </div>
-
-      <!-- Navigation Tabs (Flowbite Style) -->
+      
+    <!-- Navigation Tabs (Flowbite Style) -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
         <div class="bg-white dark:bg-gray-800 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700">
-          <nav class="flex flex-wrap gap-x-2 px-6 py-4 border-b border-gray-200 dark:border-gray-700" aria-label="Tabs">
+          <nav
+            class="flex flex-wrap gap-x-2 px-6 py-4 border-b border-gray-200 dark:border-gray-700"
+            aria-label="Tabs"
+          >
             <.flowbite_tab
               tab="overview"
               active_tab={@active_tab}
@@ -269,8 +281,8 @@ defmodule PrismaticWeb.McpLive do
           </nav>
         </div>
       </div>
-
-      <!-- Tab Content -->
+      
+    <!-- Tab Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <%= case @active_tab do %>
           <% :overview -> %>
@@ -309,7 +321,8 @@ defmodule PrismaticWeb.McpLive do
         "inline-flex items-center px-4 py-2 text-sm font-medium rounded-lg transition-colors",
         if(active,
           do: "bg-indigo-600 text-white",
-          else: "text-gray-500 hover:text-gray-700 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white"
+          else:
+            "text-gray-500 hover:text-gray-700 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white"
         )
       ]}
       aria-label={@label}
@@ -337,23 +350,23 @@ defmodule PrismaticWeb.McpLive do
       <!-- Connected Instances Card -->
       <div class="bg-white rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-gray-900">Connected Instances</h3>
-        <p class="mt-2 text-3xl font-bold text-blue-600"><%= length(@instances) %></p>
+        <p class="mt-2 text-3xl font-bold text-blue-600">{length(@instances)}</p>
         <p class="mt-1 text-sm text-gray-600">Active Claude instances</p>
       </div>
-
-      <!-- Blackboard Messages Card -->
+      
+    <!-- Blackboard Messages Card -->
       <div class="bg-white rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-gray-900">Blackboard Messages</h3>
         <p class="mt-2 text-3xl font-bold text-green-600">
-          <%= total_blackboard_messages(@blackboard_stats) %>
+          {total_blackboard_messages(@blackboard_stats)}
         </p>
         <p class="mt-1 text-sm text-gray-600">Across all frames</p>
       </div>
-
-      <!-- Recent Events Card -->
+      
+    <!-- Recent Events Card -->
       <div class="bg-white rounded-lg shadow p-6">
         <h3 class="text-lg font-medium text-gray-900">Recent Events</h3>
-        <p class="mt-2 text-3xl font-bold text-purple-600"><%= length(@recent_events) %></p>
+        <p class="mt-2 text-3xl font-bold text-purple-600">{length(@recent_events)}</p>
         <p class="mt-1 text-sm text-gray-600">Last 100 events</p>
       </div>
     </div>
@@ -401,15 +414,15 @@ defmodule PrismaticWeb.McpLive do
             <div class="px-6 py-4">
               <div class="flex items-center justify-between">
                 <div>
-                  <p class="text-sm font-medium text-gray-900"><%= instance.name %></p>
-                  <p class="text-xs text-gray-500"><%= instance.instance_id %></p>
+                  <p class="text-sm font-medium text-gray-900">{instance.name}</p>
+                  <p class="text-xs text-gray-500">{instance.instance_id}</p>
                 </div>
                 <div class="flex items-center space-x-4">
                   <span class="px-2 py-1 text-xs font-medium rounded-full bg-green-100 text-green-800">
                     Active
                   </span>
                   <span class="text-xs text-gray-500">
-                    <%= format_time_ago(instance.registered_at) %>
+                    {format_time_ago(instance.registered_at)}
                   </span>
                 </div>
               </div>
@@ -421,22 +434,22 @@ defmodule PrismaticWeb.McpLive do
     """
   end
 
-  defp render_blackboard(assigns) do
+  defp _render_blackboard(assigns) do
     ~H"""
     <div class="space-y-6">
       <%= for {frame, stats} <- @blackboard_stats do %>
         <div class="bg-white rounded-lg shadow p-6">
           <div class="flex items-center justify-between mb-4">
-            <h3 class="text-lg font-medium text-gray-900 capitalize"><%= frame %></h3>
+            <h3 class="text-lg font-medium text-gray-900 capitalize">{frame}</h3>
             <span class="px-3 py-1 text-sm font-medium rounded-full bg-blue-100 text-blue-800">
-              <%= stats.total %> messages
+              {stats.total} messages
             </span>
           </div>
           <div class="grid grid-cols-4 gap-4">
             <%= for {priority, count} <- stats.by_priority do %>
               <div>
-                <p class="text-xs text-gray-500 capitalize"><%= priority %></p>
-                <p class="text-lg font-semibold text-gray-900"><%= count %></p>
+                <p class="text-xs text-gray-500 capitalize">{priority}</p>
+                <p class="text-lg font-semibold text-gray-900">{count}</p>
               </div>
             <% end %>
           </div>
@@ -455,7 +468,7 @@ defmodule PrismaticWeb.McpLive do
     """
   end
 
-  defp render_chat(assigns) do
+  defp _render_chat(assigns) do
     ~H"""
     <div class="bg-white rounded-lg shadow">
       <div class="px-6 py-4 border-b border-gray-200">
@@ -471,14 +484,14 @@ defmodule PrismaticWeb.McpLive do
             <div class="flex items-start space-x-3">
               <div class="flex-shrink-0">
                 <span class={"px-2 py-1 text-xs font-medium rounded-full #{message_type_class(msg.message_type)}"}>
-                  <%= msg.message_type %>
+                  {msg.message_type}
                 </span>
               </div>
               <div class="flex-1 min-w-0">
-                <p class="text-sm text-gray-900"><%= msg.message %></p>
+                <p class="text-sm text-gray-900">{msg.message}</p>
                 <p class="text-xs text-gray-500 mt-1">
-                  <%= format_time_ago(msg.timestamp) %>
-                  <%= if msg.instance_id, do: " • #{msg.instance_id}" %>
+                  {format_time_ago(msg.timestamp)}
+                  {if msg.instance_id, do: " • #{msg.instance_id}"}
                 </p>
               </div>
             </div>
@@ -489,7 +502,7 @@ defmodule PrismaticWeb.McpLive do
     """
   end
 
-  defp render_events(assigns) do
+  defp _render_events(assigns) do
     ~H"""
     <div class="bg-white rounded-lg shadow">
       <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
@@ -509,9 +522,9 @@ defmodule PrismaticWeb.McpLive do
         <% else %>
           <%= for event <- @recent_events do %>
             <div class="text-xs font-mono bg-gray-50 p-2 rounded">
-              <span class="text-gray-500"><%= format_timestamp(event.timestamp) %></span>
-              <span class="text-blue-600 ml-2"><%= event.type %></span>
-              <span class="text-purple-600 ml-2"><%= event.event_type %></span>
+              <span class="text-gray-500">{format_timestamp(event.timestamp)}</span>
+              <span class="text-blue-600 ml-2">{event.type}</span>
+              <span class="text-purple-600 ml-2">{event.event_type}</span>
             </div>
           <% end %>
         <% end %>
@@ -522,7 +535,7 @@ defmodule PrismaticWeb.McpLive do
 
   # Helper functions
 
-  defp tab_class(active) do
+  defp _tab_class(active) do
     base = "whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"
 
     if active do
@@ -540,7 +553,9 @@ defmodule PrismaticWeb.McpLive do
 
   defp load_instances do
     case :ets.match(:mcp_instances, {:"$1", :"$2"}) do
-      [] -> []
+      [] ->
+        []
+
       matches ->
         Enum.map(matches, fn [instance_id, data] ->
           Map.put(data, :instance_id, instance_id)
@@ -551,19 +566,18 @@ defmodule PrismaticWeb.McpLive do
   end
 
   defp load_blackboard_stats do
-    frames = Prismatic.MCP.Blackboard.list_frames()
+    frames = Blackboard.list_frames()
 
-    Enum.map(frames, fn frame ->
-      case Prismatic.MCP.Blackboard.frame_stats(frame) do
+    Map.new(frames, fn frame ->
+      case Blackboard.frame_stats(frame) do
         {:ok, stats} -> {frame, stats}
         {:error, _} -> {frame, %{total: 0, by_priority: %{}}}
       end
     end)
-    |> Map.new()
   end
 
   defp load_recent_chat_messages do
-    case Prismatic.MCP.Blackboard.query("chat", limit: 50, order_by: :timestamp) do
+    case Blackboard.query("chat", limit: 50, order_by: :timestamp) do
       {:ok, messages} -> Enum.map(messages, & &1.value)
       {:error, _} -> []
     end
@@ -582,8 +596,8 @@ defmodule PrismaticWeb.McpLive do
     cond do
       seconds < 60 -> "#{seconds}s ago"
       seconds < 3600 -> "#{div(seconds, 60)}m ago"
-      seconds < 86400 -> "#{div(seconds, 3600)}h ago"
-      true -> "#{div(seconds, 86400)}d ago"
+      seconds < 86_400 -> "#{div(seconds, 3600)}h ago"
+      true -> "#{div(seconds, 86_400)}d ago"
     end
   end
 
@@ -594,10 +608,11 @@ defmodule PrismaticWeb.McpLive do
   # Missing helper functions for MCP dashboard
   defp load_agent_activity do
     # Load active agents from blackboard "agents" frame
-    case Prismatic.MCP.Blackboard.query("agents", limit: 20, order_by: :timestamp) do
+    case Blackboard.query("agents", limit: 20, order_by: :timestamp) do
       {:ok, entries} ->
         Enum.map(entries, fn entry ->
           value = entry.value || %{}
+
           %{
             id: Map.get(value, "agent_id", "unknown"),
             name: Map.get(value, "agent_name", "Unknown Agent"),
@@ -617,10 +632,11 @@ defmodule PrismaticWeb.McpLive do
 
   defp load_task_queue do
     # Load tasks from blackboard "tasks" frame
-    case Prismatic.MCP.Blackboard.query("tasks", limit: 50, order_by: :priority) do
+    case Blackboard.query("tasks", limit: 50, order_by: :priority) do
       {:ok, entries} ->
         Enum.map(entries, fn entry ->
           value = entry.value || %{}
+
           %{
             id: entry.id,
             title: Map.get(value, "title", "Untitled Task"),
@@ -640,10 +656,11 @@ defmodule PrismaticWeb.McpLive do
 
   defp load_artifacts do
     # Load artifacts from blackboard "artifacts" frame
-    case Prismatic.MCP.Blackboard.query("artifacts", limit: 100, order_by: :timestamp) do
+    case Blackboard.query("artifacts", limit: 100, order_by: :timestamp) do
       {:ok, entries} ->
         Enum.map(entries, fn entry ->
           value = entry.value || %{}
+
           %{
             id: entry.id,
             name: Map.get(value, "artifact_name", "Unnamed Artifact"),
@@ -678,7 +695,7 @@ defmodule PrismaticWeb.McpLive do
     # Load system performance metrics
     %{
       cpu: get_cpu_usage(),
-      memory: :erlang.memory(:total) / 1_024 / 1_024 |> Float.round(2),
+      memory: Float.round(:erlang.memory(:total) / 1_024 / 1_024, 2),
       process_count: :erlang.system_info(:process_count),
       active_connections: length(load_instances()),
       operations_per_second: 0
@@ -736,7 +753,7 @@ defmodule PrismaticWeb.McpLive do
         <div class="flex items-center justify-between">
           <h3 class="text-lg font-medium text-gray-900 dark:text-white">Task Queue</h3>
           <span class="px-3 py-1 text-sm font-semibold rounded-full bg-indigo-100 dark:bg-indigo-900 text-indigo-700 dark:text-indigo-300">
-            <%= length(@task_queue) %> tasks
+            {length(@task_queue)} tasks
           </span>
         </div>
       </div>
@@ -746,7 +763,9 @@ defmodule PrismaticWeb.McpLive do
           <div class="px-6 py-12 text-center">
             <div class="text-4xl mb-3">📋</div>
             <p class="text-gray-500 dark:text-gray-400">No tasks in queue</p>
-            <p class="text-sm text-gray-400 dark:text-gray-500 mt-1">Tasks will appear here when agents are coordinating work</p>
+            <p class="text-sm text-gray-400 dark:text-gray-500 mt-1">
+              Tasks will appear here when agents are coordinating work
+            </p>
           </div>
         <% else %>
           <%= for task <- @task_queue do %>
@@ -758,25 +777,25 @@ defmodule PrismaticWeb.McpLive do
                       "px-2 py-1 text-xs font-medium rounded",
                       priority_badge_class(task.priority)
                     ]}>
-                      <%= task.priority %>
+                      {task.priority}
                     </span>
                     <span class={[
                       "px-2 py-1 text-xs font-medium rounded",
                       status_badge_class(task.status)
                     ]}>
-                      <%= task.status %>
+                      {task.status}
                     </span>
                   </div>
-                  <p class="text-sm font-medium text-gray-900 dark:text-white"><%= task.title %></p>
+                  <p class="text-sm font-medium text-gray-900 dark:text-white">{task.title}</p>
                   <%= if task.assigned_to do %>
                     <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                      Assigned to: <%= task.assigned_to %>
+                      Assigned to: {task.assigned_to}
                     </p>
                   <% end %>
                 </div>
                 <div class="ml-4 text-right">
                   <p class="text-xs text-gray-500 dark:text-gray-400">
-                    <%= format_time_ago(task.created_at) %>
+                    {format_time_ago(task.created_at)}
                   </p>
                 </div>
               </div>
@@ -795,7 +814,7 @@ defmodule PrismaticWeb.McpLive do
         <div class="flex items-center justify-between">
           <h3 class="text-lg font-medium text-gray-900 dark:text-white">Coordination Messages</h3>
           <span class="px-3 py-1 text-sm font-semibold rounded-full bg-purple-100 dark:bg-purple-900 text-purple-700 dark:text-purple-300">
-            <%= length(@coordination_messages) %> messages
+            {length(@coordination_messages)} messages
           </span>
         </div>
       </div>
@@ -805,7 +824,9 @@ defmodule PrismaticWeb.McpLive do
           <div class="text-center py-8">
             <div class="text-4xl mb-3">💬</div>
             <p class="text-gray-500 dark:text-gray-400">No coordination messages</p>
-            <p class="text-sm text-gray-400 dark:text-gray-500 mt-1">Agent-to-agent coordination will appear here</p>
+            <p class="text-sm text-gray-400 dark:text-gray-500 mt-1">
+              Agent-to-agent coordination will appear here
+            </p>
           </div>
         <% else %>
           <%= for msg <- @coordination_messages do %>
@@ -813,31 +834,33 @@ defmodule PrismaticWeb.McpLive do
               <div class="flex-shrink-0">
                 <div class="w-8 h-8 rounded-full bg-purple-100 dark:bg-purple-900 flex items-center justify-center">
                   <span class="text-purple-600 dark:text-purple-300 text-sm font-semibold">
-                    <%= String.first(msg.from || "?") %>
+                    {String.first(msg.from || "?")}
                   </span>
                 </div>
               </div>
               <div class="flex-1 min-w-0">
                 <div class="flex items-center space-x-2 mb-1">
                   <p class="text-sm font-medium text-gray-900 dark:text-white">
-                    <%= msg.from || "Unknown" %>
+                    {msg.from || "Unknown"}
                   </p>
                   <%= if msg.to do %>
                     <span class="text-gray-400 dark:text-gray-500">→</span>
                     <p class="text-sm text-gray-600 dark:text-gray-400">
-                      <%= msg.to %>
+                      {msg.to}
                     </p>
                   <% end %>
                   <span class="text-xs text-gray-500 dark:text-gray-400">
-                    <%= format_time_ago(msg.timestamp || DateTime.utc_now()) %>
+                    {format_time_ago(msg.timestamp || DateTime.utc_now())}
                   </span>
                 </div>
-                <p class="text-sm text-gray-700 dark:text-gray-300"><%= msg.message || msg.content || "No message" %></p>
+                <p class="text-sm text-gray-700 dark:text-gray-300">
+                  {msg.message || msg.content || "No message"}
+                </p>
                 <%= if msg.metadata do %>
                   <div class="mt-2 flex flex-wrap gap-1">
                     <%= for {key, value} <- msg.metadata do %>
                       <span class="inline-flex items-center px-2 py-0.5 text-xs rounded bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-300">
-                        <%= key %>: <%= inspect(value) %>
+                        {key}: {inspect(value)}
                       </span>
                     <% end %>
                   </div>
@@ -858,7 +881,7 @@ defmodule PrismaticWeb.McpLive do
         <div class="flex items-center justify-between">
           <h3 class="text-lg font-medium text-gray-900 dark:text-white">Shared Artifacts</h3>
           <span class="px-3 py-1 text-sm font-semibold rounded-full bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300">
-            <%= length(@artifacts) %> artifacts
+            {length(@artifacts)} artifacts
           </span>
         </div>
       </div>
@@ -868,7 +891,9 @@ defmodule PrismaticWeb.McpLive do
           <div class="text-center py-8">
             <div class="text-4xl mb-3">📦</div>
             <p class="text-gray-500 dark:text-gray-400">No artifacts yet</p>
-            <p class="text-sm text-gray-400 dark:text-gray-500 mt-1">Generated files, reports, and code will appear here</p>
+            <p class="text-sm text-gray-400 dark:text-gray-500 mt-1">
+              Generated files, reports, and code will appear here
+            </p>
           </div>
         <% else %>
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -877,35 +902,35 @@ defmodule PrismaticWeb.McpLive do
                 <div class="flex items-start space-x-3">
                   <div class="flex-shrink-0">
                     <div class="w-10 h-10 rounded bg-gray-100 dark:bg-gray-600 flex items-center justify-center">
-                      <span class="text-2xl"><%= artifact_icon(artifact.type) %></span>
+                      <span class="text-2xl">{artifact_icon(artifact.type)}</span>
                     </div>
                   </div>
                   <div class="flex-1 min-w-0">
                     <p class="text-sm font-medium text-gray-900 dark:text-white truncate">
-                      <%= artifact.name %>
+                      {artifact.name}
                     </p>
                     <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                      <%= artifact.type %>
+                      {artifact.type}
                     </p>
                     <%= if artifact.agent do %>
                       <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">
-                        By: <%= artifact.agent %>
+                        By: {artifact.agent}
                       </p>
                     <% end %>
                     <%= if artifact.size do %>
                       <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">
-                        Size: <%= format_bytes(artifact.size) %>
+                        Size: {format_bytes(artifact.size)}
                       </p>
                     <% end %>
                     <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">
-                      <%= format_time_ago(artifact.created_at) %>
+                      {format_time_ago(artifact.created_at)}
                     </p>
                   </div>
                 </div>
                 <%= if artifact.path do %>
                   <div class="mt-3 pt-3 border-t border-gray-200 dark:border-gray-600">
                     <p class="text-xs font-mono text-gray-600 dark:text-gray-400 truncate">
-                      <%= artifact.path %>
+                      {artifact.path}
                     </p>
                   </div>
                 <% end %>
@@ -930,63 +955,65 @@ defmodule PrismaticWeb.McpLive do
             <span class="text-2xl">💻</span>
           </div>
           <p class="text-3xl font-bold text-gray-900 dark:text-white">
-            <%= @system_metrics.cpu %>%
+            {@system_metrics.cpu}%
           </p>
           <div class="mt-2 w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
             <div class="bg-blue-600 h-2 rounded-full" style={"width: #{@system_metrics.cpu}%"}></div>
           </div>
         </div>
-
-        <!-- Memory Usage -->
+        
+    <!-- Memory Usage -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 p-6">
           <div class="flex items-center justify-between mb-2">
             <h4 class="text-sm font-medium text-gray-600 dark:text-gray-400">Memory</h4>
             <span class="text-2xl">🧠</span>
           </div>
           <p class="text-3xl font-bold text-gray-900 dark:text-white">
-            <%= @system_metrics.memory %> MB
+            {@system_metrics.memory} MB
           </p>
           <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">
             Total memory used
           </p>
         </div>
-
-        <!-- Process Count -->
+        
+    <!-- Process Count -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 p-6">
           <div class="flex items-center justify-between mb-2">
             <h4 class="text-sm font-medium text-gray-600 dark:text-gray-400">Processes</h4>
             <span class="text-2xl">⚙️</span>
           </div>
           <p class="text-3xl font-bold text-gray-900 dark:text-white">
-            <%= @system_metrics.process_count %>
+            {@system_metrics.process_count}
           </p>
           <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">
             Active BEAM processes
           </p>
         </div>
-
-        <!-- Active Connections -->
+        
+    <!-- Active Connections -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 p-6">
           <div class="flex items-center justify-between mb-2">
             <h4 class="text-sm font-medium text-gray-600 dark:text-gray-400">Connections</h4>
             <span class="text-2xl">🔌</span>
           </div>
           <p class="text-3xl font-bold text-gray-900 dark:text-white">
-            <%= @system_metrics.active_connections %>
+            {@system_metrics.active_connections}
           </p>
           <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">
             Claude instances
           </p>
         </div>
       </div>
-
-      <!-- Real-time Charts -->
+      
+    <!-- Real-time Charts -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 p-6">
         <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Real-time Performance</h3>
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <!-- CPU & Memory Chart -->
           <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-4">
-            <h4 class="text-sm font-medium text-gray-600 dark:text-gray-400 mb-3">System Resources (60s)</h4>
+            <h4 class="text-sm font-medium text-gray-600 dark:text-gray-400 mb-3">
+              System Resources (60s)
+            </h4>
             <div class="h-48">
               <canvas
                 id="mcp-system-chart"
@@ -997,10 +1024,12 @@ defmodule PrismaticWeb.McpLive do
               </canvas>
             </div>
           </div>
-
-          <!-- Agent & Task Activity Chart -->
+          
+    <!-- Agent & Task Activity Chart -->
           <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-4">
-            <h4 class="text-sm font-medium text-gray-600 dark:text-gray-400 mb-3">Agent Activity (60s)</h4>
+            <h4 class="text-sm font-medium text-gray-600 dark:text-gray-400 mb-3">
+              Agent Activity (60s)
+            </h4>
             <div class="h-48">
               <canvas
                 id="mcp-activity-chart"
@@ -1013,28 +1042,30 @@ defmodule PrismaticWeb.McpLive do
           </div>
         </div>
       </div>
-
-      <!-- System Information -->
+      
+    <!-- System Information -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 p-6">
         <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">System Information</h3>
         <dl class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="border-b border-gray-200 dark:border-gray-700 pb-3">
             <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Elixir Version</dt>
-            <dd class="mt-1 text-sm text-gray-900 dark:text-white"><%= System.version() %></dd>
+            <dd class="mt-1 text-sm text-gray-900 dark:text-white">{System.version()}</dd>
           </div>
           <div class="border-b border-gray-200 dark:border-gray-700 pb-3">
             <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">OTP Version</dt>
-            <dd class="mt-1 text-sm text-gray-900 dark:text-white"><%= :erlang.system_info(:otp_release) %></dd>
+            <dd class="mt-1 text-sm text-gray-900 dark:text-white">
+              {:erlang.system_info(:otp_release)}
+            </dd>
           </div>
           <div class="border-b border-gray-200 dark:border-gray-700 pb-3">
             <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Uptime</dt>
             <dd class="mt-1 text-sm text-gray-900 dark:text-white">
-              <%= format_uptime(:erlang.statistics(:wall_clock) |> elem(0)) %>
+              {format_uptime(:erlang.statistics(:wall_clock) |> elem(0))}
             </dd>
           </div>
           <div class="border-b border-gray-200 dark:border-gray-700 pb-3">
             <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Node Name</dt>
-            <dd class="mt-1 text-sm text-gray-900 dark:text-white font-mono"><%= Node.self() %></dd>
+            <dd class="mt-1 text-sm text-gray-900 dark:text-white font-mono">{Node.self()}</dd>
           </div>
         </dl>
       </div>

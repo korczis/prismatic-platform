@@ -504,8 +504,8 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
           </div>
         </div>
       </div>
-
-      <!-- Main Content -->
+      
+    <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <!-- Operations List -->
@@ -524,7 +524,8 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
                       "w-full text-left p-3 rounded-lg transition-colors",
                       "flex items-start space-x-3",
                       if(@selected_operation && @selected_operation.id == operation.id,
-                        do: "bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-700",
+                        do:
+                          "bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-700",
                         else:
                           "hover:bg-gray-50 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700"
                       )
@@ -561,8 +562,8 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
               </div>
             </div>
           </div>
-
-          <!-- Operation Details and Execution -->
+          
+    <!-- Operation Details and Execution -->
           <div class="lg:col-span-2">
             <%= if @selected_operation do %>
               <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
@@ -590,8 +591,8 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
                     </div>
                   </div>
                 </div>
-
-                <!-- Operation Parameters -->
+                
+    <!-- Operation Parameters -->
                 <div class="px-6 py-4">
                   <h4 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-4">
                     Operation Parameters
@@ -617,8 +618,8 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
                       <% end %>
                     </div>
                   </form>
-
-                  <!-- Execute Button -->
+                  
+    <!-- Execute Button -->
                   <div class="mt-6">
                     <button
                       phx-click="execute_operation"
@@ -642,8 +643,8 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
                     </button>
                   </div>
                 </div>
-
-                <!-- Execution Results -->
+                
+    <!-- Execution Results -->
                 <%= if @execution_result do %>
                   <div class="px-6 py-4 border-t border-gray-200 dark:border-gray-700">
                     <div class="flex items-center justify-between mb-4">
@@ -733,7 +734,7 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
         {:ok,
          %{
            type: :scan,
-           scan_id: "scan_" <> :crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower),
+           scan_id: Base.encode16("scan_" <> :crypto.strong_rand_bytes(8), case: :lower),
            target: params["target"],
            scan_type: params["scan_type"],
            status: "completed",
@@ -746,17 +747,18 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
              informational: :rand.uniform(15)
            },
            categories_scanned: params["scan_categories"],
-           findings: Enum.map(1..min(vulnerability_count, 5), fn i ->
-             %{
-               id: "VULN-#{String.pad_leading(to_string(i), 4, "0")}",
-               title: "Sample Vulnerability #{i}",
-               severity: Enum.random(["critical", "high", "medium", "low"]),
-               cvss_score: :rand.uniform(10) * 1.0,
-               cve: "CVE-2024-#{:rand.uniform(9999)}",
-               description: "Vulnerability description here",
-               remediation: "Apply security patch or update"
-             }
-           end),
+           findings:
+             Enum.map(1..min(vulnerability_count, 5), fn i ->
+               %{
+                 id: "VULN-#{String.pad_leading(to_string(i), 4, "0")}",
+                 title: "Sample Vulnerability #{i}",
+                 severity: Enum.random(["critical", "high", "medium", "low"]),
+                 cvss_score: :rand.uniform(10) * 1.0,
+                 cve: "CVE-2024-#{:rand.uniform(9999)}",
+                 description: "Vulnerability description here",
+                 remediation: "Apply security patch or update"
+               }
+             end),
            scan_metrics: %{
              duration_seconds: :rand.uniform(600) + 120,
              hosts_scanned: :rand.uniform(10) + 1,
@@ -769,7 +771,7 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
         {:ok,
          %{
            type: :mitigation,
-           mitigation_id: "mit_" <> :crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower),
+           mitigation_id: Base.encode16("mit_" <> :crypto.strong_rand_bytes(8), case: :lower),
            threat_type: params["threat_type"],
            response_level: params["response_level"],
            status: "contained",
@@ -805,7 +807,7 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
         {:ok,
          %{
            type: :assessment,
-           assessment_id: "assess_" <> :crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower),
+           assessment_id: Base.encode16("assess_" <> :crypto.strong_rand_bytes(8), case: :lower),
            scope: params["assessment_scope"],
            status: "completed",
            overall_score: :rand.uniform(40) + 50,
@@ -817,13 +819,15 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
              low: :rand.uniform(25),
              total: :rand.uniform(50) + 10
            },
-           compliance: Map.new(params["compliance_frameworks"] || [], fn framework ->
-             {framework, %{
-               compliant: :rand.uniform(100) > 30,
-               score: :rand.uniform(100),
-               gaps: :rand.uniform(10) + 2
-             }}
-           end),
+           compliance:
+             Map.new(params["compliance_frameworks"] || [], fn framework ->
+               {framework,
+                %{
+                  compliant: :rand.uniform(100) > 30,
+                  score: :rand.uniform(100),
+                  gaps: :rand.uniform(10) + 2
+                }}
+             end),
            top_risks: [
              %{
                risk: "Unpatched software vulnerabilities",
@@ -864,7 +868,7 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
         {:ok,
          %{
            type: :incident,
-           incident_id: "inc_" <> :crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower),
+           incident_id: Base.encode16("inc_" <> :crypto.strong_rand_bytes(8), case: :lower),
            incident_type: params["incident_type"],
            severity: params["severity"],
            status: "contained",
@@ -886,7 +890,7 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
              data_compromised: false,
              downtime_minutes: :rand.uniform(30),
              users_impacted: :rand.uniform(100),
-             estimated_cost: "$#{:rand.uniform(50000)}"
+             estimated_cost: "$#{:rand.uniform(50_000)}"
            },
            root_cause: "Initial analysis suggests external attack vector",
            lessons_learned: [
@@ -907,7 +911,7 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
         {:ok,
          %{
            type: :hardening,
-           hardening_id: "hard_" <> :crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower),
+           hardening_id: Base.encode16("hard_" <> :crypto.strong_rand_bytes(8), case: :lower),
            target: params["hardening_target"],
            level: params["hardening_level"],
            status: "completed",
@@ -946,7 +950,7 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
         {:ok,
          %{
            type: :pentest,
-           test_id: "pentest_" <> :crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower),
+           test_id: Base.encode16("pentest_" <> :crypto.strong_rand_bytes(8), case: :lower),
            test_type: params["test_type"],
            methodology: params["methodology"],
            status: "completed",
@@ -1474,7 +1478,10 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
         <div class="space-y-2">
           <%= for {area, improvement} <- @result.security_improvements do %>
             <div class="flex items-start bg-white dark:bg-gray-800 p-2 rounded">
-              <.icon name="hero-check-circle" class="h-4 w-4 mr-2 text-green-500 flex-shrink-0 mt-0.5" />
+              <.icon
+                name="hero-check-circle"
+                class="h-4 w-4 mr-2 text-green-500 flex-shrink-0 mt-0.5"
+              />
               <div class="flex-1">
                 <span class="text-sm font-medium text-gray-900 dark:text-white">
                   {area |> to_string() |> String.replace("_", " ") |> String.capitalize()}:
@@ -1622,17 +1629,13 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
 
   # Helper functions
 
-  defp system_status_class(:operational),
-    do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+  defp system_status_class(:operational), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
 
-  defp system_status_class(:degraded),
-    do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+  defp system_status_class(:degraded), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
 
-  defp system_status_class(:offline),
-    do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+  defp system_status_class(:offline), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
 
-  defp system_status_class(_),
-    do: "bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400"
+  defp system_status_class(_), do: "bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400"
 
   defp system_status_text(:operational), do: "Operational"
   defp system_status_text(:degraded), do: "Degraded"
@@ -1640,53 +1643,39 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
   defp system_status_text(:checking), do: "Checking..."
   defp system_status_text(_), do: "Unknown"
 
-  defp risk_level_class("low"),
-    do: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
+  defp risk_level_class("low"), do: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
 
-  defp risk_level_class("medium"),
-    do: "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400"
+  defp risk_level_class("medium"), do: "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400"
 
-  defp risk_level_class("high"),
-    do: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"
+  defp risk_level_class("high"), do: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"
 
   defp risk_level_class(_), do: "bg-gray-100 text-gray-700"
 
-  defp risk_badge_class("low"),
-    do: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300"
+  defp risk_badge_class("low"), do: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300"
 
-  defp risk_badge_class("medium"),
-    do: "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300"
+  defp risk_badge_class("medium"), do: "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300"
 
-  defp risk_badge_class("high"),
-    do: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300"
+  defp risk_badge_class("high"), do: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300"
 
-  defp risk_badge_class("critical"),
-    do: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300"
+  defp risk_badge_class("critical"), do: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300"
 
   defp risk_badge_class(_), do: "bg-gray-100 text-gray-700"
 
-  defp severity_badge_class("critical"),
-    do: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300"
+  defp severity_badge_class("critical"), do: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300"
 
-  defp severity_badge_class("high"),
-    do: "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300"
+  defp severity_badge_class("high"), do: "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300"
 
-  defp severity_badge_class("medium"),
-    do: "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300"
+  defp severity_badge_class("medium"), do: "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300"
 
-  defp severity_badge_class("low"),
-    do: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300"
+  defp severity_badge_class("low"), do: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300"
 
   defp severity_badge_class(_), do: "bg-gray-100 text-gray-700"
 
-  defp priority_badge_class("critical"),
-    do: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300"
+  defp priority_badge_class("critical"), do: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300"
 
-  defp priority_badge_class("high"),
-    do: "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300"
+  defp priority_badge_class("high"), do: "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300"
 
-  defp priority_badge_class("medium"),
-    do: "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300"
+  defp priority_badge_class("medium"), do: "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300"
 
   defp priority_badge_class(_), do: "bg-blue-100 text-blue-700"
 end

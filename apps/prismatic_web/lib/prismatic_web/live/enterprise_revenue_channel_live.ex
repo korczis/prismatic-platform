@@ -7,8 +7,6 @@ defmodule PrismaticWeb.EnterpriseRevenueChannelLive do
   """
   use PrismaticWeb, :live_view
 
-  import PrismaticWeb.Components.Navigation
-
   def __live__, do: %{layout: {PrismaticWeb.Layouts, :app}}
 
   @impl true

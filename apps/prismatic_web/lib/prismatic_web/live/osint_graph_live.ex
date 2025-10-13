@@ -12,8 +12,6 @@ defmodule PrismaticWeb.OsintGraphLive do
 
   use PrismaticWeb, :live_view
 
-  import PrismaticWeb.Navigation
-
   require Logger
 
   # Import OSINT context for entity management

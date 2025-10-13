@@ -1,4 +1,4 @@
-defmodule PrismaticKernel.AiPlatform do
+defmodule Prismatic.Kernel.AiPlatform do
   @moduledoc """
   Main AI Platform Coordinator GenServer for comprehensive AI system integration.
 
@@ -29,7 +29,7 @@ defmodule PrismaticKernel.AiPlatform do
   use GenServer
   require Logger
 
-  alias PrismaticKernel.AiPlatform.{
+  alias Prismatic.Kernel.AiPlatform.{
     PromptGenerator,
     AgentDeployer,
     BlackboardSync,
@@ -100,7 +100,7 @@ defmodule PrismaticKernel.AiPlatform do
   @impl true
   def init(opts) do
     # Subscribe to system events
-    Phoenix.PubSub.subscribe(PrismaticKernel.PubSub, "kernel:*")
+    Phoenix.PubSub.subscribe(Prismatic.Kernel.PubSub, "kernel:*")
     Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "llm_hub")
     Phoenix.PubSub.subscribe(Prismatic.PubSub, "blackboard:*")
     Phoenix.PubSub.subscribe(Prismatic.AgentPubSub, "agent:*")
@@ -339,7 +339,7 @@ defmodule PrismaticKernel.AiPlatform do
 
     # Broadcast metrics update
     Phoenix.PubSub.broadcast(
-      PrismaticKernel.PubSub,
+      Prismatic.Kernel.PubSub,
       "ai_platform:metrics",
       {:metrics_update, metrics}
     )
@@ -378,7 +378,7 @@ defmodule PrismaticKernel.AiPlatform do
 
         # Broadcast workflow completion
         Phoenix.PubSub.broadcast(
-          PrismaticKernel.PubSub,
+          Prismatic.Kernel.PubSub,
           "ai_platform:workflows",
           {:workflow_complete, workflow_id, updated_workflow}
         )
@@ -466,7 +466,7 @@ defmodule PrismaticKernel.AiPlatform do
     }
 
     Phoenix.PubSub.broadcast(
-      PrismaticKernel.PubSub,
+      Prismatic.Kernel.PubSub,
       "ai_platform:status",
       {:ai_platform_update, status_update}
     )

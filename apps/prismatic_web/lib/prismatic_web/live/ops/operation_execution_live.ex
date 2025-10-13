@@ -68,8 +68,8 @@ defmodule PrismaticWeb.Ops.OperationExecutionLive do
   use PrismaticWeb, :live_view
 
   alias Prismatic.Operations.Executor
-  alias Prismatic.Operations.Storage
   alias Prismatic.Operations.Registry
+  alias Prismatic.Operations.Storage
 
   @refresh_interval 1_000
 
@@ -186,7 +186,7 @@ defmodule PrismaticWeb.Ops.OperationExecutionLive do
   end
 
   @impl true
-  def handle_info({:execution_complete, execution_id, result}, socket) do
+  def handle_info({:execution_complete, execution_id, _result}, socket) do
     if execution_id == socket.assigns.execution_id do
       execution = Storage.get_execution(execution_id)
 
@@ -196,14 +196,16 @@ defmodule PrismaticWeb.Ops.OperationExecutionLive do
        |> assign(:execution, execution)
        |> assign(:progress, 100)
        |> load_recent_executions()
-       |> push_navigate(to: get_execution_route(socket.assigns.operation_category, socket.assigns.operation_id, execution_id))}
+       |> push_navigate(
+         to: get_execution_route(socket.assigns.operation_category, socket.assigns.operation_id, execution_id)
+       )}
     else
       {:noreply, socket}
     end
   end
 
   @impl true
-  def handle_info({:execution_failed, execution_id, error}, socket) do
+  def handle_info({:execution_failed, execution_id, _error}, socket) do
     if execution_id == socket.assigns.execution_id do
       execution = Storage.get_execution(execution_id)
 
@@ -223,10 +225,10 @@ defmodule PrismaticWeb.Ops.OperationExecutionLive do
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
       <%= if @execution_id && @execution do %>
         <!-- Result View -->
-        <%= render_result_view(assigns) %>
+        {render_result_view(assigns)}
       <% else %>
         <!-- Execution View -->
-        <%= render_execution_view(assigns) %>
+        {render_execution_view(assigns)}
       <% end %>
     </div>
     """
@@ -295,8 +297,8 @@ defmodule PrismaticWeb.Ops.OperationExecutionLive do
                   </div>
                 </div>
               </div>
-
-              <!-- Parameters Form -->
+              
+    <!-- Parameters Form -->
               <%= if length(@operation_spec.parameters) > 0 do %>
                 <div class="px-6 py-4">
                   <h4 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-4">
@@ -325,8 +327,8 @@ defmodule PrismaticWeb.Ops.OperationExecutionLive do
                   </form>
                 </div>
               <% end %>
-
-              <!-- Execution Progress -->
+              
+    <!-- Execution Progress -->
               <%= if @executing do %>
                 <div class="px-6 py-4 border-t border-gray-200 dark:border-gray-700">
                   <div class="flex items-center justify-between mb-4">
@@ -345,8 +347,8 @@ defmodule PrismaticWeb.Ops.OperationExecutionLive do
                     >
                     </div>
                   </div>
-
-                  <!-- Live Logs -->
+                  
+    <!-- Live Logs -->
                   <%= if length(@execution_logs) > 0 do %>
                     <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-3 max-h-32 overflow-y-auto">
                       <%= for log <- Enum.take(@execution_logs, -10) do %>
@@ -356,8 +358,8 @@ defmodule PrismaticWeb.Ops.OperationExecutionLive do
                       <% end %>
                     </div>
                   <% end %>
-
-                  <!-- Cancel Button -->
+                  
+    <!-- Cancel Button -->
                   <div class="mt-4">
                     <button
                       phx-click="cancel_execution"
@@ -381,8 +383,8 @@ defmodule PrismaticWeb.Ops.OperationExecutionLive do
               <% end %>
             </div>
           </div>
-
-          <!-- Recent Executions Sidebar -->
+          
+    <!-- Recent Executions Sidebar -->
           <div class="lg:col-span-1">
             <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
               <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
@@ -459,7 +461,9 @@ defmodule PrismaticWeb.Ops.OperationExecutionLive do
                 <span>{format_operation_name(@operation_id)} Result</span>
               </h1>
               <p class="text-sm text-gray-600 dark:text-gray-300 mt-1">
-                Execution #{String.slice(@execution_id, -8, 8)} • {format_timestamp(@execution.started_at)}
+                Execution #{String.slice(@execution_id, -8, 8)} • {format_timestamp(
+                  @execution.started_at
+                )}
               </p>
             </div>
           </div>
@@ -493,7 +497,10 @@ defmodule PrismaticWeb.Ops.OperationExecutionLive do
               <% else %>
                 <div class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4">
                   <div class="flex items-start space-x-3">
-                    <.icon name="hero-exclamation-circle" class="h-5 w-5 text-red-600 dark:text-red-400 mt-0.5" />
+                    <.icon
+                      name="hero-exclamation-circle"
+                      class="h-5 w-5 text-red-600 dark:text-red-400 mt-0.5"
+                    />
                     <div>
                       <h5 class="text-sm font-medium text-red-800 dark:text-red-200">
                         Execution Failed
@@ -508,8 +515,8 @@ defmodule PrismaticWeb.Ops.OperationExecutionLive do
             </div>
           </div>
         </div>
-
-        <!-- Execution Details Sidebar -->
+        
+    <!-- Execution Details Sidebar -->
         <div class="lg:col-span-1">
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4 mb-4">
             <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
@@ -525,35 +532,43 @@ defmodule PrismaticWeb.Ops.OperationExecutionLive do
                 </dd>
               </div>
               <div>
-                <dt class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Started</dt>
+                <dt class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">
+                  Started
+                </dt>
                 <dd class="mt-1 text-sm text-gray-900 dark:text-white">
                   {format_timestamp(@execution.started_at)}
                 </dd>
               </div>
               <%= if @execution.completed_at do %>
                 <div>
-                  <dt class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Completed</dt>
+                  <dt class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">
+                    Completed
+                  </dt>
                   <dd class="mt-1 text-sm text-gray-900 dark:text-white">
                     {format_timestamp(@execution.completed_at)}
                   </dd>
                 </div>
               <% end %>
               <div>
-                <dt class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Duration</dt>
+                <dt class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">
+                  Duration
+                </dt>
                 <dd class="mt-1 text-sm text-gray-900 dark:text-white">
                   {format_duration(@execution.duration)}
                 </dd>
               </div>
               <div>
-                <dt class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Execution ID</dt>
+                <dt class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">
+                  Execution ID
+                </dt>
                 <dd class="mt-1 text-xs text-gray-500 dark:text-gray-400 font-mono">
                   {@execution.id}
                 </dd>
               </div>
             </div>
           </div>
-
-          <!-- Used Parameters -->
+          
+    <!-- Used Parameters -->
           <%= if @execution.parameters && map_size(@execution.parameters) > 0 do %>
             <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
               <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
@@ -562,7 +577,9 @@ defmodule PrismaticWeb.Ops.OperationExecutionLive do
               <div class="space-y-2">
                 <%= for {key, value} <- @execution.parameters do %>
                   <div>
-                    <dt class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">{key}</dt>
+                    <dt class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">
+                      {key}
+                    </dt>
                     <dd class="mt-1 text-sm text-gray-900 dark:text-white">
                       {format_parameter_value(value)}
                     </dd>
@@ -580,7 +597,7 @@ defmodule PrismaticWeb.Ops.OperationExecutionLive do
   # Private functions
 
   defp start_execution(socket) do
-    execution_id = "exec_#{:crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower)}"
+    execution_id = "exec_#{8 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)}"
 
     # Create execution record
     execution = %{
@@ -601,7 +618,12 @@ defmodule PrismaticWeb.Ops.OperationExecutionLive do
 
     # Start execution in background
     Task.async(fn ->
-      simulate_execution(execution_id, socket.assigns.operation_category, socket.assigns.operation_id, socket.assigns.form_params)
+      simulate_execution(
+        execution_id,
+        socket.assigns.operation_category,
+        socket.assigns.operation_id,
+        socket.assigns.form_params
+      )
     end)
 
     socket
@@ -625,8 +647,12 @@ defmodule PrismaticWeb.Ops.OperationExecutionLive do
 
     for {progress, message} <- progress_steps do
       log = %{timestamp: DateTime.utc_now(), message: message}
-      Phoenix.PubSub.broadcast(Prismatic.PubSub, "operation_executions",
-        {:execution_progress, execution_id, progress, [log]})
+
+      Phoenix.PubSub.broadcast(
+        Prismatic.PubSub,
+        "operation_executions",
+        {:execution_progress, execution_id, progress, [log]}
+      )
 
       # Random delay to simulate work
       :timer.sleep(:rand.uniform(1000) + 500)
@@ -647,8 +673,7 @@ defmodule PrismaticWeb.Ops.OperationExecutionLive do
     Storage.update_execution(execution_id, execution)
 
     # Notify completion
-    Phoenix.PubSub.broadcast(Prismatic.PubSub, "operation_executions",
-      {:execution_complete, execution_id, result})
+    Phoenix.PubSub.broadcast(Prismatic.PubSub, "operation_executions", {:execution_complete, execution_id, result})
   end
 
   defp generate_mock_result(category, operation_id, _params) do
@@ -703,11 +728,11 @@ defmodule PrismaticWeb.Ops.OperationExecutionLive do
   end
 
   defp get_operation_route(category, operation_id) do
-    "/ops/#{category}/#{operation_id |> String.replace("_", "-")}"
+    "/ops/#{category}/#{String.replace(operation_id, "_", "-")}"
   end
 
   defp get_execution_route(category, operation_id, execution_id) do
-    "/ops/#{category}/#{operation_id |> String.replace("_", "-")}/#{execution_id}"
+    "/ops/#{category}/#{String.replace(operation_id, "_", "-")}/#{execution_id}"
   end
 
   defp get_category_icon("white"), do: "hero-sun"
@@ -724,8 +749,7 @@ defmodule PrismaticWeb.Ops.OperationExecutionLive do
     |> String.replace("_", " ")
     |> String.replace("-", " ")
     |> String.split(" ")
-    |> Enum.map(&String.capitalize/1)
-    |> Enum.join(" ")
+    |> Enum.map_join(" ", &String.capitalize/1)
   end
 
   defp format_timestamp(timestamp) do
@@ -733,6 +757,7 @@ defmodule PrismaticWeb.Ops.OperationExecutionLive do
   end
 
   defp format_duration(nil), do: "N/A"
+
   defp format_duration(seconds) when is_number(seconds) do
     cond do
       seconds < 60 -> "#{Float.round(seconds, 1)}s"
@@ -746,16 +771,20 @@ defmodule PrismaticWeb.Ops.OperationExecutionLive do
   defp format_parameter_value(value), do: inspect(value)
 
   defp execution_status_badge_class("success"),
-    do: "px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+    do:
+      "px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
 
   defp execution_status_badge_class("failed"),
-    do: "px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+    do:
+      "px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
 
   defp execution_status_badge_class("running"),
-    do: "px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
+    do:
+      "px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
 
   defp execution_status_badge_class(_),
-    do: "px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
+    do:
+      "px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
 
   # Parameter input rendering
   defp render_param_input(%{type: :string} = param, form_params) do
@@ -823,7 +852,7 @@ defmodule PrismaticWeb.Ops.OperationExecutionLive do
   end
 
   # Result rendering based on operation type
-  defp render_execution_result(result, operation_spec) do
+  defp render_execution_result(result, _operation_spec) do
     case result do
       %{type: "reconnaissance_report"} = result ->
         assigns = %{result: result}
@@ -836,11 +865,15 @@ defmodule PrismaticWeb.Ops.OperationExecutionLive do
               <div class="text-sm text-blue-800 dark:text-blue-200">Sources Analyzed</div>
             </div>
             <div class="bg-green-50 dark:bg-green-900/20 p-4 rounded-lg">
-              <div class="text-2xl font-bold text-green-600 dark:text-green-400">{@result.confidence}%</div>
+              <div class="text-2xl font-bold text-green-600 dark:text-green-400">
+                {@result.confidence}%
+              </div>
               <div class="text-sm text-green-800 dark:text-green-200">Confidence Level</div>
             </div>
             <div class="bg-purple-50 dark:bg-purple-900/20 p-4 rounded-lg">
-              <div class="text-2xl font-bold text-purple-600 dark:text-purple-400">{length(@result.findings)}</div>
+              <div class="text-2xl font-bold text-purple-600 dark:text-purple-400">
+                {length(@result.findings)}
+              </div>
               <div class="text-sm text-purple-800 dark:text-purple-200">Key Findings</div>
             </div>
           </div>
@@ -871,22 +904,30 @@ defmodule PrismaticWeb.Ops.OperationExecutionLive do
         <div class="space-y-6">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg">
-              <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">{@result.emotional_intelligence}%</div>
+              <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
+                {@result.emotional_intelligence}%
+              </div>
               <div class="text-sm text-blue-800 dark:text-blue-200">Emotional Intelligence</div>
             </div>
             <div class="bg-purple-50 dark:bg-purple-900/20 p-4 rounded-lg">
-              <div class="text-2xl font-bold text-purple-600 dark:text-purple-400">{@result.influence_susceptibility}%</div>
+              <div class="text-2xl font-bold text-purple-600 dark:text-purple-400">
+                {@result.influence_susceptibility}%
+              </div>
               <div class="text-sm text-purple-800 dark:text-purple-200">Influence Susceptibility</div>
             </div>
           </div>
 
           <div>
-            <h4 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">Personality Traits (Big Five)</h4>
+            <h4 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">
+              Personality Traits (Big Five)
+            </h4>
             <div class="space-y-3">
               <%= for {trait, score} <- @result.personality_traits do %>
                 <div>
                   <div class="flex justify-between items-center mb-1">
-                    <span class="text-sm font-medium text-gray-700 dark:text-gray-300 capitalize">{trait}</span>
+                    <span class="text-sm font-medium text-gray-700 dark:text-gray-300 capitalize">
+                      {trait}
+                    </span>
                     <span class="text-sm text-gray-500 dark:text-gray-400">{score}%</span>
                   </div>
                   <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
@@ -913,10 +954,11 @@ end
 
 # Mock modules for compilation
 defmodule Prismatic.Operations.Registry do
+  @moduledoc false
   def get_operation_spec(category, operation_id) do
     %{
       id: operation_id,
-      name: operation_id |> String.replace("_", " ") |> String.split(" ") |> Enum.map(&String.capitalize/1) |> Enum.join(" "),
+      name: operation_id |> String.replace("_", " ") |> String.split(" ") |> Enum.map_join(" ", &String.capitalize/1),
       description: "#{operation_id} operation for #{category} ops category",
       version: "1.0.0",
       parameters: get_mock_parameters(operation_id)
@@ -925,8 +967,21 @@ defmodule Prismatic.Operations.Registry do
 
   defp get_mock_parameters("reconnaissance") do
     [
-      %{name: "target", type: :string, required: true, description: "Target identifier or name", placeholder: "person@company.com"},
-      %{name: "sources", type: :select, required: false, description: "Data sources to search", options: ["social_media", "public_records", "professional_networks"], default: "social_media"},
+      %{
+        name: "target",
+        type: :string,
+        required: true,
+        description: "Target identifier or name",
+        placeholder: "person@company.com"
+      },
+      %{
+        name: "sources",
+        type: :select,
+        required: false,
+        description: "Data sources to search",
+        options: ["social_media", "public_records", "professional_networks"],
+        default: "social_media"
+      },
       %{name: "depth", type: :integer, required: false, description: "Search depth level", min: 1, max: 5, default: 3}
     ]
   end
@@ -934,26 +989,47 @@ defmodule Prismatic.Operations.Registry do
   defp get_mock_parameters("profile_analysis") do
     [
       %{name: "subject", type: :string, required: true, description: "Subject for analysis", placeholder: "John Doe"},
-      %{name: "data_sources", type: :text, required: false, description: "Additional data sources", placeholder: "Social media posts, emails, documents..."},
-      %{name: "analysis_type", type: :select, required: false, description: "Type of analysis", options: ["personality", "behavioral", "cognitive"], default: "personality"}
+      %{
+        name: "data_sources",
+        type: :text,
+        required: false,
+        description: "Additional data sources",
+        placeholder: "Social media posts, emails, documents..."
+      },
+      %{
+        name: "analysis_type",
+        type: :select,
+        required: false,
+        description: "Type of analysis",
+        options: ["personality", "behavioral", "cognitive"],
+        default: "personality"
+      }
     ]
   end
 
   defp get_mock_parameters(_operation_id) do
     [
       %{name: "target", type: :string, required: true, description: "Operation target", placeholder: "Enter target..."},
-      %{name: "priority", type: :select, required: false, description: "Operation priority", options: ["low", "medium", "high", "critical"], default: "medium"}
+      %{
+        name: "priority",
+        type: :select,
+        required: false,
+        description: "Operation priority",
+        options: ["low", "medium", "high", "critical"],
+        default: "medium"
+      }
     ]
   end
 end
 
 defmodule Prismatic.Operations.Storage do
-  def create_execution(execution) do
+  @moduledoc false
+  def create_execution(_execution) do
     # Mock implementation - in real app would store in database
     :ok
   end
 
-  def update_execution(execution_id, updates) do
+  def update_execution(execution_id, _updates) do
     # Mock implementation
     :ok
   end
@@ -966,8 +1042,8 @@ defmodule Prismatic.Operations.Storage do
       operation_id: "reconnaissance",
       parameters: %{"target" => "test@example.com", "depth" => "3"},
       status: "success",
-      started_at: DateTime.utc_now() |> DateTime.add(-300, :second),
-      completed_at: DateTime.utc_now() |> DateTime.add(-60, :second),
+      started_at: DateTime.add(DateTime.utc_now(), -300, :second),
+      completed_at: DateTime.add(DateTime.utc_now(), -60, :second),
       duration: 240.5,
       result: %{
         type: "reconnaissance_report",
@@ -986,12 +1062,12 @@ defmodule Prismatic.Operations.Storage do
 
     for i <- 1..min(limit, 5) do
       %{
-        id: "exec_#{:crypto.strong_rand_bytes(4) |> Base.encode16(case: :lower)}",
+        id: "exec_#{4 |> :crypto.strong_rand_bytes() |> Base.encode16(case: :lower)}",
         operation_category: category,
         operation_id: operation_id,
         status: Enum.random(["success", "failed"]),
-        started_at: DateTime.utc_now() |> DateTime.add(-i * 3600, :second),
-        completed_at: DateTime.utc_now() |> DateTime.add(-i * 3600 + 300, :second),
+        started_at: DateTime.add(DateTime.utc_now(), -i * 3600, :second),
+        completed_at: DateTime.add(DateTime.utc_now(), -i * 3600 + 300, :second),
         duration: :rand.uniform(600) + 30
       }
     end

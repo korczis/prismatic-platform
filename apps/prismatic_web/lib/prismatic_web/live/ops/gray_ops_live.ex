@@ -33,8 +33,8 @@ defmodule PrismaticWeb.Ops.GrayOpsLive do
 
   use PrismaticWeb, :live_view
 
-  alias Prismatic.GrayOps.Coordinator
   alias Phoenix.PubSub
+  alias Prismatic.GrayOps.Coordinator
 
   @operations [
     %{
@@ -403,8 +403,8 @@ defmodule PrismaticWeb.Ops.GrayOpsLive do
           </div>
         </div>
       </div>
-
-      <!-- Main Content -->
+      
+    <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <!-- Operations List -->
@@ -446,8 +446,7 @@ defmodule PrismaticWeb.Ops.GrayOpsLive do
                       <%= if operation.approval_required do %>
                         <div class="mt-1">
                           <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200">
-                            <.icon name="hero-shield-check" class="h-3 w-3 mr-1" />
-                            Approval Required
+                            <.icon name="hero-shield-check" class="h-3 w-3 mr-1" /> Approval Required
                           </span>
                         </div>
                       <% end %>
@@ -457,8 +456,8 @@ defmodule PrismaticWeb.Ops.GrayOpsLive do
               </div>
             </div>
           </div>
-
-          <!-- Operation Configuration -->
+          
+    <!-- Operation Configuration -->
           <div class="lg:col-span-2 space-y-6">
             <%= if @selected_operation do %>
               <!-- Operation Details -->
@@ -471,8 +470,8 @@ defmodule PrismaticWeb.Ops.GrayOpsLive do
                     {@selected_operation.description}
                   </p>
                 </div>
-
-                <!-- Ethics and Risk Assessment -->
+                
+    <!-- Ethics and Risk Assessment -->
                 <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900">
                   <div class="grid grid-cols-2 gap-4">
                     <div>
@@ -512,8 +511,8 @@ defmodule PrismaticWeb.Ops.GrayOpsLive do
                     </div>
                   </div>
                 </div>
-
-                <!-- Parameters -->
+                
+    <!-- Parameters -->
                 <div class="px-6 py-4">
                   <h4 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-4">
                     Operation Parameters
@@ -539,8 +538,8 @@ defmodule PrismaticWeb.Ops.GrayOpsLive do
                       <% end %>
                     </div>
                   </form>
-
-                  <!-- Action Buttons -->
+                  
+    <!-- Action Buttons -->
                   <div class="mt-6 flex space-x-3">
                     <%= if @selected_operation.approval_required and @approval_status == :not_required do %>
                       <button
@@ -574,8 +573,8 @@ defmodule PrismaticWeb.Ops.GrayOpsLive do
                     <% end %>
                   </div>
                 </div>
-
-                <!-- Execution Results -->
+                
+    <!-- Execution Results -->
                 <%= if @execution_result do %>
                   <div class="px-6 py-4 border-t border-gray-200 dark:border-gray-700">
                     <div class="flex items-center justify-between mb-4">
@@ -662,13 +661,11 @@ defmodule PrismaticWeb.Ops.GrayOpsLive do
   end
 
   defp validate_execution(socket) do
-    cond do
-      socket.assigns.selected_operation.approval_required &&
-          socket.assigns.approval_status != :granted ->
-        {:error, "Approval required for this operation"}
-
-      true ->
-        :ok
+    if socket.assigns.selected_operation.approval_required &&
+         socket.assigns.approval_status != :granted do
+      {:error, "Approval required for this operation"}
+    else
+      :ok
     end
   end
 
@@ -828,17 +825,13 @@ defmodule PrismaticWeb.Ops.GrayOpsLive do
     """
   end
 
-  defp coordinator_status_class(:healthy),
-    do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+  defp coordinator_status_class(:healthy), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
 
-  defp coordinator_status_class(:degraded),
-    do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+  defp coordinator_status_class(:degraded), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
 
-  defp coordinator_status_class(:offline),
-    do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
+  defp coordinator_status_class(:offline), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
 
-  defp coordinator_status_class(_),
-    do: "bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400"
+  defp coordinator_status_class(_), do: "bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400"
 
   defp coordinator_status_text(:healthy), do: "Operational"
   defp coordinator_status_text(:degraded), do: "Degraded"
@@ -852,8 +845,7 @@ defmodule PrismaticWeb.Ops.GrayOpsLive do
 
   defp risk_level_class(:low), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
 
-  defp risk_level_class(:medium),
-    do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+  defp risk_level_class(:medium), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
 
   defp risk_level_class(:high), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
 

@@ -13,8 +13,6 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsLive do
 
   use PrismaticWeb, :live_view
 
-  import PrismaticWeb.Navigation
-
   alias PrismaticWeb.Contexts.LegalCaseManagement
 
   require Logger
@@ -132,7 +130,7 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsLive do
 
   ## Case Analysis Functions
 
-  defp initialize_case_analysis do
+  defp _initialize_case_analysis do
     %{
       case_id: "SAMPLE_CASE_2024",
       case_type: "Civilní spor - náhrada škody",
@@ -174,7 +172,7 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsLive do
     }
   end
 
-  defp calculate_performance_metrics(case_data) do
+  defp _calculate_performance_metrics(case_data) do
     %{
       case_strength_score: calculate_case_strength(case_data),
       time_efficiency: calculate_time_efficiency(case_data),
@@ -187,7 +185,7 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsLive do
     }
   end
 
-  defp load_benchmark_cases do
+  defp _load_benchmark_cases do
     %{
       similar_damage_claims: [
         %{
@@ -236,7 +234,7 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsLive do
     }
   end
 
-  defp analyze_legal_strategies do
+  defp _analyze_legal_strategies do
     %{
       plaintiff_strategies: [
         %{
@@ -366,7 +364,7 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsLive do
     }
   end
 
-  defp calculate_legal_roi do
+  defp _calculate_legal_roi do
     %{
       investment_analysis: %{
         estimated_legal_costs: "650_000 CZK",
@@ -517,7 +515,7 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsLive do
 
   ## Performance Calculation Functions
 
-  defp calculate_case_strength(_case_data) do
+  defp _calculate_case_strength(_case_data) do
     # From case_data.success_probability.plaintiff
     base_strength = 0.72
 
@@ -535,7 +533,7 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsLive do
     )
   end
 
-  defp calculate_time_efficiency(_case_data) do
+  defp _calculate_time_efficiency(_case_data) do
     # Compare to benchmark timeline
     # Average of 18-24 month estimate
     estimated_months = 21
@@ -546,7 +544,7 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsLive do
     min(benchmark_months / estimated_months, 1.2)
   end
 
-  defp calculate_cost_effectiveness(_case_data) do
+  defp _calculate_cost_effectiveness(_case_data) do
     claimed_amount = 2_450_000
     estimated_costs = 650_000
     expected_recovery = claimed_amount * 0.72
@@ -554,7 +552,7 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsLive do
     (expected_recovery - estimated_costs) / estimated_costs
   end
 
-  defp assess_evidence_quality(_case_data) do
+  defp _assess_evidence_quality(_case_data) do
     # Simulated evidence quality assessment
     %{
       documentation_completeness: 0.87,
@@ -565,7 +563,7 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsLive do
     }
   end
 
-  defp analyze_strategic_position(_case_data) do
+  defp _analyze_strategic_position(_case_data) do
     %{
       legal_precedent_support: 0.79,
       procedural_advantages: 0.82,
@@ -575,7 +573,7 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsLive do
     }
   end
 
-  defp calculate_settlement_probability(_case_data) do
+  defp _calculate_settlement_probability(_case_data) do
     # Based on court statistics and case factors
     # Court average
     base_settlement_rate = 0.82
@@ -587,7 +585,7 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsLive do
     base_settlement_rate + case_complexity_factor + strong_case_factor
   end
 
-  defp assess_litigation_risk(_case_data) do
+  defp _assess_litigation_risk(_case_data) do
     %{
       # Risk of paying opponent's costs
       adverse_cost_risk: 0.25,
@@ -649,7 +647,7 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsLive do
 
   ## Data Loading Functions for Tabs
 
-  defp load_timeline_performance(_case_id) do
+  defp _load_timeline_performance(_case_id) do
     %{
       current_phase: "Důkazní řízení (Evidence Phase)",
       phase_efficiency: 1.08,
@@ -703,7 +701,7 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsLive do
     }
   end
 
-  defp load_load_test_results(_case_id) do
+  defp _load_load_test_results(_case_id) do
     %{
       test_scenarios: [
         %{
@@ -756,7 +754,7 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsLive do
     }
   end
 
-  defp load_scalability_assessment(_case_id) do
+  defp _load_scalability_assessment(_case_id) do
     %{
       scalability_factors: [
         %{
@@ -865,4 +863,166 @@ defmodule PrismaticWeb.LegalPerformanceAnalyticsLive do
   defp bottleneck_risk_color("High"), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
 
   defp bottleneck_risk_color(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200"
+
+  # Legal performance calculation functions
+  defp calculate_case_strength(case_data) do
+    base_score = 0.5
+
+    # Analyze evidence strength
+    evidence_score =
+      case length(case_data[:evidence] || []) do
+        count when count > 10 -> 0.3
+        count when count > 5 -> 0.2
+        count when count > 2 -> 0.1
+        _ -> 0.0
+      end
+
+    # Legal precedent strength
+    precedent_score =
+      case case_data[:precedents] do
+        count when is_integer(count) and count > 3 -> 0.15
+        count when is_integer(count) and count > 1 -> 0.1
+        _ -> 0.05
+      end
+
+    # Quality of legal arguments
+    argument_score =
+      case case_data[:argument_quality] do
+        "high" -> 0.2
+        "medium" -> 0.1
+        _ -> 0.0
+      end
+
+    Float.round(base_score + evidence_score + precedent_score + argument_score, 2)
+  end
+
+  defp calculate_time_efficiency(case_data) do
+    expected_duration = case_data[:expected_duration_days] || 365
+    actual_duration = case_data[:actual_duration_days] || expected_duration
+
+    efficiency = expected_duration / max(actual_duration, 1)
+    efficiency |> min(1.0) |> Float.round(2)
+  end
+
+  defp calculate_cost_effectiveness(case_data) do
+    budget = case_data[:budget] || 100_000
+    actual_cost = case_data[:actual_cost] || budget
+    outcome_value = case_data[:outcome_value] || 0
+
+    if actual_cost > 0 do
+      effectiveness = (budget - actual_cost + outcome_value) / actual_cost
+      effectiveness |> max(0.0) |> Float.round(2)
+    else
+      1.0
+    end
+  end
+
+  defp assess_evidence_quality(case_data) do
+    evidence = case_data[:evidence] || []
+
+    quality_scores =
+      Enum.map(evidence, fn item ->
+        case item[:type] do
+          "documentary" -> 0.9
+          "witness" -> 0.7
+          "expert" -> 0.85
+          "physical" -> 0.95
+          _ -> 0.5
+        end
+      end)
+
+    if length(quality_scores) > 0 do
+      Float.round(Enum.sum(quality_scores) / length(quality_scores), 2)
+    else
+      0.5
+    end
+  end
+
+  defp analyze_strategic_position(case_data) do
+    opponent_strength = case_data[:opponent_strength] || "medium"
+    jurisdiction_favorability = case_data[:jurisdiction_favorability] || "neutral"
+    timing_advantage = case_data[:timing_advantage] || false
+
+    base_score = 0.5
+
+    opponent_modifier =
+      case opponent_strength do
+        "weak" -> 0.2
+        "medium" -> 0.0
+        "strong" -> -0.2
+        _ -> 0.0
+      end
+
+    jurisdiction_modifier =
+      case jurisdiction_favorability do
+        "favorable" -> 0.15
+        "neutral" -> 0.0
+        "unfavorable" -> -0.15
+        _ -> 0.0
+      end
+
+    timing_modifier = if timing_advantage, do: 0.1, else: 0.0
+
+    (base_score + opponent_modifier + jurisdiction_modifier + timing_modifier)
+    |> max(0.0)
+    |> min(1.0)
+    |> Float.round(2)
+  end
+
+  defp calculate_settlement_probability(case_data) do
+    case_strength = calculate_case_strength(case_data)
+    cost_pressure = case_data[:cost_pressure] || "medium"
+    timeline_pressure = case_data[:timeline_pressure] || "medium"
+
+    base_probability = case_strength * 0.6
+
+    cost_modifier =
+      case cost_pressure do
+        "high" -> 0.2
+        "medium" -> 0.1
+        "low" -> 0.0
+        _ -> 0.0
+      end
+
+    timeline_modifier =
+      case timeline_pressure do
+        "high" -> 0.15
+        "medium" -> 0.1
+        "low" -> 0.05
+        _ -> 0.0
+      end
+
+    (base_probability + cost_modifier + timeline_modifier)
+    |> min(0.95)
+    |> Float.round(2)
+  end
+
+  defp assess_litigation_risk(case_data) do
+    case_strength = calculate_case_strength(case_data)
+    cost_exposure = case_data[:cost_exposure] || "medium"
+    reputational_risk = case_data[:reputational_risk] || "low"
+
+    # Risk decreases with case strength
+    base_risk = 1.0 - case_strength
+
+    cost_modifier =
+      case cost_exposure do
+        "high" -> 0.2
+        "medium" -> 0.1
+        "low" -> 0.0
+        _ -> 0.1
+      end
+
+    reputation_modifier =
+      case reputational_risk do
+        "high" -> 0.25
+        "medium" -> 0.15
+        "low" -> 0.05
+        _ -> 0.1
+      end
+
+    (base_risk + cost_modifier + reputation_modifier)
+    |> min(1.0)
+    |> Float.round(2)
+  end
 end

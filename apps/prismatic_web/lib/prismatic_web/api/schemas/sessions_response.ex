@@ -16,9 +16,9 @@ defmodule PrismaticWeb.API.Schemas.SessionsResponse do
       }
   """
 
-  require OpenApiSpex
-
   alias OpenApiSpex.Schema
+
+  require OpenApiSpex
 
   OpenApiSpex.schema(%{
     title: "SessionsResponse",

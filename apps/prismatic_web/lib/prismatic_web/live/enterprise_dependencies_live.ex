@@ -7,8 +7,6 @@ defmodule PrismaticWeb.EnterpriseDependenciesLive do
   """
   use PrismaticWeb, :live_view
 
-  import PrismaticWeb.Components.Navigation
-
   alias PrismaticWeb.Contexts.EnterpriseAgents
 
   @impl true

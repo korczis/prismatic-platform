@@ -47,9 +47,9 @@ defmodule PrismaticWeb.API.Schemas.ValidationResult do
       }
   """
 
-  require OpenApiSpex
-
   alias OpenApiSpex.Schema
+
+  require OpenApiSpex
 
   OpenApiSpex.schema(%{
     title: "ValidationResult",

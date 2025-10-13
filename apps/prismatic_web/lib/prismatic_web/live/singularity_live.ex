@@ -9,8 +9,6 @@ defmodule PrismaticWeb.SingularityLive do
 
   use PrismaticWeb, :live_view
 
-  alias PrismaticWeb.Components.TypographyComponents
-
   @consciousness_levels [
     %{level: :l1_reactive, name: "Reactive", color: "red", description: "Basic stimulus-response"},
     %{level: :l2_adaptive, name: "Adaptive", color: "orange", description: "Learning from experience"},
@@ -158,7 +156,7 @@ defmodule PrismaticWeb.SingularityLive do
   end
 
   defp get_system_load do
-    case PrismaticKernel.AiPlatform.get_status() do
+    case Prismatic.Kernel.AiPlatform.get_status() do
       %{metrics: %{sync_count: count}} when count > 0 -> min(count / 100.0, 1.0)
       # Fallback
       _ -> 0.65

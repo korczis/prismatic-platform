@@ -13,7 +13,6 @@ defmodule PrismaticWeb.Ops.BlackOpsLive do
 
   use PrismaticWeb, :live_view
 
-  alias PrismaticWeb.Ops
   alias PrismaticWeb.Ops.AuditStore
   alias PrismaticWeb.Ops.BlackOps.OperationsRegistry
 
@@ -190,11 +189,15 @@ defmodule PrismaticWeb.Ops.BlackOpsLive do
             <div class="xl:col-span-1">
               <!-- Statistics Panel -->
               <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 p-4 mb-6">
-                <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Operation Statistics</h3>
+                <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">
+                  Operation Statistics
+                </h3>
                 <div class="grid grid-cols-2 gap-3 text-xs">
                   <div class="bg-blue-50 dark:bg-blue-900/20 p-2 rounded">
                     <div class="text-blue-600 dark:text-blue-400 font-medium">Total Operations</div>
-                    <div class="text-lg font-bold text-blue-900 dark:text-blue-100">{@statistics.total_operations}</div>
+                    <div class="text-lg font-bold text-blue-900 dark:text-blue-100">
+                      {@statistics.total_operations}
+                    </div>
                   </div>
                   <div class="bg-purple-50 dark:bg-purple-900/20 p-2 rounded">
                     <div class="text-purple-600 dark:text-purple-400 font-medium">Categories</div>
@@ -202,10 +205,12 @@ defmodule PrismaticWeb.Ops.BlackOpsLive do
                   </div>
                 </div>
               </div>
-
-              <!-- Category Selector -->
+              
+    <!-- Category Selector -->
               <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 p-4 mb-6">
-                <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Category Filter</h3>
+                <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">
+                  Category Filter
+                </h3>
                 <div class="space-y-2">
                   <%= for {category, _ops} <- @all_operations do %>
                     <button
@@ -214,8 +219,10 @@ defmodule PrismaticWeb.Ops.BlackOpsLive do
                       class={[
                         "w-full text-left px-3 py-2 rounded-lg text-sm transition-all",
                         if(@selected_category == category,
-                          do: "bg-red-100 dark:bg-red-900/30 text-red-900 dark:text-red-100 font-medium",
-                          else: "bg-gray-50 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-600"
+                          do:
+                            "bg-red-100 dark:bg-red-900/30 text-red-900 dark:text-red-100 font-medium",
+                          else:
+                            "bg-gray-50 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-600"
                         )
                       ]}
                     >
@@ -228,8 +235,10 @@ defmodule PrismaticWeb.Ops.BlackOpsLive do
                     class={[
                       "w-full text-left px-3 py-2 rounded-lg text-sm transition-all",
                       if(@selected_category == :all,
-                        do: "bg-red-100 dark:bg-red-900/30 text-red-900 dark:text-red-100 font-medium",
-                        else: "bg-gray-50 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-600"
+                        do:
+                          "bg-red-100 dark:bg-red-900/30 text-red-900 dark:text-red-100 font-medium",
+                        else:
+                          "bg-gray-50 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-600"
                       )
                     ]}
                   >
@@ -237,14 +246,14 @@ defmodule PrismaticWeb.Ops.BlackOpsLive do
                   </button>
                 </div>
               </div>
-
-              <!-- Operations List -->
+              
+    <!-- Operations List -->
               <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 p-6">
                 <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
                   {category_display_name(@selected_category)}
                 </h2>
-
-                <!-- Search -->
+                
+    <!-- Search -->
                 <div class="mb-4">
                   <input
                     type="text"
@@ -265,7 +274,8 @@ defmodule PrismaticWeb.Ops.BlackOpsLive do
                         "w-full text-left p-3 rounded-lg border transition-all duration-200",
                         if(@selected_operation && @selected_operation.id == operation.id,
                           do: "border-red-500 bg-red-50 dark:bg-red-900/20",
-                          else: "border-gray-300 dark:border-gray-600 hover:border-red-400 hover:bg-gray-50 dark:hover:bg-gray-700"
+                          else:
+                            "border-gray-300 dark:border-gray-600 hover:border-red-400 hover:bg-gray-50 dark:hover:bg-gray-700"
                         )
                       ]}
                     >
@@ -389,13 +399,13 @@ defmodule PrismaticWeb.Ops.BlackOpsLive do
       end
 
     # Apply search filter
-    if search_query != "" do
+    if search_query == "" do
+      operations
+    else
       Enum.filter(operations, fn op ->
         String.contains?(String.downcase(op.name), String.downcase(search_query)) ||
           String.contains?(String.downcase(op.description), String.downcase(search_query))
       end)
-    else
-      operations
     end
   end
 

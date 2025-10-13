@@ -35,10 +35,11 @@ defmodule PrismaticWeb.Plugs.McpAuth do
       mix run -e "IO.puts(:crypto.strong_rand_bytes(32) |> Base.encode64(padding: false))"
   """
 
-  import Plug.Conn
-  require Logger
-
   @behaviour Plug
+
+  import Plug.Conn
+
+  require Logger
 
   @impl true
   def init(opts), do: opts
@@ -68,7 +69,8 @@ defmodule PrismaticWeb.Plugs.McpAuth do
   defp localhost?(conn) do
     case conn.remote_ip do
       {127, 0, 0, 1} -> true
-      {0, 0, 0, 0, 0, 0, 0, 1} -> true  # IPv6 localhost
+      # IPv6 localhost
+      {0, 0, 0, 0, 0, 0, 0, 1} -> true
       _ -> false
     end
   end
@@ -122,11 +124,14 @@ defmodule PrismaticWeb.Plugs.McpAuth do
   defp unauthorized(conn, message) do
     conn
     |> put_resp_content_type("application/json")
-    |> send_resp(401, Jason.encode!(%{
-      error: "Unauthorized",
-      message: message,
-      hint: "Provide valid API key via X-MCP-API-Key header"
-    }))
+    |> send_resp(
+      401,
+      Jason.encode!(%{
+        error: "Unauthorized",
+        message: message,
+        hint: "Provide valid API key via X-MCP-API-Key header"
+      })
+    )
     |> halt()
   end
 

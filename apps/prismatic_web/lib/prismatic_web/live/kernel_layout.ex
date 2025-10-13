@@ -36,6 +36,7 @@ defmodule PrismaticWeb.KernelLayout do
   """
 
   use Phoenix.Component
+
   import PrismaticWeb.CoreComponents
 
   @doc """
@@ -114,8 +115,8 @@ defmodule PrismaticWeb.KernelLayout do
               </li>
             </ol>
           </nav>
-
-          <!-- Page Header -->
+          
+    <!-- Page Header -->
           <div class="pb-4">
             <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
               {@page_title}
@@ -124,8 +125,8 @@ defmodule PrismaticWeb.KernelLayout do
               Real-time kernel monitoring and management
             </p>
           </div>
-
-          <!-- Tab Navigation -->
+          
+    <!-- Tab Navigation -->
           <div class="border-b border-gray-200 dark:border-gray-700">
             <nav class="-mb-px flex space-x-8" aria-label="Tabs">
               <.kernel_tab
@@ -176,8 +177,8 @@ defmodule PrismaticWeb.KernelLayout do
           </div>
         </div>
       </div>
-
-      <!-- Main Content -->
+      
+    <!-- Main Content -->
       <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {render_slot(@inner_block)}
       </main>
@@ -211,8 +212,7 @@ defmodule PrismaticWeb.KernelLayout do
       class={[
         "group inline-flex items-center px-1 py-4 border-b-2 font-medium text-sm whitespace-nowrap transition-colors duration-200",
         if(@is_active,
-          do:
-            "border-blue-500 text-blue-600 dark:text-blue-400 dark:border-blue-400",
+          do: "border-blue-500 text-blue-600 dark:text-blue-400 dark:border-blue-400",
           else:
             "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300 dark:hover:border-gray-600"
         )

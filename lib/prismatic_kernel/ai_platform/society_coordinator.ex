@@ -1,4 +1,4 @@
-defmodule PrismaticKernel.AiPlatform.SocietyCoordinator do
+defmodule Prismatic.Kernel.AiPlatform.SocietyCoordinator do
   @moduledoc """
   Society Coordination and Multi-Agent Management Module.
 

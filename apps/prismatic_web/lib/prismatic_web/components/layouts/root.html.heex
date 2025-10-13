@@ -16,27 +16,36 @@
       <meta property="og:type" content={@social_meta.type} />
       <meta property="og:site_name" content="Prismatic Platform" />
       <meta property="og:url" content={assigns[:current_url] || "https://prismatic.platform"} />
-
-      <!-- Twitter Card Tags -->
+      
+<!-- Twitter Card Tags -->
       <meta name="twitter:card" content={@social_meta.twitter_card} />
       <meta name="twitter:site" content={@social_meta.twitter_site} />
       <meta name="twitter:title" content={@social_meta.title} />
       <meta name="twitter:description" content={@social_meta.description} />
       <meta name="twitter:image" content={@social_meta.image} />
-
-      <!-- Standard Meta Tags -->
+      
+<!-- Standard Meta Tags -->
       <meta name="description" content={@social_meta.description} />
     <% else %>
       <!-- Default Meta Tags -->
-      <meta name="description" content="Enterprise-grade intelligence platform with OSINT, legal research, validation engines, and real-time analytics. Built with Elixir/Phoenix LiveView." />
-      <meta property="og:title" content="Prismatic Platform - Professional Intelligence & Data Management" />
-      <meta property="og:description" content="Enterprise-grade intelligence platform with OSINT, legal research, validation engines, and real-time analytics." />
+      <meta
+        name="description"
+        content="Enterprise-grade intelligence platform with OSINT, legal research, validation engines, and real-time analytics. Built with Elixir/Phoenix LiveView."
+      />
+      <meta
+        property="og:title"
+        content="Prismatic Platform - Professional Intelligence & Data Management"
+      />
+      <meta
+        property="og:description"
+        content="Enterprise-grade intelligence platform with OSINT, legal research, validation engines, and real-time analytics."
+      />
       <meta property="og:type" content="website" />
       <meta property="og:site_name" content="Prismatic Platform" />
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:site" content="@PrismaticPlatform" />
     <% end %>
-
+    
 <!-- Favicons -->
     <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png" />
     <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32.png" />

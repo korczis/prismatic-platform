@@ -13,7 +13,6 @@ defmodule PrismaticWeb.Schemas.SocietyTask do
 
   alias Prismatic.Repo
   alias PrismaticWeb.Schemas.Society
-  alias PrismaticWeb.Schemas.SocietyExecution
   alias PrismaticWeb.Schemas.SocietyWorkflow
 
   @type task_status :: :pending | :planning | :in_progress | :review | :completed | :failed | :cancelled | :blocked

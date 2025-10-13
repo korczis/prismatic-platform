@@ -923,10 +923,10 @@ defmodule PrismaticWeb.DueDiligenceLive do
 
   defp risk_badge_class(:unknown), do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
 
-  defp category_border_color(:low), do: "border-green-500"
-  defp category_border_color(:medium), do: "border-yellow-500"
-  defp category_border_color(:high), do: "border-orange-500"
-  defp category_border_color(:critical), do: "border-red-500"
+  defp _category_border_color(:low), do: "border-green-500"
+  defp _category_border_color(:medium), do: "border-yellow-500"
+  defp _category_border_color(:high), do: "border-orange-500"
+  defp _category_border_color(:critical), do: "border-red-500"
 
   defp risk_level_value(:low), do: 1
   defp risk_level_value(:medium), do: 2
@@ -1057,7 +1057,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
     Map.get(summary, "findings_count", 0)
   end
 
-  defp build_summary_from_db(db_investigation) do
+  defp _build_summary_from_db(db_investigation) do
     # Convert database investigation to Summary struct
     %Summary{
       investigation_id: db_investigation.investigation_id,
@@ -1091,7 +1091,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
   end
 
   # Helper function to create mock investigation data
-  defp create_mock_investigation(investigation_id, subject) do
+  defp _create_mock_investigation(investigation_id, subject) do
     now = DateTime.utc_now()
 
     # Create mock findings based on the subject
@@ -1321,7 +1321,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
     end
   end
 
-  defp get_mock_investigations_fallback do
+  defp _get_mock_investigations_fallback do
     [
       %{
         investigation_id: "demo_001",
@@ -1805,7 +1805,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
   defp extract_critical_flags(_), do: []
 
   # Helper functions for converting structs to maps safely
-  defp convert_results_to_map(results) when is_map(results) do
+  defp _convert_results_to_map(results) when is_map(results) do
     results
     |> Map.from_struct()
     |> Map.new(fn {k, v} -> {k, convert_value_to_map(v)} end)
@@ -1813,7 +1813,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
     _ -> %{}
   end
 
-  defp convert_strategic_recommendation_to_map(strategic_rec) when is_map(strategic_rec) do
+  defp _convert_strategic_recommendation_to_map(strategic_rec) when is_map(strategic_rec) do
     strategic_rec
     |> Map.from_struct()
     |> Map.new(fn {k, v} -> {k, convert_value_to_map(v)} end)

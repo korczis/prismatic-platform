@@ -15,8 +15,6 @@ defmodule PrismaticWeb.AdapterCreationLive do
 
   use PrismaticWeb, :live_view
 
-  import PrismaticWeb.Components.Navigation
-
   alias PrismaticWeb.Flowbite.LLM
 
   require Logger

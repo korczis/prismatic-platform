@@ -19,8 +19,6 @@ defmodule PrismaticWeb.Societies.IndexLive do
 
   use PrismaticWeb, :live_view
 
-  import PrismaticWeb.Components.Navigation
-
   alias Prismatic.Societies
   alias Prismatic.Societies.Events
   alias Prismatic.Societies.Schema.Society

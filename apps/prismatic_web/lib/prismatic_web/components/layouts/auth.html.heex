@@ -7,28 +7,31 @@
     <.live_title default="Prismatic - Sign In" suffix="">
       {assigns[:page_title]}
     </.live_title>
-
-    <!-- Auth Page Meta Tags -->
-    <meta name="description" content="Sign in to Prismatic Platform - Enterprise-grade intelligence and data management." />
+    
+<!-- Auth Page Meta Tags -->
+    <meta
+      name="description"
+      content="Sign in to Prismatic Platform - Enterprise-grade intelligence and data management."
+    />
     <meta property="og:title" content="Prismatic Platform - Sign In" />
     <meta property="og:description" content="Secure authentication for Prismatic Platform." />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Prismatic Platform" />
-
-    <!-- Favicons -->
+    
+<!-- Favicons -->
     <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png" />
     <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16.png" />
-
-    <!-- Preload critical assets -->
+    
+<!-- Preload critical assets -->
     <link rel="preload" href={~p"/assets/app.css"} as="style" />
     <link rel="preload" href={~p"/assets/app.js"} as="script" />
 
     <link phx-track-static rel="stylesheet" href={~p"/assets/app.css"} />
     <script defer phx-track-static type="text/javascript" src={~p"/assets/app.js"}>
     </script>
-
-    <!-- Flowbite theme and dark mode -->
+    
+<!-- Flowbite theme and dark mode -->
     <script>
       (() => {
         const setTheme = (theme) => {

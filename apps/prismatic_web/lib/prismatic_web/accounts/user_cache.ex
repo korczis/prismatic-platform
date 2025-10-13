@@ -42,11 +42,14 @@ defmodule PrismaticWeb.Accounts.UserCache do
   """
 
   use GenServer
+
   require Logger
 
   @table_name :user_cache
-  @ttl_seconds 300  # 5 minutes
-  @cleanup_interval_ms 60_000  # 1 minute
+  # 5 minutes
+  @ttl_seconds 300
+  # 1 minute
+  @cleanup_interval_ms 60_000
 
   ## Client API
 
@@ -203,13 +206,14 @@ defmodule PrismaticWeb.Accounts.UserCache do
   @impl true
   def init(_opts) do
     # Create ETS table with public read access for performance
-    table = :ets.new(@table_name, [
-      :set,
-      :public,
-      :named_table,
-      read_concurrency: true,
-      write_concurrency: false
-    ])
+    table =
+      :ets.new(@table_name, [
+        :set,
+        :public,
+        :named_table,
+        read_concurrency: true,
+        write_concurrency: false
+      ])
 
     # Schedule periodic cleanup
     schedule_cleanup()
@@ -228,6 +232,7 @@ defmodule PrismaticWeb.Accounts.UserCache do
     case lookup({:user_id, user_id}) do
       {:ok, %{email: email}} ->
         delete({:email, email})
+
       _ ->
         :ok
     end
@@ -282,7 +287,8 @@ defmodule PrismaticWeb.Accounts.UserCache do
       {{{:session_token, :"$1"}, %{id: user_id}, :"$2"}, [], [:"$_"]}
     ]
 
-    :ets.select(@table_name, match_spec)
+    @table_name
+    |> :ets.select(match_spec)
     |> Enum.each(fn {{:session_token, token}, _, _} ->
       delete({:session_token, token})
     end)

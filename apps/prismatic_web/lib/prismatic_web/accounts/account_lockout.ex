@@ -45,7 +45,9 @@ defmodule PrismaticWeb.Accounts.AccountLockout do
 
   import Ecto.Query, warn: false
 
-  alias PrismaticWeb.Accounts.{AuditEvent, User, UserNotifier}
+  alias PrismaticWeb.Accounts.AuditEvent
+  alias PrismaticWeb.Accounts.User
+  alias PrismaticWeb.Accounts.UserNotifier
   alias PrismaticWeb.Repo
 
   require Logger
@@ -88,7 +90,7 @@ defmodule PrismaticWeb.Accounts.AccountLockout do
   @spec record_failed_login(User.t()) :: {:ok, User.t()} | {:error, Ecto.Changeset.t()}
   def record_failed_login(%User{} = user) do
     start_time = System.monotonic_time()
-    now = DateTime.utc_now() |> DateTime.truncate(:second)
+    now = DateTime.truncate(DateTime.utc_now(), :second)
 
     # Check if we should reset the counter (24 hour window expired)
     user =
@@ -100,12 +102,7 @@ defmodule PrismaticWeb.Accounts.AccountLockout do
 
     new_attempts = user.failed_login_attempts + 1
 
-    changeset =
-      user
-      |> Ecto.Changeset.change(%{
-        failed_login_attempts: new_attempts,
-        last_failed_login_at: now
-      })
+    changeset = Ecto.Changeset.change(user, %{failed_login_attempts: new_attempts, last_failed_login_at: now})
 
     # Lock account if threshold reached
     {changeset, lockout_duration_seconds} =
@@ -176,12 +173,7 @@ defmodule PrismaticWeb.Accounts.AccountLockout do
   """
   @spec clear_failed_logins(User.t()) :: {:ok, User.t()} | {:error, Ecto.Changeset.t()}
   def clear_failed_logins(%User{} = user) do
-    changeset =
-      user
-      |> Ecto.Changeset.change(%{
-        failed_login_attempts: 0,
-        last_failed_login_at: nil
-      })
+    changeset = Ecto.Changeset.change(user, %{failed_login_attempts: 0, last_failed_login_at: nil})
 
     case Repo.update(changeset) do
       {:ok, updated_user} = result ->
@@ -212,14 +204,10 @@ defmodule PrismaticWeb.Accounts.AccountLockout do
   @spec lock_account(User.t(), integer(), keyword()) ::
           {:ok, User.t()} | {:error, Ecto.Changeset.t()}
   def lock_account(%User{} = user, duration_minutes, opts \\ []) do
-    now = DateTime.utc_now() |> DateTime.truncate(:second)
+    now = DateTime.truncate(DateTime.utc_now(), :second)
 
     changeset =
-      user
-      |> Ecto.Changeset.change(%{
-        locked_at: now,
-        locked_until: DateTime.add(now, duration_minutes * 60, :second)
-      })
+      Ecto.Changeset.change(user, %{locked_at: now, locked_until: DateTime.add(now, duration_minutes * 60, :second)})
 
     case Repo.update(changeset) do
       {:ok, updated_user} = result ->
@@ -251,8 +239,7 @@ defmodule PrismaticWeb.Accounts.AccountLockout do
   @spec unlock_account(User.t(), keyword()) :: {:ok, User.t()} | {:error, Ecto.Changeset.t()}
   def unlock_account(%User{} = user, opts \\ []) do
     changeset =
-      user
-      |> Ecto.Changeset.change(%{
+      Ecto.Changeset.change(user, %{
         locked_at: nil,
         locked_until: nil,
         failed_login_attempts: 0,
@@ -299,7 +286,7 @@ defmodule PrismaticWeb.Accounts.AccountLockout do
   def account_locked?(%User{locked_until: locked_until} = user) when not is_nil(locked_until) do
     now = DateTime.utc_now()
 
-    if DateTime.compare(now, locked_until) == :lt do
+    if DateTime.before?(now, locked_until) do
       true
     else
       # Lockout expired, auto-unlock
@@ -340,7 +327,7 @@ defmodule PrismaticWeb.Accounts.AccountLockout do
   def time_until_unlock(%User{locked_until: locked_until}) do
     now = DateTime.utc_now()
 
-    if DateTime.compare(now, locked_until) == :lt do
+    if DateTime.before?(now, locked_until) do
       seconds = DateTime.diff(locked_until, now)
       {:ok, seconds}
     else
@@ -410,12 +397,7 @@ defmodule PrismaticWeb.Accounts.AccountLockout do
 
     # Double-check expiration (race condition protection)
     if !account_locked?(user) and !is_nil(user.locked_until) do
-      changeset =
-        user
-        |> Ecto.Changeset.change(%{
-          locked_at: nil,
-          locked_until: nil
-        })
+      changeset = Ecto.Changeset.change(user, %{locked_at: nil, locked_until: nil})
 
       case Repo.update(changeset) do
         {:ok, updated_user} ->
@@ -475,7 +457,7 @@ defmodule PrismaticWeb.Accounts.AccountLockout do
       Logger.debug("Skipping batch audit log in test environment: #{inspect(event_types)}")
       :ok
     else
-      now = DateTime.utc_now() |> DateTime.truncate(:second)
+      now = DateTime.truncate(DateTime.utc_now(), :second)
 
       base_metadata = %{
         failed_attempts: user.failed_login_attempts,

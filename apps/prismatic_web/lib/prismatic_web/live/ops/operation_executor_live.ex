@@ -40,8 +40,8 @@ defmodule PrismaticWeb.Ops.OperationExecutorLive do
 
   use PrismaticWeb, :live_view
 
-  alias Prismatic.OperationExecutor
   alias Phoenix.PubSub
+  alias Prismatic.OperationExecutor
 
   @operations [
     %{
@@ -378,8 +378,8 @@ defmodule PrismaticWeb.Ops.OperationExecutorLive do
           </div>
         </div>
       </div>
-
-      <!-- Main Content -->
+      
+    <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <!-- Operations List -->
@@ -424,8 +424,8 @@ defmodule PrismaticWeb.Ops.OperationExecutorLive do
               </div>
             </div>
           </div>
-
-          <!-- Operation Configuration and Execution -->
+          
+    <!-- Operation Configuration and Execution -->
           <div class="lg:col-span-2">
             <%= if @selected_operation do %>
               <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
@@ -438,8 +438,8 @@ defmodule PrismaticWeb.Ops.OperationExecutorLive do
                     {@selected_operation.description}
                   </p>
                 </div>
-
-                <!-- Execution Mode Selection -->
+                
+    <!-- Execution Mode Selection -->
                 <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
                   <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                     Execution Mode
@@ -463,8 +463,8 @@ defmodule PrismaticWeb.Ops.OperationExecutorLive do
                     <% end %>
                   </div>
                 </div>
-
-                <!-- Parameters Form -->
+                
+    <!-- Parameters Form -->
                 <div class="px-6 py-4">
                   <h4 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-4">
                     Parameters
@@ -496,8 +496,8 @@ defmodule PrismaticWeb.Ops.OperationExecutorLive do
                       <% end %>
                     </div>
                   </form>
-
-                  <!-- Execute Button -->
+                  
+    <!-- Execute Button -->
                   <div class="mt-6 flex space-x-3">
                     <button
                       phx-click="execute_operation"
@@ -530,8 +530,8 @@ defmodule PrismaticWeb.Ops.OperationExecutorLive do
                     <% end %>
                   </div>
                 </div>
-
-                <!-- Execution Results -->
+                
+    <!-- Execution Results -->
                 <%= if @execution_result do %>
                   <div class="px-6 py-4 border-t border-gray-200 dark:border-gray-700">
                     <div class="flex items-center justify-between mb-4">
@@ -606,8 +606,7 @@ defmodule PrismaticWeb.Ops.OperationExecutorLive do
   defp validate_parameters(nil, _params), do: %{}
 
   defp validate_parameters(operation, params) do
-    operation.parameters
-    |> Enum.reduce(%{}, fn param, errors ->
+    Enum.reduce(operation.parameters, %{}, fn param, errors ->
       value = params[param.name]
 
       cond do
@@ -801,17 +800,13 @@ defmodule PrismaticWeb.Ops.OperationExecutorLive do
     """
   end
 
-  defp executor_status_class(:healthy),
-    do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+  defp executor_status_class(:healthy), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
 
-  defp executor_status_class(:degraded),
-    do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+  defp executor_status_class(:degraded), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
 
-  defp executor_status_class(:offline),
-    do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
+  defp executor_status_class(:offline), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
 
-  defp executor_status_class(_),
-    do: "bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400"
+  defp executor_status_class(_), do: "bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400"
 
   defp executor_status_text(:healthy), do: "Operational"
   defp executor_status_text(:degraded), do: "Degraded"

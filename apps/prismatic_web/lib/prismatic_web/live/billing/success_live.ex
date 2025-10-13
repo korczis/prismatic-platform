@@ -6,13 +6,14 @@ defmodule PrismaticWeb.Billing.SuccessLive do
   """
 
   use PrismaticWeb, :live_view
+
   alias PrismaticWeb.Billing
 
   @impl true
   def mount(%{"session_id" => session_id}, _session, socket) do
     case retrieve_checkout_session(session_id) do
       {:ok, stripe_session} ->
-        user = socket.assigns[:current_user]
+        _user = socket.assigns[:current_user]
 
         # Check if subscription already exists
         case Billing.get_subscription_by_customer_id(stripe_session.customer) do

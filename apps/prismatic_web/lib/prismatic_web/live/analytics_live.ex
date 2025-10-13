@@ -2,8 +2,6 @@ defmodule PrismaticWeb.AnalyticsLive do
   @moduledoc false
   use PrismaticWeb, :live_view
 
-  import PrismaticWeb.Components.Navigation
-
   @impl true
   def mount(_params, _session, socket) do
     if connected?(socket) do

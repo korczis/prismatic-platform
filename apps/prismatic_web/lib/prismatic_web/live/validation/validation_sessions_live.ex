@@ -5,7 +5,6 @@ defmodule PrismaticWeb.ValidationSessionsLive do
 
   use PrismaticWeb, :live_view
 
-
   alias Prismatic.Validation.Orchestrator
 
   @impl true
@@ -38,8 +37,11 @@ defmodule PrismaticWeb.ValidationSessionsLive do
       <% else %>
         <div class="space-y-4">
           <%= for session_id <- @sessions do %>
-            <.link navigate={"/validation/sessions/#{session_id}"} class="block p-4 bg-white border rounded hover:bg-gray-50">
-              <div class="font-mono text-sm"><%= session_id %></div>
+            <.link
+              navigate={"/validation/sessions/#{session_id}"}
+              class="block p-4 bg-white border rounded hover:bg-gray-50"
+            >
+              <div class="font-mono text-sm">{session_id}</div>
             </.link>
           <% end %>
         </div>

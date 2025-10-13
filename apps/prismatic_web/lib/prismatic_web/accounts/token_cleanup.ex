@@ -30,9 +30,10 @@ defmodule PrismaticWeb.Accounts.TokenCleanup do
   """
 
   use GenServer
-  require Logger
 
   alias PrismaticWeb.Accounts
+
+  require Logger
 
   @type state :: %{
           cleanup_interval_ms: non_neg_integer(),
@@ -70,7 +71,7 @@ defmodule PrismaticWeb.Accounts.TokenCleanup do
   """
   @spec trigger_cleanup() :: {:ok, non_neg_integer()} | {:error, term()}
   def trigger_cleanup do
-    GenServer.call(__MODULE__, :trigger_cleanup, :timer.seconds(30))
+    GenServer.call(__MODULE__, :trigger_cleanup, to_timeout(second: 30))
   end
 
   @doc """
@@ -121,7 +122,7 @@ defmodule PrismaticWeb.Accounts.TokenCleanup do
       {:ok, count} ->
         {:reply, {:ok, count}, state}
 
-      {:error, reason} = error ->
+      {:error, _reason} = error ->
         {:reply, error, state}
     end
   end

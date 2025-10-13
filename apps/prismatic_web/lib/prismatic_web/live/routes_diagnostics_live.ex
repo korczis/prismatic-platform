@@ -1,4 +1,5 @@
 defmodule PrismaticWeb.RoutesDiagnosticsLive do
+  @moduledoc false
   use PrismaticWeb, :live_view
 
   @impl true
@@ -36,7 +37,7 @@ defmodule PrismaticWeb.RoutesDiagnosticsLive do
     {:reply,
      %{
        download: %{
-         filename: "routes_snapshot_#{DateTime.utc_now() |> DateTime.to_unix()}.json",
+         filename: "routes_snapshot_#{DateTime.to_unix(DateTime.utc_now())}.json",
          content: snapshot_json,
          mime_type: "application/json"
        }
@@ -50,7 +51,7 @@ defmodule PrismaticWeb.RoutesDiagnosticsLive do
     {:reply,
      %{
        download: %{
-         filename: "routes_coverage_#{DateTime.utc_now() |> DateTime.to_unix()}.json",
+         filename: "routes_coverage_#{DateTime.to_unix(DateTime.utc_now())}.json",
          content: coverage_json,
          mime_type: "application/json"
        }
@@ -65,20 +66,22 @@ defmodule PrismaticWeb.RoutesDiagnosticsLive do
 
   defp load_snapshot_data(socket) do
     # Use direct BEAM introspection (same as controller)
-    routes = Phoenix.Router.routes(PrismaticWeb.Router)
-    |> Enum.map(fn route ->
-      %{
-        verb: route.verb |> to_string() |> String.upcase(),
-        path: route.path,
-        controller: route.plug |> inspect() |> String.replace("Elixir.", ""),
-        action: route.plug_opts |> to_string(),
-        helper: route.helper |> to_string()
-      }
-    end)
-    |> Enum.sort_by(& &1.path)
+    routes =
+      PrismaticWeb.Router
+      |> Phoenix.Router.routes()
+      |> Enum.map(fn route ->
+        %{
+          verb: route.verb |> to_string() |> String.upcase(),
+          path: route.path,
+          controller: route.plug |> inspect() |> String.replace("Elixir.", ""),
+          action: to_string(route.plug_opts),
+          helper: to_string(route.helper)
+        }
+      end)
+      |> Enum.sort_by(& &1.path)
 
     snapshot = %{
-      generated_at: DateTime.utc_now() |> DateTime.to_iso8601(),
+      generated_at: DateTime.to_iso8601(DateTime.utc_now()),
       total_routes: length(routes),
       routes: routes
     }
@@ -96,13 +99,14 @@ defmodule PrismaticWeb.RoutesDiagnosticsLive do
   end
 
   defp get_all_routes do
-    Phoenix.Router.routes(PrismaticWeb.Router)
+    PrismaticWeb.Router
+    |> Phoenix.Router.routes()
     |> Enum.filter(fn route ->
       not is_nil(route.plug_opts) and route.plug_opts != :not_found
     end)
     |> Enum.map(fn route ->
       controller = route.plug |> inspect() |> String.replace("Elixir.", "")
-      action = route.plug_opts |> to_string()
+      action = to_string(route.plug_opts)
 
       %{
         verb: route.verb |> to_string() |> String.upcase(),
@@ -139,13 +143,15 @@ defmodule PrismaticWeb.RoutesDiagnosticsLive do
   defp analyze_coverage(routes, test_files) do
     test_content = Enum.join(test_files, "\n")
 
-    routes_with_coverage = Enum.map(routes, fn route ->
-      has_test = test_content =~ route.controller or
-                 test_content =~ route.action or
-                 test_content =~ route.path
+    routes_with_coverage =
+      Enum.map(routes, fn route ->
+        has_test =
+          test_content =~ route.controller or
+            test_content =~ route.action or
+            test_content =~ route.path
 
-      Map.put(route, :has_test, has_test)
-    end)
+        Map.put(route, :has_test, has_test)
+      end)
 
     covered = Enum.count(routes_with_coverage, & &1.has_test)
     total = length(routes_with_coverage)
@@ -160,7 +166,7 @@ defmodule PrismaticWeb.RoutesDiagnosticsLive do
       coverage_percentage: percentage,
       routes: routes_with_coverage,
       missing_tests: missing_tests,
-      generated_at: DateTime.utc_now() |> DateTime.to_iso8601()
+      generated_at: DateTime.to_iso8601(DateTime.utc_now())
     }
   end
 
@@ -171,10 +177,12 @@ defmodule PrismaticWeb.RoutesDiagnosticsLive do
       <!-- Header -->
       <div class="mb-8">
         <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">Routes Diagnostics</h1>
-        <p class="text-gray-600 dark:text-gray-400">BEAM Introspection powered routes analysis and testing coverage</p>
+        <p class="text-gray-600 dark:text-gray-400">
+          BEAM Introspection powered routes analysis and testing coverage
+        </p>
       </div>
-
-      <!-- Tab Navigation -->
+      
+    <!-- Tab Navigation -->
       <div class="mb-6 border-b border-gray-200 dark:border-gray-700">
         <nav class="-mb-px flex space-x-8">
           <button
@@ -182,7 +190,11 @@ defmodule PrismaticWeb.RoutesDiagnosticsLive do
             phx-value-tab="snapshot"
             class={[
               "py-4 px-1 border-b-2 font-medium text-sm",
-              if(@selected_tab == :snapshot, do: "border-blue-500 text-blue-600 dark:text-blue-400", else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300")
+              if(@selected_tab == :snapshot,
+                do: "border-blue-500 text-blue-600 dark:text-blue-400",
+                else:
+                  "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+              )
             ]}
           >
             📊 Routes Snapshot
@@ -192,29 +204,33 @@ defmodule PrismaticWeb.RoutesDiagnosticsLive do
             phx-value-tab="coverage"
             class={[
               "py-4 px-1 border-b-2 font-medium text-sm",
-              if(@selected_tab == :coverage, do: "border-blue-500 text-blue-600 dark:text-blue-400", else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300")
+              if(@selected_tab == :coverage,
+                do: "border-blue-500 text-blue-600 dark:text-blue-400",
+                else:
+                  "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+              )
             ]}
           >
             ✅ Test Coverage
           </button>
         </nav>
       </div>
-
-      <!-- Snapshot Tab -->
+      
+    <!-- Snapshot Tab -->
       <div :if={@selected_tab == :snapshot} class="space-y-6">
         <!-- Summary Cards -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
             <div class="text-sm font-medium text-gray-500 dark:text-gray-400">Total Routes</div>
             <div class="mt-2 text-3xl font-bold text-gray-900 dark:text-white">
-              <%= @snapshot_data && @snapshot_data.total_routes || 0 %>
+              {(@snapshot_data && @snapshot_data.total_routes) || 0}
             </div>
           </div>
 
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
             <div class="text-sm font-medium text-gray-500 dark:text-gray-400">Generated At</div>
             <div class="mt-2 text-sm font-medium text-gray-900 dark:text-white">
-              <%= @snapshot_data && format_timestamp(@snapshot_data.generated_at) || "N/A" %>
+              {(@snapshot_data && format_timestamp(@snapshot_data.generated_at)) || "N/A"}
             </div>
           </div>
 
@@ -237,8 +253,8 @@ defmodule PrismaticWeb.RoutesDiagnosticsLive do
             </div>
           </div>
         </div>
-
-        <!-- Routes Table -->
+        
+    <!-- Routes Table -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
           <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
             <h3 class="text-lg font-semibold text-gray-900 dark:text-white">All Routes</h3>
@@ -270,17 +286,17 @@ defmodule PrismaticWeb.RoutesDiagnosticsLive do
                           "px-2 py-1 text-xs font-medium rounded",
                           verb_color_class(route.verb)
                         ]}>
-                          <%= route.verb %>
+                          {route.verb}
                         </span>
                       </td>
                       <td class="px-6 py-4 text-sm text-gray-900 dark:text-white font-mono">
-                        <%= route.path %>
+                        {route.path}
                       </td>
                       <td class="px-6 py-4 text-sm text-gray-500 dark:text-gray-400">
-                        <%= route.controller %>
+                        {route.controller}
                       </td>
                       <td class="px-6 py-4 text-sm text-gray-500 dark:text-gray-400">
-                        <%= route.action %>
+                        {route.action}
                       </td>
                     </tr>
                   <% end %>
@@ -296,46 +312,46 @@ defmodule PrismaticWeb.RoutesDiagnosticsLive do
           </div>
           <%= if @snapshot_data && length(@snapshot_data.routes) > 100 do %>
             <div class="px-6 py-4 bg-gray-50 dark:bg-gray-900 text-sm text-gray-500 dark:text-gray-400">
-              Showing first 100 of <%= @snapshot_data.total_routes %> routes. Download full snapshot for complete data.
+              Showing first 100 of {@snapshot_data.total_routes} routes. Download full snapshot for complete data.
             </div>
           <% end %>
         </div>
       </div>
-
-      <!-- Coverage Tab -->
+      
+    <!-- Coverage Tab -->
       <div :if={@selected_tab == :coverage} class="space-y-6">
         <!-- Coverage Summary Cards -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
             <div class="text-sm font-medium text-gray-500 dark:text-gray-400">Total Routes</div>
             <div class="mt-2 text-3xl font-bold text-gray-900 dark:text-white">
-              <%= @coverage_data && @coverage_data.total_routes || 0 %>
+              {(@coverage_data && @coverage_data.total_routes) || 0}
             </div>
           </div>
 
           <div class="bg-green-50 dark:bg-green-900/20 rounded-lg shadow p-6">
             <div class="text-sm font-medium text-green-600 dark:text-green-400">Covered</div>
             <div class="mt-2 text-3xl font-bold text-green-700 dark:text-green-300">
-              <%= @coverage_data && @coverage_data.covered_routes || 0 %>
+              {(@coverage_data && @coverage_data.covered_routes) || 0}
             </div>
           </div>
 
           <div class="bg-red-50 dark:bg-red-900/20 rounded-lg shadow p-6">
             <div class="text-sm font-medium text-red-600 dark:text-red-400">Uncovered</div>
             <div class="mt-2 text-3xl font-bold text-red-700 dark:text-red-300">
-              <%= @coverage_data && @coverage_data.uncovered_routes || 0 %>
+              {(@coverage_data && @coverage_data.uncovered_routes) || 0}
             </div>
           </div>
 
           <div class="bg-blue-50 dark:bg-blue-900/20 rounded-lg shadow p-6">
             <div class="text-sm font-medium text-blue-600 dark:text-blue-400">Coverage %</div>
             <div class="mt-2 text-3xl font-bold text-blue-700 dark:text-blue-300">
-              <%= @coverage_data && @coverage_data.coverage_percentage || 0 %>%
+              {(@coverage_data && @coverage_data.coverage_percentage) || 0}%
             </div>
           </div>
         </div>
-
-        <!-- Actions -->
+        
+    <!-- Actions -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
           <div class="space-x-2">
             <button
@@ -353,13 +369,13 @@ defmodule PrismaticWeb.RoutesDiagnosticsLive do
             </button>
           </div>
         </div>
-
-        <!-- Missing Tests -->
+        
+    <!-- Missing Tests -->
         <%= if @coverage_data && @coverage_data.uncovered_routes > 0 do %>
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
             <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
               <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
-                Routes Without Tests (<%= @coverage_data.uncovered_routes %>)
+                Routes Without Tests ({@coverage_data.uncovered_routes})
               </h3>
             </div>
             <div class="overflow-x-auto">
@@ -388,17 +404,17 @@ defmodule PrismaticWeb.RoutesDiagnosticsLive do
                           "px-2 py-1 text-xs font-medium rounded",
                           verb_color_class(route.verb)
                         ]}>
-                          <%= route.verb %>
+                          {route.verb}
                         </span>
                       </td>
                       <td class="px-6 py-4 text-sm text-gray-900 dark:text-white font-mono">
-                        <%= route.path %>
+                        {route.path}
                       </td>
                       <td class="px-6 py-4 text-sm text-gray-500 dark:text-gray-400">
-                        <%= route.controller %>
+                        {route.controller}
                       </td>
                       <td class="px-6 py-4 text-sm text-gray-500 dark:text-gray-400">
-                        <%= route.action %>
+                        {route.action}
                       </td>
                     </tr>
                   <% end %>
@@ -406,7 +422,9 @@ defmodule PrismaticWeb.RoutesDiagnosticsLive do
               </table>
             </div>
             <div class="px-6 py-4 bg-gray-50 dark:bg-gray-900 text-sm text-gray-500 dark:text-gray-400">
-              💡 Tip: Run <code class="bg-gray-200 dark:bg-gray-700 px-2 py-1 rounded">mix routes.scaffold</code> to generate test files for these routes
+              💡 Tip: Run
+              <code class="bg-gray-200 dark:bg-gray-700 px-2 py-1 rounded">mix routes.scaffold</code>
+              to generate test files for these routes
             </div>
           </div>
         <% else %>

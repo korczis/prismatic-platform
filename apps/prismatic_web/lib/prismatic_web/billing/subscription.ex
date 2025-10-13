@@ -7,37 +7,38 @@ defmodule PrismaticWeb.Billing.Subscription do
   """
 
   use Ecto.Schema
+
   import Ecto.Changeset
 
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id
 
   schema "subscriptions" do
-    belongs_to :user, PrismaticWeb.Accounts.User
+    belongs_to(:user, PrismaticWeb.Accounts.User)
 
     # Stripe references
-    field :stripe_customer_id, :string
-    field :stripe_subscription_id, :string
-    field :stripe_price_id, :string
+    field(:stripe_customer_id, :string)
+    field(:stripe_subscription_id, :string)
+    field(:stripe_price_id, :string)
 
     # Subscription configuration
-    field :tier, :string
-    field :status, :string
-    field :billing_interval, :string
+    field(:tier, :string)
+    field(:status, :string)
+    field(:billing_interval, :string)
 
     # Trial and billing periods
-    field :trial_end, :utc_datetime
-    field :current_period_start, :utc_datetime
-    field :current_period_end, :utc_datetime
+    field(:trial_end, :utc_datetime)
+    field(:current_period_start, :utc_datetime)
+    field(:current_period_end, :utc_datetime)
 
     # Feature limits (denormalized for fast access)
-    field :investigations_limit, :integer
-    field :users_limit, :integer
-    field :api_enabled, :boolean
-    field :api_calls_per_day, :integer
+    field(:investigations_limit, :integer)
+    field(:users_limit, :integer)
+    field(:api_enabled, :boolean)
+    field(:api_calls_per_day, :integer)
 
     # Additional metadata
-    field :metadata, :map
+    field(:metadata, :map)
 
     timestamps()
   end
@@ -151,13 +152,16 @@ defmodule PrismaticWeb.Billing.Subscription do
   """
   def trial_days_remaining(%__MODULE__{status: "trialing", trial_end: trial_end}) when not is_nil(trial_end) do
     now = DateTime.utc_now()
+
     case DateTime.compare(trial_end, now) do
       :gt ->
         DateTime.diff(trial_end, now, :day)
+
       _ ->
         0
     end
   end
+
   def trial_days_remaining(_), do: 0
 
   # Private functions

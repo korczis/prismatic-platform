@@ -24,8 +24,8 @@ defmodule PrismaticWeb.SocialMetaHook do
       end
   """
 
-  import Phoenix.LiveView
   import Phoenix.Component
+  import Phoenix.LiveView
 
   @doc """
   Attaches social metadata based on current route.

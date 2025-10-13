@@ -1,4 +1,4 @@
-defmodule PrismaticKernel.AiPlatform.AgentDeployer do
+defmodule Prismatic.Kernel.AiPlatform.AgentDeployer do
   @moduledoc """
   Automated Agent Deployment and Management Module.
 

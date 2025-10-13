@@ -46,25 +46,24 @@ defmodule PrismaticWeb.Telemetry.PrometheusExporter do
   - `auth_token_cleanup_duration_seconds` - Cleanup duration
   - `auth_lockout_duration_seconds` - Account lockout duration
   """
-
   # TODO: Add prometheus dependency to mix.exs
   # use Prometheus.PlugExporter
-  require Logger
-
   alias PrismaticWeb.Telemetry.AuthMetrics
+
+  require Logger
 
   @doc """
   Sets up Prometheus metrics collectors and registers metrics.
   """
   def setup do
     # TODO: Implement when prometheus dependency is added
-    Logger.warn("[PrometheusExporter] Prometheus dependency not available - metrics export disabled")
+    Logger.warning("[PrometheusExporter] Prometheus dependency not available - metrics export disabled")
     :ok
   end
 
   ## Metric Definitions
 
-  defp setup_counters do
+  defp _setup_counters do
     Prometheus.Counter.declare(
       name: :auth_cache_hits_total,
       help: "Total user cache hits",
@@ -123,7 +122,7 @@ defmodule PrismaticWeb.Telemetry.PrometheusExporter do
     )
   end
 
-  defp setup_gauges do
+  defp _setup_gauges do
     Prometheus.Gauge.declare(
       name: :auth_cache_size,
       help: "Current user cache size (entries)"
@@ -160,7 +159,7 @@ defmodule PrismaticWeb.Telemetry.PrometheusExporter do
     )
   end
 
-  defp setup_histograms do
+  defp _setup_histograms do
     Prometheus.Histogram.declare(
       name: :auth_cache_lookup_duration_seconds,
       help: "User cache lookup duration in seconds",
@@ -176,7 +175,7 @@ defmodule PrismaticWeb.Telemetry.PrometheusExporter do
     Prometheus.Histogram.declare(
       name: :auth_lockout_duration_seconds,
       help: "Account lockout duration in seconds",
-      buckets: [60, 300, 900, 1800, 3600, 7200, 14400, 28800]
+      buckets: [60, 300, 900, 1800, 3600, 7200, 14_400, 28_800]
     )
 
     Prometheus.Histogram.declare(
@@ -217,32 +216,17 @@ defmodule PrismaticWeb.Telemetry.PrometheusExporter do
   end
 
   @doc false
-  def handle_telemetry_event(
-        [:prismatic_web, :accounts, :user_cache, :hit],
-        _measurements,
-        metadata,
-        _config
-      ) do
+  def handle_telemetry_event([:prismatic_web, :accounts, :user_cache, :hit], _measurements, metadata, _config) do
     cache_type = Map.get(metadata, :cache_type, :default)
     Prometheus.Counter.inc(name: :auth_cache_hits_total, labels: [cache_type])
   end
 
-  def handle_telemetry_event(
-        [:prismatic_web, :accounts, :user_cache, :miss],
-        _measurements,
-        metadata,
-        _config
-      ) do
+  def handle_telemetry_event([:prismatic_web, :accounts, :user_cache, :miss], _measurements, metadata, _config) do
     cache_type = Map.get(metadata, :cache_type, :default)
     Prometheus.Counter.inc(name: :auth_cache_misses_total, labels: [cache_type])
   end
 
-  def handle_telemetry_event(
-        [:prismatic_web, :accounts, :user_cache, :lookup],
-        measurements,
-        _metadata,
-        _config
-      ) do
+  def handle_telemetry_event([:prismatic_web, :accounts, :user_cache, :lookup], measurements, _metadata, _config) do
     duration_seconds = System.convert_time_unit(measurements.duration, :native, :second)
 
     Prometheus.Histogram.observe(
@@ -251,12 +235,7 @@ defmodule PrismaticWeb.Telemetry.PrometheusExporter do
     )
   end
 
-  def handle_telemetry_event(
-        [:prismatic_web, :accounts, :token_cleanup, :stop],
-        measurements,
-        metadata,
-        _config
-      ) do
+  def handle_telemetry_event([:prismatic_web, :accounts, :token_cleanup, :stop], measurements, metadata, _config) do
     Prometheus.Counter.inc(name: :auth_token_cleanup_runs_total)
 
     # Update tokens deleted counters
@@ -289,12 +268,7 @@ defmodule PrismaticWeb.Telemetry.PrometheusExporter do
     )
   end
 
-  def handle_telemetry_event(
-        [:prismatic_web, :auth, :rate_limit, :blocked],
-        _measurements,
-        metadata,
-        _config
-      ) do
+  def handle_telemetry_event([:prismatic_web, :auth, :rate_limit, :blocked], _measurements, metadata, _config) do
     limit_type = Map.get(metadata, :type, :unknown)
     ip = Map.get(metadata, :ip, "unknown")
     ip_prefix = extract_ip_prefix(ip)
@@ -305,12 +279,7 @@ defmodule PrismaticWeb.Telemetry.PrometheusExporter do
     )
   end
 
-  def handle_telemetry_event(
-        [:prismatic_web, :accounts, :lockout, :triggered],
-        measurements,
-        metadata,
-        _config
-      ) do
+  def handle_telemetry_event([:prismatic_web, :accounts, :lockout, :triggered], measurements, metadata, _config) do
     reason = Map.get(metadata, :reason, :failed_attempts)
 
     Prometheus.Counter.inc(
@@ -329,12 +298,7 @@ defmodule PrismaticWeb.Telemetry.PrometheusExporter do
     end
   end
 
-  def handle_telemetry_event(
-        [:prismatic_web, :auth, :login, :failed],
-        _measurements,
-        metadata,
-        _config
-      ) do
+  def handle_telemetry_event([:prismatic_web, :auth, :login, :failed], _measurements, metadata, _config) do
     reason = Map.get(metadata, :reason, :invalid_credentials)
 
     Prometheus.Counter.inc(
@@ -343,21 +307,11 @@ defmodule PrismaticWeb.Telemetry.PrometheusExporter do
     )
   end
 
-  def handle_telemetry_event(
-        [:prismatic_web, :auth, :login, :success],
-        _measurements,
-        _metadata,
-        _config
-      ) do
+  def handle_telemetry_event([:prismatic_web, :auth, :login, :success], _measurements, _metadata, _config) do
     Prometheus.Counter.inc(name: :auth_successful_logins_total)
   end
 
-  def handle_telemetry_event(
-        [:prismatic_web, :auth, :attack, :brute_force],
-        _measurements,
-        metadata,
-        _config
-      ) do
+  def handle_telemetry_event([:prismatic_web, :auth, :attack, :brute_force], _measurements, metadata, _config) do
     ip = Map.get(metadata, :ip, "unknown")
     ip_prefix = extract_ip_prefix(ip)
 
@@ -367,12 +321,7 @@ defmodule PrismaticWeb.Telemetry.PrometheusExporter do
     )
   end
 
-  def handle_telemetry_event(
-        [:prismatic_web, :auth, :attack, :credential_stuffing],
-        _measurements,
-        _metadata,
-        _config
-      ) do
+  def handle_telemetry_event([:prismatic_web, :auth, :attack, :credential_stuffing], _measurements, _metadata, _config) do
     Prometheus.Counter.inc(name: :auth_credential_stuffing_detected_total)
   end
 

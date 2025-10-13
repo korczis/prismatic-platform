@@ -45,22 +45,24 @@ defmodule PrismaticWeb.Plugs.AuthRateLimiter do
 
   @table_name :auth_rate_limits
   @cleanup_key {:cleanup, :last_run}
-  @cleanup_interval_seconds 300  # 5 minutes
+  # 5 minutes
+  @cleanup_interval_seconds 300
 
   # Configuration defaults
   @default_max_attempts_per_ip 5
   @default_max_attempts_per_email 3
   @default_ip_window_minutes 5
   @default_email_window_minutes 10
-  @default_lockout_durations [5, 15, 60]  # minutes: 5min, 15min, 1hr
+  # minutes: 5min, 15min, 1hr
+  @default_lockout_durations [5, 15, 60]
 
   @type rate_limit_key :: {:ip, String.t()} | {:email, String.t()}
   @type rate_limit_state :: %{
-    attempts: non_neg_integer(),
-    first_attempt_at: DateTime.t(),
-    locked_until: DateTime.t() | nil,
-    lockout_level: non_neg_integer()
-  }
+          attempts: non_neg_integer(),
+          first_attempt_at: DateTime.t(),
+          locked_until: DateTime.t() | nil,
+          lockout_level: non_neg_integer()
+        }
 
   ## Public API
 
@@ -192,7 +194,7 @@ defmodule PrismaticWeb.Plugs.AuthRateLimiter do
       state ->
         cond do
           # Currently locked
-          state.locked_until && DateTime.compare(now, state.locked_until) == :lt ->
+          state.locked_until && DateTime.before?(now, state.locked_until) ->
             retry_after = DateTime.diff(state.locked_until, now)
             {:error, :rate_limited, retry_after}
 
@@ -261,8 +263,10 @@ defmodule PrismaticWeb.Plugs.AuthRateLimiter do
   end
 
   defp apply_lockout(state, now, config) do
-    lockout_durations = Application.get_env(:prismatic_web, __MODULE__, [])
-                        |> Keyword.get(:lockout_durations, @default_lockout_durations)
+    lockout_durations =
+      :prismatic_web
+      |> Application.get_env(__MODULE__, [])
+      |> Keyword.get(:lockout_durations, @default_lockout_durations)
 
     # Get next lockout duration (exponential backoff)
     lockout_index = min(state.lockout_level, length(lockout_durations) - 1)
@@ -271,10 +275,10 @@ defmodule PrismaticWeb.Plugs.AuthRateLimiter do
     locked_until = DateTime.add(now, lockout_minutes * 60, :second)
 
     %{
-      state |
-      attempts: state.attempts + 1,
-      locked_until: locked_until,
-      lockout_level: state.lockout_level + 1
+      state
+      | attempts: state.attempts + 1,
+        locked_until: locked_until,
+        lockout_level: state.lockout_level + 1
     }
   end
 
@@ -284,16 +288,14 @@ defmodule PrismaticWeb.Plugs.AuthRateLimiter do
   end
 
   defp calculate_retry_after(state, now, config) do
-    cond do
-      # Already locked
-      state.locked_until ->
-        DateTime.diff(state.locked_until, now)
-
+    # Already locked
+    if state.locked_until do
+      DateTime.diff(state.locked_until, now)
+    else
       # Calculate when window expires
-      true ->
-        window_seconds = config.window_minutes * 60
-        expires_at = DateTime.add(state.first_attempt_at, window_seconds, :second)
-        max(DateTime.diff(expires_at, now), 0)
+      window_seconds = config.window_minutes * 60
+      expires_at = DateTime.add(state.first_attempt_at, window_seconds, :second)
+      max(DateTime.diff(expires_at, now), 0)
     end
   end
 
@@ -316,7 +318,7 @@ defmodule PrismaticWeb.Plugs.AuthRateLimiter do
   end
 
   defp ensure_table_exists do
-    unless table_exists?() do
+    if !table_exists?() do
       :ets.new(@table_name, [
         :set,
         :public,
@@ -356,18 +358,17 @@ defmodule PrismaticWeb.Plugs.AuthRateLimiter do
     cutoff = DateTime.add(now, -2 * max_window * 60, :second)
 
     # Delete expired entries
-    deleted_count = :ets.select_delete(@table_name, [
-      {{{:ip, :"$1"}, %{first_attempt_at: :"$2", locked_until: :"$3"}},
-       [{:andalso,
-         {:orelse, {:"=:=", :"$3", nil}, {:<, :"$3", {cutoff, :datetime}}},
-         {:<, :"$2", {cutoff, :datetime}}}],
-       [true]},
-      {{{:email, :"$1"}, %{first_attempt_at: :"$2", locked_until: :"$3"}},
-       [{:andalso,
-         {:orelse, {:"=:=", :"$3", nil}, {:<, :"$3", {cutoff, :datetime}}},
-         {:<, :"$2", {cutoff, :datetime}}}],
-       [true]}
-    ])
+    deleted_count =
+      :ets.select_delete(@table_name, [
+        {{{:ip, :"$1"}, %{first_attempt_at: :"$2", locked_until: :"$3"}},
+         [
+           {:andalso, {:orelse, {:"=:=", :"$3", nil}, {:<, :"$3", {cutoff, :datetime}}}, {:<, :"$2", {cutoff, :datetime}}}
+         ], [true]},
+        {{{:email, :"$1"}, %{first_attempt_at: :"$2", locked_until: :"$3"}},
+         [
+           {:andalso, {:orelse, {:"=:=", :"$3", nil}, {:<, :"$3", {cutoff, :datetime}}}, {:<, :"$2", {cutoff, :datetime}}}
+         ], [true]}
+      ])
 
     if deleted_count > 0 do
       emit_telemetry(:cleanup, %{deleted_count: deleted_count})

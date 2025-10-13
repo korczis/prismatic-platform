@@ -25,19 +25,20 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
 
   use PrismaticWeb, :live_view
 
-  alias PrismaticKernel.AiPlatform
-  alias PrismaticKernel.AiPlatform.AgentDeployer
-  alias PrismaticKernel.AiPlatform.BlackboardSync
-  alias PrismaticKernel.AiPlatform.LlmOptimizer
-  alias PrismaticKernel.AiPlatform.PromptGenerator
-  alias PrismaticKernel.AiPlatform.SocietyCoordinator
+  alias Prismatic.Kernel.AiPlatform
+  alias Prismatic.Kernel.AiPlatform.AgentDeployer
+  alias Prismatic.Kernel.AiPlatform.BlackboardSync
+  alias Prismatic.Kernel.AiPlatform.LlmOptimizer
+  alias Prismatic.Kernel.AiPlatform.PromptGenerator
+  alias Prismatic.Kernel.AiPlatform.SocietyCoordinator
+  alias Prismatic.Kernel.PubSub
 
   @impl true
   def mount(_params, _session, socket) do
     if connected?(socket) do
       # Subscribe to AI platform events
-      Phoenix.PubSub.subscribe(PrismaticKernel.PubSub, "ai_platform:*")
-      Phoenix.PubSub.subscribe(PrismaticKernel.PubSub, "kernel:ai_integration")
+      Phoenix.PubSub.subscribe(PubSub, "ai_platform:*")
+      Phoenix.PubSub.subscribe(PubSub, "kernel:ai_integration")
       Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "llm_hub")
       Phoenix.PubSub.subscribe(Prismatic.PubSub, "blackboard:*")
       Phoenix.PubSub.subscribe(Prismatic.AgentPubSub, "agent:*")

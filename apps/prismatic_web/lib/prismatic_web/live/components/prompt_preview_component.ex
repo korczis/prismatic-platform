@@ -20,8 +20,6 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptPreviewComponent do
 
   import PrismaticWeb.CoreComponents
 
-  alias PrismaticWeb.Prompts.Renderer
-
   @doc """
   Renders the prompt preview component.
 

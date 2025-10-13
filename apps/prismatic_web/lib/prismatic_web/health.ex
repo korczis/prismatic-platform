@@ -1,17 +1,29 @@
 defmodule PrismaticWeb.Health do
   @moduledoc """
   Health check system for deployment validation and monitoring.
+
+  Integrates with the storage layer health monitoring system to provide
+  comprehensive system health status including storage adapters, database,
+  cache, and external services.
   """
 
   require Logger
 
   @doc """
   Performs comprehensive health checks for deployment readiness.
+
+  This includes:
+  - Database connectivity
+  - Cache availability
+  - Storage adapter health (ETS, Ecto, Redis)
+  - External services
+  - Observability systems
   """
   def check_all_components do
     checks = [
       check_database(),
       check_cache(),
+      check_storage_adapters(),
       check_external_services(),
       check_observability()
     ]
@@ -121,6 +133,105 @@ defmodule PrismaticWeb.Health do
           error: Exception.message(exception)
         }
     end
+  end
+
+  @doc """
+  Checks health of all registered storage adapters.
+
+  Uses the PrismaticStorageCore.Health module to verify:
+  - ETS adapter functionality
+  - Ecto/database adapter health
+  - Redis adapter connectivity (if available)
+  """
+  def check_storage_adapters do
+    start_time = System.monotonic_time(:millisecond)
+
+    try do
+      # Check ETS adapter if available
+      ets_result = check_ets_adapter()
+
+      # Check Ecto adapter if available
+      ecto_result = check_ecto_adapter()
+
+      # Check Redis adapter if available
+      redis_result = check_redis_adapter()
+
+      # Aggregate results
+      all_results = [ets_result, ecto_result, redis_result]
+      healthy_adapters = Enum.count(all_results, fn r -> r.status == :healthy end)
+      total_adapters = length(all_results)
+
+      status = if healthy_adapters == total_adapters, do: "healthy", else: "degraded"
+
+      %{
+        component: "storage_adapters",
+        status: status,
+        response_time_ms: System.monotonic_time(:millisecond) - start_time,
+        message: "#{healthy_adapters}/#{total_adapters} storage adapters healthy",
+        adapters: %{
+          ets: ets_result,
+          ecto: ecto_result,
+          redis: redis_result
+        }
+      }
+    rescue
+      exception ->
+        %{
+          component: "storage_adapters",
+          status: "unhealthy",
+          response_time_ms: System.monotonic_time(:millisecond) - start_time,
+          message: "Storage adapter check exception",
+          error: Exception.message(exception)
+        }
+    end
+  end
+
+  defp check_ets_adapter do
+    adapter = PrismaticStorageEts.new()
+
+    case PrismaticStorageEts.health_check(adapter) do
+      :ok ->
+        %{status: :healthy, message: "ETS adapter operational"}
+
+      {:error, reason} ->
+        %{status: :unhealthy, message: "ETS health check failed", error: inspect(reason)}
+    end
+  rescue
+    exception ->
+      %{status: :unhealthy, message: "ETS adapter exception", error: Exception.message(exception)}
+  end
+
+  defp check_ecto_adapter do
+    # Use the PrismaticWeb.Repo for health check
+    adapter = PrismaticStorageEcto.new(repo: PrismaticWeb.Repo)
+
+    case PrismaticStorageEcto.health_check(adapter) do
+      :ok ->
+        %{status: :healthy, message: "Ecto adapter operational"}
+
+      {:error, reason} ->
+        %{status: :unhealthy, message: "Ecto health check failed", error: inspect(reason)}
+    end
+  rescue
+    exception ->
+      %{status: :unhealthy, message: "Ecto adapter exception", error: Exception.message(exception)}
+  end
+
+  defp check_redis_adapter do
+    # Try to create a Redis adapter - may fail if Redis is not configured
+    adapter = PrismaticStorageRedis.new()
+
+    case PrismaticStorageRedis.health_check(adapter) do
+      :ok ->
+        %{status: :healthy, message: "Redis adapter operational"}
+
+      {:error, reason} ->
+        %{status: :degraded, message: "Redis health check failed", error: inspect(reason)}
+    end
+  rescue
+    exception ->
+      # Redis is optional, so degraded rather than unhealthy
+      %{status: :degraded, message: "Redis adapter not available", error: Exception.message(exception)}
   end
 
   @doc """

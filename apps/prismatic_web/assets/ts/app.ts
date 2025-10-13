@@ -2,6 +2,7 @@
 // This file sets up the Phoenix LiveView hooks and any global TypeScript functionality
 
 import { Hooks } from './hooks';
+import '../js/telemetry-hooks';
 
 // Export hooks for Phoenix LiveView
 export { Hooks };

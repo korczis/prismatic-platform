@@ -24,8 +24,9 @@ defmodule PrismaticWeb.Kernel.AgentsProvider do
   - Telemetry for performance metrics
   """
 
-  require Logger
   alias Prismatic.Agents.Registry
+
+  require Logger
 
   @type agent_info :: %{
           agent_id: String.t(),
@@ -70,50 +71,46 @@ defmodule PrismaticWeb.Kernel.AgentsProvider do
   """
   @spec get_agent_metrics() :: {:ok, metrics()} | {:error, term()}
   def get_agent_metrics do
-    try do
-      agents = get_agent_registry()
-      registry_stats = get_registry_stats()
+    agents = get_agent_registry()
+    registry_stats = get_registry_stats()
 
-      online_agents = Enum.count(agents, &(&1.status == :online))
-      offline_agents = Enum.count(agents, &(&1.status == :offline))
-      error_agents = Enum.count(agents, &(&1.status == :error))
+    online_agents = Enum.count(agents, &(&1.status == :online))
+    offline_agents = Enum.count(agents, &(&1.status == :offline))
+    error_agents = Enum.count(agents, &(&1.status == :error))
 
-      response_times =
-        agents
-        |> Enum.map(& &1.response_time_ms)
-        |> Enum.reject(&is_nil/1)
+    response_times =
+      agents
+      |> Enum.map(& &1.response_time_ms)
+      |> Enum.reject(&is_nil/1)
 
-      average_response_time =
-        if length(response_times) > 0 do
-          Enum.sum(response_times) / length(response_times)
-        else
-          nil
-        end
+    average_response_time =
+      if length(response_times) > 0 do
+        Enum.sum(response_times) / length(response_times)
+      end
 
-      last_heartbeat =
-        agents
-        |> Enum.map(& &1.last_seen)
-        |> Enum.reject(&is_nil/1)
-        |> Enum.max(DateTime, fn -> nil end)
+    last_heartbeat =
+      agents
+      |> Enum.map(& &1.last_seen)
+      |> Enum.reject(&is_nil/1)
+      |> Enum.max(DateTime, fn -> nil end)
 
-      metrics = %{
-        total_agents: length(agents),
-        online_agents: online_agents,
-        offline_agents: offline_agents,
-        error_agents: error_agents,
-        average_response_time: average_response_time && Float.round(average_response_time, 1),
-        registry_memory_mb: registry_stats.memory_mb,
-        last_heartbeat: last_heartbeat,
-        agents: agents,
-        timestamp: DateTime.utc_now()
-      }
+    metrics = %{
+      total_agents: length(agents),
+      online_agents: online_agents,
+      offline_agents: offline_agents,
+      error_agents: error_agents,
+      average_response_time: average_response_time && Float.round(average_response_time, 1),
+      registry_memory_mb: registry_stats.memory_mb,
+      last_heartbeat: last_heartbeat,
+      agents: agents,
+      timestamp: DateTime.utc_now()
+    }
 
-      {:ok, metrics}
-    rescue
-      error ->
-        Logger.error("Failed to collect agent metrics: #{inspect(error)}")
-        {:error, {:collection_failed, error}}
-    end
+    {:ok, metrics}
+  rescue
+    error ->
+      Logger.error("Failed to collect agent metrics: #{inspect(error)}")
+      {:error, {:collection_failed, error}}
   end
 
   @doc """
@@ -177,51 +174,48 @@ defmodule PrismaticWeb.Kernel.AgentsProvider do
   """
   @spec get_agent_health(String.t()) :: {:ok, map()} | {:error, term()}
   def get_agent_health(agent_id) do
-    try do
-      case Registry.get_agent(agent_id) do
-        {:ok, agent_spec} ->
-          health = perform_health_check(agent_spec)
-          {:ok, health}
+    case Registry.get_agent(agent_id) do
+      {:ok, agent_spec} ->
+        health = perform_health_check(agent_spec)
+        {:ok, health}
 
-        {:error, :not_found} ->
-          {:error, :agent_not_found}
-      end
-    rescue
-      error ->
-        Logger.error("Failed to check agent health for #{agent_id}: #{inspect(error)}")
-        {:error, {:health_check_failed, error}}
+      {:error, :not_found} ->
+        {:error, :agent_not_found}
     end
+  rescue
+    error ->
+      Logger.error("Failed to check agent health for #{agent_id}: #{inspect(error)}")
+      {:error, {:health_check_failed, error}}
   end
 
   # Private functions
 
   defp get_registry_stats do
-    try do
-      # Get memory usage of agent registry
-      registry_info = Process.info(Process.whereis(Prismatic.Agents.Registry) || self())
+    # Get memory usage of agent registry
+    registry_info = Process.info(Process.whereis(Registry) || self())
 
-      memory_bytes = if registry_info, do: registry_info[:memory] || 0, else: 0
+    memory_bytes = if registry_info, do: registry_info[:memory] || 0, else: 0
 
-      %{
-        memory_mb: Float.round(memory_bytes / 1_048_576, 2),
-        process_count: count_agent_processes()
-      }
-    rescue
-      _ ->
-        %{memory_mb: 0.0, process_count: 0}
-    end
+    %{
+      memory_mb: Float.round(memory_bytes / 1_048_576, 2),
+      process_count: count_agent_processes()
+    }
+  rescue
+    _ ->
+      %{memory_mb: 0.0, process_count: 0}
   end
 
   defp count_agent_processes do
-    Process.list()
-    |> Enum.count(fn pid ->
+    Enum.count(Process.list(), fn pid ->
       case Process.info(pid, :dictionary) do
         {:dictionary, dict} ->
           case Keyword.get(dict, :"$initial_call") do
             {Prismatic.Agents.Agent, _, _} -> true
             _ -> false
           end
-        _ -> false
+
+        _ ->
+          false
       end
     end)
   end
@@ -274,23 +268,22 @@ defmodule PrismaticWeb.Kernel.AgentsProvider do
   end
 
   defp get_last_seen(_agent_id, pid) when is_pid(pid) do
-    try do
-      # Try to get from agent state
-      case GenServer.call(pid, :get_last_activity, 1000) do
-        {:ok, timestamp} -> timestamp
-        _ -> DateTime.utc_now()
-      end
-    rescue
-      _ ->
-        # Fallback to process start time
-        case Process.info(pid, :start_time) do
-          {:_start_time, _start_time} ->
-            # Convert Erlang timestamp to DateTime (rough approximation)
-            DateTime.utc_now()
-          _ ->
-            nil
-        end
+    # Try to get from agent state
+    case GenServer.call(pid, :get_last_activity, 1000) do
+      {:ok, timestamp} -> timestamp
+      _ -> DateTime.utc_now()
     end
+  rescue
+    _ ->
+      # Fallback to process start time
+      case Process.info(pid, :start_time) do
+        {:_start_time, _start_time} ->
+          # Convert Erlang timestamp to DateTime (rough approximation)
+          DateTime.utc_now()
+
+        _ ->
+          nil
+      end
   end
 
   defp get_last_seen(_agent_id, _pid), do: nil
@@ -298,7 +291,8 @@ defmodule PrismaticWeb.Kernel.AgentsProvider do
   defp determine_health_status(:online, process_info, last_seen) do
     cond do
       is_nil(last_seen) -> :unhealthy
-      DateTime.diff(DateTime.utc_now(), last_seen) > 300 -> :degraded  # 5 minutes
+      # 5 minutes
+      DateTime.diff(DateTime.utc_now(), last_seen) > 300 -> :degraded
       get_message_queue_len(process_info) > 100 -> :degraded
       true -> :healthy
     end
@@ -308,39 +302,38 @@ defmodule PrismaticWeb.Kernel.AgentsProvider do
   defp determine_health_status(:error, _process_info, _last_seen), do: :unhealthy
 
   defp get_agent_capabilities(module) when is_atom(module) do
-    try do
-      if function_exported?(module, :get_capabilities, 0) do
-        case apply(module, :get_capabilities, []) do
-          capabilities when is_list(capabilities) -> capabilities
-          _ -> [:unknown]
-        end
-      else
-        # Infer from module name
-        case Atom.to_string(module) do
-          "Elixir.Prismatic.Agents.Validation." <> _ -> [:validation]
-          "Elixir.Prismatic.Agents.LLM." <> _ -> [:llm, :reasoning]
-          "Elixir.Prismatic.Agents.Storage." <> _ -> [:storage]
-          _ -> [:generic]
-        end
+    if function_exported?(module, :get_capabilities, 0) do
+      case apply(module, :get_capabilities, []) do
+        capabilities when is_list(capabilities) -> capabilities
+        _ -> [:unknown]
       end
-    rescue
-      _ -> [:unknown]
+    else
+      # Infer from module name
+      case Atom.to_string(module) do
+        "Elixir.Prismatic.Agents.Validation." <> _ -> [:validation]
+        "Elixir.Prismatic.Agents.LLM." <> _ -> [:llm, :reasoning]
+        "Elixir.Prismatic.Agents.Storage." <> _ -> [:storage]
+        _ -> [:generic]
+      end
     end
+  rescue
+    _ -> [:unknown]
   end
 
   defp get_response_time(pid) when is_pid(pid) do
-    try do
-      start_time = :erlang.monotonic_time(:microsecond)
-      case GenServer.call(pid, :ping, 1000) do
-        :pong ->
-          end_time = :erlang.monotonic_time(:microsecond)
-          div(end_time - start_time, 1000)  # Convert to milliseconds
-        _ ->
-          nil
-      end
-    rescue
-      _ -> nil
+    start_time = :erlang.monotonic_time(:microsecond)
+
+    case GenServer.call(pid, :ping, 1000) do
+      :pong ->
+        end_time = :erlang.monotonic_time(:microsecond)
+        # Convert to milliseconds
+        div(end_time - start_time, 1000)
+
+      _ ->
+        nil
     end
+  rescue
+    _ -> nil
   end
 
   defp get_response_time(_pid), do: nil
@@ -384,11 +377,13 @@ defmodule PrismaticWeb.Kernel.AgentsProvider do
   end
 
   defp maybe_filter_status(agents, nil), do: agents
+
   defp maybe_filter_status(agents, status) do
     Enum.filter(agents, &(&1.status == status))
   end
 
   defp maybe_filter_offline(agents, true), do: agents
+
   defp maybe_filter_offline(agents, false) do
     Enum.filter(agents, &(&1.status != :offline))
   end

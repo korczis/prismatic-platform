@@ -18,9 +18,9 @@ defmodule PrismaticWeb.API.Schemas.HealthResponse do
       }
   """
 
-  require OpenApiSpex
-
   alias OpenApiSpex.Schema
+
+  require OpenApiSpex
 
   OpenApiSpex.schema(%{
     title: "HealthResponse",

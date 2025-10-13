@@ -30,8 +30,6 @@ defmodule PrismaticWeb.Components.Marketing do
   """
   use Phoenix.Component
 
-  import PrismaticWeb.CoreComponents
-
   @doc """
   Renders a Flowbite carousel component with principles navigation.
 

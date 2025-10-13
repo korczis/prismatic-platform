@@ -13,8 +13,6 @@ defmodule PrismaticWeb.Apps.TelemetryLive do
 
   use PrismaticWeb, :live_view
 
-  import PrismaticWeb.Components.Navigation
-
   @impl true
   def mount(%{"id" => app_id}, _session, socket) do
     if connected?(socket) do

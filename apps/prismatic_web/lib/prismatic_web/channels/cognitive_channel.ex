@@ -58,22 +58,17 @@ defmodule PrismaticWeb.CognitiveChannel do
   @impl true
   def join("cognitive:society:" <> society_id, _payload, socket) do
     # Validate society exists
-    case Societies.get_society!(society_id) do
-      _society ->
-        # Subscribe to society-specific events
-        Events.subscribe_society(society_id)
-        Phoenix.PubSub.subscribe(Prismatic.PubSub, "societies:#{society_id}")
-        Phoenix.PubSub.subscribe(Prismatic.PubSub, "societies:#{society_id}:*")
+    _society = Societies.get_society!(society_id)
+    # Subscribe to society-specific events
+    Events.subscribe_society(society_id)
+    Phoenix.PubSub.subscribe(Prismatic.PubSub, "societies:#{society_id}")
+    Phoenix.PubSub.subscribe(Prismatic.PubSub, "societies:#{society_id}:*")
 
-        # Get society state
-        {:ok, snapshot} = Cognition.observe(:society, society_id)
+    # Get society state
+    {:ok, snapshot} = Cognition.observe(:society, society_id)
 
-        socket = assign(socket, :society_id, society_id)
-        {:ok, %{society_state: snapshot}, socket}
-
-      nil ->
-        {:error, %{reason: "society_not_found"}}
-    end
+    socket = assign(socket, :society_id, society_id)
+    {:ok, %{society_state: snapshot}, socket}
   rescue
     Ecto.NoResultsError ->
       {:error, %{reason: "society_not_found"}}

@@ -11,8 +11,6 @@ defmodule PrismaticWeb.AgentDetailLive do
 
   use PrismaticWeb, :live_view
 
-  import PrismaticWeb.Components.Navigation
-
   alias PrismaticWeb.Contexts.AgentRegistry
 
   @impl true

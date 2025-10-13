@@ -50,7 +50,6 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
   alias Prismatic.Modalities
   alias Prismatic.Societies
   alias Prismatic.Societies.Events
-  alias Prismatic.Traits
 
   @impl true
   def mount(_params, _session, socket) do

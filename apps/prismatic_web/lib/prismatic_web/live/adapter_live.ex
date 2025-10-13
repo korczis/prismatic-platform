@@ -2,8 +2,6 @@ defmodule PrismaticWeb.AdapterLive do
   @moduledoc false
   use PrismaticWeb, :live_view
 
-  import PrismaticWeb.Components.Navigation
-
   @impl true
   def mount(%{"id" => adapter_id}, _session, socket) do
     mount_adapter_show(adapter_id, socket)

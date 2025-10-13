@@ -180,6 +180,8 @@ defmodule PrismaticWeb.SelfDevelopment.Analyzers.ErrorPatternAnalyzer do
   @moduledoc """
   Analyzer for recurring error patterns.
   """
+  require Logger
+
   def analyze(_opts) do
     # Example: Fetch frequent errors from DiagnosticEngine
     error_patterns = PrismaticWeb.SelfHealing.DiagnosticEngine.get_frequent_errors()
@@ -192,6 +194,8 @@ defmodule PrismaticWeb.SelfDevelopment.Strategies.DynamicConfigTuning do
   @moduledoc """
   Strategy for adaptive configuration tuning.
   """
+  require Logger
+
   def propose_improvement(%{aspect: :performance, findings: %{slow_modules: modules}})
       when is_list(modules) and modules != [] do
     # Propose config changes for slow modules
@@ -216,6 +220,8 @@ defmodule PrismaticWeb.SelfDevelopment.Strategies.ModuleReloading do
   @moduledoc """
   Strategy for dynamic module reloading.
   """
+  require Logger
+
   def propose_improvement(%{aspect: :performance, findings: %{slow_modules: modules}})
       when is_list(modules) and modules != [] do
     # Propose reload for slow modules

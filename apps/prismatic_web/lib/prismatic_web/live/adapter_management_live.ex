@@ -20,8 +20,6 @@ defmodule PrismaticWeb.AdapterManagementLive do
 
   use PrismaticWeb, :live_view
 
-  import PrismaticWeb.Components.Navigation
-
   alias PrismaticWeb.Adapters.BackendIntegration
 
   require Logger

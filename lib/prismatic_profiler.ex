@@ -1,4 +1,4 @@
-defmodule PrismaticProfiler do
+defmodule Prismatic.Profiler do
   @moduledoc """
   Profiling utilities for development and performance optimization.
 
@@ -8,22 +8,22 @@ defmodule PrismaticProfiler do
   ## Usage Examples
 
       # Profile a function's execution time and memory usage
-      PrismaticProfiler.profile(fn ->
+      Prismatic.Profiler.profile(fn ->
         MyModule.expensive_operation()
       end)
 
       # Generate a flame graph for complex operations
-      PrismaticProfiler.flame(fn ->
+      Prismatic.Profiler.flame(fn ->
         MyModule.complex_workflow()
       end, file: "workflow_flame.svg")
 
       # Measure memory usage changes
-      PrismaticProfiler.memory(fn ->
+      Prismatic.Profiler.memory(fn ->
         MyModule.memory_intensive_task()
       end)
 
       # Profile with comprehensive metrics
-      PrismaticProfiler.comprehensive(fn ->
+      Prismatic.Profiler.comprehensive(fn ->
         MyModule.full_workflow()
       end)
 
@@ -46,10 +46,10 @@ defmodule PrismaticProfiler do
   ## Integration with Development Workflow
 
       # In IEx during development:
-      iex> PrismaticProfiler.profile(&MyModule.slow_function/0)
+      iex> Prismatic.Profiler.profile(&MyModule.slow_function/0)
 
       # For continuous monitoring:
-      PrismaticProfiler.benchmark([
+      Prismatic.Profiler.benchmark([
         {"Current implementation", &CurrentImpl.run/0},
         {"Optimized implementation", &OptimizedImpl.run/0}
       ])
@@ -65,7 +65,7 @@ defmodule PrismaticProfiler do
 
   ## Examples
 
-      result = PrismaticProfiler.eprof(fn ->
+      result = Prismatic.Profiler.eprof(fn ->
         Enum.map(1..1000, &(&1 * 2))
       end)
   """
@@ -95,7 +95,7 @@ defmodule PrismaticProfiler do
 
   ## Examples
 
-      PrismaticProfiler.fprof(fn ->
+      Prismatic.Profiler.fprof(fn ->
         MyModule.complex_operation()
       end, file: "complex_op.analysis")
   """
@@ -129,7 +129,7 @@ defmodule PrismaticProfiler do
 
   ## Examples
 
-      PrismaticProfiler.flame(fn ->
+      Prismatic.Profiler.flame(fn ->
         MyModule.cpu_intensive_task()
       end, file: "cpu_task_flame.svg", open: true)
   """
@@ -162,7 +162,7 @@ defmodule PrismaticProfiler do
 
   ## Examples
 
-      PrismaticProfiler.memory(fn ->
+      Prismatic.Profiler.memory(fn ->
         large_list = Enum.to_list(1..1_000_000)
         Enum.sum(large_list)
       end)
@@ -202,7 +202,7 @@ defmodule PrismaticProfiler do
 
   ## Examples
 
-      {result, time_us} = PrismaticProfiler.time(fn ->
+      {result, time_us} = Prismatic.Profiler.time(fn ->
         :timer.sleep(100)
         :ok
       end)
@@ -233,7 +233,7 @@ defmodule PrismaticProfiler do
 
   ## Examples
 
-      PrismaticProfiler.comprehensive(fn ->
+      Prismatic.Profiler.comprehensive(fn ->
         MyModule.complete_workflow()
       end, flame: true, detailed: true)
   """
@@ -297,7 +297,7 @@ defmodule PrismaticProfiler do
 
   ## Examples
 
-      PrismaticProfiler.benchmark([
+      Prismatic.Profiler.benchmark([
         {"map", fn -> Enum.map(1..1000, &(&1 * 2)) end},
         {"comprehension", fn -> for x <- 1..1000, do: x * 2 end}
       ])
@@ -327,7 +327,7 @@ defmodule PrismaticProfiler do
 
   ## Examples
 
-      PrismaticProfiler.profile_genserver(MyGenServer, fn pid ->
+      Prismatic.Profiler.profile_genserver(MyGenServer, fn pid ->
         GenServer.call(pid, :expensive_operation)
       end)
   """
@@ -351,7 +351,7 @@ defmodule PrismaticProfiler do
 
   ## Examples
 
-      PrismaticProfiler.profile_query("User lookup", fn ->
+      Prismatic.Profiler.profile_query("User lookup", fn ->
         Repo.get(User, 123)
       end)
   """

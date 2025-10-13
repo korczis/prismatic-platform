@@ -174,7 +174,7 @@ defmodule PrismaticWeb.MirrorChannel do
 
     stats = %{
       session_id: socket.assigns.session_id,
-      joined_at: DateTime.utc_now() |> DateTime.add(-div(current_time - socket.assigns.joined_at, 1000), :second),
+      joined_at: DateTime.add(DateTime.utc_now(), -div(current_time - socket.assigns.joined_at, 1000), :second),
       uptime_ms: current_time - socket.assigns.joined_at,
       message_count: socket.assigns.message_count,
       bytes_received: socket.assigns.bytes_received,
@@ -241,9 +241,7 @@ defmodule PrismaticWeb.MirrorChannel do
   defp apply_chaos_delay(_), do: :ok
 
   defp redact_pii_in_payload(payload) when is_map(payload) do
-    payload
-    |> Enum.map(fn {key, value} -> {key, redact_pii_value(value)} end)
-    |> Enum.into(%{})
+    Map.new(payload, fn {key, value} -> {key, redact_pii_value(value)} end)
   end
 
   defp redact_pii_in_payload(payload), do: payload

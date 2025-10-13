@@ -14,7 +14,18 @@ defmodule PrismaticWeb.Components.Navigation do
   - Better visual hierarchy and professional appearance
   """
 
-  use PrismaticWeb, :html
+  use Phoenix.Component
+  use Gettext, backend: PrismaticWeb.Gettext
+
+  use Phoenix.VerifiedRoutes,
+    endpoint: PrismaticWeb.Endpoint,
+    router: PrismaticWeb.Router,
+    statics: PrismaticWeb.static_paths()
+
+  alias Phoenix.LiveView.JS
+
+  # Verified routes for ~p sigil
+  alias Prismatic.MCP.Blackboard
 
   @doc """
   Renders the main application navigation header.
@@ -528,16 +539,16 @@ defmodule PrismaticWeb.Components.Navigation do
         <div class="hidden lg:flex lg:flex-1 lg:justify-end lg:items-center lg:gap-x-2">
           <!-- MCP Status Indicator -->
           <.mcp_status_indicator />
-
-          <!-- Advanced Theme Management -->
+          
+    <!-- Advanced Theme Management -->
           <PrismaticWeb.Components.ThemeManagement.advanced_theme_toggle
             id="main-nav-theme-toggle"
             size={:md}
           />
-
+          
     <!-- Notifications -->
           <.notification_button id_prefix="main-nav" />
-
+          
     <!-- Profile Dropdown -->
           <.profile_dropdown id_prefix="main-nav" current_user={@current_user} />
         </div>
@@ -673,16 +684,6 @@ defmodule PrismaticWeb.Components.Navigation do
     </div>
     """
   end
-
-  # Helper function to get primary route for each dropdown
-  defp get_primary_route("Dashboard"), do: "/dashboard"
-  defp get_primary_route("Intelligence"), do: "/osint/reports"
-  defp get_primary_route("Legal"), do: "/legal/performance"
-  defp get_primary_route("Enterprise"), do: "/enterprise/financial"
-  defp get_primary_route("AI"), do: "/llm"
-  defp get_primary_route("Platform"), do: "/adapters"
-  defp get_primary_route("Settings"), do: "/settings/system"
-  defp get_primary_route(_), do: "/dashboard"
 
   defp dropdown_icon(%{icon: "database"} = assigns) do
     ~H"""
@@ -974,8 +975,8 @@ defmodule PrismaticWeb.Components.Navigation do
           d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
         />
       </svg>
-
-      <!-- Status Badges -->
+      
+    <!-- Status Badges -->
       <div class="absolute -top-1 -right-1 flex flex-col gap-0.5">
         <!-- Instances badge (green) -->
         <%= if @instance_count > 0 do %>
@@ -983,15 +984,15 @@ defmodule PrismaticWeb.Components.Navigation do
             {@instance_count}
           </span>
         <% end %>
-
-        <!-- Agents badge (blue) -->
+        
+    <!-- Agents badge (blue) -->
         <%= if @agent_count > 0 do %>
           <span class="inline-flex items-center justify-center w-4 h-4 text-xs font-bold leading-none text-white bg-blue-500 rounded-full">
             {@agent_count}
           </span>
         <% end %>
-
-        <!-- Alerts badge (red) -->
+        
+    <!-- Alerts badge (red) -->
         <%= if @alert_count > 0 do %>
           <span class="inline-flex items-center justify-center w-4 h-4 text-xs font-bold leading-none text-white bg-red-500 rounded-full animate-pulse">
             {@alert_count}
@@ -1013,7 +1014,7 @@ defmodule PrismaticWeb.Components.Navigation do
 
   defp count_active_agents do
     # Count agents from blackboard "agents" frame
-    case Prismatic.MCP.Blackboard.frame_stats("agents") do
+    case Blackboard.frame_stats("agents") do
       {:ok, stats} -> Map.get(stats, :total, 0)
       {:error, _} -> 0
     end
@@ -1023,7 +1024,7 @@ defmodule PrismaticWeb.Components.Navigation do
 
   defp count_mcp_alerts do
     # Count coordination alerts from blackboard
-    case Prismatic.MCP.Blackboard.query("coordination",
+    case Blackboard.query("coordination",
            filter: %{"type" => "alert"},
            limit: 100
          ) do
@@ -1076,11 +1077,11 @@ defmodule PrismaticWeb.Components.Navigation do
         >
           <span class="sr-only">Open user menu</span>
           <div class="w-8 h-8 bg-gradient-to-br from-indigo-600 to-purple-600 rounded-full flex items-center justify-center ring-2 ring-white dark:ring-gray-800">
-            <span class="text-sm font-bold text-white"><%= @user_initials %></span>
+            <span class="text-sm font-bold text-white">{@user_initials}</span>
           </div>
         </button>
-
-        <!-- Enhanced Dropdown menu -->
+        
+    <!-- Enhanced Dropdown menu -->
         <div
           id={@dropdown_id}
           class="z-50 hidden my-4 text-base list-none bg-white divide-y divide-gray-100 rounded-xl shadow-xl dark:bg-gray-800 dark:divide-gray-600 border border-gray-200 dark:border-gray-600"
@@ -1088,7 +1089,7 @@ defmodule PrismaticWeb.Components.Navigation do
         >
           <div class="px-4 py-3">
             <span class="block text-sm text-gray-900 dark:text-white font-semibold">
-              <%= @current_user.email %>
+              {@current_user.email}
             </span>
             <span class="block text-xs text-gray-500 dark:text-gray-400 truncate mt-1">
               Authenticated

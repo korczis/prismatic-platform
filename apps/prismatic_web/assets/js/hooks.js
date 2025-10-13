@@ -18,6 +18,7 @@ import {
   ConversationExport,
   ScrollToBottom,
   ConnectionStatus,
+  MarkdownRenderer,
 } from './llm-hooks.js';
 import ThemeManagementHooks from './theme-management.js';
 import OSINTGraph from './osint-graph.js';
@@ -1063,6 +1064,7 @@ Object.assign(Hooks, {
   AgentStatus,
   ConversationExport,
   ConnectionStatus,
+  MarkdownRenderer,
   VoiceIO,
   VoiceTest: VoiceTestHook,
 });

@@ -1108,27 +1108,6 @@ defmodule PrismaticWeb.Contexts.EuOsintProviders do
 
   defp build_single_filter(_), do: nil
 
-  defp _get_country_name(country_code) do
-    case Enum.find(@eu_countries, fn c -> c.code == country_code end) do
-      %{name: name} -> name
-      _ -> country_code
-    end
-  end
-
-  defp _get_tier_name(tier) do
-    case Enum.find(@provider_tiers, fn t -> t.id == tier end) do
-      %{name: name} -> name
-      _ -> tier
-    end
-  end
-
-  defp _get_category_name(category) do
-    case Enum.find(@provider_categories, fn c -> c.id == category end) do
-      %{name: name} -> name
-      _ -> category
-    end
-  end
-
   # HTTP helper functions for Meilisearch API
 
   defp http_get(client, path) do

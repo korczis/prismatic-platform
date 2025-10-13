@@ -827,32 +827,32 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
 
   # Private helper functions for investigations
 
-  defp apply_investigation_filters(investigations, filter) do
+  defp _apply_investigation_filters(investigations, filter) do
     investigations
-    |> filter_by_investigation_status(filter[:status])
-    |> filter_by_investigation_type(filter[:type])
-    |> filter_by_date_range(filter[:date_range])
+    |> _filter_by_investigation_status(filter[:status])
+    |> _filter_by_investigation_type(filter[:type])
+    |> _filter_by_date_range(filter[:date_range])
   end
 
-  defp filter_by_investigation_status(investigations, nil), do: investigations
-  defp filter_by_investigation_status(investigations, "all"), do: investigations
+  defp _filter_by_investigation_status(investigations, nil), do: investigations
+  defp _filter_by_investigation_status(investigations, "all"), do: investigations
 
-  defp filter_by_investigation_status(investigations, status) do
+  defp _filter_by_investigation_status(investigations, status) do
     status_atom = String.to_atom(status)
     Enum.filter(investigations, fn inv -> inv.status == status_atom end)
   end
 
-  defp filter_by_investigation_type(investigations, nil), do: investigations
-  defp filter_by_investigation_type(investigations, "all"), do: investigations
+  defp _filter_by_investigation_type(investigations, nil), do: investigations
+  defp _filter_by_investigation_type(investigations, "all"), do: investigations
 
-  defp filter_by_investigation_type(investigations, type) do
+  defp _filter_by_investigation_type(investigations, type) do
     Enum.filter(investigations, fn inv -> inv.type == type end)
   end
 
-  defp filter_by_date_range(investigations, nil), do: investigations
-  defp filter_by_date_range(investigations, "all"), do: investigations
+  defp _filter_by_date_range(investigations, nil), do: investigations
+  defp _filter_by_date_range(investigations, "all"), do: investigations
 
-  defp filter_by_date_range(investigations, "today") do
+  defp _filter_by_date_range(investigations, "today") do
     today = DateTime.beginning_of_day(DateTime.utc_now())
 
     Enum.filter(investigations, fn inv ->
@@ -860,17 +860,17 @@ defmodule PrismaticWeb.Contexts.OsintPersistent do
     end)
   end
 
-  defp apply_investigation_sorting(investigations, "created_at_desc") do
+  defp _apply_investigation_sorting(investigations, "created_at_desc") do
     Enum.sort_by(investigations, & &1.created_at, {:desc, DateTime})
   end
 
-  defp apply_investigation_sorting(investigations, "created_at_asc") do
+  defp _apply_investigation_sorting(investigations, "created_at_asc") do
     Enum.sort_by(investigations, & &1.created_at, {:asc, DateTime})
   end
 
-  defp apply_investigation_sorting(investigations, "status") do
+  defp _apply_investigation_sorting(investigations, "status") do
     Enum.sort_by(investigations, & &1.status)
   end
 
-  defp apply_investigation_sorting(investigations, _), do: investigations
+  defp _apply_investigation_sorting(investigations, _), do: investigations
 end

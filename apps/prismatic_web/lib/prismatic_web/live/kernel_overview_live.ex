@@ -13,10 +13,13 @@ defmodule PrismaticWeb.KernelOverviewLive do
   """
 
   use PrismaticWeb, :live_view
+
   import PrismaticWeb.KernelLayout
+
   alias PrismaticWeb.Kernel.OverviewProvider
 
-  @update_interval 5_000  # 5 seconds
+  # 5 seconds
+  @update_interval 5_000
 
   @impl true
   def mount(_params, _session, socket) do
@@ -53,30 +56,51 @@ defmodule PrismaticWeb.KernelOverviewLive do
                 System Status
               </h2>
               <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
-                Last updated: <%= if @metrics, do: Calendar.strftime(@metrics.timestamp, "%H:%M:%S"), else: "Never" %>
+                Last updated: {if @metrics,
+                  do: Calendar.strftime(@metrics.timestamp, "%H:%M:%S"),
+                  else: "Never"}
               </p>
             </div>
             <div class="flex items-center">
               <div :if={@loading} class="flex items-center text-blue-600 dark:text-blue-400">
-                <svg class="animate-spin -ml-1 mr-3 h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                <svg
+                  class="animate-spin -ml-1 mr-3 h-5 w-5"
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                >
+                  <circle
+                    class="opacity-25"
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    stroke="currentColor"
+                    stroke-width="4"
+                  >
+                  </circle>
+                  <path
+                    class="opacity-75"
+                    fill="currentColor"
+                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                  >
+                  </path>
                 </svg>
                 Loading...
               </div>
               <div :if={@error} class="flex items-center text-red-600 dark:text-red-400">
-                <.icon name="exclamation-triangle" class="w-5 h-5 mr-2" />
-                Error loading data
+                <.icon name="exclamation-triangle" class="w-5 h-5 mr-2" /> Error loading data
               </div>
-              <div :if={@metrics && !@loading && !@error} class="flex items-center text-green-600 dark:text-green-400">
-                <.icon name="check-circle" class="w-5 h-5 mr-2" />
-                System Healthy
+              <div
+                :if={@metrics && !@loading && !@error}
+                class="flex items-center text-green-600 dark:text-green-400"
+              >
+                <.icon name="check-circle" class="w-5 h-5 mr-2" /> System Healthy
               </div>
             </div>
           </div>
         </div>
-
-        <!-- Metrics Grid -->
+        
+    <!-- Metrics Grid -->
         <div :if={@metrics} class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <!-- VM Metrics -->
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
@@ -111,8 +135,8 @@ defmodule PrismaticWeb.KernelOverviewLive do
               />
             </div>
           </div>
-
-          <!-- Memory Breakdown -->
+          
+    <!-- Memory Breakdown -->
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
             <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
               Memory Breakdown
@@ -140,8 +164,8 @@ defmodule PrismaticWeb.KernelOverviewLive do
               />
             </div>
           </div>
-
-          <!-- Application Status -->
+          
+    <!-- Application Status -->
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
             <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
               Application Status
@@ -166,31 +190,37 @@ defmodule PrismaticWeb.KernelOverviewLive do
                 Loaded Applications
               </h4>
               <div class="space-y-2">
-                <div :for={app <- @metrics.phoenix.applications} class="flex items-center justify-between text-sm">
-                  <span class="text-gray-600 dark:text-gray-400"><%= app.name %></span>
+                <div
+                  :for={app <- @metrics.phoenix.applications}
+                  class="flex items-center justify-between text-sm"
+                >
+                  <span class="text-gray-600 dark:text-gray-400">{app.name}</span>
                   <.kernel_status_badge status={app.status} />
                 </div>
               </div>
             </div>
           </div>
-
-          <!-- ETS Tables -->
+          
+    <!-- ETS Tables -->
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
             <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
               ETS Tables (Top 5)
             </h3>
             <div class="space-y-3">
-              <div :for={table <- Enum.take(@metrics.ets.tables, 5)} class="flex items-center justify-between">
+              <div
+                :for={table <- Enum.take(@metrics.ets.tables, 5)}
+                class="flex items-center justify-between"
+              >
                 <div class="flex-1">
                   <div class="text-sm font-medium text-gray-900 dark:text-white">
-                    <%= inspect(table.name) %>
+                    {inspect(table.name)}
                   </div>
                   <div class="text-xs text-gray-500 dark:text-gray-400">
-                    <%= table.size %> entries • <%= table.type %>
+                    {table.size} entries • {table.type}
                   </div>
                 </div>
                 <div class="text-sm text-gray-600 dark:text-gray-400">
-                  <%= Float.round(table.memory_bytes / 1_048_576, 1) %> MB
+                  {Float.round(table.memory_bytes / 1_048_576, 1)} MB
                 </div>
               </div>
             </div>
@@ -201,8 +231,8 @@ defmodule PrismaticWeb.KernelOverviewLive do
             </div>
           </div>
         </div>
-
-        <!-- No Data State -->
+        
+    <!-- No Data State -->
         <div :if={!@metrics && !@loading} class="text-center py-12">
           <.icon name="exclamation-triangle" class="w-16 h-16 text-gray-400 mx-auto mb-4" />
           <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
@@ -215,8 +245,7 @@ defmodule PrismaticWeb.KernelOverviewLive do
             phx-click="reload_metrics"
             class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
           >
-            <.icon name="arrow-path" class="w-4 h-4 mr-2" />
-            Retry
+            <.icon name="arrow-path" class="w-4 h-4 mr-2" /> Retry
           </button>
         </div>
       </div>
@@ -252,9 +281,9 @@ defmodule PrismaticWeb.KernelOverviewLive do
     <div class="flex items-center justify-between">
       <div class="flex items-center">
         <.icon name={@icon} class="w-4 h-4 text-gray-400 mr-2" />
-        <span class="text-sm text-gray-600 dark:text-gray-400"><%= @label %></span>
+        <span class="text-sm text-gray-600 dark:text-gray-400">{@label}</span>
       </div>
-      <span class="text-sm font-medium text-gray-900 dark:text-white"><%= @value %></span>
+      <span class="text-sm font-medium text-gray-900 dark:text-white">{@value}</span>
     </div>
     """
   end
@@ -262,7 +291,7 @@ defmodule PrismaticWeb.KernelOverviewLive do
   defp status_row(assigns) do
     ~H"""
     <div class="flex items-center justify-between">
-      <span class="text-sm text-gray-600 dark:text-gray-400"><%= @label %></span>
+      <span class="text-sm text-gray-600 dark:text-gray-400">{@label}</span>
       <.kernel_status_badge status={@status} />
     </div>
     """
@@ -284,14 +313,14 @@ defmodule PrismaticWeb.KernelOverviewLive do
 
     ~H"""
     <span class={"inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium #{@color_class}"}>
-      <%= @text %>
+      {@text}
     </span>
     """
   end
 
   defp format_uptime(seconds) when is_integer(seconds) do
-    days = div(seconds, 86400)
-    hours = div(rem(seconds, 86400), 3600)
+    days = div(seconds, 86_400)
+    hours = div(rem(seconds, 86_400), 3600)
     minutes = div(rem(seconds, 3600), 60)
     remaining_seconds = rem(seconds, 60)
 

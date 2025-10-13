@@ -83,57 +83,51 @@ defmodule PrismaticWeb.Kernel.LLMProvider do
   """
   @spec get_llm_metrics() :: {:ok, metrics()} | {:error, term()}
   def get_llm_metrics do
-    try do
-      backends = get_all_backends()
+    backends = get_all_backends()
 
-      healthy_count = Enum.count(backends, &(&1.status == :healthy))
-      degraded_count = Enum.count(backends, &(&1.status == :degraded))
-      unhealthy_count = Enum.count(backends, &(&1.status == :unhealthy))
-      offline_count = Enum.count(backends, &(&1.status == :offline))
+    healthy_count = Enum.count(backends, &(&1.status == :healthy))
+    degraded_count = Enum.count(backends, &(&1.status == :degraded))
+    unhealthy_count = Enum.count(backends, &(&1.status == :unhealthy))
+    offline_count = Enum.count(backends, &(&1.status == :offline))
 
-      response_times =
-        backends
-        |> Enum.map(& &1.response_time_ms)
-        |> Enum.reject(&is_nil/1)
+    response_times =
+      backends
+      |> Enum.map(& &1.response_time_ms)
+      |> Enum.reject(&is_nil/1)
 
-      average_response_time =
-        if length(response_times) > 0 do
-          Enum.sum(response_times) / length(response_times)
-        else
-          nil
-        end
+    average_response_time =
+      if length(response_times) > 0 do
+        Enum.sum(response_times) / length(response_times)
+      end
 
-      total_requests = Enum.sum(Enum.map(backends, & &1.requests_total))
+    total_requests = Enum.sum(Enum.map(backends, & &1.requests_total))
 
-      # Calculate overall success rate
-      total_errors = Enum.sum(Enum.map(backends, & &1.error_count))
-      overall_success_rate =
-        if total_requests > 0 do
-          ((total_requests - total_errors) / total_requests * 100)
-          |> Float.round(1)
-        else
-          nil
-        end
+    # Calculate overall success rate
+    total_errors = Enum.sum(Enum.map(backends, & &1.error_count))
 
-      metrics = %{
-        total_backends: length(backends),
-        healthy_backends: healthy_count,
-        degraded_backends: degraded_count,
-        unhealthy_backends: unhealthy_count,
-        offline_backends: offline_count,
-        average_response_time: average_response_time && Float.round(average_response_time, 1),
-        total_requests: total_requests,
-        overall_success_rate: overall_success_rate,
-        backends: backends,
-        timestamp: DateTime.utc_now()
-      }
+    overall_success_rate =
+      if total_requests > 0 do
+        Float.round((total_requests - total_errors) / total_requests * 100, 1)
+      end
 
-      {:ok, metrics}
-    rescue
-      error ->
-        Logger.error("Failed to collect LLM metrics: #{inspect(error)}")
-        {:error, {:collection_failed, error}}
-    end
+    metrics = %{
+      total_backends: length(backends),
+      healthy_backends: healthy_count,
+      degraded_backends: degraded_count,
+      unhealthy_backends: unhealthy_count,
+      offline_backends: offline_count,
+      average_response_time: average_response_time && Float.round(average_response_time, 1),
+      total_requests: total_requests,
+      overall_success_rate: overall_success_rate,
+      backends: backends,
+      timestamp: DateTime.utc_now()
+    }
+
+    {:ok, metrics}
+  rescue
+    error ->
+      Logger.error("Failed to collect LLM metrics: #{inspect(error)}")
+      {:error, {:collection_failed, error}}
   end
 
   @doc """
@@ -151,14 +145,12 @@ defmodule PrismaticWeb.Kernel.LLMProvider do
   """
   @spec get_backend_health(atom()) :: {:ok, backend_info()} | {:error, term()}
   def get_backend_health(backend_name) do
-    try do
-      backend_info = get_backend_info(backend_name)
-      {:ok, backend_info}
-    rescue
-      error ->
-        Logger.error("Failed to get backend health for #{backend_name}: #{inspect(error)}")
-        {:error, {:health_check_failed, error}}
-    end
+    backend_info = get_backend_info(backend_name)
+    {:ok, backend_info}
+  rescue
+    error ->
+      Logger.error("Failed to get backend health for #{backend_name}: #{inspect(error)}")
+      {:error, {:health_check_failed, error}}
   end
 
   @doc """
@@ -171,44 +163,43 @@ defmodule PrismaticWeb.Kernel.LLMProvider do
   """
   @spec ping_backend(atom()) :: {:ok, map()} | {:error, term()}
   def ping_backend(backend_name) do
-    try do
-      start_time = :erlang.monotonic_time(:millisecond)
+    start_time = :erlang.monotonic_time(:millisecond)
 
-      # Try to ping the backend through the LLM module
-      result =
-        case backend_name do
-          :openai -> ping_openai()
-          :anthropic -> ping_anthropic()
-          :ollama -> ping_ollama()
-          :gemini -> ping_gemini()
-          :together -> ping_together()
-          :groq -> ping_groq()
-          :mistral -> ping_mistral()
-          _ -> {:error, :unsupported_backend}
-        end
-
-      end_time = :erlang.monotonic_time(:millisecond)
-      response_time = end_time - start_time
-
-      case result do
-        :ok ->
-          {:ok, %{response_time_ms: response_time, status: :healthy}}
-        {:ok, _} ->
-          {:ok, %{response_time_ms: response_time, status: :healthy}}
-        {:error, reason} ->
-          {:ok, %{response_time_ms: response_time, status: :unhealthy, error: reason}}
+    # Try to ping the backend through the LLM module
+    result =
+      case backend_name do
+        :openai -> ping_openai()
+        :anthropic -> ping_anthropic()
+        :ollama -> ping_ollama()
+        :gemini -> ping_gemini()
+        :together -> ping_together()
+        :groq -> ping_groq()
+        :mistral -> ping_mistral()
+        _ -> {:error, :unsupported_backend}
       end
-    rescue
-      error ->
-        {:error, {:ping_failed, error}}
+
+    end_time = :erlang.monotonic_time(:millisecond)
+    response_time = end_time - start_time
+
+    case result do
+      :ok ->
+        {:ok, %{response_time_ms: response_time, status: :healthy}}
+
+      {:ok, _} ->
+        {:ok, %{response_time_ms: response_time, status: :healthy}}
+
+      {:error, reason} ->
+        {:ok, %{response_time_ms: response_time, status: :unhealthy, error: reason}}
     end
+  rescue
+    error ->
+      {:error, {:ping_failed, error}}
   end
 
   # Private functions
 
   defp get_all_backends do
-    @known_backends
-    |> Enum.map(fn {name, display_name} ->
+    Enum.map(@known_backends, fn {name, display_name} ->
       get_backend_info(name, display_name)
     end)
   end
@@ -240,138 +231,127 @@ defmodule PrismaticWeb.Kernel.LLMProvider do
   end
 
   defp check_backend_config(backend_name) do
-    try do
-      case backend_name do
-        :openai ->
-          if Application.get_env(:prismatic_web, :openai)[:api_key] do
-            :configured
-          else
-            :missing
-          end
-
-        :anthropic ->
-          if Application.get_env(:prismatic_web, :anthropic)[:api_key] do
-            :configured
-          else
-            :missing
-          end
-
-        :ollama ->
-          if Application.get_env(:prismatic_web, :ollama)[:base_url] do
-            :configured
-          else
-            :missing
-          end
-
-        :gemini ->
-          if Application.get_env(:prismatic_web, :gemini)[:api_key] do
-            :configured
-          else
-            :missing
-          end
-
-        _ ->
-          # For other backends, assume missing unless explicitly configured
+    case backend_name do
+      :openai ->
+        if Application.get_env(:prismatic_web, :openai)[:api_key] do
+          :configured
+        else
           :missing
-      end
-    rescue
-      _ -> :invalid
+        end
+
+      :anthropic ->
+        if Application.get_env(:prismatic_web, :anthropic)[:api_key] do
+          :configured
+        else
+          :missing
+        end
+
+      :ollama ->
+        if Application.get_env(:prismatic_web, :ollama)[:base_url] do
+          :configured
+        else
+          :missing
+        end
+
+      :gemini ->
+        if Application.get_env(:prismatic_web, :gemini)[:api_key] do
+          :configured
+        else
+          :missing
+        end
+
+      _ ->
+        # For other backends, assume missing unless explicitly configured
+        :missing
     end
+  rescue
+    _ -> :invalid
   end
 
   defp get_backend_status(backend_name) do
-    try do
-      # Check if there's a process/GenServer for this backend
-      process_name = :"llm_#{backend_name}"
+    # Check if there's a process/GenServer for this backend
+    process_name = :"llm_#{backend_name}"
 
-      case Process.whereis(process_name) do
-        nil ->
-          # No process, but might still be available as a module
-          case ping_backend_quick(backend_name) do
-            {:ok, response_time} -> {:healthy, response_time, nil}
-            {:error, reason} -> {:offline, nil, inspect(reason)}
-          end
-
-        pid when is_pid(pid) ->
-          # Process exists, check its health
-          if Process.alive?(pid) do
-            case GenServer.call(pid, :health_check, 5000) do
-              {:ok, %{response_time: rt}} -> {:healthy, rt, nil}
-              {:ok, %{status: :degraded, response_time: rt}} -> {:degraded, rt, nil}
-              {:error, reason} -> {:unhealthy, nil, inspect(reason)}
-            end
-          else
-            {:offline, nil, "Process not alive"}
-          end
-      end
-    rescue
-      error ->
-        {:unhealthy, nil, inspect(error)}
-    end
-  end
-
-  defp ping_backend_quick(backend_name) do
-    # Quick health check without full request
-    try do
-      start_time = :erlang.monotonic_time(:millisecond)
-
-      result =
-        case backend_name do
-          :openai -> check_openai_config()
-          :anthropic -> check_anthropic_config()
-          :ollama -> check_ollama_health()
-          :gemini -> check_gemini_config()
-          _ -> {:error, :not_implemented}
+    case Process.whereis(process_name) do
+      nil ->
+        # No process, but might still be available as a module
+        case ping_backend_quick(backend_name) do
+          {:ok, response_time} -> {:healthy, response_time, nil}
+          {:error, reason} -> {:offline, nil, inspect(reason)}
         end
 
-      end_time = :erlang.monotonic_time(:millisecond)
-      response_time = end_time - start_time
-
-      case result do
-        :ok -> {:ok, response_time}
-        {:ok, _} -> {:ok, response_time}
-        {:error, reason} -> {:error, reason}
-      end
-    rescue
-      error -> {:error, error}
+      pid when is_pid(pid) ->
+        # Process exists, check its health
+        if Process.alive?(pid) do
+          case GenServer.call(pid, :health_check, 5000) do
+            {:ok, %{response_time: rt}} -> {:healthy, rt, nil}
+            {:ok, %{status: :degraded, response_time: rt}} -> {:degraded, rt, nil}
+            {:error, reason} -> {:unhealthy, nil, inspect(reason)}
+          end
+        else
+          {:offline, nil, "Process not alive"}
+        end
     end
+  rescue
+    error ->
+      {:unhealthy, nil, inspect(error)}
   end
 
-  defp get_backend_stats(backend_name) do
-    # Get statistics from telemetry or ETS storage
-    try do
-      # This would typically come from telemetry metrics or stored counters
-      # For now, return defaults since we don't have telemetry setup yet
-      default_stats = {0, 0, nil}
+  # Quick health check without full request
+  defp ping_backend_quick(backend_name) do
+    start_time = :erlang.monotonic_time(:millisecond)
 
-      # Try to get from ETS or telemetry if available
-      case :ets.whereis(:llm_metrics) do
-        :undefined ->
-          default_stats
-
-        table ->
-          case :ets.lookup(table, backend_name) do
-            [{^backend_name, stats}] ->
-              error_count = Map.get(stats, :error_count, 0)
-              requests_total = Map.get(stats, :requests_total, 0)
-
-              success_rate =
-                if requests_total > 0 do
-                  ((requests_total - error_count) / requests_total * 100)
-                  |> Float.round(1)
-                else
-                  nil
-                end
-
-              {error_count, requests_total, success_rate}
-
-            [] ->
-              default_stats
-          end
+    result =
+      case backend_name do
+        :openai -> check_openai_config()
+        :anthropic -> check_anthropic_config()
+        :ollama -> check_ollama_health()
+        :gemini -> check_gemini_config()
+        _ -> {:error, :not_implemented}
       end
-    rescue
-      _ -> {0, 0, nil}
+
+    end_time = :erlang.monotonic_time(:millisecond)
+    response_time = end_time - start_time
+
+    case result do
+      :ok -> {:ok, response_time}
+      {:ok, _} -> {:ok, response_time}
+      {:error, reason} -> {:error, reason}
     end
+  rescue
+    error -> {:error, error}
+  end
+
+  # Get statistics from telemetry or ETS storage
+  # This would typically come from telemetry metrics or stored counters
+  # For now, return defaults since we don't have telemetry setup yet
+  defp get_backend_stats(backend_name) do
+    default_stats = {0, 0, nil}
+
+    # Try to get from ETS or telemetry if available
+    case :ets.whereis(:llm_metrics) do
+      :undefined ->
+        default_stats
+
+      table ->
+        case :ets.lookup(table, backend_name) do
+          [{^backend_name, stats}] ->
+            error_count = Map.get(stats, :error_count, 0)
+            requests_total = Map.get(stats, :requests_total, 0)
+
+            success_rate =
+              if requests_total > 0 do
+                Float.round((requests_total - error_count) / requests_total * 100, 1)
+              end
+
+            {error_count, requests_total, success_rate}
+
+          [] ->
+            default_stats
+        end
+    end
+  rescue
+    _ -> {0, 0, nil}
   end
 
   # Backend-specific ping functions
@@ -413,7 +393,9 @@ defmodule PrismaticWeb.Kernel.LLMProvider do
   # Configuration check functions
   defp check_openai_config do
     case Application.get_env(:prismatic_web, :openai) do
-      nil -> {:error, :not_configured}
+      nil ->
+        {:error, :not_configured}
+
       config ->
         if Keyword.get(config, :api_key) do
           :ok
@@ -425,7 +407,9 @@ defmodule PrismaticWeb.Kernel.LLMProvider do
 
   defp check_anthropic_config do
     case Application.get_env(:prismatic_web, :anthropic) do
-      nil -> {:error, :not_configured}
+      nil ->
+        {:error, :not_configured}
+
       config ->
         if Keyword.get(config, :api_key) do
           :ok
@@ -438,7 +422,9 @@ defmodule PrismaticWeb.Kernel.LLMProvider do
   defp check_ollama_health do
     # Try to connect to Ollama endpoint
     case Application.get_env(:prismatic_web, :ollama) do
-      nil -> {:error, :not_configured}
+      nil ->
+        {:error, :not_configured}
+
       config ->
         _base_url = Keyword.get(config, :_base_url, "http://localhost:11434")
 
@@ -454,7 +440,9 @@ defmodule PrismaticWeb.Kernel.LLMProvider do
 
   defp check_gemini_config do
     case Application.get_env(:prismatic_web, :gemini) do
-      nil -> {:error, :not_configured}
+      nil ->
+        {:error, :not_configured}
+
       config ->
         if Keyword.get(config, :api_key) do
           :ok

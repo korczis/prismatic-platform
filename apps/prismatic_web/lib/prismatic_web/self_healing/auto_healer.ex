@@ -20,9 +20,7 @@ defmodule PrismaticWeb.SelfHealing.AutoHealer do
   """
   @type healing_strategy :: module()
 
-  @doc """
-  Registry of healing strategies. Add new strategies here to extend auto-healing.
-  """
+  # Registry of healing strategies. Add new strategies here to extend auto-healing.
   @healing_strategies %{
     restart_repos: __MODULE__.DatabaseConnectivity,
     restart_endpoint: __MODULE__.PhoenixEndpoint,
@@ -34,19 +32,6 @@ defmodule PrismaticWeb.SelfHealing.AutoHealer do
   }
 
   @doc """
-  Registry of healing strategies. Add new strategies here to extend auto-healing.
-  """
-  @healing_strategies %{
-    restart_repos: __MODULE__.DatabaseConnectivity,
-    restart_endpoint: __MODULE__.PhoenixEndpoint,
-    resolve_migration_conflicts: __MODULE__.MigrationConflicts,
-    kill_duplicate_processes: __MODULE__.DuplicateProcesses,
-    restart_critical_processes: __MODULE__.CriticalProcesses,
-    investigate_network: __MODULE__.NetworkIssues
-  }
-
-  @doc """
-  Heals a list of detected issues automatically.
   """
   def heal_issues(issues) when is_list(issues) do
     Logger.info("Starting auto-healing for #{length(issues)} issues")
@@ -70,7 +55,6 @@ defmodule PrismaticWeb.SelfHealing.AutoHealer do
   end
 
   @doc """
-  Heals a single issue based on its type and auto_heal strategy.
   """
   def heal_issue(%{type: type, auto_heal: strategy} = issue) do
     Logger.info("Healing issue: #{type} with strategy: #{strategy}")
@@ -450,7 +434,7 @@ defmodule PrismaticWeb.SelfHealing.AutoHealer do
 
   ## Helper Functions
 
-  defp check_endpoint_health do
+  defp _check_endpoint_health do
     case :gen_tcp.connect(~c"localhost", 4000, [], 5000) do
       {:ok, socket} ->
         :gen_tcp.close(socket)
@@ -463,7 +447,7 @@ defmodule PrismaticWeb.SelfHealing.AutoHealer do
     _ -> :error
   end
 
-  defp restart_endpoint do
+  defp _restart_endpoint do
     # Stop endpoint if running
     case Process.whereis(PrismaticWeb.Endpoint) do
       nil ->
@@ -512,12 +496,12 @@ defmodule PrismaticWeb.SelfHealing.AutoHealer do
     end
   end
 
-  defp restart_critical_process(process) do
+  defp _restart_critical_process(process) do
     Logger.info("Restarting critical process: #{process}")
 
     case process do
       PrismaticWeb.Endpoint ->
-        restart_endpoint()
+        _restart_endpoint()
 
       Collector ->
         case Collector.start_link() do

@@ -9,10 +9,10 @@ defmodule PrismaticWeb.Accounts.MFA do
   - Role-based MFA enforcement
   """
 
+  import Ecto.Changeset
+
   alias PrismaticWeb.Accounts.User
   alias PrismaticWeb.Repo
-
-  import Ecto.Changeset
 
   @doc """
   Generates a new TOTP secret for a user.
@@ -88,7 +88,8 @@ defmodule PrismaticWeb.Accounts.MFA do
   def generate_backup_codes(count \\ 10) do
     for _ <- 1..count do
       # Generate 8-character alphanumeric codes
-      :crypto.strong_rand_bytes(6)
+      6
+      |> :crypto.strong_rand_bytes()
       |> Base.encode32(padding: false)
       |> binary_part(0, 8)
     end
@@ -258,7 +259,7 @@ defmodule PrismaticWeb.Accounts.MFA do
   def in_grace_period?(%User{} = user) do
     case get_grace_period_end(user) do
       nil -> false
-      grace_end -> DateTime.compare(DateTime.utc_now(), grace_end) == :lt
+      grace_end -> DateTime.before?(DateTime.utc_now(), grace_end)
     end
   end
 
@@ -275,8 +276,7 @@ defmodule PrismaticWeb.Accounts.MFA do
       code
       |> String.graphemes()
       |> Enum.chunk_every(4)
-      |> Enum.map(&Enum.join/1)
-      |> Enum.join("-")
+      |> Enum.map_join("-", &Enum.join/1)
     end)
   end
 

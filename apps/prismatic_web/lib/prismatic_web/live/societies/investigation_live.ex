@@ -13,8 +13,6 @@ defmodule PrismaticWeb.Societies.InvestigationLive do
 
   use PrismaticWeb, :live_view
 
-  import PrismaticWeb.Components.Navigation
-
   @impl true
   def mount(%{"id" => society_id}, _session, socket) do
     if connected?(socket) do

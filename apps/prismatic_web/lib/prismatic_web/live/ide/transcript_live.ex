@@ -302,7 +302,7 @@ defmodule PrismaticWeb.IdeLive.Transcript do
 
   # NOTE: Reserved for future live event streaming feature (see render TODO)
   @doc false
-  defp get_event_icon(type) do
+  defp _get_event_icon(type) do
     case type do
       "stream_started" -> "▶"
       "stream_chunk" -> "📝"

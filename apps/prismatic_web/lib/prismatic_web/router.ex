@@ -3,10 +3,12 @@ defmodule PrismaticWeb.Router do
 
   alias OpenApiSpex.Plug.PutApiSpec
   alias PrismaticWeb.Plugs.APIAuth
+  alias PrismaticWeb.Plugs.CORS
   alias PrismaticWeb.Plugs.InputValidator
   alias PrismaticWeb.Plugs.RateLimiter
   alias PrismaticWeb.Plugs.RBAC
   alias PrismaticWeb.Plugs.RequestLogger
+  alias PrismaticWeb.Plugs.RequireAuthenticatedUser
 
   pipeline :browser do
     plug :accepts, ["html"]
@@ -24,16 +26,30 @@ defmodule PrismaticWeb.Router do
   pipeline :authenticated_browser do
     plug :browser
     plug PrismaticWeb.Plugs.Auth
-    plug PrismaticWeb.Plugs.RequireAuthenticatedUser
+    plug RequireAuthenticatedUser
   end
 
   pipeline :api do
     plug :accepts, ["json"]
+    plug RateLimiter, rate_limit: 100, window_size: 60
+    plug PutApiSpec, module: PrismaticWeb.ApiSpec
+  end
+
+  # SSE-compatible API pipeline for Server-Sent Events endpoints
+  pipeline :sse_api do
+    plug :accepts, ["json", "event-stream"]
     plug PutApiSpec, module: PrismaticWeb.ApiSpec
   end
 
   pipeline :authenticated_api do
     plug :api
+    plug APIAuth
+    plug RateLimiter, rate_limit: 100, window_size: 60
+  end
+
+  # SSE-compatible authenticated API pipeline
+  pipeline :sse_authenticated_api do
+    plug :sse_api
     plug APIAuth
   end
 
@@ -62,21 +78,37 @@ defmodule PrismaticWeb.Router do
 
   pipeline :secure_api do
     plug RequestLogger
-    plug PrismaticWeb.Plugs.CORS
+    plug CORS
     plug RateLimiter, rate_limit: 100, window_size: 60
     plug InputValidator
     plug :accepts, ["json"]
     plug PutApiSpec, module: PrismaticWeb.ApiSpec
   end
 
+  # SSE-compatible secure API pipeline
+  pipeline :secure_sse_api do
+    plug RequestLogger
+    plug CORS
+    plug RateLimiter, rate_limit: 100, window_size: 60
+    plug InputValidator
+    plug :accepts, ["json", "event-stream"]
+    plug PutApiSpec, module: PrismaticWeb.ApiSpec
+  end
+
   pipeline :secure_authenticated_browser do
     plug :secure_browser
     plug PrismaticWeb.Plugs.Auth
-    plug PrismaticWeb.Plugs.RequireAuthenticatedUser
+    plug RequireAuthenticatedUser
   end
 
   pipeline :secure_authenticated_api do
     plug :secure_api
+    plug APIAuth
+  end
+
+  # SSE-compatible secure authenticated API pipeline
+  pipeline :secure_sse_authenticated_api do
+    plug :secure_sse_api
     plug APIAuth
   end
 
@@ -90,29 +122,31 @@ defmodule PrismaticWeb.Router do
     plug RBAC, action: :read_dashboards
   end
 
-  scope "/auth", PrismaticWeb do
-    pipe_through :public_browser
-
-    get "/:provider", AuthController, :request
-    get "/:provider/callback", AuthController, :callback
-    post "/logout", AuthController, :logout
+  # SSE-compatible secure protected API pipeline
+  pipeline :secure_sse_protected_api do
+    plug :secure_sse_authenticated_api
+    plug RBAC, action: :read_dashboards
   end
 
-  scope "/", PrismaticWeb do
-    pipe_through :public_browser
-
-    live_session :auth, layout: {PrismaticWeb.Layouts, :auth}, root_layout: {PrismaticWeb.Layouts, :auth} do
-      live "/login", Auth.LoginLive, :index
-    end
-
-    # Public Billing Routes
-    live "/pricing", Billing.PricingLive, :index
+  # MCP-specific authentication pipeline (development bypass, production API key)
+  pipeline :mcp_protected do
+    plug RequestLogger
+    plug CORS
+    plug RateLimiter, rate_limit: 100, window_size: 60
+    plug :accepts, ["json", "event-stream"]
+    plug PrismaticWeb.Plugs.McpAuth
+    plug PutApiSpec, module: PrismaticWeb.ApiSpec
   end
 
   scope "/", PrismaticWeb do
     pipe_through :secure_browser
 
+    live "/login", Auth.LoginLive, :index
     delete "/logout", AuthController, :logout
+
+    # MFA verification (public - requires pending session)
+    live "/auth/mfa/verify", Auth.MfaVerifyLive, :index
+    get "/auth/mfa/complete", AuthController, :mfa_complete
 
     # Health check endpoint for deployment monitoring (less strict rate limiting)
     get "/health", ApiController, :health
@@ -135,6 +169,9 @@ defmodule PrismaticWeb.Router do
     # Block B - Observability Dashboard
     live "/observability", ObservabilityLive, :index
 
+    # Telemetry Infrastructure Dashboard
+    live "/telemetry/dashboard", TelemetryDashboardLive, :index
+
     # Block D - Documentation Health Dashboard
     live "/docs/health", Docs.HealthLive, :index
 
@@ -143,10 +180,6 @@ defmodule PrismaticWeb.Router do
     live "/", LandingLive, :index
     live "/singularity", SingularityLive, :index
     live "/dashboard", DashboardLive, :index
-
-    # Billing & Subscription Management
-    live "/billing/success", Billing.SuccessLive, :success
-    live "/billing/manage", Billing.ManageLive, :manage
 
     # Voice I/O Test Page
     live "/voice-test", VoiceTestLive, :index
@@ -229,9 +262,6 @@ defmodule PrismaticWeb.Router do
     # System health monitoring
     live "/system/health", System.HealthLive, :index
 
-    # System Information Dashboard - Version, Changelog, Tests, Coverage, Documentation
-    live "/system/info", SystemInfoLive, :index
-
     # ADR Runner
     live "/adrs/run", Adrs.RunLive, :index
 
@@ -239,7 +269,6 @@ defmodule PrismaticWeb.Router do
     live "/kernel", KernelOverviewLive, :index
     live "/kernel/overview", KernelOverviewLive, :index
     live "/kernel/blackboard", KernelBlackboardLive, :index
-    live "/kernel/mcp", MCPDashboardLive, :index  # MCP Coordination Dashboard
     live "/kernel/agents", KernelAgentsLive, :index
     live "/kernel/llm", KernelLlmLive, :index
     live "/kernel/system", KernelSystemLive, :index
@@ -316,74 +345,149 @@ defmodule PrismaticWeb.Router do
 
     # SEO-friendly routes for specific operations with persistent results
     # White Ops operations
-    live "/ops/white/reconnaissance", Ops.OperationExecutionLive, :execute, metadata: %{operation_category: "white", operation_id: "reconnaissance"}
-    live "/ops/white/reconnaissance/:execution_id", Ops.OperationExecutionLive, :show, metadata: %{operation_category: "white", operation_id: "reconnaissance"}
-    live "/ops/white/anomaly-scanner", Ops.OperationExecutionLive, :execute, metadata: %{operation_category: "white", operation_id: "anomaly_scanner"}
-    live "/ops/white/anomaly-scanner/:execution_id", Ops.OperationExecutionLive, :show, metadata: %{operation_category: "white", operation_id: "anomaly_scanner"}
-    live "/ops/white/compliance-verifier", Ops.OperationExecutionLive, :execute, metadata: %{operation_category: "white", operation_id: "compliance_verifier"}
-    live "/ops/white/compliance-verifier/:execution_id", Ops.OperationExecutionLive, :show, metadata: %{operation_category: "white", operation_id: "compliance_verifier"}
-    live "/ops/white/public-records", Ops.OperationExecutionLive, :execute, metadata: %{operation_category: "white", operation_id: "public_records"}
-    live "/ops/white/public-records/:execution_id", Ops.OperationExecutionLive, :show, metadata: %{operation_category: "white", operation_id: "public_records"}
-    live "/ops/white/media-monitor", Ops.OperationExecutionLive, :execute, metadata: %{operation_category: "white", operation_id: "media_monitor"}
-    live "/ops/white/media-monitor/:execution_id", Ops.OperationExecutionLive, :show, metadata: %{operation_category: "white", operation_id: "media_monitor"}
-    live "/ops/white/academic-research", Ops.OperationExecutionLive, :execute, metadata: %{operation_category: "white", operation_id: "academic_research"}
-    live "/ops/white/academic-research/:execution_id", Ops.OperationExecutionLive, :show, metadata: %{operation_category: "white", operation_id: "academic_research"}
-    live "/ops/white/legal-framework", Ops.OperationExecutionLive, :execute, metadata: %{operation_category: "white", operation_id: "legal_framework"}
-    live "/ops/white/legal-framework/:execution_id", Ops.OperationExecutionLive, :show, metadata: %{operation_category: "white", operation_id: "legal_framework"}
-    live "/ops/white/transparency-reporter", Ops.OperationExecutionLive, :execute, metadata: %{operation_category: "white", operation_id: "transparency_reporter"}
-    live "/ops/white/transparency-reporter/:execution_id", Ops.OperationExecutionLive, :show, metadata: %{operation_category: "white", operation_id: "transparency_reporter"}
-    live "/ops/white/ethics-reviewer", Ops.OperationExecutionLive, :execute, metadata: %{operation_category: "white", operation_id: "ethics_reviewer"}
-    live "/ops/white/ethics-reviewer/:execution_id", Ops.OperationExecutionLive, :show, metadata: %{operation_category: "white", operation_id: "ethics_reviewer"}
-    live "/ops/white/data-privacy", Ops.OperationExecutionLive, :execute, metadata: %{operation_category: "white", operation_id: "data_privacy"}
-    live "/ops/white/data-privacy/:execution_id", Ops.OperationExecutionLive, :show, metadata: %{operation_category: "white", operation_id: "data_privacy"}
+    live "/ops/white/reconnaissance", Ops.OperationExecutionLive, :execute,
+      private: %{operation_category: "white", operation_id: "reconnaissance"}
+
+    live "/ops/white/reconnaissance/:execution_id", Ops.OperationExecutionLive, :show,
+      private: %{operation_category: "white", operation_id: "reconnaissance"}
+
+    live "/ops/white/anomaly-scanner", Ops.OperationExecutionLive, :execute,
+      private: %{operation_category: "white", operation_id: "anomaly_scanner"}
+
+    live "/ops/white/anomaly-scanner/:execution_id", Ops.OperationExecutionLive, :show,
+      private: %{operation_category: "white", operation_id: "anomaly_scanner"}
+
+    live "/ops/white/compliance-verifier", Ops.OperationExecutionLive, :execute,
+      private: %{operation_category: "white", operation_id: "compliance_verifier"}
+
+    live "/ops/white/compliance-verifier/:execution_id", Ops.OperationExecutionLive, :show,
+      private: %{operation_category: "white", operation_id: "compliance_verifier"}
+
+    live "/ops/white/public-records", Ops.OperationExecutionLive, :execute,
+      private: %{operation_category: "white", operation_id: "public_records"}
+
+    live "/ops/white/public-records/:execution_id", Ops.OperationExecutionLive, :show,
+      private: %{operation_category: "white", operation_id: "public_records"}
+
+    live "/ops/white/media-monitor", Ops.OperationExecutionLive, :execute,
+      private: %{operation_category: "white", operation_id: "media_monitor"}
+
+    live "/ops/white/media-monitor/:execution_id", Ops.OperationExecutionLive, :show,
+      private: %{operation_category: "white", operation_id: "media_monitor"}
 
     # Gray Ops operations
-    live "/ops/gray/competitive-intel", Ops.OperationExecutionLive, :execute, metadata: %{operation_category: "gray", operation_id: "competitive_intel"}
-    live "/ops/gray/competitive-intel/:execution_id", Ops.OperationExecutionLive, :show, metadata: %{operation_category: "gray", operation_id: "competitive_intel"}
-    live "/ops/gray/social-engineering", Ops.OperationExecutionLive, :execute, metadata: %{operation_category: "gray", operation_id: "social_engineering"}
-    live "/ops/gray/social-engineering/:execution_id", Ops.OperationExecutionLive, :show, metadata: %{operation_category: "gray", operation_id: "social_engineering"}
-    live "/ops/gray/osint-boundary", Ops.OperationExecutionLive, :execute, metadata: %{operation_category: "gray", operation_id: "osint_boundary"}
-    live "/ops/gray/osint-boundary/:execution_id", Ops.OperationExecutionLive, :show, metadata: %{operation_category: "gray", operation_id: "osint_boundary"}
+    live "/ops/gray/competitive-intel", Ops.OperationExecutionLive, :execute,
+      private: %{operation_category: "gray", operation_id: "competitive_intel"}
+
+    live "/ops/gray/competitive-intel/:execution_id", Ops.OperationExecutionLive, :show,
+      private: %{operation_category: "gray", operation_id: "competitive_intel"}
+
+    live "/ops/gray/social-engineering", Ops.OperationExecutionLive, :execute,
+      private: %{operation_category: "gray", operation_id: "social_engineering"}
+
+    live "/ops/gray/social-engineering/:execution_id", Ops.OperationExecutionLive, :show,
+      private: %{operation_category: "gray", operation_id: "social_engineering"}
+
+    live "/ops/gray/osint-boundary", Ops.OperationExecutionLive, :execute,
+      private: %{operation_category: "gray", operation_id: "osint_boundary"}
+
+    live "/ops/gray/osint-boundary/:execution_id", Ops.OperationExecutionLive, :show,
+      private: %{operation_category: "gray", operation_id: "osint_boundary"}
 
     # Tactical Ops operations
-    live "/ops/tactical/rapid-intel", Ops.OperationExecutionLive, :execute, metadata: %{operation_category: "tactical", operation_id: "rapid_intel"}
-    live "/ops/tactical/rapid-intel/:execution_id", Ops.OperationExecutionLive, :show, metadata: %{operation_category: "tactical", operation_id: "rapid_intel"}
-    live "/ops/tactical/emergency-response", Ops.OperationExecutionLive, :execute, metadata: %{operation_category: "tactical", operation_id: "emergency_response"}
-    live "/ops/tactical/emergency-response/:execution_id", Ops.OperationExecutionLive, :show, metadata: %{operation_category: "tactical", operation_id: "emergency_response"}
-    live "/ops/tactical/threat-assessment", Ops.OperationExecutionLive, :execute, metadata: %{operation_category: "tactical", operation_id: "threat_assessment"}
-    live "/ops/tactical/threat-assessment/:execution_id", Ops.OperationExecutionLive, :show, metadata: %{operation_category: "tactical", operation_id: "threat_assessment"}
+    live "/ops/tactical/rapid-intel", Ops.OperationExecutionLive, :execute,
+      private: %{operation_category: "tactical", operation_id: "rapid_intel"}
+
+    live "/ops/tactical/rapid-intel/:execution_id", Ops.OperationExecutionLive, :show,
+      private: %{operation_category: "tactical", operation_id: "rapid_intel"}
+
+    live "/ops/tactical/emergency-response", Ops.OperationExecutionLive, :execute,
+      private: %{operation_category: "tactical", operation_id: "emergency_response"}
+
+    live "/ops/tactical/emergency-response/:execution_id", Ops.OperationExecutionLive, :show,
+      private: %{operation_category: "tactical", operation_id: "emergency_response"}
+
+    live "/ops/tactical/threat-assessment", Ops.OperationExecutionLive, :execute,
+      private: %{operation_category: "tactical", operation_id: "threat_assessment"}
+
+    live "/ops/tactical/threat-assessment/:execution_id", Ops.OperationExecutionLive, :show,
+      private: %{operation_category: "tactical", operation_id: "threat_assessment"}
 
     # Strategic Ops operations
-    live "/ops/strategic/intelligence-campaign", Ops.OperationExecutionLive, :execute, metadata: %{operation_category: "strategic", operation_id: "intelligence_campaign"}
-    live "/ops/strategic/intelligence-campaign/:execution_id", Ops.OperationExecutionLive, :show, metadata: %{operation_category: "strategic", operation_id: "intelligence_campaign"}
-    live "/ops/strategic/competitive-landscape", Ops.OperationExecutionLive, :execute, metadata: %{operation_category: "strategic", operation_id: "competitive_landscape"}
-    live "/ops/strategic/competitive-landscape/:execution_id", Ops.OperationExecutionLive, :show, metadata: %{operation_category: "strategic", operation_id: "competitive_landscape"}
-    live "/ops/strategic/scenario-planning", Ops.OperationExecutionLive, :execute, metadata: %{operation_category: "strategic", operation_id: "scenario_planning"}
-    live "/ops/strategic/scenario-planning/:execution_id", Ops.OperationExecutionLive, :show, metadata: %{operation_category: "strategic", operation_id: "scenario_planning"}
+    live "/ops/strategic/intelligence-campaign", Ops.OperationExecutionLive, :execute,
+      private: %{operation_category: "strategic", operation_id: "intelligence_campaign"}
+
+    live "/ops/strategic/intelligence-campaign/:execution_id", Ops.OperationExecutionLive, :show,
+      private: %{operation_category: "strategic", operation_id: "intelligence_campaign"}
+
+    live "/ops/strategic/competitive-landscape", Ops.OperationExecutionLive, :execute,
+      private: %{operation_category: "strategic", operation_id: "competitive_landscape"}
+
+    live "/ops/strategic/competitive-landscape/:execution_id", Ops.OperationExecutionLive, :show,
+      private: %{operation_category: "strategic", operation_id: "competitive_landscape"}
+
+    live "/ops/strategic/scenario-planning", Ops.OperationExecutionLive, :execute,
+      private: %{operation_category: "strategic", operation_id: "scenario_planning"}
+
+    live "/ops/strategic/scenario-planning/:execution_id", Ops.OperationExecutionLive, :show,
+      private: %{operation_category: "strategic", operation_id: "scenario_planning"}
 
     # Psychological Ops operations
-    live "/ops/psychological/profile-analysis", Ops.OperationExecutionLive, :execute, metadata: %{operation_category: "psychological", operation_id: "profile_analysis"}
-    live "/ops/psychological/profile-analysis/:execution_id", Ops.OperationExecutionLive, :show, metadata: %{operation_category: "psychological", operation_id: "profile_analysis"}
-    live "/ops/psychological/influence-campaign", Ops.OperationExecutionLive, :execute, metadata: %{operation_category: "psychological", operation_id: "influence_campaign"}
-    live "/ops/psychological/influence-campaign/:execution_id", Ops.OperationExecutionLive, :show, metadata: %{operation_category: "psychological", operation_id: "influence_campaign"}
-    live "/ops/psychological/behavioral-pattern", Ops.OperationExecutionLive, :execute, metadata: %{operation_category: "psychological", operation_id: "behavioral_pattern"}
-    live "/ops/psychological/behavioral-pattern/:execution_id", Ops.OperationExecutionLive, :show, metadata: %{operation_category: "psychological", operation_id: "behavioral_pattern"}
+    live "/ops/psychological/profile-analysis", Ops.OperationExecutionLive, :execute,
+      private: %{operation_category: "psychological", operation_id: "profile_analysis"}
+
+    live "/ops/psychological/profile-analysis/:execution_id", Ops.OperationExecutionLive, :show,
+      private: %{operation_category: "psychological", operation_id: "profile_analysis"}
+
+    live "/ops/psychological/influence-campaign", Ops.OperationExecutionLive, :execute,
+      private: %{operation_category: "psychological", operation_id: "influence_campaign"}
+
+    live "/ops/psychological/influence-campaign/:execution_id", Ops.OperationExecutionLive, :show,
+      private: %{operation_category: "psychological", operation_id: "influence_campaign"}
+
+    live "/ops/psychological/behavioral-pattern", Ops.OperationExecutionLive, :execute,
+      private: %{operation_category: "psychological", operation_id: "behavioral_pattern"}
+
+    live "/ops/psychological/behavioral-pattern/:execution_id", Ops.OperationExecutionLive, :show,
+      private: %{operation_category: "psychological", operation_id: "behavioral_pattern"}
 
     # Cognitive Ops operations
-    live "/ops/cognitive/model-ensemble", Ops.OperationExecutionLive, :execute, metadata: %{operation_category: "cognitive", operation_id: "model_ensemble"}
-    live "/ops/cognitive/model-ensemble/:execution_id", Ops.OperationExecutionLive, :show, metadata: %{operation_category: "cognitive", operation_id: "model_ensemble"}
-    live "/ops/cognitive/decision-support", Ops.OperationExecutionLive, :execute, metadata: %{operation_category: "cognitive", operation_id: "decision_support"}
-    live "/ops/cognitive/decision-support/:execution_id", Ops.OperationExecutionLive, :show, metadata: %{operation_category: "cognitive", operation_id: "decision_support"}
-    live "/ops/cognitive/knowledge-synthesis", Ops.OperationExecutionLive, :execute, metadata: %{operation_category: "cognitive", operation_id: "knowledge_synthesis"}
-    live "/ops/cognitive/knowledge-synthesis/:execution_id", Ops.OperationExecutionLive, :show, metadata: %{operation_category: "cognitive", operation_id: "knowledge_synthesis"}
+    live "/ops/cognitive/model-ensemble", Ops.OperationExecutionLive, :execute,
+      private: %{operation_category: "cognitive", operation_id: "model_ensemble"}
+
+    live "/ops/cognitive/model-ensemble/:execution_id", Ops.OperationExecutionLive, :show,
+      private: %{operation_category: "cognitive", operation_id: "model_ensemble"}
+
+    live "/ops/cognitive/decision-support", Ops.OperationExecutionLive, :execute,
+      private: %{operation_category: "cognitive", operation_id: "decision_support"}
+
+    live "/ops/cognitive/decision-support/:execution_id", Ops.OperationExecutionLive, :show,
+      private: %{operation_category: "cognitive", operation_id: "decision_support"}
+
+    live "/ops/cognitive/knowledge-synthesis", Ops.OperationExecutionLive, :execute,
+      private: %{operation_category: "cognitive", operation_id: "knowledge_synthesis"}
+
+    live "/ops/cognitive/knowledge-synthesis/:execution_id", Ops.OperationExecutionLive, :show,
+      private: %{operation_category: "cognitive", operation_id: "knowledge_synthesis"}
 
     # Defensive Ops operations
-    live "/ops/defensive/security-scan", Ops.OperationExecutionLive, :execute, metadata: %{operation_category: "defensive", operation_id: "security_scan"}
-    live "/ops/defensive/security-scan/:execution_id", Ops.OperationExecutionLive, :show, metadata: %{operation_category: "defensive", operation_id: "security_scan"}
-    live "/ops/defensive/threat-mitigation", Ops.OperationExecutionLive, :execute, metadata: %{operation_category: "defensive", operation_id: "threat_mitigation"}
-    live "/ops/defensive/threat-mitigation/:execution_id", Ops.OperationExecutionLive, :show, metadata: %{operation_category: "defensive", operation_id: "threat_mitigation"}
-    live "/ops/defensive/vulnerability-assessment", Ops.OperationExecutionLive, :execute, metadata: %{operation_category: "defensive", operation_id: "vulnerability_assessment"}
-    live "/ops/defensive/vulnerability-assessment/:execution_id", Ops.OperationExecutionLive, :show, metadata: %{operation_category: "defensive", operation_id: "vulnerability_assessment"}
+    live "/ops/defensive/security-scan", Ops.OperationExecutionLive, :execute,
+      private: %{operation_category: "defensive", operation_id: "security_scan"}
+
+    live "/ops/defensive/security-scan/:execution_id", Ops.OperationExecutionLive, :show,
+      private: %{operation_category: "defensive", operation_id: "security_scan"}
+
+    live "/ops/defensive/threat-mitigation", Ops.OperationExecutionLive, :execute,
+      private: %{operation_category: "defensive", operation_id: "threat_mitigation"}
+
+    live "/ops/defensive/threat-mitigation/:execution_id", Ops.OperationExecutionLive, :show,
+      private: %{operation_category: "defensive", operation_id: "threat_mitigation"}
+
+    live "/ops/defensive/vulnerability-assessment", Ops.OperationExecutionLive, :execute,
+      private: %{operation_category: "defensive", operation_id: "vulnerability_assessment"}
+
+    live "/ops/defensive/vulnerability-assessment/:execution_id", Ops.OperationExecutionLive, :show,
+      private: %{operation_category: "defensive", operation_id: "vulnerability_assessment"}
 
     # Crawler Dashboard - Real-time idner.cz crawler monitoring
     live "/crawler", CrawlerLive, :index
@@ -514,6 +618,7 @@ defmodule PrismaticWeb.Router do
     live "/settings/system", SettingsSystemLive, :index
     live "/settings/users", SettingsUsersLive, :index
     live "/settings/security", SettingsSecurityLive, :index
+    live "/settings/security/mfa", Auth.MfaSetupLive, :index
     live "/settings/llm-providers", SettingsLlmProvidersLive, :index
 
     # ROUTE STATUS CHECK - Debug route availability
@@ -563,12 +668,6 @@ defmodule PrismaticWeb.Router do
   end
 
   # OpenAPI Documentation routes
-  # Operational health check - NO AUTH required for monitoring systems
-  scope "/api", PrismaticWeb do
-    pipe_through :api
-    get "/health", HealthController, :health
-  end
-
   scope "/api" do
     pipe_through :secure_api
     get "/openapi", OpenApiSpex.Plug.RenderSpec, []
@@ -592,24 +691,44 @@ defmodule PrismaticWeb.Router do
   end
 
   scope "/mcp", PrismaticWeb do
-    pipe_through :api
+    pipe_through :mcp_protected
 
+    # MCP Core API - Model Context Protocol introspection (protected with API key in production)
+    get "/describe", McpController, :describe
+    get "/state", McpController, :state
+    get "/tools", McpController, :tools
+    post "/exec", McpController, :exec
+    get "/events", McpController, :events
+    post "/jsonrpc", McpController, :jsonrpc
+
+    # Inter-instance communication endpoints
+    post "/handshake", McpController, :handshake
+    post "/pub", McpController, :pub
+    post "/sub", McpController, :sub
+    post "/unsub", McpController, :unsub
+    get "/resources", McpController, :resources
+
+    # Blackboard endpoints - Shared memory coordination
+    post "/blackboard/put", McpController, :blackboard_put
+    get "/blackboard/get", McpController, :blackboard_get
+    post "/blackboard/query", McpController, :blackboard_query
+
+    # Agent endpoints - Specialized agent invocation
+    post "/agent/invoke", McpController, :agent_invoke
+    get "/agent/list", McpController, :agent_list
+    get "/agent/get", McpController, :agent_get
+
+    # Chat endpoints - UI transparency
+    post "/chat/post", McpController, :chat_post
+
+    # Diagnostic endpoints
     post "/diag/compile_scan", McpController, :compile_scan
     post "/diag/credo_scan", McpController, :credo_scan
     post "/diag/tests_run", McpController, :tests_run
     post "/diag/routes_snapshot", McpController, :routes_snapshot
     post "/diag/routes_coverage", McpController, :routes_coverage
     post "/diag/routes_scaffold", McpController, :routes_scaffold
-    get  "/health", McpController, :health
-
-    # ✅ MANDATORY MCP COORDINATION API (CLAUDE.md enforcement)
-    # Inter-instance communication and agent coordination
-    get "/describe", Mcp.CoordinationController, :describe
-    get "/state", Mcp.CoordinationController, :state
-    get "/tools", Mcp.CoordinationController, :tools
-    post "/exec", Mcp.CoordinationController, :exec
-    get "/events", Mcp.CoordinationController, :events  # SSE stream
-    post "/jsonrpc", Mcp.CoordinationController, :jsonrpc
+    get "/health", McpController, :health
 
     # VALIDATION API routes - Tri-modal validation orchestration
     scope "/validation", PrismaticWeb.API do
@@ -629,7 +748,7 @@ defmodule PrismaticWeb.Router do
 
   # Protected API routes (authentication required)
   scope "/api", PrismaticWeb do
-    pipe_through :secure_protected_api
+    pipe_through :secure_sse_protected_api
 
     get "/adapters", ApiController, :adapters
     get "/adapters/:id/health", ApiController, :adapter_health
@@ -845,6 +964,11 @@ defmodule PrismaticWeb.Router do
       get "/status", Admin.DeployController, :get_pipeline_status
     end
 
+    # Audit Log Export API routes (Admin only)
+    scope "/audit", API do
+      get "/export", AuditController, :export
+    end
+
     # Block D - Documentation Health API routes
     scope "/docs" do
       get "/health", Docs.HealthController, :get_health_report
@@ -870,7 +994,6 @@ defmodule PrismaticWeb.Router do
 
       live_dashboard "/phoenix-dashboard", metrics: PrismaticWeb.Telemetry
       forward "/mailbox", Plug.Swoosh.MailboxPreview
-      forward "/telemetry", TelemetryUI
 
       # Mirror - Diagnostic endpoints console (HTTP/SSE/WebSocket testing)
       live "/mirror", PrismaticWeb.MirrorLive, :index

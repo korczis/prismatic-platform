@@ -11,8 +11,6 @@ defmodule PrismaticWeb.KernelOperationsLive do
   """
   use PrismaticWeb, :live_view
 
-  import PrismaticWeb.Components.Navigation
-
   alias PrismaticKernel.Operations.Manager
 
   @impl true

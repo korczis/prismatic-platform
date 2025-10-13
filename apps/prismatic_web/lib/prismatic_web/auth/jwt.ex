@@ -21,13 +21,15 @@ defmodule PrismaticWeb.Auth.JWT do
   """
 
   use Joken.Config
+
   require Logger
 
   @type claims :: map()
   @type token :: String.t()
 
   # Default configuration
-  @default_ttl 3600  # 1 hour
+  # 1 hour
+  @default_ttl 3600
   @issuer "prismatic-platform"
 
   @doc """
@@ -43,8 +45,9 @@ defmodule PrismaticWeb.Auth.JWT do
   """
   @spec generate_token(claims()) :: {:ok, token()} | {:error, term()}
   def generate_token(claims) when is_map(claims) do
-    with :ok <- validate_claims(claims),
-         enriched_claims <- enrich_claims(claims) do
+    with :ok <- validate_claims(claims) do
+      enriched_claims = enrich_claims(claims)
+
       case generate_and_sign(enriched_claims) do
         {:ok, token, _claims} ->
           Logger.debug("Generated JWT token for user_id: #{claims[:user_id]}")
@@ -144,9 +147,7 @@ defmodule PrismaticWeb.Auth.JWT do
   defp validate_claims(claims) do
     required_fields = [:user_id]
 
-    missing_fields =
-      required_fields
-      |> Enum.reject(&Map.has_key?(claims, &1))
+    missing_fields = Enum.reject(required_fields, &Map.has_key?(claims, &1))
 
     case missing_fields do
       [] -> :ok
@@ -163,7 +164,8 @@ defmodule PrismaticWeb.Auth.JWT do
   end
 
   defp get_ttl do
-    Application.get_env(:prismatic_web, __MODULE__, [])
+    :prismatic_web
+    |> Application.get_env(__MODULE__, [])
     |> Keyword.get(:token_ttl, @default_ttl)
   end
 

@@ -14,7 +14,6 @@ defmodule PrismaticWeb.Schemas.SocietyWorkflow do
   alias Prismatic.Repo
   alias PrismaticWeb.Schemas.Society
   alias PrismaticWeb.Schemas.SocietyExecution
-  alias PrismaticWeb.Schemas.SocietyTask
 
   @type workflow_status :: :draft | :active | :deprecated | :archived
   @type execution_pattern :: :sequential | :parallel | :conditional | :hybrid | :event_driven

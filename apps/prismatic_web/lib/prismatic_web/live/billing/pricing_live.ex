@@ -11,7 +11,6 @@ defmodule PrismaticWeb.Billing.PricingLive do
   """
 
   use PrismaticWeb, :live_view
-  alias PrismaticWeb.Billing
 
   @impl true
   def mount(_params, _session, socket) do

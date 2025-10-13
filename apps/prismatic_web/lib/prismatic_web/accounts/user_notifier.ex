@@ -84,7 +84,7 @@ defmodule PrismaticWeb.Accounts.UserNotifier do
     Your account has been temporarily locked due to multiple failed login attempts.
 
     Duration: #{duration_minutes} minutes
-    Locked at: #{DateTime.utc_now() |> DateTime.to_string()}
+    Locked at: #{DateTime.to_string(DateTime.utc_now())}
 
     This is a security measure to protect your account. You will be able to log in again after the lockout period expires.
 
@@ -106,7 +106,7 @@ defmodule PrismaticWeb.Accounts.UserNotifier do
 
     Your account has been automatically unlocked. You can now log in normally.
 
-    Unlocked at: #{DateTime.utc_now() |> DateTime.to_string()}
+    Unlocked at: #{DateTime.to_string(DateTime.utc_now())}
 
     If you did not expect this notification, please contact support immediately.
 

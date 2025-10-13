@@ -1,4 +1,4 @@
-defmodule PrismaticKernel.AiPlatform.PromptGenerator do
+defmodule Prismatic.Kernel.AiPlatform.PromptGenerator do
   @moduledoc """
   Automated Prompt Generation and Optimization Module.
 

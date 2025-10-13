@@ -43,23 +43,21 @@ defmodule PrismaticWeb.Kernel.SystemProvider do
   """
   @spec get_system_metrics() :: {:ok, map()} | {:error, term()}
   def get_system_metrics do
-    try do
-      metrics = %{
-        schedulers: get_scheduler_metrics(),
-        ports: get_port_metrics(),
-        atoms: get_atom_metrics(),
-        distribution: get_distribution_metrics(),
-        io: get_io_metrics(),
-        gc: get_gc_metrics(),
-        timestamp: DateTime.utc_now()
-      }
+    metrics = %{
+      schedulers: get_scheduler_metrics(),
+      ports: get_port_metrics(),
+      atoms: get_atom_metrics(),
+      distribution: get_distribution_metrics(),
+      io: get_io_metrics(),
+      gc: get_gc_metrics(),
+      timestamp: DateTime.utc_now()
+    }
 
-      {:ok, metrics}
-    rescue
-      error ->
-        Logger.error("Failed to collect system metrics: #{inspect(error)}")
-        {:error, {:collection_failed, error}}
-    end
+    {:ok, metrics}
+  rescue
+    error ->
+      Logger.error("Failed to collect system metrics: #{inspect(error)}")
+      {:error, {:collection_failed, error}}
   end
 
   # Private functions
@@ -71,11 +69,13 @@ defmodule PrismaticWeb.Kernel.SystemProvider do
     # Get scheduler utilization if available
     utilization =
       try do
-        :scheduler.sample_all(1000)
+        1000
+        |> :scheduler.sample_all()
         |> case do
           {:ok, samples} ->
             total_utilization = Enum.sum(for {_, util} <- samples, do: util)
             total_utilization / length(samples)
+
           _ ->
             nil
         end

@@ -173,8 +173,8 @@ defmodule PrismaticWeb.Ops.NavigationLive do
                 </p>
               </div>
             </div>
-
-            <!-- Search -->
+            
+    <!-- Search -->
             <div class="w-64">
               <form phx-submit="search">
                 <input
@@ -189,8 +189,8 @@ defmodule PrismaticWeb.Ops.NavigationLive do
           </div>
         </div>
       </div>
-
-      <!-- Main Content -->
+      
+    <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
           <!-- Sidebar -->
@@ -246,8 +246,8 @@ defmodule PrismaticWeb.Ops.NavigationLive do
               </div>
             </div>
           </div>
-
-          <!-- Categories Grid -->
+          
+    <!-- Categories Grid -->
           <div class="lg:col-span-3">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
               <%= for category <- filter_categories(@categories, @search_query) do %>
@@ -274,7 +274,9 @@ defmodule PrismaticWeb.Ops.NavigationLive do
                         class="text-gray-400 hover:text-yellow-500 dark:hover:text-yellow-400"
                       >
                         <.icon
-                          name={if category.id in @favorites, do: "hero-star-solid", else: "hero-star"}
+                          name={
+                            if category.id in @favorites, do: "hero-star-solid", else: "hero-star"
+                          }
                           class="h-5 w-5"
                         />
                       </button>

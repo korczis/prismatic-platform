@@ -24,16 +24,13 @@ defmodule PrismaticWeb.API.ValidationController do
   use PrismaticWeb, :controller
   use OpenApiSpex.ControllerSpecs
 
-  alias Prismatic.Validation.Orchestrator
-  alias PrismaticWeb.API.Schemas.{
-    ValidationRequest,
-    ValidationResponse,
-    ValidationResult,
-    HealthResponse,
-    SessionsResponse
-  }
-
   alias OpenApiSpex.Schema
+  alias Prismatic.Validation.Orchestrator
+  alias PrismaticWeb.API.Schemas.HealthResponse
+  alias PrismaticWeb.API.Schemas.SessionsResponse
+  alias PrismaticWeb.API.Schemas.ValidationRequest
+  alias PrismaticWeb.API.Schemas.ValidationResponse
+  alias PrismaticWeb.API.Schemas.ValidationResult
 
   require Logger
 
@@ -53,18 +50,22 @@ defmodule PrismaticWeb.API.ValidationController do
     request_body: {"ValidationRequest", "application/json", ValidationRequest},
     responses: [
       ok: {"Validation request accepted", "application/json", ValidationResponse},
-      bad_request: {"Invalid request parameters", "application/json", %Schema{
-        type: :object,
-        properties: %{
-          error: %Schema{type: :string, example: "Invalid validation_type"}
-        }
-      }},
-      internal_server_error: {"Server error", "application/json", %Schema{
-        type: :object,
-        properties: %{
-          error: %Schema{type: :string, example: "Orchestrator unavailable"}
-        }
-      }}
+      bad_request:
+        {"Invalid request parameters", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             error: %Schema{type: :string, example: "Invalid validation_type"}
+           }
+         }},
+      internal_server_error:
+        {"Server error", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             error: %Schema{type: :string, example: "Orchestrator unavailable"}
+           }
+         }}
     ]
   )
 
@@ -165,12 +166,14 @@ defmodule PrismaticWeb.API.ValidationController do
     ],
     responses: [
       ok: {"Validation result", "application/json", ValidationResult},
-      not_found: {"Session not found", "application/json", %Schema{
-        type: :object,
-        properties: %{
-          error: %Schema{type: :string, example: "Session not found"}
-        }
-      }}
+      not_found:
+        {"Session not found", "application/json",
+         %Schema{
+           type: :object,
+           properties: %{
+             error: %Schema{type: :string, example: "Session not found"}
+           }
+         }}
     ]
   )
 
@@ -249,17 +252,15 @@ defmodule PrismaticWeb.API.ValidationController do
   def sessions(conn, _params) do
     Logger.info("Listing active sessions")
 
-    case Orchestrator.list_sessions() do
-      {:ok, sessions} ->
-        Logger.debug("Retrieved sessions", count: length(sessions))
+    {:ok, sessions} = Orchestrator.list_sessions()
+    Logger.debug("Retrieved sessions", count: length(sessions))
 
-        conn
-        |> put_status(:ok)
-        |> json(%{
-          sessions: sessions,
-          count: length(sessions)
-        })
-    end
+    conn
+    |> put_status(:ok)
+    |> json(%{
+      sessions: sessions,
+      count: length(sessions)
+    })
   end
 
   operation(:health,
@@ -300,14 +301,12 @@ defmodule PrismaticWeb.API.ValidationController do
   def health(conn, _params) do
     Logger.debug("Health check requested")
 
-    case Orchestrator.health() do
-      {:ok, health_info} ->
-        Logger.debug("Health check succeeded", status: health_info.status)
+    {:ok, health_info} = Orchestrator.health()
+    Logger.debug("Health check succeeded", status: health_info.status)
 
-        conn
-        |> put_status(:ok)
-        |> json(health_info)
-    end
+    conn
+    |> put_status(:ok)
+    |> json(health_info)
   end
 
   # Private helper functions
@@ -337,10 +336,10 @@ defmodule PrismaticWeb.API.ValidationController do
 
     # Validate validation_type
     errors =
-      if request.validation_type not in [:tri_modal, :prolog_only, :lean_only, :nabla_only] do
-        ["validation_type must be one of: tri_modal, prolog_only, lean_only, nabla_only" | errors]
-      else
+      if request.validation_type in [:tri_modal, :prolog_only, :lean_only, :nabla_only] do
         errors
+      else
+        ["validation_type must be one of: tri_modal, prolog_only, lean_only, nabla_only" | errors]
       end
 
     # Validate inputs
@@ -384,11 +383,11 @@ defmodule PrismaticWeb.API.ValidationController do
 
   defp validate_required_adapters(inputs, required, errors) do
     # Convert string keys to atoms for checking
-    input_keys = Map.keys(inputs) |> Enum.map(&to_string/1)
+    input_keys = inputs |> Map.keys() |> Enum.map(&to_string/1)
 
-    required
-    |> Enum.reduce(errors, fn adapter, acc ->
+    Enum.reduce(required, errors, fn adapter, acc ->
       adapter_str = to_string(adapter)
+
       if adapter_str in input_keys or Atom.to_string(adapter) in input_keys do
         acc
       else

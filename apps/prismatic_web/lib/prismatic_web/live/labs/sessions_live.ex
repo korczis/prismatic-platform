@@ -13,8 +13,6 @@ defmodule PrismaticWeb.Labs.SessionsLive do
 
   use PrismaticWeb, :live_view
 
-  import PrismaticWeb.Components.Navigation
-
   @impl true
   def mount(%{"id" => lab_id}, _session, socket) do
     if connected?(socket) do

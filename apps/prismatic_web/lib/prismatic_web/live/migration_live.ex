@@ -2,8 +2,6 @@ defmodule PrismaticWeb.MigrationLive do
   @moduledoc false
   use PrismaticWeb, :live_view
 
-  import PrismaticWeb.Components.Navigation
-
   @impl true
   def mount(%{"id" => migration_id}, _session, socket) when migration_id != nil do
     if connected?(socket) do

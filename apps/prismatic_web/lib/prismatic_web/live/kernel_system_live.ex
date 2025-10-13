@@ -13,10 +13,13 @@ defmodule PrismaticWeb.KernelSystemLive do
   """
 
   use PrismaticWeb, :live_view
+
   import PrismaticWeb.KernelLayout
+
   alias PrismaticWeb.Kernel.SystemProvider
 
-  @update_interval 10_000  # 10 seconds
+  # 10 seconds
+  @update_interval 10_000
 
   @impl true
   def mount(_params, _session, socket) do
@@ -53,30 +56,51 @@ defmodule PrismaticWeb.KernelSystemLive do
                 System Status
               </h2>
               <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
-                Last updated: <%= if @metrics, do: Calendar.strftime(@metrics.timestamp, "%H:%M:%S"), else: "Never" %>
+                Last updated: {if @metrics,
+                  do: Calendar.strftime(@metrics.timestamp, "%H:%M:%S"),
+                  else: "Never"}
               </p>
             </div>
             <div class="flex items-center">
               <div :if={@loading} class="flex items-center text-blue-600 dark:text-blue-400">
-                <svg class="animate-spin -ml-1 mr-3 h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                <svg
+                  class="animate-spin -ml-1 mr-3 h-5 w-5"
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                >
+                  <circle
+                    class="opacity-25"
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    stroke="currentColor"
+                    stroke-width="4"
+                  >
+                  </circle>
+                  <path
+                    class="opacity-75"
+                    fill="currentColor"
+                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                  >
+                  </path>
                 </svg>
                 Loading...
               </div>
               <div :if={@error} class="flex items-center text-red-600 dark:text-red-400">
-                <.icon name="exclamation-triangle" class="w-5 h-5 mr-2" />
-                Error loading data
+                <.icon name="exclamation-triangle" class="w-5 h-5 mr-2" /> Error loading data
               </div>
-              <div :if={@metrics && !@loading && !@error} class="flex items-center text-green-600 dark:text-green-400">
-                <.icon name="check-circle" class="w-5 h-5 mr-2" />
-                System Monitoring Active
+              <div
+                :if={@metrics && !@loading && !@error}
+                class="flex items-center text-green-600 dark:text-green-400"
+              >
+                <.icon name="check-circle" class="w-5 h-5 mr-2" /> System Monitoring Active
               </div>
             </div>
           </div>
         </div>
-
-        <!-- Metrics Grid -->
+        
+    <!-- Metrics Grid -->
         <div :if={@metrics} class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <!-- Scheduler Metrics -->
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
@@ -94,18 +118,22 @@ defmodule PrismaticWeb.KernelSystemLive do
                 value={@metrics.schedulers.online}
                 icon="bolt"
               />
-              <.metric_row :if={@metrics.schedulers.utilization}
+              <.metric_row
+                :if={@metrics.schedulers.utilization}
                 label="Average Utilization"
                 value={"#{Float.round(@metrics.schedulers.utilization * 100, 1)}%"}
                 icon="chart-bar"
               />
-              <div :if={!@metrics.schedulers.utilization} class="text-sm text-gray-500 dark:text-gray-400">
+              <div
+                :if={!@metrics.schedulers.utilization}
+                class="text-sm text-gray-500 dark:text-gray-400"
+              >
                 Utilization data not available
               </div>
             </div>
           </div>
-
-          <!-- Resource Usage -->
+          
+    <!-- Resource Usage -->
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
             <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
               Resource Usage
@@ -137,8 +165,8 @@ defmodule PrismaticWeb.KernelSystemLive do
               </div>
             </div>
           </div>
-
-          <!-- Distribution -->
+          
+    <!-- Distribution -->
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
             <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
               Distributed Erlang
@@ -170,15 +198,18 @@ defmodule PrismaticWeb.KernelSystemLive do
                   Connected Nodes
                 </h4>
                 <div class="space-y-1">
-                  <div :for={node <- @metrics.distribution.node_list} class="text-sm text-gray-600 dark:text-gray-400 font-mono">
-                    <%= node %>
+                  <div
+                    :for={node <- @metrics.distribution.node_list}
+                    class="text-sm text-gray-600 dark:text-gray-400 font-mono"
+                  >
+                    {node}
                   </div>
                 </div>
               </div>
             </div>
           </div>
-
-          <!-- I/O and GC -->
+          
+    <!-- I/O and GC -->
           <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
             <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
               I/O & Garbage Collection
@@ -199,7 +230,9 @@ defmodule PrismaticWeb.KernelSystemLive do
               </div>
 
               <div>
-                <h4 class="text-sm font-medium text-gray-900 dark:text-white mb-2">Garbage Collection</h4>
+                <h4 class="text-sm font-medium text-gray-900 dark:text-white mb-2">
+                  Garbage Collection
+                </h4>
                 <.metric_row
                   label="Collections"
                   value={Number.Delimit.number_to_delimited(@metrics.gc.collections)}
@@ -214,8 +247,8 @@ defmodule PrismaticWeb.KernelSystemLive do
             </div>
           </div>
         </div>
-
-        <!-- No Data State -->
+        
+    <!-- No Data State -->
         <div :if={!@metrics && !@loading} class="text-center py-12">
           <.icon name="exclamation-triangle" class="w-16 h-16 text-gray-400 mx-auto mb-4" />
           <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
@@ -228,8 +261,7 @@ defmodule PrismaticWeb.KernelSystemLive do
             phx-click="reload_metrics"
             class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
           >
-            <.icon name="arrow-path" class="w-4 h-4 mr-2" />
-            Retry
+            <.icon name="arrow-path" class="w-4 h-4 mr-2" /> Retry
           </button>
         </div>
       </div>
@@ -265,9 +297,9 @@ defmodule PrismaticWeb.KernelSystemLive do
     <div class="flex items-center justify-between">
       <div class="flex items-center">
         <.icon name={@icon} class="w-4 h-4 text-gray-400 mr-2" />
-        <span class="text-sm text-gray-600 dark:text-gray-400"><%= @label %></span>
+        <span class="text-sm text-gray-600 dark:text-gray-400">{@label}</span>
       </div>
-      <span class="text-sm font-medium text-gray-900 dark:text-white"><%= @value %></span>
+      <span class="text-sm font-medium text-gray-900 dark:text-white">{@value}</span>
     </div>
     """
   end
@@ -276,8 +308,8 @@ defmodule PrismaticWeb.KernelSystemLive do
     ~H"""
     <div class="w-full">
       <div class="flex items-center justify-between mb-1">
-        <span class="text-xs text-gray-600 dark:text-gray-400"><%= @label %></span>
-        <span class="text-xs text-gray-600 dark:text-gray-400"><%= @percentage %>%</span>
+        <span class="text-xs text-gray-600 dark:text-gray-400">{@label}</span>
+        <span class="text-xs text-gray-600 dark:text-gray-400">{@percentage}%</span>
       </div>
       <div class="w-full bg-gray-200 rounded-full h-2 dark:bg-gray-700">
         <div class={"h-2 rounded-full #{@color}"} style={"width: #{@percentage}%"}></div>

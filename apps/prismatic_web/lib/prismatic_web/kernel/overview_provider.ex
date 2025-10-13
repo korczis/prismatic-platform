@@ -51,21 +51,19 @@ defmodule PrismaticWeb.Kernel.OverviewProvider do
   """
   @spec get_overview_metrics() :: {:ok, metrics()} | {:error, term()}
   def get_overview_metrics do
-    try do
-      metrics = %{
-        vm: get_vm_metrics(),
-        ets: get_ets_metrics(),
-        phoenix: get_phoenix_metrics(),
-        processes: get_process_metrics(),
-        timestamp: DateTime.utc_now()
-      }
+    metrics = %{
+      vm: get_vm_metrics(),
+      ets: get_ets_metrics(),
+      phoenix: get_phoenix_metrics(),
+      processes: get_process_metrics(),
+      timestamp: DateTime.utc_now()
+    }
 
-      {:ok, metrics}
-    rescue
-      error ->
-        Logger.error("Failed to collect overview metrics: #{inspect(error)}")
-        {:error, {:collection_failed, error}}
-    end
+    {:ok, metrics}
+  rescue
+    error ->
+      Logger.error("Failed to collect overview metrics: #{inspect(error)}")
+      {:error, {:collection_failed, error}}
   end
 
   @doc """
@@ -97,8 +95,8 @@ defmodule PrismaticWeb.Kernel.OverviewProvider do
       cpu_cores: :erlang.system_info(:logical_processors_available) || 0,
       schedulers: :erlang.system_info(:schedulers),
       garbage_collections: gcs,
-      otp_release: :erlang.system_info(:otp_release) |> to_string(),
-      erts_version: :erlang.system_info(:version) |> to_string()
+      otp_release: :otp_release |> :erlang.system_info() |> to_string(),
+      erts_version: :version |> :erlang.system_info() |> to_string()
     }
   end
 
@@ -138,7 +136,8 @@ defmodule PrismaticWeb.Kernel.OverviewProvider do
       table_count: table_count,
       memory_mb: Float.round(total_memory / 1_048_576, 1),
       largest_table: largest_table,
-      tables: Enum.take(table_details, 10)  # Top 10 tables by memory
+      # Top 10 tables by memory
+      tables: Enum.take(table_details, 10)
     }
   end
 
@@ -207,40 +206,36 @@ defmodule PrismaticWeb.Kernel.OverviewProvider do
   # Private functions
 
   defp get_ets_table_info(table) do
-    try do
-      info = :ets.info(table)
+    info = :ets.info(table)
 
-      if info do
-        %{
-          name: table,
-          size: info[:size] || 0,
-          memory_bytes: (info[:memory] || 0) * :erlang.system_info(:wordsize),
-          type: info[:type] || :unknown,
-          owner: info[:owner] || :unknown
-        }
-      else
-        nil
-      end
-    rescue
-      _ -> nil
+    if info do
+      %{
+        name: table,
+        size: info[:size] || 0,
+        memory_bytes: (info[:memory] || 0) * :erlang.system_info(:wordsize),
+        type: info[:type] || :unknown,
+        owner: info[:owner] || :unknown
+      }
     end
+  rescue
+    _ -> nil
   end
 
   defp check_endpoint_status do
-    try do
-      if Process.whereis(PrismaticWeb.Endpoint) do
-        :ok
-      else
-        :stopped
-      end
-    rescue
-      _ -> :error
+    if Process.whereis(PrismaticWeb.Endpoint) do
+      :ok
+    else
+      :stopped
     end
+  rescue
+    _ -> :error
   end
 
   defp check_application_status do
     case Application.get_application(__MODULE__) do
-      nil -> :not_loaded
+      nil ->
+        :not_loaded
+
       app ->
         case Application.get_key(app, :started_at) do
           {:ok, _} -> :started
@@ -250,15 +245,13 @@ defmodule PrismaticWeb.Kernel.OverviewProvider do
   end
 
   defp check_pubsub_status do
-    try do
-      if Process.whereis(PrismaticWeb.PubSub) do
-        :ok
-      else
-        :stopped
-      end
-    rescue
-      _ -> :error
+    if Process.whereis(PrismaticWeb.PubSub) do
+      :ok
+    else
+      :stopped
     end
+  rescue
+    _ -> :error
   end
 
   defp get_loaded_applications do

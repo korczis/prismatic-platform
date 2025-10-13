@@ -32,9 +32,12 @@ defmodule PrismaticWeb.Telemetry.AuthMetrics do
   """
 
   use GenServer
-  require Logger
 
   import Telemetry.Metrics
+
+  alias PrismaticWeb.Accounts.UserCache
+
+  require Logger
 
   @table :auth_metrics_state
 
@@ -100,7 +103,7 @@ defmodule PrismaticWeb.Telemetry.AuthMetrics do
       distribution("prismatic_web.accounts.token_cleanup.duration",
         description: "Token cleanup duration",
         unit: {:native, :millisecond},
-        reporter_options: [buckets: [100, 500, 1000, 5000, 10000, 30000]]
+        reporter_options: [buckets: [100, 500, 1000, 5000, 10_000, 30_000]]
       ),
       last_value("prismatic_web.accounts.token_cleanup.last_run_at",
         description: "Last token cleanup timestamp",
@@ -152,7 +155,7 @@ defmodule PrismaticWeb.Telemetry.AuthMetrics do
       distribution("prismatic_web.accounts.lockout.duration",
         description: "Account lockout duration",
         unit: :second,
-        reporter_options: [buckets: [300, 900, 1800, 3600, 7200, 14400, 28800]]
+        reporter_options: [buckets: [300, 900, 1800, 3600, 7200, 14_400, 28_800]]
       ),
 
       # Security Events
@@ -317,7 +320,7 @@ defmodule PrismaticWeb.Telemetry.AuthMetrics do
     :ets.update_counter(@table, :cache_misses, 1, {:cache_misses, 0})
   end
 
-  def handle_event([:prismatic_web, :accounts, :token_cleanup, :stop], measurements, metadata, _config) do
+  def handle_event([:prismatic_web, :accounts, :token_cleanup, :stop], _measurements, metadata, _config) do
     :ets.update_counter(@table, :cleanup_runs, 1, {:cleanup_runs, 0})
 
     # Track tokens deleted by type
@@ -376,8 +379,8 @@ defmodule PrismaticWeb.Telemetry.AuthMetrics do
     # Get cache size from UserCache if available
     cache_info =
       try do
-        if Code.ensure_loaded?(PrismaticWeb.Accounts.UserCache) do
-          PrismaticWeb.Accounts.UserCache.stats()
+        if Code.ensure_loaded?(UserCache) do
+          UserCache.stats()
         else
           %{size: 0, memory_bytes: 0}
         end
@@ -426,7 +429,8 @@ defmodule PrismaticWeb.Telemetry.AuthMetrics do
 
     # Get blocks by IP prefix
     ip_blocks =
-      :ets.match(@table, {{:rate_limit_by_ip, :"$1"}, :"$2"})
+      @table
+      |> :ets.match({{:rate_limit_by_ip, :"$1"}, :"$2"})
       |> Enum.map(fn [prefix, count] -> {prefix, count} end)
       |> Enum.sort_by(fn {_prefix, count} -> count end, :desc)
       |> Enum.take(10)

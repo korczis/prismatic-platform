@@ -1,5 +1,7 @@
 defmodule PrismaticWeb.VoiceTestLive do
+  @moduledoc false
   use PrismaticWeb, :live_view
+
   require Logger
 
   @impl true
@@ -111,8 +113,16 @@ defmodule PrismaticWeb.VoiceTestLive do
       <%= if @error do %>
         <div class="mb-6 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
           <div class="flex items-center">
-            <svg class="w-5 h-5 text-red-600 dark:text-red-400 mr-2" fill="currentColor" viewBox="0 0 20 20">
-              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+            <svg
+              class="w-5 h-5 text-red-600 dark:text-red-400 mr-2"
+              fill="currentColor"
+              viewBox="0 0 20 20"
+            >
+              <path
+                fill-rule="evenodd"
+                d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+                clip-rule="evenodd"
+              />
             </svg>
             <span class="text-red-800 dark:text-red-200 font-medium">
               Error: {@error}
@@ -137,7 +147,11 @@ defmodule PrismaticWeb.VoiceTestLive do
                   class="w-full px-6 py-4 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-lg transition-colors duration-200 flex items-center justify-center"
                 >
                   <svg class="w-6 h-6 mr-2 animate-pulse" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8 7a1 1 0 00-1 1v4a1 1 0 001 1h4a1 1 0 001-1V8a1 1 0 00-1-1H8z" clip-rule="evenodd"/>
+                    <path
+                      fill-rule="evenodd"
+                      d="M10 18a8 8 0 100-16 8 8 0 000 16zM8 7a1 1 0 00-1 1v4a1 1 0 001 1h4a1 1 0 001-1V8a1 1 0 00-1-1H8z"
+                      clip-rule="evenodd"
+                    />
                   </svg>
                   Stop Recording
                 </button>
@@ -150,7 +164,11 @@ defmodule PrismaticWeb.VoiceTestLive do
                   class="w-full px-6 py-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-colors duration-200 flex items-center justify-center"
                 >
                   <svg class="w-6 h-6 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M7 4a3 3 0 016 0v4a3 3 0 11-6 0V4zm4 10.93A7.001 7.001 0 0017 8a1 1 0 10-2 0A5 5 0 015 8a1 1 0 00-2 0 7.001 7.001 0 006 6.93V17H6a1 1 0 100 2h8a1 1 0 100-2h-3v-2.07z" clip-rule="evenodd"/>
+                    <path
+                      fill-rule="evenodd"
+                      d="M7 4a3 3 0 016 0v4a3 3 0 11-6 0V4zm4 10.93A7.001 7.001 0 0017 8a1 1 0 10-2 0A5 5 0 015 8a1 1 0 00-2 0 7.001 7.001 0 006 6.93V17H6a1 1 0 100 2h8a1 1 0 100-2h-3v-2.07z"
+                      clip-rule="evenodd"
+                    />
                   </svg>
                   Start Recording
                 </button>
@@ -205,7 +223,10 @@ defmodule PrismaticWeb.VoiceTestLive do
                 </h3>
 
                 <%!-- Waveform Canvas --%>
-                <div class="bg-gray-900 dark:bg-gray-950 rounded-lg overflow-hidden mb-3" style="height: 120px;">
+                <div
+                  class="bg-gray-900 dark:bg-gray-950 rounded-lg overflow-hidden mb-3"
+                  style="height: 120px;"
+                >
                   <canvas id="waveform-canvas" phx-update="ignore"></canvas>
                 </div>
 
@@ -213,7 +234,7 @@ defmodule PrismaticWeb.VoiceTestLive do
                 <div class="space-y-2">
                   <div class="flex items-center justify-between text-xs text-gray-600 dark:text-gray-400">
                     <span>Volume</span>
-                    <span><%= round(@audio_level * 100) %>%</span>
+                    <span>{round(@audio_level * 100)}%</span>
                   </div>
                   <div class="h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
                     <div
@@ -235,8 +256,7 @@ defmodule PrismaticWeb.VoiceTestLive do
                       </span>
                     <% else %>
                       <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400">
-                        <span class="w-2 h-2 mr-2 bg-gray-400 rounded-full"></span>
-                        Listening
+                        <span class="w-2 h-2 mr-2 bg-gray-400 rounded-full"></span> Listening
                       </span>
                     <% end %>
                   </div>
@@ -260,8 +280,18 @@ defmodule PrismaticWeb.VoiceTestLive do
 
             <%= if length(@transcriptions) == 0 do %>
               <div class="text-center py-12">
-                <svg class="w-16 h-16 mx-auto text-gray-400 dark:text-gray-600 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/>
+                <svg
+                  class="w-16 h-16 mx-auto text-gray-400 dark:text-gray-600 mb-4"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"
+                  />
                 </svg>
                 <p class="text-gray-500 dark:text-gray-400">
                   No transcriptions yet. Start recording to see results.
@@ -320,11 +350,13 @@ defmodule PrismaticWeb.VoiceTestLive do
     minutes = div(seconds, 60)
     remaining_seconds = rem(seconds, 60)
 
-    cond do
-      minutes > 0 -> "#{minutes}m #{remaining_seconds}s"
-      true -> "#{seconds}s"
+    if minutes > 0 do
+      "#{minutes}m #{remaining_seconds}s"
+    else
+      "#{seconds}s"
     end
   end
+
   defp format_duration(_), do: "0s"
 
   defp format_bytes(bytes) when is_integer(bytes) do
@@ -334,6 +366,7 @@ defmodule PrismaticWeb.VoiceTestLive do
       true -> "#{bytes} B"
     end
   end
+
   defp format_bytes(_), do: "0 B"
 
   defp provider_name(:deepgram), do: "Deepgram"

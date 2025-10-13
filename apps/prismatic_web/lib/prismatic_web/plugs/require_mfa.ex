@@ -42,8 +42,8 @@ defmodule PrismaticWeb.Plugs.RequireMfa do
       plug PrismaticWeb.Plugs.RequireMfa, redirect_to: "/security/mfa"
   """
 
-  import Plug.Conn
   import Phoenix.Controller
+  import Plug.Conn
 
   alias PrismaticWeb.Accounts.MFA
 
@@ -81,21 +81,19 @@ defmodule PrismaticWeb.Plugs.RequireMfa do
 
   # Check if MFA has been verified in this session
   defp check_mfa_verification(conn, user, opts) do
-    case get_session(conn, :mfa_verified) do
-      true ->
-        # Check if verification is still valid (within timeout)
-        verified_at = get_session(conn, :mfa_verified_at)
+    if get_session(conn, :mfa_verified) do
+      # Check if verification is still valid (within timeout)
+      verified_at = get_session(conn, :mfa_verified_at)
 
-        if mfa_session_valid?(verified_at) do
-          conn
-        else
-          # Session expired, require re-verification
-          require_mfa_verification(conn, user, opts)
-        end
-
-      _ ->
-        # Not verified yet
+      if mfa_session_valid?(verified_at) do
+        conn
+      else
+        # Session expired, require re-verification
         require_mfa_verification(conn, user, opts)
+      end
+    else
+      # Not verified yet
+      require_mfa_verification(conn, user, opts)
     end
   end
 
@@ -180,7 +178,7 @@ defmodule PrismaticWeb.Plugs.RequireMfa do
   def mark_mfa_verified(conn) do
     conn
     |> put_session(:mfa_verified, true)
-    |> put_session(:mfa_verified_at, DateTime.utc_now() |> DateTime.to_iso8601())
+    |> put_session(:mfa_verified_at, DateTime.to_iso8601(DateTime.utc_now()))
     |> delete_session(:mfa_pending_user_id)
   end
 

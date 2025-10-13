@@ -239,7 +239,7 @@ defmodule PrismaticCore.Utils.Telemetry do
         [[:prismatic, :storage, :adapter, :query, :stop]],
         fn event_name, measurements, metadata, _config ->
           if measurements.duration > 5_000_000 do  # 5 seconds
-            Logger.warn("Slow query detected",
+            Logger.warning("Slow query detected",
               duration_ms: measurements.duration / 1000,
               adapter: metadata.adapter
             )

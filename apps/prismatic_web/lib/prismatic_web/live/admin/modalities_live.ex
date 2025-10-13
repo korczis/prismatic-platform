@@ -12,9 +12,11 @@ defmodule PrismaticWeb.Admin.ModalitiesLive do
   """
   use PrismaticWeb, :live_view
 
-  alias Prismatic.Social.{Modality, Search}
-  alias Prismatic.Repo
   import Ecto.Query
+
+  alias Prismatic.Repo
+  alias Prismatic.Social.Modality
+  alias Prismatic.Social.Search
 
   @items_per_page 20
 
@@ -149,8 +151,20 @@ defmodule PrismaticWeb.Admin.ModalitiesLive do
     offset = (page - 1) * @items_per_page
 
     {modalities, total_count} =
-      if query != "" do
+      if query == "" do
+        # Direct database query for listing
+        query =
+          Modality
+          |> filter_by_dimension(dimension)
+          |> order_by(^build_order_by(sort_by, sort_order))
+          |> limit(^@items_per_page)
+          |> offset(^offset)
+
+        count_query = filter_by_dimension(Modality, dimension)
+
+        {Repo.all(query), Repo.aggregate(count_query, :count, :id)}
         # Use Search module for text search
+      else
         {:ok, results} =
           Search.search_modalities(query,
             dimension: dimension,
@@ -167,18 +181,6 @@ defmodule PrismaticWeb.Admin.ModalitiesLive do
           |> search_filter(query)
 
         {results, Repo.aggregate(count_query, :count, :id)}
-      else
-        # Direct database query for listing
-        query =
-          Modality
-          |> filter_by_dimension(dimension)
-          |> order_by(^build_order_by(sort_by, sort_order))
-          |> limit(^@items_per_page)
-          |> offset(^offset)
-
-        count_query = Modality |> filter_by_dimension(dimension)
-
-        {Repo.all(query), Repo.aggregate(count_query, :count, :id)}
       end
 
     total_pages = ceil(total_count / @items_per_page)
@@ -228,7 +230,7 @@ defmodule PrismaticWeb.Admin.ModalitiesLive do
       []
       |> maybe_add_param("q", query)
       |> maybe_add_param("dimension", dimension)
-      |> maybe_add_param("page", if(page > 1, do: page, else: nil))
+      |> maybe_add_param("page", if(page > 1, do: page))
 
     if params == [] do
       ~p"/admin/modalities"
@@ -253,19 +255,24 @@ defmodule PrismaticWeb.Admin.ModalitiesLive do
           Manage operational modalities for social agent personas
         </p>
       </div>
-
-      <!-- Stats Cards -->
+      
+    <!-- Stats Cards -->
       <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
           <div class="flex items-center">
             <div class="flex-shrink-0 bg-indigo-500 rounded-md p-3">
               <svg class="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
+                />
               </svg>
             </div>
             <div class="ml-4">
               <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Total Modalities</p>
-              <p class="text-2xl font-semibold text-gray-900 dark:text-white"><%= @stats.total %></p>
+              <p class="text-2xl font-semibold text-gray-900 dark:text-white">{@stats.total}</p>
             </div>
           </div>
         </div>
@@ -274,12 +281,19 @@ defmodule PrismaticWeb.Admin.ModalitiesLive do
           <div class="flex items-center">
             <div class="flex-shrink-0 bg-teal-500 rounded-md p-3">
               <svg class="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4" />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"
+                />
               </svg>
             </div>
             <div class="ml-4">
               <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Dimensions</p>
-              <p class="text-2xl font-semibold text-gray-900 dark:text-white"><%= map_size(@stats.by_dimension) %></p>
+              <p class="text-2xl font-semibold text-gray-900 dark:text-white">
+                {map_size(@stats.by_dimension)}
+              </p>
             </div>
           </div>
         </div>
@@ -288,12 +302,17 @@ defmodule PrismaticWeb.Admin.ModalitiesLive do
           <div class="flex items-center">
             <div class="flex-shrink-0 bg-orange-500 rounded-md p-3">
               <svg class="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
+                />
               </svg>
             </div>
             <div class="ml-4">
               <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Filtered</p>
-              <p class="text-2xl font-semibold text-gray-900 dark:text-white"><%= @total_count %></p>
+              <p class="text-2xl font-semibold text-gray-900 dark:text-white">{@total_count}</p>
             </div>
           </div>
         </div>
@@ -302,18 +321,25 @@ defmodule PrismaticWeb.Admin.ModalitiesLive do
           <div class="flex items-center">
             <div class="flex-shrink-0 bg-pink-500 rounded-md p-3">
               <svg class="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
+                />
               </svg>
             </div>
             <div class="ml-4">
               <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Page</p>
-              <p class="text-2xl font-semibold text-gray-900 dark:text-white"><%= @current_page %> / <%= @total_pages %></p>
+              <p class="text-2xl font-semibold text-gray-900 dark:text-white">
+                {@current_page} / {@total_pages}
+              </p>
             </div>
           </div>
         </div>
       </div>
-
-      <!-- Search and Filter Bar -->
+      
+    <!-- Search and Filter Bar -->
       <div class="mb-6 bg-white dark:bg-gray-800 rounded-lg shadow p-4">
         <div class="flex flex-col md:flex-row gap-4">
           <!-- Search Input -->
@@ -322,8 +348,18 @@ defmodule PrismaticWeb.Admin.ModalitiesLive do
               <label for="search" class="sr-only">Search modalities</label>
               <div class="relative">
                 <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-                  <svg class="w-5 h-5 text-gray-500 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                  <svg
+                    class="w-5 h-5 text-gray-500 dark:text-gray-400"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                    />
                   </svg>
                 </div>
                 <input
@@ -338,8 +374,8 @@ defmodule PrismaticWeb.Admin.ModalitiesLive do
               </div>
             </form>
           </div>
-
-          <!-- Dimension Filter -->
+          
+    <!-- Dimension Filter -->
           <div class="w-full md:w-64">
             <label for="dimension-filter" class="sr-only">Filter by dimension</label>
             <select
@@ -351,35 +387,53 @@ defmodule PrismaticWeb.Admin.ModalitiesLive do
               <option value="">All Dimensions</option>
               <%= for {dimension, count} <- Enum.sort(@stats.by_dimension) do %>
                 <option value={dimension} selected={@selected_dimension == dimension}>
-                  <%= String.capitalize(dimension) %> (<%= count %>)
+                  {String.capitalize(dimension)} ({count})
                 </option>
               <% end %>
             </select>
           </div>
         </div>
       </div>
-
-      <!-- Modalities Table -->
+      
+    <!-- Modalities Table -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
             <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
               <tr>
-                <th scope="col" class="px-6 py-3 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-600" phx-click="sort" phx-value-field="name">
+                <th
+                  scope="col"
+                  class="px-6 py-3 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-600"
+                  phx-click="sort"
+                  phx-value-field="name"
+                >
                   <div class="flex items-center">
                     Name
                     <%= if @sort_by == :name do %>
-                      <svg class={"ml-1 w-3 h-3 #{if @sort_order == :asc, do: "rotate-180"}"} fill="currentColor" viewBox="0 0 20 20">
+                      <svg
+                        class={"ml-1 w-3 h-3 #{if @sort_order == :asc, do: "rotate-180"}"}
+                        fill="currentColor"
+                        viewBox="0 0 20 20"
+                      >
                         <path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" />
                       </svg>
                     <% end %>
                   </div>
                 </th>
-                <th scope="col" class="px-6 py-3 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-600" phx-click="sort" phx-value-field="dimension">
+                <th
+                  scope="col"
+                  class="px-6 py-3 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-600"
+                  phx-click="sort"
+                  phx-value-field="dimension"
+                >
                   <div class="flex items-center">
                     Dimension
                     <%= if @sort_by == :dimension do %>
-                      <svg class={"ml-1 w-3 h-3 #{if @sort_order == :asc, do: "rotate-180"}"} fill="currentColor" viewBox="0 0 20 20">
+                      <svg
+                        class={"ml-1 w-3 h-3 #{if @sort_order == :asc, do: "rotate-180"}"}
+                        fill="currentColor"
+                        viewBox="0 0 20 20"
+                      >
                         <path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" />
                       </svg>
                     <% end %>
@@ -387,11 +441,20 @@ defmodule PrismaticWeb.Admin.ModalitiesLive do
                 </th>
                 <th scope="col" class="px-6 py-3">Sub-Dimension</th>
                 <th scope="col" class="px-6 py-3">Description</th>
-                <th scope="col" class="px-6 py-3 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-600" phx-click="sort" phx-value-field="version">
+                <th
+                  scope="col"
+                  class="px-6 py-3 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-600"
+                  phx-click="sort"
+                  phx-value-field="version"
+                >
                   <div class="flex items-center">
                     Version
                     <%= if @sort_by == :version do %>
-                      <svg class={"ml-1 w-3 h-3 #{if @sort_order == :asc, do: "rotate-180"}"} fill="currentColor" viewBox="0 0 20 20">
+                      <svg
+                        class={"ml-1 w-3 h-3 #{if @sort_order == :asc, do: "rotate-180"}"}
+                        fill="currentColor"
+                        viewBox="0 0 20 20"
+                      >
                         <path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" />
                       </svg>
                     <% end %>
@@ -403,28 +466,31 @@ defmodule PrismaticWeb.Admin.ModalitiesLive do
             <tbody>
               <%= for modality <- @modalities do %>
                 <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
-                  <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                    <%= modality.name %>
+                  <th
+                    scope="row"
+                    class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white"
+                  >
+                    {modality.name}
                   </th>
                   <td class="px-6 py-4">
                     <span class="bg-indigo-100 text-indigo-800 text-xs font-medium px-2.5 py-0.5 rounded dark:bg-indigo-900 dark:text-indigo-300">
-                      <%= String.capitalize(modality.dimension) %>
+                      {String.capitalize(modality.dimension)}
                     </span>
                   </td>
                   <td class="px-6 py-4">
                     <%= if modality.sub_dimension do %>
                       <span class="bg-gray-100 text-gray-800 text-xs font-medium px-2.5 py-0.5 rounded dark:bg-gray-700 dark:text-gray-300">
-                        <%= String.capitalize(modality.sub_dimension) %>
+                        {String.capitalize(modality.sub_dimension)}
                       </span>
                     <% else %>
                       <span class="text-gray-400 dark:text-gray-500">—</span>
                     <% end %>
                   </td>
                   <td class="px-6 py-4 max-w-md truncate" title={modality.description}>
-                    <%= modality.description %>
+                    {modality.description}
                   </td>
                   <td class="px-6 py-4">
-                    <span class="text-gray-500 dark:text-gray-400">v<%= modality.version %></span>
+                    <span class="text-gray-500 dark:text-gray-400">v{modality.version}</span>
                   </td>
                   <td class="px-6 py-4">
                     <button
@@ -441,14 +507,15 @@ defmodule PrismaticWeb.Admin.ModalitiesLive do
             </tbody>
           </table>
         </div>
-
-        <!-- Pagination -->
+        
+    <!-- Pagination -->
         <%= if @total_pages > 1 do %>
           <div class="flex items-center justify-between px-6 py-4 bg-gray-50 dark:bg-gray-700">
             <div class="text-sm text-gray-700 dark:text-gray-400">
-              Showing <span class="font-medium"><%= (@current_page - 1) * @items_per_page + 1 %></span>
-              to <span class="font-medium"><%= min(@current_page * @items_per_page, @total_count) %></span>
-              of <span class="font-medium"><%= @total_count %></span> modalities
+              Showing <span class="font-medium">{(@current_page - 1) * @items_per_page + 1}</span>
+              to <span class="font-medium">{min(@current_page * @items_per_page, @total_count)}</span>
+              of <span class="font-medium">{@total_count}</span>
+              modalities
             </div>
 
             <nav aria-label="Page navigation">
@@ -470,7 +537,7 @@ defmodule PrismaticWeb.Admin.ModalitiesLive do
                       patch={build_path(assigns, page: page)}
                       class={"block px-3 py-2 leading-tight border #{if page == @current_page, do: "text-blue-600 bg-blue-50 border-blue-300 dark:bg-gray-700 dark:text-white", else: "text-gray-500 bg-white border-gray-300 hover:bg-gray-100 hover:text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700"}"}
                     >
-                      <%= page %>
+                      {page}
                     </.link>
                   </li>
                 <% end %>

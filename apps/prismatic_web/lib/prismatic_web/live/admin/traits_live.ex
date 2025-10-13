@@ -12,9 +12,11 @@ defmodule PrismaticWeb.Admin.TraitsLive do
   """
   use PrismaticWeb, :live_view
 
-  alias Prismatic.Social.{Trait, Search}
-  alias Prismatic.Repo
   import Ecto.Query
+
+  alias Prismatic.Repo
+  alias Prismatic.Social.Search
+  alias Prismatic.Social.Trait
 
   @items_per_page 20
 
@@ -149,8 +151,20 @@ defmodule PrismaticWeb.Admin.TraitsLive do
     offset = (page - 1) * @items_per_page
 
     {traits, total_count} =
-      if query != "" do
+      if query == "" do
+        # Direct database query for listing
+        query =
+          Trait
+          |> filter_by_category(category)
+          |> order_by(^build_order_by(sort_by, sort_order))
+          |> limit(^@items_per_page)
+          |> offset(^offset)
+
+        count_query = filter_by_category(Trait, category)
+
+        {Repo.all(query), Repo.aggregate(count_query, :count, :id)}
         # Use Search module for text search
+      else
         {:ok, results} =
           Search.search_traits(query,
             category: category,
@@ -167,18 +181,6 @@ defmodule PrismaticWeb.Admin.TraitsLive do
           |> search_filter(query)
 
         {results, Repo.aggregate(count_query, :count, :id)}
-      else
-        # Direct database query for listing
-        query =
-          Trait
-          |> filter_by_category(category)
-          |> order_by(^build_order_by(sort_by, sort_order))
-          |> limit(^@items_per_page)
-          |> offset(^offset)
-
-        count_query = Trait |> filter_by_category(category)
-
-        {Repo.all(query), Repo.aggregate(count_query, :count, :id)}
       end
 
     total_pages = ceil(total_count / @items_per_page)
@@ -228,7 +230,7 @@ defmodule PrismaticWeb.Admin.TraitsLive do
       []
       |> maybe_add_param("q", query)
       |> maybe_add_param("category", category)
-      |> maybe_add_param("page", if(page > 1, do: page, else: nil))
+      |> maybe_add_param("page", if(page > 1, do: page))
 
     if params == [] do
       ~p"/admin/traits"
@@ -253,19 +255,24 @@ defmodule PrismaticWeb.Admin.TraitsLive do
           Manage personality traits for social agent personas
         </p>
       </div>
-
-      <!-- Stats Cards -->
+      
+    <!-- Stats Cards -->
       <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
           <div class="flex items-center">
             <div class="flex-shrink-0 bg-blue-500 rounded-md p-3">
               <svg class="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"
+                />
               </svg>
             </div>
             <div class="ml-4">
               <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Total Traits</p>
-              <p class="text-2xl font-semibold text-gray-900 dark:text-white"><%= @stats.total %></p>
+              <p class="text-2xl font-semibold text-gray-900 dark:text-white">{@stats.total}</p>
             </div>
           </div>
         </div>
@@ -274,12 +281,19 @@ defmodule PrismaticWeb.Admin.TraitsLive do
           <div class="flex items-center">
             <div class="flex-shrink-0 bg-green-500 rounded-md p-3">
               <svg class="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
+                />
               </svg>
             </div>
             <div class="ml-4">
               <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Categories</p>
-              <p class="text-2xl font-semibold text-gray-900 dark:text-white"><%= map_size(@stats.by_category) %></p>
+              <p class="text-2xl font-semibold text-gray-900 dark:text-white">
+                {map_size(@stats.by_category)}
+              </p>
             </div>
           </div>
         </div>
@@ -288,12 +302,17 @@ defmodule PrismaticWeb.Admin.TraitsLive do
           <div class="flex items-center">
             <div class="flex-shrink-0 bg-purple-500 rounded-md p-3">
               <svg class="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
+                />
               </svg>
             </div>
             <div class="ml-4">
               <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Filtered</p>
-              <p class="text-2xl font-semibold text-gray-900 dark:text-white"><%= @total_count %></p>
+              <p class="text-2xl font-semibold text-gray-900 dark:text-white">{@total_count}</p>
             </div>
           </div>
         </div>
@@ -302,18 +321,25 @@ defmodule PrismaticWeb.Admin.TraitsLive do
           <div class="flex items-center">
             <div class="flex-shrink-0 bg-yellow-500 rounded-md p-3">
               <svg class="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"
+                />
               </svg>
             </div>
             <div class="ml-4">
               <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Page</p>
-              <p class="text-2xl font-semibold text-gray-900 dark:text-white"><%= @current_page %> / <%= @total_pages %></p>
+              <p class="text-2xl font-semibold text-gray-900 dark:text-white">
+                {@current_page} / {@total_pages}
+              </p>
             </div>
           </div>
         </div>
       </div>
-
-      <!-- Search and Filter Bar -->
+      
+    <!-- Search and Filter Bar -->
       <div class="mb-6 bg-white dark:bg-gray-800 rounded-lg shadow p-4">
         <div class="flex flex-col md:flex-row gap-4">
           <!-- Search Input -->
@@ -322,8 +348,18 @@ defmodule PrismaticWeb.Admin.TraitsLive do
               <label for="search" class="sr-only">Search traits</label>
               <div class="relative">
                 <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-                  <svg class="w-5 h-5 text-gray-500 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                  <svg
+                    class="w-5 h-5 text-gray-500 dark:text-gray-400"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                    />
                   </svg>
                 </div>
                 <input
@@ -338,8 +374,8 @@ defmodule PrismaticWeb.Admin.TraitsLive do
               </div>
             </form>
           </div>
-
-          <!-- Category Filter -->
+          
+    <!-- Category Filter -->
           <div class="w-full md:w-64">
             <label for="category-filter" class="sr-only">Filter by category</label>
             <select
@@ -351,46 +387,73 @@ defmodule PrismaticWeb.Admin.TraitsLive do
               <option value="">All Categories</option>
               <%= for {category, count} <- Enum.sort(@stats.by_category) do %>
                 <option value={category} selected={@selected_category == category}>
-                  <%= String.capitalize(category) %> (<%= count %>)
+                  {String.capitalize(category)} ({count})
                 </option>
               <% end %>
             </select>
           </div>
         </div>
       </div>
-
-      <!-- Traits Table -->
+      
+    <!-- Traits Table -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
             <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
               <tr>
-                <th scope="col" class="px-6 py-3 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-600" phx-click="sort" phx-value-field="name">
+                <th
+                  scope="col"
+                  class="px-6 py-3 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-600"
+                  phx-click="sort"
+                  phx-value-field="name"
+                >
                   <div class="flex items-center">
                     Name
                     <%= if @sort_by == :name do %>
-                      <svg class={"ml-1 w-3 h-3 #{if @sort_order == :asc, do: "rotate-180"}"} fill="currentColor" viewBox="0 0 20 20">
+                      <svg
+                        class={"ml-1 w-3 h-3 #{if @sort_order == :asc, do: "rotate-180"}"}
+                        fill="currentColor"
+                        viewBox="0 0 20 20"
+                      >
                         <path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" />
                       </svg>
                     <% end %>
                   </div>
                 </th>
-                <th scope="col" class="px-6 py-3 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-600" phx-click="sort" phx-value-field="category">
+                <th
+                  scope="col"
+                  class="px-6 py-3 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-600"
+                  phx-click="sort"
+                  phx-value-field="category"
+                >
                   <div class="flex items-center">
                     Category
                     <%= if @sort_by == :category do %>
-                      <svg class={"ml-1 w-3 h-3 #{if @sort_order == :asc, do: "rotate-180"}"} fill="currentColor" viewBox="0 0 20 20">
+                      <svg
+                        class={"ml-1 w-3 h-3 #{if @sort_order == :asc, do: "rotate-180"}"}
+                        fill="currentColor"
+                        viewBox="0 0 20 20"
+                      >
                         <path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" />
                       </svg>
                     <% end %>
                   </div>
                 </th>
                 <th scope="col" class="px-6 py-3">Description</th>
-                <th scope="col" class="px-6 py-3 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-600" phx-click="sort" phx-value-field="version">
+                <th
+                  scope="col"
+                  class="px-6 py-3 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-600"
+                  phx-click="sort"
+                  phx-value-field="version"
+                >
                   <div class="flex items-center">
                     Version
                     <%= if @sort_by == :version do %>
-                      <svg class={"ml-1 w-3 h-3 #{if @sort_order == :asc, do: "rotate-180"}"} fill="currentColor" viewBox="0 0 20 20">
+                      <svg
+                        class={"ml-1 w-3 h-3 #{if @sort_order == :asc, do: "rotate-180"}"}
+                        fill="currentColor"
+                        viewBox="0 0 20 20"
+                      >
                         <path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" />
                       </svg>
                     <% end %>
@@ -402,19 +465,22 @@ defmodule PrismaticWeb.Admin.TraitsLive do
             <tbody>
               <%= for trait <- @traits do %>
                 <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
-                  <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                    <%= trait.name %>
+                  <th
+                    scope="row"
+                    class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white"
+                  >
+                    {trait.name}
                   </th>
                   <td class="px-6 py-4">
                     <span class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded dark:bg-blue-900 dark:text-blue-300">
-                      <%= String.capitalize(trait.category) %>
+                      {String.capitalize(trait.category)}
                     </span>
                   </td>
                   <td class="px-6 py-4 max-w-md truncate" title={trait.description}>
-                    <%= trait.description %>
+                    {trait.description}
                   </td>
                   <td class="px-6 py-4">
-                    <span class="text-gray-500 dark:text-gray-400">v<%= trait.version %></span>
+                    <span class="text-gray-500 dark:text-gray-400">v{trait.version}</span>
                   </td>
                   <td class="px-6 py-4">
                     <button
@@ -431,14 +497,15 @@ defmodule PrismaticWeb.Admin.TraitsLive do
             </tbody>
           </table>
         </div>
-
-        <!-- Pagination -->
+        
+    <!-- Pagination -->
         <%= if @total_pages > 1 do %>
           <div class="flex items-center justify-between px-6 py-4 bg-gray-50 dark:bg-gray-700">
             <div class="text-sm text-gray-700 dark:text-gray-400">
-              Showing <span class="font-medium"><%= (@current_page - 1) * @items_per_page + 1 %></span>
-              to <span class="font-medium"><%= min(@current_page * @items_per_page, @total_count) %></span>
-              of <span class="font-medium"><%= @total_count %></span> traits
+              Showing <span class="font-medium">{(@current_page - 1) * @items_per_page + 1}</span>
+              to <span class="font-medium">{min(@current_page * @items_per_page, @total_count)}</span>
+              of <span class="font-medium">{@total_count}</span>
+              traits
             </div>
 
             <nav aria-label="Page navigation">
@@ -460,7 +527,7 @@ defmodule PrismaticWeb.Admin.TraitsLive do
                       patch={build_path(assigns, page: page)}
                       class={"block px-3 py-2 leading-tight border #{if page == @current_page, do: "text-blue-600 bg-blue-50 border-blue-300 dark:bg-gray-700 dark:text-white", else: "text-gray-500 bg-white border-gray-300 hover:bg-gray-100 hover:text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700"}"}
                     >
-                      <%= page %>
+                      {page}
                     </.link>
                   </li>
                 <% end %>

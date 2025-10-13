@@ -8,8 +8,6 @@ defmodule PrismaticWeb.OperationsLive do
 
   use PrismaticWeb, :live_view
 
-  import PrismaticWeb.Components.Navigation
-
   @impl true
   def mount(_params, _session, socket) do
     {:ok, assign(socket, :current_page, :operations)}

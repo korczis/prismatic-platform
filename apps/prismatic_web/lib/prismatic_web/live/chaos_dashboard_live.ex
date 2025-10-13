@@ -20,11 +20,12 @@ defmodule PrismaticWeb.ChaosDashboardLive do
   """
   use PrismaticWeb, :live_view
 
+  alias Prismatic.Blackboard
   alias Prismatic.Chaos.ResilienceScore
   alias Prismatic.Chaos.Safety
-  alias Prismatic.Blackboard
 
-  @update_interval 5_000  # 5 seconds
+  # 5 seconds
+  @update_interval 5_000
 
   @impl true
   def mount(_params, _session, socket) do
@@ -55,12 +56,13 @@ defmodule PrismaticWeb.ChaosDashboardLive do
       |> assign(:error_message, nil)
 
     # Load initial data with error handling
-    socket = try do
-      load_initial_data(socket)
-    rescue
-      e ->
-        assign(socket, :error_message, "Failed to load dashboard data: #{Exception.message(e)}")
-    end
+    socket =
+      try do
+        load_initial_data(socket)
+      rescue
+        e ->
+          assign(socket, :error_message, "Failed to load dashboard data: #{Exception.message(e)}")
+      end
 
     {:ok, socket}
   end
@@ -77,55 +79,61 @@ defmodule PrismaticWeb.ChaosDashboardLive do
     strategy_atom = String.to_existing_atom(strategy)
 
     # Validate safety before injection
-    safety_check = Safety.validate_execution(layer_atom, "manual_injection", %{
-      severity: severity_atom,
-      strategy: strategy_atom
-    })
+    safety_check =
+      Safety.validate_execution(layer_atom, "manual_injection", %{
+        severity: severity_atom,
+        strategy: strategy_atom
+      })
 
-    result = case safety_check do
-      {:ok, :safe} ->
-        # Execute chaos injection
-        frame = %{
-          id: "chaos_injection_#{System.unique_integer([:positive])}",
-          type: :event,
-          source: "chaos_injection",
-          content: %{
-            layer: layer_atom,
-            severity: severity_atom,
-            strategy: strategy_atom,
-            initiated_by: "dashboard_manual"
-          },
-          created_at: DateTime.utc_now()
-        }
-
-        # Store in Blackboard
-        case Blackboard.post_frame(frame) do
-          :ok ->
-            {:ok, %{
-              success: true,
+    result =
+      case safety_check do
+        {:ok, :safe} ->
+          # Execute chaos injection
+          frame = %{
+            id: "chaos_injection_#{System.unique_integer([:positive])}",
+            type: :event,
+            source: "chaos_injection",
+            content: %{
               layer: layer_atom,
               severity: severity_atom,
               strategy: strategy_atom,
-              timestamp: DateTime.utc_now(),
-              message: "Chaos injection initiated successfully"
-            }}
-          {:error, reason} ->
-            {:error, %{
-              success: false,
-              layer: layer_atom,
-              reason: reason,
-              message: "Failed to post to Blackboard: #{inspect(reason)}"
-            }}
-        end
+              initiated_by: "dashboard_manual"
+            },
+            created_at: DateTime.utc_now()
+          }
 
-      {:error, reason} ->
-        {:error, %{
-          success: false,
-          layer: layer_atom,
-          reason: reason,
-          message: "Chaos injection rejected by safety check: #{inspect(reason)}"
-        }}
-    end
+          # Store in Blackboard
+          case Blackboard.post_frame(frame) do
+            :ok ->
+              {:ok,
+               %{
+                 success: true,
+                 layer: layer_atom,
+                 severity: severity_atom,
+                 strategy: strategy_atom,
+                 timestamp: DateTime.utc_now(),
+                 message: "Chaos injection initiated successfully"
+               }}
+
+            {:error, reason} ->
+              {:error,
+               %{
+                 success: false,
+                 layer: layer_atom,
+                 reason: reason,
+                 message: "Failed to post to Blackboard: #{inspect(reason)}"
+               }}
+          end
+
+        {:error, reason} ->
+          {:error,
+           %{
+             success: false,
+             layer: layer_atom,
+             reason: reason,
+             message: "Chaos injection rejected by safety check: #{inspect(reason)}"
+           }}
+      end
 
     {:noreply, assign(socket, :injection_result, result)}
   end
@@ -166,6 +174,7 @@ defmodule PrismaticWeb.ChaosDashboardLive do
       data: Map.get(injection_data, :content, injection_data),
       timestamp: Map.get(injection_data, :created_at, DateTime.utc_now())
     }
+
     {:noreply, update(socket, :active_injections, &[transformed | &1])}
   end
 
@@ -186,80 +195,87 @@ defmodule PrismaticWeb.ChaosDashboardLive do
 
   defp load_active_injections(socket) do
     # Get active chaos injections from Blackboard
-    injections = try do
-      # Check if Blackboard is alive first
-      if Process.whereis(Prismatic.Blackboard) do
-        Blackboard.get_all_frames()
-        |> Enum.filter(fn frame ->
-          Map.get(frame, :type) == :event &&
-          Map.get(frame, :source) == "chaos_injection"
-        end)
-        |> Enum.take(10)  # Limit to recent 10
-        |> Enum.map(fn frame ->
-          # Transform frame to match template expectations
-          %{
-            id: Map.get(frame, :id, "unknown"),
-            data: Map.get(frame, :content, %{}),
-            timestamp: Map.get(frame, :created_at, DateTime.utc_now())
-          }
-        end)
-      else
-        []
+    injections =
+      try do
+        # Check if Blackboard is alive first
+        if Process.whereis(Blackboard) do
+          Blackboard.get_all_frames()
+          |> Enum.filter(fn frame ->
+            Map.get(frame, :type) == :event &&
+              Map.get(frame, :source) == "chaos_injection"
+          end)
+          # Limit to recent 10
+          |> Enum.take(10)
+          |> Enum.map(fn frame ->
+            # Transform frame to match template expectations
+            %{
+              id: Map.get(frame, :id, "unknown"),
+              data: Map.get(frame, :content, %{}),
+              timestamp: Map.get(frame, :created_at, DateTime.utc_now())
+            }
+          end)
+        else
+          []
+        end
+      rescue
+        e ->
+          require Logger
+
+          Logger.warning("Failed to load active injections: #{Exception.message(e)}")
+          []
       end
-    rescue
-      e ->
-        require Logger
-        Logger.warning("Failed to load active injections: #{Exception.message(e)}")
-        []
-    end
 
     assign(socket, :active_injections, injections)
   end
 
   defp load_recent_scores(socket) do
     # Load ResilienceScores from Blackboard
-    scores = try do
-      if Process.whereis(Prismatic.Blackboard) do
-        Blackboard.get_all_frames()
-        |> Enum.filter(fn frame ->
-          Map.get(frame, :type) == :result &&
-          Map.get(frame, :source) == "chaos_resilience_score"
-        end)
-        |> Enum.take(20)
-        |> Enum.map(fn frame ->
-          get_in(frame, [:content, :score]) || 75.0
-        end)
-      else
-        []
+    scores =
+      try do
+        if Process.whereis(Blackboard) do
+          Blackboard.get_all_frames()
+          |> Enum.filter(fn frame ->
+            Map.get(frame, :type) == :result &&
+              Map.get(frame, :source) == "chaos_resilience_score"
+          end)
+          |> Enum.take(20)
+          |> Enum.map(fn frame ->
+            get_in(frame, [:content, :score]) || 75.0
+          end)
+        else
+          []
+        end
+      rescue
+        e ->
+          require Logger
+
+          Logger.warning("Failed to load resilience scores: #{Exception.message(e)}")
+          []
       end
-    rescue
-      e ->
-        require Logger
-        Logger.warning("Failed to load resilience scores: #{Exception.message(e)}")
-        []
-    end
 
     # Use sample data if no real scores available
-    scores = if Enum.empty?(scores) do
-      Enum.map(1..20, fn _i ->
-        base = 75.0
-        variance = :rand.uniform() * 20 - 10
-        Float.round(base + variance, 2)
-      end)
-    else
-      scores
-    end
+    scores =
+      if Enum.empty?(scores) do
+        Enum.map(1..20, fn _i ->
+          base = 75.0
+          variance = :rand.uniform() * 20 - 10
+          Float.round(base + variance, 2)
+        end)
+      else
+        scores
+      end
 
     assign(socket, :recent_scores, scores)
   end
 
   defp load_health_gates(socket) do
     # Get system health metrics from Prismatic.Upgrades.Safety
-    health_assessment = try do
-      Prismatic.Upgrades.Safety.assess_health()
-    rescue
-      _ -> :degraded
-    end
+    health_assessment =
+      try do
+        Prismatic.Upgrades.Safety.assess_health()
+      rescue
+        _ -> :degraded
+      end
 
     # Map health assessment to individual gates
     gates = %{
@@ -277,25 +293,26 @@ defmodule PrismaticWeb.ChaosDashboardLive do
     # Use ResilienceScore.aggregate for proper statistics
     scores = socket.assigns.recent_scores
 
-    stats = if length(scores) > 0 do
-      aggregate = ResilienceScore.aggregate(scores)
+    stats =
+      if length(scores) > 0 do
+        aggregate = ResilienceScore.aggregate(scores)
 
-      %{
-        mean: aggregate.mean,
-        median: aggregate.median,
-        std_dev: aggregate.std_dev,
-        percentile_95: aggregate.percentile_95,
-        grade_distribution: aggregate.grade_distribution
-      }
-    else
-      %{
-        mean: 0,
-        median: 0,
-        std_dev: 0,
-        percentile_95: 0,
-        grade_distribution: %{excellent: 0, good: 0, acceptable: 0, poor: 0, critical: 0}
-      }
-    end
+        %{
+          mean: aggregate.mean,
+          median: aggregate.median,
+          std_dev: aggregate.std_dev,
+          percentile_95: aggregate.percentile_95,
+          grade_distribution: aggregate.grade_distribution
+        }
+      else
+        %{
+          mean: 0,
+          median: 0,
+          std_dev: 0,
+          percentile_95: 0,
+          grade_distribution: %{excellent: 0, good: 0, acceptable: 0, poor: 0, critical: 0}
+        }
+      end
 
     assign(socket, :aggregate_stats, stats)
   end

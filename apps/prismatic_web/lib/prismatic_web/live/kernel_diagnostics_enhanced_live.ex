@@ -13,7 +13,6 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
   - Intelligent alerting with contextual actions
   """
   use PrismaticWeb, :live_view
-  import PrismaticWeb.Components.Navigation
 
   require Logger
 
@@ -1478,17 +1477,4 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
   defp format_app_metric_value(:error_rate, value), do: "#{Float.round(value, 3)}%"
   defp format_app_metric_value(:response_time, value), do: "#{round(value)}ms"
   defp format_app_metric_value(_, value), do: to_string(round(value))
-
-  defp format_timestamp(timestamp) do
-    case DateTime.diff(DateTime.utc_now(), timestamp, :second) do
-      diff when diff < 60 -> "#{diff}s ago"
-      diff when diff < 3600 -> "#{div(diff, 60)}m ago"
-      diff when diff < 86_400 -> "#{div(diff, 3600)}h ago"
-      _ -> "#{DateTime.to_date(timestamp)}"
-    end
-  end
-
-  defp format_duration(duration_ms) when duration_ms < 1000, do: "#{duration_ms}ms"
-  defp format_duration(duration_ms) when duration_ms < 60_000, do: "#{Float.round(duration_ms / 1000, 1)}s"
-  defp format_duration(duration_ms), do: "#{Float.round(duration_ms / 60_000, 1)}m"
 end

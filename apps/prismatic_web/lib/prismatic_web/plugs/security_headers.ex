@@ -27,9 +27,9 @@ defmodule PrismaticWeb.Plugs.SecurityHeaders do
         csp_enabled: true
   """
 
-  import Plug.Conn
-
   @behaviour Plug
+
+  import Plug.Conn
 
   def init(opts), do: opts
 
@@ -80,16 +80,18 @@ defmodule PrismaticWeb.Plugs.SecurityHeaders do
   end
 
   defp permissions_policy do
-    [
-      "geolocation=()",
-      "microphone=()",
-      "camera=()",
-      "payment=()",
-      "usb=()",
-      "magnetometer=()",
-      "gyroscope=()",
-      "accelerometer=()"
-    ]
-    |> Enum.join(", ")
+    Enum.join(
+      [
+        "geolocation=()",
+        "microphone=()",
+        "camera=()",
+        "payment=()",
+        "usb=()",
+        "magnetometer=()",
+        "gyroscope=()",
+        "accelerometer=()"
+      ],
+      ", "
+    )
   end
 end

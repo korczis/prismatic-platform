@@ -29,8 +29,8 @@ defmodule PrismaticWeb.Plugs.RequireAuthenticatedUser do
 
   """
 
-  import Plug.Conn
   import Phoenix.Controller
+  import Plug.Conn
 
   @default_redirect_path "/login"
 

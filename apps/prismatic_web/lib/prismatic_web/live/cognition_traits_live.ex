@@ -98,13 +98,13 @@ defmodule PrismaticWeb.CognitionTraitsLive do
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <!-- Breadcrumbs temporarily disabled due to compilation issues -->
+      <!-- Breadcrumbs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <%!-- <.auto_breadcrumb
+        <.auto_breadcrumb
           current_page={:cognition}
           current_path="/cognition/traits"
           page_title="Cognition Traits"
-        /> --%>
+        />
       </div>
       
     <!-- Page Header -->
