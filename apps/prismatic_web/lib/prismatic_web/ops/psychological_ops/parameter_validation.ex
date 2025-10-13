@@ -1,7 +1,7 @@
 defmodule PrismaticWeb.Ops.PsychologicalOps.ParameterValidation do
   @moduledoc """
   Parameter validation for Psychological Operations.
-  
+
   Ensures all operation parameters meet strict validation requirements
   before execution to prevent misuse and ensure data integrity.
   """
@@ -46,9 +46,8 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.ParameterValidation do
   end
 
   defp validate_type_and_constraints(name, value, spec) do
-    with :ok <- validate_type(name, value, spec.type),
-         :ok <- validate_constraints(name, value, spec.validation) do
-      :ok
+    with :ok <- validate_type(name, value, spec.type) do
+      validate_constraints(name, value, spec.validation)
     end
   end
 
@@ -82,8 +81,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.ParameterValidation do
     end
   end
 
-  defp validate_constraints(name, value, [{:min_length, min} | rest])
-       when is_binary(value) do
+  defp validate_constraints(name, value, [{:min_length, min} | rest]) when is_binary(value) do
     if String.length(value) >= min do
       validate_constraints(name, value, rest)
     else
@@ -91,8 +89,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.ParameterValidation do
     end
   end
 
-  defp validate_constraints(name, value, [{:max_length, max} | rest])
-       when is_binary(value) do
+  defp validate_constraints(name, value, [{:max_length, max} | rest]) when is_binary(value) do
     if String.length(value) <= max do
       validate_constraints(name, value, rest)
     else

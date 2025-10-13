@@ -16,12 +16,10 @@ defmodule PrismaticWeb.Ops.CognitiveOps.OperationsRegistry do
   - Resource utilization tracking
   """
 
-  alias PrismaticWeb.Ops.CognitiveOps.Operations.{
-    MultiModelOrchestration,
-    MLPipelines,
-    NeuralNetworks,
-    CognitiveAnalysis
-  }
+  alias PrismaticWeb.Ops.CognitiveOps.Operations.CognitiveAnalysis
+  alias PrismaticWeb.Ops.CognitiveOps.Operations.MLPipelines
+  alias PrismaticWeb.Ops.CognitiveOps.Operations.MultiModelOrchestration
+  alias PrismaticWeb.Ops.CognitiveOps.Operations.NeuralNetworks
 
   @doc """
   Get all Cognitive Operations across all categories.
@@ -50,7 +48,8 @@ defmodule PrismaticWeb.Ops.CognitiveOps.OperationsRegistry do
     categories = [:multi_model_orchestration, :ml_pipelines, :neural_networks, :cognitive_analysis]
 
     Enum.find_value(categories, fn category ->
-      list_operations_by_category(category)
+      category
+      |> list_operations_by_category()
       |> Enum.find(&(&1.id == operation_id))
     end)
   end
@@ -101,8 +100,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.OperationsRegistry do
   Search operations by criteria.
   """
   def search_operations(query, filters \\ %{}) do
-    all_ops = list_all_operations()
-    |> flatten_operations()
+    all_ops = flatten_operations(list_all_operations())
 
     all_ops
     |> filter_by_query(query)
@@ -158,12 +156,13 @@ defmodule PrismaticWeb.Ops.CognitiveOps.OperationsRegistry do
   end
 
   defp filter_by_query(operations, ""), do: operations
+
   defp filter_by_query(operations, query) do
     query_lower = String.downcase(query)
 
     Enum.filter(operations, fn op ->
       String.contains?(String.downcase(op.name), query_lower) ||
-      String.contains?(String.downcase(op.description), query_lower)
+        String.contains?(String.downcase(op.description), query_lower)
     end)
   end
 

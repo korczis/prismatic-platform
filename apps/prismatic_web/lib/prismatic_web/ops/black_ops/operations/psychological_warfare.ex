@@ -16,7 +16,9 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.PsychologicalWarfare do
   and defensive-only capabilities for counter-intelligence purposes.
   """
 
-  alias PrismaticWeb.Ops.BlackOps.{AuthorizationFramework, ParameterValidation, ExecutionMonitor}
+  alias PrismaticWeb.Ops.BlackOps.AuthorizationFramework
+  alias PrismaticWeb.Ops.BlackOps.ExecutionMonitor
+  alias PrismaticWeb.Ops.BlackOps.ParameterValidation
 
   @operations [
     %{
@@ -27,7 +29,6 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.PsychologicalWarfare do
       authorization_level: :level_3_critical,
       requires_legal_review: true,
       opsec_level: :high,
-
       parameters: %{
         target_narratives: %{
           type: :list,
@@ -46,7 +47,8 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.PsychologicalWarfare do
           type: :integer,
           required: true,
           min: 1,
-          max: 168,  # 1 week max
+          # 1 week max
+          max: 168,
           default: 24,
           description: "Monitoring time window in hours"
         },
@@ -97,19 +99,16 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.PsychologicalWarfare do
           description: "Output format for analysis results"
         }
       },
-
       stages: [
         %{name: "Data Collection", duration_estimate_minutes: 15},
         %{name: "Pattern Analysis", duration_estimate_minutes: 20},
         %{name: "Network Mapping", duration_estimate_minutes: 25},
         %{name: "Report Generation", duration_estimate_minutes: 10}
       ],
-
       estimated_duration_minutes: 70,
       risk_assessment: :high,
       legal_justification_required: true
     },
-
     %{
       id: "PSYOP_002_COGNITIVE_DRIFT",
       name: "Operation COGNITIVE_DRIFT",
@@ -118,7 +117,6 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.PsychologicalWarfare do
       authorization_level: :level_3_critical,
       requires_legal_review: true,
       opsec_level: :high,
-
       parameters: %{
         target_population: %{
           type: :string,
@@ -183,19 +181,16 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.PsychologicalWarfare do
           description: "Enable long-term trend tracking"
         }
       },
-
       stages: [
         %{name: "Baseline Establishment", duration_estimate_minutes: 30},
         %{name: "Continuous Monitoring", duration_estimate_minutes: 120},
         %{name: "Statistical Analysis", duration_estimate_minutes: 45},
         %{name: "Trend Visualization", duration_estimate_minutes: 15}
       ],
-
       estimated_duration_minutes: 210,
       risk_assessment: :high,
       legal_justification_required: true
     },
-
     %{
       id: "PSYOP_003_MEMETIC_VECTOR",
       name: "Operation MEMETIC_VECTOR",
@@ -204,7 +199,6 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.PsychologicalWarfare do
       authorization_level: :level_3_critical,
       requires_legal_review: true,
       opsec_level: :critical,
-
       parameters: %{
         target_memes: %{
           type: :list,
@@ -222,7 +216,7 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.PsychologicalWarfare do
           type: :integer,
           required: false,
           min: 1000,
-          default: 10000,
+          default: 10_000,
           description: "Minimum shares/engagements for viral classification"
         },
         mutation_tracking: %{
@@ -270,7 +264,6 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.PsychologicalWarfare do
           description: "Tracking time window in days"
         }
       },
-
       stages: [
         %{name: "Meme Identification", duration_estimate_minutes: 20},
         %{name: "Propagation Tracking", duration_estimate_minutes: 60},
@@ -278,12 +271,10 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.PsychologicalWarfare do
         %{name: "Attribution Analysis", duration_estimate_minutes: 30},
         %{name: "Report Generation", duration_estimate_minutes: 20}
       ],
-
       estimated_duration_minutes: 170,
       risk_assessment: :critical,
       legal_justification_required: true
     },
-
     %{
       id: "PSYOP_004_SOCIAL_FRACTURE",
       name: "Operation SOCIAL_FRACTURE",
@@ -292,7 +283,6 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.PsychologicalWarfare do
       authorization_level: :level_3_critical,
       requires_legal_review: true,
       opsec_level: :high,
-
       parameters: %{
         target_communities: %{
           type: :list,
@@ -345,19 +335,16 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.PsychologicalWarfare do
           description: "Generate polarization mitigation strategies"
         }
       },
-
       stages: [
         %{name: "Community Mapping", duration_estimate_minutes: 25},
         %{name: "Polarization Measurement", duration_estimate_minutes: 40},
         %{name: "Intervention Detection", duration_estimate_minutes: 35},
         %{name: "Mitigation Planning", duration_estimate_minutes: 20}
       ],
-
       estimated_duration_minutes: 120,
       risk_assessment: :high,
       legal_justification_required: true
     },
-
     %{
       id: "PSYOP_005_ECHO_CHAMBER",
       name: "Operation ECHO_CHAMBER",
@@ -366,7 +353,6 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.PsychologicalWarfare do
       authorization_level: :level_2_sensitive,
       requires_legal_review: true,
       opsec_level: :medium,
-
       parameters: %{
         target_platforms: %{
           type: :list,
@@ -412,19 +398,16 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.PsychologicalWarfare do
           description: "Detect recommendation algorithm bias"
         }
       },
-
       stages: [
         %{name: "Platform Data Collection", duration_estimate_minutes: 30},
         %{name: "Echo Chamber Detection", duration_estimate_minutes: 25},
         %{name: "Diversity Analysis", duration_estimate_minutes: 20},
         %{name: "Report Generation", duration_estimate_minutes: 15}
       ],
-
       estimated_duration_minutes: 90,
       risk_assessment: :medium,
       legal_justification_required: true
     },
-
     %{
       id: "PSYOP_006_CREDIBILITY_EROSION",
       name: "Operation CREDIBILITY_EROSION",
@@ -433,7 +416,6 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.PsychologicalWarfare do
       authorization_level: :level_3_critical,
       requires_legal_review: true,
       opsec_level: :high,
-
       parameters: %{
         target_institutions: %{
           type: :list,
@@ -480,19 +462,16 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.PsychologicalWarfare do
           description: "Assess trust recovery potential"
         }
       },
-
       stages: [
         %{name: "Baseline Trust Measurement", duration_estimate_minutes: 30},
         %{name: "Attack Pattern Detection", duration_estimate_minutes: 40},
         %{name: "Impact Assessment", duration_estimate_minutes: 35},
         %{name: "Recovery Analysis", duration_estimate_minutes: 25}
       ],
-
       estimated_duration_minutes: 130,
       risk_assessment: :high,
       legal_justification_required: true
     },
-
     %{
       id: "PSYOP_007_PERCEPTION_SHIFT",
       name: "Operation PERCEPTION_SHIFT",
@@ -501,7 +480,6 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.PsychologicalWarfare do
       authorization_level: :level_4_supreme,
       requires_legal_review: true,
       opsec_level: :critical,
-
       parameters: %{
         target_issues: %{
           type: :list,
@@ -563,7 +541,6 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.PsychologicalWarfare do
           description: "Assess long-term manipulation impact"
         }
       },
-
       stages: [
         %{name: "Baseline Opinion Measurement", duration_estimate_minutes: 40},
         %{name: "Manipulation Detection", duration_estimate_minutes: 60},
@@ -571,7 +548,6 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.PsychologicalWarfare do
         %{name: "Countermeasure Development", duration_estimate_minutes: 40},
         %{name: "Impact Projection", duration_estimate_minutes: 30}
       ],
-
       estimated_duration_minutes: 220,
       risk_assessment: :critical,
       legal_justification_required: true

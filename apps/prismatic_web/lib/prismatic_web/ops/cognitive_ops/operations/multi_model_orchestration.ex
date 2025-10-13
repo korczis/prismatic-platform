@@ -16,7 +16,9 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MultiModelOrchestration do
   and model performance monitoring.
   """
 
-  alias PrismaticWeb.Ops.CognitiveOps.{AuthorizationFramework, ParameterValidation, ExecutionMonitor}
+  alias PrismaticWeb.Ops.CognitiveOps.AuthorizationFramework
+  alias PrismaticWeb.Ops.CognitiveOps.ExecutionMonitor
+  alias PrismaticWeb.Ops.CognitiveOps.ParameterValidation
 
   @operations [
     %{
@@ -27,7 +29,6 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MultiModelOrchestration do
       authorization_level: :level_2_sensitive,
       requires_ethical_review: false,
       risk_assessment: :medium,
-
       parameters: %{
         model_endpoints: %{
           type: :list,
@@ -113,7 +114,6 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MultiModelOrchestration do
           description: "Number of GPUs to allocate"
         }
       },
-
       stages: [
         %{name: "Model Loading & Validation", duration_estimate_minutes: 10},
         %{name: "Ensemble Configuration", duration_estimate_minutes: 5},
@@ -122,13 +122,11 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MultiModelOrchestration do
         %{name: "Calibration & Validation", duration_estimate_minutes: 12},
         %{name: "Performance Analysis", duration_estimate_minutes: 5}
       ],
-
       estimated_duration_minutes: 60,
       gpu_memory_required: 16,
       cpu_cores_required: 8,
       supports_distributed: true
     },
-
     %{
       id: "MMO_002_CASCADE_INFERENCE",
       name: "Operation CASCADE_INFERENCE",
@@ -137,7 +135,6 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MultiModelOrchestration do
       authorization_level: :level_2_sensitive,
       requires_ethical_review: false,
       risk_assessment: :medium,
-
       parameters: %{
         cascade_stages: %{
           type: :list,
@@ -183,7 +180,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MultiModelOrchestration do
           type: :integer,
           required: false,
           min: 10,
-          max: 10000,
+          max: 10_000,
           default: 500,
           description: "Total latency budget for cascade"
         },
@@ -223,7 +220,6 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MultiModelOrchestration do
           description: "Number of GPUs to allocate"
         }
       },
-
       stages: [
         %{name: "Cascade Pipeline Design", duration_estimate_minutes: 15},
         %{name: "Stage Model Loading", duration_estimate_minutes: 10},
@@ -232,13 +228,11 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MultiModelOrchestration do
         %{name: "Performance Optimization", duration_estimate_minutes: 20},
         %{name: "Results Analysis", duration_estimate_minutes: 7}
       ],
-
       estimated_duration_minutes: 90,
       gpu_memory_required: 20,
       cpu_cores_required: 12,
       supports_distributed: true
     },
-
     %{
       id: "MMO_003_CONSENSUS_VOTING",
       name: "Operation CONSENSUS_VOTING",
@@ -247,7 +241,6 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MultiModelOrchestration do
       authorization_level: :level_2_sensitive,
       requires_ethical_review: false,
       risk_assessment: :low,
-
       parameters: %{
         voting_models: %{
           type: :list,
@@ -335,7 +328,6 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MultiModelOrchestration do
           description: "Number of GPUs to allocate"
         }
       },
-
       stages: [
         %{name: "Voting Model Registration", duration_estimate_minutes: 8},
         %{name: "Parallel Inference", duration_estimate_minutes: 25},
@@ -343,13 +335,11 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MultiModelOrchestration do
         %{name: "Consensus Analysis", duration_estimate_minutes: 10},
         %{name: "Disagreement Resolution", duration_estimate_minutes: 12}
       ],
-
       estimated_duration_minutes: 60,
       gpu_memory_required: 24,
       cpu_cores_required: 16,
       supports_distributed: true
     },
-
     %{
       id: "MMO_004_ADAPTIVE_ROUTING",
       name: "Operation ADAPTIVE_ROUTING",
@@ -358,7 +348,6 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MultiModelOrchestration do
       authorization_level: :level_3_critical,
       requires_ethical_review: true,
       risk_assessment: :medium,
-
       parameters: %{
         available_models: %{
           type: :list,
@@ -406,7 +395,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MultiModelOrchestration do
           type: :integer,
           required: false,
           min: 10,
-          max: 10000,
+          max: 10_000,
           default: 100,
           description: "Warmup requests before enabling routing"
         },
@@ -440,8 +429,8 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MultiModelOrchestration do
           type: :integer,
           required: false,
           min: 100,
-          max: 100000,
-          default: 10000,
+          max: 100_000,
+          default: 10_000,
           description: "Size of performance history to maintain"
         },
         gpu_allocation: %{
@@ -453,7 +442,6 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MultiModelOrchestration do
           description: "Number of GPUs to allocate"
         }
       },
-
       stages: [
         %{name: "Router Initialization", duration_estimate_minutes: 12},
         %{name: "Model Pool Setup", duration_estimate_minutes: 15},
@@ -462,13 +450,11 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MultiModelOrchestration do
         %{name: "Performance Analysis", duration_estimate_minutes: 18},
         %{name: "Router Optimization", duration_estimate_minutes: 15}
       ],
-
       estimated_duration_minutes: 150,
       gpu_memory_required: 32,
       cpu_cores_required: 16,
       supports_distributed: true
     },
-
     %{
       id: "MMO_005_HIERARCHICAL_DECOMPOSITION",
       name: "Operation HIERARCHICAL_DECOMPOSITION",
@@ -477,7 +463,6 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MultiModelOrchestration do
       authorization_level: :level_3_critical,
       requires_ethical_review: true,
       risk_assessment: :high,
-
       parameters: %{
         task_hierarchy: %{
           type: :map,
@@ -561,7 +546,6 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MultiModelOrchestration do
           description: "Number of GPUs to allocate"
         }
       },
-
       stages: [
         %{name: "Task Hierarchy Analysis", duration_estimate_minutes: 20},
         %{name: "Model Assignment", duration_estimate_minutes: 15},
@@ -570,13 +554,11 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MultiModelOrchestration do
         %{name: "Result Aggregation", duration_estimate_minutes: 25},
         %{name: "Quality Validation", duration_estimate_minutes: 18}
       ],
-
       estimated_duration_minutes: 180,
       gpu_memory_required: 48,
       cpu_cores_required: 24,
       supports_distributed: true
     },
-
     %{
       id: "MMO_006_CROSS_MODAL_INTEGRATION",
       name: "Operation CROSS_MODAL_INTEGRATION",
@@ -585,7 +567,6 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MultiModelOrchestration do
       authorization_level: :level_3_critical,
       requires_ethical_review: true,
       risk_assessment: :high,
-
       parameters: %{
         modalities: %{
           type: :list,
@@ -660,7 +641,6 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MultiModelOrchestration do
           description: "Number of GPUs to allocate"
         }
       },
-
       stages: [
         %{name: "Multi-Modal Pipeline Setup", duration_estimate_minutes: 25},
         %{name: "Modality Preprocessing", duration_estimate_minutes: 30},
@@ -669,13 +649,11 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MultiModelOrchestration do
         %{name: "Fusion & Integration", duration_estimate_minutes: 40},
         %{name: "Performance Evaluation", duration_estimate_minutes: 20}
       ],
-
       estimated_duration_minutes: 195,
       gpu_memory_required: 64,
       cpu_cores_required: 32,
       supports_distributed: true
     },
-
     %{
       id: "MMO_007_META_LEARNING_ORCHESTRATION",
       name: "Operation META_LEARNING_ORCHESTRATION",
@@ -684,7 +662,6 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MultiModelOrchestration do
       authorization_level: :level_4_supreme,
       requires_ethical_review: true,
       risk_assessment: :critical,
-
       parameters: %{
         base_model_families: %{
           type: :list,
@@ -784,7 +761,6 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MultiModelOrchestration do
           description: "Number of GPUs to allocate"
         }
       },
-
       stages: [
         %{name: "Meta-Learning Setup", duration_estimate_minutes: 30},
         %{name: "Task Distribution Sampling", duration_estimate_minutes: 20},
@@ -793,7 +769,6 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MultiModelOrchestration do
         %{name: "Adaptation Validation", duration_estimate_minutes: 45},
         %{name: "Performance Analysis", duration_estimate_minutes: 25}
       ],
-
       estimated_duration_minutes: 330,
       gpu_memory_required: 128,
       cpu_cores_required: 48,
@@ -824,7 +799,12 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MultiModelOrchestration do
       case ParameterValidation.validate_parameters(operation.parameters, parameters) do
         {:ok, validated_params} ->
           # Request authorization
-          case AuthorizationFramework.request_authorization(operation_id, executor_id, "Multi-Model Orchestration execution", []) do
+          case AuthorizationFramework.request_authorization(
+                 operation_id,
+                 executor_id,
+                 "Multi-Model Orchestration execution",
+                 []
+               ) do
             {:ok, _auth_request} ->
               # Start execution monitoring
               {:ok, execution_id, _pid} = ExecutionMonitor.start_execution(operation_id, executor_id, validated_params)
@@ -873,7 +853,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MultiModelOrchestration do
   defp simulate_stage_work(execution_id, stage) do
     # Simulate work with progress updates and metrics
     progress_steps = 10
-    duration_per_step = (stage.duration_estimate_minutes * 60 * 1000) / progress_steps
+    duration_per_step = stage.duration_estimate_minutes * 60 * 1000 / progress_steps
 
     Enum.each(1..progress_steps, fn step ->
       Process.sleep(trunc(duration_per_step))

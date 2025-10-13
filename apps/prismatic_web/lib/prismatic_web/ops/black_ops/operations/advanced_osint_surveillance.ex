@@ -15,7 +15,9 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.AdvancedOSINTSurveillance do
   All operations comply with legal OSINT frameworks and privacy regulations.
   """
 
-  alias PrismaticWeb.Ops.BlackOps.{AuthorizationFramework, ParameterValidation, ExecutionMonitor}
+  alias PrismaticWeb.Ops.BlackOps.AuthorizationFramework
+  alias PrismaticWeb.Ops.BlackOps.ExecutionMonitor
+  alias PrismaticWeb.Ops.BlackOps.ParameterValidation
 
   @operations [
     %{
@@ -26,7 +28,6 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.AdvancedOSINTSurveillance do
       authorization_level: :level_3_critical,
       requires_legal_review: true,
       opsec_level: :critical,
-
       parameters: %{
         target_topics: %{
           type: :list,
@@ -98,7 +99,6 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.AdvancedOSINTSurveillance do
           description: "Detect data exfiltration indicators"
         }
       },
-
       stages: [
         %{name: "Tor/I2P Infrastructure Setup", duration_estimate_minutes: 20},
         %{name: "Source Discovery and Mapping", duration_estimate_minutes: 60},
@@ -106,12 +106,10 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.AdvancedOSINTSurveillance do
         %{name: "Analysis and Correlation", duration_estimate_minutes: 90},
         %{name: "Threat Assessment Report", duration_estimate_minutes: 40}
       ],
-
       estimated_duration_minutes: 390,
       risk_assessment: :critical,
       legal_justification_required: true
     },
-
     %{
       id: "OSINT_002_PATTERN_LIFE",
       name: "Operation PATTERN_LIFE",
@@ -120,7 +118,6 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.AdvancedOSINTSurveillance do
       authorization_level: :level_4_supreme,
       requires_legal_review: true,
       opsec_level: :critical,
-
       parameters: %{
         target_entities: %{
           type: :list,
@@ -130,7 +127,13 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.AdvancedOSINTSurveillance do
         data_sources: %{
           type: :list,
           required: true,
-          in: ["social_media", "location_data", "communication_patterns", "financial_transactions", "professional_activity"],
+          in: [
+            "social_media",
+            "location_data",
+            "communication_patterns",
+            "financial_transactions",
+            "professional_activity"
+          ],
           description: "Data sources for pattern analysis"
         },
         analysis_timeframe_days: %{
@@ -192,7 +195,6 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.AdvancedOSINTSurveillance do
           description: "Ensure compliance with privacy regulations"
         }
       },
-
       stages: [
         %{name: "Data Collection and Aggregation", duration_estimate_minutes: 120},
         %{name: "Pattern Extraction", duration_estimate_minutes: 90},
@@ -200,12 +202,10 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.AdvancedOSINTSurveillance do
         %{name: "Predictive Analysis", duration_estimate_minutes: 70},
         %{name: "Comprehensive Report", duration_estimate_minutes: 50}
       ],
-
       estimated_duration_minutes: 430,
       risk_assessment: :critical,
       legal_justification_required: true
     },
-
     %{
       id: "OSINT_003_NETWORK_CARTOGRAPHY",
       name: "Operation NETWORK_CARTOGRAPHY",
@@ -214,7 +214,6 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.AdvancedOSINTSurveillance do
       authorization_level: :level_3_critical,
       requires_legal_review: true,
       opsec_level: :high,
-
       parameters: %{
         seed_entities: %{
           type: :list,
@@ -280,7 +279,6 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.AdvancedOSINTSurveillance do
           description: "Generate visual network maps"
         }
       },
-
       stages: [
         %{name: "Seed Entity Analysis", duration_estimate_minutes: 30},
         %{name: "Relationship Discovery", duration_estimate_minutes: 120},
@@ -288,12 +286,10 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.AdvancedOSINTSurveillance do
         %{name: "Analysis and Metrics", duration_estimate_minutes: 60},
         %{name: "Visualization and Reporting", duration_estimate_minutes: 40}
       ],
-
       estimated_duration_minutes: 330,
       risk_assessment: :high,
       legal_justification_required: true
     },
-
     %{
       id: "OSINT_004_DIGITAL_ARCHAEOLOGY",
       name: "Operation DIGITAL_ARCHAEOLOGY",
@@ -302,7 +298,6 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.AdvancedOSINTSurveillance do
       authorization_level: :level_3_critical,
       requires_legal_review: true,
       opsec_level: :high,
-
       parameters: %{
         target_subjects: %{
           type: :list,
@@ -363,7 +358,6 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.AdvancedOSINTSurveillance do
           description: "Reconstruct complete digital footprint"
         }
       },
-
       stages: [
         %{name: "Historical Source Discovery", duration_estimate_minutes: 60},
         %{name: "Data Extraction and Recovery", duration_estimate_minutes: 150},
@@ -371,12 +365,10 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.AdvancedOSINTSurveillance do
         %{name: "Analysis and Correlation", duration_estimate_minutes: 70},
         %{name: "Comprehensive Report", duration_estimate_minutes: 40}
       ],
-
       estimated_duration_minutes: 400,
       risk_assessment: :high,
       legal_justification_required: true
     },
-
     %{
       id: "OSINT_005_PREDICTIVE_SHADOW",
       name: "Operation PREDICTIVE_SHADOW",
@@ -385,7 +377,6 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.AdvancedOSINTSurveillance do
       authorization_level: :level_4_supreme,
       requires_legal_review: true,
       opsec_level: :critical,
-
       parameters: %{
         target_entities: %{
           type: :list,
@@ -454,7 +445,6 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.AdvancedOSINTSurveillance do
           description: "Enable continuous model refinement"
         }
       },
-
       stages: [
         %{name: "Historical Data Collection", duration_estimate_minutes: 100},
         %{name: "Model Training", duration_estimate_minutes: 120},
@@ -462,12 +452,10 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.AdvancedOSINTSurveillance do
         %{name: "Scenario Analysis", duration_estimate_minutes: 60},
         %{name: "Risk Assessment Report", duration_estimate_minutes: 40}
       ],
-
       estimated_duration_minutes: 400,
       risk_assessment: :critical,
       legal_justification_required: true
     },
-
     %{
       id: "OSINT_006_METADATA_FUSION",
       name: "Operation METADATA_FUSION",
@@ -476,7 +464,6 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.AdvancedOSINTSurveillance do
       authorization_level: :level_3_critical,
       requires_legal_review: true,
       opsec_level: :high,
-
       parameters: %{
         data_sources: %{
           type: :list,
@@ -541,7 +528,6 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.AdvancedOSINTSurveillance do
           description: "Identify intelligence gaps"
         }
       },
-
       stages: [
         %{name: "Metadata Extraction", duration_estimate_minutes: 80},
         %{name: "Normalization and Cleaning", duration_estimate_minutes: 60},
@@ -549,12 +535,10 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.AdvancedOSINTSurveillance do
         %{name: "Intelligence Fusion", duration_estimate_minutes: 70},
         %{name: "Validation and Reporting", duration_estimate_minutes: 50}
       ],
-
       estimated_duration_minutes: 360,
       risk_assessment: :high,
       legal_justification_required: true
     },
-
     %{
       id: "OSINT_007_TEMPORAL_ANALYSIS",
       name: "Operation TEMPORAL_ANALYSIS",
@@ -563,7 +547,6 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.AdvancedOSINTSurveillance do
       authorization_level: :level_2_sensitive,
       requires_legal_review: true,
       opsec_level: :medium,
-
       parameters: %{
         target_events: %{
           type: :list,
@@ -625,7 +608,6 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.AdvancedOSINTSurveillance do
           description: "Normalize across timezones"
         }
       },
-
       stages: [
         %{name: "Temporal Data Collection", duration_estimate_minutes: 60},
         %{name: "Pattern Detection", duration_estimate_minutes: 90},
@@ -633,7 +615,6 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.AdvancedOSINTSurveillance do
         %{name: "Forecasting", duration_estimate_minutes: 50},
         %{name: "Intelligence Report", duration_estimate_minutes: 30}
       ],
-
       estimated_duration_minutes: 300,
       risk_assessment: :medium,
       legal_justification_required: true
@@ -661,7 +642,12 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.AdvancedOSINTSurveillance do
     if operation do
       case ParameterValidation.validate_parameters(operation.parameters, parameters) do
         {:ok, validated_params} ->
-          case AuthorizationFramework.request_authorization(operation_id, executor_id, "Advanced OSINT intelligence operation", []) do
+          case AuthorizationFramework.request_authorization(
+                 operation_id,
+                 executor_id,
+                 "Advanced OSINT intelligence operation",
+                 []
+               ) do
             {:ok, _auth_request} ->
               {:ok, execution_id, _pid} = ExecutionMonitor.start_execution(operation_id, executor_id, validated_params)
 

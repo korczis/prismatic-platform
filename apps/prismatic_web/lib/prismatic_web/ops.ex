@@ -7,11 +7,9 @@ defmodule PrismaticWeb.Ops do
 
   import Ecto.Query, warn: false
 
-  alias PrismaticWeb.Accounts.User
   alias PrismaticWeb.Ops.Execution
   alias PrismaticWeb.Ops.Metric
   alias PrismaticWeb.Ops.Operation
-  alias PrismaticWeb.Ops.Playbook
   alias PrismaticWeb.Ops.PubSub
   alias PrismaticWeb.Repo
 

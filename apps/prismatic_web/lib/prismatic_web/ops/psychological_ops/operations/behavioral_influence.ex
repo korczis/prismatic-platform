@@ -1,7 +1,7 @@
 defmodule PrismaticWeb.Ops.PsychologicalOps.Operations.BehavioralInfluence do
   @moduledoc """
   Behavioral Influence Modeling operations.
-  
+
   7 operations for detecting and analyzing behavioral manipulation:
   1. Nudge Architecture Analysis
   2. Choice Architecture Mapping
@@ -136,7 +136,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.Operations.BehavioralInfluence do
       analysis_type: :decision_fatigue,
       fatigue_exploitation_score: 0.76,
       sequence_analysis: %{
-        total_decisions: params[:interaction_sequence] |> length(),
+        total_decisions: length(params[:interaction_sequence]),
         critical_decision_placement: :late_sequence,
         recovery_periods_provided: false
       },

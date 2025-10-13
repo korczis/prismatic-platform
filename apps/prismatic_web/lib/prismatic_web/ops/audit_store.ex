@@ -278,7 +278,7 @@ defmodule PrismaticWeb.Ops.AuditStore do
   defp secure_compare(<<a, rest_a::binary>>, <<b, rest_b::binary>>, acc) do
     import Bitwise
 
-    secure_compare(rest_a, rest_b, acc ||| a ^^^ b)
+    secure_compare(rest_a, rest_b, acc ||| bxor(a, b))
   end
 
   defp secure_compare(<<>>, <<>>, acc), do: acc
@@ -315,15 +315,80 @@ defmodule PrismaticWeb.Ops.AuditStore do
     {:ok, json_data, "application/json"}
   end
 
-  defp export_as_csv(_events) do
-    # TODO: Implement CSV export
-    {:error, "CSV export not yet implemented"}
+  defp export_as_csv(events) do
+    csv_data = Enum.join([csv_header() | Enum.map(events, &event_to_csv_row/1)], "\n")
+
+    {:ok, csv_data, "text/csv"}
   end
 
-  defp export_as_xml(_events) do
-    # TODO: Implement XML export
-    {:error, "XML export not yet implemented"}
+  defp export_as_xml(events) do
+    xml_content = """
+    <?xml version="1.0" encoding="UTF-8"?>
+    <audit_events>
+    #{Enum.map_join(events, "\n", &event_to_xml/1)}
+    </audit_events>
+    """
+
+    {:ok, xml_content, "application/xml"}
   end
+
+  defp csv_header do
+    Enum.map_join(
+      ["id", "event_type", "actor_id", "correlation_id", "signature", "node", "process_id", "metadata", "inserted_at"],
+      ",",
+      &escape_csv/1
+    )
+  end
+
+  defp event_to_csv_row(event) do
+    [
+      event.id,
+      event.event_type,
+      event.actor_id || "",
+      event.correlation_id,
+      event.signature,
+      event.node || "",
+      event.process_id || "",
+      Jason.encode!(event.metadata || %{}),
+      DateTime.to_iso8601(event.inserted_at)
+    ]
+    |> Enum.map(&to_string/1)
+    |> Enum.map_join(",", &escape_csv/1)
+  end
+
+  defp escape_csv(value) when is_binary(value) do
+    if String.contains?(value, [",", "\"", "\n", "\r"]) do
+      "\"#{String.replace(value, "\"", "\"\"")}\""
+    else
+      value
+    end
+  end
+
+  defp escape_csv(value), do: to_string(value)
+
+  defp event_to_xml(event) do
+    String.trim("""
+      <event>
+        <id>#{escape_xml(event.id)}</id>
+        <event_type>#{escape_xml(event.event_type)}</event_type>
+    #{if event.actor_id, do: "    <actor_id>#{escape_xml(event.actor_id)}</actor_id>\n", else: ""}    <correlation_id>#{escape_xml(event.correlation_id)}</correlation_id>
+        <signature>#{escape_xml(event.signature)}</signature>
+    #{if event.node, do: "    <node>#{escape_xml(event.node)}</node>\n", else: ""}#{if event.process_id, do: "    <process_id>#{escape_xml(event.process_id)}</process_id>\n", else: ""}    <metadata>#{escape_xml(Jason.encode!(event.metadata || %{}))}</metadata>
+        <inserted_at>#{DateTime.to_iso8601(event.inserted_at)}</inserted_at>
+      </event>
+    """)
+  end
+
+  defp escape_xml(value) when is_binary(value) do
+    value
+    |> String.replace("&", "&amp;")
+    |> String.replace("<", "&lt;")
+    |> String.replace(">", "&gt;")
+    |> String.replace("\"", "&quot;")
+    |> String.replace("'", "&apos;")
+  end
+
+  defp escape_xml(value), do: value |> to_string() |> escape_xml()
 
   defp get_time_range(:last_24h) do
     end_time = DateTime.utc_now()

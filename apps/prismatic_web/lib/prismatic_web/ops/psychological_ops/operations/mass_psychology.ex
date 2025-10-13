@@ -1,7 +1,7 @@
 defmodule PrismaticWeb.Ops.PsychologicalOps.Operations.MassPsychology do
   @moduledoc """
   Mass Psychology Operations.
-  
+
   7 operations for crowd psychology and collective behavior analysis:
   1. Crowd Psychology Pattern Analysis
   2. Social Contagion Modeling
@@ -58,8 +58,8 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.Operations.MassPsychology do
         peak_infection_time: "14 days"
       },
       key_influencers: [
-        %{id: "node_127", reach: 45000, amplification_factor: 3.2},
-        %{id: "node_389", reach: 32000, amplification_factor: 2.8}
+        %{id: "node_127", reach: 45_000, amplification_factor: 3.2},
+        %{id: "node_389", reach: 32_000, amplification_factor: 2.8}
       ],
       intervention_strategies: [
         "Target key amplification nodes",
@@ -73,7 +73,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.Operations.MassPsychology do
   @doc """
   Detect and analyze coordinated mass persuasion campaigns.
   """
-  def detect_mass_persuasion_campaign(params) do
+  def detect_mass_persuasion_campaign(_params) do
     Logger.info("[MASS PSYCH] Mass Persuasion Campaign Detection started")
 
     %{
@@ -103,7 +103,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.Operations.MassPsychology do
   @doc """
   Assess vulnerability to groupthink and collective decision manipulation.
   """
-  def assess_groupthink_vulnerability(params) do
+  def assess_groupthink_vulnerability(_params) do
     Logger.info("[MASS PSYCH] Groupthink Vulnerability Assessment started")
 
     %{
@@ -136,7 +136,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.Operations.MassPsychology do
   @doc """
   Detect manipulation of collective behavior and crowd dynamics.
   """
-  def detect_collective_behavior_manipulation(params) do
+  def detect_collective_behavior_manipulation(_params) do
     Logger.info("[MASS PSYCH] Collective Behavior Manipulation Detection started")
 
     %{
@@ -170,7 +170,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.Operations.MassPsychology do
   @doc """
   Analyze information cascades and herding behavior exploitation.
   """
-  def analyze_information_cascade(params) do
+  def analyze_information_cascade(_params) do
     Logger.info("[MASS PSYCH] Information Cascade Analysis started")
 
     %{

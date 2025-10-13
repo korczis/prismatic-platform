@@ -14,9 +14,10 @@ defmodule PrismaticWeb.Ops.CognitiveOps.ExecutionMonitor do
   """
 
   use GenServer
-  require Logger
 
   alias PrismaticWeb.Ops.AuditStore
+
+  require Logger
 
   # Client API
 
@@ -248,7 +249,8 @@ defmodule PrismaticWeb.Ops.CognitiveOps.ExecutionMonitor do
 
     # Add to resource history
     current_utilization = Map.get(state.resource_utilization, execution_id, [])
-    new_utilization = [utilization_entry | current_utilization] |> Enum.take(1000) # Keep last 1000 entries
+    # Keep last 1000 entries
+    new_utilization = Enum.take([utilization_entry | current_utilization], 1000)
 
     # Broadcast resource update
     Phoenix.PubSub.broadcast(
@@ -288,10 +290,11 @@ defmodule PrismaticWeb.Ops.CognitiveOps.ExecutionMonitor do
         {:noreply, state}
 
       execution ->
-        stage_data = Map.merge(
-          Map.get(execution.stages, stage_name, %{}),
-          %{status: :completed, results: results, completed_at: DateTime.utc_now()}
-        )
+        stage_data =
+          Map.merge(
+            Map.get(execution.stages, stage_name, %{}),
+            %{status: :completed, results: results, completed_at: DateTime.utc_now()}
+          )
 
         updated_execution = put_in(execution.stages[stage_name], stage_data)
 

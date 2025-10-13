@@ -107,19 +107,18 @@ defmodule PrismaticWeb.Ops.CognitiveOps.AuthorizationFramework do
       {:regulatory_compliance, verify_regulatory_requirements(compliance_data)}
     ]
 
-    case Enum.all?(checks, fn {_check, result} -> result == :ok end) do
-      true ->
-        AuditStore.log_event("cognitive_ops.ethical_compliance.verified", %{
-          request_id: request_id,
-          operation_id: operation_id,
-          checks_passed: Enum.map(checks, fn {check, _} -> check end),
-          timestamp: DateTime.utc_now()
-        })
-        {:ok, :compliant}
+    if Enum.all?(checks, fn {_check, result} -> result == :ok end) do
+      AuditStore.log_event("cognitive_ops.ethical_compliance.verified", %{
+        request_id: request_id,
+        operation_id: operation_id,
+        checks_passed: Enum.map(checks, fn {check, _} -> check end),
+        timestamp: DateTime.utc_now()
+      })
 
-      false ->
-        failed_checks = Enum.filter(checks, fn {_check, result} -> result != :ok end)
-        {:error, {:non_compliant, failed_checks}}
+      {:ok, :compliant}
+    else
+      failed_checks = Enum.filter(checks, fn {_check, result} -> result != :ok end)
+      {:error, {:non_compliant, failed_checks}}
     end
   end
 

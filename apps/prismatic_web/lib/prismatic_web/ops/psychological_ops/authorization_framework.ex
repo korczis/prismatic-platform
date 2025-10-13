@@ -1,24 +1,24 @@
 defmodule PrismaticWeb.Ops.PsychologicalOps.AuthorizationFramework do
   @moduledoc """
   Authorization framework for Psychological Operations.
-  
+
   Enforces strict L2-L4 authorization levels with audit logging.
   All psychological operations are defensive-only and require
   comprehensive audit trails due to sensitivity.
-  
+
   ## Authorization Levels
-  
+
   - **L2**: Basic behavioral analysis (4 operations)
     - Behavioral momentum tracking
     - Reciprocity manipulation detection
     - Scarcity tactics identification
     - Urgency manipulation detection
-  
+
   - **L3**: Advanced influence detection (17 operations)
     - Most behavioral, cognitive bias, and social engineering ops
     - Requires senior analyst approval
     - Full audit logging required
-  
+
   - **L4**: Critical psychological warfare (7 operations)
     - Habit formation manipulation analysis
     - Crowd psychology analysis
@@ -45,13 +45,15 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.AuthorizationFramework do
   """
   @spec authorized?(user_clearance(), atom()) :: boolean()
   def authorized?(%{level: user_level} = clearance, operation_id) do
-    with {:ok, operation} <-
-           PrismaticWeb.Ops.PsychologicalOps.OperationsRegistry.get_operation(operation_id) do
-      required_level = operation.authorization_level
-      level_sufficient?(user_level, required_level) and
-        operation_approved?(clearance, operation_id)
-    else
-      _ -> false
+    case PrismaticWeb.Ops.PsychologicalOps.OperationsRegistry.get_operation(operation_id) do
+      {:ok, operation} ->
+        required_level = operation.authorization_level
+
+        level_sufficient?(user_level, required_level) and
+          operation_approved?(clearance, operation_id)
+
+      _ ->
+        false
     end
   end
 

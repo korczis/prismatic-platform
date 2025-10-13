@@ -25,7 +25,8 @@ defmodule PrismaticWeb.Ops.BlackOps.AuthorizationFramework do
 
   alias PrismaticWeb.Ops.AuditStore
 
-  @type authorization_level :: :level_1_routine | :level_2_sensitive | :level_3_critical | :level_4_supreme | :emergency_override
+  @type authorization_level ::
+          :level_1_routine | :level_2_sensitive | :level_3_critical | :level_4_supreme | :emergency_override
   @type approval_status :: :pending | :approved | :denied | :expired
   @type biometric_type :: :fingerprint | :facial_recognition | :iris_scan | :hardware_key
 
@@ -134,7 +135,6 @@ defmodule PrismaticWeb.Ops.BlackOps.AuthorizationFramework do
     with {:ok, request} <- get_authorization_request(request_id),
          :ok <- validate_approver_authority(request, approver_role),
          :ok <- check_request_not_expired(request) do
-
       approval = %{
         approver_id: approver_id,
         approver_role: approver_role,
@@ -156,8 +156,6 @@ defmodule PrismaticWeb.Ops.BlackOps.AuthorizationFramework do
       })
 
       {:ok, %{request | approvals_received: updated_approvals, status: status}}
-    else
-      {:error, reason} -> {:error, reason}
     end
   end
 
@@ -171,8 +169,6 @@ defmodule PrismaticWeb.Ops.BlackOps.AuthorizationFramework do
          :ok <- check_biometric_verified(request),
          :ok <- check_legal_review_complete(request) do
       {:ok, :authorized}
-    else
-      {:error, reason} -> {:error, reason}
     end
   end
 
@@ -207,18 +203,21 @@ defmodule PrismaticWeb.Ops.BlackOps.AuthorizationFramework do
   # Private functions
 
   defp generate_request_id do
-    "AUTH_#{System.unique_integer([:positive, :monotonic])}_#{:crypto.strong_rand_bytes(4) |> Base.encode16()}"
+    "AUTH_#{System.unique_integer([:positive, :monotonic])}_#{4 |> :crypto.strong_rand_bytes() |> Base.encode16()}"
   end
 
   defp get_required_approvers(:level_1_routine), do: ["security_lead"]
   defp get_required_approvers(:level_2_sensitive), do: ["security_lead", "legal_counsel"]
   defp get_required_approvers(:level_3_critical), do: ["security_lead", "legal_counsel", "supreme_coordinator"]
-  defp get_required_approvers(:level_4_supreme), do: ["security_lead", "legal_counsel", "supreme_coordinator", "owner_ceo"]
+
+  defp get_required_approvers(:level_4_supreme),
+    do: ["security_lead", "legal_counsel", "supreme_coordinator", "owner_ceo"]
+
   defp get_required_approvers(:emergency_override), do: ["owner_ceo"]
 
   defp calculate_expiration(opts) do
     duration_minutes = Keyword.get(opts, :duration_minutes, 30)
-    DateTime.utc_now() |> DateTime.add(duration_minutes * 60, :second)
+    DateTime.add(DateTime.utc_now(), duration_minutes * 60, :second)
   end
 
   defp validate_biometric_data(biometric_type, biometric_data) do
@@ -227,12 +226,16 @@ defmodule PrismaticWeb.Ops.BlackOps.AuthorizationFramework do
     case biometric_type do
       :fingerprint when is_binary(biometric_data) and byte_size(biometric_data) > 100 ->
         {:ok, true}
+
       :facial_recognition when is_map(biometric_data) ->
         {:ok, true}
+
       :iris_scan when is_binary(biometric_data) ->
         {:ok, true}
+
       :hardware_key when is_binary(biometric_data) ->
         {:ok, true}
+
       _ ->
         {:error, :invalid_biometric_data}
     end
@@ -253,7 +256,7 @@ defmodule PrismaticWeb.Ops.BlackOps.AuthorizationFramework do
   end
 
   defp check_request_not_expired(request) do
-    if DateTime.compare(DateTime.utc_now(), request.expiration_timestamp) == :lt do
+    if DateTime.before?(DateTime.utc_now(), request.expiration_timestamp) do
       :ok
     else
       {:error, :authorization_expired}
@@ -264,7 +267,7 @@ defmodule PrismaticWeb.Ops.BlackOps.AuthorizationFramework do
     required_approvers = get_required_approvers(level)
     approved_roles = Enum.map(approvals, & &1.approver_role)
 
-    if Enum.all?(required_approvers, & &1 in approved_roles) do
+    if Enum.all?(required_approvers, &(&1 in approved_roles)) do
       :approved
     else
       :pending
@@ -295,7 +298,7 @@ defmodule PrismaticWeb.Ops.BlackOps.AuthorizationFramework do
     end
   end
 
-  defp revoke_authorization(request_id, reason) do
+  defp revoke_authorization(_request_id, _reason) do
     # Revoke authorization immediately
     # In production, this would update database/ETS and notify all systems
     :ok

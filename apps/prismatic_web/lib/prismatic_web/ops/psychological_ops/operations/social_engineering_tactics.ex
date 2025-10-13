@@ -1,7 +1,7 @@
 defmodule PrismaticWeb.Ops.PsychologicalOps.Operations.SocialEngineeringTactics do
   @moduledoc """
   Social Engineering Advanced Tactics operations.
-  
+
   7 operations for advanced social engineering defense:
   1. Pretexting Pattern Recognition
   2. Trust Exploitation Modeling
@@ -17,7 +17,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.Operations.SocialEngineeringTactics 
   @doc """
   Recognize and analyze pretexting patterns in social engineering attacks.
   """
-  def recognize_pretexting_patterns(params) do
+  def recognize_pretexting_patterns(_params) do
     Logger.info("[SOCIAL ENGINEERING] Pretexting Pattern Recognition started")
 
     %{
@@ -56,7 +56,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.Operations.SocialEngineeringTactics 
   @doc """
   Model trust exploitation patterns in social engineering campaigns.
   """
-  def model_trust_exploitation(params) do
+  def model_trust_exploitation(_params) do
     Logger.info("[SOCIAL ENGINEERING] Trust Exploitation Modeling started")
 
     %{
@@ -97,7 +97,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.Operations.SocialEngineeringTactics 
   @doc """
   Detect manipulation of reciprocity principle for compliance.
   """
-  def detect_reciprocity_manipulation(params) do
+  def detect_reciprocity_manipulation(_params) do
     Logger.info("[SOCIAL ENGINEERING] Reciprocity Manipulation Detection started")
 
     %{
@@ -126,7 +126,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.Operations.SocialEngineeringTactics 
   @doc """
   Analyze fabrication of social proof for manipulation.
   """
-  def analyze_social_proof_fabrication(params) do
+  def analyze_social_proof_fabrication(_params) do
     Logger.info("[SOCIAL ENGINEERING] Social Proof Fabrication Analysis started")
 
     %{
@@ -166,7 +166,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.Operations.SocialEngineeringTactics 
   @doc """
   Identify artificial scarcity tactics for urgency manipulation.
   """
-  def identify_scarcity_tactics(params) do
+  def identify_scarcity_tactics(_params) do
     Logger.info("[SOCIAL ENGINEERING] Scarcity Tactics Identification started")
 
     %{
@@ -203,7 +203,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.Operations.SocialEngineeringTactics 
   @doc """
   Detect artificial urgency creation for hasty decision-making.
   """
-  def detect_urgency_manipulation(params) do
+  def detect_urgency_manipulation(_params) do
     Logger.info("[SOCIAL ENGINEERING] Urgency Manipulation Detection started")
 
     %{

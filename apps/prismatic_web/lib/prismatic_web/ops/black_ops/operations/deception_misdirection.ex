@@ -15,7 +15,9 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.DeceptionMisdirection do
   All operations are defensive counter-intelligence with full legal authorization.
   """
 
-  alias PrismaticWeb.Ops.BlackOps.{AuthorizationFramework, ParameterValidation, ExecutionMonitor}
+  alias PrismaticWeb.Ops.BlackOps.AuthorizationFramework
+  alias PrismaticWeb.Ops.BlackOps.ExecutionMonitor
+  alias PrismaticWeb.Ops.BlackOps.ParameterValidation
 
   @operations [
     %{
@@ -26,7 +28,6 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.DeceptionMisdirection do
       authorization_level: :level_2_sensitive,
       requires_legal_review: true,
       opsec_level: :medium,
-
       parameters: %{
         honeypot_types: %{
           type: :list,
@@ -91,19 +92,16 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.DeceptionMisdirection do
           description: "Integrate with security alerting systems"
         }
       },
-
       stages: [
         %{name: "Honeypot Deployment", duration_estimate_minutes: 30},
         %{name: "Attacker Engagement", duration_estimate_minutes: 120},
         %{name: "Behavior Analysis", duration_estimate_minutes: 45},
         %{name: "Threat Intelligence Report", duration_estimate_minutes: 25}
       ],
-
       estimated_duration_minutes: 220,
       risk_assessment: :medium,
       legal_justification_required: true
     },
-
     %{
       id: "DECEPT_002_FALSE_FLAG_ALPHA",
       name: "Operation FALSE_FLAG_ALPHA",
@@ -112,7 +110,6 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.DeceptionMisdirection do
       authorization_level: :level_3_critical,
       requires_legal_review: true,
       opsec_level: :high,
-
       parameters: %{
         incident_data: %{
           type: :map,
@@ -170,19 +167,16 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.DeceptionMisdirection do
           description: "Compare with historical attribution data"
         }
       },
-
       stages: [
         %{name: "Indicator Collection", duration_estimate_minutes: 40},
         %{name: "Pattern Analysis", duration_estimate_minutes: 60},
         %{name: "Deception Detection", duration_estimate_minutes: 50},
         %{name: "Attribution Assessment", duration_estimate_minutes: 40}
       ],
-
       estimated_duration_minutes: 190,
       risk_assessment: :high,
       legal_justification_required: true
     },
-
     %{
       id: "DECEPT_003_MIRROR_IMAGE",
       name: "Operation MIRROR_IMAGE",
@@ -191,7 +185,6 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.DeceptionMisdirection do
       authorization_level: :level_3_critical,
       requires_legal_review: true,
       opsec_level: :critical,
-
       parameters: %{
         target_operation: %{
           type: :string,
@@ -251,19 +244,16 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.DeceptionMisdirection do
           description: "Validate deception effectiveness"
         }
       },
-
       stages: [
         %{name: "Deception Planning", duration_estimate_minutes: 50},
         %{name: "Mirror Construction", duration_estimate_minutes: 80},
         %{name: "Execution Monitoring", duration_estimate_minutes: 120},
         %{name: "Effectiveness Assessment", duration_estimate_minutes: 40}
       ],
-
       estimated_duration_minutes: 290,
       risk_assessment: :critical,
       legal_justification_required: true
     },
-
     %{
       id: "DECEPT_004_COUNTER_INTEL",
       name: "Operation COUNTER_INTEL",
@@ -272,7 +262,6 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.DeceptionMisdirection do
       authorization_level: :level_4_supreme,
       requires_legal_review: true,
       opsec_level: :critical,
-
       parameters: %{
         threat_actor: %{
           type: :string,
@@ -325,19 +314,16 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.DeceptionMisdirection do
           description: "Operational security layers"
         }
       },
-
       stages: [
         %{name: "Threat Analysis", duration_estimate_minutes: 60},
         %{name: "Counter-Intel Planning", duration_estimate_minutes: 80},
         %{name: "Operation Execution", duration_estimate_minutes: 180},
         %{name: "Effectiveness Evaluation", duration_estimate_minutes: 50}
       ],
-
       estimated_duration_minutes: 370,
       risk_assessment: :critical,
       legal_justification_required: true
     },
-
     %{
       id: "DECEPT_005_DIVERSION_PROTOCOL",
       name: "Operation DIVERSION_PROTOCOL",
@@ -346,7 +332,6 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.DeceptionMisdirection do
       authorization_level: :level_3_critical,
       requires_legal_review: true,
       opsec_level: :high,
-
       parameters: %{
         primary_objective: %{
           type: :string,
@@ -397,19 +382,16 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.DeceptionMisdirection do
           description: "Adapt diversion based on adversary behavior"
         }
       },
-
       stages: [
         %{name: "Diversion Scenario Design", duration_estimate_minutes: 45},
         %{name: "Credibility Construction", duration_estimate_minutes: 60},
         %{name: "Diversion Execution", duration_estimate_minutes: 120},
         %{name: "Success Validation", duration_estimate_minutes: 35}
       ],
-
       estimated_duration_minutes: 260,
       risk_assessment: :high,
       legal_justification_required: true
     },
-
     %{
       id: "DECEPT_006_NOISE_GENERATOR",
       name: "Operation NOISE_GENERATOR",
@@ -418,7 +400,6 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.DeceptionMisdirection do
       authorization_level: :level_2_sensitive,
       requires_legal_review: true,
       opsec_level: :medium,
-
       parameters: %{
         protected_signals: %{
           type: :list,
@@ -472,19 +453,16 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.DeceptionMisdirection do
           description: "Monitor obfuscation effectiveness"
         }
       },
-
       stages: [
         %{name: "Signal Analysis", duration_estimate_minutes: 30},
         %{name: "Noise Strategy Design", duration_estimate_minutes: 40},
         %{name: "Noise Generation", duration_estimate_minutes: 90},
         %{name: "Effectiveness Assessment", duration_estimate_minutes: 30}
       ],
-
       estimated_duration_minutes: 190,
       risk_assessment: :medium,
       legal_justification_required: true
     },
-
     %{
       id: "DECEPT_007_DOUBLE_AGENT",
       name: "Operation DOUBLE_AGENT",
@@ -493,7 +471,6 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.DeceptionMisdirection do
       authorization_level: :level_4_supreme,
       requires_legal_review: true,
       opsec_level: :critical,
-
       parameters: %{
         test_subjects: %{
           type: :list,
@@ -558,14 +535,12 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.DeceptionMisdirection do
           description: "Implement privacy protection measures"
         }
       },
-
       stages: [
         %{name: "Baseline Establishment", duration_estimate_minutes: 60},
         %{name: "Controlled Testing", duration_estimate_minutes: 120},
         %{name: "Behavioral Analysis", duration_estimate_minutes: 80},
         %{name: "Risk Assessment", duration_estimate_minutes: 50}
       ],
-
       estimated_duration_minutes: 310,
       risk_assessment: :critical,
       legal_justification_required: true
@@ -593,7 +568,12 @@ defmodule PrismaticWeb.Ops.BlackOps.Operations.DeceptionMisdirection do
     if operation do
       case ParameterValidation.validate_parameters(operation.parameters, parameters) do
         {:ok, validated_params} ->
-          case AuthorizationFramework.request_authorization(operation_id, executor_id, "Deception & counter-intelligence operation", []) do
+          case AuthorizationFramework.request_authorization(
+                 operation_id,
+                 executor_id,
+                 "Deception & counter-intelligence operation",
+                 []
+               ) do
             {:ok, _auth_request} ->
               {:ok, execution_id, _pid} = ExecutionMonitor.start_execution(operation_id, executor_id, validated_params)
 

@@ -16,7 +16,9 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MLPipelines do
   and automated quality gates.
   """
 
-  alias PrismaticWeb.Ops.CognitiveOps.{AuthorizationFramework, ParameterValidation, ExecutionMonitor}
+  alias PrismaticWeb.Ops.CognitiveOps.AuthorizationFramework
+  alias PrismaticWeb.Ops.CognitiveOps.ExecutionMonitor
+  alias PrismaticWeb.Ops.CognitiveOps.ParameterValidation
 
   @operations [
     %{
@@ -27,7 +29,6 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MLPipelines do
       authorization_level: :level_2_sensitive,
       requires_ethical_review: false,
       risk_assessment: :medium,
-
       parameters: %{
         dataset_source: %{type: :string, required: true, description: "Source dataset for feature engineering"},
         target_variable: %{type: :string, required: true, description: "Target variable for supervised learning"},
@@ -37,7 +38,14 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MLPipelines do
           default: ["polynomial", "interaction", "aggregation", "transformation"],
           description: "Feature generation methods to apply"
         },
-        max_features: %{type: :integer, required: false, min: 10, max: 10000, default: 1000, description: "Maximum features to generate"},
+        max_features: %{
+          type: :integer,
+          required: false,
+          min: 10,
+          max: 10_000,
+          default: 1000,
+          description: "Maximum features to generate"
+        },
         feature_selection_method: %{
           type: :string,
           required: false,
@@ -45,9 +53,28 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MLPipelines do
           default: "shap",
           description: "Feature selection algorithm"
         },
-        selection_threshold: %{type: :float, required: false, min: 0.0, max: 1.0, default: 0.01, description: "Feature importance threshold"},
-        cross_validation_folds: %{type: :integer, required: false, min: 2, max: 20, default: 5, description: "CV folds for validation"},
-        handle_missing_data: %{type: :boolean, required: false, default: true, description: "Automatically handle missing data"},
+        selection_threshold: %{
+          type: :float,
+          required: false,
+          min: 0.0,
+          max: 1.0,
+          default: 0.01,
+          description: "Feature importance threshold"
+        },
+        cross_validation_folds: %{
+          type: :integer,
+          required: false,
+          min: 2,
+          max: 20,
+          default: 5,
+          description: "CV folds for validation"
+        },
+        handle_missing_data: %{
+          type: :boolean,
+          required: false,
+          default: true,
+          description: "Automatically handle missing data"
+        },
         categorical_encoding: %{
           type: :string,
           required: false,
@@ -66,7 +93,6 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MLPipelines do
         gpu_acceleration: %{type: :boolean, required: false, default: true, description: "Use GPU for computation"},
         gpu_allocation: %{type: :integer, required: false, min: 0, max: 8, default: 2, description: "GPUs to allocate"}
       },
-
       stages: [
         %{name: "Data Profiling", duration_estimate_minutes: 15},
         %{name: "Feature Generation", duration_estimate_minutes: 45},
@@ -74,13 +100,11 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MLPipelines do
         %{name: "Validation & Testing", duration_estimate_minutes: 25},
         %{name: "Pipeline Optimization", duration_estimate_minutes: 20}
       ],
-
       estimated_duration_minutes: 135,
       gpu_memory_required: 16,
       cpu_cores_required: 16,
       supports_distributed: true
     },
-
     %{
       id: "MLP_002_HYPERPARAMETER_OPTIMIZATION",
       name: "Operation HYPERPARAMETER_OPTIMIZATION",
@@ -89,7 +113,6 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MLPipelines do
       authorization_level: :level_2_sensitive,
       requires_ethical_review: false,
       risk_assessment: :medium,
-
       parameters: %{
         model_type: %{type: :string, required: true, description: "Model type for optimization"},
         parameter_space: %{type: :map, required: true, description: "Hyperparameter search space definition"},
@@ -100,9 +123,30 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MLPipelines do
           default: "bayesian",
           description: "Optimization algorithm"
         },
-        max_trials: %{type: :integer, required: false, min: 10, max: 10000, default: 100, description: "Maximum optimization trials"},
-        max_duration_hours: %{type: :integer, required: false, min: 1, max: 72, default: 24, description: "Maximum optimization duration"},
-        early_stopping_patience: %{type: :integer, required: false, min: 1, max: 100, default: 10, description: "Early stopping patience"},
+        max_trials: %{
+          type: :integer,
+          required: false,
+          min: 10,
+          max: 10_000,
+          default: 100,
+          description: "Maximum optimization trials"
+        },
+        max_duration_hours: %{
+          type: :integer,
+          required: false,
+          min: 1,
+          max: 72,
+          default: 24,
+          description: "Maximum optimization duration"
+        },
+        early_stopping_patience: %{
+          type: :integer,
+          required: false,
+          min: 1,
+          max: 100,
+          default: 10,
+          description: "Early stopping patience"
+        },
         optimization_metric: %{
           type: :string,
           required: false,
@@ -117,7 +161,14 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MLPipelines do
           default: "stratified",
           description: "Cross-validation strategy"
         },
-        parallelism_level: %{type: :integer, required: false, min: 1, max: 100, default: 10, description: "Parallel trials"},
+        parallelism_level: %{
+          type: :integer,
+          required: false,
+          min: 1,
+          max: 100,
+          default: 10,
+          description: "Parallel trials"
+        },
         distributed_backend: %{
           type: :string,
           required: false,
@@ -125,11 +176,17 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MLPipelines do
           default: "ray",
           description: "Distributed computing backend"
         },
-        checkpoint_frequency: %{type: :integer, required: false, min: 1, max: 100, default: 5, description: "Checkpoint frequency"},
+        checkpoint_frequency: %{
+          type: :integer,
+          required: false,
+          min: 1,
+          max: 100,
+          default: 5,
+          description: "Checkpoint frequency"
+        },
         resource_allocation: %{type: :map, required: false, description: "Resource allocation per trial"},
         gpu_allocation: %{type: :integer, required: false, min: 1, max: 16, default: 4, description: "GPUs to allocate"}
       },
-
       stages: [
         %{name: "Search Space Configuration", duration_estimate_minutes: 10},
         %{name: "Distributed Setup", duration_estimate_minutes: 15},
@@ -137,13 +194,11 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MLPipelines do
         %{name: "Best Model Validation", duration_estimate_minutes: 30},
         %{name: "Results Analysis", duration_estimate_minutes: 15}
       ],
-
       estimated_duration_minutes: 310,
       gpu_memory_required: 64,
       cpu_cores_required: 32,
       supports_distributed: true
     },
-
     %{
       id: "MLP_003_AUTOMATED_ML_PIPELINE",
       name: "Operation AUTOMATED_ML_PIPELINE",
@@ -152,7 +207,6 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MLPipelines do
       authorization_level: :level_3_critical,
       requires_ethical_review: true,
       risk_assessment: :high,
-
       parameters: %{
         problem_type: %{
           type: :string,
@@ -167,9 +221,28 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MLPipelines do
           default: ["linear", "tree", "ensemble", "neural_network"],
           description: "Model families to consider"
         },
-        optimization_budget_hours: %{type: :integer, required: false, min: 1, max: 168, default: 24, description: "Total optimization budget"},
-        ensemble_size: %{type: :integer, required: false, min: 1, max: 20, default: 5, description: "Ensemble size for final model"},
-        feature_engineering: %{type: :boolean, required: false, default: true, description: "Enable automated feature engineering"},
+        optimization_budget_hours: %{
+          type: :integer,
+          required: false,
+          min: 1,
+          max: 168,
+          default: 24,
+          description: "Total optimization budget"
+        },
+        ensemble_size: %{
+          type: :integer,
+          required: false,
+          min: 1,
+          max: 20,
+          default: 5,
+          description: "Ensemble size for final model"
+        },
+        feature_engineering: %{
+          type: :boolean,
+          required: false,
+          default: true,
+          description: "Enable automated feature engineering"
+        },
         neural_architecture_search: %{type: :boolean, required: false, default: false, description: "Enable NAS"},
         interpretability_requirement: %{
           type: :string,
@@ -186,11 +259,24 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MLPipelines do
           default: "cloud",
           description: "Deployment target platform"
         },
-        latency_constraint_ms: %{type: :integer, required: false, min: 1, max: 10000, default: 100, description: "Latency constraint"},
-        model_size_constraint_mb: %{type: :integer, required: false, min: 1, max: 10000, default: 500, description: "Model size constraint"},
+        latency_constraint_ms: %{
+          type: :integer,
+          required: false,
+          min: 1,
+          max: 10_000,
+          default: 100,
+          description: "Latency constraint"
+        },
+        model_size_constraint_mb: %{
+          type: :integer,
+          required: false,
+          min: 1,
+          max: 10_000,
+          default: 500,
+          description: "Model size constraint"
+        },
         gpu_allocation: %{type: :integer, required: false, min: 2, max: 16, default: 8, description: "GPUs to allocate"}
       },
-
       stages: [
         %{name: "Problem Analysis", duration_estimate_minutes: 20},
         %{name: "Automated Feature Engineering", duration_estimate_minutes: 60},
@@ -199,13 +285,11 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MLPipelines do
         %{name: "Model Validation", duration_estimate_minutes: 40},
         %{name: "Deployment Preparation", duration_estimate_minutes: 25}
       ],
-
       estimated_duration_minutes: 370,
       gpu_memory_required: 96,
       cpu_cores_required: 48,
       supports_distributed: true
     },
-
     %{
       id: "MLP_004_CONTINUOUS_TRAINING",
       name: "Operation CONTINUOUS_TRAINING",
@@ -214,7 +298,6 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MLPipelines do
       authorization_level: :level_3_critical,
       requires_ethical_review: true,
       risk_assessment: :high,
-
       parameters: %{
         production_model: %{type: :string, required: true, description: "Production model identifier"},
         data_stream_config: %{type: :map, required: true, description: "Data stream configuration"},
@@ -232,11 +315,39 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MLPipelines do
           default: "ensemble",
           description: "Drift detection algorithm"
         },
-        drift_threshold: %{type: :float, required: false, min: 0.0, max: 1.0, default: 0.05, description: "Drift significance threshold"},
-        performance_threshold: %{type: :float, required: false, min: 0.0, max: 1.0, default: 0.9, description: "Minimum performance threshold"},
-        retraining_frequency_hours: %{type: :integer, required: false, min: 1, max: 720, default: 24, description: "Maximum retraining frequency"},
+        drift_threshold: %{
+          type: :float,
+          required: false,
+          min: 0.0,
+          max: 1.0,
+          default: 0.05,
+          description: "Drift significance threshold"
+        },
+        performance_threshold: %{
+          type: :float,
+          required: false,
+          min: 0.0,
+          max: 1.0,
+          default: 0.9,
+          description: "Minimum performance threshold"
+        },
+        retraining_frequency_hours: %{
+          type: :integer,
+          required: false,
+          min: 1,
+          max: 720,
+          default: 24,
+          description: "Maximum retraining frequency"
+        },
         incremental_learning: %{type: :boolean, required: false, default: false, description: "Use incremental learning"},
-        data_buffer_size: %{type: :integer, required: false, min: 1000, max: 10000000, default: 100000, description: "Data buffer size"},
+        data_buffer_size: %{
+          type: :integer,
+          required: false,
+          min: 1000,
+          max: 10_000_000,
+          default: 100_000,
+          description: "Data buffer size"
+        },
         validation_strategy: %{
           type: :string,
           required: false,
@@ -244,11 +355,20 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MLPipelines do
           default: "prequential",
           description: "Validation strategy"
         },
-        shadow_deployment: %{type: :boolean, required: false, default: true, description: "Use shadow deployment for new models"},
-        automated_rollback: %{type: :boolean, required: false, default: true, description: "Automatically rollback on failure"},
+        shadow_deployment: %{
+          type: :boolean,
+          required: false,
+          default: true,
+          description: "Use shadow deployment for new models"
+        },
+        automated_rollback: %{
+          type: :boolean,
+          required: false,
+          default: true,
+          description: "Automatically rollback on failure"
+        },
         gpu_allocation: %{type: :integer, required: false, min: 1, max: 8, default: 4, description: "GPUs to allocate"}
       },
-
       stages: [
         %{name: "Pipeline Initialization", duration_estimate_minutes: 15},
         %{name: "Drift Monitoring Setup", duration_estimate_minutes: 10},
@@ -257,13 +377,11 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MLPipelines do
         %{name: "Shadow Deployment", duration_estimate_minutes: 30},
         %{name: "Performance Validation", duration_estimate_minutes: 25}
       ],
-
       estimated_duration_minutes: 290,
       gpu_memory_required: 48,
       cpu_cores_required: 24,
       supports_distributed: true
     },
-
     %{
       id: "MLP_005_AB_TESTING_PIPELINE",
       name: "Operation AB_TESTING_PIPELINE",
@@ -272,9 +390,14 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MLPipelines do
       authorization_level: :level_2_sensitive,
       requires_ethical_review: false,
       risk_assessment: :medium,
-
       parameters: %{
-        model_variants: %{type: :list, required: true, min_length: 2, max_length: 10, description: "Model variants for testing"},
+        model_variants: %{
+          type: :list,
+          required: true,
+          min_length: 2,
+          max_length: 10,
+          description: "Model variants for testing"
+        },
         allocation_strategy: %{
           type: :string,
           required: false,
@@ -283,18 +406,59 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MLPipelines do
           description: "Traffic allocation strategy"
         },
         success_metric: %{type: :string, required: true, description: "Primary success metric"},
-        minimum_sample_size: %{type: :integer, required: false, min: 100, max: 1000000, default: 10000, description: "Minimum samples per variant"},
-        statistical_power: %{type: :float, required: false, min: 0.5, max: 0.99, default: 0.8, description: "Statistical power"},
-        significance_level: %{type: :float, required: false, min: 0.001, max: 0.1, default: 0.05, description: "Significance level (alpha)"},
-        effect_size: %{type: :float, required: false, min: 0.01, max: 1.0, default: 0.05, description: "Minimum detectable effect size"},
-        exploration_rate: %{type: :float, required: false, min: 0.0, max: 1.0, default: 0.1, description: "Exploration rate"},
+        minimum_sample_size: %{
+          type: :integer,
+          required: false,
+          min: 100,
+          max: 1_000_000,
+          default: 10_000,
+          description: "Minimum samples per variant"
+        },
+        statistical_power: %{
+          type: :float,
+          required: false,
+          min: 0.5,
+          max: 0.99,
+          default: 0.8,
+          description: "Statistical power"
+        },
+        significance_level: %{
+          type: :float,
+          required: false,
+          min: 0.001,
+          max: 0.1,
+          default: 0.05,
+          description: "Significance level (alpha)"
+        },
+        effect_size: %{
+          type: :float,
+          required: false,
+          min: 0.01,
+          max: 1.0,
+          default: 0.05,
+          description: "Minimum detectable effect size"
+        },
+        exploration_rate: %{
+          type: :float,
+          required: false,
+          min: 0.0,
+          max: 1.0,
+          default: 0.1,
+          description: "Exploration rate"
+        },
         early_stopping: %{type: :boolean, required: false, default: true, description: "Enable early stopping"},
         sequential_testing: %{type: :boolean, required: false, default: true, description: "Use sequential analysis"},
-        max_duration_days: %{type: :integer, required: false, min: 1, max: 90, default: 14, description: "Maximum test duration"},
+        max_duration_days: %{
+          type: :integer,
+          required: false,
+          min: 1,
+          max: 90,
+          default: 14,
+          description: "Maximum test duration"
+        },
         traffic_ramp_up: %{type: :boolean, required: false, default: true, description: "Gradual traffic ramp-up"},
         gpu_allocation: %{type: :integer, required: false, min: 0, max: 8, default: 2, description: "GPUs to allocate"}
       },
-
       stages: [
         %{name: "Experiment Design", duration_estimate_minutes: 20},
         %{name: "Variant Deployment", duration_estimate_minutes: 30},
@@ -303,13 +467,11 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MLPipelines do
         %{name: "Statistical Analysis", duration_estimate_minutes: 30},
         %{name: "Winner Selection", duration_estimate_minutes: 10}
       ],
-
       estimated_duration_minutes: 340,
       gpu_memory_required: 24,
       cpu_cores_required: 16,
       supports_distributed: true
     },
-
     %{
       id: "MLP_006_DATA_DRIFT_DETECTION",
       name: "Operation DATA_DRIFT_DETECTION",
@@ -318,7 +480,6 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MLPipelines do
       authorization_level: :level_2_sensitive,
       requires_ethical_review: false,
       risk_assessment: :low,
-
       parameters: %{
         reference_data: %{type: :string, required: true, description: "Reference dataset for baseline"},
         monitoring_data_stream: %{type: :string, required: true, description: "Data stream to monitor"},
@@ -328,18 +489,53 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MLPipelines do
           default: ["ks_test", "psi", "wasserstein", "chi_square"],
           description: "Drift detection methods"
         },
-        feature_importance_tracking: %{type: :boolean, required: false, default: true, description: "Track feature importance changes"},
+        feature_importance_tracking: %{
+          type: :boolean,
+          required: false,
+          default: true,
+          description: "Track feature importance changes"
+        },
         concept_drift_detection: %{type: :boolean, required: false, default: true, description: "Detect concept drift"},
-        monitoring_frequency_minutes: %{type: :integer, required: false, min: 1, max: 1440, default: 60, description: "Monitoring frequency"},
-        alert_threshold: %{type: :float, required: false, min: 0.0, max: 1.0, default: 0.05, description: "Alert threshold"},
-        window_size: %{type: :integer, required: false, min: 100, max: 1000000, default: 10000, description: "Monitoring window size"},
+        monitoring_frequency_minutes: %{
+          type: :integer,
+          required: false,
+          min: 1,
+          max: 1440,
+          default: 60,
+          description: "Monitoring frequency"
+        },
+        alert_threshold: %{
+          type: :float,
+          required: false,
+          min: 0.0,
+          max: 1.0,
+          default: 0.05,
+          description: "Alert threshold"
+        },
+        window_size: %{
+          type: :integer,
+          required: false,
+          min: 100,
+          max: 1_000_000,
+          default: 10_000,
+          description: "Monitoring window size"
+        },
         sliding_window: %{type: :boolean, required: false, default: true, description: "Use sliding window"},
-        multivariate_analysis: %{type: :boolean, required: false, default: true, description: "Multivariate drift detection"},
+        multivariate_analysis: %{
+          type: :boolean,
+          required: false,
+          default: true,
+          description: "Multivariate drift detection"
+        },
         root_cause_analysis: %{type: :boolean, required: false, default: true, description: "Perform root cause analysis"},
-        visualization_enabled: %{type: :boolean, required: false, default: true, description: "Generate drift visualizations"},
+        visualization_enabled: %{
+          type: :boolean,
+          required: false,
+          default: true,
+          description: "Generate drift visualizations"
+        },
         gpu_allocation: %{type: :integer, required: false, min: 0, max: 4, default: 1, description: "GPUs to allocate"}
       },
-
       stages: [
         %{name: "Baseline Characterization", duration_estimate_minutes: 15},
         %{name: "Monitoring Setup", duration_estimate_minutes: 10},
@@ -347,13 +543,11 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MLPipelines do
         %{name: "Root Cause Analysis", duration_estimate_minutes: 30},
         %{name: "Alert Generation", duration_estimate_minutes: 5}
       ],
-
       estimated_duration_minutes: 180,
       gpu_memory_required: 8,
       cpu_cores_required: 8,
       supports_distributed: false
     },
-
     %{
       id: "MLP_007_MODEL_RETRAINING_ORCHESTRATION",
       name: "Operation MODEL_RETRAINING_ORCHESTRATION",
@@ -362,7 +556,6 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MLPipelines do
       authorization_level: :level_3_critical,
       requires_ethical_review: true,
       risk_assessment: :high,
-
       parameters: %{
         current_model: %{type: :string, required: true, description: "Current production model"},
         retraining_data: %{type: :string, required: true, description: "New training data source"},
@@ -374,17 +567,37 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MLPipelines do
           description: "Retraining strategy"
         },
         validation_criteria: %{type: :map, required: true, description: "Validation criteria for new model"},
-        performance_improvement_threshold: %{type: :float, required: false, min: 0.0, max: 1.0, default: 0.02, description: "Minimum improvement"},
+        performance_improvement_threshold: %{
+          type: :float,
+          required: false,
+          min: 0.0,
+          max: 1.0,
+          default: 0.02,
+          description: "Minimum improvement"
+        },
         regression_testing: %{type: :boolean, required: false, default: true, description: "Perform regression testing"},
-        shadow_testing_duration_hours: %{type: :integer, required: false, min: 1, max: 168, default: 24, description: "Shadow test duration"},
+        shadow_testing_duration_hours: %{
+          type: :integer,
+          required: false,
+          min: 1,
+          max: 168,
+          default: 24,
+          description: "Shadow test duration"
+        },
         canary_deployment: %{type: :boolean, required: false, default: true, description: "Use canary deployment"},
-        canary_percentage: %{type: :float, required: false, min: 0.01, max: 0.5, default: 0.1, description: "Initial canary traffic"},
+        canary_percentage: %{
+          type: :float,
+          required: false,
+          min: 0.01,
+          max: 0.5,
+          default: 0.1,
+          description: "Initial canary traffic"
+        },
         rollback_on_failure: %{type: :boolean, required: false, default: true, description: "Automatic rollback"},
         model_versioning: %{type: :boolean, required: false, default: true, description: "Enable model versioning"},
         benchmark_suite: %{type: :list, required: false, description: "Benchmark test suite"},
         gpu_allocation: %{type: :integer, required: false, min: 2, max: 16, default: 6, description: "GPUs to allocate"}
       },
-
       stages: [
         %{name: "Data Preparation", duration_estimate_minutes: 30},
         %{name: "Model Retraining", duration_estimate_minutes: 180},
@@ -393,7 +606,6 @@ defmodule PrismaticWeb.Ops.CognitiveOps.Operations.MLPipelines do
         %{name: "Canary Rollout", duration_estimate_minutes: 480},
         %{name: "Full Deployment", duration_estimate_minutes: 30}
       ],
-
       estimated_duration_minutes: 2220,
       gpu_memory_required: 64,
       cpu_cores_required: 32,

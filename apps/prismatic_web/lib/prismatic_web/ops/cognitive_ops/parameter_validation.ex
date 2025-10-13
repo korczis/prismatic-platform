@@ -37,9 +37,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.ParameterValidation do
   def validate_model_architecture(architecture_spec) do
     required_fields = [:model_type, :layers, :parameters]
 
-    missing_fields =
-      required_fields
-      |> Enum.reject(&Map.has_key?(architecture_spec, &1))
+    missing_fields = Enum.reject(required_fields, &Map.has_key?(architecture_spec, &1))
 
     if Enum.empty?(missing_fields) do
       case validate_architecture_type(architecture_spec.model_type) do
@@ -81,8 +79,6 @@ defmodule PrismaticWeb.Ops.CognitiveOps.ParameterValidation do
          :ok <- validate_dataset_size(dataset_spec),
          :ok <- validate_data_splits(dataset_spec) do
       {:ok, dataset_spec}
-    else
-      error -> error
     end
   end
 
@@ -141,7 +137,8 @@ defmodule PrismaticWeb.Ops.CognitiveOps.ParameterValidation do
   defp validate_type(_param_name, value, :boolean) when is_boolean(value), do: :ok
   defp validate_type(_param_name, value, :list) when is_list(value), do: :ok
   defp validate_type(_param_name, value, :map) when is_map(value), do: :ok
-  defp validate_type(param_name, value, expected_type) do
+
+  defp validate_type(_param_name, value, expected_type) do
     {:error, {:invalid_type, "Expected #{expected_type}, got #{inspect(value)}"}}
   end
 
@@ -172,6 +169,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.ParameterValidation do
         :ok
     end
   end
+
   defp validate_min_max(_value, _schema), do: :ok
 
   defp validate_length(value, schema) when is_list(value) do
@@ -188,6 +186,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.ParameterValidation do
         :ok
     end
   end
+
   defp validate_length(_value, _schema), do: :ok
 
   defp validate_in_list(value, schema) do
@@ -209,6 +208,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.ParameterValidation do
       :ok
     end
   end
+
   defp validate_pattern(_value, _schema), do: :ok
 
   defp validate_custom(param_name, value, schema) do
@@ -221,8 +221,20 @@ defmodule PrismaticWeb.Ops.CognitiveOps.ParameterValidation do
 
   defp validate_architecture_type(model_type) do
     valid_types = [
-      :transformer, :cnn, :rnn, :lstm, :gru, :gan, :vae, :autoencoder,
-      :resnet, :bert, :gpt, :diffusion, :ensemble, :custom
+      :transformer,
+      :cnn,
+      :rnn,
+      :lstm,
+      :gru,
+      :gan,
+      :vae,
+      :autoencoder,
+      :resnet,
+      :bert,
+      :gpt,
+      :diffusion,
+      :ensemble,
+      :custom
     ]
 
     if model_type in valid_types do
@@ -340,7 +352,7 @@ defmodule PrismaticWeb.Ops.CognitiveOps.ParameterValidation do
     if Map.has_key?(resource_spec, :storage_gb) do
       storage_gb = resource_spec.storage_gb
 
-      if is_number(storage_gb) && storage_gb > 0 && storage_gb <= 10240 do
+      if is_number(storage_gb) && storage_gb > 0 && storage_gb <= 10_240 do
         :ok
       else
         {:error, {:invalid_storage, "Must be between 1 and 10240 GB"}}

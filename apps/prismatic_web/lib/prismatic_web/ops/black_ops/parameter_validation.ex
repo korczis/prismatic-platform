@@ -12,7 +12,8 @@ defmodule PrismaticWeb.Ops.BlackOps.ParameterValidation do
   """
 
   @type validation_result :: {:ok, map()} | {:error, [String.t()]}
-  @type parameter_type :: :string | :integer | :float | :boolean | :list | :map | :datetime | :url | :email | :regex | :ip_address
+  @type parameter_type ::
+          :string | :integer | :float | :boolean | :list | :map | :datetime | :url | :email | :regex | :ip_address
 
   @doc """
   Validate operation parameters against defined schema.
@@ -75,9 +76,7 @@ defmodule PrismaticWeb.Ops.BlackOps.ParameterValidation do
   Sanitize parameters for security (prevent injection, XSS, etc.).
   """
   def sanitize_parameters(params) do
-    params
-    |> Enum.map(fn {key, value} -> {key, sanitize_value(value)} end)
-    |> Enum.into(%{})
+    Map.new(params, fn {key, value} -> {key, sanitize_value(value)} end)
   end
 
   @doc """
@@ -106,25 +105,29 @@ defmodule PrismaticWeb.Ops.BlackOps.ParameterValidation do
   # Private validation functions
 
   defp validate_all_parameters(schema, params) do
-    results = Enum.map(schema, fn {param_name, param_spec} ->
-      value = Map.get(params, param_name, param_spec[:default])
-      validate_parameter(param_name, param_spec, value)
-    end)
+    results =
+      Enum.map(schema, fn {param_name, param_spec} ->
+        value = Map.get(params, param_name, param_spec[:default])
+        validate_parameter(param_name, param_spec, value)
+      end)
 
-    errors = Enum.filter(results, fn
-      {:error, _} -> true
-      _ -> false
-    end) |> Enum.map(fn {:error, msg} -> msg end)
+    errors =
+      results
+      |> Enum.filter(fn
+        {:error, _} -> true
+        _ -> false
+      end)
+      |> Enum.map(fn {:error, msg} -> msg end)
 
     if Enum.empty?(errors) do
-      validated = Enum.map(results, fn {:ok, {name, val}} -> {name, val} end) |> Enum.into(%{})
+      validated = Map.new(results, fn {:ok, {name, val}} -> {name, val} end)
       {:ok, validated}
     else
       {:error, errors}
     end
   end
 
-  defp validate_required(param_name, param_spec, value) do
+  defp validate_required(_param_name, param_spec, value) do
     required = Map.get(param_spec, :required, false)
 
     if required and is_nil(value) do
@@ -134,17 +137,20 @@ defmodule PrismaticWeb.Ops.BlackOps.ParameterValidation do
     end
   end
 
-  defp validate_type(param_name, param_spec, value) when is_nil(value), do: :ok
-  defp validate_type(param_name, param_spec, value) do
+  defp validate_type(_param_name, _param_spec, value) when is_nil(value), do: :ok
+
+  defp validate_type(_param_name, param_spec, value) do
     expected_type = param_spec[:type]
 
-    case check_type(expected_type, value) do
-      true -> :ok
-      false -> {:error, "expected type #{expected_type}, got #{inspect(value)}"}
+    if check_type(expected_type, value) do
+      :ok
+    else
+      {:error, "expected type #{expected_type}, got #{inspect(value)}"}
     end
   end
 
-  defp validate_constraints(param_name, param_spec, value) when is_nil(value), do: :ok
+  defp validate_constraints(_param_name, _param_spec, value) when is_nil(value), do: :ok
+
   defp validate_constraints(param_name, param_spec, value) do
     constraints = [
       {:min, &validate_min/3},
@@ -167,17 +173,21 @@ defmodule PrismaticWeb.Ops.BlackOps.ParameterValidation do
     end)
   end
 
-  defp validate_security(param_name, param_spec, value) when is_nil(value), do: :ok
-  defp validate_security(param_name, param_spec, value) do
+  defp validate_security(_param_name, _param_spec, value) when is_nil(value), do: :ok
+
+  defp validate_security(_param_name, _param_spec, value) do
     # Check for common injection patterns
     if is_binary(value) do
       cond do
         contains_sql_injection?(value) ->
           {:error, "potential SQL injection detected"}
+
         contains_command_injection?(value) ->
           {:error, "potential command injection detected"}
+
         contains_xss?(value) ->
           {:error, "potential XSS detected"}
+
         true ->
           :ok
       end
@@ -198,21 +208,23 @@ defmodule PrismaticWeb.Ops.BlackOps.ParameterValidation do
   defp check_type(:url, value) when is_binary(value), do: String.starts_with?(value, ["http://", "https://"])
   defp check_type(:email, value) when is_binary(value), do: String.contains?(value, "@")
   defp check_type(:regex, %Regex{}), do: true
+
   defp check_type(:ip_address, value) when is_binary(value) do
     case :inet.parse_address(String.to_charlist(value)) do
       {:ok, _} -> true
       {:error, _} -> false
     end
   end
+
   defp check_type(_, _), do: false
 
   # Constraint validators
 
   defp validate_min(min_value, value, _param_name) when value >= min_value, do: :ok
-  defp validate_min(min_value, value, _param_name), do: {:error, "must be >= #{min_value}"}
+  defp validate_min(min_value, _value, _param_name), do: {:error, "must be >= #{min_value}"}
 
   defp validate_max(max_value, value, _param_name) when value <= max_value, do: :ok
-  defp validate_max(max_value, value, _param_name), do: {:error, "must be <= #{max_value}"}
+  defp validate_max(max_value, _value, _param_name), do: {:error, "must be <= #{max_value}"}
 
   defp validate_pattern(pattern, value, _param_name) do
     if Regex.match?(pattern, value) do
@@ -322,7 +334,8 @@ defmodule PrismaticWeb.Ops.BlackOps.ParameterValidation do
     xss_patterns = [
       ~r/<script/i,
       ~r/javascript:/i,
-      ~r/on\w+\s*=/i,  # Event handlers like onclick=
+      # Event handlers like onclick=
+      ~r/on\w+\s*=/i,
       ~r/<iframe/i
     ]
 
@@ -343,9 +356,7 @@ defmodule PrismaticWeb.Ops.BlackOps.ParameterValidation do
   end
 
   defp sanitize_value(value) when is_map(value) do
-    value
-    |> Enum.map(fn {k, v} -> {k, sanitize_value(v)} end)
-    |> Enum.into(%{})
+    Map.new(value, fn {k, v} -> {k, sanitize_value(v)} end)
   end
 
   defp sanitize_value(value), do: value

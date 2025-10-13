@@ -13,25 +13,26 @@ defmodule PrismaticWeb.Ops.BlackOps.ExecutionMonitor do
   """
 
   use GenServer
-  require Logger
 
   alias PrismaticWeb.Ops.AuditStore
+
+  require Logger
 
   @type execution_id :: String.t()
   @type stage_status :: :pending | :running | :completed | :failed | :aborted
   @type execution_state :: %{
-    execution_id: execution_id(),
-    operation_id: String.t(),
-    status: :initializing | :running | :completed | :failed | :aborted,
-    start_time: DateTime.t(),
-    end_time: DateTime.t() | nil,
-    stages: [map()],
-    current_stage: non_neg_integer(),
-    progress_percentage: float(),
-    metrics: map(),
-    errors: [String.t()],
-    audit_events: [map()]
-  }
+          execution_id: execution_id(),
+          operation_id: String.t(),
+          status: :initializing | :running | :completed | :failed | :aborted,
+          start_time: DateTime.t(),
+          end_time: DateTime.t() | nil,
+          stages: [map()],
+          current_stage: non_neg_integer(),
+          progress_percentage: float(),
+          metrics: map(),
+          errors: [String.t()],
+          audit_events: [map()]
+        }
 
   # Client API
 
@@ -135,10 +136,11 @@ defmodule PrismaticWeb.Ops.BlackOps.ExecutionMonitor do
     updated_stages = update_stage_progress(state.stages, stage_name, progress_data)
     progress_percentage = calculate_overall_progress(updated_stages)
 
-    new_state = %{state |
-      stages: updated_stages,
-      progress_percentage: progress_percentage,
-      metrics: update_metrics(state.metrics, progress_data)
+    new_state = %{
+      state
+      | stages: updated_stages,
+        progress_percentage: progress_percentage,
+        metrics: update_metrics(state.metrics, progress_data)
     }
 
     # Broadcast progress update
@@ -152,10 +154,11 @@ defmodule PrismaticWeb.Ops.BlackOps.ExecutionMonitor do
     updated_stages = mark_stage_completed(state.stages, stage_name, result_data)
     next_stage = state.current_stage + 1
 
-    new_state = %{state |
-      stages: updated_stages,
-      current_stage: next_stage,
-      progress_percentage: calculate_overall_progress(updated_stages)
+    new_state = %{
+      state
+      | stages: updated_stages,
+        current_stage: next_stage,
+        progress_percentage: calculate_overall_progress(updated_stages)
     }
 
     # Log stage completion
@@ -181,17 +184,15 @@ defmodule PrismaticWeb.Ops.BlackOps.ExecutionMonitor do
     updated_errors = [error_entry | state.errors]
     updated_metrics = Map.update!(state.metrics, :errors_count, &(&1 + 1))
 
-    new_state = %{state |
-      errors: updated_errors,
-      metrics: updated_metrics
-    }
+    new_state = %{state | errors: updated_errors, metrics: updated_metrics}
 
     # Check if error severity requires automatic abort
-    new_state = if severity == :critical do
-      trigger_automatic_abort(new_state, "Critical error: #{error_message}")
-    else
-      new_state
-    end
+    new_state =
+      if severity == :critical do
+        trigger_automatic_abort(new_state, "Critical error: #{error_message}")
+      else
+        new_state
+      end
 
     # Log error
     AuditStore.log_event("execution.error", %{
@@ -228,10 +229,7 @@ defmodule PrismaticWeb.Ops.BlackOps.ExecutionMonitor do
   def handle_call({:emergency_abort, abort_reason, abort_authority}, _from, state) do
     Logger.warning("EMERGENCY ABORT: #{state.execution_id} - Reason: #{abort_reason}, Authority: #{abort_authority}")
 
-    aborted_state = %{state |
-      status: :aborted,
-      end_time: DateTime.utc_now()
-    }
+    aborted_state = %{state | status: :aborted, end_time: DateTime.utc_now()}
 
     # Log emergency abort
     AuditStore.log_event("execution.emergency_abort", %{
@@ -253,11 +251,7 @@ defmodule PrismaticWeb.Ops.BlackOps.ExecutionMonitor do
 
   @impl true
   def handle_call({:complete_execution, final_result}, _from, state) do
-    completed_state = %{state |
-      status: :completed,
-      end_time: DateTime.utc_now(),
-      final_result: final_result
-    }
+    completed_state = %{state | status: :completed, end_time: DateTime.utc_now(), final_result: final_result}
 
     # Log completion
     AuditStore.log_event("execution.completed", %{
@@ -282,9 +276,7 @@ defmodule PrismaticWeb.Ops.BlackOps.ExecutionMonitor do
     # Collect current system metrics
     current_metrics = collect_system_metrics()
 
-    new_state = %{state |
-      metrics: Map.merge(state.metrics, current_metrics)
-    }
+    new_state = %{state | metrics: Map.merge(state.metrics, current_metrics)}
 
     # Schedule next collection
     Process.send_after(self(), :collect_metrics, 1000)
@@ -295,7 +287,7 @@ defmodule PrismaticWeb.Ops.BlackOps.ExecutionMonitor do
   # Private helper functions
 
   defp generate_execution_id do
-    "EXEC_#{System.unique_integer([:positive, :monotonic])}_#{:crypto.strong_rand_bytes(4) |> Base.encode16()}"
+    "EXEC_#{System.unique_integer([:positive, :monotonic])}_#{4 |> :crypto.strong_rand_bytes() |> Base.encode16()}"
   end
 
   defp via_tuple(execution_id) do
@@ -335,9 +327,10 @@ defmodule PrismaticWeb.Ops.BlackOps.ExecutionMonitor do
     if Enum.empty?(stages) do
       0.0
     else
-      total_progress = Enum.reduce(stages, 0.0, fn stage, acc ->
-        acc + (stage[:progress] || 0.0)
-      end)
+      total_progress =
+        Enum.reduce(stages, 0.0, fn stage, acc ->
+          acc + (stage[:progress] || 0.0)
+        end)
 
       total_progress / length(stages)
     end
@@ -362,7 +355,8 @@ defmodule PrismaticWeb.Ops.BlackOps.ExecutionMonitor do
   defp get_cpu_usage do
     # Simplified CPU usage (in production, use proper system metrics)
     case :cpu_sup.avg1() do
-      avg when is_integer(avg) -> avg / 256  # Load average
+      # Load average
+      avg when is_integer(avg) -> avg / 256
       _ -> 0.0
     end
   end
@@ -377,22 +371,20 @@ defmodule PrismaticWeb.Ops.BlackOps.ExecutionMonitor do
   defp trigger_automatic_abort(state, reason) do
     Logger.error("AUTOMATIC ABORT TRIGGERED: #{state.execution_id} - #{reason}")
 
-    %{state |
-      status: :aborted,
-      end_time: DateTime.utc_now()
-    }
+    %{state | status: :aborted, end_time: DateTime.utc_now()}
   end
 
   defp broadcast_progress_update(execution_id, state) do
     Phoenix.PubSub.broadcast(
       PrismaticWeb.PubSub,
       "ops:black_ops:#{execution_id}",
-      {:progress_update, %{
-        execution_id: execution_id,
-        progress_percentage: state.progress_percentage,
-        current_stage: state.current_stage,
-        metrics: state.metrics
-      }}
+      {:progress_update,
+       %{
+         execution_id: execution_id,
+         progress_percentage: state.progress_percentage,
+         current_stage: state.current_stage,
+         metrics: state.metrics
+       }}
     )
   end
 end

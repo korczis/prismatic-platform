@@ -16,12 +16,10 @@ defmodule PrismaticWeb.Ops.BlackOps.OperationsRegistry do
   - Legal compliance checking
   """
 
-  alias PrismaticWeb.Ops.BlackOps.Operations.{
-    PsychologicalWarfare,
-    DigitalInfiltration,
-    DeceptionMisdirection,
-    AdvancedOSINTSurveillance
-  }
+  alias PrismaticWeb.Ops.BlackOps.Operations.AdvancedOSINTSurveillance
+  alias PrismaticWeb.Ops.BlackOps.Operations.DeceptionMisdirection
+  alias PrismaticWeb.Ops.BlackOps.Operations.DigitalInfiltration
+  alias PrismaticWeb.Ops.BlackOps.Operations.PsychologicalWarfare
 
   @doc """
   Get all Black Operations across all categories.
@@ -50,7 +48,8 @@ defmodule PrismaticWeb.Ops.BlackOps.OperationsRegistry do
     categories = [:psychological_warfare, :digital_infiltration, :deception_misdirection, :advanced_osint_surveillance]
 
     Enum.find_value(categories, fn category ->
-      list_operations_by_category(category)
+      category
+      |> list_operations_by_category()
       |> Enum.find(&(&1.id == operation_id))
     end)
   end
@@ -127,8 +126,7 @@ defmodule PrismaticWeb.Ops.BlackOps.OperationsRegistry do
 
     all_operations_list
     |> Enum.group_by(& &1.authorization_level)
-    |> Enum.map(fn {level, ops} -> {level, length(ops)} end)
-    |> Enum.into(%{})
+    |> Map.new(fn {level, ops} -> {level, length(ops)} end)
   end
 
   defp count_by_risk_level(all_ops) do
@@ -139,8 +137,7 @@ defmodule PrismaticWeb.Ops.BlackOps.OperationsRegistry do
 
     all_operations_list
     |> Enum.group_by(& &1.risk_assessment)
-    |> Enum.map(fn {level, ops} -> {level, length(ops)} end)
-    |> Enum.into(%{})
+    |> Map.new(fn {level, ops} -> {level, length(ops)} end)
   end
 
   defp matches_criteria?(operation, criteria) do

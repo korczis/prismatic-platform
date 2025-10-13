@@ -1,12 +1,13 @@
 defmodule PrismaticWeb.Ops.PsychologicalOps.ExecutionMonitor do
   @moduledoc """
   Execution monitoring for Psychological Operations.
-  
+
   Tracks operation execution, progress, and resource usage.
   Provides real-time monitoring and alerts for long-running operations.
   """
 
   use GenServer
+
   require Logger
 
   @type operation_state :: %{
@@ -96,9 +97,7 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.ExecutionMonitor do
 
     new_state = put_in(state, [:operations, operation_ref], operation_state)
 
-    Logger.info(
-      "[PSYOPS MONITOR] Started operation #{operation_id} for user #{user_id}"
-    )
+    Logger.info("[PSYOPS MONITOR] Started operation #{operation_id} for user #{user_id}")
 
     {:reply, {:ok, operation_ref}, new_state}
   end
@@ -123,23 +122,25 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.ExecutionMonitor do
 
   @impl true
   def handle_cast({:update_progress, operation_ref, progress}, state) do
-    new_state = update_in(state, [:operations, operation_ref], fn
-      nil -> nil
-      op -> %{op | progress: progress}
-    end)
+    new_state =
+      update_in(state, [:operations, operation_ref], fn
+        nil -> nil
+        op -> %{op | progress: progress}
+      end)
 
     {:noreply, new_state}
   end
 
   @impl true
   def handle_cast({:complete_operation, operation_ref, _result}, state) do
-    new_state = update_in(state, [:operations, operation_ref], fn
-      nil ->
-        nil
+    new_state =
+      update_in(state, [:operations, operation_ref], fn
+        nil ->
+          nil
 
-      op ->
-        %{op | status: :completed, completed_at: DateTime.utc_now(), progress: 1.0}
-    end)
+        op ->
+          %{op | status: :completed, completed_at: DateTime.utc_now(), progress: 1.0}
+      end)
 
     Logger.info("[PSYOPS MONITOR] Operation completed: #{inspect(operation_ref)}")
 
@@ -148,13 +149,14 @@ defmodule PrismaticWeb.Ops.PsychologicalOps.ExecutionMonitor do
 
   @impl true
   def handle_cast({:fail_operation, operation_ref, reason}, state) do
-    new_state = update_in(state, [:operations, operation_ref], fn
-      nil ->
-        nil
+    new_state =
+      update_in(state, [:operations, operation_ref], fn
+        nil ->
+          nil
 
-      op ->
-        %{op | status: :failed, completed_at: DateTime.utc_now()}
-    end)
+        op ->
+          %{op | status: :failed, completed_at: DateTime.utc_now()}
+      end)
 
     Logger.warning("[PSYOPS MONITOR] Operation failed: #{reason}")
 
