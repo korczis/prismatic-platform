@@ -398,7 +398,12 @@ defmodule PrismaticStorageCore.Traits.Storable do
 
   # Mark batch operations and utility functions as optional
   # Adapters can provide optimized implementations or use defaults
-  @optional_callbacks get_batch: 3, put_batch: 3, delete_batch: 3, exists?: 3, list_keys: 2, clear: 2
+  @optional_callbacks get_batch: 3,
+                      put_batch: 3,
+                      delete_batch: 3,
+                      exists?: 3,
+                      list_keys: 2,
+                      clear: 2
 
   @doc """
   Returns the associated types for this trait.

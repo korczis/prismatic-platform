@@ -61,9 +61,9 @@ defmodule PrismaticStorageEcto.Adapters.EctoAdapter do
   def batch_operate(adapter, %{operations: ops}) do
     Enum.map(ops, fn op ->
       case op[:action] do
-        :insert -> put(adapter, op[:key], op[:value])
+        :insert -> put(adapter, nil, op[:key], op[:value])
         :update -> __MODULE__.update(adapter, op[:key], op[:value])
-        :delete -> delete(adapter, op[:key])
+        :delete -> delete(adapter, nil, op[:key])
         _ -> {:error, :unsupported_operation}
       end
     end)
@@ -76,7 +76,7 @@ defmodule PrismaticStorageEcto.Adapters.EctoAdapter do
 
   # Storable trait
   @impl true
-  def put(%__MODULE__{repo: repo, schema: schema}, key, value) do
+  def put(%__MODULE__{repo: repo, schema: schema}, _namespace, key, value) do
     struct = struct(schema, Map.put(Map.from_struct(value), :id, key))
     changeset = schema.changeset(struct, Map.from_struct(value))
 
@@ -87,7 +87,7 @@ defmodule PrismaticStorageEcto.Adapters.EctoAdapter do
   end
 
   @impl true
-  def get(%__MODULE__{repo: repo, schema: schema}, key) do
+  def get(%__MODULE__{repo: repo, schema: schema}, _namespace, key) do
     case repo.get(schema, key) do
       nil -> {:error, :not_found}
       record -> {:ok, record}
@@ -95,7 +95,7 @@ defmodule PrismaticStorageEcto.Adapters.EctoAdapter do
   end
 
   @impl true
-  def delete(%__MODULE__{repo: repo, schema: schema}, key) do
+  def delete(%__MODULE__{repo: repo, schema: schema}, _namespace, key) do
     case repo.get(schema, key) do
       nil -> {:error, :not_found}
       record -> repo.delete(record)

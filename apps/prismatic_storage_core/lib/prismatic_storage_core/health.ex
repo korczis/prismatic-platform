@@ -321,7 +321,9 @@ defmodule PrismaticStorageCore.Health do
     # Check if target adapter is healthy
     case check_adapter(to_module, to_adapter, opts) do
       {:ok, :healthy} ->
-        Logger.warning("Triggering failover from #{inspect(from_module)} to #{inspect(to_module)}")
+        Logger.warning(
+          "Triggering failover from #{inspect(from_module)} to #{inspect(to_module)}"
+        )
 
         :telemetry.execute(
           [:prismatic, :storage, :failover, :triggered],

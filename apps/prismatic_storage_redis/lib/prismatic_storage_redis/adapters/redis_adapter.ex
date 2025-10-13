@@ -35,9 +35,9 @@ defmodule PrismaticStorageRedis.Adapters.RedisAdapter do
   def batch_operate(adapter, %{operations: ops}) do
     Enum.map(ops, fn op ->
       case op[:action] do
-        :insert -> put(adapter, op[:key], op[:value])
+        :insert -> put(adapter, nil, op[:key], op[:value])
         :update -> update(adapter, op[:key], op[:value])
-        :delete -> delete(adapter, op[:key])
+        :delete -> delete(adapter, nil, op[:key])
         _ -> {:error, :unsupported_operation}
       end
     end)
@@ -72,14 +72,14 @@ defmodule PrismaticStorageRedis.Adapters.RedisAdapter do
 
   # Storable trait
   @impl true
-  def put(%__MODULE__{conn: conn, namespace: ns}, key, value) do
+  def put(%__MODULE__{conn: conn, namespace: ns}, _ns_param, key, value) do
     k = redis_key(ns, key)
     :ok = Redix.command!(conn, ["SET", k, Jason.encode!(value)])
     {:ok, value}
   end
 
   @impl true
-  def get(%__MODULE__{conn: conn, namespace: ns}, key) do
+  def get(%__MODULE__{conn: conn, namespace: ns}, _ns_param, key) do
     k = redis_key(ns, key)
 
     case Redix.command!(conn, ["GET", k]) do
@@ -89,7 +89,7 @@ defmodule PrismaticStorageRedis.Adapters.RedisAdapter do
   end
 
   @impl true
-  def delete(%__MODULE__{conn: conn, namespace: ns}, key) do
+  def delete(%__MODULE__{conn: conn, namespace: ns}, _ns_param, key) do
     k = redis_key(ns, key)
 
     case Redix.command!(conn, ["DEL", k]) do
@@ -98,7 +98,8 @@ defmodule PrismaticStorageRedis.Adapters.RedisAdapter do
     end
   end
 
-  def exists?(%__MODULE__{conn: conn, namespace: ns}, key) do
+  @impl true
+  def exists?(%__MODULE__{conn: conn, namespace: ns}, _ns_param, key) do
     k = redis_key(ns, key)
     Redix.command!(conn, ["EXISTS", k]) == 1
   end
@@ -144,7 +145,7 @@ defmodule PrismaticStorageRedis.Adapters.RedisAdapter do
 
   # Add missing update/3 for batch_operate
   def update(adapter, key, value) do
-    put(adapter, key, value)
+    put(adapter, nil, key, value)
   end
 
   defp redis_key(ns, key), do: "#{ns}:#{key}"

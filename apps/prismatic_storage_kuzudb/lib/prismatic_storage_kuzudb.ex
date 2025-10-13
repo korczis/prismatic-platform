@@ -602,12 +602,12 @@ defmodule PrismaticStorageKuzudb do
         # Batch create relationships if any
         unless Enum.empty?(relationships) do
           Enum.each(relationships, fn {_key,
-                                        %{
-                                          relationship_type: rel_type,
-                                          from: from_key,
-                                          to: to_key,
-                                          properties: properties
-                                        }} ->
+                                       %{
+                                         relationship_type: rel_type,
+                                         from: from_key,
+                                         to: to_key,
+                                         properties: properties
+                                       }} ->
             cypher = """
             MATCH (from {_key: $from_key})
             MATCH (to {_key: $to_key})

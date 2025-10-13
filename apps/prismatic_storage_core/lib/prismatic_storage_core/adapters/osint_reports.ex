@@ -93,7 +93,7 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
   ## Storable Implementation
 
   @impl Storable
-  def put(%__MODULE__{} = adapter, key, %OsintReport{} = report) do
+  def put(%__MODULE__{} = adapter, _namespace, key, %OsintReport{} = report) do
     start_time = System.monotonic_time()
 
     with :ok <- validate_report(report),
@@ -121,12 +121,12 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
     end
   end
 
-  def put(%__MODULE__{} = _adapter, _key, value) do
+  def put(%__MODULE__{} = _adapter, _namespace, _key, value) do
     {:error, {:invalid_type, "Expected OsintReport, got #{inspect(value)}"}}
   end
 
   @impl Storable
-  def get(%__MODULE__{} = adapter, key) do
+  def get(%__MODULE__{} = adapter, _namespace, key) do
     start_time = System.monotonic_time()
 
     result =
@@ -163,7 +163,7 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
   end
 
   @impl Storable
-  def delete(%__MODULE__{} = adapter, key) do
+  def delete(%__MODULE__{} = adapter, _namespace, key) do
     start_time = System.monotonic_time()
 
     with :ok <-
@@ -314,7 +314,7 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
   """
   @spec create_report(t(), OsintReport.t()) :: {:ok, OsintReport.t()} | {:error, term()}
   def create_report(%__MODULE__{} = adapter, %OsintReport{} = report) do
-    case put(adapter, report.id, report) do
+    case put(adapter, nil, report.id, report) do
       :ok ->
         notify(adapter, :report_created, %{report_id: report.id, analyst: report.created_by})
         {:ok, report}
@@ -330,9 +330,9 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
   @spec update_report(t(), String.t(), map(), String.t()) ::
           {:ok, OsintReport.t()} | {:error, term()}
   def update_report(%__MODULE__{} = adapter, report_id, updates, modified_by) do
-    with {:ok, current_report} <- get(adapter, report_id),
+    with {:ok, current_report} <- get(adapter, nil, report_id),
          {:ok, updated_report} <- apply_updates(current_report, updates, modified_by),
-         :ok <- put(adapter, report_id, updated_report) do
+         :ok <- put(adapter, nil, report_id, updated_report) do
       notify(adapter, :report_updated, %{
         report_id: report_id,
         modified_by: modified_by,
@@ -778,7 +778,7 @@ defmodule PrismaticStorageCore.Adapters.OsintReports do
   defp get_multiple_reports(adapter, report_ids) do
     results =
       Enum.map(report_ids, fn id ->
-        case get(adapter, id) do
+        case get(adapter, nil, id) do
           {:ok, report} -> report
           {:error, _} -> nil
         end

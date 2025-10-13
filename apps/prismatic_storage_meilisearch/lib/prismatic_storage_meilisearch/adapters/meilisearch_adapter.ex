@@ -38,9 +38,9 @@ defmodule PrismaticStorageMeilisearch.Adapters.MeilisearchAdapter do
   def batch_operate(adapter, %{operations: ops}) do
     Enum.map(ops, fn op ->
       case op[:action] do
-        :insert -> put(adapter, op[:key], op[:value])
+        :insert -> put(adapter, nil, op[:key], op[:value])
         :update -> update(adapter, op[:key], op[:value])
-        :delete -> delete(adapter, op[:key])
+        :delete -> delete(adapter, nil, op[:key])
         _ -> {:error, :unsupported_operation}
       end
     end)
@@ -78,14 +78,14 @@ defmodule PrismaticStorageMeilisearch.Adapters.MeilisearchAdapter do
 
   # Storable trait
   @impl true
-  def put(adapter, key, value) do
+  def put(adapter, _namespace, key, value) do
     doc = Map.put(Map.from_struct(value), :id, key)
     Req.post!(meili_url(adapter, "/documents"), json: [doc], headers: meili_headers(adapter))
     {:ok, doc}
   end
 
   @impl true
-  def get(adapter, key) do
+  def get(adapter, _namespace, key) do
     resp = Req.get!(meili_url(adapter, "/documents/#{key}"), headers: meili_headers(adapter))
 
     case resp.status do
@@ -96,7 +96,7 @@ defmodule PrismaticStorageMeilisearch.Adapters.MeilisearchAdapter do
   end
 
   @impl true
-  def delete(adapter, key) do
+  def delete(adapter, _namespace, key) do
     resp = Req.delete!(meili_url(adapter, "/documents/#{key}"), headers: meili_headers(adapter))
 
     case resp.status do
@@ -107,7 +107,7 @@ defmodule PrismaticStorageMeilisearch.Adapters.MeilisearchAdapter do
   end
 
   def exists?(adapter, key) do
-    case get(adapter, key) do
+    case get(adapter, nil, key) do
       {:ok, _} -> true
       _ -> false
     end
@@ -151,7 +151,7 @@ defmodule PrismaticStorageMeilisearch.Adapters.MeilisearchAdapter do
 
   # Add missing update/3 for batch_operate
   def update(adapter, key, value) do
-    put(adapter, key, value)
+    put(adapter, nil, key, value)
   end
 
   defp meili_url(%__MODULE__{url: url, index: index}, path) do

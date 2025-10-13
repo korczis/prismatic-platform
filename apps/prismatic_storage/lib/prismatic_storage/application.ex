@@ -13,17 +13,14 @@ defmodule PrismaticStorage.Application do
     topologies = Application.get_env(:libcluster, :topologies, [])
 
     children = [
-      # 1. Cluster topology management (libcluster)
-      # Automatically discovers and connects nodes in the cluster
-      {Cluster.Supervisor, [topologies, [name: PrismaticStorage.ClusterSupervisor]]},
+      # 1. Cluster topology management (libcluster) - TEMPORARILY DISABLED due to Horde unavailability
+      # {Cluster.Supervisor, [topologies, [name: PrismaticStorage.ClusterSupervisor]]},
 
-      # 2. Distributed registry (Horde.Registry)
-      # Cluster-wide adapter registration using CRDTs
-      {PrismaticStorage.DistributedRegistry, []},
+      # 2. Distributed registry (Horde.Registry) - TEMPORARILY DISABLED due to Horde unavailability
+      # {PrismaticStorage.DistributedRegistry, []},
 
-      # 3. Distributed supervisor (Horde.DynamicSupervisor)
-      # Cluster-wide process distribution and supervision
-      {PrismaticStorage.DistributedSupervisor, []},
+      # 3. Distributed supervisor (Horde.DynamicSupervisor) - TEMPORARILY DISABLED due to Horde unavailability
+      # {PrismaticStorage.DistributedSupervisor, []},
 
       # 4. Legacy components (for backwards compatibility)
       # Built-in Registry for storing adapters (renamed to avoid conflict with our GenServer)

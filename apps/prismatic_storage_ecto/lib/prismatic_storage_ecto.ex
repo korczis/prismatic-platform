@@ -729,9 +729,7 @@ defmodule PrismaticStorageEcto do
     {:error, :transaction_already_rolled_back}
   end
 
-  def rollback_transaction(
-        %__MODULE__{transaction_state: %{status: :active, task: task}} = tx
-      ) do
+  def rollback_transaction(%__MODULE__{transaction_state: %{status: :active, task: task}} = tx) do
     try do
       # Send rollback signal to transaction task
       case Process.info(task.pid) do

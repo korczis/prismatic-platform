@@ -245,7 +245,10 @@ defmodule Prismatic.Storage.Meilisearch.Adapter do
 
     case make_request(:post, url, documents) do
       {:ok, %{status: status, body: response}} when status in [200, 202] ->
-        Logger.info("[Meilisearch.Adapter] Indexed #{length(documents)} documents in: #{index_name}")
+        Logger.info(
+          "[Meilisearch.Adapter] Indexed #{length(documents)} documents in: #{index_name}"
+        )
+
         {:ok, response}
 
       {:ok, %{status: 404}} ->
@@ -304,14 +307,15 @@ defmodule Prismatic.Storage.Meilisearch.Adapter do
       offset: Keyword.get(opts, :offset, 0)
     }
 
-    search_params = add_optional_params(search_params, opts, [
-      :filter,
-      :sort,
-      :attributes_to_retrieve,
-      :attributes_to_highlight,
-      :attributes_to_crop,
-      :facets
-    ])
+    search_params =
+      add_optional_params(search_params, opts, [
+        :filter,
+        :sort,
+        :attributes_to_retrieve,
+        :attributes_to_highlight,
+        :attributes_to_crop,
+        :facets
+      ])
 
     case make_request(:post, url, search_params) do
       {:ok, %{status: 200, body: body}} ->
@@ -362,28 +366,31 @@ defmodule Prismatic.Storage.Meilisearch.Adapter do
     metric = Keyword.get(opts, :metric, :cosine)
 
     # Search with filter (if provided) to get candidates
-    search_opts = [limit: limit * 10, offset: 0]  # Get more candidates for filtering
+    # Get more candidates for filtering
+    search_opts = [limit: limit * 10, offset: 0]
     search_opts = if filter, do: Keyword.put(search_opts, :filter, filter), else: search_opts
 
     with {:ok, %{"hits" => hits}} <- search(index_name, "", search_opts) do
       # Calculate similarity scores for each document
-      scored_hits = hits
-      |> Enum.filter(fn hit -> Map.has_key?(hit, "embedding") end)
-      |> Enum.map(fn hit ->
-        embedding = hit["embedding"]
-        similarity = calculate_similarity(query_embedding, embedding, metric)
-        Map.put(hit, "_similarity", similarity)
-      end)
-      |> Enum.filter(fn hit -> hit["_similarity"] >= threshold end)
-      |> Enum.sort_by(fn hit -> hit["_similarity"] end, :desc)
-      |> Enum.take(limit)
+      scored_hits =
+        hits
+        |> Enum.filter(fn hit -> Map.has_key?(hit, "embedding") end)
+        |> Enum.map(fn hit ->
+          embedding = hit["embedding"]
+          similarity = calculate_similarity(query_embedding, embedding, metric)
+          Map.put(hit, "_similarity", similarity)
+        end)
+        |> Enum.filter(fn hit -> hit["_similarity"] >= threshold end)
+        |> Enum.sort_by(fn hit -> hit["_similarity"] end, :desc)
+        |> Enum.take(limit)
 
-      {:ok, %{
-        "hits" => scored_hits,
-        "estimatedTotalHits" => length(scored_hits),
-        "processingTimeMs" => 0,
-        "query" => "[vector search]"
-      }}
+      {:ok,
+       %{
+         "hits" => scored_hits,
+         "estimatedTotalHits" => length(scored_hits),
+         "processingTimeMs" => 0,
+         "query" => "[vector search]"
+       }}
     end
   end
 
@@ -422,41 +429,43 @@ defmodule Prismatic.Storage.Meilisearch.Adapter do
     # Perform both searches
     with {:ok, text_results} <- search(index_name, query, Keyword.put(opts, :limit, limit * 2)),
          {:ok, vector_results} <- vector_search(index_name, query_embedding, opts) do
-
       # Combine and score results
       text_hits_map = Map.new(text_results["hits"], fn hit -> {hit["id"], hit} end)
       vector_hits_map = Map.new(vector_results["hits"], fn hit -> {hit["id"], hit} end)
 
-      all_ids = MapSet.union(
-        MapSet.new(Map.keys(text_hits_map)),
-        MapSet.new(Map.keys(vector_hits_map))
-      )
+      all_ids =
+        MapSet.union(
+          MapSet.new(Map.keys(text_hits_map)),
+          MapSet.new(Map.keys(vector_hits_map))
+        )
 
-      combined_hits = all_ids
-      |> Enum.map(fn id ->
-        text_hit = Map.get(text_hits_map, id)
-        vector_hit = Map.get(vector_hits_map, id)
+      combined_hits =
+        all_ids
+        |> Enum.map(fn id ->
+          text_hit = Map.get(text_hits_map, id)
+          vector_hit = Map.get(vector_hits_map, id)
 
-        # Calculate combined score
-        text_score = if text_hit, do: Map.get(text_hit, "_score", 0.5), else: 0.0
-        vector_score = if vector_hit, do: Map.get(vector_hit, "_similarity", 0.0), else: 0.0
+          # Calculate combined score
+          text_score = if text_hit, do: Map.get(text_hit, "_score", 0.5), else: 0.0
+          vector_score = if vector_hit, do: Map.get(vector_hit, "_similarity", 0.0), else: 0.0
 
-        combined_score = text_weight * text_score + vector_weight * vector_score
+          combined_score = text_weight * text_score + vector_weight * vector_score
 
-        # Use the hit with more data (prefer text hit for full document)
-        hit = text_hit || vector_hit
-        Map.put(hit, "_hybrid_score", combined_score)
-      end)
-      |> Enum.sort_by(fn hit -> hit["_hybrid_score"] end, :desc)
-      |> Enum.take(limit)
+          # Use the hit with more data (prefer text hit for full document)
+          hit = text_hit || vector_hit
+          Map.put(hit, "_hybrid_score", combined_score)
+        end)
+        |> Enum.sort_by(fn hit -> hit["_hybrid_score"] end, :desc)
+        |> Enum.take(limit)
 
-      {:ok, %{
-        "hits" => combined_hits,
-        "estimatedTotalHits" => length(combined_hits),
-        "processingTimeMs" => 0,
-        "query" => query,
-        "weights" => %{text: text_weight, vector: vector_weight}
-      }}
+      {:ok,
+       %{
+         "hits" => combined_hits,
+         "estimatedTotalHits" => length(combined_hits),
+         "processingTimeMs" => 0,
+         "query" => query,
+         "weights" => %{text: text_weight, vector: vector_weight}
+       }}
     end
   end
 

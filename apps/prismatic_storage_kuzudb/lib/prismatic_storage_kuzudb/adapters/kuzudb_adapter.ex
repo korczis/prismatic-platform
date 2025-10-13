@@ -61,9 +61,9 @@ defmodule PrismaticStorageKuzuDB.Adapters.KuzuDBAdapter do
   def batch_operate(adapter, %{operations: ops}) do
     Enum.map(ops, fn op ->
       case op[:action] do
-        :insert -> put(adapter, op[:key], op[:value])
+        :insert -> put(adapter, nil, op[:key], op[:value])
         :update -> update(adapter, op[:key], op[:value])
-        :delete -> delete(adapter, op[:key])
+        :delete -> delete(adapter, nil, op[:key])
         _ -> {:error, :unsupported_operation}
       end
     end)
@@ -74,7 +74,7 @@ defmodule PrismaticStorageKuzuDB.Adapters.KuzuDBAdapter do
 
   # Storable trait
   @impl true
-  def put(adapter, key, value) do
+  def put(adapter, _namespace, key, value) do
     # Simulate an upsert via Cypher-like query
     query = "MERGE (n {id: '#{key}'}) SET n += #{Jason.encode!(Map.from_struct(value))} RETURN n"
 
@@ -85,7 +85,7 @@ defmodule PrismaticStorageKuzuDB.Adapters.KuzuDBAdapter do
   end
 
   @impl true
-  def get(adapter, key) do
+  def get(adapter, _namespace, key) do
     query = "MATCH (n {id: '#{key}'}) RETURN n"
 
     case kuzu_query(adapter, query) do
@@ -96,7 +96,7 @@ defmodule PrismaticStorageKuzuDB.Adapters.KuzuDBAdapter do
   end
 
   @impl true
-  def delete(adapter, key) do
+  def delete(adapter, _namespace, key) do
     query = "MATCH (n {id: '#{key}'}) DELETE n"
 
     case kuzu_query(adapter, query) do
@@ -106,7 +106,7 @@ defmodule PrismaticStorageKuzuDB.Adapters.KuzuDBAdapter do
   end
 
   def exists?(adapter, key) do
-    case get(adapter, key) do
+    case get(adapter, nil, key) do
       {:ok, _} -> true
       _ -> false
     end
@@ -149,7 +149,7 @@ defmodule PrismaticStorageKuzuDB.Adapters.KuzuDBAdapter do
 
   # Add missing update/3 for batch_operate
   def update(adapter, key, value) do
-    put(adapter, key, value)
+    put(adapter, nil, key, value)
   end
 
   defp kuzu_query(%__MODULE__{url: url, db: db}, cypher) do
