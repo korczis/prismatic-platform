@@ -1,0 +1,95 @@
+defmodule PrismaticWeb.Plugs.SecurityHeaders do
+  @moduledoc """
+  Adds security headers to all responses.
+
+  Headers include:
+  - Content-Security-Policy (CSP)
+  - Strict-Transport-Security (HSTS)
+  - X-Frame-Options
+  - X-Content-Type-Options
+  - X-XSS-Protection
+  - Referrer-Policy
+  - Permissions-Policy
+
+  ## Usage
+
+  Add to endpoint.ex:
+
+      plug PrismaticWeb.Plugs.SecurityHeaders
+
+  ## Configuration
+
+  Security headers can be configured in config/runtime.exs:
+
+      config :prismatic_web, :security,
+        force_ssl: true,
+        hsts_max_age: 31_536_000,
+        csp_enabled: true
+  """
+
+  import Plug.Conn
+
+  @behaviour Plug
+
+  def init(opts), do: opts
+
+  def call(conn, _opts) do
+    config = Application.get_env(:prismatic_web, :security, [])
+
+    conn
+    |> maybe_add_csp(config)
+    |> maybe_add_hsts(config)
+    |> put_resp_header("x-frame-options", "SAMEORIGIN")
+    |> put_resp_header("x-content-type-options", "nosniff")
+    |> put_resp_header("x-xss-protection", "1; mode=block")
+    |> put_resp_header("referrer-policy", "strict-origin-when-cross-origin")
+    |> put_resp_header("permissions-policy", permissions_policy())
+  end
+
+  defp maybe_add_csp(conn, config) do
+    if Keyword.get(config, :csp_enabled, true) do
+      put_resp_header(conn, "content-security-policy", csp_header())
+    else
+      conn
+    end
+  end
+
+  defp maybe_add_hsts(conn, config) do
+    if Keyword.get(config, :force_ssl, Mix.env() == :prod) do
+      max_age = Keyword.get(config, :hsts_max_age, 31_536_000)
+      put_resp_header(conn, "strict-transport-security", "max-age=#{max_age}; includeSubDomains")
+    else
+      conn
+    end
+  end
+
+  defp csp_header do
+    """
+    default-src 'self';
+    script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net;
+    style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net;
+    img-src 'self' data: https:;
+    font-src 'self' data: https://cdn.jsdelivr.net;
+    connect-src 'self' ws: wss:;
+    frame-ancestors 'self';
+    form-action 'self';
+    base-uri 'self'
+    """
+    |> String.replace("\n", " ")
+    |> String.trim()
+  end
+
+  defp permissions_policy do
+    [
+      "geolocation=()",
+      "microphone=()",
+      "camera=()",
+      "payment=()",
+      "usb=()",
+      "magnetometer=()",
+      "gyroscope=()",
+      "accelerometer=()"
+    ]
+    |> Enum.join(", ")
+  end
+end

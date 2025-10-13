@@ -1,14 +1,15 @@
 defmodule PrismaticWeb.AuthController do
   @moduledoc """
   OAuth/SSO authentication controller for Google, GitHub, and Microsoft providers.
-  Also handles traditional logout functionality.
+  Also handles traditional logout functionality and MFA verification.
   """
 
   use PrismaticWeb, :controller
   plug Ueberauth
 
   alias PrismaticWeb.Accounts
-  alias PrismaticWeb.Accounts.User
+  alias PrismaticWeb.Accounts.MFA
+  alias PrismaticWeb.Plugs.RequireMfa
 
   require Logger
 
@@ -36,12 +37,19 @@ defmodule PrismaticWeb.AuthController do
   def callback(%{assigns: %{ueberauth_auth: auth}} = conn, _params) do
     case find_or_create_user(auth) do
       {:ok, user} ->
-        conn
-        |> put_flash(:info, "Successfully authenticated!")
-        |> put_session(:user_id, user.id)
-        |> put_session(:user_email, user.email)
-        |> configure_session(renew: true)
-        |> redirect(to: ~p"/dashboard")
+        # Check if MFA is required and enabled for this user
+        if user.mfa_enabled do
+          # Redirect to MFA verification
+          conn
+          |> put_session(:mfa_pending_user_id, user.id)
+          |> put_session(:mfa_login_time, System.system_time(:second))
+          |> configure_session(renew: true)
+          |> put_flash(:info, "Please complete two-factor authentication.")
+          |> redirect(to: ~p"/auth/mfa/verify")
+        else
+          # Complete login without MFA
+          complete_login(conn, user)
+        end
 
       {:error, reason} ->
         Logger.error("Failed to create user from OAuth: #{inspect(reason)}")
@@ -49,6 +57,35 @@ defmodule PrismaticWeb.AuthController do
         conn
         |> put_flash(:error, "Failed to create your account. Please try again.")
         |> redirect(to: ~p"/login")
+    end
+  end
+
+  @doc """
+  Completes MFA verification by marking session as verified and redirecting to dashboard.
+  This is called after successful MFA code verification in the LiveView.
+  """
+  def mfa_complete(conn, _params) do
+    pending_user_id = get_session(conn, :mfa_pending_user_id)
+    login_time = get_session(conn, :mfa_login_time)
+
+    cond do
+      is_nil(pending_user_id) ->
+        conn
+        |> put_flash(:error, "Invalid MFA session. Please log in again.")
+        |> redirect(to: ~p"/login")
+
+      is_nil(login_time) or mfa_session_expired?(login_time) ->
+        conn
+        |> put_flash(:error, "MFA verification session expired. Please log in again.")
+        |> clear_session()
+        |> redirect(to: ~p"/login")
+
+      true ->
+        user = Accounts.get_user!(pending_user_id)
+
+        conn
+        |> RequireMfa.mark_mfa_verified()
+        |> complete_login(user)
     end
   end
 
@@ -69,6 +106,23 @@ defmodule PrismaticWeb.AuthController do
   end
 
   # Private functions
+
+  defp complete_login(conn, user) do
+    conn
+    |> put_flash(:success, "Successfully authenticated!")
+    |> put_session(:user_id, user.id)
+    |> put_session(:user_email, user.email)
+    |> configure_session(renew: true)
+    |> redirect(to: ~p"/dashboard")
+  end
+
+  defp mfa_session_expired?(login_time) when is_integer(login_time) do
+    current_time = System.system_time(:second)
+    # 5 minute timeout
+    current_time - login_time > 300
+  end
+
+  defp mfa_session_expired?(_), do: true
 
   defp find_or_create_user(%Ueberauth.Auth{} = auth) do
     email = extract_email(auth)

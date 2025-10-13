@@ -18,6 +18,13 @@ defmodule PrismaticWeb.Accounts.User do
     field(:locked_at, :utc_datetime)
     field(:locked_until, :utc_datetime)
 
+    # Multi-Factor Authentication (MFA) fields
+    field(:mfa_secret, :binary)
+    field(:mfa_enabled, :boolean, default: false)
+    field(:mfa_backup_codes, {:array, :string}, default: [])
+    field(:mfa_backup_codes_generated_at, :utc_datetime)
+    field(:mfa_enabled_at, :utc_datetime)
+
     has_many(:api_tokens, PrismaticWeb.Accounts.ApiToken)
     has_many(:role_bindings, PrismaticWeb.Accounts.RoleBinding)
     has_many(:audit_events, PrismaticWeb.Accounts.AuditEvent, foreign_key: :actor_id)

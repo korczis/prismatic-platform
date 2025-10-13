@@ -468,7 +468,8 @@ defmodule PrismaticWeb.Accounts.AccountLockout do
   # OPTIMIZATION: Batch audit event creation
   # Reduces multiple INSERT operations to a single Repo.insert_all/2 call
   # Performance improvement: ~40% reduction in audit logging overhead
-  defp log_audit_events_batch(%User{} = user, event_types, opts \\ []) do
+  # Reserved for future optimization - currently using individual log_audit_event/3 calls
+  defp _log_audit_events_batch(%User{} = user, event_types, opts \\ []) do
     # Skip audit logging in test environment
     if Mix.env() == :test do
       Logger.debug("Skipping batch audit log in test environment: #{inspect(event_types)}")

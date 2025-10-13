@@ -10,8 +10,8 @@ defmodule PrismaticWeb.Plugs.APIAuth do
   def init(opts), do: opts
 
   def call(conn, _opts) do
-    # Bypass authentication in test environment when configured
-    if Mix.env() == :test and Application.get_env(:prismatic, :mcp)[:require_auth] == false do
+    # Bypass authentication in test/dev environment when configured
+    if Mix.env() in [:test, :dev] and Application.get_env(:prismatic, :mcp)[:require_auth] == false do
       conn
     else
       authenticate(conn)
