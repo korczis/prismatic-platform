@@ -267,10 +267,12 @@ defmodule Prismatic.Analytics.TelemetryAggregator do
 
   defp handle_event(_event_name, measurements, metadata, _config) do
     timestamp = System.system_time(:millisecond)
-    duration_ms = measurements[:duration] / 1_000_000  # Convert from native to milliseconds
+    # Convert from native to milliseconds
+    duration_ms = measurements[:duration] / 1_000_000
 
     # Store event
     event_id = {timestamp, :erlang.unique_integer([:monotonic])}
+
     event_data = %{
       timestamp: timestamp,
       duration_ms: duration_ms,
@@ -292,6 +294,7 @@ defmodule Prismatic.Analytics.TelemetryAggregator do
 
     # Store error event
     event_id = {timestamp, :erlang.unique_integer([:monotonic])}
+
     event_data = %{
       timestamp: timestamp,
       type: :error,
@@ -424,24 +427,30 @@ defmodule Prismatic.Analytics.TelemetryAggregator do
 
   defp calculate_trends(timeframe) do
     # Get current period metrics
-    current_metrics = case :ets.lookup(@table_metrics, timeframe) do
-      [{^timeframe, metrics}] -> metrics
-      [] -> %{throughput: 0.0, error_rate: 0.0, response_time: 0.0}
-    end
+    current_metrics =
+      case :ets.lookup(@table_metrics, timeframe) do
+        [{^timeframe, metrics}] -> metrics
+        [] -> %{throughput: 0.0, error_rate: 0.0, response_time: 0.0}
+      end
 
     # Get previous period metrics (stored under timeframe_prev key)
     prev_key = :"#{timeframe}_prev"
-    previous_metrics = case :ets.lookup(@table_metrics, prev_key) do
-      [{^prev_key, metrics}] -> metrics
-      [] -> current_metrics
-    end
+
+    previous_metrics =
+      case :ets.lookup(@table_metrics, prev_key) do
+        [{^prev_key, metrics}] -> metrics
+        [] -> current_metrics
+      end
 
     # Calculate trends
     %{
-      throughput_trend: calculate_trend(current_metrics[:throughput], previous_metrics[:throughput]),
+      throughput_trend:
+        calculate_trend(current_metrics[:throughput], previous_metrics[:throughput]),
       error_trend: calculate_trend(current_metrics[:error_rate], previous_metrics[:error_rate]),
-      response_time_trend: calculate_trend(current_metrics[:response_time], previous_metrics[:response_time]),
-      resource_trend: :stable  # Would require resource monitoring integration
+      response_time_trend:
+        calculate_trend(current_metrics[:response_time], previous_metrics[:response_time]),
+      # Would require resource monitoring integration
+      resource_trend: :stable
     }
   end
 
@@ -482,7 +491,8 @@ defmodule Prismatic.Analytics.TelemetryAggregator do
     current_rate = if total > 0, do: error_count / total, else: 0.0
 
     # Get error types distribution
-    error_types = errors
+    error_types =
+      errors
       |> Enum.map(fn {_, data} -> data[:error_type] || :unknown end)
       |> Enum.frequencies()
 
@@ -490,11 +500,12 @@ defmodule Prismatic.Analytics.TelemetryAggregator do
     peak_errors = calculate_peak_errors(events, timeframe)
 
     # Determine trend
-    trend = case :ets.lookup(@table_metrics, :"#{timeframe}_error_rate_prev") do
-      [{_, prev_rate}] when current_rate > prev_rate * 1.1 -> :increasing
-      [{_, prev_rate}] when current_rate < prev_rate * 0.9 -> :decreasing
-      _ -> :stable
-    end
+    trend =
+      case :ets.lookup(@table_metrics, :"#{timeframe}_error_rate_prev") do
+        [{_, prev_rate}] when current_rate > prev_rate * 1.1 -> :increasing
+        [{_, prev_rate}] when current_rate < prev_rate * 0.9 -> :decreasing
+        _ -> :stable
+      end
 
     # Store current rate for next comparison
     :ets.insert(@table_metrics, {:"#{timeframe}_error_rate_prev", current_rate})
@@ -521,11 +532,12 @@ defmodule Prismatic.Analytics.TelemetryAggregator do
     average_throughput = calculate_average_throughput(events, duration_seconds)
 
     # Determine trend
-    trend = case :ets.lookup(@table_metrics, :"#{timeframe}_throughput_prev") do
-      [{_, prev_rate}] when current_rate > prev_rate * 1.1 -> :increasing
-      [{_, prev_rate}] when current_rate < prev_rate * 0.9 -> :decreasing
-      _ -> :stable
-    end
+    trend =
+      case :ets.lookup(@table_metrics, :"#{timeframe}_throughput_prev") do
+        [{_, prev_rate}] when current_rate > prev_rate * 1.1 -> :increasing
+        [{_, prev_rate}] when current_rate < prev_rate * 0.9 -> :decreasing
+        _ -> :stable
+      end
 
     # Store current rate for next comparison
     :ets.insert(@table_metrics, {:"#{timeframe}_throughput_prev", current_rate})
@@ -552,11 +564,15 @@ defmodule Prismatic.Analytics.TelemetryAggregator do
 
   defp calculate_peak_errors(events, timeframe) do
     # Divide timeframe into smaller windows and find peak
-    window_size = case timeframe do
-      :minute -> 10_000  # 10 second windows
-      :hour -> 60_000    # 1 minute windows
-      :day -> 3_600_000  # 1 hour windows
-    end
+    window_size =
+      case timeframe do
+        # 10 second windows
+        :minute -> 10_000
+        # 1 minute windows
+        :hour -> 60_000
+        # 1 hour windows
+        :day -> 3_600_000
+      end
 
     errors = Enum.filter(events, fn {_, data} -> data.type == :error end)
 
@@ -572,11 +588,15 @@ defmodule Prismatic.Analytics.TelemetryAggregator do
 
   defp calculate_peak_throughput(events, timeframe) do
     # Divide timeframe into smaller windows and find peak
-    window_size = case timeframe do
-      :minute -> 10_000  # 10 second windows
-      :hour -> 60_000    # 1 minute windows
-      :day -> 3_600_000  # 1 hour windows
-    end
+    window_size =
+      case timeframe do
+        # 10 second windows
+        :minute -> 10_000
+        # 1 minute windows
+        :hour -> 60_000
+        # 1 hour windows
+        :day -> 3_600_000
+      end
 
     window_duration_seconds = window_size / 1000
 

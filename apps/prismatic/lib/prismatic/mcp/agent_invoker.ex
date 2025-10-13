@@ -229,6 +229,7 @@ defmodule Prismatic.MCP.AgentInvoker do
       {:error, :not_found} -> {:error, :agent_not_found}
     end
   end
+
   defp validate_agent_type(_), do: {:error, :invalid_agent_type}
 
   defp execute_agent_task(invocation) do
@@ -261,7 +262,8 @@ defmodule Prismatic.MCP.AgentInvoker do
       invocation_id: invocation.invocation_id,
       agent_type: invocation.agent_type,
       status: :completed,
-      message: "Agent invocation queued successfully. In production, this would execute: #{invocation.agent_type}",
+      message:
+        "Agent invocation queued successfully. In production, this would execute: #{invocation.agent_type}",
       task: invocation.task,
       completed_at: DateTime.utc_now()
     }

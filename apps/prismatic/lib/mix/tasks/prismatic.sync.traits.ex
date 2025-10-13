@@ -45,7 +45,11 @@ defmodule Mix.Tasks.Prismatic.Sync.Traits do
     case TraitsLoader.reload_traits(:traits_sync_task) do
       {:ok, stats} ->
         total = stats.inserted + stats.updated + stats.skipped
-        success_rate = if total > 0, do: Float.round((stats.inserted + stats.updated) / total * 100, 1), else: 100.0
+
+        success_rate =
+          if total > 0,
+            do: Float.round((stats.inserted + stats.updated) / total * 100, 1),
+            else: 100.0
 
         IO.puts("✅ [TraitsLoader] Loaded #{total} traits")
         IO.puts("   • Inserted: #{stats.inserted}")
@@ -53,7 +57,10 @@ defmodule Mix.Tasks.Prismatic.Sync.Traits do
         IO.puts("   • Skipped:  #{stats.skipped}")
         IO.puts("   • Orphaned: #{stats.orphaned}")
         IO.puts("   • Duration: #{stats.duration_ms}ms")
-        IO.puts("\n📊 Seed success rate: #{success_rate}% (#{stats.inserted + stats.updated}/#{total})")
+
+        IO.puts(
+          "\n📊 Seed success rate: #{success_rate}% (#{stats.inserted + stats.updated}/#{total})"
+        )
 
         if stats.orphaned > 0 do
           IO.puts("\n⚠️  Warning: #{stats.orphaned} orphaned traits found in DB (not in registry)")

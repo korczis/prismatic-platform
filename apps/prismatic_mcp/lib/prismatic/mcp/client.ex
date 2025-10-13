@@ -64,50 +64,62 @@ defmodule Prismatic.MCP.Client do
     # Check cache first (unless caching is disabled)
     use_cache = Keyword.get(opts, :cache, true)
 
-    result = if use_cache do
-      with {:ok, instance} <- select_instance(opts) do
-        case Cache.get_tool_result(instance.id, tool_name, params) do
-          {:ok, cached_result} ->
-            # Cache hit
-            {:ok, cached_result}
+    result =
+      if use_cache do
+        with {:ok, instance} <- select_instance(opts) do
+          case Cache.get_tool_result(instance.id, tool_name, params) do
+            {:ok, cached_result} ->
+              # Cache hit
+              {:ok, cached_result}
 
-          :miss ->
-            # Cache miss - execute and cache
-            case call_jsonrpc(instance, "tools/call", %{name: tool_name, arguments: params}, opts) do
-              {:ok, response} ->
-                Cache.put_tool_result(instance.id, tool_name, params, response)
-                {:ok, response}
+            :miss ->
+              # Cache miss - execute and cache
+              case call_jsonrpc(
+                     instance,
+                     "tools/call",
+                     %{name: tool_name, arguments: params},
+                     opts
+                   ) do
+                {:ok, response} ->
+                  Cache.put_tool_result(instance.id, tool_name, params, response)
+                  {:ok, response}
 
-              error ->
-                error
-            end
+                error ->
+                  error
+              end
+          end
+        end
+      else
+        # Caching disabled - execute directly
+        with {:ok, instance} <- select_instance(opts),
+             {:ok, response} <-
+               call_jsonrpc(instance, "tools/call", %{name: tool_name, arguments: params}, opts) do
+          {:ok, response}
         end
       end
-    else
-      # Caching disabled - execute directly
-      with {:ok, instance} <- select_instance(opts),
-           {:ok, response} <- call_jsonrpc(instance, "tools/call", %{name: tool_name, arguments: params}, opts) do
-        {:ok, response}
-      end
-    end
 
     duration = System.monotonic_time() - start_time
-    result_type = case result do
-      {:ok, _} -> :success
-      {:error, _, _} -> :error
-      {:error, _} -> :error
-    end
+
+    result_type =
+      case result do
+        {:ok, _} -> :success
+        {:error, _, _} -> :error
+        {:error, _} -> :error
+      end
 
     metadata = %{
       tool_name: tool_name,
-      instance_id: case result do
-        {:ok, _} ->
-          case select_instance(opts) do
-            {:ok, instance} -> instance.id
-            _ -> nil
-          end
-        _ -> nil
-      end,
+      instance_id:
+        case result do
+          {:ok, _} ->
+            case select_instance(opts) do
+              {:ok, instance} -> instance.id
+              _ -> nil
+            end
+
+          _ ->
+            nil
+        end,
       result: result_type,
       cached: use_cache
     }
@@ -129,45 +141,51 @@ defmodule Prismatic.MCP.Client do
     start_time = System.monotonic_time()
     use_cache = Keyword.get(opts, :cache, true)
 
-    result = if use_cache do
-      with {:ok, instance} <- select_instance(opts) do
-        case Cache.get_tool_list(instance.id) do
-          {:ok, cached_tools} ->
-            {:ok, cached_tools}
+    result =
+      if use_cache do
+        with {:ok, instance} <- select_instance(opts) do
+          case Cache.get_tool_list(instance.id) do
+            {:ok, cached_tools} ->
+              {:ok, cached_tools}
 
-          :miss ->
-            case call_jsonrpc(instance, "tools/list", %{}, opts) do
-              {:ok, tools} ->
-                Cache.put_tool_list(instance.id, tools)
-                {:ok, tools}
+            :miss ->
+              case call_jsonrpc(instance, "tools/list", %{}, opts) do
+                {:ok, tools} ->
+                  Cache.put_tool_list(instance.id, tools)
+                  {:ok, tools}
 
-              error ->
-                error
-            end
+                error ->
+                  error
+              end
+          end
+        end
+      else
+        with {:ok, instance} <- select_instance(opts),
+             {:ok, response} <- call_jsonrpc(instance, "tools/list", %{}, opts) do
+          {:ok, response}
         end
       end
-    else
-      with {:ok, instance} <- select_instance(opts),
-           {:ok, response} <- call_jsonrpc(instance, "tools/list", %{}, opts) do
-        {:ok, response}
-      end
-    end
 
     duration = System.monotonic_time() - start_time
-    result_type = case result do
-      {:ok, _} -> :success
-      _ -> :error
-    end
+
+    result_type =
+      case result do
+        {:ok, _} -> :success
+        _ -> :error
+      end
 
     metadata = %{
-      instance_id: case result do
-        {:ok, _} ->
-          case select_instance(opts) do
-            {:ok, instance} -> instance.id
-            _ -> nil
-          end
-        _ -> nil
-      end,
+      instance_id:
+        case result do
+          {:ok, _} ->
+            case select_instance(opts) do
+              {:ok, instance} -> instance.id
+              _ -> nil
+            end
+
+          _ ->
+            nil
+        end,
       result: result_type,
       cached: use_cache
     }
@@ -189,45 +207,51 @@ defmodule Prismatic.MCP.Client do
     start_time = System.monotonic_time()
     use_cache = Keyword.get(opts, :cache, true)
 
-    result = if use_cache do
-      with {:ok, instance} <- select_instance(opts) do
-        case Cache.get_description(instance.id) do
-          {:ok, cached_desc} ->
-            {:ok, cached_desc}
+    result =
+      if use_cache do
+        with {:ok, instance} <- select_instance(opts) do
+          case Cache.get_description(instance.id) do
+            {:ok, cached_desc} ->
+              {:ok, cached_desc}
 
-          :miss ->
-            case call_jsonrpc(instance, "initialize", %{}, opts) do
-              {:ok, description} ->
-                Cache.put_description(instance.id, description)
-                {:ok, description}
+            :miss ->
+              case call_jsonrpc(instance, "initialize", %{}, opts) do
+                {:ok, description} ->
+                  Cache.put_description(instance.id, description)
+                  {:ok, description}
 
-              error ->
-                error
-            end
+                error ->
+                  error
+              end
+          end
+        end
+      else
+        with {:ok, instance} <- select_instance(opts),
+             {:ok, response} <- call_jsonrpc(instance, "initialize", %{}, opts) do
+          {:ok, response}
         end
       end
-    else
-      with {:ok, instance} <- select_instance(opts),
-           {:ok, response} <- call_jsonrpc(instance, "initialize", %{}, opts) do
-        {:ok, response}
-      end
-    end
 
     duration = System.monotonic_time() - start_time
-    result_type = case result do
-      {:ok, _} -> :success
-      _ -> :error
-    end
+
+    result_type =
+      case result do
+        {:ok, _} -> :success
+        _ -> :error
+      end
 
     metadata = %{
-      instance_id: case result do
-        {:ok, _} ->
-          case select_instance(opts) do
-            {:ok, instance} -> instance.id
-            _ -> nil
-          end
-        _ -> nil
-      end,
+      instance_id:
+        case result do
+          {:ok, _} ->
+            case select_instance(opts) do
+              {:ok, instance} -> instance.id
+              _ -> nil
+            end
+
+          _ ->
+            nil
+        end,
       result: result_type,
       cached: use_cache
     }

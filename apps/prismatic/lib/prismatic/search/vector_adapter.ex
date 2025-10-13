@@ -82,7 +82,8 @@ defmodule Prismatic.Search.VectorAdapter do
         %{id: "doc-2", score: 0.87, document: %{...}}
       ]
   """
-  @spec vector_search(String.t(), embedding(), keyword()) :: {:ok, [search_result()]} | {:error, term()}
+  @spec vector_search(String.t(), embedding(), keyword()) ::
+          {:ok, [search_result()]} | {:error, term()}
   def vector_search(index_name, query_embedding, opts \\ []) do
     limit = Keyword.get(opts, :limit, 20)
     filter = Keyword.get(opts, :filter)
@@ -96,7 +97,6 @@ defmodule Prismatic.Search.VectorAdapter do
          scored_results <- score_candidates(candidates, query_embedding, similarity),
          filtered_results <- apply_threshold(scored_results, threshold),
          top_results <- take_top_k(filtered_results, limit) do
-
       duration = System.monotonic_time(:millisecond) - start_time
 
       emit_telemetry(:vector_search, %{
@@ -132,7 +132,8 @@ defmodule Prismatic.Search.VectorAdapter do
         vector_weight: 0.7
       )
   """
-  @spec hybrid_search(String.t(), String.t(), embedding(), keyword()) :: {:ok, [search_result()]} | {:error, term()}
+  @spec hybrid_search(String.t(), String.t(), embedding(), keyword()) ::
+          {:ok, [search_result()]} | {:error, term()}
   def hybrid_search(index_name, query_text, query_embedding, opts \\ []) do
     limit = Keyword.get(opts, :limit, 20)
     filter = Keyword.get(opts, :filter)
@@ -145,9 +146,9 @@ defmodule Prismatic.Search.VectorAdapter do
 
     with {:ok, text_results} <- text_search(index_name, query_text, filter, limit * 5, timeout),
          scored_results <- score_candidates(text_results, query_embedding, similarity),
-         hybrid_results <- calculate_hybrid_scores(text_results, scored_results, text_weight, vector_weight),
+         hybrid_results <-
+           calculate_hybrid_scores(text_results, scored_results, text_weight, vector_weight),
          top_results <- take_top_k(hybrid_results, limit) do
-
       duration = System.monotonic_time(:millisecond) - start_time
 
       emit_telemetry(:hybrid_search, %{
@@ -177,7 +178,8 @@ defmodule Prismatic.Search.VectorAdapter do
         limit: 5
       )
   """
-  @spec find_similar(String.t(), embedding(), keyword()) :: {:ok, [search_result()]} | {:error, term()}
+  @spec find_similar(String.t(), embedding(), keyword()) ::
+          {:ok, [search_result()]} | {:error, term()}
   def find_similar(index_name, reference_embedding, opts \\ []) do
     exclude_ids = Keyword.get(opts, :exclude_ids, [])
 
@@ -185,9 +187,10 @@ defmodule Prismatic.Search.VectorAdapter do
     case vector_search(index_name, reference_embedding, opts) do
       {:ok, results} ->
         # Filter out excluded IDs
-        filtered = Enum.reject(results, fn result ->
-          result.id in exclude_ids
-        end)
+        filtered =
+          Enum.reject(results, fn result ->
+            result.id in exclude_ids
+          end)
 
         {:ok, filtered}
 
@@ -232,14 +235,15 @@ defmodule Prismatic.Search.VectorAdapter do
   end
 
   defp text_search(index_name, query_text, filter, limit, timeout) do
-    search_params = %{
-      q: query_text,
-      filter: filter,
-      limit: limit,
-      attributesToRetrieve: ["*"]
-    }
-    |> Enum.reject(fn {_k, v} -> is_nil(v) end)
-    |> Enum.into(%{})
+    search_params =
+      %{
+        q: query_text,
+        filter: filter,
+        limit: limit,
+        attributesToRetrieve: ["*"]
+      }
+      |> Enum.reject(fn {_k, v} -> is_nil(v) end)
+      |> Enum.into(%{})
 
     case MeiliAdapter.search(index_name, search_params, timeout: timeout) do
       {:ok, %{"hits" => hits}} -> {:ok, hits}
@@ -251,11 +255,12 @@ defmodule Prismatic.Search.VectorAdapter do
     Enum.map(candidates, fn candidate ->
       doc_embedding = Map.get(candidate, "embedding")
 
-      score = if doc_embedding && is_list(doc_embedding) do
-        calculate_similarity(query_embedding, doc_embedding, similarity_metric)
-      else
-        0.0
-      end
+      score =
+        if doc_embedding && is_list(doc_embedding) do
+          calculate_similarity(query_embedding, doc_embedding, similarity_metric)
+        else
+          0.0
+        end
 
       %{
         id: Map.get(candidate, "id"),
@@ -296,7 +301,7 @@ defmodule Prismatic.Search.VectorAdapter do
     |> Enum.zip(vec_b)
     |> Enum.reduce(0.0, fn {a, b}, acc ->
       diff = a - b
-      acc + (diff * diff)
+      acc + diff * diff
     end)
     |> :math.sqrt()
   end
@@ -304,47 +309,51 @@ defmodule Prismatic.Search.VectorAdapter do
   defp dot_product(vec_a, vec_b) do
     vec_a
     |> Enum.zip(vec_b)
-    |> Enum.reduce(0.0, fn {a, b}, acc -> acc + (a * b) end)
+    |> Enum.reduce(0.0, fn {a, b}, acc -> acc + a * b end)
   end
 
   defp vector_magnitude(vec) do
     vec
-    |> Enum.reduce(0.0, fn x, acc -> acc + (x * x) end)
+    |> Enum.reduce(0.0, fn x, acc -> acc + x * x end)
     |> :math.sqrt()
   end
 
   defp calculate_hybrid_scores(text_results, vector_results, text_weight, vector_weight) do
     # Create maps for fast lookup
-    text_scores = text_results
-    |> Enum.with_index()
-    |> Enum.into(%{}, fn {doc, index} ->
-      id = Map.get(doc, "id")
-      # Text score based on rank (normalized)
-      score = 1.0 - (index / length(text_results))
-      {id, score}
-    end)
+    text_scores =
+      text_results
+      |> Enum.with_index()
+      |> Enum.into(%{}, fn {doc, index} ->
+        id = Map.get(doc, "id")
+        # Text score based on rank (normalized)
+        score = 1.0 - index / length(text_results)
+        {id, score}
+      end)
 
-    vector_scores = vector_results
-    |> Enum.into(%{}, fn result ->
-      {result.id, result.score}
-    end)
+    vector_scores =
+      vector_results
+      |> Enum.into(%{}, fn result ->
+        {result.id, result.score}
+      end)
 
     # Combine scores
-    all_ids = MapSet.union(
-      MapSet.new(Map.keys(text_scores)),
-      MapSet.new(Map.keys(vector_scores))
-    )
+    all_ids =
+      MapSet.union(
+        MapSet.new(Map.keys(text_scores)),
+        MapSet.new(Map.keys(vector_scores))
+      )
 
     Enum.map(all_ids, fn id ->
       text_score = Map.get(text_scores, id, 0.0)
       vector_score = Map.get(vector_scores, id, 0.0)
 
-      hybrid_score = (text_score * text_weight) + (vector_score * vector_weight)
+      hybrid_score = text_score * text_weight + vector_score * vector_weight
 
       # Get document from either result set
-      document = Enum.find_value(text_results ++ Enum.map(vector_results, & &1.document), fn doc ->
-        if Map.get(doc, "id") == id, do: doc
-      end)
+      document =
+        Enum.find_value(text_results ++ Enum.map(vector_results, & &1.document), fn doc ->
+          if Map.get(doc, "id") == id, do: doc
+        end)
 
       %{
         id: id,

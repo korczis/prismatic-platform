@@ -336,11 +336,13 @@ defmodule Prismatic.MCP.Blackboard do
   defp validate_value(_value), do: {:error, :value_must_be_map}
 
   defp calculate_expiry(nil), do: nil
+
   defp calculate_expiry(ttl_seconds) when is_integer(ttl_seconds) do
     DateTime.utc_now() |> DateTime.add(ttl_seconds, :second)
   end
 
   defp message_expired?(%{expires_at: nil}), do: false
+
   defp message_expired?(%{expires_at: expires_at}) do
     DateTime.compare(DateTime.utc_now(), expires_at) == :gt
   end
@@ -353,12 +355,14 @@ defmodule Prismatic.MCP.Blackboard do
   end
 
   defp filter_by_priority(messages, nil), do: messages
+
   defp filter_by_priority(messages, priority) do
     Enum.filter(messages, fn msg -> msg.priority == priority end)
   end
 
   defp filter_by_tags(messages, nil), do: messages
   defp filter_by_tags(messages, []), do: messages
+
   defp filter_by_tags(messages, query_tags) do
     Enum.filter(messages, fn msg ->
       Enum.any?(query_tags, fn tag -> tag in msg.tags end)
@@ -366,12 +370,14 @@ defmodule Prismatic.MCP.Blackboard do
   end
 
   defp filter_by_since(messages, nil), do: messages
+
   defp filter_by_since(messages, since) when is_binary(since) do
     case DateTime.from_iso8601(since) do
       {:ok, since_dt, _offset} -> filter_by_since(messages, since_dt)
       _ -> messages
     end
   end
+
   defp filter_by_since(messages, %DateTime{} = since_dt) do
     Enum.filter(messages, fn msg ->
       DateTime.compare(msg.timestamp, since_dt) != :lt
@@ -403,11 +409,13 @@ defmodule Prismatic.MCP.Blackboard do
   end
 
   defp get_oldest_timestamp([]), do: nil
+
   defp get_oldest_timestamp(messages) do
     messages |> Enum.min_by(& &1.timestamp, DateTime) |> Map.get(:timestamp)
   end
 
   defp get_newest_timestamp([]), do: nil
+
   defp get_newest_timestamp(messages) do
     messages |> Enum.max_by(& &1.timestamp, DateTime) |> Map.get(:timestamp)
   end
@@ -423,5 +431,10 @@ defmodule Prismatic.MCP.Blackboard do
       "mcp:blackboard",
       {:blackboard_event, event_type, data}
     )
+
+    # Publish to vector memory for indexing
+    if event_type == :message_put do
+      Prismatic.Search.Events.publish_mcp_blackboard_update(data)
+    end
   end
 end

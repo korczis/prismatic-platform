@@ -1,4 +1,4 @@
-defmodule PrismaticKernel.AiPlatform do
+defmodule Prismatic.Kernel.AiPlatform do
   @moduledoc """
   Main AI Platform Integration module for the Prismatic Kernel.
 
@@ -25,7 +25,7 @@ defmodule PrismaticKernel.AiPlatform do
 
   require Logger
 
-  alias PrismaticKernel.AiPlatform.{
+  alias Prismatic.Kernel.AiPlatform.{
     PromptGenerator,
     AgentDeployer,
     BlackboardSync,
@@ -83,7 +83,7 @@ defmodule PrismaticKernel.AiPlatform do
 
     if connected?() do
       # Subscribe to AI system events
-      Phoenix.PubSub.subscribe(PrismaticKernel.PubSub, "ai_platform:*")
+      Phoenix.PubSub.subscribe(Prismatic.Kernel.PubSub, "ai_platform:*")
 
       # Start periodic sync if auto mode is enabled
       :timer.send_interval(30_000, self(), :periodic_sync)
@@ -112,7 +112,7 @@ defmodule PrismaticKernel.AiPlatform do
 
     # Broadcast status change
     Phoenix.PubSub.broadcast(
-      PrismaticKernel.PubSub,
+      Prismatic.Kernel.PubSub,
       "ai_platform:status",
       {:auto_mode_changed, enabled}
     )
@@ -127,7 +127,7 @@ defmodule PrismaticKernel.AiPlatform do
 
     # Broadcast emergency stop
     Phoenix.PubSub.broadcast(
-      PrismaticKernel.PubSub,
+      Prismatic.Kernel.PubSub,
       "ai_platform:emergency",
       {:emergency_stop_activated, DateTime.utc_now()}
     )
@@ -193,7 +193,7 @@ defmodule PrismaticKernel.AiPlatform do
   # Private Functions
 
   defp connected? do
-    Process.whereis(PrismaticKernel.PubSub) != nil
+    Process.whereis(Prismatic.Kernel.PubSub) != nil
   end
 
   defp sync_all_systems do

@@ -20,10 +20,11 @@ defmodule Mix.Tasks.Routes.Scaffold do
     Mix.Task.run("compile")
     Mix.Task.run("app.start")
 
-    {opts, _, _} = OptionParser.parse(args,
-      strict: [dry_run: :boolean, force: :boolean],
-      aliases: [d: :dry_run, f: :force]
-    )
+    {opts, _, _} =
+      OptionParser.parse(args,
+        strict: [dry_run: :boolean, force: :boolean],
+        aliases: [d: :dry_run, f: :force]
+      )
 
     # Get coverage data
     routes = get_all_routes()
@@ -34,23 +35,28 @@ defmodule Mix.Tasks.Routes.Scaffold do
       Mix.shell().info("✅ All routes already have tests!")
       :ok
     else
-      Mix.shell().info("📝 Generating test scaffolds for #{coverage_data.uncovered_routes} routes...")
+      Mix.shell().info(
+        "📝 Generating test scaffolds for #{coverage_data.uncovered_routes} routes..."
+      )
 
       # Group routes by controller
       routes_by_controller = Enum.group_by(coverage_data.missing_tests, & &1.controller)
 
-      generated_files = Enum.flat_map(routes_by_controller, fn {controller, routes} ->
-        generate_controller_tests(controller, routes, opts)
-      end)
+      generated_files =
+        Enum.flat_map(routes_by_controller, fn {controller, routes} ->
+          generate_controller_tests(controller, routes, opts)
+        end)
 
       if opts[:dry_run] do
         Mix.shell().info("\n🔍 Dry run - no files created")
         Mix.shell().info("Would create #{length(generated_files)} test files:")
+
         Enum.each(generated_files, fn file ->
           Mix.shell().info("  - #{file}")
         end)
       else
         Mix.shell().info("\n✅ Generated #{length(generated_files)} test files:")
+
         Enum.each(generated_files, fn file ->
           Mix.shell().info("  ✓ #{file}")
         end)
@@ -99,13 +105,15 @@ defmodule Mix.Tasks.Routes.Scaffold do
   defp analyze_coverage(routes, test_files) do
     test_content = Enum.join(test_files, "\n")
 
-    routes_with_coverage = Enum.map(routes, fn route ->
-      has_test = test_content =~ route.controller or
-                 test_content =~ route.action or
-                 test_content =~ route.path
+    routes_with_coverage =
+      Enum.map(routes, fn route ->
+        has_test =
+          test_content =~ route.controller or
+            test_content =~ route.action or
+            test_content =~ route.path
 
-      Map.put(route, :has_test, has_test)
-    end)
+        Map.put(route, :has_test, has_test)
+      end)
 
     covered = Enum.count(routes_with_coverage, & &1.has_test)
     total = length(routes_with_coverage)
@@ -146,14 +154,15 @@ defmodule Mix.Tasks.Routes.Scaffold do
     # PrismaticWeb.ApiController -> apps/prismatic_web/test/prismatic_web/controllers/api_controller_test.exs
     # PrismaticWeb.API.ValidationController -> apps/prismatic_web/test/prismatic_web/controllers/api/validation_controller_test.exs
 
-    path_parts = controller
-    |> String.replace("PrismaticWeb.", "")
-    |> String.split(".")
-    |> Enum.map(fn part ->
-      part
-      |> Macro.underscore()
-      |> String.replace("_controller", "")
-    end)
+    path_parts =
+      controller
+      |> String.replace("PrismaticWeb.", "")
+      |> String.split(".")
+      |> Enum.map(fn part ->
+        part
+        |> Macro.underscore()
+        |> String.replace("_controller", "")
+      end)
 
     base_path = "apps/prismatic_web/test/prismatic_web/controllers"
     file_name = "#{List.last(path_parts)}_controller_test.exs"
@@ -170,9 +179,10 @@ defmodule Mix.Tasks.Routes.Scaffold do
   defp generate_test_content(controller, routes) do
     module_name = controller |> String.replace(".", "") |> Kernel.<>("Test")
 
-    test_cases = Enum.map_join(routes, "\n\n", fn route ->
-      generate_test_case(route)
-    end)
+    test_cases =
+      Enum.map_join(routes, "\n\n", fn route ->
+        generate_test_case(route)
+      end)
 
     """
     defmodule #{module_name} do

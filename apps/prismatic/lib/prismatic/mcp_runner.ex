@@ -11,28 +11,47 @@ defmodule Prismatic.McpRunner do
   def run_command(:compile, opts), do: run_mix(["compile"], opts)
   def run_command(:credo, opts), do: run_mix(["credo", "--format", "json"], opts)
   def run_command(:tests, opts), do: run_mix(["test", "--color", "--trace"], opts)
-  def run_command(:routes_snapshot, opts), do: run_mix(["routes.snapshot", "--output", "tmp/routes_snapshot.json"], opts)
-  def run_command(:routes_coverage, opts), do: run_mix(["routes.coverage", "--json", "--output", "tmp/route_coverage.json"], opts)
+
+  def run_command(:routes_snapshot, opts),
+    do: run_mix(["routes.snapshot", "--output", "tmp/routes_snapshot.json"], opts)
+
+  def run_command(:routes_coverage, opts),
+    do: run_mix(["routes.coverage", "--json", "--output", "tmp/route_coverage.json"], opts)
+
   def run_command(:routes_scaffold, opts), do: run_mix(["routes.scaffold"], opts)
 
   defp run_mix(args, opts) do
     timeout = Keyword.get(opts, :timeout, 30_000)
     cwd = Keyword.get(opts, :cwd, File.cwd!())
 
-    _cmd = Enum.join([System.find_executable("sh") || "/bin/sh", "-c", "MIX_ENV=test " <> @mix_cmd <> " " <> Enum.join(args, " ")], " ")
+    _cmd =
+      Enum.join(
+        [
+          System.find_executable("sh") || "/bin/sh",
+          "-c",
+          "MIX_ENV=test " <> @mix_cmd <> " " <> Enum.join(args, " ")
+        ],
+        " "
+      )
 
     # Simpler, portable approach for hotfix: use System.cmd with timeout implemented via Task
-    task = Task.async(fn ->
-      System.cmd("sh", ["-c", "MIX_ENV=test " <> @mix_cmd <> " " <> Enum.join(args, " ")], cd: cwd, stderr_to_stdout: true)
-    end)
+    task =
+      Task.async(fn ->
+        System.cmd("sh", ["-c", "MIX_ENV=test " <> @mix_cmd <> " " <> Enum.join(args, " ")],
+          cd: cwd,
+          stderr_to_stdout: true
+        )
+      end)
 
     case Task.yield(task, timeout) || Task.shutdown(task, :brutal_kill) do
       {:ok, {out, 0}} ->
         parsed = parse_output(out)
         {:ok, Map.put(parsed, :exit_status, 0)}
+
       {:ok, {out, code}} when is_integer(code) ->
         parsed = parse_output(out)
         {:ok, Map.put(parsed, :exit_status, code)}
+
       nil ->
         {:error, %{error: :timeout, msg: "command timed out after #{timeout}ms"}}
     end
@@ -56,6 +75,7 @@ defmodule Prismatic.McpRunner do
   end
 
   defp extract_errors(out) do
-    Regex.scan(~r/(?:\*\* \(SyntaxError\)|error:).*(?:\n.*){0,6}/i, out) |> Enum.map(&List.first/1)
+    Regex.scan(~r/(?:\*\* \(SyntaxError\)|error:).*(?:\n.*){0,6}/i, out)
+    |> Enum.map(&List.first/1)
   end
 end

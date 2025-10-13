@@ -574,7 +574,9 @@ defmodule Prismatic.Chaos.Injectors.SemanticDeform do
           is_number(value) and key in [:meters, :kilometers, :celsius] ->
             # Apply conversion with intentional error
             converted = convert_unit_value(value, key)
-            converted * (1 + :rand.uniform() * error_percentage * if(:rand.uniform() > 0.5, do: 1, else: -1))
+
+            converted *
+              (1 + :rand.uniform() * error_percentage * if(:rand.uniform() > 0.5, do: 1, else: -1))
 
           is_list(value) ->
             Enum.map(value, fn item ->

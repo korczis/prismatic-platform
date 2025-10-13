@@ -27,8 +27,8 @@ defmodule Prismatic.MCP.StreamController do
 
   use Plug.Router
 
-  plug :match
-  plug :dispatch
+  plug(:match)
+  plug(:dispatch)
 
   alias Prismatic.MCP.{Stream, PubSub}
 
@@ -41,10 +41,13 @@ defmodule Prismatic.MCP.StreamController do
       topic not in PubSub.topics() ->
         conn
         |> put_resp_content_type("application/json")
-        |> send_resp(400, Jason.encode!(%{
-          error: "Invalid topic",
-          valid_topics: PubSub.topics()
-        }))
+        |> send_resp(
+          400,
+          Jason.encode!(%{
+            error: "Invalid topic",
+            valid_topics: PubSub.topics()
+          })
+        )
 
       true ->
         conn

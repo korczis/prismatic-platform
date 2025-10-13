@@ -202,6 +202,7 @@ defmodule Prismatic.Validation.Adapters.ReferencePrologAdapter do
   defp parse_rules(_), do: []
 
   defp parse_query(nil), do: nil
+
   defp parse_query(query_string) when is_binary(query_string) do
     Parser.parse_fact(query_string)
   end

@@ -48,10 +48,11 @@ defmodule Mix.Tasks.Prismatic.Verify.Drift do
 
   @impl Mix.Task
   def run(args) do
-    {opts, _, _} = OptionParser.parse(args,
-      strict: [type: :string, verbose: :boolean],
-      aliases: [t: :type, v: :verbose]
-    )
+    {opts, _, _} =
+      OptionParser.parse(args,
+        strict: [type: :string, verbose: :boolean],
+        aliases: [t: :type, v: :verbose]
+      )
 
     # Start necessary apps
     {:ok, _} = Application.ensure_all_started(:postgrex)
@@ -69,14 +70,21 @@ defmodule Mix.Tasks.Prismatic.Verify.Drift do
 
     IO.puts("\n🔍 Verifying registry-database drift...\n")
 
-    results = case type do
-      "traits" -> [verify_traits(verbose)]
-      "modalities" -> [verify_modalities(verbose)]
-      "all" -> [verify_traits(verbose), verify_modalities(verbose)]
-      _ ->
-        IO.puts("❌ Invalid type: #{type}. Use 'traits', 'modalities', or 'all'")
-        System.halt(2)
-    end
+    results =
+      case type do
+        "traits" ->
+          [verify_traits(verbose)]
+
+        "modalities" ->
+          [verify_modalities(verbose)]
+
+        "all" ->
+          [verify_traits(verbose), verify_modalities(verbose)]
+
+        _ ->
+          IO.puts("❌ Invalid type: #{type}. Use 'traits', 'modalities', or 'all'")
+          System.halt(2)
+      end
 
     # Aggregate results
     total_drift = Enum.sum(Enum.map(results, fn {_, drift} -> drift end))
@@ -100,12 +108,14 @@ defmodule Mix.Tasks.Prismatic.Verify.Drift do
     registry_data = flatten_traits(traits_from_registry)
 
     # Get database data
-    db_traits = Repo.all(from t in Trait, select: {t.code_id, t})
-                |> Map.new()
+    db_traits =
+      Repo.all(from t in Trait, select: {t.code_id, t})
+      |> Map.new()
 
-    registry_traits = registry_data
-                      |> Enum.map(fn trait -> {trait.code_id, trait} end)
-                      |> Map.new()
+    registry_traits =
+      registry_data
+      |> Enum.map(fn trait -> {trait.code_id, trait} end)
+      |> Map.new()
 
     # Compare
     registry_keys = MapSet.new(Map.keys(registry_traits))
@@ -116,15 +126,17 @@ defmodule Mix.Tasks.Prismatic.Verify.Drift do
 
     # Check for data mismatches (items in both but with different data)
     common_keys = MapSet.intersection(registry_keys, db_keys) |> MapSet.to_list()
-    mismatched = Enum.filter(common_keys, fn code_id ->
-      registry_item = registry_traits[code_id]
-      db_item = db_traits[code_id]
 
-      # Compare relevant fields
-      registry_item.name != db_item.name ||
-      registry_item.category != db_item.category ||
-      registry_item.description != db_item.description
-    end)
+    mismatched =
+      Enum.filter(common_keys, fn code_id ->
+        registry_item = registry_traits[code_id]
+        db_item = db_traits[code_id]
+
+        # Compare relevant fields
+        registry_item.name != db_item.name ||
+          registry_item.category != db_item.category ||
+          registry_item.description != db_item.description
+      end)
 
     drift_count = length(missing) + length(orphaned) + length(mismatched)
 
@@ -134,9 +146,11 @@ defmodule Mix.Tasks.Prismatic.Verify.Drift do
 
       if length(missing) > 0 do
         IO.puts("  ❌ Missing in DB: #{length(missing)} items")
+
         Enum.each(Enum.take(missing, 5), fn code_id ->
           IO.puts("     - #{code_id}")
         end)
+
         if length(missing) > 5, do: IO.puts("     ... and #{length(missing) - 5} more")
       else
         IO.puts("  ✅ Missing in DB: 0 items")
@@ -144,9 +158,11 @@ defmodule Mix.Tasks.Prismatic.Verify.Drift do
 
       if length(orphaned) > 0 do
         IO.puts("  ❌ Orphaned in DB: #{length(orphaned)} items")
+
         Enum.each(Enum.take(orphaned, 5), fn code_id ->
           IO.puts("     - #{code_id}")
         end)
+
         if length(orphaned) > 5, do: IO.puts("     ... and #{length(orphaned) - 5} more")
       else
         IO.puts("  ✅ Orphaned in DB: 0 items")
@@ -154,9 +170,11 @@ defmodule Mix.Tasks.Prismatic.Verify.Drift do
 
       if length(mismatched) > 0 do
         IO.puts("  ⚠️  Data mismatch: #{length(mismatched)} items")
+
         Enum.each(Enum.take(mismatched, 5), fn code_id ->
           IO.puts("     - #{code_id}")
         end)
+
         if length(mismatched) > 5, do: IO.puts("     ... and #{length(mismatched) - 5} more")
       else
         IO.puts("  ✅ Data mismatch: 0 items")
@@ -165,7 +183,9 @@ defmodule Mix.Tasks.Prismatic.Verify.Drift do
       IO.puts("")
     else
       if drift_count > 0 do
-        IO.puts("❌ Traits: Drift detected (#{drift_count} issues: #{length(missing)} missing, #{length(orphaned)} orphaned, #{length(mismatched)} mismatched)")
+        IO.puts(
+          "❌ Traits: Drift detected (#{drift_count} issues: #{length(missing)} missing, #{length(orphaned)} orphaned, #{length(mismatched)} mismatched)"
+        )
       else
         IO.puts("✅ Traits: No drift detected (#{map_size(registry_traits)} items)")
       end
@@ -182,12 +202,14 @@ defmodule Mix.Tasks.Prismatic.Verify.Drift do
     registry_data = flatten_modalities(modalities_from_registry)
 
     # Get database data
-    db_modalities = Repo.all(from m in Modality, select: {m.code_id, m})
-                    |> Map.new()
+    db_modalities =
+      Repo.all(from m in Modality, select: {m.code_id, m})
+      |> Map.new()
 
-    registry_modalities = registry_data
-                          |> Enum.map(fn modality -> {modality.code_id, modality} end)
-                          |> Map.new()
+    registry_modalities =
+      registry_data
+      |> Enum.map(fn modality -> {modality.code_id, modality} end)
+      |> Map.new()
 
     # Compare
     registry_keys = MapSet.new(Map.keys(registry_modalities))
@@ -198,15 +220,17 @@ defmodule Mix.Tasks.Prismatic.Verify.Drift do
 
     # Check for data mismatches
     common_keys = MapSet.intersection(registry_keys, db_keys) |> MapSet.to_list()
-    mismatched = Enum.filter(common_keys, fn code_id ->
-      registry_item = registry_modalities[code_id]
-      db_item = db_modalities[code_id]
 
-      # Compare relevant fields (dimension is already a string after flatten_modalities)
-      registry_item.name != db_item.name ||
-      registry_item.dimension != db_item.dimension ||
-      registry_item.description != db_item.description
-    end)
+    mismatched =
+      Enum.filter(common_keys, fn code_id ->
+        registry_item = registry_modalities[code_id]
+        db_item = db_modalities[code_id]
+
+        # Compare relevant fields (dimension is already a string after flatten_modalities)
+        registry_item.name != db_item.name ||
+          registry_item.dimension != db_item.dimension ||
+          registry_item.description != db_item.description
+      end)
 
     drift_count = length(missing) + length(orphaned) + length(mismatched)
 
@@ -216,9 +240,11 @@ defmodule Mix.Tasks.Prismatic.Verify.Drift do
 
       if length(missing) > 0 do
         IO.puts("  ❌ Missing in DB: #{length(missing)} items")
+
         Enum.each(Enum.take(missing, 5), fn code_id ->
           IO.puts("     - #{code_id}")
         end)
+
         if length(missing) > 5, do: IO.puts("     ... and #{length(missing) - 5} more")
       else
         IO.puts("  ✅ Missing in DB: 0 items")
@@ -226,9 +252,11 @@ defmodule Mix.Tasks.Prismatic.Verify.Drift do
 
       if length(orphaned) > 0 do
         IO.puts("  ❌ Orphaned in DB: #{length(orphaned)} items")
+
         Enum.each(Enum.take(orphaned, 5), fn code_id ->
           IO.puts("     - #{code_id}")
         end)
+
         if length(orphaned) > 5, do: IO.puts("     ... and #{length(orphaned) - 5} more")
       else
         IO.puts("  ✅ Orphaned in DB: 0 items")
@@ -236,9 +264,11 @@ defmodule Mix.Tasks.Prismatic.Verify.Drift do
 
       if length(mismatched) > 0 do
         IO.puts("  ⚠️  Data mismatch: #{length(mismatched)} items")
+
         Enum.each(Enum.take(mismatched, 5), fn code_id ->
           IO.puts("     - #{code_id}")
         end)
+
         if length(mismatched) > 5, do: IO.puts("     ... and #{length(mismatched) - 5} more")
       else
         IO.puts("  ✅ Data mismatch: 0 items")
@@ -247,7 +277,9 @@ defmodule Mix.Tasks.Prismatic.Verify.Drift do
       IO.puts("")
     else
       if drift_count > 0 do
-        IO.puts("❌ Modalities: Drift detected (#{drift_count} issues: #{length(missing)} missing, #{length(orphaned)} orphaned, #{length(mismatched)} mismatched)")
+        IO.puts(
+          "❌ Modalities: Drift detected (#{drift_count} issues: #{length(missing)} missing, #{length(orphaned)} orphaned, #{length(mismatched)} mismatched)"
+        )
       else
         IO.puts("✅ Modalities: No drift detected (#{map_size(registry_modalities)} items)")
       end

@@ -74,6 +74,7 @@ defmodule Prismatic.Social.PersonaChannel do
 
     field :platform, :string
     field :credentials_encrypted, :string
+
     field :status, Ecto.Enum,
       values: [:connected, :disconnected, :error, :rate_limited],
       default: :disconnected

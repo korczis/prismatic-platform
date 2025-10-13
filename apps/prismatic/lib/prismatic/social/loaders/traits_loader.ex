@@ -121,7 +121,8 @@ defmodule Prismatic.Social.Loaders.TraitsLoader do
 
     case result do
       {:ok, stats} ->
-        Logger.info("[TraitsLoader] Loaded #{stats.inserted + stats.updated + stats.skipped} traits",
+        Logger.info(
+          "[TraitsLoader] Loaded #{stats.inserted + stats.updated + stats.skipped} traits",
           stats: stats
         )
 
@@ -179,7 +180,9 @@ defmodule Prismatic.Social.Loaders.TraitsLoader do
 
               if trait do
                 trait
-                |> Ecto.Changeset.change(metadata: Map.put(trait.metadata || %{}, "orphaned", true))
+                |> Ecto.Changeset.change(
+                  metadata: Map.put(trait.metadata || %{}, "orphaned", true)
+                )
                 |> Repo.update()
               end
             end)
@@ -265,10 +268,11 @@ defmodule Prismatic.Social.Loaders.TraitsLoader do
       |> Repo.one()
 
     # Convert tuple range to list for JSON serialization
-    range_value = case trait_data[:range] do
-      {min, max} -> [min, max]
-      other -> other
-    end
+    range_value =
+      case trait_data[:range] do
+        {min, max} -> [min, max]
+        other -> other
+      end
 
     # Build specification map with string keys (Ecto returns JSONB as string-keyed maps)
     # Exclude nil values for accurate comparison
@@ -316,12 +320,14 @@ defmodule Prismatic.Social.Loaders.TraitsLoader do
               "traits:updates",
               {:trait_created, trait.id}
             )
+
             %{stats | inserted: stats.inserted + 1}
 
           {:error, changeset_error} ->
             Logger.error("[TraitsLoader] Failed to insert trait #{code_id}",
               error: inspect(changeset_error)
             )
+
             stats
         end
 
@@ -334,12 +340,14 @@ defmodule Prismatic.Social.Loaders.TraitsLoader do
               "traits:updates",
               {:trait_updated, trait.id}
             )
+
             %{stats | updated: stats.updated + 1}
 
           {:error, changeset_error} ->
             Logger.error("[TraitsLoader] Failed to update trait #{code_id}",
               error: inspect(changeset_error)
             )
+
             stats
         end
 
@@ -351,7 +359,14 @@ defmodule Prismatic.Social.Loaders.TraitsLoader do
 
   # Private helper to detect content changes (excludes version, timestamps, metadata)
   defp content_changed?(existing, attrs) do
-    fields_to_compare = [:name, :category, :description, :specification, :interactions, :use_cases]
+    fields_to_compare = [
+      :name,
+      :category,
+      :description,
+      :specification,
+      :interactions,
+      :use_cases
+    ]
 
     Enum.any?(fields_to_compare, fn field ->
       Map.get(attrs, field) != Map.get(existing, field)

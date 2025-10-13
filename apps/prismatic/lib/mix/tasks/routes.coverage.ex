@@ -20,10 +20,11 @@ defmodule Mix.Tasks.Routes.Coverage do
     Mix.Task.run("compile")
     Mix.Task.run("app.start")
 
-    {opts, _, _} = OptionParser.parse(args,
-      strict: [json: :boolean, fail_under: :integer, output: :string],
-      aliases: [j: :json, f: :fail_under, o: :output]
-    )
+    {opts, _, _} =
+      OptionParser.parse(args,
+        strict: [json: :boolean, fail_under: :integer, output: :string],
+        aliases: [j: :json, f: :fail_under, o: :output]
+      )
 
     routes = get_all_routes()
     test_files = find_all_test_files()
@@ -39,7 +40,10 @@ defmodule Mix.Tasks.Routes.Coverage do
     # Check minimum coverage threshold
     if threshold = opts[:fail_under] do
       if coverage_data.coverage_percentage < threshold do
-        Mix.shell().error("❌ Route coverage #{coverage_data.coverage_percentage}% is below threshold #{threshold}%")
+        Mix.shell().error(
+          "❌ Route coverage #{coverage_data.coverage_percentage}% is below threshold #{threshold}%"
+        )
+
         System.halt(1)
       end
     end
@@ -87,13 +91,15 @@ defmodule Mix.Tasks.Routes.Coverage do
   defp analyze_coverage(routes, test_files) do
     test_content = Enum.join(test_files, "\n")
 
-    routes_with_coverage = Enum.map(routes, fn route ->
-      has_test = test_content =~ route.controller or
-                 test_content =~ route.action or
-                 test_content =~ route.path
+    routes_with_coverage =
+      Enum.map(routes, fn route ->
+        has_test =
+          test_content =~ route.controller or
+            test_content =~ route.action or
+            test_content =~ route.path
 
-      Map.put(route, :has_test, has_test)
-    end)
+        Map.put(route, :has_test, has_test)
+      end)
 
     covered = Enum.count(routes_with_coverage, & &1.has_test)
     total = length(routes_with_coverage)

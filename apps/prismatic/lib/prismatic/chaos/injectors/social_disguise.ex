@@ -592,7 +592,12 @@ defmodule Prismatic.Chaos.Injectors.SocialDisguise do
     # Remove all social manipulation metadata
     cleaned_metadata =
       injection.snapshot.metadata
-      |> Map.drop([:chaos_disguised, :disguise_strategy, :disguise_severity, :social_manipulation])
+      |> Map.drop([
+        :chaos_disguised,
+        :disguise_strategy,
+        :disguise_severity,
+        :social_manipulation
+      ])
       |> Map.put(:chaos_restored, true)
       |> Map.put(:restored_at, DateTime.utc_now())
 

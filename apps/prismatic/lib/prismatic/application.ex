@@ -51,6 +51,9 @@ defmodule Prismatic.Application do
       # Blackboard - Shared reasoning space for agent collaboration
       Prismatic.Blackboard,
 
+      # Vector Memory EventHandler - Automatic indexing of MCP/Societies/LLM events
+      Prismatic.Search.EventHandler,
+
       # Societies Runtime - Agent society coordination
       {Registry, keys: :unique, name: :society_registry},
       Prismatic.Societies.Runtime.SocietySupervisor,

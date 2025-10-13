@@ -255,7 +255,8 @@ defmodule Prismatic.Agents.Validation.ErrorRecovery do
                 {:retry, %{updated_manager | strategy: :immediate_retry}}
 
               {:error, :no_alternative_available} ->
-                  updated_manager = %{increment_retry_count(recovery_manager)
+                updated_manager = %{
+                  increment_retry_count(recovery_manager)
                   | strategy: :exponential_backoff
                 }
 
@@ -270,16 +271,11 @@ defmodule Prismatic.Agents.Validation.ErrorRecovery do
                  ) do
               {:ok, degraded_strategy} ->
                 {:fallback, degraded_strategy}
-
-              {:error, :cannot_degrade} ->
-                escalation_info =
-                  prepare_escalation_info(recovery_manager, error_classification, context)
-
-                {:escalate, escalation_info}
             end
 
           _ ->
-              updated_manager = %{increment_retry_count(recovery_manager)
+            updated_manager = %{
+              increment_retry_count(recovery_manager)
               | strategy: :exponential_backoff
             }
 

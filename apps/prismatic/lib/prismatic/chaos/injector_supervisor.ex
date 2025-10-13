@@ -95,12 +95,9 @@ defmodule Prismatic.Chaos.InjectorSupervisor do
         health = %{
           process_kill: check_child_status(children, Prismatic.Chaos.Injectors.ProcessKill),
           data_corrupt: check_child_status(children, Prismatic.Chaos.Injectors.DataCorrupt),
-          semantic_deform:
-            check_child_status(children, Prismatic.Chaos.Injectors.SemanticDeform),
-          social_disguise:
-            check_child_status(children, Prismatic.Chaos.Injectors.SocialDisguise),
-          ethical_dilemma:
-            check_child_status(children, Prismatic.Chaos.Injectors.EthicalDilemma)
+          semantic_deform: check_child_status(children, Prismatic.Chaos.Injectors.SemanticDeform),
+          social_disguise: check_child_status(children, Prismatic.Chaos.Injectors.SocialDisguise),
+          ethical_dilemma: check_child_status(children, Prismatic.Chaos.Injectors.EthicalDilemma)
         }
 
         {:ok, health}

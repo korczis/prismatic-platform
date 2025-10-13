@@ -47,6 +47,7 @@ defmodule Prismatic.Search.EventHandler do
   alias Prismatic.Search.Events
   alias Prismatic.Embeddings.Batch
   alias Prismatic.Embeddings.Client, as: EmbeddingsClient
+
   alias Prismatic.Search.Indexes.{
     MCPBlackboard,
     MCPTools,
@@ -228,13 +229,13 @@ defmodule Prismatic.Search.EventHandler do
 
   defp handle_search_event(%{event_type: event_type} = event, state)
        when event_type in [:document_created, :document_updated] do
-
     case process_document(event) do
       {:ok, _} ->
-        %{state |
-          events_received: state.events_received + 1,
-          documents_indexed: state.documents_indexed + 1,
-          last_event: DateTime.utc_now()
+        %{
+          state
+          | events_received: state.events_received + 1,
+            documents_indexed: state.documents_indexed + 1,
+            last_event: DateTime.utc_now()
         }
 
       {:error, reason} ->
@@ -253,18 +254,20 @@ defmodule Prismatic.Search.EventHandler do
         new_error_count = state.errors + 1
 
         # Open circuit breaker if too many errors
-        circuit_breaker = if new_error_count >= state.max_retries * 10 do
-          Logger.error("[Search.EventHandler] Circuit breaker opened due to high error rate")
-          :open
-        else
-          state.circuit_breaker
-        end
+        circuit_breaker =
+          if new_error_count >= state.max_retries * 10 do
+            Logger.error("[Search.EventHandler] Circuit breaker opened due to high error rate")
+            :open
+          else
+            state.circuit_breaker
+          end
 
-        %{state |
-          events_received: state.events_received + 1,
-          errors: new_error_count,
-          last_event: DateTime.utc_now(),
-          circuit_breaker: circuit_breaker
+        %{
+          state
+          | events_received: state.events_received + 1,
+            errors: new_error_count,
+            last_event: DateTime.utc_now(),
+            circuit_breaker: circuit_breaker
         }
     end
   end
@@ -278,27 +281,29 @@ defmodule Prismatic.Search.EventHandler do
       count: length(documents)
     )
 
-    success_count = documents
-    |> Enum.count(fn doc ->
-      doc_event = %{
-        event_type: :document_created,
-        index: event.index,
-        document_id: doc.id,
-        payload: doc,
-        metadata: event.metadata
-      }
+    success_count =
+      documents
+      |> Enum.count(fn doc ->
+        doc_event = %{
+          event_type: :document_created,
+          index: event.index,
+          document_id: doc.id,
+          payload: doc,
+          metadata: event.metadata
+        }
 
-      case process_document(doc_event) do
-        {:ok, _} -> true
-        {:error, _} -> false
-      end
-    end)
+        case process_document(doc_event) do
+          {:ok, _} -> true
+          {:error, _} -> false
+        end
+      end)
 
-    %{state |
-      events_received: state.events_received + 1,
-      documents_indexed: state.documents_indexed + success_count,
-      errors: state.errors + (length(documents) - success_count),
-      last_event: DateTime.utc_now()
+    %{
+      state
+      | events_received: state.events_received + 1,
+        documents_indexed: state.documents_indexed + success_count,
+        errors: state.errors + (length(documents) - success_count),
+        last_event: DateTime.utc_now()
     }
   end
 
@@ -306,13 +311,14 @@ defmodule Prismatic.Search.EventHandler do
     with {:ok, index_module} <- get_index_module(event.index),
          {:ok, embedding} <- generate_embedding(event),
          {:ok, document} <- transform_to_document(index_module, event.payload, embedding) do
-
       # Queue for batch indexing
-      Batch.enqueue([%{
-        index: event.index,
-        document: document,
-        document_id: event.document_id
-      }])
+      Batch.enqueue([
+        %{
+          index: event.index,
+          document: document,
+          document_id: event.document_id
+        }
+      ])
 
       emit_telemetry(:document_queued, %{
         index: event.index,
@@ -326,6 +332,7 @@ defmodule Prismatic.Search.EventHandler do
           error: inspect(reason),
           event: inspect(event)
         )
+
         error
     end
   end
@@ -342,34 +349,39 @@ defmodule Prismatic.Search.EventHandler do
     text = extract_searchable_text(event.payload)
 
     case EmbeddingsClient.embed(text) do
-      {:ok, embedding} -> {:ok, embedding}
+      {:ok, embedding} ->
+        {:ok, embedding}
+
       {:error, reason} ->
         Logger.error("[Search.EventHandler] Embedding generation failed",
           reason: inspect(reason),
           text_length: String.length(text)
         )
+
         {:error, {:embedding_failed, reason}}
     end
   end
 
   defp extract_searchable_text(payload) do
     # Combine relevant text fields for embedding generation
-    fields = [
-      Map.get(payload, :content),
-      Map.get(payload, :description),
-      Map.get(payload, :name),
-      Map.get(payload, :title),
-      Map.get(payload, :prompt),
-      Map.get(payload, :response)
-    ]
-    |> Enum.reject(&is_nil/1)
-    |> Enum.join(" ")
+    fields =
+      [
+        Map.get(payload, :content),
+        Map.get(payload, :description),
+        Map.get(payload, :name),
+        Map.get(payload, :title),
+        Map.get(payload, :prompt),
+        Map.get(payload, :response)
+      ]
+      |> Enum.reject(&is_nil/1)
+      |> Enum.join(" ")
 
     # Fallback to JSON encoding if no text fields
     if String.trim(fields) == "" do
       Jason.encode!(payload) |> String.slice(0, 1000)
     else
-      String.slice(fields, 0, 2000)  # Limit text length
+      # Limit text length
+      String.slice(fields, 0, 2000)
     end
   end
 
@@ -383,6 +395,7 @@ defmodule Prismatic.Search.EventHandler do
           module: index_module,
           error: inspect(e)
         )
+
         {:error, {:transformation_failed, e}}
     end
   end

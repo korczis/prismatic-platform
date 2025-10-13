@@ -50,20 +50,20 @@ defmodule Prismatic.Search.RAG do
 
   @type user_context :: Service.user_context()
   @type rag_options :: [
-    domains: [:mcp | :societies | :llm],
-    limit: pos_integer(),
-    threshold: float(),
-    time_window: {:hours | :days | :months, pos_integer()},
-    filters: map(),
-    rerank: boolean()
-  ]
+          domains: [:mcp | :societies | :llm],
+          limit: pos_integer(),
+          threshold: float(),
+          time_window: {:hours | :days | :months, pos_integer()},
+          filters: map(),
+          rerank: boolean()
+        ]
 
   @type context_item :: %{
-    source: String.t(),
-    content: String.t(),
-    relevance: float(),
-    metadata: map()
-  }
+          source: String.t(),
+          content: String.t(),
+          relevance: float(),
+          metadata: map()
+        }
 
   ## Context Retrieval
 
@@ -100,7 +100,7 @@ defmodule Prismatic.Search.RAG do
       # ]
   """
   @spec retrieve_context(String.t(), user_context(), rag_options()) ::
-    {:ok, [context_item()]} | {:error, term()}
+          {:ok, [context_item()]} | {:error, term()}
   def retrieve_context(query, user_context, opts \\ []) do
     domains = Keyword.get(opts, :domains, [:mcp, :societies, :llm])
     limit = Keyword.get(opts, :limit, 10)
@@ -110,12 +110,13 @@ defmodule Prismatic.Search.RAG do
     with {:ok, indexes} <- map_domains_to_indexes(domains),
          {:ok, time_filter} <- build_time_filter(Keyword.get(opts, :time_window)),
          search_opts <- build_search_opts(limit, threshold, time_filter),
-         {:ok, results} <- Service.search_all(query, user_context, Keyword.put(search_opts, :indexes, indexes)) do
-
-      context_items = results
-      |> Enum.map(&transform_to_context_item/1)
-      |> maybe_rerank(query, rerank)
-      |> Enum.take(limit)
+         {:ok, results} <-
+           Service.search_all(query, user_context, Keyword.put(search_opts, :indexes, indexes)) do
+      context_items =
+        results
+        |> Enum.map(&transform_to_context_item/1)
+        |> maybe_rerank(query, rerank)
+        |> Enum.take(limit)
 
       emit_telemetry(:retrieve_context, %{
         query: query,
@@ -153,20 +154,22 @@ defmodule Prismatic.Search.RAG do
       )
   """
   @spec find_similar_conversations(String.t(), user_context(), rag_options()) ::
-    {:ok, [context_item()]} | {:error, term()}
+          {:ok, [context_item()]} | {:error, term()}
   def find_similar_conversations(query, user_context, opts \\ []) do
     limit = Keyword.get(opts, :limit, 5)
     threshold = Keyword.get(opts, :threshold, 0.65)
     same_user_only = Keyword.get(opts, :same_user_only, true)
 
-    filter = if same_user_only do
-      "user_id = '#{user_context.user_id}'"
-    else
-      nil
-    end
+    filter =
+      if same_user_only do
+        "user_id = '#{user_context.user_id}'"
+      else
+        nil
+      end
 
     search_opts = [
-      limit: limit * 2,  # Get more for deduplication
+      # Get more for deduplication
+      limit: limit * 2,
       threshold: threshold,
       filter: filter
     ]
@@ -174,10 +177,11 @@ defmodule Prismatic.Search.RAG do
     case Service.hybrid_search("llm_memory", query, user_context, search_opts) do
       {:ok, results} ->
         # Deduplicate by conversation_id
-        conversations = results
-        |> Enum.map(&transform_to_context_item/1)
-        |> deduplicate_by_conversation()
-        |> Enum.take(limit)
+        conversations =
+          results
+          |> Enum.map(&transform_to_context_item/1)
+          |> deduplicate_by_conversation()
+          |> Enum.take(limit)
 
         emit_telemetry(:find_similar_conversations, %{
           query: query,
@@ -213,7 +217,7 @@ defmodule Prismatic.Search.RAG do
       )
   """
   @spec find_execution_precedents(String.t(), user_context(), rag_options()) ::
-    {:ok, [context_item()]} | {:error, term()}
+          {:ok, [context_item()]} | {:error, term()}
   def find_execution_precedents(query, user_context, opts \\ []) do
     limit = Keyword.get(opts, :limit, 5)
     threshold = Keyword.get(opts, :threshold, 0.7)
@@ -260,7 +264,7 @@ defmodule Prismatic.Search.RAG do
       )
   """
   @spec recall_episodic_memory(String.t(), user_context(), rag_options()) ::
-    {:ok, [context_item()]} | {:error, term()}
+          {:ok, [context_item()]} | {:error, term()}
   def recall_episodic_memory(agent_or_user_id, user_context, opts \\ []) do
     query = Keyword.get(opts, :query)
     limit = Keyword.get(opts, :limit, 10)
@@ -268,16 +272,17 @@ defmodule Prismatic.Search.RAG do
     # Search across multiple domains
     indexes = ["mcp_blackboard", "societies", "llm_memory"]
 
-    filter = cond do
-      String.starts_with?(agent_or_user_id, "agent-") ->
-        "agent_id = '#{agent_or_user_id}'"
+    filter =
+      cond do
+        String.starts_with?(agent_or_user_id, "agent-") ->
+          "agent_id = '#{agent_or_user_id}'"
 
-      String.starts_with?(agent_or_user_id, "user-") ->
-        "user_id = '#{agent_or_user_id}'"
+        String.starts_with?(agent_or_user_id, "user-") ->
+          "user_id = '#{agent_or_user_id}'"
 
-      true ->
-        nil
-    end
+        true ->
+          nil
+      end
 
     search_opts = [
       indexes: indexes,
@@ -317,16 +322,17 @@ defmodule Prismatic.Search.RAG do
   """
   @spec build_prompt(String.t(), [context_item()]) :: String.t()
   def build_prompt(query, context_items) do
-    context_section = context_items
-    |> Enum.with_index(1)
-    |> Enum.map(fn {item, index} ->
-      """
-      [Context #{index}] (Relevance: #{Float.round(item.relevance, 2)})
-      Source: #{item.source}
-      #{item.content}
-      """
-    end)
-    |> Enum.join("\n---\n\n")
+    context_section =
+      context_items
+      |> Enum.with_index(1)
+      |> Enum.map(fn {item, index} ->
+        """
+        [Context #{index}] (Relevance: #{Float.round(item.relevance, 2)})
+        Source: #{item.source}
+        #{item.content}
+        """
+      end)
+      |> Enum.join("\n---\n\n")
 
     """
     # Query
@@ -350,20 +356,23 @@ defmodule Prismatic.Search.RAG do
       llm: ["llm_memory"]
     }
 
-    indexes = domains
-    |> Enum.flat_map(fn domain -> Map.get(index_map, domain, []) end)
-    |> Enum.uniq()
+    indexes =
+      domains
+      |> Enum.flat_map(fn domain -> Map.get(index_map, domain, []) end)
+      |> Enum.uniq()
 
     {:ok, indexes}
   end
 
   defp build_time_filter(nil), do: {:ok, nil}
+
   defp build_time_filter({unit, amount}) do
-    cutoff = case unit do
-      :hours -> DateTime.add(DateTime.utc_now(), -amount * 3600, :second)
-      :days -> DateTime.add(DateTime.utc_now(), -amount * 86400, :second)
-      :months -> DateTime.add(DateTime.utc_now(), -amount * 2592000, :second)
-    end
+    cutoff =
+      case unit do
+        :hours -> DateTime.add(DateTime.utc_now(), -amount * 3600, :second)
+        :days -> DateTime.add(DateTime.utc_now(), -amount * 86400, :second)
+        :months -> DateTime.add(DateTime.utc_now(), -amount * 2_592_000, :second)
+      end
 
     cutoff_unix = DateTime.to_unix(cutoff)
     {:ok, "timestamp > #{cutoff_unix}"}
@@ -394,13 +403,15 @@ defmodule Prismatic.Search.RAG do
 
   defp extract_content(document) do
     # Extract primary content field
-    content = Map.get(document, "content") ||
-              Map.get(document, "description") ||
-              Map.get(document, "response") ||
-              Map.get(document, "summary") ||
-              Jason.encode!(document) |> String.slice(0, 500)
+    content =
+      Map.get(document, "content") ||
+        Map.get(document, "description") ||
+        Map.get(document, "response") ||
+        Map.get(document, "summary") ||
+        Jason.encode!(document) |> String.slice(0, 500)
 
-    String.slice(content, 0, 2000)  # Limit content length
+    # Limit content length
+    String.slice(content, 0, 2000)
   end
 
   defp extract_metadata(result) do
@@ -417,6 +428,7 @@ defmodule Prismatic.Search.RAG do
   end
 
   defp maybe_rerank(items, _query, false), do: items
+
   defp maybe_rerank(items, _query, true) do
     # TODO: Implement semantic reranking with cross-encoder
     # For now, just sort by relevance score
@@ -434,6 +446,7 @@ defmodule Prismatic.Search.RAG do
   end
 
   defp build_filter_string(filters) when map_size(filters) == 0, do: nil
+
   defp build_filter_string(filters) do
     filters
     |> Enum.map(fn {key, value} ->

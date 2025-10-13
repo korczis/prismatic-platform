@@ -1,4 +1,4 @@
-defmodule PrismaticKernel.AiPlatform.BlackboardSync do
+defmodule Prismatic.Kernel.AiPlatform.BlackboardSync do
   @moduledoc """
   Blackboard knowledge management and synchronization system.
 

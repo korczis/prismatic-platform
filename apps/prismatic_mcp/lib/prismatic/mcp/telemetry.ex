@@ -177,7 +177,12 @@ defmodule Prismatic.MCP.Telemetry do
     track_duration([:mcp, :worker, :request], duration_ms)
   end
 
-  defp handle_worker_event([:mcp, :worker, :circuit_breaker, state], _measurements, metadata, _config) do
+  defp handle_worker_event(
+         [:mcp, :worker, :circuit_breaker, state],
+         _measurements,
+         metadata,
+         _config
+       ) do
     Logger.info("Circuit breaker #{state}",
       fuse: metadata[:fuse],
       url: metadata[:url]
@@ -203,7 +208,12 @@ defmodule Prismatic.MCP.Telemetry do
     )
   end
 
-  defp handle_discovery_event([:mcp, :discovery, :instance, :registered], measurements, metadata, _config) do
+  defp handle_discovery_event(
+         [:mcp, :discovery, :instance, :registered],
+         measurements,
+         metadata,
+         _config
+       ) do
     Logger.info("MCP instance registered",
       instance_id: metadata[:instance_id],
       url: metadata[:url],
@@ -214,7 +224,12 @@ defmodule Prismatic.MCP.Telemetry do
     update_gauge([:mcp, :discovery, :total_instances], measurements[:total_instances])
   end
 
-  defp handle_discovery_event([:mcp, :discovery, :health_check, result], _measurements, metadata, _config) do
+  defp handle_discovery_event(
+         [:mcp, :discovery, :health_check, result],
+         _measurements,
+         metadata,
+         _config
+       ) do
     Logger.debug("Health check #{result}",
       instance_id: metadata[:instance_id],
       status: metadata[:status]
@@ -316,22 +331,25 @@ defmodule Prismatic.MCP.Telemetry do
   defp client_metrics do
     %{
       execute_tool: %{
-        total: get_counter([:mcp, :client, :execute_tool, :success]) +
-               get_counter([:mcp, :client, :execute_tool, :error]),
+        total:
+          get_counter([:mcp, :client, :execute_tool, :success]) +
+            get_counter([:mcp, :client, :execute_tool, :error]),
         success: get_counter([:mcp, :client, :execute_tool, :success]),
         error: get_counter([:mcp, :client, :execute_tool, :error]),
         avg_duration_ms: avg_duration([:mcp, :client, :execute_tool])
       },
       list_tools: %{
-        total: get_counter([:mcp, :client, :list_tools, :success]) +
-               get_counter([:mcp, :client, :list_tools, :error]),
+        total:
+          get_counter([:mcp, :client, :list_tools, :success]) +
+            get_counter([:mcp, :client, :list_tools, :error]),
         success: get_counter([:mcp, :client, :list_tools, :success]),
         error: get_counter([:mcp, :client, :list_tools, :error]),
         avg_duration_ms: avg_duration([:mcp, :client, :list_tools])
       },
       describe: %{
-        total: get_counter([:mcp, :client, :describe, :success]) +
-               get_counter([:mcp, :client, :describe, :error]),
+        total:
+          get_counter([:mcp, :client, :describe, :success]) +
+            get_counter([:mcp, :client, :describe, :error]),
         success: get_counter([:mcp, :client, :describe, :success]),
         error: get_counter([:mcp, :client, :describe, :error]),
         avg_duration_ms: avg_duration([:mcp, :client, :describe])
@@ -342,9 +360,10 @@ defmodule Prismatic.MCP.Telemetry do
   defp worker_metrics do
     %{
       requests: %{
-        total: get_counter([:mcp, :worker, :request, :success]) +
-               get_counter([:mcp, :worker, :request, :error]) +
-               get_counter([:mcp, :worker, :request, :circuit_open]),
+        total:
+          get_counter([:mcp, :worker, :request, :success]) +
+            get_counter([:mcp, :worker, :request, :error]) +
+            get_counter([:mcp, :worker, :request, :circuit_open]),
         success: get_counter([:mcp, :worker, :request, :success]),
         error: get_counter([:mcp, :worker, :request, :error]),
         circuit_open: get_counter([:mcp, :worker, :request, :circuit_open]),
@@ -406,7 +425,7 @@ defmodule Prismatic.MCP.Telemetry do
     if Enum.empty?(durations) do
       0.0
     else
-      Enum.sum(durations) / length(durations)
+      (Enum.sum(durations) / length(durations))
       |> Float.round(2)
     end
   end

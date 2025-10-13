@@ -88,11 +88,13 @@ defmodule Prismatic.Kernel.EventStore do
 
   ## Examples
 
-      iex> Prismatic.Kernel.EventStore.start_link()
-      {:ok, #PID<0.123.0>}
+      iex> {:ok, pid} = Prismatic.Kernel.EventStore.start_link(name: :test_event_store_1)
+      iex> is_pid(pid)
+      true
 
-      iex> Prismatic.Kernel.EventStore.start_link(max_events: 5_000)
-      {:ok, #PID<0.124.0>}
+      iex> {:ok, pid} = Prismatic.Kernel.EventStore.start_link(max_events: 5_000, name: :test_event_store_2)
+      iex> is_pid(pid)
+      true
 
   """
   @spec start_link(keyword()) :: GenServer.on_start()

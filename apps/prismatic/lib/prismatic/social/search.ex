@@ -107,7 +107,8 @@ defmodule Prismatic.Social.Search do
       Search.search_traits_by_use_case("team building", limit: 10)
 
   """
-  @spec search_traits_by_use_case(String.t(), Keyword.t()) :: {:ok, [Trait.t()]} | {:error, term()}
+  @spec search_traits_by_use_case(String.t(), Keyword.t()) ::
+          {:ok, [Trait.t()]} | {:error, term()}
   def search_traits_by_use_case(use_case, opts \\ []) when is_binary(use_case) do
     limit = Keyword.get(opts, :limit, 50)
     offset = Keyword.get(opts, :offset, 0)
@@ -402,16 +403,20 @@ defmodule Prismatic.Social.Search do
         query
         |> order_by(
           [t],
-          [{^order, fragment("CASE WHEN ? ILIKE ? THEN 1 ELSE 2 END", t.name, "%")},
-           {^order, t.name}]
+          [
+            {^order, fragment("CASE WHEN ? ILIKE ? THEN 1 ELSE 2 END", t.name, "%")},
+            {^order, t.name}
+          ]
         )
 
       :modality ->
         query
         |> order_by(
           [m],
-          [{^order, fragment("CASE WHEN ? ILIKE ? THEN 1 ELSE 2 END", m.name, "%")},
-           {^order, m.name}]
+          [
+            {^order, fragment("CASE WHEN ? ILIKE ? THEN 1 ELSE 2 END", m.name, "%")},
+            {^order, m.name}
+          ]
         )
     end
   end

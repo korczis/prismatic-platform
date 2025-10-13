@@ -70,12 +70,12 @@ defmodule PrismaticKernel.Application do
       PrismaticKernel.ADR.Manager,
 
       # AI Platform Integration System
-      PrismaticKernel.AiPlatform,
-      PrismaticKernel.AiPlatform.PromptGenerator,
-      PrismaticKernel.AiPlatform.AgentDeployer,
-      PrismaticKernel.AiPlatform.BlackboardSync,
-      PrismaticKernel.AiPlatform.LlmOptimizer,
-      PrismaticKernel.AiPlatform.SocietyCoordinator,
+      Prismatic.Kernel.AiPlatform,
+      Prismatic.Kernel.AiPlatform.PromptGenerator,
+      Prismatic.Kernel.AiPlatform.AgentDeployer,
+      Prismatic.Kernel.AiPlatform.BlackboardSync,
+      Prismatic.Kernel.AiPlatform.LlmOptimizer,
+      Prismatic.Kernel.AiPlatform.SocietyCoordinator,
 
       # Telemetry setup task
       Supervisor.child_spec(

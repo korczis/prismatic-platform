@@ -42,7 +42,8 @@ defmodule Prismatic.Validation.Adapters.ReferenceNablaAdapter.EpistemicChecker d
     evidence_quality = assess_evidence_quality(evidence)
     justified = assess_justification(justification)
 
-    errors = validate_epistemic_requirements(modality, evidence_quality, belief_strength, justified)
+    errors =
+      validate_epistemic_requirements(modality, evidence_quality, belief_strength, justified)
 
     %{
       valid: Enum.empty?(errors),
@@ -77,7 +78,13 @@ defmodule Prismatic.Validation.Adapters.ReferenceNablaAdapter.EpistemicChecker d
     |> validate_doubt_requirements(modality, belief_strength)
   end
 
-  defp validate_knowledge_requirements(errors, :knows, evidence_quality, belief_strength, justified) do
+  defp validate_knowledge_requirements(
+         errors,
+         :knows,
+         evidence_quality,
+         belief_strength,
+         justified
+       ) do
     errors
     |> add_error_if(
       evidence_quality not in [:high, :medium],
@@ -93,8 +100,14 @@ defmodule Prismatic.Validation.Adapters.ReferenceNablaAdapter.EpistemicChecker d
     )
   end
 
-  defp validate_knowledge_requirements(errors, _modality, _evidence_quality, _belief_strength, _justified),
-    do: errors
+  defp validate_knowledge_requirements(
+         errors,
+         _modality,
+         _evidence_quality,
+         _belief_strength,
+         _justified
+       ),
+       do: errors
 
   defp validate_belief_requirements(errors, :believes, belief_strength) do
     add_error_if(

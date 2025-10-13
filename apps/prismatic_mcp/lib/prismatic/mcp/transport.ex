@@ -8,8 +8,6 @@ defmodule Prismatic.MCP.Transport do
   use GenServer
   require Logger
 
-  alias :websock_adapter, as: WebSock
-
   @reconnect_interval 5_000
   @ping_interval 30_000
   @timeout 10_000
@@ -84,15 +82,14 @@ defmodule Prismatic.MCP.Transport do
 
   @impl true
   def handle_call({:send, message}, _from, %{status: :connected, conn: conn} = state) do
-    # :websock_adapter.send_frame/2 returns only :ok, never {:error, reason}
-    case WebSock.send_frame(conn, {:text, message}) do
-      :ok ->
+    # Use HTTP POST for MCP JSON-RPC instead of WebSocket
+    case http_send_request(conn, message) do
+      {:ok, _response} ->
         {:reply, :ok, state}
 
-      # Defensive: treat any non-:ok as error, but this should never match
-      other ->
-        Logger.error("Unexpected return from send_frame: #{inspect(other)}")
-        {:reply, {:error, :unexpected_send_frame_result}, disconnect(state)}
+      {:error, reason} ->
+        Logger.error("HTTP request failed: #{inspect(reason)}")
+        {:reply, {:error, reason}, disconnect(state)}
     end
   end
 
@@ -136,13 +133,12 @@ defmodule Prismatic.MCP.Transport do
   end
 
   def handle_info(:ping, %{status: :connected, conn: conn} = state) do
-    case WebSock.send_frame(conn, :ping) do
-      :ok ->
+    case http_ping_request(conn) do
+      {:ok, _} ->
         {:noreply, schedule_ping(state)}
 
-      # Defensive: treat any non-:ok as error, but this should never match
-      other ->
-        Logger.error("Unexpected return from send_frame (ping): #{inspect(other)}")
+      {:error, reason} ->
+        Logger.error("HTTP ping failed: #{inspect(reason)}")
         {:noreply, handle_disconnect(state)}
     end
   end
@@ -165,7 +161,7 @@ defmodule Prismatic.MCP.Transport do
 
     headers = build_headers(state.opts)
 
-    case WebSock.connect(url, headers, state.opts[:websock_opts] || []) do
+    case http_connect(url, headers, state.opts) do
       {:ok, conn} ->
         Logger.info("Connected to MCP server at #{url}")
 
@@ -173,16 +169,15 @@ defmodule Prismatic.MCP.Transport do
         |> cancel_reconnect_timer()
         |> schedule_ping()
 
-      # Defensive: treat any non-{:ok, conn} as error, but this should never match
-      other ->
-        Logger.error("Unexpected return from connect: #{inspect(other)}")
+      {:error, reason} ->
+        Logger.error("Failed to connect to MCP server: #{inspect(reason)}")
         schedule_reconnect(%{state | status: :disconnected})
     end
   end
 
   defp disconnect(state) do
     if state.conn do
-      WebSock.close(state.conn)
+      http_disconnect(state.conn)
     end
 
     %{state | conn: nil, status: :disconnected}
@@ -245,5 +240,41 @@ defmodule Prismatic.MCP.Transport do
 
   defp default_port("ws"), do: 80
   defp default_port("wss"), do: 443
+  defp default_port("http"), do: 80
+  defp default_port("https"), do: 443
   defp default_port(_), do: 80
+
+  # HTTP-based MCP transport implementation
+  defp http_connect(url, headers, opts) do
+    case Req.new(base_url: url, headers: headers, connect_options: opts[:connect_options] || []) do
+      %Req.Request{} = req ->
+        {:ok, req}
+
+      error ->
+        {:error, error}
+    end
+  rescue
+    error -> {:error, error}
+  end
+
+  defp http_send_request(conn, message) do
+    Req.post(conn,
+      url: "/mcp",
+      json: Jason.decode!(message),
+      headers: [{"content-type", "application/json"}]
+    )
+  rescue
+    error -> {:error, error}
+  end
+
+  defp http_ping_request(conn) do
+    Req.get(conn, url: "/health")
+  rescue
+    error -> {:error, error}
+  end
+
+  defp http_disconnect(_conn) do
+    # HTTP connections don't need explicit disconnection
+    :ok
+  end
 end

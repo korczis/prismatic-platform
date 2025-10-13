@@ -17,7 +17,6 @@ defmodule Prismatic.Search.Indexes.MCPTools do
   def settings do
     %{
       primaryKey: "id",
-
       searchableAttributes: [
         "name",
         "description",
@@ -25,7 +24,6 @@ defmodule Prismatic.Search.Indexes.MCPTools do
         "examples",
         "capabilities"
       ],
-
       filterableAttributes: [
         "category",
         "usage_count",
@@ -34,14 +32,12 @@ defmodule Prismatic.Search.Indexes.MCPTools do
         "enabled",
         "deprecated"
       ],
-
       sortableAttributes: [
         "usage_count",
         "avg_duration_ms",
         "success_rate",
         "last_used"
       ],
-
       rankingRules: [
         "words",
         "typo",
@@ -50,7 +46,6 @@ defmodule Prismatic.Search.Indexes.MCPTools do
         "sort",
         "exactness"
       ],
-
       typoTolerance: %{enabled: true},
       faceting: %{maxValuesPerFacet: 50},
       pagination: %{maxTotalHits: 1_000}

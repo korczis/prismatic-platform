@@ -188,9 +188,6 @@ defmodule Prismatic.Cognition do
         )
 
         {:ok, snapshot}
-
-      nil ->
-        {:error, :entity_not_found}
     end
   rescue
     Ecto.NoResultsError ->
@@ -345,9 +342,6 @@ defmodule Prismatic.Cognition do
         member_effects = propagate_to_society_members(society_id, changes, effects)
 
         {:ok, member_effects}
-
-      nil ->
-        {:error, :entity_not_found}
     end
   rescue
     Ecto.NoResultsError ->
@@ -907,9 +901,6 @@ defmodule Prismatic.Cognition do
             source_society: society_id
           }
         end)
-
-      nil ->
-        []
     end
   rescue
     _ -> []

@@ -117,7 +117,8 @@ defmodule Prismatic.MCP.Exec do
            }}
 
         {:error, reason} ->
-          {:error, %{type: "registration_failed", message: "MCP registration failed", reason: reason}}
+          {:error,
+           %{type: "registration_failed", message: "MCP registration failed", reason: reason}}
       end
     end
   rescue
@@ -134,7 +135,8 @@ defmodule Prismatic.MCP.Exec do
       {:ok, %{tool: "blackboard.list", action: "List blackboard frames and messages"}}
     else
       # Delegate to Blackboard module
-      {:ok, %{frames: ["agents", "tasks", "coordination", "shared_knowledge", "artifacts", "chat"]}}
+      {:ok,
+       %{frames: ["agents", "tasks", "coordination", "shared_knowledge", "artifacts", "chat"]}}
     end
   end
 
@@ -206,7 +208,7 @@ defmodule Prismatic.MCP.Exec do
     if dry_run do
       {:ok, %{tool: "agent.list", action: "List available agents from registry"}}
     else
-      limit = Map.get(args, "limit", 100)
+      _limit = Map.get(args, "limit", 100)
       # Simple stub - in production, query agent registry
       {:ok,
        %{
@@ -274,6 +276,8 @@ defmodule Prismatic.MCP.Exec do
   # Fallback for unknown tools
   def execute(tool_name, _args, _opts) do
     Logger.warning("[MCP.Exec] Unknown tool: #{tool_name}")
-    {:error, %{type: "unknown_tool", message: "Tool '#{tool_name}' not implemented", tool: tool_name}}
+
+    {:error,
+     %{type: "unknown_tool", message: "Tool '#{tool_name}' not implemented", tool: tool_name}}
   end
 end

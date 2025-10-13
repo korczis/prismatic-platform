@@ -25,7 +25,6 @@ defmodule Prismatic.Search.Indexes.LLMMemory do
   def settings do
     %{
       primaryKey: "id",
-
       searchableAttributes: [
         "content",
         "prompt",
@@ -33,7 +32,6 @@ defmodule Prismatic.Search.Indexes.LLMMemory do
         "summary",
         "tags"
       ],
-
       filterableAttributes: [
         "user_id",
         "conversation_id",
@@ -46,14 +44,12 @@ defmodule Prismatic.Search.Indexes.LLMMemory do
         "role",
         "org_id"
       ],
-
       sortableAttributes: [
         "timestamp",
         "tokens",
         "temperature",
         "created_at"
       ],
-
       rankingRules: [
         "words",
         "typo",
@@ -62,7 +58,6 @@ defmodule Prismatic.Search.Indexes.LLMMemory do
         "sort",
         "exactness"
       ],
-
       typoTolerance: %{enabled: true},
       faceting: %{maxValuesPerFacet: 100},
       pagination: %{maxTotalHits: 100_000}

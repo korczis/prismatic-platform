@@ -20,10 +20,11 @@ defmodule Mix.Tasks.Routes.Snapshot do
     Mix.Task.run("compile")
     Mix.Task.run("app.start")
 
-    {opts, _, _} = OptionParser.parse(args,
-      strict: [output: :string],
-      aliases: [o: :output]
-    )
+    {opts, _, _} =
+      OptionParser.parse(args,
+        strict: [output: :string],
+        aliases: [o: :output]
+      )
 
     output_path = opts[:output] || "tmp/routes_snapshot.json"
 

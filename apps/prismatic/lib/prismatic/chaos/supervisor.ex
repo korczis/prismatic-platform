@@ -169,7 +169,10 @@ defmodule Prismatic.Chaos.Supervisor do
             :ok
 
           _ ->
-            Logger.warning("[Chaos Supervisor] InjectorSupervisor not found during emergency stop")
+            Logger.warning(
+              "[Chaos Supervisor] InjectorSupervisor not found during emergency stop"
+            )
+
             :ok
         end
     end

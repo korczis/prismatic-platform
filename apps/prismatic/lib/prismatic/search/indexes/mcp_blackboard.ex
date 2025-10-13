@@ -31,14 +31,16 @@ defmodule Prismatic.Search.Indexes.MCPBlackboard do
   def settings do
     %{
       primaryKey: "id",
-
       searchableAttributes: [
-        "content",          # Priority 1: Main searchable text
-        "frame",            # Priority 2: Frame type
-        "type",             # Priority 3: Message type
-        "tags"              # Priority 4: Tags
+        # Priority 1: Main searchable text
+        "content",
+        # Priority 2: Frame type
+        "frame",
+        # Priority 3: Message type
+        "type",
+        # Priority 4: Tags
+        "tags"
       ],
-
       filterableAttributes: [
         "frame",
         "priority",
@@ -50,22 +52,25 @@ defmodule Prismatic.Search.Indexes.MCPBlackboard do
         "society_id",
         "org_id"
       ],
-
       sortableAttributes: [
         "priority",
         "timestamp",
         "expires_at"
       ],
-
       rankingRules: [
-        "words",            # Match query words
-        "typo",             # Typo tolerance
-        "proximity",        # Word proximity
-        "attribute",        # Attribute priority
-        "sort",             # Custom sorting
-        "exactness"         # Exact matches
+        # Match query words
+        "words",
+        # Typo tolerance
+        "typo",
+        # Word proximity
+        "proximity",
+        # Attribute priority
+        "attribute",
+        # Custom sorting
+        "sort",
+        # Exact matches
+        "exactness"
       ],
-
       typoTolerance: %{
         enabled: true,
         minWordSizeForTypos: %{
@@ -73,17 +78,13 @@ defmodule Prismatic.Search.Indexes.MCPBlackboard do
           twoTypos: 9
         }
       },
-
       faceting: %{
         maxValuesPerFacet: 100
       },
-
       pagination: %{
         maxTotalHits: 10_000
       },
-
       displayedAttributes: ["*"],
-
       distinctAttribute: nil
     }
   end

@@ -271,6 +271,7 @@ defmodule Prismatic.Analytics do
           agent_events: Map.get(distribution, :agent, 0),
           error_events: Map.get(distribution, :error, 0)
         }
+
       {:error, _reason} ->
         %{
           society_events: 0,
@@ -284,7 +285,9 @@ defmodule Prismatic.Analytics do
 
   defp calculate_performance_trends(timeframe) do
     case Prismatic.Analytics.TelemetryAggregator.get_performance_trends(timeframe) do
-      {:ok, trends} -> trends
+      {:ok, trends} ->
+        trends
+
       {:error, _reason} ->
         %{
           throughput_trend: :stable,
@@ -303,17 +306,19 @@ defmodule Prismatic.Analytics do
       # Query telemetry events related to this agent
       case Prismatic.Analytics.TelemetryAggregator.get_recent_events(10000) do
         {:ok, events} ->
-          agent_events = Enum.filter(events, fn {_timestamp, data} ->
-            data[:metadata][:agent_id] == agent_id or
-            data[:metadata][:source_agent] == agent_id
-          end)
+          agent_events =
+            Enum.filter(events, fn {_timestamp, data} ->
+              data[:metadata][:agent_id] == agent_id or
+                data[:metadata][:source_agent] == agent_id
+            end)
 
           # Calculate message volume (events per second * duration)
           event_count = length(agent_events)
           duration_seconds = duration_ms / 1000.0
 
           if duration_seconds > 0 do
-            event_count / duration_seconds * 60.0  # Messages per minute
+            # Messages per minute
+            event_count / duration_seconds * 60.0
           else
             0.0
           end
@@ -334,13 +339,14 @@ defmodule Prismatic.Analytics do
   end
 
   defp get_timeframe_window(timeframe) do
-    duration_ms = case timeframe do
-      :minute -> 60_000
-      :hour -> 3_600_000
-      :day -> 86_400_000
-      :week -> 604_800_000
-      _ -> 3_600_000
-    end
+    duration_ms =
+      case timeframe do
+        :minute -> 60_000
+        :hour -> 3_600_000
+        :day -> 86_400_000
+        :week -> 604_800_000
+        _ -> 3_600_000
+      end
 
     start_time = DateTime.add(DateTime.utc_now(), -div(duration_ms, 1000), :second)
     {start_time, duration_ms}
@@ -353,32 +359,36 @@ defmodule Prismatic.Analytics do
       modalities = Prismatic.Modalities.get_entity_state(:agent, agent_id)
 
       # Calculate volatility for each modality based on change history
-      volatility_map = Enum.reduce(modalities, %{}, fn {modality_key, _current_value}, acc ->
-        # Get modality history
-        history = Prismatic.Modalities.get_modality_history(
-          :agent,
-          agent_id,
-          modality_key,
-          limit: 100
-        )
+      volatility_map =
+        Enum.reduce(modalities, %{}, fn {modality_key, _current_value}, acc ->
+          # Get modality history
+          history =
+            Prismatic.Modalities.get_modality_history(
+              :agent,
+              agent_id,
+              modality_key,
+              limit: 100
+            )
 
-        # Calculate volatility as standard deviation of changes
-        volatility = if length(history) > 1 do
-          values = Enum.map(history, & &1.new_value)
-          calculate_volatility(values)
+          # Calculate volatility as standard deviation of changes
+          volatility =
+            if length(history) > 1 do
+              values = Enum.map(history, & &1.new_value)
+              calculate_volatility(values)
+            else
+              0.0
+            end
+
+          Map.put(acc, modality_key, volatility)
+        end)
+
+      # Calculate overall volatility
+      overall =
+        if map_size(volatility_map) > 0 do
+          Map.values(volatility_map) |> Enum.sum() |> Kernel./(map_size(volatility_map))
         else
           0.0
         end
-
-        Map.put(acc, modality_key, volatility)
-      end)
-
-      # Calculate overall volatility
-      overall = if map_size(volatility_map) > 0 do
-        Map.values(volatility_map) |> Enum.sum() |> Kernel./(map_size(volatility_map))
-      else
-        0.0
-      end
 
       Map.put(volatility_map, :overall, overall)
     rescue
@@ -397,9 +407,12 @@ defmodule Prismatic.Analytics do
   defp calculate_volatility(values) when is_list(values) and length(values) > 1 do
     # Calculate standard deviation as volatility measure
     mean = Enum.sum(values) / length(values)
-    variance = Enum.reduce(values, 0, fn val, acc ->
-      acc + :math.pow(val - mean, 2)
-    end) / length(values)
+
+    variance =
+      Enum.reduce(values, 0, fn val, acc ->
+        acc + :math.pow(val - mean, 2)
+      end) / length(values)
+
     :math.sqrt(variance)
   end
 
@@ -413,25 +426,29 @@ defmodule Prismatic.Analytics do
       # Get trait change events from telemetry
       case Prismatic.Analytics.TelemetryAggregator.get_recent_events(1000) do
         {:ok, events} ->
-          trait_changes = Enum.count(events, fn {_timestamp, data} ->
-            (data[:type] == :trait or data[:metadata][:entity_id] == agent_id) and
-            (data[:event] in [:trait_attached, :trait_detached])
-          end)
+          trait_changes =
+            Enum.count(events, fn {_timestamp, data} ->
+              (data[:type] == :trait or data[:metadata][:entity_id] == agent_id) and
+                data[:event] in [:trait_attached, :trait_detached]
+            end)
 
           # Stability is inverse of change frequency
           # More changes = lower stability
           # Scale: 0-10 changes -> 0.95-0.5 stability
           case trait_changes do
-            0 -> 1.0  # Perfect stability
+            # Perfect stability
+            0 -> 1.0
             1 -> 0.95
             2 -> 0.90
             n when n < 5 -> 0.85
             n when n < 10 -> 0.70
-            _ -> 0.50  # High volatility
+            # High volatility
+            _ -> 0.50
           end
 
         {:error, _} ->
-          0.95  # Default assumption: traits are stable
+          # Default assumption: traits are stable
+          0.95
       end
     rescue
       _ -> 0.95
@@ -452,22 +469,27 @@ defmodule Prismatic.Analytics do
           }
 
         agent ->
-          success_rate = if agent.total_executions > 0 do
-            agent.successful_executions / agent.total_executions
-          else
-            0.0
-          end
-
-          # Quality score based on success rate and average time
-          quality_score = success_rate * 0.7 +
-            (if agent.avg_execution_time_ms do
-              # Lower time = higher quality (capped at 10s optimal)
-              optimal_time = 10_000.0
-              time_quality = min(1.0, optimal_time / max(agent.avg_execution_time_ms, optimal_time))
-              time_quality * 0.3
+          success_rate =
+            if agent.total_executions > 0 do
+              agent.successful_executions / agent.total_executions
             else
               0.0
-            end)
+            end
+
+          # Quality score based on success rate and average time
+          quality_score =
+            success_rate * 0.7 +
+              if agent.avg_execution_time_ms do
+                # Lower time = higher quality (capped at 10s optimal)
+                optimal_time = 10_000.0
+
+                time_quality =
+                  min(1.0, optimal_time / max(agent.avg_execution_time_ms, optimal_time))
+
+                time_quality * 0.3
+              else
+                0.0
+              end
 
           %{
             tasks_completed: agent.successful_executions,
@@ -491,29 +513,33 @@ defmodule Prismatic.Analytics do
     # Calculate collaboration based on society memberships and interactions
     try do
       # Count society memberships
-      membership_count = from(m in Prismatic.Societies.Schema.SocietyMember,
-        where: m.agent_id == ^agent_id and m.status == :active,
-        select: count(m.id)
-      ) |> Repo.one()
+      membership_count =
+        from(m in Prismatic.Societies.Schema.SocietyMember,
+          where: m.agent_id == ^agent_id and m.status == :active,
+          select: count(m.id)
+        )
+        |> Repo.one()
 
       # Collaboration index based on:
       # - Number of societies (more = higher collaboration)
       # - Active participation (from telemetry events)
-      base_score = case membership_count do
-        0 -> 0.0
-        1 -> 0.6
-        2 -> 0.75
-        3 -> 0.85
-        _ -> 0.95
-      end
+      base_score =
+        case membership_count do
+          0 -> 0.0
+          1 -> 0.6
+          2 -> 0.75
+          3 -> 0.85
+          _ -> 0.95
+        end
 
       # Adjust by recent interaction events
       case Prismatic.Analytics.TelemetryAggregator.get_recent_events(500) do
         {:ok, events} ->
-          interaction_events = Enum.count(events, fn {_timestamp, data} ->
-            data[:metadata][:agent_id] == agent_id and
-            data[:type] in [:collaboration, :message, :task_delegation]
-          end)
+          interaction_events =
+            Enum.count(events, fn {_timestamp, data} ->
+              data[:metadata][:agent_id] == agent_id and
+                data[:type] in [:collaboration, :message, :task_delegation]
+            end)
 
           # Boost score based on active interactions
           interaction_boost = min(0.15, interaction_events * 0.01)
@@ -541,7 +567,7 @@ defmodule Prismatic.Analytics do
       focus = Map.get(modalities, :focus, 0.5)
 
       # Calculate cognitive load (0.0 = no load, 1.0 = maximum load)
-      load = (stress * 0.4 + (1.0 - energy) * 0.3 + (1.0 - focus) * 0.3)
+      load = stress * 0.4 + (1.0 - energy) * 0.3 + (1.0 - focus) * 0.3
 
       # Cap between 0.0 and 1.0
       max(0.0, min(1.0, load))
@@ -557,28 +583,31 @@ defmodule Prismatic.Analytics do
       traits = Prismatic.Traits.list_entity_traits(:agent, agent_id)
 
       # Determine primary pattern from strongest trait
-      primary_pattern = if length(traits) > 0 do
-        strongest = Enum.max_by(traits, & &1.strength, fn -> nil end)
-        strongest && strongest.trait.slug |> String.to_atom()
-      else
-        :unknown
-      end
+      primary_pattern =
+        if length(traits) > 0 do
+          strongest = Enum.max_by(traits, & &1.strength, fn -> nil end)
+          strongest && strongest.trait.slug |> String.to_atom()
+        else
+          :unknown
+        end
 
       # Determine secondary pattern from second strongest
-      secondary_pattern = if length(traits) > 1 do
-        sorted = Enum.sort_by(traits, & &1.strength, :desc)
-        second = Enum.at(sorted, 1)
-        second && second.trait.slug |> String.to_atom()
-      else
-        nil
-      end
+      secondary_pattern =
+        if length(traits) > 1 do
+          sorted = Enum.sort_by(traits, & &1.strength, :desc)
+          second = Enum.at(sorted, 1)
+          second && second.trait.slug |> String.to_atom()
+        else
+          nil
+        end
 
       # Pattern strength based on average trait strength
-      pattern_strength = if length(traits) > 0 do
-        Enum.map(traits, & &1.strength) |> Enum.sum() |> Kernel./(length(traits))
-      else
-        0.0
-      end
+      pattern_strength =
+        if length(traits) > 0 do
+          Enum.map(traits, & &1.strength) |> Enum.sum() |> Kernel./(length(traits))
+        else
+          0.0
+        end
 
       # Pattern consistency based on trait stability
       pattern_consistency = calculate_trait_stability(agent_id, timeframe)
@@ -616,26 +645,29 @@ defmodule Prismatic.Analytics do
       # - Task distribution (30%)
       # - Failure rate (30%)
 
-      completion_score = if total_tasks > 0 do
-        completed_tasks / total_tasks
-      else
-        0.0
-      end
+      completion_score =
+        if total_tasks > 0 do
+          completed_tasks / total_tasks
+        else
+          0.0
+        end
 
       # Good distribution: balanced between completed/in_progress
-      distribution_score = if total_tasks > 0 do
-        active_ratio = (completed_tasks + in_progress_tasks) / total_tasks
-        min(1.0, active_ratio)
-      else
-        0.0
-      end
+      distribution_score =
+        if total_tasks > 0 do
+          active_ratio = (completed_tasks + in_progress_tasks) / total_tasks
+          min(1.0, active_ratio)
+        else
+          0.0
+        end
 
       # Low failure rate is good
-      failure_penalty = if total_tasks > 0 do
-        1.0 - (failed_tasks / total_tasks)
-      else
-        1.0
-      end
+      failure_penalty =
+        if total_tasks > 0 do
+          1.0 - failed_tasks / total_tasks
+        else
+          1.0
+        end
 
       efficiency = completion_score * 0.4 + distribution_score * 0.3 + failure_penalty * 0.3
       max(0.0, min(1.0, efficiency))
@@ -684,10 +716,11 @@ defmodule Prismatic.Analytics do
       # Get message volume from telemetry
       case Prismatic.Analytics.TelemetryAggregator.get_recent_events(1000) do
         {:ok, events} ->
-          society_events = Enum.filter(events, fn {_timestamp, data} ->
-            data[:metadata][:society_id] == society_id and
-            data[:type] in [:message, :collaboration, :communication]
-          end)
+          society_events =
+            Enum.filter(events, fn {_timestamp, data} ->
+              data[:metadata][:society_id] == society_id and
+                data[:type] in [:message, :collaboration, :communication]
+            end)
 
           event_count = length(society_events)
 
@@ -695,16 +728,18 @@ defmodule Prismatic.Analytics do
           {_start_time, duration_ms} = get_timeframe_window(timeframe)
           duration_hours = duration_ms / 3_600_000.0
 
-          messages_per_hour = if duration_hours > 0 do
-            event_count / duration_hours
-          else
-            0
-          end
+          messages_per_hour =
+            if duration_hours > 0 do
+              event_count / duration_hours
+            else
+              0
+            end
 
           # Estimate response time and collaboration score
           %{
             messages_per_hour: round(messages_per_hour),
-            response_time: 120,  # TODO: Calculate from message timestamps
+            # TODO: Calculate from message timestamps
+            response_time: 120,
             collaboration_score: min(1.0, messages_per_hour / 100.0)
           }
 
@@ -740,18 +775,20 @@ defmodule Prismatic.Analytics do
       coordination = calculate_coordination_efficiency(society_id, :hour)
 
       # More members = potentially higher collective intelligence
-      member_score = case society_stats.member_count do
-        n when n >= 10 -> 1.0
-        n when n >= 5 -> 0.8
-        n when n >= 3 -> 0.6
-        n when n >= 1 -> 0.4
-        _ -> 0.0
-      end
+      member_score =
+        case society_stats.member_count do
+          n when n >= 10 -> 1.0
+          n when n >= 5 -> 0.8
+          n when n >= 3 -> 0.6
+          n when n >= 1 -> 0.4
+          _ -> 0.0
+        end
 
       knowledge_score = calculate_knowledge_sharing_index(society_id, :hour)
 
-      intelligence = completion_rate * 0.4 + coordination * 0.3 +
-                     member_score * 0.2 + knowledge_score * 0.1
+      intelligence =
+        completion_rate * 0.4 + coordination * 0.3 +
+          member_score * 0.2 + knowledge_score * 0.1
 
       max(0.0, min(1.0, intelligence))
     rescue
@@ -763,10 +800,12 @@ defmodule Prismatic.Analytics do
     # Calculate knowledge sharing effectiveness
     try do
       # Query blackboard frames created by society members
-      member_count = from(m in Prismatic.Societies.Schema.SocietyMember,
-        where: m.society_id == ^society_id and m.status == :active,
-        select: count(m.id)
-      ) |> Repo.one()
+      member_count =
+        from(m in Prismatic.Societies.Schema.SocietyMember,
+          where: m.society_id == ^society_id and m.status == :active,
+          select: count(m.id)
+        )
+        |> Repo.one()
 
       # Knowledge sharing score based on blackboard interactions
       # More interactions = better knowledge sharing
@@ -776,17 +815,18 @@ defmodule Prismatic.Analytics do
 
         _table ->
           # Count frames from this society
-          frame_count = :ets.foldl(
-            fn {_key, frame}, acc ->
-              if frame[:metadata][:society_id] == society_id do
-                acc + 1
-              else
-                acc
-              end
-            end,
-            0,
-            :blackboard_frames
-          )
+          frame_count =
+            :ets.foldl(
+              fn {_key, frame}, acc ->
+                if frame[:metadata][:society_id] == society_id do
+                  acc + 1
+                else
+                  acc
+                end
+              end,
+              0,
+              :blackboard_frames
+            )
 
           # Knowledge sharing: frames per member (capped at 5 frames/member = 1.0)
           if member_count > 0 do
@@ -814,17 +854,19 @@ defmodule Prismatic.Analytics do
       # - Low failure rate (50%)
       # - High completion despite failures (50%)
 
-      failure_resilience = if total_tasks > 0 do
-        1.0 - (failed_tasks / total_tasks)
-      else
-        1.0
-      end
+      failure_resilience =
+        if total_tasks > 0 do
+          1.0 - failed_tasks / total_tasks
+        else
+          1.0
+        end
 
-      completion_resilience = if total_tasks > 0 do
-        completed_tasks / total_tasks
-      else
-        0.0
-      end
+      completion_resilience =
+        if total_tasks > 0 do
+          completed_tasks / total_tasks
+        else
+          0.0
+        end
 
       resilience = failure_resilience * 0.5 + completion_resilience * 0.5
       max(0.0, min(1.0, resilience))
@@ -882,23 +924,25 @@ defmodule Prismatic.Analytics do
           agent_id: a.agent_key,
           name: a.name,
           type: a.type,
-          success_rate: fragment(
-            "CASE WHEN ? > 0 THEN CAST(? AS FLOAT) / ? ELSE 0 END",
-            a.total_executions,
-            a.successful_executions,
-            a.total_executions
-          ),
+          success_rate:
+            fragment(
+              "CASE WHEN ? > 0 THEN CAST(? AS FLOAT) / ? ELSE 0 END",
+              a.total_executions,
+              a.successful_executions,
+              a.total_executions
+            ),
           total_executions: a.successful_executions,
           avg_time_ms: a.avg_execution_time_ms,
           health_score: a.health_score
         },
         order_by: [
-          desc: fragment(
-            "CASE WHEN ? > 0 THEN CAST(? AS FLOAT) / ? ELSE 0 END",
-            a.total_executions,
-            a.successful_executions,
-            a.total_executions
-          ),
+          desc:
+            fragment(
+              "CASE WHEN ? > 0 THEN CAST(? AS FLOAT) / ? ELSE 0 END",
+              a.total_executions,
+              a.successful_executions,
+              a.total_executions
+            ),
           desc: a.successful_executions
         ],
         limit: ^limit
@@ -920,7 +964,9 @@ defmodule Prismatic.Analytics do
 
   defp get_error_trends(timeframe) do
     case Prismatic.Analytics.TelemetryAggregator.get_error_trends(timeframe) do
-      {:ok, trends} -> trends
+      {:ok, trends} ->
+        trends
+
       {:error, _reason} ->
         %{
           current_rate: 0.0,
@@ -933,7 +979,9 @@ defmodule Prismatic.Analytics do
 
   defp get_throughput_trends(timeframe) do
     case Prismatic.Analytics.TelemetryAggregator.get_throughput_trends(timeframe) do
-      {:ok, trends} -> trends
+      {:ok, trends} ->
+        trends
+
       {:error, _reason} ->
         %{
           current_rate: 0.0,
@@ -949,10 +997,12 @@ defmodule Prismatic.Analytics do
     current_resources = get_resource_utilization()
 
     prev_key = :"resource_utilization_#{timeframe}_prev"
-    previous_resources = case :persistent_term.get(prev_key, nil) do
-      nil -> current_resources
-      prev -> prev
-    end
+
+    previous_resources =
+      case :persistent_term.get(prev_key, nil) do
+        nil -> current_resources
+        prev -> prev
+      end
 
     # Store current for next comparison
     :persistent_term.put(prev_key, current_resources)
@@ -960,8 +1010,10 @@ defmodule Prismatic.Analytics do
     %{
       cpu_trend: calculate_resource_trend(current_resources.cpu, previous_resources.cpu),
       memory_trend: calculate_resource_trend(current_resources.memory, previous_resources.memory),
-      storage_trend: calculate_resource_trend(current_resources.storage, previous_resources.storage),
-      network_trend: calculate_resource_trend(current_resources.network, previous_resources.network)
+      storage_trend:
+        calculate_resource_trend(current_resources.storage, previous_resources.storage),
+      network_trend:
+        calculate_resource_trend(current_resources.network, previous_resources.network)
     }
   end
 
@@ -1007,7 +1059,6 @@ defmodule Prismatic.Analytics do
     # TODO: Count actual blackboard frames
     case Prismatic.Blackboard.get_stats() do
       stats -> stats.total_frames
-      _ -> 0
     end
   rescue
     _ -> 0

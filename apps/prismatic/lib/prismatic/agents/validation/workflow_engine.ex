@@ -430,6 +430,36 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
   end
 
   @impl true
+  def handle_call({:register_workflow, workflow_name, workflow_definition}, _from, state) do
+    case validate_workflow_definition_internal(workflow_definition) do
+      :ok ->
+        updated_registry = Map.put(state.workflow_registry, workflow_name, workflow_definition)
+        updated_state = %{state | workflow_registry: updated_registry}
+
+        Logger.info("Registered custom workflow: #{workflow_name}")
+        {:reply, :ok, updated_state}
+
+      {:error, validation_errors} ->
+        {:reply, {:error, {:invalid_workflow, validation_errors}}, state}
+    end
+  end
+
+  @impl true
+  def handle_call({:unregister_workflow, workflow_name}, _from, state) do
+    updated_registry = Map.delete(state.workflow_registry, workflow_name)
+    updated_state = %{state | workflow_registry: updated_registry}
+
+    Logger.info("Unregistered workflow: #{workflow_name}")
+    {:reply, :ok, updated_state}
+  end
+
+  @impl true
+  def handle_call(:list_workflows, _from, state) do
+    workflow_names = Map.keys(state.workflow_registry)
+    {:reply, {:ok, workflow_names}, state}
+  end
+
+  @impl true
   def handle_cast({:workflow_completed, workflow_id, result}, state) do
     case Map.get(state.active_workflows, workflow_id) do
       nil ->
@@ -537,6 +567,24 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
 
         # Publish step failure to blackboard
         publish_step_event(workflow_id, step_id, :failed, error)
+
+        {:noreply, updated_state}
+    end
+  end
+
+  @impl true
+  def handle_cast({:workflow_state_changed, workflow_id, new_state}, state) do
+    case Map.get(state.active_workflows, workflow_id) do
+      nil ->
+        {:noreply, state}
+
+      workflow_context ->
+        updated_context = %{workflow_context | execution_state: new_state}
+
+        updated_state = %{
+          state
+          | active_workflows: Map.put(state.active_workflows, workflow_id, updated_context)
+        }
 
         {:noreply, updated_state}
     end
@@ -1433,53 +1481,5 @@ defmodule Prismatic.Agents.Validation.WorkflowEngine do
   @spec list_workflows() :: {:ok, list()}
   def list_workflows do
     GenServer.call(__MODULE__, :list_workflows)
-  end
-
-  @impl true
-  def handle_call({:register_workflow, workflow_name, workflow_definition}, _from, state) do
-    case validate_workflow_definition_internal(workflow_definition) do
-      :ok ->
-        updated_registry = Map.put(state.workflow_registry, workflow_name, workflow_definition)
-        updated_state = %{state | workflow_registry: updated_registry}
-
-        Logger.info("Registered custom workflow: #{workflow_name}")
-        {:reply, :ok, updated_state}
-
-      {:error, validation_errors} ->
-        {:reply, {:error, {:invalid_workflow, validation_errors}}, state}
-    end
-  end
-
-  @impl true
-  def handle_call({:unregister_workflow, workflow_name}, _from, state) do
-    updated_registry = Map.delete(state.workflow_registry, workflow_name)
-    updated_state = %{state | workflow_registry: updated_registry}
-
-    Logger.info("Unregistered workflow: #{workflow_name}")
-    {:reply, :ok, updated_state}
-  end
-
-  @impl true
-  def handle_call(:list_workflows, _from, state) do
-    workflow_names = Map.keys(state.workflow_registry)
-    {:reply, {:ok, workflow_names}, state}
-  end
-
-  @impl true
-  def handle_cast({:workflow_state_changed, workflow_id, new_state}, state) do
-    case Map.get(state.active_workflows, workflow_id) do
-      nil ->
-        {:noreply, state}
-
-      workflow_context ->
-        updated_context = %{workflow_context | execution_state: new_state}
-
-        updated_state = %{
-          state
-          | active_workflows: Map.put(state.active_workflows, workflow_id, updated_context)
-        }
-
-        {:noreply, updated_state}
-    end
   end
 end

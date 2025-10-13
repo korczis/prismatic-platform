@@ -165,7 +165,14 @@ defmodule Prismatic.Social.Trait do
 
   # Private helper to detect content changes (excludes version, timestamps)
   defp content_changed?(existing, attrs) do
-    fields_to_compare = [:name, :category, :description, :specification, :interactions, :use_cases]
+    fields_to_compare = [
+      :name,
+      :category,
+      :description,
+      :specification,
+      :interactions,
+      :use_cases
+    ]
 
     Enum.any?(fields_to_compare, fn field ->
       Map.get(attrs, field) != Map.get(existing, field)

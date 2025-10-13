@@ -144,32 +144,35 @@ defmodule Prismatic.MCP.Router do
     strategy = Keyword.get(opts, :strategy, @default_strategy)
     exclude = Keyword.get(opts, :exclude, [])
 
-    result = case strategy do
-      :round_robin ->
-        route_round_robin(state, exclude)
+    result =
+      case strategy do
+        :round_robin ->
+          route_round_robin(state, exclude)
 
-      :least_connections ->
-        route_least_connections(exclude)
+        :least_connections ->
+          route_least_connections(exclude)
 
-      :weighted ->
-        route_weighted(state, exclude)
+        :weighted ->
+          route_weighted(state, exclude)
 
-      :capability ->
-        route_by_capability(opts, exclude)
+        :capability ->
+          route_by_capability(opts, exclude)
 
-      :health_aware ->
-        route_health_aware(exclude)
+        :health_aware ->
+          route_health_aware(exclude)
 
-      _ ->
-        {:error, :invalid_strategy}
-    end
+        _ ->
+          {:error, :invalid_strategy}
+      end
 
-    new_state = case {strategy, result} do
-      {:round_robin, {:ok, _instance_id}} ->
-        %{state | round_robin_index: state.round_robin_index + 1}
-      _ ->
-        state
-    end
+    new_state =
+      case {strategy, result} do
+        {:round_robin, {:ok, _instance_id}} ->
+          %{state | round_robin_index: state.round_robin_index + 1}
+
+        _ ->
+          state
+      end
 
     {:reply, result, new_state}
   end
@@ -219,12 +222,12 @@ defmodule Prismatic.MCP.Router do
     new_avg = (current_avg * metrics.total_requests + duration_ms) / new_total
 
     updated = %{
-      metrics |
-      active_connections: max(0, metrics.active_connections - 1),
-      total_requests: new_total,
-      total_errors: new_errors,
-      avg_response_time_ms: new_avg,
-      error_rate: new_errors / new_total
+      metrics
+      | active_connections: max(0, metrics.active_connections - 1),
+        total_requests: new_total,
+        total_errors: new_errors,
+        avg_response_time_ms: new_avg,
+        error_rate: new_errors / new_total
     }
 
     :ets.insert(@table_name, {instance_id, updated})
@@ -262,12 +265,13 @@ defmodule Prismatic.MCP.Router do
 
       instances ->
         # Find instance with least active connections
-        instance = Enum.min_by(instances, fn inst ->
-          case get_instance_metrics(inst.id) do
-            {:ok, metrics} -> metrics.active_connections
-            {:error, :not_found} -> 0
-          end
-        end)
+        instance =
+          Enum.min_by(instances, fn inst ->
+            case get_instance_metrics(inst.id) do
+              {:ok, metrics} -> metrics.active_connections
+              {:error, :not_found} -> 0
+            end
+          end)
 
         {:ok, instance.id}
     end
@@ -280,14 +284,16 @@ defmodule Prismatic.MCP.Router do
 
       instances ->
         # Build weighted list
-        weighted_instances = Enum.flat_map(instances, fn inst ->
-          weight = case get_instance_metrics(inst.id) do
-            {:ok, metrics} -> Map.get(metrics, :weight, 1)
-            {:error, :not_found} -> 1
-          end
+        weighted_instances =
+          Enum.flat_map(instances, fn inst ->
+            weight =
+              case get_instance_metrics(inst.id) do
+                {:ok, metrics} -> Map.get(metrics, :weight, 1)
+                {:error, :not_found} -> 1
+              end
 
-          List.duplicate(inst, weight)
-        end)
+            List.duplicate(inst, weight)
+          end)
 
         if weighted_instances == [] do
           {:error, :no_instances}
@@ -306,10 +312,11 @@ defmodule Prismatic.MCP.Router do
 
     if capability_name do
       # Find instances with required capability
-      capable_instances = Capability.find_instances(capability_name,
-        version: version,
-        features: features
-      )
+      capable_instances =
+        Capability.find_instances(capability_name,
+          version: version,
+          features: features
+        )
 
       # Filter out excluded instances
       available = Enum.reject(capable_instances, fn id -> id in exclude end)
@@ -330,14 +337,16 @@ defmodule Prismatic.MCP.Router do
 
       instances ->
         # Sort by error rate (ascending) and response time (ascending)
-        sorted = Enum.sort_by(instances, fn inst ->
-          case get_instance_metrics(inst.id) do
-            {:ok, metrics} ->
-              {metrics.error_rate, metrics.avg_response_time_ms}
-            {:error, :not_found} ->
-              {0.0, 0.0}
-          end
-        end)
+        sorted =
+          Enum.sort_by(instances, fn inst ->
+            case get_instance_metrics(inst.id) do
+              {:ok, metrics} ->
+                {metrics.error_rate, metrics.avg_response_time_ms}
+
+              {:error, :not_found} ->
+                {0.0, 0.0}
+            end
+          end)
 
         instance = hd(sorted)
         {:ok, instance.id}

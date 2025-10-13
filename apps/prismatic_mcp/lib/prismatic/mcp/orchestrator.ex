@@ -27,9 +27,12 @@ defmodule Prismatic.MCP.Orchestrator do
 
   alias Prismatic.MCP.{Context, PubSub, Capability}
 
-  @heartbeat_interval 10_000  # 10 seconds
-  @leader_timeout 30_000      # 30 seconds
-  @election_timeout 5_000     # 5 seconds
+  # 10 seconds
+  @heartbeat_interval 10_000
+  # 30 seconds
+  @leader_timeout 30_000
+  # 5 seconds
+  @election_timeout 5_000
 
   # Client API
 
@@ -149,29 +152,32 @@ defmodule Prismatic.MCP.Orchestrator do
       {:reply, {:error, :not_leader}, state}
     else
       # Find suitable worker based on task requirements
-      result = case find_suitable_worker(task, state) do
-        {:ok, worker_id} ->
-          # Store task assignment
-          task_id = Map.get(task, :id, generate_task_id())
-          task_info = Map.merge(task, %{
-            assigned_to: worker_id,
-            assigned_at: DateTime.utc_now(),
-            status: :assigned
-          })
+      result =
+        case find_suitable_worker(task, state) do
+          {:ok, worker_id} ->
+            # Store task assignment
+            task_id = Map.get(task, :id, generate_task_id())
 
-          Context.put("task:#{task_id}", task_info, namespace: "task")
+            task_info =
+              Map.merge(task, %{
+                assigned_to: worker_id,
+                assigned_at: DateTime.utc_now(),
+                status: :assigned
+              })
 
-          # Broadcast task assignment
-          PubSub.broadcast_coordination(:task_assigned, %{
-            task_id: task_id,
-            worker_id: worker_id
-          })
+            Context.put("task:#{task_id}", task_info, namespace: "task")
 
-          {:ok, worker_id}
+            # Broadcast task assignment
+            PubSub.broadcast_coordination(:task_assigned, %{
+              task_id: task_id,
+              worker_id: worker_id
+            })
 
-        error ->
-          error
-      end
+            {:ok, worker_id}
+
+          error ->
+            error
+        end
 
       {:reply, result, state}
     end
@@ -179,14 +185,15 @@ defmodule Prismatic.MCP.Orchestrator do
 
   @impl true
   def handle_call(:list_workers, _from, state) do
-    workers = Enum.map(state.workers, fn {id, info} ->
-      %{
-        instance_id: id,
-        status: worker_status(info),
-        last_heartbeat: info.last_heartbeat,
-        capabilities: info.capabilities
-      }
-    end)
+    workers =
+      Enum.map(state.workers, fn {id, info} ->
+        %{
+          instance_id: id,
+          status: worker_status(info),
+          last_heartbeat: info.last_heartbeat,
+          capabilities: info.capabilities
+        }
+      end)
 
     {:reply, workers, state}
   end
@@ -215,11 +222,15 @@ defmodule Prismatic.MCP.Orchestrator do
       # Become leader
       Logger.info("Becoming leader (term #{term})")
 
-      Context.put("orchestrator:leader", %{
-        instance_id: state.instance_id,
-        term: term,
-        elected_at: DateTime.utc_now()
-      }, namespace: "config")
+      Context.put(
+        "orchestrator:leader",
+        %{
+          instance_id: state.instance_id,
+          term: term,
+          elected_at: DateTime.utc_now()
+        },
+        namespace: "config"
+      )
 
       PubSub.broadcast_coordination(:leader_elected, %{
         leader: state.instance_id,
@@ -245,9 +256,12 @@ defmodule Prismatic.MCP.Orchestrator do
 
       # Check worker health
       now = DateTime.utc_now()
-      healthy_workers = Enum.filter(state.workers, fn {_id, info} ->
-        DateTime.diff(now, info.last_heartbeat, :millisecond) < @leader_timeout
-      end) |> Enum.into(%{})
+
+      healthy_workers =
+        Enum.filter(state.workers, fn {_id, info} ->
+          DateTime.diff(now, info.last_heartbeat, :millisecond) < @leader_timeout
+        end)
+        |> Enum.into(%{})
 
       schedule_leader_heartbeat()
 
@@ -267,6 +281,7 @@ defmodule Prismatic.MCP.Orchestrator do
 
         last_seen ->
           now = DateTime.utc_now()
+
           if DateTime.diff(now, last_seen, :millisecond) > @leader_timeout do
             Logger.warning("Leader timeout, starting election")
             trigger_election()
@@ -310,13 +325,14 @@ defmodule Prismatic.MCP.Orchestrator do
       # Become worker and send heartbeat
       schedule_worker_heartbeat()
 
-      {:noreply, %{
-        state |
-        role: :worker,
-        leader_id: leader_id,
-        election_term: term,
-        last_leader_seen: DateTime.utc_now()
-      }}
+      {:noreply,
+       %{
+         state
+         | role: :worker,
+           leader_id: leader_id,
+           election_term: term,
+           last_leader_seen: DateTime.utc_now()
+       }}
     else
       {:noreply, state}
     end
@@ -361,18 +377,19 @@ defmodule Prismatic.MCP.Orchestrator do
     requirements = Map.get(task, :requirements, %{})
 
     # Filter workers by capability if required
-    suitable_workers = if Map.has_key?(requirements, :capability) do
-      cap_name = requirements.capability
-      cap_version = Map.get(requirements, :version)
+    suitable_workers =
+      if Map.has_key?(requirements, :capability) do
+        cap_name = requirements.capability
+        cap_version = Map.get(requirements, :version)
 
-      capable_instances = Capability.find_instances(cap_name, version: cap_version)
+        capable_instances = Capability.find_instances(cap_name, version: cap_version)
 
-      state.workers
-      |> Enum.filter(fn {id, _info} -> id in capable_instances end)
-      |> Enum.into(%{})
-    else
-      state.workers
-    end
+        state.workers
+        |> Enum.filter(fn {id, _info} -> id in capable_instances end)
+        |> Enum.into(%{})
+      else
+        state.workers
+      end
 
     case Map.keys(suitable_workers) do
       [] -> {:error, :no_suitable_workers}

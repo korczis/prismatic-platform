@@ -192,13 +192,15 @@ defmodule Prismatic.MCP.Discovery do
     case :ets.lookup(@table_name, instance_id) do
       [{^instance_id, instance}] ->
         now = DateTime.utc_now()
+
         updated = %{
-          instance |
-          status: :online,
-          last_seen: now,
-          last_health_check: now,
-          health_check_failures: 0
+          instance
+          | status: :online,
+            last_seen: now,
+            last_health_check: now,
+            health_check_failures: 0
         }
+
         :ets.insert(@table_name, {instance_id, updated})
         Logger.debug("Instance #{instance_id} health check: OK")
 
@@ -224,12 +226,14 @@ defmodule Prismatic.MCP.Discovery do
     case :ets.lookup(@table_name, instance_id) do
       [{^instance_id, instance}] ->
         now = DateTime.utc_now()
+
         updated = %{
-          instance |
-          status: :offline,
-          last_health_check: now,
-          health_check_failures: instance.health_check_failures + 1
+          instance
+          | status: :offline,
+            last_health_check: now,
+            health_check_failures: instance.health_check_failures + 1
         }
+
         :ets.insert(@table_name, {instance_id, updated})
         Logger.warning("Instance #{instance_id} health check failed: #{inspect(reason)}")
 
@@ -240,7 +244,9 @@ defmodule Prismatic.MCP.Discovery do
         )
 
         # Broadcast health check failure via PubSub
-        Prismatic.MCP.PubSub.broadcast_health_check(instance_id, :offline, %{reason: inspect(reason)})
+        Prismatic.MCP.PubSub.broadcast_health_check(instance_id, :offline, %{
+          reason: inspect(reason)
+        })
 
       [] ->
         Logger.warning("Health check result for unknown instance: #{instance_id}")
@@ -274,6 +280,6 @@ defmodule Prismatic.MCP.Discovery do
   end
 
   defp generate_id do
-    "mcp-" <> :crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower)
+    ("mcp-" <> :crypto.strong_rand_bytes(8)) |> Base.encode16(case: :lower)
   end
 end

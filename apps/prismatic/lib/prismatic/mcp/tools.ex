@@ -1245,7 +1245,8 @@ defmodule Prismatic.MCP.Tools do
   defp routes_snapshot_tool do
     %{
       name: "routes.snapshot",
-      description: "Generate JSON snapshot of all Phoenix routes using direct BEAM introspection (Phoenix.Router.routes/1)",
+      description:
+        "Generate JSON snapshot of all Phoenix routes using direct BEAM introspection (Phoenix.Router.routes/1)",
       category: "routes_diagnostics",
       requires_auth: false,
       requires_exec_permission: false,
@@ -1257,7 +1258,11 @@ defmodule Prismatic.MCP.Tools do
       output_schema: %{
         type: "object",
         properties: %{
-          generated_at: %{type: "string", format: "date-time", description: "Timestamp when snapshot was generated"},
+          generated_at: %{
+            type: "string",
+            format: "date-time",
+            description: "Timestamp when snapshot was generated"
+          },
           total_routes: %{type: "integer", description: "Total number of routes"},
           routes: %{
             type: "array",
@@ -1282,7 +1287,8 @@ defmodule Prismatic.MCP.Tools do
   defp routes_coverage_tool do
     %{
       name: "routes.coverage",
-      description: "Analyze test coverage for Phoenix routes - identify which routes have tests and which don't",
+      description:
+        "Analyze test coverage for Phoenix routes - identify which routes have tests and which don't",
       category: "routes_diagnostics",
       requires_auth: false,
       requires_exec_permission: false,
@@ -1297,7 +1303,10 @@ defmodule Prismatic.MCP.Tools do
           total_routes: %{type: "integer", description: "Total number of routes analyzed"},
           covered_routes: %{type: "integer", description: "Number of routes with tests"},
           uncovered_routes: %{type: "integer", description: "Number of routes without tests"},
-          coverage_percentage: %{type: "number", description: "Percentage of routes with test coverage"},
+          coverage_percentage: %{
+            type: "number",
+            description: "Percentage of routes with test coverage"
+          },
           routes: %{
             type: "array",
             items: %{
@@ -1334,7 +1343,8 @@ defmodule Prismatic.MCP.Tools do
   defp routes_scaffold_tool do
     %{
       name: "routes.scaffold",
-      description: "Get information about routes without test coverage - use CLI 'mix routes.scaffold' to generate actual test files",
+      description:
+        "Get information about routes without test coverage - use CLI 'mix routes.scaffold' to generate actual test files",
       category: "routes_diagnostics",
       requires_auth: false,
       requires_exec_permission: false,
@@ -1373,14 +1383,18 @@ defmodule Prismatic.MCP.Tools do
   defp mcp_blackboard_put_tool do
     %{
       name: "blackboard.put",
-      description: "Put message on Blackboard frame - enables Claude instances to share data via the Blackboard pattern",
+      description:
+        "Put message on Blackboard frame - enables Claude instances to share data via the Blackboard pattern",
       category: "mcp_communication",
       requires_auth: true,
       requires_exec_permission: false,
       input_schema: %{
         type: "object",
         properties: %{
-          frame: %{type: "string", description: "Blackboard frame name (e.g., 'agents', 'tasks', 'coordination')"},
+          frame: %{
+            type: "string",
+            description: "Blackboard frame name (e.g., 'agents', 'tasks', 'coordination')"
+          },
           key: %{type: "string", description: "Message key/identifier"},
           value: %{type: "object", description: "Message payload (any JSON object)"},
           metadata: %{
@@ -1410,7 +1424,8 @@ defmodule Prismatic.MCP.Tools do
   defp mcp_blackboard_get_tool do
     %{
       name: "blackboard.get",
-      description: "Get message from Blackboard frame - retrieve shared data posted by other Claude instances",
+      description:
+        "Get message from Blackboard frame - retrieve shared data posted by other Claude instances",
       category: "mcp_communication",
       requires_auth: true,
       requires_exec_permission: false,
@@ -1439,7 +1454,8 @@ defmodule Prismatic.MCP.Tools do
   defp mcp_blackboard_query_tool do
     %{
       name: "blackboard.query",
-      description: "Query Blackboard frame for messages - search and filter shared data with advanced criteria",
+      description:
+        "Query Blackboard frame for messages - search and filter shared data with advanced criteria",
       category: "mcp_communication",
       requires_auth: true,
       requires_exec_permission: false,
@@ -1453,7 +1469,11 @@ defmodule Prismatic.MCP.Tools do
             properties: %{
               tags: %{type: "array", items: %{type: "string"}, description: "Filter by tags"},
               priority: %{type: "string", description: "Filter by priority"},
-              since: %{type: "string", format: "date-time", description: "Messages since timestamp"}
+              since: %{
+                type: "string",
+                format: "date-time",
+                description: "Messages since timestamp"
+              }
             }
           },
           limit: %{type: "integer", default: 100, description: "Maximum results to return"}
@@ -1486,7 +1506,8 @@ defmodule Prismatic.MCP.Tools do
   defp mcp_pubsub_pub_tool do
     %{
       name: "pubsub.pub",
-      description: "Publish event to PubSub topic - broadcast messages to all subscribed Claude instances in real-time",
+      description:
+        "Publish event to PubSub topic - broadcast messages to all subscribed Claude instances in real-time",
       category: "mcp_communication",
       requires_auth: true,
       requires_exec_permission: false,
@@ -1496,7 +1517,10 @@ defmodule Prismatic.MCP.Tools do
           topic: %{type: "string", description: "PubSub topic (must start with 'mcp:')"},
           event_type: %{type: "string", description: "Event type identifier"},
           data: %{type: "object", description: "Event payload"},
-          correlation_id: %{type: "string", description: "Optional correlation ID for request tracking"},
+          correlation_id: %{
+            type: "string",
+            description: "Optional correlation ID for request tracking"
+          },
           reply_to: %{type: "string", description: "Optional reply-to topic for response routing"}
         },
         required: ["topic", "event_type", "data"]
@@ -1517,7 +1541,8 @@ defmodule Prismatic.MCP.Tools do
   defp mcp_pubsub_sub_tool do
     %{
       name: "pubsub.sub",
-      description: "Subscribe to PubSub topic - receive real-time events from other Claude instances",
+      description:
+        "Subscribe to PubSub topic - receive real-time events from other Claude instances",
       category: "mcp_communication",
       requires_auth: true,
       requires_exec_permission: false,
@@ -1572,17 +1597,25 @@ defmodule Prismatic.MCP.Tools do
   defp mcp_agent_invoke_tool do
     %{
       name: "agent.invoke",
-      description: "Invoke specialized agent for task execution - delegate work to 180+ domain experts with automatic agent selection",
+      description:
+        "Invoke specialized agent for task execution - delegate work to 180+ domain experts with automatic agent selection",
       category: "mcp_communication",
       requires_auth: true,
       requires_exec_permission: true,
       input_schema: %{
         type: "object",
         properties: %{
-          agent_name: %{type: "string", description: "Agent identifier or 'auto' for automatic selection"},
+          agent_name: %{
+            type: "string",
+            description: "Agent identifier or 'auto' for automatic selection"
+          },
           task: %{type: "string", description: "Task description for the agent"},
           args: %{type: "object", description: "Task-specific arguments"},
-          timeout_ms: %{type: "integer", default: 300000, description: "Execution timeout in milliseconds"},
+          timeout_ms: %{
+            type: "integer",
+            default: 300_000,
+            description: "Execution timeout in milliseconds"
+          },
           correlation_id: %{type: "string", description: "Optional correlation ID for tracking"}
         },
         required: ["task"]
@@ -1604,21 +1637,28 @@ defmodule Prismatic.MCP.Tools do
   defp mcp_chat_post_tool do
     %{
       name: "chat.post",
-      description: "Post message to chat channel - send visible messages to UI chat that users can see, creating transparency in multi-instance coordination",
+      description:
+        "Post message to chat channel - send visible messages to UI chat that users can see, creating transparency in multi-instance coordination",
       category: "mcp_communication",
       requires_auth: true,
       requires_exec_permission: false,
       input_schema: %{
         type: "object",
         properties: %{
-          channel: %{type: "string", description: "Chat channel identifier (e.g., 'general', 'coordination', 'debug')"},
+          channel: %{
+            type: "string",
+            description: "Chat channel identifier (e.g., 'general', 'coordination', 'debug')"
+          },
           text: %{type: "string", description: "Message text content"},
           metadata: %{
             type: "object",
             description: "Optional metadata",
             properties: %{
               instance_id: %{type: "string", description: "Sender instance ID"},
-              message_type: %{type: "string", enum: ["info", "status", "warning", "success", "error"]},
+              message_type: %{
+                type: "string",
+                enum: ["info", "status", "warning", "success", "error"]
+              },
               attachments: %{type: "array", items: %{type: "object"}}
             }
           }

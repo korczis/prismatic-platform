@@ -298,7 +298,11 @@ defmodule Prismatic.Chaos.Injectors.ProcessKill do
             total_recovery_ms = DateTime.diff(resolved_at, injection.injected_at, :millisecond)
 
             # Calculate resilience score
-            resilience_score = calculate_resilience_score(mttd_ms: DateTime.diff(detected_at, injection.injected_at, :millisecond), mttr_ms: mttr_ms)
+            resilience_score =
+              calculate_resilience_score(
+                mttd_ms: DateTime.diff(detected_at, injection.injected_at, :millisecond),
+                mttr_ms: mttr_ms
+              )
 
             Logger.info(
               "[ProcessKill Injector] Process recovered",

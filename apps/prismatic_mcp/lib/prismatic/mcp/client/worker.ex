@@ -27,9 +27,12 @@ defmodule Prismatic.MCP.Client.Worker do
   @max_retries 3
 
   # Circuit breaker configuration
-  @circuit_breaker_window 60_000  # 60 seconds
-  @circuit_breaker_threshold 5    # Max failures before opening
-  @circuit_breaker_refresh 30_000 # 30 seconds recovery time
+  # 60 seconds
+  @circuit_breaker_window 60_000
+  # Max failures before opening
+  @circuit_breaker_threshold 5
+  # 30 seconds recovery time
+  @circuit_breaker_refresh 30_000
 
   # Client API
 
@@ -88,6 +91,7 @@ defmodule Prismatic.MCP.Client.Worker do
     case :fuse.install(fuse_name, fuse_opts) do
       :ok ->
         Logger.debug("Circuit breaker installed: #{fuse_name}")
+
       {:error, :already_installed} ->
         :ok
     end
@@ -112,44 +116,47 @@ defmodule Prismatic.MCP.Client.Worker do
     :telemetry.execute([:mcp, :worker, :request, :start], %{}, metadata)
 
     # Check circuit breaker status
-    result = case :fuse.ask(state.fuse, :sync) do
-      :ok ->
-        # Circuit is closed - make request
-        try do
-          case make_request(state.client, method, url, body, timeout) do
-            {:ok, _} = success ->
-              # Success - reset fuse if it was in retry mode
-              :fuse.reset(state.fuse)
-              :telemetry.execute([:mcp, :worker, :circuit_breaker, :success], %{}, metadata)
-              success
+    result =
+      case :fuse.ask(state.fuse, :sync) do
+        :ok ->
+          # Circuit is closed - make request
+          try do
+            case make_request(state.client, method, url, body, timeout) do
+              {:ok, _} = success ->
+                # Success - reset fuse if it was in retry mode
+                :fuse.reset(state.fuse)
+                :telemetry.execute([:mcp, :worker, :circuit_breaker, :success], %{}, metadata)
+                success
 
-            {:error, _, _} = error ->
-              # Failure - record in circuit breaker
+              {:error, _, _} = error ->
+                # Failure - record in circuit breaker
+                :fuse.melt(state.fuse)
+                :telemetry.execute([:mcp, :worker, :circuit_breaker, :failure], %{}, metadata)
+                error
+            end
+          rescue
+            error ->
+              Logger.error("MCP request failed: #{inspect(error)}")
               :fuse.melt(state.fuse)
               :telemetry.execute([:mcp, :worker, :circuit_breaker, :failure], %{}, metadata)
-              error
+              {:error, :request_failed, inspect(error)}
           end
-        rescue
-          error ->
-            Logger.error("MCP request failed: #{inspect(error)}")
-            :fuse.melt(state.fuse)
-            :telemetry.execute([:mcp, :worker, :circuit_breaker, :failure], %{}, metadata)
-            {:error, :request_failed, inspect(error)}
-        end
 
-      :blown ->
-        # Circuit is open - fail fast
-        Logger.warning("Circuit breaker open for #{state.fuse}, failing fast")
-        :telemetry.execute([:mcp, :worker, :circuit_breaker, :open], %{}, metadata)
-        {:error, :circuit_open, "Circuit breaker is open, instance unavailable"}
-    end
+        :blown ->
+          # Circuit is open - fail fast
+          Logger.warning("Circuit breaker open for #{state.fuse}, failing fast")
+          :telemetry.execute([:mcp, :worker, :circuit_breaker, :open], %{}, metadata)
+          {:error, :circuit_open, "Circuit breaker is open, instance unavailable"}
+      end
 
     duration = System.monotonic_time() - start_time
-    result_type = case result do
-      {:ok, _} -> :success
-      {:error, :circuit_open, _} -> :circuit_open
-      _ -> :error
-    end
+
+    result_type =
+      case result do
+        {:ok, _} -> :success
+        {:error, :circuit_open, _} -> :circuit_open
+        _ -> :error
+      end
 
     :telemetry.execute(
       [:mcp, :worker, :request, :stop],

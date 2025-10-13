@@ -559,7 +559,7 @@ defmodule Prismatic.MCP.Introspection do
     error -> {:error, error}
   end
 
-  defp do_list_genservers(opts \\ []) do
+  defp do_list_genservers(opts) do
     filter = opts[:filter]
 
     processes =

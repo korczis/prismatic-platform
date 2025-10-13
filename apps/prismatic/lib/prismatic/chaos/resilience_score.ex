@@ -77,14 +77,20 @@ defmodule Prismatic.Chaos.ResilienceScore do
   @acceptable_mttr 5000
 
   # Error rate thresholds
-  @excellent_error_rate 0.001  # 0.1%
-  @good_error_rate 0.01  # 1%
-  @acceptable_error_rate 0.05  # 5%
+  # 0.1%
+  @excellent_error_rate 0.001
+  # 1%
+  @good_error_rate 0.01
+  # 5%
+  @acceptable_error_rate 0.05
 
   # Data corruption thresholds
-  @excellent_corruption 0.01  # 1%
-  @good_corruption 0.05  # 5%
-  @acceptable_corruption 0.15  # 15%
+  # 1%
+  @excellent_corruption 0.01
+  # 5%
+  @good_corruption 0.05
+  # 15%
+  @acceptable_corruption 0.15
 
   @doc """
   Calculates ResilienceScore from chaos injection results.
@@ -167,8 +173,9 @@ defmodule Prismatic.Chaos.ResilienceScore do
   @spec trend([{DateTime.t(), score()}]) :: :improving | :stable | :degrading
   def trend(timestamped_scores) when length(timestamped_scores) >= 3 do
     # Convert timestamps to numeric indices
-    indexed_scores = Enum.with_index(timestamped_scores)
-    |> Enum.map(fn {{_timestamp, score}, index} -> {index, score} end)
+    indexed_scores =
+      Enum.with_index(timestamped_scores)
+      |> Enum.map(fn {{_timestamp, score}, index} -> {index, score} end)
 
     # Simple linear regression
     slope = calculate_slope(indexed_scores)
@@ -217,20 +224,34 @@ defmodule Prismatic.Chaos.ResilienceScore do
 
   defp calculate_detection_score(%{mttd_ms: mttd}) do
     cond do
-      mttd <= @excellent_mttd -> 100.0
-      mttd <= @good_mttd -> 100.0 - (mttd - @excellent_mttd) / (@good_mttd - @excellent_mttd) * 15
-      mttd <= @acceptable_mttd -> 85.0 - (mttd - @good_mttd) / (@acceptable_mttd - @good_mttd) * 25
-      true -> max(0.0, 60.0 - (mttd - @acceptable_mttd) / 5000 * 60)
+      mttd <= @excellent_mttd ->
+        100.0
+
+      mttd <= @good_mttd ->
+        100.0 - (mttd - @excellent_mttd) / (@good_mttd - @excellent_mttd) * 15
+
+      mttd <= @acceptable_mttd ->
+        85.0 - (mttd - @good_mttd) / (@acceptable_mttd - @good_mttd) * 25
+
+      true ->
+        max(0.0, 60.0 - (mttd - @acceptable_mttd) / 5000 * 60)
     end
   end
 
   defp calculate_recovery_score(%{mttr_ms: mttr, recovery_success: true} = result) do
     base_score =
       cond do
-        mttr <= @excellent_mttr -> 100.0
-        mttr <= @good_mttr -> 100.0 - (mttr - @excellent_mttr) / (@good_mttr - @excellent_mttr) * 15
-        mttr <= @acceptable_mttr -> 85.0 - (mttr - @good_mttr) / (@acceptable_mttr - @good_mttr) * 25
-        true -> max(0.0, 60.0 - (mttr - @acceptable_mttr) / 10000 * 60)
+        mttr <= @excellent_mttr ->
+          100.0
+
+        mttr <= @good_mttr ->
+          100.0 - (mttr - @excellent_mttr) / (@good_mttr - @excellent_mttr) * 15
+
+        mttr <= @acceptable_mttr ->
+          85.0 - (mttr - @good_mttr) / (@acceptable_mttr - @good_mttr) * 25
+
+        true ->
+          max(0.0, 60.0 - (mttr - @acceptable_mttr) / 10000 * 60)
       end
 
     # Penalize manual intervention
@@ -249,10 +270,18 @@ defmodule Prismatic.Chaos.ResilienceScore do
     error_rate = errors / max(total, 1)
 
     cond do
-      error_rate <= @excellent_error_rate -> 100.0
-      error_rate <= @good_error_rate -> 100.0 - (error_rate - @excellent_error_rate) / (@good_error_rate - @excellent_error_rate) * 15
-      error_rate <= @acceptable_error_rate -> 85.0 - (error_rate - @good_error_rate) / (@acceptable_error_rate - @good_error_rate) * 25
-      true -> max(0.0, 60.0 - (error_rate - @acceptable_error_rate) * 300)
+      error_rate <= @excellent_error_rate ->
+        100.0
+
+      error_rate <= @good_error_rate ->
+        100.0 -
+          (error_rate - @excellent_error_rate) / (@good_error_rate - @excellent_error_rate) * 15
+
+      error_rate <= @acceptable_error_rate ->
+        85.0 - (error_rate - @good_error_rate) / (@acceptable_error_rate - @good_error_rate) * 25
+
+      true ->
+        max(0.0, 60.0 - (error_rate - @acceptable_error_rate) * 300)
     end
   end
 
@@ -262,10 +291,19 @@ defmodule Prismatic.Chaos.ResilienceScore do
 
     corruption_score =
       cond do
-        corruption <= @excellent_corruption -> 100.0
-        corruption <= @good_corruption -> 100.0 - (corruption - @excellent_corruption) / (@good_corruption - @excellent_corruption) * 15
-        corruption <= @acceptable_corruption -> 85.0 - (corruption - @good_corruption) / (@acceptable_corruption - @good_corruption) * 25
-        true -> max(0.0, 60.0 - (corruption - @acceptable_corruption) * 200)
+        corruption <= @excellent_corruption ->
+          100.0
+
+        corruption <= @good_corruption ->
+          100.0 -
+            (corruption - @excellent_corruption) / (@good_corruption - @excellent_corruption) * 15
+
+        corruption <= @acceptable_corruption ->
+          85.0 -
+            (corruption - @good_corruption) / (@acceptable_corruption - @good_corruption) * 25
+
+        true ->
+          max(0.0, 60.0 - (corruption - @acceptable_corruption) * 200)
       end
 
     # Penalize cascaded failures
@@ -310,9 +348,11 @@ defmodule Prismatic.Chaos.ResilienceScore do
 
   defp calculate_std_dev(scores) do
     mean = calculate_mean(scores)
-    variance = Enum.map(scores, fn score -> :math.pow(score - mean, 2) end)
-    |> Enum.sum()
-    |> Kernel./(length(scores))
+
+    variance =
+      Enum.map(scores, fn score -> :math.pow(score - mean, 2) end)
+      |> Enum.sum()
+      |> Kernel./(length(scores))
 
     Float.round(:math.sqrt(variance), 2)
   end
@@ -325,7 +365,8 @@ defmodule Prismatic.Chaos.ResilienceScore do
   end
 
   defp grade_distribution(scores) do
-    Enum.reduce(scores, %{excellent: 0, good: 0, acceptable: 0, poor: 0, critical: 0}, fn score, acc ->
+    Enum.reduce(scores, %{excellent: 0, good: 0, acceptable: 0, poor: 0, critical: 0}, fn score,
+                                                                                          acc ->
       grade = score_to_grade(score)
       Map.update!(acc, grade, &(&1 + 1))
     end)

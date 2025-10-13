@@ -69,7 +69,6 @@ defmodule Prismatic.MCP.Enforcement do
   """
 
   require Logger
-  alias Prismatic.MCP.Client
 
   @mcp_base_url "http://localhost:4000/api/mcp"
   @mcp_health_timeout 5_000
@@ -281,10 +280,11 @@ defmodule Prismatic.MCP.Enforcement do
   """
   @spec broadcast_agent_progress(String.t(), map()) :: :ok
   def broadcast_agent_progress(deployment_id, progress_data) do
-    event = Map.merge(progress_data, %{
-      deployment_id: deployment_id,
-      timestamp: DateTime.utc_now()
-    })
+    event =
+      Map.merge(progress_data, %{
+        deployment_id: deployment_id,
+        timestamp: DateTime.utc_now()
+      })
 
     Phoenix.PubSub.broadcast(
       Prismatic.PubSub,
@@ -292,7 +292,10 @@ defmodule Prismatic.MCP.Enforcement do
       {:agent_progress, event}
     )
 
-    Logger.debug("[MCP Enforcement] Broadcasted progress: #{deployment_id} (#{progress_data.progress}%)")
+    Logger.debug(
+      "[MCP Enforcement] Broadcasted progress: #{deployment_id} (#{progress_data.progress}%)"
+    )
+
     :ok
   end
 
@@ -325,10 +328,11 @@ defmodule Prismatic.MCP.Enforcement do
   """
   @spec broadcast_agent_completion(String.t(), map()) :: :ok
   def broadcast_agent_completion(deployment_id, completion_data) do
-    event = Map.merge(completion_data, %{
-      deployment_id: deployment_id,
-      completed_at: DateTime.utc_now()
-    })
+    event =
+      Map.merge(completion_data, %{
+        deployment_id: deployment_id,
+        completed_at: DateTime.utc_now()
+      })
 
     Phoenix.PubSub.broadcast(
       Prismatic.PubSub,
@@ -336,7 +340,10 @@ defmodule Prismatic.MCP.Enforcement do
       {:agent_completed, event}
     )
 
-    Logger.info("[MCP Enforcement] Broadcasted completion: #{deployment_id} (#{completion_data.status})")
+    Logger.info(
+      "[MCP Enforcement] Broadcasted completion: #{deployment_id} (#{completion_data.status})"
+    )
+
     :ok
   end
 
@@ -410,9 +417,10 @@ defmodule Prismatic.MCP.Enforcement do
   """
   @spec share_artifact(map()) :: :ok
   def share_artifact(artifact_data) do
-    event = Map.merge(artifact_data, %{
-      shared_at: DateTime.utc_now()
-    })
+    event =
+      Map.merge(artifact_data, %{
+        shared_at: DateTime.utc_now()
+      })
 
     Phoenix.PubSub.broadcast(
       Prismatic.PubSub,

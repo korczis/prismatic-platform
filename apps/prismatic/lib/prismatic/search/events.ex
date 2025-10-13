@@ -77,12 +77,12 @@ defmodule Prismatic.Search.Events do
   @type index_name :: String.t()
 
   @type event :: %{
-    event_type: event_type(),
-    index: index_name(),
-    document_id: String.t(),
-    payload: map(),
-    metadata: map()
-  }
+          event_type: event_type(),
+          index: index_name(),
+          document_id: String.t(),
+          payload: map(),
+          metadata: map()
+        }
 
   ## MCP Blackboard Events
 

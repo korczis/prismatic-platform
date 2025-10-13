@@ -76,11 +76,13 @@ defmodule Prismatic.Validation.Orchestrator do
   require Logger
 
   alias Prismatic.Validation.Policy
+
   alias Prismatic.Validation.Adapters.{
     ReferencePrologAdapter,
     ReferenceLeanAdapter,
     ReferenceNablaAdapter
   }
+
   alias Prismatic.Agents.Validation.ErrorRecovery
 
   @type session_id :: String.t()
@@ -103,8 +105,10 @@ defmodule Prismatic.Validation.Orchestrator do
           metadata: map()
         }
 
-  @adapter_timeout 30_000  # 30 seconds per adapter
-  @session_ttl 300_000     # 5 minutes
+  # 30 seconds per adapter
+  @adapter_timeout 30_000
+  # 5 minutes
+  @session_ttl 300_000
 
   ## Client API
 
@@ -161,7 +165,8 @@ defmodule Prismatic.Validation.Orchestrator do
     }
 
     state = %{
-      sessions: %{},  # session_id => result
+      # session_id => result
+      sessions: %{},
       adapter_states: %{
         prolog: prolog_state,
         lean: lean_state,
@@ -305,11 +310,13 @@ defmodule Prismatic.Validation.Orchestrator do
     nabla_result = Map.get(results, :nabla)
 
     # Calculate overall confidence
-    overall_confidence = Policy.calculate_weighted_confidence(%{
-      prolog: extract_confidence(prolog_result),
-      lean4: extract_confidence(lean_result),  # Policy expects :lean4 key
-      nabla: extract_confidence(nabla_result)
-    })
+    overall_confidence =
+      Policy.calculate_weighted_confidence(%{
+        prolog: extract_confidence(prolog_result),
+        # Policy expects :lean4 key
+        lean4: extract_confidence(lean_result),
+        nabla: extract_confidence(nabla_result)
+      })
 
     # Determine overall status
     overall_status = determine_overall_status([prolog_result, lean_result, nabla_result])
@@ -361,7 +368,13 @@ defmodule Prismatic.Validation.Orchestrator do
   defp determine_adapters(:nabla_only), do: [:nabla]
 
   # Adapter execution with circuit breaker and error recovery
-  defp execute_adapter_with_recovery(adapter_key, inputs, adapter_states, _error_recovery, circuit_breakers) do
+  defp execute_adapter_with_recovery(
+         adapter_key,
+         inputs,
+         adapter_states,
+         _error_recovery,
+         circuit_breakers
+       ) do
     adapter_start = System.monotonic_time(:microsecond)
 
     # Emit adapter start telemetry
@@ -371,24 +384,25 @@ defmodule Prismatic.Validation.Orchestrator do
       %{adapter: adapter_key}
     )
 
-    result = case Map.get(circuit_breakers, adapter_key) do
-      :open ->
-        Logger.warning("Circuit breaker OPEN for #{adapter_key}, skipping execution")
-        {adapter_key, %{status: :error, error: :circuit_open}}
+    result =
+      case Map.get(circuit_breakers, adapter_key) do
+        :open ->
+          Logger.warning("Circuit breaker OPEN for #{adapter_key}, skipping execution")
+          {adapter_key, %{status: :error, error: :circuit_open}}
 
-      _ ->
-        # Execute with retry logic
-        case execute_adapter(adapter_key, inputs, adapter_states) do
-          {^adapter_key, %{status: :validated} = result} ->
-            # Success - reset error recovery
-            {adapter_key, result}
+        _ ->
+          # Execute with retry logic
+          case execute_adapter(adapter_key, inputs, adapter_states) do
+            {^adapter_key, %{status: :validated} = result} ->
+              # Success - reset error recovery
+              {adapter_key, result}
 
-          {^adapter_key, error_result} ->
-            # Handle error with recovery manager
-            Logger.warning("Adapter #{adapter_key} failed: #{inspect(error_result)}")
-            {adapter_key, error_result}
-        end
-    end
+            {^adapter_key, error_result} ->
+              # Handle error with recovery manager
+              Logger.warning("Adapter #{adapter_key} failed: #{inspect(error_result)}")
+              {adapter_key, error_result}
+          end
+      end
 
     adapter_duration = System.monotonic_time(:microsecond) - adapter_start
     {_, adapter_result} = result
@@ -464,7 +478,8 @@ defmodule Prismatic.Validation.Orchestrator do
 
   # Health status helpers
   defp determine_health_status(circuit_breakers) do
-    open_count = circuit_breakers
+    open_count =
+      circuit_breakers
       |> Map.values()
       |> Enum.count(&(&1 == :open))
 

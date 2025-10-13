@@ -23,7 +23,8 @@ defmodule Prismatic.MCP.Stream do
   import Plug.Conn, only: [chunk: 2]
   alias Prismatic.MCP.PubSub
 
-  @heartbeat_interval 30_000  # 30 seconds
+  # 30 seconds
+  @heartbeat_interval 30_000
 
   @doc """
   Start streaming events from a topic to an SSE connection.

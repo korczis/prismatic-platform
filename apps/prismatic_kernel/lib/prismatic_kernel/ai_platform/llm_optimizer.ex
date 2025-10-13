@@ -1,4 +1,4 @@
-defmodule PrismaticKernel.AiPlatform.LlmOptimizer do
+defmodule Prismatic.Kernel.AiPlatform.LlmOptimizer do
   @moduledoc """
   LLM provider optimization and load balancing system.
 

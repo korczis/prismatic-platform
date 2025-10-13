@@ -31,10 +31,11 @@ defmodule Mix.Tasks.Ratchet.Check do
   @shortdoc "Check quality gates against baseline"
 
   def run(args) do
-    {opts, _} = OptionParser.parse!(args,
-      strict: [baseline: :string, update: :boolean, verbose: :boolean],
-      aliases: [b: :baseline, u: :update, v: :verbose]
-    )
+    {opts, _} =
+      OptionParser.parse!(args,
+        strict: [baseline: :string, update: :boolean, verbose: :boolean],
+        aliases: [b: :baseline, u: :update, v: :verbose]
+      )
 
     baseline_path = opts[:baseline] || "ratchet/baseline.json"
     verbose = opts[:verbose] || false
@@ -71,7 +72,9 @@ defmodule Mix.Tasks.Ratchet.Check do
             {:ok, data} -> {:ok, data}
             {:error, _} -> {:error, "Invalid JSON in baseline file"}
           end
-        {:error, reason} -> {:error, "Cannot read file: #{reason}"}
+
+        {:error, reason} ->
+          {:error, "Cannot read file: #{reason}"}
       end
     else
       {:error, "Baseline file not found: #{path}"}
@@ -143,40 +146,50 @@ defmodule Mix.Tasks.Ratchet.Check do
     Mix.shell().info("=============================")
 
     # Compile warnings gate
-    warnings_passed = if current_warnings <= baseline_warnings do
-      Mix.shell().info("✅ Compile warnings: #{current_warnings} ≤ #{baseline_warnings}")
-      true
-    else
-      Mix.shell().error("❌ Compile warnings: #{current_warnings} > #{baseline_warnings} (REGRESSION)")
-      false
-    end
+    warnings_passed =
+      if current_warnings <= baseline_warnings do
+        Mix.shell().info("✅ Compile warnings: #{current_warnings} ≤ #{baseline_warnings}")
+        true
+      else
+        Mix.shell().error(
+          "❌ Compile warnings: #{current_warnings} > #{baseline_warnings} (REGRESSION)"
+        )
+
+        false
+      end
 
     # Credo issues gate
-    credo_passed = if current_credo <= baseline_credo do
-      Mix.shell().info("✅ Credo issues: #{current_credo} ≤ #{baseline_credo}")
-      true
-    else
-      Mix.shell().error("❌ Credo issues: #{current_credo} > #{baseline_credo} (REGRESSION)")
-      false
-    end
+    credo_passed =
+      if current_credo <= baseline_credo do
+        Mix.shell().info("✅ Credo issues: #{current_credo} ≤ #{baseline_credo}")
+        true
+      else
+        Mix.shell().error("❌ Credo issues: #{current_credo} > #{baseline_credo} (REGRESSION)")
+        false
+      end
 
     # Coverage gate
-    coverage_passed = if current_coverage >= baseline_coverage do
-      Mix.shell().info("✅ Coverage: #{current_coverage}% ≥ #{baseline_coverage}%")
-      true
-    else
-      Mix.shell().error("❌ Coverage: #{current_coverage}% < #{baseline_coverage}% (REGRESSION)")
-      false
-    end
+    coverage_passed =
+      if current_coverage >= baseline_coverage do
+        Mix.shell().info("✅ Coverage: #{current_coverage}% ≥ #{baseline_coverage}%")
+        true
+      else
+        Mix.shell().error("❌ Coverage: #{current_coverage}% < #{baseline_coverage}% (REGRESSION)")
+        false
+      end
 
     # Reality coverage gate
-    reality_passed = if current_reality >= baseline_reality do
-      Mix.shell().info("✅ Reality coverage: #{current_reality}% ≥ #{baseline_reality}%")
-      true
-    else
-      Mix.shell().error("❌ Reality coverage: #{current_reality}% < #{baseline_reality}% (REGRESSION)")
-      false
-    end
+    reality_passed =
+      if current_reality >= baseline_reality do
+        Mix.shell().info("✅ Reality coverage: #{current_reality}% ≥ #{baseline_reality}%")
+        true
+      else
+        Mix.shell().error(
+          "❌ Reality coverage: #{current_reality}% < #{baseline_reality}% (REGRESSION)"
+        )
+
+        false
+      end
 
     gates_passed = warnings_passed and credo_passed and coverage_passed and reality_passed
 
@@ -187,7 +200,9 @@ defmodule Mix.Tasks.Ratchet.Check do
       Mix.shell().info("📈 Campground rule: Codebase is cleaner than before")
 
       if verbose do
-        improvement_count = (baseline_warnings - current_warnings) + (baseline_credo - current_credo)
+        improvement_count =
+          baseline_warnings - current_warnings + (baseline_credo - current_credo)
+
         if improvement_count > 0 do
           Mix.shell().info("💪 Total improvements: #{improvement_count}")
         end

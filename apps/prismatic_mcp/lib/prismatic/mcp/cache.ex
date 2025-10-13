@@ -37,12 +37,16 @@ defmodule Prismatic.MCP.Cache do
   require Logger
 
   @table_name :mcp_cache
-  @cleanup_interval 60_000  # 1 minute
+  # 1 minute
+  @cleanup_interval 60_000
 
   # TTL configurations (in seconds)
-  @tool_execution_ttl 300    # 5 minutes
-  @tool_list_ttl 3600        # 1 hour
-  @describe_ttl 7200         # 2 hours
+  # 5 minutes
+  @tool_execution_ttl 300
+  # 1 hour
+  @tool_list_ttl 3600
+  # 2 hours
+  @describe_ttl 7200
 
   # Client API
 
@@ -158,7 +162,11 @@ defmodule Prismatic.MCP.Cache do
     :ets.delete_all_objects(@table_name)
     Logger.info("Cache cleared")
 
-    :telemetry.execute([:mcp, :cache, :clear], %{entries_cleared: :ets.info(@table_name, :size)}, %{})
+    :telemetry.execute(
+      [:mcp, :cache, :clear],
+      %{entries_cleared: :ets.info(@table_name, :size)},
+      %{}
+    )
 
     {:reply, :ok, state}
   end
@@ -179,10 +187,11 @@ defmodule Prismatic.MCP.Cache do
       {{:describe, instance_id}, :_, :_}
     ]
 
-    removed = Enum.reduce(match_spec, 0, fn pattern, acc ->
-      :ets.match_delete(@table_name, pattern)
-      acc + 1
-    end)
+    removed =
+      Enum.reduce(match_spec, 0, fn pattern, acc ->
+        :ets.match_delete(@table_name, pattern)
+        acc + 1
+      end)
 
     Logger.debug("Invalidated #{removed} cache entries for instance #{instance_id}")
 
@@ -205,9 +214,10 @@ defmodule Prismatic.MCP.Cache do
     # Remove expired entries
     now = System.system_time(:second)
 
-    expired = :ets.select(@table_name, [
-      {{:"$1", :"$2", :"$3"}, [{:<, :"$3", now}], [:"$1"]}
-    ])
+    expired =
+      :ets.select(@table_name, [
+        {{:"$1", :"$2", :"$3"}, [{:<, :"$3", now}], [:"$1"]}
+      ])
 
     Enum.each(expired, fn key ->
       :ets.delete(@table_name, key)

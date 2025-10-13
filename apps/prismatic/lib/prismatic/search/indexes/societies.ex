@@ -18,7 +18,6 @@ defmodule Prismatic.Search.Indexes.Societies do
   def settings do
     %{
       primaryKey: "id",
-
       searchableAttributes: [
         "name",
         "description",
@@ -27,7 +26,6 @@ defmodule Prismatic.Search.Indexes.Societies do
         "decision_rationales",
         "tags"
       ],
-
       filterableAttributes: [
         "tags",
         "created_by",
@@ -37,14 +35,12 @@ defmodule Prismatic.Search.Indexes.Societies do
         "created_at",
         "updated_at"
       ],
-
       sortableAttributes: [
         "created_at",
         "updated_at",
         "task_count",
         "success_rate"
       ],
-
       rankingRules: [
         "words",
         "typo",
@@ -53,7 +49,6 @@ defmodule Prismatic.Search.Indexes.Societies do
         "sort",
         "exactness"
       ],
-
       typoTolerance: %{enabled: true},
       faceting: %{maxValuesPerFacet: 100},
       pagination: %{maxTotalHits: 10_000}
@@ -102,29 +97,34 @@ defmodule Prismatic.Search.Indexes.Societies do
   end
 
   defp extract_task_descriptions(nil), do: []
+
   defp extract_task_descriptions(tasks) do
-    Enum.map(tasks, & &1.title || &1.description)
+    Enum.map(tasks, &(&1.title || &1.description))
   end
 
   defp extract_artifact_titles(nil), do: []
+
   defp extract_artifact_titles(artifacts) do
     Enum.map(artifacts, & &1.title)
   end
 
   defp extract_decision_rationales(nil), do: []
+
   defp extract_decision_rationales(decisions) do
     Enum.map(decisions, & &1.rationale)
   end
 
   defp extract_task_status(nil), do: []
+
   defp extract_task_status(tasks) do
     Enum.map(tasks, & &1.status) |> Enum.uniq()
   end
 
   defp calculate_success_rate(nil), do: 0.0
   defp calculate_success_rate([]), do: 0.0
+
   defp calculate_success_rate(run_history) do
-    successful = Enum.count(run_history, & &1.status == "success")
+    successful = Enum.count(run_history, &(&1.status == "success"))
     (successful / length(run_history)) |> Float.round(2)
   end
 end

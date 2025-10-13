@@ -199,6 +199,17 @@ defmodule Prismatic.MCP.Exec.Server do
         # Reply to caller
         GenServer.reply(task_info.from, {:ok, result})
 
+        # Calculate duration
+        duration_ms =
+          System.convert_time_unit(
+            System.monotonic_time() - task_info.started_at,
+            :native,
+            :millisecond
+          )
+
+        # Publish completion event for vector memory
+        publish_execution_completion(execution_id, task_info, result, duration_ms, "success")
+
         # Demonitor and flush
         Process.demonitor(ref, [:flush])
 
@@ -227,6 +238,17 @@ defmodule Prismatic.MCP.Exec.Server do
             :killed -> {:error, :timeout}
             other -> {:error, {:task_failed, other}}
           end
+
+        # Calculate duration
+        duration_ms =
+          System.convert_time_unit(
+            System.monotonic_time() - task_info.started_at,
+            :native,
+            :millisecond
+          )
+
+        # Publish failure event for vector memory
+        publish_execution_completion(execution_id, task_info, error_result, duration_ms, "failed")
 
         # Reply to caller with error
         GenServer.reply(task_info.from, error_result)
@@ -469,5 +491,29 @@ defmodule Prismatic.MCP.Exec.Server do
 
   defp generate_execution_id do
     "exec_" <> (:crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower))
+  end
+
+  defp publish_execution_completion(execution_id, task_info, result, duration_ms, status) do
+    # Publish to vector memory for indexing
+    execution_data = %{
+      id: execution_id,
+      tool_name: task_info.tool_name,
+      # Would need to store request data in task_info
+      request: %{},
+      response: result,
+      status: status,
+      duration_ms: duration_ms,
+      timestamp: DateTime.utc_now(),
+      # Would need user context in task_info
+      user_id: nil,
+      # Would need org context in task_info
+      org_id: nil
+    }
+
+    Prismatic.Search.Events.publish_mcp_execution_complete(execution_data)
+  rescue
+    e ->
+      Logger.error("Failed to publish execution completion: #{inspect(e)}")
+      :ok
   end
 end

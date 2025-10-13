@@ -307,6 +307,7 @@ defmodule Prismatic.Social.Loaders.ModalitiesLoader do
               "modalities:updates",
               {:modality_created, modality.id}
             )
+
             %{stats | inserted: stats.inserted + 1}
 
           {:error, changeset_error} ->
@@ -315,6 +316,7 @@ defmodule Prismatic.Social.Loaders.ModalitiesLoader do
               changeset: inspect(changeset_error, pretty: true),
               attrs: inspect(attrs, pretty: true)
             )
+
             # Abort transaction immediately on first error
             Repo.rollback({:upsert_error, code_id, changeset_error})
         end
@@ -328,6 +330,7 @@ defmodule Prismatic.Social.Loaders.ModalitiesLoader do
               "modalities:updates",
               {:modality_updated, modality.id}
             )
+
             %{stats | updated: stats.updated + 1}
 
           {:error, changeset_error} ->
@@ -336,6 +339,7 @@ defmodule Prismatic.Social.Loaders.ModalitiesLoader do
               changeset: inspect(changeset_error, pretty: true),
               attrs: inspect(attrs, pretty: true)
             )
+
             # Abort transaction immediately on first error
             Repo.rollback({:upsert_error, code_id, changeset_error})
         end
@@ -348,7 +352,14 @@ defmodule Prismatic.Social.Loaders.ModalitiesLoader do
 
   # Private helper to detect content changes (excludes version, timestamps, metadata)
   defp content_changed?(existing, attrs) do
-    fields_to_compare = [:name, :dimension, :sub_dimension, :description, :use_cases, :related_modalities]
+    fields_to_compare = [
+      :name,
+      :dimension,
+      :sub_dimension,
+      :description,
+      :use_cases,
+      :related_modalities
+    ]
 
     Enum.any?(fields_to_compare, fn field ->
       Map.get(attrs, field) != Map.get(existing, field)

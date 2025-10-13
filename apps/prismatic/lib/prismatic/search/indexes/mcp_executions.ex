@@ -17,14 +17,12 @@ defmodule Prismatic.Search.Indexes.MCPExecutions do
   def settings do
     %{
       primaryKey: "id",
-
       searchableAttributes: [
         "tool_name",
         "request_summary",
         "response_summary",
         "error_details"
       ],
-
       filterableAttributes: [
         "tool_name",
         "user_id",
@@ -34,19 +32,16 @@ defmodule Prismatic.Search.Indexes.MCPExecutions do
         "timestamp",
         "duration_ms"
       ],
-
       sortableAttributes: [
         "timestamp",
         "duration_ms"
       ],
-
       rankingRules: [
         "words",
         "typo",
         "sort",
         "exactness"
       ],
-
       typoTolerance: %{enabled: true},
       pagination: %{maxTotalHits: 50_000}
     }
@@ -94,10 +89,12 @@ defmodule Prismatic.Search.Indexes.MCPExecutions do
   defp summarize_request(request) when is_map(request) do
     Jason.encode!(request) |> String.slice(0, 500)
   end
+
   defp summarize_request(_), do: nil
 
   defp summarize_response(response) when is_map(response) do
     Jason.encode!(response) |> String.slice(0, 500)
   end
+
   defp summarize_response(_), do: nil
 end

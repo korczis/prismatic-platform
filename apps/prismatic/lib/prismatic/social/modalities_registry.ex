@@ -297,7 +297,11 @@ defmodule Prismatic.Social.ModalitiesRegistry do
       sub_dimension: :transmission,
       description: "Converting between languages or conceptual systems",
       use_cases: ["Language translation", "Code conversion", "Format transformation"],
-      related_modalities: [:cultural_translation, :cross_disciplinary_translation, :idiom_translation]
+      related_modalities: [
+        :cultural_translation,
+        :cross_disciplinary_translation,
+        :idiom_translation
+      ]
     },
     analogize: %{
       id: 23,
@@ -390,7 +394,11 @@ defmodule Prismatic.Social.ModalitiesRegistry do
       sub_dimension: :reception,
       description: "Identifying unstated implications and hidden meanings",
       use_cases: ["Subtext analysis", "Implicit meaning", "Between-the-lines reading"],
-      related_modalities: [:emotional_subtext_detection, :intent_recognition, :bias_identification]
+      related_modalities: [
+        :emotional_subtext_detection,
+        :intent_recognition,
+        :bias_identification
+      ]
     },
     emotional_subtext_detection: %{
       id: 33,
@@ -417,7 +425,11 @@ defmodule Prismatic.Social.ModalitiesRegistry do
       sub_dimension: :reception,
       description: "Strengthening arguments before engaging with them",
       use_cases: ["Argument improvement", "Charitable debate", "Fair discourse"],
-      related_modalities: [:charitable_interpretation, :constructive_confrontation, :intent_recognition]
+      related_modalities: [
+        :charitable_interpretation,
+        :constructive_confrontation,
+        :intent_recognition
+      ]
     },
     intent_recognition: %{
       id: 36,
@@ -453,7 +465,11 @@ defmodule Prismatic.Social.ModalitiesRegistry do
       sub_dimension: :reception,
       description: "Adjusting understanding based on evolving context",
       use_cases: ["Context-sensitive reading", "Dynamic interpretation", "Flexible understanding"],
-      related_modalities: [:recursive_understanding, :charitable_interpretation, :context_sensitivity]
+      related_modalities: [
+        :recursive_understanding,
+        :charitable_interpretation,
+        :context_sensitivity
+      ]
     },
     cognitive_load_management: %{
       id: 40,
@@ -548,7 +564,11 @@ defmodule Prismatic.Social.ModalitiesRegistry do
       sub_dimension: :connection,
       description: "Building incremental trust structures over time",
       use_cases: ["Trust building", "Relationship development", "Confidence growth"],
-      related_modalities: [:reciprocity_establishment, :trust_regeneration, :psychological_safety_cultivation]
+      related_modalities: [
+        :reciprocity_establishment,
+        :trust_regeneration,
+        :psychological_safety_cultivation
+      ]
     },
     attunement: %{
       id: 49,
@@ -640,7 +660,11 @@ defmodule Prismatic.Social.ModalitiesRegistry do
       dimension: :relational,
       sub_dimension: :conflict,
       description: "Moving from stated positions to underlying needs and interests",
-      use_cases: ["Interest-based negotiation", "Need identification", "Underlying concern exploration"],
+      use_cases: [
+        "Interest-based negotiation",
+        "Need identification",
+        "Underlying concern exploration"
+      ],
       related_modalities: [:negotiate, :intent_recognition, :latent_meaning_extraction]
     },
     third_space_creation: %{
@@ -691,7 +715,11 @@ defmodule Prismatic.Social.ModalitiesRegistry do
       sub_dimension: :change,
       description: "Rebuilding systems after breakdown or disruption",
       use_cases: ["System rebuilding", "Recovery", "Reconstruction"],
-      related_modalities: [:epistemic_reconstruction, :professional_reconstruction, :trust_regeneration]
+      related_modalities: [
+        :epistemic_reconstruction,
+        :professional_reconstruction,
+        :trust_regeneration
+      ]
     },
     evolve: %{
       id: 63,
@@ -763,7 +791,11 @@ defmodule Prismatic.Social.ModalitiesRegistry do
       sub_dimension: :change,
       description: "Enabling self-organizing emergence of new patterns",
       use_cases: ["Self-organization support", "Emergence enablement", "Pattern formation"],
-      related_modalities: [:catalytic_intervention, :adaptive_system_design, :collective_intelligence]
+      related_modalities: [
+        :catalytic_intervention,
+        :adaptive_system_design,
+        :collective_intelligence
+      ]
     }
   }
 
@@ -856,7 +888,11 @@ defmodule Prismatic.Social.ModalitiesRegistry do
       sub_dimension: :design,
       description: "Self-improving design processes that enhance themselves",
       use_cases: ["Meta-improvement", "Self-enhancement", "Process evolution"],
-      related_modalities: [:iterate, :meta_modal_pattern_recognition, :emergent_pattern_facilitation]
+      related_modalities: [
+        :iterate,
+        :meta_modal_pattern_recognition,
+        :emergent_pattern_facilitation
+      ]
     }
   }
 
@@ -910,7 +946,11 @@ defmodule Prismatic.Social.ModalitiesRegistry do
       sub_dimension: :stabilization,
       description: "Ensuring security while exploring available choices",
       use_cases: ["Choice exploration", "Safety assessment", "Options mapping"],
-      related_modalities: [:safety_assessment, :threat_assessment_and_containment, :resource_activation]
+      related_modalities: [
+        :safety_assessment,
+        :threat_assessment_and_containment,
+        :resource_activation
+      ]
     },
     biological_regulation_support: %{
       id: 85,
@@ -919,7 +959,11 @@ defmodule Prismatic.Social.ModalitiesRegistry do
       sub_dimension: :stabilization,
       description: "Assisting with physiological calming and nervous system regulation",
       use_cases: ["Nervous system calming", "Physiological stabilization", "Somatic regulation"],
-      related_modalities: [:ground_and_breathe, :rhythm_and_regulation, :somatic_awareness_facilitation]
+      related_modalities: [
+        :ground_and_breathe,
+        :rhythm_and_regulation,
+        :somatic_awareness_facilitation
+      ]
     },
     environmental_stabilization: %{
       id: 86,
@@ -1012,7 +1056,11 @@ defmodule Prismatic.Social.ModalitiesRegistry do
       sub_dimension: :trauma_informed,
       description: "Gradual, controlled approach to difficult traumatic material",
       use_cases: ["Gradual processing", "Controlled exposure", "Paced trauma work"],
-      related_modalities: [:gradual_window_expansion, :trauma_narrative_integration, :contain_and_orient]
+      related_modalities: [
+        :gradual_window_expansion,
+        :trauma_narrative_integration,
+        :contain_and_orient
+      ]
     },
     somatic_awareness_facilitation: %{
       id: 96,
@@ -1021,7 +1069,11 @@ defmodule Prismatic.Social.ModalitiesRegistry do
       sub_dimension: :trauma_informed,
       description: "Supporting bodily awareness and sensation tracking",
       use_cases: ["Body awareness", "Sensation tracking", "Somatic integration"],
-      related_modalities: [:biological_regulation_support, :sensory_grounding, :dissociation_management]
+      related_modalities: [
+        :biological_regulation_support,
+        :sensory_grounding,
+        :dissociation_management
+      ]
     },
     trauma_narrative_integration: %{
       id: 97,
@@ -1039,7 +1091,11 @@ defmodule Prismatic.Social.ModalitiesRegistry do
       sub_dimension: :trauma_informed,
       description: "Supporting present-moment connection when dissociating",
       use_cases: ["Dissociation response", "Re-association", "Present-moment return"],
-      related_modalities: [:ground_and_anchor, :sensory_grounding, :somatic_awareness_facilitation]
+      related_modalities: [
+        :ground_and_anchor,
+        :sensory_grounding,
+        :somatic_awareness_facilitation
+      ]
     },
     gradual_window_expansion: %{
       id: 99,
@@ -1048,7 +1104,11 @@ defmodule Prismatic.Social.ModalitiesRegistry do
       sub_dimension: :trauma_informed,
       description: "Slowly increasing tolerance range for difficult experiences",
       use_cases: ["Tolerance building", "Window of tolerance", "Capacity expansion"],
-      related_modalities: [:titrated_exposure, :trauma_narrative_integration, :resilience_adaptive]
+      related_modalities: [
+        :titrated_exposure,
+        :trauma_narrative_integration,
+        :resilience_adaptive
+      ]
     },
     protective_system_honoring: %{
       id: 100,
@@ -1116,7 +1176,11 @@ defmodule Prismatic.Social.ModalitiesRegistry do
       sub_dimension: :repair,
       description: "Rebuilding faith in information sources and institutions",
       use_cases: ["Trust rebuilding", "Source credibility", "Institutional faith"],
-      related_modalities: [:trust_scaffolding, :epistemic_reconstruction, :credibility_mechanism_repair]
+      related_modalities: [
+        :trust_scaffolding,
+        :epistemic_reconstruction,
+        :credibility_mechanism_repair
+      ]
     },
     informational_triage: %{
       id: 106,
@@ -1125,7 +1189,11 @@ defmodule Prismatic.Social.ModalitiesRegistry do
       sub_dimension: :repair,
       description: "Prioritizing critical knowledge needs during epistemic crisis",
       use_cases: ["Knowledge prioritization", "Critical information", "Emergency sorting"],
-      related_modalities: [:hierarchize, :epistemic_reconstruction, :factual_foundation_rebuilding]
+      related_modalities: [
+        :hierarchize,
+        :epistemic_reconstruction,
+        :factual_foundation_rebuilding
+      ]
     },
     epistemic_boundary_restoration: %{
       id: 107,
@@ -1143,7 +1211,11 @@ defmodule Prismatic.Social.ModalitiesRegistry do
       sub_dimension: :repair,
       description: "Recovering corrupted or distorted conceptual frameworks",
       use_cases: ["Concept restoration", "Framework repair", "Meaning recovery"],
-      related_modalities: [:epistemic_reconstruction, :deconstruct_and_clarify, :epistemic_boundary_restoration]
+      related_modalities: [
+        :epistemic_reconstruction,
+        :deconstruct_and_clarify,
+        :epistemic_boundary_restoration
+      ]
     },
     factual_foundation_rebuilding: %{
       id: 109,
@@ -1161,7 +1233,11 @@ defmodule Prismatic.Social.ModalitiesRegistry do
       sub_dimension: :repair,
       description: "Fixing broken trust assessment and source evaluation tools",
       use_cases: ["Trust assessment", "Source evaluation repair", "Credibility restoration"],
-      related_modalities: [:trust_regeneration, :source_evaluation_training, :evidence_calibration]
+      related_modalities: [
+        :trust_regeneration,
+        :source_evaluation_training,
+        :evidence_calibration
+      ]
     }
   }
 
@@ -1173,7 +1249,11 @@ defmodule Prismatic.Social.ModalitiesRegistry do
       sub_dimension: :preventive,
       description: "Building resistance to misinformation through pre-exposure",
       use_cases: ["Misinformation immunity", "Pre-bunking", "Resistance building"],
-      related_modalities: [:critical_literacy_development, :media_literacy_enhancement, :bias_identification]
+      related_modalities: [
+        :critical_literacy_development,
+        :media_literacy_enhancement,
+        :bias_identification
+      ]
     },
     critical_literacy_development: %{
       id: 112,
@@ -1191,7 +1271,11 @@ defmodule Prismatic.Social.ModalitiesRegistry do
       sub_dimension: :preventive,
       description: "Building capacity to assess information source credibility",
       use_cases: ["Source assessment", "Credibility evaluation", "Authority verification"],
-      related_modalities: [:critical_literacy_development, :collaborative_verification_systems, :evidence_calibration]
+      related_modalities: [
+        :critical_literacy_development,
+        :collaborative_verification_systems,
+        :evidence_calibration
+      ]
     },
     community_epistemic_norms: %{
       id: 114,
@@ -1200,7 +1284,11 @@ defmodule Prismatic.Social.ModalitiesRegistry do
       sub_dimension: :preventive,
       description: "Establishing group standards for knowledge and verification",
       use_cases: ["Community standards", "Group norms", "Collective epistemology"],
-      related_modalities: [:collaborative_verification_systems, :cultural_translation, :value_alignment]
+      related_modalities: [
+        :collaborative_verification_systems,
+        :cultural_translation,
+        :value_alignment
+      ]
     },
     metacognitive_monitoring: %{
       id: 115,
@@ -1209,7 +1297,11 @@ defmodule Prismatic.Social.ModalitiesRegistry do
       sub_dimension: :preventive,
       description: "Supporting self-awareness of thinking processes",
       use_cases: ["Thinking awareness", "Self-monitoring", "Cognitive reflection"],
-      related_modalities: [:recursive_understanding, :intellectual_humility_cultivation, :bias_identification]
+      related_modalities: [
+        :recursive_understanding,
+        :intellectual_humility_cultivation,
+        :bias_identification
+      ]
     },
     media_literacy_enhancement: %{
       id: 116,
@@ -1218,7 +1310,11 @@ defmodule Prismatic.Social.ModalitiesRegistry do
       sub_dimension: :preventive,
       description: "Improving media interpretation and critical consumption skills",
       use_cases: ["Media analysis", "Content interpretation", "Media criticism"],
-      related_modalities: [:epistemic_vaccination, :critical_literacy_development, :bias_identification]
+      related_modalities: [
+        :epistemic_vaccination,
+        :critical_literacy_development,
+        :bias_identification
+      ]
     },
     uncertainty_calibration: %{
       id: 117,
@@ -1227,7 +1323,11 @@ defmodule Prismatic.Social.ModalitiesRegistry do
       sub_dimension: :preventive,
       description: "Aligning confidence levels with actual knowledge",
       use_cases: ["Confidence calibration", "Uncertainty awareness", "Epistemic humility"],
-      related_modalities: [:intellectual_humility_cultivation, :metacognitive_monitoring, :evidence_calibration]
+      related_modalities: [
+        :intellectual_humility_cultivation,
+        :metacognitive_monitoring,
+        :evidence_calibration
+      ]
     },
     evidence_standard_clarification: %{
       id: 118,
@@ -1322,7 +1422,11 @@ defmodule Prismatic.Social.ModalitiesRegistry do
       sub_dimension: :translation,
       description: "Identifying forbidden topics and sensitive subjects",
       use_cases: ["Taboo awareness", "Sensitive topic identification", "Cultural boundaries"],
-      related_modalities: [:cultural_sensitivity_calibration, :value_system_mapping, :boundary_management]
+      related_modalities: [
+        :cultural_sensitivity_calibration,
+        :value_system_mapping,
+        :boundary_management
+      ]
     },
     honor_shame_dynamic_translation: %{
       id: 127,
@@ -1331,7 +1435,11 @@ defmodule Prismatic.Social.ModalitiesRegistry do
       sub_dimension: :translation,
       description: "Interpreting face-saving behaviors and honor cultures",
       use_cases: ["Face-saving", "Honor culture", "Shame dynamics"],
-      related_modalities: [:cultural_translation, :value_system_mapping, :constructive_confrontation]
+      related_modalities: [
+        :cultural_translation,
+        :value_system_mapping,
+        :constructive_confrontation
+      ]
     },
     context_dependency_calibration: %{
       id: 128,
@@ -1358,7 +1466,11 @@ defmodule Prismatic.Social.ModalitiesRegistry do
       sub_dimension: :translation,
       description: "Mapping power structures and hierarchy across cultures",
       use_cases: ["Hierarchy mapping", "Power dynamics", "Authority structures"],
-      related_modalities: [:hierarchical_communication_calibration, :cultural_translation, :pattern_recognition]
+      related_modalities: [
+        :hierarchical_communication_calibration,
+        :cultural_translation,
+        :pattern_recognition
+      ]
     }
   }
 
@@ -1369,7 +1481,11 @@ defmodule Prismatic.Social.ModalitiesRegistry do
       dimension: :intercultural_communication,
       sub_dimension: :bridging,
       description: "Facilitating cross-cultural understanding and dialogue",
-      use_cases: ["Cross-cultural facilitation", "Cultural mediation", "International communication"],
+      use_cases: [
+        "Cross-cultural facilitation",
+        "Cultural mediation",
+        "International communication"
+      ],
       related_modalities: [:bridge, :cultural_translation, :cultural_comparison]
     },
     cultural_comparison: %{
@@ -1379,7 +1495,11 @@ defmodule Prismatic.Social.ModalitiesRegistry do
       sub_dimension: :bridging,
       description: "Identifying similarities and differences between cultures",
       use_cases: ["Cultural analysis", "Similarity identification", "Difference mapping"],
-      related_modalities: [:intercultural_communication, :cultural_translation, :multilevel_equivalence_finding]
+      related_modalities: [
+        :intercultural_communication,
+        :cultural_translation,
+        :multilevel_equivalence_finding
+      ]
     },
     cultural_adaptation: %{
       id: 133,
@@ -1433,7 +1553,11 @@ defmodule Prismatic.Social.ModalitiesRegistry do
       sub_dimension: :bridging,
       description: "Supporting multiple cultural belongings and identities",
       use_cases: ["Identity integration", "Multiple belonging", "Cultural synthesis"],
-      related_modalities: [:integrative_transformation, :cultural_adaptation, :self_other_boundary]
+      related_modalities: [
+        :integrative_transformation,
+        :cultural_adaptation,
+        :self_other_boundary
+      ]
     },
     cross_cultural_team_facilitation: %{
       id: 139,
@@ -1442,7 +1566,11 @@ defmodule Prismatic.Social.ModalitiesRegistry do
       sub_dimension: :bridging,
       description: "Enabling diverse group function and collaboration",
       use_cases: ["Team facilitation", "Diversity management", "Multicultural collaboration"],
-      related_modalities: [:team_composition, :intercultural_communication, :group_synergy_facilitation]
+      related_modalities: [
+        :team_composition,
+        :intercultural_communication,
+        :group_synergy_facilitation
+      ]
     },
     cultural_intelligence_enhancement: %{
       id: 140,
@@ -1451,7 +1579,11 @@ defmodule Prismatic.Social.ModalitiesRegistry do
       sub_dimension: :bridging,
       description: "Building adaptive cultural awareness and skills",
       use_cases: ["Cultural awareness", "Adaptive skills", "Intelligence development"],
-      related_modalities: [:critical_literacy_development, :cultural_adaptation, :metacognitive_monitoring]
+      related_modalities: [
+        :critical_literacy_development,
+        :cultural_adaptation,
+        :metacognitive_monitoring
+      ]
     }
   }
 
@@ -1501,7 +1633,11 @@ defmodule Prismatic.Social.ModalitiesRegistry do
       sub_dimension: :structural,
       description: "Adjusting communication style for organizational level",
       use_cases: ["Level-appropriate communication", "Hierarchy navigation", "Status calibration"],
-      related_modalities: [:authority_pattern_recognition, :calibrated_simplification, :context_dependency_calibration]
+      related_modalities: [
+        :authority_pattern_recognition,
+        :calibrated_simplification,
+        :context_dependency_calibration
+      ]
     },
     role_clarity_enhancement: %{
       id: 145,
@@ -1545,8 +1681,16 @@ defmodule Prismatic.Social.ModalitiesRegistry do
       dimension: :organizational_communication,
       sub_dimension: :structural,
       description: "Matching communication style to organizational position",
-      use_cases: ["Position-appropriate communication", "Status-sensitive messaging", "Authority alignment"],
-      related_modalities: [:hierarchical_communication_calibration, :calibrated_simplification, :pace_and_lead]
+      use_cases: [
+        "Position-appropriate communication",
+        "Status-sensitive messaging",
+        "Authority alignment"
+      ],
+      related_modalities: [
+        :hierarchical_communication_calibration,
+        :calibrated_simplification,
+        :pace_and_lead
+      ]
     },
     organizational_memory_integration: %{
       id: 150,
@@ -1555,7 +1699,11 @@ defmodule Prismatic.Social.ModalitiesRegistry do
       sub_dimension: :structural,
       description: "Connecting current work to institutional knowledge",
       use_cases: ["Institutional knowledge", "History integration", "Legacy connection"],
-      related_modalities: [:contextualize, :historical_context_provision, :tribal_knowledge_extraction]
+      related_modalities: [
+        :contextualize,
+        :historical_context_provision,
+        :tribal_knowledge_extraction
+      ]
     }
   }
 
@@ -1630,7 +1778,11 @@ defmodule Prismatic.Social.ModalitiesRegistry do
       sub_dimension: :cultural,
       description: "Surfacing uncodified organizational information",
       use_cases: ["Tacit knowledge", "Unwritten rules", "Implicit knowledge"],
-      related_modalities: [:latent_meaning_extraction, :organizational_memory_integration, :contextualize]
+      related_modalities: [
+        :latent_meaning_extraction,
+        :organizational_memory_integration,
+        :contextualize
+      ]
     },
     cultural_artifact_interpretation: %{
       id: 159,
@@ -1743,7 +1895,11 @@ defmodule Prismatic.Social.ModalitiesRegistry do
       sub_dimension: :analysis,
       description: "Fairness and equitable distribution evaluation",
       use_cases: ["Fairness assessment", "Distribution analysis", "Equity evaluation"],
-      related_modalities: [:ethical_analysis, :rights_based_assessment, :proportionality_assessment]
+      related_modalities: [
+        :ethical_analysis,
+        :rights_based_assessment,
+        :proportionality_assessment
+      ]
     },
     rights_based_assessment: %{
       id: 170,
@@ -1773,7 +1929,11 @@ defmodule Prismatic.Social.ModalitiesRegistry do
       sub_dimension: :application,
       description: "Values-guided investigation and inquiry",
       use_cases: ["Values-based exploration", "Principle-guided inquiry", "Ethical research"],
-      related_modalities: [:ethical_analysis, :deontological_analysis, :practical_wisdom_application]
+      related_modalities: [
+        :ethical_analysis,
+        :deontological_analysis,
+        :practical_wisdom_application
+      ]
     },
     temporal_ethics: %{
       id: 173,
@@ -1782,7 +1942,11 @@ defmodule Prismatic.Social.ModalitiesRegistry do
       sub_dimension: :application,
       description: "Time-sensitive moral considerations and long-term impacts",
       use_cases: ["Future generations", "Long-term ethics", "Time-bound decisions"],
-      related_modalities: [:consequentialist_analysis, :futures_backcasting, :stakeholder_impact_analysis]
+      related_modalities: [
+        :consequentialist_analysis,
+        :futures_backcasting,
+        :stakeholder_impact_analysis
+      ]
     },
     justice_and_technology: %{
       id: 174,
@@ -1809,7 +1973,11 @@ defmodule Prismatic.Social.ModalitiesRegistry do
       sub_dimension: :application,
       description: "Context-sensitive moral judgment (phronesis)",
       use_cases: ["Situational ethics", "Wisdom application", "Context judgment"],
-      related_modalities: [:virtue_ethics_application, :principled_exploration, :adaptive_interpretation]
+      related_modalities: [
+        :virtue_ethics_application,
+        :principled_exploration,
+        :adaptive_interpretation
+      ]
     },
     stakeholder_impact_analysis: %{
       id: 177,
@@ -1845,7 +2013,11 @@ defmodule Prismatic.Social.ModalitiesRegistry do
       sub_dimension: :application,
       description: "Identifying and mitigating ethical hazards",
       use_cases: ["Risk identification", "Hazard mitigation", "Ethical safety"],
-      related_modalities: [:ethical_analysis, :proportionality_assessment, :stakeholder_impact_analysis]
+      related_modalities: [
+        :ethical_analysis,
+        :proportionality_assessment,
+        :stakeholder_impact_analysis
+      ]
     }
   }
 
@@ -1931,7 +2103,11 @@ defmodule Prismatic.Social.ModalitiesRegistry do
       sub_dimension: :analysis,
       description: "Assessing interaction points and boundaries",
       use_cases: ["Interface assessment", "Interaction analysis", "Boundary evaluation"],
-      related_modalities: [:functional_decomposition, :boundary_condition_testing, :epistemic_boundary_restoration]
+      related_modalities: [
+        :functional_decomposition,
+        :boundary_condition_testing,
+        :epistemic_boundary_restoration
+      ]
     },
     boundary_condition_testing: %{
       id: 189,
@@ -2024,7 +2200,11 @@ defmodule Prismatic.Social.ModalitiesRegistry do
       sub_dimension: :design,
       description: "Handling unplanned behaviors and emergent phenomena",
       use_cases: ["Emergence handling", "Unexpected behavior", "Property management"],
-      related_modalities: [:emergent_pattern_facilitation, :adaptive_system_design, :complexity_analysis]
+      related_modalities: [
+        :emergent_pattern_facilitation,
+        :adaptive_system_design,
+        :complexity_analysis
+      ]
     },
     adaptive_system_design: %{
       id: 199,
@@ -2033,7 +2213,11 @@ defmodule Prismatic.Social.ModalitiesRegistry do
       sub_dimension: :design,
       description: "Creating self-modifying and learning structures",
       use_cases: ["Adaptive design", "Self-modification", "Learning systems"],
-      related_modalities: [:systemic_design, :emergent_property_management, :feedback_loop_engineering]
+      related_modalities: [
+        :systemic_design,
+        :emergent_property_management,
+        :feedback_loop_engineering
+      ]
     },
     resilience_engineering: %{
       id: 200,
@@ -2042,7 +2226,11 @@ defmodule Prismatic.Social.ModalitiesRegistry do
       sub_dimension: :design,
       description: "Building fault-tolerant and robust systems",
       use_cases: ["Fault tolerance", "Robustness design", "System resilience"],
-      related_modalities: [:anti_fragility_engineering, :adaptive_system_design, :homeostatic_balance]
+      related_modalities: [
+        :anti_fragility_engineering,
+        :adaptive_system_design,
+        :homeostatic_balance
+      ]
     }
   }
 

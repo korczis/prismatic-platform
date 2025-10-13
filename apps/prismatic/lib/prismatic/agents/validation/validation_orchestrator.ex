@@ -761,14 +761,14 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
           {:error, _} -> start_validation_agent(agent_type, agent_id, custom_state)
         end
 
-      # TODO: Uncomment when check_agent_health returns these error types
-      # {:ok, :unhealthy} ->
-      #   # Restart unhealthy agent
-      #   start_validation_agent(agent_type, agent_id, custom_state)
-      #
-      # {:error, :not_found} ->
-      #   # Start new agent
-      #   start_validation_agent(agent_type, agent_id, custom_state)
+        # TODO: Uncomment when check_agent_health returns these error types
+        # {:ok, :unhealthy} ->
+        #   # Restart unhealthy agent
+        #   start_validation_agent(agent_type, agent_id, custom_state)
+        #
+        # {:error, :not_found} ->
+        #   # Start new agent
+        #   start_validation_agent(agent_type, agent_id, custom_state)
     end
   end
 
@@ -1294,10 +1294,6 @@ defmodule Prismatic.Agents.Validation.ValidationOrchestrator do
         Logger.warning("Failed to register with blackboard: #{inspect(error)}")
         :ok
     end
-  end
-
-  defp schedule_health_check do
-    Process.send_after(self(), :health_check, :timer.minutes(1))
   end
 
   defp initialize_performance_metrics do

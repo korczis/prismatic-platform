@@ -32,14 +32,19 @@ defmodule Prismatic.MCP.Context do
   require Logger
 
   @table_name :mcp_context
-  @cleanup_interval 60_000  # 1 minute
+  # 1 minute
+  @cleanup_interval 60_000
 
   # Default TTLs (in seconds)
   @default_ttls %{
-    session: 1800,   # 30 minutes
-    task: 3600,      # 1 hour
-    cache: 300,      # 5 minutes
-    config: nil      # no expiration
+    # 30 minutes
+    session: 1800,
+    # 1 hour
+    task: 3600,
+    # 5 minutes
+    cache: 300,
+    # no expiration
+    config: nil
   }
 
   # Client API
@@ -223,16 +228,17 @@ defmodule Prismatic.MCP.Context do
   @impl true
   def init(_opts) do
     # Handle existing table (e.g., from test environment or restart)
-    table = case :ets.whereis(@table_name) do
-      :undefined ->
-        # Create new table
-        :ets.new(@table_name, [:named_table, :public, :set, {:read_concurrency, true}])
+    table =
+      case :ets.whereis(@table_name) do
+        :undefined ->
+          # Create new table
+          :ets.new(@table_name, [:named_table, :public, :set, {:read_concurrency, true}])
 
-      tid ->
-        # Table already exists (reuse it)
-        Logger.info("Reusing existing ETS table: #{inspect(tid)}")
-        tid
-    end
+        tid ->
+          # Table already exists (reuse it)
+          Logger.info("Reusing existing ETS table: #{inspect(tid)}")
+          tid
+      end
 
     # Schedule periodic cleanup
     schedule_cleanup()

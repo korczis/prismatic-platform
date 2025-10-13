@@ -188,7 +188,9 @@ defmodule Prismatic.Chaos.Metrics do
 
     # Emit telemetry for event lifecycle
     telemetry_event =
-      if event.resolved_at, do: [:prismatic, :chaos, :event, :stop], else: [:prismatic, :chaos, :event, :start]
+      if event.resolved_at,
+        do: [:prismatic, :chaos, :event, :stop],
+        else: [:prismatic, :chaos, :event, :start]
 
     :telemetry.execute(
       telemetry_event,
@@ -274,7 +276,8 @@ defmodule Prismatic.Chaos.Metrics do
   end
 
   @spec calculate_impact_distribution([Types.impact_scope()], non_neg_integer()) :: map()
-  defp calculate_impact_distribution([], _total), do: %{isolated: 0.0, localized: 0.0, cascading: 0.0}
+  defp calculate_impact_distribution([], _total),
+    do: %{isolated: 0.0, localized: 0.0, cascading: 0.0}
 
   defp calculate_impact_distribution(scopes, total) do
     counts =

@@ -96,8 +96,8 @@ defmodule Prismatic.MCP.Capability do
     |> Enum.filter(fn {_instance_id, capabilities} ->
       Enum.any?(capabilities, fn cap ->
         cap.name == capability_name and
-        version_matches?(cap.version, version_constraint) and
-        features_match?(cap.features, required_features)
+          version_matches?(cap.version, version_constraint) and
+          features_match?(cap.features, required_features)
       end)
     end)
     |> Enum.map(fn {instance_id, _capabilities} -> instance_id end)
@@ -163,16 +163,19 @@ defmodule Prismatic.MCP.Capability do
     # Validate capability structure
     with :ok <- validate_capability(capability) do
       # Get existing capabilities or empty list
-      existing = case :ets.lookup(@table_name, instance_id) do
-        [{^instance_id, caps}] -> caps
-        [] -> []
-      end
+      existing =
+        case :ets.lookup(@table_name, instance_id) do
+          [{^instance_id, caps}] -> caps
+          [] -> []
+        end
 
       # Add or update capability
       updated = update_capability_list(existing, capability)
       :ets.insert(@table_name, {instance_id, updated})
 
-      Logger.debug("Capability registered: #{instance_id}/#{capability.name}@#{capability.version}")
+      Logger.debug(
+        "Capability registered: #{instance_id}/#{capability.name}@#{capability.version}"
+      )
 
       :telemetry.execute(
         [:mcp, :capability, :registered],
@@ -189,16 +192,17 @@ defmodule Prismatic.MCP.Capability do
 
   @impl true
   def handle_call({:check_compatibility, instance_id1, instance_id2}, _from, state) do
-    result = case {get_instance_capabilities(instance_id1), get_instance_capabilities(instance_id2)} do
-      {{:ok, caps1}, {:ok, caps2}} ->
-        check_capabilities_compatible(caps1, caps2)
+    result =
+      case {get_instance_capabilities(instance_id1), get_instance_capabilities(instance_id2)} do
+        {{:ok, caps1}, {:ok, caps2}} ->
+          check_capabilities_compatible(caps1, caps2)
 
-      {{:error, :not_found}, _} ->
-        {:error, "Instance #{instance_id1} not found"}
+        {{:error, :not_found}, _} ->
+          {:error, "Instance #{instance_id1} not found"}
 
-      {_, {:error, :not_found}} ->
-        {:error, "Instance #{instance_id2} not found"}
-    end
+        {_, {:error, :not_found}} ->
+          {:error, "Instance #{instance_id2} not found"}
+      end
 
     {:reply, result, state}
   end
@@ -296,7 +300,7 @@ defmodule Prismatic.MCP.Capability do
     [r_major, r_minor, _r_patch] = parse_version(required)
 
     v_major == r_major and v_minor == r_minor and
-    compare_versions(version, required) in [:gt, :eq]
+      compare_versions(version, required) in [:gt, :eq]
   end
 
   defp compare_versions(version1, version2) do
@@ -342,20 +346,26 @@ defmodule Prismatic.MCP.Capability do
     cap2_names = Enum.map(caps2, & &1.name) |> MapSet.new()
     common_names = MapSet.intersection(cap1_names, cap2_names) |> MapSet.to_list()
 
-    results = Enum.map(common_names, fn name ->
-      cap1 = Enum.find(caps1, fn c -> c.name == name end)
-      cap2 = Enum.find(caps2, fn c -> c.name == name end)
+    results =
+      Enum.map(common_names, fn name ->
+        cap1 = Enum.find(caps1, fn c -> c.name == name end)
+        cap2 = Enum.find(caps2, fn c -> c.name == name end)
 
-      # Check version compatibility
-      if versions_compatible?(cap1.version, cap2.version) do
-        {:compatible, name}
-      else
-        {:incompatible, "#{name}:version_mismatch(#{cap1.version} vs #{cap2.version})"}
-      end
-    end)
+        # Check version compatibility
+        if versions_compatible?(cap1.version, cap2.version) do
+          {:compatible, name}
+        else
+          {:incompatible, "#{name}:version_mismatch(#{cap1.version} vs #{cap2.version})"}
+        end
+      end)
 
-    compatible = results |> Enum.filter(&match?({:compatible, _}, &1)) |> Enum.map(fn {_, name} -> name end)
-    incompatible = results |> Enum.filter(&match?({:incompatible, _}, &1)) |> Enum.map(fn {_, reason} -> reason end)
+    compatible =
+      results |> Enum.filter(&match?({:compatible, _}, &1)) |> Enum.map(fn {_, name} -> name end)
+
+    incompatible =
+      results
+      |> Enum.filter(&match?({:incompatible, _}, &1))
+      |> Enum.map(fn {_, reason} -> reason end)
 
     if incompatible == [] do
       {:ok, compatible}
