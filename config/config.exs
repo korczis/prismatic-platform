@@ -63,13 +63,13 @@ config :logger,
   backends: [:console],
   level: :debug
 
-# Use Jason for JSON parsing in Phoenix
-config :phoenix, :json_library, Jason
-
 # Register text/event-stream MIME type for SSE endpoints
 config :mime, :types, %{
   "text/event-stream" => ["event-stream"]
 }
+
+# Use Jason for JSON parsing in Phoenix
+config :phoenix, :json_library, Jason
 
 # Configure STT Mock Adapter
 config :prismatic, Prismatic.Audio.STT.Mock,
@@ -133,6 +133,71 @@ config :prismatic, Prismatic.Repo,
   migration_primary_key: [name: :id, type: :binary_id],
   migration_foreign_key: [column: :id, type: :binary_id],
   migration_timestamps: [type: :utc_datetime_usec]
+
+config :prismatic, :chaos,
+  # Master chaos switch - MUST be explicitly enabled (default: false)
+  enabled?: false,
+
+  # Default chaos profile (overridden per environment)
+  # Options: :dev, :test, :staging, :prod
+  default_profile: :dev,
+
+  # Allowed chaos layers (restrict based on environment)
+  # Production: [:process_kill, :data_corrupt, :semantic_deform]
+  # Dev/Test: All layers including :social_disguise, :ethical_dilemma
+  allow_layers: [:process_kill, :data_corrupt, :semantic_deform],
+
+  # Layers absolutely prohibited in production
+  disallow_in_prod: [:social_disguise, :ethical_dilemma],
+
+  # Entropy budget configuration
+  # Total chaos events allowed per time window
+  entropy_budget_per_hour: 100,
+
+  # Time window for budget (milliseconds) - default 1 hour
+  entropy_window_ms: 3_600_000,
+
+  # Default intensity level
+  # Options: :low (50/hr), :medium (100/hr), :high (200/hr), :custom
+  intensity: :low,
+
+  # Dry-run mode - log operations without executing (testing)
+  dry_run?: true,
+
+  # ChaosLedger persistence
+  ledger_wal_path: "priv/chaos/ledger.wal",
+  ledger_snapshot_interval_ms: to_timeout(minute: 30),
+
+  # Safety thresholds for health gates
+  safety_thresholds: [
+    cpu_usage_max: 0.80,
+    # 80% CPU
+    memory_usage_max: 0.85,
+    # 85% memory
+    error_rate_max: 0.05,
+    # 5% error rate
+    latency_p95_max_ms: 500,
+    # 500ms P95
+    gc_pressure_max: 0.70
+    # 70% GC pressure
+  ],
+
+  # Emergency stop configuration
+  emergency_stop: [
+    enabled: true,
+    # Enable emergency stop capability
+    response_time_ms: 100
+    # <100ms response time guarantee
+  ],
+
+  # Telemetry configuration
+  telemetry: [
+    enabled: true,
+    detailed_logging: false,
+    # Only in dev/test
+    metrics_window_seconds: 3600
+    # 1 hour metrics window
+  ]
 
 # Configure Model Context Protocol (MCP) endpoint
 config :prismatic, :mcp,
@@ -238,6 +303,18 @@ config :prismatic,
     connection_pool_size: 10
   ]
 
+# Configure PrismaticAudio - Real-time Speech-to-Text System
+config :prismatic_audio,
+  # Enable cloud providers (WhisperLocal will be added in Phase 8)
+  providers: [:deepgram, :assembly_ai],
+  # Routing policy: :latency, :cost, :privacy, :accuracy
+  routing_policy: :latency,
+  # Telemetry configuration
+  telemetry_prefix: [:prismatic_audio],
+  # API keys (use environment variables in production)
+  deepgram_api_key: System.get_env("DEEPGRAM_API_KEY"),
+  assemblyai_api_key: System.get_env("ASSEMBLYAI_API_KEY")
+
 # Configure PrismaticCore JWT authentication
 config :prismatic_core, :jwt,
   # Default algorithm (HS256 for dev, RS256 for prod)
@@ -307,6 +384,11 @@ config :prismatic_kernel,
 
 # Configure Prismatic Storage adapters
 config :prismatic_storage,
+  # ============================================================================
+  # EPISTEMIC CHAOS MONKEY CONFIGURATION
+  # ============================================================================
+  # Chaos engineering system for resilience testing and fault injection.
+  # See apps/prismatic/lib/prismatic/chaos/ for implementation details.
   adapters: [
     ets_cache: {PrismaticStorageEts, [table_name: :osint_data, options: [:named_table, :public]]},
     database: {PrismaticStorageEcto, [repo: Prismatic.Repo]},
@@ -318,23 +400,35 @@ config :prismatic_storage,
 # Configure Prismatic Storage Health Monitoring
 config :prismatic_storage_core, PrismaticStorageCore.Health,
   # Health check interval in milliseconds (30 seconds)
-  health_check_interval: :timer.seconds(30),
+  health_check_interval: to_timeout(second: 30),
   # Health check timeout in milliseconds (5 seconds)
-  health_check_timeout: :timer.seconds(5),
+  health_check_timeout: to_timeout(second: 5),
   # Maximum acceptable latency in milliseconds (1 second)
-  latency_threshold: :timer.seconds(1),
+  latency_threshold: to_timeout(second: 1),
   # Enable automatic failover to backup adapters
   failover_enabled: true,
   # Adapter priority for failover (primary -> backup)
   adapter_priority: [
-    :redis,    # Primary - fastest for caching
-    :ets_cache, # Backup 1 - in-memory fallback
-    :database  # Backup 2 - persistent fallback
+    # Primary - fastest for caching
+    :redis,
+    # Backup 1 - in-memory fallback
+    :ets_cache,
+    # Backup 2 - persistent fallback
+    :database
   ],
   # Number of consecutive failures before marking adapter unhealthy
   failure_threshold: 3,
   # Recovery check interval after marking unhealthy (1 minute)
-  recovery_check_interval: :timer.minutes(1)
+  recovery_check_interval: to_timeout(minute: 1)
+
+# Configure token cleanup background job
+config :prismatic_web, PrismaticWeb.Accounts.TokenCleanup,
+  # Run cleanup every 24 hours
+  cleanup_interval_hours: 24,
+  # Wait 60 minutes after startup before first cleanup
+  initial_delay_minutes: 60,
+  # Delete up to 1000 tokens per batch
+  batch_size: 1000
 
 # Configures the endpoint
 config :prismatic_web, PrismaticWeb.Endpoint,
@@ -346,140 +440,6 @@ config :prismatic_web, PrismaticWeb.Endpoint,
   ],
   pubsub_server: Prismatic.PubSub,
   live_view: [signing_salt: "ilo7Cqhy"]
-
-config :prismatic_web, PrismaticWeb.Repo,
-  migration_primary_key: [name: :id, type: :binary_id],
-  migration_foreign_key: [column: :id, type: :binary_id],
-  migration_timestamps: [type: :utc_datetime_usec]
-
-config :prismatic_web,
-  ecto_repos: [Prismatic.Repo, PrismaticWeb.Repo],
-  generators: [context_app: :prismatic, binary_id: true, timestamp_type: :utc_datetime_usec]
-
-# Configure Ueberauth providers for SSO
-config :ueberauth, Ueberauth,
-  providers: [
-    google: {Ueberauth.Strategy.Google, []},
-    github: {Ueberauth.Strategy.Github, []},
-    microsoft: {Ueberauth.Strategy.Microsoft, []}
-  ]
-
-# Configure OAuth provider credentials (environment variables in runtime.exs)
-config :ueberauth, Ueberauth.Strategy.Google.OAuth,
-  client_id: System.get_env("GOOGLE_CLIENT_ID"),
-  client_secret: System.get_env("GOOGLE_CLIENT_SECRET")
-
-config :ueberauth, Ueberauth.Strategy.Github.OAuth,
-  client_id: System.get_env("GITHUB_CLIENT_ID"),
-  client_secret: System.get_env("GITHUB_CLIENT_SECRET")
-
-config :ueberauth, Ueberauth.Strategy.Microsoft.OAuth,
-  client_id: System.get_env("MICROSOFT_CLIENT_ID"),
-  client_secret: System.get_env("MICROSOFT_CLIENT_SECRET")
-
-# Configure tailwind (the version is required)
-config :tailwind,
-  version: "3.4.13",
-
-  # Import reference data configuration
-  # Import environment specific config. This must remain at the bottom
-  # of this file so it overrides the configuration defined above.
-  prismatic_web: [
-    args: ~w(
-      --input=assets/css/app.css
-      --output=priv/static/assets/css/app.css
-    ),
-    cd: Path.expand("../apps/prismatic_web", __DIR__)
-  ]
-
-# Configure Tesla to disable deprecated builder warning
-config :tesla, disable_deprecated_builder_warning: true
-
-# ============================================================================
-# EPISTEMIC CHAOS MONKEY CONFIGURATION
-# ============================================================================
-# Chaos engineering system for resilience testing and fault injection.
-# See apps/prismatic/lib/prismatic/chaos/ for implementation details.
-
-config :prismatic, :chaos,
-  # Master chaos switch - MUST be explicitly enabled (default: false)
-  enabled?: false,
-
-  # Default chaos profile (overridden per environment)
-  # Options: :dev, :test, :staging, :prod
-  default_profile: :dev,
-
-  # Allowed chaos layers (restrict based on environment)
-  # Production: [:process_kill, :data_corrupt, :semantic_deform]
-  # Dev/Test: All layers including :social_disguise, :ethical_dilemma
-  allow_layers: [:process_kill, :data_corrupt, :semantic_deform],
-
-  # Layers absolutely prohibited in production
-  disallow_in_prod: [:social_disguise, :ethical_dilemma],
-
-  # Entropy budget configuration
-  # Total chaos events allowed per time window
-  entropy_budget_per_hour: 100,
-
-  # Time window for budget (milliseconds) - default 1 hour
-  entropy_window_ms: 3_600_000,
-
-  # Default intensity level
-  # Options: :low (50/hr), :medium (100/hr), :high (200/hr), :custom
-  intensity: :low,
-
-  # Dry-run mode - log operations without executing (testing)
-  dry_run?: true,
-
-  # ChaosLedger persistence
-  ledger_wal_path: "priv/chaos/ledger.wal",
-  ledger_snapshot_interval_ms: :timer.minutes(30),
-
-  # Safety thresholds for health gates
-  safety_thresholds: [
-    cpu_usage_max: 0.80,
-    # 80% CPU
-    memory_usage_max: 0.85,
-    # 85% memory
-    error_rate_max: 0.05,
-    # 5% error rate
-    latency_p95_max_ms: 500,
-    # 500ms P95
-    gc_pressure_max: 0.70
-    # 70% GC pressure
-  ],
-
-  # Emergency stop configuration
-  emergency_stop: [
-    enabled: true,
-    # Enable emergency stop capability
-    response_time_ms: 100
-    # <100ms response time guarantee
-  ],
-
-  # Telemetry configuration
-  telemetry: [
-    enabled: true,
-    detailed_logging: false,
-    # Only in dev/test
-    metrics_window_seconds: 3600
-    # 1 hour metrics window
-  ]
-
-# Configure token cleanup background job
-config :prismatic_web, PrismaticWeb.Accounts.TokenCleanup,
-  # Run cleanup every 24 hours
-  cleanup_interval_hours: 24,
-  # Wait 60 minutes after startup before first cleanup
-  initial_delay_minutes: 60,
-  # Delete up to 1000 tokens per batch
-  batch_size: 1000
-
-# ============================================================================
-# AUTHENTICATION RATE LIMITING CONFIGURATION
-# ============================================================================
-# Protects against brute-force attacks on login endpoints.
-# See apps/prismatic_web/lib/prismatic_web/plugs/auth_rate_limiter.ex
 
 config :prismatic_web, PrismaticWeb.Plugs.AuthRateLimiter,
   # Maximum failed login attempts per IP address before lockout
@@ -501,11 +461,67 @@ config :prismatic_web, PrismaticWeb.Plugs.AuthRateLimiter,
   # Third+ lockout: 60 minutes (1 hour)
   lockout_durations: [5, 15, 60]
 
-# ============================================================================
-# MULTI-FACTOR AUTHENTICATION (MFA) CONFIGURATION
-# ============================================================================
-# TOTP-based MFA with QR code provisioning and backup codes.
-# See apps/prismatic_web/lib/prismatic_web/accounts/mfa.ex
+config :prismatic_web, PrismaticWeb.Repo,
+  migration_primary_key: [name: :id, type: :binary_id],
+  migration_foreign_key: [column: :id, type: :binary_id],
+  migration_timestamps: [type: :utc_datetime_usec]
+
+config :prismatic_web, :llm,
+  # Enable/disable streaming globally
+  streaming_enabled: true,
+
+  # Streaming timeout in milliseconds (60 seconds)
+  streaming_timeout: to_timeout(minute: 1),
+
+  # ============================================================================
+  # AUTHENTICATION RATE LIMITING CONFIGURATION
+
+  # Maximum size of chunk buffer before processing
+  # ============================================================================
+  # Protects against brute-force attacks on login endpoints.
+  # See apps/prismatic_web/lib/prismatic_web/plugs/auth_rate_limiter.ex
+
+  chunk_buffer_size: 100,
+
+  # SSE heartbeat interval to keep connection alive (15 seconds)
+  sse_heartbeat_interval: to_timeout(second: 15),
+
+  # Maximum concurrent streaming sessions per LiveView
+  max_concurrent_streams: 5,
+
+  # Retry configuration for failed streams
+  stream_retry: %{
+    max_attempts: 3,
+    initial_delay_ms: 1000,
+    backoff_multiplier: 2
+  },
+
+  # Provider-specific streaming settings
+  providers: %{
+    openai: %{
+      chunk_delimiter: "\n\n",
+      completion_marker: "data: [DONE]"
+    },
+    anthropic: %{
+      chunk_delimiter: "\n\n",
+      completion_event: "message_stop"
+    },
+
+    # ============================================================================
+    # MULTI-FACTOR AUTHENTICATION (MFA) CONFIGURATION
+    # ============================================================================
+    # TOTP-based MFA with QR code provisioning and backup codes.
+    # See apps/prismatic_web/lib/prismatic_web/accounts/mfa.ex
+
+    ollama: %{
+      chunk_delimiter: "\n",
+      format: :ndjson
+    },
+    lmstudio: %{
+      chunk_delimiter: "\n\n",
+      completion_marker: "data: [DONE]"
+    }
+  }
 
 config :prismatic_web, :mfa,
   # Application name shown in authenticator apps
@@ -524,20 +540,15 @@ config :prismatic_web, :mfa,
   # Number of digits in code
   totp_hash: :sha256,
   # Hash algorithm
+  # ============================================================================
+  # STRIPE PAYMENT CONFIGURATION
 
   # Grace period before MFA becomes mandatory for new admin users
+  # ============================================================================
+  # Stripe API configuration for subscription billing
+  # API keys are set per environment (dev.exs, prod.exs)
+
   grace_period_days: 7
-
-# ============================================================================
-# STRIPE PAYMENT CONFIGURATION
-# ============================================================================
-# Stripe API configuration for subscription billing
-# API keys are set per environment (dev.exs, prod.exs)
-
-config :stripity_stripe,
-  api_key: {:system, "STRIPE_SECRET_KEY"},
-  public_key: {:system, "STRIPE_PUBLIC_KEY"},
-  webhook_secret: {:system, "STRIPE_WEBHOOK_SECRET"}
 
 config :prismatic_web, :stripe,
   # 14-day free trial for all new subscriptions
@@ -575,67 +586,59 @@ config :prismatic_web, :stripe,
     }
   }
 
-# ============================================================================
-# LLM STREAMING CONFIGURATION
-# ============================================================================
-# Configuration for streaming chat completions from LLM providers.
+config :prismatic_web,
+  ecto_repos: [Prismatic.Repo, PrismaticWeb.Repo],
+  generators: [context_app: :prismatic, binary_id: true, timestamp_type: :utc_datetime_usec]
+
+config :stripity_stripe,
+  api_key: {:system, "STRIPE_SECRET_KEY"},
+  public_key: {:system, "STRIPE_PUBLIC_KEY"},
+  # ============================================================================
+  # LLM STREAMING CONFIGURATION
+  # ============================================================================
+  # Configuration for streaming chat completions from LLM providers.
+  webhook_secret: {:system, "STRIPE_WEBHOOK_SECRET"}
+
+# Configure tailwind (the version is required)
 # See apps/prismatic_web/lib/prismatic_web/llm/ for implementation.
 
-config :prismatic_web, :llm,
-  # Enable/disable streaming globally
-  streaming_enabled: true,
+config :tailwind,
+  version: "3.4.13",
 
-  # Streaming timeout in milliseconds (60 seconds)
-  streaming_timeout: :timer.seconds(60),
+  # Import reference data configuration
+  # Import environment specific config. This must remain at the bottom
+  # of this file so it overrides the configuration defined above.
+  prismatic_web: [
+    args: ~w(
+      --input=assets/css/app.css
+      --output=priv/static/assets/css/app.css
+    ),
+    cd: Path.expand("../apps/prismatic_web", __DIR__)
+  ]
 
-  # Maximum size of chunk buffer before processing
-  chunk_buffer_size: 100,
+# Configure Tesla to disable deprecated builder warning
+config :tesla, disable_deprecated_builder_warning: true
 
-  # SSE heartbeat interval to keep connection alive (15 seconds)
-  sse_heartbeat_interval: :timer.seconds(15),
+# Configure Ueberauth providers for SSO
+config :ueberauth, Ueberauth,
+  providers: [
+    google: {Ueberauth.Strategy.Google, []},
+    github: {Ueberauth.Strategy.Github, []},
+    microsoft: {Ueberauth.Strategy.Microsoft, []}
+  ]
 
-  # Maximum concurrent streaming sessions per LiveView
-  max_concurrent_streams: 5,
+config :ueberauth, Ueberauth.Strategy.Github.OAuth,
+  client_id: System.get_env("GITHUB_CLIENT_ID"),
+  client_secret: System.get_env("GITHUB_CLIENT_SECRET")
 
-  # Retry configuration for failed streams
-  stream_retry: %{
-    max_attempts: 3,
-    initial_delay_ms: 1000,
-    backoff_multiplier: 2
-  },
+# Configure OAuth provider credentials (environment variables in runtime.exs)
+config :ueberauth, Ueberauth.Strategy.Google.OAuth,
+  client_id: System.get_env("GOOGLE_CLIENT_ID"),
+  client_secret: System.get_env("GOOGLE_CLIENT_SECRET")
 
-  # Provider-specific streaming settings
-  providers: %{
-    openai: %{
-      chunk_delimiter: "\n\n",
-      completion_marker: "data: [DONE]"
-    },
-    anthropic: %{
-      chunk_delimiter: "\n\n",
-      completion_event: "message_stop"
-    },
-    ollama: %{
-      chunk_delimiter: "\n",
-      format: :ndjson
-    },
-    lmstudio: %{
-      chunk_delimiter: "\n\n",
-      completion_marker: "data: [DONE]"
-    }
-  }
-
-# Configure PrismaticAudio - Real-time Speech-to-Text System
-config :prismatic_audio,
-  # Enable cloud providers (WhisperLocal will be added in Phase 8)
-  providers: [:deepgram, :assembly_ai],
-  # Routing policy: :latency, :cost, :privacy, :accuracy
-  routing_policy: :latency,
-  # Telemetry configuration
-  telemetry_prefix: [:prismatic_audio],
-  # API keys (use environment variables in production)
-  deepgram_api_key: System.get_env("DEEPGRAM_API_KEY"),
-  assemblyai_api_key: System.get_env("ASSEMBLYAI_API_KEY")
-
+config :ueberauth, Ueberauth.Strategy.Microsoft.OAuth,
+  client_id: System.get_env("MICROSOFT_CLIENT_ID"),
+  client_secret: System.get_env("MICROSOFT_CLIENT_SECRET")
 
 import_config "reference_data.exs"
 

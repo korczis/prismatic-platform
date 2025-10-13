@@ -4,7 +4,10 @@ defmodule Prismatic.Repo.Migrations.CreateInvestigationsTable do
   def change do
     create table(:investigations, primary_key: false) do
       add :id, :binary_id, primary_key: true
-      add :template_id, references(:investigation_templates, type: :binary_id, on_delete: :restrict), null: true
+
+      add :template_id,
+          references(:investigation_templates, type: :binary_id, on_delete: :restrict),
+          null: true
 
       # Target and client information
       add :target_data, :map, null: false

@@ -1,23 +1,6 @@
 import Config
 
 if config_env() == :prod do
-  # ============================================================================
-  # SECURITY: PRODUCTION SECRETS - MUST BE SET VIA ENVIRONMENT VARIABLES
-  # ============================================================================
-  # These secrets MUST be configured via environment variables in production.
-  # No fallbacks are provided - the application will fail to start if missing.
-
-  # JWT Secret - REQUIRED for authentication
-  config :prismatic_core, :jwt,
-    algorithm: :hs256,
-    secret_key: System.fetch_env!("JWT_SECRET"),
-    expiration_hours: 24,
-    refresh_hours: 168
-
-  # Session Secret - REQUIRED for web sessions
-  config :prismatic_web, PrismaticWeb.Endpoint,
-    secret_key_base: System.fetch_env!("SECRET_KEY_BASE")
-
   # MCP Token - REQUIRED for Model Context Protocol authentication
   config :prismatic, :mcp,
     enabled: true,
@@ -34,19 +17,20 @@ if config_env() == :prod do
     assemblyai_api_key: System.get_env("ASSEMBLYAI_API_KEY")
 
   # ============================================================================
-  # SECURITY CONFIGURATION
+  # SECURITY: PRODUCTION SECRETS - MUST BE SET VIA ENVIRONMENT VARIABLES
   # ============================================================================
-  config :prismatic_web, :security,
-    force_ssl: true,
-    hsts_max_age: 31_536_000,
-    csp_enabled: true,
-    rate_limiting_enabled: true
+  # These secrets MUST be configured via environment variables in production.
+  # No fallbacks are provided - the application will fail to start if missing.
 
-  # Rate limiting configuration for production
-  config :prismatic_web, :rate_limiting,
-    enabled: true,
-    requests_per_minute: 100,
-    burst_allowance: 50
+  # JWT Secret - REQUIRED for authentication
+  config :prismatic_core, :jwt,
+    algorithm: :hs256,
+    secret_key: System.fetch_env!("JWT_SECRET"),
+    expiration_hours: 24,
+    refresh_hours: 168
+
+  # Session Secret - REQUIRED for web sessions
+  config :prismatic_web, PrismaticWeb.Endpoint, secret_key_base: System.fetch_env!("SECRET_KEY_BASE")
 
   # ============================================================================
   # LLM PROVIDER CONFIGURATION
@@ -73,4 +57,19 @@ if config_env() == :prod do
       }
     },
     health_check_interval: 30_000
+
+  # Rate limiting configuration for production
+  config :prismatic_web, :rate_limiting,
+    enabled: true,
+    requests_per_minute: 100,
+    burst_allowance: 50
+
+  # ============================================================================
+  # SECURITY CONFIGURATION
+  # ============================================================================
+  config :prismatic_web, :security,
+    force_ssl: true,
+    hsts_max_age: 31_536_000,
+    csp_enabled: true,
+    rate_limiting_enabled: true
 end

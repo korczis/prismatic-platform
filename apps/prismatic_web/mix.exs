@@ -74,6 +74,10 @@ defmodule PrismaticWeb.MixProject do
       {:joken, "~> 2.6"},
       {:bcrypt_elixir, "~> 3.0"},
 
+      # Multi-Factor Authentication (MFA)
+      {:nimble_totp, "~> 1.0"},
+      {:eqrcode, "~> 0.1.10"},
+
       # OAuth/SSO providers
       {:ueberauth, "~> 0.10"},
       {:ueberauth_google, "~> 0.12"},

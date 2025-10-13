@@ -11,6 +11,22 @@ config :phoenix, :plug_init_mode, :runtime
 config :phoenix_live_view,
   enable_expensive_runtime_checks: true
 
+# Configure embeddings for test environment
+config :prismatic, Prismatic.Embeddings,
+  provider: :openai,
+  providers: %{
+    openai: %{
+      base_url: "https://api.openai.com/v1",
+      api_key: "test-api-key",
+      model: "text-embedding-3-small",
+      dimensions: 384
+    }
+  },
+  cache: %{
+    embedding_ttl_hours: 24,
+    query_cache_size: 1000
+  }
+
 # In test we don't send emails
 config :prismatic, Prismatic.Mailer, adapter: Swoosh.Adapters.Test
 
@@ -27,76 +43,6 @@ config :prismatic, Prismatic.Repo,
   database: "prismatic_test#{System.get_env("MIX_TEST_PARTITION")}",
   pool: Sandbox,
   pool_size: System.schedulers_online() * 2
-
-# MCP (Model Context Protocol) configuration for testing
-config :prismatic, :mcp,
-  # Enable MCP endpoints in test environment
-  enabled: true,
-  # Test token (fixed for test reproducibility)
-  token: "test-mcp-token-for-automated-testing-fixed-value-48-bytes",
-  # Disable authentication for test environment
-  require_auth: false,
-  # Rate limiting configuration (generous limits for testing)
-  # Set to 10000 requests/minute to avoid rate limiting during tests
-  rate_limit_max_requests: 10_000,
-  # Maximum concurrent executions
-  max_concurrent_executions: 10,
-  # Test default society and room
-  default_society: "test_society",
-  default_room: "test_room",
-  # Fast heartbeat for testing (1 second)
-  heartbeat_interval_ms: 1_000
-
-# Configure PrismaticCore JWT authentication for testing
-config :prismatic_core, :jwt,
-  # Use HS256 for fast testing (no key pairs needed)
-  algorithm: :hs256,
-  # Test secret key (fixed for deterministic testing)
-  secret_key: "test-jwt-secret-key-for-deterministic-testing-results",
-  # Short expiration for testing edge cases
-  expiration_hours: 1,
-  # Moderate refresh for testing refresh functionality
-  refresh_hours: 2
-
-# Configure PrismaticCore feature flags for testing
-# Master toggle for MCP infrastructure - enabled in test environment
-config :prismatic_core, :mcp_enabled, true
-
-# Configure PrismaticCore rate limiting for testing
-config :prismatic_core, :rate_limiter,
-  # Test-friendly rate limiting settings
-  # 1 second window (fast tests)
-  default_window_ms: 1_000,
-  # Very high limit for parallel tests
-  default_max_requests: 1000,
-  # Clean up every 5 seconds (fast cleanup)
-  cleanup_interval_ms: 5_000,
-  # Enable for testing functionality
-  enabled: true
-
-# We don't run a server during test. If one is required,
-# you can enable the server option below.
-config :prismatic_web, PrismaticWeb.Endpoint,
-  http: [ip: {127, 0, 0, 1}, port: 4002],
-  secret_key_base: "***REMOVED***",
-  server: false
-
-# Database configuration for PrismaticWeb app (LLM Hub) - Test
-config :prismatic_web, PrismaticWeb.Repo,
-  username: "postgres",
-  password: "postgres",
-  hostname: "localhost",
-  database: "prismatic_web_test#{System.get_env("MIX_TEST_PARTITION")}",
-  pool: Sandbox,
-  pool_size: System.schedulers_online() * 2
-
-# Disable swoosh api client as it is only required for production adapters
-config :swoosh, :api_client, false
-
-# ============================================================================
-# CHAOS ENGINEERING - TEST ENVIRONMENT
-# ============================================================================
-# Test environment uses chaos for automated resilience testing.
 
 config :prismatic, :chaos,
   # Enabled for automated testing
@@ -132,23 +78,76 @@ config :prismatic, :chaos,
     gc_pressure_max: 0.75
   ]
 
+# MCP (Model Context Protocol) configuration for testing
+config :prismatic, :mcp,
+  # Enable MCP endpoints in test environment
+  enabled: true,
+  # Test token (fixed for test reproducibility)
+  token: "test-mcp-token-for-automated-testing-fixed-value-48-bytes",
+  # Disable authentication for test environment
+  require_auth: false,
+  # Rate limiting configuration (generous limits for testing)
+  # Set to 10000 requests/minute to avoid rate limiting during tests
+  rate_limit_max_requests: 10_000,
+  # Maximum concurrent executions
+  # ============================================================================
+  # CHAOS ENGINEERING - TEST ENVIRONMENT
+  max_concurrent_executions: 10,
+  # Test default society and room
+  # ============================================================================
+  # Test environment uses chaos for automated resilience testing.
+  # Fast heartbeat for testing (1 second)
+  default_society: "test_society",
+  default_room: "test_room",
+  heartbeat_interval_ms: 1_000
+
+# Configure PrismaticCore JWT authentication for testing
+config :prismatic_core, :jwt,
+  # Use HS256 for fast testing (no key pairs needed)
+  algorithm: :hs256,
+  # Test secret key (fixed for deterministic testing)
+  secret_key: "test-jwt-secret-key-for-deterministic-testing-results",
+  # Short expiration for testing edge cases
+  expiration_hours: 1,
+  # Moderate refresh for testing refresh functionality
+  refresh_hours: 2
+
+# Configure PrismaticCore feature flags for testing
+# Master toggle for MCP infrastructure - enabled in test environment
+config :prismatic_core, :mcp_enabled, true
+
+# Configure PrismaticCore rate limiting for testing
+config :prismatic_core, :rate_limiter,
+  # Test-friendly rate limiting settings
+  # 1 second window (fast tests)
+  default_window_ms: 1_000,
+  # Very high limit for parallel tests
+  default_max_requests: 1000,
+  # Clean up every 5 seconds (fast cleanup)
+  cleanup_interval_ms: 5_000,
+  # Enable for testing functionality
+  enabled: true
+
 # Disable SystemCollector in test environment to prevent spawn loop issues
 config :prismatic_storage, PrismaticStorage.Telemetry.SystemCollector,
   enabled: false,
   os_mon_enabled: false
 
-# Configure embeddings for test environment
-config :prismatic, Prismatic.Embeddings,
-  provider: :openai,
-  providers: %{
-    openai: %{
-      base_url: "https://api.openai.com/v1",
-      api_key: "test-api-key",
-      model: "text-embedding-3-small",
-      dimensions: 384
-    }
-  },
-  cache: %{
-    embedding_ttl_hours: 24,
-    query_cache_size: 1000
-  }
+# We don't run a server during test. If one is required,
+# you can enable the server option below.
+config :prismatic_web, PrismaticWeb.Endpoint,
+  http: [ip: {127, 0, 0, 1}, port: 4002],
+  secret_key_base: "***REMOVED***",
+  server: false
+
+# Database configuration for PrismaticWeb app (LLM Hub) - Test
+config :prismatic_web, PrismaticWeb.Repo,
+  username: "postgres",
+  password: "postgres",
+  hostname: "localhost",
+  database: "prismatic_web_test#{System.get_env("MIX_TEST_PARTITION")}",
+  pool: Sandbox,
+  pool_size: System.schedulers_online() * 2
+
+# Disable swoosh api client as it is only required for production adapters
+config :swoosh, :api_client, false

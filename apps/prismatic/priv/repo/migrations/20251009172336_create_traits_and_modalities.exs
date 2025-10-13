@@ -7,27 +7,34 @@ defmodule Prismatic.Repo.Migrations.CreateTraitsAndModalities do
     # =============================================================================
     create table(:traits, primary_key: false) do
       add :id, :uuid, primary_key: true
-      add :code_id, :string, null: false # Stable ID from registry (e.g., "attention_span")
+      # Stable ID from registry (e.g., "attention_span")
+      add :code_id, :string, null: false
       add :version, :integer, null: false, default: 1
 
       # Core trait data (JSONB for flexibility)
       add :name, :string, null: false
-      add :category, :string, null: false # cognitive, emotional, social, etc.
+      # cognitive, emotional, social, etc.
+      add :category, :string, null: false
       add :description, :text, null: false
 
       # Trait specification (JSONB)
-      add :specification, :map, null: false, default: %{} # range, scale, impact_score, etc.
+      # range, scale, impact_score, etc.
+      add :specification, :map, null: false, default: %{}
 
       # Relationships (JSONB arrays)
-      add :interactions, {:array, :string}, default: [] # Related trait code_ids
+      # Related trait code_ids
+      add :interactions, {:array, :string}, default: []
       add :use_cases, {:array, :string}, default: []
 
       # Full metadata (JSONB)
-      add :metadata, :map, default: %{} # Extensible metadata
+      # Extensible metadata
+      add :metadata, :map, default: %{}
 
       # Audit trail
-      add :changed_by, :string # User/system who made last change
-      add :change_reason, :text # Why the change was made
+      # User/system who made last change
+      add :changed_by, :string
+      # Why the change was made
+      add :change_reason, :text
 
       # Full-text search
       add :search_vector, :tsvector
@@ -73,21 +80,26 @@ defmodule Prismatic.Repo.Migrations.CreateTraitsAndModalities do
     # =============================================================================
     create table(:modalities, primary_key: false) do
       add :id, :uuid, primary_key: true
-      add :code_id, :string, null: false # Stable ID from registry (e.g., "deconstruct")
+      # Stable ID from registry (e.g., "deconstruct")
+      add :code_id, :string, null: false
       add :version, :integer, null: false, default: 1
 
       # Core modality data
       add :name, :string, null: false
-      add :dimension, :string, null: false # epistemic, communicative, relational, etc.
-      add :sub_dimension, :string # Optional sub-categorization
+      # epistemic, communicative, relational, etc.
+      add :dimension, :string, null: false
+      # Optional sub-categorization
+      add :sub_dimension, :string
       add :description, :text, null: false
 
       # Relationships (JSONB arrays)
-      add :related_modalities, {:array, :string}, default: [] # Related modality code_ids
+      # Related modality code_ids
+      add :related_modalities, {:array, :string}, default: []
       add :use_cases, {:array, :string}, default: []
 
       # Full metadata (JSONB)
-      add :metadata, :map, default: %{} # Extensible metadata
+      # Extensible metadata
+      add :metadata, :map, default: %{}
 
       # Audit trail
       add :changed_by, :string

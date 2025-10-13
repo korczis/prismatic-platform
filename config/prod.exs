@@ -66,6 +66,17 @@ config :prismatic_web, PrismaticWeb.Endpoint,
     signing_salt: System.get_env("LIVE_VIEW_SIGNING_SALT") || "enterprise_salt_change_in_production"
   ]
 
+# Account lockout configuration - production security settings
+config :prismatic_web, :account_lockout,
+  # Maximum failed login attempts before lockout (env: ACCOUNT_LOCKOUT_MAX_ATTEMPTS)
+  max_attempts: String.to_integer(System.get_env("ACCOUNT_LOCKOUT_MAX_ATTEMPTS") || "5"),
+  # Lockout duration in minutes (env: ACCOUNT_LOCKOUT_DURATION_MINUTES)
+  lockout_duration_minutes: String.to_integer(System.get_env("ACCOUNT_LOCKOUT_DURATION_MINUTES") || "60"),
+  # Time window for counting failed attempts in hours (env: ACCOUNT_LOCKOUT_WINDOW_HOURS)
+  attempt_window_hours: String.to_integer(System.get_env("ACCOUNT_LOCKOUT_WINDOW_HOURS") || "24"),
+  # Enable exponential backoff for repeat offenders (env: ACCOUNT_LOCKOUT_EXPONENTIAL_BACKOFF)
+  exponential_backoff: System.get_env("ACCOUNT_LOCKOUT_EXPONENTIAL_BACKOFF", "true") == "true"
+
 # Enterprise caching configuration
 config :prismatic_web, :caching,
   # Enable aggressive caching for static content
@@ -153,14 +164,3 @@ config :telemetry_poller,
   ],
   # 10 seconds for production
   period: 10_000
-
-# Account lockout configuration - production security settings
-config :prismatic_web, :account_lockout,
-  # Maximum failed login attempts before lockout (env: ACCOUNT_LOCKOUT_MAX_ATTEMPTS)
-  max_attempts: String.to_integer(System.get_env("ACCOUNT_LOCKOUT_MAX_ATTEMPTS") || "5"),
-  # Lockout duration in minutes (env: ACCOUNT_LOCKOUT_DURATION_MINUTES)
-  lockout_duration_minutes: String.to_integer(System.get_env("ACCOUNT_LOCKOUT_DURATION_MINUTES") || "60"),
-  # Time window for counting failed attempts in hours (env: ACCOUNT_LOCKOUT_WINDOW_HOURS)
-  attempt_window_hours: String.to_integer(System.get_env("ACCOUNT_LOCKOUT_WINDOW_HOURS") || "24"),
-  # Enable exponential backoff for repeat offenders (env: ACCOUNT_LOCKOUT_EXPONENTIAL_BACKOFF)
-  exponential_backoff: System.get_env("ACCOUNT_LOCKOUT_EXPONENTIAL_BACKOFF", "true") == "true"
